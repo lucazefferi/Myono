@@ -19,11 +19,13 @@ import org.junit.jupiter.api.Test;
  * Segnare una gara a calendario propone di prepararla.
  *
  * <p><b>Chiesto così:</b> <i>"Quando l'utente fissa una data in calendario per gara o test dobbiamo
- * chiedergli se creare un piano di allenamento apposta e portarlo a questa schermata."</i>
+ * chiedergli se creare un piano di allenamento apposta e portarlo a questa schermata."</i> E dal 03/10
+ * (Luca): <i>«ogni volta che l'utente crea un nuovo evento o un nuovo piano, gli deve venire chiesto se
+ * vuole collegarli tra di loro o no»</i> - per ogni tipo di data, non solo gara e test.
  *
  * <p>Due cose vanno tenute ferme insieme, e sono entrambe scelte che si perdono facilmente in un
- * riordino: che l'offerta arrivi <b>solo per una gara o un test</b>, e che sia <b>un'offerta e non un
- * dirottamento</b>.
+ * riordino: che sia <b>una domanda e non un dirottamento</b>, e che la domanda porti con sé la data, così
+ * il piano nuovo nasce già collegato.
  */
 class ARaceOnTheCalendarOffersAPlanTest {
 
@@ -40,11 +42,11 @@ class ARaceOnTheCalendarOffersAPlanTest {
 
     /**
      * Un intervento chirurgico è una data <em>da cui</em> ci si allontana, un rientro un punto da
-     * cui si riparte piano. Offrire dodici settimane di preparazione a chi ha appena segnato
-     * un'operazione è il tipo di domanda che fa chiudere l'applicazione.
+     * cui si riparte piano: un piano si collega a loro, ma non finisce lì. Solo una gara e un test sono
+     * la fine del piano che li prepara ({@code PlanBookService.create}).
      */
     @Test
-    @DisplayName("solo una gara e un test meritano una preparazione")
+    @DisplayName("solo una gara e un test sono la fine di un piano")
     void onlyARaceAndATestDeserveAPlan() {
         assertThat(EventKind.RACE.deservesAPlan()).isTrue();
         assertThat(EventKind.TEST.deservesAPlan()).isTrue();
@@ -89,73 +91,56 @@ class ARaceOnTheCalendarOffersAPlanTest {
     }
 
     @Test
-    @DisplayName("l'offerta porta con sé l'evento, così la data non si batte due volte")
-    void theOfferCarriesTheEvent() throws IOException {
+    @DisplayName("la domanda porta con sé la data, così il piano nasce gia' collegato")
+    void theQuestionCarriesTheEvent() throws IOException {
         String fragment = read(EVENTS);
-        int offer = fragment.indexOf("th:fragment=\"eventOffer\"");
-        assertThat(offer)
-                .as("l'offerta e' un frammento suo: sta nella carta delle gare, fuori dal foglio")
+        int sheet = fragment.indexOf("th:fragment=\"eventLinkSheet\"");
+        assertThat(sheet)
+                .as("la domanda e' un frammento suo: sta nella carta delle gare, fuori dal foglio della data")
                 .isGreaterThan(0);
         assertThat(read(PROGRAMME))
                 .as("e la pagina delle gare la include, perche' /events rimanda sempre li'")
-                .contains("~{fragments/athlete-events :: eventOffer}");
+                .contains("~{fragments/athlete-events :: eventLinkSheet}");
 
-        assertThat(fragment)
-                .as("compare solo quando c'è qualcosa da preparare")
-                .contains("th:if=\"${programmeOffer}\"");
-        assertThat(fragment)
-                .as("e il link porta l'id della gara alla pagina del programma")
-                .contains("@{/programma(evento=${programmeOffer})}");
+        String question = fragment.substring(sheet, fragment.indexOf("</th:block>", sheet));
+        assertThat(question)
+                .as("compare solo dopo una data salvata")
+                .contains("th:if=\"${linkEvent != null}\"")
+                .as("e manda la data e la risposta")
+                .contains("th:action=\"@{/piani/collega-evento}\"")
+                .contains("name=\"evento\" th:value=\"${linkEvent}\"")
+                .contains("value=\"nuovo\"").contains("value=\"no\"");
     }
 
     /**
-     * Una gara segnata e una gara preparata sono lo stesso giorno. Due righe scollegate sono il modo
-     * in cui diventano due giorni diversi, il giorno in cui una delle due si sposta.
+     * In questa pagina {@code .alert-success} è un avviso a comparsa: fisso in cima e sfumato dopo
+     * quattro secondi. È la forma giusta per «salvato» e quella sbagliata per una domanda con dentro
+     * le risposte. Era l'avviso dell'offerta di prima ({@code .alert-notice}); dal 03/10 è un foglio.
      */
     @Test
-    @DisplayName("e il foglio lo rimanda indietro, così il programma va verso quella gara")
-    void theFormSendsTheEventBack() throws IOException {
-        String page = read(EVENTS);
-
-        assertThat(page).contains("name=\"eventId\"");
-        assertThat(page)
-                .as("con una riga che dice per cosa si sta costruendo")
-                .contains("#{programme.setup.forEvent(${fromEvent.title()})}");
-    }
-
-    /**
-     * In questo foglio {@code .alert-success} è un avviso a comparsa: fisso in cima e sfumato dopo
-     * quattro secondi. È la forma giusta per «salvato» e quella sbagliata per un'offerta con dentro
-     * un bottone — il bottone sparirebbe mentre lo si sta guardando. Era già costato una volta, sul
-     * messaggio dopo la registrazione, ed è il motivo per cui {@code .alert-notice} esiste.
-     */
-    @Test
-    @DisplayName("l'offerta resta in pagina invece di sfumare via col suo bottone")
-    void theOfferDoesNotFadeAway() throws IOException {
+    @DisplayName("la domanda e' un foglio, non un avviso che sfuma")
+    void theQuestionDoesNotFadeAway() throws IOException {
         String fragment = read(EVENTS);
-        int offer = fragment.indexOf("${programmeOffer}");
-        String tag = fragment.substring(fragment.lastIndexOf('<', offer), offer);
+        int sheet = fragment.indexOf("th:fragment=\"eventLinkSheet\"");
+        String question = fragment.substring(sheet, fragment.indexOf("</th:block>", sheet));
 
-        assertThat(tag)
-                .as("un toast si porterebbe via anche il bottone")
-                .contains("alert-notice")
+        assertThat(question)
+                .contains("<dialog class=\"checkin-dialog\"")
+                .contains("data-sheet-autoopen")
                 .doesNotContain("alert-success");
-
-        int forEvent = read(EVENTS).indexOf("programme.setup.forEvent");
-        String line = read(EVENTS).substring(
-                read(EVENTS).lastIndexOf('<', forEvent), forEvent);
-        assertThat(line)
-                .as("e nemmeno la riga che dice per quale gara si sta costruendo")
-                .contains("alert-notice");
     }
 
     @Test
-    @DisplayName("le parole dell'offerta ci sono nei due bundle")
+    @DisplayName("le parole della domanda ci sono nei due bundle, una per tipo di data")
     void theWordsExist() {
         for (Locale locale : List.of(Locale.ENGLISH, Locale.ITALIAN)) {
             ResourceBundle bundle = ResourceBundle.getBundle("messages", locale);
-            for (String key : List.of("event.offerProgramme", "event.offerProgramme.yes",
-                    "programme.setup.forEvent")) {
+            for (EventKind kind : EventKind.values()) {
+                String key = "trainingPlan.eventLink.title." + kind.messageSuffix();
+                assertThat(bundle.getString(key)).as(key + " in " + locale).isNotBlank();
+            }
+            for (String key : List.of("trainingPlan.eventLink.saved", "trainingPlan.eventLink.new", "trainingPlan.eventLink.no",
+                    "trainingPlan.eventLink.submit")) {
                 assertThat(bundle.getString(key)).as(key + " in " + locale).isNotBlank();
             }
         }

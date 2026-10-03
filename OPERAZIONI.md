@@ -1539,6 +1539,18 @@ needs V125 in production first**, because a container older than V125 still maps
 it cannot be undone (the column only ever said whether a question that no longer exists had been answered). The athlete export reads
 the whole row and follows by itself. `users.preferred_theme` does not go yet: two releases, `docs/lavoro/DA-FARE.md` §24.
 
+**A plan stands on its own (2026-10-03, V128).** `macro_cycles.goal` becomes nullable (a plan without a race the
+generator counts), four columns arrive (`title`, `purposes` with a default `'RACE'` and a `CHECK` on six names,
+`discipline`, `sport_name`), the status `MERGED` joins the `CHECK`, and the partial index that allowed one open plan per
+athlete (`uq_macro_cycles_one_active`) is replaced by one that allows one open **race block** per athlete
+(`uq_macro_cycles_one_active_race`): several open plans, one of them at most with a race. A new table, `plan_events`
+(which dates a plan prepares), goes with the plan, the date and the account (`ON DELETE CASCADE` on all three), is in
+«ricomincia da capo» and in `scripts/export-athlete.sql`; at most 20 rows per plan and 6 open plans per athlete, by code.
+The migration links the existing race blocks to their race where it is still on the calendar (same day, race or test).
+All of it is metadata or a small table: seconds. The old container keeps working during the deploy (it never writes a
+null goal, and the new index is narrower than the old one). Nothing to do on Railway, and nothing new costs model
+calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits.
+
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every
 sleep read on Android failed silently — the page swallows a sleep failure on purpose, so that steps

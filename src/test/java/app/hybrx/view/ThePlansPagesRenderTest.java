@@ -1,0 +1,234 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.controller.PlanBookController;
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.PlanCard;
+import app.hybrx.dto.WeekdayChoice;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
+import app.hybrx.service.PlanBookService;
+
+/**
+ * «Piani di allenamento», «Nuovo piano» e il piano, resi davvero fino a {@code </main>}.
+ *
+ * <p>Pagine nuove del 03/10, con chiavi composte a runtime (gli scopi, il titolo della domanda per tipo
+ * di data), un {@code choice} nella testata degli aperti, un pager con le parole risolte in un
+ * {@code th:with} e un frammento con parametro dopo {@code </main>}: tutte cose che un'occhiata al
+ * sorgente vede uguali scritte bene e scritte male, e che sbagliate fermano Thymeleaf a meta' pagina con
+ * stato 200 (src/main/resources/templates/CLAUDE.md).
+ */
+class ThePlansPagesRenderTest {
+
+    private static final UUID MARATHON = UUID.randomUUID();
+    private static final UUID SWIM = UUID.randomUUID();
+    private static final UUID RACE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 3);
+
+    private static AthleteEventView race() {
+        return new AthleteEventView(RACE, TODAY.plusDays(44), EventKind.RACE, "Mezza di Firenze", null,
+                SportType.RUNNING, 44, null, null);
+    }
+
+    private static PlanCard marathon() {
+        return new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "28 set 2026",
+                "21 mar 2027", true, true, 1, 25, List.of(race()));
+    }
+
+    private static PlanCard swim() {
+        return new PlanCard(SWIM, "Allenamento generico · Nuoto", List.of("general", "improve_discipline"),
+                "swimming", null, "28 set 2026", "22 nov 2026", true, false, 1, 8, List.of());
+    }
+
+    @Test
+    @DisplayName("l'elenco: gli aperti con la loro settimana, i chiusi, il comando per crearne uno")
+    void theBookRenders() {
+        PlanCard closed = new PlanCard(UUID.randomUUID(), "10 km di Milano", List.of("race"), null, null,
+                "1 lug 2026", "14 set 2026", false, true, 11, 11, List.of());
+        String html = render("training/plans", model -> {
+            model.setVariable("openPlans", List.of(marathon(), swim()));
+            model.setVariable("closedPlans", List.of(closed));
+            model.setVariable("closedPage", 0);
+            model.setVariable("closedCount", 11);
+            model.setVariable("closedHasNext", true);
+            model.setVariable("mostOpen", PlanBookService.MOST_OPEN);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html)
+                .contains("href=\"/piani/nuovo\"")
+                .contains("Aperti · 2")
+                .contains("href=\"/piani/" + MARATHON + "\"")
+                .contains("Settimana 1 di 25")
+                .contains(">21 mar 2027<")
+                .contains("Allenamento generico · Nuoto")
+                .contains("10 km di Milano").contains(">chiuso<")
+                .as("il pager di casa, con le parole risolte")
+                .contains("11 piani chiusi").contains("href=\"/piani?pagina=1\"");
+    }
+
+    @Test
+    @DisplayName("il modulo «Nuovo piano»: gli scopi, la gara, la durata, e le domande del programma")
+    void theNewPlanFormRenders() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft(List.of("RACE"), null, null, null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, List.of(), null, null,
+                    null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("weekAlreadyPlanned", true);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of(race()));
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html)
+                .contains("action=\"/piani\"")
+                .contains("Rientro da un infortunio").contains("Migliorare in uno sport")
+                .contains("name=\"scopo\" value=\"RACE\" data-plan-purpose checked")
+                .contains("name=\"gara\" value=\"" + RACE + "\"")
+                .contains("name=\"giornoGara\"")
+                .contains("name=\"goal\" value=\"MARATHON\"")
+                .contains("name=\"daysPerWeek\" value=\"5\" checked")
+                .contains("name=\"paceMin\"").contains("name=\"paceSec\"")
+                .contains("Settimane, da 1 a 52")
+                .as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta")
+                .doesNotContain("id=\"conflitto\"");
+    }
+
+    @Test
+    @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
+    void theConflictAsks() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft(List.of("RACE"), null, null, null,
+                    "settimane", "8", null, null, "nuova", "Mezza di Firenze", "16/11/2026", "HALF_MARATHON",
+                    (short) 5, List.of(), null, null, null, null));
+            model.setVariable("conflict", marathon());
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        int dialog = html.indexOf("id=\"conflitto\"");
+        assertThat(dialog).isPositive();
+        assertThat(html.indexOf("</form>")).as("il foglio sta dentro al modulo: i bottoni lo rimandano intero")
+                .isGreaterThan(dialog);
+        assertThat(html)
+                .contains("«Maratona di Roma» ha già le sue settimane fino al 21 mar 2027")
+                .contains("name=\"conflitto\" value=\"unisci\"")
+                .contains("name=\"conflitto\" value=\"sostituisci\"")
+                .as("e il modulo com'era scritto")
+                .contains("value=\"Mezza di Firenze\"").contains("value=\"16/11/2026\"");
+    }
+
+    @Test
+    @DisplayName("il piano: gli scopi, le date, e il foglio «lo colleghi?» aperto dopo «Crea il piano»")
+    void thePlanRendersWithTheQuestion() {
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(race()), List.of(marathon())));
+            model.setVariable("linkOpen", true);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html)
+                .contains("Allenamento generico").contains("Migliorare in una disciplina").contains("Nuoto")
+                .as("senza una gara del generatore le settimane si chiedono una alla volta")
+                .contains("href=\"/planned\"")
+                .contains("Nessuna data collegata");
+        int sheet = html.indexOf("<dialog class=\"checkin-dialog\" id=\"collega\"");
+        assertThat(sheet).isPositive();
+        String inside = html.substring(sheet, html.indexOf("</dialog>", sheet));
+        assertThat(inside)
+                .contains("data-sheet-autoopen=\"1\"")
+                .contains("action=\"/piani/" + SWIM + "/collega\"")
+                .contains("name=\"eventi\" value=\"" + RACE + "\"")
+                .contains("name=\"piani\" value=\"" + MARATHON + "\"")
+                .contains("No, tienilo da solo");
+        assertThat(html).contains("action=\"/piani/" + SWIM + "/elimina\"")
+                .contains("Sì, eliminalo");
+    }
+
+    @Test
+    @DisplayName("un blocco chiuso con le sue date: nessun comando, e la X per scollegare non c'e'")
+    void aClosedPlanOnlyReads() {
+        PlanCard closed = new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "1 lug 2026",
+                "14 set 2026", false, true, 11, 11, List.of(race()));
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", closed);
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("linkOpen", false);
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("Questo piano è chiuso.")
+                .doesNotContain("/scollega").doesNotContain("/chiudi").doesNotContain("id=\"collega\"");
+    }
+
+    private static String render(String template, Consumer<WebContext> model) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver resolver = new SpringMessageResolver();
+        resolver.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(resolver);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication.buildApplication(servletContext)
+                .buildExchange(new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        model.accept(context);
+        return ((TemplateEngine) engine).process(template, Set.of("main"), context).strip();
+    }
+}

@@ -87,6 +87,10 @@ public final class TextLimits {
 
     /** Il nome di una scheda di palestra. */
     public static final int PLAN_NAME = 120;
+    /** Il nome di un piano di allenamento ({@code macro_cycles.title}, V128). */
+    public static final int TRAINING_PLAN_TITLE = 120;
+    /** Lo sport da migliorare, scritto dall'atleta ({@code macro_cycles.sport_name}, V128). */
+    public static final int TRAINING_PLAN_SPORT = 60;
     /** Il nome di un esercizio. */
     public static final int EXERCISE_NAME = 120;
     /** Le note di un esercizio nella scheda. */

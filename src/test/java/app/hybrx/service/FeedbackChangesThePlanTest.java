@@ -56,7 +56,7 @@ class FeedbackChangesThePlanTest {
     private MacroCycle open(RaceGoal goal) {
         MacroCycle cycle = new MacroCycle(ATHLETE, goal, TODAY, TODAY.plusWeeks(11).plusDays(6));
         cycle.startFrom((short) 5, null, new BigDecimal("40"), (short) 285);
-        when(repository.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(repository.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(cycle));
         when(clock.now(ATHLETE)).thenReturn(
                 new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
@@ -175,7 +175,7 @@ class FeedbackChangesThePlanTest {
     @Test
     @DisplayName("senza un blocco aperto il feedback non ha niente da correggere")
     void withoutACycleThereIsNothingToCorrect() {
-        when(repository.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(repository.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.empty());
 
         assertThat(service().applyFeedback(ATHLETE, 1, ProgrammeAdjustment.LESS_VOLUME, "x"))

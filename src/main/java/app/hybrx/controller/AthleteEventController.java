@@ -25,13 +25,10 @@ import app.hybrx.service.AthleteEventService;
  * <p>Nessuna pagina sua: il modulo è il foglio «Fissa una gara o un evento»
  * ({@code fragments/athlete-events :: eventSheet}), che sta su «Gare, eventi e obiettivi» sotto il
  * comando in cima e sullo storico delle gare. La risposta a "salvato" è la pagina da cui si è
- * partiti: «Gare, eventi e obiettivi», con la data nella carta delle gare - e, per una gara o un test
- * che deve ancora arrivare, l'offerta di un programma; lo storico, per una gara già corsa segnata da
- * lì (taglio 8, D2).
- *
- * <p>Lo stesso foglio manda anche a {@code POST /programma/apri} («Costruisci il programma»): i campi
- * del passo 1 si chiamano come qui, e {@link #discipline(String)} e {@code EventDuration} li legge
- * anche {@code ProgrammeController.open}.
+ * partiti: «Gare, eventi e obiettivi», con la data nella carta delle gare - e, per una data che deve
+ * ancora arrivare, il foglio «Vuoi collegarlo a un piano?» (dal 03/10: un evento si salva da solo, e
+ * il piano si collega dopo, o non si collega); lo storico, per una gara già corsa segnata da lì
+ * (taglio 8, D2). {@link #discipline(String)} lo legge anche il modulo «Nuovo piano».
  *
  * <p>La data arriva legata da Spring e non parsata a mano: viene da {@code <input type="date">}, che
  * manda sempre ISO. Una data storta - che si ottiene solo scrivendola a mano nella richiesta -
@@ -72,7 +69,7 @@ public class AthleteEventController {
      * stare a pagina tre; un rifiuto riapre il foglio sullo storico. Tornava sempre su «Gare, eventi e
      * obiettivi», dove una gara di un anno fa non c'è: <i>«se inserisco una gara passata… serve solo per
      * metterla a storico»</i>. Una data che sullo storico non si vedrebbe - futura, di oggi, un intervento -
-     * va su «Gare, eventi e obiettivi» come prima, con l'offerta.
+     * va su «Gare, eventi e obiettivi» come prima, con la domanda «Vuoi collegarlo a un piano?».
      */
     @PostMapping("/events")
     public String add(
@@ -116,41 +113,24 @@ public class AthleteEventController {
             return "redirect:/storico/gare";
         }
 
-        // Niente "eventSaved": nessuno lo leggeva piu'. Riapriva il riquadro dopo il salvataggio,
-        // e il riquadro adesso e' un foglio - riaprirlo vuoto direbbe che non e' successo niente,
-        // mentre la conferma e' la riga nuova nell'elenco (e l'offerta qui sotto, quando c'e').
         /*
-          "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare
-          un piano di allenamento apposta e portarlo a questa schermata."
+          «VUOI COLLEGARLO A UN PIANO?» (Luca, 03/10): «ogni volta che l'utente crea un nuovo evento o un nuovo piano,
+          gli deve venire chiesto se vuole collegarli tra di loro o no». Era un'offerta in una riga, «Vuoi un
+          programma per questa gara?», solo dopo una gara o un test; adesso e' il foglio di «Gare, eventi e obiettivi»
+          (fragments/athlete-events :: eventLinkSheet), dopo ogni data che deve ancora arrivare, di qualunque tipo:
+          un piano di rientro si collega a un rientro come un piano verso una gara alla sua gara.
 
-          SOLO GARA E TEST. Un intervento chirurgico e un rientro sono date davanti a cui non si
-          costruisce niente - la prima e' una data da cui ci si allontana, la seconda un punto da cui
-          si riparte piano - e offrire dodici settimane di preparazione a chi ha appena segnato
-          un'operazione e' il tipo di domanda che fa chiudere l'applicazione.
+          UNA DOMANDA E NON UN DIROTTAMENTO: si torna dove si era, e «No» e' una delle tre risposte. Chi ha appena
+          segnato una data puo' aver voluto solo segnarla.
 
-          UN'OFFERTA E NON UN DIROTTAMENTO. Si torna dove si era, con una riga che propone: chi ha
-          appena segnato la data di una gara puo' aver voluto solo segnarla. Portarlo di forza su un
-          modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli evitare il
-          calendario la prossima volta.
+          E SOLO SE DEVE ANCORA ARRIVARE, oggi compreso, nel giorno DELL'ATLETA: una data passata «serve solo per
+          metterla a storico», e chiedere di prepararla direbbe che l'applicazione non ha capito cosa e' appena
+          stato scritto. Il nome nel flash e' quello che la riga tiene: il flash sta nella sessione (giro 5).
         */
-        /*
-          E SOLO SE DEVE ANCORA ARRIVARE, da domani in poi. "Se inserisco una gara passata non deve
-          trattarla come una gara futura: serve solo per metterla a storico." E nemmeno una di oggi:
-          dodici settimane verso una gara che si corre stasera - o che si e' gia' corsa, come nella
-          verifica del 26/09 - sono la stessa offerta sbagliata (AthleteEventView.canBePrepared). Offrire dodici settimane di preparazione
-          per una gara corsa due giorni fa non e' un'offerta inutile, e' un'offerta che dice che
-          l'applicazione non ha capito cosa e' appena stato scritto - e chi la legge smette di
-          fidarsi anche delle volte in cui ha ragione.
-
-          Il confronto e' con il giorno DELL'ATLETA e non con quello del server: alle 23:30 di Roma,
-          per chi e' a New York, una gara di "domani" e' ancora oggi. E' la regola dell'orologio letto
-          una volta sola per richiesta.
-        */
-        if (what != null && what.deservesAPlan() && eventOn != null
-                && eventOn.isAfter(athlete.now().today())) {
-            redirect.addFlashAttribute("programmeOffer", saved.get());
-            // As the row keeps it, not as it came: the flash sits in the session (scan, giro 5).
-            redirect.addFlashAttribute("programmeOfferTitle",
+        if (eventOn != null && !eventOn.isBefore(athlete.now().today())) {
+            redirect.addFlashAttribute("linkEvent", saved.get());
+            redirect.addFlashAttribute("linkEventKind", what.messageSuffix());
+            redirect.addFlashAttribute("linkEventTitle",
                     app.hybrx.dto.TextLimits.clip(title, app.hybrx.dto.TextLimits.EVENT_TITLE));
         }
         return "redirect:/programma#gare";
@@ -364,7 +344,7 @@ public class AthleteEventController {
      * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
      * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
      *
-     * <p>Lo usa anche {@code ProgrammeController.open}: un foglio, una lettura.
+     * <p>Lo usa anche {@code PlanBookController.save}: la disciplina si legge in un modo solo.
      */
     static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {

@@ -231,6 +231,24 @@ public class ProgrammeService {
         if (plan.isEmpty()) {
             return -1;
         }
+        int removed = dropSessionsOf(userId, planId);
+        repository.delete(plan.get());
+        agenda.agendaChanged(userId);
+        return removed;
+    }
+
+    /**
+     * Toglie dall'agenda le sedute che un piano aveva scritto, tranne quelle gia' fatte.
+     *
+     * <p>Le fatte restano e perdono solo il legame col piano: vedi {@link #deletePlan}. Serve anche a
+     * un piano fuso in un altro ({@code PlanBookService.merge}): le sue sedute erano la risposta di un
+     * piano che non c'e' piu', e quelle del piano che resta si riscrivono con «Metti in calendario».
+     * Chi chiama dice all'agenda che e' cambiata.
+     *
+     * @return quante sedute sono state tolte
+     */
+    @Transactional
+    public int dropSessionsOf(UUID userId, UUID planId) {
         int removed = 0;
         for (PlannedSession session : sessions.findByUserIdAndMacroCycleId(userId, planId)) {
             if (session.getStatus() == app.hybrx.model.PlannedStatus.DONE) {
@@ -240,8 +258,6 @@ public class ProgrammeService {
             sessions.delete(session);
             removed++;
         }
-        repository.delete(plan.get());
-        agenda.agendaChanged(userId);
         return removed;
     }
 

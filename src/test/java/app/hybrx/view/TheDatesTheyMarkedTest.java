@@ -699,15 +699,6 @@ class TheDatesTheyMarkedTest {
         assertThat(html).contains("21:48").doesNotContain("senza tempo");
     }
 
-    /** «Preparala» non si offre per una gara di oggi: da domani in poi si', le passate mai. */
-    @Test
-    @DisplayName("una gara si prepara da domani in poi, non oggi")
-    void aRaceOfTodayIsNotPrepared() {
-        assertThat(event(TODAY.plusDays(1), EventKind.RACE, "Domani").canBePrepared()).isTrue();
-        assertThat(event(TODAY, EventKind.RACE, "Stasera").canBePrepared()).isFalse();
-        assertThat(event(TODAY.minusDays(1), EventKind.RACE, "Ieri").canBePrepared()).isFalse();
-    }
-
     /**
      * <b>La fine di una data segnata si conta in un posto solo</b>: la vista la chiede al conto
      * dell'entita' ({@code AthleteEvent.endOf}), e non se ne scrive un secondo.
@@ -928,9 +919,10 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * <b>Si apre da solo quando l'aggiunta è stata rifiutata</b>, quando ci si arriva dalla home
-     * con {@code ?aggiungi} e quando ci si arriva da una gara con {@code ?evento} («Preparala») —
-     * cioè nei tre casi in cui l'atleta quel modulo l'ha già chiesto.
+     * <b>Si apre da solo quando l'aggiunta è stata rifiutata</b> e quando ci si arriva dalla home
+     * con {@code ?aggiungi} — cioè nei due casi in cui l'atleta quel modulo l'ha già chiesto. Il terzo,
+     * arrivando da una gara con {@code ?evento} («Preparala»), non c'è più dal 03/10: un evento si salva
+     * da solo, e il piano si crea da «Nuovo piano».
      *
      * <p>L'errore sta dentro al foglio, e un errore dentro a un foglio chiuso non lo legge nessuno.
      *
@@ -950,8 +942,8 @@ class TheDatesTheyMarkedTest {
                 .contains("eventError != null")
                 .as("e arrivando dalla home con ?aggiungi, dove il comando e' gia' stato premuto")
                 .contains("eventAdding != null")
-                .as("e arrivando da una gara con ?evento, dove «Preparala» e' gia' stato premuto")
-                .contains("fromEvent != null")
+                .as("e non piu' arrivando da una gara con ?evento: «Preparala» non c'e' piu'")
+                .doesNotContain("fromEvent")
                 .as("non dopo un salvataggio riuscito, dove la conferma e' la riga nuova")
                 .doesNotContain("eventSaved")
                 .as("e aperto gia' dal server, per chi non ha lo script")

@@ -43,6 +43,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("planned_sessions", List.of("attività programmate", "scheduled activities"));
         GOES.put("plan_proposals", List.of("settimane proposte", "proposed weeks"));
         GOES.put("macro_cycles", List.of("programmi", "programmes"));
+        // Le date che un piano prepara (V128): se ne vanno con i piani, e la parola e' la loro.
+        GOES.put("plan_events", List.of("programmi", "programmes"));
         GOES.put("telemetry_samples", List.of("dettaglio", "detail"));
         GOES.put("activity_sources", List.of("allenamenti", "workouts"));
         GOES.put("activities", List.of("allenamenti", "workouts"));

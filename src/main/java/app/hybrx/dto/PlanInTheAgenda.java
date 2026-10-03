@@ -39,9 +39,4 @@ public record PlanInTheAgenda(
         boolean active,
         long upcoming,
         long done) {
-
-    /** La chiave nel bundle per il nome della gara, come in {@link CycleView}. */
-    public String goalKey() {
-        return goal.messageSuffix();
-    }
 }

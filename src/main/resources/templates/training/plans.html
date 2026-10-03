@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  «Piani di allenamento»: tutti i piani creati, aperti in cima e chiusi sotto.
+
+  Chiesto cosi' (Luca, 03/10): «aggiungi nella voce I miei piani nel menu laterale una voce che si chiama piani di
+  allenamento che rimanda a tutti i piani di allenamento creati». Il mock e' «Hybrx, eventi e piani», 2a.
+
+  UN COMANDO SOLO, «Crea un piano di allenamento»: un piano sta in piedi da solo, senza una gara. Le righe sono le
+  righe di elenco della casa (src/main/resources/CLAUDE.md): il nome su una riga, sotto la settimana e la fine,
+  a destra lo stato. Toccando si apre il piano, che ha le sue date e i comandi.
+
+  I CHIUSI SI SFOGLIANO, dieci per pagina con il pager di casa: un elenco che cresce per sempre e' una pagina che un
+  giorno non si apre. Gli aperti sono al piu' sei (PlanBookService.MOST_OPEN), e stanno tutti.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trainingPlan.page.title}">Training plans</title>
+</head>
+<body>
+<main class="app-shell plans-page">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{trainingPlan.page.title}">Training plans</h1>
+        <p class="muted" th:text="#{trainingPlan.page.lead}">The plans you follow, and the ones you finished.</p>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
+        That plan is gone.
+    </div>
+
+    <a class="btn btn-primary programme-add" th:href="@{/piani/nuovo}" th:text="#{trainingPlan.new}">Create a training plan</a>
+    <p class="muted plans-cap" th:if="${openPlans.size() >= mostOpen}" th:text="#{trainingPlan.error.tooMany(${mostOpen})}">
+        You already have six open plans.
+    </p>
+
+    <section class="card plans-open" id="aperti">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.open.heading(${openPlans.size()})}">Open</h2>
+            </div>
+        </div>
+        <ul class="record-list" th:if="${!openPlans.isEmpty()}">
+            <th:block th:each="plan : ${openPlans}">
+                <th:block th:replace="~{training/plans :: planRow(${plan})}"></th:block>
+            </th:block>
+        </ul>
+        <p class="muted" th:if="${openPlans.isEmpty()}" th:text="#{trainingPlan.empty}">
+            No plans yet: create the first one above. A plan does not need a race.
+        </p>
+    </section>
+
+    <section class="card plans-closed" id="chiusi" th:if="${!closedPlans.isEmpty() or closedPage > 0}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.closed.heading}">Closed</h2>
+            </div>
+        </div>
+        <ul class="record-list">
+            <th:block th:each="plan : ${closedPlans}">
+                <th:block th:replace="~{training/plans :: planRow(${plan})}"></th:block>
+            </th:block>
+        </ul>
+        <!--/* Il pager di casa, con le parole risolte una riga sopra (src/main/resources/templates/CLAUDE.md). */-->
+        <th:block th:with="quanti=#{trainingPlan.closed.count(${closedCount})},
+                           indietro=#{pager.newer}, avanti=#{pager.older}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${closedPage > 0} ? @{/piani(pagina=${closedPage - 1})} : null,
+                    forward=${closedHasNext} ? @{/piani(pagina=${closedPage + 1})} : null,
+                    count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
+    </section>
+</main>
+
+<!--/*
+  La riga di un piano. Dopo </main>: un frammento con parametri dentro alla selezione che la pagina passa al
+  layout si renderebbe dove sta, con il parametro vuoto (src/main/resources/templates/CLAUDE.md, TheWholePageRendersTest).
+*/-->
+<li class="record-tile" th:fragment="planRow(plan)">
+    <!--/* A destra la fine del piano, aperto o no: e' il pezzo che conta, e a 360 punti nella riga piccola finiva nei
+         puntini («FINO AL 22…», verifica del 03/10). Un aperto non dice «in corso»: sta gia' sotto «Aperti». */-->
+    <a class="record-open" th:href="@{/piani/{id}(id=${plan.id()})}">
+        <span class="record-head">
+            <span class="record-what" th:text="${plan.title()}">Marathon</span>
+            <span class="record-sub">
+                <span th:if="${plan.open() and plan.week() > 0}"
+                      th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 5 of 12</span>
+                <span th:if="${plan.open() and plan.week() == 0}"
+                      th:text="#{trainingPlan.startsOn(${plan.startLabel()})}">Starts 6 Oct</span>
+                <span th:unless="${plan.open()}" th:text="#{trainingPlan.state.closed}">closed</span>
+            </span>
+        </span>
+        <span class="record-state" th:text="${plan.endLabel()}">22 Mar 2027</span>
+    </a>
+</li>
+</body>
+</html>

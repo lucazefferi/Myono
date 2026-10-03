@@ -4,13 +4,10 @@ import app.hybrx.dto.TextLimits;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,14 +16,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.hybrx.model.EventKind;
 import app.hybrx.model.ProgrammeAdjustment;
-import app.hybrx.model.RaceGoal;
-import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.MacroCycleService;
-import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
 /**
@@ -54,33 +47,22 @@ public class ProgrammeController {
     private final MacroCycleService cycles;
     private final CurrentAthlete athlete;
     private final CurrentUserProvider currentUser;
-    private final PlannedSessionService planned;
     private final AthleteEventService events;
     private final app.hybrx.service.AthleteResultService results;
-    /** Per dare un nome alla gara quando l'atleta non gliene ha dato uno: vedi open(). */
-    private final org.springframework.context.MessageSource messages;
-    /** Il secchio di {@code POST /events}, lo stesso: vedi open(). */
-    private final app.hybrx.util.RateLimiter rateLimiter;
-    private final long eventsPerHour;
+    /** I piani aperti, per il foglio «Vuoi collegarlo a un piano?» dopo una data salvata. */
+    private final app.hybrx.service.PlanBookService planBook;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
-            CurrentAthlete athlete, CurrentUserProvider currentUser,
-            PlannedSessionService planned, AthleteEventService events,
+            CurrentAthlete athlete, CurrentUserProvider currentUser, AthleteEventService events,
             app.hybrx.service.AthleteResultService results,
-            org.springframework.context.MessageSource messages,
-            app.hybrx.util.RateLimiter rateLimiter,
-            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.events-per-hour:30}")
-                    long eventsPerHour) {
-        this.messages = messages;
-        this.rateLimiter = rateLimiter;
-        this.eventsPerHour = eventsPerHour;
+            app.hybrx.service.PlanBookService planBook) {
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
         this.currentUser = currentUser;
-        this.planned = planned;
         this.events = events;
         this.results = results;
+        this.planBook = planBook;
     }
 
     /**
@@ -92,7 +74,6 @@ public class ProgrammeController {
      */
     @GetMapping("/programma")
     public String page(@RequestParam(required = false) Integer settimana,
-            @RequestParam(required = false) java.util.UUID evento,
             @RequestParam(required = false) String aggiungi,
             @RequestParam(required = false) java.util.UUID risultato,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
@@ -103,17 +84,13 @@ public class ProgrammeController {
         var open = programme.view(user.id(), locale);
         model.addAttribute("cycle", open.orElse(null));
         /*
-          I PIANI, IN TUTTI E DUE I RAMI DELLA PAGINA.
-
-          "Piu' piani di allenamento generano piu' allenamenti che si sovrappongono agli altri."
-
-          Chi non ha un blocco aperto e' esattamente la persona che ha bisogno di vedere l'elenco: i
-          piani che gli riempiono il calendario sono tutti abbandonati, e quando la pagina era il
-          modulo e basta dei due programmi sovrapposti non si vedeva traccia. Messo prima del ramo,
-          non dentro: un addAttribute dimenticato in uno dei due e' una pagina che funziona a meta' e
-          nessun errore.
+          «VUOI COLLEGARLO A UN PIANO?», dopo una data salvata (POST /events la manda qui con linkEvent nel
+          flash). I piani aperti si leggono solo allora: senza la domanda nessuno li guarda, e la pagina
+          non paga una query per un foglio che non si apre.
         */
-        model.addAttribute("plans", programme.plans(user.id(), locale));
+        if (model.getAttribute("linkEvent") != null) {
+            model.addAttribute("linkPlans", planBook.openPlans(user.id(), locale));
+        }
         /*
           LE GARE SEGNATE, come recap in cima.
 
@@ -184,71 +161,6 @@ public class ProgrammeController {
                 .collect(java.util.stream.Collectors.toSet()));
 
         if (open.isEmpty()) {
-            /*
-              QUANTI PASSI HA IL FOGLIO. «Fissa una gara o un evento» e' un foglio solo: il passo 1
-              segna la data, i passi 2 e 3 costruiscono il programma, e ci sono solo dove un programma
-              si puo' aprire - il generatore acceso e nessun blocco aperto, cioe' qui. Una parola sola
-              per il template: un foglio che lo decidesse da se' guardando generatorOn e cycle
-              scriverebbe la condizione una seconda volta, e lo storico delle gare, che non ha ne'
-              l'uno ne' l'altro, sbaglierebbe per primo.
-            */
-            boolean planSteps = programme.isAvailable();
-            model.addAttribute("planSteps", planSteps);
-            if (!planSteps) {
-                return "training/programme";
-            }
-            model.addAttribute("goals", RaceGoal.values());
-            /*
-              Quali dei cinque tipi aprono un programma, per app.js: con uno di questi il foglio ha
-              tre passi, con gli altri il solo «Fissa la data». La regola vive in
-              EventKind.deservesAPlan() e da li' esce: scritta una seconda volta nello script sarebbe
-              la meta' che il giorno in cui cambia resta indietro, e la meta' che resta indietro e'
-              sempre quella che nessuno guarda. Il server decide comunque per conto suo, in open().
-            */
-            model.addAttribute("planKinds", java.util.Arrays.stream(EventKind.values())
-                    .filter(EventKind::deservesAPlan)
-                    .map(Enum::name)
-                    .collect(java.util.stream.Collectors.joining(",")));
-            /*
-              "Se ho gia' una settimana programmata deve chiedermi se partire da quella o dalla fine
-              di quella settimana."
-
-              LA DOMANDA COMPARE SOLO SE C'E' QUALCOSA DA PERDERE. Chi apre la pagina con la
-              settimana vuota non ha niente da salvaguardare, e chiedergli da dove partire e' una
-              scelta fra una risposta giusta e una identica: un modulo che fa domande inutili si
-              impara a compilarlo senza leggerle, ed e' cosi' che poi si sbaglia quella che conta.
-            */
-            model.addAttribute("weekAlreadyPlanned",
-                    !planned.thisWeek(user.id()).isEmpty());
-            model.addAttribute("weekdays", app.hybrx.dto.WeekdayChoice.week(locale));
-            /*
-              Arrivato dal calendario: la data e il nome della gara sono gia' noti, e il foglio si
-              apre al passo 2 con dentro quelli invece che con un ripiego. Chiedere di nuovo una data
-              che l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la
-              gara segnata e la gara preparata diventano due giorni diversi.
-
-              SOLO UNA GARA O UN TEST, E NON ANCORA CORSA: AthleteEventView.canBePrepared, la regola
-              dell'offerta «Preparala». Un ?evento= di un rientro apriva il foglio su un passo senza
-              il tipo scelto e senza un comando per fissarlo; uno di una gara passata lo apriva su un
-              giorno che «Costruisci» rifiuta sempre, e il rifiuto tornava allo stesso ?evento=, cioe'
-              allo stesso foglio con lo stesso errore. L'offerta non genera nessuno dei due indirizzi,
-              quindi arrivano cosi' solo da un link vecchio o scritto a mano, e valgono come nessuno.
-
-              UNA VARIABILE E UN addAttribute SOLO, e non e' pulizia. La prima stesura ne faceva due:
-              la data della gara, e subito sotto il ripiego a dodici settimane - che la cancellava,
-              ogni volta, proprio nel caso che quelle righe esistono per servire. Nessun test se ne
-              e' accorto perche' guardavano il template, dove le due righe non si vedono. Con un
-              valore solo il ripiego non puo' piu' passare davanti a niente.
-            */
-            var race = events.view(user.id(), evento, athlete.now().today())
-                    .filter(app.hybrx.dto.AthleteEventView::canBePrepared);
-            race.ifPresent(found -> model.addAttribute("fromEvent", found));
-            // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
-            // solo a riempire il campo quando non c'è una gara da cui prenderla - la data resta sua,
-            // e con lei tutta la periodizzazione.
-            model.addAttribute("suggestedRace", race
-                    .map(found -> found.eventOn())
-                    .orElseGet(() -> athlete.now().today().plusWeeks(12).with(DayOfWeek.SUNDAY)));
             return "training/programme";
         }
 
@@ -280,248 +192,6 @@ public class ProgrammeController {
           ne rimanda indietro - come ovunque qui dentro.
         */
         return htmx != null ? "training/programme :: week" : "training/programme";
-    }
-
-    /**
-     * «Costruisci il programma»: segna la data e apre il blocco. La periodizzazione esce da qui e da
-     * due date.
-     *
-     * <p><b>Lo manda il foglio «Fissa una gara o un evento»</b>, lo stesso che con «Salva la data» e
-     * «Fissa la data» manda a {@code POST /events}: i campi del passo 1 hanno i nomi di quello, e si
-     * leggono con le stesse due funzioni ({@link AthleteEventController#discipline(String)},
-     * {@code EventDuration}). Il vecchio modulo del programma aveva
-     * nomi suoi - {@code raceOn}, {@code raceName} - e perdeva disciplina, ora, durata e nota. Nessun
-     * alias per i nomi vecchi: li mandava solo quel modulo, e il modulo non c'e' piu'.
-     *
-     * <p><b>Ogni errore torna nel foglio</b> ({@code eventError}, che lo riapre da solo), e quando si
-     * arrivava da una gara gia' segnata con {@code ?evento}, cosi' il foglio si riapre su quella gara
-     * invece che vuoto. {@code programmeError} resta a {@link #deletePlan}, che e' un errore della
-     * pagina.
-     *
-     * <p><b>Conta nel limite di {@code /events}</b>, nello stesso secchio: da qui si scrive la stessa
-     * riga. E arrivando da una gara gia' segnata ({@code eventId}) il giorno e il tipo sono quelli
-     * della sua riga, non quelli della richiesta.
-     */
-    @PostMapping("/programma/apri")
-    public String open(
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventOn,
-            @RequestParam(required = false) String kind,
-            @RequestParam(required = false) String title,
-            @RequestParam(required = false) String sport,
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) String expectedHours,
-            @RequestParam(required = false) String expectedMinutes,
-            @RequestParam(required = false) String note,
-            @RequestParam(required = false) String goal,
-            @RequestParam(required = false) Short daysPerWeek,
-            @RequestParam(required = false) String baselineKm,
-            @RequestParam(required = false) Integer paceMin,
-            @RequestParam(required = false) Integer paceSec,
-            @RequestParam(required = false) String start,
-            @RequestParam(required = false) java.util.UUID eventId,
-            @RequestParam(required = false) List<String> off,
-            RedirectAttributes redirect) {
-
-        /*
-          IL LIMITE DI /events, LO STESSO SECCHIO. Questo indirizzo legge tutti i campi di /events, e
-          con un rientro, un intervento o «altro» fa la stessa scrittura - una riga in athlete_events,
-          e la sua nota verso l'embedding - senza nessun limite: trentacinque invii di seguito con la
-          sessione di un atleta lasciavano trentacinque righe, e /events rispondeva ancora perche' il
-          suo secchio nessuno l'aveva toccato. E' la crescita senza tetto di S-097 da una seconda
-          porta. Contato prima di tutto, come la', e un secchio solo per le due porte: due secchi
-          sarebbero il doppio del limite. Conta anche il programma: apre un blocco e segna una data.
-        */
-        if (!rateLimiter.tryConsumeFor(currentUser.get().id(), "events", eventsPerHour,
-                java.time.Duration.ofHours(1))) {
-            redirect.addFlashAttribute("eventError", "event.error.tooFast");
-            return "redirect:/programma";
-        }
-
-        /*
-          UNA GARA GIA' SEGNATA DICE LEI IL GIORNO E IL TIPO. L'id che arriva dalla richiesta vale
-          solo se la gara e' dell'atleta - un id altrui e' come se non fosse arrivato niente, e la
-          gara si segna (audit di sicurezza di settembre 2026, B-1) - e solo se si puo' preparare,
-          con la regola di GET /programma?evento= (AthleteEventView.canBePrepared). Il blocco l'id
-          non lo tiene piu': nessuno lo leggeva (scan S-164).
-
-          Il giorno si rilegge dalla riga e non da eventOn: la sola lettura della data era solo nel
-          browser, e una richiesta con l'id della gara del 20/12 e il 14 febbraio apriva dodici
-          settimane verso il 14 febbraio senza segnare niente - la gara risultava gia' segnata. Cioe'
-          un programma verso una gara che per il resto dell'applicazione non esiste.
-
-          Letto qui, prima dei rifiuti, perche' un rifiuto riporta il foglio sulla stessa gara.
-        */
-        var race = events.view(currentUser.get().id(), eventId, athlete.now().today())
-                .filter(app.hybrx.dto.AthleteEventView::canBePrepared);
-        LocalDate day = race.map(app.hybrx.dto.AthleteEventView::eventOn).orElse(eventOn);
-
-        if (day == null) {
-            redirect.addFlashAttribute("eventError", "programme.error.incomplete");
-            return "redirect:/programma";
-        }
-
-        /*
-          CHE COS'E' QUESTA DATA, e quindi se c'e' un programma da aprire.
-
-          "L'utente deve anche potersi preparare per un rientro nella corsa, un intervento o
-          qualsiasi altra cosa." Le opzioni sono i cinque EventKind, ma solo gara e test aprono
-          dodici settimane: davanti alle altre tre non ci si allena - un intervento e' una data da
-          cui ci si allontana, un rientro un punto da cui si riparte piano - e la regola sta gia' in
-          EventKind.deservesAPlan(), con la sua ragione accanto.
-
-          IL SERVER DECIDE, non lo schermo. Con lo script un rientro ha il solo «Fissa la data», che
-          va a /events; senza script i comandi visibili sono due, «Fissa la data» (a /events) e
-          «Costruisci il programma» (qui), per ogni tipo, e una richiesta che porta i campi del
-          programma non deve poter aprire dodici settimane verso un'operazione al menisco.
-
-          ASSENTE VUOL DIRE GARA, e non "altro" come in EventKind.from. Il foglio il tipo lo manda
-          sempre - cinque pastiglie, una gia' scelta - quindi una richiesta senza il campo e' una
-          richiesta scritta a mano: e mandata a questo indirizzo, chiede un programma.
-        */
-        EventKind marked = race.map(app.hybrx.dto.AthleteEventView::kind)
-                .orElseGet(() -> kind == null || kind.isBlank() ? EventKind.RACE : EventKind.from(kind));
-        // Una disciplina non scelta, su un tipo che ne ha una, e' la corsa: e' quello che questo
-        // indirizzo ha sempre segnato, e i programmi che sa costruire sono di corsa.
-        SportType discipline = marked.hasDiscipline()
-                ? java.util.Optional.ofNullable(AthleteEventController.discipline(sport))
-                        .orElse(SportType.RUNNING)
-                : null;
-        // Le due caselle come scritte, con la loro forma: «1.0» nelle ore era una pagina 404, prima di
-        // arrivare qui (taglio 8, D11). Un rifiuto torna nel foglio, sulla gara da cui si e' partiti.
-        app.hybrx.dto.EventDuration duration = new app.hybrx.dto.EventDuration(expectedHours, expectedMinutes);
-        if (!duration.readable()) {
-            return refused("event.error.duration", race.isPresent(), eventId, redirect);
-        }
-        Short minutes = duration.inMinutes();
-
-        if (!marked.deservesAPlan()) {
-            /*
-              Si fissa la data e basta, ed e' tutto quello che serviva: il rientro compare nel mese,
-              nella striscia della settimana e in quello che il coach tiene presente, che sono
-              esattamente le cose che una data segnata deve fare. E' la strada di chi non ha lo
-              script e preme «Costruisci il programma»: con lo script un rientro passa da «Fissa la
-              data» e da /events.
-
-              Si torna al recap e non in cima: la data appena fissata e' una delle righe li' dentro,
-              ed e' l'unica conferma che serve.
-            */
-            UUID onlyMarked = events.markOnce(currentUser.get().id(), day, marked,
-                    nameFor(title, "event.kind." + marked.messageSuffix()), note, discipline,
-                    startsAt, minutes)
-                    .orElse(null);
-            if (onlyMarked == null) {
-                redirect.addFlashAttribute("eventError", "event.error.incomplete");
-                return "redirect:/programma";
-            }
-            redirect.addFlashAttribute("successKey", "programme.marked");
-            return "redirect:/programma#gare";
-        }
-
-        boolean alreadyMarked = race.isPresent();
-
-        var chosen = RaceGoal.fromId(goal);
-        if (chosen.isEmpty()) {
-            return refused("programme.error.incomplete", alreadyMarked, eventId, redirect);
-        }
-
-        /*
-          PRIMA IL PROGRAMMA, POI LA GARA. Era il contrario: la gara si segnava e il blocco si apriva
-          dopo, quindi una data gia' passata con «Costruisci il programma» lasciava una riga nel
-          calendario sotto l'errore «quel giorno di gara e' gia' passato» - una data segnata che
-          l'atleta credeva rifiutata. La regola della data passata la tiene solo
-          MacroCycleService.open, e il blocco non tiene l'id della gara (S-164): aprirlo prima non
-          scrive la regola una seconda volta e non perde niente.
-        */
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), day,
-                daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
-                "next".equals(start));
-
-        if (opened.isEmpty()) {
-            return refused("programme.error.notopened", alreadyMarked, eventId, redirect);
-        }
-
-        /*
-          IL PIANO SEGNA SEMPRE LA SUA GARA SUL CALENDARIO.
-
-          "Quando creo un programma di allenamenti per una gara si deve automaticamente creare la
-          gara fissata in quel giorno, perche' ora un piano per una gara non genera l'icona della
-          stella in calendario ne' il promemoria in homepage."
-
-          Prima la scriveva SOLO se l'atleta compilava il nome, e un piano aperto senza nome nasceva
-          verso una gara che per il resto dell'applicazione non esisteva: niente stella nel mese,
-          niente riga in home, niente nel prompt del coach. Il nome sul foglio e' obbligatorio; il
-          ripiego sul tipo di gara resta per una richiesta che non lo porta.
-
-          UNA VOLTA SOLA: markOnce riusa la riga che esiste gia' per quel giorno con quel nome,
-          invece di aggiungerne una seconda identica. Riaprire il piano per correggerlo segnava la
-          stessa gara due volte - riportato con la schermata cerchiata: due "HYROX Milano" al 13
-          dicembre. E con tutto quello che il foglio manda: nota, disciplina, ora e durata.
-
-          CHI ARRIVA DALLA RIGA DEL CALENDARIO porta gia' l'id: quella e' la gara, e non se ne segna
-          nessun'altra.
-
-          Se la scrittura non riesce, il blocco resta aperto lo stesso: il programma e' la cosa che
-          l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una ragione per
-          toglierglielo.
-        */
-        if (!alreadyMarked) {
-            events.markOnce(currentUser.get().id(), day, marked,
-                    nameFor(title, "programme.goal." + chosen.get().messageSuffix()), note,
-                    discipline, startsAt, minutes);
-        }
-
-        /*
-          I giorni occupati si applicano PRIMA che il programma venga guardato la prima volta. Erano
-          un modulo a parte, dopo: "i giorni in cui non puoi deve chiederlo qua, non dopo aver fatto
-          il programma". Sono il dato che decide dove cadono le sedute gia' della prima settimana, e
-          chiederli dopo vuol dire mostrare dodici settimane costruite su un'ipotesi e poi chiedere
-          se l'ipotesi era sbagliata.
-        */
-        programme.setUnavailable(currentUser.get().id(), daysOff(off));
-        redirect.addFlashAttribute("successKey", "programme.opened");
-        return "redirect:/programma";
-    }
-
-    /**
-     * Un invio del foglio rifiutato: la frase torna dentro al foglio, che si riapre da solo.
-     *
-     * <p>Arrivando da una gara gia' segnata si torna con {@code ?evento}, cosi' il foglio si riapre
-     * su quella gara, al passo 2 e con la data gia' scritta. Senza, si riapriva al passo 1 vuoto, e
-     * la gara da cui si era partiti non c'era piu'. I valori scritti nei campi non si riportano: e'
-     * un limite scritto (DA-FARE §23).
-     */
-    private static String refused(String why, boolean alreadyMarked, UUID eventId,
-            RedirectAttributes redirect) {
-        redirect.addFlashAttribute("eventError", why);
-        if (alreadyMarked) {
-            redirect.addAttribute("evento", eventId);
-        }
-        return "redirect:/programma";
-    }
-
-    /**
-     * Il nome che va sulla data segnata: quello scritto, o il tipo stesso.
-     *
-     * <p>Sul foglio il nome e' obbligatorio, e arrivando da una gara non si chiede perche' la gara
-     * c'e' gia'. Il ripiego resta per una richiesta che non lo porta - scritta a mano, o con il nome
-     * di soli spazi - perche' una data senza nome non si scrive affatto ({@code markOnce} la
-     * rifiuta), e il risultato sarebbe dodici settimane verso una gara che per il resto
-     * dell'applicazione non esiste: niente stella nel mese, niente riga in home, niente nel prompt
-     * del coach.
-     *
-     * <p>"Maratona" o "Rientro" non sono bei nomi e non devono esserlo: sono nomi che l'atleta
-     * corregge in un tocco dalla riga stessa, e valgono infinitamente piu' di una data non segnata.
-     * Non inventano niente - il tipo lo ha scelto lui.
-     */
-    private String nameFor(String written, String fallbackKey) {
-        if (written != null && !written.isBlank()) {
-            // Tagliato dove lo taglia il foglio: diventa il nome di una data segnata.
-            return TextLimits.clip(written, TextLimits.EVENT_TITLE);
-        }
-        return messages.getMessage(fallbackKey, null, fallbackKey,
-                org.springframework.context.i18n.LocaleContextHolder.getLocale());
     }
 
     /**
@@ -571,34 +241,6 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
-    /**
-     * Elimina un piano, e con lui gli allenamenti che aveva scritto.
-     *
-     * <p><i>"Devo poter eliminare un piano di allenamento e conseguentemente tutti gli allenamenti
-     * programmati in quel piano devono sparire ovunque."</i>
-     *
-     * <p>NON E' "CHIUDI" CON PIU' FORZA, e le due cose restano tutte e due. Chiudere vuol dire che la
-     * preparazione e' finita: le sedute che l'atleta ha davanti restano, perche' sono la sua
-     * settimana. Eliminare vuol dire che quel piano non doveva esserci - un secondo programma aperto
-     * per sbaglio sopra al primo - e allora anche quello che ha scritto in agenda non doveva
-     * esserci.
-     *
-     * <p>Il piano arriva come parametro e non dalla sessione: si elimina anche un piano abbandonato,
-     * e di abbandonati ce n'e' quanti se ne vuole. L'atleta e' comunque dentro la query che lo
-     * cerca - {@code findByIdAndUserId} - quindi un id altrui non trova niente da cancellare.
-     */
-    @PostMapping("/programma/elimina")
-    public String deletePlan(@RequestParam(required = false) java.util.UUID piano,
-            RedirectAttributes redirect) {
-        int removed = programme.deletePlan(currentUser.get().id(), piano);
-        if (removed < 0) {
-            redirect.addFlashAttribute("programmeError", "programme.plans.gone");
-        } else {
-            redirect.addFlashAttribute("successKey", "programme.plans.deleted");
-        }
-        return "redirect:/programma";
-    }
-
     /** Chiude il blocco. Abbandonato e non cancellato: resta uno storico, non una gara corsa. */
     @PostMapping("/programma/chiudi")
     public String close(RedirectAttributes redirect) {
@@ -607,8 +249,8 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
-    /** I giorni spuntati, quelli che si riconoscono. */
-    private static Set<DayOfWeek> daysOff(List<String> off) {
+    /** I giorni spuntati, quelli che si riconoscono. Li legge anche «Nuovo piano» ({@code PlanBookController}). */
+    static Set<DayOfWeek> daysOff(List<String> off) {
         return off == null ? Set.of()
                 : off.stream().map(ProgrammeController::weekday).filter(day -> day != null)
                         .collect(Collectors.toUnmodifiableSet());

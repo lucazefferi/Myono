@@ -20,12 +20,17 @@ import org.junit.jupiter.api.Test;
  * <i>"se uno schiaccia elimina mostra alert «eliminando questo piano di allenamento eliminerai tutti
  * gli allenamenti correlati, sei sicuro?» e bottoni «no, tienilo» e «sì, eliminalo»"</i>.
  *
- * <p>Tre cose si possono perdere senza che niente diventi rosso, e sono queste tre.
+ * <p>Tre cose si possono perdere senza che niente diventi rosso, e sono queste tre. Dal 03/10 il comando sta
+ * sulla pagina del piano ({@code /piani/{id}}), e l'elenco è «Piani di allenamento»: fino ad allora era una
+ * X in una carta di «Gare, eventi e obiettivi».
  */
 class DeleteAPlanAsksFirstTest {
 
     private static final Path PAGE =
-            Path.of("src/main/resources/templates/training/programme.html");
+            Path.of("src/main/resources/templates/training/plan.html");
+    private static final Path BOOK =
+            Path.of("src/main/resources/templates/training/plans.html");
+    private static final String DELETE = "th:action=\"@{'/piani/' + ${plan.id()} + '/elimina'}\"";
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
@@ -38,45 +43,32 @@ class DeleteAPlanAsksFirstTest {
     }
 
     @Test
-    @DisplayName("ogni piano dell'elenco porta il suo comando, e il comando porta il suo piano")
+    @DisplayName("il comando porta il suo piano nell'indirizzo")
     void everyPlanCarriesItsOwnDeleteCommand() throws IOException {
         String page = read(PAGE);
 
-        assertThat(page).contains("th:each=\"plan : ${plans}\"");
-        assertThat(page).contains("th:action=\"@{/programma/elimina}\"");
         assertThat(page)
-                .as("l'id del piano viaggia nascosto: senza, il comando cancellerebbe «un piano»"
+                .as("l'id del piano e' nell'indirizzo: senza, il comando cancellerebbe «un piano»"
                         + " e il server dovrebbe indovinare quale")
-                .contains("name=\"piano\" th:value=\"${plan.id()}\"");
+                .contains(DELETE);
     }
 
     /**
-     * <b>L'elenco sta fuori dal ramo del programma</b>, ed è la cosa meno ovvia di tutte.
-     *
-     * <p>Chi si ritrova il calendario pieno di piani sovrapposti è, quasi sempre, senza un blocco
-     * aperto: i suoi piani sono tutti abbandonati. Un elenco scritto dentro il ramo del programma
-     * sarebbe invisibile esattamente alla persona per cui esiste.
-     *
-     * <p>Dal 25/09 il secondo ramo - il modulo per chi non ha un blocco - non c'è più: il modulo è il
-     * foglio «Fissa una gara o un evento», sotto il comando in cima. Resta la metà che conta:
-     * l'elenco viene prima del {@code th:if} che apre il programma.
+     * <b>L'elenco mostra tutti i piani</b>, aperti e chiusi, con o senza un blocco aperto: chi si
+     * ritrova il calendario pieno di piani sovrapposti è, quasi sempre, senza un blocco aperto, e un
+     * elenco legato al blocco sarebbe invisibile esattamente alla persona per cui esiste.
      */
     @Test
-    @DisplayName("l'elenco dei piani si vede anche senza un blocco aperto")
+    @DisplayName("l'elenco dei piani mostra gli aperti e i chiusi, e «Gare, eventi e obiettivi» ci porta")
     void theListIsOutsideBothBranches() throws IOException {
-        String page = read(PAGE);
+        String book = read(BOOK);
 
-        int list = page.indexOf("id=\"piani\"");
-        int programme = page.indexOf("${generatorOn and cycle != null");
-
-        assertThat(list).as("l'elenco c'e'").isNotNegative();
-        assertThat(programme).isNotNegative();
-        assertThat(list).as("prima del programma").isLessThan(programme);
-        assertThat(page)
-                .as("e il modulo in pagina non c'e' piu': e' il foglio sotto il comando")
-                .doesNotContain("${generatorOn and cycle == null}")
+        assertThat(book).contains("${openPlans}").contains("${closedPlans}")
+                .doesNotContain("generatorOn").doesNotContain("cycle");
+        assertThat(read(Path.of("src/main/resources/templates/training/programme.html")))
+                .contains("th:href=\"@{/piani}\"")
                 .doesNotContain("/programma/apri")
-                .contains("~{fragments/athlete-events :: eventSheet}");
+                .doesNotContain("/programma/elimina");
     }
 
     /**
@@ -88,7 +80,7 @@ class DeleteAPlanAsksFirstTest {
     @DisplayName("il bottone chiede prima, e chiede con le parole dell'azione")
     void thePressAsksBeforeItDeletes() throws IOException {
         String page = read(PAGE);
-        int button = page.indexOf("th:action=\"@{/programma/elimina}\"");
+        int button = page.indexOf(DELETE);
         String command = page.substring(button, page.indexOf("</form>", button));
 
         assertThat(command)
@@ -172,19 +164,14 @@ class DeleteAPlanAsksFirstTest {
     void theCountsAgreeWithTheirNumber() {
         ResourceBundle italian = ResourceBundle.getBundle("messages", Locale.ITALIAN);
 
-        assertThat(format(italian, "programme.plans.upcoming", 0))
-                .as("corto come gli altri: la colonna di destra della riga ha una larghezza sola, e"
-                        + " «nessun allenamento» a 360 punti lasciava al nome del piano cinque lettere")
-                .isEqualTo("0 allenamenti");
-        assertThat(format(italian, "programme.plans.upcoming", 1)).isEqualTo("1 allenamento");
-        assertThat(format(italian, "programme.plans.upcoming", 42)).isEqualTo("42 allenamenti");
         ResourceBundle english = ResourceBundle.getBundle("messages", Locale.ENGLISH);
-        assertThat(new java.text.MessageFormat(english.getString("programme.plans.upcoming"),
-                Locale.ENGLISH).format(new Object[] {1})).isEqualTo("1 session");
-        assertThat(new java.text.MessageFormat(english.getString("programme.plans.upcoming"),
-                Locale.ENGLISH).format(new Object[] {42})).isEqualTo("42 sessions");
-        assertThat(format(italian, "programme.plans.done", 1)).contains("1 già fatto");
-        assertThat(format(italian, "programme.plans.done", 3)).contains("3 già fatti");
+        // «Piani di allenamento» (03/10): la testata degli aperti e il conto dei chiusi.
+        assertThat(format(italian, "trainingPlan.open.heading", 1)).isEqualTo("Aperto · 1");
+        assertThat(format(italian, "trainingPlan.open.heading", 3)).isEqualTo("Aperti · 3");
+        assertThat(format(italian, "trainingPlan.closed.count", 1)).isEqualTo("1 piano chiuso");
+        assertThat(format(italian, "trainingPlan.closed.count", 12)).isEqualTo("12 piani chiusi");
+        assertThat(new java.text.MessageFormat(english.getString("trainingPlan.closed.count"),
+                Locale.ENGLISH).format(new Object[] {1})).isEqualTo("1 closed plan");
         // La riga dei piani sull'agenda (dal 26/09 una riga d'elenco, e la chiave corta).
         assertThat(format(italian, "planned.plans.count", 2)).isEqualTo("2 piani si sommano");
         assertThat(format(italian, "planned.plans.count", 3)).isEqualTo("3 piani si sommano");

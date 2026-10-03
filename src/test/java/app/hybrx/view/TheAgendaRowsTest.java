@@ -216,9 +216,9 @@ class TheAgendaRowsTest {
     @DisplayName("i piani si sommano: la riga c'è da due in su, e porta all'elenco dei piani")
     void thePlansRowFromTwoUp() {
         assertThat(AgendaPages.planned(model -> model.put("plansInAgenda", 1L)))
-                .doesNotContain("href=\"/programma#piani\"");
+                .doesNotContain("href=\"/piani\"");
         String page = AgendaPages.planned(model -> model.put("plansInAgenda", 2L));
-        String row = AgendaPages.whole(page, page.lastIndexOf("<li", page.indexOf("href=\"/programma#piani\"")));
+        String row = AgendaPages.whole(page, page.lastIndexOf("<li", page.indexOf("href=\"/piani\"")));
         assertThat(row).contains("Gestisci i piani").contains("2 piani si sommano");
     }
 

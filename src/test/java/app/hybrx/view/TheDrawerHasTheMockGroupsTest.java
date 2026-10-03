@@ -67,7 +67,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.keySet()).containsExactly("singole-0", "I miei piani", "Programmazione", "Azioni rapide",
                 "Biometria e nutrizione", "Analisi e prestazioni", "Hybrx AI", "singole-6");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        assertThat(groups.get("I miei piani")).containsExactly("/programma", "/goals", "/plans#schede");
+        assertThat(groups.get("I miei piani")).as("Luca, 03/10: «Piani di allenamento» e' la prima voce")
+                .containsExactly("/piani", "/programma", "/goals", "/plans#schede");
         assertThat(groups.get("Programmazione")).as("Luca, 30/09 sera: il calendario, gli orari, la settimana")
                 .containsExactly("/planned", "/orari", "/programmazione");
         assertThat(groups.get("Azioni rapide")).containsExactly("/plans#schede", "/plans#nuova", "/check-up");

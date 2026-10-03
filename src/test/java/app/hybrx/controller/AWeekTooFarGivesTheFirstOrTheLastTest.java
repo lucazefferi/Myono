@@ -17,7 +17,6 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
 import app.hybrx.service.MacroCycleService;
-import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
 import java.math.BigDecimal;
@@ -33,7 +32,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.context.MessageSource;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -82,9 +80,9 @@ class AWeekTooFarGivesTheFirstOrTheLastTest {
 
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, mock(MacroCycleService.class), athlete, currentUser,
-                mock(PlannedSessionService.class), mock(AthleteEventService.class),
-                mock(AthleteResultService.class), mock(MessageSource.class), new app.hybrx.util.RateLimiter(), 30)
-                .page(settimana, null, null, null, null, model);
+                mock(AthleteEventService.class), mock(AthleteResultService.class),
+                mock(app.hybrx.service.PlanBookService.class))
+                .page(settimana, null, null, null, model);
         return model;
     }
 

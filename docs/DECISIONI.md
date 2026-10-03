@@ -231,6 +231,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (23) — Le schede palestra stanno nella piega della palestra di oggi, non in una carta loro
 - 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 - 2026-10-02 (4) — Le letture della settimana: il cerchio della seduta fatta, la frase dalla causa vera, quello fuori calendario in più
+- 2026-10-03 (10) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 
 ### Nutrizione, peso, check-up e salute
 
@@ -26896,3 +26897,77 @@ correzione (`NutritionEntry.getDescriptionKey`), la scheda a cui appartengono le
 il carico alzato dal coach (`WorkoutExerciseLog.wasRaisedByCoach`), lo stato messo a mano (`UserAccount.setAccountStatus`):
 si tolgono quando la prova ha un'altra strada. `PlannedSession.getUpdatedAt`, `TrainingPlan.getUpdatedAt` e
 `SportType.selectable` (nominato dal javadoc di altri due metodi) non li ho guardati uno per uno: restano al giro dopo.
+
+## 2026-10-03 (10) — Un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+
+**Com'era.** Un piano di allenamento era un blocco verso una gara: nasceva solo dai passi 2 e 3 del foglio «Fissa una gara
+o un evento», solo verso maratona, mezza o Hyrox, uno solo aperto per atleta (`uq_macro_cycles_one_active`), e non aveva
+una pagina sua - Luca, il 03/10: *«dov'è ora la sezione per creare un piano di allenamento a lungo termine? Perché non la
+troviamo»*, e poi *«ho creato un nuovo evento, ma non ho il bottone per creare il piano»*.
+
+**Cosa ha chiesto**, dopo tre giri di mock: *«l'utente deve poter creare un evento senza per forza di conseguenza creare un
+piano di allenamento o collegarlo a un piano esistente. Allo stesso modo deve poter creare un piano di allenamento generico
+senza per forza collegarlo a un evento o a un altro piano. Ogni volta che crea un nuovo evento o un nuovo piano, gli deve
+venire chiesto se vuole collegarli tra di loro o no»*; gli scopi del piano a scelta multipla (gara, rientro da un
+infortunio, rientro a un'attività, allenamento generico, migliorare in una disciplina, migliorare in uno sport); la data
+della gara o la durata; e nel menu, sotto «I miei piani», la voce «Piani di allenamento». Il mock è «Hybrx, eventi e piani».
+
+**Cosa fa adesso.**
+
+- **«Piani di allenamento»** (`/piani`, prima voce di «I miei piani»): gli aperti, i chiusi a pagine di dieci, «Crea un
+  piano di allenamento». Ogni piano ha la sua pagina (`/piani/{id}`): gli scopi, la settimana, le date che prepara (una X
+  le scollega, la data resta in calendario), «Chiudi», «Elimina» (la regola di sempre: le sedute fatte restano).
+- **«Nuovo piano»** (`/piani/nuovo`): gli scopi (`PlanPurpose`, sei; il rientro a un'attività e quello in una disciplina
+  sono uno), la disciplina o lo sport da migliorare, e poi o la gara - una già segnata, o una nuova con nome e giorno, che
+  il piano segna sul calendario e collega - o la durata, per settimane (da 1 a 52, contate dalla settimana di oggi) o
+  fino a un giorno. Con «Gara» e una gara che il generatore sa contare (maratona, mezza, Hyrox) ci sono le domande del
+  programma di prima (i giorni, i giorni no, il passo, la settimana più alta) e il piano è il blocco di sempre.
+- **Dopo il piano, il foglio «Vuoi collegarlo a un evento o a un altro piano?»**, se c'è qualcosa da collegare: caselle,
+  più d'una o nessuna, e «No, tienilo da solo».
+- **Dopo una data salvata, il foglio «Vuoi collegare questa gara a un piano?»** (il tipo, mai il nome: «questo rientro»,
+  «questo intervento»), per ogni data che deve ancora arrivare, di qualunque tipo: un piano aperto, «Crea un piano nuovo» (il
+  modulo con la data già scelta) o «No». Sostituisce l'offerta in una riga «Vuoi un programma per questa gara?», che c'era
+  solo per gare e test. Il foglio della data è un passo solo, verso `/events`; `/programma/apri` e i passi 2 e 3 non ci
+  sono più.
+- **Collegare un piano a una data** scrive una riga in `plan_events` (V128). **Collegare due piani li fonde**: resta il
+  blocco verso una gara se uno dei due lo è, altrimenti quello da cui si parte; l'altro è `MERGED` (non abbandonato, non
+  finito: il coach non deve leggere una gara corsa o un piano lasciato), le sue date passano, le sue sedute non fatte
+  escono dall'agenda.
+
+**Le regole che il codice fa rispettare.**
+
+- **Più piani aperti, ma un solo blocco verso una gara** (`uq_macro_cycles_one_active_race`): è quello che scrive le sedute
+  in Java, e due che le scrivono tutti e due sono due risposte a «cosa faccio martedì». Un secondo blocco chiede
+  «Collegali in un piano solo» (la gara più lontana diventa il traguardo, l'altra una data del piano: `MacroCycle.retarget`)
+  o «Sostituisci il piano» (il vecchio si chiude, come prima). «Tenerli separati» fra due blocchi non c'è.
+- **Un piano senza gara del generatore non ha settimane scritte in Java.** Le sue settimane si chiedono una alla volta con
+  «Proponi la settimana», che dal 03/10 legge i piani aperti (`PlanProposalService.appendOpenPlans`,
+  `docs/prodotto/MODELLO.md`): è la stessa chiamata di prima, con il suo costo e i suoi tetti, e nessuna nuova.
+- **Tetti**: sei piani aperti (`PlanBookService.MOST_OPEN`; un piano senza gara la cui fine è passata si scrive finito
+  quando si conta), venti date per piano, un anno per un piano a durata, due per una gara. Le scritture di `/piani`
+  contano nel secchio di `/events` (S-097). Ogni id che arriva dalla pagina - un piano, una data - vale solo se è
+  dell'atleta, nella query.
+- **Le date del modulo sono di testo** (`ProfileController.readDate`): stanno in parti che lo script nasconde secondo gli
+  scopi, e un campo data scritto a metà fermerebbe l'invio senza una parola.
+
+**Non fatto, e perché** (in `docs/lavoro/DA-FARE.md`, «Piani di allenamento, fase 2»):
+
+- **Le regole di contenuto per i piani senza gara** - rientro da un infortunio, rientro a un'attività, migliorare in una
+  disciplina o in uno sport, allenamento generico - sono di Davide: finché non ci sono, quei piani si riempiono con la
+  settimana proposta, una alla volta.
+- **Cosa fa una tappa** (la mezza dentro la maratona: lo scarico prima, la ripresa dopo) è di Davide: oggi la tappa è una
+  data del piano, che la pagina e la settimana proposta vedono, e il blocco resta contato verso il traguardo.
+- **Due blocchi separati con le sedute smistate** aspettano le stesse regole: la proposta di smistamento nel mock è una
+  proposta.
+- **Il passo dell'onboarding** («Vuoi partire con un piano?») aspetta il ramo dell'onboarding, messo da parte da Luca.
+- Il nome `race_on` resta alla colonna, che adesso vuol dire «fine del piano»: rinominarla romperebbe il container
+  vecchio durante il deploy, per un nome.
+- **La carta «I tuoi piani» di «Gare, eventi e obiettivi» se n'è andata**, con la sua X (`POST /programma/elimina`): i
+  piani si chiudono e si eliminano dalla loro pagina, con la stessa regola (`ProgrammeService.deletePlan`). Al suo posto
+  c'è il collegamento a «Piani di allenamento». `PlanInTheAgenda` resta, perché la riga «N piani si sommano» di
+  `/planned` ne conta le sedute; i suoi campi che solo quella carta leggeva (il giorno, lo stato, le fatte) restano per
+  le prove di `DeletingAPlanClearsItsSessionsTest`, e vanno con la prossima potatura.
+- **Il ramo dell'onboarding messo da parte ha anch'esso una V128** (`V128__more_than_one_kind_of_athlete.sql`): quando
+  riparte, la sua migrazione va rinumerata dopo questa (`TwoMigrationsCannotShareANumberTest` lo ferma, e una build
+  non pulita lo nasconde: è successo qui, con i file del ramo rimasti in `target/`).
+

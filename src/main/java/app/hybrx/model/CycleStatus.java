@@ -10,12 +10,20 @@ package app.hybrx.model;
  */
 public enum CycleStatus {
 
-    /** Quello in corso. Ce n'è al massimo uno per atleta, e lo impone un indice. */
+    /** In corso. Più d'uno per atleta da V128, ma uno solo con la gara del generatore (un indice). */
     ACTIVE,
 
     /** La gara è passata: lo scrive l'apertura del piano dopo ({@code MacroCycleService.open}). */
     FINISHED,
 
     /** Lasciato a metà: infortunio, iscrizione saltata, cambio di idea. */
-    ABANDONED
+    ABANDONED,
+
+    /**
+     * Fuso in un altro piano, quando l'atleta ha risposto «collegali» fra due piani (V128).
+     *
+     * <p>Non è abbandonato - quello che preparava continua nell'altro - e non è finito: leggerlo come
+     * uno dei due direbbe al coach una preparazione lasciata a metà, o una gara corsa.
+     */
+    MERGED
 }

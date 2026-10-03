@@ -136,12 +136,16 @@ public class PlanProposalService {
     private final CoachTopicPolicy topicPolicy;
     private final SecondCheck secondCheck;
 
+    /** I piani aperti dell'atleta, che la settimana proposta deve servire: vedi {@link #appendOpenPlans}. */
+    private final PlanBookService planBook;
+
     public PlanProposalService(PlanProposalRepository proposals, PlannedSessionService planned,
             NextWorkoutService nextWorkout, CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
             AthleteClock clock, UserService users, TrainingHistoryService history,
             MemoryService memory, DashboardService dashboard, ObjectMapper json,
             OpenInjuries injuries, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck) {
+            SecondCheck secondCheck, PlanBookService planBook) {
+        this.planBook = planBook;
         this.topicPolicy = topicPolicy;
         this.secondCheck = secondCheck;
         this.injuries = injuries;
@@ -509,6 +513,52 @@ public class PlanProposalService {
                 window.from(), window.to(), window.days());
     }
 
+    /**
+     * I piani di allenamento aperti, e cosa preparano.
+     *
+     * <p><b>Perche' qui</b> (03/10): un piano senza una gara del generatore - rientrare, migliorare in una
+     * disciplina o in uno sport, allenarsi - non ha settimane scritte in Java, perche' le regole per
+     * costruirle sono di Davide e non ci sono ancora. Le sue settimane sono queste, chieste una alla volta:
+     * se la settimana proposta non sapesse che il piano esiste, «Proponi la settimana» dalla pagina del
+     * piano proporrebbe una settimana qualunque.
+     *
+     * <p>Lato atleta del prompt: il nome del piano e lo sport sono parole sue (tagliati alla loro misura
+     * da {@code PlanBookService}), e passano dal filtro dei farmaci come ogni altra parola sua. Gli scopi
+     * e i giorni sono valori chiusi o contati in Java: il modello non conta le settimane.
+     */
+    private void appendOpenPlans(StringBuilder text, UUID userId) {
+        List<app.hybrx.dto.PlanCard> plans = planBook.forTheWeek(userId);
+        if (plans.isEmpty()) {
+            return;
+        }
+        text.append("\nTHEIR OPEN TRAINING PLANS - shape this week to serve them. A plan marked RACE BLOCK "
+                + "already writes its own sessions into the calendar; never add a second copy of them:\n");
+        for (app.hybrx.dto.PlanCard plan : plans) {
+            text.append("- ").append(plan.title())
+                    .append(" (").append(String.join(", ", plan.purposeKeys())).append(')');
+            if (plan.raceBlock()) {
+                text.append(", RACE BLOCK");
+            }
+            if (plan.disciplineKey() != null) {
+                text.append(", discipline to improve: ").append(plan.disciplineKey());
+            }
+            if (plan.sportName() != null) {
+                text.append(", sport to improve: ").append(plan.sportName());
+            }
+            text.append(", week ").append(plan.week()).append(" of ").append(plan.weeks())
+                    .append(", ends ").append(plan.endLabel()).append('\n');
+            // Solo quelle davanti: una tappa gia' corsa non cambia questa settimana.
+            for (app.hybrx.dto.AthleteEventView date : plan.events()) {
+                if (date.isPast()) {
+                    continue;
+                }
+                text.append("    prepares: ").append(date.kind().name().toLowerCase(Locale.ROOT))
+                        .append(" \"").append(date.title()).append("\" on ").append(date.eventOn())
+                        .append(" (in ").append(date.daysAway()).append(" days)\n");
+            }
+        }
+    }
+
     /** Everything the coach needs to know about this athlete to shape a week for them. */
     private String contextFor(UUID userId, List<AthleteDiscipline> declared, LocalDate today,
             String news) {
@@ -591,6 +641,8 @@ public class PlanProposalService {
                     .collect(java.util.stream.Collectors.joining(", ")));
             text.append('\n');
         }
+
+        appendOpenPlans(text, userId);
 
         // The notes come before the training on purpose: rule 1 is that they beat everything, and a
         // rule stated after the numbers it overrides is a rule the model reads second.

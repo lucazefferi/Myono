@@ -12,16 +12,14 @@
   giorno DOPO la gara: "con la gara di 5 km in arrivo". Una data invece si sottrae, e i giorni che
   mancano si contano in Java come tutto il resto qui dentro.
 
-  UN FOGLIO SOLO DAL 25/09, ed e' la pagina C del mock (docs/lavoro/mock-mobile, 05b-05d). Su «Gare,
-  eventi e obiettivi» c'erano due porte per la stessa cosa: il «+» che apriva questo foglio verso
-  /events e, in fondo alla pagina, un modulo lungo verso /programma/apri con nomi dei campi suoi, che
-  perdeva disciplina, ora, durata e nota e segnava sempre la corsa. Adesso il passo 1 e' questo foglio,
-  e i passi 2 e 3 sono le domande del programma: ci sono solo dove il server le chiede (planSteps),
-  cioe' sulla pagina delle gare con il generatore acceso e nessun blocco aperto. Sullo storico il
-  foglio e' il solo passo 1.
+  UN FOGLIO SOLO DAL 25/09, ed e' la pagina C del mock (docs/lavoro/mock-mobile, 05b-05d). Fino al 03/10 aveva
+  anche i passi 2 e 3, le domande del programma verso una gara. Da quel giorno un evento si salva da solo
+  (Luca: «l'utente deve poter creare un evento senza per forza creare un piano»): il foglio e' il solo passo 1,
+  e dopo il salvataggio un secondo foglio chiede se collegarlo a un piano (eventLinkSheet). Le domande del
+  programma stanno nel modulo «Nuovo piano» (training/plan-new.html).
 
-  Tre frammenti senza parametri: athleteEvents (il «+» dello storico e il foglio), eventOffer
-  (l'offerta del programma, che sta nella carta delle gare) ed eventSheet (il foglio).
+  Tre frammenti senza parametri: athleteEvents (il «+» dello storico e il foglio), eventLinkSheet («Vuoi
+  collegarlo a un piano?», che mette la pagina delle gare) ed eventSheet (il foglio).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -55,78 +53,99 @@
 </th:block>
 
 <!--/*
-  ---------- l'offerta, dopo aver segnato una gara o un test ----------
+  ---------- «Vuoi collegarlo a un piano?», dopo una data nuova ----------
 
-  "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare un
-  piano di allenamento apposta e portarlo a questa schermata."
+  «Ogni volta che l'utente crea un nuovo evento o un nuovo piano, gli deve venire chiesto se vuole collegarli tra di loro
+  o no» (Luca, 03/10). Era un'offerta in una riga - «Vuoi un programma per questa gara?» - solo dopo una gara o un test;
+  adesso e' un foglio, dopo ogni data che deve ancora arrivare, di qualunque tipo: un piano di rientro si collega a un
+  rientro come un piano verso una gara si collega alla gara.
 
-  UN'OFFERTA E NON UN DIROTTAMENTO. Si resta dov'era, con una riga che propone e un link che
-  porta: chi ha appena segnato la data di una gara puo' aver voluto solo segnarla - «Salva la data»
-  esiste per questo. Spedirlo d'ufficio sui passi del programma che non ha chiesto e' il modo piu'
-  rapido di fargli evitare il calendario la prossima volta.
+  TRE RISPOSTE: uno dei piani aperti, un piano nuovo (il modulo «Nuovo piano» con questa data gia' scelta), o no. Radio e
+  non caselle: questa data va in un piano alla volta da qui; dal piano se ne collegano quante se ne vuole. La domanda
+  dice il tipo e mai il nome: «questa gara», «questo rientro».
 
-  SOLO DOPO GARA E TEST: davanti a un intervento o a un rientro non si costruisce una
-  preparazione, e la decisione sta in EventKind.deservesAPlan() invece che in questo file,
-  perche' la stessa domanda se la fara' la chat il giorno in cui offrira' la stessa cosa.
-
-  L'evento viaggia nel link, quindi il foglio si riapre gia' al passo 2 per quella gara, e il
-  server prende il giorno dalla sua riga: una gara segnata e una gara preparata sono lo stesso
-  giorno, e chiederne due volte la data e' il modo in cui diventano due giorni diversi.
-
-  FUORI DAL FOGLIO: l'offerta arriva DOPO il salvataggio, cioe' quando il foglio si e' appena chiuso.
-  Dentro non la leggerebbe nessuno. Un frammento suo perche' la mette la pagina delle gare nella
-  carta delle gare: POST /events rimanda li' ogni data che puo' avere un programma - dallo storico
-  torna sullo storico solo una gara gia' corsa, a cui un programma non si offre (taglio 8, D2).
+  LO APRE IL SERVER (linkEvent, dal flash di POST /events) e si apre una volta: ricaricando la pagina il flash non c'e'
+  piu'. Senza script e' un pannello nel flusso, e la X porta alla pagina.
 */-->
-<th:block th:fragment="eventOffer">
-    <!--/* alert-NOTICE e non alert-success: in questo foglio .alert-success e' un avviso a
-         comparsa, fisso in cima e sfumato dopo quattro secondi. E' la forma giusta per "salvato" e
-         quella sbagliata per un'offerta con dentro un bottone - il bottone sparirebbe mentre lo si
-         sta guardando. Costava gia' una volta, sul messaggio dopo la registrazione. */-->
-    <div class="alert alert-notice event-offer" th:if="${programmeOffer}">
-        <p th:text="#{event.offerProgramme(${programmeOfferTitle})}">
-            Do you want a programme for it?
-        </p>
-        <a class="btn btn-primary btn-small"
-           th:href="@{/programma(evento=${programmeOffer})}"
-           th:text="#{event.offerProgramme.yes}">Build one</a>
-    </div>
+<th:block th:fragment="eventLinkSheet">
+<dialog class="checkin-dialog" id="collega-evento" th:if="${linkEvent != null}"
+        th:with="titleKey=${'trainingPlan.eventLink.title.' + linkEventKind}"
+        th:attr="open='open', data-sheet-autoopen='1', aria-label=${#messages.msg(titleKey)}">
+    <form class="checkin-form" th:action="@{/piani/collega-evento}" method="post">
+        <input type="hidden" name="evento" th:value="${linkEvent}">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{trainingPlan.eventLink.saved(${linkEventTitle})}">Saved · Florence Half</p>
+                <h2 th:text="${#messages.msg(titleKey)}">Link this race to a training plan?</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{/programma} + '#gare'" th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body plan-link-body">
+            <fieldset class="plan-link-group" th:if="${linkPlans != null and !linkPlans.isEmpty()}">
+                <legend th:text="#{trainingPlan.eventLink.mine}">To a plan you already have</legend>
+                <label class="plan-link-choice" th:each="plan, it : ${linkPlans}">
+                    <input type="radio" name="scelta" th:value="${plan.id()}" th:checked="${it.first}">
+                    <span class="plan-link-text">
+                        <span class="plan-link-name" th:text="${plan.title()}">Rome Marathon</span>
+                        <span class="plan-link-sub" th:text="#{trainingPlan.until(${plan.endLabel()})}">until 22 Mar</span>
+                    </span>
+                </label>
+            </fieldset>
+            <fieldset class="plan-link-group">
+                <legend th:text="#{trainingPlan.eventLink.or}">Or</legend>
+                <label class="plan-link-choice">
+                    <input type="radio" name="scelta" value="nuovo"
+                           th:checked="${linkPlans == null or linkPlans.isEmpty()}">
+                    <span class="plan-link-text">
+                        <span class="plan-link-name" th:text="#{trainingPlan.eventLink.new}">Create a new plan</span>
+                        <span class="plan-link-sub" th:text="#{trainingPlan.eventLink.new.help}">Opens New plan with this date</span>
+                    </span>
+                </label>
+                <label class="plan-link-choice">
+                    <input type="radio" name="scelta" value="no">
+                    <span class="plan-link-text">
+                        <span class="plan-link-name" th:text="#{trainingPlan.eventLink.no}">No, just keep it on the calendar</span>
+                        <span class="plan-link-sub" th:text="#{trainingPlan.eventLink.no.help}">You can link it later</span>
+                    </span>
+                </label>
+            </fieldset>
+        </div>
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                    th:attr="data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{trainingPlan.eventLink.submit}">Continue</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
+        </div>
+    </form>
+</dialog>
 </th:block>
 
 <!--/*
-  ---------- il foglio: una data nuova, e il programma dove si puo' ----------
+  ---------- il foglio: una data nuova ----------
 
-  UN FOGLIO, TRE PASSI, DUE INDIRIZZI. Il passo 1 e' cosa e quando: il tipo, il giorno, il nome, e
-  nella piega «Altri dettagli» disciplina, ora, durata e nota. I passi 2 e 3 sono il programma: per
-  quale gara, quante volte a settimana, i giorni no, il passo al chilometro e la settimana piu' alta.
-  Il modulo manda a /events («Salva la data», «Fissa la data»), e «Costruisci il programma» lo manda a
-  /programma/apri con formaction. I nomi dei campi sono quelli di /events piu' quelli del programma,
-  e tutti e due gli indirizzi li leggono con le stesse funzioni (AFormSendsWhatItsHandlerReadsTest).
+  UN FOGLIO, UN PASSO, UN INDIRIZZO (dal 03/10). Cosa e quando: il tipo, il giorno, il nome, e nella piega «Altri
+  dettagli» disciplina, ora, durata e nota, verso /events. Fino al 03/10 c'erano i passi 2 e 3 del programma verso una
+  gara, con un secondo indirizzo: un evento adesso si salva da solo, e il piano nasce dal modulo «Nuovo piano».
+  Il passo resta un fieldset.event-step: lo script dei fogli a passi (app.js) e' lo stesso di «Nuova seduta», e con un
+  passo solo mostra «Fissa la data».
 
-  SENZA SCRIPT FUNZIONA. I passi sono tutti visibili uno sotto l'altro, la piega nasce aperta (la
-  chiude lo script) e i bottoni visibili sono «Fissa la data» e «Costruisci il programma». La piega
-  aperta non e' un vezzo: la durata ha un tetto, e un campo con un tetto dentro una piega chiusa
-  blocca l'invio senza dire niente (src/main/resources/templates/CLAUDE.md). Invio in un campo,
-  senza script, usa il primo submit nell'ordine del documento, cioe' «Salva la data» nascosto:
-  segna la data e non costruisce un programma, ed e' una scelta.
+  SENZA SCRIPT FUNZIONA: la piega nasce aperta (la chiude lo script), perche' la durata ha un tetto, e un campo con un
+  tetto dentro una piega chiusa blocca l'invio senza dire niente (src/main/resources/templates/CLAUDE.md).
 
-  SI APRE DA SOLO in tre casi, tutti decisi dal server: quando l'invio e' stato rifiutato (l'errore
-  sta dentro, e un errore dentro a un foglio chiuso non lo legge nessuno), quando si arriva con
-  ?aggiungi, dove il comando e' gia' stato premuto (dalla home, e sullo storico dal «+» senza script), e
-  quando si arriva da una gara con ?evento («Preparala»). NON dopo un salvataggio riuscito: li' la
-  conferma e' la riga nuova nell'elenco, e un modulo vuoto che si riapre direbbe che non e' successo
-  niente. L'attributo open lo scrive il server per chi non ha lo script - il foglio e' un pannello nel
-  flusso, sotto il comando (checkin.css) - e app.js lo riapre modale.
+  SI APRE DA SOLO in due casi, decisi dal server: quando l'invio e' stato rifiutato (l'errore sta dentro, e un errore
+  dentro a un foglio chiuso non lo legge nessuno), e quando si arriva con ?aggiungi, dove il comando e' gia' stato
+  premuto (dalla home, e sullo storico dal «+» senza script). NON dopo un salvataggio riuscito: li' la conferma e' la
+  riga nuova nell'elenco, e il foglio che si apre e' l'altro, «Vuoi collegarlo a un piano?» (eventLinkSheet).
+  L'attributo open lo scrive il server per chi non ha lo script - il foglio e' un pannello nel flusso, sotto il comando
+  (checkin.css) - e app.js lo riapre modale.
 
   SULLO STORICO LO DECIDE openSheet, come ogni altro foglio di quella pagina: un foglio aperto per volta,
   e app.js apre il primo che trova marcato (taglio 8, R12). Li' la X e' un collegamento alla pagina
   (eventSheetClose) e ?aggiungi se ne va dall'indirizzo quando lo script lo apre; e il modulo dice da
   dove parte (eventFrom), cosi' una gara gia' corsa salvata da li' resta sullo storico.
-
-  ARRIVANDO DA UNA GARA (fromEvent) restano solo Gara e Test, senza nome, senza piega e senza «Salva
-  la data» o «Fissa la data»: la data e' gia' segnata, e si parte dal passo 2. La data e' in sola
-  lettura perche' la gara segnata e' quella: il server rilegge giorno e tipo dalla sua riga
-  (ProgrammeController.open), e un giorno diverso nella richiesta non conta.
 
   QUI NON C'E' UN ELENCO, e non e' una dimenticanza: l'elenco lo fa la carta che sta sopra, con la
   riga (o la tessera) di ogni gara, e il modulo di correzione se lo porta lei.
@@ -134,19 +153,17 @@
 <th:block th:fragment="eventSheet">
 <dialog class="checkin-dialog" id="event-sheet"
         th:with="apre=${openSheet != null} ? ${openSheet == 'event-sheet'}
-                     : ${eventError != null or eventAdding != null or fromEvent != null}"
+                     : ${eventError != null or eventAdding != null}"
         th:attr="data-sheet-autoopen=${apre} ? '1' : null, open=${apre} ? 'open' : null,
                  data-sheet-autoopen-drop=${apre and eventSheetClose != null} ? 'aggiungi' : null,
                  aria-label=#{programme.setup.heading}">
     <div class="checkin-form">
         <header class="checkin-dialog-head">
             <div>
-                <!--/* L'occhiello «Passo 1 di 3», e il nome quando c'e': lo scrive app.js dalle due
-                     frasi che il server gli lascia qui, perche' il numero dipende dal tipo scelto. Con
-                     un passo solo resta nascosto e il titolo e' quello del foglio. */-->
+                <!--/* L'occhiello dei fogli a passi: con un passo solo resta nascosto, e il titolo e' quello del
+                     foglio. Lo script e' quello di «Nuova seduta», che di passi ne ha due. */-->
                 <p class="eyebrow" data-event-sheet-eyebrow hidden
-                   th:attr="data-step-label=#{event.steps.count('%N%', '%OF%')},
-                            data-event-name=${fromEvent != null ? fromEvent.title() : null}"></p>
+                   th:attr="data-step-label=#{event.steps.count('%N%', '%OF%')}"></p>
                 <h2 data-event-sheet-title th:text="#{programme.setup.heading}">Mark a race or an event</h2>
             </div>
             <!--/* Dove il foglio arriva aperto dall'indirizzo (lo storico), la X e' un collegamento alla
@@ -167,48 +184,29 @@
                 Something needs changing.
             </p>
 
-        <!--/* data-event-step-first: da dove parte lo script, e lo decide il server - il passo 2
-             arrivando da una gara gia' segnata. data-plan-kinds: quali tipi hanno i passi 2 e 3,
-             da EventKind.deservesAPlan() (ProgrammeController), e solo dove i passi ci sono.
-             data-send-once: il secondo tocco su «Fissa la data» prima che la pagina cambi non parte -
+        <!--/* data-send-once: il secondo tocco su «Fissa la data» prima che la pagina cambi non parte -
              POST /events non cerca doppioni, e due tocchi erano due gare uguali (taglio 8, critica al
              piano R8). Senza script il doppio tocco resta: DA-FARE §23. */-->
         <form id="event-sheet-form" th:action="@{/events}" method="post" data-send-once
               class="programme-setup event-sheet-form" data-event-form data-event-steps
-              th:with="idPrefix='event-', chosenSport=null"
-              th:attr="data-plan-kinds=${planKinds}, data-event-step-first=${fromEvent != null ? 2 : 1}">
+              th:with="idPrefix='event-', chosenSport=null">
 
-            <!--/*
-              Arrivato dalla riga del calendario. L'id viaggia nascosto, e il server rilegge da quella
-              riga il giorno e il tipo: la gara segnata e' quella, e non se ne segna un'altra.
-              Fuori dai passi, perche' lo legge solo il programma: i campi di un passo sono le
-              domande di quel passo.
-
-              E FUORI DAI PASSI ANCHE L'AVVISO: con lo script si parte dal passo 2, e dentro al passo
-              1 l'avviso «Programma per ...» non si vedeva mai.
-            */-->
             <!--/* Da quale pagina si parte, dove non e' «Gare, eventi e obiettivi»: lo storico. Un valore
                  noto e non un indirizzo - il server traduce (taglio 8, D2). */-->
             <input type="hidden" name="from" th:if="${eventFrom != null}" th:value="${eventFrom}">
-            <th:block th:if="${fromEvent}">
-                <input type="hidden" name="eventId" th:value="${fromEvent.id()}">
-                <p class="alert alert-notice"
-                   th:text="#{programme.setup.forEvent(${fromEvent.title()})}">Building for your race.</p>
-            </th:block>
 
             <fieldset class="event-step" data-event-step="1" th:attr="data-step-title=#{event.steps.what}">
                 <legend th:text="#{event.steps.what}">What and when</legend>
 
                 <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
                      i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
-                     decide se il foglio ha i passi del programma. Per questo e' la prima domanda.
+                     un intervento no. Per questo e' la prima domanda.
                      Pastiglie e non un menu: cinque voci si leggono senza aprire niente. */-->
                 <fieldset class="programme-kinds">
                     <legend th:text="#{event.field.kind}">What is it</legend>
-                    <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}"
-                           th:if="${fromEvent == null or k.deservesAPlan()}">
+                    <label class="programme-pill" th:each="k : ${T(app.hybrx.model.EventKind).values()}">
                         <input type="radio" name="kind" required data-event-kind th:value="${k.name()}"
-                               th:checked="${fromEvent != null ? k.name() == fromEvent.kind().name() : k.name() == 'RACE'}">
+                               th:checked="${k.name() == 'RACE'}">
                         <span th:text="#{'event.kind.' + ${k.messageSuffix()}}">Race</span>
                     </label>
                 </fieldset>
@@ -219,31 +217,23 @@
                   "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po'
                   di piu' altrimenti rischiamo che uno non la inserisca." Il bordo dell'accento dice
                   "questa parte conta": e' l'unico valore da cui esce tutto il resto, e sbagliarlo non
-                  da' errore, da' un programma sbagliato.
+                  da' errore, da' una data sbagliata.
 
                   Il calendario del telefono, non un campo da riempire: <input type="date"> apre il
                   selettore nativo e manda sempre una data ISO.
 
                   E IL NOME, obbligatorio: senza, la riga direbbe "GARA" e basta, e fra un mese non si
-                  saprebbe quale. Arrivando dal calendario il nome c'e' gia' e non si richiede: e'
-                  scritto nella riga sopra, e chiederlo di nuovo sarebbe il modo di ritrovarsi due
-                  nomi per la stessa domenica. Non di soli spazi (pattern): required li lascia partire,
+                  saprebbe quale. Non di soli spazi (pattern): required li lascia partire,
                   e il server li rifiutava con una frase sul giorno e sul nome (taglio 8, D1).
                 */-->
                 <fieldset class="programme-when">
                     <legend th:text="#{programme.setup.when}">The date you are marking</legend>
                     <label for="event-day" th:text="#{event.field.day}">The day</label>
-                    <input id="event-day" name="eventOn" type="date" required
-                           th:readonly="${fromEvent != null}"
-                           th:value="${fromEvent != null ? fromEvent.eventOn() : suggestedRace}">
-                    <p class="programme-help" th:if="${suggestedRace != null and fromEvent == null}"
-                       th:text="#{programme.setup.raceOn.help}">Twelve weeks from today, unless you move it.</p>
-                    <th:block th:unless="${fromEvent}">
-                        <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
-                        <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
-                               th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
-                               autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
-                    </th:block>
+                    <input id="event-day" name="eventOn" type="date" required>
+                    <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
+                    <input id="event-title" name="title" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}" required
+                           th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
+                           autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
                 </fieldset>
 
                 <!--/*
@@ -254,7 +244,7 @@
                   chiusa con dentro un campo rifiutato bloccherebbe l'invio senza dire niente. Con lo
                   script la validazione e' sua, e apre la piega che contiene il campo sbagliato.
                 */-->
-                <details class="card-fold event-more" open data-event-more th:unless="${fromEvent}">
+                <details class="card-fold event-more" open data-event-more>
                     <summary>
                         <span th:text="#{event.more}">More details</span>
                         <span class="session-detail-mark" aria-hidden="true"></span>
@@ -322,177 +312,18 @@
                     <textarea id="event-note" name="note" rows="2" th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_NOTE}"></textarea>
                 </details>
 
-                <!--/* Parla dei due comandi del passo 1: arrivando da una gara non ce n'e' nessuno. E
-                     nasce nascosta, come il riepilogo: parla di «Salva la data», che senza script non
-                     si vede - li' i comandi sono «Fissa la data» e «Costruisci il programma». La
-                     scopre app.js. */-->
-                <p class="programme-help" hidden data-event-kind-help th:if="${planSteps == true and fromEvent == null}" th:text="#{programme.setup.kind.help}">
-                    Save the date marks it without a programme.
-                </p>
             </fieldset>
-
-            <!--/*
-              ---------- i passi del programma, solo dove il server li chiede ----------
-
-              Il generatore acceso e nessun blocco aperto: planSteps lo scrive ProgrammeController.
-              Senza, questo foglio segna la data e basta - sullo storico, con un blocco gia' aperto, a
-              generatore spento - e le domande del programma sarebbero domande la cui risposta si
-              butta. I campi sono quelli del vecchio modulo della pagina, spostati senza cambiarli.
-            */-->
-            <th:block th:if="${planSteps}">
-                <fieldset class="event-step" data-event-step="2" th:attr="data-step-title=#{event.steps.plan}">
-                    <legend th:text="#{event.steps.plan}">The programme</legend>
-
-                    <fieldset class="programme-goals">
-                        <legend th:text="#{programme.setup.goal}">Which race</legend>
-                        <label class="programme-goal" th:each="goal, it : ${goals}">
-                            <input type="radio" name="goal" th:value="${goal.name()}"
-                                   th:checked="${it.first}">
-                            <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
-                                  th:text="${#messages.msg(key)}">Marathon</span>
-                        </label>
-                    </fieldset>
-
-                    <!--/*
-                      PASTIGLIE E NON UN CAMPO NUMERICO: su un telefono un campo numerico e' una
-                      tastiera che copre meta' schermo per scegliere fra pochi valori. DA DUE A SETTE -
-                      "io mi alleno 6 giorni settimanali, e chi prepara gare difficilmente sta sotto i
-                      5" - e il ripiego e' cinque.
-                    */-->
-                    <fieldset class="programme-days-choice">
-                        <legend th:text="#{programme.setup.days}">Days a week</legend>
-                        <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
-                            <input type="radio" name="daysPerWeek" th:value="${n}"
-                                   th:checked="${n == 5}">
-                            <span th:text="${n}">5</span>
-                        </label>
-                    </fieldset>
-
-                    <!--/* "I giorni in cui non puoi deve chiederlo qua, non dopo aver fatto il
-                         programma": decidono dove cadono le sedute gia' della prima settimana. */-->
-                    <fieldset class="programme-days-off">
-                        <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
-                        <label th:each="d : ${weekdays}" class="programme-pill">
-                            <!--/* data-day-name: il nome intero, per il riepilogo del passo 3. */-->
-                            <input type="checkbox" name="off" th:value="${d.id()}" th:attr="data-day-name=${d.name()}">
-                            <span th:text="${d.label()}">Mon</span>
-                        </label>
-                    </fieldset>
-
-                    <p class="programme-help" th:text="#{programme.setup.days.next}">Step 3: your pace and your biggest week.</p>
-                </fieldset>
-
-                <fieldset class="event-step" data-event-step="3" th:attr="data-step-title=#{event.steps.start}">
-                    <legend th:text="#{event.steps.start}">Where you start from</legend>
-
-                    <!--/*
-                      IL PASSO, IN DUE CAMPI. Un campo solo con "4:45" non si poteva compilare: il
-                      tastierino del telefono non ha i due punti, l'atleta ha scritto "430" per 4:30 e
-                      il lettore capiva 430 secondi. Due caselle e i due punti disegnati in mezzo.
-                      VUOTE, come i chilometri sotto: "non detto" vuol dire che il generatore usa il
-                      suo ripiego, e un valore gia' scritto verrebbe mandato anche da chi non l'ha mai
-                      guardato.
-                    */-->
-                    <label for="pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
-                    <div class="programme-pace">
-                        <input type="number" id="pace-min" name="paceMin" inputmode="numeric"
-                               min="2" max="12" step="1" placeholder="4"
-                               th:attr="aria-label=#{programme.setup.pace.min}">
-                        <span class="programme-pace-sep" aria-hidden="true">:</span>
-                        <input type="number" id="pace-sec" name="paceSec" inputmode="numeric"
-                               min="0" max="59" step="1" placeholder="45"
-                               th:attr="aria-label=#{programme.setup.pace.sec}">
-                    </div>
-                    <p class="programme-help" th:text="#{programme.setup.pace.help}">
-                        What you can run one flat kilometre in.
-                    </p>
-
-                    <!--/* "Se programmo per una gara e ho gia' una settimana programmata deve chiedermi
-                         se modificare e partire dalla settimana gia' programmata/in corso o se far
-                         partire l'allenamento dalla fine di quella settimana." COMPARE SOLO SE C'E'
-                         QUALCOSA DA PERDERE, e il ripiego e' "da questa". */-->
-                    <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
-                        <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
-                        <label class="programme-pill">
-                            <input type="radio" name="start" value="now" checked>
-                            <span th:text="#{programme.setup.start.now}">Rewrite it</span>
-                        </label>
-                        <label class="programme-pill">
-                            <input type="radio" name="start" value="next">
-                            <span th:text="#{programme.setup.start.next}">Start on Monday</span>
-                        </label>
-                    </fieldset>
-
-                    <label for="baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
-                    <input type="text" id="baseline" name="baselineKm" inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
-                           th:placeholder="#{programme.setup.baseline.hint}">
-                    <p class="programme-help" th:text="#{programme.setup.baseline.help}">
-                        So week one is not a jump.
-                    </p>
-
-                    <!--/*
-                      IL RIEPILOGO, sopra al bottone che costruisce: la gara, il giorno, quante volte, i
-                      giorni no. Lo compone lo script (app.js) dalle due frasi che il server gli lascia
-                      qui e dal nome intero dei giorni sulle caselle - come l'occhiello e il titolo del
-                      passo nella testata, gli altri due testi del foglio composti da lui: dipende da
-                      quello che si e' appena scelto ai passi 1 e 2, e un secondo giro di rete per
-                      scriverlo sarebbe un foglio che aspetta. NON DICE QUANTE SETTIMANE: le conta MacroCycleService.open, e ripeterle
-                      qui vorrebbe dire scrivere la stessa regola una seconda volta in JavaScript.
-                      Nascosto senza script, dove non c'e' niente che lo scriva.
-                    */-->
-                    <div class="programme-recap" data-programme-recap hidden
-                         th:attr="data-recap=#{programme.setup.recap('%DAY%', '%DAYS%')},
-                                  data-recap-off=#{programme.setup.recap.off('%OFF%')}">
-                        <span class="programme-recap-mark" aria-hidden="true">&#10003;</span>
-                        <div class="programme-recap-text">
-                            <p class="programme-recap-name" data-recap-name></p>
-                            <p class="programme-recap-line" data-recap-line></p>
-                        </div>
-                    </div>
-                </fieldset>
-            </th:block>
         </form>
         </div>
 
-        <!--/*
-          I comandi mandano il modulo PER ATTRIBUTO: la barra sta sotto al corpo che scorre, cioe'
-          fuori dal modulo. Quali si vedono lo decide app.js dal passo e dal tipo:
-
-            Gara o Test, passo 1   «Salva la data» (secondario) + «Avanti»
-            passo 2                «Indietro» + «Avanti»
-            passo 3                «Indietro» + «Costruisci il programma»
-            un passo solo          «Fissa la data»
-
-          Senza script si vedono «Fissa la data» e «Costruisci il programma». «Salva la data» e
-          «Fissa la data» sono lo stesso invio a /events con due parole: la prima sta accanto ad
-          «Avanti», e dice che la data si puo' segnare senza il programma - l'offerta arriva dopo.
-        */-->
+        <!--/* Il comando manda il modulo PER ATTRIBUTO: la barra sta sotto al corpo che scorre, cioe' fuori dal
+             modulo. */-->
         <div class="checkin-save-row event-sheet-foot">
-            <button class="btn btn-secondary" type="button" data-event-back hidden
-                    th:text="#{event.steps.back}">Back</button>
-            <th:block th:unless="${fromEvent}">
-                <button class="btn btn-secondary checkin-submit" type="submit" form="event-sheet-form"
-                        th:if="${planSteps}" data-event-mark-only data-sheet-save hidden
-                        th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{event.submit}">Save the date</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-                <button class="btn btn-primary checkin-submit" type="submit" form="event-sheet-form"
-                        data-event-mark data-sheet-save th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{programme.setup.submit.mark}">Mark the date</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-            </th:block>
-            <th:block th:if="${planSteps}">
-                <button class="btn btn-primary" type="button" data-event-next hidden
-                        th:text="#{event.steps.next}">Next</button>
-                <button class="btn btn-primary checkin-submit" type="submit" form="event-sheet-form"
-                        data-event-build data-sheet-save
-                        th:attr="formaction=@{/programma/apri}, data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{programme.setup.submit}">Build my programme</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-            </th:block>
+            <button class="btn btn-primary checkin-submit" type="submit" form="event-sheet-form"
+                    data-event-mark data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                <span data-sheet-save-label th:text="#{programme.setup.submit.mark}">Mark the date</span>
+                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+            </button>
         </div>
     </div>
 </dialog>

@@ -391,6 +391,16 @@ periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria.
   (`LapsForTheCoach`): al modello non si lascia una colonna di tempi da dividere. Al più trenta lap
   scritti, e quanti ne restano fuori.
 
+**La settimana proposta legge i piani aperti (03/10).** «Proponi la settimana» (`PlanProposalService`) riceve, dopo
+gli obiettivi, i piani di allenamento aperti: il nome, gli scopi (gara, rientro, allenamento generico, migliorare in una
+disciplina o in uno sport), la disciplina o lo sport da migliorare, la settimana di oggi su quante, la fine, e le date
+davanti che ogni piano prepara, con i giorni che mancano contati in Java (`appendOpenPlans`). Un piano che è il blocco
+del generatore è segnato `RACE BLOCK`, con la regola di non scriverne una seconda copia: quelle sedute le scrive Java.
+Serve perché un piano senza una gara del generatore - rientrare, migliorare, allenarsi - non ha settimane scritte in
+Java (le regole sono di Davide e non ci sono ancora): le sue settimane sono queste, una alla volta. Il nome del piano e
+lo sport sono parole dell'atleta e stanno dal suo lato del prompt, tagliati alla loro misura; nessuna chiamata nuova e
+nessun tetto nuovo: la proposta costa come prima, un'interazione dell'atleta.
+
 Ogni strumento legge con i servizi che servono le pagine, quindi il coach e la pagina dicono la stessa
 cosa, e ognuno ha un tetto. Resta fuori, di proposito: i campioni al secondo di un allenamento (la
 telemetria; i lap sì, dal 25/09), gli id dei fornitori, le conversazioni vecchie (diventano note ogni notte), e i carichi

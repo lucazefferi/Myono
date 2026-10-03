@@ -156,22 +156,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return end != null && moment != null && !end.isAfter(moment);
     }
 
-    /**
-     * Si puo' costruire un programma verso questa data: una gara o un test, da domani in poi.
-     *
-     * <p>Non oggi: dodici settimane di preparazione verso una gara che si corre stasera - o che si e'
-     * gia' corsa, come nella verifica del 26/09 - sono un'offerta che dice che l'applicazione non ha
-     * capito cosa e' stato scritto. Era «non ancora passata, oggi compreso».
-     *
-     * <p>E' la regola dell'offerta «Preparala» ({@code AthleteEventController.add}), scritta qui per le
-     * due porte che ricevono l'id di una gara gia' segnata: {@code GET /programma?evento=} e
-     * {@code POST /programma/apri}. Senza la data, un {@code ?evento=} di una gara corsa apriva il
-     * foglio su un giorno che «Costruisci» rifiutava sempre, e il rifiuto rimandava allo stesso foglio.
-     */
-    public boolean canBePrepared() {
-        return kind != null && kind.deservesAPlan() && daysAway > 0;
-    }
-
     /** Quanti giorni, sempre positivi: il verso lo dice la chiave scelta, non il numero. */
     public long days() {
         return Math.abs(daysAway);

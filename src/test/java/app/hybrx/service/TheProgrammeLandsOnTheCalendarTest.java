@@ -59,7 +59,7 @@ class TheProgrammeLandsOnTheCalendarTest {
         MacroCycle cycle = new MacroCycle(ATHLETE, RaceGoal.MARATHON, TODAY,
                 TODAY.plusWeeks(11).plusDays(6));
         cycle.startFrom((short) 5, null, new BigDecimal("40"), (short) 270);
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(cycle));
         when(clock.now(ATHLETE)).thenReturn(
                 new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
@@ -195,7 +195,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     @Test
     @DisplayName("senza un blocco aperto non scrive niente")
     void withoutACycleItWritesNothing() {
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
         assertThat(service().saveToCalendar(ATHLETE, Locale.ITALIAN)).isZero();
         verify(agenda, org.mockito.Mockito.never()).save(any());

@@ -376,9 +376,11 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
   target e km con la forma di `/goals`.
 
-**Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
-evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due
-indirizzi (il secondo per `formaction`).
+**Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/weekly.html`, due
+`fieldset.event-step`, `data-event-steps-all`); «Fissa una gara o un evento» (`fragments/athlete-events :: eventSheet`)
+lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo, e dal 03/10 e' un passo solo verso
+`/events` - le domande del programma stanno in «Nuovo piano» (`training/plan-new.html`), una pagina e non un foglio,
+perche' cambiano con gli scopi scelti.
 
 - **Senza script funziona**: i passi si vedono tutti, una piega con dentro campi limitati nasce
   aperta, e il foglio che il server manda aperto (`open`, con `data-sheet-autoopen`) e' un pannello
@@ -388,19 +390,19 @@ indirizzi (il secondo per `formaction`).
   volta, con `hybrxShowInvalid` (la frase sotto al campo, mai `reportValidity`), e `formNoValidate`
   sui bottoni che inviano lo mette lui: nel markup toglierebbe la validazione proprio a chi non ha lo
   script.
-- **Il server decide i passi**: quali ci sono (`planSteps`), da quale si parte
-  (`data-event-step-first`), quali tipi li hanno (`data-plan-kinds`, da `EventKind.deservesAPlan()`).
-  Nessun elenco di valori scritto nello script: nemmeno i giorni della settimana, il cui nome intero
-  viaggia sulla casella (`data-day-name`, da `WeekdayChoice`).
-- **Tre testi sono l'eccezione a «il contenuto lo scrive il server»**: l'occhiello («Passo 1 di 3 ·
-  nome»), il titolo del passo e il riepilogo del passo 3. Li compone lo script dal passo e da quello
-  che si e' appena scelto, con le frasi e i segnaposto che il server lascia sul markup (`%N%`, `%OF%`,
-  `%DAY%`, `%DAYS%`, `%OFF%`; non `__N__`: fra due trattini bassi Thymeleaf vede una sua espressione e
-  la valuta). `OneSheetMarksADateAndBuildsAProgrammeTest` tiene legate le due meta'. L'occhiello conta
-  dal passo da cui si parte: arrivando da una gara e' «Passo 1 di 2».
+- **Il server decide i passi**: quanti ce ne sono (`data-event-steps-all`) e su quale si riapre dopo un
+  rifiuto (`data-event-step-open`). Nessun elenco di valori scritto nello script: nemmeno i giorni della
+  settimana, il cui nome intero viaggia sulla casella (`data-day-name`, da `WeekdayChoice`).
+- **Due testi sono l'eccezione a «il contenuto lo scrive il server»**: l'occhiello («Passo 1 di 2») e il
+  titolo del passo. Li compone lo script dal passo, con le frasi e i segnaposto che il server lascia sul
+  markup (`%N%`, `%OF%`; non `__N__`: fra due trattini bassi Thymeleaf vede una sua espressione e la
+  valuta). `OneSheetMarksADateTest` tiene legate le due meta'.
 - **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
-  resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: «Costruisci il programma» a
+  resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: una parola lunga a
   360 punti non sta in mezza riga.
+- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) non mette vincoli
+  del browser nelle parti nascoste: le date sono di testo (`ProfileController.readDate`), i numeri di testo
+  con `inputmode` e un limite di `TextLimits`, e il server rifiuta con la frase.
 
 **Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
 `.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare

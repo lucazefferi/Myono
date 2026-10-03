@@ -386,11 +386,18 @@
       che scrive Hybrx sono nel gruppo sotto, «Programmazione» (Luca, 30/09 sera).
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/programma' or currentPath == '/goals' or currentPath == '/plans'} ? 'open' : null">
+             th:attr="open=${currentPath == '/programma' or currentPath == '/goals' or currentPath == '/plans'
+                             or (currentPath != null and #strings.startsWith(currentPath, '/piani'))} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('compass')}"></span>
             <span class="menu-label" th:text="#{menu.group.plans}">My plans</span>
         </summary>
+        <!--/* «Piani di allenamento», la prima voce (Luca, 03/10): «aggiungi nella voce I miei piani nel menu laterale
+             una voce che si chiama piani di allenamento che rimanda a tutti i piani creati». Accesa anche sul piano
+             e sul modulo «Nuovo piano», che stanno sotto lo stesso indirizzo. */-->
+        <a th:href="@{/piani}"
+           th:attr="aria-current=${currentPath != null and #strings.startsWith(currentPath, '/piani')} ? 'page' : null"
+           th:text="#{menu.plans.training}">Training plans</a>
         <a th:href="@{/programma}"
            th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
            th:text="#{programme.link}">Races, events and goals</a>

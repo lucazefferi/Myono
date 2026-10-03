@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!--
+  «Nuovo piano»: per cosa e', e quanto dura. Il mock e' «Hybrx, eventi e piani», 2b.
+
+  Chiesto cosi' (Luca, 03/10): «L'utente seleziona crea un piano di allenamento, gli viene chiesto immediatamente per
+  cosa e' quel piano, selezione multipla [...] dopodiche' fissa la data della gara o sceglie la durata del piano», e
+  poi: «deve poter creare un piano di allenamento generico senza per forza collegarlo a un evento o a un altro piano».
+
+  UNA PAGINA E NON UN FOGLIO: le domande cambiano con gli scopi scelti, e la parte della gara porta con se' le domande
+  del programma (i giorni, il passo, la settimana piu' alta) che erano i passi 2 e 3 del foglio della gara. Sono le
+  stesse, con gli stessi nomi dei campi: le legge ProgrammeController.number e .pace, come prima.
+
+  SENZA SCRIPT SI VEDE TUTTO, e il server sceglie: la parte della gara vale solo con lo scopo «Gara», la durata solo
+  senza (PlanBookController.save). Con lo script app.js nasconde le parti che gli scopi spuntati non chiedono
+  ([data-plan-for], [data-plan-unless]). Per questo nessun campo nascosto ha un vincolo del browser: le date sono di
+  testo, i numeri di testo con inputmode, e il server rifiuta con la frase (src/main/resources/templates/CLAUDE.md).
+
+  UN RIFIUTO TORNA COM'ERA SCRITTO: i valori arrivano in `draft`, dal flash.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trainingPlan.new.title}">New plan</title>
+</head>
+<body>
+<main class="app-shell plans-page">
+    <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
+        <h1 class="page-title" th:text="#{trainingPlan.new.title}">New plan</h1>
+        <p class="muted" th:if="${fromEvent}"
+           th:text="#{trainingPlan.form.fromEvent(${fromEvent.title()}, ${fromEvent.dayLabel(#locale)})}">For Rome Half, Sun 16 Nov</p>
+    </header>
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
+        Pick at least one purpose.
+    </div>
+
+    <form class="card programme-setup plan-form" id="plan-form" th:action="@{/piani}" method="post"
+          th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}">
+        <input type="hidden" name="evento" th:if="${fromEvent}" th:value="${fromEvent.id()}">
+
+        <fieldset class="programme-goals">
+            <legend th:text="#{trainingPlan.form.purpose}">What is it for · one or more</legend>
+            <label class="programme-pill" th:each="purpose : ${purposes}">
+                <input type="checkbox" name="scopo" th:value="${purpose.name()}" data-plan-purpose
+                       th:checked="${draft.has(purpose.name())}">
+                <span th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}" th:text="${#messages.msg(key)}">Race</span>
+            </label>
+        </fieldset>
+
+        <div class="plan-part" data-plan-for="IMPROVE_DISCIPLINE">
+            <label for="plan-discipline" th:text="#{trainingPlan.form.discipline}">Which discipline</label>
+            <select id="plan-discipline" name="disciplina">
+                <option value="" th:text="#{trainingPlan.form.discipline.none}">Choose</option>
+                <option th:each="sport : ${disciplines}" th:value="${sport.name()}"
+                        th:selected="${sport.name() == draft.discipline()}"
+                        th:with="key=${'sport.' + sport.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
+            </select>
+        </div>
+
+        <div class="plan-part" data-plan-for="IMPROVE_SPORT">
+            <label for="plan-sport" th:text="#{trainingPlan.form.sport}">Which sport</label>
+            <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_SPORT}"
+                   th:placeholder="#{trainingPlan.form.sport.hint}">
+        </div>
+
+        <!--/*
+          ---------- la gara ----------
+
+          Arrivando da una gara o da un test la gara c'e' gia', ed e' la fine del piano: niente da chiedere. Altrimenti
+          una delle gare davanti, o una nuova con nome e giorno - il piano la segna sul calendario e la collega.
+        */-->
+        <div class="plan-part" data-plan-for="RACE">
+            <fieldset class="programme-goals" th:unless="${raceFixed}">
+                <legend th:text="#{trainingPlan.form.race}">Which race</legend>
+                <label class="programme-goal" th:each="race : ${races}">
+                    <input type="radio" name="gara" th:value="${race.id()}"
+                           th:checked="${draft.race() == race.id().toString()}">
+                    <span th:text="${race.title()} + ' · ' + ${race.dayLabel(#locale)}">Rome Half · 16 Nov</span>
+                </label>
+                <label class="programme-goal">
+                    <input type="radio" name="gara" value="nuova"
+                           th:checked="${draft.race() == null or draft.race() == 'nuova'}">
+                    <span th:text="#{trainingPlan.form.race.new}">A new race</span>
+                </label>
+            </fieldset>
+            <th:block th:unless="${raceFixed}">
+                <label for="plan-race-name" th:text="#{trainingPlan.form.raceName}">Race name</label>
+                <input type="text" id="plan-race-name" name="nomeGara" th:value="${draft.raceName()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).EVENT_TITLE}"
+                       th:placeholder="#{trainingPlan.form.raceName.hint}">
+                <label for="plan-race-day" th:text="#{trainingPlan.form.raceOn}">Race day</label>
+                <input type="text" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
+                       th:placeholder="#{trainingPlan.form.date.hint}">
+                <p class="programme-help" th:text="#{trainingPlan.form.raceOn.help}">Only if the race is new.</p>
+            </th:block>
+
+            <th:block th:if="${generatorOn}">
+                <fieldset class="programme-goals">
+                    <legend th:text="#{trainingPlan.form.goal}">What race is it</legend>
+                    <label class="programme-goal" th:each="goal : ${goals}">
+                        <input type="radio" name="goal" th:value="${goal.name()}"
+                               th:checked="${draft.goal() == goal.name()}">
+                        <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
+                              th:text="${#messages.msg(key)}">Marathon</span>
+                    </label>
+                    <label class="programme-goal">
+                        <input type="radio" name="goal" value=""
+                               th:checked="${draft.goal() == null or draft.goal().isEmpty()}">
+                        <span th:text="#{trainingPlan.form.goal.other}">Another race</span>
+                    </label>
+                </fieldset>
+                <p class="programme-help" th:text="#{trainingPlan.form.goal.help}">For marathon, half and Hyrox Hybrx writes the weeks.</p>
+
+                <fieldset class="programme-days-choice">
+                    <legend th:text="#{programme.setup.days}">Days a week</legend>
+                    <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
+                        <input type="radio" name="daysPerWeek" th:value="${n}"
+                               th:checked="${draft.daysPerWeek() != null and n == draft.daysPerWeek()}">
+                        <span th:text="${n}">5</span>
+                    </label>
+                </fieldset>
+                <fieldset class="programme-days-off">
+                    <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
+                    <label th:each="d : ${weekdays}" class="programme-pill">
+                        <input type="checkbox" name="off" th:value="${d.id()}" th:checked="${draft.isOff(d.id())}">
+                        <span th:text="${d.label()}">Mon</span>
+                    </label>
+                </fieldset>
+                <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
+                <div class="programme-pace">
+                    <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
+                    <span class="programme-pace-sep" aria-hidden="true">:</span>
+                    <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
+                </div>
+                <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
+                <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
+                    <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
+                    <label class="programme-pill">
+                        <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
+                        <span th:text="#{programme.setup.start.now}">Rewrite it</span>
+                    </label>
+                    <label class="programme-pill">
+                        <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
+                        <span th:text="#{programme.setup.start.next}">Start on Monday</span>
+                    </label>
+                </fieldset>
+                <label for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
+                <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
+                       th:value="${draft.baselineKm()}"
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).BASELINE_KM}"
+                       th:placeholder="#{programme.setup.baseline.hint}">
+                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
+            </th:block>
+        </div>
+
+        <!--/*
+          ---------- quanto dura ----------
+
+          Solo senza lo scopo «Gara»: la gara e' la fine del piano. Per settimane (contate dalla settimana di oggi) o
+          fino a un giorno.
+        */-->
+        <div class="plan-part" data-plan-unless="RACE" th:unless="${raceFixed}">
+            <fieldset class="programme-start">
+                <legend th:text="#{trainingPlan.form.duration}">How long</legend>
+                <label class="programme-pill">
+                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}">
+                    <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
+                </label>
+                <label class="programme-pill">
+                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}">
+                    <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
+                </label>
+            </fieldset>
+            <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
+            <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).WHOLE_COUNT}"
+                   th:value="${draft.weeks()}">
+            <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
+            <input type="text" id="plan-until" name="fine" th:value="${draft.until()}"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_DATE}"
+                   th:placeholder="#{trainingPlan.form.date.hint}">
+        </div>
+
+        <label for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
+        <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
+               th:placeholder="#{trainingPlan.form.title.hint}">
+
+        <p class="programme-help" th:text="#{trainingPlan.form.alone}">A plan does not need a race.</p>
+
+        <div class="plan-form-foot">
+            <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.form.submit}">Create the plan</button>
+            <a class="btn btn-secondary" th:href="@{/piani}" th:text="#{trainingPlan.form.cancel}">Cancel</a>
+        </div>
+
+        <!--/*
+          ---------- c'e' gia' un blocco verso una gara ----------
+
+          Il foglio dentro al modulo, e non accanto: i due bottoni rimandano lo stesso modulo con la risposta, e tutti i
+          campi scritti partono con loro. Lo apre il server (conflict), e senza script e' un pannello qui in fondo.
+          «Tenerli separati» non c'e': due blocchi che scrivono tutti e due le sedute si pesterebbero i piedi, e lo
+          smistamento e' una regola che manca (docs/lavoro/DA-FARE.md).
+        */-->
+        <dialog class="checkin-dialog" id="conflitto" th:if="${conflict}"
+                th:attr="open='open', data-sheet-autoopen='1', aria-label=#{trainingPlan.conflict.title}">
+            <div class="checkin-form">
+                <header class="checkin-dialog-head">
+                    <div>
+                        <p class="eyebrow" th:text="#{trainingPlan.new.title}">New plan</p>
+                        <h2 th:text="#{trainingPlan.conflict.title}">You already have a plan towards a race</h2>
+                    </div>
+                    <a class="orb-x" data-sheet-close th:href="@{/piani/nuovo}" th:attr="aria-label=#{records.edit.close}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </a>
+                </header>
+                <div class="record-sheet-body">
+                    <p th:text="#{trainingPlan.conflict.body(${conflict.title()}, ${conflict.endLabel()})}">Its weeks run to 22 Mar.</p>
+                    <button class="btn btn-primary plan-choice" type="submit" name="conflitto" value="unisci" formnovalidate>
+                        <span th:text="#{trainingPlan.conflict.merge}">Link them into one plan</span>
+                    </button>
+                    <p class="programme-help" th:text="#{trainingPlan.conflict.merge.help}">The new race joins the plan.</p>
+                    <button class="btn btn-secondary plan-choice" type="submit" name="conflitto" value="sostituisci" formnovalidate>
+                        <span th:text="#{trainingPlan.conflict.replace}">Replace the plan</span>
+                    </button>
+                    <p class="programme-help" th:text="#{trainingPlan.conflict.replace.help}">The old one closes.</p>
+                </div>
+            </div>
+        </dialog>
+    </form>
+</main>
+</body>
+</html>

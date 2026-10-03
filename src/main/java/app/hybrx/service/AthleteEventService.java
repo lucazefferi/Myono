@@ -114,6 +114,24 @@ public class AthleteEventService {
     }
 
     /**
+     * Le date con questi id, se sono di questo atleta, in ordine di data.
+     *
+     * <p>Per la pagina dei piani, che mostra quali date prepara ognuno: una query per tutte, non una
+     * per riga. Un id che non e' di questo atleta non torna, come in {@link #view}.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteEventView> byIds(UUID userId, java.util.Collection<UUID> ids) {
+        if (userId == null || ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LocalDate today = clock.today(userId);
+        return events.findByUserIdAndIdIn(userId, ids).stream()
+                .sorted(java.util.Comparator.comparing(AthleteEvent::getEventOn))
+                .map(event -> AthleteEventView.of(event, today))
+                .toList();
+    }
+
+    /**
      * Ne aggiunge uno, e restituisce quello aggiunto.
      *
      * <p>Il titolo è l'unica cosa obbligatoria oltre alla data: senza, la riga direbbe "GARA" e

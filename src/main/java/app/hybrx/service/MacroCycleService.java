@@ -61,7 +61,7 @@ public class MacroCycleService {
         if (!enabled || userId == null) {
             return Optional.empty();
         }
-        return cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE);
+        return cycles.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE);
     }
 
     /**
@@ -93,14 +93,31 @@ public class MacroCycleService {
      * continente. È la stessa lettura d'orologio del resto della richiesta, presa da {@link
      * AthleteClock}.
      *
-     * <p>Un blocco aperto alla volta: quello precedente si chiude, non si cancella. Due preparazioni
-     * attive insieme sono due risposte diverse alla domanda "cosa faccio martedì". Si chiude come
+     * <p>Un blocco verso una gara alla volta: quello precedente si chiude, non si cancella. Due
+     * preparazioni che scrivono tutte e due le sedute sono due risposte diverse alla domanda "cosa
+     * faccio martedì". I piani senza gara restano aperti accanto (V128): non scrivono sedute in Java.
+     * Dalla pagina dei piani ci si arriva solo dopo che l'atleta ha scelto «sostituisci»; la scelta
+     * «collegali» non passa di qui ({@code PlanBookService.create}). Si chiude come
      * {@code FINISHED} se la sua gara è passata - il giorno stesso conta come corsa - e come
      * {@code ABANDONED} solo se era ancora davanti: prima era sempre abbandonato, e una gara corsa
      * restava scritta come un piano lasciato a metà (scan S-142).
      */
     @Transactional
     public Optional<app.hybrx.dto.CycleView> open(UUID userId, RaceGoal goal, LocalDate raceOn,
+            Short daysPerWeek, Integer targetTimeSeconds,
+            BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm, boolean fromNextWeek) {
+        return openBlock(userId, goal, raceOn, daysPerWeek, targetTimeSeconds, baselineKmPerWeek,
+                baselinePaceSecPerKm, fromNextWeek)
+                .map(cycle -> ProgrammeService.viewOf(cycle, java.util.Locale.getDefault()));
+    }
+
+    /**
+     * Come {@link #open}, e restituisce il blocco: {@code PlanBookService} gli scrive sopra gli scopi
+     * e il nome e lo lega alla sua gara. Un servizio a un servizio - l'entita' non arriva a un
+     * controller ({@code LayeredArchitectureTest}).
+     */
+    @Transactional
+    public Optional<MacroCycle> openBlock(UUID userId, RaceGoal goal, LocalDate raceOn,
             Short daysPerWeek, Integer targetTimeSeconds,
             BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm, boolean fromNextWeek) {
         if (!enabled || userId == null || goal == null || raceOn == null) {
@@ -130,12 +147,12 @@ public class MacroCycleService {
         /*
           CHIUSO E SCRITTO PRIMA DI APRIRE L'ALTRO. La chiusura e' un UPDATE che resta in sospeso fino
           al flush, e il blocco nuovo un INSERT - e Hibernate esegue gli INSERT prima degli UPDATE:
-          per un istante c'erano due blocchi ACTIVE, l'indice parziale uq_macro_cycles_one_active
+          per un istante c'erano due blocchi ACTIVE, l'indice parziale (oggi uq_macro_cycles_one_active_race)
           rifiutava la transazione e la pagina era un 500. Ci si arrivava dal foglio «Fissa una gara
           o un evento» con un doppio tocco su «Costruisci il programma», con il tasto indietro dopo
           aver costruito, o da una seconda scheda (ASecondBlockClosesTheFirstIT).
         */
-        cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
+        cycles.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE)
                 .ifPresent(open -> {
                     open.close(open.getRaceOn().isAfter(today)
                             ? CycleStatus.ABANDONED : CycleStatus.FINISHED);
@@ -144,7 +161,7 @@ public class MacroCycleService {
 
         MacroCycle cycle = new MacroCycle(userId, goal, start, raceOn);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
-        return Optional.of(ProgrammeService.viewOf(cycles.save(cycle), java.util.Locale.getDefault()));
+        return Optional.of(cycles.save(cycle));
     }
 
     /**
@@ -159,7 +176,7 @@ public class MacroCycleService {
         if (userId == null) {
             return false;
         }
-        return cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
+        return cycles.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE)
                 .map(cycle -> {
                     cycle.close(CycleStatus.ABANDONED);
                     return true;

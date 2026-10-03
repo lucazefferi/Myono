@@ -1,44 +1,79 @@
 package app.hybrx.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.MessageSource;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.repository.MacroCycleRepository;
+import app.hybrx.repository.PlanEventRepository;
+import app.hybrx.service.AthleteClock;
+import app.hybrx.service.AthleteEventService;
+import app.hybrx.service.MacroCycleService;
+import app.hybrx.service.PlanBookService;
+import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.ProgrammeService;
 
 /**
- * L'id della gara che arriva dal modulo del programma vale solo se la gara è dell'atleta.
+ * L'id della gara che arriva dal modulo del piano vale solo se la gara è dell'atleta.
  *
  * <p>{@code eventId} arrivava dalla richiesta e finiva nel blocco così com'era, mentre il ramo
- * gemello due righe sotto creava l'evento sotto {@code currentUser}: scrittura cross-tenant reale.
- * Audit di sicurezza di settembre 2026, B-1. Dal 24/09 il blocco l'id non lo tiene più (scan S-164,
- * nessuno lo leggeva), e l'id decide solo se la gara è già segnata: un id altrui è come se non fosse
- * arrivato, e la gara si segna.
+ * gemello creava l'evento sotto l'atleta della sessione: scrittura cross-tenant reale. Audit di
+ * sicurezza di settembre 2026, B-1. Dal 03/10 il modulo è «Nuovo piano» ({@code POST /piani}) e la
+ * regola sta in {@link PlanBookService#create}: l'id si risolve con l'atleta dentro alla query
+ * ({@code AthleteEventService.view}), e uno che non torna rifiuta il piano prima di aprire o legare
+ * qualunque cosa.
  *
- * <p>Sorgente e non runtime: la proprietà è «l'id passa dalla query con la proprietà dentro», un
- * fatto sul codice, e il controller ha undici dipendenze da costruire per una riga.
+ * <p>A runtime, con i collaboratori finti: la proprietà è che niente si apra e niente si leghi.
  */
 class TheRaceIdFromTheFormIsTheAthletesTest {
 
-    @Test
-    @DisplayName("l'id della gara si risolve con l'atleta dentro alla query prima di aprire il blocco")
-    void theEventIsResolvedWithTheOwner() throws IOException {
-        String source = Files.readString(
-                Path.of("src/main/java/app/hybrx/controller/ProgrammeController.java"),
-                StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//.*", "");
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 3);
 
-        int resolved = source.indexOf(
-                "events.view(currentUser.get().id(), eventId, athlete.now().today())");
-        int opened = source.indexOf("cycles.open(currentUser.get().id()");
-        assertThat(resolved).as("la gara passa da view(userId, eventId, ...)").isGreaterThan(0);
-        assertThat(opened).isGreaterThan(resolved);
-        assertThat(source)
-                .as("e il valore grezzo della richiesta non decide niente da solo")
-                .doesNotContain("java.util.UUID race = eventId;")
-                .doesNotContain("eventId != null ?");
+    @Test
+    @DisplayName("una gara di un altro atleta rifiuta il piano, e niente si apre o si lega")
+    void theEventIsResolvedWithTheOwner() {
+        UUID somebodyElses = UUID.randomUUID();
+        AthleteEventService events = mock(AthleteEventService.class);
+        when(events.view(eq(ATHLETE), eq(somebodyElses), any())).thenReturn(Optional.empty());
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.NOON));
+        MacroCycleService cycles = mock(MacroCycleService.class);
+        when(cycles.isAvailable()).thenReturn(true);
+        MacroCycleRepository plans = mock(MacroCycleRepository.class);
+        PlanEventRepository links = mock(PlanEventRepository.class);
+        PlanBookService book = new PlanBookService(plans, links, cycles, mock(ProgrammeService.class), events,
+                mock(PlannedSessionService.class), clock, mock(MessageSource.class));
+
+        var outcome = book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null,
+                null, null, null, null, somebodyElses, null, null, RaceGoal.MARATHON, (short) 5, null, null,
+                false, Set.of(), PlanBookService.Choice.ASK));
+
+        assertThat(outcome.created()).isFalse();
+        assertThat(outcome.error()).isEqualTo("trainingPlan.error.event");
+        verify(events).view(eq(ATHLETE), eq(somebodyElses), any());
+        verify(cycles, never()).openBlock(any(), any(), any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verifyNoInteractions(links);
     }
 }

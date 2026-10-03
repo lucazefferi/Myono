@@ -13811,27 +13811,12 @@ h3.session-exercise-name {
 .programme-add,
 .agenda-new { margin: 0 0 18px; }
 
-/* I bottoni in fondo al foglio delle date: due per riga, «Indietro» stretto quanto la sua parola.
-   `.btn` e' a tutta riga con il margine sopra, e «Costruisci il programma» a 360 punti non sta in
-   mezza riga: con flex 1 1 auto prende quello che gli serve e l'altro si stringe. */
+/* I bottoni in fondo ai fogli a passi («Nuova seduta») e al foglio «lo colleghi?»: due per riga, «Indietro» stretto
+   quanto la sua parola. `.btn` e' a tutta riga con il margine sopra, e una parola lunga a 360 punti non sta in mezza
+   riga: con flex 1 1 auto prende quello che gli serve e l'altro si stringe. */
 .event-sheet-foot { display: flex; flex-wrap: wrap; gap: 10px; }
 .event-sheet-foot > .btn { flex: 1 1 auto; width: auto; min-width: 0; min-height: 52px; margin: 0; }
 .event-sheet-foot > [data-event-back] { flex: 0 0 auto; }
-
-/* Il riepilogo sopra a «Costruisci il programma»: senza scatola dal 29/09, come la data al passo 1 (`.programme-when`, piu'
-   su), e il segno nell'accento a dire che e' quello da cui esce il programma. Il nome va a capo invece di finire nei
-   puntini: qui si controlla. */
-.programme-recap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  padding: 0;
-}
-.programme-recap-mark { flex: 0 0 auto; font-size: 18px; font-weight: 700; color: var(--accent-text); }
-.programme-recap-text { min-width: 0; }
-.programme-recap-name { margin: 0; font-weight: 600; font-size: 15.5px; }
-.programme-recap-line { margin: 2px 0 0; font-size: 13px; color: var(--mut); }
 
 /* «In corso» a destra nella riga di un piano: la parola dello stato nell'accento, non una pastiglia
    piena. Dei piani in elenco uno solo e' quello che l'atleta sta seguendo, ed e' l'unico che
@@ -17490,3 +17475,69 @@ h2.home-section-title {
 .lifestyle .ls-save-bar { position: sticky; top: 69px; z-index: 20; margin: 0 -16px 12px; padding: 10px 16px;
   background: color-mix(in srgb, var(--bg) 94%, transparent); }
 .lifestyle .ls-save { width: 100%; }
+
+/* ---------- «Piani di allenamento» (03/10): l'elenco, il nuovo piano, il piano ----------
+
+   Pezzi di casa e poche regole loro: le righe sono .record-tile, le scelte .programme-pill e .programme-goal, i fogli
+   .checkin-dialog. Qui solo come stanno insieme. Il mock e' «Hybrx, eventi e piani». */
+.plans-page .programme-add { display: block; width: 100%; margin: 0 0 14px; text-align: center; }
+.programme-to-plans { display: block; margin: 0 0 14px; text-align: center; }
+.plans-cap { margin: -6px 0 14px; }
+
+/* Il modulo: una colonna, le parti che lo script nasconde spariscono davvero (una parte flex con
+   [hidden] resterebbe un buco). */
+.plan-form { display: flex; flex-direction: column; gap: 6px; }
+.plan-form label { margin-top: 10px; }
+.plan-form .programme-pill,
+.plan-form .programme-goal { margin-top: 0; }
+.plan-part { display: flex; flex-direction: column; gap: 6px; }
+.plan-part[hidden] { display: none; }
+.plan-part > fieldset + label,
+.plan-part > fieldset + fieldset { margin-top: 12px; }
+.plan-form-foot { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.plan-form-foot .btn { width: 100%; text-align: center; }
+/* Le due risposte del foglio «collegali o sostituisci?», a tutta larghezza, ognuna con la sua riga sotto. */
+.plan-choice { width: 100%; margin-top: 12px; }
+/* La riga sotto ciascuna: fuori dai quattro punti del fianco del bottone (src/main/resources/CLAUDE.md). */
+.plan-choice + .programme-help { margin-top: 10px; }
+
+/* Il piano: gli scopi come pastiglie ferme (non si scelgono qui), i comandi in fila. */
+.plan-purpose-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 12px; padding: 0; }
+.plan-purpose-list .programme-pill { cursor: default; }
+.plan-summary .btn { display: block; width: 100%; margin-top: 12px; text-align: center; }
+.plan-dates .btn { display: block; width: 100%; margin-top: 12px; text-align: center; }
+.plan-actions { display: flex; flex-direction: column; gap: 10px; }
+.plan-actions .btn { width: 100%; }
+
+/* Il foglio «lo colleghi?»: righe da toccare intere, con la casella a sinistra e due righe di testo. Il bersaglio e' la
+   riga (un'etichetta che allarga se stessa, src/main/resources/CLAUDE.md), alta almeno 56. */
+.plan-link-body { display: flex; flex-direction: column; gap: 14px; }
+.plan-link-group { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
+.plan-link-group > legend {
+  padding: 0 0 6px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.plan-link-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.plan-link-choice:has(input:checked) { border-color: var(--accent-line); }
+.plan-link-choice input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+.plan-link-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-link-name { font-weight: 700; color: var(--ink); }
+.plan-link-sub { font-size: 13px; color: var(--mut); }

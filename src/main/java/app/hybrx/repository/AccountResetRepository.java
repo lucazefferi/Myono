@@ -80,6 +80,10 @@ public class AccountResetRepository {
         // niente e toglie il dubbio.
         "planned_sessions",
         "plan_proposals",
+        // Quali date prepara un piano (V128): se ne vanno con il piano e con la data, che qui sotto se ne
+        // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il
+        // reset» e una tabella che c'e' solo per cascata e' una tabella che la prova non vede.
+        "plan_events",
         // Il blocco di preparazione verso una gara. Dopo le sedute pianificate, che gli puntano con
         // ON DELETE SET NULL - la ragione per cui planned_sessions apre la lista. (Stava anche prima
         // di athlete_events per macro_cycles.event_id, tolta il 24/09 con V114: scan S-164.)

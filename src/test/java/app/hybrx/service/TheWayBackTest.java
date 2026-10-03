@@ -88,7 +88,7 @@ class TheWayBackTest {
     void onMeansTheBlockIsThere() {
         clockSaysToday();
         MacroCycle cycle = new MacroCycle(ATHLETE, RaceGoal.HYROX, TODAY, TODAY.plusWeeks(11));
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(cycle));
 
         MacroCycleService on = service(true);
@@ -121,7 +121,7 @@ class TheWayBackTest {
         clockSaysToday();
         MacroCycle running = new MacroCycle(ATHLETE, RaceGoal.MARATHON, TODAY.minusWeeks(4),
                 TODAY.plusWeeks(2));
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(running));
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
 
@@ -152,7 +152,7 @@ class TheWayBackTest {
     void startingNextWeekLeavesThisOneAlone() {
         clockSaysToday();
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
         service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12),
                 (short) 4, null, null, null, true).orElseThrow();
@@ -174,7 +174,7 @@ class TheWayBackTest {
     void itNeverStartsAfterTheRace() {
         clockSaysToday();
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
 
         service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3),
                 (short) 4, null, null, null, true).orElseThrow();

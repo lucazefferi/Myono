@@ -2368,6 +2368,29 @@ che il foglio di stile arrivi con gli `url('/img/...')` riscritti con l'impronta
 
 **Se non si fa.** Si continua con la regola a mano; chi la dimentica rivede il difetto del 30/09.
 
+## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *in lista (03/10)*
+
+**Cos'è.** Dal 03/10 un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
+(DECISIONI 2026-10-03 (10)). La fase 1 è fatta: le pagine, gli scopi, la durata, i legami, la fusione di due piani, un
+solo blocco verso una gara aperto. Restano le parti che sono regole di allenamento, e quindi di Davide.
+
+**Cosa resta, e di chi è.**
+- **Il contenuto dei piani senza gara** - rientro da un infortunio, rientro a un'attività, migliorare in una disciplina,
+  migliorare in uno sport, allenamento generico: come si costruiscono le settimane, in Java come `Periodisation`. *Davide.*
+  Oggi si riempiono con «Proponi la settimana», una alla volta, che legge i piani aperti.
+- **Cosa fa una tappa** (una gara dentro un piano verso una gara più lontana): quanti giorni più leggeri prima, quanti di
+  ripresa dopo. *Davide.* Oggi la tappa è una data del piano e il blocco resta contato verso il traguardo.
+- **Due blocchi verso due gare tenuti separati**, con le sedute smistate nella settimana tipo: la proposta del mock (mai più
+  sedute della settimana tipo, la data più vicina ha la precedenza, mai due dure di fila, una seduta in conflitto si sposta
+  o salta e lo si dice) è da confermare. *Davide*, e poi il calcolo in `WeekRearranger`. Fino ad allora un secondo blocco si
+  collega al primo o lo sostituisce.
+- **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): aspetta il ramo
+  `claude/sistemare-onboarding`, messo da parte da Luca il 03/10. Quel ramo ha una sua V128: va rinumerata.
+
+**Se non si fa.** Un piano di rientro o di miglioramento ha la sua pagina, le sue date e la sua durata, ma le sue settimane
+le propone il modello una alla volta e a richiesta, invece di essere scritte in anticipo; e due gare lontane fra loro si
+preparano in un piano solo.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2393,6 +2416,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
+| **§28** | Piani di allenamento, fase 2 | il contenuto dei piani senza gara · cosa fa una tappa · due blocchi separati e smistati · il passo dell'onboarding | Davide (le regole), il ramo dell'onboarding | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
