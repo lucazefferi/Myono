@@ -16961,7 +16961,7 @@ label.error-page-menu {
 .week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole.webp'); --foto-y: 8%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
-   che li ha rimandati); il nuoto ha tre foto, CrossFit due, l'OCR cinque. */
+   che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR cinque. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
@@ -16978,6 +16978,7 @@ label.error-page-menu {
 .week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 8%; }
 /* L'OCR, tre foto come la corsa (Luca, 03/10). Disciplina dal 03/10, come Hyrox e CrossFit. */
 .week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }

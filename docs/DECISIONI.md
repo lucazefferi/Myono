@@ -27241,7 +27241,9 @@ nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra 
 - **nuoto**: tre foto a rotazione (`nuoto-vasca`, `nuoto-corsia`, `nuoto-onda`);
 - **camminata**: il tapis roulant (`camminata-tapis`);
 - **Hyrox**: la palla al muro, la prima delle tre (`hyrox-muro`). La palla resta in alto e l'uomo si vede intero;
-- **CrossFit**: due foto, lo squat (`crossfit-squat`) e il front squat nuovo (`crossfit-front`);
+- **CrossFit**: tre foto, lo squat (`crossfit-squat`), il front squat nuovo (`crossfit-front`) e il bilanciere sopra la
+  testa, arrivato subito dopo (`crossfit-slancio`). Inquadrato con i dischi dentro: con la testa al 12% come le altre
+  sarebbero rimasti fuori in alto;
 - **OCR**: cinque foto, con le due nuove sulla rete (`ocr-rete`, `ocr-fango`);
 - **padella**: `alimentazione-padella`, con la padella intera e il bordo che si vede nella carta.
 
