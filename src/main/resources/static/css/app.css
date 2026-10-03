@@ -16966,11 +16966,13 @@ label.error-page-menu {
 .week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 8%; }
-/* Il trail e il trekking, quattro foto (Luca, 03/10): il bosco, il prato, il sentiero e la corsa fra le rocce. */
+/* Il trail e il trekking, cinque foto (Luca, 03/10): il bosco, il prato, il sentiero, e due di trail running - la corsa fra
+   le rocce e la salita con le colline. */
 .week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="4"]::before { background-image: url('/img/home/trekking-roccia.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"][data-variant="5"]::before { background-image: url('/img/home/trekking-colline.webp'); --foto-y: 8%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
