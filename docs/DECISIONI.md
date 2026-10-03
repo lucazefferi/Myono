@@ -409,6 +409,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (23) — «Bruciate in allenamento» ha la foto dei bicipiti
 - 2026-10-03 (24) — Le foto rifatte dagli originali: nuoto, camminata, Hyrox, CrossFit, padella, e tre OCR in più
 - 2026-10-03 (25) — Il trail running è una disciplina a sé, separata dal trekking
+- 2026-10-03 (26) — La foto della carta guarda il sesso dell'atleta, e CrossFit ha sette foto
 
 ### Mobile e integrazioni
 
@@ -27279,4 +27280,22 @@ Nella carta della gara la disciplina si scrive col nome corto («Trail», «OCR�
 **Non fatto**: chi aveva dichiarato «Trail e trekking» per il trail lo ritrova come «Trekking», e la disciplina trail la
 spunta lui. I dati non si spostano da soli, perché dal nome non si sa quale delle due intendeva. Le attività già
 importate come corsa restano corsa.
+
+## 2026-10-03 (26) — La foto della carta guarda il sesso dell'atleta, e CrossFit ha sette foto
+
+Luca, con quattro foto di trazioni (tre uomini, una donna): *«CrossFit, in base al sesso dell'utente deve mostrare foto di
+donne anziché di uomo quando disponibile»*.
+
+**Le foto**: CrossFit ne ha sette, con le quattro nuove (`crossfit-lsit`, `crossfit-trazioni`, `crossfit-donna`,
+`crossfit-basso`).
+
+**La scelta**: `PhotoDeck` sa quali foto mostrano una donna (`WITH_A_WOMAN`): oggi la 6 di CrossFit e la 3 di Hyrox, la
+palla. La home gli passa il sesso del profilo.
+- **un'atleta** vede solo le foto con una donna, quando la disciplina ne ha. CrossFit ne ha una, quindi è sempre quella;
+  la corsa nessuna, quindi le vede tutte;
+- **un atleta** vede quelle con un uomo, e la rotazione giornaliera gira solo fra quelle;
+- **senza il sesso nel profilo** le vede tutte, come prima.
+
+Chi aggiunge una foto con una donna la scrive in `WITH_A_WOMAN`. Lo dice anche la skill `foto-carta`. Con più foto di
+donne per disciplina, la rotazione di un'atleta avrà più di una foto da cui scegliere.
 

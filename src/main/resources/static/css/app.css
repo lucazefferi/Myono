@@ -16986,6 +16986,11 @@ label.error-page-menu {
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 8%; }
+/* Le trazioni (Luca, 03/10): la 6 e' una donna, e la sceglie PhotoDeck per un'atleta (WITH_A_WOMAN). */
+.week-plan[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 8%; }
 /* L'OCR, tre foto come la corsa (Luca, 03/10). Disciplina dal 03/10, come Hyrox e CrossFit. */
 .week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-sacco.webp'); --foto-y: 8%; }

@@ -26,7 +26,8 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    (`src/main/resources/static/CLAUDE.md`): ridisegnare un file con lo stesso nome lascia la foto vecchia sui
    telefoni. Il file vecchio si toglie.
 4. **La regola nel foglio di stile**: `.week-plan[data-photo="run"]::before` per la prima foto della disciplina, e
-   `[data-variant="N"]` per le altre (scelte a caso, `PhotoDeck`, che sa quante sono). Le prove che nominano i file:
+   `[data-variant="N"]` per le altre (scelte a caso, `PhotoDeck`, che sa quante sono). **Se la foto mostra una donna**, il suo numero va in
+   `PhotoDeck.WITH_A_WOMAN`: un'atleta vede quelle, un atleta le altre (03/10). Le prove che nominano i file:
    `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
 5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
    (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.

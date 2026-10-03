@@ -48,8 +48,12 @@ class TheRunPhotoChangesTest {
             assertThat(hyrox).as("e Hyrox quattro (03/10)").containsExactlyInAnyOrder(null, "2", "3", "4");
             List<String> swim = java.util.Arrays.asList(deck.next("swim"), deck.next("swim"), deck.next("swim"));
             assertThat(swim).as("il nuoto tre (03/10)").containsExactlyInAnyOrder(null, "2", "3");
-            assertThat(java.util.Arrays.asList(deck.next("crossfit"), deck.next("crossfit"), deck.next("crossfit")))
-                    .as("CrossFit tre").containsExactlyInAnyOrder(null, "2", "3");
+            List<String> crossfit = new ArrayList<>();
+            for (int i = 0; i < 7; i++) {
+                crossfit.add(deck.next("crossfit"));
+            }
+            assertThat(crossfit).as("CrossFit sette, senza sesso nel profilo")
+                    .containsExactlyInAnyOrder(null, "2", "3", "4", "5", "6", "7");
             assertThat(java.util.Arrays.asList(deck.next("trek"), deck.next("trek"), deck.next("trek")))
                     .as("il trekking tre").containsExactlyInAnyOrder(null, "2", "3");
             assertThat(java.util.Arrays.asList(deck.next("trail"), deck.next("trail")))
@@ -101,12 +105,16 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"swim\"][data-variant=\"3\"]::before { background-image: url('/img/home/nuoto-onda.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"2\"]::before { background-image: url('/img/home/crossfit-front.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"3\"]::before { background-image: url('/img/home/crossfit-slancio.webp');",
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"4\"]::before { background-image: url('/img/home/crossfit-lsit.webp');",
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"5\"]::before { background-image: url('/img/home/crossfit-trazioni.webp');",
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"6\"]::before { background-image: url('/img/home/crossfit-donna.webp');",
+                ".week-plan[data-photo=\"crossfit\"][data-variant=\"7\"]::before { background-image: url('/img/home/crossfit-basso.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"4\"]::before { background-image: url('/img/home/ocr-rete.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"5\"]::before { background-image: url('/img/home/ocr-fango.webp');",
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"6\"]::before { background-image: url('/img/home/ocr-colline.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "ocr-rete", "ocr-fango", "ocr-colline")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "crossfit-lsit", "crossfit-trazioni", "crossfit-donna", "crossfit-basso", "ocr-rete", "ocr-fango", "ocr-colline")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);
@@ -141,6 +149,32 @@ class TheRunPhotoChangesTest {
                 deck.any("run");
             }
             assertThat(deck.next("run")).as("seme %d", seed).isNotEqualTo(race);
+        }
+    }
+
+    /**
+     * Luca, 03/10: <i>«in base al sesso dell'utente deve mostrare foto di donne anziché di uomo quando disponibile»</i>. Le
+     * foto con una donna sono la 6 di CrossFit e la 3 di Hyrox (la palla): un'atleta vede quelle, un atleta le altre.
+     */
+    @Test
+    @DisplayName("un'atleta vede le foto con una donna quando ci sono, un atleta quelle con un uomo")
+    void theAthleteSeesHerOwn() {
+        for (int seed = 0; seed < 20; seed++) {
+            UUID athlete = UUID.randomUUID();
+            LocalDate day = DAY.plusDays(seed);
+            PhotoDeck her = new PhotoDeck(athlete, day, app.hybrx.model.Sex.FEMALE);
+            assertThat(her.next("crossfit")).isEqualTo("6");
+            assertThat(her.next("crossfit")).as("una sola, quindi sempre lei").isEqualTo("6");
+            assertThat(her.any("hyrox")).isEqualTo("3");
+            assertThat(her.next("run")).as("la corsa non ne ha: tutte").isIn(null, "2", "3");
+
+            PhotoDeck him = new PhotoDeck(athlete, day, app.hybrx.model.Sex.MALE);
+            List<String> his = new ArrayList<>();
+            for (int i = 0; i < 6; i++) {
+                his.add(him.next("crossfit"));
+            }
+            assertThat(his).doesNotContain("6").containsExactlyInAnyOrder(null, "2", "3", "4", "5", "7");
+            assertThat(him.any("hyrox")).isNotEqualTo("3");
         }
     }
 }
