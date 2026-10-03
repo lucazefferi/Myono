@@ -408,6 +408,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (22) — Un'icona per ogni festa, «Riposato» nelle fasce, «Allenamenti» fuori dalla carta
 - 2026-10-03 (23) — «Bruciate in allenamento» ha la foto dei bicipiti
 - 2026-10-03 (24) — Le foto rifatte dagli originali: nuoto, camminata, Hyrox, CrossFit, padella, e tre OCR in più
+- 2026-10-03 (25) — Il trail running è una disciplina a sé, separata dal trekking
 
 ### Mobile e integrazioni
 
@@ -27251,10 +27252,31 @@ nuovo?»*. Li aveva mandati il 29/09, ma in una sessione che girava su un'altra 
 
 `PhotoDeck` sa quante sono, e la rotazione giornaliera vale anche per loro.
 
-- **trail e trekking**: due foto di trail running arrivate dopo (Luca: *«Queste sono per trail running»*), la corsa fra le
-  rocce (`trekking-roccia`) e la salita con le colline (`trekking-colline`). Cinque in tutto: trail e trekking sono una
-  disciplina sola (`HIKING`).
+- **trail running**: due foto arrivate dopo, la corsa fra le rocce (`trail-roccia`) e la salita con le colline
+  (`trail-colline`). Sono solo sue: il trail è diventato una disciplina a sé (sezione (25)).
 
 **Non usate**: lo squat a colori, che è lo stesso scatto di quello in bianco e nero. **Non rifatta**: la palestra (i
 bicipiti), di cui l'originale non è arrivato.
+
+## 2026-10-03 (25) — Il trail running è una disciplina a sé, separata dal trekking
+
+Luca, con due foto di una corsa in montagna: *«Queste sono per trail running»*. Le avevo messe nel trekking, perché trail
+e trekking erano una disciplina sola, e lui: *«No le ultime due che ti ho mandato sono SOLO per trail running»*.
+
+**Prima** `HIKING` era «Trail e trekking»: una corsa in montagna e una camminata con lo zaino erano la stessa disciplina,
+con le stesse foto. Un «TrailRun» di Strava arrivava come corsa.
+
+**Ora** c'è `TRAIL`, «Trail running», accanto alla corsa nell'elenco delle discipline:
+- `HIKING` si chiama «Trekking» e tiene le sue tre foto: il bosco, il prato, il sentiero;
+- il trail ha due foto sue (`trail-roccia`, `trail-colline`), una sagoma sua (due cime e il sentiero) e un colore suo nel
+  mese (arancio);
+- chiede i km a settimana come la corsa, la distanza nell'allenamento a mano e la cadenza per gamba;
+- un «TrailRun» di Strava, o un'attività di Garmin con TRAIL nel nome, arriva come trail;
+- nella settimana pesa come la corsa facile, e vale 9,0 MET (corsa campestre, codice 12150).
+
+Nella carta della gara la disciplina si scrive col nome corto («Trail», «OCR»): «Trail running» tagliava la durata a 390.
+
+**Non fatto**: chi aveva dichiarato «Trail e trekking» per il trail lo ritrova come «Trekking», e la disciplina trail la
+spunta lui. I dati non si spostano da soli, perché dal nome non si sa quale delle due intendeva. Le attività già
+importate come corsa restano corsa.
 

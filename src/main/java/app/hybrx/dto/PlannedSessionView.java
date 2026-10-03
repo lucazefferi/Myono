@@ -182,6 +182,7 @@ public record PlannedSessionView(
             case WALKING -> "walk";
             // Dal 03/10: il trekking ha le sue tre foto, e Hyrox, OCR e CrossFit, discipline, le loro.
             case HIKING -> "trek";
+            case TRAIL -> "trail";
             case HYROX -> "hyrox";
             case OCR -> "ocr";
             case CROSSFIT -> "crossfit";

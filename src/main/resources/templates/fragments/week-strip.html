@@ -261,10 +261,11 @@
             </span>
         </span>
         <h3 class="next-planned-title" th:text="${raceCard.title()}">10k Sestri Levante</h3>
-        <!--/* Disciplina, ora, durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. */-->
+        <!--/* Disciplina, ora, durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina
+             col nome corto (03/10): «Trail running» e «Gare a ostacoli (OCR)» tagliavano la durata a 390. */-->
         <span class="race-card-facts">
             <span th:if="${raceCard.sportSuffix() != null}"
-                  th:text="#{'sport.' + ${raceCard.sportSuffix()}}">Running</span>
+                  th:text="#{'sport.short.' + ${raceCard.sportSuffix()}}">Running</span>
             <span th:if="${raceCard.startsAt() != null}"
                   th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
             <span th:if="${raceCard.expectedMinutes() != null}"

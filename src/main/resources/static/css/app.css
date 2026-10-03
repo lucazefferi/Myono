@@ -12734,6 +12734,8 @@ h3.session-exercise-name {
   --sport-walking: #e879f9;
   /* Hyrox, OCR e CrossFit (03/10), discipline anche loro: giallo, lime e rosso, lontani dai sei di sopra. */
   --sport-hyrox: #facc15;
+  /* Il trail (03/10): arancio, fra il rosa della corsa e l'ambra del trekking. */
+  --sport-trail: #fb923c;
   --sport-ocr: #a3e635;
   --sport-crossfit: #ef4444;
 }
@@ -12757,6 +12759,7 @@ h3.session-exercise-name {
 .agenda-month-sport[data-sport="swimming"] { color: var(--sport-swimming); }
 .agenda-month-sport[data-sport="hiking"] { color: var(--sport-hiking); }
 .agenda-month-sport[data-sport="walking"] { color: var(--sport-walking); }
+.agenda-month-sport[data-sport="trail"] { color: var(--sport-trail); }
 .agenda-month-sport[data-sport="hyrox"] { color: var(--sport-hyrox); }
 .agenda-month-sport[data-sport="ocr"] { color: var(--sport-ocr); }
 .agenda-month-sport[data-sport="crossfit"] { color: var(--sport-crossfit); }
@@ -16966,13 +16969,13 @@ label.error-page-menu {
 .week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 8%; }
 .week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
 .week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 8%; }
-/* Il trail e il trekking, cinque foto (Luca, 03/10): il bosco, il prato, il sentiero, e due di trail running - la corsa fra
-   le rocce e la salita con le colline. */
+/* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. Il trail running ha le sue due (sotto). */
 .week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="4"]::before { background-image: url('/img/home/trekking-roccia.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="5"]::before { background-image: url('/img/home/trekking-colline.webp'); --foto-y: 8%; }
+/* Il trail running, disciplina a se' dal 03/10 (Luca: «SOLO per trail running»): la corsa fra le rocce e la salita. */
+.week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 8%; }
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue

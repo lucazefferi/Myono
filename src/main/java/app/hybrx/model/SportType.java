@@ -30,6 +30,12 @@ public enum SportType {
     SWIMMING,
     WALKING,
     HIKING,
+    /**
+     * Il trail running, disciplina a sé dal 03/10 (Luca, con due foto di corsa in montagna: <i>«SOLO per trail
+     * running»</i>). Prima stava dentro {@link #HIKING}, «Trail e trekking»: una corsa in montagna e una camminata
+     * con lo zaino erano la stessa disciplina, con le stesse foto.
+     */
+    TRAIL,
     /** Weights, and the gym work that goes with them. */
     STRENGTH,
     /**
@@ -58,7 +64,7 @@ public enum SportType {
      * sullo storico — restano uguali solo finché nessuno tocca il primo.
      */
     private static final java.util.Set<String> CON_SAGOMA = java.util.Set.of(
-            "running", "cycling", "swimming", "walking", "hiking", "strength", "hyrox", "ocr", "crossfit");
+            "running", "cycling", "swimming", "walking", "hiking", "trail", "strength", "hyrox", "ocr", "crossfit");
 
     /**
      * Se questa disciplina ha una sagoma sua, dato il suffisso già in minuscolo.
@@ -118,11 +124,12 @@ public enum SportType {
      * activity can BE once imported, and a ride from a watch is a ride whether or not anybody
      * declared cycling. Only the declaring is narrowed.
      *
-     * <p>Trail is stored as {@link #HIKING}, which is what a watch calls it — the label on the page
+     * <p>Fino al 03/10 il trail era {@link #HIKING}; ora è {@link #TRAIL}, e HIKING è il trekking. Prima: trail was stored as
+     * HIKING, which is what a watch calls it — the label on the page
      * says "trail running (trekking)" because that is what an athlete calls it.
      */
     public static List<SportType> declarable() {
-        return List.of(RUNNING, STRENGTH, WALKING, HIKING, SWIMMING, HYROX, OCR, CROSSFIT);
+        return List.of(RUNNING, TRAIL, STRENGTH, WALKING, HIKING, SWIMMING, HYROX, OCR, CROSSFIT);
     }
 
     /**
@@ -164,7 +171,7 @@ public enum SportType {
      * how far they will walk.
      */
     public boolean declaresWeeklyKm() {
-        return this == RUNNING || this == HIKING;
+        return this == RUNNING || this == HIKING || this == TRAIL;
     }
 
     /**
@@ -176,7 +183,7 @@ public enum SportType {
      * by the import and by everything that shows the number ({@code Cadence}).
      */
     public boolean cadencePerLeg() {
-        return this == RUNNING || this == WALKING || this == HIKING;
+        return this == RUNNING || this == WALKING || this == HIKING || this == TRAIL;
     }
 
     /**
@@ -247,7 +254,7 @@ public enum SportType {
      */
     public boolean isDistanceBased() {
         return this == RUNNING || this == CYCLING || this == SWIMMING
-                || this == WALKING || this == HIKING;
+                || this == WALKING || this == HIKING || this == TRAIL;
     }
 
     /**
@@ -273,6 +280,10 @@ public enum SportType {
 
         if (token.contains("WEIGHT") || token.contains("STRENGTH")) {
             return STRENGTH;
+        }
+        // Strava «TrailRun», Garmin «TRAIL»: il trail running, prima della corsa (03/10).
+        if (token.contains("TRAIL")) {
+            return TRAIL;
         }
         if (token.contains("RUN")) {
             return RUNNING;

@@ -403,7 +403,7 @@ serie per serie della palestra oltre ai conteggi.
 ## 7. Scrivere nell'app: sempre in due tempi
 
 Una seduta singola che il coach propone di aggiungere può essere di ogni disciplina pianificabile: dal 03/10
-corsa, camminata, palestra, trail e trekking, nuoto, Hyrox, OCR e CrossFit (prima solo le prime tre), sempre
+corsa, trail running, camminata, palestra, trekking, nuoto, Hyrox, OCR e CrossFit (prima solo corsa, camminata e palestra), sempre
 dentro alle discipline che l'atleta ha dichiarato (`docs/DECISIONI.md`, 2026-10-03 (21)).
 
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il

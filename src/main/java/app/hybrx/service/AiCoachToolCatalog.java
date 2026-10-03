@@ -259,7 +259,7 @@ public class AiCoachToolCatalog {
             + "sabato'. Call getPlannedTraining first to read the sessions and their ids. action is "
             + "CANCEL (skip a session, reversible), MOVE (to another day of THIS week) or ADD (a new "
             + "session). sessionId is required for CANCEL and MOVE; isoDate (YYYY-MM-DD, within this "
-            + "week) for MOVE and ADD; sport (RUNNING, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT) for ADD; km only for a "
+            + "week) for MOVE and ADD; sport (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT) for ADD; km only for a "
             + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
             + "for those use proposeGoalChanges. After proposing, show the returned summary and ask "
             + "the athlete to confirm; the change happens only when they confirm in their next "
@@ -270,7 +270,7 @@ public class AiCoachToolCatalog {
             String sessionId,
             @ToolParam(description = "Target day YYYY-MM-DD within the current week, for MOVE and ADD", required = false)
             String isoDate,
-            @ToolParam(description = "RUNNING, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT, for ADD", required = false)
+            @ToolParam(description = "RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT, for ADD", required = false)
             String sport,
             @ToolParam(description = "Distance in km for a distance sport on ADD, else null", required = false)
             String km,

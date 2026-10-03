@@ -167,7 +167,7 @@ public final class WeekRearranger {
         }
         return switch (sport) {
             case STRENGTH, TRAINING, HYROX, OCR, CROSSFIT -> Weight.STRENGTH;
-            case RUNNING, CYCLING, SWIMMING -> Weight.EASY;
+            case RUNNING, TRAIL, CYCLING, SWIMMING -> Weight.EASY;
             default -> Weight.LIGHT;
         };
     }

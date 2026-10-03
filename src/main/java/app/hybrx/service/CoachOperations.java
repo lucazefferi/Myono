@@ -342,7 +342,7 @@ public class CoachOperations {
      * @param action CANCEL (skip a session), MOVE (to another day of this week) or ADD (a new one)
      * @param sessionId the id from getPlannedTraining, for CANCEL and MOVE
      * @param isoDate YYYY-MM-DD within the current week, for MOVE and ADD
-     * @param sport one of SportType.plannable() (RUNNING, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT), for ADD
+     * @param sport one of SportType.plannable() (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT), for ADD
      * @param km distance for ADD of a distance sport, or null
      */
     public Map<String, Object> proposePlannedSessionChange(String action, String sessionId,

@@ -75,6 +75,8 @@ public class WorkoutEnergyEstimate {
             case CYCLING -> new BigDecimal("6.8");
             case SWIMMING -> new BigDecimal("6.0");
             case HIKING -> new BigDecimal("6.0");
+            // Trail running (03/10): corsa campestre, codice 12150, 9.0.
+            case TRAIL -> new BigDecimal("9.0");
             case WALKING -> new BigDecimal("3.5");
             case STRENGTH -> MET_RESISTANCE_TRAINING;
             // Hyrox, OCR e CrossFit (03/10): circuit training a sforzo vigoroso, codice 02040, 8.0. Corsa e

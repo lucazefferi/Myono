@@ -50,8 +50,10 @@ class TheRunPhotoChangesTest {
             assertThat(swim).as("il nuoto tre (03/10)").containsExactlyInAnyOrder(null, "2", "3");
             assertThat(java.util.Arrays.asList(deck.next("crossfit"), deck.next("crossfit"), deck.next("crossfit")))
                     .as("CrossFit tre").containsExactlyInAnyOrder(null, "2", "3");
-            assertThat(java.util.Arrays.asList(deck.next("trek"), deck.next("trek"), deck.next("trek"), deck.next("trek"),
-                    deck.next("trek"))).as("il trekking cinque").containsExactlyInAnyOrder(null, "2", "3", "4", "5");
+            assertThat(java.util.Arrays.asList(deck.next("trek"), deck.next("trek"), deck.next("trek")))
+                    .as("il trekking tre").containsExactlyInAnyOrder(null, "2", "3");
+            assertThat(java.util.Arrays.asList(deck.next("trail"), deck.next("trail")))
+                    .as("il trail running due, solo sue (03/10)").containsExactlyInAnyOrder(null, "2");
             assertThat(deck.next("walk")).as("la camminata una").isNull();
             assertThat(deck.next(null)).isNull();
         }
@@ -93,8 +95,8 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"2\"]::before { background-image: url('/img/home/hyrox-remo.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"3\"]::before { background-image: url('/img/home/hyrox-palla.webp');",
                 ".week-plan[data-photo=\"hyrox\"][data-variant=\"4\"]::before { background-image: url('/img/home/hyrox-slitta.webp');",
-                ".week-plan[data-photo=\"trek\"][data-variant=\"4\"]::before { background-image: url('/img/home/trekking-roccia.webp');",
-                ".week-plan[data-photo=\"trek\"][data-variant=\"5\"]::before { background-image: url('/img/home/trekking-colline.webp');",
+                ".week-plan[data-photo=\"trail\"]::before { background-image: url('/img/home/trail-roccia.webp');",
+                ".week-plan[data-photo=\"trail\"][data-variant=\"2\"]::before { background-image: url('/img/home/trail-colline.webp');",
                 ".week-plan[data-photo=\"swim\"][data-variant=\"2\"]::before { background-image: url('/img/home/nuoto-corsia.webp');",
                 ".week-plan[data-photo=\"swim\"][data-variant=\"3\"]::before { background-image: url('/img/home/nuoto-onda.webp');",
                 ".week-plan[data-photo=\"crossfit\"][data-variant=\"2\"]::before { background-image: url('/img/home/crossfit-front.webp');",
@@ -104,7 +106,7 @@ class TheRunPhotoChangesTest {
                 ".week-plan[data-photo=\"ocr\"][data-variant=\"6\"]::before { background-image: url('/img/home/ocr-colline.webp');")) {
             assertThat(css).contains(rule);
         }
-        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "hyrox-slitta", "trekking-roccia", "trekking-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "ocr-rete", "ocr-fango", "ocr-colline")) {
+        for (String file : List.of("corsa-pista", "corsa-porto-centro", "corsa-sole", "ocr-muro", "ocr-sacco", "ocr-scala", "hyrox-remo", "hyrox-palla", "hyrox-slitta", "trail-roccia", "trail-colline", "nuoto-corsia", "nuoto-onda", "crossfit-front", "crossfit-slancio", "ocr-rete", "ocr-fango", "ocr-colline")) {
             Path path = Path.of("src/main/resources/static/img/home/" + file + ".webp");
             assertThat(path).exists();
             assertThat(Files.size(path)).isLessThan(60_000);

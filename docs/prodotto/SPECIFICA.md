@@ -1324,7 +1324,7 @@ informativo senza vendor lock-in.
 
 ### RF-18 — Discipline e obiettivi
 
-- «Cosa alleni?»: otto discipline dichiarabili (sette fino al 03/10, [v4.83]), ognuna con le sedute a settimana e — dove un totale
+- «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.85]), ognuna con le sedute a settimana e — dove un totale
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
   è una disciplina.
@@ -1342,6 +1342,9 @@ informativo senza vendor lock-in.
   > nell'agenda (prima solo corsa, camminata e palestra), nella gara e nell'allenamento a mano (prima mancavano nuoto e
   > trekking). Le carte delle sedute e delle gare di trekking, Hyrox, OCR e CrossFit hanno le loro foto
   > (`docs/DECISIONI.md`, 2026-10-03 (21)).
+  > **[v4.85] (2026-10-03)** Il trail running è una disciplina a sé, separata dal trekking: «Trail e trekking» diventa
+  > «Trekking», e c'è «Trail running», con la sua sagoma, il suo colore, le sue due foto, e i km a settimana come la
+  > corsa. Un «TrailRun» di Strava arriva come trail running, non più come corsa (`docs/DECISIONI.md`, 2026-10-03 (25)).
 
 ### RF-19 — Sincronizzazioni
 

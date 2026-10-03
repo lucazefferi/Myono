@@ -27,7 +27,7 @@ class SportTypeTest {
     @ParameterizedTest
     @DisplayName("Strava's vocabulary lands on ours")
     @CsvSource({
-        "Run,RUNNING", "TrailRun,RUNNING", "VirtualRun,RUNNING",
+        "Run,RUNNING", "TrailRun,TRAIL", "VirtualRun,RUNNING",
         "Ride,CYCLING", "VirtualRide,CYCLING", "GravelRide,CYCLING",
         "MountainBikeRide,CYCLING", "EBikeRide,CYCLING",
         "Swim,SWIMMING", "Walk,WALKING", "Hike,HIKING",

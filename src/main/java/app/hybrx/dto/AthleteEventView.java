@@ -247,6 +247,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
             case SWIMMING -> "swim";
             case WALKING -> "walk";
             case HIKING -> "trek";
+            case TRAIL -> "trail";
             case HYROX -> "hyrox";
             case OCR -> "ocr";
             case CROSSFIT -> "crossfit";

@@ -49,7 +49,7 @@ class GoalsFormDisciplinesTest {
         assertThat(form.getDisciplines()).hasSize(SportType.declarable().size());
         assertThat(form.getDisciplines())
                 .extracting(DisciplineChoice::getSport)
-                .containsExactly("RUNNING", "STRENGTH", "WALKING", "HIKING", "SWIMMING", "HYROX", "OCR", "CROSSFIT");
+                .containsExactly("RUNNING", "TRAIL", "STRENGTH", "WALKING", "HIKING", "SWIMMING", "HYROX", "OCR", "CROSSFIT");
         assertThat(form.getDisciplines()).allSatisfy(row -> assertThat(row.isSelected()).isFalse());
     }
 
