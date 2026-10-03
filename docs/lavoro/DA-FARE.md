@@ -2204,6 +2204,17 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
 - **Il conto del benvenuto cambia dopo lo sport**: «8 domande» diventa «Passo 4 di 9» se si spunta la palestra (il
   passo della scheda si aggiunge). Vero ogni volta, ma il numero si muove. *Se non si fa:* nessun danno.
 
+**Dal giro 10 dello scan, lotto 3 (03/10)**, due domande per Luca, con il default più prudente già in produzione al
+prossimo rilascio (`docs/DECISIONI.md` 2026-10-03 (3)):
+- **Il tetto delle foto per richiesta è sceso da 60 a 40 MiB** (quattro foto da 10 MiB invece di sei) per stare sotto i
+  48 MB del servlet, che stanno sotto i 61 MB di `/dev/shm` su Railway (S-241). Sei pagine di una scheda alimentare
+  passano se pesano in media meno di 6,6 MB, dieci di una programmazione sotto i 4. *Alternativa*: più memoria
+  condivisa al container, se Railway la dà, e i due tetti di nuovo su. *Se non si fa:* una scheda di sei foto pesanti
+  dal telefono risponde «Immagine troppo grande» e si rifà con meno pagine.
+- **Ridurre le foto nel browser prima dell'invio** (chiuderebbe alla radice S-241, S-048 e S-140: meno memoria, meno
+  spool, meno attesa sul telefono). *Se non si fa:* restano i tetti, e la frase quando si superano; con htmx (pasto e
+  chat) il 413 non mostra la frase, il modulo resta com'era.
+
 ---
 
 ## 24. Potare il tema chiaro (deciso il 29/09: «solo sfondo scuro»)
