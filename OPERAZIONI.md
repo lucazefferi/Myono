@@ -186,7 +186,7 @@ If the VPS path is ever wanted back, it is in the history rather than lost: `git
 
 ## Memory, and why the JVM has an explicit -Xmx
 
-`JAVA_TOOL_OPTIONS` in the `Dockerfile` pins the heap at **1536 MB** (512 MB until 2026-09-23)
+The `ENTRYPOINT` of the `Dockerfile` pins the heap at **1536 MB** (512 MB until 2026-09-23)
 rather than a percentage of the container. The percentage looks like the right answer — it is the container-aware one — and it has a
 fault that cost real money: it ties the heap to a number that is changed somewhere else. With
 `MaxRAMPercentage=55` on an 8 GB container the JVM was entitled to 4.4 GB, and when the container
@@ -199,7 +199,7 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 
 | what | where | value |
 |---|---|---|
-| how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx1536m` |
+| how much the JVM may take | `Dockerfile`, the `ENTRYPOINT` (until 2026-10-03 `JAVA_TOOL_OPTIONS`, see below) | `-Xmx1536m` |
 | how much the container may take | Railway → service → limits | **3 GB**, 5 vCPU (set 2026-09-23; it was 2 GB, 6 vCPU) |
 
 **Why the heap is in the `Dockerfile` and not in Railway.** Railway decides the size of the box; the
@@ -207,6 +207,17 @@ JVM does not read that panel. Left without an `-Xmx` it takes a percentage of wh
 (25% by default), so moving the Railway slider would move the heap — and the bill — without anyone
 deciding it. In the `Dockerfile` the number is next to the code, changes in a reviewed commit, and is
 the same locally, in CI and in production.
+
+**On the command line, not in a variable** (since 2026-10-03, scan S-242). The six options (`-Xmx1536m`,
+G1, the periodic GC, the two free ratios, `ExitOnOutOfMemoryError`) were in `ENV JAVA_TOOL_OPTIONS`,
+and with it the JVM writes `Picked up JAVA_TOOL_OPTIONS: …` to stderr at every start, which Railway
+files under **error**: 81 of the 87 error lines of a week were that one. Now they are in the
+`ENTRYPOINT`, identical, and the error filter on Railway shows only real errors - a start that writes
+an `error` line is worth reading again. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` on the
+service to add an option: both print the same line (and `JAVA_TOOL_OPTIONS` would come *before* the
+command line, so the `ENTRYPOINT` wins on any option set in both). A new option goes in the
+`Dockerfile`, and `TheJvmOptionsAreOnTheCommandLineTest` lists them. Railway has no custom start
+command on `Hybrx` (read 2026-10-03): one would replace the `ENTRYPOINT`, options included.
 
 **Operator step with the 1536 MB heap** (done 2026-09-23): the service's memory limit is **3 GB** on
 Railway. At 2 GB, 1.5 GB of heap plus 0.5–0.8 GB outside it can reach the container limit during a photo peak,

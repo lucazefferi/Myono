@@ -26379,3 +26379,26 @@ serie, togli serie) ricevono la risposta per scriverci l'intestazione. Senza scr
 **Cosa non si fa.** La variante minore dello scan (PLAUSIBILE): chiudendo il foglio di modifica, `app.js` (`scarta()`)
 rilegge la pagina della scheda con `select: '#plan-builder'`, e su una scheda sparita il `GET` risponde `302 /plans` - il
 costruttore sparisce senza una parola, senza pagina dentro la pagina. Non è un ramo di `answer`, e resta com'è.
+
+### Le opzioni della JVM nell'`ENTRYPOINT`: il pannello degli errori di Railway mostra solo errori (S-242)
+
+**Cosa non andava.** Con `ENV JAVA_TOOL_OPTIONS=…` nel `Dockerfile` la JVM scrive a ogni avvio *«Picked up
+JAVA_TOOL_OPTIONS: …»* su stderr, e Railway segna stderr come `error`: dal 26/09 al 02/10, 81 righe ERROR, una per avvio,
+contro sei vere (Strava). Con una decina di deploy al giorno il filtro degli errori era rumore, e un errore vero ci
+affogava.
+
+**Cosa fa adesso.** Le sei opzioni stanno nell'`ENTRYPOINT` in forma exec, **identiche e nello stesso ordine**
+(`-Xmx1536m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25
+-XX:+ExitOnOutOfMemoryError`, poi `JarLauncher`). Non `JDK_JAVA_OPTIONS`, che stampa anche lui. **Cambia come parte la
+produzione**, quindi prima di spostarle: nessuna delle 18 variabili del servizio `Hybrx` su Railway è `JAVA_*`, il
+servizio non ha un comando d'avvio suo che sostituirebbe l'`ENTRYPOINT` (letti il 03/10), e nessuna prova, la CI o
+`OPERAZIONI.md` dipendevano dalla variabile se non per nominarla (corretto). Le stesse opzioni date a `java -version`
+con `-XX:+PrintFlagsFinal` risultano tutte `{command line}`, heap 1536 MiB, e nessuna riga «Picked up».
+
+**La prova.** `TheJvmOptionsAreOnTheCommandLineTest`, accanto a `TheImagesArePinnedByDigestTest`: l'`ENTRYPOINT` è
+`java`, le sei opzioni esattamente, `JarLauncher`; nessuna istruzione con `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS` o
+`_JAVA_OPTIONS`. Vista rossa sul `Dockerfile` di prima (le due prove).
+
+**Cosa non si fa.** L'immagine non l'ho costruita qui (le immagini di base non sono in cache e la costruzione le
+scaricherebbe): la prova del primo deploy è la riga d'avvio senza «Picked up» e la memoria che resta sotto 1,5 GB di
+heap, da guardare nel registro di Railway.
