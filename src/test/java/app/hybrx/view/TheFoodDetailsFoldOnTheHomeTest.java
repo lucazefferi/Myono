@@ -36,9 +36,9 @@ class TheFoodDetailsFoldOnTheHomeTest {
     @Test
     @DisplayName("la foto della padella c'e', ed e' posata come quelle degli sport")
     void thePhoto() throws Exception {
-        assertThat(Path.of("src/main/resources/static/img/home/alimentazione-oggi.webp")).exists();
+        assertThat(Path.of("src/main/resources/static/img/home/alimentazione-carta.webp")).exists();
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(css).contains(".week-plan[data-photo=\"food\"]::before { background-image: url('/img/home/alimentazione-oggi.webp');");
+        assertThat(css).contains(".week-plan[data-photo=\"food\"]::before { background-image: url('/img/home/alimentazione-carta.webp');");
     }
 
     /**

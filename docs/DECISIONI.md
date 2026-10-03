@@ -398,6 +398,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (9) — Tre foto per l'OCR, pronte ma non ancora collegate
 - 2026-10-03 (10) — La foto entra nella carta con un'ellisse, e Hyrox ha tre foto
 - 2026-10-03 (11) — La foto delle carte cambia una volta al giorno
+- 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
 
 ### Mobile e integrazioni
 
@@ -26375,4 +26376,26 @@ prendono la foto del giorno senza far avanzare il mazzo.
 **Una rotazione, non un sorteggio per giorno**: con un sorteggio la stessa foto poteva tornare due giorni di fila, e
 «cambia ogni giorno» non sarebbe stato vero. `TheRunPhotoChangesTest` lo verifica: stessa foto a ogni apertura dello
 stesso giorno, un'altra il giorno dopo.
+
+## 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
+
+Luca, con tre carte della gara una sotto l'altra e una riga rossa: *«La posizione delle sfumature deve essere
+standardizzata in tutte le card»*.
+
+**Prima** ogni immagine aveva la sua sfumatura scritta dentro, e partiva da punti diversi:
+- quelle della skill partivano dal bordo dello scatto, se finiva dopo il 30%: il porto, verticale, cominciava al 61%;
+- le sei fatte prima da `foto-oggi.py` (nuoto, camminata, palestra, Hyrox, CrossFit, alimentazione) avevano ognuna la sua,
+  dal 15% al 30%.
+
+**Ora** la sfumatura dentro l'immagine è la stessa per tutte: nero fino al 30%, foto piena dal 60%. Sopra c'è la stessa
+ellisse del foglio di stile (sezione (10)), anche sulla carta delle schede (`#plan-card`), che aveva ancora le due
+sfumature dritte.
+- Lo script `foto-carta` ingrandisce quando lo scatto non arriva al 30%. Il porto è diventato un primo piano, con il
+  soggetto al 72% come le altre: l'80% della sezione (9) non serve più, perché la foto ora comincia dove comincia nelle
+  altre.
+- Le sei foto senza originale hanno ricevuto la sfumatura standard sopra a quella che avevano (`--solo-sfumatura`).
+  Hanno un nome nuovo (`*-carta.webp`) per via della cache; i file vecchi sono tolti. Il loro soggetto non è
+  reinquadrato: serve l'originale.
+
+Le foto non ancora andate in produzione hanno tenuto il nome.
 

@@ -11,6 +11,9 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    arrivano più grandi), la cima della testa, la suola più bassa e il centro del busto in orizzontale.
    **In un primo piano il centro è il viso, non il busto**: un viso molto a destra del busto finisce sotto la freccia
    (le foto OCR, 03/10). E senza il corpo intero, i piedi sono virtuali: piedi = testa + 0,92 × l'altezza del ritaglio.
+   **La sfumatura è la stessa per tutte**, dal 30% al 60%, e lo scatto arriva almeno al 30%: se finisce dopo, lo script
+   ingrandisce (Luca, 03/10: *«La posizione delle sfumature deve essere standardizzata in tutte le card»*). Una foto
+   già tagliata a 480×282, senza originale, la prende con `--solo-sfumatura FOTO NOME`.
 2. **Lo script**, dalla radice del repository:
    `python3 .claude/skills/foto-carta/foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME`.
    L'inquadratura è nello script, con il perché delle misure: il soggetto al 72% della larghezza, la testa al 12%
