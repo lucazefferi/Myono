@@ -807,7 +807,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 17** — CRITICO 0 · ALTO 2 · MEDIO 5 · BASSO 8 · altre 2
+**Aperte: 51** — CRITICO 0 · ALTO 2 · MEDIO 11 · BASSO 26 · altre 12
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
