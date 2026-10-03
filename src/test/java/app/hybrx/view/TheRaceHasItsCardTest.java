@@ -1,0 +1,72 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
+
+/**
+ * La gara della settimana ha la sua carta sulla home (Luca, 03/10, con la «10k Sestri Levante» il giorno dopo: <i>«Ho in
+ * programma una gara domani, dovrebbe venirmi mostrato con card dedicata e icona della gara come viene mostrato
+ * programma di lunedì»</i>; poi <i>«Card B e deve essere mostrata a partire da 7 giorni prima della gara»</i>). Prima la
+ * carta «In programma» apriva il primo giorno con una seduta, e la gara - una data segnata - non c'era.
+ */
+class TheRaceHasItsCardTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 3);
+
+    private static AthleteEventView event(EventKind kind, int daysAway) {
+        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), kind, "10k Sestri Levante", null,
+                SportType.RUNNING, daysAway, LocalTime.of(9, 30), (short) 55);
+    }
+
+    @Test
+    @DisplayName("la carta c'e' da sette giorni prima fino al giorno stesso, e solo per una gara")
+    void fromSevenDaysBefore() {
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.RACE, 1)))).isNotNull();
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.RACE, 0)))).as("il giorno della gara").isNotNull();
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.RACE, 7)))).as("sette giorni prima").isNotNull();
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.RACE, 8)))).as("otto giorni prima").isNull();
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.RACE, -1)))).as("passata").isNull();
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.TEST, 1)))).as("un test resta una riga").isNull();
+        AthleteEventView first = event(EventKind.RACE, 2);
+        assertThat(AthleteEventView.raceCardOf(List.of(event(EventKind.TEST, 1), first, event(EventKind.RACE, 5))))
+                .as("la prima gara, non il primo evento").isSameAs(first);
+    }
+
+    @Test
+    @DisplayName("la carta B: la casella del giorno, la bandiera, «Gara · fra 1 giorno», il nome, ora e durata, «Modifica la gara»")
+    void theCardSaysIt() {
+        AthleteEventView race = event(EventKind.RACE, 1);
+        Map<String, Object> model = new HashMap<>();
+        model.put("raceCard", race);
+        String card = TemplatePages.view("fragments/week-strip :: raceCard", model);
+
+        assertThat(card).containsPattern("class=\"card next-planned week-plan race-card\"\\s+data-photo=\"run\"")
+                .contains("class=\"race-card-day\"").contains("<b>4</b>").contains(">OTT<")
+                .contains("race-card-flag").contains(">Gara<").contains("fra 1 giorno")
+                .contains(">10k Sestri Levante<").contains(">Corsa<").contains("alle 9:30").contains("~55 min")
+                .contains("href=\"/events?edit=" + race.id() + "&amp;from=dashboard#evento\"").contains("Modifica la gara");
+
+        model.put("raceCard", null);
+        assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).doesNotContain("race-card");
+    }
+
+    @Test
+    @DisplayName("la home la mette sopra «In programma»")
+    void itSitsAboveThePlannedCard() throws Exception {
+        String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
+        assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isPositive().isLessThan(home.indexOf("~{fragments/week-strip :: plans}"));
+    }
+}

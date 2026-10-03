@@ -460,6 +460,11 @@ informativo senza vendor lock-in.
 > da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». «Riposato» e «Dati assenti» restano. Il «?» le elenca,
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
 
+> **[v4.71] (2026-10-03)** **Una gara ha la sua carta sulla home, dai sette giorni prima fino al giorno stesso**, sopra «In
+> programma»: la casella del giorno, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e durata
+> prevista; nella piega la nota e «Modifica la gara». Prima la carta «In programma» apriva il primo giorno con una seduta, e
+> una gara, che è una data segnata, non c'era. `docs/DECISIONI.md`, 2026-10-03 (2).
+
 > **[v4.50] (2026-09-28)** **«I tuoi numeri» non è più una sezione sotto la carta dell'anello: sta
 > dentro la carta, accanto all'anello** (mock in `docs/lavoro/mock-mobile/condizione/`). L'anello
 > nella metà sinistra con sotto «Condizione fisica», lo stato e il check-up; a destra due schede,

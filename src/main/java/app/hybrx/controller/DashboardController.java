@@ -307,6 +307,8 @@ public class DashboardController {
         // E tutte quelle dietro di lei: "+ altre X in caso ci siano piu' eventi o gare programmati".
         // Dalla stessa lista gia' letta, non da una seconda interrogazione - vedi il commento sopra.
         model.addAttribute("upcomingEvents", AthleteEventView.upcomingOf(ahead));
+        // La gara della settimana ha la sua carta sopra «In programma», da sette giorni prima (Luca, 03/10).
+        model.addAttribute("raceCard", AthleteEventView.raceCardOf(ahead));
         /*
           La striscia, e le due settimane che le stanno accanto.
 

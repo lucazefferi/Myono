@@ -388,6 +388,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 (14) — Il movimento, i dati: la settimana si riempie giorno per giorno, il record si accende
 - 2026-10-02 (15) — Il movimento, le feste: allenamento chiuso, record, settimana completata, gara fatta
 - 2026-10-03 — La condizione fisica in cinque fasce: «Attenzione» non sta più sotto un 73
+- 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
 
 ### Mobile e integrazioni
 
@@ -26150,4 +26151,28 @@ tre giorni quando è lei che decide. Il «?» elenca le cinque fasce e dice da d
   sbagliato. Luca non l'ha nominato; se lo vuole dentro le cinque fasce, è una riga.
 - **Il punteggio**: il calcolo non è cambiato, solo le parole. Il punto più basso dell'anello resta 10, quindi
   «Riposo assoluto» si vede fra 10 e 19.
+
+## 2026-10-03 (2) — La gara della settimana ha la sua carta sulla home, dai sette giorni prima
+
+**Prima.** Luca, con la «10k Sestri Levante» il giorno dopo: *«Ho in programma una gara domani, dovrebbe venirmi
+mostrato con card dedicata e icona della gara come viene mostrato programma di lunedì»*. La carta «In programma» apre
+il primo giorno con una **seduta** in calendario; una gara è una **data segnata**, non una seduta, quindi la home la
+saltava e apriva la corsa di lunedì. La gara si vedeva solo nella riga sotto la settimana.
+
+**Adesso**, la variante B del mock (Luca: *«Card B e deve essere mostrata a partire da 7 giorni prima della gara»*):
+- sopra «In programma» c'è la carta della gara;
+- a sinistra la casella del giorno, come nella riga della gara;
+- sopra il nome la bandiera e «Gara · fra N giorni» («oggi» il giorno stesso);
+- sotto il nome disciplina, ora e durata prevista, quelle che ci sono;
+- la foto della disciplina e il bordo nell'accento;
+- nella piega la nota e «Modifica la gara».
+
+La carta c'è dai sette giorni prima fino al giorno stesso (`AthleteEventView.RACE_CARD_DAYS`, `raceCardOf`), solo per
+una gara (un test o un rientro restano righe di data), e per la prima se sono più d'una. Viene dalla lista delle date
+in arrivo, quindi una gara di oggi già finita, che chiede il risultato, non ha più la carta.
+
+**Insieme, non al posto**: la carta di una seduta resta sotto, perché nei giorni prima della gara le sedute ci sono
+ancora (lo scarico, la corsa del giorno prima). Il bordo nell'accento ha avuto bisogno di `.card` nel selettore:
+`.app-shell > .card`, scritto dopo e dello stesso peso, rimetteva il bordo di tutte le carte, e la carta della gara è
+figlia diretta del `<main>`. Vista a 360 e 390, chiusa e aperta (`TheRaceHasItsCardTest`).
 

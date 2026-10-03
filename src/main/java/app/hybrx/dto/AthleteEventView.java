@@ -213,4 +213,40 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return marked == null ? List.of()
                 : marked.stream().filter(event -> !event.isPast()).toList();
     }
+
+    /** Da quanti giorni prima la gara ha la sua carta sulla home (Luca, 03/10: «a partire da 7 giorni prima della gara»). */
+    public static final int RACE_CARD_DAYS = 7;
+
+    /**
+     * La gara che ha la sua carta sulla home, o null: la prima gara fra oggi e {@link #RACE_CARD_DAYS} giorni.
+     *
+     * <p><b>Perche'</b> (Luca, 03/10, con la «10k Sestri Levante» il giorno dopo): la carta «In programma» apre il primo
+     * giorno con una SEDUTA, e una gara e' una data segnata, non una seduta - la home saltava la gara e apriva la corsa di
+     * lunedi'. <i>«Ho in programma una gara domani, dovrebbe venirmi mostrato con card dedicata e icona della gara»</i>.
+     * Solo le gare: un test o un rientro restano righe di data. Dalla stessa lista delle prossime ({@link #upcomingOf}),
+     * cosi' una gara di oggi gia' finita, che chiede il risultato, non ha piu' la carta.
+     */
+    public static AthleteEventView raceCardOf(List<AthleteEventView> ahead) {
+        return upcomingOf(ahead).stream()
+                .filter(event -> event.kind() == EventKind.RACE && event.daysAway() <= RACE_CARD_DAYS)
+                .findFirst().orElse(null);
+    }
+
+    /** «9:30»: l'ora della partenza come si legge, o null. In Java e non con {@code #temporals}, come {@link #dayLabel}. */
+    public String startsAtLabel() {
+        return startsAt == null ? null : startsAt.getHour() + ":" + String.format(Locale.ROOT, "%02d", startsAt.getMinute());
+    }
+
+    /** La foto della carta della gara, come quella della seduta della stessa disciplina; null senza una foto. */
+    public String photo() {
+        if (sport == null) {
+            return null;
+        }
+        return switch (sport) {
+            case RUNNING -> "run";
+            case SWIMMING -> "swim";
+            case WALKING -> "walk";
+            default -> null;
+        };
+    }
 }
