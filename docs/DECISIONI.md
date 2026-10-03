@@ -27706,9 +27706,9 @@ sono entrate e quante no. **«Sostituisci il piano» toglie le sedute ancora da 
 programmi sovrapposti è il difetto di sempre. **Chiudere un piano invece le lascia**, come ha sempre fatto (V84).
 
 **Cosa non si fa, di proposito.**
-- Due sedute dure di due piani diversi possono cadere in giorni attaccati: la regola vale dentro un piano. Unirli è
+- Due sedute dure di due piani diversi possono cadere in giorni attaccati: la regola vale dentro un piano (DA-FARE §31). Unirli è
   «collegali», e un piano fuso segue lo scopo più prudente (rientro da infortunio, rientro, gara, migliorare).
-- Una tappa (una gara dentro un piano verso una più lontana) non scarica i giorni attorno: resta in DA-FARE §28.
+- Una tappa (una gara dentro un piano verso una più lontana) non scarica i giorni attorno: resta in DA-FARE §31.
 - Le settimane non si ricalcolano da sole quando l'atleta salta o sposta: le righe sono sue, e si spostano dal
   calendario. Si riscrivono quando il piano cambia (fuso con un altro, verso una gara più lontana).
 - Le regole di allenamento erano di Davide; queste le ha decise Claude su delega di Luca, e Davide le può rivedere: sono

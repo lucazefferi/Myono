@@ -2368,7 +2368,7 @@ che il foglio di stile arrivi con gli `url('/img/...')` riscritti con l'impronta
 
 **Se non si fa.** Si continua con la regola a mano; chi la dimentica rivede il difetto del 30/09.
 
-## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *in gran parte fatta (03/10), restano le tappe*
+## 28. Piani di allenamento, fase 2: le regole che mancano a un piano che non è un blocco verso una gara — *fatta (03/10); le tappe e le sedute dure di due piani nella §31*
 
 **Cos'è.** Dal 03/10 un piano sta in piedi da solo, un evento anche, e dopo ognuno si chiede se collegarli
 (DECISIONI 2026-10-03 (24)). La fase 1 è fatta: le pagine, gli scopi, la durata, i legami, la fusione di due piani, un
@@ -2379,12 +2379,7 @@ solo blocco verso una gara aperto. Restano le parti che sono regole di allenamen
   (DECISIONI 2026-10-03 (33)). Luca: *«quando approvo un piano [...] deve già creare tutte le settimane [...] e metterli
   nel calendario»*, e *«decidi tutto tu in base alle regole sportive migliori»*. Le regole sono quelle qui sotto, decise
   da Claude su quella delega e scritte in `PlanWriter`; Davide le può rivedere, ed è una costante da cambiare.
-- **Cosa fa una tappa** (una gara dentro un piano verso una gara più lontana): quanti giorni più leggeri prima, quanti di
-  ripresa dopo. *Davide.* Oggi la tappa è una data del piano e il blocco resta contato verso il traguardo.
-- **Due piani con le sedute nella stessa settimana**: dal 03/10 un giorno ha le sedute di un piano solo (il piano nuovo
-  usa i giorni liberi, DECISIONI 2026-10-03 (33)); resta che due sedute dure di due piani diversi possono cadere in giorni
-  attaccati. *Davide*, e poi il calcolo in `WeekRearranger`. Due blocchi verso due gare restano uno: il secondo si collega
-  al primo o lo sostituisce.
+- **Cosa fa una tappa, e due sedute dure di due piani attaccate**: spostate nella §31, una voce sua (Luca, 03/10).
 - **Il passo dell'onboarding** («Vuoi partire con un piano?», facoltativo, ultimo passo): sta con l'onboarding, §29.
 
 **I piani «Migliorare»: i parametri proposti da Claude e approvati da Luca (03/10), in `PlanWriter` dal 03/10.** Luca: *«valuta te i parametri
@@ -2499,6 +2494,36 @@ riquadri); le soglie di Davide per la correlazione (3 ricorrenze, 60 %, 30 %).
 modello, «4 settimane» di schema costruite su dieci righe, e le schede scritte senza sapere quanto l'atleta solleva.
 
 
+## 31. Piani di allenamento: le tappe, e le sedute dure di due piani — *in lista (03/10)*
+
+**Cos'è.** Due cose che il generatore delle settimane (DECISIONI 2026-10-03 (33)) lascia aperte di proposito. Luca, il
+03/10: *«metti in da fare»*.
+
+1. **Le tappe.** Una gara dentro un piano verso una gara più lontana - la mezza a novembre nel piano della maratona di
+   marzo - oggi è solo una data del piano: le settimane restano contate verso il traguardo, e i giorni attorno alla tappa
+   hanno le sedute di sempre. Chi corre la mezza come tappa ci arriva con le ripetute del giovedì e il lungo della
+   domenica prima, e il lunedì dopo ha la sua seduta dura.
+   - **Proposta di Claude, da decidere:** la settimana della tappa perde la seconda seduta dura e un quarto del volume;
+     i due giorni prima sono facili o liberi, come per la gara vera; dopo, il primo giorno è di riposo e niente sedute
+     dure per un giorno ogni tre chilometri di gara (un 10 km tre giorni, una mezza sette). Una tappa fino al 10 km non
+     tocca il lungo della settimana dopo; una mezza o più lo accorcia di un terzo.
+   - **Dove:** `ProgrammeWriter` e `PlanWriter` leggono le date del piano (`plan_events`) oltre al traguardo; le sedute
+     si riscrivono quando una data si collega o si scollega (`PlanCalendar.write`).
+2. **Le sedute dure di due piani.** Dal 03/10 un giorno ha le sedute di un piano solo, ma la regola «mai due sedute dure
+   attaccate» vale dentro un piano: le ripetute del piano di corsa il martedì e la forza pesante del piano di palestra il
+   mercoledì sono due giorni duri di fila, e nessuno lo dice.
+   - **Proposta di Claude, da decidere:** il piano nuovo tratta il giorno prima e il giorno dopo una seduta dura di un
+     altro piano come vietati per le sue sedute dure (non per quelle facili); se la settimana non ha un altro posto, la
+     sua seduta dura diventa facile, e la pagina lo conta come oggi conta le sedute che non ci stavano. Lo stesso per il
+     blocco di una gara quando sposta una seduta. Più avanti, lo stesso controllo in `WeekRearranger` quando l'atleta
+     sposta una seduta a mano.
+
+**Di chi è.** Le regole di allenamento sono di Davide; il resto è un lavoro di qualche ora, con le prove su ogni scopo come
+`APlanWritesEveryWeekTest`.
+
+**Se non si fa.** Una tappa si corre con le gambe di una settimana normale, e il giorno dopo si fa una seduta dura; e chi
+segue due piani può trovarsi due giorni duri di fila senza che l'app lo dica.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2524,7 +2549,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
-| **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) · cosa fa una tappa · due sedute dure di due piani attaccate (il passo dell'onboarding è nella §29) | Davide (le regole) | in gran parte fatta (03/10) |
+| **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
+| **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
 | **§18** | La documentazione funzionale e tecnica, a 360 gradi | flussi, modello e finestre di contesto, conservazione, sicurezza, costi, GDPR; con esempi facili, aggiornata a ogni commit | il resto a posto | in lista (25/09) |
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
