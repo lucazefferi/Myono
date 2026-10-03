@@ -11,7 +11,7 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    arrivano più grandi), la cima della testa, la suola più bassa e il centro del busto in orizzontale.
    **In un primo piano il centro è il viso, non il busto**: un viso molto a destra del busto finisce sotto la freccia
    (le foto OCR, 03/10). E senza il corpo intero, i piedi sono virtuali: piedi = testa + 0,92 × l'altezza del ritaglio.
-   **La sfumatura è la stessa per tutte**, dal 30% (36% sul fondo) per 45 punti, a curva morbida (Luca, 03/10: *«La
+   **La sfumatura è la stessa per tutte**, dal 18% (24% sul fondo) per 58 punti, a curva morbida (Luca, 03/10: *«La
    posizione delle sfumature deve essere standardizzata in tutte le card»*, *«più graduale e un po' curva»*). **Se lo
    scatto non arriva al bordo**, a sinistra, in alto o sotto, lo script genera lo sfondo che manca: riflette il bordo e lo
    sfoca (*«Se la foto non ha abbastanza background generalo te!»*). Resta dentro la sfumatura, quindi non si vede come

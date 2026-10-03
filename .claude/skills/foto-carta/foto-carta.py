@@ -6,7 +6,7 @@ Uso: python3 foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME
   TESTA_Y, PIEDI_Y, CENTRO_X: in pixel dell'originale (la cima della testa, la suola, il centro del busto).
   NOME: il file che esce in src/main/resources/static/img/home/NOME.webp (sempre un nome nuovo: cache di un anno).
 
-L'inquadratura e' quella che regge nelle due carte (misurata il 03/10): la foto sta a destra, larga il 68% della carta,
+L'inquadratura e' quella che regge nelle due carte (misurata il 03/10): la foto sta a destra, larga l'86% della carta,
 e il foglio di stile la sfuma con un'ellisse che parte dall'angolo in alto a destra; la carta di una seduta ne mostra
 il 62% alto, quella della gara l'87%. Quindi:
   - il soggetto al 72% della larghezza: nella carta all'81%, fra la fine del nome e la freccia (che sta all'88% della
@@ -14,7 +14,7 @@ il 62% alto, quella della gara l'87%. Quindi:
   - la cima della testa al 12% dell'altezza, e i fianchi al 58%: dalla testa ai fianchi nella carta bassa;
   - mai una striscia vuota a destra: se la foto non arriva al bordo si ingrandisce, il soggetto non si sposta;
   - se a sinistra o in alto lo scatto non basta, lo sfondo si genera: il bordo riflesso e sfocato;
-  - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 30% (36% sul fondo) per 45
+  - bianco e nero, contrasto 1,15, luminosita' 0,62, il lato sinistro che sfuma nel nero dal 18% (24% sul fondo) per 58
     punti, a curva morbida, uguale in tutte le foto: la foto comincia nello stesso punto in ogni carta;
   - 480 x 282, WebP qualita' 72: pochi KB.
 """
@@ -24,7 +24,7 @@ import sys
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
-FADE_START, FADE_CURVE, FADE_WIDTH = 0.30, 0.06, 0.45
+FADE_START, FADE_CURVE, FADE_WIDTH = 0.18, 0.06, 0.58
 OUT_W, OUT_H = 480, 282
 DEST = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src', 'main', 'resources', 'static', 'img', 'home')
 
@@ -90,8 +90,8 @@ def extended(src, box):
 
 def faded(g):
     """La sfumatura a sinistra, la stessa per tutte, lunga e un po' curva (Luca, 03/10: «Sfumatura piu' graduale e un
-    po' curva»): nero fino al 30% in cima e al 36% sul fondo, foto piena 45 punti dopo, con una curva morbida ai due
-    capi invece di una retta. In cima comincia prima, come l'ellisse del foglio di stile che parte dall'angolo alto."""
+    po' curva»; poi «troppo netta, espanditi a sx»): nero fino al 18% in cima e al 24% sul fondo, foto piena 58 punti
+    dopo, con una curva morbida ai due capi invece di una retta. In cima comincia prima, come l'ellisse del foglio di stile che parte dall'angolo alto."""
     fade = Image.new('L', (OUT_W, OUT_H))
     px = fade.load()
     for y in range(OUT_H):

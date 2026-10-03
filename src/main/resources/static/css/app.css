@@ -16788,7 +16788,7 @@ label.error-page-menu {
   position: absolute;
   top: 0;
   right: 0;
-  width: 62%;
+  width: 80%;
   /* Alta quanto la carta chiusa e non di piu': aperta la piega, la carta cresce di tutte le schede e
      una foto «cover» si ingrandirebbe con lei. Si ferma in cima e sfuma anche in basso. La foto e'
      orizzontale, della forma di questo posto (circa tre per due), cosi' «cover» non la taglia a caso:
@@ -17099,13 +17099,14 @@ label.error-page-menu {
    LA SFUMATURA E' UN'ELLISSE (Luca, 03/10: «Sfumatura meno netta e radiale tra foto e card»): erano due sfumature dritte,
    una da sinistra e una dal basso, e dove la foto finiva prima del bordo si vedeva una riga verticale. L'ellisse parte
    dall'angolo in alto a destra e scende a zero sul bordo sinistro e sotto, in undici passi a curva morbida (stesso giorno:
-   «Sfumatura piu' graduale e un po' curva»), cosi' non c'e' un punto dove la foto si stacca. */
+   «Sfumatura piu' graduale e un po' curva»), cosi' non c'e' un punto dove la foto si stacca. E LARGA L'86% (era il 68%:
+   «troppo netta, espanditi a sx»), cosi' la sfumatura ha piu' strada per arrivare al nero. */
 .week-plan[data-photo]::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
-  width: 68%;
+  width: 86%;
   height: 89px;
   z-index: -1;
   border-radius: 0 var(--r) 0 0;

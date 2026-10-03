@@ -401,6 +401,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (12) — La sfumatura comincia nello stesso punto in tutte le carte
 - 2026-10-03 (13) — Lo sfondo che manca si genera, e la sfumatura è più lunga e curva
 - 2026-10-03 (14) — Titoli bianchi fra le carte della home
+- 2026-10-03 (15) — La foto si allarga a sinistra, e la sfumatura ha più strada
 
 ### Mobile e integrazioni
 
@@ -26448,4 +26449,22 @@ fuori deve valere per tutte le sezioni, è un passo a parte.
 Le righe rosse non stavano tutte dove il titolo ha senso: una stava fra la carta delle calorie e i macro, dentro al cibo.
 Il titolo «Alimentazione» sta sopra il cibo intero.
 `TheHomeHasHeadingsBetweenItsCardsTest` rende la home e controlla i tre titoli, il loro ordine e l'occhiello tolto.
+
+## 2026-10-03 (15) — La foto si allarga a sinistra, e la sfumatura ha più strada
+
+Luca: *«Sfumatura card maggiore e dissolvenza graduale, è troppo netta, espanditi a sx piuttosto»*.
+
+**Prima** la foto era larga il 68% della carta, e la sfumatura stava tutta in quel tratto: dal nero alla foto piena in
+poco più di cento punti.
+
+**Ora**:
+- la foto è larga l'**86%** della carta, e l'80% su quella delle schede palestra (era il 62%);
+- la sfumatura dentro l'immagine comincia al **18%** (24% sul fondo) e arriva a foto piena 58 punti dopo (prima: dal 30%,
+  in 45 punti).
+
+L'ellisse del foglio di stile è la stessa: si allarga con la foto.
+
+**Il prezzo**: con la foto più larga, `cover` la ingrandisce, e i soggetti escono più grandi. Nei primi piani la
+testa si taglia di più: il muro dell'OCR e il sacco hanno la fascia sul bordo. Le scritte della carta ora stanno sopra
+la parte scura della foto, e si leggono, perché lì la foto è ancora nella sfumatura.
 
