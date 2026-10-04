@@ -34,7 +34,9 @@ Dalla conversazione del 04/10, sera, dopo il rilascio del builder delle schede (
    delle varie discipline che abbiamo nella nostra app»*. Non solo meno gambe per chi corre: la palestra di un
    corridore, di un nuotatore o di chi prepara un Hyrox è diversa, e un PT la sceglie per lo sport (§5.9).
 8. **Due lingue, e la ricerca in tutte e due**: *«gli esercizi devono avere sia nome italiano che inglese a
-   seconda della lingua impostata, ovviamente la ricerca deve funzionare a prescindere dalla lingua»* (§4.4).
+   seconda della lingua impostata, ovviamente la ricerca deve funzionare a prescindere dalla lingua»* (§4.4); *«nel
+   senso che se al modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in inglese o in
+   italiano»* (§4.5).
 
 **Chi decide cosa.** Le tabelle della §5 (serie, ripetizioni, recuperi, volume, le regole per chi corre) sono
 **regole di allenamento**: le decide Davide (`CLAUDE.md`, «Chi decide»). Questo piano le propone con le fonti
@@ -180,6 +182,32 @@ ricerca deve funzionare a prescindere dalla lingua»*.
 - **Le prove del lotto 1**: ogni esercizio ha i due nomi e le istruzioni nelle due lingue; nessun alias porta a due
   esercizi; ogni esercizio si trova con il suo nome italiano nell'interfaccia inglese e con quello inglese
   nell'interfaccia italiana.
+
+### 4.5 La chat: «il record di panca piana», in tutte e due le lingue
+
+Luca: *«se al modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in inglese o in
+italiano»*.
+
+**Oggi non lo trova.** `CoachLongView.getExerciseHistory` confronta il testo così com'è (minuscole, «contiene»):
+«bench press» non trova una scheda con «Panca piana». E i record della palestra (`HistoryAndRecordsService.gymRows`)
+si raggruppano per nome scritto: «Panca piana» in una scheda e «Bench press» in un'altra sono due record.
+
+**Dopo, in due tempi.**
+- **Dal lotto 1, con i soli sinonimi.** Il nome che il modello passa allo strumento («bench press», «panca», «Panca
+  piana») si cerca nel catalogo in tutte e due le lingue (§4.4). Trovato l'esercizio, si cercano le righe delle
+  schede dell'atleta il cui nome normalizzato è **uno qualunque** dei suoi nomi e sinonimi, nelle due lingue: la
+  «Panca piana» scritta a mano a settembre si trova chiedendo «bench press», anche prima che le schede abbiano un
+  `catalog_id`. Lo stesso per i record: `getRecordsAndRaces` prende un nome facoltativo, risolto allo stesso modo,
+  e ogni riga della palestra porta il nome nella lingua dell'atleta e, per il modello, anche quello nell'altra
+  lingua. Senza un esercizio del catalogo che corrisponde, resta il confronto di oggi.
+- **Dal lotto 6, con il collegamento.** Lo storico e i record della palestra si raggruppano per `catalog_id`
+  quando c'è (per nome quando no): «Panca piana» e «Bench press» diventano un record solo, con il nome nella
+  lingua impostata.
+
+Il nome che arriva dal modello è un dato, non un comando: si cerca in memoria fra i nomi del catalogo, e le righe
+si leggono con la proprietà dentro la query, come oggi. **La prova**: con una scheda che dice «Panca piana», lo
+strumento trova lo stesso storico con «panca piana», «Panca», «bench press» e «Barbell bench press», nell'interfaccia
+italiana e in quella inglese; e un record scritto a mano come «Bench press 1RM» si trova chiedendo «panca».
 
 ## 5. Come costruisce una scheda un personal trainer: le regole, con le fonti
 
@@ -461,12 +489,12 @@ commit, catture per l'interfaccia, il via di Luca per `main`.
 | Lotto | Cosa | Serve prima |
 |---|---|---|
 | **0. Le barre a trattini** | §9. Piccolo, indipendente dal resto | niente |
-| **1. Il catalogo** | lo strumento di import, la selezione (appendice A), i nomi, i sinonimi e le istruzioni in italiano e in inglese, `V138`, `ExerciseCatalog` in memoria con la ricerca nelle due lingue, `ExerciseNames.shown`, le prove sui dati (id unici, due nomi per esercizio, sinonimi unici nelle due lingue insieme, ogni esercizio trovato con il nome dell'altra lingua, enum validi, niente markup, ogni schema con almeno un esercizio per ogni luogo) | il sì di Davide sulla selezione e sui nomi |
+| **1. Il catalogo** | lo strumento di import, la selezione (appendice A), i nomi, i sinonimi e le istruzioni in italiano e in inglese, `V138`, `ExerciseCatalog` in memoria con la ricerca nelle due lingue, `ExerciseNames.shown`, gli strumenti della chat che trovano un esercizio e un record con il nome in tutte e due le lingue (§4.5), le prove sui dati (id unici, due nomi per esercizio, sinonimi unici nelle due lingue insieme, ogni esercizio trovato con il nome dell'altra lingua, enum validi, niente markup, ogni schema con almeno un esercizio per ogni luogo) | il sì di Davide sulla selezione e sui nomi |
 | **2. Le regole del PT in Java** | `GymNeeds`, lo scheletro, le tabelle della §5, lo spazio e i limiti di ogni disciplina (§5.9), i candidati, il conto dei minuti; le prove su atleti tipo: principiante a casa 2 giorni, chi corre 4 volte e fa palestra 2, chi fa trail, chi va in bici, chi nuota 3 volte, Hyrox 4 giorni a tre settimane dalla gara, OCR, CrossFit esperto, massa 5 giorni, spalla operata | il sì di Davide sulle tabelle della §5 e della §5.9 |
 | **3. Lo scrittore** | il passo B (le parole) e il passo E (la scelta fra i candidati, il perché); il ripiego senza modello; `V139` e `catalog_id` scritto; `MODELLO.md` §1 e §6 | lotti 1 e 2 |
 | **4. «Sostituisci»** | §8, nella proposta e sulla scheda | lotto 3 |
 | **5. I nomi scritti a mano** | §7: sinonimi, modello, correzione, suggerimenti mentre si scrive, le schede che ci sono già | lotto 1 |
-| **6. Lo storico per esercizio** | la progressione di «Panca piana» fra schede diverse, per `catalog_id` | lotto 5 |
+| **6. Lo storico e i record per esercizio** | la progressione e i record di «Panca piana» fra schede diverse e nelle due lingue, per `catalog_id` (§4.5) | lotto 5 |
 
 ## 13. Stato dei lotti
 
@@ -478,7 +506,7 @@ commit, catture per l'interfaccia, il via di Luca per `main`.
 | 3. Lo scrittore | da fare |
 | 4. «Sostituisci» | da fare |
 | 5. I nomi scritti a mano | da fare |
-| 6. Lo storico per esercizio | da fare |
+| 6. Lo storico e i record per esercizio | da fare |
 
 ## Appendice A — La selezione proposta
 

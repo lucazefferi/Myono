@@ -2572,7 +2572,7 @@ lingua»*.
 
 **Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (153 esercizi più 15
 nostri, verificati sul dataset), le discipline dell'app (la palestra per la corsa, il trail, la bici, il nuoto, il
-trekking, l'Hyrox, l'OCR, il CrossFit, §5.9), i due nomi di ogni esercizio con la ricerca in tutte e due le lingue (§4.4), due tabelle globali e il catalogo in memoria, le regole di un PT con le fonti (ACSM
+trekking, l'Hyrox, l'OCR, il CrossFit, §5.9), i due nomi di ogni esercizio con la ricerca in tutte e due le lingue (§4.4), la chat che trova «il record di panca piana» anche chiesto in inglese (§4.5), due tabelle globali e il catalogo in memoria, le regole di un PT con le fonti (ACSM
 2026 e 2009, NSCA, Schoenfeld, l'interferenza fra corsa e forza), l'algoritmo (Java fa scheletro, filtri e
 candidati; il modello legge le parole libere e sceglie fra quattro candidati per spazio, con il ripiego senza
 modello), il collegamento dei nomi scritti a mano, «Sostituisci», le barre a trattini, e sette lotti.
