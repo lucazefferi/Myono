@@ -2558,6 +2558,29 @@ voce sono elencate con il rimando, così da qui si vede tutto.
 
 **Se non si fa.** Le cose decise a voce il 03/10 si perdono fra una sessione e l'altra.
 
+## 33. Il catalogo degli esercizi, e la scheda costruita come la costruirebbe un personal trainer — *in lista (04/10), piano scritto*
+
+**Cos'è.** Luca, il 04/10, dopo il rilascio del builder (DECISIONI 2026-10-04 (20)): gli esercizi da
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db), *«scegli tu quelli più famosi, non tutti e 800,
+non importare le foto»*; un algoritmo che sceglie gli esercizi dal contesto dell'atleta, dai campi del builder e da
+fonti affidabili, con il modello dove Java non basta; *«le schede devono seguire la logica di costruzione che
+userebbe un PT professionale, tenendo conto anche delle abitudini e del contesto generale dello user»*; tutto
+sicuro e scalabile; e *«le barre di avanzamento devono essere tutte a trattini»*.
+
+**Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (143 esercizi più 14
+nostri, verificati sul dataset), due tabelle globali e il catalogo in memoria, le regole di un PT con le fonti (ACSM
+2026 e 2009, NSCA, Schoenfeld, l'interferenza fra corsa e forza), l'algoritmo (Java fa scheletro, filtri e
+candidati; il modello legge le parole libere e sceglie fra quattro candidati per spazio, con il ripiego senza
+modello), il collegamento dei nomi scritti a mano, «Sostituisci», le barre a trattini, e sette lotti.
+
+**Chi deve muoversi.** *Davide*: la selezione, i nomi italiani e le tabelle di serie, ripetizioni, recuperi e
+volume (§5 del piano), prima dei lotti 1 e 2. *Luca*: l'ordine dei lotti; il lotto 0 (le barre) non dipende da
+niente.
+
+**Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
+storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che
+nessun allenatore ha confermato.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2584,6 +2607,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
+| **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (143 + 14 nostri, niente foto) in due tabelle e in memoria; le regole di un PT con le fonti; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | in lista (04/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
