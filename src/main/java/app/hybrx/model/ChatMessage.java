@@ -139,22 +139,10 @@ public class ChatMessage {
         return lookedAt;
     }
 
-    /** Records what the turn that wrote this reply cost, input and output of all its calls. */
+    /** Records what the exchange cost, when the provider reports it. */
     public void recordTokens(Integer promptTokens, Integer completionTokens) {
         this.promptTokens = promptTokens;
         this.completionTokens = completionTokens;
-    }
-
-    /**
-     * What the turn that wrote this reply cost in tokens, all its calls, or null: on a question, on a
-     * reply the server wrote without asking the model, and on a reply written before 04/10, when this
-     * row held the answer's output alone (and its prompt sat on the question, so no input here).
-     */
-    public Integer tokensUsed() {
-        if (role != Role.ASSISTANT || promptTokens == null || promptTokens <= 0) {
-            return null;
-        }
-        return promptTokens + (completionTokens == null ? 0 : completionTokens);
     }
 
     /** The row's id: what the context the model was given for this reply hangs from (V136). */

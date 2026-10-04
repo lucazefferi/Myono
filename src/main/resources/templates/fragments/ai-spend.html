@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/*
+  ---------- quanto ha speso il modello, oggi e nel mese ----------
+
+  Solo per gli account di AI_CONTEXT_ACCOUNTS (04/10, Luca: «solo per Davide e Luca metterei un conteggio nel
+  menu laterale di token giornalieri spesi e token mensili spesi, ovviamente calcolando anche il costo in
+  centesimi o in euro, specificando anche il modello»; poi «l'unico punto dove poter vedere i token utilizzati
+  e il costo deve essere il menù laterale»). Per tutti gli altri aiSpend e' null e non c'e' niente.
+
+  Due righe: chi guarda, e tutti gli utenti, cioe' la fattura («Tutta l'app che significa? Quanto ho speso io, o
+  il costo totale di tutti gli user?», Luca, 04/10: l'etichetta dice la seconda). In testa il modello che risponde in chat.
+  Sotto, da dove viene la cifra: e' una stima, con i prezzi e il cambio di un giorno.
+
+  Si rilegge APRENDO IL MENU (app.js manda «drawer-opened», AiSpendController risponde con questo frammento):
+  una risposta della chat arriva senza una pagina nuova, e il menu avrebbe ancora le cifre di prima. Senza
+  script le cifre sono quelle della pagina, e ricaricando si aggiornano.
+*/-->
+<section id="ai-spend" class="ai-spend" th:fragment="meter" th:if="${aiSpend != null}"
+         th:hx-get="@{/ai/spend}" hx-trigger="drawer-opened" hx-swap="outerHTML">
+    <p class="ai-spend-head">
+        <span th:text="#{ai.spend.heading}">AI spend</span>
+        <span class="ai-spend-model" th:text="${aiSpend.model()}">gpt-4.1-mini</span>
+    </p>
+    <table class="ai-spend-table">
+        <thead>
+        <tr>
+            <td></td>
+            <th scope="col" th:text="#{ai.spend.today}">Today</th>
+            <th scope="col" th:text="#{ai.spend.month}">This month</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${ {aiSpend.mine(), aiSpend.all()} }">
+            <th scope="row" th:text="${rowStat.first} ? #{ai.spend.mine} : #{ai.spend.all}">You</th>
+            <td th:each="figure : ${ {row.today(), row.month()} }">
+                <span class="ai-spend-tokens" th:text="#{ai.spend.tokens(${figure.tokens()})}">43,210</span>
+                <span class="ai-spend-cost"
+                      th:text="${figure.underAEuro()} ? #{ai.spend.cents(${figure.cents()})}
+                                                   : #{ai.spend.euros(${figure.euros()})}">1.4 cents</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="ai-spend-note"
+       th:text="#{ai.spend.note(${when.formatDate(aiSpend.pricesOf(), 'dd/MM/yyyy')}, ${aiSpend.usdPerEur()})}">
+        Tokens in and out. The cost is an estimate with OpenAI prices and the exchange rate of 04/10/2026.</p>
+    <p class="ai-spend-note" th:unless="${#lists.isEmpty(aiSpend.unpriced())}"
+       th:text="#{ai.spend.unpriced(${#strings.listJoin(aiSpend.unpriced(), ', ')})}">No price for: gpt-5</p>
+</section>
+
+</body>
+</html>

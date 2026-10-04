@@ -882,9 +882,6 @@ public class AiBudgetGuard {
      * no usage block leaves the columns null, which is the truthful value - and a null is a call
      * the token ceiling does not see.
      *
-     * <p>And it adds the call to what the action in progress has spent ({@link #tokensCounted}), the
-     * figure the screen shows after the action - with or without a row to fill.
-     *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
      */
     public void recordSpend(UUID callId, ChatResponse response) {
@@ -901,18 +898,10 @@ public class AiBudgetGuard {
         // One figure for the whole call. For a chat turn with tools that is still true: Spring AI
         // accumulates the usage of every round into the final response, and adding the rounds on
         // top wrote them twice (scan S-052).
-        if (response == null || response.getMetadata() == null) {
+        if (callId == null || response == null || response.getMetadata() == null) {
             return;
         }
         var usage = response.getMetadata().getUsage();
-        // Counted for the screen before the ledger is asked anything: the tokens were spent whether or
-        // not there is a row to write them on, or the write fails.
-        if (usage != null) {
-            addToTheCount(usage.getPromptTokens(), usage.getCompletionTokens());
-        }
-        if (callId == null) {
-            return;
-        }
         String model = response.getMetadata().getModel();
         if (usage == null && (model == null || model.isBlank())) {
             return;
@@ -957,14 +946,10 @@ public class AiBudgetGuard {
      * <p>A turn cut short - by the tool ceiling, or by the provider failing on the sixth round -
      * has no {@code ChatResponse} to read, but the rounds before it were completions like any
      * other; the last round's usage is all of them (S-052). Nothing to write when no round ran.
-     * Scan S-050. Counted for the screen too, like {@link #recordSpend}.
+     * Scan S-050.
      */
     public void recordRounds(UUID callId, int promptTokens, int completionTokens) {
-        if (promptTokens + completionTokens == 0) {
-            return;
-        }
-        addToTheCount(promptTokens, completionTokens);
-        if (callId == null) {
+        if (callId == null || promptTokens + completionTokens == 0) {
             return;
         }
         try {
@@ -972,77 +957,6 @@ public class AiBudgetGuard {
         } catch (RuntimeException e) {
             log.warn("Could not record what call {} cost: {}", callId, e.toString());
         }
-    }
-
-    /**
-     * What the action in progress has spent, on its thread, while somebody counts; see
-     * {@link #tokensCounted}. Null when nobody does - every thread but a request's.
-     */
-    private static final ThreadLocal<Tokens> COUNTING = new ThreadLocal<>();
-
-    /**
-     * Tokens, input and output, of the model calls of one action. Serializable because after a redirect
-     * it travels in the flash, which lives in the session.
-     *
-     * @param input  what was sent, the prompt with its context and every tool round
-     * @param output what the model wrote
-     */
-    public record Tokens(int input, int output) implements java.io.Serializable {
-
-        public static final Tokens NONE = new Tokens(0, 0);
-
-        public int total() {
-            return input + output;
-        }
-
-        /** What was spent after {@code earlier} was read, in the same action. */
-        public Tokens minus(Tokens earlier) {
-            return new Tokens(input - earlier.input, output - earlier.output);
-        }
-    }
-
-    /**
-     * Starts counting what the model calls of this thread cost: the web layer calls it when a request
-     * starts ({@code AiTokensOnScreen}) and {@link #stopCountingTokens} when it ends, so that what is
-     * counted is one action. For the screen (04/10, Luca: <i>«ad ogni azione compiuta da ai devi mostrare
-     * quanti token sono stati consumati a schermo»</i>, «a scopo di debug per ora»).
-     *
-     * <p>On the thread and not in the ledger, because no ledger row says which action it belongs to. And
-     * that is also why work done after the answer is not in it: the notes read from the athlete's words,
-     * the exercise reader and the nightly jobs run on another thread, where nobody counts. Embeddings are
-     * not in it either: their client reports no usage, here or in the ledger. A thread-local and not the
-     * request's attributes, because a service does not know the web (LayeredArchitectureTest).
-     */
-    public static void startCountingTokens() {
-        COUNTING.set(Tokens.NONE);
-    }
-
-    /** Stops counting on this thread: a pooled thread must not carry one request's count into the next. */
-    public static void stopCountingTokens() {
-        COUNTING.remove();
-    }
-
-    /**
-     * What the model calls of the action in progress have cost so far: every completion that went
-     * through {@link #recordSpend} or {@link #recordRounds} on this thread since
-     * {@link #startCountingTokens} - the answer, the second check, a rewrite, the plan a chat tool wrote.
-     * {@code AiTokensOnScreen} shows it after the action, and the chat and the home's cards keep it under
-     * what they wrote.
-     *
-     * @return {@link Tokens#NONE} where nobody counts
-     */
-    public static Tokens tokensCounted() {
-        Tokens counted = COUNTING.get();
-        return counted == null ? Tokens.NONE : counted;
-    }
-
-    private static void addToTheCount(Integer input, Integer output) {
-        Tokens before = COUNTING.get();
-        if (before == null) {
-            return;
-        }
-        COUNTING.set(new Tokens(before.input() + (input == null ? 0 : input),
-                before.output() + (output == null ? 0 : output)));
     }
 
     /**

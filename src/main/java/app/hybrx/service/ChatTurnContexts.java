@@ -93,7 +93,8 @@ public class ChatTurnContexts {
 
     /**
      * Whether this athlete is one of the accounts that see the context ({@code AI_CONTEXT_ACCOUNTS}); for
-     * everybody else the chat does not even collect one.
+     * everybody else the chat does not even collect one. The same list decides who sees, in the menu, what
+     * the model has spent ({@link AiSpendMeter}, 04/10: «usa la stessa variabile»).
      */
     public boolean shownTo(UUID userId) {
         if (viewers.isEmpty() || userId == null) {

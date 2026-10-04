@@ -169,12 +169,8 @@
                         <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
                     </summary>
                 </details>
-                <!--/* E accanto all'ora, quanti token e' costata la scrittura (04/10, per il debug, V135;
-                     APP_AI_SHOW_TOKENS=false lo toglie): e' anche lui un dato della frase. */-->
                 <span class="box-advice-when muted"
-                      th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}
-                               + (${showTokens == true and boxAdvice.tokensUsed() != null}
-                                  ? ' · ' + #{ai.tokens.saved(${boxAdvice.tokensUsed()})} : '')">28/07 07:12 · 1,230 tokens</span>
+                      th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
             </div>
         </div>
     </div>

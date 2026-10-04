@@ -32,9 +32,9 @@ class TheContextSitsAboveTheReplyTest {
         UUID thread = UUID.randomUUID();
         CoachPages.Chat chat = new CoachPages.Chat();
         when(chat.history.messagesOf(eq(thread), any(), anyInt())).thenReturn(List.of(
-                new ChatMessageView(false, "FC medio?", NOW, List.of(), null, null, null),
+                new ChatMessageView(false, "FC medio?", NOW, List.of(), null, null),
                 new ChatMessageView(true, "<p>A luglio la media era 158 bpm.</p>", NOW.plusSeconds(9), List.of(),
-                        null, null, context)));
+                        null, context)));
         return TemplatePages.element(CoachPages.render(chat.get("/chat/" + thread, Map.of())), "id=\"chat-ultimo\"");
     }
 

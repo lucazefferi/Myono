@@ -622,17 +622,14 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 
-**I token di ogni azione sono a schermo, per tutti, per il debug** (04/10, Luca: *«ad ogni azione compiuta da
-ai devi mostrare quanti token sono stati consumati a schermo»*, *«a scopo di debug per ora»*;
-`APP_AI_SHOW_TOKENS=false` li spegne). Dopo ogni azione che ha chiamato il modello un avviso in alto dice
-«Questa azione: 6.412 token» e, sotto, entrata e uscita; e il numero resta sotto la risposta della chat e
-accanto all'ora del commento di una carta della home. Conta **tutto quello che l'azione chiama nella sua
-richiesta**: la risposta con i giri degli strumenti, il secondo controllo, la riscrittura, la scheda o la
-settimana scritta da uno strumento della chat (`AiBudgetGuard.spentInThisRequest`, sommato da
-`recordSpend`). Non conta quello che gira dopo, su un altro thread (le note lette dalle parole
-dell'atleta), né gli embedding, che non dicono quanti token usano. Il modello non sa niente di questo
-numero: è del server, come la riga di cosa ha guardato. Contro la scelta di non dire all'atleta quanto gli
-resta («Uso di oggi» in percentuale), deciso così da Luca finché serve il debug.
+**Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
+token utilizzati e il costo deve essere il menù laterale»*). Per gli account di `AI_CONTEXT_ACCOUNTS`, sotto
+«Uso di oggi»: il modello che risponde in chat, e i token con la loro stima in euro, di chi guarda e di tutta
+l'app, oggi e nel mese (`AiSpendMeter`, dal registro `ai_calls`). I prezzi sono una tabella nostra (gpt-4.1-mini
+0,40 / 0,10 in cache / 1,60 dollari per milione) e il cambio è fisso, 1,124 dollari per euro, letti il 04/10: è
+una stima, la fattura è la dashboard di OpenAI. Il modello non sa niente di questi numeri. Lo stesso giorno, per
+qualche ora, i token di ogni azione erano a schermo per tutti, con un avviso e sotto le risposte: tolti
+(`docs/DECISIONI.md` 2026-10-04 (14) e (18)).
 
 **«Chiedi al coach» di un esercizio si paga solo su una seduta aperta (26/09).** Da una pagina lasciata
 aperta su una seduta chiusa altrove - un'altra scheda, la chiusura automatica - la chiamata partiva e il

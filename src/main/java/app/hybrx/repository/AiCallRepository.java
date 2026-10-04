@@ -77,6 +77,67 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             """)
     long countWithPrefixAcrossAllUsers(@Param("since") Instant since, @Param("prefix") String prefix);
 
+    /**
+     * What the calls cost per model, since the start of a month, with the part since the start of a
+     * day apart: tokens in (the cached ones included), of which cached, and out.
+     *
+     * <p>For the menu of the accounts in {@code AI_CONTEXT_ACCOUNTS} (04/10, Luca: «un conteggio nel menu
+     * laterale di token giornalieri spesi e token mensili spesi»). One query for the two periods - the
+     * day is inside the month - on the {@code (user_id, created_at)} index. A failed call wrote no
+     * tokens and adds nothing.
+     */
+    interface ModelSpend {
+        String getModel();
+
+        Long getTodayInput();
+
+        Long getTodayCached();
+
+        Long getTodayOutput();
+
+        Long getMonthInput();
+
+        Long getMonthCached();
+
+        Long getMonthOutput();
+    }
+
+    /** {@link ModelSpend} for one athlete's calls. */
+    @Query("""
+            SELECT c.model AS model,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.inputTokens END), 0) AS todayInput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.cachedInputTokens END), 0) AS todayCached,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.outputTokens END), 0) AS todayOutput,
+                   COALESCE(SUM(c.inputTokens), 0) AS monthInput,
+                   COALESCE(SUM(c.cachedInputTokens), 0) AS monthCached,
+                   COALESCE(SUM(c.outputTokens), 0) AS monthOutput
+            FROM AiCall c
+            WHERE c.userId = :userId AND c.createdAt >= :month
+            GROUP BY c.model
+            """)
+    java.util.List<ModelSpend> spendByModelFor(@Param("userId") UUID userId, @Param("month") Instant month,
+            @Param("day") Instant day);
+
+    /**
+     * {@link ModelSpend} for everybody's calls: what the deployment as a whole is spending, which is
+     * what ends up on the bill. Like {@link #countCappedAcrossAllUsers} it is not scoped to a tenant on
+     * purpose, and returns sums per model and nothing else - no ids, no rows.
+     */
+    @Query("""
+            SELECT c.model AS model,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.inputTokens END), 0) AS todayInput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.cachedInputTokens END), 0) AS todayCached,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :day THEN c.outputTokens END), 0) AS todayOutput,
+                   COALESCE(SUM(c.inputTokens), 0) AS monthInput,
+                   COALESCE(SUM(c.cachedInputTokens), 0) AS monthCached,
+                   COALESCE(SUM(c.outputTokens), 0) AS monthOutput
+            FROM AiCall c
+            WHERE c.createdAt >= :month
+            GROUP BY c.model
+            """)
+    java.util.List<ModelSpend> spendByModelAcrossAllUsers(@Param("month") Instant month,
+            @Param("day") Instant day);
+
     /** Tokens spent by everybody since the instant, null-safe: a failed call cost none. */
     @Query("""
             SELECT COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0)

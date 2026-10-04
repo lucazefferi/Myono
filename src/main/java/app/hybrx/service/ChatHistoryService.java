@@ -155,7 +155,6 @@ public class ChatHistoryService {
                 message.getCreatedAt(),
                 message.offeredSections(),
                 fromCoach ? message.lookedAt() : null,
-                message.tokensUsed(),
                 fromCoach ? context : null);
     }
 }

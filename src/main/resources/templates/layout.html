@@ -296,6 +296,8 @@
          grandi. Il costo e' che vanno cercati, ed e' per questo che il "?" resta: chi apre il menu
          trova sia i numeri sia il perche' sono due. */-->
     <div th:replace="~{fragments/ai-allowance :: counters}"></div>
+    <!--/* E sotto, per gli account di AI_CONTEXT_ACCOUNTS, quanto ha speso il modello (04/10). */-->
+    <div th:replace="~{fragments/ai-spend :: meter}"></div>
 
     <!--/*
       The way back into the guided setup, and only while it is open. An athlete who pressed "later" on
@@ -602,9 +604,6 @@
 <main class="app-shell" th:replace="${content}">
     <!--/* page content is injected here */-->
 </main>
-
-<!--/* I token dell'ultima azione dell'AI (fragments/ai-tokens): fuori dal contenuto, che la barra scambia. */-->
-<div th:replace="~{fragments/ai-tokens :: tray}"></div>
 
 <!--/*
   Footer. The year is rendered server-side rather than by JavaScript: a copyright

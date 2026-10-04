@@ -48,7 +48,8 @@ public final class LayoutModels {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         StravaProperties strava = new StravaProperties(null, null, null, null, null);
         return new LayoutModel(new ThemeAdvice(athlete, clock, false),
-                new ProfileSetupAdvice(athlete, strava, messages()), new AiAllowanceAdvice(current, budget, true),
+                new ProfileSetupAdvice(athlete, strava, messages()), new AiAllowanceAdvice(current, budget,
+                        mock(app.hybrx.service.AiSpendMeter.class), athlete),
                 new NativeAppAdvice(""), new SupportContactAdvice("", "info@hybrx.it"), current);
     }
 

@@ -65,7 +65,7 @@ class AWithheldReadingIsNotAskedAgainTest {
 
         @Override
         public void write(UUID userId, DashboardBox box, LocalDate day, String comment,
-                String factsFingerprint, Integer tokensUsed) {
+                String factsFingerprint) {
             BoxAdvice before = onFile.get(box);
             int writes = before != null && day.equals(before.day()) ? before.writesToday() + 1 : 1;
             onFile.put(box, new BoxAdvice(comment, Instant.now(), day, false, writes, factsFingerprint));

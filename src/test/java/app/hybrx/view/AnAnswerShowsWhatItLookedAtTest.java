@@ -34,9 +34,9 @@ class AnAnswerShowsWhatItLookedAtTest {
         CoachPages.Chat chat = new CoachPages.Chat();
         Instant now = Instant.parse("2026-10-04T13:06:00Z");
         when(chat.history.messagesOf(eq(thread), any(), anyInt())).thenReturn(List.of(
-                new ChatMessageView(false, "FC medio?", now, List.of(), null, null, null),
+                new ChatMessageView(false, "FC medio?", now, List.of(), null, null),
                 new ChatMessageView(true, "<p>A luglio la media era 158 bpm.</p>", now.plusSeconds(9), List.of(),
-                        LOOKED_AT + " <b>no</b>", null, null)));
+                        LOOKED_AT + " <b>no</b>", null)));
 
         String page = CoachPages.render(chat.get("/chat/" + thread, Map.of()));
 

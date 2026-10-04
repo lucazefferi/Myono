@@ -301,8 +301,6 @@ public class ChatService {
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion, boolean theirWords) {
-        // What the request had spent before this turn: the reply keeps what the turn added (recordTokens).
-        AiBudgetGuard.Tokens spentBefore = AiBudgetGuard.tokensCounted();
         String cleaned = question == null ? "" : question.strip();
         List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
@@ -518,7 +516,7 @@ public class ChatService {
             reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
             reply.sayWhatItLookedAt(lookedAtLine);
             messages.save(reply);
-            recordTokens(reply, AiBudgetGuard.tokensCounted().minus(spentBefore));
+            recordTokens(stored, reply, response);
             if (!given.isEmpty()) {
                 ChatTurnContext prompted = given.get(0);
                 turnContexts.keep(reply.getId(), userId, new ChatTurnContext(prompted.athleteData(),
@@ -893,24 +891,25 @@ public class ChatService {
     }
 
     /**
-     * Records what the turn cost, on the reply: every completion it made - the answer with its tool
-     * rounds, the second check, a rewrite, a card or a week a tool wrote - input and output. The page
-     * shows it under the reply (04/10, «a scopo di debug per ora»; {@link ChatMessage#tokensUsed}).
+     * Records what the exchange cost.
      *
      * <p>Stored per message so what one conversation cost is a query away, independent of the
-     * provider's own dashboard (spec §6.3). Until 04/10 the question held the answer's prompt tokens and
-     * the reply its output, of the answer alone. The caps do not read these: they count the
+     * provider's own dashboard (spec §6.3). The caps do not read these: they count the
      * {@code ai_calls} ledger, which {@link AiBudgetGuard#recordSpend} fills for every caller.
-     *
-     * @param spent what the request spent during this turn ({@link AiBudgetGuard#tokensCounted});
-     *              nothing to write when it is zero, as outside a request
      */
-    private void recordTokens(ChatMessage answer, AiBudgetGuard.Tokens spent) {
-        if (spent.total() <= 0) {
+    private void recordTokens(ChatMessage question, ChatMessage answer, ChatResponse response) {
+        var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        if (usage == null) {
             return;
         }
-        answer.recordTokens(spent.input(), spent.output());
+        question.recordTokens(toInt(usage.getPromptTokens()), 0);
+        answer.recordTokens(0, toInt(usage.getCompletionTokens()));
+        messages.save(question);
         messages.save(answer);
+    }
+
+    private Integer toInt(Integer value) {
+        return value == null ? 0 : value;
     }
 
     private String messageKeyFor(AiBudgetGuard.Refusal refusal) {

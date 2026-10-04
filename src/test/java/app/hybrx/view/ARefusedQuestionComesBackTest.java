@@ -160,9 +160,9 @@ class ARefusedQuestionComesBackTest {
         org.mockito.Mockito.when(chat.history.messagesOf(org.mockito.ArgumentMatchers.eq(thread),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(java.util.List.of(
-                        new app.hybrx.dto.ChatMessageView(false, QUESTION, now, java.util.List.of(), null, null, null),
+                        new app.hybrx.dto.ChatMessageView(false, QUESTION, now, java.util.List.of(), null, null),
                         new app.hybrx.dto.ChatMessageView(true, "<p>Accorcialo a dodici, in piano.</p>",
-                                now.plusSeconds(9), java.util.List.of(), null, null, null)));
+                                now.plusSeconds(9), java.util.List.of(), null, null)));
         String page = CoachPages.render(chat.get("/chat/" + thread, java.util.Map.of()));
         assertThat(TemplatePages.element(page, "id=\"chat-ultimo\""))
                 .as("l'ancora c'è, sull'ultimo messaggio")

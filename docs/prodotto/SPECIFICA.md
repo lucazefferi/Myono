@@ -2120,7 +2120,7 @@ Sintesi delle entità:
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
-| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server; **[v4.100]** i token stanno sulla risposta e sono quelli di tutto il turno, mostrati sotto di lei finché `APP_AI_SHOW_TOKENS` è acceso (prima la domanda teneva l'entrata e la risposta l'uscita, della sola risposta) | I token per messaggio rendono il costo una misura, non una stima |
+| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server; **[v4.103]** la domanda tiene l'entrata della risposta e la risposta la sua uscita, e non si mostrano (dal [v4.100] al [v4.103], lo stesso 04/10, la risposta teneva tutto il turno e lo mostrava sotto di sé); quello che le chiamate costano si legge nel menu, da `ai_calls` | I token per messaggio rendono il costo una misura, non una stima |
 | `chat_turn_contexts` | **[v4.101]** Il contesto che il modello ha avuto per una risposta della chat (dati dell'atleta come li ha letti, cifre del server, strumenti chiamati con il risultato, messaggio di sistema), mostrato in una piega sopra di lei solo agli account di `AI_CONTEXT_ACCOUNTS`; per gli altri non si scrive. Quattordici giorni (V136) | Serve al debug: si vede cosa il modello aveva davanti, non quello che si pensa gli sia arrivato |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
@@ -2134,7 +2134,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
-| Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.100]** con quanti token è costato scriverlo (`tokens_used`, V135), accanto alla sua ora finché `APP_AI_SHOW_TOKENS` è acceso |
+| Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
@@ -2989,6 +2989,13 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > metà delle volte. La lettura conta e non registra mai: consultare un'allowance senza spenderla è
 > esattamente il buco che questa classe esiste per chiudere, e una schermata non deve diventarne
 > l'unico chiamante.
+
+> **[v4.103] (2026-10-04)** **Sotto i due contatori, per gli account di `AI_CONTEXT_ACCOUNTS`, quanto ha
+> speso il modello**: il modello che risponde in chat, e i token e la loro stima in euro di chi guarda e di
+> tutti gli utenti, oggi e nel mese, da `ai_calls`, con i prezzi OpenAI e il cambio di un giorno scritti in
+> fondo. Si rilegge aprendo il menu. È **l'unico posto** dove si vedono i token: l'avviso dopo ogni azione e i
+> numeri sotto le risposte e i commenti delle carte, del [v4.100], sono stati tolti lo stesso giorno, con
+> `APP_AI_SHOW_TOKENS`. `docs/DECISIONI.md` 2026-10-04 (18).
 
 ## 9.10 Resilienza verso il provider
 

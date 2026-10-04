@@ -688,8 +688,7 @@ Typical Railway application variables:
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
 | `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
-| `APP_AI_SHOW_TOKENS` | `true` by default (04/10/2026, Luca: *«a scopo di debug per ora»*). After every AI action the page shows how many tokens it used - a note at the top, and the figure under a chat reply and beside the time of a home card's comment - **to every athlete**. `false` switches all of it off without a release; the figures stay on their rows (`chat_messages`, `dashboard_comments.tokens_used`, V135) and are simply not shown. Nothing to do on deploy. |
-| `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
+| `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
@@ -1003,8 +1002,8 @@ is smaller and there are at most 16 a day.
 > $0.002. The table below is the `gpt-4o-mini` arithmetic: on `gpt-4.1-mini` multiply the spend by about 2.5-3.
 >
 > **And that is a question answered without tools.** Every tool the coach calls sends the whole prompt again, about
-> 20,000 tokens a round once the tools' own descriptions are counted. The token figure under each chat reply
-> (`APP_AI_SHOW_TOKENS`) showed 43,000-65,000 on Luca's Sunday-evening questions on 2026-10-04, two or three rounds
+> 20,000 tokens a round once the tools' own descriptions are counted. The token figure then shown under each chat reply
+> showed 43,000-65,000 on Luca's Sunday-evening questions on 2026-10-04, two or three rounds
 > each: about **$0.01-0.025** a question, the low end when OpenAI serves the repeated prompt from its cache. Count a
 > chat question at $0.005 without tools and up to $0.025 with them.
 
@@ -1153,13 +1152,18 @@ writing, and they can. Embeddings and note extraction are outside all three.
 tokens the provider already had cached and billed at half (the start of a request identical to a
 recent one).
 
-**And per action, on screen and on two rows** (04/10, while `APP_AI_SHOW_TOKENS` is on): a chat reply's
-row holds the whole turn - `chat_messages.prompt_tokens` and `completion_tokens` on the **reply**, every
-call of the turn (answer, second check, rewrite, a card or a week a tool wrote); until 04/10 the question
-held the answer's input and the reply its output, of the answer alone, so older rows are not comparable.
-A home card's comment holds what writing it cost in `dashboard_comments.tokens_used` (V135, nullable, no
-table rewrite on deploy). Neither counts the work done after the answer on another thread (the notes read
-from the athlete's words) nor embeddings, which report no usage: the ledger is still the bill.
+`chat_messages` also holds tokens: the answer's input on the question, its output on the reply. For a few
+hours on 2026-10-04 the reply held the whole turn instead (shown under it), and those rows are not comparable;
+`dashboard_comments.tokens_used` existed for the same hours (V135) and was dropped by V137, a metadata-only
+`DROP COLUMN`, nothing to watch on deploy.
+
+**What a call costs, in the menu** (04/10, for the accounts in `AI_CONTEXT_ACCOUNTS`): tokens and an estimate in
+euros, the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
+per model from `ai_calls` by `AiSpendMeter`. **The prices live in the code**, in `AiSpendMeter.PRICES` with the day
+they were read (`PRICES_OF`) and the exchange rate (`USD_PER_EUR`, 1.124 on 2026-10-04): when OpenAI changes a
+price, or the chat model changes to one the table does not have, change the table and the date in the same commit.
+Until then a model without a price counts in tokens and not in euros, and the menu says «Senza prezzo». It is an
+estimate; the bill is OpenAI's dashboard. Embeddings report no tokens and are not in it.
 
 **What a call weighs**, per surface, averaged over the last week. Read before and after every change
 to a prompt block (the plan in `docs/lavoro/CONTESTO-E-ABITUDINI.md` promises a saving in tokens,

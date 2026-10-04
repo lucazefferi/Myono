@@ -74,6 +74,7 @@ public class LayoutModel {
             page.addObject("athlete", setup.athlete());
             page.addObject("setupBanners", setup.setupBanners(request));
             page.addObject("aiAllowance", allowance.allowance());
+            page.addObject("aiSpend", allowance.spend());
         } catch (RuntimeException unreadable) {
             log.warn("Error page drawn with the layout's defaults: {}", unreadable.getClass().getSimpleName());
         }

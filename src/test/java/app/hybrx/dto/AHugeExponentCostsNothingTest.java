@@ -52,7 +52,7 @@ class AHugeExponentCostsNothingTest {
     @DisplayName("ogni modulo: il convertitore dei decimali lo rifiuta prima del controller")
     void everyForm() {
         DefaultFormattingConversionService conversions = new DefaultFormattingConversionService();
-        new LocaleConfig(null, null, null).addFormatters(conversions);
+        new LocaleConfig(null, null).addFormatters(conversions);
 
         assertTimeoutPreemptively(FAST, () -> assertThatThrownBy(
                 () -> conversions.convert(HOSTILE, BigDecimal.class))

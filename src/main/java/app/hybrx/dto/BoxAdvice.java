@@ -16,17 +16,9 @@ import app.hybrx.model.DashboardBox;
  * @param writesToday completions spent on this box on {@code day}
  * @param factsFingerprint the figures it was written from, or null for advice written before the
  *                         column existed - which counts as out of date
- * @param tokensUsed what writing it cost in tokens, every call of the write (V135, 04/10, shown beside
- *                   the time while {@code app.ai.show-tokens} is on), or null for advice written before
  */
 public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean stale,
-        int writesToday, String factsFingerprint, Integer tokensUsed) {
-
-    /** Advice whose cost is not known: everything written before V135, and the tests that do not ask. */
-    public BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean stale, int writesToday,
-            String factsFingerprint) {
-        this(html, writtenAt, day, stale, writesToday, factsFingerprint, null);
-    }
+        int writesToday, String factsFingerprint) {
 
     /**
      * What is stored in place of advice the server withheld (scan S-105): the call was paid for, and

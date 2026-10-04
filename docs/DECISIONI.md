@@ -134,6 +134,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (14) — I token di ogni azione dell'AI a schermo, per tutti, per il debug
 - 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
 - 2026-10-04 (16) — «A soli 0,5 kg dall'obiettivo» a 80 kg contro 78: la distanza la scrive il server, e il modello passa a gpt-4.1-mini
+- 2026-10-04 (18) — I token e quanto costano, in euro, solo nel menu e solo per AI_CONTEXT_ACCOUNTS: via l'avviso e i numeri sotto le risposte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28598,6 +28599,9 @@ su PostgreSQL. Viste fallire tutte, una mutazione per ciascuna. Guardata a 390 e
 - **Contro una scelta di prima**: «Uso di oggi» non dice quanto resta, solo una percentuale, per tenere l'atleta
   sulle spine. I token di ogni azione lo lasciano intuire; Luca ha scelto tutti, finché serve il debug.
 
+> Tolto la sera stessa: l'avviso, i numeri sotto le risposte e accanto ai commenti, e `APP_AI_SHOW_TOKENS`. I token
+> si vedono solo nel menu, e solo per `AI_CONTEXT_ACCOUNTS`: 2026-10-04 (18).
+
 ## 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
 
 Luca, 04/10: *«Sarebbe bello che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per
@@ -28710,3 +28714,52 @@ settimana, la settimana in più per le ripetute portate.
   sera c'era già: aggiungerlo a ogni domanda costa token a tutti per un caso che uno strumento copre.
 - **Spostare una seduta da una settimana all'altra con una mossa sola**: cambia il conto di due settimane, e per le
   ripetute c'è già il passaggio al posto di un lento.
+
+## 2026-10-04 (18) — I token e quanto costano, in euro, solo nel menu e solo per AI_CONTEXT_ACCOUNTS: via l'avviso e i numeri sotto le risposte
+
+Luca, 04/10 sera: *«invece di avere token spesi per ogni azione, solo per Davide e Luca metterei un conteggio nel menu
+laterale di token giornalieri spesi e token mensili spesi, ovviamente calcolando anche il costo in centesimi o in euro,
+specificando anche il modello»*; e alle domande: *«togli l'avviso e togli token sotto la card, l'unico punto dove poter
+vedere i token utilizzati e il costo deve essere il menù laterale; usa la stessa variabile»*, i prezzi di gpt-4.1-mini
+cercati in rete, e per il cambio *«la media odierna: può fluttuare di qualche centesimo, ma nel lungo periodo non fa
+molta differenza»*.
+
+**Tolto** - quello che 2026-10-04 (14) aveva messo, per tutti:
+- l'avviso dopo ogni azione (`AiTokensOnScreen`, il vassoio, il suo script e il suo stile), il numero sotto la risposta
+  della chat e accanto all'ora del commento di una carta, e `APP_AI_SHOW_TOKENS`;
+- il contatore della richiesta in `AiBudgetGuard`, che serviva solo a quei numeri. La chat registra i token sui suoi
+  messaggi come prima del 04/10: l'entrata della risposta sulla domanda, l'uscita sulla risposta;
+- `dashboard_comments.tokens_used`: scritto e non più letto da nessuno, se ne va con V137 (V135 resta, è applicata).
+
+**Il contatore, nel menu sotto «Uso di oggi»** (`fragments/ai-spend`, `AiSpendMeter`): il modello che risponde in chat,
+e una tabella - **tu** e **tutti gli utenti**, **oggi** (dalla mezzanotte dell'atleta) e **il mese** (dal primo) -
+con i token e quanto costano. La seconda riga si chiamava «Tutta l'app», e Luca ha chiesto: *«che significa? Quanto
+ho speso io, o il costo totale di tutti gli user?»* - il secondo, quello che finisce in fattura, e ora lo dice. Sotto l'euro la cifra è in centesimi. In fondo da dove viene: «Stima con i prezzi OpenAI e il
+cambio del 04/10/2026 (1 € = 1,124 $)».
+- **Chi lo vede**: gli account di `AI_CONTEXT_ACCOUNTS`, la stessa variabile del contesto (`ChatTurnContexts.shownTo`).
+  Per tutti gli altri nessuna query.
+- **Da dove**: il registro `ai_calls`, che ha di ogni chiamata i token (anche quelli presi dalla cache) e il modello che
+  ha risposto. Due query per pagina (le mie, tutte), ognuna con oggi dentro al mese, per modello. Una riga senza modello
+  è un turno della chat interrotto fra i giri di strumenti, e si prezza come il modello della chat. Il registro tiene
+  novanta giorni, quindi il mese c'è sempre.
+- **Il prezzo**: una tabella in `AiSpendMeter`, in dollari per milione di token. gpt-4.1-mini 0,40 in entrata, 0,10 per
+  l'entrata in cache, 1,60 in uscita (la pagina del modello di OpenAI, letta il 04/10 da una ricerca: la pagina
+  stessa non si apre da qui); gpt-4o-mini 0,15 / 0,075 / 0,60, perché ottobre è cominciato con lui. Un modello che la
+  tabella non ha conta nei token e non negli euro, e il menu lo dice («Senza prezzo»).
+- **Il cambio**: 1,124 dollari per euro, fisso - la media del giorno fra il riferimento BCE dell'ultimo giorno
+  lavorativo (1,1225, 02/10) e il mercato (1,1258).
+- **Si aggiorna aprendo il menu**: una risposta della chat arriva senza una pagina nuova, quindi `app.js`, quando il
+  menu si apre, chiede di nuovo il frammento (`GET /ai/spend`, 404 per chi non è nell'elenco). Senza script si
+  aggiorna ricaricando.
+
+Provato in `AiSpendMeterTest` (il prezzo con la cache, oggi e il mese nel fuso di Roma, la riga senza modello, il
+modello senza prezzo, nessuna query per chi non è nell'elenco), `TheSpendIsInTheMenuTest` (il frammento nelle due
+lingue, la rilettura, il 404) e `WhatTheModelSpentIsSummedIT` (le somme su PostgreSQL: oggi dentro al mese, per
+modello, le mie e quelle di tutti, prima del mese no). Ognuna vista fallire togliendo il suo pezzo: lo sconto della
+cache, l'elenco, il prezzo della riga senza modello, la mezzanotte di Roma, la rilettura, l'atleta nella query.
+
+*Non fatto, di proposito*:
+- **Il cambio del giorno, letto ogni giorno**: un fornitore in più per una differenza di centesimi al mese.
+- **I prezzi letti da OpenAI**: OpenAI non li espone in un'interfaccia. Si cambiano a mano, tabella e data insieme.
+- **È una stima**: la fattura vera resta la dashboard di OpenAI. Gli embedding non scrivono i loro token e non ci sono
+  (costano una frazione di centesimo al mese).
