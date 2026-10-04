@@ -602,6 +602,18 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
 
+**I token di ogni azione sono a schermo, per tutti, per il debug** (04/10, Luca: *«ad ogni azione compiuta da
+ai devi mostrare quanti token sono stati consumati a schermo»*, *«a scopo di debug per ora»*;
+`APP_AI_SHOW_TOKENS=false` li spegne). Dopo ogni azione che ha chiamato il modello un avviso in alto dice
+«Questa azione: 6.412 token» e, sotto, entrata e uscita; e il numero resta sotto la risposta della chat e
+accanto all'ora del commento di una carta della home. Conta **tutto quello che l'azione chiama nella sua
+richiesta**: la risposta con i giri degli strumenti, il secondo controllo, la riscrittura, la scheda o la
+settimana scritta da uno strumento della chat (`AiBudgetGuard.spentInThisRequest`, sommato da
+`recordSpend`). Non conta quello che gira dopo, su un altro thread (le note lette dalle parole
+dell'atleta), né gli embedding, che non dicono quanti token usano. Il modello non sa niente di questo
+numero: è del server, come la riga di cosa ha guardato. Contro la scelta di non dire all'atleta quanto gli
+resta («Uso di oggi» in percentuale), deciso così da Luca finché serve il debug.
+
 **«Chiedi al coach» di un esercizio si paga solo su una seduta aperta (26/09).** Da una pagina lasciata
 aperta su una seduta chiusa altrove - un'altra scheda, la chiusura automatica - la chiamata partiva e il
 commento si scriveva; adesso `WorkoutSessionService.requestExerciseFeedback` guarda la seduta prima della

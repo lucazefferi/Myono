@@ -603,6 +603,9 @@
     <!--/* page content is injected here */-->
 </main>
 
+<!--/* I token dell'ultima azione dell'AI (fragments/ai-tokens): fuori dal contenuto, che la barra scambia. */-->
+<div th:replace="~{fragments/ai-tokens :: tray}"></div>
+
 <!--/*
   Footer. The year is rendered server-side rather than by JavaScript: a copyright
   notice that disappears when scripts are blocked is worse than no notice.

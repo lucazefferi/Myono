@@ -1,5 +1,6 @@
 package app.hybrx.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,14 +28,27 @@ public class AiAllowanceAdvice {
 
     private final CurrentUserProvider currentUser;
     private final AiBudgetGuard budget;
+    private final boolean showTokens;
 
-    public AiAllowanceAdvice(CurrentUserProvider currentUser, AiBudgetGuard budget) {
+    public AiAllowanceAdvice(CurrentUserProvider currentUser, AiBudgetGuard budget,
+            @Value("${app.ai.show-tokens:true}") boolean showTokens) {
         this.currentUser = currentUser;
         this.budget = budget;
+        this.showTokens = showTokens;
     }
 
     @ModelAttribute("aiAllowance")
     public AiBudgetGuard.Allowance allowance() {
         return currentUser.find().map(user -> budget.allowance(user.id())).orElse(null);
+    }
+
+    /**
+     * Whether the tokens of an AI action are on screen: the note after it ({@link AiTokensOnScreen})
+     * and the figure under a chat reply and a home card's comment. For everybody while it is on (04/10,
+     * Luca: «a scopo di debug per ora»), and {@code APP_AI_SHOW_TOKENS=false} takes all of it off.
+     */
+    @ModelAttribute("showTokens")
+    public boolean showTokens() {
+        return showTokens;
     }
 }

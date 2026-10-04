@@ -13,6 +13,7 @@ import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import app.hybrx.controller.AiTokensOnScreen;
 import app.hybrx.controller.OnboardingGate;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
@@ -79,10 +80,13 @@ public class LocaleConfig implements WebMvcConfigurer {
 
     private final PersistLanguageInterceptor persistLanguage;
     private final OnboardingGate onboardingGate;
+    private final AiTokensOnScreen aiTokensOnScreen;
 
-    public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate) {
+    public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate,
+            AiTokensOnScreen aiTokensOnScreen) {
         this.persistLanguage = persistLanguage;
         this.onboardingGate = onboardingGate;
+        this.aiTokensOnScreen = aiTokensOnScreen;
     }
 
     @Bean
@@ -119,5 +123,7 @@ public class LocaleConfig implements WebMvcConfigurer {
         // they just picked - a gate that fired first would redirect before ?lang= had been read, and
         // the athlete would answer the first question in the wrong language.
         registry.addInterceptor(onboardingGate);
+        // The tokens of an AI action, after the handler has run: it only reads what the request spent.
+        registry.addInterceptor(aiTokensOnScreen);
     }
 }

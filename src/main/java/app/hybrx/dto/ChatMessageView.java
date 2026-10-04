@@ -16,7 +16,10 @@ import app.hybrx.model.AppSection;
  *                  the model wrote can end up as a destination on the page
  * @param lookedAt  what the coach looked at for this reply, written by the server and shown under it;
  *                  null on every message the model did not write
+ * @param tokensUsed what the turn that wrote this reply cost in tokens, shown under it while
+ *                  {@code app.ai.show-tokens} is on (04/10, for debugging); null on a question and on a
+ *                  reply nothing was spent for
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
-        List<AppSection> links, String lookedAt) {
+        List<AppSection> links, String lookedAt, Integer tokensUsed) {
 }

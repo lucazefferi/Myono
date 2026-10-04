@@ -6902,3 +6902,69 @@ document.addEventListener('toggle', function (event) {
   document.body.addEventListener('htmx:afterSwap', prepara);
   prepara();
 })();
+
+/* ---------------------------------------------------------------------------
+ * I token di un'azione dell'AI, a schermo (04/10, Luca: «ad ogni azione compiuta da ai devi mostrare
+ * quanti token sono stati consumati a schermo», per il debug).
+ *
+ * Il server scrive le due righe nella lingua dell'atleta e le manda nell'intestazione HX-Trigger
+ * (`hybrxTokens`, AiTokensOnScreen): qui si mettono nel vassoio del layout (#ai-tokens), nella stessa forma
+ * dell'avviso che il server rende da solo dopo un redirect. Niente parole e niente numeri composti qui.
+ * Ognuna se ne va dopo qualche secondo, o toccandola; tre al massimo, perche' la home ne puo' chiedere
+ * quattro insieme (le carte che si scrivono da sole).
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  var RESTA_MS = 7000;
+  var AL_PIU = 3;
+
+  function vassoio() {
+    return document.getElementById('ai-tokens');
+  }
+
+  function vaVia(nota) {
+    window.setTimeout(function () { nota.remove(); }, RESTA_MS);
+    nota.addEventListener('click', function () { nota.remove(); });
+  }
+
+  function mostra(totale, divisi) {
+    var dove = vassoio();
+    if (!dove || !totale) return;
+    var nota = document.createElement('p');
+    nota.className = 'card ai-tokens-note';
+    var riga = document.createElement('span');
+    riga.className = 'ai-tokens-total';
+    riga.textContent = totale;
+    nota.appendChild(riga);
+    if (divisi) {
+      var sotto = document.createElement('span');
+      sotto.className = 'ai-tokens-split';
+      sotto.textContent = divisi;
+      nota.appendChild(sotto);
+    }
+    dove.appendChild(nota);
+    var note = dove.querySelectorAll('.ai-tokens-note');
+    for (var i = 0; i < note.length - AL_PIU; i++) note[i].remove();
+    vaVia(nota);
+  }
+
+  document.addEventListener('hybrxTokens', function (event) {
+    var detail = event.detail || {};
+    mostra(detail.total, detail.split);
+  });
+
+  // Quella che il server ha gia' scritto (dopo un redirect) se ne va come le altre.
+  function giaScritte() {
+    var dove = vassoio();
+    if (!dove) return;
+    dove.querySelectorAll('.ai-tokens-note').forEach(function (nota) {
+      if (nota.dataset.tokensTimed) return;
+      nota.dataset.tokensTimed = '1';
+      vaVia(nota);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', giaScritte);
+  giaScritte();
+})();

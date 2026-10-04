@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -18,6 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -33,9 +36,13 @@ import app.hybrx.dto.WeightTrend;
 import app.hybrx.model.ChatConversation;
 import app.hybrx.model.ChatMessage;
 import app.hybrx.model.SupportedLanguage;
+import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
+import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
+import app.hybrx.util.RateLimiter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Sotto ogni risposta del modello il server scrive cosa il coach ha guardato, e una risposta che dice di non avere
@@ -55,11 +62,12 @@ class TheAnswerSaysWhatItLookedAtTest {
             + "tue ultime sessioni, poiché non sono stati registrati valori. Se desideri monitorare la tua frequenza "
             + "cardiaca, ti consiglio di utilizzare un cardiofrequenzimetro durante gli allenamenti.";
 
-    /** Risponde sempre la stessa cosa. */
+    /** Risponde sempre la stessa cosa, e dice quanto è costata: 1.610 token in entrata, 230 in uscita. */
     record Answers(String text) implements ChatModel {
         @Override
         public ChatResponse call(Prompt prompt) {
-            return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(text))),
+                    ChatResponseMetadata.builder().usage(new DefaultUsage(1_610, 230)).build());
         }
     }
 
@@ -93,6 +101,25 @@ class TheAnswerSaysWhatItLookedAtTest {
                 .isFalse();
     }
 
+    /**
+     * <b>La risposta tiene i token di tutto il turno</b> (04/10, per il debug: sotto la risposta, quanti token
+     * è costata). Fino ad allora la riga della risposta teneva solo la sua uscita, e la domanda l'entrata
+     * della sola risposta; ora la risposta tiene quello che la richiesta ha speso nel turno, entrata e uscita
+     * di ogni chiamata.
+     */
+    @Test
+    @DisplayName("la risposta salvata tiene i token del turno, entrata e uscita")
+    void theReplyKeepsWhatTheTurnSpent() {
+        AiBudgetGuard.startCountingTokens();
+        try {
+            ChatMessage reply = replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.");
+
+            assertThat(reply.tokensUsed()).isEqualTo(1_840);
+        } finally {
+            AiBudgetGuard.stopCountingTokens();
+        }
+    }
+
     /** La risposta salvata dopo un turno in cui il modello ha scritto {@code answer}. */
     private static ChatMessage replyTo(String answer) {
         UUID athlete = UUID.randomUUID();
@@ -111,6 +138,14 @@ class TheAnswerSaysWhatItLookedAtTest {
             return call.getArgument(0);
         });
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        // Il registro è finto, ma quello che una chiamata spende si conta con la porta vera.
+        AiBudgetGuard counting = new AiBudgetGuard(mock(AiCallRepository.class), new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(UserAccountRepository.class),
+                "", 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30);
+        doAnswer(call -> {
+            counting.recordSpend(null, call.getArgument(1));
+            return null;
+        }).when(budget).recordSpend(any(), any(), any());
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(athlete, "chat")).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         IdGenerator ids = mock(IdGenerator.class);

@@ -688,6 +688,7 @@ Typical Railway application variables:
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
 | `AI_SECOND_CHECK_ENABLED` | `true` by default (25/09/2026, DA-FARE §13.10): after the rules, the model reads every answer written as advice and says whether it holds a diet, a medicine or a diagnosis. An answer it cannot give a verdict on is **withheld**, so a provider that is slow or failing for hours withholds answers too: `false` leaves the rules alone for that emergency. Not a way to save money: a check costs a tenth of an answer or less (the rules and the answer in, one word out). See *The second check* below. |
+| `APP_AI_SHOW_TOKENS` | `true` by default (04/10/2026, Luca: *«a scopo di debug per ora»*). After every AI action the page shows how many tokens it used - a note at the top, and the figure under a chat reply and beside the time of a home card's comment - **to every athlete**. `false` switches all of it off without a release; the figures stay on their rows (`chat_messages`, `dashboard_comments.tokens_used`, V135) and are simply not shown. Nothing to do on deploy. |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
@@ -1136,6 +1137,14 @@ writing, and they can. Embeddings and note extraction are outside all three.
 `input_tokens`, `output_tokens`, `model`; since `V117`, `cached_input_tokens`: how many of the input
 tokens the provider already had cached and billed at half (the start of a request identical to a
 recent one).
+
+**And per action, on screen and on two rows** (04/10, while `APP_AI_SHOW_TOKENS` is on): a chat reply's
+row holds the whole turn - `chat_messages.prompt_tokens` and `completion_tokens` on the **reply**, every
+call of the turn (answer, second check, rewrite, a card or a week a tool wrote); until 04/10 the question
+held the answer's input and the reply its output, of the answer alone, so older rows are not comparable.
+A home card's comment holds what writing it cost in `dashboard_comments.tokens_used` (V135, nullable, no
+table rewrite on deploy). Neither counts the work done after the answer on another thread (the notes read
+from the athlete's words) nor embeddings, which report no usage: the ledger is still the bill.
 
 **What a call weighs**, per surface, averaged over the last week. Read before and after every change
 to a prompt block (the plan in `docs/lavoro/CONTESTO-E-ABITUDINI.md` promises a saving in tokens,

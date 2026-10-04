@@ -261,7 +261,7 @@ public final class HistoryPages {
          */
         private static org.springframework.format.support.FormattingConversionService conversions() {
             var conversions = new org.springframework.format.support.DefaultFormattingConversionService();
-            new app.hybrx.config.LocaleConfig(null, null).addFormatters(conversions);
+            new app.hybrx.config.LocaleConfig(null, null, null).addFormatters(conversions);
             return conversions;
         }
 

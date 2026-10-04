@@ -856,17 +856,22 @@ public class DashboardCommentService {
             return onFile(existing);
         }
 
+        // What the write costs - the advice, its second check, a rewrite - kept with it for the card
+        // (04/10, for debugging; V135).
+        AiBudgetGuard.Tokens before = AiBudgetGuard.tokensCounted();
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
+        int spent = AiBudgetGuard.tokensCounted().minus(before).total();
+        Integer tokensUsed = spent > 0 ? spent : null;
         if (reply.isAnswered()) {
-            comments.write(userId, box, day, reply.safeHtml(), facts);
+            comments.write(userId, box, day, reply.safeHtml(), facts, tokensUsed);
         } else if (CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())) {
             // Paid for and not shown - and until 24/09 not written down either, so the box stayed
             // pending and the next visit asked the same facts again, and paid again: a note naming
             // a medicine made the home ask at every visit, up to the day's allowance (scan S-105).
             // Written with the facts it was about, the same facts are not asked twice; and written
             // over the reading that was there, which is not left under the notice (scan S-106).
-            comments.write(userId, box, day, BoxAdvice.WITHHELD, facts);
+            comments.write(userId, box, day, BoxAdvice.WITHHELD, facts, tokensUsed);
         }
         return reply;
     }

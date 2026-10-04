@@ -50,7 +50,7 @@ public class DashboardCommentRepository {
     public Map<DashboardBox, BoxAdvice> advice(UUID userId) {
         Map<DashboardBox, BoxAdvice> byBox = new EnumMap<>(DashboardBox.class);
         jdbc.query("""
-                SELECT box, comment, day, stale, writes_today, created_at, facts_fingerprint
+                SELECT box, comment, day, stale, writes_today, created_at, facts_fingerprint, tokens_used
                 FROM dashboard_comments WHERE user_id = ?
                 """,
                 (java.sql.ResultSet rs) -> {
@@ -63,7 +63,8 @@ public class DashboardCommentRepository {
                             rs.getObject("day", LocalDate.class),
                             rs.getBoolean("stale"),
                             rs.getInt("writes_today"),
-                            rs.getString("facts_fingerprint"));
+                            rs.getString("facts_fingerprint"),
+                            rs.getObject("tokens_used", Integer.class));
                     DashboardBox.fromId(rs.getString("box")).ifPresent(box -> byBox.put(box, row));
                 }, userId);
         return byBox;
@@ -76,13 +77,15 @@ public class DashboardCommentRepository {
      * to the same statement, so there is no window in which a comment has been written and not
      * counted. {@code writes_today} restarts whenever the day does, by comparing the row's day with
      * the one being written — no scheduled reset to deploy and nothing to forget.
+     *
+     * @param tokensUsed what the write cost in tokens (V135, 04/10), or null when nothing says
      */
     public void write(UUID userId, DashboardBox box, LocalDate day, String comment,
-            String factsFingerprint) {
+            String factsFingerprint, Integer tokensUsed) {
         jdbc.update("""
                 INSERT INTO dashboard_comments (user_id, box, comment, day, stale, writes_today,
-                                                created_at, facts_fingerprint)
-                VALUES (?, ?, ?, ?, false, 1, now(), ?)
+                                                created_at, facts_fingerprint, tokens_used)
+                VALUES (?, ?, ?, ?, false, 1, now(), ?, ?)
                 ON CONFLICT (user_id, box) DO UPDATE
                     SET comment = EXCLUDED.comment,
                         day = EXCLUDED.day,
@@ -90,8 +93,9 @@ public class DashboardCommentRepository {
                         writes_today = CASE WHEN dashboard_comments.day = EXCLUDED.day
                                             THEN dashboard_comments.writes_today + 1 ELSE 1 END,
                         created_at = now(),
-                        facts_fingerprint = EXCLUDED.facts_fingerprint
-                """, userId, box.id(), comment, day, factsFingerprint);
+                        facts_fingerprint = EXCLUDED.facts_fingerprint,
+                        tokens_used = EXCLUDED.tokens_used
+                """, userId, box.id(), comment, day, factsFingerprint, tokensUsed);
     }
 
     /**

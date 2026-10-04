@@ -64,11 +64,11 @@ class TheMorningAdviceIsPaidOnceTest {
 
         @Override
         public void write(UUID userId, DashboardBox box, LocalDate day, String comment,
-                String factsFingerprint) {
+                String factsFingerprint, Integer tokensUsed) {
             BoxAdvice before = onFile.get(box);
             int writes = before != null && day.equals(before.day()) ? before.writesToday() + 1 : 1;
             onFile.put(box, new BoxAdvice(comment, Instant.parse("2026-08-04T06:30:00Z"), day, false, writes,
-                    factsFingerprint));
+                    factsFingerprint, tokensUsed));
         }
     };
 
@@ -112,6 +112,33 @@ class TheMorningAdviceIsPaidOnceTest {
         assertThat(second.isAnswered()).isTrue();
         verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), anyString(), any());
         assertThat(onFile.get(DashboardBox.NUTRITION).writesToday()).as("una scritta sola delle sei").isEqualTo(1);
+    }
+
+    /**
+     * <b>Il parere tiene quanti token è costato scriverlo</b> (04/10, per il debug, V135): tutte le chiamate
+     * della scrittura, che qui spende 2.100 token. Il parere già scritto e tornato gratis non li cambia.
+     */
+    @Test
+    @DisplayName("il parere scritto tiene i token della sua scrittura, e uno tornato gratis non li cambia")
+    void theAdviceKeepsWhatItCost() {
+        AiBudgetGuard counting = new AiBudgetGuard(mock(app.hybrx.repository.AiCallRepository.class),
+                new app.hybrx.util.RateLimiter(), new app.hybrx.util.IdGenerator(),
+                new AiMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()), TestClocks.utc(),
+                mock(app.hybrx.repository.UserAccountRepository.class), "", 100, 10, 10, 10, 10, 10, 10, 1000, 20, 0, 30);
+        when(oneShot.askForAdvice(any(), anyString(), anyString(), anyString(), any())).thenAnswer(call -> {
+            counting.recordRounds(null, 1_900, 200);
+            return GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>");
+        });
+        AiBudgetGuard.startCountingTokens();
+        try {
+            service.generate(ATHLETE, DashboardBox.NUTRITION, true);
+            assertThat(onFile.get(DashboardBox.NUTRITION).tokensUsed()).isEqualTo(2_100);
+
+            service.generate(ATHLETE, DashboardBox.NUTRITION, true);
+            assertThat(onFile.get(DashboardBox.NUTRITION).tokensUsed()).isEqualTo(2_100);
+        } finally {
+            AiBudgetGuard.stopCountingTokens();
+        }
     }
 
     @Test

@@ -85,6 +85,10 @@
             <p class="bubble-looked" th:if="${message.lookedAt() != null}" th:text="${message.lookedAt()}">
                 Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute.
             </p>
+            <!--/* Quanti token e' costato il turno che l'ha scritta, tutte le sue chiamate (04/10, per il debug;
+                 APP_AI_SHOW_TOKENS=false lo toglie). Solo sulle risposte per cui si e' speso qualcosa. */-->
+            <p class="bubble-tokens" th:if="${showTokens == true and message.tokensUsed() != null}"
+               th:text="#{ai.tokens.saved(${message.tokensUsed()})}">1,840 tokens</p>
 
             <!--/*
               I collegamenti rapidi che il coach ha proposto sotto a questa risposta.

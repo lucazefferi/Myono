@@ -88,7 +88,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
         }
 
         @Override
-        public void write(UUID userId, DashboardBox box, LocalDate day, String comment, String factsFingerprint) {
+        public void write(UUID userId, DashboardBox box, LocalDate day, String comment, String factsFingerprint, Integer tokensUsed) {
             BoxAdvice before = onFile.get(box);
             int writes = before != null && day.equals(before.day()) ? before.writesToday() + 1 : 1;
             onFile.put(box, new BoxAdvice(comment, Instant.parse("2026-09-26T06:30:00Z"), day, false, writes,

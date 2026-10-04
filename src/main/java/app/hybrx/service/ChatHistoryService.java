@@ -144,6 +144,7 @@ public class ChatHistoryService {
                 fromCoach ? renderer.toSafeHtml(message.getContent()) : message.getContent(),
                 message.getCreatedAt(),
                 message.offeredSections(),
-                fromCoach ? message.lookedAt() : null);
+                fromCoach ? message.lookedAt() : null,
+                message.tokensUsed());
     }
 }

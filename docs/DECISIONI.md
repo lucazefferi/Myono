@@ -131,6 +131,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
 - 2026-10-04 (11) — Senza periodo e senza il dato, il coach chiede se guardare più indietro, e solo dopo cerca
 - 2026-10-04 (13) — Le pesate del coach restano quelle del grafico, e lo strumento lo dice; MODELLO §7 sulle note
+- 2026-10-04 (14) — I token di ogni azione dell'AI a schermo, per tutti, per il debug
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28551,3 +28552,45 @@ Trovati rispondendo a *«prima di ogni risposta il modello che cosa considera in
 
 *Non fatto, di proposito*: **una finestra del coach diversa da quella del grafico**. Proposta (90 giorni, tutte le
 pesate) e tolta da Luca: la pagina e la risposta continuano a parlare delle stesse pesate.
+
+## 2026-10-04 (14) — I token di ogni azione dell'AI a schermo, per tutti, per il debug
+
+Luca, 04/10: *«Ad ogni azione compiuta da ai devi mostrare quanti token sono stati consumati a schermo»*, e poi
+*«ci serve a scopo di debug per ora»*. Alle tre domande: **tutti li vedono** («per ora»), **in tutti e due i posti**
+(un avviso dopo l'azione e il numero salvato sotto la risposta della chat e il commento delle carte), e **conta
+tutto quello che l'azione chiama**.
+
+**Com'è fatto.**
+- **Una somma sulla richiesta, scritta da dove passa ogni chiamata.** `AiBudgetGuard.recordSpend` (e `recordRounds`,
+  per un turno interrotto) aggiunge entrata e uscita a un attributo della richiesta in corso
+  (`spentInThisRequest`). Il registro `ai_calls` ha già ogni chiamata, ma nessuna riga dice di quale azione era:
+  la richiesta è l'azione. Così la risposta, il secondo controllo, la riscrittura e la scheda o la settimana scritte
+  da uno strumento della chat contano insieme, senza che nessuna superficie lo sappia.
+- **Un intercettore lo porta a schermo** (`AiTokensOnScreen`), per la strada della risposta: uno scambio HTMX
+  nell'intestazione `HX-Trigger` (`hybrxTokens`) **con le due righe già scritte dal server** nella lingua
+  dell'atleta - lo script le mette e basta, e il plurale inglese («1 token» / «2 tokens») resta nel pacchetto; un
+  redirect nel flash; una pagina intera nel modello. Un vassoio nel layout, fuori dal contenuto che la barra
+  scambia, le mostra **in alto, sotto la barra, come ogni conferma** (`.saved-flash`) e una riga più giù di lei:
+  sopra la barra in basso, la prima prova, copriva nella chat la casella e la fine della risposta appena
+  arrivata. Se ne vanno dopo sette secondi o al tocco, tre al massimo.
+- **Salvato dove l'azione scrive una riga sua.** La chat: `chat_messages.prompt_tokens`/`completion_tokens` della
+  **risposta** tengono ora tutto il turno (prima la domanda teneva l'entrata e la risposta l'uscita, della sola
+  risposta; nessuno le leggeva). Le righe di prima non mostrano un numero: la risposta senza entrata è la riga
+  vecchia. Le carte: `dashboard_comments.tokens_used` (V135), scritto con il commento, mostrato accanto all'ora.
+- **Un interruttore**, `APP_AI_SHOW_TOKENS` (acceso), perché «per ora»: spento, niente si vede e niente cambia nel
+  database.
+
+Provato in `TheRequestCountsWhatItsModelCallsSpentTest` (la somma, una chiamata senza riga, un altro thread che
+non conta), `AiTokensOnScreenTest` (le tre strade, l'inglese, spento, un `HX-Trigger` già messo, e l'evento e il
+vassoio con lo stesso nome nel server, nel layout e nello script), `TheAnswerSaysWhatItLookedAtTest` (la risposta
+tiene il turno), `TheMorningAdviceIsPaidOnceTest` (il parere tiene la sua scrittura, e uno tornato gratis non la
+cambia), `TheTokensAreOnScreenTest` (chat, carta, vassoio, righe di prima) e `WhatAnAdviceCostIsKeptIT`, eseguita qui
+su PostgreSQL. Viste fallire tutte, una mutazione per ciascuna. Guardata a 390 e 360, rosa e neon.
+
+*Non fatto, di proposito*:
+- **Il lavoro dopo la risposta** (le note lette dalle parole dell'atleta, il lettore degli esercizi) **e gli
+  embedding** non sono nel numero: girano su un altro thread o non dicono i loro token. Il registro resta la bolletta.
+- **Un numero salvato per le altre superfici** (pasti, schede, settimana, scansioni): hanno l'avviso, non una riga.
+- **Niente euro**: i pagamenti sono un segnaposto, e `ai_calls` per scelta non tiene prezzi (V74).
+- **Contro una scelta di prima**: «Uso di oggi» non dice quanto resta, solo una percentuale, per tenere l'atleta
+  sulle spine. I token di ogni azione lo lasciano intuire; Luca ha scelto tutti, finché serve il debug.

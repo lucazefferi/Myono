@@ -2111,7 +2111,7 @@ Sintesi delle entità:
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
-| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server | I token per messaggio rendono il costo una misura, non una stima |
+| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server; **[v4.100]** i token stanno sulla risposta e sono quelli di tutto il turno, mostrati sotto di lei finché `APP_AI_SHOW_TOKENS` è acceso (prima la domanda teneva l'entrata e la risposta l'uscita, della sola risposta) | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
 **[v1.1]** Le aree nate dopo la v1.0. Sono ventiquattro tabelle in più, elencate per area invece che
@@ -2124,7 +2124,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
-| Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
+| Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.100]** con quanti token è costato scriverlo (`tokens_used`, V135), accanto alla sua ora finché `APP_AI_SHOW_TOKENS` è acceso |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
