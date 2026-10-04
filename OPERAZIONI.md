@@ -706,7 +706,7 @@ and `application.properties` in step.
 | Variable | Default and purpose |
 | --- | --- |
 | `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
-| `APP_AI_CHAT_MODEL` | `gpt-4o-mini`: the model every coach talks to. Changing it changes the bill per call (§8) - redo the arithmetic first. |
+| `APP_AI_CHAT_MODEL` | The model every coach talks to: one for the chat, the photos, the cards and the second check. The code's default is `gpt-4o-mini`; **set to `gpt-4.1-mini` on Railway on 2026-10-04** (Luca, after the coach told Davide «a soli 0,5 kg dal tuo obiettivo» at 80 kg against 78 - DECISIONI 2026-10-04 (16)). Changing it changes the bill per call (§8) - redo the arithmetic first. **A reasoning model is not a change of this variable**: the gpt-5 family and the o-series refuse the `temperature` and the `max_tokens` every call sends, and every call would fail; it needs code first. |
 | `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
@@ -993,6 +993,14 @@ paragraph. On `gpt-4o-mini` ($0.15 / $1M input, $0.60 / $1M output), one athlete
 interaction is roughly 4,000 input tokens (system prompt, the athlete's own data, some history) and
 a few hundred out: about **$0.001 a call**. Card advice (the home's cards, and the food card on `/diet`)
 is smaller and there are at most 16 a day.
+
+> **2026-10-04: the chat is three times that, and the model is `gpt-4.1-mini`.** The production log of the
+> prompt's weight (`Chat prompt, characters`) says a chat question now sends about 50,000 characters - the rules
+> 29,000, the athlete's data 10,000-19,000, the last twenty messages 6,000-10,000 - so about **12,500 input
+> tokens**, not 4,000. And `APP_AI_CHAT_MODEL` is `gpt-4.1-mini` since that day ($0.40 / $1M input, $0.10 cached,
+> $1.60 output; third-party price lists, to check on OpenAI's page before relying on them): a chat question is about
+> **$0.004-0.006** (the rules, the same for everybody, are mostly cached), where on `gpt-4o-mini` it was about
+> $0.002. The table below is the `gpt-4o-mini` arithmetic: on `gpt-4.1-mini` multiply the spend by about 2.5-3.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|

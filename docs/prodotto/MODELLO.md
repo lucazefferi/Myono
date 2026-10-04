@@ -379,7 +379,8 @@ allenamenti, e il coach commentava un migliore che nei record non era il miglior
 a ogni pezzo: il profilo, **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
 questa settimana e la prossima a intervalli di due ore, dal 03/10; anche nei riquadri della home e nel
 ritratto di chi scrive un piano, `LifestyleHours`), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
-il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e passi della settimana,
+il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso (con la distanza dall'obiettivo già calcolata
+dal server, dal 04/10: «2.0 kg to lose to reach it»), sonno e passi della settimana,
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
 potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:

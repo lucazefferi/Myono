@@ -133,6 +133,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (13) — Le pesate del coach restano quelle del grafico, e lo strumento lo dice; MODELLO §7 sulle note
 - 2026-10-04 (14) — I token di ogni azione dell'AI a schermo, per tutti, per il debug
 - 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
+- 2026-10-04 (16) — «A soli 0,5 kg dall'obiettivo» a 80 kg contro 78: la distanza la scrive il server, e il modello passa a gpt-4.1-mini
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28630,3 +28631,34 @@ fallire, una mutazione per ciascuna, anche l'atleta tolto dalla query.
   Per pochi account e quattordici giorni è meno codice di una tabella delle versioni del prompt.
 - **La conversazione**: non si ricopia, è sopra nella chat; la piega dice quanti messaggi sono andati con la domanda.
 - **Le altre superfici** (carte della home, schede, settimana): il contesto è della chat, come chiesto.
+
+## 2026-10-04 (16) — «A soli 0,5 kg dall'obiettivo» a 80 kg contro 78: la distanza la scrive il server, e il modello passa a gpt-4.1-mini
+
+Davide, in chat, alle 19:33: *«Attualmente sei a 80 kg, a soli 0,5 kg dal tuo obiettivo di 78 kg. Hai perso 1,2 kg
+nelle ultime tre settimane»*. Luca: *«0.5? È colpa del modello? Che modello posso usare?»*
+
+**La causa, nostra più che del modello.** Il blocco del peso (`WeightTrendPrompt`) dava il peso e l'obiettivo e
+lasciava la sottrazione al modello - contro la regola di questa cartella, *do not make the model derive a number*. E
+l'unico «0.5 kg» del blocco era la soglia del rumore della regola subito sotto («a change under 0.5 kg over a week is
+noise»): il modello piccolo l'ha presa per la distanza. Anche «tre settimane» è suo: il dato diceva 30 giorni.
+
+**Adesso.**
+- **La distanza la scrive il server, con il verso**: «their own target: 78.0 kg, 2.0 kg to lose to reach it» (o «to
+  gain», o «already reached» entro un etto, la risoluzione della bilancia), da `WeightTrend.toTarget()`, la stessa
+  cifra della pagina del peso. Vale per ogni coach che legge il blocco: la chat, le carte, chi scrive un piano.
+- **La soglia del rumore è in parole** («less than half a kilo over a week»), e la regola dice di citare la distanza
+  com'è scritta, mai calcolarla.
+- **Il modello passa a `gpt-4.1-mini`** (Luca, alla domanda), con `APP_AI_CHAT_MODEL` su Railway: stessi parametri,
+  nessun codice, reversibile in un minuto. Costa circa 2,5-3 volte `gpt-4o-mini` a chiamata; il conto rifatto con i
+  token veri del log di produzione è in `OPERAZIONI.md` §8 (una domanda in chat è circa 12.500 token, non 4.000).
+
+Provato in `TheCoachIsToldHowFarTheTargetIsTest` (la distanza nei tre versi, e nessun «0.5 kg» nel blocco), vista
+fallire sul blocco di prima. Il modello vero non si chiama da qui: la prova è rifare la domanda di Davide, e per chi
+è in `AI_CONTEXT_ACCOUNTS` aprire «Contesto usato» e leggere le cifre del server.
+
+*Non fatto, di proposito*:
+- **`gpt-5-mini`**, che costa meno in entrata ($0,25) e ragiona: è un modello che rifiuta la `temperature` e il
+  `max_tokens` che ogni chiamata manda, quindi con la sola variabile ogni chiamata fallirebbe. Serve codice, e una prova
+  di ogni superficie; da decidere se `gpt-4.1-mini` non basta.
+- **Rifare gli altri blocchi**: dove il prompt lascia ancora un conto al modello va cercato blocco per blocco, non
+  supposto; questo era il caso segnalato.

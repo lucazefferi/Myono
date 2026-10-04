@@ -48,13 +48,31 @@ final class WeightTrendPrompt {
                     .append(signed(trend.overSixMonths())).append(" kg\n");
         }
         if (trend.hasTarget()) {
-            text.append("  - their own target: ").append(trend.targetKg()).append(" kg\n");
+            // La distanza la scrive il server, con il verso (04/10): «sei a soli 0,5 kg dal tuo obiettivo di 78
+            // kg» a chi pesava 80, perche' la sottrazione la faceva il modello e l'unico «0.5 kg» vicino era la
+            // soglia del rumore qui sotto (TheCoachIsToldHowFarTheTargetIsTest).
+            text.append("  - their own target: ").append(trend.targetKg()).append(" kg, ")
+                    .append(distanceTo(trend)).append("\n");
         }
         text.append("  - READ THE MONTH, NOT THE DAY. Body weight swings a kilo with salt, water and")
-                .append(" the hour it was measured, so a change under 0.5 kg over a week is noise")
-                .append(" and must not be called progress or a problem. Never tell them to weigh")
-                .append(" themselves more often, never comment on their body, and if they are moving")
-                .append(" away from a target say what to change, not that they have failed.\n");
+                .append(" the hour it was measured, so a change of less than half a kilo over a week is noise")
+                .append(" and must not be called progress or a problem. Every figure here is computed by the")
+                .append(" server: quote the distance to the target as written here, never work it out. Never")
+                .append(" tell them to weigh themselves more often, never comment on their body, and if they")
+                .append(" are moving away from a target say what to change, not that they have failed.\n");
+    }
+
+    /**
+     * How far the target is and which way, as the coach should say it: within a tenth of a kilo it is reached,
+     * which is the scales' own resolution ({@link WeightTrend#directionOf}).
+     */
+    private static String distanceTo(WeightTrend trend) {
+        BigDecimal distance = trend.toTarget().setScale(1, RoundingMode.HALF_UP);
+        if (distance.compareTo(new BigDecimal("0.1")) <= 0) {
+            return "already reached";
+        }
+        String way = trend.weightKg().compareTo(trend.targetKg()) > 0 ? "to lose" : "to gain";
+        return distance.toPlainString() + " kg " + way + " to reach it";
     }
 
     /** A change with its sign, so "+0.4" and "-1.2" read as directions rather than as amounts. */
