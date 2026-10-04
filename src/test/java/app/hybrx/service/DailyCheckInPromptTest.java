@@ -59,6 +59,6 @@ class DailyCheckInPromptTest {
                 .contains("Never say that you read a check-up")
                 .contains("createdAgeDays is at least 56")
                 .contains("By 84 days this question is mandatory")
-                .contains("call suggestSections with NOTES");
+                .contains("call proposeNoteClosed with that note's id");
     }
 }

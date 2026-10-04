@@ -81,8 +81,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // first=64 e second=51. La differenza sono i rami che l'atleta vuota non apriva (le schede,
         // l'allenamento in corso, il programma, le gare, l'infortunio), non righe: con il doppio di
         // schede, esercizi, note e gare il numero resta 51, cioe' nessuna query per riga. La soglia
-        // sta li'.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(51);
+        // sta li'. Lo stesso giorno gli orari dell'atleta entrano nei prompt (DECISIONI 2026-10-03 (30)):
+        // la settimana tipo degli orari e quella di questa settimana, lette una volta per pagina
+        // (athlete_lifestyle, athlete_lifestyle_weeks) - 50 diventa 52 sul banco, due letture e non una
+        // per riga, confrontate istruzione per istruzione con il commit di prima.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(52);
     }
 
     /**

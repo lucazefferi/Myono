@@ -417,6 +417,10 @@ window.hybrxPagina = (function () {
  * <body> perche' dentro alla piega le carte lo tagliavano e le tessere accanto gli passavano sopra
  * (il foglio di stile, «.fumetto»).
  *
+ * DENTRO A UN FOGLIO il fumetto va nel foglio: un <dialog> aperto con showModal() sta nello strato in cima, e un
+ * figlio di <body> gli finiva sotto, invisibile (i «?» di «Vuoi collegarlo?», 03/10). Le coordinate allora si
+ * misurano sul foglio, che e' il suo riferimento.
+ *
  * Il fumetto non prende il dito (pointer-events: none): se copre un'altra «?», il tocco arriva a lei, e
  * lei apre il suo chiudendo questo. Si chiude con la stessa «?», con un tocco ovunque, con Esc, quando la pagina cambia larghezza e prima
  * che HTMX sostituisca un pezzo di pagina: un fumetto rimasto appeso a una «?» che non c'e' piu'
@@ -448,20 +452,26 @@ window.hybrxPagina = (function () {
       document.body.appendChild(fumetto);
     }
     chiudi();
+    var foglio = piega.closest('dialog[open]');
+    var casa = foglio || document.body;
+    if (fumetto.parentNode !== casa) casa.appendChild(fumetto);
     fumetto.textContent = testo.textContent.trim().replace(/\s+/g, ' ');
     fumetto.hidden = false;
 
     var segno = piega.querySelector(':scope > summary');
-    var riga = piega.closest('.readiness') || piega.closest('.card, .page-top') || piega.closest('section') || piega;
+    var riga = piega.closest('.readiness') || piega.closest('.card, .page-top, .record-sheet-body')
+        || piega.closest('section') || piega;
     var r = riga.getBoundingClientRect();
     var s = segno.getBoundingClientRect();
     // Largo quanto la carta, ma dentro allo schermo con dodici punti di margine, e non piu' di 520.
     var margine = 12;
     var larghezza = Math.min(r.width, 520, window.innerWidth - 2 * margine);
     var sinistra = Math.max(margine, Math.min(r.left, window.innerWidth - margine - larghezza));
+    // Nella pagina il riferimento e' il documento; in un foglio, il foglio.
+    var base = foglio ? foglio.getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY };
     fumetto.style.width = larghezza + 'px';
-    fumetto.style.left = (sinistra + window.scrollX) + 'px';
-    fumetto.style.top = (s.bottom + window.scrollY + 8) + 'px';
+    fumetto.style.left = (sinistra - base.left) + 'px';
+    fumetto.style.top = (s.bottom - base.top + 8) + 'px';
 
     padrone = piega;
     piega.classList.add('has-fumetto');
@@ -4800,63 +4810,38 @@ window.hybrxPagina = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * «Fissa una gara o un evento»: un foglio, tre passi, due indirizzi.
+ * I fogli a passi: «Nuova seduta» (/programmazione, due passi) e «Fissa una gara o un evento» (uno).
  *
- * Il foglio (fragments/athlete-events :: eventSheet) arriva completo dal server: il passo 1 - che
- * cos'e', il giorno, il nome, «Altri dettagli» - e, dove un programma si puo' aprire, i passi 2 e 3.
- * Senza script si vedono tutti, uno sotto l'altro, e funziona. Qui se ne mostra uno alla volta, e
- * i comandi in fondo seguono il passo e il tipo:
+ * Il foglio arriva completo dal server. Senza script si vedono tutti i passi, uno sotto l'altro, e
+ * funziona. Qui se ne mostra uno alla volta, e i comandi in fondo seguono il passo:
  *
- *   Gara o Test, passo 1   «Salva la data» + «Avanti»
- *   passo 2                «Indietro» + «Avanti»
- *   passo 3                «Indietro» + «Costruisci il programma»
- *   un passo solo          «Fissa la data»  (rientro, intervento, altro; lo storico; un blocco aperto)
+ *   passo 1 di 2   «Avanti»
+ *   passo 2 di 2   «Indietro» + il comando che invia
+ *   un passo solo  «Fissa la data»
  *
- * QUALI TIPI HANNO UN PROGRAMMA, LO DICE IL SERVER: data-plan-kinds arriva da
- * EventKind.deservesAPlan(), e un elenco scritto anche qui sarebbe la meta' che resta indietro il
- * giorno in cui la regola cambia. Da dove si parte lo dice data-event-step-first: il passo 2,
- * arrivando da una gara gia' segnata.
+ * Fino al 03/10 il foglio della gara aveva tre passi - gli ultimi due erano le domande del programma -
+ * e qui c'erano le regole per sapere quali tipi li avevano e il riepilogo del passo 3. Un evento
+ * adesso si salva da solo (il programma nasce da «Nuovo piano»), e sono andati con i passi.
  *
  * LA VALIDAZIONE E' UN PASSO ALLA VOLTA, e con la segnalazione di casa (hybrxShowInvalid): la frase
- * sotto il campo, non la nuvoletta del browser. I tre comandi che inviano portano formNoValidate,
- * messo da qui e non nel markup: senza script il browser valida da se' e un campo obbligatorio
- * resta obbligatorio; con lo script la validazione sul submit rifiuterebbe «Salva la data» per un
- * campo di un passo che l'atleta non ha mai visto. Un campo sbagliato dentro «Altri dettagli» apre
- * la piega prima di dirlo: in una piega chiusa non lo vedrebbe nessuno.
+ * sotto il campo, non la nuvoletta del browser. I comandi che inviano portano formNoValidate, messo da
+ * qui e non nel markup: senza script il browser valida da se' e un campo obbligatorio resta
+ * obbligatorio. Un campo sbagliato dentro «Altri dettagli» apre la piega prima di dirlo: in una piega
+ * chiusa non lo vedrebbe nessuno.
  *
- * TRE TESTI DEL FOGLIO SI COMPONGONO QUI, e solo tre: l'occhiello («Passo 1 di 3 · nome», da
- * data-step-label con %N% e %OF%), il titolo del passo (data-step-title) e il riepilogo del passo 3
- * (data-recap, data-recap-off, e il nome intero dei giorni su ogni casella). Tutti dalle frasi e
- * dai segnaposto che il server lascia sul markup: dipendono dal passo e da quello che si e' appena
- * scelto, e il contenuto di un foglio per il resto lo scrive il server
- * (src/main/resources/CLAUDE.md). L'occhiello conta i passi da quello da cui si parte: arrivando
- * da una gara il passo 1 non c'e', e «Passo 2 di 3» direbbe che ce n'e' uno che non si vede.
+ * DUE TESTI DEL FOGLIO SI COMPONGONO QUI: l'occhiello («Passo 1 di 2», da data-step-label con %N% e
+ * %OF%) e il titolo del passo (data-step-title), dalle frasi che il server lascia sul markup.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
-
-  function conProgramma(form) {
-    // Il foglio «Nuova seduta» (/programmazione) ha sempre tutti e due i suoi passi: lo dice un
-    // attributo messo dal server, non l'assenza di data-plan-kinds - si nasconde quello che e'
-    // marcato, non quello che capita di avere la forma dell'unico caso che si vede.
-    if (form.hasAttribute('data-event-steps-all')) return true;
-    var tipi = (form.getAttribute('data-plan-kinds') || '').split(',');
-    var scelto = form.querySelector('input[data-event-kind]:checked');
-    return !!scelto && tipi.indexOf(scelto.value) >= 0;
-  }
 
   function passi(form) {
     return Array.prototype.slice.call(form.querySelectorAll('[data-event-step]'));
   }
 
-  function primo(form) {
-    return Number(form.getAttribute('data-event-step-first')) || 1;
-  }
-
-  /** Quanti passi ha il foglio adesso: tutti se il tipo scelto ha un programma, altrimenti uno. */
+  /** Quanti passi ha il foglio: tutti, dove il server lo dice (data-event-steps-all), altrimenti uno. */
   function quanti(form) {
-    var tutti = passi(form).length;
-    return tutti > 1 && conProgramma(form) ? tutti : 1;
+    return form.hasAttribute('data-event-steps-all') ? passi(form).length : 1;
   }
 
   function foglioDi(form) {
@@ -4868,20 +4853,10 @@ window.hybrxPagina = (function () {
     function uno(nome) { return foglio ? foglio.querySelector('[' + nome + ']') : null; }
     return {
       indietro: uno('data-event-back'),
-      soloData: uno('data-event-mark-only'),
       fissa: uno('data-event-mark'),
       avanti: uno('data-event-next'),
       costruisci: uno('data-event-build')
     };
-  }
-
-  /** Il nome della data: quello scritto, o quello della gara da cui si arriva. */
-  function nomeDi(form) {
-    var scritto = form.querySelector('[name="title"]');
-    if (scritto && scritto.value.trim()) return scritto.value.trim();
-    var foglio = foglioDi(form);
-    var occhiello = foglio && foglio.querySelector('[data-event-sheet-eyebrow]');
-    return occhiello ? occhiello.getAttribute('data-event-name') || '' : '';
   }
 
   function vedi(bottone, si) {
@@ -4903,12 +4878,8 @@ window.hybrxPagina = (function () {
     if (occhiello && titolo) {
       if (totale > 1) {
         var qui = form.querySelector('[data-event-step="' + n + '"]');
-        // Contati da quello da cui si parte: arrivando da una gara «Passo 1 di 2».
-        var prima = Math.min(primo(form), totale) - 1;
-        var testo = (occhiello.getAttribute('data-step-label') || '')
-            .replace('%N%', String(n - prima)).replace('%OF%', String(totale - prima));
-        var nome = n > 1 ? nomeDi(form) : '';
-        occhiello.textContent = nome ? testo + ' · ' + nome : testo;
+        occhiello.textContent = (occhiello.getAttribute('data-step-label') || '')
+            .replace('%N%', String(n)).replace('%OF%', String(totale));
         occhiello.hidden = false;
         titolo.textContent = qui.getAttribute('data-step-title') || titolo.dataset.sheetTitle;
       } else {
@@ -4919,12 +4890,10 @@ window.hybrxPagina = (function () {
     }
 
     var c = comandi(form);
-    vedi(c.indietro, totale > 1 && n > primo(form));
-    vedi(c.soloData, totale > 1 && n === 1);
+    vedi(c.indietro, totale > 1 && n > 1);
     vedi(c.fissa, totale === 1);
     vedi(c.avanti, totale > 1 && n < totale);
     vedi(c.costruisci, totale > 1 && n === totale);
-    if (totale > 1 && n === totale) riassunto(form);
   }
 
   /**
@@ -4954,7 +4923,7 @@ window.hybrxPagina = (function () {
 
   /** Tutti i passi fino a n: il primo che non va si mostra, e l'invio si ferma. */
   function validiFino(form, n) {
-    for (var k = primo(form); k <= n; k++) {
+    for (var k = 1; k <= n; k++) {
       if (!valido(form, k)) {
         if (k !== Number(form.dataset.eventAt)) {
           mostra(form, k);
@@ -4966,53 +4935,6 @@ window.hybrxPagina = (function () {
     return true;
   }
 
-  /**
-   * Il riepilogo sopra a «Costruisci il programma»: la gara, il giorno, quante volte, i giorni no.
-   * Nessun numero di settimane: le conta il server aprendo il blocco, e contarle qui vorrebbe dire
-   * scrivere la stessa regola due volte. Il giorno della gara lo scrive Intl nella lingua della
-   * pagina; i nomi dei giorni no li da' il server, uno per casella (data-day-name, da WeekdayChoice),
-   * e l'elenco lo unisce Intl.ListFormat («mercoledì e venerdì»).
-   */
-  function riassunto(form) {
-    var box = form.querySelector('[data-programme-recap]');
-    if (!box) return;
-    var lingua = document.documentElement.lang || undefined;
-
-    var nome = nomeDi(form);
-    if (!nome) {
-      var gara = form.querySelector('input[name="goal"]:checked');
-      var etichetta = gara && gara.closest('label');
-      nome = etichetta ? etichetta.textContent.trim() : '';
-    }
-
-    var giorno = '';
-    var data = form.querySelector('[name="eventOn"]');
-    var parti = data && /^(\d{4})-(\d{2})-(\d{2})$/.exec(data.value);
-    if (parti) {
-      var quando = new Date(Number(parti[1]), Number(parti[2]) - 1, Number(parti[3]));
-      giorno = new Intl.DateTimeFormat(lingua, { day: 'numeric', month: 'long' }).format(quando);
-    }
-    var volte = form.querySelector('input[name="daysPerWeek"]:checked');
-    var riga = (box.getAttribute('data-recap') || '')
-        .replace('%DAY%', giorno).replace('%DAYS%', volte ? volte.value : '');
-
-    var no = [];
-    form.querySelectorAll('input[name="off"]:checked').forEach(function (casella) {
-      var nome = casella.getAttribute('data-day-name');
-      if (nome) no.push(nome);
-    });
-    if (no.length) {
-      var elenco = typeof Intl.ListFormat === 'function'
-          ? new Intl.ListFormat(lingua, { style: 'long', type: 'conjunction' }).format(no)
-          : no.join(', ');
-      riga += ' · ' + (box.getAttribute('data-recap-off') || '').replace('%OFF%', elenco);
-    }
-
-    box.querySelector('[data-recap-name]').textContent = nome;
-    box.querySelector('[data-recap-line]').textContent = riga;
-    box.hidden = false;
-  }
-
   function prepara() {
     document.querySelectorAll('form[data-event-steps]').forEach(function (form) {
       if (form.dataset.eventStepsReady) return;
@@ -5020,17 +4942,12 @@ window.hybrxPagina = (function () {
 
       // La piega nasce aperta per chi non ha lo script; qui si chiude, e la riapre la validazione.
       form.querySelectorAll('[data-event-more]').forEach(function (piega) { piega.open = false; });
-      // La frase sui due comandi del passo 1 nasce nascosta: parla di «Salva la data», che senza
-      // script non c'e'.
-      form.querySelectorAll('[data-event-kind-help]').forEach(function (frase) {
-        frase.hidden = false;
-      });
       // Il titolo del passo lo scrive la testata: la legenda resta per lo screen reader.
       form.querySelectorAll('.event-step > legend').forEach(function (legenda) {
         legenda.classList.add('sr-only');
       });
       var c = comandi(form);
-      [c.soloData, c.fissa, c.costruisci].forEach(function (bottone) {
+      [c.fissa, c.costruisci].forEach(function (bottone) {
         if (bottone) bottone.formNoValidate = true;
       });
 
@@ -5049,28 +4966,20 @@ window.hybrxPagina = (function () {
           mostra(form, (Number(form.dataset.eventAt) || 1) - 1);
         });
       }
-      // I tre invii: il passo 1 per la data, tutti i passi per il programma.
-      [c.soloData, c.fissa].forEach(function (bottone) {
-        if (!bottone) return;
-        bottone.addEventListener('click', function (event) {
+      // I due invii: il passo solo per la data, tutti i passi per la seduta.
+      if (c.fissa) {
+        c.fissa.addEventListener('click', function (event) {
           if (!validiFino(form, 1)) event.preventDefault();
         });
-      });
+      }
       if (c.costruisci) {
         c.costruisci.addEventListener('click', function (event) {
           if (!validiFino(form, quanti(form))) event.preventDefault();
         });
       }
 
-      // Cambiare il tipo cambia quanti passi ci sono, e quindi l'occhiello e i comandi.
-      form.addEventListener('change', function (event) {
-        if (event.target.matches && event.target.matches('[data-event-kind]')) {
-          mostra(form, Number(form.dataset.eventAt) || 1);
-        }
-      });
-
-      // Invio in un campo porta al comando che si vede - «Avanti», «Costruisci», «Fissa» - e mai a
-      // «Salva la data», che il browser sceglierebbe perche' e' il primo nell'ordine del documento.
+      // Invio in un campo porta al comando che si vede - «Avanti», l'invio della seduta, «Fissa» - e
+      // non al primo nell'ordine del documento, che il browser sceglierebbe da se'.
       form.addEventListener('keydown', function (event) {
         var campo = event.target;
         if (event.key !== 'Enter' || !campo || campo.tagName === 'TEXTAREA'
@@ -5085,9 +4994,9 @@ window.hybrxPagina = (function () {
       });
 
       // Dopo un rifiuto il server dice su quale passo sta il campo da correggere
-      // (data-event-step-open): i chilometri sono nel passo 2, e il foglio tornava sul primo, con il
-      // campo sbagliato fuori vista. Il passo da cui si PARTE resta primo(): «Indietro» c'e'.
-      mostra(form, Number(form.getAttribute('data-event-step-open')) || primo(form));
+      // (data-event-step-open): un campo del passo 2, e il foglio tornava sul primo, con il campo
+      // sbagliato fuori vista. «Indietro» c'e'.
+      mostra(form, Number(form.getAttribute('data-event-step-open')) || 1);
     });
   }
 
@@ -5100,7 +5009,7 @@ window.hybrxPagina = (function () {
     var form = foglio && foglio.querySelector('form[data-event-steps]');
     if (!form || foglio.open) return;
     window.hybrxClearInvalid(form);
-    mostra(form, primo(form));
+    mostra(form, 1);
   }, true);
 
   document.addEventListener('DOMContentLoaded', prepara);
@@ -6927,4 +6836,69 @@ document.addEventListener('toggle', function (event) {
       window.location.reload();
     }
   });
+})();
+
+
+/* ---------------------------------------------------------------------------
+ * «Nuovo piano»: le parti che lo scopo scelto non chiede si nascondono, e i loro campi si spengono.
+ *
+ * Il modulo (training/plan-new.html) arriva intero, e senza script si vede tutto: il server sceglie
+ * da se' cosa leggere (la gara solo con lo scopo «Gara», la durata solo senza). Qui si nasconde quello
+ * che non c'entra: [data-plan-for="RACE"] si vede con «Gara» scelta nel menu, [data-plan-unless="RACE"]
+ * senza; lo sport [data-plan-sport-part] con uno scopo scelto e non per maratona, mezza o Hyrox, che lo
+ * sport ce l'hanno; [data-plan-other-sport] solo con «Un altro sport»; il passo e la settimana piu' alta
+ * [data-plan-running] solo dove si corre. Un campo dentro una parte nascosta si spegne (disabled): non
+ * ferma l'invio e non parte, cosi' il giorno della gara puo' essere il calendario del telefono senza che
+ * una data scritta a meta' in una parte nascosta fermi «Crea il piano» senza una parola
+ * (src/main/resources/templates/CLAUDE.md).
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  /* Le discipline in cui il passo sul chilometro serve: quelle che corrono (PlanWriter). */
+  var CORRONO = ['RUNNING', 'HYROX', 'OCR'];
+
+  function aggiorna(form) {
+    var scopo = form.querySelector('[data-plan-purpose]');
+    var scelto = scopo ? scopo.value : '';
+    var meta = form.querySelector('[data-plan-goal]:checked');
+    var garaContata = scelto === 'RACE' && meta !== null && meta.value !== '';
+    var sport = form.querySelector('[data-plan-sport]');
+    var disciplina = sport ? sport.value : '';
+    form.querySelectorAll('[data-plan-for]').forEach(function (parte) {
+      parte.hidden = parte.getAttribute('data-plan-for') !== scelto;
+    });
+    form.querySelectorAll('[data-plan-unless]').forEach(function (parte) {
+      parte.hidden = parte.getAttribute('data-plan-unless') === scelto;
+    });
+    form.querySelectorAll('[data-plan-sport-part]').forEach(function (parte) {
+      parte.hidden = scelto === '' || garaContata;
+    });
+    form.querySelectorAll('[data-plan-other-sport]').forEach(function (parte) {
+      parte.hidden = disciplina !== 'ALTRO';
+    });
+    form.querySelectorAll('[data-plan-running]').forEach(function (parte) {
+      parte.hidden = !(garaContata || (scelto !== '' && CORRONO.indexOf(disciplina) >= 0));
+    });
+    form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
+      campo.disabled = campo.closest('[hidden]') !== null;
+    });
+  }
+
+  function prepara() {
+    document.querySelectorAll('form.plan-form').forEach(function (form) {
+      if (form.dataset.planReady) return;
+      form.dataset.planReady = '1';
+      form.addEventListener('change', function (event) {
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal]')) {
+          aggiorna(form);
+        }
+      });
+      aggiorna(form);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', prepara);
+  document.body.addEventListener('htmx:afterSwap', prepara);
+  prepara();
 })();

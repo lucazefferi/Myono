@@ -73,13 +73,13 @@ class ARefusedQuestionComesBackTest {
         BodyPages.Answer refused = chat.send(false, null, "message", QUESTION);
 
         assertThat(refused.redirect())
-                .as("mai il frammento nudo: si torna alla conversazione nuova, alla frase")
-                .isEqualTo("/chat?nuova=true#chat-errore");
+                .as("mai il frammento nudo: si torna alla pagina, alla frase")
+                .isEqualTo("/chat#chat-errore");
         assertThat(refused.flash())
                 .containsEntry("errorKey", "chat.error.dailyCap")
                 .containsEntry("chatDraft", QUESTION);
 
-        BodyPages.Answer page = chat.get("/chat?nuova=true", refused.flash());
+        BodyPages.Answer page = chat.get("/chat", refused.flash());
         String main = CoachPages.render(page);
         assertThat(TemplatePages.element(main, "id=\"chat-input\""))
                 .as("la domanda torna nella casella")
@@ -97,7 +97,7 @@ class ARefusedQuestionComesBackTest {
 
         BodyPages.Answer refused = chat.send(false, thread, "message", huge);
 
-        assertThat(refused.redirect()).isEqualTo("/chat/" + thread + "#chat-errore");
+        assertThat(refused.redirect()).isEqualTo("/chat#chat-errore");
         assertThat((String) refused.flash().get("chatDraft"))
                 .as("un megabyte a POST non va in sessione (S-201): un carattere oltre la casella, perché un "
                         + "rifiuto per la lunghezza resti un rifiuto")
@@ -152,8 +152,8 @@ class ARefusedQuestionComesBackTest {
         BodyPages.Answer answered = chat.send(false, null, "message", QUESTION);
 
         assertThat(answered.redirect())
-                .as("la pagina della conversazione nuova, aperta sulla risposta: senza script nessuno la porta in fondo")
-                .isEqualTo("/chat/" + thread + "#chat-ultimo");
+                .as("la pagina, aperta sulla risposta: senza script nessuno la porta in fondo")
+                .isEqualTo("/chat#chat-ultimo");
         assertThat(answered.flash()).doesNotContainKey("chatDraft").doesNotContainKey("errorKey");
 
         java.time.Instant now = java.time.Instant.parse("2026-09-26T07:30:00Z");

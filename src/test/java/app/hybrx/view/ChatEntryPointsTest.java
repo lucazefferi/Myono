@@ -82,9 +82,9 @@ class ChatEntryPointsTest {
         assertThat(controller).contains("@PostMapping(\"/chat/ask\")");
         assertThat(controller)
                 .as("redirect, so a refresh re-reads the thread instead of asking again")
-                .contains("return latest == null ? \"redirect:/chat\" : \"redirect:/chat/\" + latest;");
+                .contains("return \"redirect:/chat\";");
         assertThat(controller)
-                .as("it continues the conversation rather than starting one per question")
+                .as("the athlete's one conversation, read by the server and never from the request (04/10)")
                 .contains("history.mostRecentConversationId(user.id())");
     }
 

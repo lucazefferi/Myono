@@ -20,6 +20,18 @@ if ! command -v mvn >/dev/null 2>&1; then
   echo "prima-del-commit: mvn non c'è, prove veloci saltate" >&2
   exit 0
 fi
+# Il pom chiede il JDK 21; su una macchina dove il `java` in PATH e' un altro (qui l'11, 03/10) la
+# compilazione cadrebbe prima delle prove e il commit si fermerebbe per il motivo sbagliato. Si cerca
+# il 21 dove sta di solito, o dove dice JAVA_HOME_21.
+if ! java -version 2>&1 | grep -q 'version "21'; then
+  for candidate in "${JAVA_HOME_21:-}" "/c/Program Files/Java"/*21* "/c/Program Files/Eclipse Adoptium"/*21*; do
+    if [ -n "$candidate" ] && [ -x "$candidate/bin/java" ]; then
+      export JAVA_HOME="$candidate"
+      export PATH="$candidate/bin:$PATH"
+      break
+    fi
+  done
+fi
 FAST='TheDocsHaveAnIndexTest,AnArchivedDocSaysSoTest,TheRootRulesStayShortTest,TheScanMemoIsCurrentTest'
 FAST="$FAST,TheDecisionsHaveASummaryTest"
 FAST="$FAST,EveryVariableIsDocumentedTest,TwoMigrationsCannotShareANumberTest"

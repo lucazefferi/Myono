@@ -31,7 +31,6 @@ import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
-import app.hybrx.model.MemorySource;
 import app.hybrx.model.SkipReason;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
@@ -384,6 +383,7 @@ public class PlannedSessionService {
             boolean trained = false;
             boolean plannedAndGone = false;
             boolean plannedAhead = false;
+            List<String> skipNotes = new ArrayList<>();
 
             for (PlannedSessionView session : plan) {
                 if (!session.plannedOn().equals(dayOfColumn)) {
@@ -405,6 +405,9 @@ public class PlannedSessionService {
                     plannedAndGone = true;
                     // merge, non put: se la stessa disciplina risulta gia' fatta oggi, resta fatta.
                     sports.merge(session.sportSuffix(), true, (gia, adesso) -> gia && adesso);
+                    if (session.skipNote() != null) {
+                        skipNotes.add(session.skipNote());
+                    }
                 } else {
                     plannedAhead = true;
                     sports.putIfAbsent(session.sportSuffix(), false);
@@ -453,7 +456,7 @@ public class PlannedSessionService {
                                     .thenComparing(sport -> !sport.done())
                                     .thenComparingInt(sport -> SportType.readingOrder(sport.name())))
                             .toList(),
-                    state));
+                    state, List.of(), List.copyOf(skipNotes)));
         }
 
         return new WeekAtAGlance(List.copyOf(days));
@@ -497,6 +500,11 @@ public class PlannedSessionService {
             loose.remove(matching);
         }
         return matching;
+    }
+
+    /** The sessions booked between two days, oldest first: the rows {@code SixMonths} counts per month. */
+    public List<PlannedSession> between(UUID userId, LocalDate from, LocalDate to) {
+        return sessions.between(userId, from, to);
     }
 
     /**
@@ -1490,12 +1498,11 @@ public class PlannedSessionService {
      * seduta che l'atleta ha semplicemente rimandato - il contrario di quello che ha appena
      * dichiarato.
      *
-     * <p><b>Il testo libero diventa una nota dell'atleta</b> ({@code SELF_REPORT}), non una colonna
-     * qui. E' li' che il coach le legge gia', ed e' li' che invecchiano e vengono rimesse in
-     * discussione dopo qualche mese: <i>"mi sono fatto male al ginocchio"</i> deve comportarsi come
-     * ogni altra cosa che l'atleta racconta di se', non come un'etichetta su una riga di calendario.
-     * La nota porta con se' la disciplina e il giorno, o fra un mese sarebbe una frase senza
-     * appiglio.
+     * <p><b>Il testo libero sta sulla seduta</b> ({@code skip_note}, V129), e il coach lo legge nella
+     * riga della settimana accanto a SKIPPED. Fino al 03/10 diventava una nota della memoria con
+     * dentro la disciplina e il giorno: la copia di questa riga, che invecchiava fra le note e si
+     * faceva «ricontrollare» a 56 giorni su una seduta passata da due mesi. Un dolore che dura lo dice
+     * la lettura delle parole ({@code SelfReportNotes}) o un infortunio segnato, non il salto.
      *
      * @param why  la categoria scelta; null non fa niente, perche' un form senza scelta non e' una
      *             risposta
@@ -1521,23 +1528,15 @@ public class PlannedSessionService {
                 return moveTo != null && this.moveTo(userId, sessionId, moveTo) == null;
             }
 
-            session.skip(why);
-            if (text != null && !text.isBlank()) {
-                // Tagliata alla lunghezza di una nota: e' testo dell'atleta che finira' in un
-                // prompt, e la lunghezza e' l'unica cosa da limitare.
-                String note = switch (why) {
-                    case INJURED -> "Infortunio: ";
-                    case CHOSE_NOT_TO -> "Ha scelto di non allenarsi: ";
-                    default -> "";
-                } + text.strip();
-                if (note.length() > LONGEST_NOTE) {
-                    note = note.substring(0, LONGEST_NOTE);
-                }
-                // Dopo il commit: la chiamata di embedding non tiene la transazione (S-038).
-                memory.rememberAfterCommit(userId,
-                        note + " (" + what + " previsto il " + when + ")",
-                        MemorySource.SELF_REPORT);
+            // Le parole sulla seduta, tagliate alla lunghezza di una nota: e' testo dell'atleta che
+            // finira' in un prompt, e la lunghezza e' l'unica cosa da limitare. Fino al 03/10
+            // diventavano una nota della memoria con dentro la disciplina e il giorno: la copia di
+            // questa riga, che invecchiava fra le note con il segno «da ricontrollare» addosso.
+            String note = text == null ? null : text.strip();
+            if (note != null && note.length() > LONGEST_NOTE) {
+                note = note.substring(0, LONGEST_NOTE);
             }
+            session.skip(why, note);
             trainingChanged(userId);
             return true;
         }).orElse(false);
@@ -1676,8 +1675,8 @@ public class PlannedSessionService {
      * far succedere le stesse cose che fa una seduta scritta a mano, e la regola su cosa succede sta
      * scritta una volta sola, qui sopra: e' il metodo che questa classe usa per se stessa.
      *
-     * <p>Esiste perche' mancava: {@code saveToCalendar} scriveva l'intero programma in agenda senza
-     * che i numeri del cruscotto lo sapessero. Non si vedeva - i riquadri si riscrivono comunque
+     * <p>Esiste perche' mancava: la scrittura del programma in agenda (oggi {@code PlanCalendar.write},
+     * per ogni piano) ci metteva tutte le settimane senza che i numeri del cruscotto lo sapessero. Non si vedeva - i riquadri si riscrivono comunque
      * quando l'impronta dei fatti si muove - ma faceva leggere all'atleta, per il tempo di una
      * pagina, un riepilogo scritto su una settimana che non era piu' la sua.
      */

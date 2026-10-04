@@ -32,17 +32,15 @@ class PhotoUploadControlsTest {
      * about a picture the coach never saw.
      */
     @Test
-    @DisplayName("both upload forms declare the encoding for HTMX and for a plain submit")
+    @DisplayName("the chat's upload form declares the encoding for HTMX and for a plain submit")
     void bothEncodingsAreDeclared() throws IOException {
         assertThat(read(CHAT))
                 .as("the chat must carry both encodings")
                 .contains("enctype=\"multipart/form-data\"")
                 .contains("hx-encoding=\"multipart/form-data\"");
-        // The notes' photograph posts without htmx since 26/09 (taglio 7: the sheet, PRG), from a button
-        // of the note's own form: the encoding is the button's (formenctype), and there is no htmx path.
-        assertThat(read(NOTES))
-                .contains("formenctype=\"multipart/form-data\"")
-                .doesNotContain("hx-encoding=\"");
+        // The notes page had a photograph of its own until 03/10, proposing a note from a document. No
+        // note is written by hand any more, so the page has no upload at all.
+        assertThat(read(NOTES)).doesNotContain("multipart/form-data").doesNotContain("name=\"photo\"");
     }
 
     /**
@@ -50,10 +48,9 @@ class PhotoUploadControlsTest {
      * is the whole request: take a photo or send a screenshot. A bare file input opens a file browser.
      */
     @Test
-    @DisplayName("both inputs accept images only, and offer the camera")
+    @DisplayName("the chat's input accepts images only, and offers the camera")
     void bothInputsAcceptImages() throws IOException {
         assertThat(read(CHAT)).contains("type=\"file\" name=\"photo\" accept=\"image/*\"");
-        assertThat(read(NOTES)).contains("name=\"photo\" accept=\"image/*\"");
     }
 
     /**
@@ -72,30 +69,6 @@ class PhotoUploadControlsTest {
         String tag = chat.substring(chat.lastIndexOf("<textarea", at), chat.indexOf('>', at) + 1);
         assertThat(tag).containsPattern("\\bth:maxlength=")
                 .doesNotContainPattern("\\brequired\\b");
-    }
-
-    /**
-     * What the coach read out of an image is text produced by a model reading something a stranger
-     * printed. It is rendered escaped, and the proposal is offered rather than stored: the note lands
-     * in the box the athlete was already going to press the button under.
-     */
-    @Test
-    @DisplayName("the reading is escaped, and the note is proposed rather than saved")
-    void theReadingIsEscapedAndTheNoteIsProposed() throws IOException {
-        String notes = read(NOTES);
-
-        assertThat(notes).contains("th:text=\"${photoReading.reading()}\"");
-        assertThat(notes)
-                .as("model output about a photograph must never be rendered as markup")
-                .doesNotContain("th:utext=\"${photoReading");
-        // The proposal fills the existing note field: one form, one button, nothing stored until the
-        // athlete presses it.
-        assertThat(notes).contains("${photoReading != null} ? ${photoReading.note()} : null");
-        // The photograph is a button of the note's own form since 26/09 (taglio 7, critica della pagina
-        // E11): the box is the caption, and in a form of its own it travelled only with htmx's
-        // hx-include - without the script the words were lost. NoRedirectForAPhotoRefusedToHtmxTest
-        // renders the page and checks it.
-        assertThat(notes).contains("th:formaction=\"@{/memory/photo}\"").doesNotContain("hx-include=\"");
     }
 
     private static String read(Path path) throws IOException {

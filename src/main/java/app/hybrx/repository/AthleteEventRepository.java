@@ -49,6 +49,12 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
     long countByUserIdAndEventOnLessThanAndKindIn(
             UUID userId, LocalDate today, java.util.Collection<app.hybrx.model.EventKind> kinds);
 
+    /**
+     * Quelle che un piano prepara, per id: la pagina dei piani legge i legami di tutti i piani e poi le
+     * date in una query sola. Gli id li limita chi li ha scritti ({@code PlanBookService}).
+     */
+    List<AthleteEvent> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
+
     /** Per cancellarne uno: l'id da solo non basta mai. */
     Optional<AthleteEvent> findByIdAndUserId(UUID id, UUID userId);
 }

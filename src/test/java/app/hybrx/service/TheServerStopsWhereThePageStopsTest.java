@@ -99,12 +99,11 @@ class TheServerStopsWhereThePageStopsTest {
         AthleteClock clock = mock(AthleteClock.class);
         MacroCycle cycle = new MacroCycle(ATHLETE, RaceGoal.values()[0], TODAY, TODAY.plusWeeks(11).plusDays(6));
         cycle.startFrom((short) 5, null, new BigDecimal("40"), (short) 285);
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.of(cycle));
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.of(cycle));
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         ProgrammeService programme = new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles,
                 notes, mock(app.hybrx.repository.PlannedSessionRepository.class),
-                mock(PlannedSessionService.class), clock,
-                mock(org.springframework.context.MessageSource.class));
+                mock(PlannedSessionService.class), clock);
 
         programme.applyFeedback(ATHLETE, 1, ProgrammeAdjustment.values()[0], "f".repeat(5000));
 

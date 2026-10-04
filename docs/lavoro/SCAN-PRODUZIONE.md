@@ -4359,6 +4359,17 @@ light»); `app.js:2394` («each palette carries its own ground (dark or light)»
 il commento di `TheRestStartsByItselfTest:64-66` (contraddice `src/main/resources/static/CLAUDE.md`); `GarminFitParser:104`; i commenti
 di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` che descrivono il grafico al presente.
 
+### S-270 — Quattro finestre del prompt leggevano una pagina da dieci righe e la chiamavano «14 giorni»
+**MEDIO · CONFERMATO (03/10: il codice letto, e la forma riprodotta con la prova) · CORRETTO (03/10: ogni finestra è una query per data, `TrainingHistoryService.since`, con un tetto che è una difesa e non la finestra; `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia, `AWindowOfDaysIsReadByDateIT` legge la query sul banco. DECISIONI 2026-10-03 (25), lotto A di `CONTESTO-E-ABITUDINI.md`)**
+
+- **Dove**: `PlanProposalService` («ultimi 14 giorni» e «schema delle ultime 4 settimane», due letture
+  della stessa pagina) e `DashboardCommentService` («ultimi 7 giorni», «oggi e ieri»): tutti
+  `history.page(userId, 0)`, dieci righe, poi un filtro per data.
+- **Scenario**: un atleta con sei sedute a settimana chiede la settimana: lo schema delle «quattro
+  settimane» è costruito su dieci giorni, e il piano proposto sale di carico senza saperlo. Chi fa
+  doppie sedute perde dai «7 giorni» della home le più vecchie.
+- **Correzione**: una query per intervallo di date, con l'owner dentro, e il tetto scritto come tetto.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

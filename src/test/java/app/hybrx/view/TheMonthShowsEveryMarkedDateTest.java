@@ -21,7 +21,6 @@ import app.hybrx.repository.AthleteEventRepository;
 import app.hybrx.service.AthleteClock;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.DashboardService;
-import app.hybrx.service.MemoryService;
 
 /**
  * Il calendario del mese mostra le gare del mese che mostra, anche fra dieci mesi.
@@ -51,7 +50,7 @@ class TheMonthShowsEveryMarkedDateTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(athlete)).thenReturn(today);
         AthleteEventService events = new AthleteEventService(repository, clock,
-                mock(DashboardService.class), mock(MemoryService.class));
+                mock(DashboardService.class));
 
         assertThat(events.forTheDashboard(athlete)).as("la finestra della home non la vede").isEmpty();
         assertThat(events.between(athlete, LocalDate.of(2027, 6, 28), LocalDate.of(2027, 8, 8)))

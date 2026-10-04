@@ -614,10 +614,12 @@ informativo senza vendor lock-in.
   nostri e nulla di ciò che il modello scrive può diventare una destinazione (§7.8).
   I nomi accettati sono persistiti sul messaggio, così i bottoni restano quando la
   conversazione viene riletta.
-- Cronologia persistita per conversazione; l'utente può iniziare una nuova
-  conversazione (`/chat?nuova=true`; la prima risposta dà alla conversazione il suo
-  indirizzo, `/chat/{id}`). Le risposte del modello sono renderizzate da Markdown a HTML
-  *sanificato lato server* (§7.8).
+- Cronologia persistita in **una conversazione sola per atleta**, creata dalla prima domanda e
+  continuata da tutte le altre (`/chat`; `/chat/{id}` resta per i collegamenti vecchi). Le risposte
+  del modello sono renderizzate da Markdown a HTML *sanificato lato server* (§7.8).
+  > **[v4.87] (2026-10-04)** Diceva «l'utente può iniziare una nuova conversazione (`/chat?nuova=true`)»
+  > e descriveva il `+` e l'elenco delle dieci più recenti: tolti. Il coach vede gli ultimi scambi del
+  > filo in cui si trova, e con più fili la sua memoria era a compartimenti (DECISIONI 2026-10-04 (1)).
   > **[v4.35] (2026-09-26)** «Nuova conversazione» portava a `/chat`, che apre la più
   > recente: dopo la prima non se ne poteva cominciare un'altra (DECISIONI 2026-09-26 (12), D6).
 - **[v4.36]** La pagina (mock 23): la testata fuori dalla conversazione, con il `+` di una
@@ -643,19 +645,38 @@ informativo senza vendor lock-in.
 
 ### RF-11 — Memoria semantica
 
-- Il sistema mantiene per ogni utente una memoria di lungo periodo in `ai_memory`
-  (pgvector): insight generati dal batch notturno (es. "tende a calare dopo 60' nei
-  lunghi"), note dichiarate in chat (es. infortuni, preferenze) salvate tramite tool
-  dedicato, e note di profilo.
-- Ogni risposta della chat riceve **tutte le note aperte** dell'atleta (al più
-  `AthleteNotes.MOST`), non le più simili alla domanda: «come imposto la settimana?» non
-  trovava «ho mal di gamba», che era proprio la nota che doveva cambiare la risposta.
+- Il sistema mantiene per ogni utente una memoria di lungo periodo in `ai_memory`, in due parti:
+  **le abitudini** che il server conta ogni notte dal registro dell'atleta (una riga per chiave,
+  scritta da Java, es. «tende a fare tutte le corse che mette in agenda», «tende a riportare
+  indolenzimento alle gambe dopo due giorni di corsa consecutivi»), e **le note** che l'atleta ha
+  detto o scritto (in chat con lo strumento dedicato, nella pagina, nel check-up), più la frase dei
+  suoi obiettivi e il riassunto notturno della chat.
+- Una nota non copia mai una riga che un'altra tabella tiene: le date segnate, le sedute saltate, gli
+  obiettivi, i pesi obiettivo stanno dove stanno, e il coach li legge da lì.
+  > **[v4.86] (2026-10-03)** Fino al 03/10 segnare una gara e saltare una seduta scrivevano una nota,
+  > e il batch notturno chiedeva al modello **una** frase per notte, che restava quando il fatto non
+  > reggeva più. Ora le abitudini le conta e le scrive Java (`HabitFact`, `HabitSentences`,
+  > `MemoryService.replaceHabits`), tutte, e la notte toglie quelle che i dati non reggono; le
+  > parole di una seduta saltata stanno in `planned_sessions.skip_note`. `docs/DECISIONI.md`
+  > 2026-10-03 (26).
+- Ogni risposta di ogni coach riceve le abitudini (al più `AthleteNotes.MOST_HABITS`, senza data) e
+  **tutte le note aperte** dell'atleta (al più `AthleteNotes.MOST_TOLD`, con la data e i giorni), non le
+  più simili alla domanda: «come imposto la settimana?» non trovava «ho mal di gamba», che era
+  proprio la nota che doveva cambiare la risposta.
+- Il coach può **proporre di chiudere** una nota che l'atleta dice non valere più (`proposeNoteClosed`,
+  con la conferma dell'atleta); un'abitudine la chiudono i dati. L'atleta può mettere da parte
+  un'abitudine («Non è così»): resta e si aggiorna, ma nessun prompt la legge.
   > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
-- L'utente può visualizzare, scrivere, correggere e cancellare i propri ricordi da una pagina
-  "Note automatiche AI" (`/memory`, trasparenza GDPR), e proporne uno da una foto. Una nota
-  rifiutata torna con quello che era stato scritto, e la frase accanto al modulo; la foto è un
-  bottone del modulo della nota, così la didascalia parte anche senza JavaScript.
+- L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
+  dalla pagina «Osservazioni AI» (`/memory`, trasparenza GDPR; nel menu sotto «Hybrx AI» dal 03/10,
+  2026-10-03 (35)). **Non può aggiungerne**: dal 03/10 nessuna nota si
+  scrive a mano, né dalla pagina, né dal coach in chat, né dalla configurazione; quello che
+  l'atleta dice lo legge il server e lo tiene se resterà vero (`SelfReportNotes`), e le abitudini le
+  conta la notte. Una correzione rifiutata torna con quello che era stato scritto e la frase accanto
+  al modulo.
+  > **[v4.86] (2026-10-03)** Diceva «scrivere» e «proporne uno da una foto»: «Ricorda questo», la foto
+  > sulla pagina e lo strumento `saveAthleteNote` sono tolti (`docs/DECISIONI.md` 2026-10-03 (31)).
 - **[v4.36]** La pagina (mock 24) è un elenco di righe, una per nota: il segno di dove viene,
   la nota intera, chi e quando, «Modifica»; la X la dimentica, dopo una domanda. Aggiungere e
   correggere stanno in due fogli dal basso, che il server manda aperti con `?aggiungi=true` e
@@ -1324,7 +1345,7 @@ informativo senza vendor lock-in.
 
 ### RF-18 — Discipline e obiettivi
 
-- «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.85]), ognuna con le sedute a settimana e — dove un totale
+- «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.89]), ognuna con le sedute a settimana e — dove un totale
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
   è una disciplina.
@@ -1342,9 +1363,9 @@ informativo senza vendor lock-in.
   > nell'agenda (prima solo corsa, camminata e palestra), nella gara e nell'allenamento a mano (prima mancavano nuoto e
   > trekking). Le carte delle sedute e delle gare di trekking, Hyrox, OCR e CrossFit hanno le loro foto
   > (`docs/DECISIONI.md`, 2026-10-03 (21)).
-  > **[v4.85] (2026-10-03)** Il trail running è una disciplina a sé, separata dal trekking: «Trail e trekking» diventa
+  > **[v4.89] (2026-10-03)** Il trail running è una disciplina a sé, separata dal trekking: «Trail e trekking» diventa
   > «Trekking», e c'è «Trail running», con la sua sagoma, il suo colore, le sue due foto, e i km a settimana come la
-  > corsa. Un «TrailRun» di Strava arriva come trail running, non più come corsa (`docs/DECISIONI.md`, 2026-10-03 (25)).
+  > corsa. Un «TrailRun» di Strava arriva come trail running, non più come corsa (`docs/DECISIONI.md`, 2026-10-03 (41)).
 
 ### RF-19 — Sincronizzazioni
 
@@ -2046,7 +2067,7 @@ Sintesi delle entità:
 | `activity_laps` | I lap di un'attività, come li segna l'orologio | **[v4.18]** PK `(activity_id, lap_index)`; FK `(user_id, activity_id)` in `CASCADE`; tempo coi decimi; vince la prima fonte. **[v4.19]** `source` (V121): la fonte che li ha portati, e toglierla li toglie |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
-| `ai_memory` | Memoria semantica (pgvector) | Metrica coseno, ricerca esatta per atleta (l'HNSW è tolto in V108, §6.4) |
+| `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
@@ -2107,6 +2128,15 @@ dimensioni.
 > prima di niente. La ricerca parte dall'indice per atleta (`idx_ai_memory_user`) e calcola la
 > distanza esatta sulle sue note, al massimo 500: circa un millisecondo, e nessuna nota persa.
 > Scan S-040.
+
+> **[v4.86] (2026-10-03)** Due vite nella stessa tabella (V129): le **abitudini** hanno
+> `habit_key` (unico per atleta, indice parziale), nessun `embedding` (la colonna è facoltativa) e
+> `hidden_at` quando l'atleta le mette da parte; la notte le sostituisce per chiave e toglie quelle
+> che i dati non reggono; una messa da parte con «Non è così» sopravvive alla caduta per 28 giorni,
+> poi cade anche lei, e se torna vera torna visibile come riga nuova (2026-10-03 (37)). Le **note**
+> hanno il vettore e si cercano per somiglianza solo loro
+> (`findSimilar` salta le righe senza vettore). `planned_sessions.skip_note` prende le parole di una
+> seduta saltata, che prima erano una nota. `docs/DECISIONI.md` 2026-10-03 (26).
 
 ## 6.5 Migrazioni Flyway
 
@@ -2667,10 +2697,16 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
-il 20/09, **[v4.6]**); (3) sezione
-"Memoria dell'atleta": tutte le note aperte, con la data e i giorni contati in Java (`AthleteNotes`,
-fino a 60 e il conto di quelle oltre); (4) cronologia recente (ultime 10
-coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
+il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
+questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39)); (3) sezione
+"Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
+con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
+cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a
+~8.000 token.
+
+> **[v4.86] (2026-10-03)** Diceva «fino a 60 note» in un blocco solo, e la chat aveva un suo blocco
+> con la data ma senza il segno di età: ora i due blocchi di `AthleteNotes` sono gli stessi per ogni
+> coach. `docs/DECISIONI.md` 2026-10-03 (26).
 
 > **[v4.37] (2026-09-27)** Diceva «i top-5 ricordi RAG con data»: superato dal 23/09 (§9.5, [v3.21]).
 
@@ -2691,8 +2727,13 @@ con quei nomi — e cinque sono nate dopo.
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
 | `getGymTrainingContext()` | — | Sedute di palestra registrate in app, con carichi e note | workout_sessions |
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
-| `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
+| `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
+| `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.86] (2026-10-03)** `saveAthleteNote(note)` non c'è più: il coach non scrive note, il server legge le
+> parole dell'atleta (`SelfReportNotes`); può proporre di chiuderne una e leggere la storia di un esercizio
+> (`docs/DECISIONI.md` 2026-10-03 (26), (27), (31)).
 
 > **[v4.20] (2026-09-25)** Il coach legge i lap: con i due strumenti di sopra in chat, e sotto alle
 > sedute di oggi nella carta dell'ultima seduta della home. Il testo lo scrive `LapsForTheCoach`, con i
@@ -2747,12 +2788,20 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 > palestra, scheda scritta da Hybrx e voto della seduta ricevono lo stesso blocco
 > (`AthleteNotes`), con data e giorni contati in Java, fino a 60 note e con il conto di quelle
 > oltre. Le chiuse restano fuori dal prompt e cercabili con `searchTrainingMemory`, che è l'unico
-> uso rimasto della ricerca per somiglianza. `saveAthleteNote` accetta il testo del modello a meno
+> uso rimasto della ricerca per somiglianza.
+> **[v4.86] (2026-10-03)** Le chiuse **non** si cercano: `findSimilar` legge solo le note aperte, e
+> fino al 03/10 nessun codice ne chiudeva una. Ora le chiude il coach con `proposeNoteClosed` e il sì
+> dell'atleta, e stanno sulla pagina fra le «non più vere». Le abitudini (`INSIGHT`, a chiave) non
+> hanno un vettore e non si cercano: entrano tutte nel prompt. «Fino a 60 note» sono 20 abitudini e
+> 30 note. `docs/DECISIONI.md` 2026-10-03 (26). `saveAthleteNote` accetta il testo del modello a meno
 > della punteggiatura, e quando il modello ha riscritto la frase salva il messaggio dell'atleta
 > stesso (se almeno tre parole su cinque coincidono): parole sue, sempre.
-- **Scrittura**: insight notturni del batch; note esplicite via `saveAthleteNote`; note
-  di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive
-  di suo pugno** (`SELF_REPORT`).
+- **Scrittura**: le abitudini del batch notturno (contate e scritte da Java, una per chiave, **[v4.86]**);
+  note di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive di suo
+  pugno** (`SELF_REPORT`, in chat, nel check-up, nelle note dell'allenamento e nella configurazione) -
+  dolori, allergie, vincoli, circostanze durature; mai una gara, un obiettivo, una data o una seduta,
+  che hanno la loro tabella (**[v4.86]**). Niente scritto a mano: `saveAthleteNote` e «Ricorda questo»
+  non ci sono più (**[v4.86]**, 2026-10-03 (31)).
 
 > **[v1.2] (2026-09-03)** L'elenco copriva tre modi su quattro, e mancava quello più
 > comune. Il testo libero del check-up non generava **niente**: la frase entrava nel prompt
@@ -2902,7 +2951,7 @@ modifica di dipendenza+config, non di codice.
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, ~~volume~~ **[v4.80]**, note | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
-| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi. **[v4.37]** `/chat?nuova=true` apre una conversazione nuova (`/chat` apre la più recente); in fondo le dieci più recenti | USER (owner) |
+| `/chat`, `/chat/{id}` | chat/index | La conversazione dell'atleta, input testo/voce, collegamenti rapidi. **[v4.87]** Una sola per atleta: niente `?nuova=true`, niente elenco; `/chat/{id}` resta per i collegamenti vecchi | USER (owner) |
 | **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto; **[v4.48]** sulla home il pasto è la piega del monitor: il rifiuto entra lì, e un pasto riuscito senza script torna a `/dashboard#pasto`, dove sta il parere | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
@@ -2911,6 +2960,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
+| **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
@@ -3002,6 +3052,37 @@ modifica di dipendenza+config, non di codice.
 > con un blocco già aperto chiude il primo e apre il secondo (era un errore del server). Nella tabella
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
+
+> **[v4.88] (2026-10-03)** **Ogni piano ha tutte le sue settimane nel calendario appena nasce** (sostituisce, in
+> [v4.85] qui sotto, «gli altri piani si riempiono con "Proponi la settimana"», e il blocco che aspettava «Metti in
+> calendario»). Dopo «Crea il piano» le sedute di tutte le settimane sono nel calendario, ognuna con la disciplina e la
+> spiegazione di cosa fare nella nota; la pagina del piano dice quante sono entrate e le mostra una settimana alla
+> volta (`/piani/{id}?settimana=N`). Le regole per scopo (migliorare, rientro a un'attività, rientro da un infortunio,
+> gara di un'altra distanza) sono in `PlanWriter`; maratona, mezza e Hyrox restano `ProgrammeWriter`. Il modulo chiede
+> lo sport e i giorni per ogni scopo, il passo e la settimana più alta solo dove si corre. Un giorno ha le sedute di un
+> piano solo; «Sostituisci il piano» toglie le sedute ancora da fare del blocco di prima. `docs/DECISIONI.md`
+> 2026-10-03 (33).
+
+> **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (sostituisce, in [v4.85]
+> qui sotto, «gli scopi a scelta multipla» e i sei scopi): Gara, Rientro da un infortunio, Rientro a un'attività,
+> Migliorare in uno sport (una disciplina di Hybrx, o un altro sport scritto). Il giorno della gara e «Fino al» si
+> scelgono dal calendario del telefono; il nome del piano sta sotto il nome della gara ed è indipendente da lui (una gara
+> nuova senza nome prende quello del tipo di gara, mai quello del piano). `docs/DECISIONI.md` 2026-10-03 (32).
+
+> **[v4.85] (2026-10-03)** **Un piano sta in piedi da solo, un evento anche** (sostituisce, in [v4.21] e [v4.22], i
+> passi 2 e 3 del foglio, «Salva la data», «Costruisci il programma», `POST /programma/apri`, `?evento=` e l'offerta
+> «Preparala»). Il foglio «Fissa una gara o un evento» è un passo solo verso `POST /events`. Dopo il salvataggio di una
+> data che deve ancora arrivare, di qualunque tipo, si apre il foglio «Vuoi collegare questa gara a un piano di
+> allenamento?» (la domanda dice il tipo): un piano aperto, «Crea un piano nuovo» (`/piani/nuovo?evento=`) o «No». I
+> piani hanno la loro pagina, «Piani di allenamento» (`/piani`, prima voce di «I miei piani»), dove si creano: gli scopi
+> a scelta multipla (gara, rientro da un infortunio, rientro a un'attività, allenamento generico, migliorare in una
+> disciplina, migliorare in uno sport), poi la gara (una segnata, o una nuova che il piano segna e collega) o la durata
+> (da 1 a 52 settimane, o fino a un giorno entro un anno). Con «Gara» e maratona, mezza o Hyrox il piano è il blocco del
+> generatore, con le domande del programma di prima; gli altri piani si riempiono con «Proponi la settimana», che legge i
+> piani aperti. Dopo «Crea il piano» si apre «Vuoi collegarlo a un evento o a un altro piano?» (più d'una scelta, o
+> nessuna); due piani collegati diventano uno. Più piani aperti insieme (al più sei), ma un solo blocco verso una gara:
+> un secondo chiede «Collegali in un piano solo» o «Sostituisci il piano». Il perché e quello che manca:
+> `docs/DECISIONI.md` 2026-10-03 (24).
 
 > **[v4.23] (2026-09-26)** **La home è la schermata 01 del mock** (l'ordine è in RF-09). Tre cose
 > cambiano anche fuori dalla home. **La riga di una data segnata** (`week-strip :: eventRow`, sulla
@@ -3270,8 +3351,9 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
-| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione più recente, o una per id; **[v4.35]** `?nuova=true`, una conversazione nuova. Legge soltanto |
+| `GET /chat` · `GET /chat/{id}` | MVC | La conversazione dell'atleta (una sola, **[v4.87]**), o la stessa per id. Legge soltanto |
 | `POST /chat/messages` | MVC | Invio di una domanda, o di una decisione su una proposta (`decision=yes\|no`, mai al modello). **[v4.35]** Con HTMX il frammento del filo; senza, PRG verso la conversazione, con la domanda rifiutata in flash. `POST /api/chat/messages` («la stessa operazione in JSON») non è mai esistita |
+| **[v4.85]** `POST /piani` · `POST /piani/{id}/collega` · `POST /piani/{id}/scollega` · `POST /piani/{id}/chiudi` · `POST /piani/{id}/elimina` · `POST /piani/collega-evento` | MVC | Un piano: crearlo (scopi `scopo`, durata `durata`/`settimane`/`fine`, gara `gara`/`nomeGara`/`giornoGara`, i campi del programma di prima; `conflitto=unisci\|sostituisci` risponde alla domanda su un secondo blocco), collegargli date (`eventi`) e piani (`piani`: si fondono), scollegare una data, chiuderlo, eliminarlo; e la risposta al foglio dopo una data salvata (`scelta`: un piano, `nuovo`, `no`). Conta nel secchio di `/events`. ~~`POST /programma/apri`~~ non c'è più |
 | `POST /events` · `POST /events/{id}` · `POST /events/{id}/result` · `POST /events/{id}/delete` | MVC | Una data segnata: scriverla, correggerla, il suo risultato, toglierla. **[v4.38]** `from` dice la pagina a cui tornare (`storico`, `dashboard`, se no `/programma`) e sullo storico anche `p`; `expectedHours`/`expectedMinutes` sono testo con la forma di `EventDuration`; il risultato si scrive solo se ogni campo ha la sua forma (`RaceResultForm`), se no torna com'era scritto |
 | `GET/POST /storico/gare`, `/storico/record`, `/storico/infortuni` e le loro azioni | MVC | **[v4.38]** Le tre pagine prendono `p` e il parametro del foglio da aprire; i moduli rimandano `p`. `POST /storico/record` e `/storico/record/{id}` leggono `load` o `metres` secondo l'area (non più `value`), e `riga`; un rifiuto torna al foglio con la frase e i valori |
 | `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |

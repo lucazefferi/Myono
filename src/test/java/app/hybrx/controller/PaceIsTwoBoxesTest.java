@@ -29,9 +29,12 @@ import org.junit.jupiter.api.Test;
  */
 class PaceIsTwoBoxesTest {
 
-    /** Il foglio «Fissa una gara o un evento», dove dal 25/09 sta il passo 3 del programma. */
+    /**
+     * Il modulo «Nuovo piano», dove dal 03/10 stanno le domande del programma: fino ad allora erano il
+     * passo 3 del foglio «Fissa una gara o un evento».
+     */
     private static final Path PAGE =
-            Path.of("src/main/resources/templates/fragments/athlete-events.html");
+            Path.of("src/main/resources/templates/training/plan-new.html");
 
     @Test
     @DisplayName("quattro e trenta fanno 4:30, non 430 secondi")

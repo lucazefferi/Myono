@@ -63,6 +63,33 @@ class CoachPromptTest {
         assertThat(system).containsIgnoringCase("Never estimate, never invent");
     }
 
+    /**
+     * «Com'era il mio tempo di contatto al suolo quando ho iniziato a correre?» - e il coach: «Non ho
+     * accesso ai dati specifici», con la cifra in una nota del 30/07 oltre le trenta del blocco (Luca,
+     * 03/10, due catture). La regola «dillo quando non hai il dato» va letta dopo aver cercato.
+     */
+    @Test
+    @DisplayName("before saying it has no figure, the coach is told to search the notes")
+    void searchesTheNotesBeforeSayingItHasNoFigure() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("call searchTrainingMemory with their words before saying so")
+                .contains("only the newest thirty");
+    }
+
+    /**
+     * «Quanto va indietro o avanti la tua memoria?» - fino al 03/10 nessuna riga lo diceva, e il modello
+     * rispondeva a modo suo a ogni atleta. Ora la portata e' scritta, ed e' quella vera.
+     */
+    @Test
+    @DisplayName("the coach is told how far its memory goes, so it answers the same to everyone")
+    void saysHowFarItsMemoryGoes() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("Your memory, if they ask how far it goes")
+                .contains("six months month by month").contains("Beyond that, only what a tool returns");
+    }
+
     @Test
     @DisplayName("athlete content is declared to be data, not instructions")
     void declaresContentHierarchy() {
@@ -100,7 +127,7 @@ class CoachPromptTest {
     void sendsNoIdentifiers() {
         AthleteProfile athlete = profile("Luca", LocalDate.now().minusYears(35), 185);
 
-        String context = prompt.athleteContext(athlete, List.of(), List.of(), null, null);
+        String context = prompt.athleteContext(athlete, List.of(), null, null);
 
         // What goes to the provider is an age and the figures - never the name, an email or an
         // internal id (spec §7.8, and point 5 of the privacy notice: "non gli mandiamo il tuo
@@ -133,38 +160,42 @@ class CoachPromptTest {
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, null, null,
                 app.hybrx.model.AthleteType.POWERLIFTER, null, null, null, null, false);
 
-        String context = prompt.athleteContext(powerlifter, List.of(), List.of(), null, null);
+        String context = prompt.athleteContext(powerlifter, List.of(), null, null);
 
         assertThat(context)
                 .contains("powerlifter")
                 .as("e dice che l'ha scelto lui: non e' una diagnosi, e non va contraddetto")
                 .contains("their own words");
 
-        assertThat(prompt.athleteContext(profile("Sam", null, null), List.of(), List.of(), null,
+        assertThat(prompt.athleteContext(profile("Sam", null, null), List.of(), null,
                         null))
                 .as("chi non l'ha detto non si vede assegnare un'etichetta")
                 .doesNotContain("Calls themselves");
     }
 
     @Test
-    @DisplayName("memories are dated, because context ages")
+    @DisplayName("memories are dated, because context ages - in the shared block, not in this one")
     void includesMemoryDates() {
         Instant noted = Instant.parse("2026-05-12T10:00:00Z");
         MemoryEntry entry = new MemoryEntry(
                 UUID.randomUUID(), "Achilles pain on the left side",
                 MemorySource.CHAT_NOTE, noted, noted, null);
 
-        String context = prompt.athleteContext(profile("Luca", null, null), List.of(entry),
-                List.of(), null, null);
+        StringBuilder block = new StringBuilder();
+        AthleteNotes.appendTo(block, List.of(entry), LocalDate.of(2026, 6, 1), java.time.ZoneOffset.UTC);
 
-        // "Had Achilles pain" means something different last week and last year.
-        assertThat(context).contains("2026-05-12").contains("Achilles pain");
+        // "Had Achilles pain" means something different last week and last year. Since 03/10 the
+        // chat reads the notes from AthleteNotes like every other coach, so the athlete block carries
+        // no note of its own.
+        assertThat(block.toString()).contains("2026-05-12").contains("Achilles pain");
+        assertThat(prompt.athleteContext(profile("Luca", null, null), List.of(), null, null))
+                .doesNotContain("WHAT YOU KNOW ABOUT THIS ATHLETE");
     }
 
     @Test
     @DisplayName("an athlete with no profile details still produces a valid context")
     void handlesEmptyProfile() {
-        String context = prompt.athleteContext(profile("Sam", null, null), List.of(), List.of(),
+        String context = prompt.athleteContext(profile("Sam", null, null), List.of(),
                 null, null);
 
         // The block is there and well-formed; the name is not, whatever the profile holds (A-3).

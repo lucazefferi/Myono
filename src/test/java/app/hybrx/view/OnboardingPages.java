@@ -1,7 +1,6 @@
 package app.hybrx.view;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -42,7 +41,6 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClockForTests;
 import app.hybrx.service.GoalTextReader;
 import app.hybrx.service.GymPlanWriter;
-import app.hybrx.service.MemoryService;
 import app.hybrx.service.OnboardingService;
 import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.ProfilePhotoService;
@@ -66,7 +64,7 @@ public final class OnboardingPages {
 
     public final OnboardingService onboarding = mock(OnboardingService.class);
     public final UserService users = mock(UserService.class);
-    public final MemoryService memory = mock(MemoryService.class);
+    public final app.hybrx.service.SelfReportNotes selfReports = mock(app.hybrx.service.SelfReportNotes.class);
     public final GoalTextReader reader = mock(GoalTextReader.class);
     public final PlanProposalService proposals = mock(PlanProposalService.class);
     public final GymPlanWriter gym = mock(GymPlanWriter.class);
@@ -102,7 +100,6 @@ public final class OnboardingPages {
                 !notAsked.contains((OnboardingStep) ask.getArgument(1)));
         when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
                 satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
-        when(memory.addNote(any(), anyString())).thenReturn(null);
         when(reader.isAvailable()).thenReturn(true);
         when(proposals.isAvailable()).thenReturn(true);
         when(proposals.current(any())).thenReturn(Optional.empty());
@@ -112,7 +109,7 @@ public final class OnboardingPages {
         OnboardingController controller = new OnboardingController(onboarding, users, current, athlete,
                 new StravaProperties(null, null, null, null, null),
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader,
-                mock(ProfilePhotoService.class), proposals, gym, memory,
+                mock(ProfilePhotoService.class), proposals, gym, selfReports,
                 mock(PhotoUploadLimit.class), mock(PhotoIntake.class), validator(),
                 new app.hybrx.service.WeightGuardrail());
 

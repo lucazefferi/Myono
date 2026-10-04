@@ -1,0 +1,689 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.PlanCard;
+import app.hybrx.dto.TextLimits;
+import app.hybrx.model.CycleStatus;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.MacroCycle;
+import app.hybrx.model.PlanEvent;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleRepository;
+import app.hybrx.repository.PlanEventRepository;
+
+/**
+ * I piani di allenamento come elenco, e i loro legami con le date e fra loro.
+ *
+ * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«l'utente deve poter creare un evento senza per forza
+ * creare un piano o collegarlo a un piano esistente; allo stesso modo deve poter creare un piano
+ * generico senza collegarlo a un evento o a un altro piano. Ogni volta che crea un nuovo evento o un
+ * nuovo piano gli deve venire chiesto se vuole collegarli tra di loro o no.»</i> Prima un piano nasceva
+ * solo dal foglio della gara, e solo verso maratona, mezza o Hyrox.
+ *
+ * <p><b>Due tipi di piano, una tabella, e tutte le settimane scritte subito.</b> Un piano con una gara del
+ * generatore ({@link MacroCycle#isRaceBlock()}) e' il blocco di sempre: lo apre {@link
+ * MacroCycleService#openBlock} e le settimane le conta {@code ProgrammeWriter}. Ogni altro piano - rientrare,
+ * migliorare, una gara di un'altra distanza - le ha da {@link PlanWriter}. Tutti e due finiscono nel
+ * calendario appena il piano nasce ({@link PlanCalendar}): <i>«quando approvo un piano non mi deve chiedere
+ * di proporre una settimana [...] deve gia' creare tutte le settimane»</i> (Luca, 03/10). Niente qui chiama
+ * il modello.
+ *
+ * <p><b>Collegare.</b> Un piano e una data: una riga in {@code plan_events}, che la pagina mostra e la
+ * settimana proposta legge. Due piani: diventano uno ({@link #merge}). Non collegare due piani vuol
+ * dire tenerli separati; lo smistamento delle sedute fra due piani che le scrivono tutti e due e'
+ * una regola di Davide, e per questo i blocchi verso una gara aperti restano uno: un secondo si
+ * collega al primo o lo sostituisce, e lo sceglie l'atleta ({@link Choice}).
+ *
+ * <p><b>Tetti.</b> Al piu' {@link #MOST_OPEN} piani aperti, {@link #MOST_EVENTS_PER_PLAN} date per
+ * piano, un anno di durata per i piani senza gara: ogni riga qui cresce con gli atleti per il tempo, e
+ * una pagina che elenca tutto deve restare una pagina. Le scritture le conta anche il secchio di
+ * {@code /events}, nel controller.
+ */
+@Service
+public class PlanBookService {
+
+    /** Quanti piani aperti insieme. Sei e' gia' piu' di quanti una persona ne segue davvero. */
+    public static final int MOST_OPEN = 6;
+
+    /** Quante date in un piano: una gara con le sue tappe, e un margine largo. */
+    public static final int MOST_EVENTS_PER_PLAN = 20;
+
+    /** Quante settimane, al piu', per un piano scelto a settimane. */
+    public static final int MOST_WEEKS = 52;
+
+    /** Quanto avanti puo' finire un piano: due anni, la stessa finestra di una data segnata. */
+    static final int MOST_DAYS_AHEAD = 731;
+
+    /** Quante date offre il foglio «lo colleghi?»: le piu' vicine, il resto si collega dopo. */
+    public static final int MOST_CANDIDATES = 20;
+
+    /** Quanto avanti guarda il foglio per le date da offrire. */
+    private static final int CANDIDATE_DAYS_AHEAD = 366;
+
+    private final MacroCycleRepository plans;
+    private final PlanEventRepository links;
+    private final MacroCycleService cycles;
+    private final ProgrammeService programme;
+    private final AthleteEventService events;
+    private final PlannedSessionService agenda;
+    private final PlanCalendar calendar;
+    private final AthleteClock clock;
+    private final MessageSource messages;
+
+    public PlanBookService(MacroCycleRepository plans, PlanEventRepository links,
+            MacroCycleService cycles, ProgrammeService programme, AthleteEventService events,
+            PlannedSessionService agenda, PlanCalendar calendar, AthleteClock clock, MessageSource messages) {
+        this.plans = plans;
+        this.links = links;
+        this.cycles = cycles;
+        this.programme = programme;
+        this.events = events;
+        this.agenda = agenda;
+        this.calendar = calendar;
+        this.clock = clock;
+        this.messages = messages;
+    }
+
+    /** Cosa fare quando c'e' gia' un blocco verso una gara e se ne chiede un secondo. */
+    public enum Choice {
+        /** Non ancora chiesto: la pagina lo chiede. */
+        ASK,
+        /** «Collegali»: il blocco che c'e' prende la gara nuova come una delle sue date. */
+        MERGE,
+        /** «Sostituisci»: quello che c'e' si chiude, come ha sempre fatto il generatore. */
+        REPLACE;
+
+        public static Choice from(String raw) {
+            if ("unisci".equals(raw)) {
+                return MERGE;
+            }
+            if ("sostituisci".equals(raw)) {
+                return REPLACE;
+            }
+            return ASK;
+        }
+    }
+
+    /**
+     * Un piano chiesto dal modulo «Nuovo piano», gia' letto ma non ancora controllato.
+     *
+     * @param eventId la gara gia' segnata che il piano prepara (da «Crea un piano per questa gara», o
+     *     scelta nel modulo), o null
+     * @param raceName il nome di una gara nuova, quando la gara non e' ancora sul calendario
+     * @param raceOn il giorno di quella gara nuova
+     * @param goal la gara che il generatore sa contare, o null: allora niente blocco
+     */
+    public record Request(Set<PlanPurpose> purposes, String title, SportType discipline,
+            String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
+            LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
+            boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice) {
+    }
+
+    /**
+     * Com'e' andata.
+     *
+     * @param planId il piano creato, o quello in cui la richiesta e' confluita
+     * @param error la chiave della frase di rifiuto, o null
+     * @param conflict il blocco aperto che la pagina deve nominare chiedendo «collegali o
+     *     sostituisci?», o null
+     */
+    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped) {
+
+        public Outcome(UUID planId, String error, PlanCard conflict) {
+            this(planId, error, conflict, 0, 0);
+        }
+
+        static Outcome refused(String key) {
+            return new Outcome(null, key, null);
+        }
+
+        public boolean created() {
+            return planId != null;
+        }
+
+        public boolean asks() {
+            return conflict != null;
+        }
+    }
+
+    /**
+     * Crea un piano. Se e' verso una gara che il generatore conta, apre il blocco; altrimenti salva il
+     * piano e basta.
+     *
+     * <p><b>Il controllo e' qui, non nella pagina</b>: gli scopi da un elenco chiuso, la durata dentro
+     * un anno (due per una gara), la gara di questo atleta e non ancora passata, i testi tagliati
+     * dove li taglia il modulo, il tetto dei piani aperti.
+     *
+     * <p><b>Una gara del piano sta sul calendario.</b> «Quando creo un programma per una gara si deve
+     * automaticamente creare la gara fissata in quel giorno» (la regola del vecchio {@code /programma/apri},
+     * che resta): un piano con lo scopo «Gara» e senza una gara gia' segnata la segna, e la collega.
+     */
+    @Transactional
+    public Outcome create(UUID userId, Request request) {
+        if (userId == null || request == null) {
+            return Outcome.refused("trainingPlan.error.incomplete");
+        }
+        Set<PlanPurpose> purposes = request.purposes() == null ? Set.of() : request.purposes();
+        // Uno, e uno solo: il modulo e' un menu a tendina (Luca, 03/10). Due valori arrivano solo da una
+        // richiesta scritta a mano, e un piano non nasce con una scelta che la pagina non sa fare.
+        if (purposes.size() != 1) {
+            return Outcome.refused("trainingPlan.error.purpose");
+        }
+        LocalDate today = clock.now(userId).today();
+
+        AthleteEventView race = null;
+        if (request.eventId() != null) {
+            race = events.view(userId, request.eventId(), today)
+                    .filter(found -> !found.isPast())
+                    .orElse(null);
+            if (race == null) {
+                return Outcome.refused("trainingPlan.error.event");
+            }
+        }
+        boolean forARace = purposes.contains(PlanPurpose.RACE);
+
+        // Una gara o un test e' la fine del piano; un rientro, un intervento o «altro» sono date che il
+        // piano tiene, ma la durata la sceglie l'atleta: un piano di rientro comincia, non finisce, il
+        // giorno del rientro.
+        LocalDate end;
+        boolean raceAlreadyMarked = race != null && race.kind().deservesAPlan();
+        // «Parti da lunedi'», chiesto quando la settimana ha gia' delle sedute: vale per ogni piano. Un blocco
+        // lo passa a openBlock; per gli altri e' il giorno da cui le settimane si contano.
+        LocalDate start = request.fromNextWeek() ? today.with(DayOfWeek.MONDAY).plusWeeks(1) : today;
+        if (raceAlreadyMarked) {
+            end = race.eventOn();
+        } else if (forARace) {
+            // «Gara» senza una gara gia' segnata: il giorno della gara nuova e' la fine del piano.
+            if (request.raceOn() == null) {
+                return Outcome.refused("trainingPlan.error.raceDate");
+            }
+            end = request.raceOn();
+        } else if (request.until() != null) {
+            end = request.until();
+        } else if (request.weeks() != null) {
+            int weeks = Math.max(1, Math.min(MOST_WEEKS, request.weeks()));
+            end = start.with(DayOfWeek.MONDAY).plusWeeks(weeks).minusDays(1);
+        } else {
+            return Outcome.refused("trainingPlan.error.duration");
+        }
+        if (end.isBefore(today) || end.isAfter(today.plusDays(MOST_DAYS_AHEAD))) {
+            return Outcome.refused("trainingPlan.error.duration");
+        }
+        // Un piano che finirebbe prima di lunedi' prossimo comincia oggi: il vincolo di V82 (fine dopo
+        // l'inizio) rifiuterebbe la riga, e un piano di pochi giorni non aspetta una settimana.
+        if (start.isAfter(end)) {
+            start = today;
+        }
+        // Un anno al piu' per un piano senza una gara: oltre non e' un piano, e' un proposito.
+        if (!forARace && end.isAfter(today.plusWeeks(MOST_WEEKS))) {
+            return Outcome.refused("trainingPlan.error.duration");
+        }
+
+        String title = TextLimits.clip(request.title(), TextLimits.TRAINING_PLAN_TITLE);
+        String sport = TextLimits.clip(request.sportName(), TextLimits.TRAINING_PLAN_SPORT);
+        RaceGoal goal = forARace && cycles.isAvailable() ? request.goal() : null;
+
+        Optional<MacroCycle> block = goal == null ? Optional.empty()
+                : plans.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE);
+        Choice choice = request.choice() == null ? Choice.ASK : request.choice();
+
+        MacroCycle plan;
+        if (block.isPresent() && choice == Choice.ASK) {
+            return new Outcome(null, null, cardOf(block.get(), today, List.of(),
+                    LocaleHolder.current()));
+        }
+        if (block.isPresent() && choice == Choice.MERGE) {
+            // La gara nuova diventa una data del blocco che c'e'. Cosa vuol dire una tappa per le
+            // sedute dei giorni attorno - lo scarico prima, la ripresa dopo - e' una regola di Davide.
+            plan = block.get();
+            MacroCycle asked = new MacroCycle(userId, null, today, end);
+            asked.describe(purposes, null, request.discipline(), sport);
+            plan.absorb(asked);
+            // Una gara piu' lontana diventa il traguardo, e quella di prima la tappa: «la mezza come
+            // tappa verso la maratona». Una piu' vicina entra come tappa e non sposta niente.
+            plan.retarget(goal, end);
+        } else {
+            finishThePast(userId, today);
+            if (plans.countByUserIdAndStatus(userId, CycleStatus.ACTIVE) >= MOST_OPEN
+                    && !(block.isPresent() && choice == Choice.REPLACE)) {
+                return Outcome.refused("trainingPlan.error.tooMany");
+            }
+            if (block.isPresent() && choice == Choice.REPLACE) {
+                // «Sostituisci»: le sedute ancora da fare del blocco di prima escono dal calendario, o il
+                // mese avrebbe due programmi uno sopra l'altro.
+                calendar.forgetTheRest(userId, block.get().getId());
+            }
+            if (goal != null) {
+                plan = cycles.openBlock(userId, goal, end, request.daysPerWeek(), null,
+                        request.baselineKm(), request.pace(), request.fromNextWeek()).orElse(null);
+                if (plan == null) {
+                    return Outcome.refused("trainingPlan.error.notOpened");
+                }
+                programme.setUnavailable(userId,
+                        request.daysOff() == null ? Set.of() : request.daysOff());
+            } else {
+                plan = plans.save(new MacroCycle(userId, null, start, end));
+                plan.startFrom(request.daysPerWeek(), null, request.baselineKm(), request.pace());
+                plan.setUnavailableDays(ProgrammeService.daysColumn(request.daysOff()));
+            }
+            plan.describe(purposes, title, request.discipline(), sport);
+        }
+
+        UUID raceId = null;
+        if (forARace && !raceAlreadyMarked) {
+            raceId = events.markOnce(userId, end, EventKind.RACE,
+                    raceNameFor(request.raceName(), goal), null,
+                    goal != null ? SportType.RUNNING : request.discipline(), null, null)
+                    .orElse(null);
+        }
+        // La data da cui si e' partiti («Crea un piano per questo rientro») e la gara segnata qui
+        // sono le date del piano: la risposta «collegali» e' gia' data.
+        for (UUID dateId : new UUID[] {race == null ? null : race.id(), raceId}) {
+            if (dateId != null && !links.existsByUserIdAndCycleIdAndEventId(userId, plan.getId(), dateId)) {
+                links.save(new PlanEvent(userId, plan.getId(), dateId));
+            }
+        }
+        PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
+        return new Outcome(plan.getId(), null, null, written.written(), written.dropped());
+    }
+
+    /** Se i piani scrivono le loro settimane nel calendario: a generatore spento no ({@link MacroCycleService}). */
+    public boolean writesTheWeeks() {
+        return cycles.isAvailable();
+    }
+
+    /** Una settimana del piano come la mostra la sua pagina: vedi {@link PlanCalendar#week}. */
+    @Transactional(readOnly = true)
+    public Optional<app.hybrx.dto.PlanWeekView> week(UUID userId, UUID planId, Integer wanted, Locale locale) {
+        return calendar.week(userId, planId, wanted, locale);
+    }
+
+    /**
+     * Riscrive il blocco aperto: «Metti in calendario» sulla pagina del programma, dopo un feedback.
+     *
+     * @return quante sedute sono entrate
+     */
+    @Transactional
+    public int writeTheBlock(UUID userId, Locale locale) {
+        return calendar.writeTheBlock(userId, locale).written();
+    }
+
+    /**
+     * Collega a un piano delle date e degli altri piani: la risposta al foglio «lo colleghi?».
+     *
+     * <p>Le date si aggiungono fino al tetto, quelle che non sono dell'atleta non esistono. I piani
+     * si fondono con {@link #merge}, e il piano che resta puo' non essere questo: se uno degli altri
+     * e' il blocco verso una gara, resta lui.
+     *
+     * @return il piano che resta, o vuoto se questo piano non e' dell'atleta o non e' aperto
+     */
+    @Transactional
+    public Optional<UUID> link(UUID userId, UUID planId, Collection<UUID> eventIds,
+            Collection<UUID> planIds) {
+        Optional<MacroCycle> found = openPlan(userId, planId);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        UUID survivor = planId;
+        if (planIds != null && !planIds.isEmpty()) {
+            survivor = merge(userId, planId, planIds).orElse(planId);
+        }
+        addEvents(userId, survivor, eventIds);
+        return Optional.of(survivor);
+    }
+
+    /** Toglie una data da un piano. La data resta sul calendario: si scollega e basta. */
+    @Transactional
+    public boolean unlink(UUID userId, UUID planId, UUID eventId) {
+        if (userId == null || planId == null || eventId == null) {
+            return false;
+        }
+        return links.unlink(userId, planId, eventId) > 0;
+    }
+
+    /**
+     * Fonde dei piani in uno: «collegali», fra due piani.
+     *
+     * <p>Resta il blocco verso una gara, se fra loro ce n'e' uno - e' quello che il generatore conta,
+     * e le sue settimane sono costruite verso la sua gara - altrimenti quello da cui si e' partiti.
+     * Gli altri si chiudono come {@link CycleStatus#MERGED}, le loro date passano al piano che resta, e
+     * le sedute che avevano scritto in agenda se ne vanno tranne quelle gia' fatte: erano la risposta
+     * di un piano che non c'e' piu'. Quelle del piano che resta si riscrivono, con gli scopi di tutti. Le scritture dei chiusi vanno al database prima di toccare quello
+     * che resta, come in {@link MacroCycleService#openBlock}.
+     */
+    @Transactional
+    public Optional<UUID> merge(UUID userId, UUID planId, Collection<UUID> otherIds) {
+        Optional<MacroCycle> first = openPlan(userId, planId);
+        if (first.isEmpty()) {
+            return Optional.empty();
+        }
+        List<MacroCycle> all = new ArrayList<>();
+        all.add(first.get());
+        for (UUID otherId : new LinkedHashSet<>(otherIds)) {
+            if (otherId == null || otherId.equals(planId)) {
+                continue;
+            }
+            openPlan(userId, otherId).ifPresent(all::add);
+        }
+        if (all.size() < 2) {
+            return Optional.of(planId);
+        }
+        MacroCycle survivor = all.stream().filter(MacroCycle::isRaceBlock).findFirst()
+                .orElse(first.get());
+        List<MacroCycle> absorbed = all.stream().filter(plan -> plan != survivor).toList();
+
+        Set<UUID> moving = new LinkedHashSet<>();
+        for (MacroCycle plan : absorbed) {
+            links.findByUserIdAndCycleId(userId, plan.getId())
+                    .forEach(link -> moving.add(link.getEventId()));
+            plan.close(CycleStatus.MERGED);
+            programme.dropSessionsOf(userId, plan.getId());
+        }
+        links.forgetPlans(userId, absorbed.stream().map(MacroCycle::getId).toList());
+        plans.flush();
+        absorbed.forEach(survivor::absorb);
+        addEvents(userId, survivor.getId(), moving);
+        // Il piano che resta ha preso gli scopi e le date degli altri: le sue settimane si riscrivono.
+        calendar.write(userId, survivor.getId(), LocaleHolder.current());
+        agenda.agendaChanged(userId);
+        return Optional.of(survivor.getId());
+    }
+
+    /**
+     * Chiude un piano. Finito se la sua fine e' passata, lasciato a meta' se era ancora davanti: le
+     * due cose sono diverse per il coach, come per il blocco ({@link MacroCycleService#abandon}).
+     * Le sedute che aveva scritto restano: chiudere non e' eliminare.
+     */
+    @Transactional
+    public boolean close(UUID userId, UUID planId) {
+        LocalDate today = userId == null ? null : clock.now(userId).today();
+        return openPlan(userId, planId).map(plan -> {
+            plan.close(plan.getRaceOn().isBefore(today) ? CycleStatus.FINISHED : CycleStatus.ABANDONED);
+            return true;
+        }).orElse(false);
+    }
+
+    /** I piani della pagina: gli aperti, e una pagina dei chiusi. Mai i fusi, che vivono nell'altro. */
+    @Transactional(readOnly = true)
+    public Book book(UUID userId, int closedPage, Locale locale) {
+        if (userId == null) {
+            return new Book(List.of(), List.of(), 0);
+        }
+        LocalDate today = clock.now(userId).today();
+        List<MacroCycle> mine = plans.findByUserIdOrderByRaceOnDesc(userId).stream()
+                .filter(plan -> plan.getStatus() != CycleStatus.MERGED)
+                .toList();
+        List<MacroCycle> open = mine.stream().filter(plan -> isOpen(plan, today))
+                .sorted(java.util.Comparator.comparing(MacroCycle::getRaceOn))
+                .toList();
+        List<MacroCycle> closed = mine.stream().filter(plan -> !isOpen(plan, today)).toList();
+        int size = HistoryAndRecordsService.A_PAGE;
+        int from = Math.min(closed.size(), Math.max(0, closedPage) * size);
+        List<MacroCycle> closedShown = closed.subList(from, Math.min(closed.size(), from + size));
+
+        List<MacroCycle> shown = new ArrayList<>(open);
+        shown.addAll(closedShown);
+        Map<UUID, List<AthleteEventView>> dates = datesOf(userId, shown);
+        return new Book(
+                open.stream().map(plan -> cardOf(plan, today, dates.getOrDefault(plan.getId(),
+                        List.of()), locale)).toList(),
+                closedShown.stream().map(plan -> cardOf(plan, today, dates.getOrDefault(plan.getId(),
+                        List.of()), locale)).toList(),
+                closed.size());
+    }
+
+    /** La pagina: i piani aperti, una pagina dei chiusi, e quanti chiusi in tutto per il pager. */
+    public record Book(List<PlanCard> open, List<PlanCard> closed, int closedCount) {
+    }
+
+    /** Un piano, con le sue date. Vuoto se non e' dell'atleta, o se e' stato fuso in un altro. */
+    @Transactional(readOnly = true)
+    public Optional<PlanCard> card(UUID userId, UUID planId, Locale locale) {
+        if (userId == null || planId == null) {
+            return Optional.empty();
+        }
+        LocalDate today = clock.now(userId).today();
+        return plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getStatus() != CycleStatus.MERGED)
+                .map(plan -> cardOf(plan, today,
+                        datesOf(userId, List.of(plan)).getOrDefault(plan.getId(), List.of()), locale));
+    }
+
+    /**
+     * Cosa offre il foglio «lo colleghi?» dopo un piano nuovo: le date davanti che il piano non ha
+     * ancora, le piu' vicine per prime, e gli altri piani aperti.
+     */
+    @Transactional(readOnly = true)
+    public Candidates candidatesFor(UUID userId, UUID planId, Locale locale) {
+        if (userId == null || planId == null || openPlan(userId, planId).isEmpty()) {
+            return new Candidates(List.of(), List.of());
+        }
+        LocalDate today = clock.now(userId).today();
+        Set<UUID> already = links.findByUserIdAndCycleId(userId, planId).stream()
+                .map(PlanEvent::getEventId).collect(Collectors.toSet());
+        List<AthleteEventView> dates = events.between(userId, today, today.plusDays(CANDIDATE_DAYS_AHEAD))
+                .stream()
+                .filter(event -> !already.contains(event.id()))
+                .limit(MOST_CANDIDATES)
+                .toList();
+        List<PlanCard> others = openPlans(userId, today, locale).stream()
+                .filter(plan -> !plan.id().equals(planId))
+                .toList();
+        return new Candidates(dates, others);
+    }
+
+    /** Quello che il foglio offre. Vuoto tutti e due: il foglio non si apre. */
+    public record Candidates(List<AthleteEventView> events, List<PlanCard> plans) {
+
+        public boolean isEmpty() {
+            return events.isEmpty() && plans.isEmpty();
+        }
+    }
+
+    /**
+     * I piani aperti, per il foglio «colleghi questa gara?» dopo una data nuova e per quello qui sopra.
+     * Senza le loro date: il foglio ne nomina solo il nome e la fine.
+     */
+    @Transactional(readOnly = true)
+    public List<PlanCard> openPlans(UUID userId, Locale locale) {
+        if (userId == null) {
+            return List.of();
+        }
+        return openPlans(userId, clock.now(userId).today(), locale);
+    }
+
+    private List<PlanCard> openPlans(UUID userId, LocalDate today, Locale locale) {
+        return plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
+                .filter(plan -> isOpen(plan, today))
+                .map(plan -> cardOf(plan, today, List.of(), locale))
+                .toList();
+    }
+
+    /**
+     * I piani aperti come li legge la settimana proposta: per cosa, fino a quando, e quali date.
+     *
+     * <p>Testo e non entita': il prompt lo scrive {@code PlanProposalService}, e qui si decide solo cosa
+     * c'e' da dire. Il nome e lo sport sono testo dell'atleta e sono gia' tagliati alla loro misura.
+     */
+    @Transactional(readOnly = true)
+    public List<PlanCard> forTheWeek(UUID userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        LocalDate today = clock.now(userId).today();
+        List<MacroCycle> open = plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE)
+                .stream().filter(plan -> isOpen(plan, today)).toList();
+        Map<UUID, List<AthleteEventView>> dates = datesOf(userId, open);
+        return open.stream()
+                .map(plan -> cardOf(plan, today, dates.getOrDefault(plan.getId(), List.of()),
+                        Locale.ENGLISH))
+                .toList();
+    }
+
+    // ---------- dentro ----------
+
+    private void addEvents(UUID userId, UUID planId, Collection<UUID> eventIds) {
+        if (eventIds == null || eventIds.isEmpty()) {
+            return;
+        }
+        Set<UUID> wanted = new LinkedHashSet<>(eventIds);
+        wanted.remove(null);
+        Set<UUID> mine = events.byIds(userId, wanted).stream().map(AthleteEventView::id)
+                .collect(Collectors.toSet());
+        long room = MOST_EVENTS_PER_PLAN - links.countByUserIdAndCycleId(userId, planId);
+        for (UUID eventId : wanted) {
+            if (room <= 0) {
+                return;
+            }
+            if (!mine.contains(eventId)
+                    || links.existsByUserIdAndCycleIdAndEventId(userId, planId, eventId)) {
+                continue;
+            }
+            links.save(new PlanEvent(userId, planId, eventId));
+            room--;
+        }
+    }
+
+    private Optional<MacroCycle> openPlan(UUID userId, UUID planId) {
+        if (userId == null || planId == null) {
+            return Optional.empty();
+        }
+        return plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE);
+    }
+
+    /**
+     * Aperto vuol dire in corso. Un blocco resta aperto anche dopo la sua gara, come ha sempre fatto
+     * (lo chiude il blocco dopo); un piano senza gara finisce il giorno dopo la sua fine.
+     */
+    private static boolean isOpen(MacroCycle plan, LocalDate today) {
+        return plan.getStatus() == CycleStatus.ACTIVE
+                && (plan.isRaceBlock() || !plan.getRaceOn().isBefore(today));
+    }
+
+    /**
+     * I piani senza gara la cui fine e' passata si scrivono finiti: e' quello che la pagina mostra
+     * gia', e il tetto dei piani aperti deve contare la stessa cosa. Lo fa la scrittura che lo conta.
+     */
+    private void finishThePast(UUID userId, LocalDate today) {
+        plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
+                .filter(plan -> !plan.isRaceBlock() && plan.getRaceOn().isBefore(today))
+                .forEach(plan -> plan.close(CycleStatus.FINISHED));
+        plans.flush();
+    }
+
+    /** Le date di questi piani, con due query per tutti e non una per piano. */
+    private Map<UUID, List<AthleteEventView>> datesOf(UUID userId, List<MacroCycle> some) {
+        if (some.isEmpty()) {
+            return Map.of();
+        }
+        Set<UUID> ids = some.stream().map(MacroCycle::getId).collect(Collectors.toSet());
+        List<PlanEvent> mine = links.findByUserId(userId).stream()
+                .filter(link -> ids.contains(link.getCycleId()))
+                .toList();
+        if (mine.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, AthleteEventView> byId = events.byIds(userId,
+                        mine.stream().map(PlanEvent::getEventId).collect(Collectors.toSet()))
+                .stream().collect(Collectors.toMap(AthleteEventView::id, Function.identity()));
+        return mine.stream()
+                .filter(link -> byId.containsKey(link.getEventId()))
+                .collect(Collectors.groupingBy(PlanEvent::getCycleId,
+                        Collectors.mapping(link -> byId.get(link.getEventId()),
+                                Collectors.collectingAndThen(Collectors.toList(), list -> list.stream()
+                                        .sorted(java.util.Comparator.comparing(AthleteEventView::eventOn))
+                                        .toList()))));
+    }
+
+    PlanCard cardOf(MacroCycle plan, LocalDate today, List<AthleteEventView> dates, Locale locale) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("d MMM yyyy", locale);
+        LocalDate firstMonday = plan.getStartedOn().with(DayOfWeek.MONDAY);
+        LocalDate lastMonday = plan.getRaceOn().with(DayOfWeek.MONDAY);
+        int weeks = (int) ChronoUnit.WEEKS.between(firstMonday, lastMonday) + 1;
+        int week = today.isBefore(firstMonday) ? 0
+                : (int) Math.min(weeks, ChronoUnit.WEEKS.between(firstMonday,
+                        today.with(DayOfWeek.MONDAY)) + 1);
+        Set<PlanPurpose> purposes = plan.getPurposes();
+        return new PlanCard(plan.getId(), titleOf(plan, purposes, locale),
+                purposes.stream().map(PlanPurpose::messageSuffix).toList(),
+                plan.getDiscipline() == null ? null : plan.getDiscipline().name().toLowerCase(Locale.ROOT),
+                plan.getSportName(),
+                format.format(plan.getStartedOn()), format.format(plan.getRaceOn()),
+                isOpen(plan, today), plan.isRaceBlock(), week, weeks, dates);
+    }
+
+    /**
+     * Il nome del piano: quello che l'atleta ha scritto, o quello della sua gara, o il primo scopo.
+     * Mai vuoto: una riga senza nome in un elenco di piani e' un piano che non si riconosce.
+     */
+    private String titleOf(MacroCycle plan, Set<PlanPurpose> purposes, Locale locale) {
+        if (plan.getTitle() != null) {
+            return plan.getTitle();
+        }
+        if (plan.getGoal() != null) {
+            return say("programme.goal." + plan.getGoal().messageSuffix(), locale);
+        }
+        PlanPurpose first = purposes.isEmpty() ? PlanPurpose.RACE
+                : EnumSet.copyOf(purposes).iterator().next();
+        String name = say("trainingPlan.purpose." + first.messageSuffix(), locale);
+        if (plan.getSportName() != null) {
+            return name + " · " + plan.getSportName();
+        }
+        if (plan.getDiscipline() != null) {
+            return name + " · " + say("sport." + plan.getDiscipline().name().toLowerCase(Locale.ROOT),
+                    locale);
+        }
+        return name;
+    }
+
+    /**
+     * Il nome della gara che il piano segna: quello scritto, o il tipo di gara. Mai il nome del piano:
+     * <i>«quello e' il nome che prendera' il piano di allenamento e sara' indipendente dal nome della
+     * gara»</i> (Luca, 03/10), e un piano «Primavera» non deve mettere una gara «Primavera» sul calendario.
+     */
+    private String raceNameFor(String raceName, RaceGoal goal) {
+        String written = TextLimits.clip(raceName, TextLimits.EVENT_TITLE);
+        if (written != null) {
+            return written;
+        }
+        Locale locale = LocaleHolder.current();
+        return goal != null ? say("programme.goal." + goal.messageSuffix(), locale)
+                : say("event.kind.race", locale);
+    }
+
+    private String say(String key, Locale locale) {
+        return messages.getMessage(key, null, key, locale);
+    }
+
+    /** La lingua della richiesta, per i nomi composti fuori da una pagina. */
+    private static final class LocaleHolder {
+        static Locale current() {
+            return org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        }
+    }
+}

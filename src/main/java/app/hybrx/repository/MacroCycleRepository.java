@@ -17,8 +17,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface MacroCycleRepository extends JpaRepository<MacroCycle, UUID> {
 
-    /** Quello in corso, se c'è. Al massimo uno: lo impone {@code uq_macro_cycles_one_active}. */
-    Optional<MacroCycle> findByUserIdAndStatus(UUID userId, CycleStatus status);
+    /**
+     * Il blocco verso una gara, quello che il generatore conta in Java. Al massimo uno aperto: lo
+     * impone {@code uq_macro_cycles_one_active_race} (V128). I piani aperti senza gara possono essere
+     * più d'uno, e li legge {@link #findByUserIdAndStatusOrderByRaceOnAsc}.
+     */
+    Optional<MacroCycle> findByUserIdAndStatusAndGoalIsNotNull(UUID userId, CycleStatus status);
+
+    /** I piani in un certo stato, dal più vicino a finire. */
+    List<MacroCycle> findByUserIdAndStatusOrderByRaceOnAsc(UUID userId, CycleStatus status);
+
+    long countByUserIdAndStatus(UUID userId, CycleStatus status);
 
     Optional<MacroCycle> findByIdAndUserId(UUID id, UUID userId);
 

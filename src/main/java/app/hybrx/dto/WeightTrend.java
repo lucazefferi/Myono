@@ -18,17 +18,25 @@ import java.util.Locale;
  * @param overWeek    change since the latest reading seven to fourteen days ago; null when there is
  *                    none in that window, which is different from zero
  * @param overMonth   the same over a month, against a reading thirty to sixty days ago
+ * @param overSixMonths the same over six months, against a reading 180 to 360 days ago: the long
+ *                    memory the coach reads as a summary (03/10)
  * @param targetKg    the goal from the profile, when one is set
  * @param readings    how many entries the trend was computed from, so a page can say "one reading" and
  *                    not draw a trend from it
  */
 public record WeightTrend(LocalDate on, BigDecimal weightKg, BigDecimal overWeek,
-        BigDecimal overMonth, BigDecimal targetKg, int readings) {
+        BigDecimal overMonth, BigDecimal overSixMonths, BigDecimal targetKg, int readings) {
+
+    /** The shape before the six-month figure, which every page and test already builds. */
+    public WeightTrend(LocalDate on, BigDecimal weightKg, BigDecimal overWeek, BigDecimal overMonth,
+            BigDecimal targetKg, int readings) {
+        this(on, weightKg, overWeek, overMonth, null, targetKg, readings);
+    }
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
 
     public static WeightTrend none() {
-        return new WeightTrend(null, null, null, null, null, 0);
+        return new WeightTrend(null, null, null, null, null, null, 0);
     }
 
     public boolean exists() {

@@ -41,13 +41,11 @@ import org.springframework.web.bind.annotation.RequestParam;
  * handler che tratta l'assenza come «lascia stare». Qui ci sono le coppie in cui l'assenza
  * cancellava; una nuova si aggiunge quando se ne trova una.
  *
- * <p><b>E un modulo con due indirizzi.</b> Dal 25/09 il foglio «Fissa una gara o un evento» manda lo
- * stesso modulo a {@code POST /events} («Salva la data», «Fissa la data») e a
- * {@code POST /programma/apri} («Costruisci il programma», per {@code formaction}). Il vecchio modulo
- * del programma aveva nomi suoi - {@code raceOn}, {@code raceName} - e perdeva disciplina, ora,
- * durata e nota: la gara si segnava con il solo nome, sempre di corsa. Qui si guarda anche il verso
- * opposto: ogni campo del passo 1 lo leggono tutti e due gli indirizzi, e ogni campo dei passi 2 e 3
- * lo legge il programma - un campo che nessuno legge e' una domanda la cui risposta si butta.
+ * <p><b>E il verso opposto.</b> Dal 25/09 al 03/10 il foglio «Fissa una gara o un evento» mandava lo
+ * stesso modulo a due indirizzi, e i passi del programma ne leggevano una parte sola; dal 03/10 il
+ * foglio va solo a {@code POST /events} e le domande del programma stanno in «Nuovo piano»
+ * ({@code POST /piani}). Qui si guarda anche che ogni campo che parte lo legga chi lo riceve: un campo
+ * che nessuno legge e' una domanda la cui risposta si butta.
  */
 class AFormSendsWhatItsHandlerReadsTest {
 
@@ -83,8 +81,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                         AthleteEventController.class, "edit"),
                 new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
                         AthleteEventController.class, "add"),
-                new Pair("fragments/athlete-events.html", "id=\"event-sheet-form\"",
-                        ProgrammeController.class, "open"),
+                new Pair("training/plan-new.html", "id=\"plan-form\"", PlanBookController.class, "save"),
+                new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
+                        PlanBookController.class, "link"),
                 // Taglio 3, dopo le verifiche del 26/09: «Modifica» di una seduta rimanda la seduta
                 // intera, e un campo che mancasse la cancellerebbe; il foglio «Nuova seduta».
                 new Pair("fragments/planned-actions.html", "th:action=\"@{'/planned/' + ${entry.id()}}\"",
@@ -102,11 +101,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("activity/detail.html", "+ '/time'}\"",
                         ActivityController.class, "setEffectiveTime"),
                 // Taglio 7 (26/09): i due toni in un modulo solo - con due moduli un invio con un tono
-                // solo rimetteva l'altro a «Bilanciato» -, e i fogli delle note (la foto e' un bottone
-                // dello stesso modulo della nota, con formaction: manda anche lui la casella).
+                // solo rimetteva l'altro a «Bilanciato». Il foglio della nota nuova e la sua foto non ci
+                // sono piu' dal 03/10 (DECISIONI 2026-10-03 (31)); resta la correzione di una nota.
                 new Pair("ai/coach.html", "id=\"coach-tone-form\"", CoachToneController.class, "save"),
-                new Pair("ai/memory.html", "th:action=\"@{/memory}\"", MemoryController.class, "add"),
-                new Pair("ai/memory.html", "th:action=\"@{/memory}\"", MemoryController.class, "readPhoto"),
                 new Pair("ai/memory.html", "th:action=\"@{'/memory/' + ${editing.id()}}\"",
                         MemoryController.class, "edit"));
     }
@@ -129,32 +126,29 @@ class AFormSendsWhatItsHandlerReadsTest {
     }
 
     /**
-     * Il verso opposto, sul foglio con due indirizzi: ogni campo che il foglio manda lo legge chi
-     * deve leggerlo. Il passo 1 va a tutti e due, i passi 2 e 3 al solo programma.
+     * Il verso opposto: ogni campo che il foglio delle date e il modulo «Nuovo piano» mandano lo legge
+     * chi li riceve, e le domande del programma - per quale gara, i giorni, il passo, la settimana piu'
+     * alta - partono dal modulo del piano e non piu' dal foglio della data.
      */
     @Test
-    @DisplayName("ogni campo del foglio delle date lo legge l'indirizzo a cui va")
+    @DisplayName("ogni campo del foglio delle date e di «Nuovo piano» lo legge l'indirizzo a cui va")
     void everyFieldOfTheEventSheetIsRead() throws IOException {
-        String template = Files.readString(
+        String sheet = formAround(Files.readString(
                 Path.of("src/main/resources/templates/fragments/athlete-events.html"),
-                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
-        String form = formAround(template, "id=\"event-sheet-form\"");
-        int one = form.indexOf("data-event-step=\"1\"");
-        int two = form.indexOf("data-event-step=\"2\"");
-        assertThat(one).as("il passo 1").isPositive();
-        assertThat(two).as("il passo 2").isGreaterThan(one);
-
-        Set<String> add = readBy(AthleteEventController.class, "add");
-        Set<String> open = readBy(ProgrammeController.class, "open");
-        assertThat(sentIn(form.substring(one, two)))
-                .as("il passo 1 lo leggono «Salva la data» e «Costruisci il programma»")
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", ""), "id=\"event-sheet-form\"");
+        assertThat(sentIn(sheet))
+                .as("il foglio della data lo legge /events")
                 .isNotEmpty()
-                .isSubsetOf(add)
-                .isSubsetOf(open);
-        assertThat(sentIn(form.substring(two)))
-                .as("i passi 2 e 3 li legge il programma")
-                .contains("goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
-                .isSubsetOf(open);
+                .isSubsetOf(readBy(AthleteEventController.class, "add"))
+                .doesNotContain("goal", "daysPerWeek", "paceMin");
+
+        String plan = formAround(Files.readString(
+                Path.of("src/main/resources/templates/training/plan-new.html"),
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", ""), "id=\"plan-form\"");
+        assertThat(sentIn(plan))
+                .as("le domande del programma le legge «Nuovo piano»")
+                .contains("scopo", "goal", "daysPerWeek", "off", "paceMin", "paceSec", "baselineKm")
+                .isSubsetOf(readBy(PlanBookController.class, "save"));
     }
 
     /**

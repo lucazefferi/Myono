@@ -87,6 +87,10 @@ public final class TextLimits {
 
     /** Il nome di una scheda di palestra. */
     public static final int PLAN_NAME = 120;
+    /** Il nome di un piano di allenamento ({@code macro_cycles.title}, V128). */
+    public static final int TRAINING_PLAN_TITLE = 120;
+    /** Lo sport da migliorare, scritto dall'atleta ({@code macro_cycles.sport_name}, V128). */
+    public static final int TRAINING_PLAN_SPORT = 60;
     /** Il nome di un esercizio. */
     public static final int EXERCISE_NAME = 120;
     /** Le note di un esercizio nella scheda. */
@@ -219,6 +223,17 @@ public final class TextLimits {
         }
         String clean = typed.strip();
         return clean.length() <= most ? clean : clean.substring(0, most);
+    }
+
+    /**
+     * The athlete's words on one line, for a prompt the model reads line by line.
+     *
+     * <p>A note, or the reason for a skipped session, is one line of a block the server writes: a
+     * newline inside it would end the server's line and start one the model takes for ours (analisi di
+     * sicurezza del 03/10). Runs of whitespace become one space; null stays null.
+     */
+    public static String oneLine(String typed) {
+        return typed == null ? null : typed.strip().replaceAll("\\s+", " ");
     }
 
     /**

@@ -262,6 +262,10 @@ mandare a capo.
   regola con `:active` la riga diventa una tessera metallica sotto il dito. E **una classe che sembra giusta può non
   avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
   si leggeva come testo; si cerca la regola prima di usare il nome.
+- **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
+  sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
+  come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si
+  spostano e si saltano dal calendario.
 - La riga di una data segnata (`week-strip :: eventRow`, home e `/programma`) **non ha piu' il velo**
   (un collegamento esteso con `::after` e la X sopra con uno `z-index`): e' una riga come le altre, il
   collegamento e' la riga e la X sua sorella. Un velo e' un impilamento da tenere in ordine, e uno
@@ -376,9 +380,11 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
   target e km con la forma di `/goals`.
 
-**Un foglio a passi e' un foglio solo, completo nel markup.** Il primo e' «Fissa una gara o un
-evento» (`fragments/athlete-events :: eventSheet`, 25/09): tre `fieldset.event-step`, un modulo, due
-indirizzi (il secondo per `formaction`).
+**Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/weekly.html`, due
+`fieldset.event-step`, `data-event-steps-all`); «Fissa una gara o un evento» (`fragments/athlete-events :: eventSheet`)
+lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo, e dal 03/10 e' un passo solo verso
+`/events` - le domande del programma stanno in «Nuovo piano» (`training/plan-new.html`), una pagina e non un foglio,
+perche' cambiano con gli scopi scelti.
 
 - **Senza script funziona**: i passi si vedono tutti, una piega con dentro campi limitati nasce
   aperta, e il foglio che il server manda aperto (`open`, con `data-sheet-autoopen`) e' un pannello
@@ -388,19 +394,21 @@ indirizzi (il secondo per `formaction`).
   volta, con `hybrxShowInvalid` (la frase sotto al campo, mai `reportValidity`), e `formNoValidate`
   sui bottoni che inviano lo mette lui: nel markup toglierebbe la validazione proprio a chi non ha lo
   script.
-- **Il server decide i passi**: quali ci sono (`planSteps`), da quale si parte
-  (`data-event-step-first`), quali tipi li hanno (`data-plan-kinds`, da `EventKind.deservesAPlan()`).
-  Nessun elenco di valori scritto nello script: nemmeno i giorni della settimana, il cui nome intero
-  viaggia sulla casella (`data-day-name`, da `WeekdayChoice`).
-- **Tre testi sono l'eccezione a «il contenuto lo scrive il server»**: l'occhiello («Passo 1 di 3 ·
-  nome»), il titolo del passo e il riepilogo del passo 3. Li compone lo script dal passo e da quello
-  che si e' appena scelto, con le frasi e i segnaposto che il server lascia sul markup (`%N%`, `%OF%`,
-  `%DAY%`, `%DAYS%`, `%OFF%`; non `__N__`: fra due trattini bassi Thymeleaf vede una sua espressione e
-  la valuta). `OneSheetMarksADateAndBuildsAProgrammeTest` tiene legate le due meta'. L'occhiello conta
-  dal passo da cui si parte: arrivando da una gara e' «Passo 1 di 2».
+- **Il server decide i passi**: quanti ce ne sono (`data-event-steps-all`) e su quale si riapre dopo un
+  rifiuto (`data-event-step-open`). Nessun elenco di valori scritto nello script: nemmeno i giorni della
+  settimana, il cui nome intero viaggia sulla casella (`data-day-name`, da `WeekdayChoice`).
+- **Due testi sono l'eccezione a «il contenuto lo scrive il server»**: l'occhiello («Passo 1 di 2») e il
+  titolo del passo. Li compone lo script dal passo, con le frasi e i segnaposto che il server lascia sul
+  markup (`%N%`, `%OF%`; non `__N__`: fra due trattini bassi Thymeleaf vede una sua espressione e la
+  valuta). `OneSheetMarksADateTest` tiene legate le due meta'.
 - **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
-  resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: «Costruisci il programma» a
+  resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: una parola lunga a
   360 punti non sta in mezza riga.
+- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
+  delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
+  essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte
+  nascosta fermerebbe l'invio senza una parola. I numeri restano di testo con `inputmode` e un limite di
+  `TextLimits`, e il server rifiuta con la frase.
 
 **Il salva dice che sta salvando, e poi la spunta.** `Salvataggio…` al posto della parola e
 `.checkin-save-mark` che si scopre: `is-saving` sul bottone, in **cattura** e **senza fermare
@@ -428,7 +436,9 @@ alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con
 testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo
 quanto la carta che porta la «?». Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
 spostino qualcosa quando una `.explain` e' `[open]` (con lo script non lo e' mai), e **niente fumetto dentro alla carta**: provato,
-le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso.
+le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso. **Dentro a un
+foglio aperto il fumetto va nel foglio** (03/10): un `<dialog>` modale sta nello strato in cima, e un figlio di `<body>` gli
+finiva sotto, invisibile - i «?» di «Vuoi collegarlo?».
 
 **La barra in basso non si muove mai.** Quando si apre la tastiera la tastiera la COPRE e la barra
 resta attaccata al fondo — su iOS vuol dire scendere dello stesso scarto di cui il browser l'ha

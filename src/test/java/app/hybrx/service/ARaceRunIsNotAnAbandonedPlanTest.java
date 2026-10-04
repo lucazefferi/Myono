@@ -42,7 +42,7 @@ class ARaceRunIsNotAnAbandonedPlanTest {
                 raceOn.minusWeeks(10), raceOn);
         when(clock.now(ATHLETE))
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
-        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+        when(cycles.findByUserIdAndStatusAndGoalIsNotNull(ATHLETE, CycleStatus.ACTIVE))
                 .thenReturn(Optional.of(previous));
         when(cycles.save(any())).thenAnswer(call -> call.getArgument(0));
 

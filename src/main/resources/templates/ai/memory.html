@@ -2,18 +2,19 @@
 <!--/*
   What the coach remembers: the mock's page 24 (taglio 7, 26/09).
 
-  The heading outside the cards, one line, the «?» with what the paragraph said, and the `+` that opens
-  «Aggiungi una nota» - a link to ?aggiungi=true, so without a script the server sends the sheet open.
-  The notes as the house's rows (fragments/memory-list), and the two sheets after the list, outside
-  #memory-list: the X swaps the list, and what swaps it must not close a sheet being written in.
+  The heading outside the cards, one line, the «?» with what the paragraph said. No `+` since 03/10: nothing
+  here writes a note by hand (Luca: «le abitudini derivate da AI non devono poter essere aggiunte dallo user,
+  ma può solo toglierle»). What the athlete says reaches the coach by being read; what the coach learned is
+  counted every night. The notes as the house's rows (fragments/memory-list), and the edit sheet after the
+  list, outside #memory-list: the X swaps the list, and what swaps it must not close a sheet being written in.
 
   Not brought from the mock: the ⋯ on each row (the PIANO's default: the X on the row, as everywhere;
   «Modifica» at the end of the small line, as the dates on the home). The note with its sign under the
   heading is the «?» here: one sign for what the page is, as on the other pages of this cut.
 
-  Both sheets post without htmx and come back with a redirect: a note, a correction, a photograph read.
-  With and without the script the same thing happens - the pact of the sheets of /programmazione and
-  /plans/{id} - and no swap empties a box being written in, which is how a refused note lost its words.
+  The sheet posts without htmx and comes back with a redirect: a correction. With and without the script
+  the same thing happens - the pact of the sheets of /programmazione and /plans/{id} - and no swap empties
+  a box being written in, which is how a refused note lost its words.
 */-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -24,7 +25,7 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
-    <header class="page-top has-sign has-two-signs">
+    <header class="page-top has-sign">
         <h1 class="page-title" th:text="#{memory.heading}">What your coach remembers</h1>
         <p class="muted" th:text="#{memory.sub}">What the coach remembers about you.</p>
         <details class="explain page-top-explain">
@@ -34,95 +35,11 @@
             </summary>
             <p th:text="#{memory.intro}">These notes shape the coach's answers.</p>
         </details>
-        <div class="page-top-signs">
-            <a class="page-top-sign" th:href="@{/memory(aggiungi=true)} + '#nota-nuova'" data-sheet-open="nota-nuova"
-               th:attr="aria-label=#{memory.add}" th:title="#{memory.add}">
-                <span class="page-top-plus" aria-hidden="true">+</span>
-            </a>
-        </div>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 
     <div th:replace="~{fragments/memory-list :: memoryList}"></div>
-
-    <!--/*
-      ---------- «Aggiungi una nota» ----------
-
-      The box and, where a provider reads photographs, the photograph: a button of the same form
-      (formaction, formenctype, formnovalidate - the box is required for a note and not for a
-      photograph), so the words written above travel as its caption with and without the script. The
-      reading comes back here, with the proposal in the box and what the coach saw under it; nothing is
-      stored until «Ricorda questo». The reading is paid: its button says so while it waits, and the
-      form goes once (data-send-once), a second tap is not a second reading.
-    */-->
-    <dialog class="checkin-dialog" id="nota-nuova"
-            th:with="apre=${openSheet == 'nota-nuova'}"
-            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'aggiungi' : null, aria-label=#{memory.add}">
-        <form class="checkin-form memory-sheet" th:action="@{/memory}" method="post" data-send-once>
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="#{memory.title}">Coach memory</p>
-                    <h2 th:text="#{memory.add}">Add a note</h2>
-                </div>
-                <a class="orb-x" data-sheet-close th:href="@{/memory}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <p class="alert alert-error" id="memory-errore" data-arrive-here
-                   th:if="${memoryError != null and editing == null}" th:text="#{${memoryError}}">
-                    That note could not be saved.
-                </p>
-                <label class="sr-only" for="memory-content" th:text="#{memory.add}">Add a note</label>
-                <textarea id="memory-content" name="content" rows="4" required
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).MEMORY_NOTE}"
-                          th:text="${memoryDraft != null and editing == null} ? ${memoryDraft}
-                                  : (${photoReading != null} ? ${photoReading.note()} : null)"
-                          th:attr="placeholder=#{memory.add.placeholder}"></textarea>
-
-                <!--/* What the coach saw. Not stored, and said in its own words rather than dressed up as a
-                     note: the note is in the box above, and this is the reason it says what it says. */-->
-                <div class="ai-feedback memory-photo-reading" th:if="${photoReading != null and photoReading.isRead()}">
-                    <span class="set-label">
-                        <span th:replace="~{fragments/icons :: icon('ai')}"></span>
-                        <span th:text="#{memory.photo.read}">Hybrx read</span>
-                    </span>
-                    <!--/* th:text: this sentence came from a model reading an image somebody else printed. */-->
-                    <div class="ai-feedback-body" th:text="${photoReading.reading()}">A shoulder scan.</div>
-                    <p class="muted memory-photo-nothing" th:unless="${photoReading.worthRemembering()}"
-                       th:text="#{memory.photo.nothingToKeep}">Nothing here is worth remembering.</p>
-                </div>
-
-                <th:block th:if="${canReadPhotos}">
-                    <label class="field-label" for="memory-photo" th:text="#{memory.photo.label}">Or send a photo</label>
-                    <!--
-                      accept="image/*" and nothing else. On a phone that is what makes the sheet offer the camera
-                      and the library together, which is the whole request: scattare o caricare. multiple, capped
-                      at three by the service, because two angles of the same document is normal and ten is a
-                      schedule scan - a different feature, on the schedules page.
-                    -->
-                    <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
-                    <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
-                        Hybrx reads it and proposes a note. The photo is not saved.
-                    </p>
-                    <button class="btn btn-secondary memory-photo-read" type="submit" data-sheet-save
-                            th:formaction="@{/memory/photo}" formenctype="multipart/form-data" formnovalidate
-                            th:attr="data-saving-label=#{memory.photo.reading}">
-                        <span data-sheet-save-label th:text="#{memory.photo.submit}">Read the photo</span>
-                    </button>
-                </th:block>
-            </div>
-            <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
-                        th:attr="data-saving-label=#{records.saving}">
-                    <span data-sheet-save-label th:text="#{memory.add.submit}">Remember this</span>
-                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                </button>
-            </div>
-        </form>
-    </dialog>
 
     <!--/*
       ---------- «Modifica la nota» ----------

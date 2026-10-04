@@ -335,6 +335,11 @@ public class WorkoutExerciseLog {
         return addedDuringSession;
     }
 
+    /** The workout this exercise belongs to: its schedule and its day tell the coach what "last time" was. */
+    public WorkoutSession getSession() {
+        return session;
+    }
+
     public UUID getPlanExerciseId() {
         return planExerciseId;
     }

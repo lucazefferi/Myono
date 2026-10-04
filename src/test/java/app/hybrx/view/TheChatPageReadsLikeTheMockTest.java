@@ -1,25 +1,20 @@
 package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import app.hybrx.dto.ConversationSummary;
 
 /**
  * {@code /chat} è la pagina 23 del mock (taglio 7, 26/09), resa con il controller vero.
  *
- * <p>La testata fuori dalla conversazione con il `+` di una conversazione nuova; la conversazione fuori
+ * <p>La testata fuori dalla conversazione (dal 04/10 senza il `+`: una conversazione sola); la conversazione fuori
  * dalla tessera; la casella <b>nel flusso</b>, sotto il filo, a due piani come prima - la richiesta scritta
  * (<i>«largo quanto il messaggio precedente»</i>) e la regola della barra (la tastiera copre una casella
  * ferma sopra la barra insieme alla barra) vincono sulla pillola ferma del mock; «Hybrx sta scrivendo…» fra
@@ -29,21 +24,21 @@ import app.hybrx.dto.ConversationSummary;
 class TheChatPageReadsLikeTheMockTest {
 
     @Test
-    @DisplayName("la testata: un titolo, una riga, il `+` verso una conversazione nuova, e «Conversazioni»")
+    @DisplayName("la testata: un titolo e una riga; dal 04/10 niente `+` e niente «Conversazioni»")
     void theHeading() {
-        String main = page(3);
+        String main = page();
         String top = TemplatePages.element(main, "class=\"page-top");
 
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(main, "<h1")).isEqualTo(1);
         assertThat(top).contains("Chiedi a Hybrx").contains("Sui tuoi allenamenti, i dati, la settimana.")
-                .contains("href=\"/chat?nuova=true\"").contains("aria-label=\"Nuova conversazione\"")
-                .contains("href=\"#conversazioni\"");
+                .doesNotContain("nuova=true").doesNotContain("page-top-sign").doesNotContain("#conversazioni");
+        assertThat(main).as("una conversazione sola: nessun elenco in fondo").doesNotContain("id=\"conversazioni\"");
     }
 
     @Test
     @DisplayName("la conversazione non sta in una tessera, e l'attesa sta fra il filo e la casella")
     void theConversationIsTheWholePage() {
-        String main = page(3);
+        String main = page();
         String chat = TemplatePages.element(main, "class=\"chat-page");
 
         assertThat(chat.substring(0, chat.indexOf('>'))).doesNotContainPattern("\\bcard\\b");
@@ -108,49 +103,9 @@ class TheChatPageReadsLikeTheMockTest {
         }
     }
 
-    @Test
-    @DisplayName("le conversazioni sono righe, con il giorno a destra; «Nuova conversazione» anche in fondo; il tetto detto")
-    void theConversationsAreRows() {
-        String list = TemplatePages.element(page(10), "id=\"conversazioni\"");
-
-        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile conversation-row\"")).isEqualTo(10);
-        assertThat(list).contains("class=\"record-state\"").contains("Qui le dieci più recenti.")
-                .contains("href=\"/chat?nuova=true\"");
-        assertThat(TemplatePages.element(page(3), "id=\"conversazioni\"")).doesNotContain("dieci più recenti");
-    }
-
-    /**
-     * Il tetto delle conversazioni è un numero solo, e la frase lo dice a parole: se il numero cambia, la frase
-     * va riscritta (verifica delle regole, B2, 27/09: il dieci era scritto tre volte, nel controller, nel
-     * template e nel pacchetto, e niente le teneva insieme).
-     */
-    @Test
-    @DisplayName("il tetto delle conversazioni: la frase dice il numero che la pagina usa")
-    void theCapSaysItsNumber() throws Exception {
-        java.lang.reflect.Field cap = app.hybrx.controller.ChatController.class.getDeclaredField("RECENT_CONVERSATIONS");
-        cap.setAccessible(true);
-        int number = cap.getInt(null);
-        java.util.Map<Integer, String[]> words = java.util.Map.of(10, new String[] {"dieci", "ten"});
-        assertThat(words).as("la frase del tetto va riscritta per %d", number).containsKey(number);
-        org.springframework.context.support.ResourceBundleMessageSource bundle =
-                new org.springframework.context.support.ResourceBundleMessageSource();
-        bundle.setBasename("messages");
-        bundle.setDefaultEncoding("UTF-8");
-        bundle.setFallbackToSystemLocale(false);
-        assertThat(bundle.getMessage("chat.previous.cap", null, java.util.Locale.ITALIAN)).contains(words.get(number)[0]);
-        assertThat(bundle.getMessage("chat.previous.cap", null, java.util.Locale.ENGLISH)).contains(words.get(number)[1]);
-        assertThat(TemplatePages.element(page(number - 1), "id=\"conversazioni\""))
-                .as("sotto il tetto la frase non c'è").doesNotContain("più recenti");
-    }
-
-    /** La pagina di una conversazione, con quante conversazioni precedenti si vuole. */
-    static String page(int conversations) {
+    /** La pagina della conversazione dell'atleta. */
+    static String page() {
         CoachPages.Chat chat = new CoachPages.Chat();
-        List<ConversationSummary> earlier = IntStream.range(0, conversations)
-                .mapToObj(i -> new ConversationSummary(UUID.randomUUID(), "Domanda numero " + i,
-                        Instant.parse("2026-09-20T08:00:00Z").plusSeconds(3600L * i)))
-                .toList();
-        when(chat.history.recentConversations(any(), any())).thenReturn(earlier);
         String main = CoachPages.render(chat.get("/chat/" + UUID.randomUUID(), Map.of()));
         return main.substring(main.indexOf("<main"));
     }

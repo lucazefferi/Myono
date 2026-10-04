@@ -1,0 +1,431 @@
+package app.hybrx.controller;
+
+import java.io.Serializable;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.Pages;
+import app.hybrx.dto.TextLimits;
+import app.hybrx.dto.WeekdayChoice;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.PlanPurpose;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
+import app.hybrx.service.HistoryAndRecordsService;
+import app.hybrx.service.PlanBookService;
+import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.ProgrammeService;
+
+/**
+ * «Piani di allenamento»: l'elenco, il piano nuovo, il piano, e la domanda «li colleghi?».
+ *
+ * <p><b>Chiesto cosi'</b> (Luca, 03/10): <i>«aggiungi nella voce I miei piani nel menu laterale una
+ * voce che si chiama piani di allenamento che rimanda a tutti i piani creati»</i>, e poi: un piano
+ * si crea da solo, un evento si crea da solo, e dopo ognuno dei due si chiede se collegarli. Il mock
+ * approvato e' «Hybrx, eventi e piani» (03/10).
+ *
+ * <p><b>Nessuna chiamata al modello da qui.</b> Un piano verso una gara apre il blocco che il
+ * generatore conta in Java; gli altri si riempiono una settimana alla volta con «Proponi la
+ * settimana», che ha i suoi tetti in {@code AiBudgetGuard}. Le scritture contano nel secchio di
+ * {@code /events}: segnano date e aprono piani, e un secchio solo per tutte le porte e' il limite
+ * vero (S-097).
+ *
+ * <p>Ogni id che arriva dalla pagina - un piano, una data - vale solo se e' dell'atleta: lo decide la
+ * query del servizio, che lo cerca con l'atleta dentro.
+ */
+@Controller
+public class PlanBookController {
+
+    private final PlanBookService book;
+    private final ProgrammeService programme;
+    private final AthleteEventService events;
+    private final PlannedSessionService planned;
+    private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
+    private final app.hybrx.util.RateLimiter rateLimiter;
+    private final long eventsPerHour;
+
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.hybrx.util.RateLimiter rateLimiter,
+            @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour) {
+        this.book = book;
+        this.programme = programme;
+        this.events = events;
+        this.planned = planned;
+        this.currentUser = currentUser;
+        this.athlete = athlete;
+        this.rateLimiter = rateLimiter;
+        this.eventsPerHour = eventsPerHour;
+    }
+
+    /** L'elenco: gli aperti in cima, i chiusi sotto a pagine di dieci. */
+    @GetMapping("/piani")
+    public String list(@RequestParam(required = false) String pagina, Locale locale, Model model) {
+        int page = Pages.within(Pages.read(pagina));
+        var mine = book.book(currentUser.get().id(), page, locale);
+        model.addAttribute("openPlans", mine.open());
+        model.addAttribute("closedPlans", mine.closed());
+        model.addAttribute("closedPage", page);
+        model.addAttribute("closedCount", mine.closedCount());
+        model.addAttribute("closedHasNext",
+                (long) (page + 1) * HistoryAndRecordsService.A_PAGE < mine.closedCount());
+        model.addAttribute("mostOpen", PlanBookService.MOST_OPEN);
+        return "training/plans";
+    }
+
+    /**
+     * Il modulo «Nuovo piano».
+     *
+     * <p>Con {@code ?evento=} ci si arriva da «Crea un piano per questa gara»: la data e' gia' scelta,
+     * e una gara o un test sono la fine del piano. Un id che non e' dell'atleta, o di una data gia'
+     * passata, vale come nessuno.
+     */
+    @GetMapping("/piani/nuovo")
+    public String create(@RequestParam(required = false) UUID evento, Locale locale, Model model) {
+        var user = currentUser.get();
+        LocalDate today = athlete.now().today();
+        var fromEvent = events.view(user.id(), evento, today).filter(found -> !found.isPast());
+        fromEvent.ifPresent(found -> model.addAttribute("fromEvent", found));
+        if (!model.containsAttribute("draft")) {
+            model.addAttribute("draft", PlanDraft.fresh(fromEvent.map(AthleteEventView::kind).orElse(null)));
+        }
+        model.addAttribute("purposes", PlanPurpose.values());
+        model.addAttribute("disciplines", SportType.declarable());
+        model.addAttribute("goals", RaceGoal.values());
+        model.addAttribute("generatorOn", programme.isAvailable());
+        // La lingua della richiesta, non quella del server: con Locale.getDefault() i giorni uscivano «MON, TUE»
+        // su una pagina in italiano (verifica del 03/10).
+        model.addAttribute("weekdays", WeekdayChoice.week(locale));
+        model.addAttribute("weekAlreadyPlanned", !planned.thisWeek(user.id()).isEmpty());
+        model.addAttribute("mostWeeks", PlanBookService.MOST_WEEKS);
+        // Le gare e i test davanti, per «Quale gara»: le piu' vicine, quante ne offre il foglio.
+        model.addAttribute("races", events.between(user.id(), today.plusDays(1), today.plusDays(731))
+                .stream().filter(race -> race.kind().deservesAPlan())
+                .limit(PlanBookService.MOST_CANDIDATES).toList());
+        return "training/plan-new";
+    }
+
+    /**
+     * Crea il piano e porta alla sua pagina, con il foglio «lo colleghi?» aperto se c'e' qualcosa da
+     * collegare.
+     *
+     * <p>Un rifiuto torna nel modulo com'era scritto, con la frase. Un secondo blocco verso una gara
+     * torna nel modulo con la domanda «collegali o sostituisci?» ({@code conflict}), e i due bottoni
+     * rimandano lo stesso modulo con la risposta.
+     */
+    @PostMapping("/piani")
+    public String save(
+            @RequestParam(required = false) String scopo,
+            @RequestParam(required = false) String titolo,
+            @RequestParam(required = false) String disciplina,
+            @RequestParam(required = false) String sport,
+            @RequestParam(required = false) String durata,
+            @RequestParam(required = false) String settimane,
+            @RequestParam(required = false) String fine,
+            @RequestParam(required = false) String evento,
+            @RequestParam(required = false) String gara,
+            @RequestParam(required = false) String nomeGara,
+            @RequestParam(required = false) String giornoGara,
+            @RequestParam(required = false) String goal,
+            @RequestParam(required = false) Short daysPerWeek,
+            @RequestParam(required = false) List<String> off,
+            @RequestParam(required = false) String baselineKm,
+            @RequestParam(required = false) String paceMin,
+            @RequestParam(required = false) String paceSec,
+            @RequestParam(required = false) String start,
+            @RequestParam(required = false) String conflitto,
+            Locale locale, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        // Tutto quello che torna nel modulo viaggia nella sessione: ogni campo tagliato alla sua misura.
+        PlanDraft draft = new PlanDraft(shortField(scopo),
+                TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE), shortField(disciplina),
+                TextLimits.clip(sport, TextLimits.TRAINING_PLAN_SPORT), shortField(durata),
+                shortField(settimane), shortField(fine), shortField(evento), shortField(gara),
+                TextLimits.clip(nomeGara, TextLimits.EVENT_TITLE), shortField(giornoGara),
+                shortField(goal), daysPerWeek,
+                off == null ? List.of() : off.stream().limit(7).map(PlanBookController::shortField).toList(),
+                shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start));
+
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
+            return refused("event.error.tooFast", draft, redirect);
+        }
+        UUID fromEvent = uuid(evento);
+        // Un menu a tendina, quindi un valore: due ripetuti Spring li unisce con la virgola, e «RACE,X» non e'
+        // uno scopo - il servizio rifiuta con la frase.
+        Set<PlanPurpose> purposes = PlanPurpose.parse(scopo == null ? List.of() : List.of(scopo));
+        boolean forARace = purposes.contains(PlanPurpose.RACE);
+        // «Quale gara» vale solo con lo scopo «Gara»: senza script la domanda si vede sempre, e una
+        // scelta rimasta li' da prima non deve legare un piano di rientro a una gara.
+        UUID chosenRace = fromEvent != null ? fromEvent : forARace ? uuid(gara) : null;
+        LocalDate raceOn = forARace ? date(giornoGara) : null;
+        boolean byDate = "data".equals(durata);
+        LocalDate until = byDate ? date(fine) : null;
+        Integer weeks = byDate ? null : whole(settimane, TextLimits.WHOLE_COUNT);
+        if (!byDate && settimane != null && !settimane.isBlank() && weeks == null) {
+            return refused("trainingPlan.error.duration", draft, redirect);
+        }
+
+        var outcome = book.create(userId, new PlanBookService.Request(
+                purposes, titolo, AthleteEventController.discipline(disciplina),
+                sport, weeks, until, chosenRace, nomeGara, raceOn,
+                RaceGoal.fromId(goal).orElse(null), daysPerWeek, ProgrammeController.number(baselineKm),
+                ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
+                        whole(paceSec, TextLimits.TIME_BOX)), "next".equals(start), ProgrammeController.daysOff(off),
+                PlanBookService.Choice.from(conflitto)));
+
+        if (outcome.asks()) {
+            redirect.addFlashAttribute("draft", draft);
+            redirect.addFlashAttribute("conflict", outcome.conflict());
+            return fromEvent != null ? "redirect:/piani/nuovo?evento=" + fromEvent
+                    : "redirect:/piani/nuovo#conflitto";
+        }
+        if (!outcome.created()) {
+            if (fromEvent != null) {
+                redirect.addAttribute("evento", fromEvent);
+            }
+            return refused(outcome.error(), draft, redirect);
+        }
+        redirect.addFlashAttribute("successKey", "trainingPlan.created");
+        // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
+        // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
+        if (programme.isAvailable()) {
+            redirect.addFlashAttribute("writtenCount", outcome.written());
+            redirect.addFlashAttribute("droppedCount", outcome.dropped());
+        }
+        return "redirect:/piani/" + outcome.planId() + "?collega=true";
+    }
+
+    /** Il piano: le sue date, la sua durata, le sue settimane una alla volta, e quello che si puo' fare. */
+    @GetMapping("/piani/{planId}")
+    public String plan(@PathVariable UUID planId, @RequestParam(required = false) String collega,
+            @RequestParam(required = false) Integer settimana, Locale locale, Model model,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        var card = book.card(userId, planId, locale);
+        if (card.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        model.addAttribute("plan", card.get());
+        var candidates = book.candidatesFor(userId, planId, locale);
+        model.addAttribute("candidates", candidates);
+        // Il foglio si apre da solo dopo «Crea il piano», e solo se c'e' qualcosa da collegare: un
+        // foglio con zero scelte e un bottone «No» e' una domanda a cui si risponde per forza di no.
+        model.addAttribute("linkOpen", collega != null && card.get().open() && !candidates.isEmpty());
+        // Le settimane scritte nel calendario, una alla volta (?settimana=N): una pagina con cinquantadue
+        // settimane aperte e' una pagina che non si legge. A generatore spento resta «Proponi la settimana».
+        model.addAttribute("generatorOn", programme.isAvailable());
+        book.week(userId, planId, settimana, locale).ifPresent(week -> model.addAttribute("planWeek", week));
+        return "training/plan";
+    }
+
+    /** «Collega»: le date e i piani spuntati. Due piani collegati diventano uno. */
+    @PostMapping("/piani/{planId}/collega")
+    public String link(@PathVariable UUID planId,
+            @RequestParam(required = false) List<String> eventi,
+            @RequestParam(required = false) List<String> piani,
+            RedirectAttributes redirect) {
+        var survivor = book.link(currentUser.get().id(), planId, uuids(eventi), uuids(piani));
+        if (survivor.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        redirect.addFlashAttribute("successKey",
+                piani != null && !piani.isEmpty() ? "trainingPlan.merged" : "trainingPlan.linked");
+        return "redirect:/piani/" + survivor.get();
+    }
+
+    /** Toglie una data dal piano: la data resta sul calendario. */
+    @PostMapping("/piani/{planId}/scollega")
+    public String unlink(@PathVariable UUID planId, @RequestParam(required = false) String evento,
+            RedirectAttributes redirect) {
+        book.unlink(currentUser.get().id(), planId, uuid(evento));
+        redirect.addFlashAttribute("successKey", "trainingPlan.unlinked");
+        return "redirect:/piani/" + planId;
+    }
+
+    /** Chiude il piano. Le sedute che aveva scritto restano: chiudere non e' eliminare. */
+    @PostMapping("/piani/{planId}/chiudi")
+    public String close(@PathVariable UUID planId, RedirectAttributes redirect) {
+        boolean closed = book.close(currentUser.get().id(), planId);
+        redirect.addFlashAttribute(closed ? "successKey" : "planError",
+                closed ? "trainingPlan.closed" : "trainingPlan.error.gone");
+        return "redirect:/piani";
+    }
+
+    /**
+     * Elimina il piano e le sedute che aveva scritto, tranne quelle fatte: la regola di
+     * {@link ProgrammeService#deletePlan}, che fino al 03/10 era la X della carta dei piani su «Gare, eventi e
+     * obiettivi».
+     */
+    @PostMapping("/piani/{planId}/elimina")
+    public String delete(@PathVariable UUID planId, RedirectAttributes redirect) {
+        int removed = programme.deletePlan(currentUser.get().id(), planId);
+        redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey",
+                removed < 0 ? "trainingPlan.error.gone" : "programme.plans.deleted");
+        return "redirect:/piani";
+    }
+
+    /**
+     * La risposta al foglio «colleghi questa gara a un piano?» dopo una data nuova.
+     *
+     * <p>Tre risposte: un piano aperto (il suo id), {@code nuovo} - il modulo «Nuovo piano» con la data
+     * gia' scelta - o {@code no}, che non scrive niente.
+     */
+    @PostMapping("/piani/collega-evento")
+    public String linkEvent(@RequestParam(required = false) String evento,
+            @RequestParam(required = false) String scelta, RedirectAttributes redirect) {
+        UUID eventId = uuid(evento);
+        if (eventId == null || scelta == null || "no".equals(scelta)) {
+            return "redirect:/programma#gare";
+        }
+        if ("nuovo".equals(scelta)) {
+            return "redirect:/piani/nuovo?evento=" + eventId;
+        }
+        UUID planId = uuid(scelta);
+        var survivor = planId == null ? java.util.Optional.<UUID>empty()
+                : book.link(currentUser.get().id(), planId, List.of(eventId), List.of());
+        if (survivor.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        redirect.addFlashAttribute("successKey", "trainingPlan.linked");
+        return "redirect:/piani/" + survivor.get();
+    }
+
+    // ---------- lettura dei campi ----------
+
+    private static String refused(String why, PlanDraft draft, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("planError", why);
+        redirect.addFlashAttribute("draft", draft);
+        return "redirect:/piani/nuovo";
+    }
+
+    private static UUID uuid(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
+    }
+
+    /** Gli id riconosciuti, al piu' quanti il foglio ne offre: una richiesta scritta a mano non gonfia niente. */
+    private static List<UUID> uuids(List<String> raw) {
+        if (raw == null) {
+            return List.of();
+        }
+        List<UUID> found = new ArrayList<>();
+        for (String one : raw) {
+            UUID id = uuid(one);
+            if (id != null && !found.contains(id)) {
+                found.add(id);
+            }
+            if (found.size() >= PlanBookService.MOST_CANDIDATES + PlanBookService.MOST_OPEN) {
+                break;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Un giorno del modulo: dal 03/10 il calendario del telefono manda {@code 2026-11-16}, e una richiesta
+     * scritta a mano o una pagina aperta prima del rilascio puo' mandare «16/11/2026». La lettura e' quella
+     * del profilo, che li legge tutti e due; illeggibile vale come non detto.
+     */
+    private static LocalDate date(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return ProfileController.readDate(raw.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return null;
+        }
+    }
+
+    /**
+     * Un numero intero scritto con il tastierino - le settimane, i minuti e i secondi del passo: niente
+     * segni, niente virgole, al piu' le cifre che la pagina lascia scrivere ({@code TextLimits}, la stessa
+     * costante del campo). Illeggibile vale come non detto, e chi chiama decide se e' un rifiuto (le
+     * settimane) o il ripiego del generatore (il passo, come era in {@code /programma}).
+     */
+    private static Integer whole(String raw, int most) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.strip();
+        if (!trimmed.matches("[0-9]{1," + most + "}")) {
+            return null;
+        }
+        return Integer.valueOf(trimmed);
+    }
+
+    /**
+     * Un campo corto rimandato nel modulo - un numero, un giorno, un id, una scelta: tagliato a
+     * quaranta caratteri, che ne tengono uno qualunque, perche' viaggia nella sessione.
+     */
+    private static String shortField(String raw) {
+        return raw == null ? null : TextLimits.clip(raw, 40);
+    }
+
+    /**
+     * Il modulo com'era scritto, per rimetterlo nei campi dopo un rifiuto o la domanda «collegali o
+     * sostituisci?». Testi gia' tagliati alla loro misura: sta nella sessione fino alla pagina dopo.
+     */
+    public record PlanDraft(String purpose, String title, String discipline, String sport,
+            String mode, String weeks, String until, String event, String race, String raceName,
+            String raceOn, String goal, Short daysPerWeek, List<String> off, String baselineKm, String paceMin,
+            String paceSec, String start) implements Serializable {
+
+        /**
+         * Il modulo vuoto, con lo scopo che la data da cui si arriva suggerisce: una gara o un test
+         * sono «Gara», un rientro un rientro, un intervento il rientro da un infortunio; un'altra data
+         * nessuno, e il menu dice «Scegli». Si cambia in un tocco; vuoto, chi arriva da «Crea un piano per questo rientro» dovrebbe dire due volte la
+         * stessa cosa.
+         */
+        static PlanDraft fresh(EventKind from) {
+            String purpose = from == null ? null : switch (from) {
+                case RACE, TEST -> PlanPurpose.RACE.name();
+                case RETURN -> PlanPurpose.ACTIVITY_RETURN.name();
+                case SURGERY -> PlanPurpose.INJURY_RETURN.name();
+                case OTHER -> null;
+            };
+            return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
+                    null, null, (short) 5, List.of(), null, null, null, null);
+        }
+
+        public boolean is(String wanted) {
+            return wanted.equals(purpose);
+        }
+
+        public boolean isOff(String day) {
+            return off.contains(day);
+        }
+
+        public boolean byDate() {
+            return "data".equals(mode);
+        }
+    }
+}

@@ -289,6 +289,27 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V132__one_conversation_per_athlete.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (1)): one conversation per
+athlete. The migration moves every athlete's messages to their most recent conversation, deletes the other
+conversation rows (a proposal still pending on an old thread goes with them; it had expired anyway) and adds a
+unique index on `chat_conversations(user_id)`. **Not reversible**: which thread a message came from is not
+kept. Row counts to expect: `chat_messages` unchanged, `chat_conversations` down to one per athlete who ever
+wrote. Nothing to do by hand.
+
+**`V131__a_habit_says_its_numbers.sql`** (03/10, `docs/DECISIONI.md` 2026-10-03 (38)): one nullable column,
+`ai_memory.habit_detail varchar(160)`, metadata only. The night fills it on its first run after the deploy with
+the numbers behind each habit («7 sedute di forza saltate su 12 in agenda, ultime 4 settimane»); until then the
+page and the prompt show the sentence alone. Nothing to do by hand.
+
+**`V129__a_habit_has_a_key.sql`** (le abitudini, 03/10, `docs/DECISIONI.md` 2026-10-03 (26)): adds
+`ai_memory.habit_key` with a partial unique index per athlete, `ai_memory.hidden_at`, makes
+`ai_memory.embedding` nullable, and adds `planned_sessions.skip_note` - catalogue-only changes, no
+rewrite. **The first night after the deploy** (`app.ai.insight-cron`, 03:00 Europe/Rome) rewrites
+every active athlete's habits from their record and deletes the model-written `INSIGHT` rows that
+have no key: expect `Habits complete: N athlete(s) with habits, W written or changed, D dropped` in
+the log, with D counting the old rows. The job no longer calls the provider, so `ai_calls` stops
+showing `service:insight` rows from that night on.
+
 **`V117__what_the_provider_had_cached.sql`** (contesto del coach, passo 1, 25/09): adds
 `ai_calls.cached_input_tokens`, nullable, no default - a catalogue-only change, no rewrite of the
 table. Filled from the next call on; older rows stay empty, which means "not recorded", not zero.
@@ -1099,6 +1120,20 @@ writing, and they can. Embeddings and note extraction are outside all three.
 tokens the provider already had cached and billed at half (the start of a request identical to a
 recent one).
 
+**What a call weighs**, per surface, averaged over the last week. Read before and after every change
+to a prompt block (the plan in `docs/lavoro/CONTESTO-E-ABITUDINI.md` promises a saving in tokens,
+and this is where it is either true or not):
+
+```sql
+SELECT feature, count(*) AS calls,
+       round(avg(input_tokens))        AS avg_in,
+       round(avg(cached_input_tokens)) AS avg_cached,
+       round(avg(output_tokens))       AS avg_out
+FROM ai_calls
+WHERE created_at > now() - interval '7 days' AND input_tokens IS NOT NULL
+GROUP BY feature ORDER BY calls DESC;
+```
+
 **How much the cache already saves**, per surface, over the last week:
 
 ```sql
@@ -1538,6 +1573,32 @@ needs V125 in production first**, because a container older than V125 still maps
 `SELECT version FROM flyway_schema_history WHERE version = '125' AND success;` must return a row. Nothing to do on Railway otherwise, and
 it cannot be undone (the column only ever said whether a question that no longer exists had been answered). The athlete export reads
 the whole row and follows by itself. `users.preferred_theme` does not go yet: two releases, `docs/lavoro/DA-FARE.md` §24.
+
+**A plan stands on its own (2026-10-03, V128).** `macro_cycles.goal` becomes nullable (a plan without a race the
+generator counts), four columns arrive (`title`, `purposes` with a default `'RACE'` and a `CHECK` on six names,
+`discipline`, `sport_name`), the status `MERGED` joins the `CHECK`, and the partial index that allowed one open plan per
+athlete (`uq_macro_cycles_one_active`) is replaced by one that allows one open **race block** per athlete
+(`uq_macro_cycles_one_active_race`): several open plans, one of them at most with a race. A new table, `plan_events`
+(which dates a plan prepares), goes with the plan, the date and the account (`ON DELETE CASCADE` on all three), is in
+«ricomincia da capo» and in `scripts/export-athlete.sql`; at most 20 rows per plan and 6 open plans per athlete, by code.
+The migration links the existing race blocks to their race where it is still on the calendar (same day, race or test).
+All of it is metadata or a small table: seconds. The old container keeps working during the deploy (it never writes a
+null goal, and the new index is narrower than the old one). Nothing to do on Railway, and nothing new costs model
+calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits.
+
+**Every plan writes all its weeks when it is created (2026-10-03, no migration).** Creating a plan now writes its
+sessions into `planned_sessions` for every week up to its end - at most 52 weeks, a few hundred rows per plan, in one
+`saveAll` - and «Sostituisci il piano» deletes the replaced block's sessions still to come. Nothing calls the model: the
+weeks are computed in Java (`PlanWriter`, `ProgrammeWriter`). `PLAN_GENERATOR_ENABLED=false` still turns it all off: no
+plan writes sessions, and the plan page offers «Proponi la settimana» again. Nothing to do on Railway.
+
+**Four purposes, one at a time (2026-10-03, V130).** The plan purposes go from six to four: rows written between V128
+and V130 are rewritten (`IMPROVE_DISCIPLINE` becomes `IMPROVE_SPORT`; `GENERAL` is dropped, and a plan that had only
+that becomes `ACTIVITY_RETURN`), and the `CHECK` on `macro_cycles.purposes` accepts the four names. A few rows at most:
+seconds. During the deploy the old container could still try to save «Allenamento generico» or «Migliorare in una
+disciplina» and get an error for that one request: nobody but the testers has seen those choices, and only for hours.
+Nothing to do on Railway. To check it ran: `SELECT count(*) FROM macro_cycles WHERE purposes ~ 'GENERAL|IMPROVE_DISCIPLINE';`
+must return 0.
 
 **The Android container must be rebuilt for sleep to work at all.** `READ_SLEEP` was missing from
 the plugin manifest, and Health Connect never grants a permission an app does not declare, so every

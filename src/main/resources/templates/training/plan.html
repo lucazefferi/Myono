@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<!--
+  Un piano di allenamento: per cosa, quanto dura, quali date prepara, e cosa si fa da qui.
+
+  Il mock e' «Hybrx, eventi e piani», 2c: dopo «Crea il piano» si arriva qui con il foglio «Vuoi collegarlo a un evento
+  o a un altro piano?» aperto, se c'e' qualcosa da collegare. Le date si spuntano (piu' d'una), i piani anche - e due
+  piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
+
+  LE SETTIMANE: dal 03/10 ogni piano le ha tutte nel calendario appena nasce (PlanCalendar: «quando approvo un piano
+  non mi deve chiedere di proporre una settimana [...] deve gia' creare tutte le settimane», Luca). Qui si sfogliano
+  una alla volta (?settimana=N), con le sedute che sono davvero nel calendario e la spiegazione di ognuna; si spostano
+  e si saltano dal calendario. Un blocco verso maratona, mezza o Hyrox tiene anche la pagina del programma, con il suo
+  feedback. A generatore spento resta «Proponi la settimana» (/programmazione#propose). Nessuna chiamata al modello
+  parte da questa pagina.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trainingPlan.page.title}">Training plan</title>
+</head>
+<body>
+<main class="app-shell plans-page">
+    <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
+        <h1 class="page-title" th:text="${plan.title()}">Swimming, 8 weeks</h1>
+        <p class="muted" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${successKey != null and writtenCount == null}"
+         th:text="#{${successKey}}">Done.</div>
+    <!--/* Dopo «Crea il piano»: quante sedute sono entrate nel calendario, e quante no perche' i giorni erano gia' di un
+         altro piano (PlanCalendar). */-->
+    <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
+         th:text="#{trainingPlan.created.written(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
+    <div class="alert alert-notice" role="status" th:if="${droppedCount != null and droppedCount > 0}"
+         th:text="#{trainingPlan.created.dropped(${droppedCount})}">3 sessions did not fit.</div>
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
+        That plan is gone.
+    </div>
+
+    <section class="card plan-summary">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:if="${plan.open() and plan.week() > 0}"
+                    th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 3 of 8</h2>
+                <h2 class="card-h" th:if="${plan.open() and plan.week() == 0}"
+                    th:text="#{trainingPlan.startsOn(${plan.startLabel()})}">Starts 6 Oct</h2>
+                <h2 class="card-h" th:unless="${plan.open()}" th:text="#{trainingPlan.detail.closedNote}">This plan is closed.</h2>
+            </div>
+        </div>
+        <ul class="plan-purpose-list">
+            <li class="programme-pill" th:each="key : ${plan.purposeKeys()}"
+                th:with="name=${'trainingPlan.purpose.' + key}" th:text="${#messages.msg(name)}">General training</li>
+        </ul>
+        <p class="muted" th:if="${plan.sportName() != null}" th:text="${plan.sportName()}">Padel</p>
+        <p class="muted" th:if="${plan.disciplineKey() != null}"
+           th:with="name=${'sport.' + plan.disciplineKey()}" th:text="${#messages.msg(name)}">Swimming</p>
+
+        <th:block th:if="${plan.open()}">
+            <a class="btn btn-primary" th:if="${plan.raceBlock()}" th:href="@{/programma} + '#programme-week'"
+               th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>
+            <th:block th:unless="${plan.raceBlock() or generatorOn == true}">
+                <p class="programme-help" th:text="#{trainingPlan.detail.propose.help}">Hybrx proposes this plan's weeks one at a time.</p>
+                <a class="btn btn-primary" th:href="@{/programmazione} + '#propose'" th:text="#{trainingPlan.detail.propose}">Propose the week</a>
+            </th:block>
+        </th:block>
+    </section>
+
+    <!--/*
+      ---------- le settimane ----------
+
+      Una settimana per volta, con i comandi «‹ Precedente / Successiva ›» del programma: link veri, e uno <span> dove
+      non si va oltre (un th:href nullo scriverebbe href="", un link vivo alla pagina stessa). La riga e' una riga di
+      elenco della casa con un'eccezione scritta: la spiegazione va a capo intera, come una nota (.memory-row) - e' il
+      contenuto che l'atleta viene a leggere, e nessun foglio la mostrerebbe altrove in questa pagina.
+    */-->
+    <section class="card plan-weeks" id="settimane" th:if="${generatorOn == true and planWeek != null}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{trainingPlan.weeks.heading}">The weeks</h2>
+            </div>
+        </div>
+        <p class="plan-weeks-label"
+           th:text="#{trainingPlan.weeks.label(${planWeek.number()}, ${planWeek.total()}, ${planWeek.fromLabel()}, ${planWeek.toLabel()})}">
+            Week 3 of 8 · 13 Oct – 19 Oct</p>
+        <ul class="record-list" th:unless="${planWeek.isEmpty()}">
+            <li class="record-tile plan-session-row" th:each="row : ${planWeek.rows()}">
+                <span class="record-ico"><th:block th:replace="~{fragments/icons :: icon(${row.icon()})}"></th:block></span>
+                <span class="record-head">
+                    <span class="record-what" th:text="${row.title()}">Threshold</span>
+                    <span class="record-sub">
+                        <span th:text="${row.day()}">Tue 14</span>
+                        <span th:if="${row.sportKey() != null}" th:with="sport=${'sport.' + row.sportKey()}"
+                              th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
+                        <span th:if="${row.done()}" th:text="' · ' + #{trainingPlan.weeks.done}"> · done</span>
+                        <span th:if="${row.skipped()}" th:text="' · ' + #{trainingPlan.weeks.skipped}"> · skipped</span>
+                    </span>
+                    <span class="plan-session-how" th:if="${!#strings.isEmpty(row.how())}" th:text="${row.how()}">
+                        3×8' at 4:40/km, 60" slow jog between · 15' easy warm-up and 10' cool-down.</span>
+                </span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${planWeek.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
+        <div class="programme-steps">
+            <a class="programme-step" th:if="${planWeek.hasPrevious()}"
+               th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.number() - 1})} + '#settimane'"
+               th:text="#{programme.nav.previous}">‹ Previous</a>
+            <span class="programme-step is-off" th:unless="${planWeek.hasPrevious()}"
+                  th:text="#{programme.nav.previous}">‹ Previous</span>
+            <a class="programme-step" th:if="${planWeek.hasNext()}"
+               th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.number() + 1})} + '#settimane'"
+               th:text="#{programme.nav.next}">Next ›</a>
+            <span class="programme-step is-off" th:unless="${planWeek.hasNext()}"
+                  th:text="#{programme.nav.next}">Next ›</span>
+        </div>
+        <a class="programme-today" th:if="${planWeek.number() != planWeek.current()}"
+           th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.current()})} + '#settimane'"
+           th:text="#{trainingPlan.weeks.today}">This week</a>
+        <p class="programme-help" th:text="#{trainingPlan.weeks.help}">Every session is on your calendar.</p>
+        <a class="btn btn-secondary" th:href="@{/planned}" th:text="#{trainingPlan.weeks.open}">Open the calendar</a>
+    </section>
+
+    <section class="card plan-dates" id="date">
+        <div class="card-head">
+            <!--/* Il «?» dice a cosa serve «Collega» (Luca, 03/10: «devi spiegare a cosa serve il bottone collega»). */-->
+            <div class="card-title-row">
+                <details class="explain">
+                    <summary>
+                        <h2 class="card-h" th:text="#{trainingPlan.detail.events}">The plan's dates</h2>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.planLink}">What linking does.</p>
+                </details>
+            </div>
+        </div>
+        <ul class="record-list" th:if="${plan.hasEvents()}">
+            <li class="record-tile" th:each="event : ${plan.events()}">
+                <span class="record-open">
+                    <span class="record-head">
+                        <span class="record-what" th:text="${event.title()}">Rome Half</span>
+                        <span class="record-sub" th:with="kind=${'event.kind.' + event.kind().messageSuffix()}">
+                            <span th:text="${#messages.msg(kind)}">Race</span> · <span th:text="${event.dayLabel(#locale)}">Sun 16 Nov</span>
+                        </span>
+                    </span>
+                </span>
+                <form class="record-erase" th:if="${plan.open()}"
+                      th:action="@{'/piani/' + ${plan.id()} + '/scollega'}" method="post">
+                    <input type="hidden" name="evento" th:value="${event.id()}">
+                    <button class="orb-x" type="submit" th:attr="aria-label=#{trainingPlan.detail.unlink}" th:title="#{trainingPlan.detail.unlink}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+        <p class="muted" th:unless="${plan.hasEvents()}" th:text="#{trainingPlan.detail.events.empty}">No linked dates.</p>
+        <a class="btn btn-secondary" th:if="${plan.open() and !candidates.isEmpty()}"
+           th:href="@{/piani/{id}(id=${plan.id()}, collega=true)} + '#collega'" data-sheet-open="collega"
+           th:text="#{trainingPlan.detail.link}">Link an event or a plan</a>
+    </section>
+
+    <section class="card plan-actions" th:if="${plan.open()}">
+        <form th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
+        </form>
+        <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{programme.plans.confirm},
+                             data-confirm-yes=#{programme.plans.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
+                    th:text="#{trainingPlan.detail.delete}">Delete the plan</button>
+        </form>
+    </section>
+
+    <!--/*
+      ---------- «Vuoi collegarlo?» ----------
+
+      Le date davanti che il piano non ha ancora, le piu' vicine (PlanBookService.MOST_CANDIDATES), e gli altri piani
+      aperti. Caselle e non radio: se ne sceglie piu' d'una, o nessuna. Il modulo e il foglio sono una cosa sola, e i
+      due comandi in fondo stanno dentro al modulo.
+    */-->
+    <dialog class="checkin-dialog" id="collega" th:if="${plan.open() and !candidates.isEmpty()}"
+            th:attr="open=${linkOpen} ? 'open' : null, data-sheet-autoopen=${linkOpen} ? '1' : null,
+                     data-sheet-autoopen-drop=${linkOpen} ? 'collega' : null, aria-label=#{trainingPlan.link.title}">
+        <form class="checkin-form" th:action="@{'/piani/' + ${plan.id()} + '/collega'}" method="post">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="${plan.title()}">Swimming, 8 weeks</p>
+                    <h2 th:text="#{trainingPlan.link.title}">Link it to an event or another plan?</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/piani/{id}(id=${plan.id()})}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body plan-link-body">
+                <p class="muted" th:text="#{trainingPlan.link.help}">You can pick more than one, or none.</p>
+                <fieldset class="plan-link-group" th:if="${!candidates.events().isEmpty()}">
+                    <legend th:text="#{trainingPlan.link.events}">Events on your calendar</legend>
+                    <details class="explain plan-link-why">
+                        <summary><span th:text="#{trainingPlan.link.why}">What happens</span>
+                            <span class="explain-mark" aria-hidden="true">?</span></summary>
+                        <p class="explain-body" th:text="#{explain.planLink.events}">What linking a date does.</p>
+                    </details>
+                    <label class="plan-link-choice" th:each="event : ${candidates.events()}">
+                        <input type="checkbox" name="eventi" th:value="${event.id()}">
+                        <span class="plan-link-text">
+                            <span class="plan-link-name" th:text="${event.title()}">Rome Half</span>
+                            <span class="plan-link-sub" th:with="kind=${'event.kind.' + event.kind().messageSuffix()}"
+                                  th:text="${#messages.msg(kind)} + ' · ' + ${event.dayLabel(#locale)}">Race · Sun 16 Nov</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <fieldset class="plan-link-group" th:if="${!candidates.plans().isEmpty()}">
+                    <legend th:text="#{trainingPlan.link.plans}">Open plans</legend>
+                    <details class="explain plan-link-why">
+                        <summary><span th:text="#{trainingPlan.link.why}">What happens</span>
+                            <span class="explain-mark" aria-hidden="true">?</span></summary>
+                        <p class="explain-body" th:text="#{explain.planLink.plans}">What linking two plans does.</p>
+                    </details>
+                    <label class="plan-link-choice" th:each="other : ${candidates.plans()}">
+                        <input type="checkbox" name="piani" th:value="${other.id()}">
+                        <span class="plan-link-text">
+                            <span class="plan-link-name" th:text="${other.title()}">Rome Marathon</span>
+                            <span class="plan-link-sub" th:text="#{trainingPlan.link.plans.help}">Linked, they become one plan</span>
+                        </span>
+                    </label>
+                </fieldset>
+            </div>
+            <div class="checkin-save-row event-sheet-foot">
+                <a class="btn btn-secondary" data-sheet-close th:href="@{/piani/{id}(id=${plan.id()})}"
+                   th:text="#{trainingPlan.link.no}">No, keep it on its own</a>
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{trainingPlan.link.submit}">Link</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

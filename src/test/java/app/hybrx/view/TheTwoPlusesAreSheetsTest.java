@@ -100,40 +100,41 @@ class TheTwoPlusesAreSheetsTest {
     }
 
     /**
-     * Quello che si legge DOPO — le cifre della seduta, l'offerta del programma — sta fuori.
+     * Quello che si legge DOPO — le cifre della seduta, la domanda «Vuoi collegarla a un piano?» — sta fuori.
      *
-     * <p>Dal 25/09 l'offerta e' un frammento suo, {@code eventOffer}, che la pagina delle gare mette
-     * nella carta delle gare: {@code /events} rimanda sempre li', e dentro al foglio - che dopo il
-     * salvataggio e' chiuso - non la leggerebbe nessuno.
+     * <p>Dal 03/10 la domanda e' un frammento suo, {@code eventLinkSheet} (era l'offerta {@code eventOffer}),
+     * che la pagina delle gare mette nella carta delle gare: {@code /events} rimanda sempre li', e dentro al
+     * foglio della data - che dopo il salvataggio e' chiuso - non la leggerebbe nessuno.
      */
     @Test
     @DisplayName("cio' che si legge a foglio chiuso sta fuori dal foglio")
     void whatIsReadAfterwardsLivesOutsideTheSheet() throws java.io.IOException {
-        Consumer<WebContext> offerta = context -> {
-            context.setVariable("programmeOffer", java.util.UUID.randomUUID());
-            context.setVariable("programmeOfferTitle", "Mezza di Verona");
+        Consumer<WebContext> domanda = context -> {
+            context.setVariable("linkEvent", java.util.UUID.randomUUID());
+            context.setVariable("linkEventKind", "race");
+            context.setVariable("linkEventTitle", "Mezza di Verona");
         };
-        assertThat(render("fragments/athlete-events", "eventOffer", offerta))
-                .contains("event-offer")
+        assertThat(render("fragments/athlete-events", "eventLinkSheet", domanda))
+                .contains("id=\"collega-evento\"")
                 .contains("Mezza di Verona");
-        assertThat(render("fragments/athlete-events", "eventSheet", offerta))
-                .as("l'offerta arriva DOPO il salvataggio, cioe' a foglio appena chiuso: dentro non"
+        assertThat(render("fragments/athlete-events", "eventSheet", domanda))
+                .as("la domanda arriva DOPO il salvataggio, cioe' a foglio appena chiuso: dentro non"
                         + " la leggerebbe nessuno")
                 .contains("<dialog")
-                .doesNotContain("event-offer");
+                .doesNotContain("collega-evento");
 
         String source = Files.readString(
                 Path.of("src/main/resources/templates/fragments/athlete-events.html"),
                 java.nio.charset.StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
         int sheet = source.indexOf("th:fragment=\"eventSheet\"");
-        int offer = source.indexOf("th:fragment=\"eventOffer\"");
+        int offer = source.indexOf("th:fragment=\"eventLinkSheet\"");
         assertThat(sheet).isGreaterThan(0);
         assertThat(offer).isGreaterThan(0);
         String sheetSource = source.substring(sheet, source.indexOf("</dialog>", sheet));
         assertThat(sheetSource)
                 .as("e il foglio non la porta con se'")
-                .doesNotContain("programmeOffer")
-                .doesNotContain("eventOffer");
+                .doesNotContain("linkEvent")
+                .doesNotContain("eventLinkSheet");
     }
 
     private static String render(String page, String fragment, Consumer<WebContext> model) {

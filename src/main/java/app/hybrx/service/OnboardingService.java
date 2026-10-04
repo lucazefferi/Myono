@@ -173,12 +173,15 @@ public class OnboardingService {
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
             case GOALS -> !goals.findFor(userId).isEmpty();
             case GYM -> plans.count(userId) > 0;
-            // A note the athlete deliberately wrote - not one the application derived for them. The
-            // goals screen stores their sentence as a PROFILE note, and counting that would mean an
-            // athlete who described their goals in prose was never asked the one question that is
-            // about everything else: the shoulder, the night shift, the gluten.
+            // Answered when something the athlete said is on file: since 03/10 what is typed here is
+            // read for durable facts rather than stored as it is (no hand-written notes), so the row
+            // that says "answered" is a SELF_REPORT - or a CHAT_NOTE from before. Not the goals
+            // sentence (PROFILE) and not a habit (INSIGHT): those are the application's, and counting
+            // them would skip the one question about everything else - the shoulder, the shift, the
+            // gluten. A line about today leaves nothing, and the walk may ask again on re-entry: honest.
             case NOTES -> memory.listAll(userId).stream()
-                    .anyMatch(note -> note.source() == MemorySource.CHAT_NOTE);
+                    .anyMatch(note -> note.source() == MemorySource.SELF_REPORT
+                            || note.source() == MemorySource.CHAT_NOTE);
             case PHOTO -> photos.hasPhoto(userId);
             // Either door counts. A connected account will fill the history by itself in a minute or
             // two, and an uploaded file has already filled it — asking again in either case would be

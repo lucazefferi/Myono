@@ -115,9 +115,19 @@ public class DailyCheckInService {
      * @param days how far back to look, in the athlete's own days
      */
     @Transactional(readOnly = true)
-    public List<String> evidence(UUID userId, int days) {
+    public List<HabitFact> evidence(UUID userId, int days) {
+        return CheckInEvidence.of(lastDays(userId, days));
+    }
+
+    /**
+     * The check-ins of the last {@code days}, as rows, for the night that reads them beside the
+     * workouts ({@code TrainingAfterEffects}): what hurts the morning after is only a fact next to
+     * what was done the day before.
+     */
+    @Transactional(readOnly = true)
+    public List<DailyCheckIn> lastDays(UUID userId, int days) {
         java.time.LocalDate today = athleteClock.today(userId);
-        return CheckInEvidence.of(checkIns.findHistory(userId, today.minusDays(days - 1L), today));
+        return checkIns.findHistory(userId, today.minusDays(days - 1L), today);
     }
 
     @Transactional

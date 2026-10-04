@@ -113,3 +113,11 @@ agenti in copie intere del repository sotto `.claude/worktrees/`, che git ignora
 Il 24/09 `TheDocsHaveAnIndexTest` e `TheRootRulesStayShortTest` sono diventate rosse con otto agenti
 aperti, ognuno con i suoi `CLAUDE.md` e i suoi documenti; l'hook prima del commit le ha fermate. Una
 prova che legge il disco esclude `.claude/worktrees/`, come esclude `target/` e `node_modules/`.
+
+**Una prova che legge un documento normalizza i fine riga.** Su un checkout Windows `core.autocrlf=true`
+scrive i file con CRLF, e `startsWith("---\n")` o il confronto con un blocco atteso diventano rossi senza
+che niente sia sbagliato: il 03/10 `TheRootRulesStayShortTest` e `TheScanMemoIsCurrentTest` fermavano l'hook
+del commit per questo, e l'hook stesso cadeva prima, perché il `java` in PATH era l'11 (ora cerca il 21 da
+solo). Chi legge un file e lo confronta con un testo fa `.replace("\r\n", "\n")` prima. Le altre
+prove rosse solo su Windows - le viste, la locale - sono il rumore di quel checkout, non un difetto: si
+confrontano con la stessa suite lanciata a `HEAD`.

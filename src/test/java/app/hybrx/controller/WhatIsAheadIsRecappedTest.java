@@ -7,8 +7,6 @@ import static org.mockito.Mockito.when;
 
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.AthleteNow;
-import app.hybrx.dto.PlanInTheAgenda;
-import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.Role;
@@ -17,7 +15,6 @@ import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.MacroCycleService;
-import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
 import java.time.LocalDate;
@@ -55,15 +52,12 @@ class WhatIsAheadIsRecappedTest {
     private final MacroCycleService cycles = mock(MacroCycleService.class);
     private final CurrentAthlete athlete = mock(CurrentAthlete.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-    private final PlannedSessionService planned = mock(PlannedSessionService.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     /*
       Il nome della gara quando l'atleta non ne scrive uno viene dal bundle - "Maratona", "Hyrox" -
       quindi il controller ha bisogno delle parole. Il finto restituisce la chiave: quello che questi
       test guardano e' che una data segnata venga scritta, non come si chiama.
     */
-    private final org.springframework.context.MessageSource words =
-            mock(org.springframework.context.MessageSource.class);
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
@@ -76,11 +70,11 @@ class WhatIsAheadIsRecappedTest {
                 .thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
         when(programme.isAvailable()).thenReturn(true);
         when(programme.view(any(), any())).thenReturn(Optional.empty());
-        when(planned.thisWeek(ATHLETE)).thenReturn(new WeekAtAGlance(List.of()));
 
         Model model = new ExtendedModelMap();
-        new ProgrammeController(programme, cycles, athlete, currentUser, planned, events, mock(app.hybrx.service.AthleteResultService.class), words, new app.hybrx.util.RateLimiter(), 30)
-                .page(null, null, null, null, null, model);
+        new ProgrammeController(programme, cycles, athlete, currentUser, events,
+                mock(app.hybrx.service.AthleteResultService.class), mock(app.hybrx.service.PlanBookService.class))
+                .page(null, null, null, null, model);
         return model;
     }
 
@@ -150,24 +144,5 @@ class WhatIsAheadIsRecappedTest {
     private AthleteEventView timed(String title, int hour, int minutes) {
         return new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.RACE, title, null,
                 SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes);
-    }
-
-    /**
-     * <b>I piani stanno nel modello in tutti e due i rami della pagina.</b> Chi si ritrova il
-     * calendario pieno di piani sovrapposti non ha un blocco aperto — i suoi piani sono tutti
-     * abbandonati — quindi è esattamente il ramo del modulo quello in cui l'elenco deve esserci.
-     */
-    @Test
-    @DisplayName("e i piani in essere ci sono anche quando la pagina mostra il modulo")
-    void thePlansAreThereEvenOnTheFormBranch() {
-        when(programme.plans(any(), any())).thenReturn(List.of(
-                new PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX, "13 dicembre 2026", true,
-                        42, 0)));
-
-        Model model = open();
-
-        assertThat(model.getAttribute("cycle")).as("nessun blocco aperto: e' il ramo del modulo")
-                .isNull();
-        assertThat((List<?>) model.getAttribute("plans")).hasSize(1);
     }
 }

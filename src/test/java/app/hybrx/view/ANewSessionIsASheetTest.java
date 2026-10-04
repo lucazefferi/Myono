@@ -187,9 +187,9 @@ class ANewSessionIsASheetTest {
         assertThat(pills.substring(0, pills.indexOf("})();")))
                 .contains("campo.value = scelta.value;")
                 .contains("pastiglia.checked = pastiglia.value === campo.value;");
-        String steps = js.substring(js.indexOf("function conProgramma(form)"));
-        assertThat(steps.substring(0, steps.indexOf("function passi(form)")))
-                .contains("if (form.hasAttribute('data-event-steps-all')) return true;");
+        String steps = js.substring(js.indexOf("function quanti(form)"));
+        assertThat(steps.substring(0, steps.indexOf("function foglioDi(form)")))
+                .contains("form.hasAttribute('data-event-steps-all') ? passi(form).length : 1");
         assertThat(steps).contains("getAttribute('data-event-step-open')");
     }
 

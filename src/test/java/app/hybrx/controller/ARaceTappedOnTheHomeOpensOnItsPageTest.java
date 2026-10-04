@@ -79,8 +79,8 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
     }
 
     @Test
-    @DisplayName("«Preparala» si offre per una gara da domani in poi, non per una di oggi")
-    void aRaceOfTodayIsNotOfferedAProgramme() {
+    @DisplayName("«Vuoi collegarla a un piano?» si chiede per una data di oggi o dopo, mai per una passata")
+    void aPastRaceIsNotAskedForAPlan() {
         java.time.LocalDate today = java.time.LocalDate.of(2026, 9, 26);
         AthleteEventService events = mock(AthleteEventService.class);
         when(events.add(any(), any(), any(), any(), any(), any(), any(), any()))
@@ -96,12 +96,16 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
         AthleteEventController controller = new AthleteEventController(events,
                 mock(AthleteResultService.class), users, now, limiter, 30);
 
+        // Dal 03/10 la domanda e' «colleghi questa data a un piano?», e un piano di rientro si collega
+        // anche a un rientro di oggi: la regola e' «non ancora passata», non «da domani».
         RedirectAttributesModelMap tonight = new RedirectAttributesModelMap();
         controller.add(today, "RACE", "5k del parco", null, null, null, null, null, null, tonight);
-        assertThat(tonight.getFlashAttributes()).doesNotContainKey("programmeOffer");
+        assertThat(tonight.getFlashAttributes().get("linkEvent")).isEqualTo(race);
+        assertThat(tonight.getFlashAttributes().get("linkEventKind")).isEqualTo("race");
 
-        RedirectAttributesModelMap tomorrow = new RedirectAttributesModelMap();
-        controller.add(today.plusDays(1), "RACE", "5k del parco", null, null, null, null, null, null, tomorrow);
-        assertThat(tomorrow.getFlashAttributes()).containsKey("programmeOffer");
+        RedirectAttributesModelMap yesterday = new RedirectAttributesModelMap();
+        controller.add(today.minusDays(1), "RACE", "5k del parco", null, null, null, null, null, null, yesterday);
+        assertThat(yesterday.getFlashAttributes()).as("una data passata serve solo allo storico")
+                .doesNotContainKey("linkEvent");
     }
 }

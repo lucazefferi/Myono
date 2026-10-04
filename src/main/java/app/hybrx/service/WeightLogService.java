@@ -53,6 +53,8 @@ public class WeightLogService {
     /** The two spans the trend is stated over: a week smooths the noise, a month shows the drift. */
     static final int SHORT_SPAN_DAYS = 7;
     static final int LONG_SPAN_DAYS = 30;
+    /** Sei mesi, per il riassunto lungo del coach ({@link LongMemory}): una riga, «in sei mesi -3,5 kg». */
+    static final int SIX_MONTHS_DAYS = LongMemory.DAYS;
 
     /**
      * How many readings the chart draws at most.
@@ -212,11 +214,17 @@ public class WeightLogService {
      * weigh in on the right day is a trend nobody sees.
      */
     @Transactional(readOnly = true)
+    /** The weigh-ins of the last six months, newest first: what {@code SixMonths} averages per month. */
+    public List<WeightEntry> readingsOverSixMonths(UUID userId) {
+        return entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
+                userId, clock.today(userId).minusDays(SIX_MONTHS_DAYS));
+    }
+
     public WeightTrend trendFor(UUID userId) {
         LocalDate today = clock.today(userId);
         List<WeightEntry> newestFirst =
                 entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
-                        userId, today.minusDays(LONG_SPAN_DAYS * 2L));
+                        userId, today.minusDays(SIX_MONTHS_DAYS * 2L));
         Optional<WeightEntry> latest = newestFirst.isEmpty()
                 ? entries.findFirstByKeyUserIdOrderByKeyWeighedOnDesc(userId)
                 : Optional.of(newestFirst.get(0));
@@ -228,6 +236,7 @@ public class WeightLogService {
         return new WeightTrend(latest.get().getWeighedOn(), now,
                 changeOver(newestFirst, now, today, SHORT_SPAN_DAYS),
                 changeOver(newestFirst, now, today, LONG_SPAN_DAYS),
+                changeOver(newestFirst, now, today, SIX_MONTHS_DAYS),
                 targetOf(userId), newestFirst.size());
     }
 
@@ -260,7 +269,7 @@ public class WeightLogService {
      * touches no database and can therefore be tested with a list of readings and a date.
      */
     @Transactional(readOnly = true)
-    public List<String> evidence(UUID userId) {
+    public List<HabitFact> evidence(UUID userId) {
         LocalDate today = clock.today(userId);
         return WeightEvidence.of(
                 entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(

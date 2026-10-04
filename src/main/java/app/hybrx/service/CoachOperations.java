@@ -62,6 +62,12 @@ public class CoachOperations {
 
     /** Un infortunio nuovo, e quello da segnare guarito quando ne ha già dieci aperti. */
     private static final String INJURY_CREATE = "INJURY_CREATE";
+    /**
+     * Chiudere una nota dell'atleta che non vale piu'. Fino al 03/10 il coach chiedeva a 56 giorni se un
+     * dolore era passato e, al «no, e' passato», poteva solo mandare l'atleta alla pagina delle note: le
+     * colonne di V52 non le scriveva nessuno, e la domanda tornava la settimana dopo (lotto B6).
+     */
+    private static final String NOTE_CLOSE = "NOTE_CLOSE";
 
     /** Per quanto si può tornare indietro da una riorganizzazione: la settimana dopo è un'altra. */
     private static final java.time.Duration UNDO_LIFETIME = java.time.Duration.ofDays(7);
@@ -94,6 +100,7 @@ public class CoachOperations {
     /** What checks a date the model proposes before the athlete says yes to it. */
     private final CoachTopicPolicy topicPolicy;
     private final HistoryAndRecordsService history;
+    private final MemoryService memory;
     private final WeekRearrangementService rearrangements;
 
     /**
@@ -108,9 +115,10 @@ public class CoachOperations {
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
-            CoachTopicPolicy topicPolicy, HistoryAndRecordsService history) {
+            CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory) {
         this.topicPolicy = topicPolicy;
         this.history = history;
+        this.memory = memory;
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -590,6 +598,7 @@ public class CoachOperations {
                 case EVENT_CREATE ->
                     applyAthleteEvent(userId, conversation.getPendingActionPayload());
                 case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
+                case NOTE_CLOSE -> applyNoteClose(userId, conversation.getPendingActionPayload());
                 case WEEK_REARRANGE ->
                     applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
                             now);
@@ -1205,6 +1214,51 @@ public class CoachOperations {
 
     /** L'infortunio proposto, e quello da segnare guarito quando ne aveva già dieci aperti. */
     public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId) {
+    }
+
+    /**
+     * Propone di chiudere una delle note dell'atleta, perche' ha detto che non vale piu'.
+     *
+     * <p>Solo le sue note aperte, e solo quelle che l'atleta ha detto o scritto: un'abitudine («cosa il
+     * coach ha capito di te») la chiudono i dati ogni notte, non una frase. Il server mostra la nota per
+     * intero e chiede un si', come per ogni altra scrittura (MODELLO §7); al si' {@link #applyNoteClose}
+     * scrive {@code resolved_at}, e la nota esce da ogni prompt e va fra le «non piu' vere» della pagina.
+     *
+     * @param noteId  l'id della nota, com'e' arrivato nel blocco delle note
+     * @param because quello che l'atleta ha detto, o null
+     */
+    public Map<String, Object> proposeNoteClosed(String noteId, String because, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+        UUID id;
+        try {
+            id = UUID.fromString(noteId == null ? "" : noteId.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return Map.of("status", "rejected", "reason", "note_id_required");
+        }
+        var note = memory.listOpen(userId).stream()
+                .filter(open -> open.id().equals(id) && !open.isHabit())
+                .findFirst().orElse(null);
+        if (note == null) {
+            return Map.of("status", "rejected", "reason", "not_an_open_note_of_theirs");
+        }
+        String why = because == null || because.isBlank() ? null : because.strip();
+        var payload = new NotePayload(id, why);
+        return storePending(userId, conversationId, NOTE_CLOSE, payload,
+                message(locale, "chat.action.summary.noteClose", note.content()));
+    }
+
+    /** The note to close, and why, as stored while the athlete decides. */
+    public record NotePayload(UUID noteId, String because) {
+    }
+
+    /** Chiude la nota proposta, se e' ancora una nota aperta dell'atleta: niente arriva dal turno del si'. */
+    private Map<String, Object> applyNoteClose(UUID userId, String document) throws JsonProcessingException {
+        NotePayload payload = json.readValue(document, NotePayload.class);
+        return memory.closeNote(payload.noteId(), userId, payload.because())
+                ? Map.of("status", "applied", "action", "note_closed")
+                : Map.of("status", "not_applied", "reason", "note_not_open");
     }
 
     /**

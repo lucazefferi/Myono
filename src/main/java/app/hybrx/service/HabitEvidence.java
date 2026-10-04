@@ -22,35 +22,26 @@ import app.hybrx.model.SportType;
  * there was nothing for a claim about skipped sessions to be true or false against; the model filled
  * the shape it had been shown. Ask for a habit every night and you will get one every night.
  *
- * <p>So the judgement moved out of the model. This class reads the record and returns the habits it
- * can support, in plain sentences; the model is given those and may only phrase one of them. When
- * there is nothing to say — the common case, and the whole point — it returns nothing, no call is
- * made, and the coach stays quiet. That is the state most athletes should be in most weeks.
+ * <p>So the judgement moved out of the model, and on 03/10 the writing did too (Luca: <i>«le note
+ * devono diventare delle abitudini che il coach ha capito da te, una derivata calcolata dai dati
+ * strutturati»</i>). This class reads the record and returns the habits it can support as
+ * {@link HabitFact}s, each with a stable key; {@link HabitSentences} writes them in the athlete's
+ * language, and the night keeps one row per key and drops the ones the record no longer supports.
+ * When there is nothing to say — the common case, and the whole point — it returns nothing, and the
+ * coach stays quiet. That is the state most athletes should be in most weeks.
  *
  * <p>Deliberately conservative on both sides. A habit needs enough sessions behind it to be a habit
  * rather than a fortnight, and the fault being fixed here is a coach that overclaimed, so where the
  * thresholds are arguable they are set high.
  */
-public record HabitEvidence(List<String> facts, boolean coversAdherence) {
+public record HabitEvidence(List<HabitFact> facts) {
 
     /**
-     * Se fra i fatti ce n'e' uno su un sintomo.
-     *
-     * <p><b>Oggi sempre falso, e detto invece che taciuto.</b> Questo tipo raccoglie l'aderenza e
-     * l'andamento dei chilometri: nessuno raccoglie i giorni in cui l'atleta ha riferito un dolore,
-     * quindi non c'e' niente su cui fondare un'osservazione che ne parli.
-     *
-     * <p>Eppure una era comparsa - <i>"tende a riferire indolenzimento alle gambe"</i>, il giorno
-     * dopo una gara - copiata dall'esempio del prompt. Questo metodo esiste perche' la guardia in
-     * {@code NightlyJobs} possa rifiutarla senza dover sapere com'e' fatta l'evidenza: il giorno in
-     * cui quei giorni verranno raccolti davvero, si cambia qui e la guardia si apre da sola.
-     *
-     * <p>Un metodo che restituisce una costante e' di solito codice morto. Questo no: e' il posto
-     * dove andra' la condizione vera, ed e' l'unico punto da cambiare.
+     * Quante settimane intere guarda il conto delle sedute fatte e saltate, e quanti giorni (× 7) i
+     * check-up e i pasti: la finestra con cui la notte conta, e quella che la riga dei numeri nomina
+     * («ultime 4 settimane»). Un posto solo, da quando i numeri entrano nel dettaglio (03/10).
      */
-    public boolean coversSymptoms() {
-        return false;
-    }
+    public static final int WEEKS = 4;
 
     /**
      * Sessions that must have been booked in a discipline before its record says anything.
@@ -67,7 +58,7 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
     /** How much the volume has to move across those weeks to be a trend and not a wobble. */
     private static final double TREND_RATIO = 1.2;
 
-    /** Nothing the record supports, so nothing to say and no call to make. */
+    /** Nothing the record supports, so nothing to say. */
     public boolean isEmpty() {
         return facts.isEmpty();
     }
@@ -81,31 +72,30 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
     public static HabitEvidence of(
             Map<SportType, PlannedSessionService.Adherence> adherence, List<Double> weeklyKm) {
 
-        List<String> facts = new ArrayList<>();
-        boolean coversAdherence = false;
-
+        List<HabitFact> facts = new ArrayList<>();
         for (Map.Entry<SportType, PlannedSessionService.Adherence> entry : adherence.entrySet()) {
-            String sport = entry.getKey().name().toLowerCase(Locale.ROOT);
+            SportType sport = entry.getKey();
+            String discipline = sport.name().toLowerCase(Locale.ROOT);
             PlannedSessionService.Adherence record = entry.getValue();
             if (record.planned() < MIN_SESSIONS) {
                 continue;
             }
             if (record.missed() * 3 >= record.planned()) {
-                facts.add("Of the %d %s sessions booked in the last whole weeks, %d did not happen."
-                        .formatted(record.planned(), sport, record.missed()));
-                coversAdherence = true;
+                facts.add(HabitFact.about("adherence." + discipline + ".missed",
+                        "habit.adherence.missed", sport)
+                        .withDetail("habit.detail.adherence.missed", record.missed(), record.planned(), WEEKS));
             } else if (record.missed() == 0) {
-                facts.add("Every one of the %d %s sessions booked in the last whole weeks happened."
-                        .formatted(record.planned(), sport));
-                coversAdherence = true;
+                facts.add(HabitFact.about("adherence." + discipline + ".all",
+                        "habit.adherence.all", sport)
+                        .withDetail("habit.detail.adherence.all", record.planned(), WEEKS));
             }
         }
 
-        String trend = trendIn(weeklyKm);
+        HabitFact trend = trendIn(weeklyKm);
         if (trend != null) {
             facts.add(trend);
         }
-        return new HabitEvidence(List.copyOf(facts), coversAdherence);
+        return new HabitEvidence(List.copyOf(facts));
     }
 
     /**
@@ -115,9 +105,9 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
      * either alone is satisfied by noise: four weeks that creep up by a kilometre are monotonic and
      * mean nothing, and a big week at the end of three flat ones is a big week, not a direction.
      *
-     * @return the sentence, or null when the weeks show no direction
+     * @return the fact, or null when the weeks show no direction
      */
-    private static String trendIn(List<Double> weeklyKm) {
+    private static HabitFact trendIn(List<Double> weeklyKm) {
         if (weeklyKm == null || weeklyKm.size() < MIN_WEEKS_FOR_TREND) {
             return null;
         }
@@ -137,12 +127,12 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
             falling &= recent.get(i) < recent.get(i - 1);
         }
         if (rising && last >= first * TREND_RATIO) {
-            return "Weekly running distance has risen in each of the last %d weeks."
-                    .formatted(MIN_WEEKS_FOR_TREND);
+            return HabitFact.of("volume.running.rising", "habit.volume.rising")
+                    .withDetail("habit.detail.volume", Math.round(first), Math.round(last), MIN_WEEKS_FOR_TREND);
         }
         if (falling && first >= last * TREND_RATIO) {
-            return "Weekly running distance has fallen in each of the last %d weeks."
-                    .formatted(MIN_WEEKS_FOR_TREND);
+            return HabitFact.of("volume.running.falling", "habit.volume.falling")
+                    .withDetail("habit.detail.volume", Math.round(first), Math.round(last), MIN_WEEKS_FOR_TREND);
         }
         return null;
     }
@@ -153,25 +143,15 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
      * <p>Training was the only half this class could read, and an athlete who weighs in, checks in
      * and logs meals every day still produced nothing at all — reported as <i>"il sistema non crea
      * più note ai automatiche"</i>. The other halves count their own facts, each with its own
-     * threshold, in {@link WeightEvidence}, {@link CheckInEvidence} and {@link NutritionEvidence};
-     * they arrive here as finished sentences and are handed to the model the same way these are.
-     *
-     * <p>{@code coversAdherence} is deliberately left where it was. It means one narrow thing — that
-     * a line of evidence is about training sessions that did not happen — and it is what
-     * {@code NightlyJobs.claimsSkipping} consults before allowing an observation about skipping. A
-     * fact about sleep must not buy the right to say somebody skips their runs.
+     * threshold, in {@link WeightEvidence}, {@link CheckInEvidence}, {@link NutritionEvidence} and
+     * {@link TrainingAfterEffects}; they arrive here as facts with their key, like these.
      */
-    public HabitEvidence and(List<String> more) {
+    public HabitEvidence and(List<HabitFact> more) {
         if (more == null || more.isEmpty()) {
             return this;
         }
-        List<String> together = new ArrayList<>(facts);
+        List<HabitFact> together = new ArrayList<>(facts);
         together.addAll(more);
-        return new HabitEvidence(List.copyOf(together), coversAdherence);
-    }
-
-    /** The facts as the model is given them, one per line. */
-    public String asPrompt() {
-        return String.join("\n", facts);
+        return new HabitEvidence(List.copyOf(together));
     }
 }

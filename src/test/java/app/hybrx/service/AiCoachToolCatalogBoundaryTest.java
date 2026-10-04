@@ -17,15 +17,16 @@ import org.springframework.ai.tool.annotation.Tool;
 class AiCoachToolCatalogBoundaryTest {
 
     /**
-     * Existing notes are read-only to the model: it may search them and append one from the
-     * athlete's own words, nothing else. <b>Scan S-100.</b> {@code delete_user_note} deleted every
+     * Notes are read-only to the model: it may search them, and since 03/10 propose closing one for
+     * the athlete to confirm, nothing else - not even write one ({@code saveAthleteNote} went with
+     * «Ricorda questo», DECISIONI 2026-10-03 (31)). <b>Scan S-100.</b> {@code delete_user_note} deleted every
      * note a search returned under one confirmation - "il ginocchio è guarito" took "operato al
      * menisco" and "asma da sforzo" with it, three of three - while the security rule in the prompt
      * and {@code MODELLO.md} both said the model could not delete a note. The athlete deletes from
      * the notes page, which the coach opens with {@code suggestSections}.
      */
     @Test
-    @DisplayName("the AI catalogue exposes no way to change or delete an existing note")
+    @DisplayName("the AI catalogue exposes no way to write, change or delete a note; closing is a proposal")
     void existingNotesAreReadOnlyToTheModel() {
         Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(Tool.class))
@@ -33,8 +34,9 @@ class AiCoachToolCatalogBoundaryTest {
                 .collect(Collectors.toSet());
 
         assertThat(exposed)
-                .contains("saveAthleteNote", "searchTrainingMemory")
-                .doesNotContain("updateAthleteNote", "closeAthleteNote", "deleteAthleteNote", "deleteUserNote");
+                .contains("searchTrainingMemory", "proposeNoteClosed")
+                .doesNotContain("saveAthleteNote", "updateAthleteNote", "closeAthleteNote", "deleteAthleteNote",
+                        "deleteUserNote");
     }
 
     /**
@@ -59,7 +61,6 @@ class AiCoachToolCatalogBoundaryTest {
                 "getTrainingLoad",
                 "getWeeklyVolumes",
                 "searchTrainingMemory",
-                "saveAthleteNote",
                 "getWeeklyPlanContext",
                 "getGymTrainingContext",
                 "getNutritionContext",
@@ -70,6 +71,8 @@ class AiCoachToolCatalogBoundaryTest {
                 "getInjuryHistory",
                 "getWeightHistory",
                 "getPreparationBlock",
+                "getExerciseHistory",
+                "proposeNoteClosed",
                 "draftTrainingWeek",
                 "proposeGoalChanges",
                 "proposeGymPlans",

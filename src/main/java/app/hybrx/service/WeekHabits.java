@@ -140,11 +140,30 @@ public final class WeekHabits {
      * @param stated la sua scelta sulla separazione, o null
      */
     public static WeekRearranger.Habits habits(Boolean stated, Set<DayOfWeek> never, Learned learned) {
+        return habits(stated, never, learned, Set.of());
+    }
+
+    /**
+     * Le stesse regole, piu' quelle che la notte ha imparato dai dati ({@code MemoryService.habitKeys}):
+     * la chiave {@code after.run.consecutive.sore.*} dice che dopo due corse di fila gli fa male
+     * qualcosa, e il riordino tiene le corse separate quando puo' (03/10, lotto B8). Un'abitudine
+     * nascosta dall'atleta non arriva qui: il servizio la salta.
+     *
+     * @param learnedFromData le chiavi delle abitudini che reggono stanotte
+     */
+    public static WeekRearranger.Habits habits(Boolean stated, Set<DayOfWeek> never, Learned learned,
+            Set<String> learnedFromData) {
         boolean hard = stated != null ? stated : Boolean.TRUE.equals(learned.apart());
         boolean soft = stated == null && learned.apart() == null;
+        boolean runsHurtBackToBack = learnedFromData != null
+                && learnedFromData.stream().anyMatch(key -> key.startsWith(RUNS_BACK_TO_BACK_HURT));
         return new WeekRearranger.Habits(hard, soft,
                 never == null || never.isEmpty() ? EnumSet.noneOf(DayOfWeek.class) : EnumSet.copyOf(never),
                 learned.oftenSkipped().isEmpty() ? EnumSet.noneOf(DayOfWeek.class)
-                        : EnumSet.copyOf(learned.oftenSkipped()));
+                        : EnumSet.copyOf(learned.oftenSkipped()),
+                runsHurtBackToBack);
     }
+
+    /** Il prefisso delle chiavi di {@code TrainingAfterEffects} che parlano di due corse di fila. */
+    static final String RUNS_BACK_TO_BACK_HURT = "after.run.consecutive.";
 }

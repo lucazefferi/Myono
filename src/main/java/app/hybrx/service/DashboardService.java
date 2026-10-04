@@ -78,6 +78,33 @@ public class DashboardService {
         this.clock = clock;
     }
 
+    /** The sports whose distance counts towards the weekly volume: those with a kilometre target. */
+    private static List<String> countedSports(List<AthleteDiscipline> declared) {
+        return declared.stream()
+                .filter(discipline -> discipline.weeklyKm() != null)
+                .map(discipline -> discipline.sport().id())
+                .toList();
+    }
+
+    /**
+     * Six months of weekly kilometres, oldest week first: the coach's long memory of the volume.
+     *
+     * <p>Decided by Luca on 03/10 - the last six months as a <b>summary</b>, never row by row. The
+     * same query and the same counted sports as the home's chart, over {@link LongMemory#WEEKS}
+     * weeks instead of eight, reduced to one number per week: twenty-six figures the coach reads in
+     * a line (`LongMemory.volumeLine`) instead of a hundred and fifty sessions. Not cached: one
+     * grouped query per prompt, read with the chart's own index.
+     */
+    @Transactional(readOnly = true)
+    public List<Double> weeklyKmOverSixMonths(UUID userId) {
+        // La serie del repository e' chiusa ai due estremi - le settimane indietro piu' questa - e la
+        // riga del prompt dice «26 settimane»: ventisei numeri, non ventisette (analisi del 03/10).
+        return activities.weeklyVolumes(userId, LongMemory.WEEKS - 1, clock.zoneOf(userId),
+                        countedSports(disciplines.findFor(userId))).stream()
+                .map(week -> week.distanceMeters() / 1000.0)
+                .toList();
+    }
+
     /**
      * @param userId the athlete, always resolved server-side; it is also the cache key, which is
      *     what keeps one athlete's dashboard from ever being served to another
@@ -102,10 +129,7 @@ public class DashboardService {
         // to read 16 against a 12 km running goal.
         // Read once and reused below: the sports whose distance counts, and the legend's disciplines.
         List<AthleteDiscipline> declared = disciplines.findFor(userId);
-        List<String> countedSports = declared.stream()
-                .filter(discipline -> discipline.weeklyKm() != null)
-                .map(discipline -> discipline.sport().id())
-                .toList();
+        List<String> countedSports = countedSports(declared);
         var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS, weekZone, countedSports);
 
         Map<Instant, List<DashboardSummary.DisciplineBar>> perDiscipline =

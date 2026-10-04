@@ -200,7 +200,7 @@ class TheCoachReadsTheLapsTest {
                 mock(NextWorkoutService.class), mock(PlannedSessionService.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class), new OpenInjuries(mock(HistoryAndRecordsService.class)),
-                new CoachTopicPolicy(), activities);
+                new CoachTopicPolicy(), activities, new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
     }
 
     @Test

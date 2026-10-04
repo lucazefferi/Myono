@@ -43,6 +43,10 @@ final class WeightTrendPrompt {
             text.append("  - over the last 30 days: ").append(signed(trend.overMonth()))
                     .append(" kg\n");
         }
+        if (trend.overSixMonths() != null) {
+            text.append("  - over the last ").append(LongMemory.DAYS).append(" days: ")
+                    .append(signed(trend.overSixMonths())).append(" kg\n");
+        }
         if (trend.hasTarget()) {
             text.append("  - their own target: ").append(trend.targetKg()).append(" kg\n");
         }

@@ -62,13 +62,15 @@ public class AiMemoryRepository {
     public List<MemoryEntry> findSimilar(UUID userId, float[] queryEmbedding, double maxDistance, int limit) {
         String vector = toVectorLiteral(queryEmbedding);
         // Solo le note aperte: una nota chiusa e' una cosa che era vera, e ricordare al coach un
-        // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere.
+        // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere. E solo le righe
+        // con un vettore: le abitudini a chiave non ne hanno (V129), e un operatore su NULL e' NULL.
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at,
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail,
                        embedding <=> ?::vector AS distance
                 FROM ai_memory
                 WHERE user_id = ?
                   AND resolved_at IS NULL
+                  AND embedding IS NOT NULL
                   AND embedding <=> ?::vector <= ?
                 ORDER BY distance
                 LIMIT ?
@@ -85,7 +87,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -94,12 +96,17 @@ public class AiMemoryRepository {
                 AiMemoryRepository::mapEntry, userId, limit);
     }
 
-    /** The open ones only: what still binds a recommendation, newest first. */
+    /**
+     * The open ones only: what still binds a recommendation, newest first.
+     *
+     * <p>Without the habits the athlete hid: those rows exist for the page and for the night that
+     * keeps them current, and for nobody else.
+     */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
                 FROM ai_memory
-                WHERE user_id = ? AND resolved_at IS NULL
+                WHERE user_id = ? AND resolved_at IS NULL AND hidden_at IS NULL
                 ORDER BY created_at DESC
                 LIMIT ?
                 """,
@@ -117,13 +124,16 @@ public class AiMemoryRepository {
     /** One row, in the one shape every read here returns. */
     private static MemoryEntry mapEntry(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
         java.sql.Timestamp resolved = rs.getTimestamp("resolved_at");
+        java.sql.Timestamp hidden = rs.getTimestamp("hidden_at");
         return new MemoryEntry(
                 rs.getObject("id", UUID.class),
                 rs.getString("content"),
                 MemorySource.valueOf(rs.getString("source")),
                 rs.getTimestamp("created_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant(),
-                resolved == null ? null : resolved.toInstant());
+                resolved == null ? null : resolved.toInstant(),
+                hidden == null ? null : hidden.toInstant(),
+                rs.getString("habit_detail"));
     }
 
     /**
@@ -166,24 +176,27 @@ public class AiMemoryRepository {
      * about. That is worse than not being able to edit at all, because nothing on screen would
      * suggest it.
      *
-     * <p>Scoped by user id as well as memory id, so a guessed identifier rewrites nothing.
+     * <p>Scoped by user id as well as memory id, so a guessed identifier rewrites nothing. <b>Notes
+     * only</b> ({@code habit_key IS NULL}, 03/10): a habit is the night's to write and the athlete's to
+     * set aside, not to reword - the next night would put its sentence back anyway, and the vector
+     * written here would stay on a row the design keeps without one (analisi di sicurezza del 03/10).
      *
      * @return true when a row was actually changed
      */
     public boolean updateContent(UUID id, UUID userId, String content, float[] embedding) {
         return jdbc.update("""
                 UPDATE ai_memory SET content = ?, embedding = ?::vector
-                WHERE id = ? AND user_id = ?
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL
                 """, content, toVectorLiteral(embedding), id, userId) > 0;
     }
 
     /**
      * The words of one note, if it is this athlete's: what a correction compares with before it pays for
      * an embedding (verifica del server del taglio 7, D2). Scoped by user id as well as memory id, like
-     * every read here.
+     * every read here, and to notes only, like the update it precedes: a habit's id reads as «no such note».
      */
     public Optional<String> contentOf(UUID id, UUID userId) {
-        return jdbc.query("SELECT content FROM ai_memory WHERE id = ? AND user_id = ?",
+        return jdbc.query("SELECT content FROM ai_memory WHERE id = ? AND user_id = ? AND habit_key IS NULL",
                 (rs, row) -> rs.getString("content"), id, userId).stream().findFirst();
     }
 
@@ -212,22 +225,24 @@ public class AiMemoryRepository {
      * @return how many were deleted
      */
     public int pruneOldestGenerated(UUID userId, int keepAtMost) {
+        // Not the habits: they have their own ceiling (twenty) and their own night, and pruning them
+        // by created_at took the oldest - hidden_at included - first (analisi del 03/10).
         return jdbc.update("""
                 DELETE FROM ai_memory
                 WHERE id IN (
                     SELECT id FROM ai_memory
-                    WHERE user_id = ? AND source IN (%s)
+                    WHERE user_id = ? AND source IN (%s) AND habit_key IS NULL
                     ORDER BY created_at DESC
                     OFFSET ?
                 )
                 """.formatted(GENERATED), userId, keepAtMost);
     }
 
-    /** How many memories this athlete has that the application wrote for itself. */
+    /** How many memories this athlete has that the application wrote for itself - habits apart, like the pruning. */
     public int countGeneratedFor(UUID userId) {
         Integer count = jdbc.queryForObject("""
                 SELECT count(*) FROM ai_memory
-                WHERE user_id = ? AND source IN (%s)
+                WHERE user_id = ? AND source IN (%s) AND habit_key IS NULL
                 """.formatted(GENERATED), Integer.class, userId);
         return count == null ? 0 : count;
     }
@@ -243,6 +258,93 @@ public class AiMemoryRepository {
             .filter(MemorySource::isGenerated)
             .map(source -> "'" + source.name() + "'")
             .collect(java.util.stream.Collectors.joining(", "));
+
+    /**
+     * Writes or rewrites one habit: one row per athlete and key, no vector.
+     *
+     * <p>{@code ON CONFLICT} on the partial unique index of V129, and the update only when the
+     * sentence or the detail changed: an unchanged row is not touched. The detail - the numbers behind
+     * the fact, V131 - moves almost every night; the home's advice fingerprint reads a habit's sentence
+     * and not its {@code updated_at} (03/10), so a moving count does not rewrite the home. Returns the
+     * rows written, so the night can say how many habits are new or changed rather than how many it
+     * looked at.
+     */
+    public int upsertHabit(UUID id, UUID userId, String key, String sentence, String detail) {
+        return jdbc.update("""
+                INSERT INTO ai_memory (id, user_id, content, source, habit_key, habit_detail)
+                VALUES (?, ?, ?, 'INSIGHT', ?, ?)
+                ON CONFLICT (user_id, habit_key) WHERE habit_key IS NOT NULL
+                DO UPDATE SET content = EXCLUDED.content, habit_detail = EXCLUDED.habit_detail
+                WHERE ai_memory.content IS DISTINCT FROM EXCLUDED.content
+                   OR ai_memory.habit_detail IS DISTINCT FROM EXCLUDED.habit_detail
+                """, id, userId, sentence, key, detail);
+    }
+
+    /**
+     * Takes down the habits that did not hold tonight: every {@code INSIGHT} row of this athlete
+     * whose key is not among {@code keys} — and the keyless ones, which are the one-sentence-a-night
+     * habits the model wrote before 03/10. <b>The hidden ones go too, after a grace</b>: a habit the
+     * athlete set aside with «Non è così» survives a drop for {@code hiddenGraceDays} from the hiding,
+     * so a key sitting on a threshold - gone one night, back the next - does not come back in their
+     * face; past that, a hidden habit the data no longer support is deleted, and if the data support
+     * it again later it is a new, visible row (Luca, 03/10: <i>«devono poter tornare se tornano
+     * vere»</i>, over the earlier choice of keeping them hidden for good).
+     *
+     * @return how many were deleted
+     */
+    public int deleteHabitsNotIn(UUID userId, java.util.Set<String> keys, int hiddenGraceDays) {
+        String stillHidden = " AND (hidden_at IS NULL OR hidden_at < now() - make_interval(days => ?))";
+        if (keys.isEmpty()) {
+            return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden,
+                    userId, hiddenGraceDays);
+        }
+        String placeholders = String.join(", ", java.util.Collections.nCopies(keys.size(), "?"));
+        Object[] args = new Object[keys.size() + 2];
+        args[0] = userId;
+        args[1] = hiddenGraceDays;
+        int i = 2;
+        for (String key : keys) {
+            args[i++] = key;
+        }
+        return jdbc.update("DELETE FROM ai_memory WHERE user_id = ? AND source = 'INSIGHT'" + stillHidden
+                + " AND (habit_key IS NULL OR habit_key NOT IN (" + placeholders + "))", args);
+    }
+
+    /** The keys of this athlete's habits that hold and are not hidden, for the rules written in Java. */
+    public java.util.Set<String> findHabitKeys(UUID userId) {
+        return new java.util.LinkedHashSet<>(jdbc.query("""
+                SELECT habit_key FROM ai_memory
+                WHERE user_id = ? AND habit_key IS NOT NULL AND hidden_at IS NULL
+                ORDER BY created_at
+                """, (rs, row) -> rs.getString("habit_key"), userId));
+    }
+
+    /** «Non è così»: the habit stays and stays current, and leaves every prompt. Habits only. */
+    public boolean hideHabit(UUID id, UUID userId) {
+        return jdbc.update("""
+                UPDATE ai_memory SET hidden_at = now()
+                WHERE id = ? AND user_id = ? AND habit_key IS NOT NULL AND hidden_at IS NULL
+                """, id, userId) > 0;
+    }
+
+    /** The reverse of {@link #hideHabit}. */
+    public boolean unhideHabit(UUID id, UUID userId) {
+        return jdbc.update("""
+                UPDATE ai_memory SET hidden_at = NULL
+                WHERE id = ? AND user_id = ? AND habit_key IS NOT NULL AND hidden_at IS NOT NULL
+                """, id, userId) > 0;
+    }
+
+    /**
+     * Closes one of the athlete's own notes: the columns of V52 that nothing ever wrote until 03/10.
+     * Notes only ({@code habit_key IS NULL}): a habit is closed by the data.
+     */
+    public boolean closeNote(UUID id, UUID userId, String because) {
+        return jdbc.update("""
+                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL
+                """, because, id, userId) > 0;
+    }
 
     /**
      * Renders a float array the way pgvector expects it: {@code [0.1,0.2,...]}.

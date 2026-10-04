@@ -9,23 +9,21 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.MessageSource;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import app.hybrx.dto.AthleteNow;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
-import app.hybrx.service.MacroCycleService;
+import app.hybrx.service.PlanBookService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 import app.hybrx.util.RateLimiter;
@@ -64,41 +62,34 @@ class MarkingDatesHasAPaceTest {
     }
 
     /**
-     * <b>Lo stesso secchio anche da {@code POST /programma/apri}.</b> Dal 25/09 quell'indirizzo legge
-     * tutti i campi di {@code /events}, e con un rientro, un intervento o «altro» fa la stessa
-     * scrittura - una riga in {@code athlete_events} con la sua nota - senza il limite: trentacinque
-     * invii di seguito con la sessione di un atleta hanno lasciato trentacinque righe, e subito dopo
-     * {@code /events} rispondeva ancora, perche' il secchio non era mai stato toccato. E' la crescita
-     * senza tetto di S-097 da una seconda porta. Un secchio solo per le due porte: due secchi
-     * sarebbero il doppio del limite.
+     * <b>Lo stesso secchio anche da {@code POST /piani}.</b> «Nuovo piano» con lo scopo «Gara» segna la
+     * gara sul calendario - la stessa scrittura di {@code /events} - e apre un piano: fino al 03/10 lo
+     * faceva {@code POST /programma/apri}, che senza il limite lasciava trentacinque righe in trentacinque
+     * invii (la crescita senza tetto di S-097 da una seconda porta). Un secchio solo per tutte le porte:
+     * due secchi sarebbero il doppio del limite.
      */
     @Test
-    @DisplayName("dal foglio del programma le date contano nello stesso limite di /events")
-    void theProgrammeDoorCountsInTheSameBucket() {
+    @DisplayName("dal modulo «Nuovo piano» le date contano nello stesso limite di /events")
+    void theNewPlanDoorCountsInTheSameBucket() {
         AthleteEventService events = mock(AthleteEventService.class);
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(Optional.of(UUID.randomUUID()));
+        PlanBookService book = mock(PlanBookService.class);
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null));
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
-        CurrentAthlete athlete = mock(CurrentAthlete.class);
-        when(athlete.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"),
-                LocalDate.of(2026, 9, 26), LocalTime.of(9, 0)));
         RateLimiter limiter = new RateLimiter();
-        ProgrammeController programme = new ProgrammeController(mock(ProgrammeService.class),
-                mock(MacroCycleService.class), athlete, currentUser,
-                mock(PlannedSessionService.class), events, mock(AthleteResultService.class),
-                mock(MessageSource.class), limiter, PER_HOUR);
+        PlanBookController plans = new PlanBookController(book, mock(ProgrammeService.class), events,
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR);
 
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
             last = new RedirectAttributesModelMap();
-            new EventSheetPost(LocalDate.of(2026, 10, 4)).kind("RETURN").title("Rientro " + i)
-                    .note("x".repeat(400)).sendTo(programme, last);
+            plans.save("RACE", "Gara " + i, null, null, null, null, null, null, "nuova",
+                    "Gara " + i, "04/10/2026", null, null, null, null, null, null, null, null,
+                    Locale.ITALIAN, last);
         }
 
-        verify(events, times((int) PER_HOUR)).markOnce(any(), any(), any(), any(), any(), any(),
-                any(), any());
-        assertThat(last.getFlashAttributes().get("eventError")).isEqualTo("event.error.tooFast");
+        verify(book, times((int) PER_HOUR)).create(any(), any());
+        assertThat(last.getFlashAttributes().get("planError")).isEqualTo("event.error.tooFast");
 
         AthleteEventController marking = new AthleteEventController(events,
                 mock(AthleteResultService.class), currentUser, mock(CurrentAthlete.class), limiter,

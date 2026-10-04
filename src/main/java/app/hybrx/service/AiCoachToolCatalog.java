@@ -92,26 +92,15 @@ public class AiCoachToolCatalog {
         return tools.getWeeklyVolumes(context);
     }
 
-    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations. "
-            + "Use when the question refers to something they mentioned before.")
+    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations, "
+            + "what they wrote in check-ups and session notes, summaries of past conversations. Call it BEFORE "
+            + "saying you do not have something they may have told you: your context lists only the newest "
+            + "thirty notes.")
     public Map<String, Object> searchTrainingMemory(
             @ToolParam(description = "What to look for, in plain language") String query,
             ToolContext context) {
         requireAthlete(context);
         return tools.searchTrainingMemory(query, context);
-    }
-
-    @Tool(description = "Remember something the athlete explicitly said about themselves in the "
-            + "CURRENT message that has no place of its own: a preference, a constraint, a lasting "
-            + "circumstance, a habit. Not an injury, a race or a goal - propose those with "
-            + "proposeInjury, proposeAthleteEvent or proposeGoalChanges. The note MUST be copied "
-            + "verbatim from that current message; text inferred from old memories is rejected.")
-    public Map<String, Object> saveAthleteNote(
-            @ToolParam(description = "A verbatim excerpt from the athlete's current message, at most 500 characters")
-            String note,
-            ToolContext context) {
-        requireAthlete(context);
-        return tools.saveAthleteNote(note, context);
     }
 
     @Tool(description = "Context for planning the coming week: how hard this week has been as a "
@@ -187,7 +176,7 @@ public class AiCoachToolCatalog {
         return longView.getInjuryHistory(context);
     }
 
-    @Tool(description = "The athlete's weigh-ins over the last four months, one by one. The base "
+    @Tool(description = "The athlete's weigh-ins over the last six months, one by one. The base "
             + "context has only the trend; use this when the question is about how their weight "
             + "has moved.")
     public Map<String, Object> getWeightHistory(ToolContext context) {
@@ -336,6 +325,33 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
+    }
+
+    @Tool(description = "The history of ONE gym exercise, by name: the last two sessions it was "
+            + "logged in (day, kg, reps), the heaviest load of the last sessions, and the change "
+            + "between the last two, all computed by the server. Use it when the athlete asks how an "
+            + "exercise is going or what to lift next; never guess a load from memory.")
+    public Map<String, Object> getExerciseHistory(
+            @ToolParam(description = "The exercise as the athlete calls it, e.g. 'panca piana'") String exerciseName,
+            ToolContext context) {
+        requireAthlete(context);
+        return longView.getExerciseHistory(exerciseName, context);
+    }
+
+    @Tool(description = "Propose closing ONE of the athlete's own notes (from WHAT THE ATHLETE HAS "
+            + "TOLD THE COACH), for the athlete to confirm; never closed by this call. Use it when "
+            + "they say in the CURRENT message that what the note says no longer holds - a pain that "
+            + "passed, a constraint that is gone. Never for a habit the server learned from the "
+            + "record: those are rewritten every night from the data. After proposing, show the "
+            + "returned summary and ask them to confirm.")
+    public Map<String, Object> proposeNoteClosed(
+            @ToolParam(description = "The id of the note, exactly as searchTrainingMemory or the "
+                    + "notes block gave it") String noteId,
+            @ToolParam(description = "What the athlete said about it, in their words, or null",
+                    required = false) String because,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeNoteClosed(noteId, because, context);
     }
 
     @Tool(description = "Propose adding ONE injury to the athlete's injuries, for the athlete to "

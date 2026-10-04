@@ -141,7 +141,7 @@ public class NutritionService {
      * @param days how far back to look, in the athlete's own days of eating
      */
     @Transactional(readOnly = true)
-    public List<String> evidence(UUID userId, int days) {
+    public List<HabitFact> evidence(UUID userId, int days) {
         var profile = users.getProfile(userId);
         LocalDate today = clock.dayOfEating(profile);
         var effective = targets.forAthlete(profile, goals.findFor(userId), users.getMacroTargets(userId));

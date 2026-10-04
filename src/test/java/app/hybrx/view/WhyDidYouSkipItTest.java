@@ -110,7 +110,7 @@ class WhyDidYouSkipItTest {
         int moved = service.indexOf("if (why == SkipReason.MOVED) {");
         assertThat(moved).as("il ramo esiste").isGreaterThan(-1);
 
-        String branch = service.substring(moved, service.indexOf("session.skip(why);", moved));
+        String branch = service.substring(moved, service.indexOf("session.skip(why, note);", moved));
         assertThat(branch)
                 .as("sposta, dalla stessa strada dello «Sposta» (giro 4: una seduta fatta non si sposta)")
                 .contains("this.moveTo(userId, sessionId, moveTo)");
@@ -126,22 +126,33 @@ class WhyDidYouSkipItTest {
                 .doesNotContain("'MOVED'");
     }
 
-    /** Quello che l'atleta scrive diventa una sua nota, non un'etichetta sulla riga. */
+    /**
+     * Quello che l'atleta scrive sta sulla seduta, non in una nota (03/10).
+     *
+     * <p>Fino al 03/10 diventava una nota della memoria con dentro la disciplina e il giorno: la copia
+     * di questa riga, che invecchiava fra le note e si faceva «ricontrollare» a 56 giorni su una seduta
+     * passata da due mesi. Ora e' {@code skip_note} (V129), e il coach la legge nella riga della
+     * settimana accanto a SKIPPED.
+     */
     @Test
-    @DisplayName("il testo libero finisce nelle note dell'atleta")
-    void thefreeTextBecomesANote() throws IOException {
+    @DisplayName("il testo libero sta sulla seduta saltata, e il coach lo legge nella riga della settimana")
+    void theFreeTextStaysOnTheSession() throws IOException {
         String service = read(SERVICE);
+        int explain = service.indexOf("public boolean explainSkip(");
+        String method = service.substring(explain, service.indexOf("public void reopen(", explain));
 
-        assertThat(service)
-                // Dopo il commit, fuori dalla transazione della seduta (S-038).
-                .contains("memory.rememberAfterCommit(userId,")
-                .as("come un racconto dell'atleta su di sé, che è quello che è — così invecchia e"
-                        + " viene rimesso in discussione come le altre note")
-                .contains("MemorySource.SELF_REPORT");
-        assertThat(service)
-                .as("con la disciplina e il giorno dentro, o fra un mese sarebbe una frase senza"
-                        + " appiglio")
-                .contains("\" previsto il \"");
+        assertThat(method)
+                .contains("session.skip(why, note);")
+                .doesNotContain("rememberAfterCommit")
+                .doesNotContain("MemorySource.SELF_REPORT");
+        assertThat(Files.readString(Path.of(
+                "src/main/resources/db/migration/V129__a_habit_has_a_key.sql")))
+                .contains("ALTER TABLE planned_sessions ADD COLUMN skip_note varchar(500);");
+        assertThat(read(Path.of("src/main/java/app/hybrx/service/CoachPrompt.java")))
+                .as("e il coach la legge accanto alla seduta saltata")
+                .contains("day.skipNotes()")
+                .as("su una riga sola: un a capo nelle parole chiuderebbe la riga del server (03/10)")
+                .contains("TextLimits.oneLine(why)");
     }
 
     /**

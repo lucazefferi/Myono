@@ -68,14 +68,100 @@ class EveryCoachReadsEveryNoteTest {
                 .contains("These override every recommendation");
     }
 
+    /**
+     * Una riga del blocco e' una nota: un a capo dentro le parole dell'atleta chiuderebbe la riga del
+     * server e ne aprirebbe una che il modello prende per nostra (analisi di sicurezza del 03/10).
+     */
+    @Test
+    @DisplayName("una nota con un a capo dentro sta su una riga sola")
+    void aNoteStaysOnItsLine() {
+        StringBuilder text = new StringBuilder();
+        AthleteNotes.appendTo(text, List.of(note("Prima parte\ndella nota\r\n  seconda parte", 2)), TODAY, ROME);
+
+        assertThat(text.toString()).contains("]: Prima parte della nota seconda parte\n")
+                .doesNotContain("Prima parte\n");
+    }
+
+    /**
+     * I due blocchi del 03/10: le abitudini contate dal server, senza data; le note dell'atleta con la
+     * data e i giorni. Un'abitudine non e' una nota e non si fa «ricontrollare»: la notte la riscrive.
+     */
+    @Test
+    @DisplayName("le abitudini e le note sono due blocchi: le prime senza data, le seconde con la data e l'id")
+    void habitsAndNotesAreTwoBlocks() {
+        Instant written = TODAY.minusDays(70).atStartOfDay(ZoneOffset.UTC).toInstant();
+        MemoryEntry counted = new MemoryEntry(UUID.randomUUID(), "Tende a saltare circa una seduta di forza su tre.",
+                MemorySource.INSIGHT, TODAY.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant(),
+                TODAY.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant(), null, null,
+                "7 sedute di forza saltate su 12 in agenda, ultime 4 settimane");
+        assertThat(AthleteNotes.appendTo(new StringBuilder(), List.of(counted), TODAY, ROME)).isFalse();
+        StringBuilder withNumbers = new StringBuilder();
+        AthleteNotes.appendTo(withNumbers, List.of(counted), TODAY, ROME);
+        assertThat(withNumbers.toString())
+                .as("i numeri accanto al fatto, e la regola di nominarlo e chiedere (03/10)")
+                .contains("- Tende a saltare circa una seduta di forza su tre. (7 sedute di forza saltate su 12 in agenda, ultime 4 settimane)\n")
+                .contains("ask whether it still holds");
+
+        MemoryEntry habit = new MemoryEntry(UUID.randomUUID(), "Tende a fare tutte le corse che mette in agenda.",
+                MemorySource.INSIGHT, written, written, null);
+        MemoryEntry told = note("Riporta dolore al ginocchio destro sotto carico", 70);
+        StringBuilder text = new StringBuilder();
+
+        boolean toCheck = AthleteNotes.appendTo(text, List.of(told, habit), TODAY, ROME);
+
+        String block = text.toString();
+        assertThat(block.indexOf("WHAT THE COACH HAS LEARNED")).isLessThan(block.indexOf("WHAT THE ATHLETE HAS TOLD"));
+        assertThat(block).contains("- Tende a fare tutte le corse che mette in agenda.\n")
+                .as("l'abitudine non ha data ne' segno di eta'")
+                .doesNotContain("Tende a fare tutte le corse che mette in agenda. [")
+                .contains("(70 days ago)").contains("[noteId " + told.id() + "]")
+                .contains("proposeNoteClosed");
+        assertThat(toCheck).as("la nota di 70 giorni e' da ricontrollare, l'abitudine no").isTrue();
+        assertThat(AthleteNotes.appendTo(new StringBuilder(), List.of(habit), TODAY, ROME))
+                .as("sole abitudini: niente da ricontrollare").isFalse();
+    }
+
+    private static MemoryEntry summary(String text, int daysAgo) {
+        Instant written = TODAY.minusDays(daysAgo).atStartOfDay(ZoneOffset.UTC).plusHours(3).toInstant();
+        return new MemoryEntry(UUID.randomUUID(), text, MemorySource.CHAT_SUMMARY, written, written, null);
+    }
+
+    /**
+     * I riassunti di chat: al piu' cinque nel blocco, marcati, e senza l'invecchiamento di una nota -
+     * un riassunto e' un fatto datato, non una cosa da chiedere se e' «ancora cosi'» (Luca, 03/10).
+     */
+    @Test
+    @DisplayName("al piu' cinque riassunti di chat, marcati, senza «da ricontrollare»; le note restano tutte")
+    void chatSummariesAreCappedAndDoNotAge() {
+        List<MemoryEntry> open = new java.util.ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            open.add(summary("Riassunto " + i, 100 + i));
+        }
+        open.add(note("Nota vecchia", 100));
+        StringBuilder text = new StringBuilder();
+        AthleteNotes.appendTo(text, open, TODAY, ROME);
+        String block = text.toString();
+
+        assertThat(block.split("\\[chat summary\\] ")).as("cinque riassunti, non sette").hasSize(6);
+        assertThat(block).contains("Riassunto 0").contains("Riassunto 4").doesNotContain("Riassunto 5");
+        String ageing = NoteAgeing.marker(100, 100);
+        assertThat(ageing).isNotEmpty();
+        assertThat(block.lines().filter(line -> line.contains("[chat summary]")))
+                .as("un riassunto non invecchia").noneMatch(line -> line.contains(ageing));
+        assertThat(block.lines().filter(line -> line.contains("Nota vecchia")))
+                .as("una nota si'").anyMatch(line -> line.contains(ageing));
+    }
+
     @Test
     @DisplayName("oltre il tetto si dice quante restano, invece di tacerle")
     void beyondTheCapTheRestAreCounted() {
-        List<MemoryEntry> open = IntStream.range(0, AthleteNotes.MOST + 2)
+        List<MemoryEntry> open = IntStream.range(0, AthleteNotes.MOST_TOLD + 2)
                 .mapToObj(i -> note("Nota " + i, 1)).toList();
         StringBuilder text = new StringBuilder();
         AthleteNotes.appendTo(text, open, TODAY, ROME);
-        assertThat(text.toString()).contains("and 2 older notes still open");
+        // E dice come arrivarci: il 03/10 il coach ha risposto «non ho accesso» a una domanda sul tempo di
+        // contatto che stava in una nota del 30/07, oltre le trenta del blocco, senza cercarla.
+        assertThat(text.toString()).contains("and 2 older notes still open").contains("searchTrainingMemory");
     }
 
     @Test
@@ -93,7 +179,7 @@ class EveryCoachReadsEveryNoteTest {
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
                 new OpenInjuries(mock(HistoryAndRecordsService.class)), clock,
-                new AthleteNotes(memory));
+                new AthleteNotes(memory), mock(app.hybrx.repository.WorkoutSessionRepository.class));
         coach.exerciseFeedback(athlete, "EXERCISE: Squat, 4x6");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
@@ -110,9 +196,10 @@ class EveryCoachReadsEveryNoteTest {
                 Path.of("src/main/java/app/hybrx/service/" + coach + ".java"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "")
                 .replaceAll("(?m)//.*$", "");
+        // Chi scrive un piano o una scheda legge le note dentro al ritratto completo (AthletePortrait,
+        // 03/10), che EveryPlanWriterSeesTheWholePortraitTest tiene fermo sulle note e sugli infortuni.
         assertThat(source).as(coach).containsPattern(
-                "notes\\.appendTo\\(\\w+, userId, |AthleteNotes\\.appendTo\\(|"
-                        + "memory\\.listOpen\\(userId\\)\\.stream\\(\\)\\.limit\\(AthleteNotes\\.MOST\\)");
+                "notes\\.appendTo\\(\\w+, userId, |AthleteNotes\\.appendTo\\(|portrait\\.appendTo\\(");
         assertThat(source).as(coach + ": non più per somiglianza")
                 .doesNotContain("memory.recall(userId, question)");
     }

@@ -63,8 +63,9 @@ class PlanProposalTest {
      * exact collaborator that crept into the parser.
      */
     private final PlanProposalService service = new PlanProposalService(
-            null, null, null, null, null, null, null, null, null, null, null, null,
-            new ObjectMapper(), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(), SecondChecks.off());
+            null, null, null, null, null, null, null, null, null, null, null,
+            new ObjectMapper(), new CoachTopicPolicy(), SecondChecks.off(), mock(AthletePortrait.class),
+            mock(PlanBookService.class));
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -532,7 +533,9 @@ class PlanProposalTest {
         String service = read(SERVICE);
 
         assertThat(service).contains("WHAT THEY ARE TRAINING FOR");
-        assertThat(service).contains("WHAT THEY HAVE TOLD YOU (their notes and yours). READ THESE FIRST");
+        // Le note, gli infortuni e il resto del ritratto arrivano da AthletePortrait (03/10), che
+        // EveryPlanWriterSeesTheWholePortraitTest tiene fermo sui suoi pezzi.
+        assertThat(service).contains("portrait.appendTo(text, userId, today, zone, AthletePortrait.For.WEEK)");
         assertThat(service)
                 .as("every source: the app, Strava, whatever a watch sent")
                 .contains("every source, the app and everything synced");

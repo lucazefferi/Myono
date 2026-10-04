@@ -107,9 +107,24 @@ take the moment, not the date, and the threshold lives in one constant
 `DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
 the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
 its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`, `OpenInjuries`,
-`AthleteNotes`) and a test asserts that every coach calls it. The notes went through this twice: the
-gym coach and the plan writer never had them, and *«le note AI sono usate? Mi sembra di no»* was
-right for exactly those two.
+`AthleteNotes`, `LifestyleHours`, and `AthletePortrait` for whoever writes a plan or a card) and a test asserts that
+every coach calls it. The notes went through this twice: the gym coach and the plan writer never had
+them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly those two. And a third
+time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or
+check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutte le info»* - so both
+now call `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
+pieces inside either class.
+
+**Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
+abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in
+`ai_memory` un fatto che un'altra tabella già tiene sta copiando, e la copia invecchia mentendo: la
+gara nelle note («Ha in programma una gara il 03/05/2026») diceva il vero un giorno e poi restava lì.
+Un fatto derivato lo conta una `*Evidence` da una tabella, è un `HabitFact` con una chiave stabile,
+lo scrive Java da `messages*.properties` **senza numeri nella frase** (`HabitSentences`), e la notte
+lo sostituisce o lo toglie (`MemoryService.replaceHabits`). Senza numeri perché la frase è nella
+chiave della cache dei riquadri: una frase riscritta dal modello ogni notte avrebbe fatto riscrivere
+cinque riquadri a tutti ogni mattina. E un'abitudine vale anche per Java: `MemoryService.habitKeys`
+la dà a `WeekHabits`, e in `WeekRearranger` diventa un costo con il perché accanto.
 
 **A change to the coach's prompt used to be invisible until somebody bumped a constant.** The
 advice is cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked
@@ -180,4 +195,14 @@ the bug it fixed: opening a plan closes the previous one but leaves its sessions
 (V84, deliberately — a plan that *ends* must not empty the athlete's week), and nothing showed a
 closed plan anywhere, so two programmes on the same month looked like one crowded month. Closed as
 `FINISHED` when its race has passed and `ABANDONED` when it was still ahead: a race run is not a
-plan given up (scan S-142).
+plan given up (scan S-142). **Dal 03/10 «Sostituisci il piano» toglie le sedute ancora da fare del blocco
+sostituito** (`PlanCalendar.forgetTheRest`): sostituire non è finire. Chiudere le lascia ancora.
+
+**Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
+settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
+e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
+scritte (`macro_cycle_id`): riscrivere sostituisce. Un piano nuovo non scrive sui giorni che hanno già una
+seduta da fare di un altro piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
+perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
+numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
+(la prova rifiuta una voce che nessun piano scrive).

@@ -47,10 +47,9 @@ class TheSameRaceIsMarkedOnceTest {
     private final AthleteEventRepository events = mock(AthleteEventRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
     private final DashboardService dashboard = mock(DashboardService.class);
-    private final MemoryService memory = mock(MemoryService.class);
 
     private final AthleteEventService service =
-            new AthleteEventService(events, clock, dashboard, memory);
+            new AthleteEventService(events, clock, dashboard);
 
     private void alreadyMarked(AthleteEvent... existing) {
         when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, RACE_DAY, RACE_DAY))

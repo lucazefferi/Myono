@@ -1,10 +1,15 @@
 package app.hybrx.service;
 
 import java.math.BigDecimal;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import app.hybrx.dto.LoadPoint;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
@@ -49,6 +54,19 @@ public class GymCoachPrompt {
      * athlete's note if they left one.
      */
     public String exerciseContext(WorkoutExerciseLog exercise) {
+        return exerciseContext(exercise, null, null);
+    }
+
+    /**
+     * The same, with the last time this exercise was done in this schedule: the one line that lets
+     * the coach say «up 2.5 kg on Monday's squat» instead of judging a load with nothing beside it
+     * (03/10, lotto C1). The difference is computed here, in Java; the model reads kilos, never divides.
+     *
+     * @param lastTime the heaviest load of the most recent earlier session on this plan exercise, or
+     *                 null when there was none (or the exercise is not on the plan)
+     * @param zone     the athlete's zone, for the day of that session
+     */
+    public String exerciseContext(WorkoutExerciseLog exercise, LoadPoint lastTime, ZoneId zone) {
         StringBuilder context = new StringBuilder("\nEXERCISE: ").append(exercise.getExerciseName()).append('\n');
         // Tolto o sostituito di proposito, dal riquadro delle gambe pesanti: detto qui, altrimenti il
         // coach legge serie non fatte e un carico crollato, e rimprovera la scelta giusta.
@@ -80,10 +98,36 @@ public class GymCoachPrompt {
             }
             context.append('\n');
         }
+        if (exercise.countsForThePlan() && exercise.getPlanExerciseId() != null) {
+            BigDecimal today = exercise.getSets().stream()
+                    .filter(WorkoutSetLog::isCompleted)
+                    .map(WorkoutSetLog::getWeightKg)
+                    .filter(kg -> kg != null)
+                    .max(BigDecimal::compareTo).orElse(null);
+            if (lastTime == null) {
+                context.append("FIRST TIME on this exercise in this schedule: nothing to compare with.\n");
+            } else {
+                context.append("LAST TIME on this exercise (")
+                        .append(DAY.format(lastTime.when().atZone(zone == null ? ZoneOffset.UTC : zone)))
+                        .append("): heaviest ").append(kg(lastTime.kg())).append(" kg");
+                if (today != null) {
+                    BigDecimal delta = today.subtract(lastTime.kg());
+                    context.append("; today's heaviest ").append(kg(today)).append(" kg (")
+                            .append(delta.signum() > 0 ? "+" : "").append(kg(delta)).append(" kg)");
+                }
+                context.append('\n');
+            }
+        }
         if (exercise.getNote() != null && !exercise.getNote().isBlank()) {
             context.append("Athlete's note: ").append(exercise.getNote().strip()).append('\n');
         }
         return context.toString();
+    }
+
+    private static final java.time.format.DateTimeFormatter DAY = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+
+    private static String kg(BigDecimal value) {
+        return value.stripTrailingZeros().toPlainString();
     }
 
     /**
@@ -92,6 +136,11 @@ public class GymCoachPrompt {
      * than one per exercise.
      */
     public String sessionContext(WorkoutSession session) {
+        return sessionContext(session, Map.of(), null);
+    }
+
+    /** The same, with the last time of each exercise ({@link #exerciseContext(WorkoutExerciseLog, LoadPoint, ZoneId)}). */
+    public String sessionContext(WorkoutSession session, Map<UUID, LoadPoint> lastTimes, ZoneId zone) {
         StringBuilder context = new StringBuilder("\nWORKOUT: ").append(session.getPlanName()).append('\n');
         long done = session.completedSets();
         // Le serie di un esercizio tolto per oggi non sono serie mancate: fuori dal conto, e dette.
@@ -111,7 +160,7 @@ public class GymCoachPrompt {
                     + " for a hard run: not counted above.\n");
         }
         for (WorkoutExerciseLog exercise : session.getExercises()) {
-            context.append(exerciseContext(exercise));
+            context.append(exerciseContext(exercise, lastTimes.get(exercise.getPlanExerciseId()), zone));
         }
         if (session.getNotes() != null && !session.getNotes().isBlank()) {
             context.append("Athlete's session note: ").append(session.getNotes().strip()).append('\n');

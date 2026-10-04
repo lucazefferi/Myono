@@ -39,32 +39,6 @@ class ARefusedNoteKeepsItsWordsTest {
             + "soprattutto dopo le ripetute in pista, e il fisioterapista mi ha detto di tenere i lunghi in piano.";
 
     @Test
-    @DisplayName("«Ricorda questo» rifiutato: il foglio di nuovo aperto, con il testo e la frase dentro")
-    void aRefusedNoteComesBackToItsSheet() {
-        CoachPages.Memory page = withNotes();
-        when(page.memory.addNote(any(), any())).thenReturn("memory.error.unavailable");
-
-        for (boolean htmx : new boolean[] {false, true}) {
-            BodyPages.Answer refused = page.post("/memory", htmx, "content", NOTE);
-            assertThat(htmx ? refused.hxRedirect() : refused.redirect())
-                    .as(htmx ? "anche da una pagina vecchia con htmx, con HX-Redirect" : "senza script")
-                    .isEqualTo("/memory?aggiungi=true#nota-nuova");
-            assertThat(refused.flash()).containsEntry("memoryError", "memory.error.unavailable")
-                    .containsEntry("memoryDraft", NOTE);
-
-            String main = CoachPages.render(page.get(refused.flash(), "aggiungi", "true"));
-            String sheet = TemplatePages.element(main, "id=\"nota-nuova\"");
-            assertThat(sheet.substring(0, sheet.indexOf('>'))).contains("open=\"open\"")
-                    .contains("data-sheet-autoopen-drop=\"aggiungi\"");
-            assertThat(TemplatePages.element(sheet, "id=\"memory-content\"")).contains("il ginocchio destro");
-            assertThat(TemplatePages.element(sheet, "id=\"memory-errore\""))
-                    .as("la frase nel foglio, e il flash non è scritto a null dal riempitore")
-                    .contains("data-arrive-here")
-                    .contains("Le note non si possono salvare in questo momento");
-        }
-    }
-
-    @Test
     @DisplayName("una correzione rifiutata riapre «Modifica la nota», con quello che era stato scritto e la frase")
     void aRefusedEditReopensItsSheet() {
         CoachPages.Memory page = withNotes();
@@ -108,9 +82,10 @@ class ARefusedNoteKeepsItsWordsTest {
     @DisplayName("il testo che torna è tagliato un carattere oltre il campo (S-201)")
     void theDraftIsCut() {
         CoachPages.Memory page = withNotes();
-        when(page.memory.addNote(any(), any())).thenReturn("memory.error.tooLong");
+        UUID edited = UUID.randomUUID();
+        when(page.memory.editNote(any(), eq(edited), any())).thenReturn("memory.error.tooLong");
 
-        BodyPages.Answer refused = page.post("/memory", false, "content", "a".repeat(TextLimits.MEMORY_NOTE * 40));
+        BodyPages.Answer refused = page.post("/memory/" + edited, false, "content", "a".repeat(TextLimits.MEMORY_NOTE * 40));
 
         assertThat((String) refused.flash().get("memoryDraft")).hasSize(TextLimits.MEMORY_NOTE + 1);
     }
@@ -120,8 +95,8 @@ class ARefusedNoteKeepsItsWordsTest {
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
         List<MemoryEntry> notes = List.of(
                 new MemoryEntry(UUID.randomUUID(), "Prima nota", MemorySource.SELF_REPORT, at, at, null),
-                new MemoryEntry(UUID.randomUUID(), "Seconda nota", MemorySource.INSIGHT, at, at, null),
-                new MemoryEntry(UUID.randomUUID(), "Terza nota", MemorySource.CHAT_NOTE, at, at, null));
+                new MemoryEntry(UUID.randomUUID(), "Seconda nota", MemorySource.CHAT_NOTE, at, at, null),
+                new MemoryEntry(UUID.randomUUID(), "Terza nota", MemorySource.INSIGHT, at, at, null));
         when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(notes);
         return page;
     }

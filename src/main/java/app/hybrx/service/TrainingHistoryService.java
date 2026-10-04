@@ -78,7 +78,28 @@ public class TrainingHistoryService {
     @Transactional(readOnly = true)
     public List<HistoryRow> page(UUID userId, int page) {
         int wanted = Pages.within(page);
-        List<HistoryRow> rows = history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE);
+        return withRecords(userId, history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE));
+    }
+
+    /**
+     * Every workout from a day on, in the athlete's zone, newest first, with a ceiling.
+     *
+     * <p>For the prompt blocks that describe a window of days. They used to call {@link #page} and
+     * filter the ten rows by date, which made "the last 14 days" mean "the last ten workouts, if they
+     * fit": for an athlete training six times a week the four-week pattern the week proposal is built
+     * on came out of ten days (03/10). The window is the date predicate; {@code limit} is a guard
+     * against a runaway import, and the caller says so where it picks the number.
+     *
+     * @param from  the first day to include, whole, in {@code zone}
+     * @param limit a ceiling on the rows, not the window
+     */
+    @Transactional(readOnly = true)
+    public List<HistoryRow> since(UUID userId, LocalDate from, java.time.ZoneId zone, int limit) {
+        return withRecords(userId, history.findSince(userId, from.atStartOfDay(zone).toInstant(), limit));
+    }
+
+    /** The rows with the athlete's records marked on them: see {@link #page}. */
+    private List<HistoryRow> withRecords(UUID userId, List<HistoryRow> rows) {
         Map<UUID, String> records = activities.personalBests(userId);
         if (records.isEmpty()) {
             return rows;

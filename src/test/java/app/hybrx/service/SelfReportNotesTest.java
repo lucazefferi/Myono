@@ -189,6 +189,20 @@ class SelfReportNotesTest {
     }
 
     /**
+     * Una riga della configurazione e' una risposta, non una chiacchiera: «Celiaco» sono sette caratteri e
+     * un fatto per la vita, e la soglia della chat la buttava via senza una parola (analisi del 03/10).
+     */
+    @Test
+    @DisplayName("a line typed on purpose is read however short")
+    void aLineTypedOnPurposeIsReadHoweverShort() {
+        modelAnswers("Soffre di celiachia.");
+
+        notes.readEveryLine(ATHLETE, "Celiaco", "onboarding");
+
+        verify(memory).rememberIfNew(ATHLETE, "Soffre di celiachia.", MemorySource.SELF_REPORT);
+    }
+
+    /**
      * <b>Listening to the athlete is a completion, and a completion is counted.</b>
      *
      * <p>This test used to assert the opposite — that the call went under the uncapped prefix so
@@ -264,7 +278,7 @@ class SelfReportNotesTest {
      * method. That trap has now caught this project six times.
      */
     @Test
-    @DisplayName("chat, the check-up and a finished workout all hand their text over")
+    @DisplayName("chat, the check-up, a finished workout and the setup all hand their text over")
     void everySurfaceThatTakesProseIsWired() throws IOException {
         assertThat(sourceOf("ChatService"))
                 .as("what the athlete just said, before any path that can return early")
@@ -275,6 +289,10 @@ class SelfReportNotesTest {
         assertThat(sourceOf("WorkoutSessionService"))
                 .as("the session note and every exercise note, once, when the workout ends")
                 .contains("selfReports.readAndRemember(userId, written.get(), \"workout\")");
+        assertThat(Files.readString(Path.of("src/main/java/app/hybrx/controller/OnboardingController.java"),
+                        StandardCharsets.UTF_8))
+                .as("and the setup's «anything I should know?», one line at a time, however short (03/10)")
+                .contains("selfReports.readEveryLine(userId, line.strip(), \"onboarding\")");
     }
 
     /**
@@ -291,12 +309,10 @@ class SelfReportNotesTest {
         assertThat(DurableNote.tiedToTheDay("Oggi si sente stanco")).isTrue();
         assertThat(DurableNote.tiedToTheDay("Soffre di fascite plantare")).isFalse();
 
-        assertThat(sourceOf("NightlyJobs")).contains("DurableNote.tiedToTheDay(observation)");
         assertThat(sourceOf("SelfReportNotes")).contains("DurableNote.tiedToTheDay(written)");
 
-        assertThat(NightlyJobs.isDurable("tende a saltare 1 seduta su 3"))
-                .as("a figure in an observation is a snapshot quoted as current for months")
-                .isFalse();
+        // The habits the night writes are Java's own sentences since 03/10, with no figure in any of
+        // them (HabitSentencesTest): the digit half of the rule lives there now, not in a guard.
         assertThat(DurableNote.tiedToTheDay("Vuole perdere 4 kg entro ottobre"))
                 .as("but a figure the athlete stated themselves is the point of the note")
                 .isFalse();

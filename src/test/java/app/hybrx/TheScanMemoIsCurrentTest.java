@@ -72,7 +72,10 @@ class TheScanMemoIsCurrentTest {
         int end = memo.indexOf("<!-- scan-memo:end -->");
         assertThat(start).as("il blocco del memo esiste").isGreaterThan(-1);
         assertThat(end).isGreaterThan(start);
-        String block = memo.substring(start + "<!-- scan-memo:start -->".length(), end).strip();
+        // I fine riga normalizzati: su un checkout Windows con autocrlf il file e' CRLF e il confronto
+        // qui sotto e' con "\n" - la prova era rossa per i fine riga e fermava l'hook del commit (03/10).
+        String block = memo.substring(start + "<!-- scan-memo:start -->".length(), end).strip()
+                .replace("\r\n", "\n");
 
         assertThat(block)
                 .as("docs/lavoro/DA-FARE.md §16 non dice più lo stato del registro: aggiorna le due"

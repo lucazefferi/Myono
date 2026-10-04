@@ -158,55 +158,6 @@ class TheProgrammePageRendersTest {
     }
 
     /**
-     * L'elenco dei piani, reso per davvero.
-     *
-     * <p>È il pezzo nuovo con più espressioni composte a runtime della pagina — una chiave di
-     * messaggio costruita col nome della gara, due chiavi con {@code choice} e un argomento, tre
-     * attributi scritti dentro un {@code th:attr} — e sono tutte cose che una grep sul sorgente vede
-     * uguali sia scritte bene sia scritte male. Un {@code choice} malformato <b>esplode al
-     * rendering</b>; un'espressione non valida ferma Thymeleaf a metà pagina con stato 200.
-     */
-    @Test
-    @DisplayName("l'elenco dei piani si rende, con i suoi numeri e la sua domanda")
-    void thePlansRenderWithTheirNumbers() {
-        String html = render(6);
-
-        String plans = html.substring(html.indexOf("id=\"piani\""));
-        assertThat(plans)
-                .as("dal 25/09 i piani sono righe come quelle dello storico")
-                .contains("record-list")
-                .contains("record-tile")
-                .doesNotContain("programme-plan-list");
-        assertThat(plans)
-                .as("il conto che fa riconoscere il piano di troppo, accordato col numero")
-                .contains("42 allenamenti")
-                .contains("1 allenamento<");
-        assertThat(html)
-                .as("e le parole arrivano risolte, non come chiavi")
-                .doesNotContain("programme.plans.")
-                .doesNotContain("programme.goal.");
-        assertThat(html)
-                .as("la domanda e le due risposte viaggiano sul bottone premuto")
-                .contains("Sei sicuro?")
-                .contains("Sì, eliminalo")
-                .contains("No, tienilo");
-        assertThat(plans)
-                .as("uno solo dei due e' quello in corso")
-                .containsOnlyOnce("programme-plan-now");
-        // Luca, 25/09, sulla riga che a 360 punti tagliava nome e data: «ok come nel mock». Il
-        // numero va nella riga piccola, accanto alla data, e a destra c'e' lo stato: una parola
-        // corta, che non si mangia il nome. E il piano che non si segue piu' dice che e' chiuso -
-        // una colonna vuota accanto a un'altra con la parola si legge come un difetto.
-        assertThat(plans)
-                .as("il conto nella riga piccola, dopo la data")
-                .containsPattern("record-sub\"><span>[^<]+</span> · <span>42 allenamenti</span>");
-        assertThat(plans)
-                .as("a destra lo stato: in corso, o chiuso")
-                .contains("record-state programme-plan-now\">in corso<")
-                .contains("record-state\">chiuso<");
-    }
-
-    /**
      * Il recap delle gare, reso con il frammento della home.
      *
      * <p>Un {@code th:replace} verso un altro file è una delle espressioni che, se sbagliata, ferma
@@ -315,11 +266,6 @@ class TheProgrammePageRendersTest {
                 new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
                         app.hybrx.model.EventKind.RACE, "10k Milano", null,
                         app.hybrx.model.SportType.RUNNING, 8, null, null)));
-        context.setVariable("plans", List.of(
-                new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.HYROX,
-                        "6 dicembre 2026", true, 42, 0),
-                new app.hybrx.dto.PlanInTheAgenda(UUID.randomUUID(), RaceGoal.MARATHON,
-                        "31 agosto 2026", false, 1, 3)));
         context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
         context.setVariable("weekdays", DayOfWeek.values());
         extra.forEach(context::setVariable);

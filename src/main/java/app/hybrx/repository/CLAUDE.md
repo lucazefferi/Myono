@@ -51,3 +51,12 @@ d'errore sopra al salvataggio riuscito del primo (la X di un record calcolato, i
 taglio 8, 27/09). Si scrive `INSERT … ON CONFLICT DO NOTHING` e poi si legge la riga
 (`HiddenRecordRepository.hideOnce`, `AthleteResultRepository.claim`); senza bersaglio quando l'indice è su
 un'espressione. Si prova con una IT che intreccia due transazioni sul lucchetto (`TwoSavesOfOneResultIT`).
+
+**Una finestra di giorni è una query per data, mai una pagina filtrata** (03/10). «Gli ultimi 7
+giorni» e «oggi e ieri» dei riquadri della home, «gli ultimi 14 giorni» e «le ultime 4 settimane»
+della proposta della settimana leggevano `history.page(userId, 0)` - dieci righe - e le filtravano per
+data: per chi si allena sei volte a settimana «quattro settimane di abitudini» uscivano da dieci
+giorni, e il piano saliva di carico senza saperlo. La finestra è un predicato sulla data nella query
+(`TrainingHistoryRepository.findSince`, `TrainingHistoryService.since`); il `LIMIT` che l'accompagna
+è una difesa contro un importatore impazzito, scritto come tale, e non la finestra.
+`TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia.

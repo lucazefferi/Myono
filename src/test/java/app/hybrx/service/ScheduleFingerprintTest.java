@@ -99,7 +99,7 @@ class ScheduleFingerprintTest {
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(),
-                mock(ActivityQueryService.class));
+                mock(ActivityQueryService.class), new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -296,7 +296,11 @@ class ScheduleFingerprintTest {
         // mezzogiorno preciso, cioe' una volta ogni tanto e senza un motivo visibile.
         String stretch = AthleteMoment.stretchOfDay(NOW.time());
         return generation() + "-42p-aaaaaaaaaaaaaaaaaaaaaaaa-"
-                + digest("none") + "-" + digest("") + "-" + digest("") + "-" + stretch;
+                // Le note (vuote), gli orari (non compilati: il blocco fisso che lo dice, 03/10), gli
+                // infortuni (vuoti), poi la fascia del giorno.
+                + digest("none") + "-" + digest("") + "-"
+                + digest(LifestyleHours.fingerprint(null, java.util.Map.of(), NOW.today())) + "-" + digest("")
+                + "-" + stretch;
     }
 
     /** L'impronta del prompt, letta dal servizio: non piu' una costante, un calcolo. */

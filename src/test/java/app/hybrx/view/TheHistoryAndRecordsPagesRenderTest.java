@@ -206,10 +206,10 @@ class TheHistoryAndRecordsPagesRenderTest {
     /**
      * Il foglio che segna una data e' lo stesso della pagina delle gare, e qui ha il solo passo 1.
      *
-     * <p>Dal 25/09 «Fissa una gara o un evento» e' un foglio solo con due indirizzi: i passi 2 e 3,
-     * quelli del programma, ci sono dove il server li chiede ({@code planSteps}), e lo storico non li
-     * chiede - chi guarda le gare corse non sta preparando la prossima. Il foglio cambia aspetto anche
-     * qui: il tipo a pastiglie, disciplina, ora, durata e nota nella piega «Altri dettagli».
+     * <p>Dal 25/09 al 03/10 «Fissa una gara o un evento» aveva anche i passi del programma, dove il server
+     * li chiedeva, e lo storico non li chiedeva; dal 03/10 il foglio e' un passo solo ovunque, e il
+     * programma nasce da «Nuovo piano». Il foglio ha anche qui il tipo a pastiglie, disciplina, ora, durata
+     * e nota nella piega «Altri dettagli».
      */
     @Test
     @DisplayName("sullo storico il foglio delle date ha il solo passo 1, con le pastiglie e la piega")

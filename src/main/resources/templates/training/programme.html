@@ -6,9 +6,10 @@
   per poter fare modifiche."
 
   LA PAGINA MOSTRA, IL FOGLIO MODIFICA. Dal 25/09 e' la pagina C del mock (docs/lavoro/mock-mobile,
-  05-05d): in cima il titolo e un comando solo, «Fissa una gara o un evento», che apre il foglio a
-  passi (fragments/athlete-events :: eventSheet); sotto, quello che c'e' - le gare segnate, i piani, e
-  il blocco aperto una settimana alla volta. Prima c'erano una carta di istruzioni in testa, il «+»
+  05-05d): in cima il titolo e un comando solo, «Fissa una gara o un evento», che apre il foglio
+  (fragments/athlete-events :: eventSheet); sotto, quello che c'e' - le gare segnate, e il blocco verso
+  una gara una settimana alla volta. Dal 03/10 i piani hanno la loro pagina («Piani di allenamento»,
+  /piani), e una data salvata chiede se collegarla a un piano (eventLinkSheet). Prima c'erano una carta di istruzioni in testa, il «+»
   dentro la carta delle gare e un modulo lungo in fondo alla pagina: due porte per la stessa cosa.
 
   UNA PAGINA SOLA E UN INDIRIZZO SOLO per le cose che si fanno qui - segnare una data, aprire un
@@ -34,17 +35,13 @@
     <div th:replace="~{fragments/back-link :: back(@{/planned})}">Back.</div>
 
     <!--/* La testata della pagina, fuori da ogni carta: il titolo e una riga. .page-top e non
-         .page-head, che e' gia' la testata del check-up con regole sue. Gli avvisi stanno qui sotto:
-         alert-success e' il toast di casa, e l'errore della pagina (un piano gia' eliminato) resta
-         nella pagina - quelli del foglio stanno nel foglio. */-->
+         .page-head, che e' gia' la testata del check-up con regole sue. L'avviso sta qui sotto:
+         alert-success e' il toast di casa; gli errori del foglio stanno nel foglio. */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{programme.heading}">Training programme</h1>
         <p class="muted" th:text="#{programme.lead}">Your dates, and the way there.</p>
     </header>
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
-    <div class="alert alert-error" th:if="${programmeError}" th:text="#{${programmeError}}">
-        Something was wrong.
-    </div>
 
     <!--/*
       ---------- il comando, e il foglio subito sotto ----------
@@ -83,8 +80,8 @@
       DEVE ESSERE IDENTICO". Il "da dove" e' "programma", cosi' chi fa pulizia qui ci torna dentro.
 
       SENZA th:if SULLA SEZIONE: con zero gare la carta resta, e dice cosa fare. Il comando per
-      aggiungerne una sta in cima alla pagina; qui sopra l'elenco sta l'offerta del programma, che
-      arriva dopo aver segnato una gara con «Salva la data» (fragments/athlete-events :: eventOffer).
+      aggiungerne una sta in cima alla pagina; dopo averne salvata una si apre il foglio «Vuoi
+      collegarlo a un piano?» (fragments/athlete-events :: eventLinkSheet).
     */-->
     <section class="card programme-races" id="gare">
         <div class="card-head">
@@ -92,7 +89,7 @@
                 <h2 class="card-h" th:text="#{programme.races.heading}">Races you have marked</h2>
             </div>
         </div>
-        <th:block th:replace="~{fragments/athlete-events :: eventOffer}"></th:block>
+        <th:block th:replace="~{fragments/athlete-events :: eventLinkSheet}"></th:block>
         <!--/* Una gara che non c'e' piu' - un risultato o una correzione su una gara tolta in un'altra
              scheda: la frase qui, dove stava. Prima tornava con ?risultato= di una riga che non c'era,
              e non si leggeva niente da nessuna parte (taglio 8, critica al piano E4). */-->
@@ -111,104 +108,13 @@
     </section>
 
     <!--/*
-      ---------- i piani, e come si elimina uno ----------
+      ---------- i piani ----------
 
-      "Attualmente non esiste possibilita' di cancellare un piano di allenamento prolungato, e piu'
-      piani di allenamento generano piu' allenamenti che si sovrappongono agli altri. Devo poter
-      eliminare un piano di allenamento e conseguentemente tutti gli allenamenti programmati in quel
-      piano devono sparire ovunque."
-
-      ERANO INVISIBILI, ed e' meta' del difetto. Aprire un piano nuovo abbandona quello di prima, ma le
-      sedute che il primo aveva gia' scritto in agenda restano dove sono, deliberatamente: un
-      programma che finisce non puo' cancellare le sedute che l'atleta ha gia' davanti. Con due
-      programmi addosso allo stesso mese il calendario mostrava un allenamento al giorno per novembre
-      intero, e nessuna pagina diceva da dove venissero.
-
-      FUORI DAL RAMO DEL PROGRAMMA: chi ha il calendario pieno di piani abbandonati NON ha un blocco
-      aperto. Se l'elenco stesse dentro il ramo, la persona che ne ha bisogno sarebbe l'unica a non
-      vederlo.
-
-      UNA RIGA COME QUELLE DELLO STORICO (src/main/resources/CLAUDE.md): l'obiettivo su una riga, sotto
-      la data e "in corso", a destra quanti allenamenti ha ancora in calendario - "42 allenamenti" e'
-      l'informazione che fa riconoscere il piano di troppo - e la X FUORI dal bottone che apre: un
-      bottone dentro a un bottone non e' markup valido. Toccando la riga si apre un foglio che si
-      legge e basta; eliminare e' la X, che funziona anche senza script.
+      Dal 03/10 stanno nella loro pagina, «Piani di allenamento» (/piani): aperti e chiusi, con le date che preparano, e
+      li' si chiudono e si eliminano. Qui resta il collegamento, sotto le gare: e' la domanda che la pagina si faceva -
+      «cosa ho segnato, e cosa sto seguendo» - con la seconda meta' a un tocco.
     */-->
-    <section class="card programme-plans" id="piani" th:if="${plans != null and !plans.isEmpty()}">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{programme.plans.heading}">Your plans</h2>
-            </div>
-        </div>
-
-        <ul class="record-list">
-            <li class="record-tile" th:each="plan : ${plans}" th:with="foglio='plan-' + ${plan.id()}">
-                <button class="record-open" type="button" th:attr="data-sheet-open=${foglio}">
-                    <span class="record-head">
-                        <span class="record-what" th:with="key=${'programme.goal.' + plan.goalKey()}"
-                              th:text="${#messages.msg(key)}">Marathon</span>
-                        <!--/* La data e il conto nella riga piccola, lo stato a destra, come nel mock
-                             (Luca, 25/09: «ok come nel mock»). Prima il conto stava a destra e «in
-                             corso» nella riga piccola, e a 360 punti la colonna larga del conto
-                             lasciava al nome del piano cinque lettere e tagliava via la data. La
-                             data intera sta nel foglio. Il conto passa da una chiave con choice:
-                             "1 allenamenti" arriva sullo schermo di qualcuno il giorno in cui un
-                             piano ne tiene uno solo. */-->
-                        <span class="record-sub"><span th:text="${plan.raceLabel()}">6 December 2026</span> · <span
-                              th:text="#{programme.plans.upcoming(${plan.upcoming()})}">42 sessions</span></span>
-                    </span>
-                    <!--/* "In corso" e non un colore soltanto: dei piani in elenco uno solo e' quello
-                         che l'atleta sta seguendo, ed e' l'unico che eliminando si perde qualcosa
-                         di voluto. Gli altri dicono che sono chiusi: una colonna vuota accanto a
-                         una che ha la parola si legge come un difetto di allineamento. */-->
-                    <span class="record-state programme-plan-now" th:if="${plan.active()}"
-                          th:text="#{programme.plans.active}">current</span>
-                    <span class="record-state" th:unless="${plan.active()}"
-                          th:text="#{programme.plans.closed}">closed</span>
-                </button>
-                <!--/*
-                  LA CONFERMA E' QUELLA DI CASA, con le sue parole: "se uno schiaccia elimina mostra
-                  alert «eliminando questo piano di allenamento eliminerai tutti gli allenamenti
-                  correlati, sei sicuro?» e bottoni «no, tienilo» e «si, eliminalo»". Il dialogo e' uno
-                  per tutta l'applicazione (layout.html); le parole arrivano dal bottone premuto.
-                */-->
-                <form class="record-erase" th:action="@{/programma/elimina}" method="post">
-                    <input type="hidden" name="piano" th:value="${plan.id()}">
-                    <button class="orb-x" type="submit"
-                            th:attr="data-confirm=#{programme.plans.confirm},
-                                     data-confirm-yes=#{programme.plans.confirm.yes},
-                                     data-confirm-no=#{programme.plans.confirm.no},
-                                     aria-label=#{programme.plans.delete}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                    </button>
-                </form>
-                <!--/* Il foglio del piano si legge e basta: nessuna riga di salvataggio. */-->
-                <dialog class="checkin-dialog" th:id="${foglio}" th:attr="aria-label=#{programme.plans.heading}">
-                    <div class="checkin-form">
-                        <header class="checkin-dialog-head">
-                            <div>
-                                <p class="eyebrow" th:text="#{programme.plans.heading}">Your plans</p>
-                                <h2 th:with="key=${'programme.goal.' + plan.goalKey()}"
-                                    th:text="${#messages.msg(key)}">Marathon</h2>
-                            </div>
-                            <button class="orb-x" type="button" data-sheet-close
-                                    th:attr="aria-label=#{records.edit.close}">
-                                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                            </button>
-                        </header>
-                        <div class="record-sheet-body programme-plan-sheet">
-                            <p th:text="#{programme.raceOn(${plan.raceLabel()})}">Race on 6 December 2026</p>
-                            <p class="muted" th:if="${plan.done() > 0}"
-                               th:text="#{programme.plans.done(${plan.done()})}">3 already done; those stay.</p>
-                            <p class="muted" th:text="#{programme.plans.intro}">
-                                Every plan writes its sessions into your calendar.
-                            </p>
-                        </div>
-                    </div>
-                </dialog>
-            </li>
-        </ul>
-    </section>
+    <a class="btn btn-secondary programme-to-plans" th:href="@{/piani}" th:text="#{trainingPlan.page.title}">Training plans</a>
 
     <!--/*
       ---------- il programma, una settimana alla volta ----------

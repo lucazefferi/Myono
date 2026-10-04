@@ -90,16 +90,6 @@ public class MemoryService {
      */
     static final int MAX_GENERATED_PER_USER = 300;
 
-    /**
-     * How many notes an athlete may write by hand.
-     *
-     * <p>Well above what a person accumulates deliberately, and it is not a rationing decision: it
-     * is what stops a stuck form-resubmit, or a script with a valid session, from filling a table
-     * nobody is watching. Unlike the generated ceiling above, reaching this one refuses the write
-     * rather than deleting anything - nothing a person typed is discarded to make room.
-     */
-    private static final int MAX_ATHLETE_NOTES = 200;
-
     private final AiMemoryRepository memories;
     /** Carries {@link #rememberAfterCommit} past the caller's transaction. */
     private final ApplicationEventPublisher events;
@@ -150,7 +140,9 @@ public class MemoryService {
         // and sending it twice would only waste tokens and make it look doubly important.
         Map<UUID, MemoryEntry> selected = new LinkedHashMap<>();
 
-        for (MemoryEntry recent : memories.findAll(userId, ALWAYS_INCLUDE_RECENT)) {
+        // The open ones: a habit set aside with «Non è così», or a note closed, leaves every prompt,
+        // and the coach's search is a prompt too (analisi del 03/10).
+        for (MemoryEntry recent : memories.findOpen(userId, ALWAYS_INCLUDE_RECENT)) {
             selected.put(recent.id(), recent);
         }
         for (MemoryEntry relevant : findRelevant(userId, question)) {
@@ -359,27 +351,6 @@ public class MemoryService {
         }
     }
 
-    /**
-     * A note the chat's tool keeps because the athlete asked it to: theirs, so under the same ceiling
-     * as a note they type, and not kept twice.
-     *
-     * <p>It went through {@link #remember}, which has neither: the tool, called as the rounds of one
-     * turn allow, stored thirty notes, the same six sentences five times, past the two hundred the
-     * notes page stops at - and the newest sixty are what every prompt reads, so the athlete's real
-     * notes left the prompt (scan, giro 5). Already said is kept: nothing the athlete said is lost,
-     * because only another note of theirs counts as having said it (giri 6 e 7).
-     *
-     * @return true when the note is in the table, new or already there
-     */
-    public boolean keepChatNote(UUID userId, String content) {
-        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
-            log.info("Chat note for user {} not stored: {} notes already", userId, MAX_ATHLETE_NOTES);
-            return false;
-        }
-        Remembered kept = rememberIfNew(userId, content, MemorySource.CHAT_NOTE);
-        return kept == Remembered.STORED || kept == Remembered.ALREADY_SAID;
-    }
-
     /** Why this text can never become a note as it stands, said in the log; null when it can. */
     private Remembered whyNot(UUID userId, EmbeddingModel model, String cleaned) {
         if (model == null) {
@@ -427,57 +398,6 @@ public class MemoryService {
         /** The embedding call or the insert threw. Retried the next time the caller runs. */
         WRITE_FAILED;
 
-    }
-
-    /**
-     * A note the athlete wrote themselves, from the notes page.
-     *
-     * <p>Stored as {@code CHAT_NOTE}, which is the source for "something the athlete asked the coach
-     * to keep" — so it sits outside the pruning that bounds machine-written insights. Nothing an
-     * athlete deliberately typed is ever deleted to make room.
-     *
-     * <p>The same limits as a question: the per-minute limiter and the daily allowance, where a
-     * note counts as one interaction ({@link #refusalFor}) although it costs only an embedding. It
-     * is athlete-initiated and therefore loopable, and one counter is simpler to reason about than
-     * two. The table has a ceiling of its own on top.
-     *
-     * @return null when it was stored, or a message key explaining why it was not
-     */
-    public String addNote(UUID userId, String content) {
-        String cleaned = content == null ? "" : content.strip();
-        if (cleaned.isBlank()) {
-            return "memory.error.empty";
-        }
-        if (cleaned.length() > MAX_CONTENT_LENGTH) {
-            return "memory.error.tooLong";
-        }
-        String refusal = refusalFor(userId);
-        if (refusal != null) {
-            return refusal;
-        }
-        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
-            return "memory.error.tooMany";
-        }
-
-        EmbeddingModel model = embeddingModel.getIfAvailable();
-        if (model == null) {
-            // The vector column is NOT NULL, so with no model there is genuinely nowhere to put the
-            // note. Saying so is better than accepting it and losing it.
-            return "memory.error.unavailable";
-        }
-        String unreserved = reserved(userId);
-        if (unreserved != null) {
-            return unreserved;
-        }
-
-        try {
-            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned),
-                    MemorySource.CHAT_NOTE);
-            return null;
-        } catch (RuntimeException e) {
-            log.warn("Could not store a note for user {}: {}", userId, e.toString());
-            return "memory.error.unavailable";
-        }
     }
 
     /**
@@ -608,9 +528,128 @@ public class MemoryService {
         return newestFirst;
     }
 
-    /** Only the notes still true: what the coach must not contradict when it advises. */
+    /**
+     * Only the notes still true: what the coach must not contradict when it advises.
+     *
+     * <p>Habits the athlete hid («non è così») are left out here and nowhere else: they still
+     * exist, the night still rewrites them, the page still shows them greyed, but no prompt reads
+     * them.
+     */
     public List<MemoryEntry> listOpen(UUID userId) {
         return memories.findOpen(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * How many habits the night may write for one athlete.
+     *
+     * <p>Twenty: an active athlete has ten or fifteen facts the record supports, and twenty of them
+     * is a report rather than a person. The prompt reads them all ({@code AthleteNotes.MOST_HABITS}
+     * is the same number, so nothing written is unread).
+     */
+    public static final int MOST_HABITS_PER_ATHLETE = 20;
+
+    /** What one night did to one athlete's habits: rows written or changed, rows taken down. */
+    public record HabitsWritten(int written, int dropped) {
+    }
+
+    /**
+     * One habit as the night hands it over: the sentence, which is the fact and what the home's cache
+     * watches, and the detail with the numbers behind it («7 sedute di forza saltate su 12 in agenda,
+     * ultime 4 settimane»), which may move every night without the sentence moving (03/10).
+     */
+    public record HabitText(String sentence, String detail) {
+    }
+
+    /** How long a habit's detail may be: the column is {@code varchar(160)}. */
+    static final int MAX_DETAIL_LENGTH = 160;
+
+    /**
+     * Tonight's habits, and nothing else: one row per key, replaced when the sentence changed,
+     * dropped when the key is not among tonight's.
+     *
+     * <p>No embedding and no call to the provider: a habit has a key, and the duplicate the
+     * similarity check used to catch is caught by the key (03/10, Luca: <i>«le note devono diventare
+     * delle abitudini [...] ogni tot devono essere messe in discussione se magari non sono più
+     * vere»</i>). A row whose sentence is unchanged is not touched at all, so its {@code updated_at}
+     * stays and the home's advice fingerprint, which reads it, does not move for nothing.
+     *
+     * <p>Rows of the old shape — {@code INSIGHT} without a key, written by the model before 03/10 —
+     * go the first night: they were the one-sentence-a-night habits this replaces.
+     *
+     * @param habits the habits to keep, key to sentence and detail in the athlete's language, in the
+     *               order the record counted them
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public HabitsWritten replaceHabits(UUID userId, java.util.Map<String, HabitText> habits) {
+        int written = 0;
+        for (java.util.Map.Entry<String, HabitText> habit : habits.entrySet()) {
+            String sentence = habit.getValue() == null || habit.getValue().sentence() == null
+                    ? "" : habit.getValue().sentence().strip();
+            if (sentence.isEmpty() || sentence.length() > MAX_CONTENT_LENGTH) {
+                log.warn("Habit {} of user {} has no sentence or too long a one: not written",
+                        habit.getKey(), userId);
+                continue;
+            }
+            String detail = habit.getValue().detail() == null ? null : habit.getValue().detail().strip();
+            if (detail != null && (detail.isEmpty() || detail.length() > MAX_DETAIL_LENGTH)) {
+                detail = null;
+            }
+            written += memories.upsertHabit(idGenerator.newId(), userId, habit.getKey(), sentence, detail);
+        }
+        int dropped = memories.deleteHabitsNotIn(userId, habits.keySet(), HIDDEN_HABIT_GRACE_DAYS);
+        return new HabitsWritten(written, dropped);
+    }
+
+    /**
+     * How long a habit set aside with «Non è così» survives the data dropping it.
+     *
+     * <p>Twenty-eight days, the window the counts use: a key sitting on a threshold goes and comes
+     * back within days, and the athlete who just said «non è così» must not find it back in their
+     * face the next morning. Past the grace, a hidden habit the data no longer support is deleted,
+     * and if it becomes true again it comes back visible as a new row (Luca, 03/10: <i>«le abitudini
+     * possono cambiare, quindi anche quelle scartate devono poter tornare se tornano vere»</i>).
+     */
+    static final int HIDDEN_HABIT_GRACE_DAYS = 28;
+
+    /**
+     * The keys of the habits that hold tonight and the athlete has not hidden: what Java reads when
+     * it acts — {@code WeekRearranger} through {@code WeekHabits}, tomorrow the pyramid of DA-FARE
+     * §25 — so «tenute in considerazione quando fa le azioni» holds for the actions the model never
+     * sees. One read of the rows the night wrote, not a recount.
+     */
+    public java.util.Set<String> habitKeys(UUID userId) {
+        return memories.findHabitKeys(userId);
+    }
+
+    /**
+     * The athlete says «non è così» about a habit: it stays, the night keeps it current, the page
+     * shows it greyed, and no prompt and no Java rule reads it until they show it again.
+     *
+     * @return true when a habit of theirs was hidden; false for a note, somebody else's row, or nothing
+     */
+    public boolean hideHabit(UUID memoryId, UUID userId) {
+        return memories.hideHabit(memoryId, userId);
+    }
+
+    /** The reverse of {@link #hideHabit}. */
+    public boolean unhideHabit(UUID memoryId, UUID userId) {
+        return memories.unhideHabit(memoryId, userId);
+    }
+
+    /**
+     * Closes one of the athlete's own notes, when they said in chat that it no longer holds.
+     *
+     * <p>Only notes: a habit is closed by the data, not by a sentence. The row stays, marked, for the
+     * page's «No longer true» list, and leaves every prompt (03/10, lotto B6: the coach asked at 56
+     * days whether a pain had passed and nothing could record the answer).
+     *
+     * @return true when an open note of theirs was closed
+     */
+    public boolean closeNote(UUID memoryId, UUID userId, String because) {
+        String why = because == null ? null : because.strip();
+        return memories.closeNote(memoryId, userId,
+                why == null || why.isEmpty() ? null
+                        : why.length() > MAX_CONTENT_LENGTH ? why.substring(0, MAX_CONTENT_LENGTH) : why);
     }
 
     /** Puts a closed note back among the live ones. */

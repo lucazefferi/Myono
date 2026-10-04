@@ -1,11 +1,9 @@
 package app.hybrx.repository;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.persistence.LockModeType;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -23,8 +21,6 @@ public interface ChatRepository extends JpaRepository<ChatConversation, UUID> {
     @Query("SELECT c FROM ChatConversation c WHERE c.id = :id AND c.userId = :userId")
     Optional<ChatConversation> lockByIdAndUserId(
             @Param("id") UUID id, @Param("userId") UUID userId);
-
-    List<ChatConversation> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 
     /**
      * The athlete's most recent conversation, used when they simply start typing without picking

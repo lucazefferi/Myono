@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Il blocco di preparazione: una gara, una data, e le settimane che ci stanno in mezzo.
+ * Un piano di allenamento: per cosa, da quando, fino a quando. Il blocco verso una gara e' un caso.
  *
  * <p><i>"L'utente definisce la destinazione, Hybrx calcola il percorso."</i> Questa riga è la
  * destinazione. Il percorso non è salvato da nessuna parte ed è deliberato: le settimane le calcola
@@ -21,13 +21,19 @@ import java.util.UUID;
  * vorrebbe dire avere due verità — la tabella e il conto — e la prima volta che una data cambia
  * sarebbero due verità diverse.
  *
+ * <p><b>Da V128 un piano sta in piedi da solo</b> (Luca, 03/10): ha i suoi scopi ({@link
+ * PlanPurpose}), e una gara solo se è il blocco che il generatore conta ({@link #isRaceBlock()}).
+ * {@code raceOn} è il giorno in cui il piano finisce: la gara di un blocco, la fine delle settimane
+ * scelte per gli altri. I piani aperti possono essere più d'uno; con una gara, uno solo.
+ *
  * <p>L'ownership è dentro la query come ovunque qui: non c'è nessun {@code findById} su questa
  * tabella che non nomini anche l'atleta.
  *
- * <p>Nessun legame JPA verso {@link AthleteEvent}: solo l'id. La gara sul calendario si può
- * cancellare, e il blocco deve sopravviverle portandosi dietro {@code raceOn}, che è il dato da cui
- * dipende tutto il resto. Un {@code @ManyToOne} avrebbe reso questa sopravvivenza una cosa da
- * ricordarsi invece che una conseguenza della forma.
+ * <p>Nessun legame JPA verso {@link AthleteEvent}: le date che il piano prepara stanno in {@code
+ * plan_events} ({@link PlanEvent}), per id. La gara sul calendario si può cancellare, e il piano deve
+ * sopravviverle portandosi dietro {@code raceOn}, che è il dato da cui dipende tutto il resto. Un
+ * {@code @ManyToOne} avrebbe reso questa sopravvivenza una cosa da ricordarsi invece che una
+ * conseguenza della forma.
  */
 @Entity
 @Table(name = "macro_cycles")
@@ -40,9 +46,35 @@ public class MacroCycle {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
+    /**
+     * La gara che il generatore sa contare, o null per un piano che non e' un blocco verso una gara.
+     *
+     * <p>Facoltativa da V128: un piano per rientrare o per migliorare non ha una gara, e le sue
+     * settimane non le scrive {@code Periodisation}. Dopo la nascita la cambia solo {@link #retarget}.
+     */
     @Enumerated(EnumType.STRING)
-    @Column(name = "goal", nullable = false, length = 20, updatable = false)
+    @Column(name = "goal", length = 20)
     private RaceGoal goal;
+
+    /** Il nome che l'atleta gli ha dato, o null: allora la pagina lo compone dagli scopi. */
+    @Column(name = "title", length = 120)
+    private String title;
+
+    /** Per cosa e' il piano, come lo scrive {@link PlanPurpose#toColumn}. Mai vuoto. */
+    @Column(name = "purposes", nullable = false, length = 160)
+    private String purposes = PlanPurpose.RACE.name();
+
+    /**
+     * La disciplina del piano, quando e' una di Hybrx: quella da migliorare, da riprendere, o quella della
+     * gara che il generatore di maratona, mezza e Hyrox non conta. {@code PlanWriter} ne scrive le sedute.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "discipline", length = 20)
+    private SportType discipline;
+
+    /** Lo sport del piano quando non e' una disciplina di Hybrx: scritto dall'atleta, e solo senza {@link #discipline}. */
+    @Column(name = "sport_name", length = 60)
+    private String sportName;
 
     @Column(name = "race_on", nullable = false)
     private LocalDate raceOn;
@@ -95,6 +127,69 @@ public class MacroCycle {
         this.goal = goal;
         this.startedOn = startedOn;
         this.raceOn = raceOn;
+    }
+
+    /**
+     * Per cosa e' il piano, come si chiama, e cosa migliora.
+     *
+     * <p>Un metodo solo, come {@link #startFrom}: sono le risposte di un modulo solo. Gli scopi vuoti
+     * non si scrivono - il {@code CHECK} di V130 li rifiuterebbe con un 500 - e restano quelli di
+     * prima. La disciplina vale per ogni scopo dal 03/10 - un rientro rientra in qualcosa, e le sue
+     * sedute le scrive {@code PlanWriter} - e lo sport scritto solo se la disciplina non c'e': sono due
+     * risposte alla stessa domanda, e il modulo ne chiede una.
+     */
+    public void describe(java.util.Set<PlanPurpose> wanted, String name, SportType discipline,
+            String sport) {
+        if (wanted != null && !wanted.isEmpty()) {
+            this.purposes = PlanPurpose.toColumn(wanted);
+        }
+        this.title = name == null || name.isBlank() ? null : name.strip();
+        this.discipline = discipline;
+        this.sportName = discipline == null && sport != null && !sport.isBlank() ? sport.strip() : null;
+        touch();
+    }
+
+    /**
+     * Sposta il blocco verso una gara piu' lontana: la seconda gara di «collegali», quando arriva dopo
+     * quella del blocco. La gara di prima resta una data del piano - la tappa - e le settimane si
+     * ricontano da {@code startedOn} verso la nuova. Solo su un blocco, e solo in avanti: una gara piu'
+     * vicina non sposta niente, entra come tappa.
+     */
+    public void retarget(RaceGoal newGoal, LocalDate newRaceOn) {
+        if (!isRaceBlock() || newGoal == null || newRaceOn == null || !newRaceOn.isAfter(raceOn)) {
+            return;
+        }
+        this.goal = newGoal;
+        this.raceOn = newRaceOn;
+        touch();
+    }
+
+    /**
+     * Prende in se' un altro piano: «collegali», fra due piani.
+     *
+     * <p>Gli scopi si sommano e la fine e' la piu' lontana delle due - <b>tranne su un blocco verso una
+     * gara</b>, che resta costruito verso la sua gara: allungarlo oltre sposterebbe lo scarico su un
+     * giorno in cui non si corre niente. La gara non si prende mai dall'altro: chi chiama sceglie come
+     * piano che resta il blocco, se uno dei due lo e' ({@code PlanBookService.merge}), e due blocchi
+     * aperti non esistono (V128). L'inizio resta questo: e' il giorno da cui le settimane si contano, e
+     * spostarlo indietro riscriverebbe settimane gia' fatte. Chi chiama chiude l'altro come {@link
+     * CycleStatus#MERGED}.
+     */
+    public void absorb(MacroCycle other) {
+        java.util.EnumSet<PlanPurpose> both = java.util.EnumSet.noneOf(PlanPurpose.class);
+        both.addAll(getPurposes());
+        both.addAll(other.getPurposes());
+        this.purposes = PlanPurpose.toColumn(both);
+        if (!isRaceBlock() && other.raceOn.isAfter(this.raceOn)) {
+            this.raceOn = other.raceOn;
+        }
+        if (this.discipline == null) {
+            this.discipline = other.discipline;
+        }
+        if (this.sportName == null) {
+            this.sportName = other.sportName;
+        }
+        touch();
     }
 
     /**
@@ -164,6 +259,31 @@ public class MacroCycle {
 
     public RaceGoal getGoal() {
         return goal;
+    }
+
+    /** Se e' il blocco verso una gara che {@code Periodisation} conta in Java. */
+    public boolean isRaceBlock() {
+        return goal != null;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public java.util.Set<PlanPurpose> getPurposes() {
+        return PlanPurpose.fromColumn(purposes);
+    }
+
+    public SportType getDiscipline() {
+        return discipline;
+    }
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    public UUID getUserId() {
+        return userId;
     }
 
     public LocalDate getRaceOn() {
