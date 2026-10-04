@@ -83,6 +83,14 @@ deployment. Four, and not one, so that no single mistake removes them all.
 
 ## Il prompt
 
+**Prima Java, poi il modello, a volte tutti e due.** Luca, 04/10: *«prima meglio farlo in Java: il modello deve
+entrare solo se con Java non è possibile fare qualcosa o è troppo complesso e il modello può essere d'aiuto; delle
+volte invece approccio ibrido, se Java non basta, e viceversa»*. Quello che si conta, si confronta o si trova con
+una regola lo fa Java; il modello legge le parole libere e fa il salto di significato che una regola non sa fare,
+sui dati che Java gli prepara. Il caso da cui è nata: «record panca» con una sola «panca personal» - Java trova il
+simile e scrive la frase che lo dice, il modello entra solo quando Java non trova niente
+(`docs/lavoro/CATALOGO-ESERCIZI.md` §4.5).
+
 **Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
 seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
 produced a coach asking how the calves felt "after today's session" over a workout from the evening

@@ -37,6 +37,16 @@ Dalla conversazione del 04/10, sera, dopo il rilascio del builder delle schede (
    seconda della lingua impostata, ovviamente la ricerca deve funzionare a prescindere dalla lingua»* (§4.4); *«nel
    senso che se al modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in inglese o in
    italiano»* (§4.5).
+9. **Fuori dalla lista, un esercizio a sé**: *«se lo user non seleziona un esercizio tra la lista e inserisce un
+   testo a caso, quello viene trattato come esercizio a sé; mettere un consiglio sotto o sopra l'input di preferire
+   il nome che trova nella lista a un nome non esistente nel catalogo»*. Il testo libero resta possibile, senza
+   blocchi; la lista è il consiglio.
+10. **Esatto, simile, o niente, detto all'atleta; e prima Java**: *«quando cerco "record panca" nel modello ma
+   avevo creato un esercizio con nome "panca personal", il modello deve proporre il record di panca se lo trova;
+   se non lo trova con match esatto deve dirlo e proporre il record con il nome esercizio simile. Prima meglio
+   farlo in Java: il modello deve entrare solo se con Java non è possibile fare qualcosa o è troppo complesso e il
+   modello può essere d'aiuto; delle volte invece approccio ibrido, se Java non basta, e viceversa»* (§4.5). La
+   seconda metà è una regola di tutto il progetto, scritta anche in `src/main/java/app/hybrx/service/CLAUDE.md`.
 
 **Chi decide cosa.** Le tabelle della §5 (serie, ripetizioni, recuperi, volume, le regole per chi corre) sono
 **regole di allenamento**: le decide Davide (`CLAUDE.md`, «Chi decide»). Questo piano le propone con le fonti
@@ -204,10 +214,29 @@ si raggruppano per nome scritto: «Panca piana» in una scheda e «Bench press»
   quando c'è (per nome quando no): «Panca piana» e «Bench press» diventano un record solo, con il nome nella
   lingua impostata.
 
+**Esatto, simile, o niente: una scala in Java, e il modello solo in fondo** (Luca, regola 10). Lo strumento cerca
+così, per lo storico di un esercizio e per i record:
+1. **Esatto** (Java): lo stesso esercizio del catalogo - collegato con `catalog_id`, o scritto con uno dei suoi
+   nomi o sinonimi nelle due lingue - oppure lo stesso nome scritto, normalizzato. «Record panca» trova la «Panca
+   piana» e la «Bench press» dell'atleta. Lo strumento risponde `match: exact`.
+2. **Simile** (Java): nessuno esatto, ma esercizi dell'atleta con una parola in comune o che comincia allo stesso
+   modo, dopo i sinonimi: «panca» → «panca personal», che l'atleta ha scritto lui e non è nel catalogo. Lo
+   strumento risponde `match: similar`, i simili (al più tre, i più vicini prima) con il loro record, e una frase
+   scritta dal server nella lingua dell'atleta da dire prima: *«Non ho un esercizio che si chiama "panca"; il più
+   simile è "panca personal"»*. La descrizione dello strumento dice al modello di dirla e di non presentare il
+   simile come quello chiesto. Se l'atleta risponde «sì, è quello», la domanda dopo è esatta.
+3. **Niente** (ibrido): Java non trova né esatti né simili - «il record di distensioni», con una scheda che dice
+   «chest press». Lo strumento risponde `match: none` con i nomi degli esercizi dell'atleta che hanno un carico (al
+   più quaranta), e il modello, che è già nella conversazione, sceglie quello che significa la stessa cosa e
+   richiama lo strumento con quel nome, oppure dice che non c'è. Nessuna chiamata in più pagata a parte: è un
+   giro di strumenti dello stesso turno, dentro i tetti di `BoundedToolRounds`.
+
 Il nome che arriva dal modello è un dato, non un comando: si cerca in memoria fra i nomi del catalogo, e le righe
 si leggono con la proprietà dentro la query, come oggi. **La prova**: con una scheda che dice «Panca piana», lo
 strumento trova lo stesso storico con «panca piana», «Panca», «bench press» e «Barbell bench press», nell'interfaccia
-italiana e in quella inglese; e un record scritto a mano come «Bench press 1RM» si trova chiedendo «panca».
+italiana e in quella inglese; un record scritto a mano come «Bench press 1RM» si trova chiedendo «panca»; con la
+sola «panca personal», «record panca» risponde `similar` con la frase del server; con la sola «chest press»,
+«distensioni» risponde `none` con l'elenco.
 
 ## 5. Come costruisce una scheda un personal trainer: le regole, con le fonti
 
