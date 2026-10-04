@@ -4744,7 +4744,7 @@ di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` c
   solo dei piani mostrati; la settimana con una finestra di date. **Sforzo**: S.
 
 ### S-287 — Senza `APP_STORAGE_PATH` l'immagine risponde 500 a ogni caricamento `.FIT`
-**BASSO · VERIFICATO (giro 11, 04/10: immagine del solo stadio di esecuzione, profilo `prod`, con e senza la variabile; il nome della variabile letto su Railway) · APERTO**
+**BASSO · VERIFICATO (giro 11, 04/10: immagine del solo stadio di esecuzione, profilo `prod`, con e senza la variabile; il nome della variabile letto su Railway) · NON CORREGGO (Luca, 04/10: «lascia 287 così come è»: la variabile su Railway resta l'unico posto che dice dove vanno i file, nessuna riga nel Dockerfile; OPERAZIONI.md §6.2 e §6.3 la dicono obbligatoria, con il perché. DECISIONI 2026-10-04 (2))**
 
 - **Dove**: `application.properties:132` (`${APP_STORAGE_PATH:./data/fit}`, che nel contenitore è `/app/data/fit`);
   `Dockerfile:32` (`WORKDIR /app`, di root); `Dockerfile:51` crea `/data/fit` ma nessun `ENV` ci punta (al contrario di

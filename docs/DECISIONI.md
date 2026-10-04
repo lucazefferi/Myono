@@ -491,6 +491,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
 - 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+- 2026-10-04 (2) — La cartella dei `.FIT` resta una variabile di Railway: S-287 non si corregge
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -27945,3 +27946,22 @@ riassunto. Provato in `OneConversationPerAthleteTest` e `TheAthleteHasOneConvers
 della mezza» lo chiede al coach, che cerca fra le note e i riassunti datati (`searchTrainingMemory`),
 invece di cercare la conversazione giusta nell'elenco. Il filo lungo si scorre con «mostra le
 precedenti», come prima.
+
+## 2026-10-04 (2) — La cartella dei `.FIT` resta una variabile di Railway: S-287 non si corregge
+
+Luca, 04/10, dopo la domanda «i file fit vengono solo letti e poi buttati: serve ancora la variabile?»: *«Lascia
+287 così come è»*.
+
+**Cosa dice S-287.** Un `.FIT` sta su disco solo per i pochi secondi fra il caricamento e l'import, poi si cancella
+(`FitImportService.forgetTheFile`, `OPERAZIONI.md` §6.2): la cartella serve ancora, il volume no. Senza
+`APP_STORAGE_PATH` il codice scrive in `./data/fit`, che nel contenitore è `/app/data/fit`, di root: ogni caricamento
+sarebbe un 500. Il `Dockerfile` crea `/data/fit` ma non la nomina; su Railway la variabile c'è (letta per nome il
+03/10, giro 11).
+
+**Deciso.** Niente `ENV` nel `Dockerfile`: dove vanno i file lo dice la variabile su Railway, e la variabile resta.
+Le altre due strade restano scritte nella voce: la riga nel `Dockerfile`, o l'import letto in memoria senza disco
+(che toglierebbe la coda e i ritentativi dei lavori, e non conviene adesso).
+
+**Cosa si accetta.** Un ambiente nuovo creato senza copiare le variabili, o la variabile tolta per sbaglio, rompe il
+caricamento dei `.FIT` finché qualcuno non la rimette. Per questo `OPERAZIONI.md` §6.2 e §6.3 la dicono
+obbligatoria, con il perché.

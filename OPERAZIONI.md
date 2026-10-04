@@ -645,8 +645,11 @@ If step 4 fails, restore from step 1 on the old tag - which is why step 1 includ
 
 ### 6.2 Uploaded files: no volume
 
-`.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
-deleted as soon as the import job ends. No volume is needed, and none should be mounted just in case:
+`.FIT` files are written to `APP_STORAGE_PATH` only for the import, and deleted as soon as the import
+job ends. **The variable is required, and must say `/data/fit`**: the image creates that directory for the
+application's user but does not name it, and without the variable the code falls back to `./data/fit`, which in the
+container is `/app/data/fit`, owned by root - every `.FIT` upload is then a 500 (scan S-287, kept this way by
+decision, `docs/DECISIONI.md` 2026-10-04 (2)). A new environment needs it copied with the other variables. No volume is needed, and none should be mounted just in case:
 a volume would keep nothing, because nothing is left to keep.
 
 > **Today the `Hybrx` service has no volume mounted** (scan S-005, read from Railway on 2026-09-23), so
@@ -666,7 +669,7 @@ Typical Railway application variables:
 | `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
 | `DB_USER` | `${{Postgres.PGUSER}}` |
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
-| `APP_STORAGE_PATH` | `/data/fit` |
+| `APP_STORAGE_PATH` | `/data/fit` - **required**: without it every `.FIT` upload fails (§6.2, S-287) |
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | reachable support address |
