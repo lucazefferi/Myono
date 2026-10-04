@@ -26,8 +26,9 @@ import app.hybrx.service.WeekRearranger.Change;
  * scrive i cambiamenti - tutti o nessuno.
  *
  * <p>Il pianificatore non sa niente di database e di atleti; questa classe sa il resto. Legge
- * <b>una volta sola</b> otto settimane indietro e due avanti - per le abitudini ({@link WeekHabits})
- * e per la settimana da sistemare - perché due letture della stessa agenda nella stessa proposta
+ * <b>una volta sola</b> otto settimane indietro e fino alla settimana dopo quella da sistemare - per
+ * le abitudini ({@link WeekHabits}), per la settimana da sistemare e per i lenti a cui cedere le
+ * ripetute - perché due letture della stessa agenda nella stessa proposta
  * sono due risposte che un giorno non coincidono.
  *
  * <p><b>Tutti o nessuno.</b> Una proposta confermata un minuto dopo può trovare l'agenda cambiata:
@@ -38,8 +39,11 @@ import app.hybrx.service.WeekRearranger.Change;
 @Service
 public class WeekRearrangementService {
 
-    /** Quanti giorni avanti può finire una seduta: il resto di questa settimana e tutta la prossima. */
-    static final int MOST_DAYS_AHEAD = 13;
+    /**
+     * Il rifiuto di una domanda che tocca due settimane: ogni seduta resta nella sua, e una proposta
+     * ne riorganizza una sola.
+     */
+    static final String ONE_WEEK_AT_A_TIME = "one_week_at_a_time";
 
     private final PlannedSessionRepository sessions;
     private final UserService users;
@@ -61,13 +65,15 @@ public class WeekRearrangementService {
     /**
      * Cosa si propone, e con quali regole.
      *
-     * @param refusal la chiave del rifiuto quando la domanda non si può nemmeno porre, o null
+     * @param refusal  la chiave del rifiuto quando la domanda non si può nemmeno porre, o null
+     * @param nextWeek il lunedì della settimana dopo quando è quella che si riorganizza, o null per
+     *                 il resto di questa: il riassunto dice quale delle due
      */
     public record Proposal(WeekRearranger.Plan plan, WeekRearranger.Habits habits,
-            Boolean statedApart, String refusal) {
+            Boolean statedApart, String refusal, LocalDate nextWeek) {
 
         static Proposal refused(String key) {
-            return new Proposal(null, null, null, key);
+            return new Proposal(null, null, null, key, null);
         }
     }
 
@@ -99,19 +105,38 @@ public class WeekRearrangementService {
     /**
      * La settimana che costa meno, dati i giorni in cui l'atleta non può e la seduta che ha chiesto
      * di mettere in un giorno preciso.
+     *
+     * <p><b>Quale settimana.</b> Il resto di questa, o la prossima intera: la dicono i giorni nominati.
+     * Fino al 04/10 era solo questa, e la domenica sera vuol dire un giorno solo - Luca ha chiesto di
+     * scambiare le ripetute di lunedì con il lento di mercoledì e il coach ha risposto «la settimana
+     * del 5 ottobre è già chiusa» ({@link TrainingWeek#lastDayTheCoachChanges}). Giorni di tutte e due
+     * le settimane in una domanda si rifiutano ({@link #ONE_WEEK_AT_A_TIME}): ogni seduta resta nella
+     * sua settimana, così il conto di una settimana non passa nell'altra.
+     *
+     * <p>Per la settimana dopo le sedute di questa ci sono lo stesso, ferme: la domenica è il «ieri» del
+     * lunedì, e le ripetute di lunedì dopo il lungo di domenica sono due giorni duri di fila.
      */
     @Transactional(readOnly = true)
     public Proposal propose(UUID userId, Set<LocalDate> unavailable, UUID pinned, LocalDate pinnedDay) {
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
-        for (LocalDate day : unavailable) {
-            if (day.isBefore(today) || day.isAfter(week.sunday())) {
-                return Proposal.refused("day_not_in_current_week");
+        TrainingWeek thisWeek = TrainingWeek.containing(today);
+        LocalDate lastDay = TrainingWeek.lastDayTheCoachChanges(today);
+        Set<LocalDate> named = new java.util.HashSet<>(unavailable);
+        if (pinnedDay != null) {
+            named.add(pinnedDay);
+        }
+        for (LocalDate day : named) {
+            if (day.isBefore(today) || day.isAfter(lastDay)) {
+                return Proposal.refused("day_not_this_week_or_next");
             }
         }
-        if (pinnedDay != null && (pinnedDay.isBefore(today) || pinnedDay.isAfter(week.sunday()))) {
-            return Proposal.refused("day_not_in_current_week");
+        Set<TrainingWeek> weeks = named.stream().map(TrainingWeek::containing).collect(Collectors.toSet());
+        if (weeks.size() > 1) {
+            return Proposal.refused(ONE_WEEK_AT_A_TIME);
         }
+        TrainingWeek week = weeks.isEmpty() ? thisWeek : weeks.iterator().next();
+        boolean next = !week.equals(thisWeek);
+        LocalDate firstDay = next ? week.monday() : today;
 
         List<PlannedSession> rows = sessions.between(userId,
                 today.minusWeeks(WeekHabits.WEEKS_FOR_THE_SPLIT), week.sunday().plusDays(7));
@@ -122,30 +147,36 @@ public class WeekRearrangementService {
         WeekRearranger.Habits habits = WeekHabits.habits(stated.separateRunAndGym(),
                 stated.neverTrainDays(), learned, memory.habitKeys(userId));
 
-        List<PlannedSession> thisWeek = rows.stream()
-                .filter(s -> !s.getPlannedOn().isBefore(week.monday())
+        List<PlannedSession> theWeek = rows.stream()
+                .filter(s -> !s.getPlannedOn().isBefore(thisWeek.monday())
                         && !s.getPlannedOn().isAfter(week.sunday())
                         && s.getStatus() != PlannedStatus.SKIPPED)
                 .toList();
-        List<PlannedSession> nextWeek = rows.stream()
+        List<PlannedSession> weekAfter = rows.stream()
                 .filter(s -> s.getPlannedOn().isAfter(week.sunday())
                         && s.getStatus() == PlannedStatus.PLANNED)
                 .toList();
-        if (pinned != null && thisWeek.stream().noneMatch(s -> s.getId().equals(pinned)
-                && s.getStatus() == PlannedStatus.PLANNED && !s.getPlannedOn().isBefore(today))) {
-            return Proposal.refused("session_not_in_current_week");
+        if (pinned != null) {
+            PlannedSession row = theWeek.stream().filter(s -> s.getId().equals(pinned)).findFirst()
+                    .orElse(null);
+            if (row == null || row.getStatus() != PlannedStatus.PLANNED || row.getPlannedOn().isBefore(today)) {
+                return Proposal.refused("session_not_this_week_or_next");
+            }
+            if (!TrainingWeek.containing(row.getPlannedOn()).equals(week)) {
+                return Proposal.refused(ONE_WEEK_AT_A_TIME);
+            }
         }
 
         // Quali schede caricano le gambe: la palestra il giorno prima delle ripetute costa solo se sì.
         Map<UUID, Boolean> heavy = heavyLegs.ofPlans(userId, java.util.stream.Stream
-                .concat(thisWeek.stream(), nextWeek.stream())
+                .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
-        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(thisWeek, heavy),
-                asSessions(nextWeek, heavy), habits,
-                new WeekRearranger.Ask(today, week.sunday(), Set.copyOf(unavailable), pinned,
+        WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
+                asSessions(weekAfter, heavy), habits,
+                new WeekRearranger.Ask(firstDay, week.sunday(), Set.copyOf(unavailable), pinned,
                         pinnedDay));
-        return new Proposal(plan, habits, stated.separateRunAndGym(), null);
+        return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
     /**
@@ -236,9 +267,14 @@ public class WeekRearrangementService {
         }
         switch (step.op()) {
             case "MOVE", "CARRY" -> {
+                // Una seduta si muove fino alla domenica della settimana dopo; le ripetute portate al
+                // posto di un lento vanno alla settimana dopo quella che si riorganizza, cioè fino a
+                // una settimana oltre.
                 LocalDate to = parse(step.toDay());
-                if (to == null || to.isBefore(today) || to.isAfter(today.plusDays(MOST_DAYS_AHEAD))) {
-                    return "day_not_in_current_week";
+                LocalDate last = TrainingWeek.lastDayTheCoachChanges(today)
+                        .plusDays("CARRY".equals(step.op()) ? 7 : 0);
+                if (to == null || to.isBefore(today) || to.isAfter(last)) {
+                    return "day_not_this_week_or_next";
                 }
             }
             case "SHORTEN", "RESIZE" -> {

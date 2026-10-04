@@ -1332,13 +1332,22 @@ informativo senza vendor lock-in.
   vieta un CHECK.
 > **[v3.20] (2026-09-23)** **La settimana si riorganizza tutta insieme.** Quando un giorno salta, o
 > una seduta va spostata su un giorno che ne ha già una, il coach non sposta più una seduta alla
-> volta: chiama `proposeWeekRearrangement` e il resto della settimana lo calcola `WeekRearranger`,
+> volta: chiama `proposeWeekRearrangement` e il resto della settimana - o, dal v4.102, la
+> settimana dopo intera - lo calcola `WeekRearranger`,
 > in Java, con le regole dello sport e quelle dell'atleta. Una conferma sola per tutti i
 > cambiamenti, applicati tutti o nessuno, e si torna indietro con `proposeUndoRearrangement`. Le
 > regole dell'atleta stanno nella pagina della settimana («Come organizzi la settimana»: corsa e
 > palestra separate, giorni in cui non si allena mai) e, se non le ha scelte, le ricava lo storico
 > (`WeekHabits`). Ogni seduta porta il suo tipo (`planned_sessions.session_kind`, V106) quando la
 > scrive il programma; per le altre si ricava in lettura.
+> **[v4.102] (2026-10-04)** **Il coach cambia le sedute di questa settimana e della prossima**, non
+> più solo di questa: di domenica sera la finestra era un giorno, e il coach rifiutava di scambiare le
+> ripetute di lunedì con il lento di mercoledì dicendo «la settimana del 5 ottobre è già chiusa». La
+> finestra va da oggi alla domenica della settimana dopo, per spostare, annullare o aggiungere una
+> seduta e per la riorganizzazione. Una seduta si sposta dentro la sua settimana da lunedì a
+> domenica; la riorganizzazione lavora su una settimana per volta, il resto di questa o la prossima
+> intera, e per la prossima tiene ferma la domenica come vicina del lunedì. Il riassunto dice quale
+> settimana riorganizza. `docs/DECISIONI.md` 2026-10-04 (17).
 > **[v3.22] (2026-09-23)** **La palestra il giorno prima delle ripetute costa solo se carica le
 > gambe.** Ogni esercizio di una scheda sa cosa carica (`training_plan_exercises.muscle_load`, V107),
 > letto una volta dal nome - una tabella in Java per i nomi comuni, il modello per gli altri - e

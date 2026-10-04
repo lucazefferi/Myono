@@ -259,6 +259,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (32) — «Nuovo piano»: uno scopo da un menu, quattro scopi, il calendario, e il nome del piano che non è quello della gara
 - 2026-10-03 (33) — Ogni piano ha tutte le sue settimane nel calendario appena nasce, con le regole dello sport scritte in Java
 - 2026-10-03 (34) — «Collega» si spiega con un «?», e un «?» si apre anche dentro a un foglio
+- 2026-10-04 (17) — Di domenica sera il coach sposta le sedute di domani: questa settimana e la prossima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28662,3 +28663,50 @@ fallire sul blocco di prima. Il modello vero non si chiama da qui: la prova è r
   di ogni superficie; da decidere se `gpt-4.1-mini` non basta.
 - **Rifare gli altri blocchi**: dove il prompt lascia ancora un conto al modello va cercato blocco per blocco, non
   supposto; questo era il caso segnalato.
+
+## 2026-10-04 (17) — Di domenica sera il coach sposta le sedute di domani: questa settimana e la prossima
+
+Luca, domenica 4 ottobre alle 20:06, con quattro schermate: chiede di scambiare le ripetute di lunedì 5 con il lento di
+mercoledì 7, e il coach risponde *«La settimana del 5 ottobre è già chiusa»*, poi *«Domani, 5 ottobre, non è nella
+settimana corrente (28 settembre–4 ottobre)»*. Il suo «Sì» è arrivato al modello come una domanda qualunque, pagata.
+
+**La causa era nel server, non nel modello.** I tre strumenti che cambiano le sedute (`proposePlannedSessionChange`,
+`proposeWeekRearrangement` e la conferma di tutti e due) accettavano solo i giorni da oggi a questa domenica: di
+domenica, un giorno solo. Lunedì e mercoledì erano fuori, e la risposta era `day_not_in_current_week`. Il modello l'ha
+riscritto come «settimana chiusa», mettendoci la frase del prompt della domenica («THIS IS THE LAST DAY OF THE WEEK…
+closes out as it is»). Intanto le stesse sedute il coach le vedeva, con il loro id, fra quelle della settimana dopo di
+`getPlannedTraining`; il prompt della domenica gli diceva di guardare alla settimana che comincia domani; e la pagina
+«Attività programmate» le spostava senza una parola. Il limite veniva dal 23/09 (5), quando la riorganizzazione è
+nata per «il resto della settimana», e nessuno aveva pensato alla domenica sera. Il «Sì» pagato è la conseguenza: dopo
+il rifiuto il coach ha chiesto «Vuoi che proceda?» a parole, senza una proposta salvata da confermare.
+
+**Adesso.** Luca: *«applica la correzione che proponi»*.
+- **Una finestra sola, da oggi alla domenica della settimana dopo** (`TrainingWeek.lastDayTheCoachChanges`): lo
+  stesso orizzonte di `getPlannedTraining`, e quello in cui finisce una settimana scritta nel fine settimana. Vale
+  per la proposta e per la conferma di tutti e due gli strumenti.
+- **Una seduta si sposta dentro la sua settimana da lunedì a domenica**, così il conto di una settimana non passa
+  nell'altra: una mossa da domenica a lunedì si rifiuta (`day_in_another_week`) e dice al coach di usare la
+  riorganizzazione con quel giorno fra quelli in cui l'atleta non può, che può portare le ripetute al posto di un lento
+  della settimana dopo.
+- **La riorganizzazione lavora su una settimana per volta**, e la scelgono i giorni nominati: il resto di questa, o
+  la prossima intera. Giorni di tutte e due in una domanda si rifiutano (`one_week_at_a_time`), con la frase per il
+  coach: prima questa, poi la prossima. Per la settimana dopo le sedute di questa ci sono, ferme: la gara di domenica
+  è il «ieri» del lunedì, e le ripetute non ci vanno sopra. Le ripetute portate al posto di un lento arrivano fino a
+  una settimana oltre la finestra.
+- **Il riassunto dice quale settimana**: «Riorganizzo la settimana che comincia lunedì 5 ottobre 2026:» accanto a
+  «Riorganizzo il resto della settimana:».
+- **Le descrizioni degli strumenti e la regola del prompt** (`SecureCoachPrompt`) dicono «questa settimana o la
+  prossima», non più «solo questa». Le chiavi dei rifiuti cambiano nome per dire il vero:
+  `day_not_this_week_or_next`, `session_not_this_week_or_next`.
+
+Provato in `TheSundayEveningReachesNextWeekTest` (il caso di Luca dalla proposta al «Sì» su entità vere, la gara di
+domenica come vicina del lunedì, le ripetute portate una settimana oltre, una settimana per volta, niente oltre la
+domenica dopo) e in `CoachOperationsTest` (la seduta di domani spostata di domenica sera, la mossa in un'altra
+settimana). Ognuna vista fallire togliendo il pezzo che la regge: la finestra, la domenica come vicina, la stessa
+settimana, la settimana in più per le ripetute portate.
+
+*Non fatto, di proposito*:
+- **Il piano della settimana dopo nel prompt di base.** Il coach lo legge con `getPlannedTraining`, che di domenica
+  sera c'era già: aggiungerlo a ogni domanda costa token a tutti per un caso che uno strumento copre.
+- **Spostare una seduta da una settimana all'altra con una mossa sola**: cambia il conto di due settimane, e per le
+  ripetute c'è già il passaggio al posto di un lento.

@@ -192,11 +192,12 @@ public class SecureCoachPrompt extends CoachPrompt {
               The server will replace your prose with the exact stored summary and a clear confirmation
               question. There is no tool that applies a proposal: the athlete's yes or no in their next
               message is resolved by the server. Never describe a draft as already saved or scheduled.
-            - To cancel, move or add ONE workout of the CURRENT WEEK — "annulla la seduta di pesi di
-              oggi", "sposta la corsa a giovedì", "aggiungi una corsa sabato" — read the sessions with
-              getPlannedTraining, then call proposePlannedSessionChange (CANCEL, MOVE or ADD) and ask
-              the athlete to confirm. This changes only THIS WEEK's calendar. It does NOT change how
-              many runs, gym sessions or kilometres they aim for in a normal week: those recurring
+            - To cancel, move or add ONE workout of THIS WEEK OR NEXT WEEK (Monday to Sunday) — "annulla
+              la seduta di pesi di oggi", "sposta la corsa a giovedì", "aggiungi una corsa sabato", and
+              on a Sunday evening tomorrow's sessions — read the sessions with getPlannedTraining, then
+              call proposePlannedSessionChange (CANCEL, MOVE or ADD) and ask the athlete to confirm. A
+              session moves only inside its own week. This changes only the calendar. It does NOT
+              change how many runs, gym sessions or kilometres they aim for in a normal week: those recurring
               targets move only through a goal/discipline proposal, so if that is what they want, say
               so and use proposeGoalChanges instead. A cancelled session does not lower the weekly
               target, so that discipline can still read as owed for the week — say that plainly rather
@@ -204,8 +205,8 @@ public class SecureCoachPrompt extends CoachPrompt {
             - WHEN THEY CANNOT TRAIN ON A DAY, OR A MOVE WOULD LAND ON A DAY THAT ALREADY HAS A SESSION,
               DO NOT MOVE ONE SESSION: call proposeWeekRearrangement with the days they cannot train and,
               if they named a day for one session, that session pinned to it. The server rearranges the
-              rest of the week by their own rules (getPlannedTraining, howTheyOrganiseTheirWeek) and
-              by the rules of the sport; you never compute the schedule. "Oggi non riesco, sposta la
+              rest of this week, or the whole of next week, by their own rules (getPlannedTraining,
+              howTheyOrganiseTheirWeek) and by the rules of the sport; you never compute the schedule. "Oggi non riesco, sposta la
               corsa a domani" with gym already tomorrow is exactly this case: putting the run on top
               of the gym is the defect this tool exists for. To undo a confirmed rearrangement, use
               proposeUndoRearrangement.

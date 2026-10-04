@@ -257,18 +257,22 @@ public final class WeekRearranger {
     /**
      * Cosa è successo, detto dall'atleta e tradotto dal coach.
      *
+     * @param firstDay    il primo giorno che si può cambiare: oggi, o il lunedì quando si riorganizza
+     *                    la settimana dopo (dal 04/10). Le sedute prima restano ferme, e il giorno
+     *                    prima conta come vicino
+     * @param lastDay     la domenica della settimana che si riorganizza
      * @param unavailable i giorni in cui non può («oggi non riesco»)
      * @param pinned      la seduta che ha chiesto di mettere in un giorno preciso, o null
      * @param pinnedDay   quel giorno
      */
-    public record Ask(LocalDate today, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
+    public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, UUID pinned,
             LocalDate pinnedDay) {
     }
 
     // ---------- cosa esce ----------
 
     public enum Op {
-        /** Un altro giorno di questa settimana. */
+        /** Un altro giorno della stessa settimana. */
         MOVE,
         /** Più corta: un lento finito il giorno prima di ripetute o lungo. */
         SHORTEN,
@@ -313,16 +317,17 @@ public final class WeekRearranger {
     /**
      * La settimana che costa meno.
      *
-     * @param week      le sedute di questa settimana, fatte e da fare, senza quelle saltate
+     * @param week      le sedute della settimana, fatte e da fare, senza quelle saltate; quelle prima
+     *                  di {@link Ask#firstDay} restano ferme
      * @param nextWeek  le sedute aperte della settimana dopo: solo i lenti possono cedere il posto
      */
     public static Plan rearrange(List<Session> week, List<Session> nextWeek, Habits habits, Ask ask) {
         List<LocalDate> days = new ArrayList<>();
-        for (LocalDate day = ask.today(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
+        for (LocalDate day = ask.firstDay(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
             days.add(day);
         }
         List<Session> movable = week.stream()
-                .filter(s -> s.open() && !s.day().isBefore(ask.today()))
+                .filter(s -> s.open() && !s.day().isBefore(ask.firstDay()))
                 .sorted(Comparator.comparing(Session::weight).thenComparing(Session::day))
                 .toList();
         List<Session> fixed = week.stream().filter(s -> !movable.contains(s)).toList();
@@ -490,10 +495,10 @@ public final class WeekRearranger {
         /** Le regole dello sport, sulla settimana intera: si possono vedere solo a disposizione finita. */
         private double layoutCost(Choice[] chosen) {
             double cost = 0.0;
-            LocalDate from = ask.today().minusDays(1);
+            LocalDate from = ask.firstDay().minusDays(1);
             for (LocalDate day = from; !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
                 List<Session> today = at(day, chosen);
-                cost += dayCost(today, day.isBefore(ask.today()));
+                cost += dayCost(today, day.isBefore(ask.firstDay()));
                 List<Session> next = at(day.plusDays(1), chosen);
                 if (!day.plusDays(1).isAfter(ask.lastDay())) {
                     if (today.stream().anyMatch(Session::isHard)
@@ -514,7 +519,7 @@ public final class WeekRearranger {
             return cost;
         }
 
-        /** Quello che costa un giorno da solo. Ieri conta solo come vicino di oggi. */
+        /** Quello che costa un giorno da solo. Il giorno prima del primo conta solo come suo vicino. */
         private double dayCost(List<Session> there, boolean yesterday) {
             if (yesterday || there.size() < 2) {
                 return 0.0;
@@ -596,7 +601,7 @@ public final class WeekRearranger {
         /** Le regole che restano rotte anche nella settimana migliore: si dicono, non si nascondono. */
         private Set<Compromise> compromises() {
             Set<Compromise> broken = EnumSet.noneOf(Compromise.class);
-            for (LocalDate day = ask.today(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
+            for (LocalDate day = ask.firstDay(); !day.isAfter(ask.lastDay()); day = day.plusDays(1)) {
                 List<Session> there = at(day, best);
                 if (there.stream().filter(Session::isHard).count() > 1
                         || (there.stream().anyMatch(Session::isHard)

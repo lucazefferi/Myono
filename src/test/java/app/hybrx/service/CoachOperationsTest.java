@@ -294,10 +294,11 @@ class CoachOperationsTest {
                 .contains("\"weeklySessions\":4");
     }
 
-    // ---- Modifiche alla singola seduta della settimana corrente ----
+    // ---- Modifiche alla singola seduta, di questa settimana o della prossima ----
 
     private static final java.time.LocalDate MON = java.time.LocalDate.of(2026, 8, 24);
     private static final java.time.LocalDate SUN = java.time.LocalDate.of(2026, 8, 30);
+    private static final java.time.LocalDate NEXT_SUN = SUN.plusDays(7);
     private static final java.time.LocalDate TODAY = java.time.LocalDate.of(2026, 8, 26);
 
     private PlannedSessionView weekSession(java.util.UUID id, SportType sport, java.time.LocalDate day) {
@@ -310,7 +311,7 @@ class CoachOperationsTest {
     @DisplayName("cancelling this week's session writes nothing until a later confirmation, then skips it")
     void cancelSessionIsTwoTurnAndReversible() {
         java.util.UUID gym = java.util.UUID.randomUUID();
-        when(planned.plannedBetween(athlete, MON, SUN))
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN))
                 .thenReturn(List.of(weekSession(gym, SportType.STRENGTH, TODAY)));
 
         Map<String, Object> proposed = operations.proposePlannedSessionChange(
@@ -329,9 +330,9 @@ class CoachOperationsTest {
     }
 
     @Test
-    @DisplayName("a session that is not in the current week cannot be proposed for change")
+    @DisplayName("a session that is not in this week or the next cannot be proposed for change")
     void refusesSessionOutsideCurrentWeek() {
-        when(planned.plannedBetween(athlete, MON, SUN))
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN))
                 .thenReturn(List.of(weekSession(java.util.UUID.randomUUID(), SportType.RUNNING, TODAY)));
 
         Map<String, Object> proposed = operations.proposePlannedSessionChange(
@@ -339,23 +340,31 @@ class CoachOperationsTest {
                 context("annulla quella seduta"));
 
         assertThat(proposed).containsEntry("status", "rejected")
-                .containsEntry("reason", "session_not_in_current_week");
+                .containsEntry("reason", "session_not_this_week_or_next");
         assertThat(conversation.getPendingActionType()).isNull();
     }
 
     @Test
-    @DisplayName("a move is confined to the current week and applied only after confirmation")
+    @DisplayName("a move stays inside the session's own week and is applied only after confirmation")
     void moveStaysInsideTheWeekAndConfirms() {
         java.util.UUID run = java.util.UUID.randomUUID();
-        when(planned.plannedBetween(athlete, MON, SUN))
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN))
                 .thenReturn(List.of(weekSession(run, SportType.RUNNING, TODAY)));
         when(planned.moveTo(eq(athlete), eq(run), any())).thenReturn(null);
 
-        // Oltre domenica: rifiutato subito, nessuna azione in sospeso.
-        Map<String, Object> tooFar = operations.proposePlannedSessionChange(
+        // In un'altra settimana: rifiutato subito, e il coach sa cosa fare invece.
+        Map<String, Object> otherWeek = operations.proposePlannedSessionChange(
                 "MOVE", run.toString(), SUN.plusDays(1).toString(), null, null,
                 context("spostala a lunedì prossimo"));
-        assertThat(tooFar).containsEntry("status", "rejected").containsEntry("reason", "day_not_in_current_week");
+        assertThat(otherWeek).containsEntry("status", "rejected").containsEntry("reason", "day_in_another_week");
+        assertThat(otherWeek.get("instead").toString()).contains("proposeWeekRearrangement");
+
+        // Oltre la domenica della settimana dopo: fuori dalla finestra.
+        Map<String, Object> tooFar = operations.proposePlannedSessionChange(
+                "MOVE", run.toString(), NEXT_SUN.plusDays(1).toString(), null, null,
+                context("spostala fra due settimane"));
+        assertThat(tooFar).containsEntry("status", "rejected").containsEntry("reason", "day_not_this_week_or_next");
+        assertThat(conversation.getPendingActionType()).isNull();
 
         // Dentro la settimana: proposta, poi conferma applica.
         Map<String, Object> proposed = operations.proposePlannedSessionChange(
@@ -365,6 +374,30 @@ class CoachOperationsTest {
 
         operations.confirmPendingChange(context("Sì"));
         verify(planned).moveTo(athlete, run, TODAY.plusDays(1));
+    }
+
+    /**
+     * <b>Di domenica sera la seduta di domani si sposta.</b> Riportato il 04/10 alle 20:06 da Luca, con
+     * quattro schermate: le ripetute di lunedì da scambiare con il lento di mercoledì, e il coach che
+     * risponde «la settimana del 5 ottobre è già chiusa». La finestra era da oggi a questa domenica, cioè
+     * oggi; adesso arriva alla domenica della settimana dopo.
+     */
+    @Test
+    @DisplayName("di domenica sera, la seduta di domani si propone e si sposta dopo il sì")
+    void onSundayEveningTomorrowsSessionMoves() {
+        when(clock.today(any(java.util.UUID.class))).thenReturn(SUN);
+        java.util.UUID intervals = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN))
+                .thenReturn(List.of(weekSession(intervals, SportType.RUNNING, SUN.plusDays(1))));
+        when(planned.moveTo(eq(athlete), eq(intervals), any())).thenReturn(null);
+
+        Map<String, Object> proposed = operations.proposePlannedSessionChange(
+                "MOVE", intervals.toString(), SUN.plusDays(2).toString(), null, null,
+                context("sposta le ripetute di domani a martedì"));
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+
+        operations.confirmPendingChange(context("Sì"));
+        verify(planned).moveTo(athlete, intervals, SUN.plusDays(2));
     }
 
     /**
@@ -378,7 +411,7 @@ class CoachOperationsTest {
     @DisplayName("spostare una seduta su un giorno che ne ha già una rimanda alla settimana intera")
     void aMoveOntoATakenDayIsSentToTheRearrangement() {
         java.util.UUID run = java.util.UUID.randomUUID();
-        when(planned.plannedBetween(athlete, MON, SUN)).thenReturn(List.of(
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
                 weekSession(run, SportType.RUNNING, TODAY),
                 weekSession(java.util.UUID.randomUUID(), SportType.STRENGTH, TODAY.plusDays(1))));
 

@@ -546,6 +546,14 @@ Una seduta singola che il coach propone di aggiungere può essere di ogni discip
 corsa, trail running, camminata, palestra, trekking, nuoto, Hyrox, OCR e CrossFit (prima solo corsa, camminata e palestra), sempre
 dentro alle discipline che l'atleta ha dichiarato (`docs/DECISIONI.md`, 2026-10-03 (21)).
 
+**Quali giorni (04/10).** Spostare, annullare o aggiungere una seduta, e riorganizzare la settimana, valgono da oggi
+alla domenica della settimana dopo (`TrainingWeek.lastDayTheCoachChanges`), alla proposta e alla conferma. Fino al
+04/10 valevano solo fino a questa domenica: di domenica sera il coach rifiutava di toccare le sedute di domani, e
+diceva che la settimana era «già chiusa». Una seduta si sposta dentro la sua settimana da lunedì a domenica, e la
+riorganizzazione lavora su una settimana per volta, il resto di questa o la prossima intera; i rifiuti
+(`day_not_this_week_or_next`, `day_in_another_week`, `one_week_at_a_time`) dicono al modello cosa fare invece. I limiti
+li tiene il server, non il prompt (`docs/DECISIONI.md`, 2026-10-04 (17)).
+
 Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
 server mostra il riassunto esatto e chiede conferma, e solo al turno dopo, con un sì, si scrive. Il
 sì lo legge il server, prima del modello: il modello non ha nessuno strumento per applicare una

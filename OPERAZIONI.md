@@ -1001,6 +1001,12 @@ is smaller and there are at most 16 a day.
 > $1.60 output; third-party price lists, to check on OpenAI's page before relying on them): a chat question is about
 > **$0.004-0.006** (the rules, the same for everybody, are mostly cached), where on `gpt-4o-mini` it was about
 > $0.002. The table below is the `gpt-4o-mini` arithmetic: on `gpt-4.1-mini` multiply the spend by about 2.5-3.
+>
+> **And that is a question answered without tools.** Every tool the coach calls sends the whole prompt again, about
+> 20,000 tokens a round once the tools' own descriptions are counted. The token figure under each chat reply
+> (`APP_AI_SHOW_TOKENS`) showed 43,000-65,000 on Luca's Sunday-evening questions on 2026-10-04, two or three rounds
+> each: about **$0.01-0.025** a question, the low end when OpenAI serves the repeated prompt from its cache. Count a
+> chat question at $0.005 without tools and up to $0.025 with them.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|

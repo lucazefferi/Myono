@@ -46,6 +46,20 @@ record TrainingWeek(LocalDate monday, LocalDate sunday) {
         return new TrainingWeek(monday.plusDays(7), sunday.plusDays(7));
     }
 
+    /**
+     * The last day on which the coach may change a planned session: the Sunday of next week.
+     *
+     * <p>Until 04/10 it was this Sunday, which on a Sunday evening is today. Luca, at 20:06 on a
+     * Sunday, asked to swap tomorrow's intervals with Wednesday's easy run and was told «la settimana
+     * del 5 ottobre è già chiusa». The agenda page would have moved the session without a word, and
+     * the coach could see it, with its id, among next week's sessions in {@code getPlannedTraining}.
+     * This week and next is that same horizon. It is also where a week written at the weekend lands
+     * ({@link #planningWindow}).
+     */
+    static LocalDate lastDayTheCoachChanges(LocalDate today) {
+        return containing(today).next().sunday();
+    }
+
     /** Which day of the week today is, 1 for Monday through 7 for Sunday. */
     static int dayNumber(LocalDate today) {
         return today.getDayOfWeek().getValue();

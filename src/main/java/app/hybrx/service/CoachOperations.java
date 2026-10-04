@@ -216,8 +216,8 @@ public class CoachOperations {
                     + " (suggestSections SCHEDULED) - and do not plan anything new on them.");
         }
         habits.put("toRearrange", "to move a session onto a day that already has one, or when they"
-                + " cannot train on a day, use proposeWeekRearrangement: it rearranges the whole"
-                + " rest of the week by these rules");
+                + " cannot train on a day, use proposeWeekRearrangement: it rearranges the rest of"
+                + " this week, or the whole of next week, by these rules");
         return habits;
     }
 
@@ -332,7 +332,7 @@ public class CoachOperations {
     }
 
     /**
-     * Proposes ONE concrete change to a single planned session of THE CURRENT WEEK, for later
+     * Proposes ONE concrete change to a single planned session of this week or next, for later
      * confirmation. Writes nothing itself.
      *
      * <p>This is the gap the athlete hit: the coach said "ho annullato la sessione di pesi" and
@@ -342,14 +342,17 @@ public class CoachOperations {
      * after the athlete's own affirmative message — never on the model's say-so alone.
      *
      * <p>Three fences, none of which depends on the model behaving: the operation is validated
-     * against THIS athlete's current-week sessions here and again at apply time; the only "cancel"
-     * is the reversible skip, never a delete; and the recurring weekly targets in
+     * against THIS athlete's sessions of this week and next here and again at apply time; the only
+     * "cancel" is the reversible skip, never a delete; and the recurring weekly targets in
      * {@code user_disciplines} are not reachable from here at all. Asked for exactly that way:
-     * "solo la settimana corrente non gli obiettivi settimanali ricorrenti".
+     * "solo la settimana corrente non gli obiettivi settimanali ricorrenti" - the calendar, not the
+     * targets. It said "current week" until 04/10, and on a Sunday evening that left nothing to
+     * change ({@link TrainingWeek#lastDayTheCoachChanges}). A MOVE stays inside the session's own
+     * Monday-to-Sunday week, so a week's count does not shift into the other one.
      *
-     * @param action CANCEL (skip a session), MOVE (to another day of this week) or ADD (a new one)
+     * @param action CANCEL (skip a session), MOVE (to another day of its week) or ADD (a new one)
      * @param sessionId the id from getPlannedTraining, for CANCEL and MOVE
-     * @param isoDate YYYY-MM-DD within the current week, for MOVE and ADD
+     * @param isoDate YYYY-MM-DD from today to the Sunday of next week, for MOVE and ADD
      * @param sport one of SportType.plannable() (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT), for ADD
      * @param km distance for ADD of a distance sport, or null
      */
@@ -361,15 +364,16 @@ public class CoachOperations {
 
         String op = action == null ? "" : action.strip().toUpperCase(Locale.ROOT);
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
-        List<PlannedSessionView> thisWeek = planned.plannedBetween(userId, week.monday(), week.sunday());
+        LocalDate lastDay = TrainingWeek.lastDayTheCoachChanges(today);
+        List<PlannedSessionView> changeable = planned.plannedBetween(userId,
+                TrainingWeek.containing(today).monday(), lastDay);
 
         switch (op) {
             case "CANCEL" -> {
                 UUID id = parseId(sessionId);
-                PlannedSessionView target = id == null ? null : find(thisWeek, id);
+                PlannedSessionView target = id == null ? null : find(changeable, id);
                 if (target == null) {
-                    return Map.of("status", "rejected", "reason", "session_not_in_current_week");
+                    return Map.of("status", "rejected", "reason", "session_not_this_week_or_next");
                 }
                 var payload = new WeekSessionEditPayload("CANCEL", id, null, null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
@@ -378,17 +382,24 @@ public class CoachOperations {
             case "MOVE" -> {
                 UUID id = parseId(sessionId);
                 LocalDate day = parseDate(isoDate);
-                PlannedSessionView target = id == null ? null : find(thisWeek, id);
+                PlannedSessionView target = id == null ? null : find(changeable, id);
                 if (target == null) {
-                    return Map.of("status", "rejected", "reason", "session_not_in_current_week");
+                    return Map.of("status", "rejected", "reason", "session_not_this_week_or_next");
                 }
-                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
-                    return Map.of("status", "rejected", "reason", "day_not_in_current_week");
+                if (day == null || day.isBefore(today) || day.isAfter(lastDay)) {
+                    return Map.of("status", "rejected", "reason", "day_not_this_week_or_next");
+                }
+                if (!sameWeek(target.plannedOn(), day)) {
+                    return Map.of("status", "rejected",
+                            "reason", "day_in_another_week",
+                            "instead", "a session moves only inside its own Monday-to-Sunday week. If they"
+                                    + " cannot train on its day, call proposeWeekRearrangement with that"
+                                    + " day among the days they cannot train");
                 }
                 // Il giorno ha gia' una seduta: una mossa sola la metterebbe sopra, ed e' il difetto
                 // riportato - le ripetute sopra la palestra del giovedi'. Si rimanda allo strumento
                 // che riorganizza la settimana intera, con questa seduta fissata su quel giorno.
-                boolean taken = thisWeek.stream().anyMatch(other -> !other.id().equals(id)
+                boolean taken = changeable.stream().anyMatch(other -> !other.id().equals(id)
                         && other.isOpen() && other.plannedOn().equals(day));
                 if (taken) {
                     return Map.of("status", "rejected",
@@ -406,8 +417,8 @@ public class CoachOperations {
                 if (type == null) {
                     return Map.of("status", "rejected", "reason", "sport_not_plannable");
                 }
-                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
-                    return Map.of("status", "rejected", "reason", "day_not_in_current_week");
+                if (day == null || day.isBefore(today) || day.isAfter(lastDay)) {
+                    return Map.of("status", "rejected", "reason", "day_not_this_week_or_next");
                 }
                 BigDecimal distance = distanceFor(type, km);
                 var payload = new WeekSessionEditPayload("ADD", null, day.toString(), type, distance);
@@ -674,37 +685,43 @@ public class CoachOperations {
     }
 
     /**
-     * Applies the one pending single-session edit, re-checking the current week at the last moment.
+     * Applies the one pending single-session edit, re-checking the window at the last moment.
      *
      * <p>The week can have rolled over between the proposal and the confirmation, and a session can
      * have been touched elsewhere. So CANCEL and MOVE are re-validated against the athlete's live
-     * current-week sessions here, not trusted from the stored payload. CANCEL is the reversible
-     * skip; MOVE reports the service's own refusal key if the day no longer fits; ADD writes a fresh
-     * session through {@code adopt}, the same path the "accept a proposed week" flow uses.
+     * sessions of this week and next here, not trusted from the stored payload. CANCEL is the
+     * reversible skip; MOVE reports the service's own refusal key if the day no longer fits; ADD
+     * writes a fresh session through {@code adopt}, the same path the "accept a proposed week" flow
+     * uses.
      */
     private Map<String, Object> applyWeekSessionEdit(UUID userId, String document)
             throws JsonProcessingException {
         WeekSessionEditPayload payload = json.readValue(document, WeekSessionEditPayload.class);
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
-        List<PlannedSessionView> thisWeek =
-                planned.plannedBetween(userId, week.monday(), week.sunday());
+        LocalDate lastDay = TrainingWeek.lastDayTheCoachChanges(today);
+        List<PlannedSessionView> changeable = planned.plannedBetween(userId,
+                TrainingWeek.containing(today).monday(), lastDay);
 
         switch (payload.op() == null ? "" : payload.op()) {
             case "CANCEL" -> {
-                if (payload.sessionId() == null || find(thisWeek, payload.sessionId()) == null) {
+                if (payload.sessionId() == null || find(changeable, payload.sessionId()) == null) {
                     return Map.of("status", "not_applied", "reason", "session_no_longer_available");
                 }
                 planned.skip(userId, payload.sessionId());
                 return Map.of("status", "applied", "action", "session_cancelled");
             }
             case "MOVE" -> {
-                if (payload.sessionId() == null || find(thisWeek, payload.sessionId()) == null) {
+                PlannedSessionView target = payload.sessionId() == null ? null
+                        : find(changeable, payload.sessionId());
+                if (target == null) {
                     return Map.of("status", "not_applied", "reason", "session_no_longer_available");
                 }
                 LocalDate day = payload.day();
-                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
-                    return Map.of("status", "not_applied", "reason", "day_not_in_current_week");
+                if (day == null || day.isBefore(today) || day.isAfter(lastDay)) {
+                    return Map.of("status", "not_applied", "reason", "day_not_this_week_or_next");
+                }
+                if (!sameWeek(target.plannedOn(), day)) {
+                    return Map.of("status", "not_applied", "reason", "day_in_another_week");
                 }
                 String error = planned.moveTo(userId, payload.sessionId(), day);
                 return error == null
@@ -714,8 +731,8 @@ public class CoachOperations {
             case "ADD" -> {
                 LocalDate day = payload.day();
                 if (payload.sport() == null || day == null
-                        || day.isBefore(today) || day.isAfter(week.sunday())) {
-                    return Map.of("status", "not_applied", "reason", "day_not_in_current_week");
+                        || day.isBefore(today) || day.isAfter(lastDay)) {
+                    return Map.of("status", "not_applied", "reason", "day_not_this_week_or_next");
                 }
                 planned.adopt(userId, payload.sport(), day, null, payload.km(), null, null);
                 return Map.of("status", "applied", "action", "session_added");
@@ -729,7 +746,8 @@ public class CoachOperations {
     // ---------- la settimana riorganizzata tutta insieme ----------
 
     /**
-     * Propone quello che resta della settimana riorganizzato, per una conferma sola.
+     * Propone quello che resta della settimana riorganizzato - o la settimana dopo, intera - per una
+     * conferma sola.
      *
      * <p>Chiesto così: <i>«dovrebbe sapere che io corro e faccio palestra in giorni diversi e
      * riadattare tutta la settimana, non semplicemente spostare corsa allo stesso giorno di
@@ -737,7 +755,7 @@ public class CoachOperations {
      * seduta che vuole in un giorno preciso - e il calendario lo calcola {@link WeekRearranger}.
      * Niente viene scritto qui: come ogni proposta del coach, si scrive solo alla conferma.
      *
-     * @param unavailableDates i giorni di questa settimana in cui non può, YYYY-MM-DD
+     * @param unavailableDates i giorni in cui non può, YYYY-MM-DD, di questa settimana o della prossima
      * @param pinnedSessionId  la seduta che ha chiesto di mettere in un giorno preciso, o null
      * @param pinnedDate       quel giorno, YYYY-MM-DD
      */
@@ -767,7 +785,11 @@ public class CoachOperations {
         WeekRearrangementService.Proposal proposal =
                 rearrangements.propose(userId, unavailable, pinned, pinnedDay);
         if (proposal.refusal() != null) {
-            return Map.of("status", "rejected", "reason", proposal.refusal());
+            return WeekRearrangementService.ONE_WEEK_AT_A_TIME.equals(proposal.refusal())
+                    ? Map.of("status", "rejected", "reason", proposal.refusal(),
+                            "instead", "every session stays in its own Monday-to-Sunday week: propose"
+                                    + " this week first, then next week once they have answered")
+                    : Map.of("status", "rejected", "reason", proposal.refusal());
         }
         Locale locale = localeFor(userId);
         if (!proposal.plan().found()) {
@@ -851,7 +873,10 @@ public class CoachOperations {
      * quello che resta storto anche così.
      */
     private String rearrangementSummary(WeekRearrangementService.Proposal proposal, Locale locale) {
-        StringBuilder text = new StringBuilder(message(locale, "chat.action.summary.rearrangeHead"));
+        StringBuilder text = new StringBuilder(proposal.nextWeek() == null
+                ? message(locale, "chat.action.summary.rearrangeHead")
+                : message(locale, "chat.action.summary.rearrangeHeadNextWeek",
+                        fullDay(proposal.nextWeek(), locale)));
         for (WeekRearranger.Change change : proposal.plan().changes()) {
             String what = changeLabel(change.session(), locale);
             String day = dayLabel(change.session().day(), locale);
@@ -1306,6 +1331,11 @@ public class CoachOperations {
     /** The one session with this id in a list, or null. */
     private static PlannedSessionView find(List<PlannedSessionView> sessions, UUID id) {
         return sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /** Whether two days fall in the same Monday-to-Sunday week. */
+    private static boolean sameWeek(LocalDate one, LocalDate other) {
+        return TrainingWeek.containing(one).equals(TrainingWeek.containing(other));
     }
 
     /** One of the plannable disciplines named by the model, or null when it named something else. */

@@ -274,13 +274,14 @@ public class AiCoachToolCatalog {
         return operations.proposeGymPlans(days, context);
     }
 
-    @Tool(description = "Propose ONE concrete change to a single planned session of THE CURRENT "
-            + "WEEK, for the athlete to confirm - never applied by this call. Use it for 'annulla "
-            + "la seduta di pesi di oggi', 'sposta la corsa a giovedì', 'aggiungi una corsa "
-            + "sabato'. Call getPlannedTraining first to read the sessions and their ids. action is "
-            + "CANCEL (skip a session, reversible), MOVE (to another day of THIS week) or ADD (a new "
-            + "session). sessionId is required for CANCEL and MOVE; isoDate (YYYY-MM-DD, within this "
-            + "week) for MOVE and ADD; sport (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT) for ADD; km only for a "
+    @Tool(description = "Propose ONE concrete change to a single planned session of THIS WEEK OR "
+            + "NEXT WEEK (Monday to Sunday), for the athlete to confirm - never applied by this call. "
+            + "Use it for 'annulla la seduta di pesi di oggi', 'sposta la corsa a giovedì', "
+            + "'aggiungi una corsa sabato', and on a Sunday evening for tomorrow's sessions too. Call "
+            + "getPlannedTraining first to read the sessions and their ids. action is CANCEL (skip a "
+            + "session, reversible), MOVE (to another day of THE SAME Monday-to-Sunday week as the "
+            + "session) or ADD (a new session). sessionId is required for CANCEL and MOVE; isoDate "
+            + "(YYYY-MM-DD, from today to the Sunday of next week) for MOVE and ADD; sport (RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT) for ADD; km only for a "
             + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
             + "for those use proposeGoalChanges. After proposing, show the returned summary and ask "
             + "the athlete to confirm; the change happens only when they confirm in their next "
@@ -289,7 +290,7 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "CANCEL, MOVE or ADD") String action,
             @ToolParam(description = "Session id from getPlannedTraining, for CANCEL and MOVE", required = false)
             String sessionId,
-            @ToolParam(description = "Target day YYYY-MM-DD within the current week, for MOVE and ADD", required = false)
+            @ToolParam(description = "Target day YYYY-MM-DD, from today to the Sunday of next week, for MOVE and ADD", required = false)
             String isoDate,
             @ToolParam(description = "RUNNING, TRAIL, WALKING, STRENGTH, HIKING, SWIMMING, HYROX, OCR or CROSSFIT, for ADD", required = false)
             String sport,
@@ -300,12 +301,14 @@ public class AiCoachToolCatalog {
         return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
     }
 
-    @Tool(description = "Rearrange THE REST OF THE CURRENT WEEK in one proposal, for the athlete "
-            + "to confirm - never applied by this call. Use it when they cannot train on a day "
-            + "('oggi non riesco', 'giovedi' lavoro fino a tardi'), when they ask to move a session "
-            + "onto a day that already has one, or when they ask you to reshuffle the week. Pass "
-            + "only what happened: the days of this week they cannot train, and - if they asked for "
-            + "a session on a precise day - that session's id from getPlannedTraining and the day. "
+    @Tool(description = "Rearrange THE REST OF THIS WEEK, or THE WHOLE OF NEXT WEEK, in one "
+            + "proposal, for the athlete to confirm - never applied by this call. Use it when they "
+            + "cannot train on a day ('oggi non riesco', 'giovedi' lavoro fino a tardi'), when they "
+            + "ask to move a session onto a day that already has one, or when they ask you to "
+            + "reshuffle the week. Pass only what happened: the days they cannot train, and - if "
+            + "they asked for a session on a precise day - that session's id from getPlannedTraining "
+            + "and the day. The days you pass say which week: all of them in this week, or all of "
+            + "them in next week (Monday to Sunday), never both in one call. "
             + "The server computes the whole week: it keeps running and gym on separate days when "
             + "that is their rule, never puts two hard days in a row, shortens or drops the cheapest "
             + "sessions first and protects intervals and the long run. Do NOT compute a schedule "
@@ -314,7 +317,7 @@ public class AiCoachToolCatalog {
             + "application. If the status is not_possible, say which of their rules stops it and ask "
             + "which they would rather bend.")
     public Map<String, Object> proposeWeekRearrangement(
-            @ToolParam(description = "Days of THIS week they cannot train, YYYY-MM-DD; empty if none",
+            @ToolParam(description = "Days they cannot train, YYYY-MM-DD, all in this week or all in next week; empty if none",
                     required = false)
             List<String> unavailableDates,
             @ToolParam(description = "Id of the session they asked to put on a precise day, or null",
