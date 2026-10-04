@@ -17,7 +17,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.DailyCheckInForm;
 import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
@@ -224,11 +223,6 @@ public class DashboardController {
                     : DailyCheckInForm.from(dailyCheckIn));
         }
 
-        // Last-session card. The zone is derived from the athlete's own maximum rather than stored,
-        // so correcting the maximum on the profile corrects every zone figure at once; without a
-        // maximum there is no zone and the card shows the bpm alone.
-        ActivitySummary last = summary.recentActivities().isEmpty()
-                ? null : summary.recentActivities().get(0);
         // What the week still owes: the verdict under the seven columns of the week card, and "rest"
         // when the load says so. Until it existed the athlete read four cards of figures and decided
         // for themselves. Arithmetic over rows we already hold - no model call, and nothing new
@@ -382,7 +376,6 @@ public class DashboardController {
         model.addAttribute("heavyLegsToday",
                 heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null));
 
-        model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
         // twice - the card drew the newest workout of all, then the newest workout in each sport,
         // and neither is how training is remembered. A day is. Each workout carries its own zone,
