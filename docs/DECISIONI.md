@@ -28414,8 +28414,7 @@ una corta, niente titolo vuoto) e `TheNoteTextGoesRoundTheIconsTest` (dalla casc
 segnaposto largo e alto quanto penna, aria e X, la piega con `clip`); viste fallire togliendo un pezzo per volta.
 Guardata a 360 in pink e atomic, chiusa e aperta, e misurata con i rettangoli delle righe di testo.
 
-*Non fatto, di proposito*: **il riassunto per argomento**. Luca lo descrive come la strada - *«il riassunto sarà
-collegato ad un argomento»*, e dentro quello che l'atleta ha detto - ma vuol dire cambiare come la notte riassume
-(oggi per conversazione, dal più vecchio) e smettere di scrivere le note lette dalle parole (`SelfReportNotes`): una
-decisione su cosa legge il coach, non sulla pagina. Qui le note stanno già nella stessa sezione dei riassunti, e il
-lavoro è una domanda per Luca: adesso, o in `docs/lavoro/DA-FARE.md`.
+*Non fatto, di proposito*: **niente argomento come dato**. *«Il riassunto sarà collegato ad un argomento»* l'avevo letto
+come un riassunto per argomento da costruire; Luca, lo stesso giorno: *«intendevo in modo implicito, l'utente capirà a
+quale argomento si riferiva»*. L'argomento lo dice il testo del riassunto, e chi lo legge lo riconosce: nessuna colonna,
+nessun titolo, nessun cambio alla notte né a `SelfReportNotes`.
