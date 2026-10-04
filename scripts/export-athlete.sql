@@ -69,6 +69,8 @@ SELECT jsonb_build_object('table', 'chat_conversations', 'row', to_jsonb(t))::te
 UNION ALL
 SELECT jsonb_build_object('table', 'chat_messages', 'row', to_jsonb(t))::text FROM chat_messages t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'chat_turn_contexts', 'row', to_jsonb(t))::text FROM chat_turn_contexts t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'daily_check_ins', 'row', to_jsonb(t))::text FROM daily_check_ins t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'dashboard_comments', 'row', to_jsonb(t))::text FROM dashboard_comments t JOIN me ON t.user_id = me.id

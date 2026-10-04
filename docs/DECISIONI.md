@@ -132,6 +132,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (11) — Senza periodo e senza il dato, il coach chiede se guardare più indietro, e solo dopo cerca
 - 2026-10-04 (13) — Le pesate del coach restano quelle del grafico, e lo strumento lo dice; MODELLO §7 sulle note
 - 2026-10-04 (14) — I token di ogni azione dell'AI a schermo, per tutti, per il debug
+- 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28594,3 +28595,38 @@ su PostgreSQL. Viste fallire tutte, una mutazione per ciascuna. Guardata a 390 e
 - **Niente euro**: i pagamenti sono un segnaposto, e `ai_calls` per scelta non tiene prezzi (V74).
 - **Contro una scelta di prima**: «Uso di oggi» non dice quanto resta, solo una percentuale, per tenere l'atleta
   sulle spine. I token di ogni azione lo lasciano intuire; Luca ha scelto tutti, finché serve il debug.
+
+## 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
+
+Luca, 04/10: *«Sarebbe bello che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per
+rispondere»*. Alle domande: **adesso**; **quattordici giorni**; e su chi lo vede, dopo una prima risposta («le regole solo
+agli account sviluppatori»), *«crea una nuova var, solo le email li vedranno il contesto»* - e *«i token illimitati
+devono rimanere AI_UNLIMITED, ci deve essere solo una nuova variabile che decide chi può vedere il contesto»*.
+`AI_UNLIMITED_ACCOUNTS` resta com'era.
+
+**Com'è fatto.**
+- **`AI_CONTEXT_ACCOUNTS`**, email separate da virgole, vuota per default (la funzione spenta). Chi c'è vede tutto, il
+  messaggio di sistema compreso; per chi non c'è non si raccoglie e non si scrive niente (`ChatTurnContexts.shownTo`).
+- **Cosa si tiene**, da dove il prompt si compone (`ChatService.callModel`): i dati dell'atleta come li ha letti il
+  modello, con i farmaci senza nome come li riscrive `UnnamedMedicines`; le cifre del server; quanti messaggi di storia;
+  il messaggio di sistema intero. E dagli strumenti (`BoundedToolRounds`, per turno, con una cache piccola che il turno
+  svuota alla fine): nome, parametri e risultato - quello che il modello ha letto, compreso il perché di un giro
+  rifiutato - tagliato a tremila caratteri, trenta al massimo. La conversazione non si copia: è già nella chat.
+- **Dove**: `chat_turn_contexts` (V136), una riga per risposta, legata a lei e all'account (`CASCADE`); la pagina legge i
+  contesti delle sue risposte in una query, con l'atleta dentro. Una piega chiusa sotto «Hybrx 15:06» e sopra il testo,
+  ogni pezzo chiuso, in testo e mai HTML.
+- **Per quanto**: quattordici giorni; li toglie `ChatTurnContexts.purgeOld` alle 03:55, a fette, chiunque sia
+  nell'elenco - togliere un'email nasconde subito, e la notte porta via il resto.
+
+Provato in `OnlyTheListedSeeTheContextTest` (l'elenco, vuoto è spento senza letture, si scrive e si legge solo per chi
+c'è, la notte, il taglio), `ATurnRemembersItsToolsTest`, `TheAnswerSaysWhatItLookedAtTest` (la risposta tiene il
+contesto per chi è nell'elenco, per un altro niente), `TheHistoryCarriesEachReplysContextTest`,
+`TheContextSitsAboveTheReplyTest` (sopra il testo, chiusa, escapata) e `AReplyKeepsWhatItWasGivenIT` (l'atleta nella
+lettura, la riga che se ne va con la risposta, la notte), eseguita qui su PostgreSQL con tutte le altre IT. Viste
+fallire, una mutazione per ciascuna, anche l'atleta tolto dalla query.
+
+*Non fatto, di proposito*:
+- **Le regole una volta sola**: sono le stesse per tutti, e si scrivono intere su ogni risposta (circa 29.000 caratteri).
+  Per pochi account e quattordici giorni è meno codice di una tabella delle versioni del prompt.
+- **La conversazione**: non si ricopia, è sopra nella chat; la piega dice quanti messaggi sono andati con la domanda.
+- **Le altre superfici** (carte della home, schede, settimana): il contesto è della chat, come chiesto.

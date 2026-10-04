@@ -1,7 +1,9 @@
 package app.hybrx.service;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -19,6 +21,8 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+
+import app.hybrx.dto.ChatTurnContext;
 
 /**
  * The tool-calling loop, with a ceiling per turn and the usage of every round kept.
@@ -73,6 +77,16 @@ public class BoundedToolRounds implements ToolCallingManager {
             .maximumSize(10_000)
             .expireAfterWrite(Duration.ofMinutes(10))
             .build();
+    /**
+     * The tools each turn called, for the context shown above its reply (04/10, {@link ChatTurnContexts}).
+     * Each entry is up to thirty results of three thousand characters, so the ceiling is the number of
+     * turns that can be running at once (twenty calls in the whole process), not ten thousand; a turn
+     * collects its own at the end ({@link #toolsUsedBy}), and one that died leaves with the expiry.
+     */
+    private final Cache<UUID, List<ChatTurnContext.ToolUse>> uses = Caffeine.newBuilder()
+            .maximumSize(200)
+            .expireAfterWrite(Duration.ofMinutes(10))
+            .build();
 
     public BoundedToolRounds(ToolCallingManager delegate, int maxRounds) {
         this.delegate = delegate;
@@ -111,16 +125,46 @@ public class BoundedToolRounds implements ToolCallingManager {
         }
         if (now.rounds() > maxRounds) {
             log.info("Tool rounds for turn {} exceeded {}; asking the coach to answer", turnId, maxRounds);
-            return answeredWith(prompt, response,
-                    "Tool budget for this turn is spent. Answer with what you already have.");
+            return remembered(turnId, response, answeredWith(prompt, response,
+                    "Tool budget for this turn is spent. Answer with what you already have."));
         }
         int asked = response.getResult().getOutput().getToolCalls().size();
         if (asked > MOST_CALLS_PER_ROUND) {
             log.info("Turn {} asked for {} tools in one round; none run", turnId, asked);
-            return answeredWith(prompt, response, "Not run: ask for at most " + MOST_CALLS_PER_ROUND
-                    + " tools at once, only the ones this answer needs.");
+            return remembered(turnId, response, answeredWith(prompt, response, "Not run: ask for at most "
+                    + MOST_CALLS_PER_ROUND + " tools at once, only the ones this answer needs."));
         }
-        return withoutMedicineNames(delegate.executeToolCalls(prompt, response));
+        return remembered(turnId, response, withoutMedicineNames(delegate.executeToolCalls(prompt, response)));
+    }
+
+    /**
+     * Writes down what this round asked and what it got back - the answer the model read, medicines
+     * unnamed, cut to {@link ChatTurnContexts#RESULT_KEPT} - for the context above the reply. A refused
+     * round is written too, with the reason it was refused: that is what the model read.
+     */
+    private ToolExecutionResult remembered(UUID turnId, ChatResponse response, ToolExecutionResult result) {
+        Map<String, String> answers = new HashMap<>();
+        List<Message> history = result.conversationHistory();
+        if (!history.isEmpty() && history.get(history.size() - 1) instanceof ToolResponseMessage replies) {
+            replies.getResponses().forEach(reply -> answers.put(reply.id(), reply.responseData()));
+        }
+        List<ChatTurnContext.ToolUse> turn = uses.get(turnId, id -> new java.util.ArrayList<>());
+        for (AssistantMessage.ToolCall call : response.getResult().getOutput().getToolCalls()) {
+            if (turn.size() >= ChatTurnContexts.MOST_TOOLS) {
+                break;
+            }
+            turn.add(new ChatTurnContext.ToolUse(call.name(),
+                    ChatTurnContexts.cut(call.arguments(), ChatTurnContexts.ARGUMENTS_KEPT),
+                    ChatTurnContexts.cut(answers.get(call.id()), ChatTurnContexts.RESULT_KEPT)));
+        }
+        return result;
+    }
+
+    /** The tools a turn called, in order, and forgets them; none for a turn that called none. */
+    public List<ChatTurnContext.ToolUse> toolsUsedBy(UUID turnId) {
+        List<ChatTurnContext.ToolUse> turn = uses.getIfPresent(turnId);
+        uses.invalidate(turnId);
+        return turn == null ? List.of() : List.copyOf(turn);
     }
 
     /**

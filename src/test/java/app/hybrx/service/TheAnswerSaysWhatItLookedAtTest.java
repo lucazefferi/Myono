@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
@@ -25,7 +27,10 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.mockito.ArgumentCaptor;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteNow;
@@ -39,6 +44,7 @@ import app.hybrx.model.SupportedLanguage;
 import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
+import app.hybrx.repository.ChatTurnContextRepository;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -120,8 +126,40 @@ class TheAnswerSaysWhatItLookedAtTest {
         }
     }
 
+    /**
+     * <b>Per un account di {@code AI_CONTEXT_ACCOUNTS} la risposta tiene il contesto che il modello ha avuto</b>
+     * (04/10, «solo le email li vedranno il contesto»): i dati dell'atleta fra i loro segni, il messaggio di
+     * sistema intero, quanti messaggi di storia; per chiunque altro non si scrive niente.
+     */
+    @Test
+    @DisplayName("per un account dell'elenco la risposta tiene il contesto; per un altro niente")
+    void theReplyKeepsItsContextForTheListed() {
+        ChatTurnContextRepository rows = mock(ChatTurnContextRepository.class);
+        UserAccountRepository accounts = mock(UserAccountRepository.class);
+        when(accounts.findById(any())).thenAnswer(call -> Optional.of(new app.hybrx.model.UserAccount(
+                call.getArgument(0), "luca@example.com", "hash", "Luca", java.time.Instant.now())));
+
+        replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
+                new ChatTurnContexts(rows, new ObjectMapper(), accounts, "luca@example.com"));
+
+        ArgumentCaptor<ChatTurnContextRepository.Row> row = ArgumentCaptor.forClass(ChatTurnContextRepository.Row.class);
+        verify(rows).save(any(), any(), row.capture());
+        assertThat(row.getValue().athleteData()).contains("--- BEGIN ATHLETE DATA ---").contains("--- END ATHLETE DATA ---");
+        assertThat(row.getValue().rules()).startsWith("You are Hybrx.");
+        assertThat(row.getValue().historyMessages()).isZero();
+
+        ChatTurnContextRepository nobody = mock(ChatTurnContextRepository.class);
+        replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
+                new ChatTurnContexts(nobody, new ObjectMapper(), accounts, "altro@example.com"));
+        verify(nobody, never()).save(any(), any(), any());
+    }
+
     /** La risposta salvata dopo un turno in cui il modello ha scritto {@code answer}. */
     private static ChatMessage replyTo(String answer) {
+        return replyTo(answer, ChatTurnContexts.off());
+    }
+
+    private static ChatMessage replyTo(String answer, ChatTurnContexts turnContexts) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         ChatClient client = ChatClient.builder(new Answers(answer)).build();
@@ -184,7 +222,7 @@ class TheAnswerSaysWhatItLookedAtTest {
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
                 new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(),
-                SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), new LookedAt(bundle))
+                SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), new LookedAt(bundle), turnContexts)
                 .ask(athlete, conversationId, "FC medio?", List.of(), null);
 
         return stored.get(stored.size() - 1);

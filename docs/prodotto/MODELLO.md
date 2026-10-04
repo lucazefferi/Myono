@@ -448,6 +448,17 @@ aggiunte dallo user, ma può solo toglierle»*): via «Ricorda questo» e la fot
 via lo strumento `saveAthleteNote` del coach; le righe di «Altro che dovrei sapere?» della configurazione
 passano dal lettore come il check-up. L'atleta toglie, corregge, chiude; il server legge; la notte conta.
 `docs/DECISIONI.md` 2026-10-03 (31).
+**Sopra ogni risposta, per chi è nell'elenco, il contesto che il modello ha avuto** (04/10, Luca: *«sarebbe bello
+che sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»*, e *«crea una nuova
+var, solo le email li vedranno il contesto»*). Per gli account di `AI_CONTEXT_ACCOUNTS` - una variabile sua, separata
+da `AI_UNLIMITED_ACCOUNTS` - la risposta tiene quello che il modello ha ricevuto (`ChatTurnContexts`): i dati
+dell'atleta come li ha letti, con i farmaci senza nome; le cifre del server; quanti messaggi della conversazione
+sono andati con la domanda (la conversazione non si copia, è già nella chat); gli strumenti chiamati, con quello che
+hanno chiesto e quello che hanno restituito, tagliato a tremila caratteri; e il messaggio di sistema intero, cioè le
+regole, che sono il perimetro di sicurezza e per questo non vanno a tutti. La pagina lo mostra in una piega chiusa
+sopra il testo, ogni pezzo chiuso a sua volta, in testo e in inglese come il prompt. Quattordici giorni, poi la
+notte lo toglie; per chi non è nell'elenco non si scrive niente. Il modello non sa niente di questa piega.
+
 **Prima di dire «non ho il dato», il coach cerca fra le note** (03/10): il blocco porta le trenta note più
 recenti e la riga «e altre N» nomina `searchTrainingMemory`; la regola del prompt sul dato che manca dice
 di cercare prima, e lo strumento dice di essere chiamato prima di un «non ho accesso». Il caso: la cifra

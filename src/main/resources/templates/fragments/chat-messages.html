@@ -70,6 +70,40 @@
                       th:text="${when.format(message.createdAt(), 'HH:mm')}">10:24</time>
             </span>
 
+            <!--/*
+              Il contesto che il modello ha avuto per questa risposta, sopra di lei (04/10, Luca: «sarebbe bello che
+              sopra ogni messaggio della chat ci sia il contesto che il modello ha usato per rispondere»), e solo per
+              gli account di AI_CONTEXT_ACCOUNTS: per gli altri non c'e' (ChatTurnContexts). Chiuso, e ogni pezzo
+              chiuso a sua volta: sono decine di migliaia di caratteri. TESTO e mai HTML: dentro ci sono le parole
+              dell'atleta e quello che hanno restituito gli strumenti. In inglese, come il prompt.
+            */-->
+            <details class="turn-context" th:if="${message.context() != null}"
+                     th:with="context=${message.context()}">
+                <summary th:text="#{chat.context.summary}">Context used</summary>
+                <details class="turn-context-part">
+                    <summary th:text="#{chat.context.data}">Athlete data, as the model read it</summary>
+                    <pre th:text="${context.athleteData()}">--- BEGIN ATHLETE DATA ---</pre>
+                </details>
+                <details class="turn-context-part" th:if="${context.serverFacts() != null}">
+                    <summary th:text="#{chat.context.facts}">Server figures</summary>
+                    <pre th:text="${context.serverFacts()}">WEIGHT TREND</pre>
+                </details>
+                <details class="turn-context-part" th:unless="${#lists.isEmpty(context.tools())}">
+                    <summary th:text="#{chat.context.tools(${context.tools().size()})}">Tools called (2)</summary>
+                    <div class="turn-tool" th:each="tool : ${context.tools()}">
+                        <p class="turn-tool-call"><code th:text="${tool.name()}">getRecentWorkouts</code>
+                            <code th:text="${tool.arguments()}">{"limit":5}</code></p>
+                        <pre th:text="${tool.result()}">{"workouts":[]}</pre>
+                    </div>
+                </details>
+                <details class="turn-context-part" th:if="${context.rules() != null}">
+                    <summary th:text="#{chat.context.rules}">Rules and system message</summary>
+                    <pre th:text="${context.rules()}">You are Hybrx.</pre>
+                </details>
+                <p class="turn-context-history"
+                   th:text="#{chat.context.history(${context.historyMessages()})}">With the 20 messages before this one.</p>
+            </details>
+
             <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">
                 Sanitised coach reply.
             </div>

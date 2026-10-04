@@ -37,9 +37,9 @@ class TheTokensAreOnScreenTest {
         UUID thread = UUID.randomUUID();
         CoachPages.Chat chat = new CoachPages.Chat();
         when(chat.history.messagesOf(eq(thread), any(), anyInt())).thenReturn(List.of(
-                new ChatMessageView(false, "FC medio?", NOW, List.of(), null, null),
+                new ChatMessageView(false, "FC medio?", NOW, List.of(), null, null, null),
                 new ChatMessageView(true, "<p>A luglio la media era 158 bpm.</p>", NOW.plusSeconds(9), List.of(),
-                        null, 1_840)));
+                        null, 1_840, null)));
         BodyPages.Answer answer = chat.get("/chat/" + thread, Map.of());
         Map<String, Object> model = new HashMap<>(answer.model());
         model.put("showTokens", showTokens);

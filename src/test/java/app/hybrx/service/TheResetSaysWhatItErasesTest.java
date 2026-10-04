@@ -57,6 +57,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("health_daily_steps", List.of("passi", "steps"));
         GOES.put("health_sleep_nights", List.of("notti", "nights"));
         GOES.put("chat_messages", List.of("chat", "chat"));
+        // Il contesto di una risposta (V136) e' della chat: la frase che dice «la chat» lo copre.
+        GOES.put("chat_turn_contexts", List.of("chat", "chat"));
         GOES.put("chat_conversations", List.of("chat", "chat"));
         GOES.put("ai_memory", List.of("il coach ricorda", "the coach remembers"));
         GOES.put("dashboard_comments", List.of("commenti della home", "home's comments"));

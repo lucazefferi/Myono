@@ -157,6 +157,11 @@ public class ChatMessage {
         return promptTokens + (completionTokens == null ? 0 : completionTokens);
     }
 
+    /** The row's id: what the context the model was given for this reply hangs from (V136). */
+    public UUID getId() {
+        return id;
+    }
+
     public Role getRole() {
         return role;
     }

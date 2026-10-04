@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.dto.ChatMessageView;
+import app.hybrx.dto.ChatTurnContext;
 import app.hybrx.model.ChatMessage;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
@@ -65,12 +67,14 @@ public class ChatHistoryService {
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
     private final CoachReplyRenderer renderer;
+    private final ChatTurnContexts turnContexts;
 
-    public ChatHistoryService(
-            ChatRepository conversations, ChatMessageRepository messages, CoachReplyRenderer renderer) {
+    public ChatHistoryService(ChatRepository conversations, ChatMessageRepository messages,
+            CoachReplyRenderer renderer, ChatTurnContexts turnContexts) {
         this.conversations = conversations;
         this.messages = messages;
         this.renderer = renderer;
+        this.turnContexts = turnContexts;
     }
 
     /**
@@ -125,8 +129,14 @@ public class ChatHistoryService {
         List<ChatMessage> chronological = new ArrayList<>(newestFirst);
         Collections.reverse(chronological);
 
+        // Il contesto che il modello ha avuto per ogni risposta della pagina, in una lettura sola, e solo per
+        // gli account di AI_CONTEXT_ACCOUNTS (04/10, ChatTurnContexts): per tutti gli altri nessuna query.
+        Map<UUID, ChatTurnContext> contexts = turnContexts.forReplies(userId, chronological.stream()
+                .filter(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
+                .map(ChatMessage::getId)
+                .toList());
         return chronological.stream()
-                .map(this::toView)
+                .map(message -> toView(message, contexts.get(message.getId())))
                 .toList();
     }
 
@@ -135,7 +145,7 @@ public class ChatHistoryService {
         return conversations.findMostRecent(userId).map(conversation -> conversation.getId());
     }
 
-    private ChatMessageView toView(ChatMessage message) {
+    private ChatMessageView toView(ChatMessage message, ChatTurnContext context) {
         boolean fromCoach = message.getRole() == ChatMessage.Role.ASSISTANT;
         return new ChatMessageView(
                 fromCoach,
@@ -145,6 +155,7 @@ public class ChatHistoryService {
                 message.getCreatedAt(),
                 message.offeredSections(),
                 fromCoach ? message.lookedAt() : null,
-                message.tokensUsed());
+                message.tokensUsed(),
+                fromCoach ? context : null);
     }
 }

@@ -19,7 +19,9 @@ import app.hybrx.model.AppSection;
  * @param tokensUsed what the turn that wrote this reply cost in tokens, shown under it while
  *                  {@code app.ai.show-tokens} is on (04/10, for debugging); null on a question and on a
  *                  reply nothing was spent for
+ * @param context   what the model was given for this reply, shown in a fold above it; null on a question,
+ *                  for every athlete not in {@code AI_CONTEXT_ACCOUNTS}, and after fourteen days (04/10)
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
-        List<AppSection> links, String lookedAt, Integer tokensUsed) {
+        List<AppSection> links, String lookedAt, Integer tokensUsed, ChatTurnContext context) {
 }

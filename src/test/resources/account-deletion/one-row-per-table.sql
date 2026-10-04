@@ -28,6 +28,8 @@ INSERT INTO athlete_injuries (id, user_id, name, started_on, note) VALUES (gen_r
 INSERT INTO athlete_records (id, user_id, area, label, measure, value, note) VALUES (gen_random_uuid(), '{A}', 'GYM', '{MARK} squat', 'LOAD', 100, '{MARK}');
 INSERT INTO chat_conversations (id, user_id, title) VALUES ('{ID7}', '{A}', '{MARK} conversazione');
 INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES (gen_random_uuid(), '{ID7}', '{A}', 'USER', '{MARK} ho mal di schiena');
+INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES ('{ID18}', '{ID7}', '{A}', 'ASSISTANT', '{MARK} risposta');
+INSERT INTO chat_turn_contexts (message_id, user_id, athlete_data, history_messages) VALUES ('{ID18}', '{A}', '{MARK} dati', 1);
 INSERT INTO daily_check_ins (user_id, check_in_date, sleep_quality, fatigue_level, soreness_level, stress_level, motivation_level, feedback) VALUES ('{A}', current_date, 3,3,3,3,3,'{MARK} stanco');
 INSERT INTO dashboard_comments (user_id, box, comment, day) VALUES ('{A}', 'load', '{MARK} consiglio', current_date);
 INSERT INTO diet_plans (id, user_id, plan_json, source) VALUES (gen_random_uuid(), '{A}', '{"notes":"{MARK}"}', 'SCANNED');

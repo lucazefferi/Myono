@@ -17724,3 +17724,44 @@ h2.home-heading {
   color: var(--mut2);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- il contesto di una risposta della chat (04/10, per gli account di AI_CONTEXT_ACCOUNTS) ----------
+
+   Sopra il testo della risposta, sotto «HYBRX 15:06»: una piega chiusa, e dentro un pezzo per piega, ognuno
+   chiuso. Il testo del prompt in un <pre> che va a capo (pre-wrap, anywhere: una riga di JSON e' lunga mille
+   caratteri) e scorre da solo oltre trecento punti, cosi' aprire le regole non porta via la conversazione. */
+.turn-context {
+  margin: 4px 0 10px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: .6px;
+  color: var(--mut);
+}
+.turn-context > summary,
+.turn-context-part > summary {
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--mut);
+}
+.turn-context-part { margin: 6px 0 0 10px; }
+.turn-context pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.turn-tool { margin-top: 8px; }
+.turn-tool-call { margin: 0; overflow-wrap: anywhere; }
+.turn-tool-call code { font-size: 11px; color: var(--ink-2); }
+.turn-context-history { margin: 6px 0 0 10px; }

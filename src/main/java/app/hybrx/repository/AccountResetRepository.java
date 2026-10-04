@@ -105,6 +105,9 @@ public class AccountResetRepository {
         "daily_check_ins",
         "health_daily_steps",
         "health_sleep_nights",
+        // Il contesto di una risposta (V136): se ne andrebbe con chat_messages per CASCADE, ma l'elenco
+        // nomina ogni tabella dell'atleta, e prima della risposta a cui e' legato.
+        "chat_turn_contexts",
         "chat_messages",
         "chat_conversations",
         "ai_memory",

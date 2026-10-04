@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.ChatReply;
+import app.hybrx.dto.ChatTurnContext;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.exception.NotFoundException;
@@ -117,6 +118,7 @@ public class ChatService {
     /** Sei mesi mese per mese, ogni disciplina: il riassunto lungo di ogni coach (03/10). */
     private final SixMonths sixMonths;
     private final LookedAt lookedAt;
+    private final ChatTurnContexts turnContexts;
     private final SecondCheck secondCheck;
     private final FoodRewrite foodRewrite;
     private final PlannedSessionService planned;
@@ -207,9 +209,11 @@ public class ChatService {
             FoodRewrite foodRewrite,
             LifestyleHours hours,
             SixMonths sixMonths,
-            LookedAt lookedAt) {
+            LookedAt lookedAt,
+            ChatTurnContexts turnContexts) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.lookedAt = lookedAt;
+        this.turnContexts = turnContexts;
         this.injuries = injuries;
         this.hours = hours;
         this.sixMonths = sixMonths;
@@ -430,10 +434,14 @@ public class ChatService {
             // delle ultime sedute per tutta la risposta: il prompt e la riga sotto la risposta che dice
             // cosa il coach ha guardato (LookedAt) devono dire le stesse sedute.
             List<LookedAt.Days> read = new ArrayList<>();
+            // Quello che il modello ha ricevuto, scritto da callModel mentre compone il prompt, per la piega sopra
+            // la risposta (04/10, ChatTurnContexts); vuoto quando l'interruttore e' spento.
+            List<ChatTurnContext> given = new ArrayList<>();
             AthleteNow now = clock.now(userId);
             DashboardSummary summary = dashboard.summaryFor(userId);
             ChatResponse response = callModel(client, userId, conversation.getId(), turnId, history, cleaned,
-                    photos, offered, read, now, summary);
+                    photos, offered, read, now, summary, given);
+            List<ChatTurnContext.ToolUse> toolsUsed = toolRounds.toolsUsedBy(turnId);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
             // What the rounds add is the first one's cached tokens, which the sum drops (V117).
@@ -511,6 +519,11 @@ public class ChatService {
             reply.sayWhatItLookedAt(lookedAtLine);
             messages.save(reply);
             recordTokens(reply, AiBudgetGuard.tokensCounted().minus(spentBefore));
+            if (!given.isEmpty()) {
+                ChatTurnContext prompted = given.get(0);
+                turnContexts.keep(reply.getId(), userId, new ChatTurnContext(prompted.athleteData(),
+                        prompted.serverFacts(), prompted.rules(), prompted.historyMessages(), toolsUsed));
+            }
 
             return ChatReply.answered(conversation.getId());
 
@@ -525,6 +538,7 @@ public class ChatService {
             // The rounds that ran before the failure were paid for; without this a turn cut short
             // by the tool ceiling was the one the ledger counted as free. Scan S-050.
             BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
+            toolRounds.toolsUsedBy(turnId);
             budget.recordRounds(callId, rounds.promptTokens(), rounds.completionTokens());
             if (e instanceof BoundedToolRounds.RoundsSpent) {
                 return ChatReply.unavailableInThread(conversation.getId(), "chat.error.tooManySteps");
@@ -609,7 +623,7 @@ public class ChatService {
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
             String question, List<UploadedImage> images, List<String> offered, List<LookedAt.Days> read,
-            AthleteNow now, DashboardSummary summary) {
+            AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given) {
 
         var profile = users.getProfile(userId);
         // How they have actually been training, in the prompt rather than behind a tool. Without it
@@ -688,6 +702,14 @@ public class ChatService {
         String rulesAndTone = prompt.systemPrompt(users.getCoachTones(userId));
         String athleteFacts = weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId);
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
+        String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
+        if (turnContexts.shownTo(userId)) {
+            // Solo per gli account di AI_CONTEXT_ACCOUNTS (Luca, 04/10), e come lo legge il modello: i dati
+            // dell'atleta con i farmaci senza nome, come li riscrive UnnamedMedicines alla partenza, e le
+            // regole - il messaggio di sistema intero.
+            given.add(new ChatTurnContext(CoachTopicPolicy.withoutMedicineNames(untrustedContext),
+                    athleteFacts.isBlank() ? null : athleteFacts, system, history.size(), List.of()));
+        }
         return client.prompt()
                 // Il tetto della risposta, qui e non nella configurazione condivisa.
                 //
@@ -704,11 +726,7 @@ public class ChatService {
                 // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
                 // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
                 .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                .system(rulesAndTone
-                        + speak
-                        + language.registerFor(speaks)
-                        + athleteFacts
-                        + speak)
+                .system(system)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the
                 // user turn rather than in the system prompt: it is what the athlete just sent, not
