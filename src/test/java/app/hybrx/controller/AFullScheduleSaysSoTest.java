@@ -17,6 +17,7 @@ import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
@@ -50,7 +51,8 @@ class AFullScheduleSaysSoTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 currentUser,
                 mock(PhotoUploadLimit.class),
-                mock(PhotoIntake.class));
+                mock(PhotoIntake.class),
+                mock(GymBuilder.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
         controller.addExercise(PLAN, new PlanSaveForm(), "true", model, new RedirectAttributesModelMap(),

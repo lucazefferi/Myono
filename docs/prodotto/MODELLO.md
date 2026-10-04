@@ -533,6 +533,17 @@ schede in corso per una scheda, il conto delle sedute per la settimana). Ogni nu
 dove non c'è niente il pezzo lo dice. 3.500-4.500 token, di proposito: una scheda resta per dodici
 settimane. `docs/DECISIONI.md` 2026-10-03 (28).
 
+**Il builder delle schede, cosa aggiunge al ritratto (04/10).** Da «Crea una nuova scheda» → «Me la scrive Hybrx»
+lo scrittore delle schede riceve in più quello che l'atleta ha scelto nei due passi prima della proposta, scritto
+dal server in un blocco di soli dati (`GymPlanWriter.briefBlock`): i giorni per nome, **una scheda sola** da ripetere
+in tutti o **una per giorno** e in che ordine, quanto dura una seduta, da quanto si allena in palestra e dove (con
+che attrezzi) quando l'ha detto, gli esercizi che vuole o non vuole **con le sue parole** (nel messaggio dell'atleta,
+al più 300 caratteri, come ogni sua parola), e le altre sedute della settimana dopo il giorno prima e il giorno dopo
+ogni giorno scelto («Friday 2026-10-09: running, quality, 10 km»), che il modello non deve dedurre da una data. Le
+regole del prompt - serie, ripetizioni, recuperi, carichi lasciati vuoti, il confine della salute - sono quelle di
+prima: *«regole come oggi»*, Luca. Le tre domande di Davide restano prima di ogni scheda. Più schede in una
+risposta sono una chiamata sola, al più sei. `docs/DECISIONI.md` 2026-10-04 (20).
+
 **Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
 riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra
 solo per le due settimane intorno a oggi: quelle fatte, e quelle in agenda. Il passato lungo entra come

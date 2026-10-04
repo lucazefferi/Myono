@@ -233,6 +233,24 @@ public class TrainingPlanService {
     @Transactional
     public Optional<CoachPlansWritten> createCoachPlans(
             UUID userId, List<CoachPlanDraft> drafts) {
+        return createDrafted(userId, drafts, false);
+    }
+
+    /**
+     * Le schede proposte dal builder (04/10), tutte insieme: come {@link #createCoachPlans}, e in più con
+     * «Perché questa scheda» e le note di esecuzione di ogni esercizio, che il builder mostra prima della
+     * creazione e che la scheda singola del builder ha sempre salvato. La chat no: le sue schede restano
+     * come erano.
+     *
+     * @return quello che ha scritto, con gli id delle schede nell'ordine dei giorni, o vuoto
+     */
+    @Transactional
+    public Optional<CoachPlansWritten> createBuilderPlans(UUID userId, List<CoachPlanDraft> drafts) {
+        return createDrafted(userId, drafts, true);
+    }
+
+    private Optional<CoachPlansWritten> createDrafted(UUID userId, List<CoachPlanDraft> drafts,
+            boolean keepTheWords) {
         if (drafts == null || drafts.isEmpty()
                 || drafts.size() > MAX_COACH_PLANS_PER_DRAFT
                 || plans.countByUserId(userId) + drafts.size() > MAX_PLANS_PER_USER) {
@@ -257,9 +275,13 @@ public class TrainingPlanService {
         for (CoachPlanDraft draft : drafts) {
             TrainingPlan plan =
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
+            if (keepTheWords) {
+                plan.setSummary(clean(draft.summary(), null, 500));
+            }
             for (ScannedExercise exercise : draft.exercises()) {
                 TrainingPlanExercise added = plan.addExercise(
-                        ids.newId(), exerciseName(exercise.name()), null);
+                        ids.newId(), exerciseName(exercise.name()),
+                        keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null);
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
@@ -276,7 +298,8 @@ public class TrainingPlanService {
         exercisesWritten(userId);
         log.info("Stored {} confirmed coach gym plans with {} exercises for user {}",
                 created.size(), exerciseCount, userId);
-        return Optional.of(new CoachPlansWritten(created.size(), exerciseCount));
+        return Optional.of(new CoachPlansWritten(created.size(), exerciseCount,
+                created.stream().map(TrainingPlan::getId).toList()));
     }
 
     @Transactional
@@ -828,12 +851,25 @@ public class TrainingPlanService {
                         .toList());
     }
 
-    /** One day in a generated draft; still inert until {@link #createCoachPlans} is called. */
-    public record CoachPlanDraft(String name, List<ScannedExercise> exercises) {
+    /**
+     * One day in a generated draft; still inert until {@link #createCoachPlans} is called.
+     *
+     * @param summary «Perché questa scheda», kept only by {@link #createBuilderPlans}; null from the chat
+     */
+    public record CoachPlanDraft(String name, String summary, List<ScannedExercise> exercises) {
+
+        /** The chat's draft: no summary. */
+        public CoachPlanDraft(String name, List<ScannedExercise> exercises) {
+            this(name, null, exercises);
+        }
     }
 
-    /** Counts returned after the all-or-nothing write. */
-    public record CoachPlansWritten(int plans, int exercises) {
+    /**
+     * What the all-or-nothing write produced.
+     *
+     * @param ids the new schedules, in the order of the drafts: the builder puts each on its day
+     */
+    public record CoachPlansWritten(int plans, int exercises, List<UUID> ids) {
     }
 
 }

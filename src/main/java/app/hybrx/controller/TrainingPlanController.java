@@ -7,15 +7,24 @@ import app.hybrx.dto.ScannedSchedule;
 import app.hybrx.dto.TypedSheet;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.dto.AthleteIntakeForm;
+import app.hybrx.dto.GymBrief;
+import app.hybrx.dto.GymBriefForm;
+import app.hybrx.model.GymExperience;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymPlace;
+import app.hybrx.model.GymSplit;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.UserService;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -95,13 +104,17 @@ public class TrainingPlanController {
     private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
     /**
-     * Quanti giorni chiedere a Hybrx dalla creazione guidata.
+     * La proposta di più schede del builder, fra «Proponimi le schede» e «Crea le N schede» (04/10).
      *
-     * <p>Uno, perche' questo modulo crea UNA scheda. Il servizio sa scriverne fino a
-     * {@link GymPlanWriter#MOST_DAYS}, ma qui gli altri giorni non avrebbero dove andare se non in
-     * schede create alla cieca, che l'atleta non ha visto e non ha corretto.
+     * <p>In sessione e non nel modulo: le schede da creare sono quelle che Hybrx ha scritto e la pagina ha
+     * mostrato, non quelle che un modulo rimandato dice. Una sola per sessione, l'ultima: una proposta
+     * nuova prende il posto della vecchia.
      */
-    private static final int ONE_DAY = 1;
+    static final String BUILDER_PROPOSAL = "gymBuilderProposal";
+
+    /** Quello che sta in sessione: le schede proposte e il brief da cui sono nate. */
+    record BuilderProposal(List<GymPlanWriter.Day> days, GymBrief brief) {
+    }
 
     private final TrainingPlanService plans;
     private final PhotoUploadLimit photoLimit;
@@ -110,6 +123,7 @@ public class TrainingPlanController {
     private final ScheduleVisionService vision;
     private final GymPlanWriter writer;
     private final UserService users;
+    private final GymBuilder builder;
     private final CurrentUserProvider currentUser;
 
     public TrainingPlanController(
@@ -117,7 +131,9 @@ public class TrainingPlanController {
             ScheduleVisionService vision, GymPlanWriter writer, UserService users,
             CurrentUserProvider currentUser,
             PhotoUploadLimit photoLimit,
-            PhotoIntake intake) {
+            PhotoIntake intake,
+            GymBuilder builder) {
+        this.builder = builder;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.plans = plans;
@@ -223,6 +239,20 @@ public class TrainingPlanController {
         model.addAttribute("how", offered ? how : "own");
         // Le tre domande, gia' compilate con quello che era stato risposto l'ultima volta.
         model.addAttribute("intake", users.getIntake(userId));
+        // Il builder (04/10): i giorni della settimana dopo con le finestre di «Stile di vita e orari» e
+        // le altre sedute, gli avvisi, cosa sa gia' Hybrx, e le scelte. Solo dove la strada di Hybrx
+        // c'e': senza modello sono letture per una carta che non si disegna.
+        if (writeAvailable) {
+            model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
+            model.addAttribute("gymSplits", GymSplit.values());
+            model.addAttribute("gymFocuses", GymFocus.values());
+            model.addAttribute("gymExperiences", GymExperience.values());
+            model.addAttribute("gymPlaces", GymPlace.values());
+            model.addAttribute("gymMinutes", GymBrief.MINUTES);
+            if (!model.containsAttribute("gymForm")) {
+                model.addAttribute("gymForm", new GymBriefForm());
+            }
+        }
     }
 
     /**
@@ -241,27 +271,31 @@ public class TrainingPlanController {
     }
 
     /**
-     * "Scrivimela tu": Hybrx propone una scheda, e non ne scrive nessuna.
+     * "Scrivimela tu": Hybrx propone le schede del brief, e non ne scrive nessuna.
      *
      * <p>La differenza con il vecchio {@code /plans/{id}/write}, che scriveva la scheda e che non
-     * c'e' piu', e' tutta qui: <b>non tocca il database</b>. Chiama
-     * {@link GymPlanWriter#draft} - la stessa fase di proposta del coach in chat - e rimanda le
-     * righe dentro al modulo, dove l'atleta le corregge prima di premere "Crea scheda". Finche' non
-     * la preme non esiste nessuna scheda, che e' la promessa che questa pagina faceva gia' e che
-     * una scrittura a meta' strada avrebbe rotto: chi si ferma qui non si ritrova una scheda vuota
-     * in libreria.
+     * c'e' piu', e' tutta qui: <b>non tocca il database</b>. Chiama {@link GymBuilder#propose} - la stessa
+     * fase di proposta del coach in chat, con quello che l'atleta ha detto al builder - e rimanda la
+     * proposta alla pagina: finche' non preme in fondo non esiste nessuna scheda.
      *
-     * <p><b>Un giorno solo.</b> {@code GymPlanWriter} ragiona a N giorni = N schede, e questo modulo
-     * ne crea UNA: "crea una nuova scheda" e' singolare, e un secondo e un terzo giorno che nascono
-     * senza che nessuno li abbia visti sono esattamente le schede che poi si cancellano a mano.
+     * <p><b>Una o piu' schede</b> (04/10, Luca: <i>«il builder deve permettere di creare o una singola scheda
+     * o piu' schede in base ai giorni selezionati»</i>). Una scheda arriva dentro ai campi dell'editor, come
+     * prima, e si corregge prima di crearla. Piu' schede arrivano in linguette, una per giorno, e si creano
+     * insieme ({@link #createProposed}); si correggono dopo, una per una, come ogni scheda. Fino al 04/10
+     * questo modulo chiedeva un giorno solo, perche' gli altri non avrebbero avuto dove andare se non in
+     * schede create alla cieca: adesso vanno nelle linguette, e l'atleta le vede prima.
      *
-     * <p>Risponde in due modi, come ogni altra cosa qui dentro: il frammento dei due passi per HTMX,
+     * <p>Un brief senza giorni non chiama il modello: con lo script la frase torna nel passo dei giorni
+     * ({@code HX-Retarget}), senza la pagina intera la ridisegna con la frase li'.
+     *
+     * <p>Risponde in due modi, come ogni altra cosa qui dentro: il frammento dei passi per HTMX,
      * la pagina intera per un invio normale - che e' quello che fa il {@code formaction} del bottone
      * quando JavaScript e' spento.
      */
     @PostMapping("/plans/new/draft")
-    public String draftPlan(@ModelAttribute AthleteIntakeForm intake,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+    public String draftPlan(@ModelAttribute AthleteIntakeForm intake, @ModelAttribute("gymForm") GymBriefForm gym,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            HttpSession session, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
         // Salvate prima di chiedere la scheda, non dopo: quello che l'atleta ha appena dichiarato e'
@@ -269,13 +303,44 @@ public class TrainingPlanController {
         // provider che va in timeout non deve anche perdere l'infortunio che ha appena scritto.
         users.saveIntake(userId, intake);
 
-        GymPlanWriter.Draft proposal = writer.draft(userId, ONE_DAY);
-        PlanDraftView draft = proposal.failed() || proposal.days().isEmpty()
-                ? PlanDraftView.blank()
-                : firstDayOf(proposal);
+        GymBriefForm.Read read = gym.read();
+        if (read.errorKey() != null) {
+            model.addAttribute("briefError", read.errorKey());
+            if (htmx != null) {
+                response.setHeader("HX-Retarget", "#plan-create-days-error");
+                response.setHeader("HX-Reswap", "innerHTML");
+                return "fragments/plan-create :: daysError";
+            }
+            model.addAttribute("draft", PlanDraftView.blank());
+            firstStep(userId, "hybrx", model);
+            return "plan/new";
+        }
 
-        model.addAttribute("draft", draft);
-        model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);
+        GymBrief brief = read.brief();
+        GymPlanWriter.Draft proposal = builder.propose(userId, brief);
+        session.removeAttribute(BUILDER_PROPOSAL);
+        if (proposal.failed() || proposal.days().isEmpty()) {
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);
+        } else if (proposal.days().size() == 1) {
+            model.addAttribute("draft", firstDayOf(proposal));
+            model.addAttribute("brief", brief);
+        } else {
+            session.setAttribute(BUILDER_PROPOSAL, new BuilderProposal(proposal.days(), brief));
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("proposal", proposal.days());
+            model.addAttribute("brief", brief);
+        }
+        if (brief.fitsTheDays(proposal.days().size())) {
+            // La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: la
+            // prima scheda è del primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello
+            // nello stesso ordine). Solo quando le schede sono quante chieste: GymBrief.fitsTheDays.
+            model.addAttribute("calendarDays", dayNames(brief));
+            model.addAttribute("calendarWeeks", GymBuilder.CALENDAR_WEEKS);
+            model.addAttribute("cardDays", brief.days().stream()
+                    .map(day -> day.getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
+                    .toList());
+        }
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
         }
@@ -285,19 +350,69 @@ public class TrainingPlanController {
         return "plan/new";
     }
 
+    /** «martedì, giovedì e sabato»: i giorni del brief in una frase, nella lingua di chi guarda. */
+    private static String dayNames(GymBrief brief) {
+        java.util.Locale locale = LocaleContextHolder.getLocale();
+        List<String> names = brief.days().stream()
+                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, locale))
+                .toList();
+        if (names.size() == 1) {
+            return names.get(0);
+        }
+        String and = "it".equals(locale.getLanguage()) ? " e " : " and ";
+        return String.join(", ", names.subList(0, names.size() - 1)) + and + names.get(names.size() - 1);
+    }
+
     /** Il primo giorno proposto, che e' l'unico chiesto. */
     private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
         GymPlanWriter.Day day = proposal.days().get(0);
         return new PlanDraftView(day.name(), day.summary(), day.exercises());
     }
 
+    /**
+     * Crea tutte le schede proposte dal builder, quelle che la pagina ha mostrato, e se l'atleta l'ha chiesto
+     * le mette in calendario (04/10, Luca: «calendario sì»).
+     *
+     * <p>Le schede vengono dalla sessione, non dal modulo. Una proposta che non c'e' piu' - la sessione
+     * scaduta, un'altra scheda gia' creata - riporta al builder con la frase, e non crea niente.
+     */
+    @PostMapping("/plans/new/all")
+    public String createProposed(@ModelAttribute("gymForm") GymBriefForm gym, HttpSession session,
+            RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        Object stored = session.getAttribute(BUILDER_PROPOSAL);
+        if (!(stored instanceof BuilderProposal proposal)) {
+            redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
+            return "redirect:/plans/new?strada=hybrx";
+        }
+        GymBuilder.Created created = builder.createAll(userId, proposal.days(), proposal.brief(),
+                gym.isGymCalendar());
+        if (created.failed()) {
+            redirect.addFlashAttribute("draftError", created.errorKey());
+            return "redirect:/plans/new?strada=hybrx";
+        }
+        session.removeAttribute(BUILDER_PROPOSAL);
+        redirect.addFlashAttribute("savedKey", created.sessions() > 0 ? "saved.plans.calendar" : "saved.plans");
+        return "redirect:/plans";
+    }
+
+    /**
+     * Crea la scheda dell'editor: scritta dall'atleta, o una sola proposta da Hybrx e corretta qui.
+     *
+     * <p>Dal builder (04/10) puo' anche metterla in calendario, nei giorni scelti: la casella c'e' solo
+     * sotto una proposta di Hybrx, e i giorni sono quelli dei passi prima, che stanno nello stesso modulo.
+     */
     @PostMapping("/plans/new")
     public String createStarted(
             @ModelAttribute PlanSaveForm form,
+            @ModelAttribute("gymForm") GymBriefForm gym,
             RedirectAttributes redirect) {
-        return plans.createStarted(currentUser.get().id(), form)
+        UUID userId = currentUser.get().id();
+        return plans.createStarted(userId, form)
                 .map(id -> {
-                    redirect.addFlashAttribute("savedKey", "saved.plan");
+                    GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
+                    int sessions = brief == null ? 0 : builder.putOnTheCalendar(userId, List.of(id), brief);
+                    redirect.addFlashAttribute("savedKey", sessions > 0 ? "saved.plan.calendar" : "saved.plan");
                     return "redirect:/plans/" + id;
                 })
                 .orElse("redirect:/plans");

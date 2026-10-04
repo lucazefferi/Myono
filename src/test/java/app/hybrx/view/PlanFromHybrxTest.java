@@ -195,31 +195,19 @@ class PlanFromHybrxTest {
         String method = controller.substring(endpoint, controller.indexOf("\n    }", endpoint));
 
         assertThat(method)
-                .contains("writer.draft(userId, ONE_DAY)")
-                .as("niente creazione, niente aggiunta: solo la proposta")
+                .contains("builder.propose(userId, brief)")
+                .as("niente creazione, niente aggiunta, niente calendario: solo la proposta")
                 .doesNotContain("plans.create")
+                .doesNotContain("createAll")
+                .doesNotContain("putOnTheCalendar")
                 .doesNotContain("appendScanned")
                 .doesNotContain("applyDraft");
     }
 
     /**
-     * <b>Un giorno solo.</b> {@code GymPlanWriter} ragiona a N giorni = N schede, e questo modulo ne
-     * crea una: un secondo e un terzo giorno nascerebbero senza che nessuno li abbia visti, che è
-     * esattamente la scheda che poi si cancella a mano.
-     *
-     * <p>Si verifica la <em>proprietà</em> e non il numero scritto altrove: la costante esiste
-     * apposta perché il valore abbia un nome e una ragione accanto.
-     */
-    @Test
-    @DisplayName("la creazione guidata chiede un giorno solo")
-    void itAsksForASingleDay() throws IOException {
-        assertThat(read(CONTROLLER)).contains("ONE_DAY = 1");
-    }
-
-    /**
      * <b>Senza JavaScript funziona lo stesso.</b> Il bottone è un submit con {@code formaction}, non
      * un comando che vive solo di script: il modulo intero parte verso lo stesso indirizzo e torna
-     * la pagina ricompilata. Con HTMX la richiesta è identica e torna solo il blocco dei due passi —
+     * la pagina ricompilata. Con HTMX la richiesta è identica e torna solo il blocco dei passi —
      * le due risposte le decide il controller, come ovunque qui dentro.
      */
     @Test
@@ -251,15 +239,15 @@ class PlanFromHybrxTest {
         String script = read(JS).replaceAll("(?s)/\\*.*?\\*/", "");
         // Ristretto al blocco giusto: di htmx:afterSwap ce ne sono diversi in questo file, e il
         // primo e' quello della chat. Si parte dal marcatore che solo questo blocco nomina.
-        int marker = script.indexOf("[data-plan-create-exercise-list]')) return;");
+        int marker = script.indexOf("[data-plan-create-exercise-list], .gym-proposal')) return;");
         assertThat(marker).as("il riaggancio della creazione guidata").isGreaterThan(0);
         int at = script.lastIndexOf("htmx:afterSwap", marker);
         String block = script.substring(at, script.indexOf("});", marker));
 
         assertThat(block)
                 .contains("updateControls(form)")
-                .as("e si va al passo del nome: restare sulla domanda gia' risposta sembra un nulla di fatto")
-                .contains("go(form, 2, true)");
+                .as("e si va all'ultimo passo: restare sulla domanda gia' risposta sembra un nulla di fatto")
+                .contains("go(form, lastStep(form), true)");
     }
 
     /**

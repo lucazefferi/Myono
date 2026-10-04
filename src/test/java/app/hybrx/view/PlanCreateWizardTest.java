@@ -54,9 +54,12 @@ class PlanCreateWizardTest {
      * riga di testo — <i>"step due e tre li unirei insieme, inutile avere una schermata intera solo
      * per il titolo"</i>. Il nome adesso è il primo campo della schermata degli esercizi, dove si
      * vede mentre li si scrive invece che su una schermata già lasciata.
+     *
+     * <p>Dal 04/10 la strada di Hybrx ha in mezzo i due passi del builder (i giorni, l'obiettivo), che
+     * hanno un nome e non un numero: la scheda scritta a mano li salta, e resta di due.
      */
     @Test
-    @DisplayName("il wizard ha due passi: la scelta, e la scheda con dentro il nome")
+    @DisplayName("la scheda scritta a mano ha due passi: la scelta, e la scheda con dentro il nome")
     void theWizardHasTwoSteps() throws IOException {
         assertThat(read(WIZARD))
                 .contains("data-plan-create-step=\"1\"")
@@ -129,6 +132,21 @@ class PlanCreateWizardTest {
                 .as("la terza tappa non c'e' piu'")
                 .doesNotContain("--plan-add-progress: 66%;")
                 .doesNotContain(".plan-create-progress::before");
+
+        // La strada di Hybrx ne ha quattro (04/10), con la stessa barra: un quarto per tappa, e il nome
+        // di ogni tappa, come nelle altre - Luca: «la progress bar deve essere coerente con la progress bar
+        // presente già nell'app». Il mock nascondeva i nomi delle tappe non in corso.
+        String plain = css.replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(plain)
+                .contains("--plan-add-progress: 25%;")
+                .contains("--plan-add-progress: 75%;");
+        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]*plan-add-progress-label[^{}]*)\\{([^{}]*)\\}")
+                .matcher(plain);
+        while (rule.find()) {
+            assertThat(rule.group(2)).as("nessuna regola nasconde il nome di una tappa: " + rule.group(1).strip())
+                    .doesNotContainPattern("display:\\s*none");
+        }
+        assertThat(html).contains("th:text=\"#{plan.brief.stepDays}\"").contains("th:text=\"#{plan.brief.stepGoal}\"");
     }
 
     @Test
@@ -336,7 +354,7 @@ class PlanCreateWizardTest {
 
         assertThat(controller)
                 .contains("@ModelAttribute PlanSaveForm form")
-                .contains("plans.createStarted(currentUser.get().id(), form)");
+                .contains("plans.createStarted(userId, form)");
         assertThat(service)
                 .as("le ripetizioni si salvano: sono la meta' utile di una proposta di Hybrx")
                 .contains("clean(set.getReps(), null, TextLimits.SET_REPS)")

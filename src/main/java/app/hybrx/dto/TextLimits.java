@@ -53,6 +53,8 @@ public final class TextLimits {
     public static final int GOAL_DETAIL = 300;
     /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
     public static final int INTAKE_TEXT = 600;
+    /** Gli esercizi che l'atleta vuole o non vuole, nel builder delle schede (04/10). */
+    public static final int GYM_PREFERENCES = 300;
 
     // ---------- la cartolina da condividere ----------
 

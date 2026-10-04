@@ -3,6 +3,7 @@ package app.hybrx.service;
 import app.hybrx.dto.TextLimits;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -13,7 +14,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1456,6 +1459,52 @@ public class PlannedSessionService {
         sessions.save(session);
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
+    }
+
+    /**
+     * Mette in calendario le schede appena create dal builder, nei giorni che l'atleta ha scelto (04/10:
+     * «Mettile anche in calendario», Luca: «calendario sì»).
+     *
+     * <p>Una seduta di palestra per giorno scelto, collegata alla sua scheda e lunga quanto l'atleta ha
+     * detto, per {@code weeks} settimane a partire da {@code fromMonday}. Un giorno che ha già una palestra
+     * da fare si salta: due palestre nello stesso giorno sono un doppione, non un piano. Si ferma al tetto
+     * delle sedute aperte, come ogni altra scrittura qui; e le righe partono insieme, non una query per riga.
+     *
+     * @param cardByDay la scheda di ogni giorno della settimana; con una scheda sola, la stessa per tutti
+     * @param minutes   quanto dura una seduta, dal builder
+     * @return quante sedute ha scritto
+     */
+    @Transactional
+    public int planGymCards(UUID userId, Map<DayOfWeek, UUID> cardByDay, int minutes, LocalDate fromMonday,
+            int weeks) {
+        if (cardByDay == null || cardByDay.isEmpty() || weeks <= 0) {
+            return 0;
+        }
+        LocalDate until = fromMonday.plusWeeks(weeks).minusDays(1);
+        Set<LocalDate> gymAlready = sessions.between(userId, fromMonday, until).stream()
+                .filter(session -> session.getStatus() == PlannedStatus.PLANNED
+                        && session.getSport() == SportType.STRENGTH)
+                .map(PlannedSession::getPlannedOn)
+                .collect(Collectors.toSet());
+        long open = sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
+        List<PlannedSession> written = new ArrayList<>();
+        for (LocalDate day = fromMonday; !day.isAfter(until); day = day.plusDays(1)) {
+            UUID card = cardByDay.get(day.getDayOfWeek());
+            if (card == null || gymAlready.contains(day)) {
+                continue;
+            }
+            if (open + written.size() >= MOST_OPEN_SESSIONS) {
+                break;
+            }
+            PlannedSession session = new PlannedSession(userId);
+            session.describe(SportType.STRENGTH, day, null, null, (short) minutes, card, null);
+            written.add(session);
+        }
+        if (!written.isEmpty()) {
+            sessions.saveAll(written);
+            trainingChanged(userId);
+        }
+        return written.size();
     }
 
     /** Removes one entirely: the athlete deciding it should never have been written down. */

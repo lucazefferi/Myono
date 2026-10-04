@@ -22,6 +22,7 @@ import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
@@ -58,7 +59,8 @@ class TheBuilderSaysWhyAfterARedirectTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 currentUser,
                 mock(PhotoUploadLimit.class),
-                intake);
+                intake,
+                mock(GymBuilder.class));
     }
 
     /** La pagina di là: il frammento, con nel modello quello che il redirect ha portato. */

@@ -21,12 +21,15 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.hybrx.dto.AthleteIntakeForm;
+import app.hybrx.dto.GymBriefForm;
 import app.hybrx.dto.ScannedSchedule;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.view.GymPages;
@@ -174,11 +177,22 @@ class ANewPlanHasThreeWaysTest {
     @DisplayName("senza script il pannello di Hybrx si vede: non nasce nascosto nel markup")
     void theHybrxPanelIsNotHiddenInTheMarkup() {
         String page = GymPages.newPage(new GymPages.Server().newPlan(null));
-        Matcher open = Pattern.compile("<div[^>]*data-plan-create-hybrx[^>]*>").matcher(page);
+        Matcher open = Pattern.compile("<fieldset[^>]*data-plan-create-hybrx[^>]*>").matcher(page);
         assertThat(open.find()).as("il pannello c'è").isTrue();
         assertThat(open.group()).as("lo nasconde lo script, non il server")
                 .doesNotContainPattern("\\shidden(?=[\\s>=])")
                 .doesNotContain("style=");
+        // E i due passi del builder (04/10), che sono della strada di Hybrx soltanto: senza script si
+        // compilano di seguito, come tutto il resto.
+        Matcher only = Pattern.compile("<fieldset[^>]*data-plan-create-only=\"hybrx\"[^>]*>").matcher(page);
+        int builderSteps = 0;
+        while (only.find()) {
+            builderSteps++;
+            assertThat(only.group()).as("un passo del builder")
+                    .doesNotContainPattern("\\shidden(?=[\\s>=])")
+                    .doesNotContain("style=");
+        }
+        assertThat(builderSteps).as("i giorni e l'obiettivo").isEqualTo(2);
         Matcher photo = Pattern.compile("<section[^>]*data-plan-create-photo[^>]*>").matcher(page);
         assertThat(photo.find()).as("il pannello della foto c'è").isTrue();
         assertThat(photo.group()).as("e nemmeno lui nasce nascosto")
@@ -199,6 +213,7 @@ class ANewPlanHasThreeWaysTest {
         String enabled = blocks(css, "@media (scripting: enabled)");
         assertThat(hiders(enabled)).as("la regola anti-sfarfallio c'è, con lo script")
                 .anyMatch(selector -> selector.contains(".plan-create-hybrx"))
+                .anyMatch(selector -> selector.contains("[data-plan-create-only]"))
                 .anyMatch(selector -> selector.contains(".plan-create-photo"));
         String rest = css;
         for (String block : blocksWhole(css, "@media (scripting: enabled)")) {
@@ -206,7 +221,8 @@ class ANewPlanHasThreeWaysTest {
         }
         assertThat(hiders(rest)).as("e fuori da lì nessuna").noneMatch(selector ->
                 selector.contains(".plan-create-hybrx") || selector.contains(".plan-create-photo")
-                        || selector.contains("[data-plan-create-hybrx]") || selector.contains("[data-plan-create-photo]"));
+                        || selector.contains("[data-plan-create-hybrx]") || selector.contains("[data-plan-create-photo]")
+                        || selector.contains("[data-plan-create-only"));
     }
 
     /** I selettori delle regole che dicono {@code display: none}. */
@@ -293,9 +309,13 @@ class ANewPlanHasThreeWaysTest {
     @DisplayName("la risposta senza script di «Scrivimela» ha le tre strade, e Hybrx scelta")
     void theDraftWithoutAScriptKeepsTheThreeWays() {
         GymPages.Server server = new GymPages.Server();
-        when(server.writer.draft(GymPages.ATHLETE, 1)).thenReturn(new GymPlanWriter.Draft(List.of(), "ai.error"));
+        when(server.builder.propose(eq(GymPages.ATHLETE),
+                any())).thenReturn(new GymPlanWriter.Draft(List.of(), "ai.error"));
+        GymBriefForm brief = new GymBriefForm();
+        brief.setGymDays(List.of("TUESDAY"));
         ExtendedModelMap model = new ExtendedModelMap();
-        assertThat(server.controller.draftPlan(new AthleteIntakeForm(), null, model)).isEqualTo("plan/new");
+        assertThat(server.controller.draftPlan(new AthleteIntakeForm(), brief, null, model,
+                new MockHttpSession(), new MockHttpServletResponse())).isEqualTo("plan/new");
         assertThat(model).containsEntry("scanAvailable", true).containsEntry("how", "hybrx");
         String page = GymPages.newPage(new java.util.HashMap<>(model));
         assertThat(ways(page)).containsExactly("own", "hybrx", "photo");

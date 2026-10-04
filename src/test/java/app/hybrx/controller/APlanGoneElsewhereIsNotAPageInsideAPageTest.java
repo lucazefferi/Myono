@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
@@ -54,7 +55,8 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 currentUser,
                 mock(PhotoUploadLimit.class),
-                mock(PhotoIntake.class));
+                mock(PhotoIntake.class),
+                mock(GymBuilder.class));
         mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 

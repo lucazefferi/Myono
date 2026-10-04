@@ -5332,35 +5332,75 @@ window.hybrxPagina = (function () {
   // Quanti passi ha questo modulo: contati dal markup, non piantati qui. Un numero scritto nello
   // script sarebbe la meta' che resta indietro il giorno in cui se ne aggiunge o toglie uno - ed e'
   // appena successo, perche' i passi erano due e adesso sono tre.
+  //
+  // E dal 04/10 i passi dipendono dalla strada: il builder di Hybrx ha i giorni e l'obiettivo, che la
+  // scheda scritta a mano non ha (data-plan-create-only="hybrx"). Quindi un passo e' la sua posizione fra
+  // quelli della strada scelta, nell'ordine del markup, e non il numero scritto sull'attributo.
+  function onTheWay(element, way) {
+    var only = element.getAttribute('data-plan-create-only');
+    return !only || only === way;
+  }
+
+  function stepsOf(form) {
+    var way = chosenWay(form);
+    return Array.prototype.filter.call(form.querySelectorAll('[data-plan-create-step]'), function (panel) {
+      return onTheWay(panel, way);
+    });
+  }
+
   function lastStep(form) {
-    return Math.max(1, form.querySelectorAll('[data-plan-create-step]').length);
+    return Math.max(1, stepsOf(form).length);
   }
 
   function go(form, wanted, focus) {
-    var step = Math.max(1, Math.min(lastStep(form), wanted));
+    var steps = stepsOf(form);
+    var step = Math.max(1, Math.min(steps.length, wanted));
     form.dataset.step = String(step);
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
-      panel.hidden = parseInt(panel.getAttribute('data-plan-create-step'), 10) !== step;
+      panel.hidden = panel !== steps[step - 1];
     });
 
+    // I pallini della strada scelta, rinumerati: 1-2 per la scheda scritta a mano, 1-4 per Hybrx.
+    var way = chosenWay(form);
+    var number = 0;
     form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
-      var number = parseInt(item.getAttribute('data-plan-create-progress-step'), 10);
+      var mine = onTheWay(item, way);
+      item.hidden = !mine;
+      if (!mine) return;
+      number++;
+      var dot = item.querySelector('.plan-add-progress-dot');
+      if (dot) dot.textContent = String(number);
       item.classList.toggle('is-done', number < step);
       if (number === step) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
 
     if (focus) {
-      var active = form.querySelector('[data-plan-create-step="' + step + '"]');
-      var field = active && active.querySelector('input, textarea');
+      var active = steps[step - 1];
+      // I passi del builder si aprono dall'alto, senza cursore: il loro primo campo di testo e' una casella
+      // facoltativa in fondo, e sul telefono il cursore apriva la tastiera prima delle scelte (04/10).
+      var field = active && !active.hasAttribute('data-plan-create-only')
+          && active.querySelector('input:not([type="radio"]):not([type="checkbox"]), textarea');
       if (field) field.focus();
+      else if (active) active.scrollIntoView({ block: 'start' });
     }
   }
 
   function validStep(form) {
     var step = parseInt(form.dataset.step || '1', 10);
-    var active = form.querySelector('[data-plan-create-step="' + step + '"]');
+    var active = stepsOf(form)[step - 1];
+    // I giorni del builder: almeno uno, detto sotto le caselle con la frase del server, prima di andare
+    // avanti - il server lo rifiuta comunque, ma due passi dopo.
+    var days = active && active.querySelector('[data-plan-create-days]');
+    if (days && !days.querySelector('input:checked')) {
+      var error = active.querySelector('#plan-create-days-error');
+      if (error) {
+        error.textContent = error.getAttribute('data-message') || '';
+        error.scrollIntoView({ block: 'center' });
+      }
+      return false;
+    }
     var invalid = active && active.querySelector(':invalid');
     if (!invalid) return true;
 
@@ -5378,10 +5418,8 @@ window.hybrxPagina = (function () {
     niente su una scheda che scrive l'atleta, e tre caselle di testo prima del nome sono il modo di
     far chiudere la pagina.
 
-    Scelta "Hybrx": compaiono le domande e il bottone che chiede la proposta, e Avanti sparisce.
-    Sparisce perche' andrebbe al passo del nome su un modulo vuoto, cioe' esattamente la strada che
-    l'atleta ha appena detto di non volere - due bottoni primari uno sopra l'altro che portano in due
-    posti diversi sono la scelta fatta due volte.
+    Scelta "Hybrx" (dal 04/10, il builder): Avanti porta ai suoi due passi, i giorni e lo scopo, e in
+    fondo al secondo ci sono le domande e il bottone che chiede la proposta.
 
     Scelta "foto" (la terza strada, dal 26/09): compare il pannello della foto con il suo modulo, e
     spariscono Avanti, le domande e la barra dei passi. Senza script il pannello si vede sempre,
@@ -5401,8 +5439,11 @@ window.hybrxPagina = (function () {
     var photo = document.querySelector('[data-plan-create-photo]');
     var way = chosenWay(form);
 
-    if (hybrx) hybrx.hidden = way !== 'hybrx';
-    if (ownNav) ownNav.hidden = way !== 'own';
+    // Dal 04/10 il pannello di Hybrx e' un passo (l'obiettivo), e lo mostra go() quando tocca a lui;
+    // qui resta da nascondere per le altre strade, che non lo raggiungono mai.
+    if (hybrx && way !== 'hybrx') hybrx.hidden = true;
+    // Avanti c'e' per la scheda scritta a mano e per Hybrx, che ha i suoi passi: non per la foto.
+    if (ownNav) ownNav.hidden = way === 'photo';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';
     if (photo) photo.hidden = way !== 'photo';
@@ -5421,33 +5462,55 @@ window.hybrxPagina = (function () {
     document.querySelectorAll('[data-plan-create-wizard]').forEach(prepare);
   }
 
+  // La frase «Scegli almeno un giorno» se ne va con il primo giorno scelto: restava scritta sotto tre
+  // giorni spuntati (catture del 04/10).
+  document.addEventListener('change', function (event) {
+    var day = event.target;
+    if (!day.matches || !day.matches('[data-plan-create-days] input') || !day.checked) return;
+    var error = document.getElementById('plan-create-days-error');
+    if (error) error.textContent = '';
+  });
+
   document.addEventListener('change', function (event) {
     var picked = event.target;
     if (!picked.matches || !picked.matches('[data-plan-create-how]')) return;
     var form = picked.closest('[data-plan-create-wizard]');
-    if (form) showTheWay(form);
+    if (form) {
+      showTheWay(form);
+      go(form, 1, false);
+    }
   });
 
   /*
-    La proposta e' arrivata: i due passi sono stati rimpiazzati, il modulo no.
+    La proposta e' arrivata: i passi dopo il brief sono stati rimpiazzati, il modulo no.
 
     Quindi prepare() non rifa' niente - dataset.planCreateReady sta sul modulo, che e' rimasto lo
     stesso - e le righe nuove resterebbero senza accordione, senza sommario e senza i bottoni
     aggiorna/rimuovi nello stato giusto. updateControls li riaggancia tutti.
 
-    E si va al passo del nome, non si resta sulla scelta: la risposta e' arrivata, e lasciare
-    l'atleta davanti alla domanda a cui ha appena risposto gli fa credere che non sia successo
-    niente. Il nome arriva gia' scritto da Hybrx ed e' suo da correggere, che e' la ragione per cui
-    il passo del nome resta un passo invece di sparire.
+    E si va all'ultimo passo, la scheda nell'editor o le schede nelle linguette, non si resta sul
+    brief: la risposta e' arrivata, e lasciare l'atleta davanti alla domanda a cui ha appena
+    risposto gli fa credere che non sia successo niente.
   */
   document.body.addEventListener('htmx:afterSwap', function (event) {
     var swapped = event.target;
     if (!swapped || !swapped.closest) return;
     var form = swapped.closest('[data-plan-create-wizard]');
-    if (!form || !swapped.querySelector('[data-plan-create-exercise-list]')) return;
+    if (!form) return;
+    // Il brief rifiutato (nessun giorno): la frase e' arrivata nel passo dei giorni, e si torna li'.
+    if (swapped.id === 'plan-create-days-error') {
+      var steps = stepsOf(form);
+      var at = steps.indexOf(swapped.closest('[data-plan-create-step]'));
+      if (at >= 0) go(form, at + 1, false);
+      swapped.scrollIntoView({ block: 'center' });
+      return;
+    }
+    // La proposta: una scheda nell'editor, o piu' schede nelle linguette. In tutti e due i casi e'
+    // l'ultimo passo della strada.
+    if (!swapped.querySelector('[data-plan-create-exercise-list], .gym-proposal')) return;
 
     updateControls(form);
-    go(form, 2, true);
+    go(form, lastStep(form), true);
   });
 
   document.addEventListener('input', function (event) {

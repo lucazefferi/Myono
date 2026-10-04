@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.GymBrief;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.model.AthleteGoal;
@@ -57,8 +58,11 @@ public class GymPlanWriter {
 
     private static final Logger log = LoggerFactory.getLogger(GymPlanWriter.class);
 
-    /** The most training days one request may produce, and the most it may be asked for. */
-    public static final int MOST_DAYS = 6;
+    /**
+     * The most training days one request may produce, and the most it may be asked for: the builder's
+     * ceiling ({@link GymBrief#MOST_DAYS}), kept in one place.
+     */
+    public static final int MOST_DAYS = GymBrief.MOST_DAYS;
 
     /** What to ask for when the athlete has declared no weekly figure of their own. */
     public static final int DEFAULT_DAYS = 3;
@@ -167,6 +171,23 @@ public class GymPlanWriter {
 
     /** La stessa, con anche il tipo di scheda. */
     public Draft draft(UUID userId, int days, GymSplit split, GymFocus focus) {
+        return draft(userId, days, split, focus, null);
+    }
+
+    /**
+     * La stessa, dal builder delle schede (04/10): quante schede e per che giorni, quanto dura una seduta,
+     * l'esperienza, il luogo e gli esercizi che vuole o non vuole - con le altre sedute della settimana dopo
+     * attorno a quei giorni. Solo dati: le regole del prompt sono quelle di sempre («regole come oggi»,
+     * Luca).
+     *
+     * @param aroundTheDays le altre sedute della settimana dopo, una riga per giorno («Friday: running,
+     *                      intervals»), scritte dal server; vuota quando non ce ne sono
+     */
+    public Draft draft(UUID userId, GymBrief brief, List<String> aroundTheDays) {
+        return draft(userId, brief.cards(), brief.split(), brief.focus(), briefBlock(brief, aroundTheDays));
+    }
+
+    private Draft draft(UUID userId, int days, GymSplit split, GymFocus focus, String brief) {
         int wanted = Math.max(1, Math.min(MOST_DAYS, days));
         // Prima di ogni altra cosa, e non dentro al prompt: una divisione che i giorni non
         // reggono non e' quella divisione, e chiederla al modello vuol dire farsi inventare
@@ -203,7 +224,7 @@ public class GymPlanWriter {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + instructions(wanted) + SecureCoachPrompt.HEALTH_BOUNDARY)
-                    .user(contextFor(userId, wanted, asked, focus))
+                    .user(contextFor(userId, wanted, asked, focus) + (brief == null ? "" : brief))
                     .call()
                     .chatResponse();
 
@@ -384,6 +405,44 @@ public class GymPlanWriter {
                 }
                 text.append('\n');
             }
+        }
+        return text.toString();
+    }
+
+    /**
+     * Quello che l'atleta ha detto al builder, scritto per il modello: i giorni per nome e in ordine, la
+     * durata, l'esperienza, il luogo, le sue parole sugli esercizi, e cosa c'è attorno a quei giorni.
+     *
+     * <p>Per nome, perché «la prima scheda è per martedì» è quello che lascia al modello di tenere leggere
+     * le gambe del giovedì quando il venerdì ci sono le ripetute: una scheda numerata non sa di che giorno è.
+     */
+    static String briefBlock(GymBrief brief, List<String> aroundTheDays) {
+        String days = brief.days().stream()
+                .map(day -> day.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH))
+                .collect(java.util.stream.Collectors.joining(", "));
+        StringBuilder text = new StringBuilder("\nTHE CARDS THEY ASKED FOR, in the gym builder:\n");
+        text.append(brief.oneCard()
+                ? "- ONE card, a complete session, to repeat on each of these days: " + days + ".\n"
+                : "- One card per day, in this order: " + days + ". The first card is for "
+                        + brief.days().get(0).getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)
+                        + ", the second for the next day listed, and so on.\n");
+        text.append("- Each session lasts about ").append(brief.minutes())
+                .append(" minutes including the warm-up: fit the exercises in that time.\n");
+        if (brief.experience().instruction() != null) {
+            text.append("- ").append(brief.experience().instruction()).append('\n');
+        }
+        if (brief.place().instruction() != null) {
+            text.append("- ").append(brief.place().instruction()).append('\n');
+        }
+        if (brief.preferences() != null) {
+            text.append("- Exercises they want or do not want, in their own words: \"")
+                    .append(brief.preferences().replace('"', '\'')).append("\"\n");
+        }
+        text.append("\nTHEIR OTHER SESSIONS NEXT WEEK, around those days (from their calendar):\n");
+        if (aroundTheDays == null || aroundTheDays.isEmpty()) {
+            text.append("- none planned\n");
+        } else {
+            aroundTheDays.forEach(line -> text.append("- ").append(line).append('\n'));
         }
         return text.toString();
     }

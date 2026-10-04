@@ -11,8 +11,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
 import app.hybrx.dto.PlanSaveForm;
+import app.hybrx.dto.ScannedSchedule;
 import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.repository.TrainingPlanRepository;
@@ -31,13 +36,14 @@ import app.hybrx.util.IdGenerator;
  * Ogni scrittura che può aggiungere o rinominare un esercizio chiede che venga letto.
  *
  * <p>Chiesto così: <i>«ogni nuovo inserimento di un esercizio in una scheda viene letto,
- * interpretato e salvato per il futuro»</i>. Le strade per scrivere un esercizio sono cinque in
+ * interpretato e salvato per il futuro»</i>. Le strade per scrivere un esercizio sono sei in
  * {@link TrainingPlanService} e una nella seduta (l'esercizio tenuto a fine allenamento); quella che
  * se lo dimentica lascia un esercizio mai letto, e l'avviso delle gambe pesanti tace su di lui.
  *
- * <p>Il salvataggio e la creazione si eseguono davvero; per le altre la prova è un fatto sul
- * sorgente: ogni metodo pubblico che chiama {@code addExercise(} o salva i campi della scheda
- * pubblica l'evento. L'unica eccezione è il segnaposto, che non è ancora un nome.
+ * <p>Il salvataggio, la creazione e le schede del builder si eseguono davvero; per le altre la prova è
+ * un fatto sul sorgente: ogni metodo pubblico che chiama {@code addExercise(}, salva i campi della
+ * scheda o chiama un privato che lo fa pubblica l'evento. L'unica eccezione è il segnaposto, che non è
+ * ancora un nome.
  */
 class EveryExerciseWriteIsReadTest {
 
@@ -78,27 +84,78 @@ class EveryExerciseWriteIsReadTest {
     }
 
     @Test
+    @DisplayName("le schede del builder chiedono la lettura, tutte con un evento")
+    void theBuilderCardsAskForTheReading() {
+        ScannedSchedule.ScannedExercise squat = new ScannedSchedule.ScannedExercise("Squat",
+                List.of(new ScannedSchedule.ScannedSet("8", null, null)), null);
+        service.createBuilderPlans(ATHLETE, List.of(
+                new TrainingPlanService.CoachPlanDraft("Gambe A", "Perché.", List.of(squat)),
+                new TrainingPlanService.CoachPlanDraft("Gambe B", "Perché.", List.of(squat))));
+        verify(events).publishEvent(new PlanExercisesWritten(ATHLETE));
+    }
+
+    @Test
     @DisplayName("ogni metodo che scrive esercizi pubblica l'evento")
     void everyWriterPublishes() throws IOException {
         String source = Files.readString(Path.of(
                 "src/main/java/app/hybrx/service/TrainingPlanService.java"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
-        Matcher method = Pattern.compile("public [^=;{]+? (\\w+)\\([^)]*\\)\\s*\\{").matcher(source);
-        int writers = 0;
+        // I metodi, pubblici e privati: dal 04/10 le schede della chat e quelle del builder passano da un
+        // privato solo (createDrafted), e chi guardava i pubblici non vedeva più chi scrive.
+        Matcher method = Pattern.compile("(public|private) [^=;{]+? (\\w+)\\([^)]*\\)\\s*\\{").matcher(source);
+        Map<String, String> bodies = new LinkedHashMap<>();
+        Set<String> publics = new HashSet<>();
         while (method.find()) {
-            String name = method.group(1);
             int end = source.indexOf("\n    }\n", method.end());
-            String body = source.substring(method.end(), end);
-            boolean writesExercises = body.contains(".addExercise(") || body.contains("mergeFields(")
-                    || body.contains("applySnapshot(");
-            if (!writesExercises || name.equals("addExercise")) {
+            bodies.put(method.group(2), source.substring(method.end(), end));
+            if (method.group(1).equals("public")) {
+                publics.add(method.group(2));
+            }
+        }
+        // Scrive chi chiama addExercise o salva i campi, e chi chiama un privato che lo fa: il privato non
+        // pubblica per forza (applySnapshot lo lascia a saveAll), ma ogni pubblico sopra di lui sì.
+        Set<String> writers = new HashSet<>();
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (Map.Entry<String, String> entry : bodies.entrySet()) {
+                String name = entry.getKey();
+                String body = entry.getValue();
+                boolean writes = body.contains(".addExercise(") || body.contains("mergeFields(")
+                        || writers.stream().filter(writer -> !publics.contains(writer))
+                                .anyMatch(writer -> Pattern.compile("\\b" + writer + "\\(").matcher(body).find());
+                if (writes && !name.equals("addExercise") && writers.add(name)) {
+                    grew = true;
+                }
+            }
+        }
+        // E pubblica chi chiama exercisesWritten, o un privato che lo chiama: createCoachPlans e
+        // createBuilderPlans lo lasciano a createDrafted, che scrive per tutti e due.
+        Set<String> publishers = new HashSet<>();
+        grew = true;
+        while (grew) {
+            grew = false;
+            for (Map.Entry<String, String> entry : bodies.entrySet()) {
+                String body = entry.getValue();
+                boolean publishes = body.contains("exercisesWritten(userId)")
+                        || publishers.stream().filter(publisher -> !publics.contains(publisher))
+                                .anyMatch(publisher -> Pattern.compile("\\b" + publisher + "\\(").matcher(body).find());
+                if (publishes && publishers.add(entry.getKey())) {
+                    grew = true;
+                }
+            }
+        }
+        int publicWriters = 0;
+        for (String writer : writers) {
+            if (!publics.contains(writer)) {
                 continue;
             }
-            writers++;
-            assertThat(body).as(name).contains("exercisesWritten(userId)");
+            publicWriters++;
+            assertThat(publishers).as(writer).contains(writer);
         }
-        assertThat(writers).as("createStarted, createCoachPlans, saveAll, createScanned, appendScanned")
-                .isGreaterThanOrEqualTo(5);
+        assertThat(publicWriters)
+                .as("createStarted, createCoachPlans, createBuilderPlans, saveAll, createScanned, appendScanned")
+                .isGreaterThanOrEqualTo(6);
 
         String session = Files.readString(Path.of(
                 "src/main/java/app/hybrx/service/WorkoutSessionService.java"), StandardCharsets.UTF_8);

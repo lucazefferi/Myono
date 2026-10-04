@@ -105,9 +105,7 @@ public class LifestyleHours {
                 : "- They work shifts and set each week on its own.\n");
         for (int i = 0; i < WEEKS_WRITTEN; i++) {
             LocalDate week = monday.plusWeeks(i);
-            LifestyleGrid grid = weeks.containsKey(week)
-                    ? (weeks.get(week) == null ? standing : weeks.get(week))
-                    : typical ? standing : null;
+            LifestyleGrid grid = gridOf(settings, weeks, week);
             text.append("- Week of ").append(week).append(i == 0 ? " (this week): " : " (next week): ");
             if (grid == null || grid.isEmpty()) {
                 text.append(typical ? "nothing marked" : "not filled in for this week").append('\n');
@@ -124,29 +122,75 @@ public class LifestyleHours {
         return text.toString();
     }
 
+    /**
+     * Le fasce di una settimana: quella scritta per lei, o la settimana tipo quando si ripete, o null quando
+     * l'atleta lavora a turni e quella settimana non l'ha scritta. Una regola sola per il blocco del coach e
+     * per il builder delle schede, che mostra sotto ogni giorno quando ci si può allenare (04/10).
+     */
+    static LifestyleGrid gridOf(LifestyleRepository.Settings settings, Map<LocalDate, LifestyleGrid> weeks,
+            LocalDate week) {
+        if (settings == null) {
+            return null;
+        }
+        boolean typical = "TIPO".equals(settings.mode());
+        if (weeks.containsKey(week)) {
+            return weeks.get(week) == null ? settings.typical() : weeks.get(week);
+        }
+        return typical ? settings.typical() : null;
+    }
+
+    /**
+     * Quando ci si può allenare ogni giorno di una settimana, da lunedì: «19–21», più fasce separate da una
+     * virgola, o null dove non c'è niente segnato. Per le caselle dei giorni del builder delle schede.
+     */
+    public List<String> trainingWindows(UUID userId, LocalDate monday) {
+        LifestyleGrid grid = gridOf(lifestyle.settings(userId).orElse(null),
+                lifestyle.weeks(userId, monday, monday.plusWeeks(1)), monday);
+        List<String> windows = new ArrayList<>();
+        for (int day = 0; day < LifestyleGrid.DAYS; day++) {
+            windows.add(grid == null ? null : trainingRangesOf(grid, day));
+        }
+        return windows;
+    }
+
+    /** Le fasce «allenamento» di un giorno, fuse: «19–21», o null. */
+    static String trainingRangesOf(LifestyleGrid grid, int day) {
+        List<String> ranges = runsOf(grid, day, 'A').stream()
+                .map(run -> run[0] + "\u2013" + run[1])
+                .toList();
+        return ranges.isEmpty() ? null : String.join(", ", ranges);
+    }
+
     /** «train 18-22, work 08-18»: le fasce di un giorno fuse in intervalli, per lettera. */
     private static String rangesOf(LifestyleGrid grid, int day) {
         List<String> parts = new ArrayList<>();
         for (char letter : new char[] {'A', 'L'}) {
-            StringBuilder ranges = new StringBuilder();
-            int start = -1;
-            for (int slot = 0; slot <= LifestyleGrid.SLOTS; slot++) {
-                boolean on = slot < LifestyleGrid.SLOTS
-                        && grid.cells().charAt(LifestyleGrid.index(day, slot)) == letter;
-                if (on && start < 0) {
-                    start = slot;
-                } else if (!on && start >= 0) {
-                    if (!ranges.isEmpty()) {
-                        ranges.append(' ');
-                    }
-                    ranges.append(String.format(Locale.ROOT, "%02d-%02d", start * 2, slot * 2));
-                    start = -1;
-                }
-            }
+            List<String> ranges = runsOf(grid, day, letter).stream()
+                    .map(run -> String.format(Locale.ROOT, "%02d-%02d", run[0], run[1]))
+                    .toList();
             if (!ranges.isEmpty()) {
-                parts.add((letter == 'A' ? "train " : "work ") + ranges);
+                parts.add((letter == 'A' ? "train " : "work ") + String.join(" ", ranges));
             }
         }
         return String.join(", ", parts);
+    }
+
+    /**
+     * Le fasce di un giorno segnate con quella lettera, fuse: coppie di ore {@code [da, a]}. Una per il
+     * prompt e una per le caselle del builder leggono da qui, così le due non si allontanano.
+     */
+    private static List<int[]> runsOf(LifestyleGrid grid, int day, char letter) {
+        List<int[]> runs = new ArrayList<>();
+        int start = -1;
+        for (int slot = 0; slot <= LifestyleGrid.SLOTS; slot++) {
+            boolean on = slot < LifestyleGrid.SLOTS && grid.cells().charAt(LifestyleGrid.index(day, slot)) == letter;
+            if (on && start < 0) {
+                start = slot;
+            } else if (!on && start >= 0) {
+                runs.add(new int[] {start * 2, slot * 2});
+                start = -1;
+            }
+        }
+        return runs;
     }
 }

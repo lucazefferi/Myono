@@ -179,7 +179,7 @@ class IntakeTest {
                 StandardCharsets.UTF_8);
 
         assertThat(gym.indexOf("users.saveIntake(userId, intake);"))
-                .isLessThan(gym.indexOf("writer.draft(userId, ONE_DAY)"));
+                .isLessThan(gym.indexOf("builder.propose(userId, brief)"));
 
         // La settimana non salva piu' le tre risposte perche' non le chiede piu'; salva le
         // discipline, che sono l'altra meta' di quel modulo, e le salva prima per la stessa ragione.

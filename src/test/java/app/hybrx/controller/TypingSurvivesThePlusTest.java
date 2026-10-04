@@ -27,6 +27,7 @@ import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
@@ -67,7 +68,8 @@ class TypingSurvivesThePlusTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 currentUser,
                 mock(PhotoUploadLimit.class),
-                mock(PhotoIntake.class));
+                mock(PhotoIntake.class),
+                mock(GymBuilder.class));
     }
 
     /** Quello che c'e' nelle caselle quando il comando viene premuto. */

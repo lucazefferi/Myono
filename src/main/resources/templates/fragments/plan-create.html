@@ -66,7 +66,7 @@
       IL PASSO 3 E' DIVENTATO IL 2, e il numero dei passi lo conta lo script dal markup
       (lastStep) invece di tenerlo scritto: qui e' appena servito.
     */-->
-    <fieldset class="plan-create-step" data-plan-create-step="2">
+    <fieldset class="plan-create-step" data-plan-create-step="2" th:unless="${proposal != null}">
         <legend class="plan-create-step-title" th:text="#{plan.createWizard.planTitle}">
             Name and exercises
         </legend>
@@ -280,6 +280,15 @@
             </div>
         </template>
 
+        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Hybrx si mette anche in calendario,
+             nei giorni dei passi prima, che stanno nello stesso modulo. Solo sotto una proposta: la scheda
+             scritta a mano non ha giorni. */-->
+        <label class="gym-calendar" th:if="${calendarDays != null}">
+            <input type="checkbox" name="gymCalendar" value="true" checked>
+            <span th:text="#{plan.brief.calendar(${calendarDays}, ${calendarWeeks}, 1)}">
+                Put it on the calendar too: Tuesday, Thursday and Saturday, for 4 weeks from next week</span>
+        </label>
+
         <div class="plan-create-nav">
             <button class="btn btn-secondary" type="button" data-plan-create-back
                     th:text="#{plan.add.back}">Back</button>
@@ -287,7 +296,66 @@
                     th:text="#{plan.createWizard.finish}">Create schedule</button>
         </div>
     </fieldset>
+
+    <!--/*
+      ---------- più schede proposte dal builder (04/10) ----------
+
+      Una linguetta per giorno, la scheda sotto: il nome, «Perché questa scheda», gli esercizi con serie e
+      ripetizioni. Le linguette sono radio e il foglio di stile mostra la scheda della linguetta accesa
+      (:has, nessuno script); senza :has si leggono tutte di seguito. Si creano insieme, e si correggono
+      dopo una per una come ogni scheda: un editor per scheda, su un telefono, sono tre pagine in una.
+      Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
+    */-->
+    <fieldset class="plan-create-step gym-proposal" data-plan-create-step="cards" th:if="${proposal != null}">
+        <legend class="plan-create-step-title"
+                th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
+        <p class="plan-create-step-copy" th:text="#{plan.brief.proposalCopy}">
+            Hybrx's proposal. They are created together; you change each one afterwards, like any card.</p>
+
+        <div class="gym-tabs">
+            <label class="gym-tab" th:each="card, row : ${proposal}">
+                <input type="radio" name="gymTab" th:value="${row.index}" th:checked="${row.first}">
+                <small th:if="${cardDays != null}" th:text="${cardDays[row.index]}">Tue</small>
+                <span th:text="${card.name()}">Push</span>
+            </label>
+        </div>
+
+        <div class="gym-card card" th:each="card, row : ${proposal}" th:attr="data-tab=${row.index}">
+            <h3 class="gym-card-name" th:text="${card.name()}">Push</h3>
+            <div class="plan-create-why" th:if="${card.summary() != null and !#strings.isEmpty(card.summary())}">
+                <span class="plan-create-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                <p th:text="${card.summary()}">Two or three sentences.</p>
+            </div>
+            <ol class="gym-card-exercises">
+                <li th:each="exercise : ${card.exercises()}">
+                    <span th:text="${exercise.name()}">Bench press</span>
+                    <span class="gym-card-sets"
+                          th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
+                          th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
+                                   : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
+                </li>
+            </ol>
+        </div>
+
+        <label class="gym-calendar" th:if="${calendarDays != null}">
+            <input type="checkbox" name="gymCalendar" value="true" checked>
+            <span th:text="#{plan.brief.calendar(${calendarDays}, ${calendarWeeks}, ${#lists.size(proposal)})}">
+                Put them on the calendar too</span>
+        </label>
+
+        <div class="plan-create-nav">
+            <button class="btn btn-secondary" type="button" data-plan-create-back
+                    th:text="#{plan.add.back}">Back</button>
+            <button class="btn btn-primary" type="submit" formnovalidate
+                    th:attr="formaction=@{/plans/new/all}"
+                    th:text="#{plan.brief.createAll(${#lists.size(proposal)})}">Create the 3 cards</button>
+        </div>
+    </fieldset>
 </div>
+
+<!--/* La frase del passo dei giorni, quando il brief si rifiuta con lo script: HX-Retarget la mette in
+     #plan-create-days-error (04/10). */-->
+<th:block th:fragment="daysError"><th:block th:text="#{${briefError}}">Pick at least one day.</th:block></th:block>
 
 <!--/*
   ---------- una serie, scritta una volta sola ----------

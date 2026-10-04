@@ -14339,6 +14339,22 @@ button.orb-x.session-share:hover {
 /* La prima a sinistra, l'ultima a destra: con colonne uguali una tappa allineata a sinistra dentro
    la sua colonna non sta sotto al suo pallino. */
 .plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
+/*
+  LA STRADA DI HYBRX HA QUATTRO TAPPE (04/10): la scelta, i giorni, lo scopo, la scheda. La barra resta
+  quella di sempre - ogni tappa con il suo numero e il suo nome, la riga che si riempie - perché deve
+  essere coerente con quella che c'è già (Luca, 04/10: «la progress bar deve essere coerente con la
+  progress bar presente già nell'app»; il mock nascondeva i nomi delle tappe non in corso). In quattro
+  colonne uguali i nomi non ci stavano - a 390 punti andavano su una seconda riga -, quindi le colonne
+  sono larghe quanto la tappa e lo spazio sta fra l'una e l'altra. La strada si legge dal radio scelto.
+*/
+.plan-create-wizard:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress.plan-add-progress {
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+}
+.plan-create-wizard[data-step="1"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 25%; }
+.plan-create-wizard[data-step="2"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 50%; }
+.plan-create-wizard[data-step="3"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 75%; }
+.plan-create-wizard[data-step="4"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 100%; }
 
 .plan-create-step {
   min-width: 0;
@@ -14453,14 +14469,16 @@ button.orb-x.session-share:hover {
 /* La terza strada: il pannello della foto, sotto al modulo della creazione. */
 .plan-create-photo-title { margin: 0 0 10px; }
 /*
-  CON LO SCRIPT, NIENTE SFARFALLIO. Il pannello di Hybrx e quello della foto nascono visibili - e'
-  quello che li fa vedere a chi non ha lo script - e li nasconde app.js secondo la carta scelta. Fra
+  CON LO SCRIPT, NIENTE SFARFALLIO. Il pannello di Hybrx, i passi del builder (data-plan-create-only)
+  e quello della foto nascono visibili - e' quello che li fa vedere a chi non ha lo script - e li
+  nasconde app.js secondo la carta scelta. Fra
   il primo disegno e quel momento si vedrebbero tutti e due per un istante: finche' il modulo non e'
   pronto (.plan-create-wizard-ready, messa da app.js) non si disegnano. Senza :has() il pannello
   della foto lampeggia e basta.
 */
 @media (scripting: enabled) {
   .plan-create-wizard:not(.plan-create-wizard-ready) .plan-create-hybrx,
+  .plan-create-wizard:not(.plan-create-wizard-ready) [data-plan-create-only],
   .plan-create:has(> .plan-create-wizard:not(.plan-create-wizard-ready)) ~ .plan-create-photo { display: none; }
 }
 /*
@@ -14706,6 +14724,149 @@ button.plan-create-remove-exercise.badge-delete {
 .plan-create-nav .btn {
   flex: 1 1 0;
   margin: 0;
+}
+
+/*
+  ---------- il builder delle schede: i giorni, l'obiettivo, le schede proposte (04/10) ----------
+
+  Da telefono prima di tutto (Luca: «deve essere molto mobile friendly»): ogni casella e ogni pastiglia
+  prende almeno 44 punti anche a 360, le pastiglie stanno su una riga sola in una griglia per domanda, e
+  i comandi del passo restano fermi in fondo, sopra la barra.
+*/
+.gym-brief .plan-create-step-copy { margin-bottom: 12px; }
+.gym-q { margin: 18px 2px 8px; font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.6px;
+  text-transform: uppercase; color: var(--mut); }
+.gym-label { display: block; }
+.gym-hint { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
+
+/* Sette caselle su tutta la larghezza della carta: 44 punti ciascuna anche a 360. */
+.gym-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0 -16px; }
+.gym-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-height: 64px; min-width: 0; margin: 0; padding: 8px 0 7px; border-radius: 10px;
+  border: 1px solid var(--line-soft); background: var(--field-soft); color: var(--ink);
+  font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.gym-day input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gym-day-date { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+.gym-day-note { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px;
+  font-size: 9.5px; letter-spacing: .3px; text-transform: none; color: var(--mut); }
+.gym-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.gym-day:has(input:checked) .gym-day-note { color: inherit; opacity: .85; }
+.gym-day:focus-within { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+
+/* L'avviso del giorno prima di una seduta dura: si legge quando quel giorno è spuntato. */
+.gym-warn { display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-soft);
+  background: var(--field-soft); font-size: 13px; line-height: 1.4; color: var(--ink); }
+.gym-brief:has(input[name="gymDays"][value="MONDAY"]:checked) .gym-warn[data-for="MONDAY"],
+.gym-brief:has(input[name="gymDays"][value="TUESDAY"]:checked) .gym-warn[data-for="TUESDAY"],
+.gym-brief:has(input[name="gymDays"][value="WEDNESDAY"]:checked) .gym-warn[data-for="WEDNESDAY"],
+.gym-brief:has(input[name="gymDays"][value="THURSDAY"]:checked) .gym-warn[data-for="THURSDAY"],
+.gym-brief:has(input[name="gymDays"][value="FRIDAY"]:checked) .gym-warn[data-for="FRIDAY"],
+.gym-brief:has(input[name="gymDays"][value="SATURDAY"]:checked) .gym-warn[data-for="SATURDAY"],
+.gym-brief:has(input[name="gymDays"][value="SUNDAY"]:checked) .gym-warn[data-for="SUNDAY"] { display: block; }
+#plan-create-days-error:empty { display: none; }
+
+/* Una o più: due carte. Con una sola scheda la divisione non ha senso, e non si chiede. */
+.gym-cards { display: grid; gap: 8px; }
+.gym-cards .plan-create-choice-card { min-height: 64px; }
+.gym-brief:has(input[name="gymCards"][value="one"]:checked) .gym-split { display: none; }
+
+/* Le pastiglie: una griglia per domanda, tutte larghe uguali, mai a capo. */
+.programme-kinds.gym-grid { display: grid; gap: 8px; }
+.gym-grid-2 { grid-template-columns: 1fr 1fr; }
+.gym-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.gym-grid-5 { grid-template-columns: repeat(5, 1fr); }
+.gym-grid-2 > .programme-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.gym-grid > .programme-pill { width: 100%; min-width: 0; padding: 9px 6px; white-space: nowrap; }
+.gym-grid > .programme-pill span { overflow: hidden; text-overflow: ellipsis; letter-spacing: 1px; }
+
+/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script). */
+.gym-what { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: var(--mut); }
+.gym-group:has(input[value="coach_decides"]:checked) .gym-what:not([data-what="coach_decides"]),
+.gym-group:has(input[value="full_body"]:checked) .gym-what:not([data-what="full_body"]),
+.gym-group:has(input[value="upper_lower"]:checked) .gym-what:not([data-what="upper_lower"]),
+.gym-group:has(input[value="push_pull_legs"]:checked) .gym-what:not([data-what="push_pull_legs"]),
+.gym-group:has(input[value="by_muscle_group"]:checked) .gym-what:not([data-what="by_muscle_group"]),
+.gym-group:has(input[value="hypertrophy"]:checked) .gym-what:not([data-what="hypertrophy"]),
+.gym-group:has(input[value="strength"]:checked) .gym-what:not([data-what="strength"]),
+.gym-group:has(input[value="fat_loss"]:checked) .gym-what:not([data-what="fat_loss"]),
+.gym-group:has(input[value="conditioning"]:checked) .gym-what:not([data-what="conditioning"]),
+.gym-group:has(input[value="coming_back"]:checked) .gym-what:not([data-what="coming_back"]),
+.gym-group:has(input[value="beginner"]:checked) .gym-what:not([data-what="beginner"]),
+.gym-group:has(input[value="under_two_years"]:checked) .gym-what:not([data-what="under_two_years"]),
+.gym-group:has(input[value="over_two_years"]:checked) .gym-what:not([data-what="over_two_years"]),
+.gym-group:has(input[value="full_gym"]:checked) .gym-what:not([data-what="full_gym"]),
+.gym-group:has(input[value="basic_gym"]:checked) .gym-what:not([data-what="basic_gym"]),
+.gym-group:has(input[value="home_dumbbells"]:checked) .gym-what:not([data-what="home_dumbbells"]),
+.gym-group:has(input[value="bodyweight"]:checked) .gym-what:not([data-what="bodyweight"]) { display: none; }
+
+/* Sedici punti nelle caselle di testo: sotto, l'iPhone ingrandisce la pagina quando le tocchi. */
+.gym-brief textarea { font-size: 16px; }
+
+/* Cosa sa già Hybrx: una riga chiusa, alta 52. */
+.gym-knows { margin-top: 18px; }
+.gym-knows > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px;
+  padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line-soft); background: var(--field-soft);
+  list-style: none; cursor: pointer; color: var(--ink); font-size: 15px; }
+.gym-knows > summary::-webkit-details-marker { display: none; }
+.gym-knows > summary small { display: block; margin-top: 2px; font-size: 12px; color: var(--mut); }
+.gym-knows > summary b { font-family: var(--cond); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--accent-text); white-space: nowrap; }
+.gym-knows[open] > summary { border-color: var(--accent-line); }
+.gym-knows .card { margin-top: 8px; }
+/* «34 anni · 78,4 kg» accanto a «Tu»: il tetto delle righe del profilo (42%) lo tagliava a 360 punti. */
+.gym-knows .record-tile.body-row .record-state { max-width: 64%; }
+.gym-cost { margin-top: 14px; }
+
+/* La casella del calendario: una riga di testo, non un'etichetta maiuscola; alta almeno un dito (a 390
+   punti, su due righe, era 39). */
+.gym-calendar { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 16px 2px 0; font-family: inherit;
+  font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; color: var(--ink); cursor: pointer; }
+.gym-calendar input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* Le schede proposte: una linguetta per giorno, la scheda della linguetta accesa sotto. Il nome su due
+   righe, perché i nomi di Hybrx sono lunghi («Spinta — petto e spalle»: a 360 punti, su una, restava
+   «Spint…»); e oltre le tre linguette la fila scorre di lato invece di stringerle a una sillaba. */
+.gym-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 6px; margin: 4px 0 12px;
+  padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.gym-tabs::-webkit-scrollbar { display: none; }
+.gym-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 52px; min-width: 0; margin: 0; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line-soft);
+  background: var(--field-soft); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 400;
+  letter-spacing: 0; text-transform: none; cursor: pointer; }
+.gym-tab input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gym-tab small { font-family: var(--cond); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+.gym-tab span { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.gym-tab:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.gym-tab:focus-within { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.gym-proposal:has(.gym-tab input[value="0"]:checked) .gym-card:not([data-tab="0"]),
+.gym-proposal:has(.gym-tab input[value="1"]:checked) .gym-card:not([data-tab="1"]),
+.gym-proposal:has(.gym-tab input[value="2"]:checked) .gym-card:not([data-tab="2"]),
+.gym-proposal:has(.gym-tab input[value="3"]:checked) .gym-card:not([data-tab="3"]),
+.gym-proposal:has(.gym-tab input[value="4"]:checked) .gym-card:not([data-tab="4"]),
+.gym-proposal:has(.gym-tab input[value="5"]:checked) .gym-card:not([data-tab="5"]) { display: none; }
+.gym-card-name { margin: 0 0 8px; font-size: 18px; }
+.gym-card-exercises { margin: 0; padding: 0; list-style: none; }
+.gym-card-exercises li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 2px;
+  border-top: 1px solid var(--line-soft); font-size: 14.5px; color: var(--ink); }
+.gym-card-exercises li:first-child { border-top: 0; }
+.gym-card-sets { flex: 0 0 auto; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13.5px; }
+
+/* «Indietro» stretto e il comando largo, come nel mock: a 360 punti, a metà per uno, «Fammi la proposta»
+   andava a capo. */
+.gym-brief > .plan-create-nav [data-plan-create-back],
+.gym-proposal > .plan-create-nav [data-plan-create-back] { flex: 0 0 auto; width: auto; padding-inline: 22px; }
+
+/* I comandi del passo fermi in fondo, sopra la barra: sul telefono il pollice li trova senza scorrere. */
+@media (scripting: enabled) {
+  .plan-create-wizard-ready .gym-brief > .plan-create-nav,
+  .plan-create-wizard-ready .gym-proposal > .plan-create-nav {
+    position: sticky;
+    bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    padding: 10px 0 2px;
+    background: linear-gradient(to top, var(--surface, var(--bg)) 75%, transparent);
+  }
 }
 .plan-create-wizard [data-plan-create-next],
 .plan-create-wizard [data-plan-create-back] {

@@ -262,6 +262,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (33) — Ogni piano ha tutte le sue settimane nel calendario appena nasce, con le regole dello sport scritte in Java
 - 2026-10-03 (34) — «Collega» si spiega con un «?», e un «?» si apre anche dentro a un foglio
 - 2026-10-04 (17) — Di domenica sera il coach sposta le sedute di domani: questa settimana e la prossima
+- 2026-10-04 (20) — Il builder delle schede: i giorni e lo scopo prima della proposta, una scheda o una per giorno, e il calendario
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28790,3 +28791,69 @@ atleta e tiene il blocco sotto i 5.000 caratteri: se cresce ancora, la prova lo 
 **Cosa costa**: 1.650 token sono circa 0,07 centesimi di dollaro a domanda su gpt-4.1-mini, e il blocco sta nel
 prompt di ogni domanda e di ogni giro di strumenti. Non si accorcia adesso: nessuno l'ha chiesto, ed è il blocco che
 sostituisce le sedute una per una.
+
+## 2026-10-04 (20) — Il builder delle schede: i giorni e lo scopo prima della proposta, una scheda o una per giorno, e il calendario
+
+Luca, 04/10: *«Dobbiamo migliorare il builder delle schede: Hybrx prima di creare la scheda deve raccogliere più dati,
+che saranno utili per creare la/le schede; il builder deve permettere di creare o una singola scheda o più schede in
+base ai giorni selezionati; deve tener conto di stile di vita e orari e ovviamente del profilo dello user»*. Poi, sul
+mock: *«migliora le pillole»*, *«deve essere molto mobile friendly»*, e *«implementa adesso, calendario sì, regole come
+oggi»*. E sulle catture: *«la progress bar deve essere coerente con la progress bar presente già nell'app»*.
+
+**Prima.** «Me la scrive Hybrx» faceva le tre domande e chiedeva una scheda sola (`ONE_DAY = 1` nel controller),
+mentre `GymPlanWriter` sapeva già scriverne fino a sei con la divisione e lo scopo: una seconda e una terza scheda
+sarebbero nate senza che nessuno le vedesse, ed era il motivo del giorno solo. Niente giorni, niente orari, niente
+calendario.
+
+**Adesso** (`GymBuilder`, `GymBrief`, `GymBriefForm`; SPECIFICA [v4.104], MODELLO §6):
+- **Due passi in più sulla strada di Hybrx**, *giorni* e *scopo*. I giorni sono quelli della settimana dopo, con sotto
+  le ore di «Stile di vita e orari» (`LifestyleHours.trainingWindows`, la stessa fusione delle fasce che va nel
+  prompt, ora in un metodo solo) o l'altra seduta già in calendario; spuntati quelli che hanno già una palestra. Un
+  avviso sul giorno prima di una seduta dura - la regola che `WeekRearranger` usa già per riorganizzare la settimana,
+  letta con il suo `kindOf` e il suo `weightOf`. Lo scopo aggiunge da quanto ci si allena, dove, e gli esercizi che si
+  vogliono o no (300 caratteri, tagliati e non rifiutati come le tre domande). «Cosa sa già Hybrx» dice quello che lo
+  scrittore legge già, chiuso, ogni riga verso la sua pagina.
+- **Al modello solo dati**: un blocco del server con i giorni per nome, una scheda o una per giorno e in che ordine,
+  la durata, l'esperienza e il luogo quando detti, le parole dell'atleta, e le sedute accanto ai giorni scelti. Le
+  regole del prompt non cambiano. Le tre domande di Davide («SEMPRE» prima di una scheda) restano.
+- **Una scheda** arriva nell'editor di prima. **Più schede** arrivano nelle linguette, una per giorno, e la proposta
+  aspetta **in sessione**: «Crea le N schede» crea quelle, non i testi della pagina, tutte o nessuna, con il loro
+  perché e le note di esecuzione (`TrainingPlanService.createBuilderPlans`; la chat continua a crearle senza, come
+  prima). Una proposta che non c'è più - sessione scaduta, già creata - non crea niente e lo dice.
+- **Il calendario**: una casella spuntata scrive una seduta di palestra per giorno scelto, con la scheda e la durata,
+  per quattro settimane dalla prossima, saltando i giorni che hanno già una palestra, sotto il tetto delle sedute
+  aperte, con un `saveAll` (`PlannedSessionService.planGymCards`).
+- **La barra dei passi è quella di sempre** (`.plan-add-progress`, la stessa di «Aggiungi esercizio»): ogni tappa con
+  il numero e il nome, un quarto per tappa. Il mock nascondeva i nomi delle tappe non in corso, e Luca l'ha chiesta
+  coerente; in quattro colonne uguali i nomi andavano a capo a 390 punti, quindi le colonne sono larghe quanto la
+  tappa, e «Obiettivo» è diventato «Scopo». `PlanCreateWizardTest` rifiuta una regola che nasconde il nome di una
+  tappa.
+- **Sul telefono**, guardato a 390 e 360 con un dito vero: niente taglio e niente comando sotto i 44 punti; i
+  comandi del passo restano fermi sopra la barra in basso, «Indietro» stretto e il comando largo («Fammi la
+  proposta» a metà larghezza andava a capo, e un bottone largo il 100% lo spingeva fuori schermo); le linguette con
+  il nome su due righe e la fila che scorre oltre le tre; «Altri sport» era tagliata, ora è «Tenuta»; il passo
+  dello scopo si apre senza cursore, che apriva la tastiera prima delle scelte; «Scegli almeno un giorno» se ne va al
+  primo giorno spuntato. Senza script tutti i passi si vedono di seguito e il comando è un invio vero.
+
+**Un caso che si è visto scrivendo**: il modello che scrive meno schede di quante chieste ne ha scartata una (un
+giorno senza esercizi), e quale non si sa. Date per posizione, la scheda del sabato finiva sul giovedì. Allora niente
+giorno sulle linguette e niente casella del calendario (`GymBrief.fitsTheDays`), e il server non mette in calendario
+nemmeno se la richiesta arriva lo stesso.
+
+Provato in `TheGymBuilderTest` (la pagina della settimana dopo con le ore, l'altra seduta e l'avviso; le sedute
+accanto ai giorni; il calendario con una scheda, con una per giorno, con meno schede dei giorni; la creazione; le
+sedute scritte con la scheda e la durata, saltando la palestra che c'è; il modulo letto dal server; il blocco del
+brief) e `TheBuilderShowsEveryCardFirstTest` (il controller vero e le pagine rese: tre linguette e niente scritto, due
+su tre senza giorni e senza calendario, una scheda nell'editor, nessun giorno senza modello con la frase al posto
+giusto con e senza script, la creazione dalla sessione, la proposta scaduta, la casella della scheda singola). Ogni
+regola vista fallire togliendola. `EveryExerciseWriteIsReadTest` ora guarda anche i metodi privati: le schede della
+chat e quelle del builder scrivono da `createDrafted`, e chi guardava solo i pubblici non le vedeva più.
+
+*Non fatto, di proposito*:
+- **Le risposte nuove non si salvano** (durata, esperienza, luogo, preferenze): si scelgono ogni volta. Le tre domande
+  sì, come prima. Se servono la volta dopo, è una colonna in più: da decidere.
+- **I giorni sono quelli della settimana dopo**, e il calendario parte da lunedì prossimo: questa settimana è già
+  scritta, e la riorganizza il coach.
+- **Le schede proposte non si correggono nelle linguette**: un editor per scheda, su un telefono, sono tre pagine in
+  una. Si correggono dopo, una per una, come ogni scheda.
+

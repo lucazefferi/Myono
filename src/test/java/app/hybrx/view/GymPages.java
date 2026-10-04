@@ -1,9 +1,12 @@
 package app.hybrx.view;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,12 +20,16 @@ import app.hybrx.controller.PhotoIntake;
 import app.hybrx.controller.PhotoUploadLimit;
 import app.hybrx.controller.TrainingPlanController;
 import app.hybrx.dto.AthleteIntake;
+import app.hybrx.dto.GymBuilderPage;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.Role;
+import app.hybrx.model.SessionKind;
+import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
@@ -57,6 +64,7 @@ public final class GymPages {
         public final UserService users = mock(UserService.class);
         public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
         public final PhotoIntake intake = mock(PhotoIntake.class);
+        public final GymBuilder builder = mock(GymBuilder.class);
         public final TrainingPlanController controller;
 
         /** Con il modello e la lettura delle foto accesi: le tre strade ci sono tutte. */
@@ -70,8 +78,9 @@ public final class GymPages {
             when(writer.isAvailable()).thenReturn(writeAvailable);
             when(vision.isAvailable()).thenReturn(scanAvailable);
             when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
+            when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
             controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
-                    photoLimit, intake);
+                    photoLimit, intake, builder);
         }
 
         /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
@@ -108,6 +117,28 @@ public final class GymPages {
             }
             return new HashMap<>(model);
         }
+    }
+
+    /**
+     * La settimana dopo del builder com'era nel mock del 04/10: le ore il lunedì e il mercoledì, la corsa il
+     * martedì, le ripetute il venerdì e il lungo la domenica, una palestra già il mercoledì; e l'avviso del
+     * giovedì, il giorno prima delle ripetute.
+     */
+    public static GymBuilderPage builderPage() {
+        LocalDate monday = LocalDate.of(2026, 10, 5);
+        String[][] names = {{"MONDAY", "lun", "lunedì"}, {"TUESDAY", "mar", "martedì"},
+                {"WEDNESDAY", "mer", "mercoledì"}, {"THURSDAY", "gio", "giovedì"}, {"FRIDAY", "ven", "venerdì"},
+                {"SATURDAY", "sab", "sabato"}, {"SUNDAY", "dom", "domenica"}};
+        String[] windows = {"19–21", null, "18–20", "19–21", null, "9–12", null};
+        SportType[] others = {null, SportType.RUNNING, null, null, SportType.RUNNING, null, SportType.RUNNING};
+        List<GymBuilderPage.Day> days = new ArrayList<>();
+        for (int index = 0; index < 7; index++) {
+            days.add(new GymBuilderPage.Day(names[index][0], names[index][1], names[index][2],
+                    monday.plusDays(index), windows[index], others[index], index == 2));
+        }
+        return new GymBuilderPage(days,
+                List.of(new GymBuilderPage.Warning("THURSDAY", "giovedì", "venerdì", SessionKind.QUALITY)),
+                new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, true, List.of(SportType.RUNNING), 0, 3));
     }
 
     /** Una serie come la scrive la colonna: il carico con due decimali. */

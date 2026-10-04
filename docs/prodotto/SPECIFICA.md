@@ -891,6 +891,23 @@ informativo senza vendor lock-in.
   > lettura delle foto; `?strada=hybrx` e `?strada=foto` arrivano con la strada scelta. Senza script il
   > passo 2 si vede subito e la scheda si crea con l'esercizio e la serie che ci sono: il resto si
   > aggiunge dalla scheda.
+  > **[v4.104] (2026-10-04)** **La strada di Hybrx è un builder di quattro passi**: come, **giorni**, **scopo**,
+  > scheda (la scheda scritta a mano resta di due). *Giorni*: i sette giorni della settimana dopo, con sotto
+  > le ore da «Stile di vita e orari» o l'altra seduta già in calendario, spuntati quelli con una palestra già
+  > segnata, e un avviso sul giorno prima di una seduta dura (ripetute, lungo, gara); poi **una scheda per
+  > giorno o una sola** da ripetere, la divisione e quanto dura una seduta. *Scopo*: a cosa serve la palestra,
+  > da quanto ci si allena, dove (palestra, palestra piccola, casa con manubri, corpo libero), gli esercizi che
+  > si vogliono o no, le tre domande, e chiuso «Cosa sa già Hybrx» (profilo, obiettivi, orari, sport, infortuni,
+  > schede, ognuno con il collegamento alla sua pagina). Poi una sola interazione: **una scheda** arriva
+  > nell'editor di sempre; **più schede** arrivano in linguette, una per giorno, con il perché e gli esercizi,
+  > e si creano insieme («Crea le 3 schede») con il loro perché e le note di esecuzione, e si correggono dopo
+  > una per una. In tutti e due i casi una casella spuntata le **mette anche in calendario**: una seduta di
+  > palestra per giorno scelto, con la sua scheda e la sua durata, per quattro settimane dalla prossima,
+  > saltando i giorni che hanno già una palestra. Se il modello scrive meno schede dei giorni chiesti, le
+  > linguette non hanno il giorno e la casella non c'è: quale giorno manca non si sa. Le nuove risposte
+  > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
+  > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Hybrx era una scheda
+  > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
