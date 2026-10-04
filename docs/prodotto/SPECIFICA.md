@@ -700,6 +700,14 @@ informativo senza vendor lock-in.
   > **[v4.36] (2026-09-26)** Erano caselle: la correzione in una piega dentro la nota,
   > l'aggiunta in fondo alla pagina, e con HTMX la risposta era il frammento dell'elenco
   > (DECISIONI 2026-09-26 (13)).
+- **[v4.96]** Due sezioni: le abitudini, e **«Riassunti chat»** con tutte le altre note aperte - i
+  riassunti della notte e quello che il server ha letto dalle parole dell'atleta in un check-up o in
+  chat, ognuna con la sua fonte nella riga piccola. La riga non apre il foglio: lo apre la penna,
+  che sta con la X nell'angolo in alto a destra, e il testo gira attorno a loro. Una nota oltre 120
+  caratteri si piega a quattro righe e si apre toccandola («Mostra tutto», «Riduci»).
+  > **[v4.96] (2026-10-04)** C'era una terza sezione, «Cosa gli hai detto», con le note dell'atleta:
+  > per quasi tutti un titolo su un elenco vuoto, e Luca: «sta tutto nei riassunti sopra». E il testo di
+  > un riassunto passava sotto la penna (DECISIONI 2026-10-04 (9)).
 
 ### RF-12 — Export e cancellazione dati (GDPR)
 

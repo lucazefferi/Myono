@@ -53,6 +53,18 @@ public record MemoryEntry(
         return source == MemorySource.INSIGHT;
     }
 
+    /**
+     * Quanti caratteri una nota mostra intera, prima di piegarsi a quattro righe che si aprono toccandole (Luca,
+     * 04/10: «il testo deve essere espandibile»). Centoventi: a 360 punti le quattro righe ne portano circa
+     * centodieci, perché le prime due lasciano il posto alla penna e alla X.
+     */
+    public static final int FOLDS_AFTER = 120;
+
+    /** Vero quando la nota è più lunga di {@link #FOLDS_AFTER}: sulla pagina si piega, e toccandola si apre. */
+    public boolean folds() {
+        return content != null && content.length() > FOLDS_AFTER;
+    }
+
     /** A habit the athlete has set aside with «non è così». */
     public boolean isHidden() {
         return hiddenAt != null;

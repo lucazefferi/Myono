@@ -218,11 +218,18 @@ mandare a capo.
   file intero.
 - **Le note e le conversazioni sono allineate dal 26/09** (`.record-tile.memory-row`,
   `.record-tile.conversation-row`, taglio 7). Le conversazioni seguono la regola: il titolo con i puntini, il
-  giorno a destra. **Le note fanno due eccezioni, scritte**: la nota **va a capo intera** (T7-D9: e' il contenuto,
-  non un nome, sulla pagina della trasparenza dovuta all'atleta, e nessun foglio la mostra piu' intera - quello
-  di «Modifica» la mostra in una casella); e **la riga piccola va a capo** (`.memory-row-sub`, `flex-wrap: wrap`):
-  a 360 «Modifica» scende sotto la data invece di accorciare il contenuto, perche' li' non c'e' niente da
-  accorciare - la data e la fonte sono gia' corte (verifica delle regole del taglio 7, M8, 27/09).
+  giorno a destra. **Le note fanno due eccezioni, scritte**: la nota **va a capo, senza puntini** (T7-D9: e' il
+  contenuto, non un nome, sulla pagina della trasparenza dovuta all'atleta); e **la riga piccola va a capo**
+  (`.memory-row-sub`, `flex-wrap: wrap`) invece di accorciare il contenuto (verifica delle regole del taglio 7, M8,
+  27/09). **Dal 04/10 la riga non e' un collegamento** (Luca, con un riassunto che passava sotto la penna: *«il
+  testo del riassunto non deve toccare le icone cancella e modo a destra, e il testo deve essere espandibile»*): la
+  penna e' il collegamento al foglio, penna e X stanno nell'angolo in alto a destra, e **il testo gira attorno a
+  loro** con un segnaposto che galleggia (stretto per due righe, largo sotto - una colonna per tutta l'altezza dava
+  156 punti a ogni riga a 360); una nota oltre `MemoryEntry.FOLDS_AFTER` caratteri **si piega a quattro righe** e si
+  apre toccandola (`<details>`: dentro a un `<a>` non sarebbe markup valido). La piega taglia con `overflow: clip`:
+  `hidden` apre un contesto di formattazione, e il testo starebbe tutto accanto al segnaposto. E il margine che
+  lasciava il posto alla penna (54 punti) non c'era: lo batteva la regola di gruppo delle righe, scritta dopo con lo
+  stesso peso - si chiede alla cascata (`TheNoteTextGoesRoundTheIconsTest`).
 - **Lo storico di gare, infortuni e record e' allineato dal 27/09** (taglio 8). **La gara e' la riga delle
   date** (`.record-tile.event-row.race-row`, la stessa di home e `/programma`) con una differenza scritta:
   **il tipo viene per primo, sempre**, e il punto passa su «quanto e' passato» (`.race-row`), perche' e' il

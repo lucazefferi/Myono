@@ -5388,9 +5388,10 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 /* ---------- coach memory (taglio 7, mock 24) ----------
 
    A note is a row of the house (`.record-tile.memory-row`, in the group of the rows further down). What
-   it has more: THE NOTE WHOLE, on as many lines as it takes - the content, not a name, on the page of
-   the transparency owed to the athlete; an address pasted without spaces breaks where it must (T7-D9) -
-   and «Modifica» at the end of the small line, in the accent, as on the dates of the home. */
+   it has more: THE NOTE ON AS MANY LINES AS IT TAKES, not cut with dots - the content, not a name, on the
+   page of the transparency owed to the athlete; an address pasted without spaces breaks where it must
+   (T7-D9). Since 04/10 a long one folds to four lines (LA PIEGA, below), and the pen and the X sit in the
+   corner (UNA NOTA CON LA PENNA). */
 .record-tile.memory-row .record-what {
   white-space: normal;
   overflow: visible;
@@ -5407,14 +5408,61 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 .memory-row-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .6em; }
 .memory-row-sub > * { flex: none; }
 .memory-row-when::before { content: "\00b7\00a0"; }
-/* «Modifica» e' la tessera con la penna, come sulle date (.event-row-edit, 27/09): qui la X sta in cima alla
-   riga, perche' una nota puo' andare a capo, e la penna le sta accanto alla stessa altezza. Il collegamento le
-   lascia il posto, cosi' che il testo della nota non le passi sotto. */
-.memory-row-edit { color: var(--accent-text); position: absolute; top: 6px; right: 0; width: 44px; height: 44px; font-size: 0; }
-.record-tile.memory-row > .record-open { position: relative; padding-right: 54px; }
 .memory-row-anchor { display: block; height: 0; scroll-margin-top: 90px; }
 .record-tile.memory-row > .record-erase { align-self: flex-start; padding: 6px 4px 0 0; }
 .record-tile.memory-row .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+/*
+  UNA NOTA CON LA PENNA (04/10). «Modifica» e' la tessera con la penna, come sulle date (.event-row-edit, 27/09),
+  e dal 04/10 e' un collegamento suo: la riga non e' piu' un collegamento, perche' il testo lungo si apre toccandolo
+  (un <details> dentro un <a> non e' markup valido). Penna e X stanno nell'angolo in alto a destra della tessera, con
+  i dieci punti di --destructive-gap fra loro come sulle date.
+
+  IL TESTO GIRA ATTORNO ALLE ICONE, invece di perdere una colonna su ogni riga. Luca, con un riassunto che passava
+  sotto la penna a 360: «il testo del riassunto non deve toccare le icone cancella e modo a destra». La causa: il
+  margine di 54 punti che doveva lasciare il posto alla penna lo batteva la regola di gruppo delle righe, scritta
+  dopo con lo stesso peso (padding 12px 10px), e il testo arrivava sotto alla penna. Una colonna di 102 punti per
+  tutta l'altezza, a 360, lasciava al testo 156 punti su ogni riga, e un riassunto di cinquecento caratteri era alto
+  venticinque righe. Ora un segnaposto che galleggia a destra (::before del testo, alto quanto le icone) tiene
+  strette solo le prime due righe; sotto, il testo ha tutta la larghezza. Il segnaposto e il testo sono nello stesso
+  blocco, e niente fra loro apre un contesto di formattazione: un `overflow: hidden` sul testo lo farebbe stare
+  tutto accanto al segnaposto, quindi la piega taglia con `overflow: clip`, che non lo apre.
+*/
+.record-tile.memory-row.has-edit { position: relative; }
+.record-tile.memory-row.has-edit > .record-erase { position: absolute; top: 0; right: 0; }
+.memory-row-edit {
+  color: var(--accent-text);
+  position: absolute;
+  top: 6px;
+  right: calc(48px + var(--destructive-gap));
+  width: 44px;
+  height: 44px;
+  font-size: 0;
+}
+.memory-row-text { display: block; }
+.memory-row-text > .record-what { display: block; }
+.memory-row-text > .record-sub { margin-top: 3px; }
+.record-tile.memory-row.has-edit .memory-row-text::before {
+  content: "";
+  float: right;
+  width: calc(88px + var(--destructive-gap));
+  height: 40px;
+}
+/* LA PIEGA: una nota oltre MemoryEntry.FOLDS_AFTER caratteri mostra quattro righe, l'ultima che sfuma, e il testo
+   con la sua riga piccola e' il <summary> che la apre intera (Luca, 04/10: «il testo deve essere espandibile»).
+   «Mostra tutto» e «Riduci» in coda alla riga piccola, nell'accento, come era «Modifica». */
+.memory-row-fold > summary { list-style: none; cursor: pointer; }
+.memory-row-fold > summary::-webkit-details-marker { display: none; }
+.memory-row-fold:not([open]) .record-what {
+  max-height: calc(1.4em * 4);
+  overflow: clip;
+  /* Una maschera legge solo quanto e' opaco: currentColor e' il testo, pieno, e non un colore scritto a mano. */
+  -webkit-mask-image: linear-gradient(to bottom, currentColor calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(to bottom, currentColor calc(100% - 1.4em), transparent);
+}
+.memory-row-more { color: var(--accent-text); }
+.memory-row-more::before { content: "\00b7\00a0"; color: var(--mut2); }
+.memory-row-fold[open] .memory-row-more-closed,
+.memory-row-fold:not([open]) .memory-row-more-open { display: none; }
 /* A note no longer true stays on the page - it is the athlete's, and the day a pain began is worth
    knowing after it ended - but stops weighing like the others: struck through, quieter, in a section of
    its own under the open ones, which answer first the question "what holds now". */

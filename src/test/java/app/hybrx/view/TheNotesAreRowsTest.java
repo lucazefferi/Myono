@@ -17,9 +17,9 @@ import app.hybrx.model.MemorySource;
 /**
  * {@code /memory} è la pagina 24 del mock (taglio 7, 26/09), resa con il controller vero.
  *
- * <p>Una riga per nota: il segno di dove viene, <b>la nota intera</b> (è il contenuto, non un nome, e la
- * pagina è la trasparenza dovuta all'atleta), la riga piccola con chi e quando, «Modifica» in coda; la
- * tessera apre il foglio «Modifica la nota» ({@code ?nota=<id>}), la X accanto chiede prima. I due fogli
+ * <p>Una riga per nota: il segno di dove viene, <b>la nota senza puntini</b> (è il contenuto, non un nome, e la
+ * pagina è la trasparenza dovuta all'atleta; dal 04/10 una lunga si piega e si apre toccandola), la riga piccola
+ * con chi e quando; la penna apre il foglio «Modifica la nota» ({@code ?nota=<id>}), la X accanto chiede prima. I due fogli
  * stanno fuori da {@code #memory-list}, che la X scambia: chi lo rimpiazza non deve chiudere un foglio in
  * cui si sta scrivendo. {@code ?nota=} di una nota che non è dell'atleta, o scritto a mano, non apre
  * niente e non lo dice (la nota si cerca nell'elenco già letto: critica del server, E8).
@@ -36,16 +36,19 @@ class TheNotesAreRowsTest {
     void aRowPerNote() {
         String list = TemplatePages.element(page(Map.of()), "id=\"memory-list\"");
 
-        // Dal 03/10 la pagina ha due sezioni: le abitudini contate dal server («Abitudini che Hybrx ha capito
-        // di te», con «Non è così» e senza «Modifica») e le note dell'atleta, le righe di sempre.
-        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row\"")).isEqualTo(2);
+        // Dal 03/10 la pagina ha le abitudini contate dal server («Abitudini che Hybrx ha capito di te», con «Non è
+        // così» e senza «Modifica»); dal 04/10 ogni altra nota sta sotto «Riassunti chat», e «Cosa gli hai detto»
+        // non c'è più (Luca: «sta tutto nei riassunti sopra»).
+        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row has-edit\"")).isEqualTo(2);
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "class=\"record-tile memory-row is-habit\"")).isEqualTo(1);
         assertThat(list).contains("Abitudini che Hybrx ha capito di te").contains("Corre al mattino").contains("Non è così")
-                .contains("Cosa gli hai detto");
+                .doesNotContain("Cosa gli hai detto");
         String row = TemplatePages.element(list, "id=\"nota-" + MINE + "\"");
         assertThat(row).contains("class=\"record-ico\"").contains(LONG)
                 .contains("Hai scritto").contains("20/09").contains("Modifica")
-                .contains("href=\"/memory?nota=" + MINE + "#nota-modifica\"");
+                .as("la penna è il collegamento al foglio; la riga non lo è più")
+                .contains("<a class=\"memory-row-edit\" href=\"/memory?nota=" + MINE + "#nota-modifica\"")
+                .doesNotContain("<a class=\"record-open\"");
         assertThat(row).contains("data-confirm=\"Sei sicuro di voler eliminare questa nota?");
         assertThat(list).as("la più recente è l'ultima, e la pagina ci arriva").contains("id=\"nota-ultima\"")
                 .as("un'abitudine non porta l'etichetta della fonte: la sezione lo dice").doesNotContain("Osservato");
@@ -85,14 +88,15 @@ class TheNotesAreRowsTest {
     }
 
     /**
-     * I riassunti notturni della chat sono del modello, non dell'atleta: una sezione loro, «Riassunti chat»,
-     * che dice come nascono (Luca, 03/10: «rinomina la seconda sezione in riassunti chat spiegando come vengono
-     * fatti»); le note lette dalle parole dell'atleta restano sotto «Cosa gli hai detto». Senza riassunti la
-     * sezione non c'e'.
+     * I riassunti notturni della chat e ogni altra nota aperta stanno sotto «Riassunti chat», che dice come nascono
+     * (Luca, 03/10: «rinomina la seconda sezione in riassunti chat spiegando come vengono fatti»). Dal 04/10 non c'è
+     * più «Cosa gli hai detto»: per quasi tutti era un titolo su un elenco vuoto, e Luca: «La sezione Cosa gli hai
+     * detto non serve, sta tutto nei riassunti sopra», «deve finire tutto nei riassunti». Ogni riga dice da dove viene
+     * nella sua riga piccola. Senza note né riassunti la sezione non c'è.
      */
     @Test
-    @DisplayName("i riassunti della chat hanno la loro sezione, con la spiegazione; senza riassunti non c'e'")
-    void chatSummariesHaveTheirOwnSection() {
+    @DisplayName("i riassunti e le note dell'atleta stanno in una sezione sola, con la spiegazione")
+    void everyNoteIsUnderTheSummaries() {
         CoachPages.Memory page = new CoachPages.Memory();
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
         UUID summary = UUID.randomUUID();
@@ -105,12 +109,37 @@ class TheNotesAreRowsTest {
 
         String summaries = TemplatePages.element(list, "class=\"memory-summaries\"");
         assertThat(summaries).contains("Riassunti chat").contains("supera i 100 messaggi")
-                .contains("id=\"nota-" + summary + "\"").doesNotContain("id=\"nota-" + MINE + "\"");
-        assertThat(list).as("la nota dell'atleta resta sotto «Cosa gli hai detto»")
-                .contains("Cosa gli hai detto").contains("id=\"nota-" + MINE + "\"");
+                .contains("id=\"nota-" + summary + "\"").contains("id=\"nota-" + MINE + "\"")
+                .contains("Riassunto").contains("Hai scritto");
+        assertThat(list).doesNotContain("Cosa gli hai detto");
         assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "id=\"nota-ultima\"")).as("un'ancora sola").isEqualTo(1);
 
-        assertThat(page(Map.of())).as("senza riassunti, niente sezione").doesNotContain("memory-summaries");
+        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+                new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null)));
+        assertThat(CoachPages.render(page.get(Map.of()))).as("solo abitudini: niente sezione, e nessun titolo vuoto")
+                .doesNotContain("memory-summaries").doesNotContain("Cosa gli hai detto");
+    }
+
+    /**
+     * Un testo lungo si piega a quattro righe e si apre toccandolo (Luca, 04/10: «il testo deve essere espandibile»);
+     * uno corto è il testo e basta. Il <summary> è il testo con la sua riga piccola, e in coda «Mostra tutto» e
+     * «Riduci», che il foglio di stile alterna.
+     */
+    @Test
+    @DisplayName("una nota lunga si piega e si apre toccandola; una corta no")
+    void aLongNoteFolds() {
+        String list = TemplatePages.element(page(Map.of()), "id=\"memory-list\"");
+
+        assertThat(LONG.length()).isGreaterThan(MemoryEntry.FOLDS_AFTER);
+        String long_ = TemplatePages.element(list, "id=\"nota-" + MINE + "\"");
+        assertThat(long_).contains("<details class=\"memory-row-fold\">").contains("<summary class=\"memory-row-text\">")
+                .contains("Mostra tutto").contains("Riduci");
+        String summary = long_.substring(long_.indexOf("<summary"), long_.indexOf("</summary>"));
+        assertThat(summary).as("il testo intero e la riga piccola si aprono toccandoli").contains(LONG).contains("Hai scritto");
+        assertThat(long_.indexOf("memory-row-edit")).as("la penna fuori dalla piega").isGreaterThan(long_.indexOf("</details>"));
+
+        String short_ = list.substring(list.indexOf("Prima Hyrox a Milano") - 400, list.indexOf("Prima Hyrox a Milano"));
+        assertThat(short_).as("una nota corta non si piega").doesNotContain("<details").contains("memory-row-text");
     }
 
     @Test

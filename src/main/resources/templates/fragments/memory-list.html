@@ -11,14 +11,14 @@
 
 <!--/*
   Since the taglio 7 (mock 24, 26/09) a note is a row of the house: the sign of where it comes from on
-  the left, the note, and under it the small line - who wrote it and when, and «Modifica» at its end,
-  in the accent, as on the dates of the home; the whole tile opens the sheet «Modifica la nota»
-  (?nota=<id>). The X beside it, outside the link.
+  the left, the note, and under it the small line - who wrote it and when. Since 04/10 the pen («Modifica»,
+  the sheet ?nota=<id>) and the X sit in the top right corner, and the text goes round them (rows, below).
 
-  THE NOTE IS WRITTEN WHOLE, and goes to a second line: it is the content, not a name, and this page is
+  THE NOTE IS NOT CUT WITH DOTS, and goes to a second line: it is the content, not a name, and this page is
   the transparency the athlete is owed - a note cut with dots is a note nobody reads. The declared
-  exception to «niente dentro a una tessera va a capo», like the import rows (T7-D9). Oldest first, as
-  before (T7-D15): the note just written is the last one, and the page lands on it (#nota-ultima).
+  exception to «niente dentro a una tessera va a capo», like the import rows (T7-D9). Since 04/10 a long
+  one folds to four lines and opens whole at a touch. Oldest first, as before (T7-D15): the newest is the
+  last one, and the page lands on it (#nota-ultima).
 */-->
 <div th:fragment="memoryList" id="memory-list">
 
@@ -36,8 +36,7 @@
     <th:block th:unless="${#lists.isEmpty(memories)}"
               th:with="habits=${memories.?[isHabit() and !isHidden()]},
                        hidden=${memories.?[isHabit() and isHidden()]},
-                       summaries=${memories.?[source().name() == 'CHAT_SUMMARY' and isOpen()]},
-                       open=${memories.?[!isHabit() and isOpen() and source().name() != 'CHAT_SUMMARY']},
+                       summaries=${memories.?[!isHabit() and isOpen()]},
                        closed=${memories.?[!isHabit() and !isOpen()]}">
 
         <!--/*
@@ -92,19 +91,17 @@
             </th:block>
         </section>
 
-        <!--/* «Riassunti chat» (03/10): the night's summaries of old conversations are the model's words,
-             not the athlete's, so they have a section of their own that says how they are made, and
-             «Cosa gli hai detto» keeps only what was read from the athlete's own words. Only when there
-             is one: most athletes never reach a hundred messages in a conversation. */-->
+        <!--/* «Riassunti chat» (03/10): the night's summaries of old conversations, and since 04/10 every
+             other open note too - what the server read from the athlete's own words in a check-up or in
+             the chat, a note of before. Luca, 04/10: «La sezione Cosa gli hai detto non serve, sta tutto
+             nei riassunti sopra» - «deve finire tutto nei riassunti». It was a heading over an empty list
+             for most athletes. Each row still says where it comes from in its small line («Riassunto»,
+             «Hai scritto»). Only when there is one. */-->
         <section class="memory-summaries" th:unless="${#lists.isEmpty(summaries)}">
-            <h2 class="page-section-h memory-told-h" th:text="#{memory.summaries.heading}">Chat summaries</h2>
+            <h2 class="page-section-h" th:text="#{memory.summaries.heading}">Chat summaries</h2>
             <p class="muted memory-habits-intro" th:text="#{memory.summaries.intro}">How they are made.</p>
-            <th:block th:replace="~{:: rows(${summaries}, false)}"></th:block>
+            <th:block th:replace="~{:: rows(${summaries})}"></th:block>
         </section>
-
-        <!--/* «Cosa gli hai detto»: the athlete's own notes, as before. */-->
-        <h2 class="page-section-h memory-told-h" th:text="#{memory.told.heading}">What you told the coach</h2>
-        <th:block th:replace="~{:: rows(${open}, true)}"></th:block>
 
         <!--/*
           The notes that are no longer true: under, only if there are any - and today there never are.
@@ -136,16 +133,22 @@
 </body>
 </html>
 
-<!--/* The rows of one list, drawn once for the summaries and for the athlete's notes (03/10): the
-     house's tiles without a card around them (a card around tiles was a frame inside a frame, seen at
-     360 on 27/09). `anchor` puts id="nota-ultima" on the last row, once per page: the notes list has it,
-     the summaries do not. */-->
-<th:block th:fragment="rows(entries, anchor)">
+<!--/* The rows of the list (03/10): the house's tiles without a card around them (a card around tiles was a
+     frame inside a frame, seen at 360 on 27/09). id="nota-ultima" on the last row, once per page.
+
+     Since 04/10 the row is not a link any more. Luca, with a summary under the pen at 360: «il testo del
+     riassunto non deve toccare le icone cancella e modo a destra, e il testo deve essere espandibile». The
+     pen is a link of its own («Modifica», the sheet ?nota=<id>), and the X; both sit in the top right corner
+     of the tile, and the text flows round them - narrow beside them, the whole width under them - instead of
+     losing a column on every line. A note longer than MemoryEntry.FOLDS_AFTER folds to four lines, and the
+     text and its small line are the <summary> that opens it whole («Mostra tutto», «Riduci»): a <details>
+     inside a link is not valid markup, which is why the link had to go. A short note is just the text. */-->
+<th:block th:fragment="rows(entries)">
     <ul class="record-list" th:unless="${#lists.isEmpty(entries)}">
-            <li class="record-tile memory-row" th:each="entry, state : ${entries}"
+            <li class="record-tile memory-row has-edit" th:each="entry, state : ${entries}"
                 th:id="'nota-' + ${entry.id()}">
-                <span id="nota-ultima" class="memory-row-anchor" th:if="${anchor and state.last}"></span>
-                <a class="record-open" th:href="@{/memory(nota=${entry.id()})} + '#nota-modifica'">
+                <span id="nota-ultima" class="memory-row-anchor" th:if="${state.last}"></span>
+                <div class="record-open">
                     <!--/* Where it comes from, as a sign: what the athlete said or wrote, what the coach
                          noticed, the profile. Three icons that exist; no new ones (T7-D5). */-->
                     <span class="record-ico" aria-hidden="true">
@@ -157,15 +160,20 @@
                         </th:block>
                     </span>
                     <span class="record-head">
-                        <!--/* th:text, not th:utext: a memory can contain whatever the athlete typed. */-->
-                        <span class="record-what" th:text="${entry.content()}">Note.</span>
-                        <span class="record-sub memory-row-sub">
-                            <span th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
-                            <span class="memory-row-when" th:text="${when.format(entry.createdAt(), 'dd/MM')}">20/08</span>
-                            <span class="memory-row-edit" th:text="#{memory.edit}">Edit</span>
-                        </span>
+                        <details class="memory-row-fold" th:if="${entry.folds()}">
+                            <summary class="memory-row-text">
+                                <th:block th:replace="~{:: rowText(${entry}, true)}"></th:block>
+                            </summary>
+                        </details>
+                        <th:block th:unless="${entry.folds()}">
+                            <span class="memory-row-text">
+                                <th:block th:replace="~{:: rowText(${entry}, false)}"></th:block>
+                            </span>
+                        </th:block>
                     </span>
-                </a>
+                </div>
+                <a class="memory-row-edit" th:href="@{/memory(nota=${entry.id()})} + '#nota-modifica'"
+                   th:text="#{memory.edit}">Edit</a>
                 <!--/* The X: swaps the list in place, so forgetting a note leaves the athlete exactly
                      where they were; th:action stays as the no-JavaScript fallback. Asks first. */-->
                 <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
@@ -177,4 +185,19 @@
                 </form>
             </li>
     </ul>
+</th:block>
+
+<!--/* The text of a note and its small line: who wrote it and when, and on a folded note «Mostra tutto» or
+     «Riduci», in the accent at the end. th:text, not th:utext: a memory can contain whatever the athlete
+     typed. */-->
+<th:block th:fragment="rowText(entry, folding)">
+    <span class="record-what" th:text="${entry.content()}">Note.</span>
+    <span class="record-sub memory-row-sub">
+        <span th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
+        <span class="memory-row-when" th:text="${when.format(entry.createdAt(), 'dd/MM')}">20/08</span>
+        <span class="memory-row-more" th:if="${folding}">
+            <span class="memory-row-more-closed" th:text="#{memory.more}">Show all</span>
+            <span class="memory-row-more-open" th:text="#{memory.less}">Show less</span>
+        </span>
+    </span>
 </th:block>

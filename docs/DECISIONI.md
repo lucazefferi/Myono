@@ -437,6 +437,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (45) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
 - 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
 - 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
+- 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
 
 ### Mobile e integrazioni
 
@@ -28375,3 +28376,46 @@ togliendo un pezzo per volta. Il modello vero non si chiama da qui: la prova ver
   e la domanda sul periodo è quello che Luca ha chiesto.
 - **Le risposte di prima** non prendono la riga: la colonna è nulla, e una frase scritta dopo direbbe un periodo che
   allora nessuno aveva guardato.
+
+## 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
+
+Luca, 04/10, con la pagina «Osservazioni AI» a 360: un riassunto della chat il cui testo passava sotto la penna, e
+sotto un titolo, «Cosa gli hai detto», senza niente. *«La sezione Cosa gli hai detto non serve, sta tutto nei riassunti
+sopra, inoltre il testo del riassunto non deve toccare le icone cancella e modo a destra, e il testo deve essere
+espandibile»*. Chiesto se toglierla anche per chi ha note lette dai check-up: *«Deve finire tutto nei riassunti, il
+riassunto sarà collegato ad un argomento quindi di conseguenza ci sarà anche quello che gli hai detto»*.
+
+**Le cause.**
+- «Cosa gli hai detto» si disegnava sempre, anche vuota: il titolo stava fuori dalla condizione dell'elenco. E da
+  quando nessuna nota si scrive a mano (2026-10-03 (31)) per quasi tutti era vuota.
+- Il testo sotto la penna: la regola che lasciava 54 punti alla penna (`.record-tile.memory-row > .record-open`) la
+  batteva la regola di gruppo delle righe, con lo stesso peso e scritta diecimila righe dopo (`padding: 12px 10px`).
+  Il commento diceva che il collegamento «le lascia il posto», e il posto non c'era.
+
+**Adesso.**
+- **Una sezione sola**, «Riassunti chat», con tutte le note aperte che non sono abitudini: i riassunti della notte e
+  quello che il server ha letto dalle parole dell'atleta (check-up, chat) o le note di prima; ognuna dice da dove viene
+  nella riga piccola («Riassunto», «Hai scritto»), e la spiegazione della sezione lo dice. Senza note, niente sezione.
+- **La riga non è più un collegamento.** La penna lo è, e sta con la X nell'angolo in alto a destra della tessera, con
+  i dieci punti di `--destructive-gap` fra loro come sulle date (prima la penna toccava la X). **Il testo gira attorno
+  alle icone**: un segnaposto che galleggia a destra, alto quanto loro, tiene strette le prime due righe, e sotto il
+  testo ha tutta la larghezza. Misurato a 360: le prime due righe finiscono a 10 punti dalla penna, le altre arrivano
+  a 335 su 344; nessuna riga sotto un'icona. Lasciare una colonna per tutta l'altezza dava 156 punti a ogni riga, e il
+  riassunto della schermata sarebbe stato alto venticinque righe; ora quattordici aperto.
+- **Si piega**: una nota oltre 120 caratteri (`MemoryEntry.FOLDS_AFTER`) mostra quattro righe, l'ultima che sfuma, e
+  testo e riga piccola sono il `<summary>` che la apre intera; in coda alla riga piccola «Mostra tutto» o «Riduci»,
+  nell'accento. Il taglio è `overflow: clip`: `hidden` apre un contesto di formattazione, e il testo intero si sarebbe
+  messo accanto al segnaposto. La soglia a caratteri e non a righe misurate: la decide il server, senza script, e a 360
+  le quattro righe portano circa centodieci caratteri.
+- Toccata, la penna si stringe da sola come le altre (`a.memory-row-edit` fra i comandi di `app.js`).
+
+Provato in `TheNotesAreRowsTest` (una sezione, la penna collegamento e la riga no, la piega di una nota lunga e non di
+una corta, niente titolo vuoto) e `TheNoteTextGoesRoundTheIconsTest` (dalla cascata: la X fuori dal flusso, il
+segnaposto largo e alto quanto penna, aria e X, la piega con `clip`); viste fallire togliendo un pezzo per volta.
+Guardata a 360 in pink e atomic, chiusa e aperta, e misurata con i rettangoli delle righe di testo.
+
+*Non fatto, di proposito*: **il riassunto per argomento**. Luca lo descrive come la strada - *«il riassunto sarà
+collegato ad un argomento»*, e dentro quello che l'atleta ha detto - ma vuol dire cambiare come la notte riassume
+(oggi per conversazione, dal più vecchio) e smettere di scrivere le note lette dalle parole (`SelfReportNotes`): una
+decisione su cosa legge il coach, non sulla pagina. Qui le note stanno già nella stessa sezione dei riassunti, e il
+lavoro è una domanda per Luca: adesso, o in `docs/lavoro/DA-FARE.md`.
