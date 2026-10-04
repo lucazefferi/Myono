@@ -130,6 +130,8 @@ public class WorkoutSessionService {
     private final DailyCheckInService checkIns;
     private final HeavyLegs heavyLegs;
     private final ApplicationEventPublisher events;
+    /** Il collegamento al catalogo di un esercizio aggiunto in palestra (§7.3 del piano del catalogo). */
+    private final CatalogLink links;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -143,7 +145,8 @@ public class WorkoutSessionService {
             SelfReportNotes selfReports,
             DailyCheckInService checkIns,
             HeavyLegs heavyLegs,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            CatalogLink links) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -156,6 +159,7 @@ public class WorkoutSessionService {
         this.checkIns = checkIns;
         this.heavyLegs = heavyLegs;
         this.events = events;
+        this.links = links;
     }
 
     /**
@@ -259,6 +263,7 @@ public class WorkoutSessionService {
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
+            exerciseLog.linkToCatalog(exercise.getCatalogId());
             exercise.getSets().forEach(set ->
                     exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
@@ -395,12 +400,15 @@ public class WorkoutSessionService {
      * @param fields the whole form payload: {@code reps-}, {@code weight-} and {@code rest-} of each
      *               set, the rest ignored
      * @param toggle the set to flip afterwards, or null when nothing is being ticked
+     * @param name the name of an exercise added at the gym, or null where the form has no name field
+     * @param catalogId the catalogue entry picked from the list for that name, or null; {@link CatalogLink}
+     *                  decides whether it holds
      * @return what happened: written, refused for what was typed, or nothing to write to - a workout
      *         already closed, somebody else's, or gone
      */
     @Transactional
     public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
-            Map<String, String> fields, UUID toggle, String name) {
+            Map<String, String> fields, UUID toggle, String name, String catalogId) {
         Optional<WorkoutExerciseLog> open = openExercise(userId, sessionId, exerciseLogId);
         if (open.isEmpty()) {
             return ExerciseSave.NOT_OPEN;
@@ -414,7 +422,12 @@ public class WorkoutSessionService {
         // Il nome c'e' solo nel modulo di un esercizio aggiunto in palestra; dove il modulo non
         // lo manda arriva nullo, e nullo o vuoto lascia quello che c'era.
         if (name != null && !name.isBlank()) {
+            String before = exercise.getExerciseName();
             exercise.rename(TrainingPlanService.exerciseName(name));
+            // Il collegamento segue il nome; un esercizio della scheda non si rinomina qui, e tiene il suo.
+            if (exercise.isAddedDuringSession()) {
+                links.follow(exercise, before, catalogId);
+            }
         }
         // Ogni serie parte da com'era: un campo che il modulo non manda la lascia (SetFields.parse).
         SetFields.parse(fields, setId -> exercise.set(setId)
@@ -1351,6 +1364,10 @@ public class WorkoutSessionService {
                 continue;
             }
             var planExercise = plan.addExercise(ids.newId(), exercise.getExerciseName(), null);
+            // Il collegamento della seduta, ricontrollato con la regola di sempre: la scelta dalla lista resta una
+            // scelta, un nome che e' un sinonimo resta collegato.
+            CatalogLink.Link link = links.of(planExercise.getName(), exercise.getCatalogId());
+            planExercise.linkToCatalog(link.catalogId(), link.by());
             exercise.getSets().stream().filter(WorkoutSetLog::isCompleted).forEach(set ->
                     planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             exercise.linkToPlanExercise(planExercise.getId());

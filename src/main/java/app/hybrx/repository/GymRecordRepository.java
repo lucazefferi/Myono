@@ -49,6 +49,11 @@ public class GymRecordRepository {
      * «panca piana » sono lo stesso esercizio battuto in due sedute diverse — e due righe identiche
      * a occhio in un elenco di record sono esattamente ciò che fa dire «questa pagina è sbagliata».
      *
+     * <p><b>E dal 04/10 un esercizio collegato al catalogo è uno solo</b>, comunque si chiamasse
+     * ({@code catalog_id}, V139): «Panca piana» in una scheda e «Bench press» in un'altra sono un
+     * record, con il nome dell'ultima seduta. Non un esercizio sostituito con uno più leggero, che
+     * tiene l'id della scheda ma non è lui ({@code replaced_from}): quello resta per il suo nome.
+     *
      * <p>Il giorno è quello dell'atleta, non quello UTC (scan S-045): una seduta finita dopo
      * mezzanotte a Roma era un record del giorno prima.
      *
@@ -58,8 +63,11 @@ public class GymRecordRepository {
     public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone, String placeholder) {
         return jdbc.query("""
                 WITH lifted AS (
-                    SELECT lower(btrim(n.exercise_name)) AS key,
-                           max(n.exercise_name) AS shown,
+                    SELECT CASE WHEN n.catalog_id IS NOT NULL AND n.replaced_from IS NULL
+                                THEN 'c:' || n.catalog_id
+                                ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key,
+                           (array_agg(n.exercise_name ORDER BY s.started_at DESC))[1] AS latest_name,
+                           max(s.started_at) AS latest_at,
                            l.weight_kg,
                            (s.started_at AT TIME ZONE ?)::date AS on_day
                       FROM workout_set_logs l
@@ -73,9 +81,10 @@ public class GymRecordRepository {
                      -- on_day by its alias, not the expression again: written twice, the zone is two
                      -- parameters, PostgreSQL cannot know they are the same, and it refuses the
                      -- SELECT for a column not in the GROUP BY. Caught by ARecordIsOnTheAthletesDayIT.
-                     GROUP BY lower(btrim(n.exercise_name)), l.weight_kg, on_day
+                     GROUP BY key, l.weight_kg, on_day
                 ), ranked AS (
-                    SELECT key, shown, weight_kg, on_day,
+                    SELECT key, weight_kg, on_day,
+                           first_value(latest_name) OVER (PARTITION BY key ORDER BY latest_at DESC) AS shown,
                            row_number() OVER (
                                PARTITION BY key ORDER BY weight_kg DESC, on_day) AS place
                       FROM lifted

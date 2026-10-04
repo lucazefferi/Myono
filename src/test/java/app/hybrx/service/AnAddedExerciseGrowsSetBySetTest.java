@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -44,7 +46,7 @@ class AnAddedExerciseGrowsSetBySetTest {
                 sessions, mock(TrainingPlanRepository.class), ids, mock(GymCoachService.class),
                 mock(InAppWorkoutHistory.class), clock, mock(TransactionTemplate.class),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class));
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
         session = new WorkoutSession(sessionId, athlete, UUID.randomUUID(), "Push Day");
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
     }

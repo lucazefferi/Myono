@@ -116,7 +116,7 @@ class AnAddedExerciseGetsMoreSetsTest {
         TrackerPages.Answer answer = pages.with(workout).addSet(workout.id(), added.id(), true);
 
         verify(pages.sessions).saveExercise(TrackerPages.ATHLETE, workout.id(), added.id(),
-                Map.of("addSet", "1"), null, null);
+                Map.of("addSet", "1"), null, null, null);
         verify(pages.sessions).addSet(TrackerPages.ATHLETE, workout.id(), added.id());
         verify(pages.sessions, never()).finishAddedExercise(TrackerPages.ATHLETE, workout.id(), added.id());
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: exerciseCard");

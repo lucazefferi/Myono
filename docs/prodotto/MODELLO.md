@@ -428,6 +428,24 @@ telemetria; i lap sì, dal 25/09), gli id dei fornitori, le conversazioni vecchi
 serie per serie della palestra oltre ai conteggi - dal 03/10 la storia di un esercizio c'è, a richiesta
 (`getExerciseHistory`: le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java).
 
+**Un esercizio chiesto per nome: esatto, simile o niente (04/10).** Luca: *«se al modello chiedo il record di panca
+piana, lo deve trovare sia se lo scrivo in inglese o in italiano»*, e *«se non lo trova con match esatto deve dirlo e
+proporre il record con il nome esercizio simile; prima meglio farlo in Java»*. `getExerciseHistory` e, con il nome di
+un esercizio, `getRecordsAndRaces` cercano con la stessa scala, scritta in Java (`ExerciseLookup`):
+- **esatto**: lo stesso nome senza accenti e maiuscole, o uno dei nomi e dei sinonimi, nelle due lingue, degli esercizi
+  del catalogo che la domanda vuol dire - «bench press» trova la «Panca piana» della scheda; lo strumento risponde
+  `match: exact`;
+- **simile**: un nome dell'atleta con una parola in comune, che comincia allo stesso modo, o che contiene per intero il
+  nome chiesto («Bench press 1RM»); al più tre, e una frase **scritta dal server** nella lingua dell'atleta, `sayFirst`
+  (*«Non ho un esercizio che si chiama "panca"; il più simile è "Panca personal"»*), che la descrizione dello strumento
+  chiede di dire prima e di non presentare il simile come quello chiesto;
+- **niente**: i nomi dell'atleta (al più 40) vanno al modello, che sceglie quello che vuol dire la stessa cosa con altre
+  parole e richiama lo strumento, o dice che non c'è. Un giro di strumenti dello stesso turno, dentro i tetti di
+  `BoundedToolRounds`: nessuna chiamata pagata in più.
+
+Il nome che arriva dal modello è un dato: si confronta in memoria con i nomi già letti, con l'atleta dentro la query.
+Con il nome di un esercizio `getRecordsAndRaces` non manda le gare, che quella domanda non chiede.
+
 **Le abitudini e le note (03/10).** Deciso da Luca: *«le note devono diventare delle abitudini che il
 coach ha capito da te, una derivata calcolata dai dati strutturati, e devono sempre entrare nel contesto
 dei prompt [...] ogni tot devono essere messe in discussione se magari non sono più vere»*. Ogni notte

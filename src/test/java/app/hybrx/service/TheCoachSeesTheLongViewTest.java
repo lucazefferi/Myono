@@ -66,13 +66,28 @@ class TheCoachSeesTheLongViewTest {
     private final RaceRuns raceRuns = mock(RaceRuns.class);
     @SuppressWarnings("unchecked")
     private final ObjectProvider<DailyCheckInService> checkInsByName = mock(ObjectProvider.class);
+    private final TrainingPlanService plans = mock(TrainingPlanService.class);
+    private final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
+    @SuppressWarnings("unchecked")
+    private final ObjectProvider<WorkoutSessionService> workoutsByName = mock(ObjectProvider.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
     private final CoachLongView view =
             new CoachLongView(history, events, results, checkInsByName, weights, cycles, feedback, clock,
-                    mock(TrainingPlanService.class), mock(org.springframework.beans.factory.ObjectProvider.class),
-                    raceRuns);
+                    plans, workoutsByName, raceRuns, new ExerciseLookup(
+                            new ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper()), messages(), language));
+
+    private static org.springframework.context.support.ReloadableResourceBundleMessageSource messages() {
+        var source = new org.springframework.context.support.ReloadableResourceBundleMessageSource();
+        source.setBasename("file:" + java.nio.file.Path.of("src/main/resources/messages").toString().replace('\\', '/'));
+        source.setDefaultEncoding("UTF-8");
+        source.setFallbackToSystemLocale(false);
+        return source;
+    }
 
     {
         when(checkInsByName.getObject()).thenReturn(checkIns);
+        when(workoutsByName.getObject()).thenReturn(workouts);
+        when(language.of(any())).thenReturn(app.hybrx.model.SupportedLanguage.ITALIAN);
         when(clock.zoneOf(athlete)).thenReturn(ZoneId.of("Europe/Rome"));
         when(clock.today(athlete)).thenReturn(today);
     }
@@ -100,7 +115,7 @@ class TheCoachSeesTheLongViewTest {
         when(raceRuns.forRaces(eq(athlete), anyList())).thenReturn(Map.of(half,
                 new app.hybrx.dto.RaceRun(List.of(run), run)));
 
-        Map<String, Object> found = view.getRecordsAndRaces(context);
+        Map<String, Object> found = view.getRecordsAndRaces(null, context);
 
         Map<String, List<?>> records = (Map<String, List<?>>) found.get("records");
         assertThat(records.get("run")).hasSize(CoachLongView.MOST_RECORDS_PER_AREA);
@@ -187,5 +202,53 @@ class TheCoachSeesTheLongViewTest {
         when(cycles.current(athlete)).thenReturn(Optional.empty());
 
         assertThat(view.getPreparationBlock(context)).containsEntry("active", false);
+    }
+
+    /**
+     * Lo storico di un esercizio chiesto in inglese trova quello della scheda scritto in italiano; un nome che non c'è
+     * risponde con il simile e la frase del server, e senza nemmeno un simile con i nomi per il modello (04/10).
+     */
+    @Test
+    @DisplayName("lo storico: «bench press» trova la «Panca piana», «panca» la sola «panca personal» come simile")
+    @SuppressWarnings("unchecked")
+    void theHistoryOfAnExerciseInBothLanguages() {
+        UUID card = UUID.randomUUID();
+        UUID bench = UUID.randomUUID();
+        when(plans.all(athlete)).thenReturn(List.of(new app.hybrx.dto.TrainingPlanView(card, "Spinta", null,
+                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca piana", null, List.of())), 0)));
+        when(workouts.loadTrendOfPlanExercise(athlete, card, bench)).thenReturn(Optional.of(
+                new app.hybrx.dto.LoadTrendView("Panca piana", List.of(new app.hybrx.dto.LoadTrendView.Session(
+                        java.time.LocalDateTime.of(2026, 9, 20, 18, 0), new BigDecimal("80"), "8", false)))));
+
+        Map<String, Object> exact = view.getExerciseHistory("bench press", context);
+        assertThat(exact).containsEntry("match", "exact").containsEntry("exercise", "Panca piana")
+                .containsEntry("heaviestKgInTheLastSessions", "80").doesNotContainKey("sayFirst");
+
+        when(plans.all(athlete)).thenReturn(List.of(new app.hybrx.dto.TrainingPlanView(card, "Spinta", null,
+                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca personal", null, List.of())), 0)));
+        Map<String, Object> similar = view.getExerciseHistory("panca", context);
+        assertThat(similar).containsEntry("match", "similar").containsEntry("exercise", "Panca personal")
+                .containsEntry("sayFirst", "Non ho un esercizio che si chiama «panca»; il più simile è «Panca personal».");
+
+        Map<String, Object> none = view.getExerciseHistory("distensioni", context);
+        assertThat(none).containsEntry("match", "none");
+        assertThat((List<String>) none.get("athleteExercises")).containsExactly("Panca personal");
+    }
+
+    @Test
+    @DisplayName("il record di un esercizio: «panca piana» trova «Bench press», senza le gare")
+    @SuppressWarnings("unchecked")
+    void theRecordOfOneExercise() {
+        when(history.records(eq(athlete), any())).thenReturn(Map.of(RecordArea.GYM, List.of(
+                new RecordRow(null, "Bench press", "90 kg", today, "DETECTED", null, new BigDecimal("90"),
+                        app.hybrx.model.RecordMeasure.LOAD),
+                new RecordRow(null, "Squat", "120 kg", today, "DETECTED", null, new BigDecimal("120"),
+                        app.hybrx.model.RecordMeasure.LOAD))));
+
+        Map<String, Object> found = view.getRecordsAndRaces("panca piana", context);
+
+        assertThat(found).containsEntry("match", "exact").doesNotContainKey("pastRaces");
+        assertThat((List<Map<String, Object>>) found.get("gymRecords")).singleElement()
+                .satisfies(row -> assertThat(row).containsValue("Bench press"));
     }
 }

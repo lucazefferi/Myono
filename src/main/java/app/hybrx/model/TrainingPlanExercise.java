@@ -32,9 +32,25 @@ public class TrainingPlanExercise {
     @Column(name = "position", nullable = false)
     private short position;
 
-    /** Free text. No catalogue to pick from: an athlete's own wording is the wording they read. */
+    /**
+     * Il nome come l'atleta lo legge: scritto da lui, scelto dalla lista o scritto da Hybrx. Il collegamento al
+     * catalogo ({@link #catalogId}) non lo riscrive mai: un nome scritto a mano resta il suo.
+     */
     @Column(name = "name", nullable = false, length = 120)
     private String name;
+
+    /**
+     * L'esercizio del catalogo che questo è, o null per un nome libero (V139, 04/10). Lo scrive
+     * {@code CatalogLink}, una regola sola per tutte le strade, e segue il nome: un nome nuovo è un collegamento
+     * nuovo.
+     */
+    @Column(name = "catalog_id", length = 80)
+    private String catalogId;
+
+    /** Chi ha scritto {@link #catalogId}: null insieme a lui. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "catalog_linked_by", length = 10)
+    private CatalogLinkedBy catalogLinkedBy;
 
     @Column(name = "notes", length = 300)
     private String notes;
@@ -177,6 +193,24 @@ public class TrainingPlanExercise {
 
     public ExerciseLoad getMuscleLoad() {
         return muscleLoad;
+    }
+
+    /**
+     * Collega l'esercizio al catalogo, o lo scollega con due null. Chi decide è {@code CatalogLink}: qui si
+     * tengono solo insieme le due colonne, come il {@code CHECK} di V139.
+     */
+    public void linkToCatalog(String catalogId, CatalogLinkedBy by) {
+        boolean linked = catalogId != null && by != null;
+        this.catalogId = linked ? catalogId : null;
+        this.catalogLinkedBy = linked ? by : null;
+    }
+
+    public String getCatalogId() {
+        return catalogId;
+    }
+
+    public CatalogLinkedBy getCatalogLinkedBy() {
+        return catalogLinkedBy;
     }
 
     public String getLighterAlternative() {

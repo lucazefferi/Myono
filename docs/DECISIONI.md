@@ -264,6 +264,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (17) — Di domenica sera il coach sposta le sedute di domani: questa settimana e la prossima
 - 2026-10-04 (20) — Il builder delle schede: i giorni e lo scopo prima della proposta, una scheda o una per giorno, e il calendario
 - 2026-10-04 (22) — Il catalogo degli esercizi: un file nel jar, una tabella per le chiavi, la ricerca nelle due lingue in memoria
+- 2026-10-04 (23) — Un nome scritto si collega al catalogo con una regola sola, i record si raggruppano per esercizio, e la chat dice esatto, simile o niente
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28935,3 +28936,45 @@ seduta, il luogo, le discipline e le istruzioni di esecuzione sono del lotto 2, 
 esercizio a corpo libero» (l'isolamento della coscia e del petto non ce l'ha). **Lying Triceps Press** è uscita dalla
 selezione proposta: nella sorgente è la stessa French press della EZ-Bar Skullcrusher. Davide rivede la selezione e i
 nomi italiani (`DA-FARE.md` §33).
+
+## 2026-10-04 (23) — Un nome scritto si collega al catalogo con una regola sola, i record si raggruppano per esercizio, e la chat dice esatto, simile o niente
+
+Lotto 1b del piano `docs/lavoro/CATALOGO-ESERCIZI.md`, la metà senza interfaccia. **Prima** il catalogo del lotto 1
+esisteva e nessuna scheda lo sapeva: «Panca piana» e «Bench press» restavano due esercizi nei record, e in chat «bench
+press» non trovava la «Panca piana» della scheda (lo strumento confrontava il testo così com'era). Luca: *«se al
+modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in inglese o in italiano»*; *«se lo user non
+seleziona un esercizio tra la lista e inserisce un testo a caso, quello viene trattato come esercizio a sé»*; e
+*«quando cerco record panca ma io avevo creato un esercizio con nome panca personal, il modello deve proporre il record
+di panca se lo trova; se non lo trova con match esatto deve dirlo e proporre il record con il nome esercizio simile;
+prima meglio farlo in Java»*.
+
+**Adesso**:
+- **`V139`**: `catalog_id` e `catalog_linked_by` (con il suo `CHECK`, e un altro che le tiene nulle insieme) sugli
+  esercizi della scheda, `catalog_id` su quelli della seduta, ogni chiave esterna con il suo indice parziale. Nullabili,
+  nessun riempimento: le schede di prima restano com'erano (si collegano a fette nel lotto 5).
+- **`CatalogLink`, una regola in un posto solo**, chiamata da ogni strada che scrive un esercizio: la scheda nuova, il
+  foglio «Modifica scheda» (tutto o campo per campo), la foto di una scheda, Hybrx e la chat, il tracker, «Memorizza per
+  prossime sedute», la seduta copiata dalla scheda. Un id mandato dal modulo vale solo se è nel catalogo, non ritirato,
+  e il nome è uno dei suoi due (`CHOICE`); altrimenti si butta e si prova un nome o un sinonimo univoco (`ALIAS`), mai
+  una parola di ricerca; altrimenti il nome è libero. Il collegamento segue il nome: un salvataggio che non lo cambia
+  non lo tocca. Un id sbagliato non rifiuta mai il salvataggio e non si scrive nel registro. Il nome mostrato resta
+  sempre quello scritto.
+- **I record della palestra** (`GymRecordRepository.bestLifts`) raggruppano per `catalog_id` quando c'è, per nome
+  quando no: «Panca piana» e «Bench press» collegate sono una riga, con il nome dell'ultima seduta. Un esercizio
+  sostituito con uno più leggero tiene l'id della scheda ma non conta come lui (`replaced_from`), come per la scheda.
+- **La chat** (`ExerciseLookup`, in `getExerciseHistory` e, con il nome nuovo facoltativo, in `getRecordsAndRaces`):
+  esatto nelle due lingue (lo stesso nome, o un nome o un sinonimo degli esercizi del catalogo che la domanda vuol
+  dire); poi simile, al più tre, con una frase scritta dal server da dire prima; poi i nomi dell'atleta al modello, che
+  sceglie e richiama lo strumento. Il modello entra solo all'ultimo gradino, in un giro dello stesso turno. Il dettaglio
+  è in `docs/prodotto/MODELLO.md` §6.
+
+Provato: `AWrittenNameLinksToTheCatalogueTest` (la regola e ogni strada; cinque mutazioni viste rosse),
+`OneCatalogueExerciseIsOneRecordIT` sul banco (rossa raggruppando per nome e senza il controllo della sostituzione),
+`TheChatFindsAnExerciseInBothLanguagesTest` con gli esempi del piano e `TheCoachSeesTheLongViewTest` sugli strumenti
+(quattro mutazioni viste rosse).
+
+*Non fatto, di proposito*: il menu a tendina, il consiglio sotto il campo e «Intendevi…?» sono la seconda metà del
+lotto, con le catture per Luca; i nomi mostrati nella lingua dell'atleta per un esercizio scelto, lo storico per
+`catalog_id` fra schede diverse e il confronto per id con i record scritti a mano sono del lotto 6. `MODEL` e `ATHLETE`
+sono già nel `CHECK` per il lotto 5, così non serve un'altra migrazione. Una riga di un record della palestra non porta
+al modello il nome nell'altra lingua: con la scala basta il nome dell'atleta.

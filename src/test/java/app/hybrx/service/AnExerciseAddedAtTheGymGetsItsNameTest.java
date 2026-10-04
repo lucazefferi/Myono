@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -43,13 +45,13 @@ class AnExerciseAddedAtTheGymGetsItsNameTest {
                 mock(IdGenerator.class), mock(GymCoachService.class), mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), mock(TransactionTemplate.class), new LoadProgression(),
                 mock(SelfReportNotes.class), mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(ApplicationEventPublisher.class));
+                mock(ApplicationEventPublisher.class), NO_CATALOG);
     }
 
     @Test
     @DisplayName("l'esercizio aggiunto prende il nome, pulito come quelli della scheda")
     void theAddedExerciseIsRenamed() {
-        service().saveExercise(athlete, sessionId, added.getId(), Map.of(), null, "  farmer   walk ");
+        service().saveExercise(athlete, sessionId, added.getId(), Map.of(), null, "  farmer   walk ", null);
 
         assertThat(added.getExerciseName()).isEqualTo("Farmer walk");
     }
@@ -58,9 +60,9 @@ class AnExerciseAddedAtTheGymGetsItsNameTest {
     @DisplayName("un esercizio della scheda no, e un nome vuoto o assente lascia quello che c'era")
     void onlyTheAddedOneAndOnlyWithAName() {
         WorkoutSessionService service = service();
-        service.saveExercise(athlete, sessionId, planned.getId(), Map.of(), null, "Affondi");
-        service.saveExercise(athlete, sessionId, added.getId(), Map.of(), null, "   ");
-        service.saveExercise(athlete, sessionId, added.getId(), Map.of(), null, null);
+        service.saveExercise(athlete, sessionId, planned.getId(), Map.of(), null, "Affondi", null);
+        service.saveExercise(athlete, sessionId, added.getId(), Map.of(), null, "   ", null);
+        service.saveExercise(athlete, sessionId, added.getId(), Map.of(), null, null, null);
 
         assertThat(planned.getExerciseName()).isEqualTo("Squat");
         assertThat(added.getExerciseName()).isEqualTo(TrainingPlanService.NEW_EXERCISE_NAME);

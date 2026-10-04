@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -58,7 +60,7 @@ class WorkoutSessionServiceTest {
                 mock(TransactionTemplate.class), new LoadProgression(),
                 mock(SelfReportNotes.class), mock(DailyCheckInService.class),
                 mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class));
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

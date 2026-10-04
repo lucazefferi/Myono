@@ -240,6 +240,7 @@ public class WorkoutSessionController {
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
             @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "catalogId", required = false) String catalogId,
             @RequestParam(name = "addSet", required = false) String addSet,
             @RequestParam(name = "finish", required = false) String finish,
             @RequestParam(name = "keep", required = false) String keep,
@@ -250,7 +251,7 @@ public class WorkoutSessionController {
 
         UUID userId = currentUser.get().id();
         WorkoutSessionService.ExerciseSave saved =
-                sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name);
+                sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId);
         if (saved == WorkoutSessionService.ExerciseSave.REFUSED) {
             if (htmx != null) {
                 response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());

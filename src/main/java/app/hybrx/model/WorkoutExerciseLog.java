@@ -73,6 +73,16 @@ public class WorkoutExerciseLog {
     private String exerciseName;
 
     /**
+     * L'esercizio del catalogo che è, o null per un nome libero (V139, 04/10): copiato dalla scheda, o scritto da
+     * {@code CatalogLink} per un esercizio aggiunto in palestra. I record lo raggruppano: «Panca piana» e
+     * «Bench press» sono un esercizio solo. <b>Vale solo finché non è sostituito</b>: dopo una sostituzione con
+     * uno più leggero resta quello della scheda, e chi lo legge guarda {@code replaced_from IS NULL}, come
+     * {@link #countsForThePlan}.
+     */
+    @Column(name = "catalog_id", length = 80)
+    private String catalogId;
+
+    /**
      * Tolto per questa seduta, di proposito: gambe pesanti il giorno prima di una corsa dura.
      *
      * <p>Non cancellato: un esercizio della scheda resta nella seduta anche quando non si fa, perché
@@ -426,6 +436,16 @@ public class WorkoutExerciseLog {
 
     public String getExerciseName() {
         return exerciseName;
+    }
+
+    /** L'esercizio del catalogo che è, o null: vedi il campo. */
+    public String getCatalogId() {
+        return catalogId;
+    }
+
+    /** Collega l'esercizio al catalogo, o lo scollega con null. Chi decide è {@code CatalogLink}. */
+    public void linkToCatalog(String catalogId) {
+        this.catalogId = catalogId;
     }
 
     public String getNote() {

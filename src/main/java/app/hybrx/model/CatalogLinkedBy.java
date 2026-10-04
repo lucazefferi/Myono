@@ -1,0 +1,23 @@
+package app.hybrx.model;
+
+/**
+ * Chi ha collegato un esercizio della scheda al catalogo (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md` §7.3).
+ *
+ * <p>Serve a sapere quanto vale il collegamento, e chi può cambiarlo: una scelta dalla lista è dell'atleta, un
+ * sinonimo è del server, e domani una lettura del modello non deve sovrascrivere una correzione dell'atleta. Il
+ * {@code CHECK} di V139 è la sua copia dal lato del database.
+ */
+public enum CatalogLinkedBy {
+
+    /** L'atleta l'ha scelto dalla lista, e il nome è uno dei due del catalogo. */
+    CHOICE,
+
+    /** Il nome scritto è un nome o un sinonimo univoco del catalogo: l'ha collegato il server. */
+    ALIAS,
+
+    /** Un nome libero letto dal modello (lotto 5). */
+    MODEL,
+
+    /** L'atleta ha corretto il collegamento (lotto 5): una rilettura non lo tocca. */
+    ATHLETE
+}

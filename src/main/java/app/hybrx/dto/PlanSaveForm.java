@@ -90,6 +90,8 @@ public class PlanSaveForm {
 
         private UUID id;
         private String name;
+        /** L'id del catalogo scelto dalla lista, o null: lo controlla {@code CatalogLink}, non il modulo. */
+        private String catalogId;
         private String notes;
         private List<SetRow> sets = new ArrayList<>();
 
@@ -107,6 +109,14 @@ public class PlanSaveForm {
 
         public void setName(String name) {
             this.name = name;
+        }
+
+        public String getCatalogId() {
+            return catalogId;
+        }
+
+        public void setCatalogId(String catalogId) {
+            this.catalogId = catalogId;
         }
 
         public String getNotes() {

@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -63,7 +65,7 @@ class TheLoadInTheBoxSavesAsItWasTest {
                 mock(IdGenerator.class), mock(GymCoachService.class), mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class));
+                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG);
     }
 
     /** La carta come la manda il server a HTMX. */
@@ -115,7 +117,7 @@ class TheLoadInTheBoxSavesAsItWasTest {
         Map<String, String> fields = fields(card(service));
         assertThat(fields).hasSize(12);
 
-        ExerciseSave saved = service.saveExercise(athlete, sessionId, squat.getId(), fields, null, null);
+        ExerciseSave saved = service.saveExercise(athlete, sessionId, squat.getId(), fields, null, null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.SAVED);
         assertThat(sets.get(0).getWeightKg()).isEqualByComparingTo("62.5");
@@ -142,7 +144,7 @@ class TheLoadInTheBoxSavesAsItWasTest {
             assertThat(typed.getValue()).as("il browser lo lascia uscire dal campo").matches(shape);
         }
 
-        assertThat(service.saveExercise(athlete, sessionId, squat.getId(), fields, null, null))
+        assertThat(service.saveExercise(athlete, sessionId, squat.getId(), fields, null, null, null))
                 .isEqualTo(ExerciseSave.SAVED);
         assertThat(sets.get(0).getWeightKg()).isEqualByComparingTo("62.5");
         assertThat(sets.get(2).getWeightKg()).isEqualByComparingTo("61.25");

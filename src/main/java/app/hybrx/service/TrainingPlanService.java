@@ -70,13 +70,20 @@ public class TrainingPlanService {
     private final IdGenerator ids;
     private final RestPeriod rest;
     private final ApplicationEventPublisher events;
+    /** Il collegamento al catalogo di ogni esercizio scritto qui: una regola sola (§7.3 del piano del catalogo). */
+    private final CatalogLink links;
 
     public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, CatalogLink links) {
         this.plans = plans;
         this.ids = ids;
         this.rest = rest;
         this.events = events;
+        this.links = links;
+    }
+
+    private static void link(TrainingPlanExercise exercise, CatalogLink.Link link) {
+        exercise.linkToCatalog(link.catalogId(), link.by());
     }
 
     /**
@@ -184,6 +191,7 @@ public class TrainingPlanService {
 
             TrainingPlanExercise added = plan.addExercise(
                     ids.newId(), exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
+            link(added, links.of(added.getName(), row.getCatalogId()));
 
             int addedSets = 0;
             if (row.getSets() != null) {
@@ -282,6 +290,7 @@ public class TrainingPlanService {
                 TrainingPlanExercise added = plan.addExercise(
                         ids.newId(), exerciseName(exercise.name()),
                         keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null);
+                link(added, links.byName(added.getName()));
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
@@ -628,12 +637,15 @@ public class TrainingPlanService {
             if (row.getId() == null) {
                 target = plan.addExercise(ids.newId(),
                         exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
+                link(target, links.of(target.getName(), row.getCatalogId()));
             } else {
                 target = plan.exercise(row.getId()).orElse(null);
                 if (target == null) {
                     continue;
                 }
+                String before = target.getName();
                 target.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
+                links.follow(target, before, row.getCatalogId());
             }
             syncSets(target, row);
             exerciseOrder.add(target.getId());
@@ -693,7 +705,9 @@ public class TrainingPlanService {
                 continue;
             }
             plan.exercise(row.getId()).ifPresent(item -> {
+                String before = item.getName();
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
+                links.follow(item, before, row.getCatalogId());
                 if (row.getSets() == null) {
                     return;
                 }
@@ -737,6 +751,7 @@ public class TrainingPlanService {
 
             TrainingPlanExercise added =
                     plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
+            link(added, links.byName(added.getName()));
             int addedSets = 0;
             if (exercise.sets() != null) {
                 for (ScannedSet set : exercise.sets()) {
@@ -784,6 +799,7 @@ public class TrainingPlanService {
             for (ScannedExercise exercise : scanned) {
                 TrainingPlanExercise added =
                         plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
+                link(added, links.byName(added.getName()));
                 for (ScannedSet set : exercise.sets()) {
                     // A photographed schedule almost never states the rest. Filling it in from the
                     // rep count is what makes the tracker's countdown work on a scanned card at all.

@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
@@ -62,7 +64,7 @@ class FinishingKeepsTheSessionNoteTest {
         new WorkoutSessionService(sessions, mock(TrainingPlanRepository.class), ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), selfReports, mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class))
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG)
                 .finish(athlete, sessionId);
 
         assertThat(session.isFinished()).isTrue();

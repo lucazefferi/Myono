@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -58,7 +60,7 @@ class AForgottenWorkoutClosesItselfTest {
                 mock(IdGenerator.class), coach, history, mock(AthleteClock.class),
                 new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), selfReports, mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class));
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
         session = new WorkoutSession(sessionId, athlete, null, "Gambe");
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
     }

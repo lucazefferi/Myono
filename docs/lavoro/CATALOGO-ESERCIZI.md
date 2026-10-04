@@ -137,7 +137,8 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
 - **`V138__the_exercise_catalog.sql`**: `exercise_catalog(id VARCHAR(80) PRIMARY KEY, name_it VARCHAR(120) NOT NULL,
   name_en VARCHAR(120) NOT NULL, retired BOOLEAN NOT NULL DEFAULT FALSE)`. Niente dati nella migrazione.
 - **`V139__a_card_exercise_knows_its_catalogue_entry.sql`**: `catalog_id VARCHAR(80) REFERENCES exercise_catalog(id)`
-  e `catalog_linked_by VARCHAR(10) CHECK IN ('choice', 'alias', 'model', 'athlete')` su `training_plan_exercises`;
+  e `catalog_linked_by VARCHAR(10) CHECK IN ('CHOICE', 'ALIAS', 'MODEL', 'ATHLETE')` su `training_plan_exercises`
+  (i nomi dell'enum `CatalogLinkedBy`, come ogni enum salvato come testo);
   `catalog_id` anche su **`workout_exercise_notes`**, perché i record della palestra si leggono dalle sedute
   (`GymRecordRepository.bestLifts`) e un esercizio aggiunto in palestra non ha una riga della scheda (architetto).
   Ogni chiave esterna con il suo indice (`EveryForeignKeyIsIndexedTest`); nullabili, nessun riempimento.
@@ -623,7 +624,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 |---|---|
 | 0. Le barre a trattini | **fatto** (04/10, DECISIONI 2026-10-04 (21)) |
 | 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
-| 1b. Il collegamento, la chat, il menu | da fare |
+| 1b. Il collegamento, la chat, il menu | **in corso**: il server fatto (04/10, DECISIONI 2026-10-04 (23)); il menu a tendina da fare |
 | 2. Le regole da PT in Java | da fare |
 | 3. Lo scrittore | da fare |
 | 4. «Sostituisci» | da fare |

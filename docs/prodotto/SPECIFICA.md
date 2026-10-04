@@ -2150,7 +2150,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Area | Tabelle | Note |
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
-| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico |
+| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome; la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo; modello e atleta dal lotto 5) |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
@@ -3079,6 +3079,11 @@ modifica di dipendenza+config, non di codice.
 > rilevata parla della stessa cosa — stesso esercizio, confrontato senza maiuscole né spazi — la riga
 > è **una sola** e mostra il numero migliore, dicendo da dove viene. Quello scritto a mano resta
 > attaccato alla riga anche quando è stato superato, perché resta dell'atleta.
+>
+> **[v4.107] (2026-10-04)** Il record calcolato della palestra si raggruppa anche per **esercizio del catalogo**:
+> «Panca piana» in una scheda e «Bench press» in un'altra, collegate allo stesso esercizio (`catalog_id`, V139), sono
+> una riga sola, con il nome dell'ultima seduta. Un esercizio sostituito con uno più leggero resta per il suo nome. Il
+> confronto con quello scritto a mano resta per nome (`docs/lavoro/CATALOGO-ESERCIZI.md` §4.5).
 
 > **[v2.6] (2026-09-22)** **Un record è una tessera, e toccarla apre un foglio.** L'elenco di righe
 > che si aprivano non c'è più: ogni record è una piccola carta larga quanto la carta che la

@@ -181,10 +181,18 @@ public class AiCoachToolCatalog {
             + "swim) and their last ten past races and tests with the result they wrote and, in "
             + "workoutRecordedForIt, the workout their watch recorded for the race, with every figure "
             + "the charts show. Use for questions about progress, form compared with a past race, or "
-            + "what a target time should be.")
-    public Map<String, Object> getRecordsAndRaces(ToolContext context) {
+            + "what a target time should be. With exerciseName, only the gym record of that exercise, "
+            + "matched by the server in Italian and English: match 'exact' is the one asked; 'similar' "
+            + "is NOT the one asked - say sayFirst before anything else and never present it as the one "
+            + "asked; 'none' lists gymRecordNames: if one of them means the same exercise in other "
+            + "words, call again with that name, otherwise say there is no record for it.")
+    public Map<String, Object> getRecordsAndRaces(
+            @ToolParam(description = "One gym exercise as the athlete calls it, e.g. 'panca piana' or "
+                    + "'bench press'; null for every record and the past races", required = false)
+            String exerciseName,
+            ToolContext context) {
         requireAthlete(context);
-        return longView.getRecordsAndRaces(context);
+        return longView.getRecordsAndRaces(exerciseName, context);
     }
 
     @Tool(description = "The athlete's daily check-ups over the last 7, 30 or 90 days: sleep, "
@@ -365,7 +373,11 @@ public class AiCoachToolCatalog {
     @Tool(description = "The history of ONE gym exercise, by name: the last two sessions it was "
             + "logged in (day, kg, reps), the heaviest load of the last sessions, and the change "
             + "between the last two, all computed by the server. Use it when the athlete asks how an "
-            + "exercise is going or what to lift next; never guess a load from memory.")
+            + "exercise is going or what to lift next; never guess a load from memory. The name is "
+            + "matched by the server in Italian and English: match 'exact' is the one asked; 'similar' "
+            + "is NOT the one asked - say sayFirst before anything else and never present it as the one "
+            + "asked; 'none' lists athleteExercises: if one of them means the same exercise in other "
+            + "words, call again with that name, otherwise say it is not on any schedule.")
     public Map<String, Object> getExerciseHistory(
             @ToolParam(description = "The exercise as the athlete calls it, e.g. 'panca piana'") String exerciseName,
             ToolContext context) {

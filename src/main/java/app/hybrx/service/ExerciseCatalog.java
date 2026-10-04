@@ -69,6 +69,7 @@ public class ExerciseCatalog {
     private final Map<String, CatalogExercise> byId;
     private final Map<String, CatalogExercise> byName;
     private final List<Entry> entries;
+    private final Map<String, Entry> entryById;
 
     /** Il catalogo dell'applicazione, dal file nel jar. */
     @Autowired
@@ -103,6 +104,9 @@ public class ExerciseCatalog {
         this.byId = Map.copyOf(ids);
         this.byName = Map.copyOf(names);
         this.entries = List.copyOf(keys);
+        Map<String, Entry> entryOf = new HashMap<>();
+        keys.forEach(entry -> entryOf.put(entry.exercise().id(), entry));
+        this.entryById = Map.copyOf(entryOf);
     }
 
     /** Un catalogo da queste righe: per le prove, senza file e senza database. */
@@ -188,6 +192,33 @@ public class ExerciseCatalog {
     public Optional<CatalogExercise> named(String name) {
         CatalogExercise found = byName.get(normalize(name));
         return found == null || found.retired() ? Optional.empty() : Optional.of(found);
+    }
+
+    /**
+     * Gli esercizi che queste parole vogliono dire, per intero: quello che nominano, se sono un nome o un sinonimo;
+     * altrimenti quelli che le portano fra le parole di ricerca («panca»: le panche, «squat»: gli squat). Mai un
+     * ritirato. È la domanda della chat - «il record di panca» - e non quella del menu a tendina, che cerca anche per
+     * inizio di parola ({@link #search}).
+     */
+    public List<CatalogExercise> meaning(String words) {
+        Optional<CatalogExercise> one = named(words);
+        if (one.isPresent()) {
+            return List.of(one.get());
+        }
+        String wanted = normalize(words);
+        if (wanted.isEmpty()) {
+            return List.of();
+        }
+        return entries.stream()
+                .filter(entry -> !entry.exercise().retired() && entry.words().contains(wanted))
+                .map(Entry::exercise)
+                .toList();
+    }
+
+    /** I nomi e i sinonimi di un esercizio, nelle due lingue, normalizzati: quelli che lo collegano. */
+    public List<String> namesOf(CatalogExercise exercise) {
+        Entry entry = entryById.get(exercise.id());
+        return entry == null ? List.of() : entry.names();
     }
 
     /**

@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -59,7 +61,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
                 mock(IdGenerator.class), coach, mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class));
+                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG);
     }
 
     /** Il modulo come lo manda il browser: le tre caselle di ogni serie, con un valore cambiato. */
@@ -80,7 +82,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("un carico che il server non prende: niente scritto, né la spunta né il nome")
     void anUnreadableLoadWritesNothing(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form(typed, "90"),
-                first.getId(), "Farmer walk");
+                first.getId(), "Farmer walk", null);
 
         assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
         assertThat(first.getWeightKg()).as("il carico di prima resta").isEqualByComparingTo("62.5");
@@ -101,7 +103,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("l'uscita da un campo con un carico che il server non prende: niente scritto")
     void leavingAFieldWithAnUnreadableLoadWritesNothing(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form(typed, "90"),
-                null, null);
+                null, null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
         assertThat(first.getWeightKg()).as("il 62,5 non diventa NULL").isEqualByComparingTo("62.5");
@@ -114,7 +116,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("l'uscita da un campo con un recupero che il server non prende: niente scritto")
     void leavingAFieldWithAnUnreadableRestWritesNothing(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("62.5", typed),
-                null, null);
+                null, null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
         assertThat(first.getRestSeconds()).as("«1,5» non diventa 15, «60.0» non diventa niente")
@@ -131,7 +133,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     void aFieldNotSentKeepsItsValue() {
         Map<String, String> onlyTheLoad = Map.of("weight-" + first.getId(), "70");
 
-        ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), onlyTheLoad, null, null);
+        ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), onlyTheLoad, null, null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.SAVED);
         assertThat(first.getWeightKg()).isEqualByComparingTo("70");
@@ -145,7 +147,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("un recupero che il server non prende: niente scritto")
     void anUnreadableRestWritesNothing(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("62.5", typed),
-                first.getId(), null);
+                first.getId(), null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.REFUSED);
         assertThat(first.getRestSeconds()).isEqualTo((short) 90);
@@ -158,7 +160,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("62,5 con la virgola o con il punto si salva come 62,5, e con lui tutto il resto")
     void theCommaAndThePointBothRead(String typed) {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form(typed, "90"),
-                first.getId(), null);
+                first.getId(), null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.SAVED);
         assertThat(first.getWeightKg()).isEqualByComparingTo("62.5");
@@ -171,7 +173,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
     @DisplayName("un carico vuoto resta permesso: una serie a corpo libero")
     void anEmptyLoadIsBodyweight() {
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("", ""),
-                null, null);
+                null, null, null);
 
         assertThat(saved).isEqualTo(ExerciseSave.SAVED);
         assertThat(first.getWeightKg()).isNull();
@@ -184,7 +186,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
         session.finish();
 
         ExerciseSave saved = service().saveExercise(athlete, sessionId, added.getId(), form("70", "90"),
-                first.getId(), null);
+                first.getId(), null, null);
 
         assertThat(saved).as("anche con i numeri giusti: la pagina dice «già chiuso», non «numero sbagliato»")
                 .isEqualTo(ExerciseSave.NOT_OPEN);
@@ -198,7 +200,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
         WorkoutSessionService service = service();
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.empty());
 
-        assertThat(service.saveExercise(athlete, sessionId, added.getId(), form("1025", "90"), null, null))
+        assertThat(service.saveExercise(athlete, sessionId, added.getId(), form("1025", "90"), null, null, null))
                 .isEqualTo(ExerciseSave.NOT_OPEN);
     }
 

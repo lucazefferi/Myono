@@ -57,7 +57,7 @@ class AStaleTrackerSaysSoTest {
     void aClosedWorkoutAnswersWithTheRecap() {
         WorkoutSessionView closed = TrackerPages.chiusa(open);
         pages.with(closed);
-        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(ExerciseSave.NOT_OPEN);
 
         for (BiFunction<UUID, UUID, TrackerPages.Answer> action : cardActions()) {
@@ -86,7 +86,7 @@ class AStaleTrackerSaysSoTest {
     void aClosedWorkoutWithoutAScript() {
         WorkoutSessionView closed = TrackerPages.chiusa(open);
         pages.with(closed);
-        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(ExerciseSave.NOT_OPEN);
 
         TrackerPages.Answer answer = pages.save(closed.id(), squat, firstSet, Map.of(), false);
@@ -143,7 +143,7 @@ class AStaleTrackerSaysSoTest {
     void aGoneWorkoutNavigates() {
         UUID gone = UUID.randomUUID();
         pages.gone(gone);
-        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(ExerciseSave.NOT_OPEN);
 
         List<TrackerPages.Answer> answers = new java.util.ArrayList<>();
@@ -190,7 +190,7 @@ class AStaleTrackerSaysSoTest {
     @DisplayName("un numero rifiutato con lo script: 422, niente vista, niente scritto da mostrare")
     void aRefusedFigureIs422() {
         pages.with(open);
-        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(ExerciseSave.REFUSED);
 
         TrackerPages.Answer answer = pages.save(open.id(), squat, null, Map.of("weight-" + firstSet, "1025"), true);
@@ -205,7 +205,7 @@ class AStaleTrackerSaysSoTest {
     @DisplayName("un numero rifiutato senza script: la carta, con la frase sotto le sue serie e non in cima")
     void aRefusedFigureWithoutAScript() {
         pages.with(open);
-        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any()))
+        when(pages.sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(ExerciseSave.REFUSED);
 
         TrackerPages.Answer answer = pages.save(open.id(), squat, null, Map.of("weight-" + firstSet, "5000"), false);

@@ -79,7 +79,7 @@ class ATickIsNotLostToTheFieldLeftIT extends DatabaseIntegrationTestBase {
             Future<WorkoutSessionService.ExerciseSave> leftTheField = field.submit(() ->
                     transactions.execute(status -> {
                         var saved = sessions.saveExercise(workout.athlete, workout.session,
-                                workout.exercise, form, null, null);
+                                workout.exercise, form, null, null, null);
                         fieldRead.countDown();
                         await(tickSaved);
                         return saved;
@@ -87,7 +87,7 @@ class ATickIsNotLostToTheFieldLeftIT extends DatabaseIntegrationTestBase {
             await(fieldRead);
 
             assertThat(sessions.saveExercise(workout.athlete, workout.session, workout.exercise, form,
-                    workout.set, null)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+                    workout.set, null, null)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
             tickSaved.countDown();
             assertThat(leftTheField.get(10, TimeUnit.SECONDS))
                     .isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);

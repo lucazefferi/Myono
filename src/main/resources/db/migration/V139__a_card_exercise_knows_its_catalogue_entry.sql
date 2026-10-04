@@ -1,0 +1,34 @@
+SET LOCAL lock_timeout = '5s';
+
+-- Un esercizio della scheda sa a quale esercizio del catalogo corrisponde (04/10, lotto 1b di
+-- docs/lavoro/CATALOGO-ESERCIZI.md §7). Fino a qui era solo il nome scritto: «Panca piana» in una scheda e
+-- «Bench press» in un'altra erano due esercizi, nello storico e nei record.
+--
+-- catalog_id lo scrive CatalogLink, una regola sola per tutte le strade: l'id scelto dalla lista quando il nome
+-- e' uno dei suoi due (CHOICE), altrimenti un sinonimo univoco del catalogo (ALIAS), altrimenti niente - il nome
+-- resta dell'atleta, un esercizio a se'. MODEL e ATHLETE sono per il lotto 5 (il modello che collega un nome
+-- libero, l'atleta che corregge). Il nome resta la colonna name: il collegamento non lo riscrive mai.
+--
+-- Anche sulla seduta, perche' i record della palestra si leggono da li' (GymRecordRepository.bestLifts) e un
+-- esercizio aggiunto in palestra non ha una riga della scheda. Sulla seduta vale finche' l'esercizio non e'
+-- sostituito: un esercizio sostituito con uno piu' leggero (replaced_from) tiene l'id di quello della scheda, e
+-- chi lo legge lo guarda solo con replaced_from IS NULL, come countsForThePlan.
+--
+-- Chi cancella da qui: niente cresce - due colonne su righe che c'erano gia', che se ne vanno con la scheda e
+-- con la seduta (CASCADE che c'e' gia'). Il catalogo non perde mai una riga (V138), quindi la chiave esterna non
+-- ha un ON DELETE: nessuno la fa scattare. Nullabili, nessun riempimento: le schede di prima restano come sono.
+ALTER TABLE training_plan_exercises ADD COLUMN catalog_id VARCHAR(80) REFERENCES exercise_catalog;
+ALTER TABLE training_plan_exercises ADD COLUMN catalog_linked_by VARCHAR(10);
+ALTER TABLE training_plan_exercises
+    ADD CONSTRAINT chk_training_plan_exercises_linked_by
+        CHECK (catalog_linked_by IN ('CHOICE', 'ALIAS', 'MODEL', 'ATHLETE'));
+ALTER TABLE training_plan_exercises
+    ADD CONSTRAINT chk_training_plan_exercises_link_whole
+        CHECK ((catalog_id IS NULL) = (catalog_linked_by IS NULL));
+
+ALTER TABLE workout_exercise_notes ADD COLUMN catalog_id VARCHAR(80) REFERENCES exercise_catalog;
+
+-- Ogni chiave esterna con il suo indice (EveryForeignKeyIsIndexedTest): parziali, perche' le righe di prima e i
+-- nomi liberi restano nulli.
+CREATE INDEX ix_training_plan_exercises_catalog ON training_plan_exercises (catalog_id) WHERE catalog_id IS NOT NULL;
+CREATE INDEX ix_workout_exercise_notes_catalog ON workout_exercise_notes (catalog_id) WHERE catalog_id IS NOT NULL;
