@@ -396,7 +396,8 @@ quando l'inizio manca, con le stesse cifre dei grafici di ogni altro strumento. 
   ha registrato per la gara (`workoutRecordedForIt`);
 - **i check-up** di 7, 30 o 90 giorni, uno per giorno;
 - **gli infortuni** dal più recente, anche quelli guariti, con il giorno in cui sono guariti;
-- **le pesate** degli ultimi quattro mesi, una per una;
+- **le pesate** del grafico di `/weight`, una per una: gli ultimi 120 giorni, al massimo le quaranta più recenti
+  (`getWeightHistory`; fino al 04/10 la descrizione dello strumento diceva al modello «gli ultimi sei mesi»);
 - **il blocco di preparazione**: la gara, le settimane con la fase, quella di oggi, e quello che
   l'atleta ha detto delle settimane passate.
 - **i lap** (25/09): quelli degli allenamenti di oggi arrivano con `getTodayWorkout`, gli ultimi
@@ -540,13 +541,15 @@ proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - 
 nello stesso turno, un «sì» a una domanda fatta a parole (scan S-099). L'esito lo scrive il server
 nella conversazione, e il prompt dice al modello di non dare per salvato niente che quell'esito non
 dica (fino al 24/09 gli diceva «se l'esecuzione riesce», un'esecuzione che non fa più; scan S-179). Il
-modello non può dire che una cosa è salvata quando non lo è, e non può cambiare, chiudere o
-cancellare una nota esistente: può
-solo aggiungerne una da parole che l'atleta ha appena scritto. Quando l'atleta dice che un problema è
-risolto, il coach apre la pagina delle note, dove l'atleta la modifica o la cancella (scan S-100: lo
-strumento che le cancellava ne cancellava tre per una; e «chiudere» una nota, oggi, dalla pagina non
-si può. Il bottone «È tornato» riapre una nota chiusa, ma nessuna versione dell'app ne ha mai chiusa
-una: è con la decisione di S-100).
+modello non può dire che una cosa è salvata quando non lo è. **Le note non le scrive**: dal 03/10 non ha più
+`saveAthleteNote`, e quello che l'atleta dice di sé lo legge il server con una lettura a parte
+(`SelfReportNotes`), come il check-up. **Una nota la chiude solo proponendolo**: quando l'atleta dice che un
+problema è risolto, `proposeNoteClosed` mostra quale nota e perché, e la nota si chiude al suo «sì», come ogni
+altra proposta; «È tornato», sulla pagina delle note, la riapre. Cambiarla, toglierla o cancellarla resta
+all'atleta, dalla pagina delle note (scan S-100: lo strumento che le cancellava ne cancellava tre per una).
+`docs/DECISIONI.md` 2026-10-03 (26) e (31).
+> Corretto il 04/10: fino a qui questo paragrafo diceva che il modello «può solo aggiungere» una nota e non
+> chiuderla, mentre il §6 diceva già il contrario (DECISIONI 2026-10-04 (13)).
 
 **I due bottoni sotto una proposta non arrivano mai al modello (26/09, taglio 7).** «Sì» e «No» mandano una
 decisione chiusa (`decision=yes|no`), e `ChatService.decide` la applica o la annulla senza nessuna chiamata:

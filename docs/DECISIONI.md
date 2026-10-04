@@ -130,6 +130,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
 - 2026-10-04 (11) — Senza periodo e senza il dato, il coach chiede se guardare più indietro, e solo dopo cerca
+- 2026-10-04 (13) — Le pesate del coach restano quelle del grafico, e lo strumento lo dice; MODELLO §7 sulle note
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28533,3 +28534,20 @@ data tolta.
 *Non fatto, di proposito*: **il titolo e i km dell'attività nella riga**, che sono una voce di `docs/lavoro/DA-FARE.md`
 («Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti). La lettura dell'attività ora c'è, e
 aggiungerli costerebbe solo il template; ma è un'altra riga su una tessera già di tre, e non l'ha chiesto nessuno.
+
+## 2026-10-04 (13) — Le pesate del coach restano quelle del grafico, e lo strumento lo dice; MODELLO §7 sulle note
+
+Trovati rispondendo a *«prima di ogni risposta il modello che cosa considera in chat»*: due frasi che dicevano il falso.
+
+- **Lo strumento del peso.** `getWeightHistory` diceva al modello «the athlete's weigh-ins over the last six months», e
+  leggeva le pesate del grafico di `/weight`: 120 giorni, al massimo le quaranta più recenti - a chi si pesa ogni
+  mattina, quaranta giorni. Luca, alla domanda: prima «solo il coach a 90», poi *«no anzi lascia 120»*. Quindi la
+  lettura non cambia, cambia la frase: i due numeri sono le costanti che `readingsOnChart` usa
+  (`WeightLogService.DAYS_ON_CHART`, `MOST_POINTS`), e non possono più allontanarsi. Provato in
+  `AiCoachToolCatalogBoundaryTest` (la descrizione dice la finestra; rossa sul testo di prima).
+- **MODELLO.md §7** diceva che il modello «può solo aggiungere» una nota e non chiuderla: dal 03/10 è il contrario -
+  non ne scrive, e può proporre di chiuderne una (`proposeNoteClosed`), che si chiude al «sì» dell'atleta. Il §6 lo
+  diceva già; il §7 è allineato.
+
+*Non fatto, di proposito*: **una finestra del coach diversa da quella del grafico**. Proposta (90 giorni, tutte le
+pesate) e tolta da Luca: la pagina e la risposta continuano a parlare delle stesse pesate.

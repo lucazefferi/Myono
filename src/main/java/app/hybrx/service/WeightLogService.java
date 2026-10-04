@@ -63,8 +63,11 @@ public class WeightLogService {
      * is a column two pixels wide. Past this many the oldest are dropped rather than thinned: the
      * recent weeks are what the athlete is looking at, and a chart that quietly drops every other
      * Tuesday is a chart that lies about when the drop happened.
+     *
+     * <p>Not private: the coach reads these same readings, and the description of its tool states
+     * this number and {@link #DAYS_ON_CHART} ({@code AiCoachToolCatalog.getWeightHistory}, 04/10).
      */
-    private static final int MOST_POINTS = 40;
+    static final int MOST_POINTS = 40;
 
     private final WeightEntryRepository entries;
     private final UserAccountRepository users;

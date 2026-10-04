@@ -205,9 +205,12 @@ public class AiCoachToolCatalog {
         return longView.getInjuryHistory(context);
     }
 
-    @Tool(description = "The athlete's weigh-ins over the last six months, one by one. The base "
-            + "context has only the trend; use this when the question is about how their weight "
-            + "has moved.")
+    // The window comes from the constants, so the sentence cannot drift from what is read: until
+    // 04/10 it said "the last six months" and the tool read 120 days, at most the latest 40.
+    @Tool(description = "The athlete's weigh-ins drawn on their weight page, one by one, oldest first: "
+            + "the last " + WeightLogService.DAYS_ON_CHART + " days, at most the "
+            + WeightLogService.MOST_POINTS + " most recent. The base context has only the trend over "
+            + "six months; use this when the question is about how their weight has moved.")
     public Map<String, Object> getWeightHistory(ToolContext context) {
         requireAthlete(context);
         return longView.getWeightHistory(context);

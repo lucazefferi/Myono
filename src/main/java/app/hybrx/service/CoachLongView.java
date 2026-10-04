@@ -198,7 +198,11 @@ public class CoachLongView {
         return Map.of("injuries", injuries, "inTotal", history.injuryCount(userId));
     }
 
-    /** Le pesate che disegna la pagina del peso: gli ultimi quattro mesi, dalla più vecchia. */
+    /**
+     * Le pesate che disegna la pagina del peso, dalla più vecchia: gli ultimi
+     * {@value WeightLogService#DAYS_ON_CHART} giorni, al massimo le {@value WeightLogService#MOST_POINTS}
+     * più recenti ({@link WeightLogService#readingsOnChart}).
+     */
     public Map<String, Object> getWeightHistory(ToolContext context) {
         UUID userId = CoachTools.userIdFrom(context);
         List<Map<String, Object>> readings = weights.readingsOnChart(userId).stream()

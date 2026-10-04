@@ -40,6 +40,28 @@ class AiCoachToolCatalogBoundaryTest {
     }
 
     /**
+     * <b>The weight tool tells the model the window it reads</b> (04/10). It said «the athlete's
+     * weigh-ins over the last six months» and returned the chart's readings: 120 days, at most the
+     * latest 40 - to somebody who weighs in every morning, forty days. Luca, offered a coach window of
+     * its own: <i>«lascia 120»</i>. So the sentence changes and the reading does not, and the numbers in
+     * the sentence are the constants {@code readingsOnChart} uses.
+     */
+    @Test
+    @DisplayName("getWeightHistory says the window it reads: 120 days, at most the latest 40")
+    void theWeightToolSaysItsWindow() throws Exception {
+        Method tool = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
+                .filter(method -> method.getName().equals("getWeightHistory"))
+                .findFirst().orElseThrow();
+        String description = tool.getAnnotation(Tool.class).description();
+
+        assertThat(description)
+                .contains("the last " + WeightLogService.DAYS_ON_CHART + " days, at most the "
+                        + WeightLogService.MOST_POINTS + " most recent")
+                .doesNotContain("weigh-ins over the last six months");
+        assertThat(WeightLogService.DAYS_ON_CHART).isEqualTo(120);
+    }
+
+    /**
      * <b>Scan S-099.</b> No tool applies or cancels a pending change: the athlete's yes or no to a
      * summary already shown is resolved by the server before the model ({@code CoachActionTurns}),
      * so a confirmation tool could only ever succeed in the wrong case - a proposal and its
