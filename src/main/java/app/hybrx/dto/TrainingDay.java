@@ -16,13 +16,18 @@ import java.util.List;
  * {@code LastSessionsService}. A workout at 00:30 in Rome is a Tuesday to them and a Monday in UTC,
  * and grouping by the wrong one splits a day in half on the card.
  *
+ * <p>And the races finished on it (04/10, <i>«le gare completate devono apparire in allenamenti
+ * (rinominare in attività recenti)»</i>): a Sunday of a half marathon is a day of the card even when
+ * no watch recorded it, and the race is drawn first, as the thing the day is remembered for.
+ *
  * @param day      the local date these workouts fall on
  * @param sessions what was done that day, newest first
+ * @param races    the races and tests that ended that day, in the order they were marked
  */
-public record TrainingDay(LocalDate day, List<LastSessionCard> sessions) {
+public record TrainingDay(LocalDate day, List<LastSessionCard> sessions, List<FinishedRace> races) {
 
-    /** How many workouts the day holds, for the control that says what it is hiding. */
+    /** How many activities the day holds, races included, for the control that says what it is hiding. */
     public int count() {
-        return sessions.size();
+        return sessions.size() + races.size();
     }
 }

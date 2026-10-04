@@ -18,7 +18,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.FinishedRace;
+import app.hybrx.dto.ResultView;
 import app.hybrx.dto.TrainingDay;
+import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
 
@@ -40,7 +46,11 @@ class TrainingDayGroupingTest {
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
 
+    /** Sunday 16 August 2026, eight in the evening in Rome: the moment the whole page reads. */
+    private static final AthleteNow NOW = new AthleteNow(ROME, LocalDate.of(2026, 8, 16), java.time.LocalTime.of(20, 0));
+
     private final ActivityQueryRepository activities = mock(ActivityQueryRepository.class);
+    private final AthleteResultService results = mock(AthleteResultService.class);
     private final AthleteClock clock = mock(AthleteClock.class);
 
     private LastSessionsService serviceReading(ActivitySummary... rows) {
@@ -53,7 +63,7 @@ class TrainingDayGroupingTest {
         // survive that, and this test is not about zones.
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
         return new LastSessionsService(activities, mock(WorkoutSessionRepository.class), grades,
-                mock(HeartRateZoneCalculator.class), users, clock);
+                mock(HeartRateZoneCalculator.class), users, results, clock);
     }
 
     /** A workout at a wall-clock time in Rome, which is what the athlete would call it. */
@@ -75,7 +85,7 @@ class TrainingDayGroupingTest {
         List<TrainingDay> days = serviceReading(
                 at("2026-08-15T20:14", "RUNNING"),
                 at("2026-08-11T14:28", "WALKING"),
-                at("2026-08-11T13:47", "STRENGTH")).forAthlete(ATHLETE);
+                at("2026-08-11T13:47", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of());
 
         assertThat(days).hasSize(2);
         assertThat(days.get(0).day()).isEqualTo(LocalDate.of(2026, 8, 15));
@@ -103,7 +113,7 @@ class TrainingDayGroupingTest {
                 at("2026-08-15T18:00", "RUNNING"),
                 at("2026-08-14T18:00", "STRENGTH"),
                 at("2026-08-13T18:00", "CYCLING"),
-                at("2026-08-12T18:00", "RUNNING")).forAthlete(ATHLETE);
+                at("2026-08-12T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of());
 
         assertThat(days).hasSize(2);
         assertThat(days).extracting(TrainingDay::day)
@@ -122,7 +132,7 @@ class TrainingDayGroupingTest {
     void theDayIsTheAthletesOwn() {
         List<TrainingDay> days = serviceReading(
                 at("2026-08-11T00:30", "RUNNING"),
-                at("2026-08-10T19:00", "STRENGTH")).forAthlete(ATHLETE);
+                at("2026-08-10T19:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of());
 
         assertThat(days.get(0).day())
                 .as("half past midnight in Rome is the 11th, and 22:30 UTC on the 10th")
@@ -133,6 +143,92 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("an athlete who has not trained lately gets no card at all")
     void nothingTrainedMeansNoDays() {
-        assertThat(serviceReading().forAthlete(ATHLETE)).isEmpty();
+        assertThat(serviceReading().forAthlete(ATHLETE, NOW, List.of())).isEmpty();
+    }
+
+    // ---------- le gare finite (04/10) ----------
+
+    /** A marked date, as the dashboard reads it. */
+    private static AthleteEventView marked(EventKind kind, String day, String startsAt, Integer minutes) {
+        LocalDate on = LocalDate.parse(day);
+        return new AthleteEventView(UUID.randomUUID(), on, kind, "Mezza di Verona", null, SportType.RUNNING,
+                java.time.temporal.ChronoUnit.DAYS.between(NOW.today(), on),
+                startsAt == null ? null : java.time.LocalTime.parse(startsAt),
+                minutes == null ? null : minutes.shortValue());
+    }
+
+    /**
+     * Luca, 04/10: «le gare completate devono apparire in allenamenti». The Sunday of the half marathon
+     * is a day of the card even when no watch recorded it, and it pushes the older workout day out,
+     * as a newer workout would.
+     */
+    @Test
+    @DisplayName("a finished race is a day of the card, with its result, even with no workout on it")
+    void aFinishedRaceIsADayOfTheCard() {
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(half.id(),
+                new ResultView("1:42:07", new java.math.BigDecimal("21.1"), (short) 168, null, null)));
+
+        List<TrainingDay> days = serviceReading(
+                at("2026-08-13T18:00", "RUNNING"),
+                at("2026-08-11T18:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(half));
+
+        assertThat(days).extracting(TrainingDay::day)
+                .containsExactly(LocalDate.of(2026, 8, 15), LocalDate.of(2026, 8, 13));
+        assertThat(days.get(0).sessions()).isEmpty();
+        assertThat(days.get(0).count()).isEqualTo(1);
+        FinishedRace race = days.get(0).races().get(0);
+        assertThat(race.event().id()).isEqualTo(half.id());
+        assertThat(race.hasResult()).isTrue();
+        assertThat(race.pace()).as("6127 s over 21,1 km").isEqualTo("4:50");
+    }
+
+    /** A race and the run the watch recorded are one day holding both, and the count says two. */
+    @Test
+    @DisplayName("the day of a race and a run is one day with both")
+    void aRaceAndItsRunAreOneDay() {
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+
+        List<TrainingDay> days = serviceReading(at("2026-08-15T09:31", "RUNNING"))
+                .forAthlete(ATHLETE, NOW, List.of(half));
+
+        assertThat(days).hasSize(1);
+        assertThat(days.get(0).count()).isEqualTo(2);
+        assertThat(days.get(0).races().get(0).hasResult()).as("no result written yet").isFalse();
+    }
+
+    /**
+     * Only what has ended, by the hour: tonight's race at nine is still ahead at eight. Neither a date
+     * that is not a race or a test, nor a race older than the card's thirty days.
+     */
+    @Test
+    @DisplayName("a race still ahead, a date that is not a race and an old race are not on the card")
+    void onlyFinishedRacesAndTests() {
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+        AthleteEventView tonight = marked(EventKind.RACE, "2026-08-16", "21:00", 60);
+        AthleteEventView comingBack = marked(EventKind.RETURN, "2026-08-14", null, null);
+        AthleteEventView longAgo = marked(EventKind.RACE, "2026-07-10", "09:00", 60);
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+
+        List<TrainingDay> days = serviceReading().forAthlete(ATHLETE, NOW,
+                List.of(tonight, comingBack, longAgo, test));
+
+        assertThat(days).hasSize(1);
+        assertThat(days.get(0).day()).isEqualTo(LocalDate.of(2026, 8, 12));
+        assertThat(days.get(0).races()).extracting(race -> race.event().id()).containsExactly(test.id());
+    }
+
+    /** The results are read once, and only for the races drawn: a race behind two newer days costs nothing. */
+    @Test
+    @DisplayName("the results are read in one query, for the races on the card only")
+    void theResultsAreReadOnceForTheRacesDrawn() {
+        AthleteEventView drawn = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        AthleteEventView behind = marked(EventKind.RACE, "2026-08-01", "09:30", 120);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+
+        serviceReading(at("2026-08-14T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(drawn, behind));
+
+        org.mockito.Mockito.verify(results).byEvent(ATHLETE, List.of(drawn.id()));
     }
 }

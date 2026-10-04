@@ -76,7 +76,8 @@
       allenamento". Altrimenti sono troppe schede buttate alla rinfusa ed è difficile fare ordine logico», e la regola: **le uniche carte
       che non stanno dentro un'altra sono quelle delle discipline previste per il giorno («In programma · oggi») e la scheda palestra.**
       Tre carte-sezione qui: «Oggi» (condizione, numeri, lettura del coach, check-up), «Programma» (la settimana, la gara, i due comandi,
-      «perché l'hai saltato?») e «Allenamenti» (l'ultima sessione e gli ultimi sette giorni); l'alimentazione e' gia' una carta sola.
+      «perché l'hai saltato?») e «Attività recenti» (l'ultima sessione, con le gare finite dal 04/10, e gli ultimi sette giorni;
+      era «Allenamenti»); l'alimentazione e' gia' una carta sola.
       La classe `home-section` e' una carta con il titolo della sezione in cima; quello che c'e' dentro tiene le sue carte, che il foglio
       schiarisce di un gradino come ogni carta dentro una carta.
     */-->
@@ -94,7 +95,8 @@
         alimentazione cosa ho mangiato        il monitor intero: e' l'azione ripetuta piu' spesso nella giornata
         Programma   cosa tiene la settimana   i giorni a pillola, la gara in avvicinamento, i due comandi, «perche' l'hai
                                               saltato?»: si guarda una volta al giorno, per pianificare
-        Allenamenti cosa ho fatto             l'ultima seduta e gli ultimi sette giorni: la revisione della sera
+        Attività    cosa ho fatto             l'ultima seduta, le gare finite e gli ultimi sette giorni: la revisione
+        recenti                               della sera («Allenamenti» fino al 04/10)
         note, sync  cosa ha notato; impostato una volta
       Fino al 30/09 la settimana stava subito sotto «Oggi», le carte di oggi sotto di lei, e l'alimentazione in fondo,
       sotto l'ultima seduta. Le pillole della settimana aprono ancora i giorni delle carte di oggi, che ora stanno sopra
@@ -224,8 +226,10 @@
          of them. */-->
     <!--/* Il titolo fuori dalla carta, bianco come «In programma», «Alimentazione» e «Piano di allenamento» (Luca, 03/10:
          «titolo oggi in carta, allenamento fuori»): «Oggi» tiene il suo occhiello dentro. */-->
-    <th:block th:if="${summary.hasData()}">
-    <h2 class="home-heading" id="sezione-allenamenti-titolo" th:text="#{home.section.workouts}">Allenamenti</h2>
+    <!--/* «Attività recenti» (04/10, era «Allenamenti»): dentro ci sono anche le gare finite, e una sezione
+         con le sole gare - chi ha corso la mezza e non ha un orologio - si disegna lo stesso. */-->
+    <th:block th:if="${summary.hasData() or !#lists.isEmpty(trainingDays)}">
+    <h2 class="home-heading" id="sezione-allenamenti-titolo" th:text="#{home.section.recent}">Attività recenti</h2>
     <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo">
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
     <!--/*

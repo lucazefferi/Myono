@@ -5,16 +5,23 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.dto.FinishedRace;
+import app.hybrx.dto.HeartRateZone;
 import app.hybrx.dto.LastSessionCard;
+import app.hybrx.dto.ResultView;
 import app.hybrx.dto.TrainingDay;
 import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
@@ -35,6 +42,13 @@ import app.hybrx.repository.WorkoutSessionRepository;
  * <p>Here rather than in the controller because a block is four figures from four places — the
  * workout, the athlete's heart-rate zones, the coach's grade, and the sets ticked off in the tracker —
  * and a template that fetches those itself is a page that issues a query per tile.
+ *
+ * <p><b>And the races</b> (04/10: <i>«le gare completate devono apparire in allenamenti (rinominare in
+ * attività recenti)»</i>). A race or a test that has ended is a day of the card like a workout is, with
+ * its result when the athlete wrote one: the Sunday of the half marathon showed Friday's run until then,
+ * because the card read the workouts table and nothing else. A race recorded by the watch as well is
+ * two rows on its day, the race and the run: nothing links the two, and guessing which run was the
+ * race is not something to do on the busiest page of the application.
  */
 @Service
 public class LastSessionsService {
@@ -72,22 +86,32 @@ public class LastSessionsService {
     private final WorkoutEffectivenessService effectiveness;
     private final HeartRateZoneCalculator zones;
     private final UserService users;
+    private final AthleteResultService results;
     private final AthleteClock clock;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions, WorkoutEffectivenessService effectiveness,
-            HeartRateZoneCalculator zones, UserService users, AthleteClock clock) {
+            HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
+            AthleteClock clock) {
         this.activities = activities;
         this.sessions = sessions;
         this.effectiveness = effectiveness;
         this.zones = zones;
         this.users = users;
+        this.results = results;
         this.clock = clock;
     }
 
-    /** The last day the athlete trained and the one before it, newest first. */
+    /**
+     * The last day the athlete trained or raced and the one before it, newest first.
+     *
+     * @param now    the athlete's moment, the one the whole page reads: a race of today belongs to
+     *               the card once it has ended, and only the hour can say so
+     * @param marked the dates the page has already read ({@code AthleteEventService.forTheDashboard}),
+     *               so that the races cost no second read of the same table on the same page
+     */
     @Transactional(readOnly = true)
-    public List<TrainingDay> forAthlete(UUID userId) {
+    public List<TrainingDay> forAthlete(UUID userId, AthleteNow now, List<AthleteEventView> marked) {
         Instant since = Instant.now().minus(Duration.ofDays(WINDOW_DAYS));
         // The maximum is read once for the whole card rather than per block: it is the same athlete
         // in every one of them, and the zones are derived from their profile rather than stored, so
@@ -116,9 +140,60 @@ public class LastSessionsService {
                     RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }
 
-        return byDay.entrySet().stream()
-                .map(entry -> new TrainingDay(entry.getKey(), List.copyOf(entry.getValue())))
+        // The races and tests that have ended inside the same window, by their day.
+        Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
+        for (AthleteEventView race : finishedRaces(marked, now)) {
+            racesByDay.computeIfAbsent(race.eventOn(), key -> new ArrayList<>()).add(race);
+        }
+
+        // The two newest days of either. The third workout day was never read, and it cannot be one
+        // of the two: there are already two newer days than it.
+        TreeSet<LocalDate> days = new TreeSet<>(Comparator.reverseOrder());
+        days.addAll(byDay.keySet());
+        days.addAll(racesByDay.keySet());
+        List<LocalDate> shown = days.stream().limit(DAYS_SHOWN).toList();
+
+        // The results of the races drawn, in one query, and none when no race is drawn.
+        List<UUID> drawn = shown.stream()
+                .flatMap(day -> racesByDay.getOrDefault(day, List.of()).stream())
+                .map(AthleteEventView::id)
                 .toList();
+        Map<UUID, ResultView> written = results.byEvent(userId, drawn);
+
+        return shown.stream()
+                .map(day -> new TrainingDay(day,
+                        List.copyOf(byDay.getOrDefault(day, List.of())),
+                        racesByDay.getOrDefault(day, List.of()).stream()
+                                .map(race -> finished(race, written.get(race.id()), zoneBounds))
+                                .toList()))
+                .toList();
+    }
+
+    /**
+     * The races and tests among the marked dates that have ended by now, inside the card's window.
+     *
+     * <p>Ended by the hour and not by the date, as everywhere a race is "over" on this page
+     * ({@link AthleteEventView#hasEndedBy}): at nine in the morning of race day the half marathon is
+     * still ahead, and at nine in the evening it is what the athlete did today.
+     */
+    static List<AthleteEventView> finishedRaces(List<AthleteEventView> marked, AthleteNow now) {
+        if (marked == null || now == null) {
+            return List.of();
+        }
+        LocalDate oldest = now.today().minusDays(WINDOW_DAYS);
+        java.time.LocalDateTime moment = now.moment().toLocalDateTime();
+        return marked.stream()
+                .filter(event -> event.kind() != null && event.kind().canHaveAResult())
+                .filter(event -> event.eventOn() != null && !event.eventOn().isBefore(oldest))
+                .filter(event -> event.hasEndedBy(moment))
+                .toList();
+    }
+
+    /** One race as the card draws it: its result, and the zone of the average the athlete wrote. */
+    private static FinishedRace finished(AthleteEventView race, ResultView result, int[] zoneBounds) {
+        Integer averageHeartRate = result == null || result.averageHeartRate() == null
+                ? null : result.averageHeartRate().intValue();
+        return new FinishedRace(race, result, HeartRateZone.numberOf(averageHeartRate, zoneBounds));
     }
 
     /** Il profilo, per le calorie attive; null se non si legge, e allora le attive non si dicono. */

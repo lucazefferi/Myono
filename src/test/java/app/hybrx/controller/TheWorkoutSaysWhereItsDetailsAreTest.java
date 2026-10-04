@@ -160,16 +160,16 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
                 new TrainingDay(LocalDate.of(2026, 9, 25), List.of(
-                        new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null))),
+                        new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null)), List.of()),
                 new TrainingDay(LocalDate.of(2026, 9, 24), List.of(
                         new LastSessionCard(run(UUID.randomUUID(), "2026-09-24T09:35:00Z"), 4,
-                                WorkoutRating.none(), null)))));
+                                WorkoutRating.none(), null)), List.of())));
 
         Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
         assertThat(summary.find()).as("la piega ha la sua riga").isTrue();
         // Il punto fra il giorno e il conteggio lo scrive il foglio di stile, che a 360 lo toglie quando
         // il conteggio va a capo (TheLastSessionTakesAFingerTest).
-        assertThat(text(summary.group(1))).isEqualTo("Il giorno prima Giovedì 24 settembre 1 allenamento");
+        assertThat(text(summary.group(1))).isEqualTo("Il giorno prima Giovedì 24 settembre 1 attività");
         assertThat(summary.group(1))
                 .as("una freccia sola, quella del foglio di stile: nessun segno nel markup")
                 .doesNotContain("<svg")
@@ -185,21 +185,21 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     @Test
-    @DisplayName("due allenamenti il giorno prima: «2 allenamenti»")
+    @DisplayName("due allenamenti il giorno prima: «2 attività» (dal 04/10 il giorno può avere anche una gara)")
     void twoWorkoutsAreCounted() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         LastSessionCard one = new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null);
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
-                new TrainingDay(LocalDate.of(2026, 9, 25), List.of(one)),
+                new TrainingDay(LocalDate.of(2026, 9, 25), List.of(one), List.of()),
                 new TrainingDay(LocalDate.of(2026, 9, 23), List.of(
                         new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T17:00:00Z"), 4,
                                 WorkoutRating.none(), null),
                         new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T07:00:00Z"), 4,
-                                WorkoutRating.none(), null)))));
+                                WorkoutRating.none(), null)), List.of())));
 
         Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
         assertThat(summary.find()).isTrue();
-        assertThat(text(summary.group(1))).endsWith("Mercoledì 23 settembre 2 allenamenti");
+        assertThat(text(summary.group(1))).endsWith("Mercoledì 23 settembre 2 attività");
     }
 
     /** La riga in cima al blocco: dal suo tag d'apertura alla chiusura del div. */

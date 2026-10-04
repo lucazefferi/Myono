@@ -484,8 +484,9 @@ informativo senza vendor lock-in.
   ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up e, accanto nella stessa carta, i
   numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
   bruciate in allenamento, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
-  lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta; la
-  porta dell'alimentazione; i sette giorni; le note. [v4.33]
+  lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta (dentro «Attività
+  recenti», con le gare e i test finiti e il loro risultato [v4.92]); la porta dell'alimentazione; i
+  sette giorni; le note. [v4.33]
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
@@ -1250,6 +1251,10 @@ informativo senza vendor lock-in.
 > aveva un'altra palette ha la prima (`atomic`, V122). La card del saluto è ricolorabile con la palette (`docs/DECISIONI.md`, 2026-09-29 (8)).
 > **[v4.66] (2026-09-29)** La home è fatta di carte-sezione (Oggi, Programma, Allenamenti, e l'alimentazione già unica); fuori restano solo le discipline
 > del giorno e la scheda palestra; i sette giorni sono dentro «Allenamenti» (`docs/DECISIONI.md`, 2026-09-29 (13)).
+> **[v4.92] (2026-10-04)** «Allenamenti» si chiama **«Attività recenti»**, e dentro ci sono anche **le gare e i test finiti** degli
+> ultimi trenta giorni, sul loro giorno e prima degli allenamenti di quel giorno: il nome, l'ora e il tipo, e le caselle del risultato
+> (distanza, tempo, passo, zona) o «Com'è andata? Da scrivere»; la riga porta al foglio del risultato, senza comandi in coda. La piega
+> conta le attività («1 attività»), e la sezione c'è anche con le sole gare (`docs/DECISIONI.md`, 2026-10-04 (5)).
 > **[v4.82] (2026-10-03)** Fra le carte della home ci sono tre titoli bianchi, fuori dalle carte: «In programma» sopra la gara e le
 > sedute, «Alimentazione» sopra il cibo, «Piano di allenamento» sopra la carta della settimana, che non ha più l'occhiello «Programma»
 > dentro (`docs/DECISIONI.md`, 2026-10-03 (19)).

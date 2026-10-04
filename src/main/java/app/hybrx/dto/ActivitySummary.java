@@ -94,20 +94,7 @@ public record ActivitySummary(
      *                   not this session's peak
      */
     public Integer zoneOf(int[] zoneBounds) {
-        if (avgHeartRate == null || zoneBounds == null || zoneBounds.length == 0) {
-            return null;
-        }
-        // Count the floors at or below the average. The first entry is the floor of zone 1, not
-        // of zone 2 - starting the count at 1 and incrementing on it reported one zone too high,
-        // which is a plausible-looking number and so the kind of wrong nobody notices by reading.
-        int zone = 0;
-        for (int bound : zoneBounds) {
-            if (avgHeartRate >= bound) {
-                zone++;
-            }
-        }
-        // Below the floor of zone 1 is still recovery, so it reads as zone 1 rather than zero.
-        return Math.max(1, Math.min(zone, zoneBounds.length));
+        return HeartRateZone.numberOf(avgHeartRate, zoneBounds);
     }
 
     /** "5:09" — minutes and seconds per kilometre, or null when the sport has no pace. */

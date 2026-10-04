@@ -390,7 +390,11 @@ public class DashboardController {
         //
         // The grades are read, never generated: a workout with none carries the request that asks
         // for one after the page has painted, so opening the dashboard never costs a completion.
-        model.addAttribute("trainingDays", lastSessions.forAthlete(user.id()));
+        //
+        // And the races that have ended, on their day (04/10: «le gare completate devono apparire in
+        // allenamenti»), from the dates already read above - the same list, not a second read - and
+        // by the same moment that took them out of the ones ahead.
+        model.addAttribute("trainingDays", lastSessions.forAthlete(user.id(), athlete.now(), marked));
         trace.mark("lastSessions");
         // The memory list, for the notes shown lower down the page.
         List<MemoryEntry> memories = memory.listAll(user.id());

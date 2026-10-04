@@ -124,15 +124,16 @@ class WeekVerdictWordingTest {
     /**
      * La riga-piega del giorno prima sulla carta «Ultima sessione» (27/09): «Giovedì 24 settembre · 1
      * allenamento». Era «Altri 1», che non accordava niente perché non diceva di cosa; ora dice
-     * «allenamento», e un giorno con un allenamento solo è il caso di tutti i giorni.
+     * «allenamento», e un giorno con un allenamento solo è il caso di tutti i giorni. Dal 04/10 dice
+     * «attività»: il giorno prima può essere quello di una gara, e la sezione si chiama «Attività recenti».
      */
     @Test
-    @DisplayName("the day before on the home card reads \"1 allenamento\", and \"2 allenamenti\"")
+    @DisplayName("the day before on the home card reads \"1 attività\", and \"2 attività\"")
     void theDayBeforeAgrees() {
-        assertThat(render(IT, "lastSession.before.count", 1)).isEqualTo("1 allenamento");
-        assertThat(render(IT, "lastSession.before.count", 2)).isEqualTo("2 allenamenti");
-        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 1)).isEqualTo("1 workout");
-        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 3)).isEqualTo("3 workouts");
+        assertThat(render(IT, "lastSession.before.count", 1)).isEqualTo("1 attività");
+        assertThat(render(IT, "lastSession.before.count", 2)).isEqualTo("2 attività");
+        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 1)).isEqualTo("1 activity");
+        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 3)).isEqualTo("3 activities");
     }
 
     /**

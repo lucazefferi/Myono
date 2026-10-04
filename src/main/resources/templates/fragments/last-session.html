@@ -49,6 +49,14 @@
       to something else and every block renders empty. ReservedTemplateVariableTest catches it, which
       is the only reason this is a comment rather than a bug report.
     */-->
+    <!--/* Le gare finite quel giorno vengono prima (04/10, «le gare completate devono apparire in
+         allenamenti»): la domenica della mezza si ricorda per la mezza, anche quando l'orologio ha
+         registrato la corsa sotto. */-->
+    <th:block th:each="race : ${latest.races()}">
+        <th:block th:with="raced=${race}, withDate=false">
+            <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
+        </th:block>
+    </th:block>
     <th:block th:each="done : ${latest.sessions()}">
         <th:block th:with="block=${done}, withDate=false">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
@@ -89,6 +97,11 @@
             </span>
         </summary>
 
+        <th:block th:each="race : ${earlier.races()}">
+            <th:block th:with="raced=${race}, withDate=true">
+                <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
+            </th:block>
+        </th:block>
         <th:block th:each="done : ${earlier.sessions()}">
             <th:block th:with="block=${done}, withDate=true">
                 <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
@@ -327,6 +340,74 @@
         <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
             <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
         </th:block>
+    </ul>
+</div>
+
+
+<!--/*
+  Una gara (o un test) finita, e il suo risultato (04/10).
+
+  «Le gare completate devono apparire in allenamenti (rinominare in attività recenti)». La riga è
+  quella di un allenamento - la sagoma, il nome, sotto la riga piccola con l'ora e il tipo - e sotto le
+  caselle del risultato: distanza, tempo, passo, zona, come una corsa. Il passo lo conta FinishedRace.
+
+  NIENTE COMANDI IN CODA. La riga intera porta al foglio del risultato in /programma, lo stesso di
+  «Com'è andata?» in «Oggi»: lì si scrive, si corregge e, se serve, si toglie la gara. Una X qui
+  avrebbe cancellato dalla home una data segnata, che non è un allenamento.
+
+  Senza risultato, una casella dice che manca e come si riempie: la carta resta la stessa forma con e
+  senza tempo, come la palestra con e senza calorie.
+*/-->
+<div th:fragment="raceBlock" class="last-session-block last-session-race">
+    <div class="record-tile last-session-row">
+        <a class="record-open" th:href="@{/programma(risultato=${raced.event().id()})} + '#gare'">
+            <span class="last-session-ico sport-ink" th:attr="data-sport=${raced.event().sportSuffix()}">
+                <th:block th:replace="~{fragments/icons :: icon('race-flag')}"></th:block>
+            </span>
+            <span class="record-head">
+                <span class="record-what" th:text="${raced.event().title()}">Mezza di Verona</span>
+                <!--/* Quando, e che cos'era: «09:30 · GARA», e nella piega «27 set 09:30 · GARA», con l'ora
+                     scritta come quella degli allenamenti accanto. Il punto lo scrive il foglio sul pezzo
+                     che separa, quindi senza un'ora il tipo è il primo. */-->
+                <span class="record-sub last-session-sub"
+                      th:with="timed=${withDate or raced.event().startsAt() != null}">
+                    <span th:if="${timed}"><th:block th:if="${withDate}"
+                          th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')} + (${raced.event().startsAt() != null} ? ' ' : '')">27 set </th:block><th:block
+                          th:if="${raced.event().startsAt() != null}" th:text="${raced.startsAtLabel()}">09:30</th:block></span>
+                    <span th:classappend="${timed} ? 'last-session-source' : ''"
+                          th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
+                </span>
+            </span>
+        </a>
+    </div>
+
+    <ul class="metric-grid" th:if="${raced.hasResult()}">
+        <li class="metric" th:if="${raced.result().distanceKm() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
+            <span class="metric-value" th:text="${raced.result().distanceAsWritten(#locale)} + ' km'">21,1 km</span>
+        </li>
+        <li class="metric" th:if="${raced.result().durationAsWritten() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.race.time}">Time</span></span>
+            <span class="metric-value" th:text="${raced.result().durationAsWritten()}">1:42:07</span>
+        </li>
+        <li class="metric" th:if="${raced.pace() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
+            <span class="metric-value" th:text="${raced.pace()} + '/km'">4:50/km</span>
+        </li>
+        <li class="metric" th:if="${raced.result().averageHeartRate() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
+            <span class="metric-value" th:if="${raced.zone() != null}"
+                  th:text="#{lastSession.zone(${raced.zone()})} + ' · ' + ${raced.result().averageHeartRate()} + ' bpm'">Zona 4 · 168 bpm</span>
+            <span class="metric-value" th:if="${raced.zone() == null}"
+                  th:text="${raced.result().averageHeartRate()} + ' bpm'">168 bpm</span>
+        </li>
+    </ul>
+
+    <ul class="metric-grid" th:unless="${raced.hasResult()}">
+        <li class="metric">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('record')}"></span><span th:text="#{home.result.heading}">How did it go?</span></span>
+            <span class="metric-value metric-missing" th:text="#{lastSession.race.noResult}">Not written yet</span>
+        </li>
     </ul>
 </div>
 

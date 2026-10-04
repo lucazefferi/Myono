@@ -433,6 +433,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (43) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
 - 2026-10-03 (44) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
 - 2026-10-03 (45) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
+- 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
 
 ### Mobile e integrazioni
 
@@ -28202,4 +28203,41 @@ chiamata, ed è una decisione di Luca (`OPERAZIONI.md` §8 per il conto).
 
 E la specifica: il 2026-10-04 (3) aveva preso il numero `[v4.88]`, che c'era già (i piani, 03/10). Ora è `[v4.90]`, e
 questa è `[v4.91]`.
+
+## 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
+
+Luca, 04/10, girando un messaggio con la schermata della carta «Ultima sessione»: *«le gare completate devono apparire in
+allenamenti (rinominare in attività recenti)»*.
+
+**Prima.** La carta leggeva solo la tabella degli allenamenti (`LastSessionsService`, `activities`): la domenica della
+mezza diceva la corsa di venerdì, e una gara senza orologio non compariva da nessuna parte della home dopo la sera del
+«Com'è andata?». Le gare finite stavano nello storico delle gare e su `/programma`.
+
+**Adesso.**
+- **Una gara o un test finiti** (per l'ora, `AthleteEventView.hasEndedBy`, come ovunque sulla home) negli ultimi trenta
+  giorni sono un giorno della carta come un allenamento: i due giorni più recenti fra allenamenti e gare. Sul loro giorno
+  vengono **prima** degli allenamenti: la domenica della mezza si ricorda per la mezza.
+- **La riga è quella di un allenamento**: la bandierina nel colore della disciplina, il nome che l'atleta le ha dato, sotto
+  «09:30 · GARA» (nella piega con la data corta). Sotto, le caselle del risultato: distanza, tempo, passo (contato in
+  Java, `FinishedRace.pace`), zona e battiti; senza risultato una casella «Com'è andata? · Da scrivere».
+- **Niente comandi in coda**: tutta la riga porta al foglio del risultato in `/programma?risultato=…#gare`, lo stesso di
+  «Com'è andata?» in «Oggi». Una X qui avrebbe cancellato dalla home una data segnata, che non è un allenamento.
+- **Il titolo** è «Attività recenti» (`home.section.recent`, in inglese «Recent activity»), e la sezione c'è anche quando
+  ci sono solo gare. **La piega** conta le attività: «1 attività», «2 attività».
+- **Costo**: le gare vengono dalle date che la home legge già (`forTheDashboard`), e i risultati con una query sola e solo
+  quando una gara è disegnata: la seconda apertura della home passa da 53 a 54 istruzioni nel giorno più caro, e
+  `TheHomeCountsItsQueriesIT` ha nel fixture una gara di ieri con il suo risultato perché la soglia lo misuri.
+- La zona di un battito medio si conta in un posto solo (`HeartRateZone.numberOf`), per gli allenamenti e per le gare.
+
+Provato in `TrainingDayGroupingTest` (la gara come giorno, quella non ancora finita, il giorno con gara e corsa, i
+risultati letti una volta) e `ARaceIsARecentActivityTest` (la riga resa, con e senza risultato, l'ordine, la piega), viste
+fallire togliendo le gare; guardata a 328 e 358 punti nelle tavolozze rosa, Atomic, Chrome, Neon e Tiffany.
+
+*Non fatto, di proposito*:
+- **La gara e la corsa dell'orologio dello stesso giorno restano due righe**: niente le lega (né `athlete_results` né
+  `athlete_events` hanno un `activity_id`), e indovinare quale corsa era la gara - stessa data, stesso sport, distanza
+  vicina - sulla pagina più aperta dell'applicazione è un lavoro a parte, da decidere.
+- **«Ultima sessione»** in cima alla carta resta com'è anche quando il giorno è quello di una gara; «Tutti gli
+  allenamenti» porta ancora allo storico degli allenamenti.
+- **Il riquadro del coach sotto la carta** («Hybrx dice») legge ancora i soli allenamenti.
 

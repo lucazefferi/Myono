@@ -91,7 +91,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // giorno piu' caro della settimana, non per quello in cui la si misura. Lo stesso giorno la chat e' diventata
         // una conversazione sola (V132, un indice unico per atleta), e il fixture ne inserisce una con i cinquanta
         // messaggi che prima erano divisi in due.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(53);
+        // E la sera stessa le gare finite entrano nelle attivita' recenti (DECISIONI 2026-10-04 (5)): una lettura dei
+        // risultati delle gare disegnate, una per pagina e solo quando una gara c'e'. Il fixture ne ha una finita ieri,
+        // con il suo risultato, perche' la soglia e' quella del giorno piu' caro: 54.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(54);
     }
 
     /**
@@ -194,6 +197,15 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
             """
             INSERT INTO athlete_events (id, user_id, event_on, kind, title)
             SELECT gen_random_uuid(), ?, current_date - 300 + e * 40, 'RACE', 'Gara ' || e FROM generate_series(1, 10) e
+            """,
+            """
+            INSERT INTO athlete_events (id, user_id, event_on, kind, title)
+            VALUES (gen_random_uuid(), ?, current_date - 1, 'RACE', 'Mezza di ieri')
+            """,
+            """
+            INSERT INTO athlete_results (id, user_id, event_id, happened_on, duration_s, distance_m)
+            SELECT gen_random_uuid(), e.user_id, e.id, e.event_on, 6127, 21100
+              FROM athlete_events e WHERE e.user_id = ? AND e.title = 'Mezza di ieri'
             """,
             """
             INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on, status, days_per_week)
