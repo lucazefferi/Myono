@@ -217,4 +217,35 @@ class TheCoachReadsEveryWorkoutTest {
         assertThat(tools.getWorkoutsBetween(null, null, null, 0, context())).containsKey("error");
         assertThat(tools.getWorkoutsBetween(null, null, null, 37, context())).containsKey("error");
     }
+
+    /**
+     * Ogni strumento che legge allenamenti scrive i giorni che ha letto, e la chat li mette nella riga sotto la
+     * risposta ({@link LookedAt}, 04/10: «ci deve essere scritto sempre in che periodo il bot ha guardato»).
+     */
+    @Test
+    @DisplayName("gli strumenti scrivono i giorni che hanno letto, per la riga sotto la risposta")
+    void theToolsWriteDownTheDaysTheyRead() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        when(activities.newest(eq(ATHLETE), any())).thenReturn(List.of(
+                workout("RUNNING", "2026-10-03T17:00:00Z", null, null, null, null, null),
+                workout("RUNNING", "2026-09-28T17:00:00Z", null, null, null, null, null)));
+        CoachTools tools = tools(activities);
+        List<LookedAt.Days> read = new java.util.ArrayList<>();
+        ToolContext context = new ToolContext(Map.of(CoachTools.USER_ID_KEY, ATHLETE, CoachTools.READ_KEY, read));
+
+        tools.getWorkoutsBetween(null, null, "RUNNING", 3, context);
+        tools.getWorkoutsBetween(null, "2025-12-31", null, null, context);
+        tools.getWorkoutLaps("2026-07-15", context);
+        tools.getRecentWorkouts(2, context);
+        tools.getWorkoutsBetween("maggio", null, null, null, context);
+
+        assertThat(read).containsExactly(
+                new LookedAt.Days(LocalDate.of(2026, 7, 4), LocalDate.of(2026, 10, 4)),
+                new LookedAt.Days(null, LocalDate.of(2025, 12, 31)),
+                new LookedAt.Days(LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15)),
+                new LookedAt.Days(LocalDate.of(2026, 9, 28), LocalDate.of(2026, 10, 3)));
+        // Senza la lista - la home, la palestra - lo strumento risponde lo stesso.
+        assertThat(tools.getWorkoutLaps("2026-07-15", context())).containsKey("workouts");
+    }
 }

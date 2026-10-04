@@ -5005,6 +5005,21 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   Alti 36 e non 44: la riga di sotto e' un'altra pastiglia e non del testo, quindi il dito non ha
   niente di sbagliato da colpire qui intorno, e 44 sotto a ogni risposta allungherebbe il filo.
 */
+/*
+  Cosa il coach ha guardato per la risposta, scritto dal server (LookedAt, 04/10). Sotto al testo,
+  staccata da un filo come i collegamenti, e piu' quieta della risposta: e' la fonte, non un'altra
+  frase da leggere per prima. --mut e non --mut2: corpo 13, e sulla bolla velata dell'accento
+  il secondo grigio scende sotto la soglia della lettura.
+*/
+.bubble-looked {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--mut);
+}
 .bubble-links {
   display: flex;
   flex-wrap: wrap;

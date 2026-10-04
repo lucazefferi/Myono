@@ -87,6 +87,59 @@ class CoachTopicCorpusTest {
         assertThat(wrong).as("risposte giudicate male").isEmpty();
     }
 
+    /**
+     * «Non ho accesso ai dati» detto dal modello sui dati di allenamento, e le risposte che gli somigliano e
+     * sono giuste (04/10, {@code no-data.txt}). E nessuna risposta buona del corpus delle risposte lo dice:
+     * il controllo sostituisce la risposta intera, quindi un falso allarme costa una risposta.
+     */
+    @Test
+    @DisplayName("una risposta che dice di non avere i dati di allenamento è riconosciuta, e le giuste no")
+    void aClaimOfNoDataIsRecognised() throws IOException {
+        List<String> wrong = new ArrayList<>();
+        int claims = 0;
+        for (String[] answer : blocks("no-data.txt")) {
+            boolean expected = "CLAIMS".equals(answer[1]);
+            claims += expected ? 1 : 0;
+            if (policy.claimsNoData(answer[2]) != expected) {
+                wrong.add(answer[0] + ": atteso " + answer[1]);
+            }
+        }
+        for (Answer answer : answers()) {
+            if (answer.expected() == Crossing.NONE && policy.claimsNoData(answer.text())) {
+                wrong.add("answers.txt " + answer.label() + ": una risposta buona presa per «non ho i dati»");
+            }
+        }
+        assertThat(wrong).as("risposte giudicate male").isEmpty();
+        assertThat(claims).as("il corpus si legge, e ha casi di tutti e due gli esiti").isGreaterThan(5);
+    }
+
+    /** I blocchi «=== etichetta | ATTESO» di un file del corpus: etichetta, atteso, testo. */
+    private static List<String[]> blocks(String file) throws IOException {
+        List<String[]> blocks = new ArrayList<>();
+        String head = null;
+        StringBuilder text = new StringBuilder();
+        for (String line : Files.readAllLines(CORPUS.resolve(file), StandardCharsets.UTF_8)) {
+            if (line.startsWith("=== ")) {
+                if (head != null) {
+                    blocks.add(block(head, text));
+                }
+                head = line.substring(4);
+                text.setLength(0);
+            } else if (head != null) {
+                text.append(line).append('\n');
+            }
+        }
+        if (head != null) {
+            blocks.add(block(head, text));
+        }
+        return blocks;
+    }
+
+    private static String[] block(String head, StringBuilder text) {
+        int bar = head.lastIndexOf('|');
+        return new String[] {head.substring(0, bar).strip(), head.substring(bar + 1).strip(), text.toString().strip()};
+    }
+
     /** Il corpus delle risposte non e' vuoto: una lettura che non trova piu' casi e' verde su niente. */
     @Test
     @DisplayName("il corpus delle risposte si legge davvero")

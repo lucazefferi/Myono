@@ -78,6 +78,15 @@
             </div>
 
             <!--/*
+              Cosa il coach ha guardato per questa risposta, scritto dal server e non dal modello
+              (LookedAt, 04/10: «ci deve essere scritto sempre in che periodo il bot ha guardato in modo
+              automatico»). Testo e non HTML: la frase la compone Java dal pacchetto dei messaggi.
+            */-->
+            <p class="bubble-looked" th:if="${message.lookedAt() != null}" th:text="${message.lookedAt()}">
+                Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute.
+            </p>
+
+            <!--/*
               I collegamenti rapidi che il coach ha proposto sotto a questa risposta.
 
               "Se ad esempio gli dice 'ho in programma una gara a ottobre' deve scrivere la nota e

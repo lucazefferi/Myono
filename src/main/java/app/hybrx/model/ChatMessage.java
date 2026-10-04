@@ -67,6 +67,20 @@ public class ChatMessage {
     @Column(name = "links", length = 120)
     private String links;
 
+    /**
+     * What the coach looked at for this reply, as the server wrote it under the answer ({@code LookedAt},
+     * V134): «Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5
+     * sedute (dal 28/09 al 03/10).». Null on every message the model did not write.
+     *
+     * <p>A column of its own and not a line in {@link #content}: the content is what goes back to the model
+     * as history, and a server line inside its own answers is a line it would learn to copy.
+     */
+    @Column(name = "looked_at", length = LOOKED_AT_LENGTH)
+    private String lookedAt;
+
+    /** The width of {@code looked_at} in V134. */
+    public static final int LOOKED_AT_LENGTH = 400;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -109,6 +123,20 @@ public class ChatMessage {
                 .map(AppSection::named)
                 .flatMap(Optional::stream)
                 .toList();
+    }
+
+    /**
+     * Records what the coach looked at for this reply; null for none. Cut to the column, so a sentence a
+     * little too long is a sentence a little shorter and not a failed save after a paid answer.
+     */
+    public void sayWhatItLookedAt(String sentence) {
+        this.lookedAt = sentence == null || sentence.isBlank() ? null
+                : sentence.length() <= LOOKED_AT_LENGTH ? sentence : sentence.substring(0, LOOKED_AT_LENGTH);
+    }
+
+    /** What the coach looked at for this reply, or null. */
+    public String lookedAt() {
+        return lookedAt;
     }
 
     /** Records what the exchange cost, when the provider reports it. */

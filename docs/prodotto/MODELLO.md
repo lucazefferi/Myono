@@ -484,6 +484,20 @@ chiamare `getWorkoutsBetween` per quel periodo (con `lastMonths` i mesi li conta
 da una media fatta dal modello sulle al più quindici righe elencate. Senza un periodo, il coach risponde da quello
 che ha davanti: le ultime sedute, i sei mesi, gli ultimi allenamenti con una misura. `docs/DECISIONI.md`
 2026-10-04 (6).
+**E sotto la risposta, cosa ha guardato; e mai «non ho accesso»** (04/10, alle 15:06: a «FC medio?» la chat ha
+risposto «non ho accesso ai dati specifici sulla frequenza cardiaca media delle tue ultime sessioni […] ti consiglio di
+utilizzare un cardiofrequenzimetro», un minuto dopo aver elencato la corsa del 15/07 con 165 bpm). Luca: *«ci deve
+essere scritto sempre in che periodo il bot ha guardato in modo automatico, se non ci sono dati deve chiedere a quale
+periodo lo user vuole guardare»*. Due cose del server, non del prompt: sotto ogni risposta del modello Java scrive
+«Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al
+03/10)», più i giorni che gli strumenti hanno letto (`LookedAt`; gli strumenti li annotano in `CoachTools.READ_KEY`);
+e una risposta che dice di non avere accesso o dati di allenamento, nella stessa frase di una parola come frequenza,
+cadenza, sedute, e che non dà nessuna cifra con la sua unità, è sostituita dalla domanda del server: cosa ha guardato,
+lì non c'è, per quale periodo vuoi che guardi (`CoachTopicPolicy.claimsNoData`, il corpus `no-data.txt`; contata come
+`ai.output.withheld{surface=chat,reason=NO_DATA}`). Nel prompt, due righe: dire da dove viene la cifra («nelle ultime
+5 sedute», «a luglio»), e senza la cifra chiedere il periodo invece di dire «non ho accesso» o mandare a un
+apparecchio. La riga del server il modello non la scrive e non la rilegge: sta in una colonna sua, fuori dalla
+storia. `docs/DECISIONI.md` 2026-10-04 (8).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST

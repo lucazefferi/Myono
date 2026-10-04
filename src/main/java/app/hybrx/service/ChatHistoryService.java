@@ -143,6 +143,7 @@ public class ChatHistoryService {
                 // is turned into HTML, and only through the sanitizer.
                 fromCoach ? renderer.toSafeHtml(message.getContent()) : message.getContent(),
                 message.getCreatedAt(),
-                message.offeredSections());
+                message.offeredSections(),
+                fromCoach ? message.lookedAt() : null);
     }
 }

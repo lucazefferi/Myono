@@ -22,12 +22,16 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.ChatReply;
+import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.model.AppSection;
 import app.hybrx.model.ChatConversation;
 import app.hybrx.model.ChatMessage;
+import app.hybrx.model.SupportedLanguage;
 import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
 import app.hybrx.util.IdGenerator;
@@ -112,6 +116,7 @@ public class ChatService {
     private final LifestyleHours hours;
     /** Sei mesi mese per mese, ogni disciplina: il riassunto lungo di ogni coach (03/10). */
     private final SixMonths sixMonths;
+    private final LookedAt lookedAt;
     private final SecondCheck secondCheck;
     private final FoodRewrite foodRewrite;
     private final PlannedSessionService planned;
@@ -201,8 +206,10 @@ public class ChatService {
             SecondCheck secondCheck,
             FoodRewrite foodRewrite,
             LifestyleHours hours,
-            SixMonths sixMonths) {
+            SixMonths sixMonths,
+            LookedAt lookedAt) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
+        this.lookedAt = lookedAt;
         this.injuries = injuries;
         this.hours = hours;
         this.sixMonths = sixMonths;
@@ -417,8 +424,14 @@ public class ChatService {
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
             // modello ha scelto, e uno strumento non ha modo di restituire niente al chiamante.
             List<String> offered = new ArrayList<>();
-            ChatResponse response = callModel(
-                    client, userId, conversation.getId(), turnId, history, cleaned, photos, offered);
+            // I giorni che gli strumenti leggono, riempiti come le sezioni; e un istante e una lettura
+            // delle ultime sedute per tutta la risposta: il prompt e la riga sotto la risposta che dice
+            // cosa il coach ha guardato (LookedAt) devono dire le stesse sedute.
+            List<LookedAt.Days> read = new ArrayList<>();
+            AthleteNow now = clock.now(userId);
+            DashboardSummary summary = dashboard.summaryFor(userId);
+            ChatResponse response = callModel(client, userId, conversation.getId(), turnId, history, cleaned,
+                    photos, offered, read, now, summary);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
             // What the rounds add is the first one's cached tokens, which the sum drops (V117).
@@ -461,17 +474,39 @@ public class ChatService {
             // Tool selection is model-driven; confirmation wording is not. Whenever this turn has
             // created the first live proposal, replace the prose with the server's exact immutable
             // summary and one localised question. The later "sì" can therefore refer to only this.
+            boolean serverWrote = rejectedOutput;
             if (!rejectedOutput && pendingBefore.isEmpty()) {
                 Optional<CoachPendingActions.Pending> proposed =
                         actionTurns.current(userId, conversation.getId());
                 if (proposed.isPresent()) {
                     answer = actionTurns.confirmationPrompt(userId, proposed.get());
                     offered.clear();
+                    serverWrote = true;
+                }
+            }
+
+            // Cosa il coach ha guardato, scritto da Java sotto ogni risposta del modello (Luca, 04/10: «ci deve
+            // essere scritto sempre in che periodo il bot ha guardato in modo automatico»). E una risposta
+            // che dice di non avere i dati, senza darne nessuno, non arriva: il server scrive al suo posto
+            // cosa ha guardato e chiede per quale periodo guardare («se non ci sono dati deve chiedere a
+            // quale periodo lo user vuole guardare»). La domanda resta nella storia del modello - non è un
+            // rifiuto - così «negli ultimi 3 mesi» detto dopo si legge con la domanda di prima.
+            String lookedAtLine = null;
+            if (!serverWrote) {
+                SupportedLanguage speaks = language.of(userId);
+                List<ActivitySummary> lastSessions = summary == null ? List.of() : summary.recentActivities();
+                if (topicPolicy.claimsNoData(answer)) {
+                    topicPolicy.recordNoData("chat");
+                    answer = lookedAt.askForAPeriod(lastSessions, read, now.zone(), now.today(), speaks);
+                    offered.clear();
+                } else {
+                    lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);
                 }
             }
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
             reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
+            reply.sayWhatItLookedAt(lookedAtLine);
             messages.save(reply);
             recordTokens(stored, reply, response);
 
@@ -571,7 +606,8 @@ public class ChatService {
      */
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
-            String question, List<UploadedImage> images, List<String> offered) {
+            String question, List<UploadedImage> images, List<String> offered, List<LookedAt.Days> read,
+            AthleteNow now, DashboardSummary summary) {
 
         var profile = users.getProfile(userId);
         // How they have actually been training, in the prompt rather than behind a tool. Without it
@@ -581,8 +617,7 @@ public class ChatService {
         // Un istante solo per tutta la risposta, come per i riquadri della home. Erano tre letture
         // dell'orologio in una riga - la data, l'ora e il fuso, ognuna con la sua interrogazione - e
         // nessuna dichiarata come IL riferimento.
-        var now = clock.now(userId);
-        var training = prompt.recentTraining(dashboard.summaryFor(userId), now,
+        var training = prompt.recentTraining(summary, now,
                 athleteEvents.forThePrompt(userId), planned.thisWeek(userId))
                 // E sei mesi, mese per mese e per ogni disciplina (Luca, 03/10: «dettagliato il piu'
                 // possibile, senza esagerare con i costi»): circa quattrocento token, contati da Java
@@ -686,17 +721,19 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Five request-local values, none exposed as model arguments: who is speaking,
+                // Six request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
-                // current athlete message used to ground writes, offered sections, and the id of this
-                // turn, which is how its tool rounds are bounded and counted. (A sixth, the memory ids
-                // a search returned, went with the tool that deleted notes: scan S-100.)
+                // current athlete message used to ground writes, offered sections, the days the tools
+                // read (written under the answer by LookedAt), and the id of this turn, which is how its
+                // tool rounds are bounded and counted. (Another, the memory ids a search returned, went
+                // with the tool that deleted notes: scan S-100.)
                 .toolContext(Map.of(
                         CoachTools.TURN_KEY, turnId,
                         CoachTools.USER_ID_KEY, userId,
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
-                        CoachTools.SECTIONS_KEY, offered))
+                        CoachTools.SECTIONS_KEY, offered,
+                        CoachTools.READ_KEY, read))
                 .call()
                 .chatResponse();
     }

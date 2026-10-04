@@ -71,7 +71,10 @@ class ChatPromptShapeTest {
 
         // With the day and the hour, since the chat judges a week too: a Wednesday is not a Sunday, and
         // four in the morning is not the evening. Same block as the dashboard headline reads.
-        assertThat(source).contains("prompt.recentTraining(dashboard.summaryFor(userId), now,");
+        // Letta una volta per il turno (04/10): le stesse sedute vanno nel prompt e nella riga sotto la risposta
+        // che dice cosa il coach ha guardato (LookedAt).
+        assertThat(source).contains("DashboardSummary summary = dashboard.summaryFor(userId);")
+                .contains("prompt.recentTraining(summary, now,");
         // E con le date segnate e il piano della settimana, che la chat non ha mai avuto: il blocco
         // viveva dentro il servizio della home, quindi lo leggevano i cinque riquadri e nessun altro
         // coach. Due schermate della stessa sera - "la gara di domani" sotto l'anello, "la gara di

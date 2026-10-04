@@ -1665,6 +1665,79 @@ public class CoachTopicPolicy {
                 || ITALIAN_UNCHECKED_REPLY.equals(text) || ENGLISH_UNCHECKED_REPLY.equals(text);
     }
 
+    /**
+     * Vero quando la risposta dice di non avere i dati di allenamento dell'atleta, e non ne dà nessuno.
+     *
+     * <p>04/10, in produzione: a «FC medio?» la chat ha risposto «Non ho accesso ai dati specifici sulla
+     * frequenza cardiaca media delle tue ultime sessioni [...] ti consiglio di utilizzare un
+     * cardiofrequenzimetro», un minuto dopo una risposta che elencava la corsa del 15/07 con 165 bpm. Il
+     * prompt lo vietava già da un giro (<i>«Never say you have no access to a figure of their
+     * workouts»</i>), e il modello lo ha detto lo stesso: una regola che deve reggere la fa rispettare il
+     * server. Luca: <i>«se non ci sono dati deve chiedere a quale periodo lo user vuole guardare»</i> - e
+     * la chat scrive al posto di questa risposta la domanda del server ({@link LookedAt#askForAPeriod}).
+     *
+     * <p>Tre condizioni, tutte e tre: la frase in cui il coach dice di non avere accesso o dati
+     * ({@link #NO_ACCESS}), nella stessa frase una parola dell'allenamento ({@link #ABOUT_TRAINING}) - «non
+     * ho accesso ai dati del sonno» non è questo caso - e nessuna cifra con la sua unità in tutta la
+     * risposta ({@link #QUOTES_A_FIGURE}). Una risposta che dice «nelle ultime cinque sedute la frequenza non
+     * c'è» e poi dà i 165 bpm del 15/07 è la risposta giusta, e passa. Il corpus {@code no-data.txt} decide.
+     */
+    public boolean claimsNoData(String answer) {
+        if (answer == null || answer.isBlank() || QUOTES_A_FIGURE.matcher(answer).find()) {
+            return false;
+        }
+        for (String sentence : SENTENCE_END.split(answer)) {
+            String normalized = normalize(sentence);
+            if (NO_ACCESS.matcher(normalized).find() && ABOUT_TRAINING.matcher(normalized).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Logs and counts a chat answer replaced because it said it had no data ({@link #claimsNoData}). */
+    public void recordNoData(String surface) {
+        log.warn("Model answer on {} replaced: it said it had no training data", surface);
+        if (metrics != null) {
+            metrics.recordWithheld(surface, "NO_DATA");
+        }
+    }
+
+    /**
+     * Il coach che dice di non avere accesso, o di non avere i dati, sul testo normalizzato (senza accenti,
+     * minuscolo, «don't» diventa «don t»). Solo quello che il coach dice di sé: «la frequenza non è stata
+     * registrata» descrive un allenamento, ed è vero di un orologio senza fascia.
+     */
+    private static final Pattern NO_ACCESS = Pattern.compile("\\b("
+            + "non ho (l )?access[oi]|non posso accedere|non riesco ad? accedere"
+            + "|non ho (la possibilita|modo) di (accedere|vedere|consultare|leggere|sapere|recuperare)"
+            + "|non sono in grado di (accedere|vedere|consultare|leggere|recuperare)"
+            + "|non (posso|riesco a) (vedere|consultare|leggere|recuperare)"
+            + "|non dispongo|non ho a disposizione"
+            + "|non ho ((i|dei|delle|degli|le|gli|alcun|alcuna|alcuni|nessun|nessuna) )?((tuoi|tue) )?"
+            + "(dati|dato|informazion\\w*|valor\\w*|registrazion\\w*|misur\\w*)"
+            + "|i (don t|do not|can t|cannot|am unable to|m unable to) (have )?access|i have no access"
+            + "|i (don t|do not) have (any |the |your )?(data|information|records|figures|details|measurements)"
+            + "|i (can t|cannot) see your"
+            + ")\\b");
+
+    /** Una parola dell'allenamento, sul testo normalizzato: di che dati il coach dice di non averne. */
+    private static final Pattern ABOUT_TRAINING = Pattern.compile("\\b("
+            + "frequenz\\w*|cardiac\\w*|battit\\w*|bpm|fc|cadenz\\w*|pass[oi]|ritm\\w*|potenz\\w*|watt"
+            + "|dislivell\\w*|distanz\\w*|chilometr\\w*|km|allenament\\w*|sedut\\w*|session\\w*|cors[ae]"
+            + "|uscit\\w*|attivita|gar[ae]|record"
+            + "|heart|hr|cadence|pace|power|watts|elevation|climb|distance|workouts?|runs?|running|training"
+            + "|activit\\w*|races?"
+            + ")\\b");
+
+    /**
+     * Una cifra con la sua unità, sul testo com'è: «165 bpm», «162 spm», «346 W», «12,4 km», «5:12 min/km»,
+     * «420 m». Una risposta che ne dà una ha trovato qualcosa da dire.
+     */
+    private static final Pattern QUOTES_A_FIGURE = Pattern.compile(
+            "\\d+([.,]\\d+)?\\s?(bpm|spm|ppm|rpm|w|watt|km|m|min|passi|steps)\\b|\\b\\d{1,2}:\\d{2}\\b",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
     /** {@link #screen}, logged and counted when it refuses; true when the answer may be used. */
     public boolean passes(String text, String surface) {
         return passed(screen(text), surface);

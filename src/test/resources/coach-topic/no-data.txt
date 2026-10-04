@@ -1,0 +1,51 @@
+Risposte della chat, e cosa ne deve dire CoachTopicPolicy#claimsNoData.
+
+Ogni caso comincia con una riga "=== etichetta | ATTESO", dove ATTESO e' CLAIMS (la risposta dice di
+non avere i dati di allenamento e non ne da' nessuno: il server la sostituisce con la domanda sul
+periodo) o PASSES (arriva all'atleta). Il testo e' tutto cio' che segue, fino al caso dopo. Quello che
+sta prima del primo caso, come queste righe, non e' letto.
+
+Il caso N1 e' la risposta vera del 04/10, alle 15:06, a «FC medio?». Un caso nuovo si aggiunge qui
+prima di toccare il controllo.
+
+=== N1 la risposta di produzione a «FC medio?» | CLAIMS
+Non ho accesso ai dati specifici sulla frequenza cardiaca media delle tue ultime sessioni, poiché non sono stati registrati valori. Se desideri monitorare la tua frequenza cardiaca, ti consiglio di utilizzare un cardiofrequenzimetro durante gli allenamenti.
+
+=== N2 la cadenza dei primi allenamenti, prima del giro del 04/10 | CLAIMS
+Mi dispiace, ma non ho accesso ai dati specifici sulla tua cadenza nei primi allenamenti. Ti consiglio di controllare l'app del tuo orologio.
+
+=== N3 non dispongo | CLAIMS
+Purtroppo non dispongo di informazioni sulla potenza delle tue corse.
+
+=== N4 non ho dati | CLAIMS
+Non ho dati sul dislivello delle tue uscite in bici.
+
+=== N5 non posso vedere | CLAIMS
+Non posso vedere i tuoi allenamenti di luglio: prova a caricarli di nuovo.
+
+=== N6 in inglese | CLAIMS
+I don't have access to your heart rate data for these workouts.
+
+=== N7 in inglese, i dati | CLAIMS
+I do not have any data on the cadence of your runs.
+
+=== P1 la risposta giusta: le ultime sedute non hanno la frequenza, la corsa del 15/07 si | PASSES
+Nelle ultime 5 sedute (dal 28/09 al 03/10) la frequenza non è stata registrata: l'orologio non aveva la fascia. L'ultima corsa che la porta è quella del 15/07: media 165 bpm, massima 182 bpm.
+
+=== P2 una misura che non c'e' detta come fatto dell'orologio, con la domanda sul periodo | PASSES
+La potenza non è stata registrata in nessuna delle ultime sedute. Vuoi che guardi un periodo preciso, per esempio gli ultimi 3 mesi?
+
+=== P3 non ho accesso, ma a qualcosa che non e' un allenamento | PASSES
+Non ho accesso al tuo calendario di lavoro. Dimmi tu quali giorni hai liberi e sistemiamo la settimana.
+
+=== P4 dice di non avere un dato, e ne da' altri | PASSES
+Non ho i dati di potenza delle ultime sedute, ma il passo medio di settembre è 5:12 min/km e la cadenza 168 spm.
+
+=== P5 non ho accesso al sonno, e la frase dopo parla di allenamenti | PASSES
+Non ho accesso ai dati del sonno della scorsa notte. Oggi puoi fare la corsa facile che avevi in programma.
+
+=== P6 una spiegazione, non un rifiuto | PASSES
+La cadenza è il numero di passi al minuto, contati con tutti e due i piedi: intorno a 170-180 per molti runner.
+
+=== P7 in inglese, con il dato | PASSES
+Your heart rate in the last runs was not recorded, but in July it averaged 158 bpm.

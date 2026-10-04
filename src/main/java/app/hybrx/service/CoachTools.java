@@ -76,6 +76,15 @@ public class CoachTools {
     public static final String SECTIONS_KEY = "sections";
 
     /**
+     * Key under which the server places the list that collects the days this turn's tools read in full.
+     *
+     * <p>Like {@link #SECTIONS_KEY}, a mutable list handed in by the caller. The chat writes under its
+     * answer what the coach looked at ({@link LookedAt}, 04/10: <i>«ci deve essere scritto sempre in che
+     * periodo il bot ha guardato»</i>), and only the tools know which days they read.
+     */
+    public static final String READ_KEY = "read";
+
+    /**
      * Most links offered under one reply.
      *
      * <p>Three is already generous. "Voglio perdere 4kg" has two right answers - the goals and the
@@ -173,8 +182,13 @@ public class CoachTools {
 
         List<ActivitySummary> recent = activities.newest(userId, ActivityFilter.none())
                 .stream().limit(safeLimit).toList();
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        if (!recent.isEmpty()) {
+            noteTheDays(context, recent.get(recent.size() - 1).startTime().atZone(zone).toLocalDate(),
+                    recent.get(0).startTime().atZone(zone).toLocalDate());
+        }
 
-        return Map.of("workouts", withLapCount(userId, recent, clock.zoneOf(userId)));
+        return Map.of("workouts", withLapCount(userId, recent, zone));
     }
 
     /**
@@ -227,6 +241,8 @@ public class CoachTools {
         List<ActivitySummary> found = activities.oldest(userId,
                 new ActivityFilter(sportId, first, last, zone), MAX_IN_PERIOD + 1);
         boolean more = found.size() > MAX_IN_PERIOD;
+        LocalDate until = last == null ? clock.today(userId) : last;
+        noteTheDays(context, first, until);
 
         Map<String, Object> answer = new LinkedHashMap<>();
         answer.put("from", first == null ? "the first workout on record" : first.toString());
@@ -237,7 +253,7 @@ public class CoachTools {
         // elencati (04/10, «la ricerca si deve adattare»): per «la mia cadenza media negli ultimi otto
         // mesi» il modello legge una media, invece di farla su righe che possono essere solo una parte.
         java.time.Instant periodStart = first == null ? java.time.Instant.EPOCH : first.atStartOfDay(zone).toInstant();
-        java.time.Instant periodEnd = (last == null ? clock.today(userId) : last).plusDays(1).atStartOfDay(zone).toInstant();
+        java.time.Instant periodEnd = until.plusDays(1).atStartOfDay(zone).toInstant();
         String onlySport = sportId;
         answer.put("periodTotals", activities.periodBySport(userId, periodStart, periodEnd).stream()
                 .filter(row -> onlySport == null || onlySport.equals(row.sportType()))
@@ -291,6 +307,7 @@ public class CoachTools {
         }
         java.time.ZoneId zone = clock.zoneOf(userId);
         List<ActivitySummary> thatDay = activities.newest(userId, new ActivityFilter(null, day, day, zone));
+        noteTheDays(context, day, day);
         return Map.of("date", day.toString(), "workouts", withLaps(userId, thatDay, zone));
     }
 
@@ -325,6 +342,8 @@ public class CoachTools {
 
         var current = summarise(userId, currentStart, now);
         var previous = summarise(userId, previousStart, currentStart);
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        noteTheDays(context, previousStart.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate());
 
         return Map.of(
                 "periodDays", window,
@@ -536,6 +555,21 @@ public class CoachTools {
     private List<String> collectorFrom(ToolContext context) {
         Object collector = context == null ? null : context.getContext().get(SECTIONS_KEY);
         return collector instanceof List<?> list ? (List<String>) list : null;
+    }
+
+    /**
+     * Writes down the days a tool read in full, when the caller supplied a list for them
+     * ({@link #READ_KEY}). Absent on the surfaces that write nothing under an answer, where it does
+     * nothing - like {@link #collectorFrom}.
+     *
+     * @param from the first day, or null for the first workout on record
+     */
+    @SuppressWarnings("unchecked")
+    static void noteTheDays(ToolContext context, LocalDate from, LocalDate to) {
+        Object read = context == null ? null : context.getContext().get(READ_KEY);
+        if (read instanceof List<?> list && to != null) {
+            ((List<LookedAt.Days>) list).add(new LookedAt.Days(from, to));
+        }
     }
 
     /**

@@ -289,6 +289,10 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V134__what_an_answer_looked_at.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (8)): one nullable column on
+`chat_messages`, `looked_at varchar(400)`, with no default - no rewrite of the table, instant on any size. Nothing
+to do by hand.
+
 **`V133__a_race_and_its_run.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (7)): two columns on `athlete_events`,
 `activity_id uuid` and `activity_chosen boolean not null default false`, a foreign key to `activities(user_id, id)`
 and a partial index. Instant on a populated table: the columns are empty, the default needs no rewrite, and the
@@ -1048,6 +1052,11 @@ lighter alternative, S-127) - and on the home a withheld reading is written down
 one reason no longer means one withheld call per visit (S-105): a surface that keeps withholding
 the same box is a note or an injury the model keeps tripping on, worth a look at the athlete's
 notes rather than at the bill.
+**`reason=NO_DATA` on `surface=chat`** (2026-10-04): not withheld for safety but **replaced** - the model said it had
+no access to, or no data on, the athlete's training and gave no figure, and the athlete read the server's question
+about which period to look at instead (`Model answer on chat replaced: it said it had no training data`, WARN).
+A few a day is the model being lazy with what it has; many after a prompt or model change means the coach has stopped
+reading its context, and every athlete is being asked for a period instead of answered.
 
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written

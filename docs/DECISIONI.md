@@ -127,6 +127,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
+- 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28317,3 +28318,60 @@ erano «21,2» nella gara e «21,1» nella riga accanto, perché arrotondati in 
 - **Il coach** non legge il collegamento: la storia delle gare (`CoachLongView`) dice il risultato scritto, non le cifre
   della corsa.
 
+## 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
+
+Luca, 04/10, con due schermate delle 15:06. A *«Delle sessioni più vecchie?»* la chat aveva elencato bene la corsa del
+15/07 (165 bpm, 162 passi/min, 346 W); un minuto dopo, a *«FC medio?»*: *«Non ho accesso ai dati specifici sulla frequenza
+cardiaca media delle tue ultime sessioni, poiché non sono stati registrati valori […] ti consiglio di utilizzare un
+cardiofrequenzimetro»*. Il prompt lo vietava già da 2026-10-04 (4) - *«Never say you have no access to a figure of their
+workouts»* - e il modello lo ha detto lo stesso. Chiesto: *«Quando Hybrx risponde a qualcosa dove lo user non specifica il
+periodo, ci deve essere scritto sempre in che periodo il bot ha guardato in modo automatico, se non ci sono dati deve
+chiedere a quale periodo lo user vuole guardare»*, e *«una cosa del tipo (risposta generata guardando il riassunto degli
+ultimi 6 mesi e le ultime x sedute in modo approfondito)»*.
+
+**La causa.** Le ultime cinque sedute non hanno la frequenza (corse senza fascia), e a una domanda senza periodo il modello
+ha guardato quelle e ha concluso che il dato non c'era. Niente nella risposta diceva su che cosa era fatta, quindi
+l'atleta non poteva sapere che il coach aveva guardato cinque sedute e non luglio. E una regola che deve reggere scritta
+solo nel prompt regge quando il modello la segue.
+
+**Adesso, due cose del server.**
+- **La riga di cosa ha guardato**, sotto ogni risposta del modello: *«Risposta generata guardando il riassunto degli
+  ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al 03/10).»*, e quando uno strumento ha letto dei giorni
+  *«… e gli allenamenti dal 01/03 al 31/05»* (al più tre periodi, una volta l'uno). La scrive Java (`LookedAt`), dalle
+  stesse sedute che il prompt elenca - la home, letta una volta per il turno con l'`AthleteNow` del turno - e dai giorni
+  che gli strumenti annotano in una lista della richiesta (`CoachTools.READ_KEY`, come le sezioni proposte):
+  `getWorkoutsBetween`, `getRecentWorkouts`, `getWorkoutLaps`, `comparePeriods`. Sta in una colonna sua
+  (`chat_messages.looked_at`, V134) e la pagina la mostra in corsivo sotto il testo, staccata da un filo. **Non nel
+  testo della risposta**, di proposito: il testo torna al modello come storia, e una riga del server dentro alle sue
+  risposte la imparerebbe e la ricopierebbe, magari con un periodo che non ha guardato.
+- **«Non ho accesso» non arriva.** `CoachTopicPolicy.claimsNoData`: nella stessa frase il coach dice di non avere
+  accesso o dati («non ho accesso», «non dispongo», «non ho dati», «non posso vedere», e in inglese) e una parola
+  dell'allenamento (frequenza, cadenza, sedute, potenza…), e in tutta la risposta nessuna cifra con la sua unità. Allora
+  la chat scrive al suo posto la frase del server: *«Ho guardato il riassunto degli ultimi 6 mesi e, nel dettaglio, le
+  ultime 5 sedute (dal 28/09 al 03/10), e lì non ho trovato quello che chiedi. Per quale periodo vuoi che guardi? Per
+  esempio «negli ultimi 3 mesi», «a luglio» o «da marzo a maggio».»* Non è un rifiuto: resta nella storia, così
+  «negli ultimi 3 mesi» detto dopo si legge con la domanda di prima e fa chiamare `getWorkoutsBetween`. Contata come
+  `ai.output.withheld{surface=chat,reason=NO_DATA}` (`OPERAZIONI.md`). Le tre condizioni insieme perché il controllo
+  sostituisce la risposta intera: *«nelle ultime cinque sedute la frequenza non c'è; il 15/07 era 165 bpm»* è la
+  risposta giusta e passa, e così *«non ho accesso al tuo calendario di lavoro»*. Il corpus `coach-topic/no-data.txt`
+  decide, con la risposta vera delle 15:06 come primo caso, e nessuna risposta buona di `answers.txt` deve farlo
+  scattare.
+- E nel prompt due righe: dire da dove viene la cifra (*«nelle ultime 5 sedute»*, *«a luglio»*, *«nella corsa del
+  15/07»*) senza scrivere la riga del server, e senza la cifra chiedere il periodo invece di dire «non ho accesso» o
+  mandare l'atleta a un apparecchio.
+
+Provato in `LookedAtTest` (le frasi nelle due lingue, una seduta sola, i periodi, l'anno, la colonna),
+`TheAnswerSaysWhatItLookedAtTest` (un turno vero con un modello finto: la riga sotto una risposta, la domanda al posto
+del «non ho accesso», e che non è un rifiuto), `CoachTopicCorpusTest` (il corpus), `TheCoachReadsEveryWorkoutTest` (gli
+strumenti annotano i giorni) e `AnAnswerShowsWhatItLookedAtTest` (la pagina, il testo scappato); tutte viste fallire
+togliendo un pezzo per volta. Il modello vero non si chiama da qui: la prova vera è rifare «FC medio?» dopo il rilascio.
+
+*Non fatto, di proposito*:
+- **Le altre superfici** (i riquadri della home, la palestra, i piani) non hanno la riga: non rispondono a una domanda
+  dell'atleta, e il loro periodo è fisso e detto dalla carta.
+- **Le risposte scritte dal server** (un rifiuto, la proposta da confermare, la domanda sul periodo stessa) non la
+  portano: non sono fatte guardando niente, o lo dicono già.
+- **Un secondo tentativo del modello** al posto della domanda fissa: costerebbe una chiamata per ogni «non ho accesso»,
+  e la domanda sul periodo è quello che Luca ha chiesto.
+- **Le risposte di prima** non prendono la riga: la colonna è nulla, e una frase scritta dopo direbbe un periodo che
+  allora nessuno aveva guardato.

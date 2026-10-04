@@ -150,7 +150,13 @@ public class CoachPrompt {
               "a ottobre" - call getWorkoutsBetween for exactly that period and answer from its
               periodTotals, which count every workout of it. With no period named, answer from what
               is in front of you: the last sessions, the SIX MONTHS block, the latest workouts with
-              measurements.
+              measurements - and say which of them the figure comes from ("nelle ultime 5 sedute",
+              "a luglio", "nella corsa del 15/07"). The server writes under every answer what you
+              looked at: do not write that line yourself.
+            - When neither what is in front of you nor a tool has the figure, say in one sentence
+              where you looked and ask which period to look at, with two or three examples
+              ("negli ultimi 3 mesi", "a luglio", "da marzo a maggio"). Never answer that you have
+              no access or no data, and never send them to a device or another app to measure it.
             - The newest sessions often carry no heart rate, cadence or power: a session entered by
               hand, a run without a strap or a power meter. That is NOT a figure you lack. Their
               newest workouts that did record one are listed under LATEST WORKOUTS WITH

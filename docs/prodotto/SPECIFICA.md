@@ -615,6 +615,19 @@ informativo senza vendor lock-in.
   nostri e nulla di ciò che il modello scrive può diventare una destinazione (§7.8).
   I nomi accettati sono persistiti sul messaggio, così i bottoni restano quando la
   conversazione viene riletta.
+- **[v4.95]** Sotto ogni risposta del modello il server scrive **cosa il coach ha guardato**: «Risposta
+  generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al
+  03/10).», e i giorni che gli strumenti hanno letto quando ne hanno letti («… e gli allenamenti dal 01/03
+  al 31/05»). La frase la compone Java (`LookedAt`) dal pacchetto dei messaggi, sta in una colonna sua
+  (`chat_messages.looked_at`, V134) e non torna al modello con la storia. Le risposte scritte dal server
+  (un rifiuto, una proposta da confermare) non la portano.
+- **[v4.95]** Una risposta che dice di non avere i dati di allenamento e non ne dà nessuno («non ho
+  accesso ai dati sulla frequenza…») **non arriva**: il server scrive al suo posto cosa ha guardato e
+  chiede per quale periodo guardare, con tre esempi (`CoachTopicPolicy.claimsNoData`). La domanda resta
+  nella storia, così il periodo detto dopo si legge con la domanda di prima.
+  > **[v4.95] (2026-10-04)** Fino a qui la risposta non diceva su che cosa era fatta, e a «FC medio?» la
+  > chat ha risposto «non ho accesso» un minuto dopo aver elencato una corsa con 165 bpm, consigliando un
+  > cardiofrequenzimetro (DECISIONI 2026-10-04 (8)).
 - Cronologia persistita in **una conversazione sola per atleta**, creata dalla prima domanda e
   continuata da tutte le altre (`/chat`; `/chat/{id}` resta per i collegamenti vecchi). Le risposte
   del modello sono renderizzate da Markdown a HTML *sanificato lato server* (§7.8).
@@ -2078,7 +2091,7 @@ Sintesi delle entità:
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Le abitudini contate dal server (a chiave, senza vettore, con i numeri che le reggono in `habit_detail`, V131) e le note dell'atleta (pgvector) | **[v4.86]** `habit_key` unico per atleta, `hidden_at`, `embedding` facoltativo (V129); `habit_detail` (V131, 2026-10-03 (38)); metrica coseno, ricerca esatta per atleta sulle sole righe con un vettore (l'HNSW è tolto in V108, §6.4) |
-| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
+| `chat_conversations` / `chat_messages` | Cronologia chat e token consumati; **[v4.95]** sotto ogni risposta del modello, cosa il coach ha guardato (`looked_at`, V134), scritto dal server | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
 
 **[v1.1]** Le aree nate dopo la v1.0. Sono ventiquattro tabelle in più, elencate per area invece che
