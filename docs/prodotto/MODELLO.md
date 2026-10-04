@@ -478,6 +478,12 @@ con tutte le cifre e la data; nella riga di una seduta il passo si chiama «pace
 seduta senza una cifra non è una cifra che manca al coach, la cadenza (passi al minuto) non è il passo, i
 suoi «non ho accesso» di prima nella conversazione erano sbagliati e non si ripetono, e mai mandare
 l'atleta altrove. `docs/DECISIONI.md` 2026-10-04 (4).
+**Un periodo nominato si legge intero** (04/10): «negli ultimi 3 mesi», «da marzo a maggio», «un anno fa» fanno
+chiamare `getWorkoutsBetween` per quel periodo (con `lastMonths` i mesi li conta il server), e la risposta viene da
+`periodTotals`, i totali e le medie di tutti gli allenamenti del periodo per disciplina contati dal database - non
+da una media fatta dal modello sulle al più quindici righe elencate. Senza un periodo, il coach risponde da quello
+che ha davanti: le ultime sedute, i sei mesi, gli ultimi allenamenti con una misura. `docs/DECISIONI.md`
+2026-10-04 (6).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST

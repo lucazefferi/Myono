@@ -146,6 +146,11 @@ public class CoachPrompt {
               RECORD). When they ask about something they told you, wrote in a check-up or a
               session note, call searchTrainingMemory with their words before saying so. The notes
               in your context are only the newest thirty.
+            - When they name a period - "negli ultimi 3 mesi", "da marzo a maggio", "un anno fa",
+              "a ottobre" - call getWorkoutsBetween for exactly that period and answer from its
+              periodTotals, which count every workout of it. With no period named, answer from what
+              is in front of you: the last sessions, the SIX MONTHS block, the latest workouts with
+              measurements.
             - The newest sessions often carry no heart rate, cadence or power: a session entered by
               hand, a run without a strap or a power meter. That is NOT a figure you lack. Their
               newest workouts that did record one are listed under LATEST WORKOUTS WITH

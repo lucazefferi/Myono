@@ -71,22 +71,27 @@ public class AiCoachToolCatalog {
         return tools.getWorkoutLaps(date, context);
     }
 
-    @Tool(description = "The athlete's workouts between two days, OLDEST FIRST, with every figure "
-            + "the workout page charts, as getRecentWorkouts gives them. Leave 'from' empty to start "
-            + "from the very first workout on record. Use it for any workout that is not among the "
-            + "most recent: their first runs ('com'era la mia cadenza quando ho iniziato?', with "
-            + "'from' empty or the first day the FIRST WORKOUT ON RECORD line gives), a month "
-            + "('com'era il passo a maggio?'), a day in the past. At most 15 workouts; 'more' true "
-            + "means the period holds others - narrow the dates and read again.")
+    @Tool(description = "Any period of the athlete's training: periodTotals, the totals and averages of "
+            + "EVERY workout in it by discipline (sessions, km, moving time, pace, average and maximum "
+            + "heart rate, cadence, average and maximum power, climb), counted by the server; and the "
+            + "workouts themselves, OLDEST FIRST, at most 15, with every figure the workout page charts. "
+            + "Use it whenever the athlete names a period: 'negli ultimi 3 mesi' (lastMonths=3), 'da "
+            + "marzo a maggio' or 'un anno fa' (from and to as dates), 'a ottobre' - and quote "
+            + "periodTotals, never an average you computed from the listed workouts. Also for their "
+            + "first runs ('com'era la mia cadenza quando ho iniziato?': from empty, or the day in "
+            + "FIRST WORKOUT ON RECORD) and for any workout not among the most recent. 'more' true "
+            + "means the list is cut: the totals still count everything.")
     public Map<String, Object> getWorkoutsBetween(
             @ToolParam(description = "First day, yyyy-MM-dd; empty for the first workout on record",
                     required = false) String from,
             @ToolParam(description = "Last day, yyyy-MM-dd; empty for today", required = false) String to,
             @ToolParam(description = "RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING or STRENGTH; "
                     + "empty for every sport", required = false) String sport,
+            @ToolParam(description = "The last N months up to today, 1 to 36, for 'negli ultimi N mesi'; "
+                    + "when given, from and to are ignored", required = false) Integer lastMonths,
             ToolContext context) {
         requireAthlete(context);
-        return tools.getWorkoutsBetween(from, to, sport, context);
+        return tools.getWorkoutsBetween(from, to, sport, lastMonths, context);
     }
 
     @Tool(description = "Compare the last N days of training with the N days before that: every "

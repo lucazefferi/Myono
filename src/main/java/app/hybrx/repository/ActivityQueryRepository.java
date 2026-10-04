@@ -421,9 +421,16 @@ public class ActivityQueryRepository {
      * One discipline's totals over a period: sessions, metres, the pace of the whole period and the
      * mean heart rate. The pace is time over distance, not a mean of paces, so a long run weighs
      * what it lasted.
+     *
+     * <p>And since 04/10 every other figure the workout page charts, for the coach asked about a period
+     * of any length (Luca: <i>«se lo user specifica un lasso di tempo bene specifico (da a) o (negli
+     * ultimi x mesi) (un anno fa) la ricerca si deve adattare»</i>): the moving time, the highest heart
+     * rate, the mean cadence as stored (per leg on foot), the mean and highest power, the climb. Each
+     * one null when no workout of the period recorded it.
      */
     public record SportPeriod(String sportType, int sessions, double distanceMeters,
-            Double paceSecondsPerKm, Integer avgHeartRate) {
+            Double paceSecondsPerKm, Integer avgHeartRate, Long movingSeconds, Integer maxHeartRate,
+            Double avgCadence, Integer avgPowerWatts, Integer maxPowerWatts, Double climbMeters) {
     }
 
     /**
@@ -446,7 +453,14 @@ public class ActivityQueryRepository {
                          / NULLIF(sum(distance_m)
                            FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0), 0)
                            AS pace_s_km,
-                       round(avg(avg_hr)) AS avg_hr
+                       round(avg(avg_hr)) AS avg_hr,
+                       sum(COALESCE(moving_time_s, duration_s))
+                           FILTER (WHERE COALESCE(moving_time_s, duration_s) > 0) AS moving_s,
+                       max(max_hr) FILTER (WHERE max_hr > 0) AS max_hr,
+                       avg(avg_cadence) FILTER (WHERE avg_cadence > 0) AS avg_cadence,
+                       round(avg(avg_power_w) FILTER (WHERE avg_power_w > 0)) AS avg_power_w,
+                       max(max_power_w) FILTER (WHERE max_power_w > 0) AS max_power_w,
+                       sum(elevation_gain_m) FILTER (WHERE elevation_gain_m > 0) AS climb_m
                   FROM activities
                  WHERE user_id = ? AND start_time >= ? AND start_time < ?
                  GROUP BY sport_type
@@ -454,10 +468,19 @@ public class ActivityQueryRepository {
                 """, (rs, row) -> {
                     Double hr = decimal(rs, "avg_hr");
                     Double pace = decimal(rs, "pace_s_km");
+                    Double power = decimal(rs, "avg_power_w");
+                    long moving = rs.getLong("moving_s");
+                    Long movingSeconds = rs.wasNull() ? null : moving;
                     return new SportPeriod(rs.getString("sport_type"), rs.getInt("sessions"),
                             decimal(rs, "distance_m"),
                             pace == null ? null : Math.round(pace * 10) / 10.0,
-                            hr == null ? null : hr.intValue());
+                            hr == null ? null : hr.intValue(),
+                            movingSeconds,
+                            nullableInt(rs, "max_hr"),
+                            decimal(rs, "avg_cadence"),
+                            power == null ? null : power.intValue(),
+                            nullableInt(rs, "max_power_w"),
+                            decimal(rs, "climb_m"));
                 }, userId, java.sql.Timestamp.from(from), java.sql.Timestamp.from(to));
     }
 

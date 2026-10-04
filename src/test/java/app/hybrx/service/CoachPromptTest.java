@@ -107,6 +107,16 @@ class CoachPromptTest {
                 .doesNotContain("the last 7 days workout by workout");
     }
 
+    /** A period named by the athlete is read whole, with its totals, and not answered from the last sessions. */
+    @Test
+    @DisplayName("a named period is read with the tool, and answered from its totals")
+    void aNamedPeriodIsReadWhole() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("When they name a period")
+                .contains("call getWorkoutsBetween for exactly that period and answer from its periodTotals");
+    }
+
     /**
      * The evening of the release (04/10): asked for the cadence, the coach gave «5:12 min/km»; asked for
      * the maximum power and the average heart rate, «non ho accesso ai dati specifici», three times in

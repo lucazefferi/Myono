@@ -2726,8 +2726,8 @@ con quei nomi — e cinque sono nate dopo.
 | `getTodayWorkout()` | — | Attività di oggi, con ogni cifra dei grafici registrata (**[v4.90]**: frequenza media e massima, passo, cadenza e ampiezza, potenza media e massima, dislivello), e i lap **[v4.20]** | activities, activity_laps |
 | `getRecentWorkouts(limit)` | limit ≤ 10 | Le ultime attività con le stesse cifre, e `lapCount` **[v4.20]** | activities, activity_laps |
 | `getWorkoutLaps(date)` **[v4.20]** | `yyyy-MM-dd` | Gli allenamenti di quel giorno con i loro lap: tempo, km e passo di ognuno, il più veloce e il più lento | activities, activity_laps |
-| `getWorkoutsBetween(from, to, sport)` **[v4.90]** | due `yyyy-MM-dd` facoltativi, uno sport facoltativo | Gli allenamenti del periodo **dal più vecchio**, dal primo registrato senza `from`, con le stesse cifre; al più 15, e `more` | activities, activity_laps |
-| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina, il passo della corsa confrontato da solo | activities |
+| `getWorkoutsBetween(from, to, sport, lastMonths)` **[v4.90]** | due `yyyy-MM-dd` facoltativi, uno sport facoltativo; **[v4.93]** `lastMonths` 1–36 al posto delle date | **[v4.93]** `periodTotals`: i totali e le medie di **tutti** gli allenamenti del periodo per disciplina, contati dal database (sedute, km, tempo in movimento, passo, FC media e massima, cadenza, potenza media e massima, dislivello); e gli allenamenti del periodo **dal più vecchio**, dal primo registrato senza `from`, con le stesse cifre; al più 15, e `more` | activities, activity_laps |
+| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina (**[v4.93]** con le stesse cifre di `periodTotals`), il passo della corsa confrontato da solo | activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |

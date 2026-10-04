@@ -126,6 +126,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
 - 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
+- 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28240,4 +28241,35 @@ fallire togliendo le gare; guardata a 328 e 358 punti nelle tavolozze rosa, Atom
 - **«Ultima sessione»** in cima alla carta resta com'è anche quando il giorno è quello di una gara; «Tutti gli
   allenamenti» porta ancora allo storico degli allenamenti.
 - **Il riquadro del coach sotto la carta** («Hybrx dice») legge ancora i soli allenamenti.
+
+## 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
+
+Luca, 04/10: *«Quando lo user non specifica un periodo temporale bene definito si usano i default 6 mesi e 14 giorni, se
+lo user specifica un lasso di tempo bene specifico (da a) o (negli ultimi x mesi) (un anno fa) e così via, ovviamente
+la ricerca si deve adattare. È già così?»*. Era così a metà, e fra le due proposte (A: i totali del periodo nello
+strumento; B: quattordici giorni riga per riga nel prompt della chat) ha scelto la A.
+
+**Prima.** Un periodo nominato si leggeva con `getWorkoutsBetween` (da 2026-10-04 (3)), che però elencava al più
+quindici allenamenti e nessun totale: per «la mia cadenza media negli ultimi otto mesi» il modello avrebbe fatto la media
+da solo, su righe che potevano essere una parte del periodo. `comparePeriods` ha i totali, ma fino a novanta giorni e
+senza cadenza né potenza. E le date le contava il modello.
+
+**Adesso.**
+- `getWorkoutsBetween` restituisce **`periodTotals`**: per disciplina, i totali e le medie di **tutti** gli allenamenti
+  del periodo, contati dal database (`ActivityQueryRepository.periodBySport`, allargata): sedute, km, tempo in movimento,
+  passo, frequenza media e massima, cadenza nell'unità dello sport, potenza media e massima, dislivello. Una nota nella
+  risposta dice di citarli e di non fare medie sulle righe elencate.
+- **`lastMonths`** (1-36): «negli ultimi tre mesi» non chiede al modello di contare le date; con il parametro le
+  conta Java, fino a oggi.
+- Una regola nel prompt: **un periodo nominato si legge con lo strumento e si risponde dai suoi totali**; senza un
+  periodo, da quello che il coach ha davanti (le ultime sedute, i sei mesi, gli ultimi allenamenti con una misura).
+- `comparePeriods` porta le stesse cifre per disciplina: la riga la scrive un metodo solo (`CoachTools.periodRow`).
+
+**La B non si fa, di proposito.** Quattordici giorni riga per riga nel prompt della chat costano qualche centinaio di
+token a ogni messaggio, e le risposte sbagliate del 04/10 sono venute da un modello piccolo con un prompt già lungo:
+altre righe gli rendono più difficile trovare quella che serve. Le ultime sedute, gli ultimi allenamenti con una misura e
+lo strumento coprono le domande sui giorni recenti.
+
+Provato in `TheCoachReadsEveryWorkoutTest` (i totali, le unità, i mesi contati dal server, i limiti), `CoachPromptTest` e
+`TheCoachReadsTheFirstRunsIT` (la query allargata su PostgreSQL), viste fallire togliendo la correzione.
 

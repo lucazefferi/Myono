@@ -42,8 +42,8 @@ class TheLastSevenDaysAreSevenDaysTest {
                     Instant from = call.getArgument(1);
                     Instant to = call.getArgument(2);
                     assertThat(Duration.between(from, to)).isEqualTo(Duration.ofDays(7));
-                    return List.of(new SportPeriod("RUNNING", 6, 48_000, 320.0, 150),
-                            new SportPeriod("STRENGTH", 3, 0, null, null));
+                    return List.of(new SportPeriod("RUNNING", 6, 48_000, 320.0, 150, null, null, null, null, null, null),
+                            new SportPeriod("STRENGTH", 3, 0, null, null, null, null, null, null, null, null));
                 });
         DashboardService dashboard = mock(DashboardService.class);
         List<ActivitySummary> fiveOld = java.util.Collections.nCopies(5, mock(ActivitySummary.class));

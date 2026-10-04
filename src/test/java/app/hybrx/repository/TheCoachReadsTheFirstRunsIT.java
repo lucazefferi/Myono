@@ -134,6 +134,36 @@ class TheCoachReadsTheFirstRunsIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, someoneElse);
     }
 
+    /**
+     * I totali di un periodo per disciplina, con le cifre dei grafici (04/10, «la ricerca si deve adattare»):
+     * ogni media senza gli allenamenti che quella cifra non l'hanno, il massimo dei massimi, il dislivello
+     * sommato, il tempo in movimento sommato.
+     */
+    @Test
+    @DisplayName("i totali di un periodo con frequenza, cadenza, potenza e dislivello")
+    void thePeriodTotalsCarryTheChartFigures() {
+        UUID athlete = ItUsers.insert(jdbc, "periodo");
+        workout(athlete, "RUNNING", "2026-05-03T07:00:00Z", 80, 150, 170, 240, 600, 100.0, 10_000, 3_000);
+        workout(athlete, "RUNNING", "2026-05-20T07:00:00Z", 84, null, 182, 260, null, 50.0, 5_000, 1_500);
+        workout(athlete, "RUNNING", "2026-03-01T07:00:00Z", 70, 140, 199, 999, 999, 900.0, 8_000, 2_400);
+
+        List<ActivityQueryRepository.SportPeriod> may = activities.periodBySport(athlete,
+                Instant.parse("2026-05-01T00:00:00Z"), Instant.parse("2026-06-01T00:00:00Z"));
+
+        assertThat(may).hasSize(1);
+        ActivityQueryRepository.SportPeriod running = may.get(0);
+        assertThat(running.sessions()).isEqualTo(2);
+        assertThat(running.movingSeconds()).isEqualTo(4_500L);
+        assertThat(running.paceSecondsPerKm()).isEqualTo(300.0);
+        assertThat(running.avgHeartRate()).isEqualTo(150);
+        assertThat(running.maxHeartRate()).as("il massimo dei massimi, non quello di marzo").isEqualTo(182);
+        assertThat(running.avgCadence()).isEqualTo(82.0);
+        assertThat(running.avgPowerWatts()).isEqualTo(250);
+        assertThat(running.maxPowerWatts()).isEqualTo(600);
+        assertThat(running.climbMeters()).isEqualTo(150.0);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
     private UUID workout(UUID athlete, String sport, String at, Integer cadence, Integer avgHr, Integer maxHr,
             Integer power, Integer maxPower, Double climb) {
         return workout(athlete, sport, at, cadence, avgHr, maxHr, power, maxPower, climb, 8_000, 2_400);

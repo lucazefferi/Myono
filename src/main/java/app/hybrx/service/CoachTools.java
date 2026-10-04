@@ -98,6 +98,9 @@ public class CoachTools {
      */
     static final int MAX_IN_PERIOD = 15;
 
+    /** «Gli ultimi N mesi» fino a tre anni: oltre, è una domanda per date, da… a…. */
+    static final int MAX_LAST_MONTHS = 36;
+
     /** Most gym sessions a single call may list — a handful is enough to spot a pattern. */
     private static final int MAX_RECENT_GYM_SESSIONS = 5;
 
@@ -187,15 +190,26 @@ public class CoachTools {
      * non si capisce è un errore da ridire, non un giorno indovinato. Al più {@value #MAX_IN_PERIOD}
      * allenamenti, e {@code more} dice se il periodo ne ha altri: si restringe e si rilegge.
      */
-    public Map<String, Object> getWorkoutsBetween(String from, String to, String sport, ToolContext context) {
+    public Map<String, Object> getWorkoutsBetween(String from, String to, String sport, Integer lastMonths,
+            ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate first;
         LocalDate last;
-        try {
-            first = isBlank(from) ? null : LocalDate.parse(from.strip());
-            last = isBlank(to) ? null : LocalDate.parse(to.strip());
-        } catch (java.time.format.DateTimeParseException notADate) {
-            return Map.of("error", "Dates must be written as yyyy-MM-dd, for example 2026-04-12.");
+        if (lastMonths != null) {
+            // «Negli ultimi tre mesi»: i mesi li conta Java, non il modello.
+            if (lastMonths < 1 || lastMonths > MAX_LAST_MONTHS) {
+                return Map.of("error", "lastMonths must be between 1 and " + MAX_LAST_MONTHS + ".");
+            }
+            LocalDate today = clock.today(userId);
+            first = today.minusMonths(lastMonths);
+            last = today;
+        } else {
+            try {
+                first = isBlank(from) ? null : LocalDate.parse(from.strip());
+                last = isBlank(to) ? null : LocalDate.parse(to.strip());
+            } catch (java.time.format.DateTimeParseException notADate) {
+                return Map.of("error", "Dates must be written as yyyy-MM-dd, for example 2026-04-12.");
+            }
         }
         if (first != null && last != null && first.isAfter(last)) {
             return Map.of("error", "The first day comes after the last one.");
@@ -219,6 +233,19 @@ public class CoachTools {
         answer.put("to", last == null ? "today" : last.toString());
         answer.put("sport", sportId == null ? "every sport" : sportId);
         answer.put("order", "oldest first");
+        // I totali del periodo intero, contati dal database su TUTTI gli allenamenti e non sui quindici
+        // elencati (04/10, «la ricerca si deve adattare»): per «la mia cadenza media negli ultimi otto
+        // mesi» il modello legge una media, invece di farla su righe che possono essere solo una parte.
+        java.time.Instant periodStart = first == null ? java.time.Instant.EPOCH : first.atStartOfDay(zone).toInstant();
+        java.time.Instant periodEnd = (last == null ? clock.today(userId) : last).plusDays(1).atStartOfDay(zone).toInstant();
+        String onlySport = sportId;
+        answer.put("periodTotals", activities.periodBySport(userId, periodStart, periodEnd).stream()
+                .filter(row -> onlySport == null || onlySport.equals(row.sportType()))
+                .map(this::periodRow)
+                .toList());
+        answer.put("periodTotalsNote", "Totals and averages of EVERY workout of the period, by discipline, counted by"
+                + " the server: quote them for any question about the period. Never average the listed workouts,"
+                + " which are at most " + MAX_IN_PERIOD + ".");
         answer.put("workouts", withLapCount(userId, found.subList(0, Math.min(found.size(), MAX_IN_PERIOD)), zone));
         answer.put("more", more);
         return answer;
@@ -544,16 +571,49 @@ public class CoachTools {
         period.put("distanceKm", round(sports.stream()
                 .mapToDouble(ActivityQueryRepository.SportPeriod::distanceMeters).sum() / 1000.0));
         period.put("runningPaceSecPerKm", runningPace == null ? "unknown" : round(runningPace));
-        period.put("bySport", sports.stream().map(sport -> {
-            Map<String, Object> row = new java.util.LinkedHashMap<>();
-            row.put("sport", sport.sportType());
-            row.put("sessions", sport.sessions());
-            row.put("distanceKm", round(sport.distanceMeters() / 1000.0));
-            row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
-            row.put("avgHeartRateBpm", sport.avgHeartRate() == null ? "unknown" : sport.avgHeartRate());
-            return row;
-        }).toList());
+        period.put("bySport", sports.stream().map(this::periodRow).toList());
         return period;
+    }
+
+    /**
+     * One discipline over a period, as the tools hand it over: the totals, and the averages of every
+     * figure the workout page charts that some workout of the period recorded - absent rather than
+     * "unknown" for those, as on a single workout. One shape for the comparison of two periods and for
+     * the totals of a period read with {@link #getWorkoutsBetween} (04/10), so the two cannot say the
+     * same month in two ways.
+     */
+    private Map<String, Object> periodRow(ActivityQueryRepository.SportPeriod sport) {
+        Map<String, Object> row = new java.util.LinkedHashMap<>();
+        row.put("sport", sport.sportType());
+        row.put("sessions", sport.sessions());
+        row.put("distanceKm", round(sport.distanceMeters() / 1000.0));
+        row.put("paceSecPerKm", sport.paceSecondsPerKm() == null ? "unknown" : round(sport.paceSecondsPerKm()));
+        row.put("avgHeartRateBpm", sport.avgHeartRate() == null ? "unknown" : sport.avgHeartRate());
+        if (sport.movingSeconds() != null && sport.movingSeconds() > 0) {
+            row.put("movingTime", Durations.asWritten((int) Math.min(Integer.MAX_VALUE, sport.movingSeconds())));
+        }
+        if (sport.maxHeartRate() != null) {
+            row.put("maxHeartRateBpm", sport.maxHeartRate());
+        }
+        Double cadence = Cadence.asRead(sport.sportType(), sport.avgCadence());
+        if (cadence != null && cadence > 0) {
+            long read = Math.round(cadence);
+            switch (Cadence.unitFor(sport.sportType())) {
+                case STEPS -> row.put("avgCadenceStepsPerMinute", read);
+                case RPM -> row.put("avgCadenceRpm", read);
+                case PER_MINUTE -> row.put("avgCadencePerMinute", read);
+            }
+        }
+        if (sport.avgPowerWatts() != null) {
+            row.put("avgPowerWatts", sport.avgPowerWatts());
+        }
+        if (sport.maxPowerWatts() != null) {
+            row.put("maxPowerWatts", sport.maxPowerWatts());
+        }
+        if (sport.climbMeters() != null && sport.climbMeters() >= 1) {
+            row.put("elevationGainMetres", Math.round(sport.climbMeters()));
+        }
+        return row;
     }
 
     /**
