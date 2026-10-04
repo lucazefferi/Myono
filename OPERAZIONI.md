@@ -1053,10 +1053,10 @@ one reason no longer means one withheld call per visit (S-105): a surface that k
 the same box is a note or an injury the model keeps tripping on, worth a look at the athlete's
 notes rather than at the bill.
 **`reason=NO_DATA` on `surface=chat`** (2026-10-04): not withheld for safety but **replaced** - the model said it had
-no access to, or no data on, the athlete's training and gave no figure, and the athlete read the server's question
-about which period to look at instead (`Model answer on chat replaced: it said it had no training data`, WARN).
-A few a day is the model being lazy with what it has; many after a prompt or model change means the coach has stopped
-reading its context, and every athlete is being asked for a period instead of answered.
+no access to the athlete's training, or no data on it while giving no figure, and the athlete read the server's
+question instead: whether to look further back (`Model answer on chat replaced: it said it had no training data`,
+WARN). A few a day is the model being lazy with what it has; many after a prompt or model change means the coach has
+stopped reading its context, and every athlete is being asked to look further back instead of answered.
 
 The token columns are filled for every caller, including the tool rounds of a chat turn. **Read the
 history with care before 2026-09-23**: from 2026-09-20 to that date a chat turn with tools was written

@@ -93,13 +93,14 @@ class LookedAtTest {
     }
 
     @Test
-    @DisplayName("al posto di «non ho accesso»: cosa ha guardato, e per quale periodo guardare")
-    void theAnswerToNoDataAsksForAPeriod() {
-        assertThat(lookedAt.askForAPeriod(FIVE, List.of(), ROME, TODAY, SupportedLanguage.ITALIAN))
+    @DisplayName("al posto di «non ho accesso»: cosa ha guardato, e se guardare più indietro")
+    void theAnswerToNoDataAsksToLookFurther() {
+        assertThat(lookedAt.askToLookFurther(FIVE, List.of(), ROME, TODAY, SupportedLanguage.ITALIAN))
                 .isEqualTo("Ho guardato il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute "
-                        + "(dal 28/09 al 03/10), e lì non ho trovato quello che chiedi. Per quale periodo vuoi che "
-                        + "guardi? Per esempio «negli ultimi 3 mesi», «a luglio» o «da marzo a maggio».");
-        assertThat(lookedAt.askForAPeriod(List.of(), List.of(), ROME, TODAY, SupportedLanguage.ENGLISH))
+                        + "(dal 28/09 al 03/10), e lì non c'è quello che chiedi. Vuoi che guardi più indietro, in "
+                        + "tutto il tuo storico? Rispondi «sì», oppure dimmi un periodo, per esempio «a marzo» o "
+                        + "«da gennaio ad aprile».");
+        assertThat(lookedAt.askToLookFurther(List.of(), List.of(), ROME, TODAY, SupportedLanguage.ENGLISH))
                 .startsWith("I have no workouts of yours to look at yet");
     }
 

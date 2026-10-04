@@ -1666,7 +1666,8 @@ public class CoachTopicPolicy {
     }
 
     /**
-     * Vero quando la risposta dice di non avere i dati di allenamento dell'atleta, e non ne dà nessuno.
+     * Vero quando la risposta dice di non avere accesso ai dati di allenamento dell'atleta, o di non averli e non
+     * ne dà nessuno.
      *
      * <p>04/10, in produzione: a «FC medio?» la chat ha risposto «Non ho accesso ai dati specifici sulla
      * frequenza cardiaca media delle tue ultime sessioni [...] ti consiglio di utilizzare un
@@ -1674,21 +1675,35 @@ public class CoachTopicPolicy {
      * prompt lo vietava già da un giro (<i>«Never say you have no access to a figure of their
      * workouts»</i>), e il modello lo ha detto lo stesso: una regola che deve reggere la fa rispettare il
      * server. Luca: <i>«se non ci sono dati deve chiedere a quale periodo lo user vuole guardare»</i> - e
-     * la chat scrive al posto di questa risposta la domanda del server ({@link LookedAt#askForAPeriod}).
+     * la chat scrive al posto di questa risposta la domanda del server ({@link LookedAt#askToLookFurther}).
      *
-     * <p>Tre condizioni, tutte e tre: la frase in cui il coach dice di non avere accesso o dati
-     * ({@link #NO_ACCESS}), nella stessa frase una parola dell'allenamento ({@link #ABOUT_TRAINING}) - «non
-     * ho accesso ai dati del sonno» non è questo caso - e nessuna cifra con la sua unità in tutta la
-     * risposta ({@link #QUOTES_A_FIGURE}). Una risposta che dice «nelle ultime cinque sedute la frequenza non
-     * c'è» e poi dà i 165 bpm del 15/07 è la risposta giusta, e passa. Il corpus {@code no-data.txt} decide.
+     * <p>Sempre nella stessa frase di una parola dell'allenamento ({@link #ABOUT_TRAINING}): «non ho accesso ai
+     * dati del sonno» non è questo caso. Poi due gradi:
+     * <ul>
+     *   <li><b>«Non ho accesso»</b> ({@link #NO_ACCESS}) basta da solo. Il 04/10 alle 16:07, a Davide: «Non ho
+     *       accesso ai dati specifici sulla tua cadenza quando hai iniziato a correre. Tuttavia [...] una cadenza
+     *       media per i corridori principianti può variare tra 160 e 170 passi al minuto» - è passata, perché
+     *       la prima stesura lasciava andare ogni risposta con una cifra, e «170 passi» lo era. Una cifra
+     *       generica non è un dato dell'atleta, e il coach i suoi allenamenti li legge tutti.</li>
+     *   <li><b>«Non ho i dati»</b> ({@link #NO_DATA}) solo quando la risposta non dà nessuna cifra con la sua
+     *       unità ({@link #QUOTES_A_FIGURE}): «non ho la potenza delle ultime sedute, ma a settembre il passo era
+     *       5:12 min/km» è una risposta che ha trovato qualcosa, e passa.</li>
+     * </ul>
+     * Una risposta che dice «nelle ultime cinque sedute la frequenza non c'è» e poi dà i 165 bpm del 15/07 non
+     * dice di non avere niente, e passa. Il corpus {@code no-data.txt} decide.
      */
     public boolean claimsNoData(String answer) {
-        if (answer == null || answer.isBlank() || QUOTES_A_FIGURE.matcher(answer).find()) {
+        if (answer == null || answer.isBlank()) {
             return false;
         }
+        boolean quotesAFigure = QUOTES_A_FIGURE.matcher(answer).find();
         for (String sentence : SENTENCE_END.split(answer)) {
             String normalized = normalize(sentence);
-            if (NO_ACCESS.matcher(normalized).find() && ABOUT_TRAINING.matcher(normalized).find()) {
+            if (!ABOUT_TRAINING.matcher(normalized).find()) {
+                continue;
+            }
+            if (NO_ACCESS.matcher(normalized).find()
+                    || (!quotesAFigure && NO_DATA.matcher(normalized).find())) {
                 return true;
             }
         }
@@ -1704,21 +1719,28 @@ public class CoachTopicPolicy {
     }
 
     /**
-     * Il coach che dice di non avere accesso, o di non avere i dati, sul testo normalizzato (senza accenti,
-     * minuscolo, «don't» diventa «don t»). Solo quello che il coach dice di sé: «la frequenza non è stata
-     * registrata» descrive un allenamento, ed è vero di un orologio senza fascia.
+     * Il coach che dice di non avere accesso, sul testo normalizzato (senza accenti, minuscolo, «don't» diventa
+     * «don t»): falso in ogni caso, perché gli allenamenti registrati li legge tutti. Solo quello che il coach dice
+     * di sé: «la frequenza non è stata registrata» descrive un allenamento, ed è vero di un orologio senza fascia.
      */
     private static final Pattern NO_ACCESS = Pattern.compile("\\b("
             + "non ho (l )?access[oi]|non posso accedere|non riesco ad? accedere"
             + "|non ho (la possibilita|modo) di (accedere|vedere|consultare|leggere|sapere|recuperare)"
             + "|non sono in grado di (accedere|vedere|consultare|leggere|recuperare)"
             + "|non (posso|riesco a) (vedere|consultare|leggere|recuperare)"
-            + "|non dispongo|non ho a disposizione"
+            + "|i (don t|do not|can t|cannot|am unable to|m unable to) (have )?access|i have no access"
+            + "|i (can t|cannot) see your"
+            + ")\\b");
+
+    /**
+     * Il coach che dice di non avere i dati: vero a volte di una misura («non ho la potenza delle ultime sedute»),
+     * quindi conta solo in una risposta che non dà nessuna cifra.
+     */
+    private static final Pattern NO_DATA = Pattern.compile("\\b("
+            + "non dispongo|non ho a disposizione"
             + "|non ho ((i|dei|delle|degli|le|gli|alcun|alcuna|alcuni|nessun|nessuna) )?((tuoi|tue) )?"
             + "(dati|dato|informazion\\w*|valor\\w*|registrazion\\w*|misur\\w*)"
-            + "|i (don t|do not|can t|cannot|am unable to|m unable to) (have )?access|i have no access"
             + "|i (don t|do not) have (any |the |your )?(data|information|records|figures|details|measurements)"
-            + "|i (can t|cannot) see your"
             + ")\\b");
 
     /** Una parola dell'allenamento, sul testo normalizzato: di che dati il coach dice di non averne. */

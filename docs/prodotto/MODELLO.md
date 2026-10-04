@@ -494,12 +494,14 @@ essere scritto sempre in che periodo il bot ha guardato in modo automatico, se n
 periodo lo user vuole guardare»*. Due cose del server, non del prompt: sotto ogni risposta del modello Java scrive
 «Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al
 03/10)», più i giorni che gli strumenti hanno letto (`LookedAt`; gli strumenti li annotano in `CoachTools.READ_KEY`);
-e una risposta che dice di non avere accesso o dati di allenamento, nella stessa frase di una parola come frequenza,
-cadenza, sedute, e che non dà nessuna cifra con la sua unità, è sostituita dalla domanda del server: cosa ha guardato,
-lì non c'è, per quale periodo vuoi che guardi (`CoachTopicPolicy.claimsNoData`, il corpus `no-data.txt`; contata come
-`ai.output.withheld{surface=chat,reason=NO_DATA}`). Nel prompt, due righe: dire da dove viene la cifra («nelle ultime
-5 sedute», «a luglio»), e senza la cifra chiedere il periodo invece di dire «non ho accesso» o mandare a un
-apparecchio. La riga del server il modello non la scrive e non la rilegge: sta in una colonna sua, fuori dalla
+e una risposta che dice di non avere accesso ai dati di allenamento (nella stessa frase di una parola come frequenza,
+cadenza, sedute), o di non averli senza dare nessuna cifra con la sua unità, è sostituita dalla domanda del server:
+cosa ha guardato, lì non c'è, vuoi che guardi più indietro? (`CoachTopicPolicy.claimsNoData`, il corpus `no-data.txt`;
+contata come `ai.output.withheld{surface=chat,reason=NO_DATA}`). Nel prompt: dire da dove viene la cifra («nelle ultime
+5 sedute», «a luglio»); e **senza un periodo e senza il dato davanti, chiedere prima di cercare** - «vuoi che guardi
+più indietro?» - e al «sì» leggere con `getWorkoutsBetween` dal primo allenamento al giorno in cui cominciano i sei
+mesi, che il blocco scrive (Luca, 04/10 pomeriggio: *«devi chiedere all'utente se vuole espandere la ricerca in un
+contesto più indietro e poi dovresti utilizzare il tool di ricerca»*; DECISIONI 2026-10-04 (11)). La riga del server il modello non la scrive e non la rilegge: sta in una colonna sua, fuori dalla
 storia. `docs/DECISIONI.md` 2026-10-04 (8).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico

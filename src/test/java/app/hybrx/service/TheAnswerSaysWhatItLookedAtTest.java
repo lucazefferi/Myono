@@ -79,16 +79,17 @@ class TheAnswerSaysWhatItLookedAtTest {
     }
 
     @Test
-    @DisplayName("«non ho accesso» non arriva: il server dice cosa ha guardato e chiede il periodo")
+    @DisplayName("«non ho accesso» non arriva: il server dice cosa ha guardato e chiede se guardare più indietro")
     void noAccessBecomesTheQuestionAboutThePeriod() {
         ChatMessage reply = replyTo(NO_ACCESS);
 
         assertThat(reply.getContent()).isEqualTo("Ho guardato il riassunto degli ultimi 6 mesi e, nel dettaglio, "
-                + "le ultime 2 sedute (dal 28/09 al 03/10), e lì non ho trovato quello che chiedi. Per quale periodo "
-                + "vuoi che guardi? Per esempio «negli ultimi 3 mesi», «a luglio» o «da marzo a maggio».");
+                + "le ultime 2 sedute (dal 28/09 al 03/10), e lì non c'è quello che chiedi. Vuoi che guardi più "
+                + "indietro, in tutto il tuo storico? Rispondi «sì», oppure dimmi un periodo, per esempio «a marzo» "
+                + "o «da gennaio ad aprile».");
         assertThat(reply.lookedAt()).as("la risposta lo dice già: niente riga sotto").isNull();
         assertThat(new CoachTopicPolicy().isRefusal(reply.getContent()))
-                .as("non è un rifiuto: resta nella storia, e «negli ultimi 3 mesi» si legge con la domanda di prima")
+                .as("non è un rifiuto: resta nella storia, e il «sì» si legge con la domanda di prima")
                 .isFalse();
     }
 

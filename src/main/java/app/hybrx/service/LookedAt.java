@@ -79,16 +79,19 @@ public class LookedAt {
 
     /**
      * La risposta che il server scrive al posto di una che dice di non avere i dati
-     * ({@link CoachTopicPolicy#claimsNoData}): cosa ha guardato, che lì non c'è, e per quale periodo
-     * l'atleta vuole che guardi.
+     * ({@link CoachTopicPolicy#claimsNoData}): cosa ha guardato, che lì non c'è, e se l'atleta vuole che
+     * guardi più indietro. Luca, 04/10: <i>«se l'utente non specifica una data e tu non hai dei dati nel
+     * contesto, devi chiedere all'utente se vuole espandere la ricerca in un contesto più indietro e poi
+     * dovresti utilizzare il tool di ricerca»</i>. Al «sì» il coach legge con {@code getWorkoutsBetween}
+     * (la regola è nel prompt); fino al 04/10 pomeriggio chiedeva «per quale periodo?».
      */
-    public String askForAPeriod(List<ActivitySummary> lastSessions, List<Days> read, ZoneId zone,
+    public String askToLookFurther(List<ActivitySummary> lastSessions, List<Days> read, ZoneId zone,
             LocalDate today, SupportedLanguage language) {
         Locale locale = language.toLocale();
         if (lastSessions == null || lastSessions.isEmpty()) {
             return messages.getMessage("chat.lookedAt.askNothing", null, locale);
         }
-        return messages.getMessage("chat.lookedAt.askForAPeriod",
+        return messages.getMessage("chat.lookedAt.askToLookFurther",
                 new Object[] {what(lastSessions, read, zone, today, locale)}, locale);
     }
 

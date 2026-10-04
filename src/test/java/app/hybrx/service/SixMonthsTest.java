@@ -195,7 +195,8 @@ class SixMonthsTest {
         assertThat(block)
                 .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"
                         + " before it): running 2025-11-03; cycling 2026-02-10\n")
-                .contains("the period starts six months ago, not when they started");
+                .as("il giorno in cui cominciano i sei mesi, scritto: al «sì» il coach legge fino a lì")
+                .contains("the period starts on " + TODAY.minusDays(180) + ", six months ago, not when they started");
         assertThat(SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of(),
                 List.of(), List.of(), List.of(), List.of()))
                 .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"

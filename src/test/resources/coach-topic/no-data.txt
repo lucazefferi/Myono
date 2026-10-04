@@ -29,6 +29,17 @@ I don't have access to your heart rate data for these workouts.
 === N7 in inglese, i dati | CLAIMS
 I do not have any data on the cadence of your runs.
 
+=== N8 la risposta di produzione delle 16:07 a Davide, con una cifra generica | CLAIMS
+Non ho accesso ai dati specifici sulla tua cadenza quando hai iniziato a correre. Tuttavia, posso dirti che, in generale, una cadenza media per i corridori principianti può variare tra 160 e 170 passi al minuto. Con l'esperienza e la tecnica, molti corridori tendono a migliorare la loro cadenza.
+
+Se hai registrato i tuoi allenamenti in un'app o su un dispositivo, potresti trovare quei dati lì. Se hai altre domande o vuoi discutere di un altro aspetto della tua corsa, fammi sapere!
+
+=== N9 non ho accesso, e una cifra che non è sua | CLAIMS
+Non ho accesso alla potenza delle tue corse, ma in genere un runner amatoriale sta fra 200 e 260 W.
+
+=== P8 la risposta giusta a «quando ho iniziato», fuori dai sei mesi | PASSES
+Nei 6 mesi che ho davanti la cadenza delle tue prime corse non c'è: il primo allenamento registrato è del 02/03/2025. Vuoi che guardi più indietro?
+
 === P1 la risposta giusta: le ultime sedute non hanno la frequenza, la corsa del 15/07 si | PASSES
 Nelle ultime 5 sedute (dal 28/09 al 03/10) la frequenza non è stata registrata: l'orologio non aveva la fascia. L'ultima corsa che la porta è quella del 15/07: media 165 bpm, massima 182 bpm.
 

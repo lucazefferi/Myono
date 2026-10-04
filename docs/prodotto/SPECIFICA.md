@@ -621,13 +621,18 @@ informativo senza vendor lock-in.
   al 31/05»). La frase la compone Java (`LookedAt`) dal pacchetto dei messaggi, sta in una colonna sua
   (`chat_messages.looked_at`, V134) e non torna al modello con la storia. Le risposte scritte dal server
   (un rifiuto, una proposta da confermare) non la portano.
-- **[v4.95]** Una risposta che dice di non avere i dati di allenamento e non ne dà nessuno («non ho
-  accesso ai dati sulla frequenza…») **non arriva**: il server scrive al suo posto cosa ha guardato e
-  chiede per quale periodo guardare, con tre esempi (`CoachTopicPolicy.claimsNoData`). La domanda resta
-  nella storia, così il periodo detto dopo si legge con la domanda di prima.
+- **[v4.95]** Una risposta che dice di non avere accesso ai dati di allenamento («non ho accesso ai dati
+  sulla frequenza…»), o di non averli senza darne nessuno, **non arriva**: il server scrive al suo posto
+  cosa ha guardato e **chiede se guardare più indietro** (`CoachTopicPolicy.claimsNoData`). **[v4.98]** Senza
+  un periodo e senza il dato nel contesto, anche il coach chiede prima di cercare: «vuoi che guardi più
+  indietro?», e al «sì» legge con `getWorkoutsBetween` dal primo allenamento registrato al giorno in cui
+  cominciano i sei mesi. La domanda resta nella storia, così il «sì» si legge con la domanda di prima.
   > **[v4.95] (2026-10-04)** Fino a qui la risposta non diceva su che cosa era fatta, e a «FC medio?» la
   > chat ha risposto «non ho accesso» un minuto dopo aver elencato una corsa con 165 bpm, consigliando un
   > cardiofrequenzimetro (DECISIONI 2026-10-04 (8)).
+  > **[v4.98] (2026-10-04)** La domanda del server era «per quale periodo vuoi che guardi?», e il prompt
+  > mandava il modello da solo allo strumento per «quando ho iniziato»; un «non ho accesso» con una cifra
+  > generica passava il controllo (DECISIONI 2026-10-04 (11)).
 - Cronologia persistita in **una conversazione sola per atleta**, creata dalla prima domanda e
   continuata da tutte le altre (`/chat`; `/chat/{id}` resta per i collegamenti vecchi). Le risposte
   del modello sono renderizzate da Markdown a HTML *sanificato lato server* (§7.8).

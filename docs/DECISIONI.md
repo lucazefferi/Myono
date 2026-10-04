@@ -129,6 +129,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
+- 2026-10-04 (11) — Senza periodo e senza il dato, il coach chiede se guardare più indietro, e solo dopo cerca
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28352,7 +28353,9 @@ solo nel prompt regge quando il modello la segue.
   la chat scrive al suo posto la frase del server: *«Ho guardato il riassunto degli ultimi 6 mesi e, nel dettaglio, le
   ultime 5 sedute (dal 28/09 al 03/10), e lì non ho trovato quello che chiedi. Per quale periodo vuoi che guardi? Per
   esempio «negli ultimi 3 mesi», «a luglio» o «da marzo a maggio».»* Non è un rifiuto: resta nella storia, così
-  «negli ultimi 3 mesi» detto dopo si legge con la domanda di prima e fa chiamare `getWorkoutsBetween`. Contata come
+  «negli ultimi 3 mesi» detto dopo si legge con la domanda di prima e fa chiamare `getWorkoutsBetween`. *Cambiata lo
+  stesso giorno: la domanda chiede se guardare più indietro, e il controllo prende ogni «non ho accesso», 2026-10-04
+  (11).* Contata come
   `ai.output.withheld{surface=chat,reason=NO_DATA}` (`OPERAZIONI.md`). Le tre condizioni insieme perché il controllo
   sostituisce la risposta intera: *«nelle ultime cinque sedute la frequenza non c'è; il 15/07 era 165 bpm»* è la
   risposta giusta e passa, e così *«non ho accesso al tuo calendario di lavoro»*. Il corpus `coach-topic/no-data.txt`
@@ -28458,3 +28461,45 @@ cifre); viste fallire togliendo la corsa, l'esito e il campo dello strumento.
 
 *Non fatto, di proposito*: **i record**, che contano ancora risultato e corsa come due tentativi (2026-10-04 (7)): è una
 regola dei record, aperta a parte.
+
+## 2026-10-04 (11) — Senza periodo e senza il dato, il coach chiede se guardare più indietro, e solo dopo cerca
+
+Davide, alle 16:07, con la versione di 2026-10-04 (8) già in produzione: *«Come era la cadenza quando ho iniziato?»*, e
+la chat: *«Non ho accesso ai dati specifici sulla tua cadenza quando hai iniziato a correre. Tuttavia, posso dirti che, in
+generale, una cadenza media per i corridori principianti può variare tra 160 e 170 passi al minuto. [...] Se hai
+registrato i tuoi allenamenti in un'app o su un dispositivo, potresti trovare quei dati lì»*, con sotto la riga nuova
+*«Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 25/09 al
+02/10)»*. Luca: *«se l'utente non specifica una data e tu non hai dei dati nel contesto [...] devi chiedere all'utente
+se vuole espandere la ricerca in un contesto più indietro e poi dovresti utilizzare il tool di ricerca che hai fatto»*.
+
+**Le cause, due.**
+- **Il controllo l'ha lasciata passare.** La prima stesura di `claimsNoData` lasciava andare ogni risposta con una cifra
+  e la sua unità, per non sostituire quelle che dicono «la potenza non c'è, ma il passo era 5:12». Qui la cifra era
+  generica - «160 e 170 passi al minuto» - e non un dato di Davide.
+- **Il flusso non era quello chiesto.** La regola del prompt mandava il modello da solo allo strumento per «quando ho
+  iniziato», e il modello non ci andava; la domanda del server chiedeva «per quale periodo?», non se allargare.
+
+**Adesso.**
+- **«Non ho accesso» non passa mai**, con o senza cifre: è falso in ogni caso, perché gli allenamenti registrati il
+  coach li legge tutti. «Non ho i dati» resta legato all'assenza di cifre: quella frase a volte descrive una misura
+  che non c'è, accanto ad altre che ci sono. La risposta delle 16:07 è il caso N8 del corpus.
+- **La domanda del server** è: *«Ho guardato il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal
+  … al …), e lì non c'è quello che chiedi. Vuoi che guardi più indietro, in tutto il tuo storico? Rispondi «sì», oppure
+  dimmi un periodo, per esempio «a marzo» o «da gennaio ad aprile».»*
+- **Nel prompt**, il flusso di Luca: senza un periodo e senza il dato davanti, nessuno strumento ancora; una frase su
+  dove ha guardato e la domanda «vuoi che guardi più indietro?» - «quando ho iniziato» è uno di questi casi quando il
+  primo allenamento è più vecchio dei sei mesi -; al «sì», `getWorkoutsBetween` dal primo allenamento registrato al
+  giorno in cui cominciano i sei mesi, e la risposta alla domanda di prima. Un periodo nominato si legge subito, come
+  prima. La descrizione dello strumento dice lo stesso.
+- **Il giorno in cui cominciano i sei mesi** è scritto nel blocco («the period starts on 2026-04-07»): il «fino a» lo
+  copia, non lo conta.
+
+Provato in `CoachTopicCorpusTest` (N8 e N9, «non ho accesso» con una cifra generica, e P8, la risposta giusta), in
+`LookedAtTest` e `TheAnswerSaysWhatItLookedAtTest` (la domanda nuova, nella storia), in `CoachPromptTest` (la regola
+chiede prima e cerca dopo, e la regola vecchia non c'è più) e in `SixMonthsTest` (il giorno scritto); viste fallire
+rimettendo il controllo e la domanda di prima. Il modello vero non si chiama da qui: la prova è rifare la domanda di
+Davide dopo il rilascio, e rispondere «sì».
+
+*Non fatto, di proposito*: **mettere nel prompt le cifre dei primi allenamenti**, che risponderebbe a «quando ho
+iniziato» senza domanda e senza strumento. Luca ha chiesto il contrario: chiedere e poi cercare, e pagare lo strumento
+solo quando l'atleta lo vuole.

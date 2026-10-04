@@ -77,10 +77,11 @@ public class AiCoachToolCatalog {
             + "workouts themselves, OLDEST FIRST, at most 15, with every figure the workout page charts. "
             + "Use it whenever the athlete names a period: 'negli ultimi 3 mesi' (lastMonths=3), 'da "
             + "marzo a maggio' or 'un anno fa' (from and to as dates), 'a ottobre' - and quote "
-            + "periodTotals, never an average you computed from the listed workouts. Also for their "
-            + "first runs ('com'era la mia cadenza quando ho iniziato?': from empty, or the day in "
-            + "FIRST WORKOUT ON RECORD) and for any workout not among the most recent. 'more' true "
-            + "means the list is cut: the totals still count everything.")
+            + "periodTotals, never an average you computed from the listed workouts. And when they say "
+            + "yes to looking further back than SIX MONTHS: from empty (their first workout on record) "
+            + "to the day SIX MONTHS starts - their first runs, 'com'era la mia cadenza quando ho "
+            + "iniziato?', are read this way once they have said yes. 'more' true means the list is "
+            + "cut: the totals still count everything.")
     public Map<String, Object> getWorkoutsBetween(
             @ToolParam(description = "First day, yyyy-MM-dd; empty for the first workout on record",
                     required = false) String from,

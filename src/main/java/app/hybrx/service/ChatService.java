@@ -487,17 +487,17 @@ public class ChatService {
 
             // Cosa il coach ha guardato, scritto da Java sotto ogni risposta del modello (Luca, 04/10: «ci deve
             // essere scritto sempre in che periodo il bot ha guardato in modo automatico»). E una risposta
-            // che dice di non avere i dati, senza darne nessuno, non arriva: il server scrive al suo posto
-            // cosa ha guardato e chiede per quale periodo guardare («se non ci sono dati deve chiedere a
-            // quale periodo lo user vuole guardare»). La domanda resta nella storia del modello - non è un
-            // rifiuto - così «negli ultimi 3 mesi» detto dopo si legge con la domanda di prima.
+            // che dice di non avere i dati non arriva: il server scrive al suo posto cosa ha guardato e
+            // chiede se guardare più indietro («devi chiedere all'utente se vuole espandere la ricerca in un
+            // contesto più indietro e poi dovresti utilizzare il tool di ricerca»). La domanda resta nella
+            // storia del modello - non è un rifiuto - così il «sì» detto dopo si legge con la domanda di prima.
             String lookedAtLine = null;
             if (!serverWrote) {
                 SupportedLanguage speaks = language.of(userId);
                 List<ActivitySummary> lastSessions = summary == null ? List.of() : summary.recentActivities();
                 if (topicPolicy.claimsNoData(answer)) {
                     topicPolicy.recordNoData("chat");
-                    answer = lookedAt.askForAPeriod(lastSessions, read, now.zone(), now.today(), speaks);
+                    answer = lookedAt.askToLookFurther(lastSessions, read, now.zone(), now.today(), speaks);
                     offered.clear();
                 } else {
                     lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);

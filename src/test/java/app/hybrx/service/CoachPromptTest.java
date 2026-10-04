@@ -141,14 +141,16 @@ class CoachPromptTest {
     /**
      * Asked about the cadence of the first runs, the coach answered that it had no access to it and
      * that the athlete might find it «in un'app o su un dispositivo» (04/10). The figure was in this
-     * application, a tool away.
+     * application, a tool away. Since the afternoon of 04/10 the tool comes after a question (Luca: «devi
+     * chiedere all'utente se vuole espandere la ricerca in un contesto più indietro e poi dovresti
+     * utilizzare il tool di ricerca»), see {@link #withoutTheFigureItAsksToLookFurtherBack}.
      */
     @Test
     @DisplayName("the coach reads an old workout with a tool and never sends the athlete to another app")
     void readsOldWorkoutsInsteadOfSendingTheAthleteElsewhere() {
         String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
 
-        assertThat(system).contains("is read with getWorkoutsBetween")
+        assertThat(system).contains("When they answer yes, call getWorkoutsBetween")
                 .contains("Never tell them to look for a figure in another app");
     }
 
@@ -405,5 +407,24 @@ class CoachPromptTest {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse(startedAt),
                 SportType.RUNNING.name(), null, seconds, metres, paceSecondsPerKm,
                 avgHr, null, null, null, null, null, "FIT_UPLOAD", null, null, null, null);
+    }
+
+    /**
+     * Senza un periodo e senza il dato davanti, prima la domanda e poi lo strumento. Luca, 04/10: «se l'utente non
+     * specifica una data e tu non hai dei dati nel contesto, devi chiedere all'utente se vuole espandere la ricerca
+     * in un contesto più indietro e poi dovresti utilizzare il tool di ricerca». La regola di prima mandava il
+     * modello allo strumento da solo («for "when I started"...»), e lui non ci andava: «non ho accesso».
+     */
+    @Test
+    @DisplayName("senza periodo e senza il dato: chiede se guardare più indietro, e al sì legge con lo strumento")
+    void withoutTheFigureItAsksToLookFurtherBack() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("do not call a tool")
+                .contains("ASK whether they want you to look further back")
+                .contains("When they answer yes, call getWorkoutsBetween for the time before")
+                .contains("to the day SIX MONTHS starts")
+                .doesNotContain("ask which period to look at")
+                .doesNotContain("for \"when I started\", the day in FIRST WORKOUT ON");
     }
 }

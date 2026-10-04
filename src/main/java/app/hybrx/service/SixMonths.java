@@ -128,10 +128,13 @@ public class SixMonths {
             Map<RecordArea, List<RecordRow>> records, List<Double> weeklyKm, List<MonthFigures> figures,
             List<FirstOnRecord> firsts, List<ActivitySummary> measured) {
         LocalDate from = today.minusDays(LongMemory.DAYS);
+        // Il giorno in cui cominciano, scritto: al «sì» a guardare più indietro il coach legge fino a lì, e una
+        // data da contare all'indietro è il conto che il modello sbaglia (04/10).
         StringBuilder text = new StringBuilder("\nSIX MONTHS, MONTH BY MONTH (counted by the server from their record,"
                 + " every discipline, each with the monthly averages of the figures its workouts recorded;"
                 + " oldest first, first and last month partial; races and tests are under DATES THEY MARKED;"
-                + " the period starts six months ago, not when they started - see FIRST WORKOUT ON RECORD):\n");
+                + " the period starts on " + from + ", six months ago, not when they started - see FIRST WORKOUT"
+                + " ON RECORD):\n");
         if (workouts.size() >= MOST_ROWS) {
             text.append("- More than ").append(MOST_ROWS).append(" workouts in the period: the oldest are not counted.\n");
         }
