@@ -14739,8 +14739,13 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-label { display: block; }
 .gym-hint { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
 
-/* Sette caselle su tutta la larghezza della carta: 44 punti ciascuna anche a 360. */
-.gym-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0 -16px; }
+/*
+  Sette caselle dentro la carta, allineate a tutto il resto. Uscivano di sedici punti per lato, per
+  tenerle larghe 44 anche a 360, e sul telefono si leggevano come un errore - Luca, 04/10: «sistema, i
+  giorni sbordano». Dentro: 44 punti a 390, 40 a 360, alte 64 - sette in fila larghe 44 a 360 dentro la
+  carta non ci stanno.
+*/
+.gym-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0; }
 .gym-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; min-height: 64px; min-width: 0; margin: 0; padding: 8px 0 7px; border-radius: 10px;
   border: 1px solid var(--line-soft); background: var(--field-soft); color: var(--ink);

@@ -28834,6 +28834,10 @@ calendario.
   il nome su due righe e la fila che scorre oltre le tre; «Altri sport» era tagliata, ora è «Tenuta»; il passo
   dello scopo si apre senza cursore, che apriva la tastiera prima delle scelte; «Scegli almeno un giorno» se ne va al
   primo giorno spuntato. Senza script tutti i passi si vedono di seguito e il comando è un invio vero.
+- **I giorni dentro la carta** (dopo il rilascio, Luca dal telefono: *«sistema, i giorni sbordano»*). Le sette
+  caselle uscivano di sedici punti per lato, per restare larghe 44 anche a 360: sul telefono si leggeva come un
+  errore. Ora sono allineate al resto - 47 punti a 412, 44 a 390, 40 a 360, alte 78 -, e
+  `TheBuilderShowsEveryCardFirstTest.theDaysStayInsideTheCard` chiede alla cascata che non escano.
 
 **Un caso che si è visto scrivendo**: il modello che scrive meno schede di quante chieste ne ha scartata una (un
 giorno senza esercizi), e quale non si sa. Date per posizione, la scheda del sabato finiva sul giovedì. Allora niente

@@ -242,6 +242,29 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(ticked.read().brief().days()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
     }
 
+    /**
+     * Le caselle dei giorni stanno dentro la carta, allineate al resto: uscivano di sedici punti per lato,
+     * e sul telefono si leggeva come un errore (Luca, 04/10: «sistema, i giorni sbordano»). Chiesto alla
+     * cascata, su tre larghezze e senza script: una regola scritta dopo che le rimette fuori va rossa.
+     */
+    @Test
+    @DisplayName("le caselle dei giorni non escono dalla carta")
+    void theDaysStayInsideTheCard() throws Exception {
+        Cascade css = Cascade.app();
+        List<Cascade.El> days = Cascade.chain("html", "body", "main.app-shell", "section.card.plan-create",
+                "form.plan-create-wizard.plan-create-wizard-ready", "fieldset.plan-create-step.gym-brief",
+                "div.gym-days");
+        for (Cascade.Context context : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT,
+                new Cascade.Context(412, true, false))) {
+            for (String side : List.of("margin-left", "margin-right")) {
+                Cascade.Winner winner = css.winner(days, side, context);
+                assertThat(winner == null ? null : winner.value()).as("%s a %d punti", side, context.width())
+                        .satisfiesAnyOf(value -> assertThat(value).isNull(),
+                                value -> assertThat(value).doesNotStartWith("-"));
+            }
+        }
+    }
+
     /** La pagina del builder com'era nel mock: sette giorni, le ore, l'altra seduta, l'avviso. */
     @Test
     @DisplayName("il passo dei giorni: sette caselle con la data, le ore o l'altra seduta, e l'avviso del giovedì")
