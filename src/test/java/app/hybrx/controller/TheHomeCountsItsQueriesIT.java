@@ -85,7 +85,13 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // la settimana tipo degli orari e quella di questa settimana, lette una volta per pagina
         // (athlete_lifestyle, athlete_lifestyle_weeks) - 50 diventa 52 sul banco, due letture e non una
         // per riga, confrontate istruzione per istruzione con il commit di prima.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(52);
+        // Il 04/10, una domenica, 53: la soglia era misurata a meta' settimana. La domenica e il lunedi'
+        // PlannedSessionService.weekWrapUp legge le sedute della settimana da pianificare - una lettura limitata, non
+        // una per riga - e gli altri giorni esce senza leggere. La prova legge l'orologio vero: la soglia vale per il
+        // giorno piu' caro della settimana, non per quello in cui la si misura. Lo stesso giorno la chat e' diventata
+        // una conversazione sola (V132, un indice unico per atleta), e il fixture ne inserisce una con i cinquanta
+        // messaggi che prima erano divisi in due.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(53);
     }
 
     /**
@@ -240,12 +246,12 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
             """,
             """
             INSERT INTO chat_conversations (id, user_id, title, created_at)
-            SELECT gen_random_uuid(), ?, 'Conversazione ' || c, now() - c * interval '15 days' FROM generate_series(1, 2) c
+            VALUES (gen_random_uuid(), ?, 'Conversazione', now() - interval '15 days')
             """,
             """
             INSERT INTO chat_messages (id, conversation_id, user_id, role, content, created_at)
             SELECT gen_random_uuid(), cc.id, cc.user_id, CASE WHEN m % 2 = 0 THEN 'USER' ELSE 'ASSISTANT' END,
                    'Testo del messaggio di prova.', cc.created_at + m * interval '1 minute'
-              FROM chat_conversations cc, generate_series(1, 25) m WHERE cc.user_id = ?
+              FROM chat_conversations cc, generate_series(1, 50) m WHERE cc.user_id = ?
             """);
 }

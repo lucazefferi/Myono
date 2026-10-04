@@ -123,6 +123,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (38) — Le abitudini portano i numeri che le reggono, e il coach le nomina e chiede se sono ancora così
 - 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
 - 2026-10-04 (1) — Una conversazione sola per atleta: via il «+», l'elenco e `?nuova=true`
+- 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28089,3 +28090,21 @@ riassunto. Provato in `OneConversationPerAthleteTest` e `TheAthleteHasOneConvers
 della mezza» lo chiede al coach, che cerca fra le note e i riassunti datati (`searchTrainingMemory`),
 invece di cercare la conversazione giusta nell'elenco. Il filo lungo si scorre con «mostra le
 precedenti», come prima.
+
+## 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
+
+Dopo il commit della conversazione unica (04/10, 00:50) la CI di main era rossa, e lo è rimasta con le foto unite sopra.
+Due cause, nessuna nelle foto, trovate eseguendo le IT su PostgreSQL in locale, con il banco del 2026-09-24 (14):
+
+- **`TheHomeCountsItsQueriesIT` inseriva due conversazioni per atleta**, e V132 ne ammette una sola (indice unico): la
+  prova si fermava sul fixture. Ora ne inserisce una, con i cinquanta messaggi che prima erano divisi in due.
+- **La soglia delle query della seconda apertura della home era 52, misurata a metà settimana.** La domenica e il
+  lunedì `PlannedSessionService.weekWrapUp` legge le sedute della settimana da pianificare, una lettura limitata, e il
+  conto sale a 53. La prova legge l'orologio vero, quindi era rossa due giorni su sette. La soglia è 53, il giorno più
+  caro della settimana, con il perché nel commento.
+
+E una prova unitaria, `TheHomeTakesAFingerTest`, cercava ancora la riga delle conversazioni precedenti
+(`.record-tile.conversation-row`), tolta dal foglio di stile con la chat: tolta anche dalla prova.
+
+*Non fatto*: un orologio fisso per le IT. Non c'è un `Clock` unico da sostituire, e introdurlo è un lavoro a parte.
+
