@@ -108,6 +108,27 @@ class CoachPromptTest {
     }
 
     /**
+     * The evening of the release (04/10): asked for the cadence, the coach gave «5:12 min/km»; asked for
+     * the maximum power and the average heart rate, «non ho accesso ai dati specifici», three times in
+     * the words of its own earlier refusals. The newest runs had no such figure, the older ones did.
+     */
+    @Test
+    @DisplayName("a missing figure on the newest sessions is not a figure the coach lacks, and a pace is not a cadence")
+    void aMissingFigureIsLookedForAndAPaceIsNotACadence() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("That is NOT a figure you lack")
+                .contains("LATEST WORKOUTS WITH MEASUREMENTS")
+                .contains("Never say you have no access to a figure of their workouts")
+                .contains("never give a pace as a cadence")
+                .contains("Your own earlier replies in this conversation may say you had no access to a figure");
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 4_800, 1_500, 312.5, null)),
+                NOW, java.util.List.of(), null))
+                .as("the pace says it is a pace")
+                .contains("pace 5:13 min/km");
+    }
+
+    /**
      * Asked about the cadence of the first runs, the coach answered that it had no access to it and
      * that the athlete might find it «in un'app o su un dispositivo» (04/10). The figure was in this
      * application, a tool away.

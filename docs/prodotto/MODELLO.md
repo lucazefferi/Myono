@@ -469,6 +469,15 @@ come «il primo che ho registrato»; a «com'era la cadenza allora?» lo strumen
 blocco vale circa seicento token. La regola della memoria dice «le ultime cinque sedute» (diceva «gli ultimi
 7 giorni», e il blocco ne porta cinque), e un'altra vieta di mandare l'atleta a cercare un dato in un'altra
 app: c'era scritto nella risposta del 04/10. `docs/DECISIONI.md` 2026-10-04 (3).
+**E gli ultimi allenamenti con una misura** (04/10, la sera del rilascio): chiesta la cadenza, la chat ha
+dato il passo («5:12 min/km»); chieste la potenza massima e la frequenza media, «non ho accesso», con le
+parole dei suoi rifiuti del mattino. Le ultime corse erano scritte con chilometri e minuti, e la corsa di
+luglio con cadenza, potenza e frequenza stava più indietro di ogni riga del prompt. Ora il blocco dei sei
+mesi elenca le ultime quattro attività che hanno una frequenza, una cadenza, una potenza o un dislivello,
+con tutte le cifre e la data; nella riga di una seduta il passo si chiama «pace»; e quattro regole: una
+seduta senza una cifra non è una cifra che manca al coach, la cadenza (passi al minuto) non è il passo, i
+suoi «non ho accesso» di prima nella conversazione erano sbagliati e non si ripetono, e mai mandare
+l'atleta altrove. `docs/DECISIONI.md` 2026-10-04 (4).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST

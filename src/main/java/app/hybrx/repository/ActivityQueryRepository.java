@@ -80,6 +80,25 @@ public class ActivityQueryRepository {
         return find(userId, filter, limit, OLDEST_FIRST);
     }
 
+    /**
+     * The athlete's newest activities that recorded something beyond distance and time: a heart rate,
+     * a cadence, a power or a climb. At most {@code limit}, newest first.
+     *
+     * <p>Luca, 04/10, three questions in a row to the chat: the cadence came back as a pace in minutes
+     * per kilometre, the maximum power and the average heart rate as «non ho accesso». The newest
+     * sessions were runs entered with distance and time only, and the run of 15 July with 162 steps,
+     * 346 W and 165 bpm was further back than anything the prompt listed one by one. These are the
+     * workouts that answer «qual è la mia cadenza», whatever came after them.
+     */
+    public List<ActivitySummary> findNewestMeasured(UUID userId, int limit) {
+        return jdbc.query("SELECT " + SUMMARY_COLUMNS + """
+                 FROM activities a
+                WHERE user_id = ?
+                  AND (avg_hr > 0 OR max_hr > 0 OR avg_cadence > 0 OR avg_power_w > 0 OR max_power_w > 0
+                       OR elevation_gain_m >= 1)
+                """ + NEWEST_FIRST, this::mapSummary, userId, limit);
+    }
+
     private List<ActivitySummary> find(UUID userId, ActivityFilter filter, int limit, String order) {
         StringBuilder sql = new StringBuilder(
                 "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");

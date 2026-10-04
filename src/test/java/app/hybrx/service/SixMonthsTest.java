@@ -93,7 +93,7 @@ class SixMonthsTest {
                         booked(may.plusDays(4), PlannedStatus.SKIPPED)),
                 List.of(checkUp(may, 4, 3, 2), checkUp(may.plusDays(1), 3, 3, 2)),
                 List.of(weighed(may, "74.6"), weighed(may.plusDays(3), "75.0")),
-                List.of(), Map.of(), List.of(20.0, 22.0), List.of(), List.of());
+                List.of(), Map.of(), List.of(20.0, 22.0), List.of(), List.of(), List.of());
 
         assertThat(block)
                 .startsWith("\nSIX MONTHS, MONTH BY MONTH")
@@ -118,7 +118,7 @@ class SixMonthsTest {
                 List.of(injury("Ginocchio sinistro", LocalDate.of(2026, 9, 12), null),
                         injury("Polpaccio destro", LocalDate.of(2026, 8, 3), LocalDate.of(2026, 9, 20)),
                         injury("Spalla", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 2, 1))),
-                Map.of(area, List.of(old, fresh)), List.of(), List.of(), List.of());
+                Map.of(area, List.of(old, fresh)), List.of(), List.of(), List.of(), List.of());
 
         assertThat(block)
                 .contains("INJURIES IN THE PERIOD: Ginocchio sinistro from 2026-09-12, still open;"
@@ -138,7 +138,7 @@ class SixMonthsTest {
         assertThat(earlyJune.atZone(ZoneOffset.UTC).toLocalDate()).isEqualTo(LocalDate.of(2026, 5, 31));
 
         String block = SixMonths.render(TODAY, ROME, List.of(row), List.of(), List.of(), List.of(), List.of(),
-                Map.of(), List.of(), List.of(), List.of());
+                Map.of(), List.of(), List.of(), List.of(), List.of());
 
         assertThat(block).contains("- 2026-06: running 1 sessions, 8 km").contains("- 2026-05: nothing recorded");
     }
@@ -165,7 +165,7 @@ class SixMonthsTest {
                 List.of(new MonthFigures(month, "RUNNING", 365.0, 152, 181, 81.4, 245, 120.0),
                         new MonthFigures(month, "CYCLING", 120.0, 138, null, 86.0, 190, 610.0),
                         new MonthFigures(month, "TRAIL", 471.0, null, null, 79.0, null, 0.4)),
-                List.of());
+                List.of(), List.of());
 
         assertThat(block)
                 .contains("running 2 sessions, 23 km, 2.1 h, pace 6:05 /km, HR 152 bpm avg (181 max),"
@@ -190,15 +190,41 @@ class SixMonthsTest {
         String block = SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(),
                 Map.of(), List.of(), List.of(),
                 List.of(new FirstOnRecord("RUNNING", firstRun),
-                        new FirstOnRecord("CYCLING", Instant.parse("2026-02-10T08:00:00Z"))));
+                        new FirstOnRecord("CYCLING", Instant.parse("2026-02-10T08:00:00Z"))), List.of());
 
         assertThat(block)
                 .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"
                         + " before it): running 2025-11-03; cycling 2026-02-10\n")
                 .contains("the period starts six months ago, not when they started");
         assertThat(SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of(),
-                List.of(), List.of(), List.of()))
+                List.of(), List.of(), List.of(), List.of()))
                 .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"
                         + " before it): none\n");
+    }
+
+    /**
+     * Luca, 04/10, la sera del rilascio: chiesta la cadenza, la chat ha dato il passo; chiesta la potenza
+     * massima e la frequenza media, «non ho accesso». Le ultime corse erano scritte con km e minuti, e la
+     * corsa del 15 luglio con 162 passi, 346 W (511 massimi) e 165 bpm non era in nessuna riga.
+     */
+    @Test
+    @DisplayName("gli ultimi allenamenti con una misura, uno per riga con tutte le cifre")
+    void theLatestMeasuredWorkouts() {
+        app.hybrx.dto.ActivitySummary july = new app.hybrx.dto.ActivitySummary(UUID.randomUUID(),
+                LocalDate.of(2026, 7, 15).atTime(18, 47).atZone(ROME).toInstant(), "RUNNING", null, 1_750, 5_010.0,
+                350.0, 165, 181, null, 81, 346, null, "FIT_UPLOAD", null, null, 511, null);
+
+        String block = SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of(),
+                List.of(), List.of(), List.of(), List.of(july));
+
+        assertThat(block)
+                .contains("LATEST WORKOUTS WITH MEASUREMENTS")
+                .contains("RUNNING, 5.0 km, 29 min, pace 5:50 min/km, avg HR 165 bpm (max 181), cadence 162 spm,"
+                        + " power 346 W avg (max 511)\n");
+        assertThat(SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of(),
+                List.of(), List.of(), List.of(), List.of()))
+                .contains("LATEST WORKOUTS WITH MEASUREMENTS (the newest that recorded heart rate, cadence, power or"
+                        + " climb, newest first; a session in RECENT TRAINING may be newer and have none of them):"
+                        + " none recorded\n");
     }
 }

@@ -125,6 +125,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (1) — Una conversazione sola per atleta: via il «+», l'elenco e `?nuova=true`
 - 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
 - 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
+- 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28161,3 +28162,44 @@ fallire togliendo la correzione.
 *Non fatto, di proposito*: le curve secondo per secondo al coach. Sono migliaia di punti per allenamento, restano
 tredici mesi, e una domanda sulla forma si risponde con i valori dell'allenamento e i lap. I lap restano tempo,
 distanza e passo: la tabella non salva frequenza né cadenza per lap.
+
+## 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
+
+Luca, 04/10, con tre schermate subito dopo il rilascio di 2026-10-04 (3): *«Sembra non sapere nulla su gli altri dati e
+anche la cadenza è normale che mi citi i minuti?»*. A *«Quale è la mia cadenza media negli ultimi periodi»* la chat ha
+risposto *«la tua cadenza media è stata di 5:12 min/km»*; a *«E la potenza massima?»* e due volte a *«La FC media?»*,
+*«Non ho accesso ai dati specifici…»*. La pagina della corsa del 15/07 dice 162 passi/min, 346 W di media, 511 W di
+massima, 165 bpm.
+
+**La causa, in tre pezzi.** Dai log: tolta la prima, ogni risposta è arrivata in 3-4 secondi, cioè senza strumenti, con
+27.000 caratteri di regole, 9.600 di dati dell'atleta e 20 messaggi di storia.
+- **Le ultime sedute non avevano quelle cifre**: corse scritte con chilometri e minuti. Il prompt le elencava una per
+  una, e la corsa di luglio, che le aveva, stava solo nella media di luglio dei sei mesi. La potenza massima non era da
+  nessuna parte: si leggeva solo con uno strumento, e il modello non l'ha chiamato.
+- **Nella riga di una seduta il passo non aveva nome** («4.8 km, 25 min, 5:12 min/km»): chiesta una cadenza su una corsa
+  che non l'ha, il modello ha preso il numero vicino.
+- **La storia insegnava a rifiutare**: i venti messaggi della conversazione unica contenevano i «non ho accesso» del
+  mattino, scritti prima del rilascio, e il modello li ha ripetuti con le stesse parole.
+
+**Adesso.**
+- Il blocco dei sei mesi elenca **le ultime quattro attività con una frequenza, una cadenza, una potenza o un
+  dislivello** (`ActivityQueryRepository.findNewestMeasured`), una riga ciascuna con tutte le cifre e la data, scritta
+  come le sedute recenti (`CoachPrompt.describeSession`): una query in più ogni sei ore per atleta, circa cento token.
+- Nella riga di una seduta il passo si chiama **«pace»**.
+- Quattro regole nel prompt della chat: una seduta senza una cifra **non è una cifra che manca** (si risponde dalle
+  ultime attività con una misura o dai mesi, dicendo da quale, e si legge il resto con lo strumento); **la cadenza è in
+  passi al minuto, il passo in minuti al chilometro**, e uno non si dà per l'altro; i suoi **«non ho accesso» di prima
+  nella conversazione erano sbagliati** e non si ripetono; mai mandare l'atleta a cercare in un'altra app.
+
+Provato in `SixMonthsTest`, `CoachPromptTest` e `TheCoachReadsTheFirstRunsIT` (PostgreSQL in Docker), viste fallire
+togliendo il blocco, la regola, il nome del passo e il filtro della query. Il modello vero non si può chiamare da qui
+(non c'è la chiave): la prova vera è rifare le tre domande dopo il rilascio.
+
+*Non fatto, di proposito*: cancellare o filtrare i vecchi rifiuti dalla storia della conversazione. Sono le parole
+che l'atleta ha letto, e la regola dice al modello come trattarle. E il modello: `APP_AI_CHAT_MODEL` è `gpt-4o-mini`
+di default; uno più capace userebbe meglio gli strumenti e un prompt di queste dimensioni, ma costa di più a ogni
+chiamata, ed è una decisione di Luca (`OPERAZIONI.md` §8 per il conto).
+
+E la specifica: il 2026-10-04 (3) aveva preso il numero `[v4.88]`, che c'era già (i piani, 03/10). Ora è `[v4.90]`, e
+questa è `[v4.91]`.
+

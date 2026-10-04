@@ -112,6 +112,28 @@ class TheCoachReadsTheFirstRunsIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
+    /**
+     * Gli ultimi allenamenti con una misura (04/10, la sera): le corse scritte con km e minuti e basta
+     * non contano, quella di luglio con cadenza, potenza e frequenza sì - e solo dell'atleta.
+     */
+    @Test
+    @DisplayName("gli ultimi allenamenti con una frequenza, una cadenza, una potenza o un dislivello")
+    void theNewestMeasured() {
+        UUID athlete = ItUsers.insert(jdbc, "misurati");
+        UUID someoneElse = ItUsers.insert(jdbc, "misurati-altri");
+        UUID july = workout(athlete, "RUNNING", "2026-07-15T16:47:00Z", 81, 165, 181, 346, 511, null);
+        UUID climbOnly = workout(athlete, "HIKING", "2026-08-20T08:00:00Z", null, null, null, null, null, 640.0);
+        workout(athlete, "RUNNING", "2026-09-22T17:00:00Z", null, null, null, null, null, null);
+        workout(athlete, "RUNNING", "2026-09-30T17:00:00Z", null, null, null, null, null, 0.4);
+        workout(someoneElse, "RUNNING", "2026-10-01T17:00:00Z", 85, 150, 170, 300, 400, null);
+
+        assertThat(activities.findNewestMeasured(athlete, 4)).extracting(ActivitySummary::id)
+                .containsExactly(climbOnly, july);
+        assertThat(activities.findNewestMeasured(athlete, 1)).extracting(ActivitySummary::id)
+                .containsExactly(climbOnly);
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, someoneElse);
+    }
+
     private UUID workout(UUID athlete, String sport, String at, Integer cadence, Integer avgHr, Integer maxHr,
             Integer power, Integer maxPower, Double climb) {
         return workout(athlete, sport, at, cadence, avgHr, maxHr, power, maxPower, climb, 8_000, 2_400);

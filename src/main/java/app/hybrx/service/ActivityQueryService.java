@@ -79,6 +79,12 @@ public class ActivityQueryService {
         return activityQueries.findOldest(userId, filter, Math.max(1, Math.min(limit, MOST_ROWS)));
     }
 
+    /** The newest activities that recorded a heart rate, a cadence, a power or a climb; see the repository. */
+    @Transactional(readOnly = true)
+    public List<ActivitySummary> newestMeasured(UUID userId, int limit) {
+        return activityQueries.findNewestMeasured(userId, Math.max(1, Math.min(limit, MOST_ROWS)));
+    }
+
     /** Each discipline's month in the figures the charts show, from {@code from}; see the repository. */
     @Transactional(readOnly = true)
     public List<ActivityQueryRepository.MonthFigures> monthlyFigures(UUID userId, Instant from,

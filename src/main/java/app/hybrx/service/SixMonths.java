@@ -16,6 +16,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.config.CacheConfig;
+import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.Cadence;
 import app.hybrx.dto.HistoryRow;
 import app.hybrx.dto.Pace;
@@ -49,10 +50,15 @@ import app.hybrx.repository.ActivityQueryRepository.MonthFigures;
  * c'è il primo allenamento registrato di ogni disciplina: i sei mesi cominciano sei mesi fa, non
  * quando l'atleta ha cominciato, e senza quella riga il mese più vecchio del blocco sembrava l'inizio.
  *
+ * <p><b>E gli ultimi allenamenti con una misura</b> (04/10, la sera stessa): quattro righe con tutte le
+ * cifre, perché le sedute più recenti possono non averne nessuna - una corsa scritta a mano - e allora
+ * la chat rispondeva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza.
+ *
  * <p><b>Costo.</b> Zero chiamate al modello. Le letture sono quelle già provate (la storia per data,
- * le sedute in agenda per intervallo, i check-up, le pesate, gli infortuni, i record) più due
- * raggruppate dal database, una riga per mese e disciplina e una per disciplina; il resto del conto è
- * in Java. Il blocco vale circa seicento token e si calcola una volta ogni sei ore per atleta
+ * le sedute in agenda per intervallo, i check-up, le pesate, gli infortuni, i record) più tre: due
+ * raggruppate dal database, una riga per mese e disciplina e una per disciplina, e le ultime quattro
+ * attività con una misura; il resto del conto è in Java. Il blocco vale circa settecento token e si
+ * calcola una volta ogni sei ore per atleta
  * ({@link CacheConfig#SIX_MONTHS}): un allenamento appena finito ci entra al prossimo giro, e il
  * titolo dice fin dove arriva.
  */
@@ -68,6 +74,12 @@ public class SixMonths {
 
     /** Quanti infortuni e quanti record si elencano al più: oltre, il resto è «e altri N». */
     static final int MOST_LISTED = 8;
+
+    /**
+     * Quanti degli ultimi allenamenti con una frequenza, una cadenza, una potenza o un dislivello si
+     * scrivono, uno per riga. Quattro: abbastanza per una direzione, e un centinaio di token.
+     */
+    static final int MEASURED_LISTED = 4;
 
     private final TrainingHistoryService training;
     private final PlannedSessionService planned;
@@ -106,14 +118,15 @@ public class SixMonths {
                 history.records(userId, zone),
                 dashboard.weeklyKmOverSixMonths(userId),
                 activities.monthlyFigures(userId, from.atStartOfDay(zone).toInstant(), zone),
-                activities.firstOnRecord(userId));
+                activities.firstOnRecord(userId),
+                activities.newestMeasured(userId, MEASURED_LISTED));
     }
 
     /** Il testo, separato dalle letture perché una prova possa renderlo senza un database. */
     static String render(LocalDate today, ZoneId zone, List<HistoryRow> workouts, List<PlannedSession> booked,
             List<DailyCheckIn> checkUps, List<WeightEntry> weighIns, List<AthleteInjury> injuries,
             Map<RecordArea, List<RecordRow>> records, List<Double> weeklyKm, List<MonthFigures> figures,
-            List<FirstOnRecord> firsts) {
+            List<FirstOnRecord> firsts, List<ActivitySummary> measured) {
         LocalDate from = today.minusDays(LongMemory.DAYS);
         StringBuilder text = new StringBuilder("\nSIX MONTHS, MONTH BY MONTH (counted by the server from their record,"
                 + " every discipline, each with the monthly averages of the figures its workouts recorded;"
@@ -129,6 +142,7 @@ public class SixMonths {
         }
         text.append(LongMemory.volumeLine(weeklyKm));
         appendFirsts(text, firsts, zone);
+        appendMeasured(text, measured, zone, today);
         appendInjuries(text, injuries, from);
         appendRecords(text, records, from);
         return text.toString();
@@ -273,6 +287,29 @@ public class SixMonths {
                     + first.startedAt().atZone(zone).toLocalDate());
         }
         text.append(lines.isEmpty() ? "none" : String.join("; ", lines)).append('\n');
+    }
+
+    /**
+     * Gli ultimi allenamenti che hanno registrato una frequenza, una cadenza, una potenza o un
+     * dislivello, uno per riga con tutte le cifre, come le sedute recenti della chat.
+     *
+     * <p>Luca, 04/10: chiesta la cadenza, la chat ha risposto con il passo; chiesta la potenza massima e
+     * la frequenza media, «non ho accesso». Le ultime corse erano scritte con chilometri e minuti e
+     * basta, e la corsa del 15 luglio con 162 passi, 346 W e 165 bpm stava più indietro di ogni riga
+     * del prompt: c'era solo la media del mese, e la potenza massima da nessuna parte.
+     */
+    private static void appendMeasured(StringBuilder text, List<ActivitySummary> measured, ZoneId zone,
+            LocalDate today) {
+        text.append("LATEST WORKOUTS WITH MEASUREMENTS (the newest that recorded heart rate, cadence, power or"
+                + " climb, newest first; a session in RECENT TRAINING may be newer and have none of them):");
+        if (measured == null || measured.isEmpty()) {
+            text.append(" none recorded\n");
+            return;
+        }
+        text.append('\n');
+        for (ActivitySummary workout : measured) {
+            text.append("- ").append(CoachPrompt.describeSession(workout, zone, today)).append('\n');
+        }
     }
 
     /** Gli infortuni aperti o chiusi nel periodo, con le date: una storia, non solo lo stato. */

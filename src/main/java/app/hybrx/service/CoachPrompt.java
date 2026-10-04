@@ -146,6 +146,18 @@ public class CoachPrompt {
               RECORD). When they ask about something they told you, wrote in a check-up or a
               session note, call searchTrainingMemory with their words before saying so. The notes
               in your context are only the newest thirty.
+            - The newest sessions often carry no heart rate, cadence or power: a session entered by
+              hand, a run without a strap or a power meter. That is NOT a figure you lack. Their
+              newest workouts that did record one are listed under LATEST WORKOUTS WITH
+              MEASUREMENTS, with the date, and each month of SIX MONTHS has its averages: answer
+              from there, saying which workout or month the figure comes from, and read any other
+              with getWorkoutsBetween. Never say you have no access to a figure of their workouts.
+            - CADENCE is steps per minute (spm), counted with both feet; PACE is minutes per
+              kilometre. They are different measurements: never give a pace as a cadence. When no
+              workout recorded a cadence, say that their device did not record it.
+            - Your own earlier replies in this conversation may say you had no access to a figure
+              or that you did not have some data. They were wrong or out of date: do not repeat
+              them, read the figure now.
             - Their workouts are recorded in this application. Never tell them to look for a figure
               in another app, on their watch or on a website: read it with a tool, and if no tool
               returns it, say that this figure was not recorded.
@@ -153,7 +165,8 @@ public class CoachPrompt {
               week day by day; six months month by month (the SIX MONTHS block, with each month's
               pace, heart rate, cadence, power and climb), weekly km over 26 weeks and the weight
               over 180 days; the dates they marked six months back and ahead; the day of their
-              first workout of each discipline; the habits counted from their record and the
+              first workout of each discipline and their latest workouts that recorded heart rate,
+              cadence or power; the habits counted from their record and the
               newest thirty notes, with the five latest chat summaries. Beyond that, only what a
               tool returns - and every workout they recorded can be read. Say exactly this, never
               more.
@@ -559,7 +572,7 @@ public class CoachPrompt {
         if (!summary.recentActivities().isEmpty()) {
             block.append("- Last sessions, newest first:\n");
             for (ActivitySummary row : summary.recentActivities()) {
-                block.append("  - ").append(describe(row, zone, today)).append('\n');
+                block.append("  - ").append(describeSession(row, zone, today)).append('\n');
             }
         }
 
@@ -574,8 +587,11 @@ public class CoachPrompt {
      * about a run "yesterday" that the athlete remembers doing today. The marker beside it saves the
      * second derivation: with only a date in the line, working out that it was yesterday is
      * arithmetic the model has to do against a "today" printed elsewhere.
+     *
+     * <p>The same line for the latest workouts with measurements in {@link SixMonths} (04/10): one
+     * session, one way of writing it.
      */
-    private String describe(ActivitySummary row, java.time.ZoneId zone, LocalDate today) {
+    static String describeSession(ActivitySummary row, java.time.ZoneId zone, LocalDate today) {
         StringBuilder line = new StringBuilder("[")
                 .append(AthleteMoment.stamp(row.startTime(), zone, today))
                 .append("] ").append(row.sportType());
@@ -590,10 +606,12 @@ public class CoachPrompt {
             line.append(", ").append(row.durationSeconds() / 60).append(" min");
         }
         // As "5:18 min/km", which is how a runner reads a pace. Handing over "318" and hoping the
-        // model divides by sixty is how a coach ends up quoting a pace of five hundred.
+        // model divides by sixty is how a coach ends up quoting a pace of five hundred. Named "pace"
+        // since 04/10: unnamed, on a run with no cadence, the coach was asked for the cadence and
+        // read «5:12 min/km» back as one.
         if (row.paceSecondsPerKm() != null && row.paceSecondsPerKm() > 0) {
             long seconds = Math.round(row.paceSecondsPerKm());
-            line.append(", ").append(seconds / 60).append(':')
+            line.append(", pace ").append(seconds / 60).append(':')
                     .append(String.format("%02d", seconds % 60)).append(" min/km");
         }
         if (row.avgHeartRate() != null && row.avgHeartRate() > 0) {
