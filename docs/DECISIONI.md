@@ -135,6 +135,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (15) — Sopra ogni risposta della chat il contesto che il modello ha avuto, per gli account di AI_CONTEXT_ACCOUNTS
 - 2026-10-04 (16) — «A soli 0,5 kg dall'obiettivo» a 80 kg contro 78: la distanza la scrive il server, e il modello passa a gpt-4.1-mini
 - 2026-10-04 (18) — I token e quanto costano, in euro, solo nel menu e solo per AI_CONTEXT_ACCOUNTS: via l'avviso e i numeri sotto le risposte
+- 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -27915,7 +27916,8 @@ infortuni guariti. Niente sugli altri sport, niente mese per mese, niente record
   Le gare e i test restano nel blocco delle date segnate, che ogni coach ha già: non si ripetono.
 - **Costo**: zero chiamate al modello e **nessuna query nuova** - le letture sono quelle già provate
   (storia per data con tetto a 600 righe, sedute in agenda per intervallo, check-up, pesate, infortuni,
-  record) e il conto è in Java; circa quattrocento token a prompt, contro i cento della riga di prima;
+  record) e il conto è in Java; circa quattrocento token a prompt, contro i cento della riga di prima
+  (*stima, mai contata: misurato il 04/10 è circa 1.650, vedi 2026-10-04 (19)*);
   calcolato **una volta ogni sei ore per atleta** (`CacheConfig.SIX_MONTHS`, tetto 5.000 voci), con
   l'atleta nella chiave come ogni cache qui. Le GROUP BY in SQL sarebbero state più eleganti, ma qui
   non si possono eseguire e una query non provata non entra: se le letture peseranno, si spostano al
@@ -28165,7 +28167,8 @@ allora?»** chiama `getWorkoutsBetween` senza inizio e con la corsa: le prime co
 rispondono a com'è cambiata mese per mese, non a quando è cominciata.
 
 **Costo.** Nessuna chiamata al modello in più. Il blocco dei sei mesi passa da circa quattrocento a circa seicento
-token (una quindicina per disciplina e mese), calcolati una volta ogni sei ore; ogni seduta del prompt una dozzina in
+token (una quindicina per disciplina e mese; *stima, mai contata: misurato lo stesso giorno è circa 1.650, vedi
+2026-10-04 (19)*), calcolati una volta ogni sei ore; ogni seduta del prompt una dozzina in
 più. Lo strumento si paga solo quando il modello lo chiama: quindici allenamenti sono circa mille token. L'impronta
 delle cache della home non si muove: legge id, inizio e durata delle sedute, non il riepilogo intero.
 
@@ -28763,3 +28766,27 @@ cache, l'elenco, il prezzo della riga senza modello, la mezzanotte di Roma, la r
 - **I prezzi letti da OpenAI**: OpenAI non li espone in un'interfaccia. Si cambiano a mano, tabella e data insieme.
 - **È una stima**: la fattura vera resta la dashboard di OpenAI. Gli embedding non scrivono i loro token e non ci sono
   (costano una frazione di centesimo al mese).
+
+## 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
+
+Lo stesso blocco (`SixMonths`, i sei mesi mese per mese che ogni coach riceve) aveva tre pesi scritti: circa
+quattrocento token nel commento di `ChatService` e in `MODELLO.md` (03/10, prima delle cifre dei grafici), circa
+seicento in `MODELLO.md` e nella voce 2026-10-04 (3), circa settecento nel javadoc di `SixMonths`. Nessuno dei tre era
+stato contato. Luca, alla domanda: *«correggi adesso»*.
+
+**Misurato**, il 04/10: un atleta che si allena quasi ogni giorno - corsa quattro volte a settimana con il lungo la
+domenica, palestra due, bici un sabato su due, check-up e pesata ogni giorno, due infortuni, tre record, le quattro
+ultime corse con le cifre dell'orologio - fa un blocco di **4.227 caratteri**. Contati con le regole con cui il
+tokenizzatore di gpt-4.1-mini (`o200k_base`) spezza il testo - parole, cifre a gruppi di tre, punteggiatura - sono
+**1.658 pezzi**, e ogni pezzo è almeno un token: **circa 1.650 token**, 2,5 caratteri l'uno, perché il blocco è
+quasi tutto cifre e date («2026-04» sono quattro pezzi). Il tokenizzatore vero non si scarica da qui: il conto è dei
+pezzi, che per un testo di parole inglesi comuni è il conto dei token o poco meno. Chi fa meno discipline o meno
+sedute ha un blocco più corto.
+
+**Adesso** la cifra misurata sta nel javadoc di `SixMonths`, nel commento di `ChatService` e in `MODELLO.md`; le due
+voci di prima qui hanno una nota che rimanda a questa. E `SixMonthsTest.aBusyHalfYearFitsItsSize` rende lo stesso
+atleta e tiene il blocco sotto i 5.000 caratteri: se cresce ancora, la prova lo dice, e chi la alza rifà il conto.
+
+**Cosa costa**: 1.650 token sono circa 0,07 centesimi di dollaro a domanda su gpt-4.1-mini, e il blocco sta nel
+prompt di ogni domanda e di ogni giro di strumenti. Non si accorcia adesso: nessuno l'ha chiesto, ed è il blocco che
+sostituisce le sedute una per una.

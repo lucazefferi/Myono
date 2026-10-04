@@ -634,8 +634,9 @@ public class ChatService {
         var training = prompt.recentTraining(summary, now,
                 athleteEvents.forThePrompt(userId), planned.thisWeek(userId))
                 // E sei mesi, mese per mese e per ogni disciplina (Luca, 03/10: «dettagliato il piu'
-                // possibile, senza esagerare con i costi»): circa quattrocento token, contati da Java
-                // una volta ogni sei ore, al posto delle sedute una per una che costerebbero migliaia.
+                // possibile, senza esagerare con i costi»): circa 1.650 token per chi si allena quasi ogni
+                // giorno in tre discipline (misurato il 04/10, SixMonthsTest), contati da Java una volta ogni
+                // sei ore, al posto delle sedute una per una che costerebbero decine di migliaia.
                 + sixMonths.render(userId);
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different

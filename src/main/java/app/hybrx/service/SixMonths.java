@@ -57,7 +57,10 @@ import app.hybrx.repository.ActivityQueryRepository.MonthFigures;
  * <p><b>Costo.</b> Zero chiamate al modello. Le letture sono quelle già provate (la storia per data,
  * le sedute in agenda per intervallo, i check-up, le pesate, gli infortuni, i record) più tre: due
  * raggruppate dal database, una riga per mese e disciplina e una per disciplina, e le ultime quattro
- * attività con una misura; il resto del conto è in Java. Il blocco vale circa settecento token e si
+ * attività con una misura; il resto del conto è in Java. Per chi si allena quasi ogni giorno in tre
+ * discipline il blocco è di circa 4.200 caratteri, cioè circa 1.650 token: è quasi tutto cifre, e il
+ * tokenizzatore le spezza a gruppi di tre (misurato il 04/10; i commenti dicevano 400, 600 e 700, e nessuno
+ * l'aveva contato - {@code SixMonthsTest} lo rende e lo tiene sotto un tetto). Si
  * calcola una volta ogni sei ore per atleta
  * ({@link CacheConfig#SIX_MONTHS}): un allenamento appena finito ci entra al prossimo giro, e il
  * titolo dice fin dove arriva.

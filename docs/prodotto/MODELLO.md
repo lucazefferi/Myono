@@ -473,7 +473,7 @@ ancora così, e se non lo è dice che può metterla da parte. `docs/DECISIONI.md
 **I sei mesi sono un blocco mese per mese** (03/10, `SixMonths`): per ogni mese le sedute per disciplina con
 chilometri e ore, il programma fatto su quello in agenda, le medie del check-up e il peso medio; sotto, la
 riga dei km a settimana, gli infortuni del periodo con le date e i record stabiliti. Contato da Java dalle
-letture esistenti, una volta ogni sei ore per atleta, circa quattrocento token; lo leggono la chat e chi
+letture esistenti, una volta ogni sei ore per atleta; lo leggono la chat e chi
 scrive un piano o una scheda. Nel blocco delle note entrano al più **cinque riassunti di chat**, marcati
 `[chat summary]` e senza l'invecchiamento di una nota; e una regola dice al coach **fin dove arriva la sua
 memoria**, così risponde a tutti allo stesso modo. `docs/DECISIONI.md` 2026-10-03 (39).
@@ -482,7 +482,9 @@ passo ai 100 m in acqua; frequenza media e massima; cadenza, in passi con tutti 
 potenza; dislivello sommato), contate dal database una riga per mese e disciplina, e sotto c'è **il primo
 allenamento registrato di ogni disciplina**: a «quando ho iniziato a correre?» risponde quella riga, detta
 come «il primo che ho registrato»; a «com'era la cadenza allora?» lo strumento, letto da quella data. Il
-blocco vale circa seicento token. La regola della memoria dice «le ultime cinque sedute» (diceva «gli ultimi
+blocco vale **circa 1.650 token** per chi si allena quasi ogni giorno in tre discipline (4.200 caratteri quasi
+tutti cifre, misurati il 04/10; prima qui c'era scritto quattrocento, poi seicento, e non l'aveva contato nessuno:
+`docs/DECISIONI.md` 2026-10-04 (19)), meno per chi fa meno. La regola della memoria dice «le ultime cinque sedute» (diceva «gli ultimi
 7 giorni», e il blocco ne porta cinque), e un'altra vieta di mandare l'atleta a cercare un dato in un'altra
 app: c'era scritto nella risposta del 04/10. `docs/DECISIONI.md` 2026-10-04 (3).
 **E gli ultimi allenamenti con una misura** (04/10, la sera del rilascio): chiesta la cadenza, la chat ha

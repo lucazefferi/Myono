@@ -108,6 +108,76 @@ class SixMonthsTest {
                 .filteredOn(line -> line.startsWith("- 2026-")).hasSize(7);
     }
 
+    /**
+     * <b>Quanto pesa il blocco, contato e non stimato</b> (04/10). I commenti e {@code MODELLO.md} dicevano
+     * quattrocento, seicento e settecento token, e nessuno dei tre era stato contato. Un atleta che si allena
+     * quasi ogni giorno - corsa quattro volte a settimana con il lungo la domenica, palestra due, bici un sabato
+     * su due, check-up e pesata ogni giorno, due infortuni, tre record, le ultime quattro corse con le cifre -
+     * fa 4.227 caratteri: 1.658 pezzi con le regole del tokenizzatore di gpt-4.1-mini, circa 1.650 token. Il
+     * tetto dice quando quella cifra non è più vera: chi lo sposta rifà il conto e la scrive dove sta
+     * (javadoc di {@link SixMonths}, {@code ChatService}, {@code MODELLO.md}).
+     */
+    @Test
+    @DisplayName("il blocco di un atleta assiduo resta fra 3.500 e 5.000 caratteri, circa 1.650 token")
+    void aBusyHalfYearFitsItsSize() {
+        LocalDate today = LocalDate.of(2026, 10, 4);
+        List<HistoryRow> workouts = new java.util.ArrayList<>();
+        List<PlannedSession> plan = new java.util.ArrayList<>();
+        List<DailyCheckIn> checkUps = new java.util.ArrayList<>();
+        List<WeightEntry> weighIns = new java.util.ArrayList<>();
+        for (LocalDate day = today.minusDays(180); day.isBefore(today); day = day.plusDays(1)) {
+            int weekday = day.getDayOfWeek().getValue();
+            if (weekday % 2 == 1) {
+                workouts.add(run(day, weekday == 7 ? 16.4 : 8.3, weekday == 7 ? 92 : 46));
+            } else if (weekday == 2 || weekday == 4) {
+                workouts.add(gym(day));
+            } else if (day.getDayOfMonth() % 2 == 0) {
+                workouts.add(new HistoryRow(HistoryRow.Kind.ACTIVITY, UUID.randomUUID(), at(day), "Giro", "CYCLING",
+                        52.0, 110, null, null, null, false, null));
+            }
+            if (weekday != 6) {
+                plan.add(booked(day, day.getDayOfMonth() % 7 == 0 ? PlannedStatus.SKIPPED : PlannedStatus.DONE));
+            }
+            checkUps.add(checkUp(day, 3 + day.getDayOfMonth() % 2, 2 + day.getDayOfMonth() % 3, 2));
+            weighIns.add(weighed(day, "78.4"));
+        }
+        List<MonthFigures> figures = new java.util.ArrayList<>();
+        for (java.time.YearMonth month = java.time.YearMonth.from(today.minusDays(180));
+                !month.isAfter(java.time.YearMonth.from(today)); month = month.plusMonths(1)) {
+            figures.add(new MonthFigures(month, "RUNNING", 331.0, 151, 183, 82.1, 268, 142.0));
+            figures.add(new MonthFigures(month, "CYCLING", 128.0, 136, 171, 84.0, 196, 640.0));
+        }
+        List<Double> weeklyKm = new java.util.ArrayList<>();
+        for (int week = 0; week < 26; week++) {
+            weeklyKm.add(38.0 + (week % 5) * 2.5);
+        }
+        List<app.hybrx.dto.ActivitySummary> measured = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            measured.add(new app.hybrx.dto.ActivitySummary(UUID.randomUUID(),
+                    today.minusDays(1 + i * 2L).atTime(18, 47).atZone(ROME).toInstant(), "RUNNING", null, 2_950,
+                    9_020.0, 327.0, 158, 179, null, 82, 271, null, "FIT_UPLOAD", null, null, 498, null));
+        }
+        RecordArea area = RecordArea.values()[0];
+
+        String block = SixMonths.render(today, ROME, workouts, plan, checkUps, weighIns,
+                List.of(injury("Ginocchio destro", LocalDate.of(2026, 9, 12), null),
+                        injury("Polpaccio sinistro", LocalDate.of(2026, 6, 3), LocalDate.of(2026, 6, 25))),
+                Map.of(area, List.of(
+                        new RecordRow("10k", "10 km", "44:12", LocalDate.of(2026, 9, 27), null, null, null, null),
+                        new RecordRow("5k", "5 km", "21:05", LocalDate.of(2026, 7, 11), null, null, null, null),
+                        new RecordRow("half", "Mezza maratona", "1:39:40", LocalDate.of(2026, 5, 17), null, null, null,
+                                null))),
+                weeklyKm, figures,
+                List.of(new FirstOnRecord("RUNNING", Instant.parse("2025-11-02T08:00:00Z")),
+                        new FirstOnRecord("CYCLING", Instant.parse("2026-02-10T08:00:00Z"))),
+                measured);
+
+        assertThat(block).contains("cycling 3 sessions").contains("LATEST WORKOUTS WITH MEASUREMENTS")
+                .contains("RECORDS SET IN THE PERIOD: " + area.id() + ", 10 km");
+        assertThat(block.length()).as("4.227 il 04/10: fuori da qui la cifra scritta nei commenti non è più vera")
+                .isBetween(3_500, 5_000);
+    }
+
     @Test
     @DisplayName("gli infortuni del periodo con le date, i record stabiliti nel periodo, e il tetto detto")
     void injuriesAndRecordsInThePeriod() {
