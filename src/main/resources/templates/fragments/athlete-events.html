@@ -169,6 +169,8 @@
                      foglio. Lo script e' quello di «Nuova seduta», che di passi ne ha due. */-->
                 <p class="eyebrow" data-event-sheet-eyebrow hidden
                    th:attr="data-step-label=#{event.steps.count('%N%', '%OF%')}"></p>
+                <!--/* I trattini dei passi (04/10, tutte le barre a trattini): li scrive lo script con l'occhiello. */-->
+                <ol class="dash-progress sheet-steps" data-event-sheet-progress aria-hidden="true" hidden></ol>
                 <h2 data-event-sheet-title th:text="#{programme.setup.heading}">Mark a race or an event</h2>
             </div>
             <!--/* Dove il foglio arriva aperto dall'indirizzo (lo storico), la X e' un collegamento alla

@@ -1418,9 +1418,9 @@
   Uno spazio prima della parola: e' su una riga sua (display: block) e lo spazio non si vede, ma un
   lettore di schermo senza leggeva «15serie».
 
-  La barra e' un <progress>, non un div con una larghezza: la CSP non ammette style=, e il valore e il
-  massimo sono due attributi. Il massimo e' almeno 1: con zero serie max="0" e' un <progress> non
-  valido, e il browser lo disegna indeterminato - una barra che scorre avanti e indietro. aria-hidden,
+  La barra e' a trattini, come tutte quelle dell'app (04/10, Luca: «le barre di avanzamento devono essere tutte a
+  trattini»): un trattino per esercizio, pieno quando tutte le sue serie sono spuntate, largo quello del primo
+  esercizio ancora da finire. La scrive il server, a ogni spunta (hx-swap-oob, come il contatore). aria-hidden,
   perche' "3 / 15 serie" e' gia' testo, e letti due volte i numeri sono rumore.
 */-->
 <th:block th:fragment="setsCounter(oob)">
@@ -1428,10 +1428,10 @@
       th:attr="hx-swap-oob=${oob} ? 'true' : null"><b th:text="${workout.completedSets()}">3</b><small
       th:text="' / ' + ${workout.totalSets()}"> / 15</small> <span class="session-sets-label"
       th:text="#{session.sets.label(${workout.totalSets()})}">serie</span></span>
-<progress id="session-sets-bar" class="session-meter" aria-hidden="true"
-          th:value="${workout.completedSets()}"
-          th:max="${workout.totalSets() > 0 ? workout.totalSets() : 1}"
-          th:attr="hx-swap-oob=${oob} ? 'true' : null"></progress>
+<span id="session-sets-bar" class="dash-progress session-meter" aria-hidden="true"
+      th:attr="hx-swap-oob=${oob} ? 'true' : null"
+      th:with="current=${workout.firstUnfinishedExercise()}"><span th:each="exercise : ${workout.exercises()}"
+      th:class="${exercise.allSetsDone()} ? 'is-done' : (${exercise == current} ? 'is-current' : null)"></span></span>
 </th:block>
 
 </body>

@@ -1622,43 +1622,6 @@ input[type="file"] {
 */
 .onboarding { max-width: 560px; margin: 0 auto; }
 
-/* «Passo 3 di 9», «9 domande», «Fatto»: in alto a destra, piccolo, come nel mock. */
-.onboarding .onboarding-count {
-  margin: 4px 0 0;
-  text-align: right;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-.onboarding .onboarding-progress {
-  display: flex;
-  gap: 5px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 18px;
-}
-.onboarding .onboarding-progress li {
-  flex: 1 1 0;
-  height: 5px;
-  border-radius: 5px;
-  background: var(--track);
-}
-.onboarding .onboarding-progress li.is-done { background: var(--accent-text); }
-/* Questa: piena e larga il doppio, cosi' si trova senza il colore. */
-.onboarding .onboarding-progress li.is-current {
-  flex-grow: 2;
-  background: var(--accent-text);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
-}
-/* Saltata: a trattini, l'accento del testo a meta'. Nel database non c'e' niente: la ricava il server. */
-.onboarding .onboarding-progress li.is-skipped {
-  background: repeating-linear-gradient(90deg,
-      color-mix(in srgb, var(--accent-text) 55%, transparent) 0 5px, transparent 5px 8px);
-}
-
 /* Il benvenuto (mock 40): la riga di quanto dura, il disegno, la testata. Il disegno sono tre cerchi con le
    icone che ci sono gia', solo per l'occhio. */
 .onboarding .onboarding-caption { margin: 0; font-size: 13px; color: var(--mut); }
@@ -1893,6 +1856,54 @@ input[type="file"] {
    Fin qui le regole dell'accesso, della registrazione e della configurazione disegnate dal taglio 10: tutte sotto
    .auth o .onboarding, e tutte qui (TheEntranceTakesAFingerTest). Quelle sotto, che hanno il nome della
    configurazione senza il contenitore, sono di prima e toccano solo le sue schermate. */
+
+/*
+  LE BARRE DI AVANZAMENTO, TUTTE A TRATTINI (04/10, Luca: «le barre di avanzamento devono essere tutte a
+  trattini»). Il componente e' quello nato per l'onboarding, e da oggi lo usano anche il check-up, la creazione
+  della scheda, i fogli a passi e la seduta in corso: un trattino per passo, fatti pieni, quello in corso pieno e
+  largo il doppio con il bagliore, gli altri vuoti. Il colore e' l'accento del testo: con volt nel chiaro l'accento
+  pieno e' un filo giallo su bianco (critica della pagina, E8). I figli sono <li> in un elenco o <span> in una
+  riga: il componente non chiede quale.
+*/
+.dash-progress {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 18px;
+}
+.dash-progress > * {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--track);
+}
+.dash-progress > .is-done { background: var(--accent-text); }
+/* Questa: piena e larga il doppio, cosi' si trova senza il colore. */
+.dash-progress > .is-current {
+  flex-grow: 2;
+  background: var(--accent-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* Saltata: a trattini, l'accento del testo a meta'. Nel database non c'e' niente: la ricava il server. */
+.dash-progress > .is-skipped {
+  background: repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--accent-text) 55%, transparent) 0 5px, transparent 5px 8px);
+}
+/* «Passo 3 di 9», «Passo 2 di 4 · Giorni»: sopra la barra, a destra, piccolo, come nel mock dell'onboarding.
+   Fuori dall'onboarding lo scrive lo script; vuoto non si disegna. */
+.dash-progress-count {
+  margin: 4px 0 0;
+  text-align: right;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.dash-progress-count:empty { display: none; }
+
 
 /* The doors on the sync question. Cards rather than a list of links: they are the only thing
    on that screen, and each one is a decision with a consequence written under it. */
@@ -3724,25 +3735,12 @@ label.session-keep {
   font-variant-numeric: tabular-nums;
 }
 .session-top .session-sets-label { display: block; margin-top: 4px; font-size: 12.5px; color: var(--mut); }
-/* La barra e' un <progress>: il valore e il massimo sono due attributi, e la CSP non ammette lo
-   style= che una larghezza vorrebbe. Il browser lo disegna a modo suo finche' non gli si toglie
-   l'aspetto; Chromium e Safari dipingono le due pseudo-parti -webkit-, Firefox la sua. */
+/* La barra della seduta e' quella a trattini di tutta l'app (.dash-progress, 04/10): un trattino per esercizio.
+   Qui solo il suo posto nella testata. */
 .session-top .session-meter {
   grid-area: bar;
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin-top: 12px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--track);
-  -webkit-appearance: none;
-  appearance: none;
-  overflow: hidden;
+  margin: 12px 0 0;
 }
-.session-top .session-meter::-webkit-progress-bar { background: var(--track); border-radius: 6px; }
-.session-top .session-meter::-webkit-progress-value { background: var(--accent-text); border-radius: 6px; }
-.session-top .session-meter::-moz-progress-bar { background: var(--accent-text); border-radius: 6px; }
 .session-top .session-counter-hint { grid-area: hint; margin-top: 8px; }
 
 /*
@@ -14203,158 +14201,26 @@ button.orb-x.session-share:hover {
 }
 
 
-/*
-  ---------- aggiungi esercizio ----------
-
-  Del modulo che questo comando apriva non resta niente: adesso crea la carta e basta. La
-  progressione a tre pallini qui sotto e' rimasta perche' la usa ancora il percorso "crea una nuova
-  scheda" (.plan-create-progress se la aggancia): le classi si chiamano plan-add-* per come sono
-  nate.
-*/
-
+/* Il titolo dei moduli «Aggiungi esercizio» (il foglio della scheda e il tracker). */
 .plan-add-title {
   margin: 0;
   font-size: 20px;
   line-height: 1.2;
 }
 
-.plan-add-progress {
-  --plan-add-progress: 33.333%;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 22px 0 0;
-  list-style: none;
-}
-
-.plan-add-progress::before,
-.plan-add-progress::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 0;
-  height: 4px;
-  border-radius: 999px;
-  pointer-events: none;
-}
-
-.plan-add-progress::before {
-  right: 0;
-  background: color-mix(in srgb, var(--line) 78%, transparent);
-}
-
-.plan-add-progress::after {
-  width: var(--plan-add-progress);
-  background: var(--accent);
-  box-shadow: var(--glow-accent);
-  transition: width .2s ease;
-}
-
-.plan-add-progress li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  color: var(--mut);
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-
-.plan-add-progress li:nth-child(2) { justify-content: center; }
-.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
-
-.plan-add-progress-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--field);
-  color: var(--mut2);
-  font-size: 13px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-
-.plan-add-progress li[aria-current="step"] {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.plan-add-progress li[aria-current="step"] .plan-add-progress-dot {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--glow-accent-strong);
-}
-
-.plan-add-progress li.is-done .plan-add-progress-dot {
-  border-color: var(--accent-line);
-  color: var(--accent-ink);
-}
-
-@media (max-width: 360px) {
-  .plan-add-progress { gap: 4px; }
-  .plan-add-progress li { gap: 5px; font-size: 11.5px; }
-  .plan-add-progress-dot {
-    width: 27px;
-    height: 27px;
-    flex-basis: 27px;
-    font-size: 12px;
-  }
-}
-
-
 /*
   ---------- prima creazione scheda: wizard ----------
 
   La seconda schermata e' l'accordion del mock approvato: intestazione sempre leggibile, contenuto
   espandibile, serie come due pillole affiancate e X identica a quella che chiude il menu laterale.
-  La progressione riusa volutamente .plan-add-progress, cioe' lo stesso componente di "Aggiungi
-  esercizio" dentro una scheda gia' esistente.
+  La barra dei passi e' quella a trattini di tutta l'app (.dash-progress, 04/10): due trattini per la
+  scheda scritta a mano, quattro per quella di Hybrx; i trattini che non sono della strada scelta li
+  nasconde lo script, che scrive anche «Passo 2 di 4 · Giorni» sopra.
 */
-
-/* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
-/* Tre tappe e non piu' due: davanti al nome c'e' la scelta fra scriverla da se' e farsela
-   proporre. La barra sotto arriva a un terzo, a due terzi e in fondo - i valori dicono "a che punto
-   sono", quindi sono tre e non due anche qui. */
-/* DUE TAPPE, non piu' tre: il nome e gli esercizi stanno nella stessa schermata. Le percentuali
-   sono una per tappa e sono quello che la barra colora, quindi il loro numero e quello dei passi
-   sono la stessa cosa - PlanCreateWizardTest li tiene in pari, che e' come si e' scoperto di
-   doverle cambiare tutte e tre. */
-.plan-create-progress.plan-add-progress {
-  --plan-add-progress: 50%;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0 0 28px;
+.plan-create-progress.dash-progress { margin: 6px 0 24px; }
+@media (scripting: none) {
+  .plan-create-progress { display: none; }
 }
-.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 50%; }
-.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 100%; }
-/* La prima a sinistra, l'ultima a destra: con colonne uguali una tappa allineata a sinistra dentro
-   la sua colonna non sta sotto al suo pallino. */
-.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
-/*
-  LA STRADA DI HYBRX HA QUATTRO TAPPE (04/10): la scelta, i giorni, lo scopo, la scheda. La barra resta
-  quella di sempre - ogni tappa con il suo numero e il suo nome, la riga che si riempie - perché deve
-  essere coerente con quella che c'è già (Luca, 04/10: «la progress bar deve essere coerente con la
-  progress bar presente già nell'app»; il mock nascondeva i nomi delle tappe non in corso). In quattro
-  colonne uguali i nomi non ci stavano - a 390 punti andavano su una seconda riga -, quindi le colonne
-  sono larghe quanto la tappa e lo spazio sta fra l'una e l'altra. La strada si legge dal radio scelto.
-*/
-.plan-create-wizard:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress.plan-add-progress {
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-}
-.plan-create-wizard[data-step="1"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 25%; }
-.plan-create-wizard[data-step="2"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 50%; }
-.plan-create-wizard[data-step="3"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 75%; }
-.plan-create-wizard[data-step="4"]:has([data-plan-create-how][value="hybrx"]:checked) .plan-create-progress { --plan-add-progress: 100%; }
 
 .plan-create-step {
   min-width: 0;

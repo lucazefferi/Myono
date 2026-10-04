@@ -154,7 +154,9 @@ class TheEntranceTakesAFingerTest {
         String section = raw.substring(raw.lastIndexOf("/*", start), raw.lastIndexOf("/*", end))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         List<String> inside = selectors(section);
-        assertThat(inside).as("le regole della sezione").hasSizeGreaterThan(90);
+        // Un pavimento, non un conto: erano piu' di 90, e il 04/10 la barra a trattini e' uscita dalla sezione perche' e'
+        // diventata di tutta l'app (.dash-progress), con le sue sei regole.
+        assertThat(inside).as("le regole della sezione").hasSizeGreaterThan(84);
         for (String selector : inside) {
             assertThat(selector).as("una regola dell'ingresso fuori dal suo contenitore").matches(SCOPED);
         }

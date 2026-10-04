@@ -53,8 +53,8 @@ class TheSetupShellReadsLikeTheMockTest {
         OnboardingPages pages = new OnboardingPages();
         pages.satisfied.put(OnboardingStep.BODY, true);
         String page = pages.page(OnboardingStep.SPORTS);
-        String bars = page.substring(page.indexOf("<ol class=\"onboarding-progress\""), page.indexOf("</ol>",
-                page.indexOf("<ol class=\"onboarding-progress\"")));
+        String bars = page.substring(page.indexOf("<ol class=\"dash-progress\""), page.indexOf("</ol>",
+                page.indexOf("<ol class=\"dash-progress\"")));
 
         assertThat(bars).contains("aria-label=\"Passo 3 di 9\"");
         assertThat(bar(bars, "Tu")).contains("is-done").contains("Tu, fatta");
@@ -72,7 +72,7 @@ class TheSetupShellReadsLikeTheMockTest {
         String page = pages.page(OnboardingStep.SHAPE);
         // E lo dice anche a chi non la vede: con la sola classe accesa lo screen reader leggeva «Tu, da fare» sotto
         // una barra piena (mutazione D11a2, 27/09).
-        assertThat(bar(page.substring(page.indexOf("onboarding-progress")), "Tu")).contains("is-done")
+        assertThat(bar(page.substring(page.indexOf("dash-progress")), "Tu")).contains("is-done")
                 .contains("Tu, fatta");
     }
 
@@ -96,7 +96,7 @@ class TheSetupShellReadsLikeTheMockTest {
     }
 
     private static String count(String page) {
-        Matcher m = Pattern.compile("<p class=\"onboarding-count\">([^<]*)</p>").matcher(page);
+        Matcher m = Pattern.compile("<p class=\"dash-progress-count\">([^<]*)</p>").matcher(page);
         assertThat(m.find()).as("il conto c'è").isTrue();
         return m.group(1).strip();
     }

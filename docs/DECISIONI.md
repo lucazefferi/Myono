@@ -449,6 +449,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
 - 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
 - 2026-10-04 (12) — Negli import recenti il giorno dell'allenamento, sopra a quello del caricamento
+- 2026-10-04 (21) — Tutte le barre di avanzamento a trattini, con il componente nato per l'onboarding
 
 ### Mobile e integrazioni
 
@@ -28828,6 +28829,8 @@ calendario.
   coerente; in quattro colonne uguali i nomi andavano a capo a 390 punti, quindi le colonne sono larghe quanto la
   tappa, e «Obiettivo» è diventato «Scopo». `PlanCreateWizardTest` rifiuta una regola che nasconde il nome di una
   tappa.
+  > **Corretto il 04/10, la sera**: Luca ha chiesto *«le barre di avanzamento devono essere tutte a trattini»*, e la
+  > barra della creazione scheda è a trattini, con «Passo 2 di 4 · Giorni» sopra (2026-10-04 (21)).
 - **Sul telefono**, guardato a 390 e 360 con un dito vero: niente taglio e niente comando sotto i 44 punti; i
   comandi del passo restano fermi sopra la barra in basso, «Indietro» stretto e il comando largo («Fammi la
   proposta» a metà larghezza andava a capo, e un bottone largo il 100% lo spingeva fuori schermo); le linguette con
@@ -28860,4 +28863,30 @@ chat e quelle del builder scrivono da `createDrafted`, e chi guardava solo i pub
   scritta, e la riorganizza il coach.
 - **Le schede proposte non si correggono nelle linguette**: un editor per scheda, su un telefono, sono tre pagine in
   una. Si correggono dopo, una per una, come ogni scheda.
+
+## 2026-10-04 (21) — Tutte le barre di avanzamento a trattini, con il componente nato per l'onboarding
+
+Luca, 04/10, rispondendo alla domanda lasciata aperta dal (20): *«le barre di avanzamento devono essere tutte a
+trattini»*. Prima ce n'erano quattro diverse: l'onboarding a trattini (alti 5, quello in corso largo il doppio), il
+check-up a trattini più sottili e senza quello in corso, la creazione scheda a pallini con il nome di ogni tappa (presi da
+«Aggiungi esercizio»), la seduta in corso con un `<progress>` continuo; e i fogli a passi («Nuova seduta», «Segna una
+gara») avevano solo «Passo 1 di 2».
+
+**Adesso** un componente solo, `.dash-progress`, quello dell'onboarding: un trattino per passo, fatti pieni, quello in
+corso pieno e largo il doppio con il bagliore, gli altri vuoti, nell'accento del testo.
+- **Creazione scheda**: due trattini sulla strada scritta a mano, quattro su quella di Hybrx; sopra, «Passo 2 di 4 ·
+  Giorni», scritto dallo script con il nome della tappa, che ogni trattino porta anche per chi non lo vede. Senza script
+  la barra non si disegna, perché i passi si vedono tutti di seguito.
+- **Check-up**: i cinque trattini dei segnali sono il componente comune.
+- **Seduta in corso**: un trattino per esercizio, pieno quando le sue serie sono tutte spuntate, largo quello del primo
+  esercizio da finire; lo riscrive il server a ogni spunta, come il contatore «3 / 9 serie» accanto.
+- **Fogli a passi**: i trattini sotto «Passo 1 di 2», scritti dallo script con l'occhiello.
+
+Guardato a 390 e 360 sulle pagine rese. `EveryProgressBarIsDashedTest` chiede il componente nelle sei barre e rifiuta un
+`<progress>` o i pallini di prima (vista rossa rimettendo la barra vecchia della seduta); `TheTrackerHeadTest` conta un
+trattino per esercizio e quelli pieni; `PlanCreateWizardTest` chiede trattini, «Passo N di M · nome» e i nomi per chi non
+vede; la guardia dei colori dell'ingresso (`TheEntranceFollowsThePaletteTest`) guarda anche `.dash-progress`.
+
+*Non fatto, di proposito*: l'onboarding resta com'è, è il riferimento; il «Passo 3 di 9» in alto a destra
+dell'onboarding e la scritta sopra le altre barre hanno la stessa regola di stile.
 

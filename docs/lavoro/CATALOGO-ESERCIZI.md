@@ -620,7 +620,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 
 | Lotto | Stato |
 |---|---|
-| 0. Le barre a trattini | da fare |
+| 0. Le barre a trattini | **fatto** (04/10, DECISIONI 2026-10-04 (21)) |
 | 1. Il catalogo | da fare |
 | 1b. Il collegamento, la chat, il menu | da fare |
 | 2. Le regole da PT in Java | da fare |

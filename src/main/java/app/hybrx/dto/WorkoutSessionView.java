@@ -65,4 +65,9 @@ public record WorkoutSessionView(UUID id, String planName,
     public long totalSets() {
         return exercises.stream().mapToLong(e -> e.sets().size()).sum();
     }
+
+    /** Il primo esercizio con una serie ancora da spuntare: il trattino largo della barra in cima. Null a seduta finita. */
+    public WorkoutExerciseLogView firstUnfinishedExercise() {
+        return exercises.stream().filter(exercise -> !exercise.allSetsDone()).findFirst().orElse(null);
+    }
 }

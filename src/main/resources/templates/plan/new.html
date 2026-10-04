@@ -40,36 +40,20 @@
                        data-plan-create-set-many=#{plan.createWizard.manySets('__COUNT__')}"
               th:action="@{/plans/new}" method="post">
 
-            <!--/* Same progress component used by "Aggiungi esercizio" in an existing schedule. Lo
-                 nasconde lo script con la foto scelta: la foto ha il suo modulo, e un passo 2 che
-                 non arriva. */-->
-            <ol class="plan-add-progress plan-create-progress" data-plan-create-progress
+            <!--/* La barra dei passi a trattini, quella di tutta l'app (04/10, Luca: «le barre di avanzamento devono
+                 essere tutte a trattini»). Sopra, «Passo 2 di 4 · Giorni»: lo scrive lo script da data-step-label,
+                 con il nome della tappa in corso. I due passi del builder sono solo della strada di Hybrx
+                 (data-plan-create-only): per la scheda scritta a mano lo script li nasconde, e i trattini sono due.
+                 Lo script la nasconde anche con la foto scelta, che ha il suo modulo e nessun passo 2; senza script
+                 non si disegna, perche' i passi si vedono tutti di seguito (app.css). */-->
+            <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
+               th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
+            <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
-                <li data-plan-create-progress-step="1" aria-current="step">
-                    <span class="plan-add-progress-dot">1</span>
-                    <span class="plan-add-progress-label"
-                          th:text="#{plan.createWizard.stepHow}">How</span>
-                </li>
-                <!--/* Il nome e gli esercizi stanno nella stessa schermata - "step due e tre li unirei
-                     insieme, inutile avere una schermata intera solo per il titolo": due passi per la
-                     scheda scritta a mano, quattro per quella di Hybrx, che ha i giorni e l'obiettivo. */-->
-                <!--/* I due passi del builder, solo sulla strada di Hybrx (04/10): lo script li nasconde per
-                     la scheda scritta a mano e rinumera i pallini, contando dal markup. */-->
-                <li data-plan-create-progress-step="days" data-plan-create-only="hybrx" th:if="${writeAvailable}">
-                    <span class="plan-add-progress-dot">2</span>
-                    <span class="plan-add-progress-label"
-                          th:text="#{plan.brief.stepDays}">Days</span>
-                </li>
-                <li data-plan-create-progress-step="brief" data-plan-create-only="hybrx" th:if="${writeAvailable}">
-                    <span class="plan-add-progress-dot">3</span>
-                    <span class="plan-add-progress-label"
-                          th:text="#{plan.brief.stepGoal}">Goal</span>
-                </li>
-                <li data-plan-create-progress-step="2">
-                    <span class="plan-add-progress-dot" th:text="${writeAvailable} ? '4' : '2'">2</span>
-                    <span class="plan-add-progress-label"
-                          th:text="#{plan.createWizard.stepPlan}">Schedule</span>
-                </li>
+                <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
+                <li data-plan-create-progress-step="days" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
+                <li data-plan-create-progress-step="brief" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
+                <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
             </ol>
 
             <fieldset class="plan-create-step" data-plan-create-step="1">

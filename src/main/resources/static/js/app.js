@@ -4863,6 +4863,21 @@ window.hybrxPagina = (function () {
     if (bottone) bottone.hidden = !si;
   }
 
+  /**
+   * I trattini dei passi, sotto l'occhiello (04/10: tutte le barre di avanzamento a trattini): uno per passo, quelli
+   * fatti pieni, quello in corso largo. Con un passo solo non c'e' niente da contare, e la barra non si vede.
+   */
+  function trattini(barra, n, totale) {
+    if (!barra) return;
+    barra.hidden = totale < 2;
+    while (barra.children.length < totale) barra.appendChild(document.createElement('li'));
+    while (barra.children.length > totale) barra.removeChild(barra.lastChild);
+    Array.prototype.forEach.call(barra.children, function (trattino, i) {
+      trattino.classList.toggle('is-done', i + 1 < n);
+      trattino.classList.toggle('is-current', i + 1 === n);
+    });
+  }
+
   function mostra(form, n) {
     var totale = quanti(form);
     n = Math.max(1, Math.min(n, totale));
@@ -4874,6 +4889,7 @@ window.hybrxPagina = (function () {
     var foglio = foglioDi(form);
     var occhiello = foglio && foglio.querySelector('[data-event-sheet-eyebrow]');
     var titolo = foglio && foglio.querySelector('[data-event-sheet-title]');
+    trattini(foglio && foglio.querySelector('[data-event-sheet-progress]'), n, totale);
     if (titolo && !titolo.dataset.sheetTitle) titolo.dataset.sheetTitle = titolo.textContent;
     if (occhiello && titolo) {
       if (totale > 1) {
@@ -5361,20 +5377,30 @@ window.hybrxPagina = (function () {
       panel.hidden = panel !== steps[step - 1];
     });
 
-    // I pallini della strada scelta, rinumerati: 1-2 per la scheda scritta a mano, 1-4 per Hybrx.
+    // I trattini della strada scelta: 2 per la scheda scritta a mano, 4 per Hybrx. Fatti pieni, quello in corso
+    // largo; sopra, «Passo 2 di 4 · Giorni», con il nome che il trattino porta per chi non lo vede.
     var way = chosenWay(form);
     var number = 0;
+    var current = '';
     form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
       var mine = onTheWay(item, way);
       item.hidden = !mine;
       if (!mine) return;
       number++;
-      var dot = item.querySelector('.plan-add-progress-dot');
-      if (dot) dot.textContent = String(number);
       item.classList.toggle('is-done', number < step);
-      if (number === step) item.setAttribute('aria-current', 'step');
-      else item.removeAttribute('aria-current');
+      item.classList.toggle('is-current', number === step);
+      if (number === step) {
+        item.setAttribute('aria-current', 'step');
+        current = item.textContent.trim();
+      } else {
+        item.removeAttribute('aria-current');
+      }
     });
+    var count = form.querySelector('[data-plan-create-count]');
+    if (count) {
+      count.textContent = way === 'photo' ? '' : (count.getAttribute('data-step-label') || '')
+          .replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current);
+    }
 
     if (focus) {
       var active = steps[step - 1];

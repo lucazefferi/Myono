@@ -908,6 +908,9 @@ informativo senza vendor lock-in.
   > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
   > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Hybrx era una scheda
   > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
+  > **[v4.105] (2026-10-04)** La barra dei passi è a trattini, come tutte le barre di avanzamento dell'app (onboarding,
+  > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Hybrx, con «Passo
+  > 2 di 4 · Giorni» sopra. `docs/DECISIONI.md` 2026-10-04 (21).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

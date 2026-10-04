@@ -113,40 +113,27 @@ class PlanCreateWizardTest {
                         + "oppure la prima volta che esegui la scheda.");
     }
 
+    /**
+     * <b>La barra dei passi è a trattini, come tutte quelle dell'app</b> (04/10, Luca: «le barre di avanzamento devono
+     * essere tutte a trattini»). Era a pallini con il nome di ogni tappa, presa da «Aggiungi esercizio»; il nome della
+     * tappa in corso adesso sta sopra, in «Passo 2 di 4 · Giorni», e ogni trattino lo porta per chi non lo vede.
+     */
     @Test
-    @DisplayName("la progress bar riusa quella di aggiungi esercizio")
-    void progressUsesTheExistingAddExerciseComponent() throws IOException {
-        String html = read(WIZARD);
-        String css = read(CSS);
+    @DisplayName("la barra dei passi è a trattini, con «Passo N di M · nome» sopra")
+    void progressIsTheDashedBar() throws IOException {
+        String html = withoutMarkupComments(read(WIZARD));
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(html)
-                .contains("class=\"plan-add-progress plan-create-progress\"")
-                .contains("class=\"plan-add-progress-dot\"");
-        // Un valore per tappa, e le tappe sono DUE: la barra dice "a che punto sono", quindi il
-        // numero di valori e quello dei passi sono la stessa cosa e non due cose da tenere in pari
-        // a mano. Era tre, e unendo il nome agli esercizi sono diventate due.
-        assertThat(css)
-                .contains(".plan-create-progress.plan-add-progress")
-                .contains("--plan-add-progress: 50%;")
-                .contains("--plan-add-progress: 100%;")
-                .as("la terza tappa non c'e' piu'")
-                .doesNotContain("--plan-add-progress: 66%;")
-                .doesNotContain(".plan-create-progress::before");
-
-        // La strada di Hybrx ne ha quattro (04/10), con la stessa barra: un quarto per tappa, e il nome
-        // di ogni tappa, come nelle altre - Luca: «la progress bar deve essere coerente con la progress bar
-        // presente già nell'app». Il mock nascondeva i nomi delle tappe non in corso.
-        String plain = css.replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(plain)
-                .contains("--plan-add-progress: 25%;")
-                .contains("--plan-add-progress: 75%;");
-        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]*plan-add-progress-label[^{}]*)\\{([^{}]*)\\}")
-                .matcher(plain);
-        while (rule.find()) {
-            assertThat(rule.group(2)).as("nessuna regola nasconde il nome di una tappa: " + rule.group(1).strip())
-                    .doesNotContainPattern("display:\\s*none");
-        }
-        assertThat(html).contains("th:text=\"#{plan.brief.stepDays}\"").contains("th:text=\"#{plan.brief.stepGoal}\"");
+                .contains("class=\"dash-progress plan-create-progress\"")
+                .contains("data-plan-create-count")
+                .contains("#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}")
+                .as("i nomi dei passi restano, per chi non vede i trattini")
+                .contains("class=\"sr-only\" th:text=\"#{plan.brief.stepDays}\"")
+                .doesNotContain("plan-add-progress");
+        assertThat(css).as("i pallini non ci sono piu'").doesNotContain("plan-add-progress");
+        assertThat(read(JS)).contains("item.classList.toggle('is-current', number === step)")
+                .contains(".replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current)");
     }
 
     @Test

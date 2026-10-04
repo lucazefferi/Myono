@@ -21,14 +21,15 @@
       niente numero (Luca, 27/09: «scrivi solo "qualche domanda" anziché il numero preciso»): diceva «8 domande», e
       spuntata la palestra gli obiettivi dicevano «Passo 4 di 9» (verifiche del taglio 10, D-8).
     */-->
-    <p class="onboarding-count"
+    <p class="dash-progress-count"
        th:with="count=${stepId == 'welcome'} ? #{onboarding.count.questions}
                      : (${stepId == 'done'} ? #{onboarding.count.done}
                      : #{onboarding.progress(${stepNumber}, ${stepCount})})"
        th:text="${count}">Step 3 of 9</p>
 
     <!--/*
-      Una barra per domanda, su tutte e undici le schermate, e quattro stati, tutti del server: fatta (una
+      Una barra per domanda, su tutte e undici le schermate, e quattro stati, tutti del server. È il componente
+      a trattini di tutta l'app (.dash-progress, 04/10: nato qui, adesso lo usano tutte le barre di avanzamento): fatta (una
       obbligatoria si accende sui suoi essenziali, D11), saltata (prima di questa e senza risposta: si ricava,
       niente nel database), questa, da fare. Pieno, tratteggiato, pieno piu' largo, vuoto: la forma dice lo
       stato anche a chi non distingue i colori, e i colori sono l'accento del testo (con volt nel chiaro
@@ -37,7 +38,7 @@
       Per chi non vede le barre, ognuna dice il suo nome e il suo stato («Misure, saltata»), e l'elenco il conto
       (non «Passo 0 di 9» sul benvenuto: E14).
     */-->
-    <ol class="onboarding-progress"
+    <ol class="dash-progress"
         th:attr="aria-label=${stepId == 'welcome'} ? #{onboarding.count.questions}
                  : (${stepId == 'done'} ? #{onboarding.progress.finished}
                  : #{onboarding.progress(${stepNumber}, ${stepCount})})">

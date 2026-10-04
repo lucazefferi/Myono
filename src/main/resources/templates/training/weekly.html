@@ -392,6 +392,8 @@
                          come nel mock: i passi non hanno un data-step-title. */-->
                     <p class="eyebrow" data-event-sheet-eyebrow hidden
                        th:attr="data-step-label=#{event.steps.count('%N%', '%OF%')}"></p>
+                    <!--/* I trattini dei passi (04/10, tutte le barre a trattini): li scrive lo script con l'occhiello. */-->
+                    <ol class="dash-progress sheet-steps" data-event-sheet-progress aria-hidden="true" hidden></ol>
                     <h2 data-event-sheet-title th:text="#{planned.new.heading}">New session</h2>
                 </div>
                 <a class="orb-x" data-sheet-close th:href="@{/programmazione}"

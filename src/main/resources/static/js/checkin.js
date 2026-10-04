@@ -38,7 +38,7 @@
       if (submit) submit.disabled = complete !== metrics.length;
       if (progress) progress.setAttribute('aria-valuenow', String(complete));
       if (progressCount) progressCount.textContent = complete + '/' + metrics.length;
-      progressBars.forEach(function (bar, index) { bar.classList.toggle('is-complete', index < complete); });
+      progressBars.forEach(function (bar, index) { bar.classList.toggle('is-done', index < complete); });
     }
     // Le porte su tutta la pagina e non solo dentro alla carta: sulla home sono due, la pastiglia
     // sotto l'anello (che porta il foglio) e la riga in «Oggi», fuori da lei. Una carta sola per

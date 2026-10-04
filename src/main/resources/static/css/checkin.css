@@ -250,6 +250,8 @@
    per tutti i fogli, nel carattere condensato e maiuscolo delle etichette. C'era in piu' fogli e
    non aveva una regola, quindi era un paragrafo qualunque sopra al titolo. */
 .checkin-dialog-head .eyebrow { margin: 0 0 4px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+/* I trattini dei fogli a passi, sotto «Passo 1 di 2»: corti, due o tre passi non chiedono la riga intera. */
+.checkin-dialog-head .sheet-steps.dash-progress { width: 112px; margin: 2px 0 8px; }
 
 .checkin-close {
   /* No negative margin: the invisible 44px tap target and focus outline stay inside the header. */
@@ -266,23 +268,15 @@
   border-bottom: 1px solid var(--line);
 }
 
-.checkin-progress-bars {
-  display: grid;
+/* I cinque trattini sono la barra a trattini di tutta l'app (.dash-progress, 04/10): qui solo il posto nella riga,
+   e il passaggio morbido quando un segnale si compila. */
+.checkin-progress-bars.dash-progress {
   flex: 1;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  margin: 0;
 }
 
-.checkin-progress-bars span {
-  height: 3px;
-  border-radius: 4px;
-  background: var(--line);
+.checkin-progress-bars > span {
   transition: background-color 140ms ease, box-shadow 140ms ease;
-}
-
-.checkin-progress-bars span.is-complete {
-  background: var(--accent);
-  box-shadow: 0 0 9px var(--accent-soft);
 }
 
 .checkin-progress-count {
@@ -560,7 +554,7 @@
     animation: none;
   }
   .checkin-close,
-  .checkin-progress-bars span,
+  .checkin-progress-bars > span,
   .checkin-choice-face,
   .checkin-area-chip span,
   .checkin-save-mark {

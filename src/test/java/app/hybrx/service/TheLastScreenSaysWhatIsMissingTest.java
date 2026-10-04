@@ -121,7 +121,7 @@ class TheLastScreenSaysWhatIsMissingTest {
         assertThat(done).doesNotContain("Senza peso e altezza").contains("stile di vita");
 
         String sports = pages.page(OnboardingStep.SPORTS);
-        String bars = sports.substring(sports.indexOf("class=\"onboarding-progress\""));
+        String bars = sports.substring(sports.indexOf("class=\"dash-progress\""));
         assertThat(bars.substring(0, bars.indexOf("</ol>"))).containsPattern("<li class=\"is-done\"");
     }
 

@@ -80,10 +80,17 @@ class TheTrackerHeadTest {
         assertThat(top).contains("id=\"session-sets-done\"").contains("id=\"session-sets-bar\"");
         String numbers = TemplatePages.element(top, "id=\"session-sets-done\"");
         assertThat(numbers).contains("<b>3</b>").contains(" / 9").contains("serie");
+        // A trattini, come tutte le barre dell'app (04/10): uno per esercizio, pieno quando le sue serie sono
+        // tutte spuntate, largo quello del primo esercizio da finire.
         String bar = TemplatePages.element(top, "id=\"session-sets-bar\"");
-        assertThat(bar).startsWith("<progress").contains("value=\"3\"").contains("max=\"9\"")
+        assertThat(bar).startsWith("<span").contains("dash-progress")
                 .as("i numeri sono gia' testo: la barra non li fa leggere due volte")
                 .contains("aria-hidden=\"true\"");
+        assertThat(count(bar, "<span")).as("la barra e un trattino per esercizio")
+                .isEqualTo(1 + workout.exercises().size());
+        assertThat(count(bar, "class=\"is-done\""))
+                .isEqualTo((int) workout.exercises().stream().filter(e -> e.allSetsDone()).count());
+        assertThat(count(bar, "class=\"is-current\"")).isEqualTo(1);
         assertThat(page).as("la testata non viaggia fuori banda").doesNotContain("hx-swap-oob");
         assertThat(top).doesNotContain("style=");
     }
@@ -121,13 +128,13 @@ class TheTrackerHeadTest {
     }
 
     @Test
-    @DisplayName("nessuna serie: la barra ha un massimo, e non scorre avanti e indietro")
-    void noSetsIsNotAnIndeterminateBar() {
+    @DisplayName("nessuna serie: nessun trattino pieno, perche' un esercizio senza serie non e' fatto")
+    void noSetsIsNotADoneBar() {
         WorkoutSessionView workout = TrackerPages.senzaSerie();
         String bar = TemplatePages.element(head(pages.with(workout).open(workout.id()).page()),
                 "id=\"session-sets-bar\"");
 
-        assertThat(bar).contains("value=\"0\"").contains("max=\"1\"").doesNotContain("max=\"0\"");
+        assertThat(bar).contains("dash-progress").doesNotContain("is-done");
     }
 
     @Test
@@ -144,8 +151,8 @@ class TheTrackerHeadTest {
         String numbers = TemplatePages.element(html, "id=\"session-sets-done\"");
         String bar = TemplatePages.element(html, "id=\"session-sets-bar\"");
         assertThat(numbers).contains("hx-swap-oob=\"true\"").contains("session-sets").contains("<b>3</b>");
-        assertThat(bar).startsWith("<progress").contains("hx-swap-oob=\"true\"").contains("session-meter")
-                .contains("value=\"3\"");
+        assertThat(bar).startsWith("<span").contains("hx-swap-oob=\"true\"").contains("session-meter")
+                .contains("dash-progress");
         assertThat(count(html, "id=\"session-sets-done\"")).isEqualTo(1);
         assertThat(count(html, "id=\"session-sets-bar\"")).isEqualTo(1);
     }
@@ -258,7 +265,7 @@ class TheTrackerHeadTest {
                 ".session-counter-done .session-counter-time { color: red; }",
                 "a.status, .session-sets b { margin: 0; }",
                 ".session-top .session-counter-time { font-size: 46px; }",
-                ".session-top .session-meter::-webkit-progress-value { background: none; }",
+                ".session-top .session-meter > span { background: none; }",
                 ".status { color: blue; }");
         assertThat(strays(sheet)).containsExactly(".session-counter-time",
                 ".session-counter-done .session-counter-time", "a.status", ".session-sets b");

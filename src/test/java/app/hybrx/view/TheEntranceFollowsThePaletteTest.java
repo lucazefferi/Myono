@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 /**
  * L'ingresso si colora con i gettoni, e con quelli che reggono le sette tavolozze nei due temi (taglio 10, 27/09).
  *
- * <p>Ogni regola che nomina {@code .onboarding…} o {@code .auth…}: nessun colore scritto a mano, nessun secondo
+ * <p>Ogni regola che nomina {@code .onboarding…}, {@code .auth…} o la barra a trattini nata qui e diventata di tutta
+ * l'app ({@code .dash-progress}, 04/10): nessun colore scritto a mano, nessun secondo
  * accento nudo, e l'accento pieno mai come inchiostro - testo, segno, bordo, contorno, riempimento di una barra. Con
  * volt nel chiaro l'accento pieno è un giallo chiaro su bianco: le barre fatte della configurazione erano proprio
  * questo, e l'icona delle vie di sincronizzazione era {@code --accent-2} nudo (critica della pagina, E8). L'accento
@@ -28,7 +29,7 @@ class TheEntranceFollowsThePaletteTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
-    private static final Pattern ENTRANCE = Pattern.compile("\\.(onboarding|auth)(?![\\w])[-\\w]*");
+    private static final Pattern ENTRANCE = Pattern.compile("\\.(onboarding|auth|dash-progress)(?![\\w])[-\\w]*");
     private static final Pattern BARE_ACCENT = Pattern.compile("(?<![-\\w])var\\(\\s*--accent\\s*[,)]");
     private static final Pattern BARE_SECOND = Pattern.compile("var\\(\\s*--accent-[23]\\s*[,)]");
     private static final Pattern BY_HAND = Pattern.compile("#[0-9a-fA-F]{3,8}\\b|\\b(rgba?|hsla?)\\(");

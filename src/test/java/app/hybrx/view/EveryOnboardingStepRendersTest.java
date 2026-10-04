@@ -77,7 +77,7 @@ class EveryOnboardingStepRendersTest {
             assertThat(main)
                     .as(step.id() + ": il guscio della procedura non c'è")
                     .contains("class=\"onboarding\"")
-                    .contains("class=\"onboarding-progress\"");
+                    .contains("class=\"dash-progress\"");
             // La barra in basso non si disegna durante la configurazione: è una strada sola, e
             // cinque destinazioni in mezzo allo schermo sono un invito ad abbandonarla.
             assertThat(main)
