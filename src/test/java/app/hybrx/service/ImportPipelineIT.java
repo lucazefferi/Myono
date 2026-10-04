@@ -192,6 +192,18 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
         assertThat(jobs).hasSize(3);
         assertThat(jobs).filteredOn(job -> job.status().equals("COMPLETED")).hasSize(2);
         assertThat(jobs).filteredOn(job -> job.status().equals("FAILED")).hasSize(1);
+
+        // Each finished import carries the start of its own workout, read from the database (04/10:
+        // the day of the run under the file name, beside the day of the upload); the failed one has none.
+        for (ImportJobView job : jobs) {
+            if (job.activityId() == null) {
+                assertThat(job.workoutAt()).as(job.filename()).isNull();
+            } else {
+                assertThat(job.workoutAt()).as(job.filename()).isEqualTo(jdbc.queryForObject(
+                        "SELECT start_time FROM activities WHERE id = ? AND user_id = ?",
+                        java.sql.Timestamp.class, job.activityId(), athleteId).toInstant());
+            }
+        }
     }
 
     @Test

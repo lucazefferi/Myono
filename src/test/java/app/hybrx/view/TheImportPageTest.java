@@ -49,6 +49,7 @@ class TheImportPageTest {
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final UUID ACTIVITY = UUID.randomUUID();
     private static final Instant WHEN = Instant.parse("2026-09-25T14:02:00Z");
+    private static final Instant WORKOUT = Instant.parse("2026-09-22T16:30:00Z");
 
     private final ImportJobService jobs = mock(ImportJobService.class);
     private final MockMvc mvc;
@@ -61,10 +62,10 @@ class TheImportPageTest {
     }
 
     private static final List<ImportJobView> RECENT = List.of(
-            new ImportJobView("corsa_1009.fit", "RUNNING", null, null, WHEN, true),
-            new ImportJobView("lungo_1209.fit", "PENDING", null, null, WHEN, true),
-            new ImportJobView("rip_2209.fit", "COMPLETED", null, ACTIVITY, WHEN, false),
-            new ImportJobView("export<b>.fit", "FAILED", "import.error.damaged", null, WHEN, false));
+            new ImportJobView("corsa_1009.fit", "RUNNING", null, null, WHEN, null, true),
+            new ImportJobView("lungo_1209.fit", "PENDING", null, null, WHEN, null, true),
+            new ImportJobView("rip_2209.fit", "COMPLETED", null, ACTIVITY, WHEN, WORKOUT, false),
+            new ImportJobView("export<b>.fit", "FAILED", "import.error.damaged", null, WHEN, null, false));
 
     /** {@code /import} dopo un redirect con questo flash, reso. */
     private String page(List<ImportJobView> recent, Map<String, Object> flash) throws Exception {
@@ -195,7 +196,7 @@ class TheImportPageTest {
 
             assertThat(rows.get(0)).contains("record-ico").contains("corsa_1009.fit")
                     .contains("job-state job-state-running").contains("In elaborazione")
-                    .contains("25/09/2026 16:02");
+                    .contains("Caricato 25/09/2026 16:02");
             assertThat(rows.get(1)).contains("job-state job-state-pending").contains("In coda");
 
             String done = rows.get(2);
@@ -214,6 +215,37 @@ class TheImportPageTest {
     }
 
     /**
+     * <b>Sotto al nome, la data dell'allenamento oltre a quella del caricamento</b> (Luca, 04/10: <i>«sotto la
+     * card del file fit devi mettere oltre la data caricamento anche data allenamento»</i>). Caricando un
+     * anno di storia a lotti il giorno del caricamento e' lo stesso per tutti, e quello che distingue un file
+     * dall'altro e' il giorno in cui si e' corso. Le due date hanno ciascuna la sua parola, perche' due date
+     * nude una sotto l'altra non dicono quale e' quale - corta, «Allenamento» e «Caricato» senza «del» e
+     * «il», perche' con l'articolo a 360 l'ora andava a capo da sola. L'allenamento sopra, il caricamento
+     * sotto con lo stato in coda, cosi' lo stato resta sull'ultima riga anche quando l'import finisce e
+     * la riga dell'allenamento compare. Un import senza attivita' (in coda, in corso, non riuscito) non ha un
+     * allenamento da datare, e non scrive la riga. Le ore nel fuso dell'atleta, come ogni ora della pagina.
+     */
+    @Test
+    @DisplayName("un import con l'attivita' dice il giorno dell'allenamento sopra quello del caricamento")
+    void theWorkoutDateSitsAboveTheUploadDate() throws Exception {
+        for (String html : new String[] {page(RECENT, Map.of()), polled(RECENT)}) {
+            List<String> rows = rows(html);
+
+            String done = rows.get(2);
+            assertThat(done).contains("Allenamento 22/09/2026 18:30").contains("Caricato 25/09/2026 16:02");
+            assertThat(done.indexOf("Allenamento ")).as("l'allenamento sopra, il caricamento sotto")
+                    .isLessThan(done.indexOf("Caricato "));
+            assertThat(done.indexOf("Vedi attività")).as("lo stato in coda alla riga del caricamento")
+                    .isGreaterThan(done.indexOf("Caricato "));
+
+            for (int other : new int[] {0, 1, 3}) {
+                assertThat(rows.get(other)).as("senza attivita' non c'e' un allenamento da datare")
+                        .doesNotContain("Allenamento").contains("Caricato 25/09/2026 16:02");
+            }
+        }
+    }
+
+    /**
      * <b>Una riga {@code DUPLICATE} di prima si legge nel suo colore</b> (verifica delle regole, M3). Oggi
      * nessuno scrive quello stato - un doppione non fa nascere un job - ma righe vecchie possono esserci
      * finché il conteggio di S-162 J12 non è fatto, e la riga prendeva {@code job-state-duplicate}, una
@@ -222,7 +254,7 @@ class TheImportPageTest {
     @Test
     @DisplayName("una riga DUPLICATE di prima dice «Duplicato», quieta")
     void anOldDuplicateRowIsQuiet() throws Exception {
-        String row = rows(page(List.of(new ImportJobView("vecchio.fit", "DUPLICATE", null, null, WHEN, false)),
+        String row = rows(page(List.of(new ImportJobView("vecchio.fit", "DUPLICATE", null, null, WHEN, null, false)),
                 Map.of())).get(0);
         assertThat(row).contains("job-state job-state-duplicate").contains("Duplicato");
         List<Cascade.El> state = Cascade.chain("html", "body", "main.app-shell", "div.card", "div#jobs",

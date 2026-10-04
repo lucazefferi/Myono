@@ -94,7 +94,8 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
      *
      * <p>For the agenda, which shows what was actually recorded beside what was planned: a week of
      * closed sessions each carry the id of the workout that closed them, and looking those up one at
-     * a time is a query per row on a page whose whole job is to be scanned.
+     * a time is a query per row on a page whose whole job is to be scanned. And for the recent imports,
+     * which print the day of each imported workout beside the day of its upload.
      *
      * <p>The tenant is in the signature, as everywhere in this package (spec §7.6). {@code
      * findAllById} would answer the same question and would happily return another athlete's

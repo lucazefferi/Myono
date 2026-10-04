@@ -1601,7 +1601,9 @@ i difetti della (8), un'altra cosa.
   telefono non ci sta: la riga dice «Record», e il giorno lo dice la pagina); la pagina dell'attività lo dice
   sotto il titolo, con la frase intera. DECISIONI 2026-09-26 (9), «Dopo le verifiche».
 - **«Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti, caricare appena scelti**
-  (Nuovi o letture nuove; la carta dei numeri è S5-D2). *Se non si fa:* le pagine dicono quello che dicono oggi.
+  (Nuovi o letture nuove; la carta dei numeri è S5-D2). Il titolo e i km non sono più una lettura nuova: dal 04/10
+  l'elenco degli import legge le sue attività, in una query, per il giorno dell'allenamento (DECISIONI 2026-10-04
+  (12)). *Se non si fa:* le pagine dicono quello che dicono oggi.
 - **Il «+» della home è alto 37**, dentro alla carta della settimana (sullo storico 44). *Se non si fa:* sulla home
   resta un bersaglio più piccolo di un dito.
 - **`.alert-error` ha i colori scritti a mano** (`rgba(255, 92, 92, …)`): a gettoni cambierebbe il colore di ogni

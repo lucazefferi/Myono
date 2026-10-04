@@ -440,6 +440,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
 - 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
 - 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
+- 2026-10-04 (12) — Negli import recenti il giorno dell'allenamento, sopra a quello del caricamento
 
 ### Mobile e integrazioni
 
@@ -28503,3 +28504,32 @@ Davide dopo il rilascio, e rispondere «sì».
 *Non fatto, di proposito*: **mettere nel prompt le cifre dei primi allenamenti**, che risponderebbe a «quando ho
 iniziato» senza domanda e senza strumento. Luca ha chiesto il contrario: chiedere e poi cercare, e pagare lo strumento
 solo quando l'atleta lo vuole.
+
+## 2026-10-04 (12) — Negli import recenti il giorno dell'allenamento, sopra a quello del caricamento
+
+Luca, 04/10: *«Sotto la card del file fit devi mettere oltre la data caricamento anche data allenamento»*. La riga di un
+import diceva solo quando il file era stato caricato, e caricando un anno di storia a lotti venti righe hanno lo stesso
+giorno: quello che le distingue è il giorno della corsa, e per saperlo bisognava aprire l'attività.
+
+**Adesso.**
+- **Due righe piccole sotto il nome**: «Allenamento 03/10/2026 07:30» (l'inizio dell'attività, nel fuso dell'atleta) e
+  «Caricato 04/10/2026 16:02» con lo stato in coda. Ognuna con la sua parola, perché due date nude una sotto l'altra
+  non dicono quale è quale; **senza «del» e «il»**, perché con l'articolo, a 360 punti, l'ora dell'allenamento andava a
+  capo da sola (visto nel controllo a 322 e 292). L'allenamento sta sopra: così lo stato resta sempre sull'ultima riga,
+  anche quando l'import finisce e il polling porta la riga nuova. Dove «Caricato» e lo stato non stanno insieme, lo
+  stato va sotto, a destra, come vuole la regola della riga piccola.
+- **Solo con l'attività.** In coda, in corso, non riuscito, o con l'allenamento cancellato, non c'è niente da datare e la
+  riga non c'è: il file è già stato buttato (`FitImportService.forgetTheFile`), e la data si legge dall'attività.
+- **Una query sola per tutto l'elenco** (`ActivityRepository.findByUserIdAndIdIn`, con l'atleta dentro), nessuna se
+  nessun import ha un'attività: l'elenco ha fino a trenta righe e si richiede ogni tre secondi mentre un import è in
+  corso, e una lettura per riga sarebbero trenta query a ogni giro.
+
+Provato in `TheImportPageTest` (le due date, l'ordine, nessuna data senza attività, sulla pagina e sul frammento del
+polling), in `TheImportListReadsItsWorkoutsOnceTest` (una chiamata con tutti gli id, nessuna senza) e in
+`ImportPipelineIT` (la data è lo `start_time` dell'attività scritta dal file vero), eseguita qui su PostgreSQL con il
+banco di 2026-09-24 (14). Viste fallire: la pagina senza la riga nuova, il servizio con una lettura per riga, l'IT con la
+data tolta.
+
+*Non fatto, di proposito*: **il titolo e i km dell'attività nella riga**, che sono una voce di `docs/lavoro/DA-FARE.md`
+(«Quella sera», la pastiglia della sorgente, il titolo e i km negli import recenti). La lettura dell'attività ora c'è, e
+aggiungerli costerebbe solo il template; ma è un'altra riga su una tessera già di tre, e non l'ha chiesto nessuno.

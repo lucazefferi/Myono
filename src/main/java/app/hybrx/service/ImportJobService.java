@@ -3,9 +3,15 @@ package app.hybrx.service;
 
 
 import app.hybrx.dto.ImportJobView;
+import app.hybrx.model.ImportJob;
+import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ImportJobRepository;
 
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -26,17 +32,31 @@ public class ImportJobService {
     private static final int RECENT_LIMIT = 30;
 
     private final ImportJobRepository jobs;
+    private final ActivityRepository activities;
 
-    public ImportJobService(ImportJobRepository jobs) {
+    public ImportJobService(ImportJobRepository jobs, ActivityRepository activities) {
         this.jobs = jobs;
+        this.activities = activities;
     }
 
-    /** Most recent jobs for one athlete, newest first. */
+    /**
+     * Most recent jobs for one athlete, newest first, each with the start of its workout.
+     *
+     * <p>The workouts are read in one query for the whole list, not one per row: the list is up to
+     * thirty rows and is asked for again every three seconds while an import runs. None at all when no
+     * job has an activity yet.
+     */
     @Transactional(readOnly = true)
     public List<ImportJobView> recentFor(UUID userId) {
-        return jobs.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(0, RECENT_LIMIT))
-                .stream()
-                .map(ImportJobView::from)
+        List<ImportJob> recent = jobs.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(0, RECENT_LIMIT));
+        List<UUID> imported = recent.stream().map(ImportJob::getActivityId).filter(Objects::nonNull).toList();
+        Map<UUID, Instant> startOf = new HashMap<>();
+        if (!imported.isEmpty()) {
+            activities.findByUserIdAndIdIn(userId, imported)
+                    .forEach(workout -> startOf.put(workout.getId(), workout.getStartTime()));
+        }
+        return recent.stream()
+                .map(job -> ImportJobView.from(job, startOf.get(job.getActivityId())))
                 .toList();
     }
 }

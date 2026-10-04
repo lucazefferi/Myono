@@ -32,8 +32,8 @@ class AnImportErrorIsReadInTheAthletesLanguageTest {
     @Test
     @DisplayName("una chiave resta la chiave, una frase vecchia ricade sul generico")
     void theViewCarriesAKey() {
-        assertThat(ImportJobView.from(failedWith(ImportJob.DAMAGED)).errorKey()).isEqualTo(ImportJob.DAMAGED);
-        assertThat(ImportJobView.from(failedWith("The file is damaged or not a recognised activity file."))
+        assertThat(ImportJobView.from(failedWith(ImportJob.DAMAGED), null).errorKey()).isEqualTo(ImportJob.DAMAGED);
+        assertThat(ImportJobView.from(failedWith("The file is damaged or not a recognised activity file."), null)
                 .errorKey()).isEqualTo(ImportJob.FAILED_KEY);
     }
 

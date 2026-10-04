@@ -32,7 +32,8 @@
 
     <!--/*
       Gli import come righe della casa (mock 26, taglio 5 del 26/09): il segno da 40, il nome del file,
-      la riga piccola con la data e, IN CODA, lo stato - come «Modifica» nella riga di una gara. Era
+      la riga piccola con il giorno dell'allenamento (dal 04/10, quando c'e'), quella con il giorno del
+      caricamento e, IN CODA, lo stato - come «Modifica» nella riga di una gara. Era
       una lista con la pastiglia maiuscola a destra e «Vedi attività» sotto.
 
       IL NOME DEL FILE VA A CAPO, e qui non si taglia: non c'e' un foglio che lo mostri intero, e la
@@ -72,10 +73,18 @@
     </span>
     <span class="record-head">
         <span class="record-what" th:text="${job.filename()}">activity.fit</span>
+        <!--/* Il giorno dell'allenamento, sopra a quello del caricamento (04/10, «oltre la data caricamento
+             anche data allenamento»): caricando un anno di storia a lotti venti righe hanno lo stesso giorno
+             di caricamento, ed e' il giorno della corsa che le distingue. Ognuna con la sua parola, perche'
+             due date nude non dicono quale e' quale; senza «del» e «il», che a 360 mandavano a capo l'ora da
+             sola. Solo con l'attivita': prima non c'e' niente da datare, e la riga compare quando il polling
+             porta l'import finito - sopra, cosi' lo stato resta sull'ultima riga. */-->
+        <span class="record-sub job-line" th:if="${job.workoutAt() != null}"
+              th:text="#{import.jobs.workoutAt(${when.format(job.workoutAt(), 'dd/MM/yyyy HH:mm')})}">Workout 01/01/2026 08:00</span>
         <span class="record-sub job-line">
             <!--/* Quando, con l'anno: caricando un anno di storia a lotti, "which of these did I already
                  do?" e' una domanda vera, e un anno fa ha lo stesso giorno di oggi. */-->
-            <span th:text="${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span>
+            <span th:text="#{import.jobs.uploadedAt(${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')})}">Uploaded 01/01/2026 10:00</span>
             <span th:if="${job.activityId() != null}" class="job-state job-state-open"
                   th:text="#{import.jobs.viewActivity}">View activity</span>
             <span th:unless="${job.activityId() != null}" th:class="'job-state job-state-' + ${stato}"

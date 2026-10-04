@@ -369,6 +369,13 @@ informativo senza vendor lock-in.
   > importato», o «Non caricato» con il perché sotto, nella forma e nei colori della riga dello stato.
   > Diceva «In coda» a pastiglia - uno stato del job scritto una volta sola - mentre sotto lo stesso file
   > era già «Non riuscita» o «Vedi attività».
+  >
+  > **[v4.99] (2026-10-04)** Sotto il nome del file, **due date con la loro parola**: «Allenamento
+  > 03/10/2026 07:30», l'inizio dell'allenamento che il file contiene, e sotto «Caricato 04/10/2026 16:02»
+  > con lo stato in coda. La prima c'è solo quando l'import ha la sua attività (in coda, in corso o non
+  > riuscito non c'è niente da datare), e le ore sono nel fuso dell'atleta. Gli allenamenti dell'elenco si
+  > leggono con una query sola, con l'atleta dentro (`ImportJobService.recentFor`). Prima la riga aveva
+  > solo la data del caricamento, senza parola (DECISIONI 2026-10-04 (12)).
 - La lista si auto-aggiorna via polling HTMX ogni 3 s finché esistono job attivi.
   L'endpoint REST JSON gemello (`GET /api/import-jobs`) è stato rimosso nella revisione
   di agosto 2026: in un anno non l'ha chiamato nessuno — la pagina usa il frammento — e
