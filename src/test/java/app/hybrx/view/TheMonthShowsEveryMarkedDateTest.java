@@ -50,7 +50,8 @@ class TheMonthShowsEveryMarkedDateTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(athlete)).thenReturn(today);
         AthleteEventService events = new AthleteEventService(repository, clock,
-                mock(DashboardService.class));
+                mock(DashboardService.class), mock(app.hybrx.service.AthleteResultService.class),
+                mock(app.hybrx.service.RaceRuns.class));
 
         assertThat(events.forTheDashboard(athlete)).as("la finestra della home non la vede").isEmpty();
         assertThat(events.between(athlete, LocalDate.of(2027, 6, 28), LocalDate.of(2027, 8, 8)))

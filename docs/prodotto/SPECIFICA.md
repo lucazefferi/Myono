@@ -2754,6 +2754,7 @@ con quei nomi — e cinque sono nate dopo.
 | `getWorkoutLaps(date)` **[v4.20]** | `yyyy-MM-dd` | Gli allenamenti di quel giorno con i loro lap: tempo, km e passo di ognuno, il più veloce e il più lento | activities, activity_laps |
 | `getWorkoutsBetween(from, to, sport, lastMonths)` **[v4.90]** | due `yyyy-MM-dd` facoltativi, uno sport facoltativo; **[v4.93]** `lastMonths` 1–36 al posto delle date | **[v4.93]** `periodTotals`: i totali e le medie di **tutti** gli allenamenti del periodo per disciplina, contati dal database (sedute, km, tempo in movimento, passo, FC media e massima, cadenza, potenza media e massima, dislivello); e gli allenamenti del periodo **dal più vecchio**, dal primo registrato senza `from`, con le stesse cifre; al più 15, e `more` | activities, activity_laps |
 | `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina (**[v4.93]** con le stesse cifre di `periodTotals`), il passo della corsa confrontato da solo | activities |
+| `getRecordsAndRaces()` | — | I record per area e le ultime dieci gare e test con il risultato scritto; **[v4.97]** e la corsa che l'orologio ha registrato per la gara (`workoutRecordedForIt`), con le cifre di ogni altro allenamento | athlete_records, athlete_events, athlete_results, activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
@@ -2762,6 +2763,12 @@ con quei nomi — e cinque sono nate dopo.
 | `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
 | `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
+> della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
+> dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e
+> `getRecordsAndRaces` dà la corsa di ogni gara. Prima la riga diceva solo che la gara c'era stata
+> (`docs/DECISIONI.md` 2026-10-04 (10)).
 
 > **[v4.90] (2026-10-04)** Ogni strumento dava data, sport, distanza, durata, passo e frequenza media, più la
 > cadenza della sola corsa: ora porta ogni cifra che la pagina dell'allenamento disegna, e la cadenza di trail,

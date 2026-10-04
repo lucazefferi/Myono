@@ -177,9 +177,10 @@ public class AiCoachToolCatalog {
     // tool reads. Each answers for the athlete in the context only, with a ceiling; see CoachLongView.
 
     @Tool(description = "The athlete's personal records by area (run distances, gym lifts, Hyrox, "
-            + "swim) and their last ten past races and tests with the official result. Use for "
-            + "questions about progress, form compared with a past race, or what a target time "
-            + "should be.")
+            + "swim) and their last ten past races and tests with the result they wrote and, in "
+            + "workoutRecordedForIt, the workout their watch recorded for the race, with every figure "
+            + "the charts show. Use for questions about progress, form compared with a past race, or "
+            + "what a target time should be.")
     public Map<String, Object> getRecordsAndRaces(ToolContext context) {
         requireAthlete(context);
         return longView.getRecordsAndRaces(context);

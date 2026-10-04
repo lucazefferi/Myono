@@ -676,7 +676,8 @@ public class CoachTools {
         return moment.atZone(zone).toLocalDate().toString();
     }
 
-    private Map<String, Object> toToolShape(ActivitySummary row, java.time.ZoneId zone) {
+    /** One workout as every tool hands it to the coach; also the race's own run in {@link CoachLongView}. */
+    static Map<String, Object> toToolShape(ActivitySummary row, java.time.ZoneId zone) {
         Map<String, Object> shape = new LinkedHashMap<>();
         shape.put("date", dayOf(row.startTime(), zone));
         shape.put("sport", row.sportType());
@@ -734,7 +735,7 @@ public class CoachTools {
      * coach as {@code avgCadenceRpm: 82}, half of what the chart beside it showed (04/10, with «tutti
      * i dati presenti nei grafici»): the unit now comes from the sport, as it does for the chart.
      */
-    private void addCadence(Map<String, Object> shape, ActivitySummary row) {
+    private static void addCadence(Map<String, Object> shape, ActivitySummary row) {
         Integer read = Cadence.asRead(row.sportType(), row.avgCadence());
         if (read == null) {
             return;
@@ -752,7 +753,7 @@ public class CoachTools {
         }
     }
 
-    private double round(double value) {
+    private static double round(double value) {
         return Math.round(value * 10.0) / 10.0;
     }
 

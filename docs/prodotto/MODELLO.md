@@ -383,14 +383,17 @@ il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e 
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
 potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:
-sei mesi è il riassunto lungo, `LongMemory`), e gli ultimi 20 messaggi della conversazione, che dal 04/10 è una
+sei mesi è il riassunto lungo, `LongMemory`) - dal 04/10 una gara o un test già corsi con il risultato scritto e
+la corsa dell'orologio collegata, con tutte le cifre, o la frase che non c'è nessuno dei due (`AthleteEventService
+.forThePrompt`, la stessa riga per la chat, le carte della home e chi scrive i piani; DECISIONI 2026-10-04 (10)) -, e gli ultimi 20 messaggi della conversazione, che dal 04/10 è una
 sola per atleta (DECISIONI 2026-10-04 (1)). Il resto il coach lo va a
 prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
 periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. **Ogni allenamento di
 qualunque data** si legge dal 04/10 con `getWorkoutsBetween`, dal più vecchio e dal primo registrato
 quando l'inizio manca, con le stesse cifre dei grafici di ogni altro strumento. Dal 25/09 anche la
 **storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:
-- **i record** per area e **le ultime dieci gare** con il risultato ufficiale;
+- **i record** per area e **le ultime dieci gare** con il risultato ufficiale e, dal 04/10, la corsa che l'orologio
+  ha registrato per la gara (`workoutRecordedForIt`);
 - **i check-up** di 7, 30 o 90 giorni, uno per giorno;
 - **gli infortuni** dal più recente, anche quelli guariti, con il giorno in cui sono guariti;
 - **le pesate** degli ultimi quattro mesi, una per una;

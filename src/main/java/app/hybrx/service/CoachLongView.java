@@ -50,6 +50,7 @@ public class CoachLongView {
     private final HistoryAndRecordsService history;
     private final AthleteEventService events;
     private final AthleteResultService results;
+    private final RaceRuns raceRuns;
     /**
      * Per nome e non per riferimento: il servizio dei check-up scrive le note che l'atleta vi lascia
      * con il modello ({@code SelfReportNotes}), il modello ha bisogno degli strumenti, e gli strumenti
@@ -67,7 +68,8 @@ public class CoachLongView {
     public CoachLongView(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, ObjectProvider<DailyCheckInService> checkIns, WeightLogService weights,
             MacroCycleService cycles, ProgrammeFeedbackRepository feedback, AthleteClock clock,
-            TrainingPlanService plans, ObjectProvider<WorkoutSessionService> workouts) {
+            TrainingPlanService plans, ObjectProvider<WorkoutSessionService> workouts, RaceRuns raceRuns) {
+        this.raceRuns = raceRuns;
         this.history = history;
         this.events = events;
         this.results = results;
@@ -139,19 +141,26 @@ public class CoachLongView {
         return Map.of("status", "not_on_any_schedule", "exercise", exerciseName.strip());
     }
 
-    /** I record per area, come li mostra la pagina, e le ultime gare concluse con il loro risultato. */
+    /**
+     * I record per area, come li mostra la pagina, e le ultime gare concluse con il loro risultato e, dal 04/10,
+     * con la corsa che l'orologio ha registrato per la gara ({@link RaceRuns}, la stessa regola della home):
+     * <i>«il coach non usa il collegamento gara–corsa: sistema»</i>. Una query in più, per tutte le gare.
+     */
     public Map<String, Object> getRecordsAndRaces(ToolContext context) {
         UUID userId = CoachTools.userIdFrom(context);
+        java.time.ZoneId zone = clock.zoneOf(userId);
 
         Map<String, Object> records = new LinkedHashMap<>();
-        history.records(userId, clock.zoneOf(userId)).forEach((area, rows) -> records.put(area.id(),
+        history.records(userId, zone).forEach((area, rows) -> records.put(area.id(),
                 rows.stream().limit(MOST_RECORDS_PER_AREA).map(CoachLongView::record).toList()));
 
         List<AthleteEventView> races = events.pastRaces(userId, 0, MOST_RACES);
         Map<UUID, ResultView> resultOf = results.byEvent(userId,
                 races.stream().map(AthleteEventView::id).toList());
+        Map<UUID, app.hybrx.dto.RaceRun> runOf = raceRuns.forRaces(userId, races);
         List<Map<String, Object>> pastRaces = races.stream()
-                .map(race -> race(race, resultOf.get(race.id())))
+                .map(race -> race(race, resultOf.get(race.id()),
+                        runOf.containsKey(race.id()) ? runOf.get(race.id()).linked() : null, zone))
                 .toList();
 
         return Map.of("records", records, "pastRaces", pastRaces,
@@ -248,7 +257,8 @@ public class CoachLongView {
         return record;
     }
 
-    private static Map<String, Object> race(AthleteEventView race, ResultView result) {
+    private static Map<String, Object> race(AthleteEventView race, ResultView result,
+            app.hybrx.dto.ActivitySummary run, java.time.ZoneId zone) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("date", race.eventOn().toString());
         row.put("kind", race.kind().name());
@@ -265,8 +275,15 @@ public class CoachLongView {
             if (result.averageHeartRate() != null) {
                 outcome.put("averageHeartRate", result.averageHeartRate());
             }
+            if (result.elevationMetres() != null) {
+                outcome.put("climbMetres", result.elevationMetres());
+            }
             putNote(outcome, "note", result.note());
             row.put("result", outcome);
+        }
+        // La corsa dell'orologio della gara, con ogni cifra dei grafici, nella forma di ogni altro allenamento.
+        if (run != null) {
+            row.put("workoutRecordedForIt", CoachTools.toToolShape(run, zone));
         }
         return row;
     }

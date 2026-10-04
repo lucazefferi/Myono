@@ -63,11 +63,13 @@ class TheCoachSeesTheLongViewTest {
     private final MacroCycleService cycles = mock(MacroCycleService.class);
     private final ProgrammeFeedbackRepository feedback = mock(ProgrammeFeedbackRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
+    private final RaceRuns raceRuns = mock(RaceRuns.class);
     @SuppressWarnings("unchecked")
     private final ObjectProvider<DailyCheckInService> checkInsByName = mock(ObjectProvider.class);
     private final CoachLongView view =
             new CoachLongView(history, events, results, checkInsByName, weights, cycles, feedback, clock,
-                    mock(TrainingPlanService.class), mock(org.springframework.beans.factory.ObjectProvider.class));
+                    mock(TrainingPlanService.class), mock(org.springframework.beans.factory.ObjectProvider.class),
+                    raceRuns);
 
     {
         when(checkInsByName.getObject()).thenReturn(checkIns);
@@ -91,6 +93,12 @@ class TheCoachSeesTheLongViewTest {
         when(events.pastRaceCount(athlete)).thenReturn(4L);
         when(results.byEvent(eq(athlete), anyList())).thenReturn(Map.of(half,
                 new ResultView("1:42:10", new BigDecimal("21.1"), (short) 168, null, null)));
+        // La corsa dell'orologio della gara (04/10: «il coach non usa il collegamento gara–corsa: sistema»).
+        app.hybrx.dto.ActivitySummary run = new app.hybrx.dto.ActivitySummary(UUID.randomUUID(),
+                java.time.Instant.parse("2026-03-15T08:31:00Z"), "RUNNING", null, 6_130, 21_100.0, 290.0, 168, 181,
+                null, 86, 280, null, "STRAVA", null, null, 410, 120.0);
+        when(raceRuns.forRaces(eq(athlete), anyList())).thenReturn(Map.of(half,
+                new app.hybrx.dto.RaceRun(List.of(run), run)));
 
         Map<String, Object> found = view.getRecordsAndRaces(context);
 
@@ -100,6 +108,9 @@ class TheCoachSeesTheLongViewTest {
         assertThat(races).singleElement().satisfies(race -> {
             assertThat(race).containsEntry("title", "Mezza di Verona").containsEntry("date", "2026-03-15");
             assertThat((Map<String, Object>) race.get("result")).containsEntry("time", "1:42:10");
+            assertThat((Map<String, Object>) race.get("workoutRecordedForIt")).as("la corsa della gara, con le cifre dei grafici")
+                    .containsEntry("date", "2026-03-15").containsEntry("cadenceStepsPerMinute", 172)
+                    .containsEntry("maxPowerWatts", 410).containsEntry("elevationGainMetres", 120L);
         });
         assertThat(found).containsEntry("pastRacesInTotal", 4L);
     }

@@ -128,6 +128,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
+- 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28317,7 +28318,7 @@ erano «21,2» nella gara e «21,1» nella riga accanto, perché arrotondati in 
   (`ActivityQueryRepository.distanceProgress`): togliere il doppio vuol dire decidere quale dei due tempi vale, ed è una
   regola dei record, non della carta.
 - **Il coach** non legge il collegamento: la storia delle gare (`CoachLongView`) dice il risultato scritto, non le cifre
-  della corsa.
+  della corsa. *Fatto lo stesso giorno: 2026-10-04 (10).*
 
 ## 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 
@@ -28418,3 +28419,42 @@ Guardata a 360 in pink e atomic, chiusa e aperta, e misurata con i rettangoli de
 come un riassunto per argomento da costruire; Luca, lo stesso giorno: *«intendevo in modo implicito, l'utente capirà a
 quale argomento si riferiva»*. L'argomento lo dice il testo del riassunto, e chi lo legge lo riconosce: nessuna colonna,
 nessun titolo, nessun cambio alla notte né a `SelfReportNotes`.
+
+## 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
+
+Luca, 04/10, dalla lista di quello che restava aperto dopo 2026-10-04 (7): *«Il coach non usa il collegamento
+gara–corsa: di una gara legge solo il risultato scritto, non le cifre della corsa. -> sistema»*.
+
+**Era peggio di come l'avevo scritto.** Le gare arrivano al coach per due strade. Le **date segnate** (`MarkedDates`,
+nel prompt della chat, delle carte della home e di chi scrive i piani) dicevano di una gara già corsa solo che c'era
+stata: *«RACE (RUNNING) "Mezza di Genova" on 2026-09-28 — ALREADY HAPPENED, 6 day(s) ago»*, senza risultato e senza
+corsa. Lo **strumento** `getRecordsAndRaces` aveva il risultato scritto, e niente della corsa. Quindi a «com'è andata la
+mezza?» il coach aveva la corsa fra le ultime sedute, senza sapere che era la gara, e il tempo scritto solo chiamando
+lo strumento.
+
+**Adesso.**
+- **La riga della data segnata dice com'è andata**: una gara o un test già passati - o di oggi, se il risultato è già
+  scritto - portano *«THE RESULT THEY WROTE: time 1:42:07, 21.1 km, avg HR 158 bpm»*, le parole dell'atleta sul
+  risultato, e *«THE WORKOUT THEIR WATCH RECORDED FOR IT: [...] RUNNING, 21.1 km, 102 min, pace 4:50 min/km, avg HR
+  158 bpm (max 176), cadence 172 spm, power 280 W avg (max 410), climb 120 m»*, la riga di ogni seduta
+  (`CoachPrompt.describeSession`). Senza nessuno dei due la riga lo dice, perché un coach che non sa com'è andata
+  deve saperlo. In `AthleteEventService.forThePrompt`, quindi per tutte e tre le superfici in un colpo.
+- **La corsa è quella della home**: la regola automatica o la scelta dell'atleta (`RaceRuns.forRaces`), la stessa che
+  disegna la riga della gara sulla carta. Una gara di oggi conta solo con il risultato scritto: prima, la corsa vicina
+  alla partenza può essere il riscaldamento.
+- **La regola del blocco** dice come leggerle: il risultato scritto è la cifra della gara, la corsa porta il resto
+  (frequenza, cadenza, potenza, dislivello); dove differiscono vince lo scritto; la stessa corsa fra le ultime sedute
+  è la gara e non un'altra uscita; senza nessuno dei due, si chiede.
+- **Lo strumento** dà per ogni gara `workoutRecordedForIt`, nella forma di ogni altro allenamento
+  (`CoachTools.toToolShape`, ora statico), e il dislivello scritto nel risultato.
+- **Costo**: due query in più per prompt, e solo quando nella finestra c'è una gara già corsa (i risultati e le
+  attività dei loro giorni, query che c'erano già); nessuna sulla home, dove le date segnate non stanno nell'impronta
+  delle carte. Una carta che si riscrive dopo il rilascio legge la riga nuova.
+
+Provato in `TheCoachReadsTheRaceAndItsRunTest` (la riga con il risultato e la corsa, senza nessuno dei due, una gara
+che arriva e un intervento senza esito, nessuna query senza gare corse, la gara di oggi solo con il risultato, la
+regola del blocco che nomina le due parti) e in `TheCoachSeesTheLongViewTest` (la corsa nello strumento, con le
+cifre); viste fallire togliendo la corsa, l'esito e il campo dello strumento.
+
+*Non fatto, di proposito*: **i record**, che contano ancora risultato e corsa come due tentativi (2026-10-04 (7)): è una
+regola dei record, aperta a parte.

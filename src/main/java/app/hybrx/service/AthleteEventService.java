@@ -4,14 +4,19 @@ import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.RaceRun;
+import app.hybrx.dto.ResultView;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.SportType;
@@ -55,12 +60,16 @@ public class AthleteEventService {
     private final AthleteEventRepository events;
     private final AthleteClock clock;
     private final DashboardService dashboard;
+    private final AthleteResultService results;
+    private final RaceRuns raceRuns;
 
     public AthleteEventService(AthleteEventRepository events, AthleteClock clock,
-            DashboardService dashboard) {
+            DashboardService dashboard, AthleteResultService results, RaceRuns raceRuns) {
         this.events = events;
         this.clock = clock;
         this.dashboard = dashboard;
+        this.results = results;
+        this.raceRuns = raceRuns;
     }
 
     /**
@@ -319,15 +328,79 @@ public class AthleteEventService {
      * <p><b>Il passato è dichiarato passato in lettere.</b> Non basta dare la data: è esattamente
      * così che una gara di ieri è diventata <i>"la gara in arrivo"</i>. La riga dice DONE o UPCOMING
      * prima di ogni altra cosa.
+     *
+     * <p><b>E una gara già corsa dice com'è andata</b> (04/10, Luca: <i>«il coach non usa il collegamento
+     * gara–corsa: sistema»</i>). Fino ad allora la riga diceva che la mezza c'era stata e basta: il
+     * risultato scritto l'aveva solo uno strumento, e la corsa dell'orologio collegata alla gara
+     * ({@link RaceRuns}) nessuno. Ora una gara o un test già passati - o di oggi, con il risultato già
+     * scritto - portano il risultato dell'atleta e la corsa dell'orologio, con tutte le sue cifre
+     * ({@link CoachPrompt#describeSession}). Due query in più, e solo quando nella finestra c'è una gara
+     * già corsa: il risultato di tutte, le attività dei loro giorni.
      */
     @Transactional(readOnly = true)
     public List<String> forThePrompt(UUID userId) {
         LocalDate today = clock.today(userId);
-        return events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(
-                        userId, today.minusDays(DAYS_BEHIND), today.plusDays(DAYS_AHEAD))
-                .stream()
-                .map(event -> describe(event, today))
+        List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(
+                userId, today.minusDays(DAYS_BEHIND), today.plusDays(DAYS_AHEAD));
+        List<AthleteEvent> raced = marked.stream()
+                .filter(event -> event.getKind().canHaveAResult() && !event.getEventOn().isAfter(today))
                 .toList();
+        if (raced.isEmpty()) {
+            return marked.stream().map(event -> describe(event, today)).toList();
+        }
+        Map<UUID, ResultView> resultOf = results.byEvent(userId, raced.stream().map(AthleteEvent::getId).toList());
+        // Una gara di oggi conta solo con il risultato già scritto: prima, la corsa dell'orologio vicina
+        // alla partenza può essere il riscaldamento, e la gara non è ancora una cosa successa.
+        List<AthleteEventView> done = raced.stream()
+                .filter(event -> event.getEventOn().isBefore(today) || resultOf.containsKey(event.getId()))
+                .map(event -> AthleteEventView.of(event, today))
+                .toList();
+        Map<UUID, RaceRun> runOf = raceRuns.forRaces(userId, done);
+        ZoneId zone = clock.zoneOf(userId);
+        return marked.stream()
+                .map(event -> runOf.containsKey(event.getId())
+                        ? describe(event, today) + outcome(resultOf.get(event.getId()),
+                                runOf.get(event.getId()).linked(), zone, today)
+                        : describe(event, today))
+                .toList();
+    }
+
+    /**
+     * Com'è andata una gara o un test già corsi, in coda alla loro riga: il risultato che l'atleta ha scritto,
+     * e la corsa che l'orologio ha registrato per la gara, una seduta scritta come le altre. Quando non c'è né
+     * l'uno né l'altra lo dice: un coach che non sa com'è andata deve saperlo, non riempire il vuoto.
+     */
+    static String outcome(ResultView result, ActivitySummary run, ZoneId zone, LocalDate today) {
+        StringBuilder text = new StringBuilder();
+        if (result != null && result.saysAnything()) {
+            List<String> figures = new java.util.ArrayList<>();
+            if (result.durationAsWritten() != null) {
+                figures.add("time " + result.durationAsWritten());
+            }
+            if (result.distanceKm() != null) {
+                figures.add(result.distanceKm().toPlainString() + " km");
+            }
+            if (result.averageHeartRate() != null) {
+                figures.add("avg HR " + result.averageHeartRate() + " bpm");
+            }
+            if (result.elevationMetres() != null) {
+                figures.add("climb " + result.elevationMetres().stripTrailingZeros().toPlainString() + " m");
+            }
+            if (!figures.isEmpty()) {
+                text.append(". THE RESULT THEY WROTE: ").append(String.join(", ", figures));
+            }
+            if (result.note() != null && !result.note().isBlank()) {
+                text.append(". Their words on it: \"").append(trimmed(result.note(), OpenInjuries.NOTE_CHARS)).append('"');
+            }
+        }
+        if (run != null) {
+            text.append(". THE WORKOUT THEIR WATCH RECORDED FOR IT: ")
+                    .append(CoachPrompt.describeSession(run, zone, today));
+        }
+        if (text.isEmpty()) {
+            text.append(". No result written, and no workout of that day linked to it");
+        }
+        return text.toString();
     }
 
     /**

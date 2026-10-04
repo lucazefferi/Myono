@@ -49,7 +49,7 @@ class TheSameRaceIsMarkedOnceTest {
     private final DashboardService dashboard = mock(DashboardService.class);
 
     private final AthleteEventService service =
-            new AthleteEventService(events, clock, dashboard);
+            new AthleteEventService(events, clock, dashboard, mock(AthleteResultService.class), mock(RaceRuns.class));
 
     private void alreadyMarked(AthleteEvent... existing) {
         when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, RACE_DAY, RACE_DAY))
