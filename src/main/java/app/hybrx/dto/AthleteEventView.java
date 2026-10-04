@@ -24,7 +24,11 @@ import app.hybrx.model.EventKind;
  */
 public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title,
         String note, app.hybrx.model.SportType sport, long daysAway,
-        java.time.LocalTime startsAt, Short expectedMinutes) {
+        java.time.LocalTime startsAt, Short expectedMinutes,
+        /** La corsa scelta dall'atleta per questa gara, o null (V133). */
+        UUID activityId,
+        /** Vero quando l'ha scelta l'atleta, anche «nessuna»; falso quando vale la regola automatica. */
+        boolean activityChosen) {
 
     /**
      * "20 SET 2026", e il mese scritto invece che numerato.
@@ -46,7 +50,8 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return new AthleteEventView(event.getId(), event.getEventOn(), event.getKind(),
                 event.getTitle(), event.getNote(), event.getSport(),
                 ChronoUnit.DAYS.between(today, event.getEventOn()),
-                event.getStartsAt(), event.getExpectedMinutes());
+                event.getStartsAt(), event.getExpectedMinutes(),
+                event.getActivityId(), event.isActivityChosen());
     }
 
     /**

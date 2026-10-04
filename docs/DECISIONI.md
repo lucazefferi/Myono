@@ -435,6 +435,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (44) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
 - 2026-10-03 (45) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
 - 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
+- 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
 
 ### Mobile e integrazioni
 
@@ -28237,7 +28238,8 @@ fallire togliendo le gare; guardata a 328 e 358 punti nelle tavolozze rosa, Atom
 *Non fatto, di proposito*:
 - **La gara e la corsa dell'orologio dello stesso giorno restano due righe**: niente le lega (né `athlete_results` né
   `athlete_events` hanno un `activity_id`), e indovinare quale corsa era la gara - stessa data, stesso sport, distanza
-  vicina - sulla pagina più aperta dell'applicazione è un lavoro a parte, da decidere.
+  vicina - sulla pagina più aperta dell'applicazione è un lavoro a parte, da decidere. *(Deciso e fatto lo stesso giorno,
+  prima del rilascio: 2026-10-04 (7).)*
 - **«Ultima sessione»** in cima alla carta resta com'è anche quando il giorno è quello di una gara; «Tutti gli
   allenamenti» porta ancora allo storico degli allenamenti.
 - **Il riquadro del coach sotto la carta** («Hybrx dice») legge ancora i soli allenamenti.
@@ -28272,4 +28274,46 @@ lo strumento coprono le domande sui giorni recenti.
 
 Provato in `TheCoachReadsEveryWorkoutTest` (i totali, le unità, i mesi contati dal server, i limiti), `CoachPromptTest` e
 `TheCoachReadsTheFirstRunsIT` (la query allargata su PostgreSQL), viste fallire togliendo la correzione.
+
+## 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
+
+Luca, 04/10, sulle catture di 2026-10-04 (5): *«La gara e la corsa dello stesso giorno: oggi sono due righe; collegarle è
+un lavoro a parte. Bisogna che siano collegate»*. E, alle quattro domande: collegamento **automatico e modificabile**,
+**una riga sola** sulla carta, **risultato precompilato** dall'orologio.
+
+**Prima.** La domenica della mezza erano due righe, la gara con il risultato scritto a mano e la corsa con i grafici, e il
+risultato si scriveva anche quando l'orologio l'aveva già. Niente le legava.
+
+**Adesso.**
+- **La regola automatica** (`RaceRuns.pick`, in Java, non si salva): fra le attività del giorno della gara, di uno sport
+  che può essere la gara (`RaceRuns.canBe`: una gara senza sport è di tutti, corsa e trail si scambiano, Hyrox e CrossFit
+  sono l'«allenamento», la forza o l'«altro» di un orologio, l'OCR è una corsa), quella che parte più vicino all'ora della
+  gara entro tre ore; senza un'ora, la più lunga.
+- **La scelta dell'atleta** vince e si salva (V133: `athlete_events.activity_id`, `activity_chosen`): nel foglio del
+  risultato un menu con le attività di quel giorno e «Nessuna di queste». Le due colonne le scrive solo una `UPDATE` sua
+  (`AthleteEventRepository.chooseRun`), mai Hibernate, e solo con il risultato scritto (un rifiuto non scrive niente) e
+  solo se il foglio la manda (un modulo senza il menu non tocca la scelta). Un'attività di un altro giorno o di un altro
+  atleta non si scrive. Cancellare la corsa svuota la colonna e lascia la gara, «scelta, nessuna corsa».
+- **Una riga sola sulla carta**: la corsa esce dalle righe del giorno e viaggia con la gara (`LastSessionsService`, sugli
+  allenamenti già letti, nessuna query in più); la riga porta condividi e grafici della corsa (un frammento solo con la
+  riga di un allenamento, `shareAndCharts`), «09:30 · GARA · STRAVA», e niente X.
+- **Precompilato**: ogni cifra che l'atleta non ha scritto la dice l'orologio, cifra per cifra (`FinishedRace`), e il
+  foglio si apre con il tempo, i km, la frequenza e il dislivello della corsa (`RaceRun.prefill`). Salvato com'è, diventa
+  il risultato; quello che l'atleta scrive vince.
+- **Costo**: sulla home nessuna query; su `/programma` e sullo storico delle gare una query per pagina per le attività dei
+  giorni delle gare (`ActivityQueryRepository.findOnDays`, un intervallo sull'indice per giorno).
+
+Provato in `ARaceFindsItsRunTest` (la regola, gli sport, la scelta che vince, la scelta che si scrive e quella che no),
+`TrainingDayGroupingTest` (una riga, le cifre dell'orologio, quella scritta che vince, i km arrotondati come le caselle),
+`ARaceIsARecentActivityTest` (la riga resa), `TheResultSheetOffersTheRunTest` (il menu, i campi precompilati, il
+salvataggio) e `ARaceKeepsItsRunIT` (V133 su PostgreSQL, la corsa cancellata, un altro atleta); tutte viste fallire
+togliendo un pezzo per volta. Guardata a 328 punti: la carta e il foglio. Una cosa trovata guardandola: i km dell'orologio
+erano «21,2» nella gara e «21,1» nella riga accanto, perché arrotondati in due modi; ora con la regola delle caselle.
+
+*Non fatto, di proposito*:
+- **I record** contano ancora il risultato della gara e la corsa collegata come due tentativi
+  (`ActivityQueryRepository.distanceProgress`): togliere il doppio vuol dire decidere quale dei due tempi vale, ed è una
+  regola dei record, non della carta.
+- **Il coach** non legge il collegamento: la storia delle gare (`CoachLongView`) dice il risultato scritto, non le cifre
+  della corsa.
 

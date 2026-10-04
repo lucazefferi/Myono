@@ -131,7 +131,7 @@ class APlanMarksItsRaceTest {
         UUID race = UUID.randomUUID();
         LocalDate day = TODAY.plusWeeks(8);
         when(events.view(ATHLETE, race, TODAY)).thenReturn(Optional.of(new AthleteEventView(race, day,
-                EventKind.RACE, "Hyrox Milano", null, SportType.RUNNING, 56, null, null)));
+                EventKind.RACE, "Hyrox Milano", null, SportType.RUNNING, 56, null, null, null, false)));
 
         var outcome = book.create(ATHLETE, race(race, null, null, RaceGoal.HYROX));
 

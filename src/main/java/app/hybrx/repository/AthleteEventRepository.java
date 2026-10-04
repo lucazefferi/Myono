@@ -57,4 +57,22 @@ public interface AthleteEventRepository extends JpaRepository<AthleteEvent, UUID
 
     /** Per cancellarne uno: l'id da solo non basta mai. */
     Optional<AthleteEvent> findByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * La corsa che l'atleta sceglie per una gara nel foglio del risultato: un'attività, o null per «nessuna».
+     * Scrive le sole due colonne della scelta (V133), e solo sulla riga dell'atleta: una {@code UPDATE} e non
+     * un salvataggio dell'entità, perché correggere la gara nello stesso istante non rimetta la corsa di prima.
+     * Che l'attività sia sua e di quel giorno lo guarda prima {@code RaceRuns.choose}.
+     *
+     * @return quante righe ha scritto: zero quando la gara non è dell'atleta
+     */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Query(value = """
+            UPDATE athlete_events SET activity_id = :activityId, activity_chosen = TRUE
+             WHERE id = :eventId AND user_id = :userId
+            """, nativeQuery = true)
+    int chooseRun(@org.springframework.data.repository.query.Param("userId") UUID userId,
+            @org.springframework.data.repository.query.Param("eventId") UUID eventId,
+            @org.springframework.data.repository.query.Param("activityId") UUID activityId);
 }

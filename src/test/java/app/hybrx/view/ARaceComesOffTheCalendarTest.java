@@ -195,7 +195,7 @@ class ARaceComesOffTheCalendarTest {
         AthleteEventView race = new AthleteEventView(
                 UUID.fromString("00000000-0000-0000-0000-000000000001"),
                 today.plusDays(20), EventKind.RACE, "Hyrox Milano", null,
-                SportType.RUNNING, 20, null, null);
+                SportType.RUNNING, 20, null, null, null, false);
 
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");

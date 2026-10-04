@@ -49,12 +49,13 @@ public class ProgrammeController {
     private final CurrentUserProvider currentUser;
     private final AthleteEventService events;
     private final app.hybrx.service.AthleteResultService results;
+    private final app.hybrx.service.RaceRuns raceRuns;
     /** I piani aperti, per il foglio «Vuoi collegarlo a un piano?» dopo una data salvata. */
     private final app.hybrx.service.PlanBookService planBook;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser, AthleteEventService events,
-            app.hybrx.service.AthleteResultService results,
+            app.hybrx.service.AthleteResultService results, app.hybrx.service.RaceRuns raceRuns,
             app.hybrx.service.PlanBookService planBook) {
         this.programme = programme;
         this.cycles = cycles;
@@ -62,6 +63,7 @@ public class ProgrammeController {
         this.currentUser = currentUser;
         this.events = events;
         this.results = results;
+        this.raceRuns = raceRuns;
         this.planBook = planBook;
     }
 
@@ -159,6 +161,12 @@ public class ProgrammeController {
                 .filter(race -> race.isToday() && race.hasEndedBy(moment))
                 .map(app.hybrx.dto.AthleteEventView::id)
                 .collect(java.util.stream.Collectors.toSet()));
+        // E la corsa dell'orologio di ogni gara finita, per il suo foglio (04/10, «bisogna che siano
+        // collegate»): quale e' collegata, le altre del giorno fra cui sceglierla, e il risultato
+        // precompilato. Una query per la pagina.
+        model.addAttribute("raceRuns", raceRuns.forRaces(user.id(), races.stream()
+                .filter(race -> race.kind() != null && race.kind().canHaveAResult() && race.hasEndedBy(moment))
+                .toList()));
 
         if (open.isEmpty()) {
             return "training/programme";

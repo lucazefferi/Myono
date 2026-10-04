@@ -189,34 +189,7 @@
         </a>
 
         <div class="last-session-tools">
-            <!--/*
-              ---------- condividi ----------
-
-              Il primo dei tre. Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
-              e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
-              passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
-              anche qui l'id e' sempre un id di attivita'.
-
-              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo alla
-              pagina: una giornata di tre allenamenti vorrebbe dire tre tele per l'unica che forse
-              verra' aperta. Senza script non si disegna, come nello storico: il nome prende il suo
-              posto.
-            */-->
-            <button class="rbtn orb-x session-share" type="button"
-                    th:if="${block.activity().durationSeconds() != null
-                            or block.activity().distanceMeters() != null}"
-                    th:hx-get="@{'/story/' + ${block.activity().id()}}"
-                    hx-target="#story-slot" hx-swap="innerHTML" hx-disabled-elt="this"
-                    th:attr="aria-label=#{story.share}">
-                <span th:replace="~{fragments/icons :: icon('share')}"></span>
-            </button>
-
-            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca -
-                 tre barre - per chi non sa che il nome si tocca. */-->
-            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
-               th:attr="aria-label=#{lastSession.charts}">
-                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
-            </a>
+            <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
 
             <!--/*
               ---------- la X ----------
@@ -345,18 +318,60 @@
 
 
 <!--/*
+  Condividi e grafici di un allenamento: nella sua riga, e in quella della gara a cui e' collegato (04/10).
+  Un frammento perche' sono due righe a portarli, e due copie di un comando divergono alla prima modifica.
+  Il frammento legge `block`, l'allenamento (LastSessionCard), dal contesto di chi lo include.
+*/-->
+<th:block th:fragment="shareAndCharts">
+            <!--/*
+              ---------- condividi ----------
+
+              Il primo dei tre. Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
+              passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
+              anche qui l'id e' sempre un id di attivita'.
+
+              Il foglio arriva su richiesta dentro #story-slot, che sta una volta sola in fondo alla
+              pagina: una giornata di tre allenamenti vorrebbe dire tre tele per l'unica che forse
+              verra' aperta. Senza script non si disegna, come nello storico: il nome prende il suo
+              posto.
+            */-->
+            <button class="rbtn orb-x session-share" type="button"
+                    th:if="${block.activity().durationSeconds() != null
+                            or block.activity().distanceMeters() != null}"
+                    th:hx-get="@{'/story/' + ${block.activity().id()}}"
+                    hx-target="#story-slot" hx-swap="innerHTML" hx-disabled-elt="this"
+                    th:attr="aria-label=#{story.share}">
+                <span th:replace="~{fragments/icons :: icon('share')}"></span>
+            </button>
+
+            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca -
+                 tre barre - per chi non sa che il nome si tocca. */-->
+            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
+               th:attr="aria-label=#{lastSession.charts}">
+                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
+            </a>
+</th:block>
+
+
+<!--/*
   Una gara (o un test) finita, e il suo risultato (04/10).
 
   «Le gare completate devono apparire in allenamenti (rinominare in attività recenti)». La riga è
   quella di un allenamento - la sagoma, il nome, sotto la riga piccola con l'ora e il tipo - e sotto le
   caselle del risultato: distanza, tempo, passo, zona, come una corsa. Il passo lo conta FinishedRace.
 
-  NIENTE COMANDI IN CODA. La riga intera porta al foglio del risultato in /programma, lo stesso di
+  NIENTE X IN CODA. La riga intera porta al foglio del risultato in /programma, lo stesso di
   «Com'è andata?» in «Oggi»: lì si scrive, si corregge e, se serve, si toglie la gara. Una X qui
   avrebbe cancellato dalla home una data segnata, che non è un allenamento.
 
-  Senza risultato, una casella dice che manca e come si riempie: la carta resta la stessa forma con e
-  senza tempo, come la palestra con e senza calorie.
+  LA CORSA COLLEGATA (04/10, «bisogna che siano collegate»): quando l'orologio l'ha registrata, la
+  riga porta condividi e grafici della corsa, la riga piccola dice da dove viene («· STRAVA»), e ogni
+  casella che l'atleta non ha scritto la riempie l'orologio. La corsa non si ripete sotto: la toglie
+  LastSessionsService dalle righe del giorno.
+
+  Senza risultato e senza corsa, una casella dice che manca e come si riempie: la carta resta la stessa
+  forma con e senza tempo, come la palestra con e senza calorie.
 */-->
 <div th:fragment="raceBlock" class="last-session-block last-session-race">
     <div class="record-tile last-session-row">
@@ -376,34 +391,42 @@
                           th:if="${raced.event().startsAt() != null}" th:text="${raced.startsAtLabel()}">09:30</th:block></span>
                     <span th:classappend="${timed} ? 'last-session-source' : ''"
                           th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
+                    <span class="last-session-source" th:if="${raced.run() != null}"
+                          th:text="#{'source.' + ${#strings.toLowerCase(raced.run().activity().source())}}">Strava</span>
                 </span>
             </span>
         </a>
+
+        <th:block th:if="${raced.run() != null}">
+            <div class="last-session-tools" th:with="block=${raced.run()}">
+                <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
+            </div>
+        </th:block>
     </div>
 
-    <ul class="metric-grid" th:if="${raced.hasResult()}">
-        <li class="metric" th:if="${raced.result().distanceKm() != null}">
+    <ul class="metric-grid" th:if="${raced.hasFigures()}">
+        <li class="metric" th:if="${raced.distance(#locale) != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
-            <span class="metric-value" th:text="${raced.result().distanceAsWritten(#locale)} + ' km'">21,1 km</span>
+            <span class="metric-value" th:text="${raced.distance(#locale)} + ' km'">21,1 km</span>
         </li>
-        <li class="metric" th:if="${raced.result().durationAsWritten() != null}">
+        <li class="metric" th:if="${raced.time() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.race.time}">Time</span></span>
-            <span class="metric-value" th:text="${raced.result().durationAsWritten()}">1:42:07</span>
+            <span class="metric-value" th:text="${raced.time()}">1:42:07</span>
         </li>
         <li class="metric" th:if="${raced.pace() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
             <span class="metric-value" th:text="${raced.pace()} + '/km'">4:50/km</span>
         </li>
-        <li class="metric" th:if="${raced.result().averageHeartRate() != null}">
+        <li class="metric" th:if="${raced.heartRate() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
             <span class="metric-value" th:if="${raced.zone() != null}"
-                  th:text="#{lastSession.zone(${raced.zone()})} + ' · ' + ${raced.result().averageHeartRate()} + ' bpm'">Zona 4 · 168 bpm</span>
+                  th:text="#{lastSession.zone(${raced.zone()})} + ' · ' + ${raced.heartRate()} + ' bpm'">Zona 4 · 168 bpm</span>
             <span class="metric-value" th:if="${raced.zone() == null}"
-                  th:text="${raced.result().averageHeartRate()} + ' bpm'">168 bpm</span>
+                  th:text="${raced.heartRate()} + ' bpm'">168 bpm</span>
         </li>
     </ul>
 
-    <ul class="metric-grid" th:unless="${raced.hasResult()}">
+    <ul class="metric-grid" th:unless="${raced.hasFigures()}">
         <li class="metric">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('record')}"></span><span th:text="#{home.result.heading}">How did it go?</span></span>
             <span class="metric-value metric-missing" th:text="#{lastSession.race.noResult}">Not written yet</span>

@@ -181,7 +181,7 @@ class TheGymCardAlwaysHasFourTilesTest {
         });
     }
 
-    private static String process(String template, String fragment,
+    static String process(String template, String fragment,
             java.util.function.Consumer<WebContext> variables) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");

@@ -99,6 +99,33 @@ public class ActivityQueryRepository {
                 """ + NEWEST_FIRST, this::mapSummary, userId, limit);
     }
 
+    /**
+     * The athlete's activities on some days, in their zone, oldest first: the runs a race of each of
+     * those days could be (04/10, «la gara e la corsa dello stesso giorno: bisogna che siano collegate»).
+     *
+     * <p>One query for every race a page draws, a range on the index per day - a page of races is ten
+     * days at most - and a limit as a guard against an importer gone mad, not as the window.
+     */
+    public List<ActivitySummary> findOnDays(UUID userId, java.util.Collection<java.time.LocalDate> days,
+            ZoneId zone, int limit) {
+        if (days == null || days.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder sql = new StringBuilder("SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ? AND (");
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+        String or = "";
+        for (java.time.LocalDate day : new java.util.TreeSet<>(days)) {
+            sql.append(or).append("(start_time >= ? AND start_time < ?)");
+            params.add(Timestamp.from(day.atStartOfDay(zone).toInstant()));
+            params.add(Timestamp.from(day.plusDays(1).atStartOfDay(zone).toInstant()));
+            or = " OR ";
+        }
+        sql.append(")").append(OLDEST_FIRST);
+        params.add(limit);
+        return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
+    }
+
     private List<ActivitySummary> find(UUID userId, ActivityFilter filter, int limit, String order) {
         StringBuilder sql = new StringBuilder(
                 "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");

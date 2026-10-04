@@ -15423,9 +15423,10 @@ button.plan-create-remove-exercise.badge-delete {
    alla riga-piega con il solo margine della sua riga. */
 .last-session-block + .last-session-block { margin-top: 18px; }
 .last-session-ico .ico { width: 22px; height: 22px; }
-/* La riga di una gara finita (04/10) non ha comandi in coda: tutta la riga porta al suo risultato. Il
-   nome si ferma a dieci punti dal bordo, come davanti alla sagoma. */
-.last-session-race .record-tile.last-session-row > .record-open { padding-right: 10px; }
+/* La riga di una gara finita (04/10) non ha la X: tutta la riga porta al suo risultato. Senza una corsa
+   collegata non ha nessun comando in coda, e il nome si ferma a dieci punti dal bordo, come davanti alla
+   sagoma; con la corsa porta condividi e grafici, come la riga di un allenamento. */
+.last-session-race .record-tile.last-session-row > .record-open:last-child { padding-right: 10px; }
 /* La riga piccola in pezzi che non cedono, come quella di una gara o dell'agenda: una riga alta una
    riga, e quello che non ci sta va a capo dove non si vede. Il punto lo scrive il foglio sul pezzo che
    separa. L'origine e' GRIGIA, come la X: «Sulla carta X è origine grigie» (Luca, 27/09). Nel mock era

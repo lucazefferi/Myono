@@ -74,6 +74,23 @@ public class AthleteEvent {
     @Column(name = "expected_minutes")
     private Short expectedMinutes;
 
+    /**
+     * La corsa che l'atleta ha scelto per questa gara nel foglio del risultato, o null (04/10, V133).
+     *
+     * <p>In sola lettura per Hibernate: la scrive soltanto {@code AthleteEventRepository.chooseRun}, con una
+     * {@code UPDATE} sua. Correggere il titolo della gara nello stesso istante riscriverebbe la riga intera con
+     * la corsa letta prima, e la scelta appena fatta sparirebbe (due gesti, una riga).
+     */
+    @Column(name = "activity_id", insertable = false, updatable = false)
+    private UUID activityId;
+
+    /**
+     * Vero quando la corsa l'ha scelta l'atleta, anche «nessuna»; falso quando vale la regola automatica
+     * ({@code RaceRuns.pick}). In sola lettura come la colonna sopra.
+     */
+    @Column(name = "activity_chosen", insertable = false, updatable = false)
+    private boolean activityChosen;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -191,6 +208,14 @@ public class AthleteEvent {
     }
 
     /** La durata prevista in minuti, per lo stesso modulo e la stessa ragione (scan S-147). */
+    public UUID getActivityId() {
+        return activityId;
+    }
+
+    public boolean isActivityChosen() {
+        return activityChosen;
+    }
+
     public Short getExpectedMinutes() {
         return expectedMinutes;
     }

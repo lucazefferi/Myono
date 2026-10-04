@@ -46,9 +46,12 @@ import app.hybrx.repository.WorkoutSessionRepository;
  * <p><b>And the races</b> (04/10: <i>«le gare completate devono apparire in allenamenti (rinominare in
  * attività recenti)»</i>). A race or a test that has ended is a day of the card like a workout is, with
  * its result when the athlete wrote one: the Sunday of the half marathon showed Friday's run until then,
- * because the card read the workouts table and nothing else. A race recorded by the watch as well is
- * two rows on its day, the race and the run: nothing links the two, and guessing which run was the
- * race is not something to do on the busiest page of the application.
+ * because the card read the workouts table and nothing else.
+ *
+ * <p><b>And its run</b> (the same day: <i>«la gara e la corsa dello stesso giorno: bisogna che siano
+ * collegate»</i>). The run the watch recorded is found among the workouts already read for that day
+ * ({@link RaceRuns#linkedFrom}, no query), leaves the day's rows, and travels with the race: one row,
+ * with the run's share and charts and, where the athlete wrote nothing, the run's figures.
  */
 @Service
 public class LastSessionsService {
@@ -160,13 +163,24 @@ public class LastSessionsService {
                 .toList();
         Map<UUID, ResultView> written = results.byEvent(userId, drawn);
 
-        return shown.stream()
-                .map(day -> new TrainingDay(day,
-                        List.copyOf(byDay.getOrDefault(day, List.of())),
-                        racesByDay.getOrDefault(day, List.of()).stream()
-                                .map(race -> finished(race, written.get(race.id()), zoneBounds))
-                                .toList()))
-                .toList();
+        List<TrainingDay> drawnDays = new ArrayList<>();
+        for (LocalDate day : shown) {
+            List<LastSessionCard> sessions = new ArrayList<>(byDay.getOrDefault(day, List.of()));
+            List<FinishedRace> races = new ArrayList<>();
+            for (AthleteEventView race : racesByDay.getOrDefault(day, List.of())) {
+                ActivitySummary linked = RaceRuns.linkedFrom(race,
+                        sessions.stream().map(LastSessionCard::activity).toList(), zone);
+                LastSessionCard run = sessions.stream()
+                        .filter(card -> linked != null && card.activity().id().equals(linked.id()))
+                        .findFirst().orElse(null);
+                // The run is the race now: one row, not two. A second race of the same day cannot take
+                // the same run, because it has already left the list it is looked for in.
+                sessions.remove(run);
+                races.add(finished(race, written.get(race.id()), zoneBounds, run));
+            }
+            drawnDays.add(new TrainingDay(day, List.copyOf(sessions), List.copyOf(races)));
+        }
+        return drawnDays;
     }
 
     /**
@@ -189,11 +203,12 @@ public class LastSessionsService {
                 .toList();
     }
 
-    /** One race as the card draws it: its result, and the zone of the average the athlete wrote. */
-    private static FinishedRace finished(AthleteEventView race, ResultView result, int[] zoneBounds) {
-        Integer averageHeartRate = result == null || result.averageHeartRate() == null
-                ? null : result.averageHeartRate().intValue();
-        return new FinishedRace(race, result, HeartRateZone.numberOf(averageHeartRate, zoneBounds));
+    /** One race as the card draws it: its result, its run, and the zone of the average it shows. */
+    private static FinishedRace finished(AthleteEventView race, ResultView result, int[] zoneBounds,
+            LastSessionCard run) {
+        Short averageHeartRate = new FinishedRace(race, result, null, run).heartRate();
+        return new FinishedRace(race, result,
+                HeartRateZone.numberOf(averageHeartRate == null ? null : averageHeartRate.intValue(), zoneBounds), run);
     }
 
     /** Il profilo, per le calorie attive; null se non si legge, e allora le attive non si dicono. */

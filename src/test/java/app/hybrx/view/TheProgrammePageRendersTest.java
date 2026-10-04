@@ -265,7 +265,7 @@ class TheProgrammePageRendersTest {
         context.setVariable("races", List.of(
                 new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
                         app.hybrx.model.EventKind.RACE, "10k Milano", null,
-                        app.hybrx.model.SportType.RUNNING, 8, null, null)));
+                        app.hybrx.model.SportType.RUNNING, 8, null, null, null, false)));
         context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
         context.setVariable("weekdays", DayOfWeek.values());
         extra.forEach(context::setVariable);

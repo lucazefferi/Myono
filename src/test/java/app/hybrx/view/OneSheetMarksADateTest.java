@@ -302,7 +302,7 @@ class OneSheetMarksADateTest {
         context.setVariable("generatorOn", true);
         context.setVariable("races", List.of(new AthleteEventView(UUID.randomUUID(),
                 TODAY.plusDays(17), EventKind.RACE, "Hyrox Milano", null, SportType.RUNNING, 17,
-                null, null)));
+                null, null, null, false)));
         change.accept(context);
 
         return ((TemplateEngine) engine).process("training/programme", Set.of("main"), context);

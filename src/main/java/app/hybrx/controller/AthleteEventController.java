@@ -39,6 +39,7 @@ public class AthleteEventController {
 
     private final AthleteEventService events;
     private final app.hybrx.service.AthleteResultService results;
+    private final app.hybrx.service.RaceRuns raceRuns;
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi l'offerta dopo il salvataggio. */
     private final CurrentAthlete athlete;
@@ -46,12 +47,13 @@ public class AthleteEventController {
     private final long eventsPerHour;
 
     public AthleteEventController(AthleteEventService events,
-            app.hybrx.service.AthleteResultService results, CurrentUserProvider currentUser,
-            CurrentAthlete athlete, app.hybrx.util.RateLimiter rateLimiter,
+            app.hybrx.service.AthleteResultService results, app.hybrx.service.RaceRuns raceRuns,
+            CurrentUserProvider currentUser, CurrentAthlete athlete, app.hybrx.util.RateLimiter rateLimiter,
             @org.springframework.beans.factory.annotation.Value("${app.ratelimit.events-per-hour:30}")
                     long eventsPerHour) {
         this.events = events;
         this.results = results;
+        this.raceRuns = raceRuns;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.rateLimiter = rateLimiter;
@@ -249,6 +251,7 @@ public class AthleteEventController {
             @RequestParam(required = false) String heartRate,
             @RequestParam(required = false) String elevation,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String run,
             @RequestParam(required = false) String from,
             @RequestParam(required = false) String p,
             RedirectAttributes redirect) {
@@ -256,7 +259,14 @@ public class AthleteEventController {
         int page = Pages.read(p);
         RaceResultForm typed = new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate,
                 elevation, note);
-        var outcome = results.record(currentUser.get().id(), eventId, typed);
+        UUID userId = currentUser.get().id();
+        var outcome = results.record(userId, eventId, typed);
+        // La corsa dell'orologio scelta nel foglio (04/10): solo quando il foglio la chiede - un modulo
+        // che non manda «run» non tocca la scelta che c'e' - e solo con il risultato scritto, perche' un
+        // rifiuto non scrive niente.
+        if (outcome == app.hybrx.service.AthleteResultService.Outcome.WRITTEN && run != null) {
+            raceRuns.choose(userId, eventId, run);
+        }
         /*
           SALVATO, IL MODULO SI CHIUDE. "Dopo aver salvato, il form deve chiudersi." Si tornava con
           `?risultato=<id>`, che e' il parametro con cui l'avviso in home APRE il modulo: usato anche

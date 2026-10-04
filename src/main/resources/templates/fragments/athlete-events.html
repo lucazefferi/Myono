@@ -538,9 +538,34 @@
 <!--/* Il rifiuto di QUESTA gara, e di nessun'altra: sullo storico ogni foglio della pagina rende questi
      campi, e senza la chiave i numeri scritti per una gara finivano precompilati in tutte (taglio 8,
      critica al piano E3). Con lui la frase in cima e i valori com'erano scritti. */-->
-<th:block th:with="typed=${resultTyped != null and resultTyped.isFor(event.id())} ? ${resultTyped.form()} : null">
+<th:block th:with="typed=${resultTyped != null and resultTyped.isFor(event.id())} ? ${resultTyped.form()} : null,
+                   runs=${raceRuns != null} ? ${raceRuns.get(event.id())} : null">
+<!--/* Quello che i campi mostrano: il risultato scritto, o - quando non c'e' ancora - quello che l'orologio ha
+     registrato nella corsa collegata (04/10, «bisogna che siano collegate»: «precompilato, quello che scrivi
+     tu vince»). Salvato com'e', diventa il risultato. */-->
+<th:block th:with="shown=${result != null and result.saysAnything()} ? ${result} : (${runs != null and runs.prefill() != null} ? ${runs.prefill()} : ${result})">
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${typed != null}"
        th:text="#{${resultTyped.error()}}">A number does not read.</p>
+
+    <!--/*
+      ---------- la corsa dell'orologio (04/10) ----------
+
+      «La gara e la corsa dello stesso giorno: bisogna che siano collegate», automatico e modificabile. Il
+      server propone quella che la regola trova (RaceRuns.pick) o quella che l'atleta ha gia' scelto; qui la
+      si cambia, o si dice «nessuna». Solo quando quel giorno c'e' almeno un'attivita': un modulo senza la
+      scelta non manda «run», e il server non tocca quella che c'e'.
+    */-->
+    <th:block th:if="${runs != null and !#lists.isEmpty(runs.candidates())}">
+        <label th:for="'res-run-' + ${event.id()}" th:text="#{result.field.run}">The run your watch recorded</label>
+        <select name="run" th:id="'res-run-' + ${event.id()}">
+            <option th:each="candidate : ${runs.candidates()}" th:value="${candidate.id()}"
+                    th:selected="${runs.linked() != null and runs.linked().id() == candidate.id()}"
+                    th:text="#{'sport.' + ${#strings.toLowerCase(candidate.sportType())}} + ' · ' + ${when.format(candidate.startTime(), 'HH:mm')}
+                             + (${candidate.distanceMeters() != null and candidate.distanceMeters() > 0} ? ' · ' + ${#numbers.formatDecimal(candidate.distanceMeters() / 1000.0, 1, 1)} + ' km' : '')">Corsa · 09:31 · 21,1 km</option>
+            <option value="none" th:selected="${runs.linked() == null}" th:text="#{result.field.run.none}">None of these</option>
+        </select>
+        <p class="muted" th:text="#{result.field.run.hint}">The empty fields below come from it.</p>
+    </th:block>
 <!--/* Il tempo in tre caselle: "in tutte le sezioni in cui va inserito un tempo deve
          essere h:m:s". Era una casella sola, e una casella sola non ha un formato da
          indovinare solo per chi lo conosce: "42:07" e "1:42" sono due cose diverse a seconda
@@ -554,9 +579,9 @@
                        sixtyForm=${T(app.hybrx.dto.EffectiveTimeForm).SIXTY_PATTERN},
                        boxSays=#{activity.time.boxes}">
     <div class="record-hms">
-        <span th:replace="~{fragments/time-box :: formBox('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${typed != null} ? ${typed.hours()} : (${result != null} ? ${result.hours()} : null), #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
-        <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${typed != null} ? ${typed.minutes()} : (${result != null} ? ${result.minutes()} : null), #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
-        <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${typed != null} ? ${typed.seconds()} : (${result != null} ? ${result.seconds()} : null), #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('hours', 'res-h-' + ${event.id()}, #{unit.hours}, ${typed != null} ? ${typed.hours()} : (${shown != null} ? ${shown.hours()} : null), #{records.field.hours}, ${boxMax}, ${hoursForm}, ${boxSays})}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('minutes', null, #{unit.minutes}, ${typed != null} ? ${typed.minutes()} : (${shown != null} ? ${shown.minutes()} : null), #{records.field.minutes}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
+        <span th:replace="~{fragments/time-box :: formBox('seconds', null, #{unit.seconds}, ${typed != null} ? ${typed.seconds()} : (${shown != null} ? ${shown.seconds()} : null), #{records.field.seconds}, ${boxMax}, ${sixtyForm}, ${boxSays})}"></span>
     </div>
     </th:block>
 
@@ -564,13 +589,13 @@
     <input type="text" name="distanceKm" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_DISTANCE_KM}" inputmode="decimal"
            th:pattern="${T(app.hybrx.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}"
            th:id="'res-km-' + ${event.id()}"
-           th:value="${typed != null} ? ${typed.distanceKm()} : (${result != null} ? ${result.distanceAsWritten(#locale)} : null)">
+           th:value="${typed != null} ? ${typed.distanceKm()} : (${shown != null} ? ${shown.distanceAsWritten(#locale)} : null)">
 
     <label th:for="'res-hr-' + ${event.id()}" th:text="#{result.field.heartRate}">Average HR</label>
     <input type="text" name="heartRate" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_HEART_RATE}" inputmode="numeric"
            th:pattern="${T(app.hybrx.dto.RaceResultForm).HEART_RATE_PATTERN}" th:title="#{result.field.heartRate.shape}"
            th:id="'res-hr-' + ${event.id()}"
-           th:value="${typed != null} ? ${typed.heartRate()} : (${result != null} ? ${result.averageHeartRate()} : null)">
+           th:value="${typed != null} ? ${typed.heartRate()} : (${shown != null} ? ${shown.averageHeartRate()} : null)">
 
     <!--/* Il dislivello solo dove vuol dire qualcosa: su un Hyrox si corre al chiuso. Con la tastiera dei
          decimali: la colonna tiene un decimale, e un «120,5» salvato torna qui con la virgola (verifica col
@@ -580,15 +605,16 @@
         <input type="text" name="elevation" th:maxlength="${T(app.hybrx.dto.TextLimits).RESULT_ELEVATION}" inputmode="decimal"
                th:pattern="${T(app.hybrx.dto.RaceResultForm).ELEVATION_PATTERN}" th:title="#{result.field.elevation.shape}"
                th:id="'res-up-' + ${event.id()}"
-               th:value="${typed != null} ? ${typed.elevation()} : (${result != null} ? ${result.elevationAsWritten(#locale)} : null)">
+               th:value="${typed != null} ? ${typed.elevation()} : (${shown != null} ? ${shown.elevationAsWritten(#locale)} : null)">
     </th:block>
 
     <!--/* Il tetto da TextLimits, passato con un th:with: negli argomenti di un frammento Thymeleaf
          3.1 non lascia usare T(...). */-->
     <th:block th:with="takeMost=${T(app.hybrx.dto.TextLimits).RESULT_NOTE}">
         <div th:replace="~{fragments/your-take :: take(
-                'note', ${typed != null} ? ${typed.note()} : (${result != null} ? ${result.note()} : null), ${takeMost},
+                'note', ${typed != null} ? ${typed.note()} : (${shown != null} ? ${shown.note()} : null), ${takeMost},
                 'res-note-' + ${event.id()})}">Your take.</div>
     </th:block>
+</th:block>
 </th:block>
 </th:block>

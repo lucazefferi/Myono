@@ -246,8 +246,10 @@ public final class HistoryPages {
                     .filter(one -> one.getId().equals(call.getArgument(0))).findFirst());
 
             mvc = MockMvcBuilders.standaloneSetup(
-                            new app.hybrx.controller.HistoryController(history, events, results, current, athlete),
-                            new app.hybrx.controller.AthleteEventController(events, results, current, athlete,
+                            new app.hybrx.controller.HistoryController(history, events, results,
+                                    org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete),
+                            new app.hybrx.controller.AthleteEventController(events, results,
+                                    org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete,
                                     limiter, 30))
                     .setConversionService(conversions()).build();
         }

@@ -154,7 +154,7 @@ class TrainingDayGroupingTest {
         return new AthleteEventView(UUID.randomUUID(), on, kind, "Mezza di Verona", null, SportType.RUNNING,
                 java.time.temporal.ChronoUnit.DAYS.between(NOW.today(), on),
                 startsAt == null ? null : java.time.LocalTime.parse(startsAt),
-                minutes == null ? null : minutes.shortValue());
+                minutes == null ? null : minutes.shortValue(), null, false);
     }
 
     /**
@@ -183,19 +183,45 @@ class TrainingDayGroupingTest {
         assertThat(race.pace()).as("6127 s over 21,1 km").isEqualTo("4:50");
     }
 
-    /** A race and the run the watch recorded are one day holding both, and the count says two. */
+    /**
+     * The race and the run the watch recorded are one row (04/10: «bisogna che siano collegate»): the run
+     * leaves the day's sessions and travels with the race, and its figures fill what the athlete has not
+     * written. Until then they were two rows, and the count said two.
+     */
     @Test
-    @DisplayName("the day of a race and a run is one day with both")
-    void aRaceAndItsRunAreOneDay() {
+    @DisplayName("the race and the run its watch recorded are one row, with the run's figures")
+    void aRaceAndItsRunAreOneRow() {
         AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+        ActivitySummary watch = at("2026-08-15T09:31", "RUNNING");
 
-        List<TrainingDay> days = serviceReading(at("2026-08-15T09:31", "RUNNING"))
+        List<TrainingDay> days = serviceReading(watch, at("2026-08-15T17:00", "WALKING"))
                 .forAthlete(ATHLETE, NOW, List.of(half));
 
         assertThat(days).hasSize(1);
-        assertThat(days.get(0).count()).isEqualTo(2);
-        assertThat(days.get(0).races().get(0).hasResult()).as("no result written yet").isFalse();
+        assertThat(days.get(0).count()).as("the race and the evening walk").isEqualTo(2);
+        assertThat(days.get(0).sessions()).extracting(card -> card.activity().sportType()).containsExactly("WALKING");
+        FinishedRace race = days.get(0).races().get(0);
+        assertThat(race.run().activity().id()).isEqualTo(watch.id());
+        assertThat(race.hasResult()).as("no result written yet").isFalse();
+        assertThat(race.hasFigures()).isTrue();
+        assertThat(race.time()).as("the watch's hour, 3600 s").isEqualTo("1:00:00");
+        assertThat(race.distance(java.util.Locale.ITALIAN)).isEqualTo("10,0");
+    }
+
+    /** What the athlete wrote wins, figure by figure; what they left empty the watch says. */
+    @Test
+    @DisplayName("a written figure wins over the watch, and an empty one comes from it")
+    void theWrittenFigureWins() {
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(half.id(),
+                new ResultView("1:42:07", null, null, null, null)));
+
+        FinishedRace race = serviceReading(at("2026-08-15T09:31", "RUNNING"))
+                .forAthlete(ATHLETE, NOW, List.of(half)).get(0).races().get(0);
+
+        assertThat(race.time()).isEqualTo("1:42:07");
+        assertThat(race.distance(java.util.Locale.ITALIAN)).as("not written: the watch's").isEqualTo("10,0");
     }
 
     /**
@@ -230,5 +256,18 @@ class TrainingDayGroupingTest {
         serviceReading(at("2026-08-14T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(drawn, behind));
 
         org.mockito.Mockito.verify(results).byEvent(ATHLETE, List.of(drawn.id()));
+    }
+
+    /** The watch's kilometres read as on the workout's own tile: 21,15 km is «21,1» on both, not «21,2» on one. */
+    @Test
+    @DisplayName("the watch's distance is rounded as the workout tiles round it")
+    void theWatchDistanceMatchesTheTiles() {
+        ActivitySummary watch = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-15T07:31:00Z"),
+                "RUNNING", null, 6127, 21_150.0, null, null, null, null, null, null, null, "STRAVA", null, null,
+                null, null);
+        FinishedRace race = new FinishedRace(marked(EventKind.RACE, "2026-08-15", "09:30", 120), null, null,
+                new app.hybrx.dto.LastSessionCard(watch, null, app.hybrx.dto.WorkoutRating.none(), null));
+
+        assertThat(race.distance(java.util.Locale.ITALIAN)).isEqualTo("21,1");
     }
 }

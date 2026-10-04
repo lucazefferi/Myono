@@ -134,7 +134,7 @@ class TheStoricoRowsTest {
     void theProgrammeRowReadsWithTheCommaToo() {
         java.util.UUID id = java.util.UUID.randomUUID();
         var race = new app.hybrx.dto.AthleteEventView(id, HistoryPages.TODAY.minusDays(10), EventKind.RACE,
-                "Trail del Garda", null, app.hybrx.model.SportType.RUNNING, -10, null, null);
+                "Trail del Garda", null, app.hybrx.model.SportType.RUNNING, -10, null, null, null, false);
         String page = TheProgrammePageRendersTest.renderWith(java.util.Map.of("races", java.util.List.of(race),
                 "results", java.util.Map.of(id, new app.hybrx.dto.ResultView(null, new BigDecimal("5.5"), null,
                         null, null))));

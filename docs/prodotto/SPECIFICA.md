@@ -1255,6 +1255,11 @@ informativo senza vendor lock-in.
 > ultimi trenta giorni, sul loro giorno e prima degli allenamenti di quel giorno: il nome, l'ora e il tipo, e le caselle del risultato
 > (distanza, tempo, passo, zona) o «Com'è andata? Da scrivere»; la riga porta al foglio del risultato, senza comandi in coda. La piega
 > conta le attività («1 attività»), e la sezione c'è anche con le sole gare (`docs/DECISIONI.md`, 2026-10-04 (5)).
+> **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino
+> all'ora della gara (entro tre ore, dello sport giusto; senza un'ora, la più lunga) è collegata da sola, e nel foglio del
+> risultato l'atleta vede quale e la può cambiare o togliere. La riga della gara porta condividi e grafici della corsa e
+> «· STRAVA» (o l'origine) accanto al tipo, e ogni cifra non scritta la dice l'orologio; il foglio si apre precompilato.
+> Quello che l'atleta scrive vince (`docs/DECISIONI.md`, 2026-10-04 (7)).
 > **[v4.82] (2026-10-03)** Fra le carte della home ci sono tre titoli bianchi, fuori dalle carte: «In programma» sopra la gara e le
 > sedute, «Alimentazione» sopra il cibo, «Piano di allenamento» sopra la carta della settimana, che non ha più l'occhiello «Programma»
 > dentro (`docs/DECISIONI.md`, 2026-10-03 (19)).
@@ -2085,7 +2090,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
-| Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello |
+| Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |

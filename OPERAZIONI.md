@@ -289,6 +289,14 @@ real PostgreSQL 16 before writing them: 566 ms against 1.5 ms for twenty deletio
 referencing table, and 19.8 ms against 0.040 ms for the chat lookup over 200,000 conversations.
 `EveryForeignKeyIsIndexedTest` is what keeps the next one from being added without an index.
 
+**`V133__a_race_and_its_run.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (7)): two columns on `athlete_events`,
+`activity_id uuid` and `activity_chosen boolean not null default false`, a foreign key to `activities(user_id, id)`
+and a partial index. Instant on a populated table: the columns are empty, the default needs no rewrite, and the
+foreign key validates nothing but nulls. **It needs PostgreSQL 15 or later**: the foreign key is `ON DELETE SET
+NULL (activity_id)`, the column-list form, so that deleting a workout empties the race's run and leaves `user_id`
+alone. Production and the tests are on 16 (§6.1); a restore onto an older major would fail on this migration.
+Nothing to do by hand.
+
 **`V132__one_conversation_per_athlete.sql`** (04/10, `docs/DECISIONI.md` 2026-10-04 (1)): one conversation per
 athlete. The migration moves every athlete's messages to their most recent conversation, deletes the other
 conversation rows (a proposal still pending on an old thread goes with them; it had expired anyway) and adds a

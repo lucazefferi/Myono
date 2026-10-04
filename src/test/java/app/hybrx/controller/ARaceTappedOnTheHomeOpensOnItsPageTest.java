@@ -46,7 +46,7 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "Giulia", Role.USER));
         return new AthleteEventController(mock(AthleteEventService.class),
-                mock(AthleteResultService.class), users, mock(CurrentAthlete.class),
+                mock(AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class), users, mock(CurrentAthlete.class),
                 mock(RateLimiter.class), 30);
     }
 
@@ -94,7 +94,7 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
         when(limiter.tryConsumeFor(any(), any(), org.mockito.ArgumentMatchers.anyLong(), any()))
                 .thenReturn(true);
         AthleteEventController controller = new AthleteEventController(events,
-                mock(AthleteResultService.class), users, now, limiter, 30);
+                mock(AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class), users, now, limiter, 30);
 
         // Dal 03/10 la domanda e' «colleghi questa data a un piano?», e un piano di rientro si collega
         // anche a un rientro di oggi: la regola e' «non ancora passata», non «da domani».

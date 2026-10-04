@@ -61,7 +61,7 @@ class WhatIsAheadIsRecappedTest {
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
-                title, null, SportType.RUNNING, daysAway, null, null);
+                title, null, SportType.RUNNING, daysAway, null, null, null, false);
     }
 
     private Model open() {
@@ -73,7 +73,8 @@ class WhatIsAheadIsRecappedTest {
 
         Model model = new ExtendedModelMap();
         new ProgrammeController(programme, cycles, athlete, currentUser, events,
-                mock(app.hybrx.service.AthleteResultService.class), mock(app.hybrx.service.PlanBookService.class))
+                mock(app.hybrx.service.AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class),
+                mock(app.hybrx.service.PlanBookService.class))
                 .page(null, null, null, null, model);
         return model;
     }
@@ -143,6 +144,6 @@ class WhatIsAheadIsRecappedTest {
 
     private AthleteEventView timed(String title, int hour, int minutes) {
         return new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.RACE, title, null,
-                SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes);
+                SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes, null, false);
     }
 }

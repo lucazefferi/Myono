@@ -87,7 +87,7 @@ class TheCoachSeesTheLongViewTest {
         UUID half = UUID.randomUUID();
         when(events.pastRaces(athlete, 0, CoachLongView.MOST_RACES)).thenReturn(List.of(
                 new AthleteEventView(half, LocalDate.of(2026, 3, 15), EventKind.RACE, "Mezza di Verona",
-                        null, SportType.RUNNING, -194, null, null)));
+                        null, SportType.RUNNING, -194, null, null, null, false)));
         when(events.pastRaceCount(athlete)).thenReturn(4L);
         when(results.byEvent(eq(athlete), anyList())).thenReturn(Map.of(half,
                 new ResultView("1:42:10", new BigDecimal("21.1"), (short) 168, null, null)));

@@ -28,7 +28,7 @@ class TheRaceHasItsCardTest {
 
     private static AthleteEventView event(EventKind kind, int daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), kind, "10k Sestri Levante", null,
-                SportType.RUNNING, daysAway, LocalTime.of(9, 30), (short) 55);
+                SportType.RUNNING, daysAway, LocalTime.of(9, 30), (short) 55, null, false);
     }
 
     @Test

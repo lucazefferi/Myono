@@ -124,7 +124,7 @@ class TheRunPhotoChangesTest {
     @DisplayName("la carta della gara di corsa porta il numero della sua foto")
     void theRaceCardCarriesItsVariant() {
         var race = new app.hybrx.dto.AthleteEventView(java.util.UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 4),
-                app.hybrx.model.EventKind.RACE, "10k", null, app.hybrx.model.SportType.RUNNING, 1, null, null);
+                app.hybrx.model.EventKind.RACE, "10k", null, app.hybrx.model.SportType.RUNNING, 1, null, null, null, false);
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("raceCard", race);
         // Un giorno in cui il mazzo parte dalla seconda foto.

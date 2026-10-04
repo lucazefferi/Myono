@@ -49,7 +49,7 @@ class MarkingDatesHasAPaceTest {
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         AthleteEventController controller = new AthleteEventController(events, mock(AthleteResultService.class),
-                currentUser, mock(CurrentAthlete.class), new RateLimiter(), PER_HOUR);
+                mock(app.hybrx.service.RaceRuns.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), PER_HOUR);
 
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
@@ -92,7 +92,7 @@ class MarkingDatesHasAPaceTest {
         assertThat(last.getFlashAttributes().get("planError")).isEqualTo("event.error.tooFast");
 
         AthleteEventController marking = new AthleteEventController(events,
-                mock(AthleteResultService.class), currentUser, mock(CurrentAthlete.class), limiter,
+                mock(AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class), currentUser, mock(CurrentAthlete.class), limiter,
                 PER_HOUR);
         RedirectAttributesModelMap after = new RedirectAttributesModelMap();
         marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, null, null, null, null, null, after);

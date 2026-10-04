@@ -52,16 +52,18 @@ public class HistoryController {
     private final HistoryAndRecordsService history;
     private final AthleteEventService events;
     private final AthleteResultService results;
+    private final app.hybrx.service.RaceRuns raceRuns;
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi {@link #healed}. */
     private final CurrentAthlete athlete;
 
     public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
-            AthleteResultService results, CurrentUserProvider currentUser,
+            AthleteResultService results, app.hybrx.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
             CurrentAthlete athlete) {
         this.history = history;
         this.events = events;
         this.results = results;
+        this.raceRuns = raceRuns;
         this.currentUser = currentUser;
         this.athlete = athlete;
     }
@@ -98,6 +100,8 @@ public class HistoryController {
         // non per tutto lo storico.
         model.addAttribute("results", results.byEvent(userId,
                 past.stream().map(AthleteEventView::id).toList()));
+        // La corsa dell'orologio di ogni gara della pagina, per il suo foglio (04/10): una query sola.
+        model.addAttribute("raceRuns", raceRuns.forRaces(userId, past));
         pager(model, wanted, events.pastRaceCount(userId));
         // Il foglio delle date sa da dove parte: il salvataggio torna qui (D2), e la sua X senza
         // script e' un collegamento a questa pagina.

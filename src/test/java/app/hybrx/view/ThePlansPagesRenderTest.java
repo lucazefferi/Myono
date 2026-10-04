@@ -55,7 +55,7 @@ class ThePlansPagesRenderTest {
 
     private static AthleteEventView race() {
         return new AthleteEventView(RACE, TODAY.plusDays(44), EventKind.RACE, "Mezza di Firenze", null,
-                SportType.RUNNING, 44, null, null);
+                SportType.RUNNING, 44, null, null, null, false);
     }
 
     private static PlanCard marathon() {
