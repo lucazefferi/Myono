@@ -1,6 +1,7 @@
 # Il catalogo degli esercizi, e la scheda costruita come la costruirebbe un personal trainer
 
-**Registro di lavoro. Scritto il 04/10/2026, non ancora avviato.** È il piano della voce §33 di `DA-FARE.md`.
+**Registro di lavoro. Scritto il 04/10/2026, rivisto con un architetto lo stesso giorno, in implementazione dal
+04/10** (Luca: *«quando hai tutto, inizia l'implementazione; finita quella fai uno scan; infine push»*). È il piano della voce §33 di `DA-FARE.md`.
 Quando un lotto passa nel codice, la sua riga in fondo (§13) lo dice, il perché va in `docs/DECISIONI.md`, e
 i documenti vivi (`docs/prodotto/SPECIFICA.md`, `docs/prodotto/MODELLO.md`) si correggono nello stesso commit.
 Questo file **non** descrive com'è l'applicazione oggi: la §2 è una fotografia del 04/10.
@@ -101,68 +102,70 @@ e per i nomi italiani.
 - **Niente foto** (Luca). Il catalogo tiene le istruzioni scritte, tradotte. Se un giorno si vorranno le foto,
   sono nello stesso commit della sorgente, con la stessa licenza.
 
-## 4. I dati: le tabelle, e il catalogo in memoria
+## 4. I dati: un file, una tabella, e il catalogo in memoria
 
-### 4.1 Due tabelle globali, nessuna riga personale
+**Rivisto con l'architetto il 04/10** (Luca: *«usa un architetto per chiedere quando hai un dubbio»*). La prima
+stesura metteva tutti i dati del catalogo in migrazioni SQL generate da un JSON: due copie degli stessi dati, e
+ogni nome corretto diventava una migrazione immutabile, con gli apostrofi italiani dentro SQL generato, dove una
+migrazione sbagliata non fa partire l'applicazione. La scelta è la via di mezzo: **il JSON è l'unica sorgente, il
+database ne tiene gli id, la memoria tutto il resto**. È anche la lettura letterale di Luca: *«caricare in memoria
+db gli esercizi»*.
 
-**`exercise_catalog`** - un esercizio per riga:
+### 4.1 Il file: `src/main/resources/catalogo/esercizi.json`
 
-| Colonna | Cosa | Da dove |
+L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
+
+| Campo | Cosa | Lotto |
 |---|---|---|
-| `id` | `VARCHAR(80)` chiave, l'id della sorgente (`Barbell_Squat`), o `hybrx_` per i nostri | sorgente |
-| `source` | `free-exercise-db` o `hybrx`, con `CHECK` | import |
-| `name_it`, `name_en` | il nome nelle due lingue dell'app, **tutti e due obbligatori** (`NOT NULL`) | l'inglese ripulito dalla sorgente («Barbell Bench Press - Medium Grip» → «Barbell bench press»), l'italiano tradotto; rivisti da Davide |
-| `pattern` | lo schema di movimento (§5.3), enum con `CHECK` | curato |
-| `role` | principale, secondario, accessorio, core, condizionamento | curato |
-| `mechanic`, `level`, `force` | dalla sorgente, enum con `CHECK` | sorgente |
-| `equipment` | l'attrezzo | sorgente |
-| `min_place` | il luogo più povero dove si fa (`GymPlace`): corpo libero < casa con manubri < palestra piccola < palestra | calcolato dall'attrezzo, **corretto a mano**: le trazioni sono «a corpo libero» per la sorgente, ma serve una sbarra |
-| `primary_muscles`, `secondary_muscles` | `TEXT[]` | sorgente |
-| `load` | che cosa carica, l'`ExerciseLoad` che c'è già (gambe pesanti, gambe leggere, sopra, core, condizionamento) | curato; sostituisce la lettura di `ExerciseTable` per gli esercizi del catalogo |
-| `technique` | 1-3, quanta tecnica chiede (uno squat con il bilanciere 3, una leg press 1) | curato |
-| `serves` | `TEXT[]` delle discipline (`SportType`) per cui l'esercizio è scelto apposta: lo step-up per la corsa e il trail, la rotazione esterna per il nuoto, il wall ball per l'Hyrox. Vuoto per gli esercizi generali | curato (§5.9), rivisto da Davide |
-| `unilateral` | un lato per volta | curato |
-| `instructions_it`, `instructions_en` | come si esegue, testo semplice | tradotto e rivisto |
-| `retired` | tolto dal catalogo ma ancora citato da una scheda: non si propone più, non si cancella | versioni |
+| `id` | l'id della sorgente (`Barbell_Squat`), o `hybrx_…` per i nostri; `[A-Za-z0-9_-]{1,80}` | 1 |
+| `source` | `free-exercise-db` o `hybrx` | 1 |
+| `nameIt`, `nameEn` | il nome nelle due lingue, tutti e due obbligatori, al più 120 caratteri | 1 |
+| `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
+| `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |
+| `pattern` | lo schema di movimento (§5.3) | 1 |
+| `equipment`, `level` | dalla sorgente | 1 |
+| `retired` | tolto: non si propone più, non si cancella mai | 1 |
+| `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves` | ruolo nella seduta, tecnica 1-3, un lato, cosa carica (`ExerciseLoad`), il luogo più povero dove si fa (corretto a mano: le trazioni vogliono una sbarra), le discipline che serve (§5.9) | 2 |
+| `cueIt`, `cueEn` | come si esegue, una o due frasi, testo semplice | 2 |
 
-**`exercise_catalog_alias`** - i sinonimi, `(alias, exercise_id, lang)`, con l'alias normalizzato (minuscole,
-senza accenti, senza punteggiatura) e **unico in tutte e due le lingue insieme**: «panca» e «bench press» portano
-allo stesso esercizio, e nessun alias porta a due. `lang` (`it`, `en`) serve solo a chi li rivede: la ricerca li
-usa tutti, qualunque sia la lingua impostata (§4.4). I due nomi sono anche loro alias, scritti dall'import. Li scriviamo noi, con Davide.
-**Le parole degli atleti non diventano mai sinonimi di tutti**: un nome libero può contenere cose personali
-(«panca, spalla dx operata»), e una tabella condivisa le mostrerebbe ad altri.
+Sinonimi univoci e parole di ricerca sono **due liste** (architetto): «panca» da solo non può collegare, perché
+legherebbe la panca con manubri alla piana con il bilanciere. **Le parole degli atleti non diventano mai sinonimi**:
+un nome libero può contenere cose personali («panca, spalla dx operata»).
 
-**`training_plan_exercises`** prende due colonne: `catalog_id` (nullo, con chiave esterna **e il suo indice**,
-`EveryForeignKeyIsIndexedTest`) e `catalog_linked_by` (`choice` scelto dal catalogo, `alias`, `model`,
-`athlete`, con `CHECK`). Il nome resta la colonna `name`, quello che l'atleta legge.
+### 4.2 Il database: una tabella sola, e due colonne
 
-**Chi cancella, e quando** (`src/main/resources/db/CLAUDE.md`): il catalogo non cresce con gli atleti, cresce
-con le versioni; non si cancella mai una riga citata, si segna `retired`. Le due colonne nuove stanno sulla
-scheda e se ne vanno con lei (`CASCADE` che c'è già). Niente lavoro notturno nuovo.
-
-### 4.2 Le migrazioni
-
-- **I dati del catalogo stanno in una migrazione SQL** (`V138__the_exercise_catalog.sql`: le tabelle e la
-  versione 1), generata dallo strumento di import. Le versioni dopo sono migrazioni nuove (un `INSERT ... ON
-  CONFLICT (id) DO UPDATE` per riga cambiata, `retired` per una tolta): una migrazione applicata è immutabile.
-- **Il sorgente curato** sta in `tools/catalogo/esercizi.json` (selezione, nomi, sinonimi, schemi,
-  istruzioni): è il file che Davide rivede in un diff. Due copie degli stessi dati sono due liste che si
-  allontanano, quindi una prova rigenera l'SQL dal JSON e lo confronta con le migrazioni applicate
-  (`TheCatalogueMigrationMatchesItsSourceTest`, il modello è `NoteAgeingTest`).
-- **Le regole delle migrazioni** valgono tutte: `SET LOCAL lock_timeout = '5s'`, la riga in
-  `applied-migration-checksums.txt`, ogni enum scritto come testo nel suo `CHECK` (`EveryStoredEnumFitsItsCheckIT`),
-  niente dati personali. `V139__a_card_exercise_knows_its_catalogue_entry.sql` aggiunge le due colonne a
-  `training_plan_exercises`: nullabili, nessun riempimento nella migrazione (centinaia di migliaia di righe un
-  giorno: si collegano dopo, a fette, §7).
+- **`V138__the_exercise_catalog.sql`**: `exercise_catalog(id VARCHAR(80) PRIMARY KEY, name_it VARCHAR(120) NOT NULL,
+  name_en VARCHAR(120) NOT NULL, retired BOOLEAN NOT NULL DEFAULT FALSE)`. Niente dati nella migrazione.
+- **`V139__a_card_exercise_knows_its_catalogue_entry.sql`**: `catalog_id VARCHAR(80) REFERENCES exercise_catalog(id)`
+  e `catalog_linked_by VARCHAR(10) CHECK IN ('choice', 'alias', 'model', 'athlete')` su `training_plan_exercises`;
+  `catalog_id` anche su **`workout_exercise_notes`**, perché i record della palestra si leggono dalle sedute
+  (`GymRecordRepository.bestLifts`) e un esercizio aggiunto in palestra non ha una riga della scheda (architetto).
+  Ogni chiave esterna con il suo indice (`EveryForeignKeyIsIndexedTest`); nullabili, nessun riempimento.
+- **Chi riempie la tabella: `ExerciseCatalogLoader`, all'avvio**, dopo Flyway e prima del traffico (un bean con
+  `@DependsOn("flywayInitializer")`, non `ApplicationReadyEvent`, che arriva a porta già aperta). Le cinque
+  condizioni dell'architetto:
+  1. **Mai ritirare un id perché manca dal JSON.** `retired` si scrive nel JSON; un elenco committato degli id
+     pubblicati (`src/test/resources/catalogo/id-pubblicati.txt`) può solo crescere, e una prova lo confronta con il
+     JSON. Così un rollback a un'immagine vecchia non ritira gli id nuovi, e il codice vecchio davanti a un id che non
+     conosce mostra la colonna `name`.
+  2. **Non scrive niente se niente è cambiato**: `INSERT … ON CONFLICT (id) DO UPDATE … WHERE (name_it, name_en,
+     retired) IS DISTINCT FROM (EXCLUDED…)`, righe ordinate per id, una transazione sola con `SET LOCAL lock_timeout =
+     '5s'` e `pg_advisory_xact_lock`, per due container che partono insieme. Il vecchio container non si blocca:
+     aggiornare colonne che non sono chiave è compatibile con i controlli delle chiavi esterne.
+  3. **Prima del traffico, dopo Flyway**, e senza cicli fra bean (`TheBeansHaveNoCycleTest`).
+  4. **Se fallisce, l'applicazione non parte**, come una migrazione: per questo il JSON lo valida prima una prova
+     unitaria (id unici, due nomi, lunghezze, niente markup, sinonimi unici, enum validi).
+  5. **L'indice in memoria si costruisce dal JSON**, non rileggendo la tabella: `ExerciseCatalog.of(lista)` nelle prove,
+     senza database.
+- **Chi cancella, e quando** (`src/main/resources/db/CLAUDE.md`): il catalogo non cresce con gli atleti; nessuna riga si
+  cancella mai. Le colonne nuove stanno sulla scheda e sulla seduta e se ne vanno con loro (`CASCADE` che c'è già).
 
 ### 4.3 In memoria
 
-`ExerciseCatalog`, un servizio che legge le due tabelle **una volta all'avvio** e tiene mappe immutabili: per
-id, per schema, per sinonimo. Sono circa 160 righe, meno di un megabyte. **Non è una cache** nel senso di
-`CacheConfig` (un risultato ricalcolabile con un tetto e una scadenza): sono dati di riferimento fissi, che
-cambiano solo con una migrazione, cioè con un rilascio, cioè con un riavvio. Lo si scrive nel javadoc, perché
-chi legge «ogni cache ha un tetto e una scadenza» non lo prenda per un buco. Nessuna query per proporre una
-scheda, nessuna per un sinonimo.
+`ExerciseCatalog`: le righe del JSON, una volta all'avvio, in mappe immutabili per id, per schema, per sinonimo e per
+parola di ricerca. Circa 170 righe, meno di un megabyte. **Non è una cache** nel senso di `CacheConfig` (un risultato
+ricalcolabile con un tetto e una scadenza): sono dati di riferimento fissi, che cambiano solo con un rilascio, cioè
+con un riavvio. Lo dice il javadoc. Nessuna query per proporre una scheda, nessuna per un sinonimo o una ricerca.
 
 ### 4.4 Le due lingue, e la ricerca
 
@@ -442,24 +445,77 @@ il modello scrive anche le note di esecuzione. Dopo: la stessa chiamata, con cir
 candidati e circa 600 in uscita; più la lettura delle parole, 400-600 token, solo quando ci sono e solo la
 prima volta. Il totale scende, perché l'uscita costa quattro volte l'entrata (`AiSpendMeter`).
 
-## 7. Collegare gli esercizi scritti a mano
+## 7. Collegare gli esercizi scritti a mano, e il menu a tendina
 
-Come deciso nella discussione (§1, regola 6), **il nome resta quello dell'atleta**:
+Luca: *«quando scrivo un nome a mano, devo avere una lista a tendina per scegliere l'esercizio, l'utente può cliccare
+per autocomplete, così riduciamo i nomi esercizi che non sono nel catalogo»*, e *«se lo user non seleziona un
+esercizio tra la lista e inserisce un testo a caso, quello viene trattato come esercizio a sé; mettere un consiglio
+sotto o sopra l'input di preferire il nome che trova nella lista»*. Rivisto con l'architetto il 04/10.
 
-1. **I sinonimi**: il nome normalizzato si cerca fra gli alias del catalogo, in tutte e due le lingue (§4.4).
-   «Panca» e «bench» → panca piana. In memoria, gratis, la maggior parte dei casi.
-2. **Il modello, una volta**: per il resto Java prende i 10-15 esercizi più vicini al testo e il modello sceglie
-   uno di loro o «nessuno». Si fa dove `ExerciseReader` già legge cosa carica un esercizio, nello stesso giro:
-   si rilegge solo quando il nome cambia (`read_name`), a transazione chiusa, in un lotto per scheda.
-3. **L'atleta corregge**: sotto l'esercizio, piccolo, «collegato a: Panca piana con bilanciere · cambia». La sua
-   scelta (`catalog_linked_by = athlete`) una rilettura non la sovrascrive, come `set_by_athlete` per il carico.
+### 7.1 Dove si scrive un nome a mano
+
+1. La nuova scheda, righe vive e stampo: `fragments/plan-create.html` (`exercises[i].name`), rinumerata da `reindex`
+   in `app.js`; porta a `TrainingPlanService.createStarted`.
+2. Il foglio «Modifica scheda»: `fragments/plan-builder.html` (`data-plan-field="exercise-name"`), rinumerato da
+   `renumber`; porta a `saveAll` → `applySnapshot` / `mergeFields`.
+3. Il tracker, l'esercizio aggiunto in seduta: `fragments/workout-tracker.html` (`hx-post` all'uscita dal campo);
+   porta a `WorkoutSessionService.saveExercise`, e `keepAddedExercises` lo copia nella scheda.
+4. Il record scritto a mano: `history/records.html` (`label`), al lotto 6.
+
+### 7.2 Il menu a tendina: il catalogo nel browser, filtrato da `app.js`
+
+Scartati il `<datalist>` (il filtro lo fa il browser sul testo: «bench» non trova mai «Panca piana», e non porta un
+id) e una ricerca sul server a ogni lettera (una richiesta a ogni pausa, dal telefono in palestra, con risposte fuori
+ordine e un limite per atleta da tenere). Scelta, dell'architetto:
+- **Il catalogo come JSON**, `GET /esercizi/catalogo-{impronta}.json`, costruito da `ExerciseCatalog` in memoria:
+  per ogni esercizio l'id, i due nomi, e le chiavi di ricerca già normalizzate da Java. Indirizzo **autenticato**,
+  `Cache-Control: private, max-age=31536000, immutable`, circa 8 KB compressi; l'impronta è lo SHA-256 del contenuto,
+  quindi cambia il catalogo, cambia l'indirizzo. Si scarica al primo campo toccato, poi niente rete.
+- **Una normalizzazione sola**: le chiavi le calcola Java con la funzione della chat; lo script normalizza solo la
+  domanda (accenti via, minuscole) e confronta per inizio di parola. Una prova confronta le due.
+- **Aggancio per delega**: `data-catalog-field` sul campo, stampi compresi, e un `focusin` sul documento: le righe
+  clonate e gli scambi HTMX funzionano senza riagganci.
+- **L'elenco**: uno solo, sotto il campo attivo, nel flusso della pagina (dentro il `<dialog>` del foglio, fuori dal
+  `<label>`). ARIA combobox 1.2: frecce, Invio sceglie e non invia, Esc chiude l'elenco e **non** il foglio. Da due
+  lettere, al più sei righe alte 44, il nome nella lingua dell'interfaccia e sotto l'altro nome quando è quello che ha
+  trovato.
+- **Il tocco non toglie il fuoco** (`pointerdown` con `preventDefault`): altrimenti «pan» all'uscita dal campo e
+  «Panca piana» alla scelta sono due salvataggi sulla stessa riga, la trappola della spunta persa (26/09). Nel tracker
+  la scelta lancia un evento che salva una volta sola.
+- **L'id viaggia in un campo nascosto** (`exercises[i].catalogId`, `catalogId` nel tracker), rinumerato con il nome;
+  lo script lo svuota appena il testo non è più il nome scelto.
+- **Il consiglio**, sotto il campo: *«Scegli dalla lista: lo storico e i record lo riconoscono in tutte e due le
+  lingue. Un nome nuovo resta un esercizio a sé.»* Mai un blocco (regole 6 e 9). All'uscita dal campo, se il testo
+  non è collegato ma c'è un candidato forte, una riga da toccare: «Intendevi Panca piana con bilanciere?».
+- **Senza script**: il campo di testo di oggi e il collegamento per sinonimi fatto dal server al salvataggio. Nessun
+  comando morto.
+
+### 7.3 Il server: il collegamento segue il nome
+
+Una regola in un posto solo, `CatalogLink`:
+- **Nome non mandato**: non si tocca niente.
+- **Nome uguale a quello salvato, senza un id nuovo**: il collegamento resta com'è.
+- **Id valido e nome che è uno dei suoi due**: `choice`. Valido vuol dire la forma giusta, presente nel catalogo, non
+  ritirato; il nome normalizzato uguale a `nameIt` o `nameEn`.
+- **Tutto il resto** (id ignoto o ritirato, o «Panca piana stretta» dopo aver scelto «Panca piana»): l'id si butta, il
+  nome resta dell'atleta, e si prova il sinonimo univoco in memoria (`alias`, o niente).
+- **Un id sbagliato non rifiuta mai il salvataggio** (una pagina aperta prima di un rilascio lo manda) e non si scrive
+  nel registro.
+
+Si applica in `createStarted`, `applySnapshot`, `mergeFields`, `saveExercise`; `copyInto` e `keepAddedExercises`
+copiano il collegamento; `createScanned`, `appendScanned` e `createDrafted` provano i soli sinonimi. Il foglio
+rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`TypedSheet`).
+
+### 7.4 I nomi che restano liberi
+
+1. **Il modello, una volta** (lotto 5): per i nomi senza sinonimo, Java prende i 10-15 esercizi più vicini e il modello
+   sceglie uno di loro o «nessuno», dove `ExerciseReader` già legge cosa carica un esercizio; si rilegge solo quando il
+   nome cambia.
+2. **L'atleta corregge**: sotto l'esercizio, piccolo, «collegato a: Panca piana con bilanciere · cambia»
+   (`catalog_linked_by = athlete`, che una rilettura non sovrascrive).
+3. **Le schede che ci sono già** si collegano a fette, con i soli sinonimi; il modello solo per quelle che si aprono
+   di nuovo.
 4. **Non collegato** resta com'è oggi, con la sua lettura del carico.
-5. **Le schede che ci sono già** si collegano a fette (`SlicedPurge` è il modello del ciclo), prima con i soli
-   sinonimi; il modello solo per quelle che si aprono di nuovo.
-
-E **mentre si scrive** un esercizio a mano, sotto il campo compaiono i suggerimenti del catalogo, cercati in
-tutte e due le lingue e mostrati in quella impostata: scelto da lì, il collegamento è esatto da subito, e il nome
-segue la lingua (§4.4).
 
 ## 8. «Sostituisci»
 
@@ -490,7 +546,10 @@ una nota datata: la barra coerente con quella dell'app è quella a trattini.
 
 - **Nessuna chiamata esterna in produzione**: il catalogo si importa a mano da un commit fissato; la licenza
   sta scritta accanto.
-- **Il catalogo non si scrive da nessuna pagina**: nessun endpoint lo modifica; cambia solo con una migrazione.
+- **Il catalogo non si scrive da nessuna pagina**: nessun endpoint lo modifica; cambia solo con un rilascio. Il JSON
+  per il browser è in sola lettura, autenticato, uguale per tutti e senza niente di nessuno.
+- **Un id che arriva da un modulo non si crede**: `CatalogLink` lo controlla in memoria (forma, esistenza, non
+  ritirato, nome che corrisponde) e lo butta altrimenti, senza rifiutare il salvataggio e senza scriverlo nel registro.
 - **Ogni risposta del modello è chiusa**: id del catalogo che il server ha offerto, valori degli enum; il resto
   si butta. Il perché passa da `CoachTopicPolicy`; le istruzioni di esecuzione sono testo fisso, quindi niente
   consigli di salute scritti al volo.
@@ -512,18 +571,50 @@ una nota datata: la barra coerente con quella dell'app è quella a trattini.
 
 ## 12. I lotti
 
-Ogni lotto finisce come il flusso di `CLAUDE.md`: prove viste fallire, suite verde, documenti nello stesso
-commit, catture per l'interfaccia, il via di Luca per `main`.
+Ogni lotto finisce come il flusso di `CLAUDE.md`: prove viste fallire, suite verde da pulito, le IT sul banco locale
+quando c'è una query o una migrazione, documenti nello stesso commit, catture a 390 e 360 per l'interfaccia, un commit
+sul ramo appena è verde. Codice semplice (Luca, 04/10: *«codice semplice e capibile, no pattern troppo complessi»*):
+classi con una responsabilità che si dice in una riga, nessuna interfaccia con un'implementazione sola, nessuna
+fabbrica per un prodotto solo. Le regole della §5 sono scritte da Claude dalle fonti, su delega di Luca (04/10:
+*«inizia l'implementazione»*), come le regole dei piani del 03/10; Davide le rivede (`DA-FARE.md` §33).
 
-| Lotto | Cosa | Serve prima |
-|---|---|---|
-| **0. Le barre a trattini** | §9. Piccolo, indipendente dal resto | niente |
-| **1. Il catalogo** | lo strumento di import, la selezione (appendice A), i nomi, i sinonimi e le istruzioni in italiano e in inglese, `V138`, `ExerciseCatalog` in memoria con la ricerca nelle due lingue, `ExerciseNames.shown`, gli strumenti della chat che trovano un esercizio e un record con il nome in tutte e due le lingue (§4.5), le prove sui dati (id unici, due nomi per esercizio, sinonimi unici nelle due lingue insieme, ogni esercizio trovato con il nome dell'altra lingua, enum validi, niente markup, ogni schema con almeno un esercizio per ogni luogo) | il sì di Davide sulla selezione e sui nomi |
-| **2. Le regole del PT in Java** | `GymNeeds`, lo scheletro, le tabelle della §5, lo spazio e i limiti di ogni disciplina (§5.9), i candidati, il conto dei minuti; le prove su atleti tipo: principiante a casa 2 giorni, chi corre 4 volte e fa palestra 2, chi fa trail, chi va in bici, chi nuota 3 volte, Hyrox 4 giorni a tre settimane dalla gara, OCR, CrossFit esperto, massa 5 giorni, spalla operata | il sì di Davide sulle tabelle della §5 e della §5.9 |
-| **3. Lo scrittore** | il passo B (le parole) e il passo E (la scelta fra i candidati, il perché); il ripiego senza modello; `V139` e `catalog_id` scritto; `MODELLO.md` §1 e §6 | lotti 1 e 2 |
-| **4. «Sostituisci»** | §8, nella proposta e sulla scheda | lotto 3 |
-| **5. I nomi scritti a mano** | §7: sinonimi, modello, correzione, suggerimenti mentre si scrive, le schede che ci sono già | lotto 1 |
-| **6. Lo storico e i record per esercizio** | la progressione e i record di «Panca piana» fra schede diverse e nelle due lingue, per `catalog_id` (§4.5) | lotto 5 |
+**Lotto 0 - Le barre a trattini.** Il componente dell'onboarding diventa comune (§9); la creazione scheda, il check-up
+e i fogli a passi lo usano. Prove: ogni barra resa usa la classe comune; nessuna regola disegna un pallino di
+avanzamento; la creazione scheda ha 2 trattini sulla strada scritta a mano e 4 su quella di Hybrx. Catture.
+
+**Lotto 1 - Il catalogo.** `catalogo/esercizi.json` (appendice A: id, nomi, sinonimi univoci, parole di ricerca,
+schema, attrezzo, livello), `V138`, `ExerciseCatalogLoader`, `ExerciseCatalog` (di sola lettura, `of(lista)`), la
+ricerca nelle due lingue, `id-pubblicati.txt`. Prove: il JSON valido (le condizioni della §4.2), ogni esercizio trovato
+con il nome dell'altra lingua, ogni schema con almeno un esercizio a corpo libero e uno in palestra; la scrittura
+all'avvio sul banco locale (una seconda partenza non scrive niente; un id tolto dal JSON non si ritira). Niente
+interfaccia.
+
+**Lotto 1b - Il collegamento, la chat, il menu.** In due commit:
+- *senza interfaccia*: `V139`, `CatalogLink` in tutte le strade di scrittura (§7.3), `bestLifts` per
+  `COALESCE(catalog_id, nome)`, e la scala esatto/simile/niente negli strumenti della chat (§4.5) - una query sola per i
+  nomi distinti dell'atleta (al più 200), parole vuote escluse, prefisso da tre lettere, al più tre simili, la frase
+  scritta dal server;
+- *con l'interfaccia*: il JSON per il browser e il menu a tendina nei punti 1-3 della §7.1, con il consiglio (§7.2).
+  Catture.
+
+**Lotto 2 - Le regole da PT in Java.** Il JSON prende `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves`,
+`cueIt`, `cueEn`. `GymNeeds`, lo scheletro, le tabelle della §5, le discipline (§5.9), i candidati, i minuti; tutto
+senza database e senza modello, provato su atleti tipo: principiante a casa due giorni, chi corre quattro volte e fa
+palestra due, trail, bici, nuoto tre volte, Hyrox quattro giorni a tre settimane dalla gara, OCR, CrossFit esperto,
+massa cinque giorni, spalla operata.
+
+**Lotto 3 - Lo scrittore.** Il passo B (le parole libere in vincoli chiusi) e il passo E (la scelta fra quattro, il
+perché) della §6, il ripiego senza modello (il primo candidato e un perché fisso), le schede scritte con `catalog_id`
+e le note di esecuzione dal catalogo. Dietro **`GYM_PLAN_FROM_CATALOG_ENABLED`**, acceso per default (architetto: è il
+lotto in cui sono in gioco le regole e la qualità delle schede); spento, lo scrittore di oggi, tenuto fino alla data
+scritta in `DA-FARE.md`. Riga in `OPERAZIONI.md`; `MODELLO.md` §1 e §6.
+
+**Lotto 4 - «Sostituisci».** §8: nelle linguette della proposta e sul foglio della scheda; i simili da Java.
+
+**Lotto 5 - I nomi che restano liberi.** §7.4.
+
+**Lotto 6 - Lo storico e i record per esercizio.** Lo storico di un esercizio per `catalog_id` fra schede diverse; il
+record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gli altri.
 
 ## 13. Stato dei lotti
 
@@ -531,10 +622,11 @@ commit, catture per l'interfaccia, il via di Luca per `main`.
 |---|---|
 | 0. Le barre a trattini | da fare |
 | 1. Il catalogo | da fare |
-| 2. Le regole del PT in Java | da fare |
+| 1b. Il collegamento, la chat, il menu | da fare |
+| 2. Le regole da PT in Java | da fare |
 | 3. Lo scrittore | da fare |
 | 4. «Sostituisci» | da fare |
-| 5. I nomi scritti a mano | da fare |
+| 5. I nomi che restano liberi | da fare |
 | 6. Lo storico e i record per esercizio | da fare |
 
 ## Appendice A — La selezione proposta
