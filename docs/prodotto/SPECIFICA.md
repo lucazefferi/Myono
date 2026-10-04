@@ -2158,6 +2158,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
+| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 167 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
 > di accesso dominante ("le attività dell'utente X, più recenti prima, eventualmente

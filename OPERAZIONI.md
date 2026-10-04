@@ -655,6 +655,29 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1bis Il catalogo degli esercizi si scrive all'avvio (dal 04/10/2026)
+
+Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (167 esercizi, 58 KB),
+importato una volta da free-exercise-db: **l'applicazione non chiama mai GitHub**, e non c'è nessuna variabile da
+impostare. A ogni avvio, dopo Flyway e prima di aprire la porta, `ExerciseCatalogLoader` scrive gli id e i due nomi
+nella tabella `exercise_catalog` (`V138`), e nel registro compare una riga:
+
+    Exercise catalogue: 167 exercises, 167 rows written
+
+**Al primo deploy le righe scritte sono 167, ai successivi 0**, finché il file non cambia: allora solo quelle cambiate.
+Cosa tenere d'occhio:
+- **Se il caricamento fallisce, l'applicazione non parte**, come con una migrazione sbagliata: il registro dice
+  `catalogo: …` (il file) o l'errore del database. Il file lo controlla `TheExerciseCatalogTest`, nella suite: un
+  errore del file in produzione vuol dire un deploy partito senza la suite verde, che con «Wait for CI» spento (§6.4)
+  Railway non ferma. Il deploy nuovo non passa il controllo di `/healthz` e resta attivo quello di prima: si corregge
+  il file e si rilascia di nuovo.
+- **Due container che partono insieme** (il deploy nuovo accanto a quello che sta per uscire) si mettono in fila su un
+  lucchetto consultivo; un lucchetto della tabella si aspetta al più cinque secondi, poi l'avvio fallisce come sopra.
+- **Un rollback non toglie niente**: le righe scritte da un'immagine più nuova restano, e nessun id si ritira perché
+  manca dal file (un esercizio tolto si segna `retired` nel file). Un'immagine di prima del 04/10 la tabella non la
+  conosce, e la `V138` è additiva (§4, «Rolling back a deploy»).
+- **In memoria** il catalogo occupa qualche centinaio di KB, fisso: non cresce con gli atleti.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

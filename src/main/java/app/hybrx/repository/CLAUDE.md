@@ -60,3 +60,10 @@ giorni, e il piano saliva di carico senza saperlo. La finestra è un predicato s
 (`TrainingHistoryRepository.findSince`, `TrainingHistoryService.since`); il `LIMIT` che l'accompagna
 è una difesa contro un importatore impazzito, scritto come tale, e non la finestra.
 `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia.
+
+**Il conto di un `batchUpdate` qui non conta niente.** Con `reWriteBatchedInserts=true`
+(`application.properties`) il driver fonde un lotto di `INSERT` in istruzioni da più righe e risponde
+`SUCCESS_NO_INFO` (-2): il caricamento del catalogo diceva «1 rows written» per 167 righe, e uno zero
+poteva voler dire tutto (04/10). Chi ha bisogno del numero di righe scritte o cambiate scrive
+un'istruzione sola, con gli array e `unnest` (`ExerciseCatalogLoader`), e lo prova con più di una riga
+(`TheCatalogueReachesTheDatabaseIT`): con una sola il driver non fonde niente e il conto è giusto.

@@ -138,3 +138,4 @@ V134__what_an_answer_looked_at.sql 129673830
 V135__what_an_advice_cost.sql 681398721
 V136__what_an_answer_was_given.sql -2130695418
 V137__the_advice_cost_goes_to_the_menu.sql -2005572804
+V138__the_exercise_catalog.sql -800437586

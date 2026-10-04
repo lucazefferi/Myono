@@ -145,7 +145,7 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
   `@DependsOn("flywayInitializer")`, non `ApplicationReadyEvent`, che arriva a porta già aperta). Le cinque
   condizioni dell'architetto:
   1. **Mai ritirare un id perché manca dal JSON.** `retired` si scrive nel JSON; un elenco committato degli id
-     pubblicati (`src/test/resources/catalogo/id-pubblicati.txt`) può solo crescere, e una prova lo confronta con il
+     pubblicati (`src/test/resources/catalogo-id-pubblicati.txt`) può solo crescere, e una prova lo confronta con il
      JSON. Così un rollback a un'immagine vecchia non ritira gli id nuovi, e il codice vecchio davanti a un id che non
      conosce mostra la colonna `name`.
   2. **Non scrive niente se niente è cambiato**: `INSERT … ON CONFLICT (id) DO UPDATE … WHERE (name_it, name_en,
@@ -192,9 +192,9 @@ ricerca deve funzionare a prescindere dalla lingua»*.
   candidati con i due nomi.
 - **Al modello** gli esercizi arrivano con l'id e il nome nella lingua dell'atleta: è la lingua in cui scrive il
   perché della scheda.
-- **Le prove del lotto 1**: ogni esercizio ha i due nomi e le istruzioni nelle due lingue; nessun alias porta a due
-  esercizi; ogni esercizio si trova con il suo nome italiano nell'interfaccia inglese e con quello inglese
-  nell'interfaccia italiana.
+- **Le prove del lotto 1**: ogni esercizio ha i due nomi (le istruzioni nelle due lingue arrivano con il lotto 2);
+  nessun alias porta a due esercizi; ogni esercizio si trova con il suo nome italiano e con quello inglese
+  (`TheExerciseCatalogTest`).
 
 ### 4.5 La chat: «il record di panca piana», in tutte e due le lingue
 
@@ -584,10 +584,11 @@ avanzamento; la creazione scheda ha 2 trattini sulla strada scritta a mano e 4 s
 
 **Lotto 1 - Il catalogo.** `catalogo/esercizi.json` (appendice A: id, nomi, sinonimi univoci, parole di ricerca,
 schema, attrezzo, livello), `V138`, `ExerciseCatalogLoader`, `ExerciseCatalog` (di sola lettura, `of(lista)`), la
-ricerca nelle due lingue, `id-pubblicati.txt`. Prove: il JSON valido (le condizioni della §4.2), ogni esercizio trovato
-con il nome dell'altra lingua, ogni schema con almeno un esercizio a corpo libero e uno in palestra; la scrittura
-all'avvio sul banco locale (una seconda partenza non scrive niente; un id tolto dal JSON non si ritira). Niente
-interfaccia.
+ricerca nelle due lingue, `catalogo-id-pubblicati.txt`. Prove: il JSON valido (le condizioni della §4.2), ogni
+esercizio trovato con il nome dell'altra lingua, ogni schema con i suoi esercizi; la scrittura all'avvio sul banco
+locale (una seconda partenza non scrive niente; un id tolto dal JSON non si ritira). Niente interfaccia. «Ogni schema
+con un esercizio a corpo libero e uno in palestra» passa al lotto 2, con `minPlace`: è lì che il luogo si scrive, e
+l'isolamento della coscia e del petto a corpo libero non ce l'hanno.
 
 **Lotto 1b - Il collegamento, la chat, il menu.** In due commit:
 - *senza interfaccia*: `V139`, `CatalogLink` in tutte le strade di scrittura (§7.3), `bestLifts` per
@@ -621,7 +622,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | Lotto | Stato |
 |---|---|
 | 0. Le barre a trattini | **fatto** (04/10, DECISIONI 2026-10-04 (21)) |
-| 1. Il catalogo | da fare |
+| 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
 | 1b. Il collegamento, la chat, il menu | da fare |
 | 2. Le regole da PT in Java | da fare |
 | 3. Lo scrittore | da fare |
@@ -631,11 +632,15 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 
 ## Appendice A — La selezione proposta
 
-Dal dataset del 04/10 (commit `f00c92c7`), ogni nome verificato: **153 da free-exercise-db e 15 nostri**, divisi
-per schema. Livello: 107 principiante, 40 intermedio, 6 esperto. Attrezzi: manubri 31, bilanciere 29, corpo
-libero 21, cavi 19, macchine 19, altro 13, kettlebell 8, elastici 3, bilanciere EZ 3, palla medica 2, fitball 1,
-nessuno 4. Le discipline che ogni esercizio serve (`serves`) si scrivono nel lotto 1, con la tabella della §5.9.
-Davide la rivede prima del lotto 1: togliere, aggiungere, dare il nome italiano.
+Dal dataset del 04/10 (commit `f00c92c7`), ogni nome verificato: **152 da free-exercise-db e 15 nostri**, 167 in
+tutto, divisi per schema. Livello (della sorgente): 107 principiante, 39 intermedio, 6 esperto. Attrezzi: manubri 31,
+bilanciere 29, corpo libero 21, cavi 19, macchine 19, altro 13, kettlebell 8, elastici 3, bilanciere EZ 2, palla
+medica 2, fitball 1, nessuno 4. Le discipline che ogni esercizio serve (`serves`) si scrivono nel lotto 2, con la
+tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere, correggere un nome italiano.
+
+> **[04/10, lotto 1]** La proposta ne aveva 153: **Lying Triceps Press** è uscita al momento di scrivere il file,
+> perché nella sorgente è la stessa French press della EZ-Bar Skullcrusher, e i due nomi italiani si sarebbero
+> collegati tutti e due a «french press» (un sinonimo porta a un esercizio solo).
 
 | Schema | Quanti | Esercizi |
 |---|---|---|
@@ -651,7 +656,7 @@ Davide la rivede prima del lotto 1: togliere, aggiungere, dare il nome italiano.
 | Tirata orizzontale (`HORIZONTAL_PULL`) | 9 | Bent Over Barbell Row, One-Arm Dumbbell Row, Bent Over Two-Dumbbell Row, Seated Cable Rows, T-Bar Row with Handle, Leverage Iso Row, Inverted Row, Dumbbell Incline Row, Alternating Renegade Row |
 | Tirata verticale (`VERTICAL_PULL`) | 9 | Pullups, Chin-Up, Band Assisted Pull-Up, Wide-Grip Lat Pulldown, Close-Grip Front Lat Pulldown, V-Bar Pulldown, Underhand Cable Pulldowns, Straight-Arm Pulldown, Rope Climb |
 | Bicipiti (`BICEPS`) | 8 | Barbell Curl, EZ-Bar Curl, Dumbbell Bicep Curl, Hammer Curls, Incline Dumbbell Curl, Preacher Curl, Concentration Curls, Standing Biceps Cable Curl |
-| Tricipiti (`TRICEPS`) | 9 | Triceps Pushdown, Triceps Pushdown - Rope Attachment, Cable Rope Overhead Triceps Extension, Lying Triceps Press, EZ-Bar Skullcrusher, Standing Dumbbell Triceps Extension, Tricep Dumbbell Kickback, Dips - Triceps Version, Bench Dips |
+| Tricipiti (`TRICEPS`) | 8 | Triceps Pushdown, Triceps Pushdown - Rope Attachment, Cable Rope Overhead Triceps Extension, EZ-Bar Skullcrusher, Standing Dumbbell Triceps Extension, Tricep Dumbbell Kickback, Dips - Triceps Version, Bench Dips |
 | Core (`CORE`) | 14 + 4 | Plank, Dead Bug, Pallof Press, Hanging Leg Raise, Flat Bench Lying Leg Raise, Ab Roller, Barbell Ab Rollout - On Knees, Cable Crunch, Crunches, Reverse Crunch, Russian Twist, Mountain Climbers, Push Up to Side Plank, Kettlebell Turkish Get-Up (Squat style); **nostri:** Side plank, Hollow body hold, Copenhagen plank, Bird dog |
 | Trasporti e presa (`CARRY`) | 2 + 1 | Farmer's Walk, Sandbag Load; **nostri:** Dead hang |
 | Esplosivi e sollevamenti (`POWER`) | 10 | One-Arm Kettlebell Swings, Box Jump (Multiple Response), Freehand Jump Squat, One-Arm Medicine Ball Slam, Medicine Ball Chest Pass, Kettlebell Thruster, Dumbbell Clean, Power Clean, Hang Clean, Clean and Press |

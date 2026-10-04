@@ -2570,19 +2570,22 @@ tenere conto anche delle varie discipline che abbiamo nella nostra app»*; e *«
 italiano che inglese a seconda della lingua impostata, ovviamente la ricerca deve funzionare a prescindere dalla
 lingua»*.
 
-**Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (153 esercizi più 15
+**Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (152 esercizi più 15
 nostri, verificati sul dataset), le discipline dell'app (la palestra per la corsa, il trail, la bici, il nuoto, il
-trekking, l'Hyrox, l'OCR, il CrossFit, §5.9), i due nomi di ogni esercizio con la ricerca in tutte e due le lingue (§4.4), la chat che trova «il record di panca piana» anche chiesto in inglese, e che dice quando trova solo un simile (§4.5), il testo libero fuori dalla lista come esercizio a sé con un consiglio sopra il campo, due tabelle globali e il catalogo in memoria, le regole di un PT con le fonti (ACSM
+trekking, l'Hyrox, l'OCR, il CrossFit, §5.9), i due nomi di ogni esercizio con la ricerca in tutte e due le lingue (§4.4), la chat che trova «il record di panca piana» anche chiesto in inglese, e che dice quando trova solo un simile (§4.5), il testo libero fuori dalla lista come esercizio a sé con un consiglio sopra il campo, il catalogo in un file del jar con una tabella per le chiavi e la ricerca in memoria, le regole di un PT con le fonti (ACSM
 2026 e 2009, NSCA, Schoenfeld, l'interferenza fra corsa e forza), l'algoritmo (Java fa scheletro, filtri e
 candidati; il modello legge le parole libere e sceglie fra quattro candidati per spazio, con il ripiego senza
 modello), il collegamento dei nomi scritti a mano, «Sostituisci», le barre a trattini, e sette lotti.
 
 **In implementazione dal 04/10** (Luca: *«quando hai tutto, inizia l'implementazione, finita quella fai uno scan per
 verificare che sia tutto ok, infine push»*), lotto per lotto sul ramo; lo stato è nella §13 del piano. Le regole della
-§5 le scrive Claude dalle fonti, su delega di Luca, come quelle dei piani del 03/10 (§32).
+§5 le scrive Claude dalle fonti, su delega di Luca, come quelle dei piani del 03/10 (§32). Fatti: il lotto 0, le barre
+a trattini (DECISIONI 2026-10-04 (21)); il lotto 1, il catalogo con la ricerca nelle due lingue (DECISIONI 2026-10-04
+(22)).
 
-**Chi deve muoversi.** *Davide*: la selezione, i nomi italiani e le tabelle di serie, ripetizioni, recuperi e
-volume, e la palestra per ogni disciplina (§5 e §5.9 del piano), prima dei lotti 1 e 2. *Luca*: l'ordine dei lotti; il lotto 0 (le barre) non dipende da
+**Chi deve muoversi.** *Davide*: la selezione e i nomi italiani, che dal lotto 1 sono un file solo
+(`src/main/resources/catalogo/esercizi.json`, si rivede in un diff); le tabelle di serie, ripetizioni, recuperi e
+volume, e la palestra per ogni disciplina (§5 e §5.9 del piano), prima che il lotto 3 le usi per scrivere le schede. *Luca*: l'ordine dei lotti; il lotto 0 (le barre) non dipende da
 niente.
 
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
@@ -2615,7 +2618,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
-| **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (153 + 15 nostri, niente foto) in due tabelle e in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | in corso (04/10) |
+| **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 15 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | in corso (04/10): lotti 0 e 1 fatti |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |

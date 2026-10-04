@@ -263,6 +263,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (34) — «Collega» si spiega con un «?», e un «?» si apre anche dentro a un foglio
 - 2026-10-04 (17) — Di domenica sera il coach sposta le sedute di domani: questa settimana e la prossima
 - 2026-10-04 (20) — Il builder delle schede: i giorni e lo scopo prima della proposta, una scheda o una per giorno, e il calendario
+- 2026-10-04 (22) — Il catalogo degli esercizi: un file nel jar, una tabella per le chiavi, la ricerca nelle due lingue in memoria
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28890,3 +28891,47 @@ vede; la guardia dei colori dell'ingresso (`TheEntranceFollowsThePaletteTest`) g
 *Non fatto, di proposito*: l'onboarding resta com'è, è il riferimento; il «Passo 3 di 9» in alto a destra
 dell'onboarding e la scritta sopra le altre barre hanno la stessa regola di stile.
 
+## 2026-10-04 (22) — Il catalogo degli esercizi: un file nel jar, una tabella per le chiavi, la ricerca nelle due lingue in memoria
+
+Lotto 1 del piano `docs/lavoro/CATALOGO-ESERCIZI.md`. **Prima** un esercizio era il suo nome scritto: lo stesso movimento
+si chiamava «Panca piana» in una scheda e «Bench press» in un'altra, e niente li legava. Luca, 04/10: *«caricare in
+memoria db gli esercizi»* da free-exercise-db, *«i più famosi, non tutti e 800, non importare le foto»*; *«devono
+essere in pancia, non ci devono essere chiamate a GitHub: si deve solo importare, poi non interrogare più»*; e i nomi
+*«sia italiano che inglese a seconda della lingua impostata, la ricerca deve funzionare a prescindere dalla lingua»*.
+
+**Adesso**:
+- **`src/main/resources/catalogo/esercizi.json`, l'unica sorgente**: 167 esercizi, 152 dalla sorgente (commit
+  `f00c92c7`, pubblico dominio, scritto nel file) e 15 nostri (Hyrox, i nordic, i Copenhagen…), con il nome nelle due
+  lingue, i sinonimi univoci, le parole di ricerca, lo schema di movimento, l'attrezzo e il livello. 58 KB, niente foto,
+  niente istruzioni della sorgente. Importato una volta qui; l'applicazione non chiama mai GitHub.
+- **`ExerciseCatalog`**, in memoria: legge il file all'avvio con un lettore severo (un campo sconosciuto è un errore,
+  non un valore che manca in silenzio) e lo controlla - id con la sua forma, due nomi, lunghezze, niente markup, un nome
+  o un sinonimo che porta a un esercizio solo. **Un file sbagliato non fa partire l'applicazione**, come una migrazione
+  sbagliata: per questo `TheExerciseCatalogTest` lo legge prima del push. Non è una cache (`CacheConfig`): sono dati
+  fissi, che cambiano solo con un rilascio.
+- **La ricerca** trova in tutte e due le lingue qualunque sia quella dell'atleta: «bench» e «Panca piana» trovano la
+  panca piana con il bilanciere, «pan» anche; senza accenti e maiuscole; prima un nome uguale, poi uno che comincia
+  così, poi le parole; a pari merito l'esercizio più comune del suo schema, che il file mette prima. **Collega** un nome
+  (`named`) solo con un nome o un sinonimo, mai con una parola di ricerca: «panca» da solo sta su più esercizi.
+- **`V138` e `ExerciseCatalogLoader`**: una tabella `exercise_catalog` con l'id e i due nomi, per le chiavi esterne
+  delle schede del lotto 1b, riempita all'avvio dopo Flyway e prima del traffico. Le cinque condizioni
+  dell'architetto: non ritira mai un id perché manca dal file (un rollback ritirerebbe gli id nuovi: il ritiro si
+  scrive nel file, e `catalogo-id-pubblicati.txt` può solo crescere); non scrive niente se niente è cambiato
+  (`IS DISTINCT FROM`, in una transazione con `lock_timeout` e un lucchetto consultivo, per due container che partono
+  insieme); dipende da Flyway; se fallisce l'applicazione non parte; la memoria si costruisce dal file, non dalla
+  tabella.
+
+Provato: `TheExerciseCatalogTest` (il file, gli id che crescono soltanto, un sinonimo per un esercizio, ogni esercizio
+trovato con i suoi due nomi, «bench», un ritirato che non si propone ma si ritrova; viste rosse togliendo il controllo
+dei sinonimi e il filtro dei ritirati); `TheCatalogueReachesTheDatabaseIT` sul banco locale (ogni id ha la sua riga, un
+secondo caricamento scrive zero righe, un nome corretto si riscrive, un id tolto dal file non si ritira; rossa togliendo
+il `WHERE ... IS DISTINCT FROM`). La prima corsa sul banco ha trovato il conto sbagliato: «1 rows written» per 167
+righe, perché un lotto di `INSERT` con `reWriteBatchedInserts` risponde «riuscito, senza numero», e la prova di una riga
+sola non poteva vederlo. Ora è un'istruzione sola con `unnest`, e la prova scrive tre righe insieme (vista rossa sul
+codice di prima: 1 invece di 3). La trappola è scritta in `src/main/java/app/hybrx/repository/CLAUDE.md`.
+
+*Non fatto, di proposito*: niente interfaccia e nessun collegamento delle schede, che sono il lotto 1b; il ruolo nella
+seduta, il luogo, le discipline e le istruzioni di esecuzione sono del lotto 2, e con loro la prova «ogni schema ha un
+esercizio a corpo libero» (l'isolamento della coscia e del petto non ce l'ha). **Lying Triceps Press** è uscita dalla
+selezione proposta: nella sorgente è la stessa French press della EZ-Bar Skullcrusher. Davide rivede la selezione e i
+nomi italiani (`DA-FARE.md` §33).

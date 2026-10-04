@@ -1,0 +1,2898 @@
+{
+ "source": {
+  "name": "free-exercise-db",
+  "url": "https://github.com/yuhonas/free-exercise-db",
+  "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
+  "license": "Unlicense (pubblico dominio)",
+  "imported": "2026-10-04"
+ },
+ "exercises": [
+  {
+   "id": "Barbell_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat con bilanciere",
+   "nameEn": "Barbell back squat",
+   "aliases": [
+    "squat",
+    "back squat",
+    "squat bilanciere",
+    "barbell squat"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Front_Barbell_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Front squat con bilanciere",
+   "nameEn": "Front squat",
+   "aliases": [
+    "front squat",
+    "squat frontale"
+   ],
+   "searchWords": [
+    "squat"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BARBELL",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Goblet_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Goblet squat",
+   "nameEn": "Goblet squat",
+   "aliases": [
+    "goblet",
+    "squat goblet"
+   ],
+   "searchWords": [
+    "squat",
+    "kettlebell",
+    "manubrio"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "KETTLEBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat con manubri",
+   "nameEn": "Dumbbell squat",
+   "aliases": [
+    "dumbbell squat"
+   ],
+   "searchWords": [
+    "squat",
+    "manubri"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Bodyweight_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat a corpo libero",
+   "nameEn": "Bodyweight squat",
+   "aliases": [
+    "air squat",
+    "bodyweight squat"
+   ],
+   "searchWords": [
+    "squat",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Box_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Box squat",
+   "nameEn": "Box squat",
+   "aliases": [
+    "squat al box"
+   ],
+   "searchWords": [
+    "squat"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Leg_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Pressa",
+   "nameEn": "Leg press",
+   "aliases": [
+    "pressa",
+    "pressa 45"
+   ],
+   "searchWords": [
+    "gambe",
+    "pressa",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Hack_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Hack squat",
+   "nameEn": "Hack squat",
+   "aliases": [
+    "hack squat macchina"
+   ],
+   "searchWords": [
+    "squat",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Smith_Machine_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat al multipower",
+   "nameEn": "Smith machine squat",
+   "aliases": [
+    "squat smith",
+    "smith squat",
+    "multipower squat"
+   ],
+   "searchWords": [
+    "squat",
+    "multipower",
+    "smith"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Front_Squats_With_Two_Kettlebells",
+   "source": "free-exercise-db",
+   "nameIt": "Front squat con due kettlebell",
+   "nameEn": "Double kettlebell front squat",
+   "aliases": [
+    "front squat kettlebell",
+    "squat con kettlebell"
+   ],
+   "searchWords": [
+    "squat",
+    "kettlebell"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Chair_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat sulla sedia",
+   "nameEn": "Chair squat",
+   "aliases": [
+    "chair squat",
+    "squat alla sedia"
+   ],
+   "searchWords": [
+    "squat",
+    "sedia",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Barbell_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco da terra",
+   "nameEn": "Deadlift",
+   "aliases": [
+    "deadlift",
+    "stacco con bilanciere",
+    "conventional deadlift"
+   ],
+   "searchWords": [
+    "stacco",
+    "deadlift"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Romanian_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco rumeno",
+   "nameEn": "Romanian deadlift",
+   "aliases": [
+    "rdl",
+    "stacco rumeno con bilanciere"
+   ],
+   "searchWords": [
+    "stacco",
+    "femorali"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Stiff-Legged_Dumbbell_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco a gambe tese con manubri",
+   "nameEn": "Stiff-leg dumbbell deadlift",
+   "aliases": [
+    "stacco gambe tese manubri",
+    "stiff leg deadlift dumbbell"
+   ],
+   "searchWords": [
+    "stacco",
+    "manubri",
+    "femorali"
+   ],
+   "pattern": "HINGE",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Trap_Bar_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco con trap bar",
+   "nameEn": "Trap bar deadlift",
+   "aliases": [
+    "trap bar",
+    "hex bar deadlift",
+    "stacco esagonale"
+   ],
+   "searchWords": [
+    "stacco"
+   ],
+   "pattern": "HINGE",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Sumo_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco sumo",
+   "nameEn": "Sumo deadlift",
+   "aliases": [
+    "sumo"
+   ],
+   "searchWords": [
+    "stacco"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Kettlebell_One-Legged_Deadlift",
+   "source": "free-exercise-db",
+   "nameIt": "Stacco su una gamba con kettlebell",
+   "nameEn": "Single-leg kettlebell deadlift",
+   "aliases": [
+    "stacco una gamba",
+    "single leg deadlift",
+    "stacco monopodalico"
+   ],
+   "searchWords": [
+    "stacco",
+    "kettlebell",
+    "una gamba"
+   ],
+   "pattern": "HINGE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Good_Morning",
+   "source": "free-exercise-db",
+   "nameIt": "Good morning",
+   "nameEn": "Good morning",
+   "aliases": [
+    "good mornings"
+   ],
+   "searchWords": [
+    "lombari",
+    "femorali"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Hip_Thrust",
+   "source": "free-exercise-db",
+   "nameIt": "Hip thrust con bilanciere",
+   "nameEn": "Barbell hip thrust",
+   "aliases": [
+    "hip thrust",
+    "spinte d anca"
+   ],
+   "searchWords": [
+    "glutei"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Glute_Bridge",
+   "source": "free-exercise-db",
+   "nameIt": "Ponte glutei con bilanciere",
+   "nameEn": "Barbell glute bridge",
+   "aliases": [
+    "glute bridge bilanciere",
+    "ponte glutei bilanciere"
+   ],
+   "searchWords": [
+    "glutei",
+    "ponte"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Single_Leg_Glute_Bridge",
+   "source": "free-exercise-db",
+   "nameIt": "Ponte glutei su una gamba",
+   "nameEn": "Single-leg glute bridge",
+   "aliases": [
+    "ponte una gamba",
+    "single leg bridge"
+   ],
+   "searchWords": [
+    "glutei",
+    "ponte",
+    "corpo libero"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Hyperextensions_Back_Extensions",
+   "source": "free-exercise-db",
+   "nameIt": "Hyperextension",
+   "nameEn": "Back extension",
+   "aliases": [
+    "iperestensioni",
+    "hyperextensions",
+    "estensioni lombari"
+   ],
+   "searchWords": [
+    "lombari"
+   ],
+   "pattern": "HINGE",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Pull_Through",
+   "source": "free-exercise-db",
+   "nameIt": "Pull through ai cavi",
+   "nameEn": "Cable pull-through",
+   "aliases": [
+    "pull through",
+    "cable pull through"
+   ],
+   "searchWords": [
+    "glutei",
+    "cavi"
+   ],
+   "pattern": "HINGE",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Glute_Ham_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Glute ham raise",
+   "nameEn": "Glute ham raise",
+   "aliases": [
+    "ghr"
+   ],
+   "searchWords": [
+    "femorali"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Superman",
+   "source": "free-exercise-db",
+   "nameIt": "Superman",
+   "nameEn": "Superman",
+   "aliases": [
+    "supermen"
+   ],
+   "searchWords": [
+    "lombari",
+    "corpo libero"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_nordic_curl",
+   "source": "hybrx",
+   "nameIt": "Nordic curl",
+   "nameEn": "Nordic hamstring curl",
+   "aliases": [
+    "nordic hamstring",
+    "nordic hamstring curls"
+   ],
+   "searchWords": [
+    "femorali",
+    "corpo libero"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Dumbbell_Lunges",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi con manubri",
+   "nameEn": "Dumbbell lunge",
+   "aliases": [
+    "dumbbell lunges",
+    "affondi manubri"
+   ],
+   "searchWords": [
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Barbell_Lunge",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi con bilanciere",
+   "nameEn": "Barbell lunge",
+   "aliases": [
+    "affondi bilanciere"
+   ],
+   "searchWords": [
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Walking_Lunge",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi in camminata con bilanciere",
+   "nameEn": "Barbell walking lunge",
+   "aliases": [
+    "walking lunge bilanciere"
+   ],
+   "searchWords": [
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Bodyweight_Walking_Lunge",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi in camminata",
+   "nameEn": "Walking lunge",
+   "aliases": [
+    "walking lunges",
+    "affondi camminati"
+   ],
+   "searchWords": [
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "NONE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Rear_Lunge",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi indietro con manubri",
+   "nameEn": "Dumbbell reverse lunge",
+   "aliases": [
+    "affondi indietro",
+    "reverse lunge",
+    "affondi inversi"
+   ],
+   "searchWords": [
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Elevated_Back_Lunge",
+   "source": "free-exercise-db",
+   "nameIt": "Affondi indietro da rialzo",
+   "nameEn": "Deficit reverse lunge",
+   "aliases": [
+    "affondi da rialzo"
+   ],
+   "searchWords": [
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Split_Squat_with_Dumbbells",
+   "source": "free-exercise-db",
+   "nameIt": "Split squat con manubri",
+   "nameEn": "Dumbbell split squat",
+   "aliases": [
+    "split squat",
+    "squat diviso"
+   ],
+   "searchWords": [
+    "affondi",
+    "split"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Step_Ups",
+   "source": "free-exercise-db",
+   "nameIt": "Step-up con manubri",
+   "nameEn": "Dumbbell step-up",
+   "aliases": [
+    "step up",
+    "salite sul gradino",
+    "salite sulla panca"
+   ],
+   "searchWords": [
+    "step",
+    "gradino"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Step_Ups",
+   "source": "free-exercise-db",
+   "nameIt": "Step-up con bilanciere",
+   "nameEn": "Barbell step-up",
+   "aliases": [
+    "step up bilanciere"
+   ],
+   "searchWords": [
+    "step",
+    "gradino"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Monster_Walk",
+   "source": "free-exercise-db",
+   "nameIt": "Monster walk con elastico",
+   "nameEn": "Band monster walk",
+   "aliases": [
+    "monster walk",
+    "band walk",
+    "camminata laterale con elastico"
+   ],
+   "searchWords": [
+    "anche",
+    "elastico",
+    "glutei"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BANDS",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_bulgarian_split_squat",
+   "source": "hybrx",
+   "nameIt": "Bulgarian split squat",
+   "nameEn": "Bulgarian split squat",
+   "aliases": [
+    "bulgarian",
+    "squat bulgaro",
+    "affondi bulgari",
+    "rear foot elevated split squat"
+   ],
+   "searchWords": [
+    "split",
+    "affondi"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_sandbag_lunge",
+   "source": "hybrx",
+   "nameIt": "Affondi con sandbag",
+   "nameEn": "Sandbag lunge",
+   "aliases": [
+    "sandbag lunges",
+    "affondi sandbag"
+   ],
+   "searchWords": [
+    "affondi",
+    "hyrox",
+    "sandbag"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_lateral_lunge",
+   "source": "hybrx",
+   "nameIt": "Affondo laterale",
+   "nameEn": "Lateral lunge",
+   "aliases": [
+    "affondi laterali",
+    "side lunge"
+   ],
+   "searchWords": [
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Leg_Extensions",
+   "source": "free-exercise-db",
+   "nameIt": "Leg extension",
+   "nameEn": "Leg extension",
+   "aliases": [
+    "leg extensions",
+    "estensioni gambe"
+   ],
+   "searchWords": [
+    "quadricipiti",
+    "macchina"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Lying_Leg_Curls",
+   "source": "free-exercise-db",
+   "nameIt": "Leg curl sdraiato",
+   "nameEn": "Lying leg curl",
+   "aliases": [
+    "lying leg curls",
+    "leg curl prono"
+   ],
+   "searchWords": [
+    "femorali",
+    "curl",
+    "leg curl",
+    "macchina"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Seated_Leg_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Leg curl seduto",
+   "nameEn": "Seated leg curl",
+   "aliases": [
+    "seated leg curls"
+   ],
+   "searchWords": [
+    "femorali",
+    "curl",
+    "leg curl",
+    "macchina"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Ball_Leg_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Leg curl con fitball",
+   "nameEn": "Stability ball leg curl",
+   "aliases": [
+    "ball leg curl",
+    "leg curl fitball"
+   ],
+   "searchWords": [
+    "femorali",
+    "fitball",
+    "leg curl"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "EXERCISE_BALL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Standing_Calf_Raises",
+   "source": "free-exercise-db",
+   "nameIt": "Calf raise in piedi",
+   "nameEn": "Standing calf raise",
+   "aliases": [
+    "calf in piedi",
+    "polpacci in piedi",
+    "standing calf raises"
+   ],
+   "searchWords": [
+    "polpacci",
+    "calf"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Seated_Calf_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Calf raise seduto",
+   "nameEn": "Seated calf raise",
+   "aliases": [
+    "calf seduto",
+    "polpacci seduto"
+   ],
+   "searchWords": [
+    "polpacci",
+    "calf"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Standing_Dumbbell_Calf_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Calf raise con manubri",
+   "nameEn": "Dumbbell calf raise",
+   "aliases": [
+    "calf con manubri"
+   ],
+   "searchWords": [
+    "polpacci",
+    "calf",
+    "manubri"
+   ],
+   "pattern": "CALVES",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Calf_Press_On_The_Leg_Press_Machine",
+   "source": "free-exercise-db",
+   "nameIt": "Calf alla pressa",
+   "nameEn": "Calf press on the leg press",
+   "aliases": [
+    "calf press"
+   ],
+   "searchWords": [
+    "polpacci",
+    "calf",
+    "pressa"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Seated_One-Leg_Calf_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Calf raise seduto su una gamba",
+   "nameEn": "Seated single-leg calf raise",
+   "aliases": [
+    "calf una gamba"
+   ],
+   "searchWords": [
+    "polpacci",
+    "soleo",
+    "calf"
+   ],
+   "pattern": "CALVES",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_tibialis_raise",
+   "source": "hybrx",
+   "nameIt": "Tibial raise",
+   "nameEn": "Tibialis raise",
+   "aliases": [
+    "tibialis raise",
+    "tibiali",
+    "sollevamento delle punte"
+   ],
+   "searchWords": [
+    "tibiali",
+    "corsa"
+   ],
+   "pattern": "CALVES",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Barbell_Bench_Press_-_Medium_Grip",
+   "source": "free-exercise-db",
+   "nameIt": "Panca piana con bilanciere",
+   "nameEn": "Barbell bench press",
+   "aliases": [
+    "panca piana",
+    "bench press",
+    "distensioni su panca",
+    "panca piana bilanciere"
+   ],
+   "searchWords": [
+    "panca",
+    "petto"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+   "source": "free-exercise-db",
+   "nameIt": "Panca inclinata con bilanciere",
+   "nameEn": "Incline barbell bench press",
+   "aliases": [
+    "panca inclinata",
+    "incline bench press"
+   ],
+   "searchWords": [
+    "panca",
+    "petto"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Bench_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Panca piana con manubri",
+   "nameEn": "Dumbbell bench press",
+   "aliases": [
+    "panca con manubri",
+    "distensioni con manubri"
+   ],
+   "searchWords": [
+    "panca",
+    "petto",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Incline_Dumbbell_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Panca inclinata con manubri",
+   "nameEn": "Incline dumbbell press",
+   "aliases": [
+    "panca inclinata manubri"
+   ],
+   "searchWords": [
+    "panca",
+    "petto",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Decline_Barbell_Bench_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Panca declinata con bilanciere",
+   "nameEn": "Decline barbell bench press",
+   "aliases": [
+    "panca declinata",
+    "decline bench press"
+   ],
+   "searchWords": [
+    "panca",
+    "petto"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Machine_Bench_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Chest press",
+   "nameEn": "Machine chest press",
+   "aliases": [
+    "chest press macchina",
+    "distensioni alla macchina"
+   ],
+   "searchWords": [
+    "petto",
+    "macchina",
+    "panca"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Leverage_Chest_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Chest press a leve",
+   "nameEn": "Lever chest press",
+   "aliases": [
+    "hammer strength chest press"
+   ],
+   "searchWords": [
+    "petto",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Close-Grip_Barbell_Bench_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Panca piana presa stretta",
+   "nameEn": "Close-grip bench press",
+   "aliases": [
+    "panca presa stretta",
+    "close grip bench press"
+   ],
+   "searchWords": [
+    "panca",
+    "tricipiti"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Pushups",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamenti sulle braccia",
+   "nameEn": "Push-up",
+   "aliases": [
+    "piegamenti",
+    "flessioni",
+    "push up",
+    "pushups"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "push",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Incline_Push-Up",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamenti inclinati",
+   "nameEn": "Incline push-up",
+   "aliases": [
+    "incline push up",
+    "piegamenti rialzati"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "push",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Decline_Push-Up",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamenti declinati",
+   "nameEn": "Decline push-up",
+   "aliases": [
+    "decline push up",
+    "piegamenti con i piedi rialzati"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "push",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "NONE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Push-Ups_-_Close_Triceps_Position",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamenti a presa stretta",
+   "nameEn": "Close-grip push-up",
+   "aliases": [
+    "diamond push up",
+    "piegamenti diamante"
+   ],
+   "searchWords": [
+    "piegamenti",
+    "tricipiti",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Dips_-_Chest_Version",
+   "source": "free-exercise-db",
+   "nameIt": "Dip per il petto",
+   "nameEn": "Chest dip",
+   "aliases": [
+    "dip petto",
+    "chest dips"
+   ],
+   "searchWords": [
+    "dip",
+    "parallele",
+    "petto"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Dumbbell_Flyes",
+   "source": "free-exercise-db",
+   "nameIt": "Croci con manubri",
+   "nameEn": "Dumbbell fly",
+   "aliases": [
+    "croci su panca piana",
+    "dumbbell flyes"
+   ],
+   "searchWords": [
+    "croci",
+    "petto"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Incline_Dumbbell_Flyes",
+   "source": "free-exercise-db",
+   "nameIt": "Croci su panca inclinata",
+   "nameEn": "Incline dumbbell fly",
+   "aliases": [
+    "croci inclinate",
+    "incline flyes"
+   ],
+   "searchWords": [
+    "croci",
+    "petto"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Cable_Crossover",
+   "source": "free-exercise-db",
+   "nameIt": "Croci ai cavi",
+   "nameEn": "Cable crossover",
+   "aliases": [
+    "crossover",
+    "croci cavi alti"
+   ],
+   "searchWords": [
+    "croci",
+    "cavi",
+    "petto"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Low_Cable_Crossover",
+   "source": "free-exercise-db",
+   "nameIt": "Croci ai cavi dal basso",
+   "nameEn": "Low cable crossover",
+   "aliases": [
+    "croci cavi bassi",
+    "low cable fly"
+   ],
+   "searchWords": [
+    "croci",
+    "cavi",
+    "petto"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Butterfly",
+   "source": "free-exercise-db",
+   "nameIt": "Pectoral machine",
+   "nameEn": "Pec deck",
+   "aliases": [
+    "butterfly",
+    "pectoral",
+    "peck deck"
+   ],
+   "searchWords": [
+    "petto",
+    "macchina",
+    "croci"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Flat_Bench_Cable_Flyes",
+   "source": "free-exercise-db",
+   "nameIt": "Croci ai cavi su panca",
+   "nameEn": "Flat bench cable fly",
+   "aliases": [
+    "croci cavi panca"
+   ],
+   "searchWords": [
+    "croci",
+    "cavi",
+    "petto"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Standing_Military_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Military press",
+   "nameEn": "Standing military press",
+   "aliases": [
+    "lento avanti in piedi",
+    "overhead press",
+    "ohp"
+   ],
+   "searchWords": [
+    "spalle",
+    "lento"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Seated_Barbell_Military_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Lento avanti seduto",
+   "nameEn": "Seated barbell press",
+   "aliases": [
+    "lento avanti",
+    "seated military press"
+   ],
+   "searchWords": [
+    "spalle",
+    "lento"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Dumbbell_Shoulder_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Lento con manubri",
+   "nameEn": "Dumbbell shoulder press",
+   "aliases": [
+    "lento manubri",
+    "shoulder press manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "lento",
+    "manubri"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Arnold_Dumbbell_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Arnold press",
+   "nameEn": "Arnold press",
+   "aliases": [
+    "arnold"
+   ],
+   "searchWords": [
+    "spalle",
+    "manubri"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Machine_Shoulder_Military_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Shoulder press alla macchina",
+   "nameEn": "Machine shoulder press",
+   "aliases": [
+    "shoulder press macchina",
+    "shoulder press"
+   ],
+   "searchWords": [
+    "spalle",
+    "macchina"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Push_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Push press",
+   "nameEn": "Push press",
+   "aliases": [
+    "spinta con slancio"
+   ],
+   "searchWords": [
+    "spalle",
+    "esplosivo"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Two-Arm_Kettlebell_Military_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Lento con due kettlebell",
+   "nameEn": "Double kettlebell press",
+   "aliases": [
+    "lento kettlebell",
+    "kettlebell press"
+   ],
+   "searchWords": [
+    "spalle",
+    "kettlebell"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Handstand_Push-Ups",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamenti in verticale",
+   "nameEn": "Handstand push-up",
+   "aliases": [
+    "hspu",
+    "handstand push ups"
+   ],
+   "searchWords": [
+    "spalle",
+    "verticale",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Side_Lateral_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate laterali",
+   "nameEn": "Dumbbell lateral raise",
+   "aliases": [
+    "alzate laterali con manubri",
+    "lateral raise",
+    "lateral raises"
+   ],
+   "searchWords": [
+    "spalle",
+    "alzate"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Seated_Side_Lateral_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate laterali da seduto",
+   "nameEn": "Seated lateral raise",
+   "aliases": [
+    "alzate laterali seduto"
+   ],
+   "searchWords": [
+    "spalle",
+    "alzate"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Cable_Seated_Lateral_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate laterali ai cavi",
+   "nameEn": "Cable lateral raise",
+   "aliases": [
+    "alzate laterali cavi"
+   ],
+   "searchWords": [
+    "spalle",
+    "alzate",
+    "cavi"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Front_Dumbbell_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate frontali",
+   "nameEn": "Front raise",
+   "aliases": [
+    "front raises",
+    "alzate frontali con manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "alzate"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Reverse_Flyes",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate posteriori",
+   "nameEn": "Reverse fly",
+   "aliases": [
+    "reverse flyes",
+    "rear delt fly",
+    "croci inverse"
+   ],
+   "searchWords": [
+    "spalle",
+    "deltoidi posteriori",
+    "alzate"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Reverse_Machine_Flyes",
+   "source": "free-exercise-db",
+   "nameIt": "Pectoral inversa",
+   "nameEn": "Reverse pec deck",
+   "aliases": [
+    "reverse machine fly",
+    "reverse peck deck"
+   ],
+   "searchWords": [
+    "spalle",
+    "macchina"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Cable_Rear_Delt_Fly",
+   "source": "free-exercise-db",
+   "nameIt": "Alzate posteriori ai cavi",
+   "nameEn": "Cable rear delt fly",
+   "aliases": [
+    "cable rear delt"
+   ],
+   "searchWords": [
+    "spalle",
+    "cavi",
+    "alzate"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Face_Pull",
+   "source": "free-exercise-db",
+   "nameIt": "Face pull",
+   "nameEn": "Face pull",
+   "aliases": [
+    "face pulls"
+   ],
+   "searchWords": [
+    "spalle",
+    "cavi",
+    "scapole"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Shrug",
+   "source": "free-exercise-db",
+   "nameIt": "Scrollate con bilanciere",
+   "nameEn": "Barbell shrug",
+   "aliases": [
+    "scrollate bilanciere"
+   ],
+   "searchWords": [
+    "trapezi",
+    "scrollate",
+    "shrug"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Shrug",
+   "source": "free-exercise-db",
+   "nameIt": "Scrollate con manubri",
+   "nameEn": "Dumbbell shrug",
+   "aliases": [
+    "scrollate manubri"
+   ],
+   "searchWords": [
+    "trapezi",
+    "scrollate",
+    "shrug"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "External_Rotation",
+   "source": "free-exercise-db",
+   "nameIt": "Rotazione esterna con manubrio",
+   "nameEn": "Dumbbell external rotation",
+   "aliases": [
+    "rotazione esterna con manubri",
+    "dumbbell external rotation"
+   ],
+   "searchWords": [
+    "cuffia",
+    "rotatori",
+    "spalla",
+    "rotazione esterna",
+    "extrarotazioni"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "External_Rotation_with_Band",
+   "source": "free-exercise-db",
+   "nameIt": "Rotazione esterna con elastico",
+   "nameEn": "Band external rotation",
+   "aliases": [
+    "extrarotazioni con elastico",
+    "band external rotation"
+   ],
+   "searchWords": [
+    "cuffia",
+    "rotatori",
+    "elastico",
+    "spalla",
+    "rotazione esterna",
+    "extrarotazioni"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BANDS",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Band_Pull_Apart",
+   "source": "free-exercise-db",
+   "nameIt": "Band pull apart",
+   "nameEn": "Band pull-apart",
+   "aliases": [
+    "pull apart",
+    "aperture con elastico"
+   ],
+   "searchWords": [
+    "spalle",
+    "elastico",
+    "scapole"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BANDS",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Scaption",
+   "source": "free-exercise-db",
+   "nameIt": "Scaption con manubri",
+   "nameEn": "Dumbbell scaption",
+   "aliases": [
+    "scaption",
+    "alzate a y"
+   ],
+   "searchWords": [
+    "spalle",
+    "scapole"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Bent_Over_Barbell_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore con bilanciere",
+   "nameEn": "Barbell bent-over row",
+   "aliases": [
+    "rematore bilanciere",
+    "bent over row",
+    "barbell row"
+   ],
+   "searchWords": [
+    "rematore",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "One-Arm_Dumbbell_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore con manubrio",
+   "nameEn": "One-arm dumbbell row",
+   "aliases": [
+    "rematore manubrio",
+    "one arm row",
+    "rematore a un braccio"
+   ],
+   "searchWords": [
+    "rematore",
+    "dorso",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Bent_Over_Two-Dumbbell_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore con due manubri",
+   "nameEn": "Bent-over dumbbell row",
+   "aliases": [
+    "rematore due manubri"
+   ],
+   "searchWords": [
+    "rematore",
+    "dorso",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Seated_Cable_Rows",
+   "source": "free-exercise-db",
+   "nameIt": "Pulley basso",
+   "nameEn": "Seated cable row",
+   "aliases": [
+    "pulley",
+    "seated cable row",
+    "rematore ai cavi"
+   ],
+   "searchWords": [
+    "rematore",
+    "cavi",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "T-Bar_Row_with_Handle",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore T-bar",
+   "nameEn": "T-bar row",
+   "aliases": [
+    "t bar",
+    "rematore t bar"
+   ],
+   "searchWords": [
+    "rematore",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Leverage_Iso_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore alla macchina",
+   "nameEn": "Machine row",
+   "aliases": [
+    "rematore macchina",
+    "low row"
+   ],
+   "searchWords": [
+    "rematore",
+    "macchina",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Inverted_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore inverso",
+   "nameEn": "Inverted row",
+   "aliases": [
+    "australian pull up",
+    "trazioni australiane"
+   ],
+   "searchWords": [
+    "rematore",
+    "corpo libero",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "NONE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Incline_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore su panca inclinata",
+   "nameEn": "Chest-supported dumbbell row",
+   "aliases": [
+    "rematore panca inclinata",
+    "chest supported row"
+   ],
+   "searchWords": [
+    "rematore",
+    "manubri",
+    "dorso"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Alternating_Renegade_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Renegade row",
+   "nameEn": "Renegade row",
+   "aliases": [
+    "rematore in plank"
+   ],
+   "searchWords": [
+    "rematore",
+    "core"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "KETTLEBELL",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Pullups",
+   "source": "free-exercise-db",
+   "nameIt": "Trazioni alla sbarra",
+   "nameEn": "Pull-up",
+   "aliases": [
+    "trazioni",
+    "pull up",
+    "pullup",
+    "trazioni prone"
+   ],
+   "searchWords": [
+    "trazioni",
+    "sbarra",
+    "dorso"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Chin-Up",
+   "source": "free-exercise-db",
+   "nameIt": "Trazioni presa inversa",
+   "nameEn": "Chin-up",
+   "aliases": [
+    "chin up",
+    "trazioni supine"
+   ],
+   "searchWords": [
+    "trazioni",
+    "sbarra",
+    "dorso"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Band_Assisted_Pull-Up",
+   "source": "free-exercise-db",
+   "nameIt": "Trazioni assistite con elastico",
+   "nameEn": "Band-assisted pull-up",
+   "aliases": [
+    "trazioni assistite",
+    "assisted pull up"
+   ],
+   "searchWords": [
+    "trazioni",
+    "elastico"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Wide-Grip_Lat_Pulldown",
+   "source": "free-exercise-db",
+   "nameIt": "Lat machine",
+   "nameEn": "Wide-grip lat pulldown",
+   "aliases": [
+    "lat pulldown",
+    "lat machine avanti",
+    "pulldown",
+    "lat"
+   ],
+   "searchWords": [
+    "lat",
+    "dorso",
+    "macchina"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Close-Grip_Front_Lat_Pulldown",
+   "source": "free-exercise-db",
+   "nameIt": "Lat machine presa stretta",
+   "nameEn": "Close-grip lat pulldown",
+   "aliases": [
+    "close grip pulldown"
+   ],
+   "searchWords": [
+    "lat",
+    "dorso"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "V-Bar_Pulldown",
+   "source": "free-exercise-db",
+   "nameIt": "Lat machine con triangolo",
+   "nameEn": "V-bar pulldown",
+   "aliases": [
+    "lat machine triangolo",
+    "v bar pulldown"
+   ],
+   "searchWords": [
+    "lat",
+    "dorso"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Underhand_Cable_Pulldowns",
+   "source": "free-exercise-db",
+   "nameIt": "Lat machine presa inversa",
+   "nameEn": "Reverse-grip lat pulldown",
+   "aliases": [
+    "reverse grip pulldown",
+    "lat machine supina"
+   ],
+   "searchWords": [
+    "lat",
+    "dorso"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Straight-Arm_Pulldown",
+   "source": "free-exercise-db",
+   "nameIt": "Pulldown a braccia tese",
+   "nameEn": "Straight-arm pulldown",
+   "aliases": [
+    "pullover ai cavi",
+    "straight arm pulldown"
+   ],
+   "searchWords": [
+    "lat",
+    "cavi"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Rope_Climb",
+   "source": "free-exercise-db",
+   "nameIt": "Salita alla fune",
+   "nameEn": "Rope climb",
+   "aliases": [
+    "arrampicata alla fune",
+    "fune"
+   ],
+   "searchWords": [
+    "presa",
+    "ocr"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl con bilanciere",
+   "nameEn": "Barbell curl",
+   "aliases": [
+    "curl bilanciere"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "EZ-Bar_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl con bilanciere EZ",
+   "nameEn": "EZ-bar curl",
+   "aliases": [
+    "curl ez",
+    "ez bar curl",
+    "curl bilanciere sagomato"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dumbbell_Bicep_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl con manubri",
+   "nameEn": "Dumbbell curl",
+   "aliases": [
+    "curl manubri",
+    "bicep curl"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Hammer_Curls",
+   "source": "free-exercise-db",
+   "nameIt": "Curl a martello",
+   "nameEn": "Hammer curl",
+   "aliases": [
+    "hammer curls"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Incline_Dumbbell_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl su panca inclinata",
+   "nameEn": "Incline dumbbell curl",
+   "aliases": [
+    "curl panca inclinata",
+    "incline curl"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Preacher_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl alla panca Scott",
+   "nameEn": "Preacher curl",
+   "aliases": [
+    "panca scott",
+    "curl scott"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Concentration_Curls",
+   "source": "free-exercise-db",
+   "nameIt": "Curl di concentrazione",
+   "nameEn": "Concentration curl",
+   "aliases": [
+    "curl concentrato",
+    "concentration curls"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Standing_Biceps_Cable_Curl",
+   "source": "free-exercise-db",
+   "nameIt": "Curl ai cavi",
+   "nameEn": "Cable curl",
+   "aliases": [
+    "curl cavi"
+   ],
+   "searchWords": [
+    "curl",
+    "bicipiti",
+    "cavi"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Triceps_Pushdown",
+   "source": "free-exercise-db",
+   "nameIt": "Push down ai cavi",
+   "nameEn": "Triceps pushdown",
+   "aliases": [
+    "push down",
+    "pushdown",
+    "tricipiti ai cavi"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Triceps_Pushdown_-_Rope_Attachment",
+   "source": "free-exercise-db",
+   "nameIt": "Push down con corda",
+   "nameEn": "Rope pushdown",
+   "aliases": [
+    "push down corda",
+    "rope pushdown"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Cable_Rope_Overhead_Triceps_Extension",
+   "source": "free-exercise-db",
+   "nameIt": "Estensioni sopra la testa ai cavi",
+   "nameEn": "Overhead cable triceps extension",
+   "aliases": [
+    "french press ai cavi",
+    "overhead cable extension"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "EZ-Bar_Skullcrusher",
+   "source": "free-exercise-db",
+   "nameIt": "French press con bilanciere EZ",
+   "nameEn": "EZ-bar skull crusher",
+   "aliases": [
+    "french press",
+    "skull crusher",
+    "skullcrusher"
+   ],
+   "searchWords": [
+    "tricipiti"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Standing_Dumbbell_Triceps_Extension",
+   "source": "free-exercise-db",
+   "nameIt": "Estensioni sopra la testa con manubrio",
+   "nameEn": "Overhead dumbbell triceps extension",
+   "aliases": [
+    "french press manubrio",
+    "overhead dumbbell extension"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Tricep_Dumbbell_Kickback",
+   "source": "free-exercise-db",
+   "nameIt": "Kickback con manubrio",
+   "nameEn": "Triceps kickback",
+   "aliases": [
+    "kickback",
+    "triceps kickback"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dips_-_Triceps_Version",
+   "source": "free-exercise-db",
+   "nameIt": "Dip alle parallele",
+   "nameEn": "Triceps dip",
+   "aliases": [
+    "dip",
+    "dips",
+    "parallele",
+    "dip tricipiti"
+   ],
+   "searchWords": [
+    "dip",
+    "tricipiti",
+    "parallele"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Bench_Dips",
+   "source": "free-exercise-db",
+   "nameIt": "Dip alla panca",
+   "nameEn": "Bench dip",
+   "aliases": [
+    "dip panca",
+    "bench dips"
+   ],
+   "searchWords": [
+    "dip",
+    "tricipiti",
+    "corpo libero"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Plank",
+   "source": "free-exercise-db",
+   "nameIt": "Plank",
+   "nameEn": "Plank",
+   "aliases": [
+    "plank frontale"
+   ],
+   "searchWords": [
+    "core",
+    "addome",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Dead_Bug",
+   "source": "free-exercise-db",
+   "nameIt": "Dead bug",
+   "nameEn": "Dead bug",
+   "aliases": [
+    "deadbug"
+   ],
+   "searchWords": [
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Pallof_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Pallof press",
+   "nameEn": "Pallof press",
+   "aliases": [
+    "pallof",
+    "antirotazione ai cavi"
+   ],
+   "searchWords": [
+    "core",
+    "cavi"
+   ],
+   "pattern": "CORE",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Hanging_Leg_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Sollevamento gambe alla sbarra",
+   "nameEn": "Hanging leg raise",
+   "aliases": [
+    "leg raise alla sbarra",
+    "alzate gambe alla sbarra"
+   ],
+   "searchWords": [
+    "addome",
+    "sbarra",
+    "leg raise",
+    "alzate gambe"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Flat_Bench_Lying_Leg_Raise",
+   "source": "free-exercise-db",
+   "nameIt": "Sollevamento gambe da sdraiato",
+   "nameEn": "Lying leg raise",
+   "aliases": [
+    "leg raise sdraiato",
+    "alzate gambe da sdraiato"
+   ],
+   "searchWords": [
+    "addome",
+    "corpo libero",
+    "leg raise",
+    "alzate gambe"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Ab_Roller",
+   "source": "free-exercise-db",
+   "nameIt": "Ruota addominale",
+   "nameEn": "Ab wheel rollout",
+   "aliases": [
+    "ruota",
+    "ab wheel",
+    "ab roller"
+   ],
+   "searchWords": [
+    "addome",
+    "core",
+    "rollout"
+   ],
+   "pattern": "CORE",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Barbell_Ab_Rollout_-_On_Knees",
+   "source": "free-exercise-db",
+   "nameIt": "Rollout con bilanciere",
+   "nameEn": "Barbell rollout",
+   "aliases": [
+    "barbell rollout"
+   ],
+   "searchWords": [
+    "addome",
+    "core",
+    "rollout"
+   ],
+   "pattern": "CORE",
+   "equipment": "BARBELL",
+   "level": "EXPERT"
+  },
+  {
+   "id": "Cable_Crunch",
+   "source": "free-exercise-db",
+   "nameIt": "Crunch ai cavi",
+   "nameEn": "Cable crunch",
+   "aliases": [
+    "crunch cavi"
+   ],
+   "searchWords": [
+    "addome",
+    "crunch",
+    "cavi"
+   ],
+   "pattern": "CORE",
+   "equipment": "CABLE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Crunches",
+   "source": "free-exercise-db",
+   "nameIt": "Crunch",
+   "nameEn": "Crunch",
+   "aliases": [
+    "crunches"
+   ],
+   "searchWords": [
+    "addome",
+    "crunch",
+    "addominali",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Reverse_Crunch",
+   "source": "free-exercise-db",
+   "nameIt": "Crunch inverso",
+   "nameEn": "Reverse crunch",
+   "aliases": [
+    "crunch inversi"
+   ],
+   "searchWords": [
+    "addome",
+    "crunch"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Russian_Twist",
+   "source": "free-exercise-db",
+   "nameIt": "Russian twist",
+   "nameEn": "Russian twist",
+   "aliases": [
+    "torsioni russe"
+   ],
+   "searchWords": [
+    "addome",
+    "obliqui"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Mountain_Climbers",
+   "source": "free-exercise-db",
+   "nameIt": "Mountain climber",
+   "nameEn": "Mountain climber",
+   "aliases": [
+    "mountain climbers",
+    "scalatore"
+   ],
+   "searchWords": [
+    "core",
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "NONE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Push_Up_to_Side_Plank",
+   "source": "free-exercise-db",
+   "nameIt": "Piegamento con plank laterale",
+   "nameEn": "Push-up to side plank",
+   "aliases": [
+    "push up side plank"
+   ],
+   "searchWords": [
+    "core",
+    "plank"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Kettlebell_Turkish_Get-Up_Squat_style",
+   "source": "free-exercise-db",
+   "nameIt": "Turkish get-up",
+   "nameEn": "Turkish get-up",
+   "aliases": [
+    "tgu",
+    "alzata turca"
+   ],
+   "searchWords": [
+    "core",
+    "kettlebell"
+   ],
+   "pattern": "CORE",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "hybrx_side_plank",
+   "source": "hybrx",
+   "nameIt": "Plank laterale",
+   "nameEn": "Side plank",
+   "aliases": [
+    "plank sul fianco"
+   ],
+   "searchWords": [
+    "core",
+    "plank",
+    "obliqui",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_hollow_hold",
+   "source": "hybrx",
+   "nameIt": "Hollow hold",
+   "nameEn": "Hollow body hold",
+   "aliases": [
+    "hollow body",
+    "tenuta a barchetta"
+   ],
+   "searchWords": [
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_copenhagen_plank",
+   "source": "hybrx",
+   "nameIt": "Copenhagen plank",
+   "nameEn": "Copenhagen plank",
+   "aliases": [
+    "copenhagen",
+    "plank adduttori"
+   ],
+   "searchWords": [
+    "core",
+    "adduttori"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "hybrx_bird_dog",
+   "source": "hybrx",
+   "nameIt": "Bird dog",
+   "nameEn": "Bird dog",
+   "aliases": [
+    "quadrupedia alternata"
+   ],
+   "searchWords": [
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Farmers_Walk",
+   "source": "free-exercise-db",
+   "nameIt": "Farmer's walk",
+   "nameEn": "Farmer's carry",
+   "aliases": [
+    "farmer",
+    "farmers carry",
+    "farmer walk",
+    "camminata del contadino"
+   ],
+   "searchWords": [
+    "trasporto",
+    "presa",
+    "hyrox"
+   ],
+   "pattern": "CARRY",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Sandbag_Load",
+   "source": "free-exercise-db",
+   "nameIt": "Sollevamento del sandbag",
+   "nameEn": "Sandbag load",
+   "aliases": [
+    "sandbag load"
+   ],
+   "searchWords": [
+    "sandbag",
+    "strongman"
+   ],
+   "pattern": "CARRY",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_dead_hang",
+   "source": "hybrx",
+   "nameIt": "Sospensione alla sbarra",
+   "nameEn": "Dead hang",
+   "aliases": [
+    "dead hang",
+    "appeso alla sbarra"
+   ],
+   "searchWords": [
+    "presa",
+    "sbarra",
+    "ocr"
+   ],
+   "pattern": "CARRY",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "One-Arm_Kettlebell_Swings",
+   "source": "free-exercise-db",
+   "nameIt": "Swing con kettlebell",
+   "nameEn": "Kettlebell swing",
+   "aliases": [
+    "kettlebell swing",
+    "swing",
+    "swing kettlebell"
+   ],
+   "searchWords": [
+    "kettlebell",
+    "esplosivo"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Box_Jump_Multiple_Response",
+   "source": "free-exercise-db",
+   "nameIt": "Box jump",
+   "nameEn": "Box jump",
+   "aliases": [
+    "salti sul box",
+    "salto sul box"
+   ],
+   "searchWords": [
+    "salti",
+    "pliometria"
+   ],
+   "pattern": "POWER",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Freehand_Jump_Squat",
+   "source": "free-exercise-db",
+   "nameIt": "Squat jump",
+   "nameEn": "Jump squat",
+   "aliases": [
+    "squat saltato"
+   ],
+   "searchWords": [
+    "salti",
+    "pliometria",
+    "squat"
+   ],
+   "pattern": "POWER",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "One-Arm_Medicine_Ball_Slam",
+   "source": "free-exercise-db",
+   "nameIt": "Slam ball",
+   "nameEn": "Medicine ball slam",
+   "aliases": [
+    "med ball slam",
+    "lancio della palla medica a terra"
+   ],
+   "searchWords": [
+    "palla medica",
+    "esplosivo"
+   ],
+   "pattern": "POWER",
+   "equipment": "MEDICINE_BALL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Medicine_Ball_Chest_Pass",
+   "source": "free-exercise-db",
+   "nameIt": "Passaggio al petto con palla medica",
+   "nameEn": "Medicine ball chest pass",
+   "aliases": [
+    "chest pass"
+   ],
+   "searchWords": [
+    "palla medica",
+    "esplosivo"
+   ],
+   "pattern": "POWER",
+   "equipment": "MEDICINE_BALL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Kettlebell_Thruster",
+   "source": "free-exercise-db",
+   "nameIt": "Thruster con kettlebell",
+   "nameEn": "Kettlebell thruster",
+   "aliases": [
+    "thruster"
+   ],
+   "searchWords": [
+    "kettlebell",
+    "esplosivo"
+   ],
+   "pattern": "POWER",
+   "equipment": "KETTLEBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Dumbbell_Clean",
+   "source": "free-exercise-db",
+   "nameIt": "Girata con manubri",
+   "nameEn": "Dumbbell clean",
+   "aliases": [
+    "girata manubri"
+   ],
+   "searchWords": [
+    "girata",
+    "esplosivo",
+    "manubri"
+   ],
+   "pattern": "POWER",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Power_Clean",
+   "source": "free-exercise-db",
+   "nameIt": "Girata al petto",
+   "nameEn": "Power clean",
+   "aliases": [
+    "girata al petto con bilanciere"
+   ],
+   "searchWords": [
+    "girata",
+    "olimpico"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Hang_Clean",
+   "source": "free-exercise-db",
+   "nameIt": "Girata dalla sospensione",
+   "nameEn": "Hang clean",
+   "aliases": [
+    "girata in sospensione"
+   ],
+   "searchWords": [
+    "girata",
+    "olimpico"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Clean_and_Press",
+   "source": "free-exercise-db",
+   "nameIt": "Girata e spinta",
+   "nameEn": "Clean and press",
+   "aliases": [
+    "girata e slancio"
+   ],
+   "searchWords": [
+    "girata",
+    "esplosivo"
+   ],
+   "pattern": "POWER",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Sled_Push",
+   "source": "free-exercise-db",
+   "nameIt": "Spinta della slitta",
+   "nameEn": "Sled push",
+   "aliases": [
+    "spinta slitta"
+   ],
+   "searchWords": [
+    "slitta",
+    "hyrox"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Sled_Drag_-_Harness",
+   "source": "free-exercise-db",
+   "nameIt": "Traino della slitta con imbracatura",
+   "nameEn": "Sled drag",
+   "aliases": [
+    "traino slitta"
+   ],
+   "searchWords": [
+    "slitta"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Sled_Row",
+   "source": "free-exercise-db",
+   "nameIt": "Rematore con la slitta",
+   "nameEn": "Sled row",
+   "aliases": [
+    "rematore slitta"
+   ],
+   "searchWords": [
+    "slitta"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Rowing_Stationary",
+   "source": "free-exercise-db",
+   "nameIt": "Vogatore",
+   "nameEn": "Rowing machine",
+   "aliases": [
+    "rower",
+    "row erg",
+    "rowing",
+    "remoergometro"
+   ],
+   "searchWords": [
+    "vogatore",
+    "hyrox",
+    "cardio"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Air_Bike",
+   "source": "free-exercise-db",
+   "nameIt": "Air bike",
+   "nameEn": "Air bike",
+   "aliases": [
+    "assault bike",
+    "bike ad aria"
+   ],
+   "searchWords": [
+    "bike",
+    "cardio"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "Rope_Jumping",
+   "source": "free-exercise-db",
+   "nameIt": "Salto della corda",
+   "nameEn": "Jump rope",
+   "aliases": [
+    "jump rope",
+    "saltelli con la corda"
+   ],
+   "searchWords": [
+    "corda",
+    "cardio"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "Bicycling_Stationary",
+   "source": "free-exercise-db",
+   "nameIt": "Cyclette",
+   "nameEn": "Stationary bike",
+   "aliases": [
+    "bici da camera",
+    "stationary bike",
+    "spinning"
+   ],
+   "searchWords": [
+    "bici",
+    "cardio"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_wall_ball",
+   "source": "hybrx",
+   "nameIt": "Wall ball",
+   "nameEn": "Wall ball",
+   "aliases": [
+    "wall balls",
+    "tiri al muro"
+   ],
+   "searchWords": [
+    "hyrox",
+    "palla medica"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MEDICINE_BALL",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_burpee",
+   "source": "hybrx",
+   "nameIt": "Burpee",
+   "nameEn": "Burpee",
+   "aliases": [
+    "burpees"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_burpee_broad_jump",
+   "source": "hybrx",
+   "nameIt": "Burpee con salto in lungo",
+   "nameEn": "Burpee broad jump",
+   "aliases": [
+    "burpee salto in lungo"
+   ],
+   "searchWords": [
+    "hyrox",
+    "burpee"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE"
+  },
+  {
+   "id": "hybrx_skierg",
+   "source": "hybrx",
+   "nameIt": "SkiErg",
+   "nameEn": "SkiErg",
+   "aliases": [
+    "ski erg"
+   ],
+   "searchWords": [
+    "hyrox",
+    "cardio",
+    "ski"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER"
+  },
+  {
+   "id": "hybrx_sled_pull",
+   "source": "hybrx",
+   "nameIt": "Traino della slitta con la fune",
+   "nameEn": "Sled pull (rope)",
+   "aliases": [
+    "sled pull",
+    "traino slitta fune"
+   ],
+   "searchWords": [
+    "hyrox",
+    "slitta"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "OTHER",
+   "level": "BEGINNER"
+  }
+ ]
+}

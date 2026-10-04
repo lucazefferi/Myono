@@ -1,0 +1,165 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.dto.CatalogExercise;
+import app.hybrx.dto.CatalogExercise.Equipment;
+import app.hybrx.dto.CatalogExercise.Level;
+import app.hybrx.dto.CatalogExercise.Pattern;
+
+/**
+ * <b>Il catalogo degli esercizi</b> (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md`): il file si legge, ogni riga ha le sue
+ * regole, un id pubblicato non sparisce mai, e la ricerca trova un esercizio in tutte e due le lingue.
+ *
+ * <p>Il file si controlla qui prima del push: all'avvio un file sbagliato non fa partire l'applicazione, come una
+ * migrazione sbagliata.
+ */
+class TheExerciseCatalogTest {
+
+    private static final Path PUBLISHED = Path.of("src/test/resources/catalogo-id-pubblicati.txt");
+
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+
+    private static CatalogExercise row(String id, String it, String en, List<String> aliases) {
+        return new CatalogExercise(id, "hybrx", it, en, aliases, List.of(), Pattern.CORE, Equipment.BODY_ONLY,
+                Level.BEGINNER, false);
+    }
+
+    @Test
+    @DisplayName("il file si legge: centinaia di esercizi, ognuno con due nomi, e ogni schema ne ha")
+    void theFileReads() {
+        assertThat(CATALOG.all()).hasSizeGreaterThan(150);
+        Set<Pattern> patterns = EnumSet.noneOf(Pattern.class);
+        for (CatalogExercise exercise : CATALOG.all()) {
+            assertThat(exercise.nameIt()).as(exercise.id()).isNotBlank();
+            assertThat(exercise.nameEn()).as(exercise.id()).isNotBlank();
+            assertThat(exercise.id()).matches(ExerciseCatalog.ID);
+            patterns.add(exercise.pattern());
+        }
+        assertThat(patterns).as("ogni schema di movimento ha i suoi esercizi").isEqualTo(EnumSet.allOf(Pattern.class));
+    }
+
+    /**
+     * Gli id pubblicati possono solo crescere: un id può essere citato da una scheda, e il caricamento all'avvio non
+     * ritira mai un id perché manca dal file (un rollback ritirerebbe gli id nuovi). Un esercizio tolto si segna
+     * {@code retired} nel file. Un id nuovo va aggiunto all'elenco: la prova lo stampa.
+     */
+    @Test
+    @DisplayName("un id pubblicato non sparisce mai dal file, e un id nuovo entra nell'elenco")
+    void thePublishedIdsOnlyGrow() throws IOException {
+        Set<String> published = new TreeSet<>(Files.readAllLines(PUBLISHED, StandardCharsets.UTF_8).stream()
+                .map(String::strip).filter(line -> !line.isEmpty()).toList());
+        Set<String> inTheFile = new TreeSet<>(CATALOG.all().stream().map(CatalogExercise::id).toList());
+        Set<String> gone = new TreeSet<>(published);
+        gone.removeAll(inTheFile);
+        assertThat(gone).as("id pubblicati spariti dal file: rimetterli, con retired se vanno tolti").isEmpty();
+        Set<String> fresh = new TreeSet<>(inTheFile);
+        fresh.removeAll(published);
+        assertThat(fresh).as("id nuovi da aggiungere a " + PUBLISHED).isEmpty();
+    }
+
+    @Test
+    @DisplayName("un sinonimo porta a un esercizio solo, in tutte e due le lingue insieme")
+    void anAliasLeadsToOneExercise() {
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(
+                row("a", "Panca piana", "Bench press", List.of()),
+                row("b", "Panca con manubri", "Dumbbell bench", List.of("bench press")))))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("bench press");
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(
+                row("a", "Uno", "One", List.of()), row("a", "Due", "Two", List.of()))))
+                .hasMessageContaining("id doppio");
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(row("a b", "Uno", "One", List.of()))))
+                .hasMessageContaining("forma");
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(row("a", "<b>Uno</b>", "One", List.of()))))
+                .hasMessageContaining("markup");
+    }
+
+    /** Luca, 04/10: «la ricerca deve funzionare a prescindere dalla lingua». */
+    @Test
+    @DisplayName("ogni esercizio si trova con il suo nome italiano e con quello inglese")
+    void everyExerciseIsFoundInBothLanguages() {
+        List<String> missed = new ArrayList<>();
+        for (CatalogExercise exercise : CATALOG.all()) {
+            for (String name : List.of(exercise.nameIt(), exercise.nameEn())) {
+                if (!CATALOG.search(name, 6).contains(exercise)) {
+                    missed.add(exercise.id() + " con «" + name + "»");
+                }
+            }
+        }
+        assertThat(missed).isEmpty();
+    }
+
+    @Test
+    @DisplayName("«bench», «pan», «panca» e «Panca piana» trovano la panca piana, in tutte e due le lingue")
+    void theSearchFindsTheBench() {
+        String bench = "Barbell_Bench_Press_-_Medium_Grip";
+        assertThat(CATALOG.search("bench", 6).get(0).id()).isEqualTo(bench);
+        assertThat(CATALOG.search("Panca piana", 6).get(0).id()).isEqualTo(bench);
+        assertThat(CATALOG.search("pan", 6)).extracting(CatalogExercise::id).contains(bench);
+        assertThat(CATALOG.search("panca", 6)).extracting(CatalogExercise::id).contains(bench)
+                .contains("Dumbbell_Bench_Press");
+        assertThat(CATALOG.search("ALZATE làterali", 6).get(0).nameIt()).isEqualTo("Alzate laterali");
+        assertThat(CATALOG.search("p", 6)).as("una lettera sola trova mezzo catalogo").isEmpty();
+        assertThat(CATALOG.search("panca", 2)).hasSize(2);
+    }
+
+    /**
+     * Collega un nome solo quando non ci sono dubbi: un nome o un sinonimo, mai una parola di ricerca. «Panca» da solo
+     * sta su più esercizi, e collegarlo legherebbe la panca con manubri a quella con il bilanciere (l'architetto).
+     */
+    @Test
+    @DisplayName("collega «bench press» e «panca piana», non «panca» da solo")
+    void onlyAnUnambiguousNameLinks() {
+        assertThat(CATALOG.named("Bench Press")).map(CatalogExercise::id)
+                .contains("Barbell_Bench_Press_-_Medium_Grip");
+        assertThat(CATALOG.named("panca piana")).map(CatalogExercise::id)
+                .contains("Barbell_Bench_Press_-_Medium_Grip");
+        assertThat(CATALOG.named("Lat Machine")).map(CatalogExercise::id).contains("Wide-Grip_Lat_Pulldown");
+        assertThat(CATALOG.named("panca")).isEmpty();
+        assertThat(CATALOG.named("croci")).isEmpty();
+        assertThat(CATALOG.named("panca personal")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("un esercizio ritirato non si propone e non si collega, ma si ritrova per id")
+    void aRetiredExerciseStaysFindable() {
+        CatalogExercise old = new CatalogExercise("old", "hybrx", "Vecchio", "Old", List.of("vecchio esercizio"),
+                List.of("vecchio"), Pattern.CORE, Equipment.BODY_ONLY, Level.BEGINNER, true);
+        ExerciseCatalog catalog = ExerciseCatalog.of(List.of(old));
+        assertThat(catalog.search("vecchio", 6)).isEmpty();
+        assertThat(catalog.named("vecchio esercizio")).isEmpty();
+        assertThat(catalog.find("old")).contains(old);
+    }
+
+    @Test
+    @DisplayName("il nome si confronta senza accenti, maiuscole e punteggiatura")
+    void namesCompareWithoutAccents() {
+        assertThat(ExerciseCatalog.normalize("  Panca piana - con Bilanciere ")).isEqualTo("panca piana con bilanciere");
+        assertThat(ExerciseCatalog.normalize("Più'")).isEqualTo("piu");
+        assertThat(ExerciseCatalog.normalize(null)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("il nome nella lingua dell'atleta")
+    void theNameFollowsTheLanguage() {
+        CatalogExercise bench = CATALOG.find("Barbell_Bench_Press_-_Medium_Grip").orElseThrow();
+        assertThat(bench.name("en")).isEqualTo("Barbell bench press");
+        assertThat(bench.name("it")).isEqualTo("Panca piana con bilanciere");
+    }
+}

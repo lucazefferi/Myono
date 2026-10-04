@@ -50,10 +50,11 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
      * Le tabelle che non escono, e il perché: non sono dati che l'atleta ci ha dato, o sono una chiave.
      * {@code persistent_logins} è il segreto del «ricordami», {@code provider_events} le ricevute di
      * consegna di Strava (tenute pochi giorni, e l'attività che portano è già in {@code activities}),
-     * {@code strava_subscription} la nostra iscrizione a Strava, di nessun atleta.
+     * {@code strava_subscription} la nostra iscrizione a Strava, di nessun atleta, {@code exercise_catalog} il
+     * catalogo degli esercizi, lo stesso per tutti.
      */
     private static final Set<String> NOT_EXPORTED = Set.of("flyway_schema_history", "persistent_logins",
-            "provider_events", "strava_subscription");
+            "provider_events", "strava_subscription", "exercise_catalog");
 
     /**
      * Le colonne che non escono. L'hash della password, i token di Strava e il gettone di un lavoro di

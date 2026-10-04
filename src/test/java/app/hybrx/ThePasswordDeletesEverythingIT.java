@@ -35,14 +35,15 @@ import app.hybrx.service.GdprService;
 class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
 
     /**
-     * Le tabelle senza {@code user_id}: l'account stesso, le figlie, che cadono con la madre, e le tre che non sono di
-     * un atleta per colonna. Una tabella nuova senza {@code user_id} deve stare qui, con la sua riga
-     * nel fixture: la prova lo chiede, così non resta fuori da tutte e due le domande.
+     * Le tabelle senza {@code user_id}: l'account stesso, le figlie, che cadono con la madre, quelle che non sono di
+     * un atleta per colonna, e il catalogo degli esercizi, che è lo stesso per tutti e lo riempie l'avvio. Una tabella
+     * nuova senza {@code user_id} deve stare qui, con la sua riga nel fixture: la prova lo chiede, così non resta fuori
+     * da tutte e due le domande.
      */
     private static final Set<String> WITHOUT_USER_ID = Set.of(
             "users", "flyway_schema_history", "strava_subscription", "persistent_logins", "provider_events",
             "training_plan_exercises", "training_plan_sets", "macro_cycle_feedback",
-            "plan_proposal_sessions", "workout_exercise_notes", "workout_set_logs");
+            "plan_proposal_sessions", "workout_exercise_notes", "workout_set_logs", "exercise_catalog");
 
     @Autowired
     private JdbcTemplate jdbc;

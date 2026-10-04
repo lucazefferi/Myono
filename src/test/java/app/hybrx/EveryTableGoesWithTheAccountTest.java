@@ -56,7 +56,9 @@ public class EveryTableGoesWithTheAccountTest {
             // Porta l'id dell'atleta SU STRAVA, non il nostro: nessuna cascata può raggiungerla.
             "provider_events", "StravaSyncService.disconnect, per id Strava",
             // Una riga per l'intero deployment, non per atleta: non c'è niente di personale dentro.
-            "strava_subscription", "niente di personale: una riga sola per tutto il deployment");
+            "strava_subscription", "niente di personale: una riga sola per tutto il deployment",
+            // Il catalogo degli esercizi (V138): lo stesso per tutti, lo riempie l'avvio, e non si cancella mai.
+            "exercise_catalog", "niente di personale: il catalogo degli esercizi, uguale per tutti");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

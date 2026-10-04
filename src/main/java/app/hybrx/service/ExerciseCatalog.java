@@ -1,0 +1,256 @@
+package app.hybrx.service;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.dto.CatalogExercise;
+
+/**
+ * Il catalogo degli esercizi, in memoria (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md` §4).
+ *
+ * <p><b>Perché esiste.</b> Fino al 04/10 il nome di un esercizio era testo libero, e lo stesso esercizio si chiamava
+ * «Panca piana» in una scheda e «Bench press» in un'altra. Luca: <i>«caricare in memoria db gli esercizi»</i> da
+ * free-exercise-db, importati una volta e mai più interrogati; nomi in italiano e in inglese, e una ricerca che
+ * funziona <i>«a prescindere dalla lingua»</i>.
+ *
+ * <p><b>Da dove.</b> {@code src/main/resources/catalogo/esercizi.json}, l'unica sorgente, letta all'avvio. Il database
+ * ne tiene solo gli id e i nomi ({@link ExerciseCatalogLoader}), per le chiavi esterne delle schede.
+ *
+ * <p><b>Non è una cache</b> nel senso di {@code CacheConfig} (un risultato ricalcolabile, con un tetto e una scadenza):
+ * sono circa 170 righe fisse, meno di un megabyte, che cambiano solo con un rilascio, cioè con un riavvio. Nessuna query
+ * per cercare, collegare o proporre.
+ *
+ * <p><b>Il file si controlla qui</b>, e se è sbagliato l'applicazione non parte, come con una migrazione sbagliata: per
+ * questo {@code TheExerciseCatalogTest} lo legge prima di ogni push.
+ */
+@Component
+public class ExerciseCatalog {
+
+    /** Dove sta il catalogo, nel jar. */
+    static final String RESOURCE = "/catalogo/esercizi.json";
+
+    /** La forma di un id: è una chiave del database e un valore che arriva dai moduli. */
+    public static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,80}");
+
+    /** La lunghezza delle colonne dei nomi ({@code V138}). */
+    static final int NAME_LENGTH = 120;
+
+    /** Da quante lettere si cerca: una lettera sola trova mezzo catalogo. */
+    public static final int SEARCH_FROM = 2;
+
+    /** Il file: da dove vengono gli esercizi (sorgente, commit, licenza), e gli esercizi. */
+    private record Source(Map<String, String> source, List<CatalogExercise> exercises) {
+    }
+
+    /**
+     * Un esercizio con le sue chiavi già normalizzate: i nomi e i sinonimi, le parole di ricerca, e il suo posto nel
+     * file, dove dentro ogni schema viene prima l'esercizio più comune.
+     */
+    private record Entry(CatalogExercise exercise, List<String> names, List<String> words, int order) {
+    }
+
+    private final List<CatalogExercise> all;
+    private final Map<String, CatalogExercise> byId;
+    private final Map<String, CatalogExercise> byName;
+    private final List<Entry> entries;
+
+    /** Il catalogo dell'applicazione, dal file nel jar. */
+    @Autowired
+    public ExerciseCatalog(ObjectMapper json) {
+        this(read(json));
+    }
+
+    private ExerciseCatalog(List<CatalogExercise> exercises) {
+        this.all = List.copyOf(exercises);
+        Map<String, CatalogExercise> ids = new LinkedHashMap<>();
+        Map<String, CatalogExercise> names = new HashMap<>();
+        List<Entry> keys = new ArrayList<>();
+        for (CatalogExercise exercise : all) {
+            check(exercise);
+            if (ids.put(exercise.id(), exercise) != null) {
+                throw new IllegalStateException("catalogo: id doppio " + exercise.id());
+            }
+            List<String> own = new ArrayList<>();
+            own.add(normalize(exercise.nameIt()));
+            own.add(normalize(exercise.nameEn()));
+            List<String> aliases = exercise.aliases().stream().map(ExerciseCatalog::normalize).toList();
+            for (String key : concat(own, aliases)) {
+                CatalogExercise other = names.putIfAbsent(key, exercise);
+                if (other != null && other != exercise) {
+                    throw new IllegalStateException("catalogo: «" + key + "» porta a " + other.id() + " e a "
+                            + exercise.id());
+                }
+            }
+            keys.add(new Entry(exercise, concat(own, aliases),
+                    exercise.searchWords().stream().map(ExerciseCatalog::normalize).toList(), keys.size()));
+        }
+        this.byId = Map.copyOf(ids);
+        this.byName = Map.copyOf(names);
+        this.entries = List.copyOf(keys);
+    }
+
+    /** Un catalogo da queste righe: per le prove, senza file e senza database. */
+    public static ExerciseCatalog of(List<CatalogExercise> exercises) {
+        return new ExerciseCatalog(exercises);
+    }
+
+    private static List<CatalogExercise> read(ObjectMapper json) {
+        try (InputStream in = ExerciseCatalog.class.getResourceAsStream(RESOURCE)) {
+            if (in == null) {
+                throw new IllegalStateException("catalogo: manca " + RESOURCE);
+            }
+            // Un campo che il record non conosce è un errore, anche dove l'ObjectMapper di Spring lo ignorerebbe: un
+            // nome di campo sbagliato nel file non deve diventare un valore che manca senza che niente lo dica.
+            Source file = json.readerFor(Source.class)
+                    .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(in);
+            return file.exercises() == null ? List.of() : file.exercises();
+        } catch (IOException unreadable) {
+            throw new IllegalStateException("catalogo: " + RESOURCE + " non si legge", unreadable);
+        }
+    }
+
+    /** Le regole di una riga: un id con la sua forma, due nomi, niente markup, schema e attrezzo detti. */
+    private static void check(CatalogExercise exercise) {
+        String id = exercise.id();
+        if (id == null || !ID.matcher(id).matches()) {
+            throw new IllegalStateException("catalogo: id senza la forma giusta «" + id + "»");
+        }
+        for (String name : List.of(text(exercise.nameIt(), id), text(exercise.nameEn(), id))) {
+            if (name.length() > NAME_LENGTH) {
+                throw new IllegalStateException("catalogo: nome troppo lungo in " + id);
+            }
+        }
+        for (String other : concat(exercise.aliases(), exercise.searchWords())) {
+            text(other, id);
+        }
+        if (exercise.pattern() == null || exercise.equipment() == null || exercise.level() == null) {
+            throw new IllegalStateException("catalogo: schema, attrezzo o livello mancante in " + id);
+        }
+    }
+
+    private static String text(String value, String id) {
+        if (value == null || value.isBlank() || value.indexOf('<') >= 0 || value.indexOf('>') >= 0) {
+            throw new IllegalStateException("catalogo: testo vuoto o con markup in " + id);
+        }
+        return value;
+    }
+
+    private static List<String> concat(List<String> first, List<String> second) {
+        List<String> both = new ArrayList<>(first);
+        both.addAll(second);
+        return both;
+    }
+
+    /**
+     * Un nome come si confronta: senza accenti, in minuscolo, con gli spazi al posto di tutto quello che non è una
+     * lettera o una cifra. «Panca piana  - con Bilanciere» e «panca piana con bilanciere» sono lo stesso nome. La
+     * stessa funzione serve la chat e il menu a tendina, così le due ricerche non si allontanano.
+     */
+    public static String normalize(String name) {
+        if (name == null) {
+            return "";
+        }
+        String plain = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").strip();
+    }
+
+    /** Tutti gli esercizi, ritirati compresi, nell'ordine del file. */
+    public List<CatalogExercise> all() {
+        return all;
+    }
+
+    /** L'esercizio con questo id, anche ritirato: una scheda vecchia lo cita ancora. */
+    public Optional<CatalogExercise> find(String id) {
+        return id == null ? Optional.empty() : Optional.ofNullable(byId.get(id));
+    }
+
+    /**
+     * L'esercizio che questo nome indica senza dubbi: uno dei suoi due nomi o un suo sinonimo, nelle due lingue. Mai
+     * una parola di ricerca, e mai un esercizio ritirato. «Bench press» e «panca piana» danno la panca piana con il
+     * bilanciere; «panca» da solo niente, perché sta su più esercizi.
+     */
+    public Optional<CatalogExercise> named(String name) {
+        CatalogExercise found = byName.get(normalize(name));
+        return found == null || found.retired() ? Optional.empty() : Optional.of(found);
+    }
+
+    /**
+     * Gli esercizi che questa domanda può voler dire, i più probabili prima, in tutte e due le lingue qualunque sia
+     * quella dell'atleta (Luca, 04/10: <i>«la ricerca deve funzionare a prescindere dalla lingua»</i>): «bench» trova la
+     * panca piana, «pan» anche. Prima un nome uguale, poi un nome che comincia così, poi ogni parola della domanda
+     * all'inizio di una parola del nome; i nomi e i sinonimi contano più delle parole di ricerca, e a pari merito viene
+     * prima l'esercizio che il file mette prima, cioè il più comune del suo schema («bench» è la panca, non i dip alla
+     * panca).
+     */
+    public List<CatalogExercise> search(String query, int limit) {
+        String wanted = normalize(query);
+        if (wanted.length() < SEARCH_FROM || limit <= 0) {
+            return List.of();
+        }
+        String[] words = wanted.split(" ");
+        Map<Entry, Integer> scores = new HashMap<>();
+        for (Entry entry : entries) {
+            if (entry.exercise().retired()) {
+                continue;
+            }
+            int best = Math.max(score(entry.names(), wanted, words, 2), score(entry.words(), wanted, words, 1));
+            if (best > 0) {
+                scores.put(entry, best);
+            }
+        }
+        return scores.entrySet().stream()
+                .sorted(Comparator.<Map.Entry<Entry, Integer>>comparingInt(Map.Entry::getValue).reversed()
+                        .thenComparingInt(found -> found.getKey().order()))
+                .limit(limit)
+                .map(found -> found.getKey().exercise())
+                .toList();
+    }
+
+    /** Quanto una lista di chiavi risponde alla domanda: 0 niente, di più se è uguale o comincia così. */
+    private static int score(List<String> keys, String wanted, String[] words, int weight) {
+        int best = 0;
+        for (String key : keys) {
+            if (key.equals(wanted)) {
+                best = Math.max(best, 100 + weight);
+            } else if (key.startsWith(wanted)) {
+                best = Math.max(best, 50 + weight);
+            } else if (everyWordStartsAWord(key, words)) {
+                best = Math.max(best, 20 + weight);
+            }
+        }
+        return best;
+    }
+
+    private static boolean everyWordStartsAWord(String key, String[] words) {
+        String[] keyWords = key.split(" ");
+        for (String word : words) {
+            boolean found = false;
+            for (String keyWord : keyWords) {
+                if (keyWord.startsWith(word)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
