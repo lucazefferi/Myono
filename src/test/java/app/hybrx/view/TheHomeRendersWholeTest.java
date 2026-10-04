@@ -272,7 +272,7 @@ class TheHomeRendersWholeTest {
     void anAthleteWithHistoryGetsTheWholePage() throws Exception {
         ActivitySummary run = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T06:30:00Z"),
                 SportType.RUNNING.id(), null, 2352, 6000.0, 392.0, 161, 174, null, null, null, null,
-                "STRAVA", null, null);
+                "STRAVA", null, null, null, null);
         List<DashboardSummary.DayPoint> week = java.util.stream.IntStream.range(0, 7)
                 .mapToObj(day -> new DashboardSummary.DayPoint(SATURDAY.minusDays(6 - day), 0, List.of()))
                 .toList();

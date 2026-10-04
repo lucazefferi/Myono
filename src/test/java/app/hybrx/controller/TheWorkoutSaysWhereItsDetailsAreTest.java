@@ -94,7 +94,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         UUID session = UUID.randomUUID();
         ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T15:41:00Z"),
                 SportType.STRENGTH.id(), "Metabolico", 1200, null, null, null, null, null, null, null, 54,
-                "IN_APP", session, null);
+                "IN_APP", session, null, null, null);
 
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(gym, null, WorkoutRating.none(), 1440)));
@@ -112,7 +112,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         UUID id = UUID.randomUUID();
         ActivitySummary bare = new ActivitySummary(id, Instant.parse("2026-09-25T09:35:00Z"),
                 SportType.WALKING.id(), null, null, null, null, null, null, null, null, null, null,
-                "STRAVA", null, null);
+                "STRAVA", null, null, null, null);
 
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(bare, null, WorkoutRating.none(), null)));
@@ -241,6 +241,6 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     private static ActivitySummary run(UUID id, String start) {
         return new ActivitySummary(id, Instant.parse(start),
                 SportType.RUNNING.id(), null, 1739, 6010.0, 289.3, 158, 171, 62.0, 89, 400, 540,
-                "STRAVA", null, null);
+                "STRAVA", null, null, null, null);
     }
 }

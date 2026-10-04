@@ -41,8 +41,12 @@ public class DashboardService {
     /** Weeks of history the coach reads, and the legend takes its disciplines from. */
     private static final int VOLUME_WEEKS = 8;
 
-    /** Recent sessions listed under the widgets. */
-    private static final int RECENT_ACTIVITIES = 5;
+    /**
+     * Recent sessions listed under the widgets, and the ones the chat reads line by line: the chat's
+     * rule on how far its memory goes says this number in words, and {@code CoachPromptTest} keeps
+     * the two in step (it said «the last 7 days» over five sessions until 04/10).
+     */
+    static final int RECENT_ACTIVITIES = 5;
 
     /** Days in the by-day chart: a week, which is the unit the athlete plans and reviews in. */
     private static final int DAYS_ON_SCREEN = 7;

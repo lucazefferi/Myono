@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.CoachTones;
@@ -139,14 +140,23 @@ public class CoachPrompt {
               generic answer disguises itself.
             - Quote numbers with units ("5:42 min/km", "average HR 152 bpm").
             - Say plainly when you do not have a figure, instead of writing around the hole - but
-              look first: when they ask about something they told you, wrote in a check-up or a
-              session note, or a figure from weeks ago, call searchTrainingMemory with their words
-              before saying so. The notes in your context are only the newest thirty.
-            - Your memory, if they ask how far it goes: the last 7 days workout by workout and this
-              week day by day; six months month by month (the SIX MONTHS block), weekly km over 26
-              weeks and the weight over 180 days; the dates they marked six months back and ahead;
-              the habits counted from their record and the newest thirty notes, with the five latest
-              chat summaries. Beyond that, only what a tool returns. Say exactly this, never more.
+              look first. A figure from a workout of any date - heart rate, pace, cadence, power,
+              climb, from their first run to last month - is read with getWorkoutsBetween, oldest
+              first from the day you give it (for "when I started", the day in FIRST WORKOUT ON
+              RECORD). When they ask about something they told you, wrote in a check-up or a
+              session note, call searchTrainingMemory with their words before saying so. The notes
+              in your context are only the newest thirty.
+            - Their workouts are recorded in this application. Never tell them to look for a figure
+              in another app, on their watch or on a website: read it with a tool, and if no tool
+              returns it, say that this figure was not recorded.
+            - Your memory, if they ask how far it goes: the last five sessions one by one and this
+              week day by day; six months month by month (the SIX MONTHS block, with each month's
+              pace, heart rate, cadence, power and climb), weekly km over 26 weeks and the weight
+              over 180 days; the dates they marked six months back and ahead; the day of their
+              first workout of each discipline; the habits counted from their record and the
+              newest thirty notes, with the five latest chat summaries. Beyond that, only what a
+              tool returns - and every workout they recorded can be read. Say exactly this, never
+              more.
             - For a weekly plan, use getWeeklyPlanContext and balance load against recovery;
               structure it by day and give target intensities.
             - If the acute-to-chronic ratio is above 1.5, point it out.
@@ -588,6 +598,26 @@ public class CoachPrompt {
         }
         if (row.avgHeartRate() != null && row.avgHeartRate() > 0) {
             line.append(", avg HR ").append(row.avgHeartRate()).append(" bpm");
+            if (row.maxHeartRate() != null && row.maxHeartRate() > 0) {
+                line.append(" (max ").append(row.maxHeartRate()).append(')');
+            }
+        }
+        // The rest of what the workout page charts (Luca, 04/10: «deve valere per tutti i dati
+        // presenti nei grafici»): the cadence in the unit the athlete reads it - steps with both feet
+        // on foot, which is the doubling Cadence owns - the power and the climb. A dozen tokens a
+        // line, and only where the device recorded them.
+        Integer cadence = Cadence.asRead(row.sportType(), row.avgCadence());
+        if (cadence != null) {
+            line.append(", cadence ").append(cadence).append(' ').append(Cadence.unitFor(row.sportType()).code());
+        }
+        if (row.avgPowerWatts() != null && row.avgPowerWatts() > 0) {
+            line.append(", power ").append(row.avgPowerWatts()).append(" W avg");
+            if (row.maxPowerWatts() != null && row.maxPowerWatts() > 0) {
+                line.append(" (max ").append(row.maxPowerWatts()).append(')');
+            }
+        }
+        if (row.elevationGainMeters() != null && row.elevationGainMeters() >= 1) {
+            line.append(", climb ").append(Math.round(row.elevationGainMeters())).append(" m");
         }
         return line.toString();
     }

@@ -31,7 +31,7 @@ import app.hybrx.security.CurrentUser;
 @Service
 public class ActivityQueryService {
 
-    /** How many of the newest activities a coach's tool reads. */
+    /** How many activities a coach's tool reads at most, from the newest or from the oldest. */
     public static final int MOST_ROWS = 20;
 
     private final ActivityQueryRepository activityQueries;
@@ -68,6 +68,28 @@ public class ActivityQueryService {
     @Transactional(readOnly = true)
     public List<ActivitySummary> newest(UUID userId, ActivityFilter filter) {
         return activityQueries.findNewest(userId, filter, MOST_ROWS);
+    }
+
+    /**
+     * The athlete's oldest activities in the filter, at most {@code limit} and never more than
+     * {@link #MOST_ROWS}: the first ones on record when the filter has no start.
+     */
+    @Transactional(readOnly = true)
+    public List<ActivitySummary> oldest(UUID userId, ActivityFilter filter, int limit) {
+        return activityQueries.findOldest(userId, filter, Math.max(1, Math.min(limit, MOST_ROWS)));
+    }
+
+    /** Each discipline's month in the figures the charts show, from {@code from}; see the repository. */
+    @Transactional(readOnly = true)
+    public List<ActivityQueryRepository.MonthFigures> monthlyFigures(UUID userId, Instant from,
+            java.time.ZoneId zone) {
+        return activityQueries.monthlyFigures(userId, from, zone);
+    }
+
+    /** The first workout on record of each discipline; see the repository. */
+    @Transactional(readOnly = true)
+    public List<ActivityQueryRepository.FirstOnRecord> firstOnRecord(UUID userId) {
+        return activityQueries.firstOnRecord(userId);
     }
 
     /** Every workout between two instants, one row per discipline; see the repository. */

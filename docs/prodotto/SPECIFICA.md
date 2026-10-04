@@ -2698,7 +2698,7 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 Ogni turno assembla, nell'ordine: (1) system prompt fisso (App. E); (2) profilo
 sintetico dell'atleta (età, obiettivi, FC max — mai nome, email o ID; il nome è uscito dal prompt
 il 20/09, **[v4.6]**) e **quando può allenarsi e quando lavora** (la pagina «Stile di vita e orari»,
-questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39)); (3) sezione
+questa settimana e la prossima a fasce di due ore, `LifestyleHours`, **[v4.86]**; e **sei mesi mese per mese, per ogni disciplina, con infortuni e record del periodo**, `SixMonths`, contati una volta ogni sei ore, **[v4.86]**, 2026-10-03 (39), con le medie mensili di passo, frequenza, cadenza, potenza e il dislivello di ogni disciplina e **il primo allenamento registrato di ognuna**, **[v4.88]**, 2026-10-04 (3)); (3) sezione
 "Memoria dell'atleta": le abitudini contate dal server (fino a 20, senza data) e tutte le note aperte,
 con la data e i giorni contati in Java (`AthleteNotes`, fino a 30 e il conto di quelle oltre); (4)
 cronologia recente (ultime 10 coppie); (5) messaggio utente corrente. Budget: input troncato a
@@ -2718,9 +2718,10 @@ con quei nomi — e cinque sono nate dopo.
 
 | Tool | Parametri | Ritorna | Fonte dati |
 |---|---|---|---|
-| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono, e i lap **[v4.20]** | activities, activity_laps |
-| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività, con `lapCount` **[v4.20]** | activities, activity_laps |
+| `getTodayWorkout()` | — | Attività di oggi, con ogni cifra dei grafici registrata (**[v4.88]**: frequenza media e massima, passo, cadenza e ampiezza, potenza media e massima, dislivello), e i lap **[v4.20]** | activities, activity_laps |
+| `getRecentWorkouts(limit)` | limit ≤ 10 | Le ultime attività con le stesse cifre, e `lapCount` **[v4.20]** | activities, activity_laps |
 | `getWorkoutLaps(date)` **[v4.20]** | `yyyy-MM-dd` | Gli allenamenti di quel giorno con i loro lap: tempo, km e passo di ognuno, il più veloce e il più lento | activities, activity_laps |
+| `getWorkoutsBetween(from, to, sport)` **[v4.88]** | due `yyyy-MM-dd` facoltativi, uno sport facoltativo | Gli allenamenti del periodo **dal più vecchio**, dal primo registrato senza `from`, con le stesse cifre; al più 15, e `more` | activities, activity_laps |
 | `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti: tutti gli allenamenti, una riga per disciplina, il passo della corsa confrontato da solo | activities |
 | `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
 | `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
@@ -2730,6 +2731,13 @@ con quei nomi — e cinque sono nate dopo.
 | `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
 | `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **[v4.88] (2026-10-04)** Ogni strumento dava data, sport, distanza, durata, passo e frequenza media, più la
+> cadenza della sola corsa: ora porta ogni cifra che la pagina dell'allenamento disegna, e la cadenza di trail,
+> camminata e trekking in passi (era data come giri al minuto, a metà). E nessuno strumento leggeva gli
+> allenamenti dal più vecchio: «com'era la cadenza quando ho iniziato a correre?» aveva per risposta «non ho
+> accesso». `getWorkoutsBetween` legge un periodo in avanti, dal primo registrato (`docs/DECISIONI.md`
+> 2026-10-04 (3)).
 
 > **[v4.86] (2026-10-03)** `saveAthleteNote(note)` non c'è più: il coach non scrive note, il server legge le
 > parole dell'atleta (`SelfReportNotes`); può proporre di chiuderne una e leggere la storia di un esercizio

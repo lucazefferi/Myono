@@ -380,12 +380,15 @@ a ogni pezzo: il profilo, **quando può allenarsi e quando lavora** (la pagina �
 questa settimana e la prossima a intervalli di due ore, dal 03/10; anche nei riquadri della home e nel
 ritratto di chi scrive un piano, `LifestyleHours`), gli obiettivi, le abitudini (al più 20) e le note aperte (al più 30; erano 60 in un blocco solo fino al 03/10), gli infortuni aperti (al più 12),
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso, sonno e passi della settimana,
-le ultime cinque sedute, otto settimane di volume e ventisei settimane di chilometri in una riga, la
+le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
+potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:
 sei mesi è il riassunto lungo, `LongMemory`), e gli ultimi 20 messaggi della conversazione, che dal 04/10 è una
 sola per atleta (DECISIONI 2026-10-04 (1)). Il resto il coach lo va a
 prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
-periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. Dal 25/09 anche la
+periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. **Ogni allenamento di
+qualunque data** si legge dal 04/10 con `getWorkoutsBetween`, dal più vecchio e dal primo registrato
+quando l'inizio manca, con le stesse cifre dei grafici di ogni altro strumento. Dal 25/09 anche la
 **storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:
 - **i record** per area e **le ultime dieci gare** con il risultato ufficiale;
 - **i check-up** di 7, 30 o 90 giorni, uno per giorno;
@@ -458,6 +461,14 @@ letture esistenti, una volta ogni sei ore per atleta, circa quattrocento token; 
 scrive un piano o una scheda. Nel blocco delle note entrano al più **cinque riassunti di chat**, marcati
 `[chat summary]` e senza l'invecchiamento di una nota; e una regola dice al coach **fin dove arriva la sua
 memoria**, così risponde a tutti allo stesso modo. `docs/DECISIONI.md` 2026-10-03 (39).
+**Dal 04/10 ogni disciplina di ogni mese porta anche le cifre dei grafici** (passo, o velocità in bici e
+passo ai 100 m in acqua; frequenza media e massima; cadenza, in passi con tutti e due i piedi a piedi;
+potenza; dislivello sommato), contate dal database una riga per mese e disciplina, e sotto c'è **il primo
+allenamento registrato di ogni disciplina**: a «quando ho iniziato a correre?» risponde quella riga, detta
+come «il primo che ho registrato»; a «com'era la cadenza allora?» lo strumento, letto da quella data. Il
+blocco vale circa seicento token. La regola della memoria dice «le ultime cinque sedute» (diceva «gli ultimi
+7 giorni», e il blocco ne porta cinque), e un'altra vieta di mandare l'atleta a cercare un dato in un'altra
+app: c'era scritto nella risposta del 04/10. `docs/DECISIONI.md` 2026-10-04 (3).
 
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST

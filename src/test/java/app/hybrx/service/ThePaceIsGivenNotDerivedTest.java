@@ -55,7 +55,7 @@ class ThePaceIsGivenNotDerivedTest {
             TODAY.atTime(18, 5).atZone(ROME).toInstant(),
             "RUNNING", "Gara 5 km",
             1555, 5000.0, 289.0,
-            170, 178, null, null, null, null, "STRAVA", null, null);
+            170, 178, null, null, null, null, "STRAVA", null, null, null, null);
 
     @BeforeEach
     void setUp() {

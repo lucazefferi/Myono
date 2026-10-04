@@ -1,0 +1,166 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.model.ToolContext;
+
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.model.SportType;
+
+/**
+ * Il coach legge ogni allenamento, di qualunque data, con tutto quello che mostrano i grafici.
+ *
+ * <p>Luca, 04/10, con la risposta della chat a <i>«come era la cadenza quando ho iniziato a
+ * correre?»</i>: <i>«non ho accesso ai dati specifici sulla tua cadenza»</i>. Era vero: ogni strumento
+ * partiva dal più nuovo e si fermava a dieci, quello del giorno voleva una data che il coach non
+ * sapeva, e la ricerca guarda le note, non gli allenamenti. Poi: <i>«deve valere per tutti i dati
+ * presenti nei grafici»</i> - frequenza, passo, potenza, cadenza, quota.
+ */
+class TheCoachReadsEveryWorkoutTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final ZoneId ROME = ZoneId.of("Europe/Rome");
+
+    private static CoachTools tools(ActivityQueryService activities) {
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        when(clock.today(ATHLETE)).thenReturn(LocalDate.of(2026, 10, 4));
+        return new CoachTools(activities, null, null, null, clock);
+    }
+
+    private static ToolContext context() {
+        return new ToolContext(Map.of(CoachTools.USER_ID_KEY, ATHLETE));
+    }
+
+    private static ActivitySummary workout(String sport, String at, Integer cadence, Integer power,
+            Integer maxPower, Double climb, Integer maxHr) {
+        return new ActivitySummary(UUID.randomUUID(), Instant.parse(at), sport, null, 3_000, 8_000.0, 375.0,
+                150, maxHr, null, cadence, power, null, "FIT_UPLOAD", null, null, maxPower, climb);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> workouts(Map<String, Object> answer) {
+        return (List<Map<String, Object>>) answer.get("workouts");
+    }
+
+    /**
+     * «Quando ho iniziato a correre?»: senza inizio si legge dal primo registrato, in avanti, con la
+     * cadenza in passi con tutti e due i piedi.
+     */
+    @Test
+    @DisplayName("senza inizio legge dal primo allenamento registrato, dal più vecchio, con la cadenza")
+    void fromTheFirstWorkoutOnRecord() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        ActivitySummary first = workout("RUNNING", "2025-11-03T07:00:00Z", 76, null, null, null, null);
+        ActivitySummary second = workout("RUNNING", "2025-11-06T07:00:00Z", 78, null, null, null, null);
+        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(first, second));
+
+        Map<String, Object> answer = tools(activities).getWorkoutsBetween(null, "", "RUNNING", context());
+
+        verify(activities).oldest(eq(ATHLETE), argThat(filter -> filter.from() == null && filter.to() == null
+                && "RUNNING".equals(filter.sportType()) && ROME.equals(filter.zone())),
+                eq(CoachTools.MAX_IN_PERIOD + 1));
+        assertThat(answer).containsEntry("from", "the first workout on record").containsEntry("order", "oldest first")
+                .containsEntry("more", false);
+        assertThat(workouts(answer)).extracting(row -> row.get("date")).containsExactly("2025-11-03", "2025-11-06");
+        assertThat(workouts(answer).get(0)).containsEntry("cadenceStepsPerMinute", 152);
+    }
+
+    /** Ogni cifra dei grafici, nell'unità dello sport; e niente dove il dispositivo non ha registrato. */
+    @Test
+    @DisplayName("ogni allenamento porta frequenza massima, cadenza, potenza e dislivello, solo se registrati")
+    void everyFigureOfTheCharts() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        ActivitySummary trail = workout("TRAIL", "2026-05-03T07:00:00Z", 82, 231, 540, 612.4, 172);
+        ActivitySummary ride = workout("CYCLING", "2026-05-04T07:00:00Z", 88, 190, null, null, null);
+        ActivitySummary bare = workout("RUNNING", "2026-05-05T07:00:00Z", null, null, null, null, null);
+        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(trail, ride, bare));
+
+        List<Map<String, Object>> rows = workouts(
+                tools(activities).getWorkoutsBetween("2026-05-01", "2026-05-31", null, context()));
+
+        assertThat(rows.get(0))
+                .as("il trail è a piedi: 82 per gamba sono 164 passi, come sul suo grafico")
+                .containsEntry("cadenceStepsPerMinute", 164)
+                .containsEntry("maxHeartRateBpm", 172)
+                .containsEntry("avgPowerWatts", 231)
+                .containsEntry("maxPowerWatts", 540)
+                .containsEntry("elevationGainMetres", 612L)
+                .containsKey("strideLengthMetres")
+                .doesNotContainKey("avgCadenceRpm");
+        assertThat(rows.get(1)).as("la pedivella non si raddoppia").containsEntry("avgCadenceRpm", 88)
+                .doesNotContainKey("cadenceStepsPerMinute").doesNotContainKey("maxPowerWatts");
+        assertThat(rows.get(2)).doesNotContainKeys("cadenceStepsPerMinute", "avgPowerWatts", "maxPowerWatts",
+                "elevationGainMetres", "maxHeartRateBpm");
+    }
+
+    /** Gli allenamenti recenti sono la stessa forma: le cifre nuove arrivano anche lì. */
+    @Test
+    @DisplayName("anche gli allenamenti recenti portano tutte le cifre dei grafici")
+    void theRecentOnesToo() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        when(activities.newest(eq(ATHLETE), any()))
+                .thenReturn(List.of(workout("RUNNING", "2026-10-03T07:00:00Z", 81, 250, 610, 85.0, 181)));
+
+        Map<String, Object> row = workouts(tools(activities).getRecentWorkouts(5, context())).get(0);
+
+        assertThat(row).containsEntry("cadenceStepsPerMinute", 162).containsEntry("avgPowerWatts", 250)
+                .containsEntry("maxPowerWatts", 610).containsEntry("elevationGainMetres", 85L)
+                .containsEntry("maxHeartRateBpm", 181);
+    }
+
+    /** Un tetto, e il segno che il periodo ne ha altri: si restringe e si rilegge. */
+    @Test
+    @DisplayName("al più quindici, e 'more' dice che il periodo ne ha altri")
+    void aLongPeriodIsCut() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        List<ActivitySummary> many = new ArrayList<>();
+        for (int i = 0; i <= CoachTools.MAX_IN_PERIOD; i++) {
+            many.add(workout("RUNNING", Instant.parse("2026-04-01T07:00:00Z").plusSeconds(86_400L * i).toString(),
+                    80, null, null, null, null));
+        }
+        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(many);
+
+        Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-04-01", null, null, context());
+
+        assertThat(workouts(answer)).hasSize(CoachTools.MAX_IN_PERIOD);
+        assertThat(answer).containsEntry("more", true).containsEntry("sport", "every sport")
+                .containsEntry("to", "today");
+    }
+
+    /** Le date e lo sport li scrive il modello: si leggono soltanto, e uno sbagliato si ridice. */
+    @Test
+    @DisplayName("una data che non si capisce, un periodo al contrario o uno sport che non c'è sono errori")
+    void whatTheModelWroteIsReadNotGuessed() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        CoachTools tools = tools(activities);
+
+        assertThat(tools.getWorkoutsBetween("maggio", null, null, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween("2026-06-01", "2026-05-01", null, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween(null, null, "corsa in montagna", context())).containsKey("error");
+        verify(activities, never()).oldest(any(), any(), anyInt());
+
+        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        tools.getWorkoutsBetween(null, null, "TrailRun", context());
+        verify(activities).oldest(eq(ATHLETE), argThat(filter -> SportType.TRAIL.id().equals(filter.sportType())),
+                anyInt());
+    }
+}

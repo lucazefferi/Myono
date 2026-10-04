@@ -24,7 +24,7 @@ class ActivitySummaryTest {
 
     private static ActivitySummary withHeartRate(Integer avgHr) {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), "RUNNING", null,
-                3150, 10200.0, 309.0, avgHr, 176, 82.0, null, null, 720, "STRAVA", null, null);
+                3150, 10200.0, 309.0, avgHr, 176, 82.0, null, null, 720, "STRAVA", null, null, null, null);
     }
 
     @ParameterizedTest
@@ -71,7 +71,7 @@ class ActivitySummaryTest {
 
     private static String paceOf(Double paceSecondsPerKm) {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), "RUNNING", null,
-                3150, 10200.0, paceSecondsPerKm, 158, 176, 82.0, null, null, 720, "STRAVA", null, null)
+                3150, 10200.0, paceSecondsPerKm, 158, 176, 82.0, null, null, 720, "STRAVA", null, null, null, null)
                 .describePace();
     }
 }

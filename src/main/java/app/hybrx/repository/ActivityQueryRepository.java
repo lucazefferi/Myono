@@ -55,16 +55,40 @@ public class ActivityQueryRepository {
      * @param limit how many rows, already validated by the caller
      */
     public List<ActivitySummary> findNewest(UUID userId, ActivityFilter filter, int limit) {
+        return find(userId, filter, limit, NEWEST_FIRST);
+    }
+
+    /**
+     * The two orders a list of workouts is read in, whole: each ends on the id, because two workouts
+     * at the same instant (a watch and Strava, a manual entry) are a tie the database may break
+     * differently on each query, and a limit falling between them keeps one or the other at random
+     * (scan S-046).
+     */
+    private static final String NEWEST_FIRST = " ORDER BY start_time DESC, id DESC LIMIT ?";
+    private static final String OLDEST_FIRST = " ORDER BY start_time ASC, id ASC LIMIT ?";
+
+    /**
+     * The athlete's oldest activities in the filter, at most {@code limit} of them: the first one
+     * on record when the filter has no start.
+     *
+     * <p>For the coach's question that runs the other way - «com'era la cadenza quando ho iniziato
+     * a correre?» (04/10). Every reader of workouts started from the newest, so the first runs were
+     * out of reach of every one of them, and the coach answered that it had no access to the
+     * figure. The same index, read backwards.
+     */
+    public List<ActivitySummary> findOldest(UUID userId, ActivityFilter filter, int limit) {
+        return find(userId, filter, limit, OLDEST_FIRST);
+    }
+
+    private List<ActivitySummary> find(UUID userId, ActivityFilter filter, int limit, String order) {
         StringBuilder sql = new StringBuilder(
                 "SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?\n");
         List<Object> params = new ArrayList<>();
         params.add(userId);
         appendFilters(sql, params, filter);
 
-        // ", id DESC": two workouts at the same instant (a watch and Strava, a manual entry) are a
-        // tie the database may break differently on each query, and a limit falling between them
-        // keeps one or the other at random (scan S-046).
-        sql.append(" ORDER BY start_time DESC, id DESC LIMIT ?");
+        // One of the two constants above, never anything a caller wrote.
+        sql.append(order);
         params.add(limit);
 
         return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
@@ -479,6 +503,93 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * Each discipline's month, in the figures the workout page charts: pace, heart rate, cadence,
+     * power and the climb, from {@code from} to now, months in the athlete's zone.
+     *
+     * <p>For the six months the coach reads month by month (Luca, 04/10: <i>«deve valere per tutti i
+     * dati presenti nei grafici»</i>). Until then a month said how many sessions and how many
+     * kilometres, and nothing about how they were run: «com'era la mia cadenza a maggio?» had no
+     * answer anywhere in the prompt.
+     *
+     * <p>Counted by the database, one row per month and discipline whatever the number of workouts.
+     * Each average leaves out the workouts that did not record that figure - a run without a heart
+     * rate monitor is not a heart rate of zero - and the pace is the time over the distance of the
+     * workouts that have both, as {@link #periodBySport} counts it. The cadence is as stored, per
+     * leg for the sports on foot: {@code Cadence} reads it.
+     *
+     * <p>The month is grouped by its output name: the zone is a parameter, and a parameter written
+     * twice is two expressions to PostgreSQL, which then refuses the query.
+     */
+    public List<MonthFigures> monthlyFigures(UUID userId, Instant from, ZoneId zone) {
+        return jdbc.query("""
+                SELECT to_char(start_time AT TIME ZONE ?, 'YYYY-MM') AS month,
+                       sport_type,
+                       sum(COALESCE(moving_time_s, duration_s))
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0)
+                         * 1000.0
+                         / NULLIF(sum(distance_m)
+                           FILTER (WHERE distance_m > 0 AND COALESCE(moving_time_s, duration_s) > 0), 0)
+                           AS pace_s_km,
+                       round(avg(avg_hr) FILTER (WHERE avg_hr > 0)) AS avg_hr,
+                       max(max_hr) FILTER (WHERE max_hr > 0) AS max_hr,
+                       avg(avg_cadence) FILTER (WHERE avg_cadence > 0) AS avg_cadence,
+                       round(avg(avg_power_w) FILTER (WHERE avg_power_w > 0)) AS avg_power_w,
+                       sum(elevation_gain_m) FILTER (WHERE elevation_gain_m > 0) AS climb_m
+                  FROM activities
+                 WHERE user_id = ? AND start_time >= ?
+                 GROUP BY month, sport_type
+                 ORDER BY month, sport_type
+                """, (rs, row) -> {
+                    Double hr = decimal(rs, "avg_hr");
+                    Double maxHr = nullableDouble(rs, "max_hr");
+                    Double power = decimal(rs, "avg_power_w");
+                    return new MonthFigures(java.time.YearMonth.parse(rs.getString("month")),
+                            rs.getString("sport_type"),
+                            decimal(rs, "pace_s_km"),
+                            hr == null ? null : hr.intValue(),
+                            maxHr == null ? null : maxHr.intValue(),
+                            decimal(rs, "avg_cadence"),
+                            power == null ? null : power.intValue(),
+                            decimal(rs, "climb_m"));
+                }, zone.getId(), userId, Timestamp.from(from));
+    }
+
+    /**
+     * One discipline's month in the figures the charts show; every one of them null when no workout
+     * of the month recorded it.
+     *
+     * @param avgCadence the mean of the stored cadences: <b>per leg</b> for the sports on foot
+     * @param climbMeters the metres climbed in the month, summed
+     */
+    public record MonthFigures(java.time.YearMonth month, String sportType, Double paceSecondsPerKm,
+            Integer avgHeartRate, Integer maxHeartRate, Double avgCadence, Integer avgPowerWatts,
+            Double climbMeters) {
+    }
+
+    /**
+     * The first workout on record of each discipline: the answer to «quando ho iniziato a correre?».
+     *
+     * <p>The six months begin six months ago, not when the athlete began, and the coach asked
+     * «when did I start running» would otherwise read the oldest month of the block as the start
+     * (04/10). One row per discipline, counted by the database over the athlete's index; "on
+     * record" because a runner who joined last spring may have run for years before.
+     */
+    public List<FirstOnRecord> firstOnRecord(UUID userId) {
+        return jdbc.query("""
+                SELECT sport_type, min(start_time) AS first_start
+                  FROM activities
+                 WHERE user_id = ?
+                 GROUP BY sport_type
+                 ORDER BY first_start
+                """, (rs, row) -> new FirstOnRecord(rs.getString("sport_type"),
+                        rs.getTimestamp("first_start").toInstant()), userId);
+    }
+
+    /** The first workout of one discipline, as the activities table holds it. */
+    public record FirstOnRecord(String sportType, Instant startedAt) {
+    }
+
+    /**
      * The athlete's best time at each classic distance, as activity id to distance id.
      *
      * <p>Four buckets, with a tolerance either side, because nobody's watch stops at exactly 10.00 km:
@@ -794,7 +905,7 @@ public class ActivityQueryRepository {
             id, start_time, sport_type, title, """ + ActivityTime.sql(null) + """
              AS duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
-            calories, source, effectiveness,
+            calories, source, effectiveness, max_power_w, elevation_gain_m,
             """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session";
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
@@ -815,7 +926,9 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "calories"),
                 source,
                 ActivitySourceRepository.asSessionId(rs.getString("in_app_session")).orElse(null),
-                gradeOf(rs.getString("effectiveness")));
+                gradeOf(rs.getString("effectiveness")),
+                nullableInt(rs, "max_power_w"),
+                nullableDouble(rs, "elevation_gain_m"));
     }
 
     /**

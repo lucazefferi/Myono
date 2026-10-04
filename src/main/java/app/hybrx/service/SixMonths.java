@@ -16,14 +16,19 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.config.CacheConfig;
+import app.hybrx.dto.Cadence;
 import app.hybrx.dto.HistoryRow;
+import app.hybrx.dto.Pace;
 import app.hybrx.dto.RecordRow;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.DailyCheckIn;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.RecordArea;
+import app.hybrx.model.SportType;
 import app.hybrx.model.WeightEntry;
+import app.hybrx.repository.ActivityQueryRepository.FirstOnRecord;
+import app.hybrx.repository.ActivityQueryRepository.MonthFigures;
 
 /**
  * Sei mesi dell'atleta, mese per mese, contati dal server: il riassunto lungo che ogni coach legge.
@@ -37,11 +42,19 @@ import app.hybrx.model.WeightEntry;
  * periodo con le date e i record stabiliti. Le gare e i test restano nel blocco delle date segnate,
  * che ogni coach ha già.
  *
- * <p><b>Costo.</b> Zero chiamate al modello e nessuna query nuova: le letture sono quelle già provate
- * (la storia per data, le sedute in agenda per intervallo, i check-up, le pesate, gli infortuni, i
- * record), con i loro tetti, e il conto è in Java. Il blocco vale circa quattrocento token e si
- * calcola una volta ogni sei ore per atleta ({@link CacheConfig#SIX_MONTHS}): un allenamento appena
- * finito ci entra al prossimo giro, e il titolo dice fin dove arriva.
+ * <p><b>Come sono state corse, e da quando</b> (04/10). Alla domanda <i>«come era la cadenza quando ho
+ * iniziato a correre?»</i> la chat ha risposto di non avere i dati, e Luca: <i>«deve valere per tutti i
+ * dati presenti nei grafici»</i>. Così ogni disciplina di ogni mese porta le medie delle cifre che la
+ * pagina dell'allenamento disegna - passo, frequenza cardiaca, cadenza, potenza, dislivello - e sotto
+ * c'è il primo allenamento registrato di ogni disciplina: i sei mesi cominciano sei mesi fa, non
+ * quando l'atleta ha cominciato, e senza quella riga il mese più vecchio del blocco sembrava l'inizio.
+ *
+ * <p><b>Costo.</b> Zero chiamate al modello. Le letture sono quelle già provate (la storia per data,
+ * le sedute in agenda per intervallo, i check-up, le pesate, gli infortuni, i record) più due
+ * raggruppate dal database, una riga per mese e disciplina e una per disciplina; il resto del conto è
+ * in Java. Il blocco vale circa seicento token e si calcola una volta ogni sei ore per atleta
+ * ({@link CacheConfig#SIX_MONTHS}): un allenamento appena finito ci entra al prossimo giro, e il
+ * titolo dice fin dove arriva.
  */
 @Component
 public class SixMonths {
@@ -62,17 +75,19 @@ public class SixMonths {
     private final WeightLogService weights;
     private final HistoryAndRecordsService history;
     private final DashboardService dashboard;
+    private final ActivityQueryService activities;
     private final AthleteClock clock;
 
     public SixMonths(TrainingHistoryService training, PlannedSessionService planned, DailyCheckInService checkIns,
             WeightLogService weights, HistoryAndRecordsService history, DashboardService dashboard,
-            AthleteClock clock) {
+            ActivityQueryService activities, AthleteClock clock) {
         this.training = training;
         this.planned = planned;
         this.checkIns = checkIns;
         this.weights = weights;
         this.history = history;
         this.dashboard = dashboard;
+        this.activities = activities;
         this.clock = clock;
     }
 
@@ -89,25 +104,31 @@ public class SixMonths {
                 weights.readingsOverSixMonths(userId),
                 history.injuries(userId, 0),
                 history.records(userId, zone),
-                dashboard.weeklyKmOverSixMonths(userId));
+                dashboard.weeklyKmOverSixMonths(userId),
+                activities.monthlyFigures(userId, from.atStartOfDay(zone).toInstant(), zone),
+                activities.firstOnRecord(userId));
     }
 
     /** Il testo, separato dalle letture perché una prova possa renderlo senza un database. */
     static String render(LocalDate today, ZoneId zone, List<HistoryRow> workouts, List<PlannedSession> booked,
             List<DailyCheckIn> checkUps, List<WeightEntry> weighIns, List<AthleteInjury> injuries,
-            Map<RecordArea, List<RecordRow>> records, List<Double> weeklyKm) {
+            Map<RecordArea, List<RecordRow>> records, List<Double> weeklyKm, List<MonthFigures> figures,
+            List<FirstOnRecord> firsts) {
         LocalDate from = today.minusDays(LongMemory.DAYS);
         StringBuilder text = new StringBuilder("\nSIX MONTHS, MONTH BY MONTH (counted by the server from their record,"
-                + " every discipline; oldest first, first and last month partial; races and tests are under"
-                + " DATES THEY MARKED):\n");
+                + " every discipline, each with the monthly averages of the figures its workouts recorded;"
+                + " oldest first, first and last month partial; races and tests are under DATES THEY MARKED;"
+                + " the period starts six months ago, not when they started - see FIRST WORKOUT ON RECORD):\n");
         if (workouts.size() >= MOST_ROWS) {
             text.append("- More than ").append(MOST_ROWS).append(" workouts in the period: the oldest are not counted.\n");
         }
         for (YearMonth month = YearMonth.from(from); !month.isAfter(YearMonth.from(today)); month = month.plusMonths(1)) {
-            text.append("- ").append(month).append(": ").append(monthLine(month, zone, workouts, booked, checkUps, weighIns, today))
+            text.append("- ").append(month).append(": ")
+                    .append(monthLine(month, zone, workouts, booked, checkUps, weighIns, figures, today))
                     .append('\n');
         }
         text.append(LongMemory.volumeLine(weeklyKm));
+        appendFirsts(text, firsts, zone);
         appendInjuries(text, injuries, from);
         appendRecords(text, records, from);
         return text.toString();
@@ -115,7 +136,7 @@ public class SixMonths {
 
     /** Un mese in una riga: discipline, programma, check-up, peso; «nothing recorded» quando è vuoto. */
     private static String monthLine(YearMonth month, ZoneId zone, List<HistoryRow> workouts, List<PlannedSession> booked,
-            List<DailyCheckIn> checkUps, List<WeightEntry> weighIns, LocalDate today) {
+            List<DailyCheckIn> checkUps, List<WeightEntry> weighIns, List<MonthFigures> figures, LocalDate today) {
         List<String> parts = new ArrayList<>();
 
         Map<String, double[]> bySport = new LinkedHashMap<>();
@@ -137,6 +158,12 @@ public class SixMonths {
             }
             if (t[2] >= 30) {
                 part.append(", ").append(String.format(Locale.ROOT, "%.1f", t[2] / 60)).append(" h");
+            }
+            for (MonthFigures these : figures) {
+                if (these.month().equals(month) && these.sportType() != null
+                        && sport.getKey().equals(these.sportType().toLowerCase(Locale.ROOT))) {
+                    appendFigures(part, these);
+                }
             }
             parts.add(part.toString());
         }
@@ -190,6 +217,62 @@ public class SixMonths {
                     + " kg avg");
         }
         return parts.isEmpty() ? "nothing recorded" : String.join("; ", parts);
+    }
+
+    /**
+     * Le cifre dei grafici di una disciplina in un mese, già nell'unità in cui le legge chi fa quello
+     * sport: il passo al chilometro a piedi e ai cento metri in acqua, la velocità in bici, la cadenza
+     * in passi con tutti e due i piedi ({@link Cadence}). Una cifra che nessun allenamento del mese ha
+     * registrato non si scrive.
+     */
+    private static void appendFigures(StringBuilder part, MonthFigures figures) {
+        SportType sport = SportType.normalize(figures.sportType());
+        Double pace = figures.paceSecondsPerKm();
+        if (pace != null && pace > 0) {
+            if (sport.cadencePerLeg()) {
+                part.append(", pace ").append(Pace.perKm(pace)).append(" /km");
+            } else if (sport == SportType.CYCLING) {
+                part.append(", speed ").append(String.format(Locale.ROOT, "%.1f", 3600 / pace)).append(" km/h");
+            } else if (sport == SportType.SWIMMING) {
+                part.append(", pace ").append(Pace.perKm(pace / 10)).append(" /100 m");
+            }
+        }
+        if (figures.avgHeartRate() != null) {
+            part.append(", HR ").append(figures.avgHeartRate()).append(" bpm avg");
+            if (figures.maxHeartRate() != null) {
+                part.append(" (").append(figures.maxHeartRate()).append(" max)");
+            }
+        }
+        Double cadence = Cadence.asRead(figures.sportType(), figures.avgCadence());
+        if (cadence != null && cadence > 0) {
+            part.append(", cadence ").append(Math.round(cadence)).append(' ')
+                    .append(Cadence.unitFor(figures.sportType()).code());
+        }
+        if (figures.avgPowerWatts() != null) {
+            part.append(", power ").append(figures.avgPowerWatts()).append(" W avg");
+        }
+        if (figures.climbMeters() != null && figures.climbMeters() >= 1) {
+            part.append(", climb ").append(Math.round(figures.climbMeters())).append(" m");
+        }
+    }
+
+    /**
+     * Il primo allenamento registrato di ogni disciplina, nel giorno dell'atleta: la risposta a
+     * «quando ho iniziato a correre?», e la data da cui leggere quelle prime sedute. «Registrato»
+     * perché chi è arrivato in primavera può correre da anni, e il coach non deve dire il contrario.
+     */
+    private static void appendFirsts(StringBuilder text, List<FirstOnRecord> firsts, ZoneId zone) {
+        text.append("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained before"
+                + " it): ");
+        List<String> lines = new ArrayList<>();
+        for (FirstOnRecord first : firsts) {
+            if (first.sportType() == null || first.startedAt() == null) {
+                continue;
+            }
+            lines.add(first.sportType().toLowerCase(Locale.ROOT) + " "
+                    + first.startedAt().atZone(zone).toLocalDate());
+        }
+        text.append(lines.isEmpty() ? "none" : String.join("; ", lines)).append('\n');
     }
 
     /** Gli infortuni aperti o chiusi nel periodo, con le date: una storia, non solo lo stato. */

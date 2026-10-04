@@ -62,7 +62,7 @@ class AthletePortraitTest {
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
         SixMonths sixMonths = new SixMonths(mock(TrainingHistoryService.class), mock(PlannedSessionService.class),
-                checkIns, weights, history, mock(DashboardService.class), clock);
+                checkIns, weights, history, mock(DashboardService.class), mock(ActivityQueryService.class), clock);
         return new AthletePortrait(users, mock(CoachPrompt.class), new AthleteNotes(mock(MemoryService.class)),
                 new OpenInjuries(history), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),

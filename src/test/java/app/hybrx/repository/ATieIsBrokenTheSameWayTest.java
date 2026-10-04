@@ -29,8 +29,11 @@ class ATieIsBrokenTheSameWayTest {
     @Test
     @DisplayName("le tre pagine ordinate finiscono sull'id")
     void everyPagedOrderEndsOnTheId() throws IOException {
+        // Dal 04/10 gli allenamenti si leggono anche dal più vecchio (lo strumento del coach per le prime
+        // corse): tutti e due i versi finiscono sull'id.
         assertThat(read("ActivityQueryRepository.java"))
-                .contains("ORDER BY start_time DESC, id DESC LIMIT ?");
+                .contains("ORDER BY start_time DESC, id DESC LIMIT ?")
+                .contains("ORDER BY start_time ASC, id ASC LIMIT ?");
         // Dal 03/10 la pagina e la finestra per data sono un testo solo, con il LIMIT in un segnaposto: l'ordine
         // finisce sull'id prima del segnaposto, e il segnaposto e' una delle due forme.
         assertThat(read("TrainingHistoryRepository.java"))

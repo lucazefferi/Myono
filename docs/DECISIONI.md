@@ -124,6 +124,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (39) — Sei mesi mese per mese e per ogni disciplina; cinque riassunti di chat nel contesto; la portata della memoria detta al coach
 - 2026-10-04 (1) — Una conversazione sola per atleta: via il «+», l'elenco e `?nuova=true`
 - 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
+- 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -28108,3 +28109,55 @@ E una prova unitaria, `TheHomeTakesAFingerTest`, cercava ancora la riga delle co
 
 *Non fatto*: un orologio fisso per le IT. Non c'è un `Clock` unico da sostituire, e introdurlo è un lavoro a parte.
 
+## 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
+
+Luca, 04/10, con la schermata della chat: a *«Come era la cadenza quando ho iniziato a correre?»* il coach ha
+risposto *«Non ho accesso ai dati specifici sulla tua cadenza quando hai iniziato a correre. Tuttavia, se hai
+registrato i tuoi allenamenti in un'app o su un dispositivo, potresti trovare quei dati lì»*, sopra ai grafici della
+corsa che la cadenza la mostrano. Poi: *«fai tutto»*, *«deve valere per tutti i dati presenti nei grafici»*, e *«se
+dico "quando ho iniziato a correre" cosa mi risponde? Usando i dati dei 6 mesi o usando il nuovo tool»*.
+
+**Prima.** Il coach diceva il vero, e male. Nel prompt c'erano le ultime cinque sedute (data, sport, km, minuti,
+passo, frequenza media) e i sei mesi come sedute, km e ore per mese: nessuna cadenza, potenza o dislivello. Gli
+strumenti degli allenamenti partivano dal più nuovo e si fermavano a dieci (`getRecentWorkouts`), o volevano una data
+(`getWorkoutLaps`) che il coach non sapeva; la ricerca (`searchTrainingMemory`) cerca per somiglianza fra le note, non
+fra gli allenamenti. E la regola sulla portata della memoria gli faceva dire *«the last 7 days workout by workout»*,
+mentre il blocco ne porta cinque: due giorni e mezzo per chi si allena due volte al giorno.
+
+**Adesso.**
+- **Uno strumento nuovo, `getWorkoutsBetween(from, to, sport)`**: gli allenamenti di un periodo **dal più vecchio**,
+  dal primo registrato quando `from` manca; al più 15, e `more` dice che il periodo ne ha altri. Le date e lo sport li
+  scrive il modello e si leggono soltanto: uno che non si capisce è un errore da ridire.
+- **Ogni allenamento, in ogni strumento, porta le cifre dei grafici** che il dispositivo ha registrato: frequenza
+  media e massima, passo, cadenza e falcata, potenza media e massima, dislivello. Il riepilogo dell'attività
+  (`ActivitySummary`) legge ora anche `max_power_w` e `elevation_gain_m`.
+- **La cadenza nell'unità dello sport**, da `Cadence`: trail, camminata e trekking sono salvati per gamba come la
+  corsa, e lo strumento dava il trail come `avgCadenceRpm: 82`, metà di quello che mostra il suo grafico. Ora sono 164
+  passi. `RunningFormTest` chiedeva il contrario («only running is doubled»): spostata, non tolta.
+- **Le cinque sedute del prompt** portano anche frequenza massima, cadenza, potenza e dislivello.
+- **I sei mesi**: ogni disciplina di ogni mese porta le medie di passo (velocità in bici, passo ai 100 m in acqua),
+  frequenza, cadenza e potenza, e il dislivello sommato, contati dal database
+  (`ActivityQueryRepository.monthlyFigures`, una riga per mese e disciplina). Sotto, **il primo allenamento
+  registrato di ogni disciplina** (`firstOnRecord`), e il titolo del blocco dice che i sei mesi cominciano sei mesi
+  fa, non quando l'atleta ha cominciato.
+- **Il prompt**: la memoria dice *«the last five sessions one by one»* - e `CoachPromptTest` tiene la parola allineata
+  a `DashboardService.RECENT_ACTIVITIES` - con le cifre mensili e il primo allenamento; una cifra di un allenamento di
+  qualunque data si legge con lo strumento; e mai mandare l'atleta a cercarla in un'altra app o sull'orologio.
+
+**«Quando ho iniziato a correre?»** risponde la riga del primo allenamento registrato, senza strumenti: la data, detta
+come «il primo che ho registrato», perché chi è arrivato in primavera può correre da anni. **«Com'era la cadenza
+allora?»** chiama `getWorkoutsBetween` senza inizio e con la corsa: le prime corse, con le loro cifre. I sei mesi
+rispondono a com'è cambiata mese per mese, non a quando è cominciata.
+
+**Costo.** Nessuna chiamata al modello in più. Il blocco dei sei mesi passa da circa quattrocento a circa seicento
+token (una quindicina per disciplina e mese), calcolati una volta ogni sei ore; ogni seduta del prompt una dozzina in
+più. Lo strumento si paga solo quando il modello lo chiama: quindici allenamenti sono circa mille token. L'impronta
+delle cache della home non si muove: legge id, inizio e durata delle sedute, non il riepilogo intero.
+
+Provato in `TheCoachReadsEveryWorkoutTest` (lo strumento, le cifre, il trail, gli errori), `SixMonthsTest`,
+`CoachPromptTest`, e `TheCoachReadsTheFirstRunsIT` sulle tre query, eseguita su PostgreSQL in Docker; tutte viste
+fallire togliendo la correzione.
+
+*Non fatto, di proposito*: le curve secondo per secondo al coach. Sono migliaia di punti per allenamento, restano
+tredici mesi, e una domanda sulla forma si risponde con i valori dell'allenamento e i lap. I lap restano tempo,
+distanza e passo: la tabella non salva frequenza né cadenza per lap.

@@ -34,18 +34,22 @@ public class AiCoachToolCatalog {
         this.longView = longView;
     }
 
-    @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
-            + "the device recorded them, and their laps when the watch marked more than one. "
-            + "Returns an empty list if they have not trained today.")
+    @Tool(description = "Today's workouts for the athlete, with every figure the workout page "
+            + "charts where the device recorded it - heart rate, pace, cadence and stride, power, "
+            + "climb - and their laps when the watch marked more than one. Returns an empty list "
+            + "if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         requireAthlete(context);
         return tools.getTodayWorkout(context);
     }
 
     @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions "
-            + "about recent training, including running form: each running workout carries "
-            + "cadenceStepsPerMinute (both feet) and strideLengthMetres where the device recorded "
-            + "them, and lapCount when the watch marked laps (read them with getWorkoutLaps). "
+            + "about recent training, including running form: each workout carries every figure "
+            + "the workout page charts where the device recorded it - average and maximum heart "
+            + "rate, pace, cadenceStepsPerMinute (both feet) and strideLengthMetres for the sports "
+            + "on foot, avgCadenceRpm on a bike, average and maximum power, elevationGainMetres - "
+            + "and lapCount when the watch marked laps (read them with getWorkoutLaps). For older "
+            + "workouts use getWorkoutsBetween. "
             + "Ground contact time and vertical oscillation are NOT available from any source "
             + "this application reads - say so plainly if asked.")
     public Map<String, Object> getRecentWorkouts(
@@ -65,6 +69,24 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return tools.getWorkoutLaps(date, context);
+    }
+
+    @Tool(description = "The athlete's workouts between two days, OLDEST FIRST, with every figure "
+            + "the workout page charts, as getRecentWorkouts gives them. Leave 'from' empty to start "
+            + "from the very first workout on record. Use it for any workout that is not among the "
+            + "most recent: their first runs ('com'era la mia cadenza quando ho iniziato?', with "
+            + "'from' empty or the first day the FIRST WORKOUT ON RECORD line gives), a month "
+            + "('com'era il passo a maggio?'), a day in the past. At most 15 workouts; 'more' true "
+            + "means the period holds others - narrow the dates and read again.")
+    public Map<String, Object> getWorkoutsBetween(
+            @ToolParam(description = "First day, yyyy-MM-dd; empty for the first workout on record",
+                    required = false) String from,
+            @ToolParam(description = "Last day, yyyy-MM-dd; empty for today", required = false) String to,
+            @ToolParam(description = "RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING or STRENGTH; "
+                    + "empty for every sport", required = false) String sport,
+            ToolContext context) {
+        requireAthlete(context);
+        return tools.getWorkoutsBetween(from, to, sport, context);
     }
 
     @Tool(description = "Compare the last N days of training with the N days before that: every "
@@ -404,7 +426,7 @@ public class AiCoachToolCatalog {
      *
      * <p>So the containment is here, at the only door: no athlete in the context, nothing to
      * execute. Every delegate already fails this way on its own - this makes it the catalogue's
-     * rule rather than twenty-one separate ones, and it covers the tools that read no athlete data
+     * rule rather than one per tool, and it covers the tools that read no athlete data
      * and would otherwise have run. {@code EveryToolFailsClosedWithoutAnAthleteTest} calls every
      * method here with an empty context and expects to be thrown out of each.
      */

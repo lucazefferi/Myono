@@ -116,7 +116,7 @@ class TheGymCardAlwaysHasFourTilesTest {
     private static ActivitySummary gym(Integer seconds, Integer kcal) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-22T18:42:00Z"),
                 SportType.STRENGTH.id(), null, seconds, null, null, null, null, null, null, null, kcal,
-                "IN_APP", UUID.randomUUID(), null);
+                "IN_APP", UUID.randomUUID(), null, null, null);
     }
 
     /**

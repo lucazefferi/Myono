@@ -69,7 +69,18 @@ public record ActivitySummary(
          * of a row this record was already built from. Two queries a workout, on the page an athlete
          * opens more often than any other.
          */
-        WorkoutEffectiveness effectiveness) {
+        WorkoutEffectiveness effectiveness,
+        /**
+         * The highest power of the workout, in watts, or null without a power meter.
+         *
+         * <p>With the climb below, the two figures of the workout page's charts that the summary did
+         * not carry, so the coach could not see them (Luca, 04/10: <i>«deve valere per tutti i dati
+         * presenti nei grafici»</i>). At the end of the record so that adding them moved no other
+         * component.
+         */
+        Integer maxPowerWatts,
+        /** The metres climbed, as the device or Strava counted them, or null when nothing was. */
+        Double elevationGainMeters) {
 
     /**
      * Which heart-rate zone the average sat in, 1 to 5, or null when it cannot be said.

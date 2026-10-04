@@ -87,7 +87,38 @@ class CoachPromptTest {
         String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
 
         assertThat(system).contains("Your memory, if they ask how far it goes")
-                .contains("six months month by month").contains("Beyond that, only what a tool returns");
+                .contains("six months month by month").contains("Beyond that, only what a tool returns")
+                .contains("the day of their first workout of each discipline");
+    }
+
+    /**
+     * The sentence and the number it describes, kept in step. It said «the last 7 days workout by
+     * workout» while the block held the last five sessions - two and a half days for somebody who
+     * trains twice a day - and the coach repeated it to whoever asked (04/10).
+     */
+    @Test
+    @DisplayName("the memory sentence names as many sessions as the block carries")
+    void theMemorySentenceCountsTheSessionsTheBlockCarries() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+        String inWords = java.util.Map.of(3, "three", 4, "four", 5, "five", 6, "six", 7, "seven", 8, "eight",
+                10, "ten").get(DashboardService.RECENT_ACTIVITIES);
+
+        assertThat(system).contains("the last " + inWords + " sessions one by one")
+                .doesNotContain("the last 7 days workout by workout");
+    }
+
+    /**
+     * Asked about the cadence of the first runs, the coach answered that it had no access to it and
+     * that the athlete might find it «in un'app o su un dispositivo» (04/10). The figure was in this
+     * application, a tool away.
+     */
+    @Test
+    @DisplayName("the coach reads an old workout with a tool and never sends the athlete to another app")
+    void readsOldWorkoutsInsteadOfSendingTheAthleteElsewhere() {
+        String system = prompt.systemPrompt(null).replaceAll("\\s+", " ");
+
+        assertThat(system).contains("is read with getWorkoutsBetween")
+                .contains("Never tell them to look for a figure in another app");
     }
 
     @Test
@@ -231,6 +262,32 @@ class CoachPromptTest {
         assertThat(block).contains("5:30 min/km").doesNotContain("avg HR null");
     }
 
+    /**
+     * Luca, 04/10: <i>«deve valere per tutti i dati presenti nei grafici»</i>. Each of the last
+     * sessions carries what the workout page charts - the maximum heart rate, the cadence in the unit
+     * the athlete reads (a trail run's stored 82 is 164 steps, as on its chart), the power and the
+     * climb - and nothing where the device recorded nothing.
+     */
+    @Test
+    @DisplayName("each recent session carries every figure the workout page charts")
+    void recentSessionsCarryWhatTheChartsShow() {
+        ActivitySummary trail = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-02T06:10:00Z"),
+                SportType.TRAIL.name(), null, 5_400, 12_000.0, 450.0, 148, 172, null, 82, 231, null,
+                "FIT_UPLOAD", null, null, 540, 612.4);
+        ActivitySummary ride = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-01T06:10:00Z"),
+                SportType.CYCLING.name(), null, 3_600, 30_000.0, 120.0, 135, null, null, 88, null, null,
+                "STRAVA", null, null, null, null);
+
+        String block = prompt.recentTraining(summaryWith(trail, ride,
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), NOW, java.util.List.of(), null);
+
+        assertThat(block).contains("avg HR 148 bpm (max 172), cadence 164 spm, power 231 W avg (max 540),"
+                + " climb 612 m");
+        assertThat(block).as("the crank is not doubled").contains("cadence 88 rpm");
+        assertThat(block).as("nothing invented for the run that recorded none of them")
+                .contains("5:30 min/km\n").doesNotContain("power null").doesNotContain("climb null");
+    }
+
     @Test
     @DisplayName("this week's percentage travels with it, in the words the page uses")
     void carriesThePercentage() {
@@ -316,6 +373,6 @@ class CoachPromptTest {
             Double paceSecondsPerKm, Integer avgHr) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse(startedAt),
                 SportType.RUNNING.name(), null, seconds, metres, paceSecondsPerKm,
-                avgHr, null, null, null, null, null, "FIT_UPLOAD", null, null);
+                avgHr, null, null, null, null, null, "FIT_UPLOAD", null, null, null, null);
     }
 }

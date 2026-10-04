@@ -24,6 +24,8 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.RecordArea;
 import app.hybrx.model.WeightEntry;
+import app.hybrx.repository.ActivityQueryRepository.FirstOnRecord;
+import app.hybrx.repository.ActivityQueryRepository.MonthFigures;
 
 /**
  * Il riassunto dei sei mesi, mese per mese e per ogni disciplina (Luca, 03/10: «dettagliato il più
@@ -91,7 +93,7 @@ class SixMonthsTest {
                         booked(may.plusDays(4), PlannedStatus.SKIPPED)),
                 List.of(checkUp(may, 4, 3, 2), checkUp(may.plusDays(1), 3, 3, 2)),
                 List.of(weighed(may, "74.6"), weighed(may.plusDays(3), "75.0")),
-                List.of(), Map.of(), List.of(20.0, 22.0));
+                List.of(), Map.of(), List.of(20.0, 22.0), List.of(), List.of());
 
         assertThat(block)
                 .startsWith("\nSIX MONTHS, MONTH BY MONTH")
@@ -116,7 +118,7 @@ class SixMonthsTest {
                 List.of(injury("Ginocchio sinistro", LocalDate.of(2026, 9, 12), null),
                         injury("Polpaccio destro", LocalDate.of(2026, 8, 3), LocalDate.of(2026, 9, 20)),
                         injury("Spalla", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 2, 1))),
-                Map.of(area, List.of(old, fresh)), List.of());
+                Map.of(area, List.of(old, fresh)), List.of(), List.of(), List.of());
 
         assertThat(block)
                 .contains("INJURIES IN THE PERIOD: Ginocchio sinistro from 2026-09-12, still open;"
@@ -136,8 +138,67 @@ class SixMonthsTest {
         assertThat(earlyJune.atZone(ZoneOffset.UTC).toLocalDate()).isEqualTo(LocalDate.of(2026, 5, 31));
 
         String block = SixMonths.render(TODAY, ROME, List.of(row), List.of(), List.of(), List.of(), List.of(),
-                Map.of(), List.of());
+                Map.of(), List.of(), List.of(), List.of());
 
         assertThat(block).contains("- 2026-06: running 1 sessions, 8 km").contains("- 2026-05: nothing recorded");
+    }
+
+    /**
+     * Luca, 04/10: alla domanda «come era la cadenza quando ho iniziato a correre?» la chat ha risposto
+     * di non avere i dati, e poi <i>«deve valere per tutti i dati presenti nei grafici»</i>. Un mese
+     * porta le medie di quello che la pagina dell'allenamento disegna, nell'unità di chi fa lo sport:
+     * la cadenza della corsa e del trail in passi con tutti e due i piedi, quella della bici com'è.
+     */
+    @Test
+    @DisplayName("ogni disciplina del mese porta passo, frequenza, cadenza, potenza e dislivello dei grafici")
+    void aMonthCarriesWhatTheChartsShow() {
+        LocalDate may = LocalDate.of(2026, 5, 10);
+        HistoryRow ride = new HistoryRow(HistoryRow.Kind.ACTIVITY, UUID.randomUUID(), at(may.plusDays(3)), "Giro",
+                "CYCLING", 60.0, 120, null, null, null, false, null);
+        HistoryRow trail = new HistoryRow(HistoryRow.Kind.ACTIVITY, UUID.randomUUID(), at(may.plusDays(5)), "Monte",
+                "TRAIL", 14.0, 110, null, null, null, false, null);
+        java.time.YearMonth month = java.time.YearMonth.of(2026, 5);
+
+        String block = SixMonths.render(TODAY, ROME,
+                List.of(run(may, 10.0, 55), run(may.plusDays(2), 12.5, 70), ride, trail),
+                List.of(), List.of(), List.of(), List.of(), Map.of(), List.of(),
+                List.of(new MonthFigures(month, "RUNNING", 365.0, 152, 181, 81.4, 245, 120.0),
+                        new MonthFigures(month, "CYCLING", 120.0, 138, null, 86.0, 190, 610.0),
+                        new MonthFigures(month, "TRAIL", 471.0, null, null, 79.0, null, 0.4)),
+                List.of());
+
+        assertThat(block)
+                .contains("running 2 sessions, 23 km, 2.1 h, pace 6:05 /km, HR 152 bpm avg (181 max),"
+                        + " cadence 163 spm, power 245 W avg, climb 120 m")
+                .as("la bici in km all'ora e in giri, non raddoppiati")
+                .contains("cycling 1 sessions, 60 km, 2.0 h, speed 30.0 km/h, HR 138 bpm avg, cadence 86 rpm,"
+                        + " power 190 W avg, climb 610 m")
+                .as("il trail è a piedi: passi con tutti e due i piedi; meno di un metro di salita non si dice")
+                .contains("trail 1 sessions, 14 km, 1.8 h, pace 7:51 /km, cadence 158 spm\n")
+                .doesNotContain("climb 0 m");
+    }
+
+    /**
+     * «Quando ho iniziato a correre?» non ha risposta nei sei mesi: cominciano sei mesi fa. La riga del
+     * primo allenamento registrato la dà, nel giorno dell'atleta, e dice che prima ci può essere altro.
+     */
+    @Test
+    @DisplayName("il primo allenamento registrato di ogni disciplina, nel giorno dell'atleta")
+    void theFirstWorkoutOnRecord() {
+        // Le 23:30 UTC del 2 novembre sono le 00:30 del 3 a Roma.
+        Instant firstRun = Instant.parse("2025-11-02T23:30:00Z");
+        String block = SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(),
+                Map.of(), List.of(), List.of(),
+                List.of(new FirstOnRecord("RUNNING", firstRun),
+                        new FirstOnRecord("CYCLING", Instant.parse("2026-02-10T08:00:00Z"))));
+
+        assertThat(block)
+                .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"
+                        + " before it): running 2025-11-03; cycling 2026-02-10\n")
+                .contains("the period starts six months ago, not when they started");
+        assertThat(SixMonths.render(TODAY, ROME, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of(),
+                List.of(), List.of(), List.of()))
+                .contains("FIRST WORKOUT ON RECORD in this application, by discipline (they may have trained"
+                        + " before it): none\n");
     }
 }

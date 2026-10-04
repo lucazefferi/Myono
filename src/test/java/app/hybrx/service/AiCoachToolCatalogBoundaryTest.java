@@ -57,6 +57,7 @@ class AiCoachToolCatalogBoundaryTest {
                 "getTodayWorkout",
                 "getRecentWorkouts",
                 "getWorkoutLaps",
+                "getWorkoutsBetween",
                 "comparePeriods",
                 "getTrainingLoad",
                 "getWeeklyVolumes",

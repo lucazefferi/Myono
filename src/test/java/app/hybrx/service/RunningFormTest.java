@@ -88,8 +88,8 @@ class RunningFormTest {
                 .contains("Cadence.stepsPerMinute(session.avgCadence())")
                 .contains("RunningForm.strideMetres(");
         assertThat(read("src/main/java/app/hybrx/service/CoachTools.java"))
-                .contains("Cadence.stepsPerMinute(row.avgCadence())")
-                .contains("shape.put(\"cadenceStepsPerMinute\", steps);");
+                .contains("Cadence.asRead(row.sportType(), row.avgCadence())")
+                .contains("shape.put(\"cadenceStepsPerMinute\", read);");
     }
 
     /**
@@ -111,12 +111,18 @@ class RunningFormTest {
                 .contains("Ground contact time and vertical oscillation are NOT available");
     }
 
-    /** Cycling cadence is per crank, so it is passed through rather than doubled. */
+    /**
+     * Cycling cadence is per crank, so it is passed through rather than doubled; every sport on foot
+     * is per leg, trail included - which this test used to pin the other way, «only running is
+     * doubled», and a trail run's 82 reached the coach as 82 rpm (04/10). Called for real in
+     * {@code TheCoachReadsEveryWorkoutTest}; here only the unit's single source.
+     */
     @Test
-    @DisplayName("only running is doubled")
+    @DisplayName("the unit comes from the sport: per leg on foot, per crank on a bike")
     void cyclingIsLeftAlone() throws IOException {
         assertThat(read("src/main/java/app/hybrx/service/CoachTools.java"))
-                .contains("if (!SportType.RUNNING.id().equals(row.sportType()))")
-                .contains("shape.put(\"avgCadenceRpm\", row.avgCadence());");
+                .contains("switch (Cadence.unitFor(row.sportType()))")
+                .contains("case RPM -> shape.put(\"avgCadenceRpm\", read);")
+                .doesNotContain("if (!SportType.RUNNING.id().equals(row.sportType()))");
     }
 }
