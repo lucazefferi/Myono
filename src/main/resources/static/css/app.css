@@ -9185,8 +9185,24 @@ input, select, textarea { color-scheme: inherit; }
 /* Fra una carta e l'altra dello stesso giorno lo stesso passo che fra le sezioni, e la prima non aggiunge il margine
    di ogni carta: sommati al passo davano 34 sopra la prima e 28 fra le due (29/09, «sempre uguale»). */
 .week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
+/* In alto, in «In programma», il giorno programmato piu' vicino e' sempre aperto, senza radio (Luca, 04/10: «Oggi resta in
+   alto»); quello toccato nella settimana si apre sotto le colonne, con il radio qui sopra. */
+.week-today > .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
 .week-plan-day > .card { margin-top: 0; }
 .week-plan { position: relative; isolation: isolate; padding-block: 15px; }
+/* Sotto la settimana le carte del giorno stanno dentro la carta «Piano di allenamento», e `.card .card` le spoglierebbe
+   (niente fondo, bordo, raggio, ombra: il contenuto di una carta). Qui sono le stesse carte di «In programma», tessere
+   come la settimana e la gara accanto (Luca, 04/10), quindi la faccia della carta torna. Pesa (0,2,0) come `.card .card`:
+   lo batte perche' viene dopo, e perde contro il bordo della seduta fatta, che viene dopo lui. */
+.week-plans .week-plan {
+  padding-inline: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
 .week-plan-toggle:focus-visible + .week-plan-day {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -9222,23 +9238,6 @@ input, select, textarea { color-scheme: inherit; }
   line-height: 1.45;
 }
 
-/* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
-   giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
-   sotto ci sono le discipline, una per riga. */
-.next-planned-what {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 2px;
-  font-family: var(--cond);
-  font-size: 13px;
-  /* --mut e non --mut2 dal 27/09: con il pannello di metallo la fascia di luce cade su queste righe, e
-     con --mut2 "Corsa 9 km 50 min" scendeva da 4,51 a 4,3 a 1 (tiffany e ice, scuro). */
-  color: var(--mut);
-}
-/* Fra una seduta e l'altra, un filo d'aria in piu' del ritorno a capo di una riga sola: due
-   discipline attaccate si leggono come una frase unica, e "camminata 2 km palestra" non e' niente. */
-.next-planned-what + .next-planned-what { margin-top: 4px; }
 
 /*
   La scheda prevista oggi, in cima alla carta delle schede.
@@ -17063,6 +17062,14 @@ label.error-page-menu {
 /* Occhiello e giorno insieme: l'occhiello ha la sua regola per tema (sopra, 0-3-0), e qui la si batte con la carta. */
 :root .week-plan.next-planned-done .next-planned-head,
 :root .week-plan.next-planned-done .next-planned-head .next-planned-eyebrow { color: var(--accent-2-text); }
+
+/* IL GIORNO NELL'ACCENTO (Luca, 04/10: «programma dettaglio e domani/giorno color accento»). Nelle carte delle sedute
+   l'occhiello resta «IN PROGRAMMA · DOMANI», ma i colori si scambiano: il giorno, la parola che cambia da una carta
+   all'altra, prende l'accento (schiarito di un quinto come l'occhiello, sulla foto); «In programma» il dettaglio. La
+   seduta fatta resta tutta nel dettaglio. */
+:root .week-plan .day-lit .next-planned-when { color: color-mix(in srgb, var(--accent-text) 80%, #fff); }
+:root .week-plan .day-lit .next-planned-eyebrow { color: var(--accent-2-text); }
+:root .week-plan.next-planned-done .day-lit .next-planned-when { color: var(--accent-2-text); }
 .week-plan.next-planned-done .next-planned-more > summary { padding-right: 9px; top: 22px; }
 .next-planned-done-mark {
   display: grid;
@@ -17082,8 +17089,6 @@ label.error-page-menu {
 .week-plan .plan-links { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .plan-links-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
 .plan-links-title { font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
-.week-plan .next-planned-what { color: var(--mut); }
-.week-plan .next-planned-what:first-of-type { margin-top: 0; }
 .week-plan .next-planned-plan {
   margin-top: 6px;
   padding: 8px 12px;

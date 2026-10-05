@@ -67,7 +67,7 @@ class TheRaceHasItsCardTest {
     @DisplayName("la home la mette sopra «In programma»")
     void itSitsAboveThePlannedCard() throws Exception {
         String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
-        assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isPositive().isLessThan(home.indexOf("~{fragments/week-strip :: plans}"));
+        assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isPositive().isLessThan(home.indexOf("~{fragments/week-strip :: today}"));
     }
 
     /** La foto alta quanto la carta chiusa, e non la passa (Luca, 03/10: «Se la card è più alta mostra anche la parte bassa della foto»). */

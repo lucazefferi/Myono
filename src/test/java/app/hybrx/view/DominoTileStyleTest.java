@@ -282,28 +282,30 @@ class DominoTileStyleTest {
      * Il pannello del giorno, sotto la settimana della home, e' una carta come quella delle schede palestra
      * (Luca, 29/09: <i>«identica a schede palestra»</i>, <i>«togli i bordini vari colorati»</i>): la faccia e il
      * fianco di tutte, e nessuna velatura dell'accento. Fino al 28/09 era metallo velato (27/09, <i>«Pannelli del
-     * giorno velato di metallo»</i>): la velatura e' la cosa che il 29/09 e' stata tolta. Le righe grigie dentro
-     * restano {@code --mut}, non {@code --mut2}.
+     * giorno velato di metallo»</i>): la velatura e' la cosa che il 29/09 e' stata tolta. Dal 04/10 sta in due posti,
+     * e in tutti e due e' la stessa carta; le righe grigie di prima sono diventate i dettagli dell'agenda.
      */
     @Test
     @DisplayName("il pannello del giorno e' una carta: faccia di metallo, filo e fianco da due, senza velatura")
     void theDayPanelIsACard() throws IOException {
         Cascade sheet = Cascade.app();
-        List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
+        // Dove sta dal 04/10: sotto la settimana, dentro la carta «Piano di allenamento», dove `.card .card` la
+        // spoglierebbe; e in alto, in «In programma», fuori da ogni carta.
+        List<Cascade.El> pannello = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
+                "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan");
+        List<Cascade.El> inAlto = Cascade.chain("html", "body", "main.app-shell", "div.week-today", "div.week-plan-day",
                 "div.card.next-planned.week-plan");
-        List<Cascade.El> righe = Cascade.chain("html", "body", "main.app-shell", "div.week-plans",
-                "div.card.next-planned.week-plan", "span.next-planned-what");
 
         String fondo = sheet.winner(pannello, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " ");
         List<Cascade.El> carta = Cascade.chain("html", "body", "main.app-shell", "section.card");
         assertThat(fondo).as("la faccia delle carte, identica, senza una velatura sua")
                 .isEqualTo(sheet.winner(carta, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "));
+        assertThat(sheet.winner(inAlto, "background", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
+                .as("e in alto la stessa").isEqualTo(fondo);
         assertThat(sheet.winner(pannello, "box-shadow", Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
                 .as("il filo di luce, il fianco da due e l'ombra")
                 .startsWith("var(--edge-lit), var(--lift-edge),")
                 .doesNotContain("--button-");
-        assertThat(sheet.winner(righe, "color", Cascade.Context.PHONE).value())
-                .as("le righe grigie sotto la luce").isEqualTo("var(--mut)");
     }
 
     /**

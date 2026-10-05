@@ -68,7 +68,7 @@ class DashboardShapeTest {
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today
-                "week-strip :: plans",          // cosa devo fare ora: le carte di oggi, dal 30/09 subito sotto «Oggi»
+                "week-strip :: today",          // cosa devo fare ora: le carte di oggi, dal 30/09 subito sotto «Oggi»
                 "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)
                 "id=\"sezione-programma\"",
                 "next-workout :: nextWorkout",  // cosa tiene la settimana: si guarda una volta al giorno

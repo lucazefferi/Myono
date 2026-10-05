@@ -35,8 +35,15 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         int planned = main.indexOf(">In programma</h2>");
         int food = main.indexOf(">Alimentazione</h2>");
         int plan = main.indexOf(">Piano di allenamento</h2>");
-        assertThat(planned).isLessThan(main.indexOf("week-plans"));
-        assertThat(main.indexOf("week-plans")).isLessThan(food);
+        // Le carte del giorno programmato piu' vicino stanno sotto «In programma» quando c'e' un giorno programmato
+        // (week-strip :: today); questa home non ne ha, e il giorno toccato si apre sotto la settimana (04/10).
+        int today = main.indexOf("week-today");
+        if (today >= 0) {
+            assertThat(planned).isLessThan(today);
+            assertThat(today).isLessThan(food);
+        }
+        assertThat(planned).isLessThan(food);
+        assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
         assertThat(food).isLessThan(main.indexOf("<div id=\"nutrition\""));
         assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(plan);
         assertThat(plan).isLessThan(main.indexOf("id=\"sezione-programma\""));

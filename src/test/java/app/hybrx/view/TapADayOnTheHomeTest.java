@@ -138,9 +138,11 @@ class TapADayOnTheHomeTest {
 
         assertThat(page)
                 .contains("<input type=\"radio\" name=\"week-open\" class=\"week-plan-toggle\"");
-        assertThat(page)
-                .as("e quello di partenza è il giorno di cui la carta parlava già")
-                .contains("th:checked=\"${openDay != null and openDay.equals(plan.day())}\"");
+        // Dal 04/10 il giorno toccato si apre sotto la settimana, e all'arrivo li' non e' aperto niente: il giorno
+        // programmato piu' vicino sta gia' in alto, in «In programma» (week-strip :: today), sempre aperto.
+        assertThat(page).as("sotto la settimana nessun giorno parte aperto").doesNotContain("th:checked=\"${openDay");
+        assertThat(page).as("in alto il giorno programmato più vicino")
+                .contains("th:if=\"${openDay.equals(plan.day())}\"");
 
         String css = withoutCodeComments(read(CSS));
         assertThat(css)

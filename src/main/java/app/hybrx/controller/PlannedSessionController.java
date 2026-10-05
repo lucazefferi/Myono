@@ -720,12 +720,13 @@ public class PlannedSessionController {
     public String move(@PathVariable UUID sessionId,
             @RequestParam(name = "day", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+            @RequestParam(name = "back", required = false) String back,
             RedirectAttributes redirect) {
         String errorKey = planned.moveTo(currentUserProvider.get().id(), sessionId, day);
         if (errorKey != null) {
             return refuse(sessionId, errorKey, redirect);
         }
-        return "redirect:" + agendaWhereItWas();
+        return "redirect:" + (fromTheHome(back) ? HOME_WEEK : agendaWhereItWas());
     }
 
     /**
@@ -812,16 +813,18 @@ public class PlannedSessionController {
      * something the coach needs to see and a deleted row is a week that looks unplanned.
      */
     @PostMapping("/planned/{sessionId}/skip")
-    public String skip(@PathVariable UUID sessionId, RedirectAttributes redirect) {
+    public String skip(@PathVariable UUID sessionId,
+            @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
         planned.skip(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.skipped", redirect);
+        return answer(null, "planned.skipped", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
     }
 
     /** Back to planned, for a skip made by mistake. */
     @PostMapping("/planned/{sessionId}/reopen")
-    public String reopen(@PathVariable UUID sessionId, RedirectAttributes redirect) {
+    public String reopen(@PathVariable UUID sessionId,
+            @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
         planned.reopen(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.reopened", redirect);
+        return answer(null, "planned.reopened", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
     }
 
     /**
@@ -831,9 +834,22 @@ public class PlannedSessionController {
      * no answer here worth guessing for.
      */
     @PostMapping("/planned/{sessionId}/delete")
-    public String remove(@PathVariable UUID sessionId, RedirectAttributes redirect) {
+    public String remove(@PathVariable UUID sessionId,
+            @RequestParam(name = "back", required = false) String back, RedirectAttributes redirect) {
         planned.remove(currentUserProvider.get().id(), sessionId);
-        return answer(null, "planned.deleted", redirect);
+        return answer(null, "planned.deleted", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+    }
+
+    /**
+     * Dove torna un gesto fatto dalla piega di una carta della home (Luca, 04/10: i comandi dell'agenda dentro la carta
+     * del giorno): alla settimana della home, non all'agenda. L'indirizzo e' una costante, e il parametro dice solo
+     * da dove si e' partiti - nessun indirizzo arriva dal modulo, quindi non c'e' un rinvio aperto da costruire. Un
+     * rifiuto torna comunque al pannello dell'agenda ({@link #refuse}), che ha la frase e la piega «Modifica».
+     */
+    static final String HOME_WEEK = "/dashboard#sezione-programma";
+
+    static boolean fromTheHome(String back) {
+        return "dashboard".equals(back);
     }
 
     /**

@@ -158,6 +158,9 @@
        th:attr="aria-label=#{week.next}" data-week-step="1"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></a>
 </div>
 
+<!--/* Il giorno toccato, subito sotto le sette colonne (Luca, 04/10). Vedi `today` e `plans` qui sotto. */-->
+<th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+
 
 <!--/*
   And what it adds up to. One sentence, and the only reading of the week on the page.
@@ -284,25 +287,58 @@
 </div>
 </th:block>
 
+<!--/*
+  ---------- il giorno in alto, e il giorno toccato sotto la settimana ----------
+
+  Luca, 04/10, con la settimana a meta' schermo e le carte di mercoledi' comparse in cima alla home: *«Quando clicco
+  un giorno con allenamenti programmati subito sotto la settimana deve farmi apparire le card relative alle attivita'
+  programmate»*; e, chiesto cosa resta in alto, «Oggi resta in alto». Quindi due posti e due frammenti:
+
+  - `today`: in «In programma», le carte del giorno programmato piu' vicino (openDay: oggi quando oggi ha una seduta),
+    sempre aperte e senza radio. Il tocco su una colonna non le cambia piu'.
+  - `plans`: sotto le sette colonne (dentro `strip`), un riquadro per giorno della finestra, chiusi, e il tocco su una
+    colonna apre il suo. Le colonne sono etichette per i radio di qui (`wd-` piu' la data).
+
+  Le carte di un giorno le scrive `dayCards` una volta sola per tutti e due. `lead` dice se la carta prende la foto
+  successiva del mazzo (in alto) o quella del giorno senza avanzarlo (sotto, dove i ventuno giorni si disegnano tutti
+  e solo uno si vede: avanzando su quelli la carta in alto e la sua copia sotto finivano su foto diverse).
+*/-->
+<th:block th:fragment="today">
+<div class="week-today" th:if="${weekPlans != null and openDay != null}">
+    <th:block th:each="plan : ${weekPlans}" th:if="${openDay.equals(plan.day())}">
+        <div class="week-plan-day">
+            <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, true)}"></th:block>
+        </div>
+    </th:block>
+</div>
+</th:block>
+
 <th:block th:fragment="plans">
 <div class="week-plans" th:if="${weekPlans != null}">
     <th:block th:each="plan : ${weekPlans}">
 
         <input type="radio" name="week-open" class="week-plan-toggle"
-               th:id="'wd-' + ${plan.key()}"
-               th:checked="${openDay != null and openDay.equals(plan.day())}">
+               th:id="'wd-' + ${plan.key()}">
 
-        <!--/* UNA CARTA PER DISCIPLINA (Luca, 29/09: «quando sono previste piu' discipline devono esserci altrettante card,
+        <div class="week-plan-day">
+            <th:block th:replace="~{fragments/week-strip :: dayCards(${plan}, false)}"></th:block>
+        </div>
+
+    </th:block>
+</div>
+</th:block>
+
+<th:block th:fragment="dayCards(plan, lead)">
+    <!--/* UNA CARTA PER DISCIPLINA (Luca, 29/09: «quando sono previste piu' discipline devono esserci altrettante card,
              ognuna con la sua immagine, una sopra l'altra in home»): il radio apre il giorno, e il giorno e' un contenitore
              con tante carte quante sono le sedute - «Camminata» e «Palestra» sono due carte, ognuna con la foto della sua
              disciplina (PlannedSessionView.photo, `data-photo`: run, swim, walk, trek, gym, hyrox, ocr, crossfit; una disciplina senza foto e' la
              stessa carta senza la foto) e con le sue righe nella piega. Un giorno vuoto ha la sua carta sola.
-             Il foglio di stile apre il contenitore con «+», che deve essere il fratello del radio. */-->
-        <div class="week-plan-day">
+             Sotto la settimana il foglio di stile apre il contenitore con «+», che deve essere il fratello del radio. */-->
 
         <div class="card next-planned week-plan" th:if="${plan.isEmpty()}">
             <div class="card-head">
-                <span class="card-eyebrow next-planned-head">
+                <span class="card-eyebrow next-planned-head day-lit">
                     <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
                     <span class="next-planned-when">
                         <span th:if="${plan.nearnessKey(today) != null}"
@@ -323,11 +359,10 @@
         <div class="card next-planned week-plan"
              th:with="photo=${booked.photo(trainingPhoto)}"
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
-             th:attr="data-photo=${photo},data-variant=${openDay != null and openDay.equals(plan.day())
-                     ? photoDeck?.next(photo) : photoDeck?.any(photo)}">
+             th:attr="data-photo=${photo},data-variant=${lead ? photoDeck?.next(photo) : photoDeck?.any(photo)}">
 
             <div class="card-head">
-                <span class="card-eyebrow next-planned-head">
+                <span class="card-eyebrow next-planned-head day-lit">
                     <span class="next-planned-eyebrow"
                           th:text="${booked.isDone()} ? #{next.planned.done} : #{next.planned.eyebrow}">Planned</span>
                     <span class="next-planned-when">
@@ -350,28 +385,42 @@
                         viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3"
                         stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 </summary>
-                <span class="next-planned-what">
-                    <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
-                    <span th:if="${booked.hasDistance() and !booked.hasSplit()}"
-                          th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
-                    <span th:if="${booked.hasSplit()}"
-                          th:text="#{planned.km.total(${booked.distanceLabel(#locale)})}">8 km in total</span>
-                    <span th:if="${booked.hasDuration()}"
-                          th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
-                    <span th:if="${booked.hasPlan()}"
-                          th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
-                    <span class="muted" th:if="${booked.hasTime()}"
-                          th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
-                </span>
-                <span class="next-planned-plan" th:if="${booked.hasSplit()}"
-                      th:text="#{planned.warmUp(${booked.warmUpKmLabel(#locale)})}">2 km warm-up</span>
-                <span class="next-planned-plan" th:if="${booked.hasNote()}"
-                      th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
-                <span class="next-planned-plan" th:if="${booked.hasSplit()}"
-                      th:text="#{planned.coolDown(${booked.warmUpKmLabel(#locale)})}">2 km cool-down</span>
-                <a class="next-planned-edit"
-                   th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
-                   th:text="#{next.planned.edit}">Move or change it</a>
+                <!--/* I DETTAGLI E I COMANDI DELL'AGENDA (Luca, 04/10, con il pannello di /programmazione: «Espandendo la
+                     card subito sotto deve mostrarmi i dettagli così, espandendo e spostando ancora più sotto le altre
+                     schede»): i numeri come tessere, cosa e' previsto, la tendina del giorno con Sposta, Salta ed Elimina
+                     - gli stessi frammenti del pannello (planned-actions :: detail, buttons) - e «Modifica» come
+                     collegamento al pannello dell'agenda. Ogni gesto torna alla home (back=dashboard). Gli id portano
+                     il posto della carta: la stessa seduta puo' essere in alto e sotto la settimana. */-->
+                <div class="agenda-sheet next-planned-sheet"
+                     th:with="where=${lead ? 'in-alto-' : 'in-settimana-'} + ${booked.id()}">
+                    <!--/* L'ora, che il pannello dell'agenda scrive nell'occhiello e la carta no. */-->
+                    <p class="muted agenda-sheet-split" th:if="${booked.hasTime()}"
+                       th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</p>
+                    <th:block th:replace="~{fragments/planned-actions :: detail(${booked})}"></th:block>
+                    <th:block th:if="${!booked.isDone()}">
+                        <label class="field-label agenda-move-hint" th:for="'to-' + ${where}"
+                               th:text="#{planned.session.moveHint}">Pick a day</label>
+                        <select th:id="'to-' + ${where}" name="day" th:attr="form='move-' + ${where}">
+                            <option th:each="choice : ${weekPlans}" th:unless="${today != null and choice.day().isBefore(today)}"
+                                    th:value="${choice.day()}"
+                                    th:selected="${choice.day().equals(booked.plannedOn())}"
+                                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
+                        </select>
+                    </th:block>
+                    <div class="agenda-panel-controls">
+                        <form class="agenda-move" method="post" th:if="${!booked.isDone()}"
+                              th:id="'move-' + ${where}"
+                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
+                            <input type="hidden" name="back" value="dashboard">
+                            <button class="btn btn-secondary" type="submit"
+                                    th:text="#{planned.propose.move}">Move</button>
+                        </form>
+                        <th:block th:replace="~{fragments/planned-actions :: buttons(${booked}, 'dashboard')}"></th:block>
+                    </div>
+                    <a class="next-planned-edit"
+                       th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
+                       th:text="#{planned.editIt}">Change it</a>
+                </div>
                 <!--/* Le tue schede, dentro la palestra di oggi (Luca, 29/09: una carta sola, e aperta porta alle
                      schede). Solo sulla seduta di palestra di OGGI e solo dove la home le ha lette (showPlan): e'
                      il giorno in cui la carta «Schede palestra» compariva da sola, sotto a questa. Su un blocco
@@ -384,10 +433,6 @@
         </div>
         </th:block>
 
-        </div>
-
-    </th:block>
-</div>
 </th:block>
 
 <!--/*

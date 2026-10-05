@@ -162,7 +162,8 @@ class OneDayOnePillTest {
         assertThat(card)
                 .as("e il ciclo delle sedute e' dentro, non intorno al riquadro")
                 .contains("<th:block th:each=\"booked : ${plan.sessions()}\">")
-                .contains("<span class=\"next-planned-what\">");
+                // Dal 04/10 ogni seduta apre i dettagli dell'agenda, dallo stesso frammento del pannello.
+                .contains("~{fragments/planned-actions :: detail(${booked})}");
         assertThat(card)
                 .as("un giorno vuoto lo dice, invece di aprire un riquadro senza righe")
                 .contains("th:if=\"${plan.isEmpty()}\"");

@@ -241,24 +241,39 @@
     </div>
 </dialog>
 
-<th:block th:fragment="actions(entry, sports, plans)">
+<!--/*
+  ---------- salta o rimetti, elimina ----------
+
+  Le due azioni che non chiedono campi, a parte dal «Modifica» (actions) perche' la home le mostra senza di lui (04/10): la
+  piega di una carta del giorno ha i comandi dell'agenda, e «Modifica» li' e' un collegamento al pannello dell'agenda, che
+  ha le discipline e tutte le schede (sulla home sarebbero due letture in piu' a ogni apertura).
+  back: "dashboard" dalla home, perche' il gesto ci riporti; null sull'agenda, che torna dov'era.
+*/-->
+<th:block th:fragment="buttons(entry, back)">
             <div class="planned-actions">
                 <form th:if="${entry.isOpen()}"
                       th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
+                    <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{planned.skip}">Skip</button>
                 </form>
                 <form th:if="${!entry.isOpen() and !entry.isDone()}"
                       th:action="@{'/planned/' + ${entry.id()} + '/reopen'}" method="post">
+                    <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{planned.reopen}">Put it back</button>
                 </form>
                 <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post"
                       th:attr="data-confirm=#{planned.deleteConfirm}">
+                    <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
                     <button class="btn btn-secondary" type="submit"
                             th:text="#{planned.delete}">Delete</button>
                 </form>
             </div>
+</th:block>
+
+<th:block th:fragment="actions(entry, sports, plans)">
+            <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
 
             <!--/*
               Correcting one. A <details> rather than a second page or a dialog: it needs no

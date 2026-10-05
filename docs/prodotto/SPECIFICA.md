@@ -1304,6 +1304,15 @@ informativo senza vendor lock-in.
 > **[v4.69] (2026-10-02)** **Una seduta del giorno già fatta lo dice**: l'occhiello è «Fatta» al posto di «In programma»,
 > occhiello e bordo sono nel colore del dettaglio, e la freccia è un disco pieno con la spunta, che apre la piega come
 > lei (`docs/DECISIONI.md`, 2026-10-02 (6)).
+> **[v4.105] (2026-10-04)** **Il giorno nell'accento**: l'occhiello resta «In programma · Domani», ma il giorno è nel
+> colore dell'accento e «In programma» in quello del dettaglio; la seduta fatta resta «Fatta · Oggi», tutta nel dettaglio
+> (`docs/DECISIONI.md`, 2026-10-04 (25)).
+> **[v4.106] (2026-10-04)** **Il giorno toccato si apre sotto la settimana**: in «In programma» restano sempre le carte del
+> giorno programmato più vicino; toccando una colonna della settimana le carte di quel giorno compaiono subito sotto le
+> colonne, dentro «Piano di allenamento» (`docs/DECISIONI.md`, 2026-10-04 (26)).
+> **[v4.107] (2026-10-04)** **La piega della carta ha il pannello dell'agenda**: i numeri, cosa è previsto, la tendina del
+> giorno con Sposta, Salta ed Elimina, e «Modifica» che porta all'agenda; ogni gesto torna alla home
+> (`docs/DECISIONI.md`, 2026-10-04 (27)).
 > **[v4.54] (2026-09-29)** **Il cibo è un bento**: la carta unica del monitor (v4.51) diventa una pila di tessere - la
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`
