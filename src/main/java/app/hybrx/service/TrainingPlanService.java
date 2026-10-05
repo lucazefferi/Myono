@@ -118,14 +118,15 @@ public class TrainingPlanService {
     /**
      * Un esercizio della scheda e quelli che possono prenderne il posto («Sostituisci», 05/10, lotto 4 del catalogo).
      * Vuoto quando la scheda non è dell'atleta, l'esercizio non è suo, o non è collegato al catalogo: un nome libero
-     * non ha un movimento da cui cercare i simili.
+     * non ha un movimento da cui cercare i simili. Collegato e senza simili (un trasporto) il foglio c'è, e lo dice: il
+     * comando sotto l'esercizio non portava a niente.
      */
     @Transactional(readOnly = true)
     public Optional<Swap> swapsFor(UUID userId, UUID planId, UUID exerciseId) {
         return plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
-                .map(exercise -> new Swap(exercise.getName(), candidates.similarTo(exercise.getCatalogId())))
-                .filter(swap -> !swap.options().isEmpty());
+                .filter(exercise -> exercise.getCatalogId() != null)
+                .map(exercise -> new Swap(exercise.getName(), candidates.similarTo(exercise.getCatalogId())));
     }
 
     /**
@@ -181,7 +182,8 @@ public class TrainingPlanService {
 
     /**
      * Collega un esercizio della scheda a un esercizio del catalogo, per scelta dell'atleta: il nome resta il suo
-     * («Panca personal»), il collegamento dice quale esercizio è, per lo storico e i record. Un id che non si può
+     * («Panca personal»), il collegamento dice quale esercizio è, per lo storico e i record - anche delle sedute già
+     * fatte da questa voce ({@link TrainingPlanRepository#linkTheSessionsOf}). Un id che non si può
      * scegliere ({@link CatalogLink#valid}) non scrive niente; un vuoto non scollega mai - per quello c'è
      * {@link #unlink}.
      *
@@ -195,17 +197,26 @@ public class TrainingPlanService {
         if (exercise == null || chosen == null) {
             return false;
         }
+        String previous = exercise.getCatalogId();
         link(exercise, new CatalogLink.Link(chosen.id(), app.hybrx.model.CatalogLinkedBy.ATHLETE));
+        // Le sedute già fatte da questa voce sono lo stesso esercizio: senza, i record avevano due righe con lo stesso
+        // nome, una per le sedute di prima e una per quelle nuove.
+        plans.linkTheSessionsOf(userId, exerciseId, previous, chosen.id());
         return true;
     }
 
-    /** L'atleta dice «nessuno di questi»: l'esercizio resta libero, e nessun riempimento lo ricollega. */
+    /**
+     * L'atleta dice «nessuno di questi»: l'esercizio resta libero, con le sue sedute già fatte, e nessun riempimento lo
+     * ricollega.
+     */
     @Transactional
     public boolean unlink(UUID userId, UUID planId, UUID exerciseId) {
         return plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
                 .map(exercise -> {
+                    String previous = exercise.getCatalogId();
                     exercise.unlinkedByTheAthlete();
+                    plans.linkTheSessionsOf(userId, exerciseId, previous, null);
                     return true;
                 })
                 .orElse(false);
@@ -1003,7 +1014,7 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds()))
-                        .toList(), exercise.getCatalogId(), exercise.getCatalogLinkedBy());
+                        .toList(), exercise.getCatalogId());
     }
 
     /**

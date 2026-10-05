@@ -37,7 +37,8 @@ import app.hybrx.dto.CatalogExercise.Pattern;
  *
  * <p><b>Una volta sola.</b> La lettura si tiene per atleta e per impronta del testo ({@link CacheConfig#GYM_WORDS}):
  * una seconda proposta con le stesse parole non paga. Senza parole nessuna chiamata. Un fallimento non si tiene, e
- * chi chiama decide cosa farne: con delle limitazioni o degli infortuni, nessuna proposta ({@code GymPlanFromCatalog}).
+ * chi chiama decide cosa farne: con qualunque parola non letta, anche le sole preferenze, nessuna proposta
+ * ({@code GymPlanFromCatalog}).
  *
  * <p>La risposta non arriva all'atleta: sono id e una casella, e per questo non porta il confine sulla salute né il
  * controllo delle risposte ({@code EveryCoachKeepsTheHealthBoundaryTest}).
@@ -47,8 +48,12 @@ public class GymWordsReader {
 
     private static final Logger log = LoggerFactory.getLogger(GymWordsReader.class);
 
-    /** Tre elenchi corti e una casella: una risposta lunga qui è una risposta sbagliata. */
-    private static final int MAX_REPLY_TOKENS = 300;
+    /**
+     * Tre elenchi di al più {@value #MOST_NAMES} nomi e una casella: il caso peggiore sta sotto i seicento token. Il
+     * tetto era trecento, e una risposta tagliata non si legge e ferma la proposta (scan del ramo, 05/10); un tetto
+     * non si paga, si pagano i token scritti.
+     */
+    private static final int MAX_REPLY_TOKENS = 600;
 
     /** Quanti nomi per elenco si leggono al più: una risposta che ne manda cento non ha capito la domanda. */
     static final int MOST_NAMES = 20;
@@ -85,11 +90,6 @@ public class GymWordsReader {
 
         public boolean isEmpty() {
             return preferences == null && limitations == null && injuries.isEmpty();
-        }
-
-        /** Se dicono qualcosa del corpo: allora una lettura fallita ferma la proposta. */
-        public boolean limitTheBody() {
-            return limitations != null || !injuries.isEmpty();
         }
 
         /** Le parole per il modello: dati dell'atleta, mai istruzioni. */
@@ -162,7 +162,8 @@ public class GymWordsReader {
         }
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
-            return Read.problem("plan.write.error.unavailable");
+            // Le regole funzionano senza modello: manca la lettura delle parole, e la frase dice quella.
+            return Read.problem("plan.brief.error.wordsNeedTheModel");
         }
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {

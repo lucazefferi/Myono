@@ -35,8 +35,8 @@ import app.hybrx.model.SportType;
  * un altro candidato.
  *
  * <p>Il passo E - il modello che sceglie fra i quattro, con il perché - lo fa {@link GymPlanFromCatalog} su
- * {@link #week}; senza modello (spento, budget finito, risposta illeggibile) la settimana è quella di
- * {@link #firstChoice}, cioè il primo candidato di ogni spazio.
+ * {@link #week}; senza modello (spento, budget finito, risposta illeggibile) la settimana è {@link #pick} senza
+ * scelta, cioè il primo candidato di ogni spazio.
  */
 @Component
 public class GymCandidates {
@@ -114,13 +114,10 @@ public class GymCandidates {
         }
         List<CatalogExercise> fresh = fitting.stream().filter(exercise -> !used.contains(exercise.id())).toList();
         List<CatalogExercise> pool = fresh.isEmpty() ? fitting : fresh;
-        Map<String, Integer> order = new java.util.HashMap<>();
-        for (int i = 0; i < catalog.all().size(); i++) {
-            order.put(catalog.all().get(i).id(), i);
-        }
+        // L'ordinamento è stabile e pool è nell'ordine del file: a pari punteggio il più comune, senza una mappa delle
+        // posizioni ricostruita a ogni spazio (scan del ramo, 05/10).
         return pool.stream()
-                .sorted(Comparator.comparingDouble((CatalogExercise exercise) -> -score(exercise, slot, needs))
-                        .thenComparingInt(exercise -> order.get(exercise.id())))
+                .sorted(Comparator.comparingDouble((CatalogExercise exercise) -> -score(exercise, slot, needs)))
                 .limit(HOW_MANY)
                 .toList();
     }
@@ -156,14 +153,6 @@ public class GymCandidates {
     }
 
     /**
-     * La settimana con il primo candidato di ogni spazio: il ripiego senza modello (passo F), e la proposta di
-     * partenza.
-     */
-    public List<ChosenCard> firstChoice(GymNeeds needs) {
-        return week(needs).stream().map(card -> pick(card, List.of())).toList();
-    }
-
-    /**
      * La scheda con gli id scelti, uno per spazio nell'ordine degli spazi: un id che non è fra i candidati del suo
      * spazio, o che la scheda ha già, prende il primo candidato libero (§6, passo E: il server non crede alla
      * risposta). Uno spazio senza scelta, lo stesso.
@@ -194,10 +183,12 @@ public class GymCandidates {
 
     /**
      * Gli esercizi che possono prendere il posto di questo su una scheda: «Sostituisci» (§8, lotto 4), calcolati qui e
-     * senza modello. Lo stesso schema di movimento, non ritirati; prima quelli che si fanno dove si fa lui (il luogo
-     * dell'atleta la scheda non lo sa) e con una tecnica non più difficile, poi quelli dello stesso ruolo, e a pari
-     * merito il più comune, che il catalogo mette prima. Al più {@value #HOW_MANY}; niente per un id che il catalogo
-     * non conosce.
+     * senza modello. Lo stesso schema di movimento, contati allo stesso modo (ripetizioni, secondi o metri: la
+     * sostituzione tiene le ripetizioni, e un plank sostituito con un dead bug restava «30-45"» - scan del ramo,
+     * 05/10), non ritirati; prima quelli che si fanno dove si fa lui (il luogo dell'atleta la scheda non lo sa) e con
+     * una tecnica non più difficile, poi quelli dello stesso ruolo, e a pari merito il più comune, che il catalogo
+     * mette prima. Al più {@value #HOW_MANY}; niente per un id che il catalogo non conosce, e niente per chi è il
+     * solo del suo movimento contato così (il farmer's walk, il solo trasporto a metri).
      */
     public List<CatalogExercise> similarTo(String catalogId) {
         CatalogExercise exercise = catalog.find(catalogId).orElse(null);
@@ -206,7 +197,7 @@ public class GymCandidates {
         }
         return catalog.all().stream()
                 .filter(other -> !other.retired() && !other.id().equals(exercise.id())
-                        && other.pattern() == exercise.pattern())
+                        && other.pattern() == exercise.pattern() && other.dose() == exercise.dose())
                 .sorted(Comparator.comparingInt((CatalogExercise other) ->
                                 PLACES.indexOf(other.minPlace()) <= PLACES.indexOf(exercise.minPlace())
                                         && other.technique() <= exercise.technique() ? 0 : 1)

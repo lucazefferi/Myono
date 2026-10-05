@@ -11,6 +11,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +30,14 @@ import java.util.UUID;
  * <p>{@code planExerciseId} and {@code exerciseName} are kept even though the template it came from
  * may later be renamed or removed (the column is {@code ON DELETE SET NULL}): the name is a
  * snapshot, taken once, precisely so this session keeps saying what was actually trained that day.
+ *
+ * <p><b>{@code @DynamicUpdate}</b> (05/10, scan del ramo del catalogo): la riga la scrivono il tracker, che salva
+ * l'esercizio intero, e «Collega» e il riempimento con i sinonimi, che scrivono il solo {@code catalog_id} con un
+ * {@code UPDATE} loro. Un salvataggio del tracker cominciato prima di un collegamento e finito dopo lo cancellava; ora
+ * ognuno scrive le colonne che cambia ({@code ALinkReachesTheSessionsOfItsLineIT}).
  */
 @Entity
+@DynamicUpdate
 @Table(name = "workout_exercise_notes")
 public class WorkoutExerciseLog {
 

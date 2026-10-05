@@ -140,6 +140,36 @@ class AWrittenNameLinksToTheCatalogueTest {
         assertThat(renamed.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ALIAS);
     }
 
+    /**
+     * Un nome scritto prima del 02/10, quando il salvataggio non metteva ancora la maiuscola né univa gli spazi
+     * («panca personal»), non è un nome nuovo perché il salvataggio lo riscrive in bella. Trovato dallo scan del ramo
+     * (05/10): «Modifica scheda» salvata cambiando un carico cancellava il collegamento dato dall'atleta, e il suo
+     * «nessuno di questi» diventava di nuovo un sinonimo.
+     */
+    @Test
+    @DisplayName("un nome riscritto in bella dal salvataggio non è un nome nuovo: il collegamento dell'atleta resta")
+    void aNameTidiedByTheSaveIsTheSameName() {
+        TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
+        UUID planId = UUID.randomUUID();
+        TrainingPlan plan = new TrainingPlan(planId, athlete, "Spinta");
+        TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "panca  personal", null);
+        mine.linkToCatalog(BENCH, CatalogLinkedBy.ATHLETE);
+        TrainingPlanExercise unlinked = plan.addExercise(UUID.randomUUID(), "bench press", null);
+        unlinked.unlinkedByTheAthlete();
+        when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
+
+        PlanSaveForm form = new PlanSaveForm();
+        form.setSnapshot(true);
+        form.setExercises(new ArrayList<>(List.of(row(mine.getId(), "panca  personal", null),
+                row(unlinked.getId(), "bench press", null))));
+        assertThat(service(plans).saveAll(athlete, planId, form)).isEmpty();
+
+        assertThat(mine.getCatalogId()).isEqualTo(BENCH);
+        assertThat(mine.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
+        assertThat(unlinked.getCatalogId()).as("«nessuno di questi» resta, anche con un sinonimo").isNull();
+        assertThat(unlinked.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
+    }
+
     @Test
     @DisplayName("la foto di una scheda e Hybrx collegano solo con i sinonimi")
     void aPhotoAndHybrxLinkBySynonyms() {

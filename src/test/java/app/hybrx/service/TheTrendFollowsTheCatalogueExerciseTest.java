@@ -83,6 +83,23 @@ class TheTrendFollowsTheCatalogueExerciseTest {
     }
 
     /**
+     * Una seduta libera con soli nomi liberi non ha niente da chiedere: la query, senza scheda e senza esercizi del
+     * catalogo, scorreva tutta la storia dell'atleta a ogni spunta (scan del ramo, 05/10).
+     */
+    @Test
+    @DisplayName("una seduta libera senza esercizi del catalogo non legge niente")
+    void aFreeSessionReadsNothing() {
+        app.hybrx.model.WorkoutSession free = new app.hybrx.model.WorkoutSession(UUID.randomUUID(), ATHLETE, null,
+                "Libera");
+        free.addExercise(UUID.randomUUID(), null, "Il mio circuito");
+        when(sessions.findByIdAndUserId(free.getId(), ATHLETE)).thenReturn(Optional.of(free));
+
+        assertThat(service.loadTrends(ATHLETE, free.getId())).isEmpty();
+        org.mockito.Mockito.verify(sessions, org.mockito.Mockito.never())
+                .loadTrendOfExercises(any(), any(), any(), any());
+    }
+
+    /**
      * Una voce che l'atleta ha scollegato («nessuno di questi») tiene le sedute della sua voce, anche quelle di quando era
      * collegata: come il foglio del trend, che le legge per voce. Trovato dallo scan del ramo (05/10): il segno sulla
      * carta le perdeva, e il foglio no.

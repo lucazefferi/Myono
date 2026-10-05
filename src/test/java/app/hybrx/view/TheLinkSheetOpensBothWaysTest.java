@@ -24,7 +24,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.TrainingPlanView;
-import app.hybrx.model.CatalogLinkedBy;
 import app.hybrx.service.ExerciseCatalog;
 import app.hybrx.service.TrainingPlanService;
 
@@ -51,12 +50,12 @@ class TheLinkSheetOpensBothWaysTest {
 
     private static PlanExerciseView free() {
         return new PlanExerciseView(UUID.randomUUID(), "Panca personal", null,
-                List.of(GymPages.serie(1, "8", null, 90)), null, null);
+                List.of(GymPages.serie(1, "8", null, 90)), null);
     }
 
     private static PlanExerciseView linked() {
         return new PlanExerciseView(UUID.randomUUID(), "Panca mia", null,
-                List.of(GymPages.serie(1, "8", null, 90)), BENCH, CatalogLinkedBy.ATHLETE);
+                List.of(GymPages.serie(1, "8", null, 90)), BENCH);
     }
 
     private static TrainingPlanService.LinkChoice choice(String current) {
@@ -79,6 +78,24 @@ class TheLinkSheetOpensBothWaysTest {
                 .contains("hx-get=\"/plans/" + plan.id() + "/exercises/" + free.id() + "/link\"")
                 .contains("collegato a: Panca piana con bilanciere")
                 .contains("href=\"/plans/" + plan.id() + "?collega=" + linked.id() + "#link-" + linked.id() + "\"");
+    }
+
+    /** Lo scambio HTMX di «Aggiungi esercizio» rende il costruttore da solo: «collegato a» spariva (scan, 05/10). */
+    @Test
+    @DisplayName("dopo «Aggiungi esercizio» con lo script, «collegato a» c'è ancora")
+    void theLabelSurvivesAnHtmxSwap() {
+        PlanExerciseView linked = linked();
+        TrainingPlanView plan = GymPages.scheda("Spinta", linked);
+        GymPages.Server server = new GymPages.Server();
+        when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+        when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(UUID.randomUUID()));
+        when(server.plans.linkLabels(any(), eq("it"))).thenReturn(Map.of(linked.id(), "Panca piana con bilanciere"));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = server.controller.addExercise(plan.id(), new app.hybrx.dto.PlanSaveForm(), "true", model,
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
+
+        assertThat(TemplatePages.view(view, new HashMap<>(model))).contains("collegato a: Panca piana con bilanciere");
     }
 
     @Test

@@ -164,9 +164,16 @@ public class GymBuilder {
         return null;
     }
 
+    /**
+     * La corsa più lunga fra le altre della settimana della seduta, che è quello che {@link WeekRearranger#kindOf}
+     * chiede: le gambe leggere leggono due giorni di più della pagina, e con le corse della settimana prima il lungo
+     * della domenica diventava una corsa facile - la pagina avvisava, la scheda no (scan del ramo, 05/10).
+     */
     private static BigDecimal longestOtherRun(List<PlannedSessionView> week, PlannedSessionView session) {
+        TrainingWeek itsWeek = TrainingWeek.containing(session.plannedOn());
         return week.stream()
-                .filter(other -> other != session && other.sport() == SportType.RUNNING && other.distanceKm() != null)
+                .filter(other -> other != session && other.sport() == SportType.RUNNING && other.distanceKm() != null
+                        && TrainingWeek.containing(other.plannedOn()).equals(itsWeek))
                 .map(PlannedSessionView::distanceKm)
                 .max(BigDecimal::compareTo).orElse(null);
     }
@@ -239,7 +246,11 @@ public class GymBuilder {
                 needs.preferred()) : needs;
     }
 
-    /** Le sedute a settimana di una disciplina: quelle scritte, o i chilometri contati in sedute tipo. */
+    /**
+     * Le sedute a settimana di una disciplina: quelle scritte, o i chilometri contati in sedute tipo, all'intero più
+     * vicino. La scala zero nella divisione: i km arrivano dal database con due decimali, e «20.00» diviso tenendo la
+     * scala era 2,50, cioè due sedute (scan del ramo, 05/10).
+     */
     static int sessionsOf(AthleteDiscipline discipline) {
         if (discipline.weeklySessions() != null) {
             return Math.max(0, discipline.weeklySessions());
@@ -249,8 +260,8 @@ public class GymBuilder {
         }
         Integer perSession = KM_PER_SESSION.get(discipline.sport());
         return perSession == null ? 1
-                : Math.max(1, discipline.weeklyKm().divide(BigDecimal.valueOf(perSession), java.math.RoundingMode.HALF_UP)
-                        .intValue());
+                : Math.max(1, discipline.weeklyKm()
+                        .divide(BigDecimal.valueOf(perSession), 0, java.math.RoundingMode.HALF_UP).intValue());
     }
 
     /**

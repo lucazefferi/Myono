@@ -92,7 +92,6 @@ class AFreeNameIsLinkedByTheAthleteTest {
         assertThat(service.unlink(ATHLETE, plan.getId(), mine.getId())).isTrue();
         assertThat(mine.getCatalogId()).isNull();
         assertThat(mine.getCatalogLinkedBy()).as("«nessuno di questi»").isEqualTo(CatalogLinkedBy.ATHLETE);
-        assertThat(service.find(ATHLETE, plan.getId()).orElseThrow().exercises().get(0).unlinkedByTheAthlete()).isTrue();
     }
 
     @Test

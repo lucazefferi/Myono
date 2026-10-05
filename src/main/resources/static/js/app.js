@@ -7018,7 +7018,7 @@ document.addEventListener('toggle', function (event) {
  * sé. Il catalogo arriva una volta, al primo campo toccato (/esercizi/catalogo.json, che il browser tiene
  * un giorno), e si filtra qui: nessuna richiesta a ogni lettera, dal telefono in palestra. Le chiavi le
  * normalizza Java con la funzione della chat; qui si normalizza solo quello che si scrive, con la stessa
- * regola, e si ordina come ExerciseCatalog.search (TheDropdownSearchesLikeTheServerTest).
+ * regola, e si ordina come ExerciseCatalog.search (ANameFieldOffersTheCatalogueTest).
  *
  * Un campo con data-catalog-field e, nello stesso contenitore, un campo nascosto data-catalog-id: la scelta
  * scrive il nome nella lingua dell'interfaccia e l'id; il testo cambiato a mano svuota l'id, e il server
@@ -7117,7 +7117,7 @@ document.addEventListener('toggle', function (event) {
 
   /* La scelta: il nome nella lingua dell'interfaccia, l'id accanto, e un evento solo. «input» per chi
      conta le modifiche (la barra del salva, il riassunto della carta), «catalog-picked» per il tracker,
-     che salva il campo una volta. */
+     che salva il campo subito. */
   function pick(field, row) {
     var id = idFieldOf(field);
     var name = row[language()] || row.it;

@@ -89,13 +89,15 @@ public class CatalogLink {
     /**
      * Il collegamento di un esercizio della scheda dopo un salvataggio, che segue il nome. Con il nome di prima e
      * senza una scelta nuova dalla lista resta com'era: un salvataggio che non tocca il nome non tocca nemmeno il
-     * collegamento.
+     * collegamento. Il nome di prima si confronta come lo legge il catalogo ({@link ExerciseCatalog#normalize}): un
+     * nome scritto prima del 02/10 («panca personal») il salvataggio lo riscrive con la maiuscola, e non è un nome
+     * nuovo - lo era, e cancellava il collegamento dato dall'atleta (scan del ramo, 05/10).
      *
      * @param nameBefore il nome prima del salvataggio
      */
     public void follow(TrainingPlanExercise exercise, String nameBefore, String sentId) {
         Link link = of(exercise.getName(), sentId);
-        if (exercise.getName().equals(nameBefore) && link.by() != CatalogLinkedBy.CHOICE) {
+        if (sameName(exercise.getName(), nameBefore) && link.by() != CatalogLinkedBy.CHOICE) {
             return;
         }
         exercise.linkToCatalog(link.catalogId(), link.by());
@@ -104,10 +106,14 @@ public class CatalogLink {
     /** Lo stesso per un esercizio della seduta, che tiene l'id e non chi l'ha scritto. */
     public void follow(WorkoutExerciseLog exercise, String nameBefore, String sentId) {
         Link link = of(exercise.getExerciseName(), sentId);
-        if (exercise.getExerciseName().equals(nameBefore) && link.by() != CatalogLinkedBy.CHOICE) {
+        if (sameName(exercise.getExerciseName(), nameBefore) && link.by() != CatalogLinkedBy.CHOICE) {
             return;
         }
         exercise.linkToCatalog(link.catalogId());
+    }
+
+    private static boolean sameName(String now, String before) {
+        return before != null && ExerciseCatalog.normalize(now).equals(ExerciseCatalog.normalize(before));
     }
 
     private static boolean isOneOfItsNames(CatalogExercise exercise, String name) {

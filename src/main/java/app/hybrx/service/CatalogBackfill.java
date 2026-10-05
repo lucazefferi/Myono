@@ -1,6 +1,8 @@
 package app.hybrx.service;
 
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,22 +74,43 @@ public class CatalogBackfill {
 
     /** Un giro: le schede, poi le sedute. */
     Linked link() {
-        return link(SLICE);
+        return link(SLICE, SlicedPurge.BUDGET);
     }
 
     /** Lo stesso con la fetta data: le prove la fanno piccola, per vedere più fette su poche righe. */
     Linked link(int slice) {
-        int cards = 0;
-        for (Map.Entry<String, List<String>> exercise : bySynonym(rows.unlinkedCardNames()).entrySet()) {
-            cards += SlicedPurge.run(most -> rows.linkCards(exercise.getKey(), exercise.getValue(), most), slice,
-                    SlicedPurge.BUDGET, SlicedPurge.MAX_PASSES).removed();
-        }
-        int sessions = 0;
-        for (Map.Entry<String, List<String>> exercise : bySynonym(rows.unlinkedSessionNames()).entrySet()) {
-            sessions += SlicedPurge.run(most -> rows.linkSessions(exercise.getKey(), exercise.getValue(), most), slice,
-                    SlicedPurge.BUDGET, SlicedPurge.MAX_PASSES).removed();
-        }
+        return link(slice, SlicedPurge.BUDGET);
+    }
+
+    /**
+     * Con il tempo dato per tabella, uno per tutti gli esercizi: un tempo per esercizio, con centosessanta esercizi,
+     * erano ore di aggiornamenti all'avvio, non i due minuti che {@code OPERAZIONI.md} promette (scan del ramo, 05/10).
+     */
+    Linked link(int slice, Duration budget) {
+        int cards = linkAll(bySynonym(rows.unlinkedCardNames()), rows::linkCards, slice, budget);
+        int sessions = linkAll(bySynonym(rows.unlinkedSessionNames()), rows::linkSessions, slice, budget);
         return new Linked(cards, sessions);
+    }
+
+    /** Un'istruzione a fette per esercizio, finché resta tempo; quello che non ci sta va al prossimo avvio. */
+    private static int linkAll(Map<String, List<String>> byExercise, Linker linker, int slice, Duration budget) {
+        long stopAt = System.nanoTime() + budget.toNanos();
+        int linked = 0;
+        for (Map.Entry<String, List<String>> exercise : byExercise.entrySet()) {
+            long left = stopAt - System.nanoTime();
+            if (left <= 0) {
+                break;
+            }
+            linked += SlicedPurge.run(most -> linker.link(exercise.getKey(), exercise.getValue(), most), slice,
+                    Duration.ofNanos(left), SlicedPurge.MAX_PASSES).removed();
+        }
+        return linked;
+    }
+
+    /** Una tabella: collega al più {@code most} righe con quei nomi, e dice quante. */
+    @FunctionalInterface
+    private interface Linker {
+        int link(String catalogId, Collection<String> names, int most);
     }
 
     /** I nomi come sono scritti, raggruppati per l'esercizio che nominano; quelli che non ne nominano uno, fuori. */

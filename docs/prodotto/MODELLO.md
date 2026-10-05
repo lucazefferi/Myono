@@ -581,7 +581,10 @@ spazio, o che la scheda ha già, prende il primo candidato libero (`GymCandidate
 finite: la scheda è il primo candidato di ogni spazio con un nome e un perché fissi dei messaggi
 (`plan.fixed.*`), e una riga sopra la proposta lo dice (`plan.brief.notice.fixed`). **Come si esegue** viene dal
 catalogo nella lingua dell'atleta, il riscaldamento lo scrive Java in fondo al perché, nessun carico. Una
-interazione; l'uscita scende da ~2.500 token a qualche centinaio, l'entrata sale di ~1.500 per i candidati.
+interazione, più il secondo controllo come ogni testo che l'atleta legge; l'uscita scende da ~2.500 token a circa 180
+per scheda (circa 1.100 con sei, tetto 1.500), l'entrata sale di ~1.500-3.000 per i candidati, secondo quante schede
+(scan del ramo, 05/10: diceva «qualche centinaio» e «~1.500»). Due schede con lo stesso nome fisso diventano «Parte
+alta» e «Parte alta 2».
 
 **Le parole dell'atleta, in vincoli chiusi (05/10).** Preferenze del builder, limitazioni delle tre domande,
 infortuni aperti: testo libero, con negazioni («niente stacco») e zone («spalla operata») che Java non legge in modo
@@ -589,8 +592,12 @@ sicuro. `GymWordsReader` le manda al modello (solo loro, senza ritratto) e chied
 fra quelli dell'enum, «niente sopra la testa», nomi chiesti; il server tiene solo i nomi che il catalogo conosce
 (`ExerciseCatalog.meaning`, nelle due lingue) e gli schemi dell'enum, il resto si butta. La risposta non arriva
 all'atleta (niente confine sulla salute né controllo, come la lettura dell'obiettivo). Una volta per atleta e per
-impronta del testo (cache `gymWords`, un giorno); senza parole nessuna chiamata. **Se le parole ci sono e la lettura
-fallisce, nessuna proposta**: la pagina dice di riprovare. `docs/DECISIONI.md` 2026-10-05 (2).
+impronta del testo (cache `gymWords`, un giorno); senza parole nessuna chiamata. La risposta ha un tetto di 600
+token: tre elenchi di al più venti nomi; con 300 una risposta lunga si tagliava, non si leggeva e fermava la proposta.
+**Se le parole ci sono e la lettura fallisce, nessuna proposta**, e il ripiego senza modello vale solo senza parole: la
+pagina dice di riprovare, o, con il modello spento, che per leggerle serve lui (`plan.brief.error.wordsNeedTheModel`;
+diceva che la scrittura delle schede non era attiva, e le regole invece funzionano). `docs/DECISIONI.md` 2026-10-05 (2)
+e (7).
 
 **Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
 riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra

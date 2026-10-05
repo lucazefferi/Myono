@@ -928,6 +928,9 @@ public class TrainingPlanController {
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
                 model.addAttribute(BUILDER_ERROR, errorKey);
+                // «collegato a: …» resta sotto gli esercizi anche dopo uno scambio: senza, «Aggiungi esercizio» lo
+                // toglieva da tutta la scheda (scan del ramo, 05/10). In memoria, nessuna query.
+                model.addAttribute("catalogLinks", plans.linkLabels(plan, language()));
                 typedBack(plan, model);
                 return BUILDER;
             }).orElseGet(() -> {

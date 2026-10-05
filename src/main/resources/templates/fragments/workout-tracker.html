@@ -929,8 +929,9 @@
             <label th:if="${exercise.addedDuringSession()}"
                    th:with="unnamed=${exercise.exerciseName() == T(app.hybrx.service.TrainingPlanService).NEW_EXERCISE_NAME}">
                 <span th:text="#{session.exercise.nameLabel}">Nome dell'esercizio</span>
-                <!--/* «catalog-picked»: la scelta dal menu a tendina salva una volta, senza aspettare l'uscita dal campo
-                     (app.js, «Il menu a tendina degli esercizi»). */-->
+                <!--/* «catalog-picked»: la scelta dal menu a tendina salva subito, senza aspettare l'uscita dal campo
+                     (app.js, «Il menu a tendina degli esercizi»). All'uscita htmx manda lo stesso nome un'altra volta
+                     («changed» ricorda il valore per ogni evento): una scrittura uguale, senza effetti. */-->
                 <input type="text" name="name" autocomplete="off"
                        th:value="${unnamed} ? '' : ${exercise.exerciseName()}"
                        th:placeholder="${exercise.exerciseName()}"

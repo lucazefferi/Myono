@@ -87,6 +87,21 @@ class TheAthletesWordsBecomeCatalogueIdsTest {
         assertThat(PARSER.parse("").failed()).isTrue();
     }
 
+    /**
+     * Con il modello spento le regole funzionano: è la lettura delle parole che manca, e la frase lo dice. Diceva «la
+     * scrittura delle schede non è attiva», che non è vero (scan del ramo, 05/10).
+     */
+    @Test
+    @DisplayName("senza modello la frase dice che sono le parole a non potersi leggere")
+    void withoutTheModelTheWordsAreWhatIsMissing() {
+        CoachClient coach = mock(CoachClient.class);
+        when(coach.withoutTools()).thenReturn(java.util.Optional.empty());
+
+        assertThat(reader(coach, mock(AiBudgetGuard.class)).read(ATHLETE,
+                new GymWordsReader.Words(null, "Spalla destra operata", List.of())).errorKey())
+                .isEqualTo("plan.brief.error.wordsNeedTheModel");
+    }
+
     @Test
     @DisplayName("senza parole nessuna chiamata")
     void noWordsNoCall() {

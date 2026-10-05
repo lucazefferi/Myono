@@ -657,14 +657,14 @@ If step 4 fails, restore from step 1 on the old tag - which is why step 1 includ
 
 ### 6.1bis Il catalogo degli esercizi si scrive all'avvio (dal 04/10/2026)
 
-Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (167 esercizi, 58 KB),
+Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (169 esercizi, circa 127 KB),
 importato una volta da free-exercise-db: **l'applicazione non chiama mai GitHub**, e non c'è nessuna variabile da
 impostare. A ogni avvio, dopo Flyway e prima di aprire la porta, `ExerciseCatalogLoader` scrive gli id e i due nomi
 nella tabella `exercise_catalog` (`V138`), e nel registro compare una riga:
 
-    Exercise catalogue: 167 exercises, 167 rows written
+    Exercise catalogue: 169 exercises, 169 rows written
 
-**Al primo deploy le righe scritte sono 167, ai successivi 0**, finché il file non cambia: allora solo quelle cambiate.
+**Al primo deploy le righe scritte sono 169, ai successivi 0**, finché il file non cambia: allora solo quelle cambiate.
 Cosa tenere d'occhio:
 - **Se il caricamento fallisce, l'applicazione non parte**, come con una migrazione sbagliata: il registro dice
   `catalogo: …` (il file) o l'errore del database. Il file lo controlla `TheExerciseCatalogTest`, nella suite: un
@@ -687,7 +687,10 @@ registro una riga, con i soli conteggi (un nome può essere personale):
 
 Al primo avvio i numeri sono quelli delle righe di prima, ai successivi 0 o quasi (le righe scritte nel frattempo da
 una foto o dalla chat con un sinonimo nuovo, dopo un rilascio che l'ha aggiunto). Lavora a fette da mille e si ferma
-dopo due minuti per tabella: un avvio con molte righe ne collega una parte, e il resto al prossimo. Se fallisce, il
+dopo due minuti per tabella, contati per tutti gli esercizi insieme (fino al 05/10 erano due minuti per esercizio: con
+centosessanta esercizi, ore): un avvio con molte righe ne collega una parte, e il resto al prossimo. Ogni avvio legge
+i nomi distinti delle righe non collegate di tutte e due le tabelle: con le tabelle di oggi è un attimo, e se diventasse
+lento si vede in quanto dopo la riga di avvio arriva quella del riempimento. Se fallisce, il
 registro dice `Catalogue backfill failed`, e l'applicazione resta su: le righe restano com'erano.
 
 **La misura per il modello sui nomi liberi** (lotto 5b, `docs/lavoro/DA-FARE.md` §33, decide Luca): la quota di
@@ -735,7 +738,7 @@ Typical Railway application variables:
 | `AI_CONTEXT_ACCOUNTS` | Empty by default, which is the feature off (04/10/2026, Luca: *«crea una nuova var, solo le email li vedranno il contesto»*). Comma-separated emails, read like `AI_UNLIMITED_ACCOUNTS` but **separate from it**: the accounts that see, in a fold above every chat reply, the context the model was given - their data as the model read it, the server's figures, the tools it called and what they returned, and the whole system message, which is the model's security perimeter. For nobody else is anything kept. **The same accounts see, in the menu under «Uso di oggi», what the model has spent** - tokens and an estimate in euros, theirs and the whole app's, today and this month (04/10, `AiSpendMeter`; see *What a call costs, in the menu* below). Kept fourteen days in `chat_turn_contexts` (V136), removed at 03:55 by `ChatTurnContexts.purgeOld` in slices, and with its reply or the account before that; 45-60 KB per reply. Taking an email off the list hides its contexts at once; the rows leave with the night. **Set in production on 2026-10-04 with two accounts, Luca's and Davide's** (set without a redeploy: it took effect with the deploy that brought the feature). |
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
-| `GYM_PLAN_FROM_CATALOG_ENABLED` | `true` by default (05/10/2026, catalogue lot 3). The gym builder («Me la scrive Hybrx») writes its cards from the exercise catalogue: Java builds the week and four candidates per slot, the model picks one per slot and writes each card's name and why; with no model, no allowance or an unreadable reply the cards are the first candidates with a fixed why, and the page says so in a line. **`false` is the way back**: the builder asks the model for whole cards, as before 05/10; nothing is deleted, and the chat writes its cards the old way either way. Two model calls at most per proposal - the reading of the athlete's own words (preferences, limitations, injuries) only when there are some and only once per text (cache `gymWords`, a day), then the choice - both counted like every other call. Watch for «plan.brief.error.wordsUnread» complaints: with any of those words written, a reading that fails stops the proposal on purpose - a card that ignores an operated shoulder is worse than none. |
+| `GYM_PLAN_FROM_CATALOG_ENABLED` | `true` by default (05/10/2026, catalogue lot 3). The gym builder («Me la scrive Hybrx») writes its cards from the exercise catalogue: Java builds the week and four candidates per slot, the model picks one per slot and writes each card's name and why; with no model, no allowance or an unreadable reply the cards are the first candidates with a fixed why, and the page says so in a line. **`false` is the way back**: the builder asks the model for whole cards, as before 05/10; nothing is deleted, and the chat writes its cards the old way either way. Two model calls at most per proposal, plus the second check on the text the athlete reads - the reading of the athlete's own words (preferences, limitations, injuries) only when there are some and only once per text (cache `gymWords`, a day), then the choice - all counted like every other call. Watch for «plan.brief.error.wordsUnread» complaints: with any of those words written, a reading that fails stops the proposal on purpose - a card that ignores an operated shoulder is worse than none - and the fixed fallback applies only to athletes with no words to read; with the model off they read «plan.brief.error.wordsNeedTheModel». |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
 | `AI_DAILY_PLATFORM_CALL_CAP` | **The value on Railway is Luca's to confirm** (26/09): S-007 below says it was set to `1000` on 2026-09-23 for the beta, and `docs/prodotto/MODELLO.md` §8 had written that number as if it were the code's - the documents now say the code's default and ask (DA-FARE §23). `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |

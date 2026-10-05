@@ -69,7 +69,9 @@ class AnExerciseIsReplacedByASimilarOneTest {
         // ricerca sarebbero squat anche senza il filtro dello schema.
         for (CatalogExercise any : CATALOG.all()) {
             assertThat(CANDIDATES.similarTo(any.id())).as(any.id())
-                    .allSatisfy(exercise -> assertThat(exercise.pattern()).isEqualTo(any.pattern()));
+                    .allSatisfy(exercise -> assertThat(exercise.pattern()).isEqualTo(any.pattern()))
+                    .as("contato allo stesso modo: le ripetizioni restano, e «30-45\"» sotto un dead bug non si legge")
+                    .allSatisfy(exercise -> assertThat(exercise.dose()).isEqualTo(any.dose()));
         }
         assertThat(CANDIDATES.similarTo("Non_Esiste")).isEmpty();
         assertThat(CANDIDATES.similarTo(null)).isEmpty();
@@ -113,6 +115,17 @@ class AnExerciseIsReplacedByASimilarOneTest {
         assertThat(squat.getName()).isEqualTo("Squat con bilanciere");
         assertThat(squat.getSets()).allSatisfy(set -> assertThat(set.getWeightKg()).isEqualByComparingTo("100"));
         verify(events, never()).publishEvent(new PlanExercisesWritten(ATHLETE));
+    }
+
+    @Test
+    @DisplayName("collegato e senza simili contati allo stesso modo: il foglio c'è, vuoto, e lo dice")
+    void aCarryHasAnEmptySheet() {
+        aCardWithASquat();
+        TrainingPlanExercise carry = plan.addExercise(UUID.randomUUID(), "Farmer's walk", null);
+        carry.linkToCatalog("Farmers_Walk", CatalogLinkedBy.CHOICE);
+
+        assertThat(service.swapsFor(ATHLETE, plan.getId(), carry.getId())).get()
+                .extracting(TrainingPlanService.Swap::options).asList().isEmpty();
     }
 
     @Test

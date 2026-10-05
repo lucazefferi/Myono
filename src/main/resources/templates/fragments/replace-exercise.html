@@ -14,7 +14,8 @@
   (pageOpen), un pannello con la X che è un collegamento alla scheda (CLAUDE.md delle risorse, «Un foglio che il
   server manda aperto»).
 
-  L'id lo controlla il server contro gli stessi simili: un radio cambiato a mano non scrive niente.
+  L'id lo controlla il server contro gli stessi simili: un radio cambiato a mano non scrive niente. Un esercizio senza
+  simili contati allo stesso modo (un trasporto) ha il foglio lo stesso, con la frase che lo dice e senza invio.
 */-->
 <dialog th:fragment="sheet" class="trend-dialog checkin-dialog replace-dialog" data-trend-sheet
         th:id="'replace-' + ${swap.exerciseId()}"
@@ -39,10 +40,13 @@
             </button>
         </header>
 
-        <p class="muted replace-copy" th:text="#{plan.replace.copy}">
+        <p class="muted replace-copy" th:unless="${#lists.isEmpty(swap.swap().options())}"
+           th:text="#{plan.replace.copy}">
             The same movement. Sets, reps and rests stay; you put the load back in.</p>
+        <p class="muted replace-copy" th:if="${#lists.isEmpty(swap.swap().options())}" th:text="#{plan.replace.none}">
+            No exercise of the same movement is counted the same way.</p>
 
-        <div class="plan-create-choice replace-options">
+        <div class="plan-create-choice replace-options" th:unless="${#lists.isEmpty(swap.swap().options())}">
             <label class="plan-create-choice-card" th:each="option, row : ${swap.swap().options()}">
                 <input type="radio" name="catalogId" required th:value="${option.id()}" th:checked="${row.first}">
                 <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
@@ -54,7 +58,7 @@
             </label>
         </div>
 
-        <div class="checkin-save-row">
+        <div class="checkin-save-row" th:unless="${#lists.isEmpty(swap.swap().options())}">
             <button class="btn btn-primary checkin-submit" type="submit"
                     th:text="#{plan.replace.submit}">Replace</button>
         </div>

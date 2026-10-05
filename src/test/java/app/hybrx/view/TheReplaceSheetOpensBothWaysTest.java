@@ -124,6 +124,23 @@ class TheReplaceSheetOpensBothWaysTest {
     }
 
     @Test
+    @DisplayName("senza simili contati allo stesso modo: il foglio dice che non ce ne sono, e non ha l'invio")
+    void noSimilarOneSaysSo() {
+        GymPages.Server server = new GymPages.Server();
+        UUID plan = UUID.randomUUID();
+        UUID exercise = UUID.randomUUID();
+        when(server.plans.swapsFor(GymPages.ATHLETE, plan, exercise))
+                .thenReturn(Optional.of(new TrainingPlanService.Swap("Farmer's walk", List.of())));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String sheet = TemplatePages.view(server.controller.similar(plan, exercise, model), new HashMap<>(model));
+
+        assertThat(sheet).contains("Nessun altro esercizio di questo movimento si conta allo stesso modo.")
+                .doesNotContain("name=\"catalogId\"").doesNotContain("checkin-submit")
+                .doesNotContain("Lo stesso movimento.");
+    }
+
+    @Test
     @DisplayName("un esercizio senza simili, o di un'altra scheda, non apre niente")
     void nothingToSwapOpensNothing() {
         GymPages.Server server = new GymPages.Server();

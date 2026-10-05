@@ -655,6 +655,11 @@ public class WorkoutSessionService {
      */
     private List<app.hybrx.dto.ExerciseLoadPoint> pointsOf(UUID userId, UUID planId, List<String> catalogIds) {
         List<String> linked = catalogIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        if (linked.isEmpty() && planId == null) {
+            // Una seduta libera senza esercizi del catalogo: nessuna riga può rispondere, e la query scorreva tutta la
+            // storia dell'atleta a ogni scambio del tracker (scan del ramo, 05/10).
+            return List.of();
+        }
         // Un IN vuoto non si scrive: una stringa vuota non è l'id di nessun esercizio.
         return sessions.loadTrendOfExercises(userId, planId, linked.isEmpty() ? List.of("") : linked,
                 PageRequest.of(0, TREND_ROWS));

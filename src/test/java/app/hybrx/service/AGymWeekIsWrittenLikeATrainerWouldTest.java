@@ -41,6 +41,11 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
 
     private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(new ObjectMapper()));
 
+    /** La settimana con il primo candidato di ogni spazio: il ripiego senza modello di {@link GymPlanFromCatalog}. */
+    private static List<ChosenCard> first(GymNeeds needs) {
+        return CANDIDATES.week(needs).stream().map(card -> GymCandidates.pick(card, List.of())).toList();
+    }
+
     private static final Set<Pattern> PUSHES = EnumSet.of(Pattern.HORIZONTAL_PUSH, Pattern.VERTICAL_PUSH);
     private static final Set<Pattern> PULLS = EnumSet.of(Pattern.HORIZONTAL_PULL, Pattern.VERTICAL_PULL);
 
@@ -60,7 +65,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
      */
     private static void everyCardServes(GymNeeds needs, SportType sport, int slotsPerCard) {
         List<GymSkeleton.Card> skeleton = GymSkeleton.of(needs);
-        List<ChosenCard> week = CANDIDATES.firstChoice(needs);
+        List<ChosenCard> week = first(needs);
         for (int i = 0; i < skeleton.size(); i++) {
             assertThat(skeleton.get(i).slots()).as("%s: gli spazi della disciplina", sport)
                     .filteredOn(slot -> slot.discipline() == sport).hasSize(slotsPerCard);
@@ -80,7 +85,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     @DisplayName("principiante a casa, due giorni: total body A e B, tutto a corpo libero, tecnica semplice, "
             + "e una spinta e una tirata ogni giorno anche senza sbarra")
     void aBeginnerAtHome() {
-        List<ChosenCard> week = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 45,
+        List<ChosenCard> week = first(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 45,
                 GymFocus.COACH_DECIDES, GymExperience.BEGINNER, GymPlace.BODYWEIGHT, Map.of(), null));
 
         assertThat(week).extracting(ChosenCard::kind).containsExactly(Kind.FULL_A, Kind.FULL_B);
@@ -107,7 +112,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(SportType.RUNNING, 4), null, false, Set.of(DayOfWeek.THURSDAY), false, false, Set.of(), false,
                 Set.of(), Set.of());
-        List<ChosenCard> week = CANDIDATES.firstChoice(runner);
+        List<ChosenCard> week = first(runner);
 
         assertThat(week).extracting(ChosenCard::kind).doesNotContain(Kind.LEGS, Kind.LOWER);
         assertThat(exercises(week.get(1))).as("giovedi', il giorno prima delle ripetute")
@@ -131,7 +136,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
             everyCardServes(needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 60, GymFocus.COACH_DECIDES,
                     GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(sport, 3), null), sport, 1);
         }
-        List<ChosenCard> swimmer = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 60,
+        List<ChosenCard> swimmer = first(needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 60,
                 GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.BASIC_GYM,
                 Map.of(SportType.SWIMMING, 3), null));
         assertThat(swimmer).allSatisfy(card -> assertThat(exercises(card)).as("le spalle di chi nuota")
@@ -147,7 +152,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds hyrox = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
                 60, GymFocus.COACH_DECIDES, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(SportType.HYROX, 2, SportType.RUNNING, 3), SportType.HYROX);
-        List<ChosenCard> week = CANDIDATES.firstChoice(hyrox);
+        List<ChosenCard> week = first(hyrox);
 
         assertThat(week).extracting(ChosenCard::kind).containsExactly(Kind.UPPER, Kind.LOWER, Kind.UPPER, Kind.LOWER);
         everyCardServes(hyrox, SportType.HYROX, 2);
@@ -159,7 +164,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds soon = new GymNeeds(hyrox.days(), false, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
                 GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, hyrox.disciplines(), SportType.HYROX, true, Set.of(),
                 false, false, Set.of(), false, Set.of(), Set.of());
-        List<ChosenCard> close = CANDIDATES.firstChoice(soon);
+        List<ChosenCard> close = first(soon);
         assertThat(close.get(0).exercises().get(0).sets()).as("una serie in meno sui principali")
                 .isEqualTo(week.get(0).exercises().get(0).sets() - 1);
         assertThat(close.get(0).exercises()).as("e un esercizio in meno")
@@ -189,9 +194,9 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds younger = needs(expert.days(), 60, GymFocus.CONDITIONING, GymExperience.UNDER_TWO_YEARS,
                 GymPlace.FULL_GYM, Map.of(SportType.CROSSFIT, 3), SportType.CROSSFIT);
 
-        assertThat(CANDIDATES.firstChoice(expert).stream().flatMap(card -> exercises(card).stream()))
+        assertThat(first(expert).stream().flatMap(card -> exercises(card).stream()))
                 .anyMatch(exercise -> exercise.technique() == 3);
-        assertThat(CANDIDATES.firstChoice(younger).stream().flatMap(card -> exercises(card).stream()))
+        assertThat(first(younger).stream().flatMap(card -> exercises(card).stream()))
                 .allMatch(exercise -> exercise.technique() <= 2);
     }
 
@@ -201,7 +206,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds mass = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY,
                 DayOfWeek.FRIDAY), 75, GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(), null);
-        List<ChosenCard> week = CANDIDATES.firstChoice(mass);
+        List<ChosenCard> week = first(mass);
 
         assertThat(week).extracting(ChosenCard::kind)
                 .containsExactly(Kind.UPPER, Kind.LOWER, Kind.PUSH, Kind.PULL, Kind.LEGS);
@@ -221,7 +226,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(SportType.SWIMMING, 2), null, false, Set.of(), false, false, Set.of("Barbell_Shrug"), true,
                 Set.of(), Set.of());
-        List<ChosenCard> week = CANDIDATES.firstChoice(shoulder);
+        List<ChosenCard> week = first(shoulder);
 
         assertThat(week.stream().flatMap(card -> exercises(card).stream()))
                 .noneMatch(exercise -> exercise.pattern() == Pattern.VERTICAL_PUSH
@@ -236,7 +241,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     @Test
     @DisplayName("la settimana: nessun esercizio in due giorni, squat e stacco due volte, spinta e tirata pari")
     void theWeekRules() {
-        List<ChosenCard> week = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 60,
+        List<ChosenCard> week = first(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 60,
                 GymFocus.STRENGTH, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null));
 
         List<String> ids = new ArrayList<>();

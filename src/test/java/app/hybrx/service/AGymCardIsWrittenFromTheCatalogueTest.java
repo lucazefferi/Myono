@@ -53,6 +53,11 @@ class AGymCardIsWrittenFromTheCatalogueTest {
     private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
     private static final GymCandidates CANDIDATES = new GymCandidates(CATALOG);
 
+    /** La settimana con il primo candidato di ogni spazio: il ripiego senza modello. */
+    private static List<GymCandidates.ChosenCard> first(GymNeeds needs) {
+        return CANDIDATES.week(needs).stream().map(card -> GymCandidates.pick(card, List.of())).toList();
+    }
+
     private final CoachClient coach = mock(CoachClient.class);
     private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
     private final AthleteLanguage language = mock(AthleteLanguage.class);
@@ -118,7 +123,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
         assertThat(draft.failed()).isFalse();
         assertThat(draft.noticeKey()).isEqualTo(GymPlanFromCatalog.FIXED_NOTICE);
         assertThat(draft.days()).extracting(GymPlanWriter.Day::name).containsExactly("Total body A", "Total body B");
-        List<GymCandidates.ChosenCard> first = CANDIDATES.firstChoice(NEEDS);
+        List<GymCandidates.ChosenCard> first = first(NEEDS);
         for (int card = 0; card < 2; card++) {
             GymPlanWriter.Day day = draft.days().get(card);
             List<ScannedExercise> exercises = day.exercises();
@@ -141,6 +146,28 @@ class AGymCardIsWrittenFromTheCatalogueTest {
                     .contains("Prima di cominciare: 8 minuti").contains(exercises.get(0).name());
         }
         verify(budget, never()).reserve(any(), any());
+    }
+
+    /**
+     * Con quattro giorni il ripiego scriveva «Parte alta», «Parte bassa», «Parte alta», «Parte bassa»: quattro schede
+     * nella libreria, due nomi. Trovato dallo scan del ramo (05/10).
+     */
+    @Test
+    @DisplayName("senza modello e con quattro giorni: quattro nomi diversi")
+    void fourCardsHaveFourNames() {
+        when(coach.withoutTools()).thenReturn(Optional.empty());
+        GymBrief four = new GymBrief(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY,
+                DayOfWeek.FRIDAY), false, GymSplit.COACH_DECIDES, 60, GymFocus.HYPERTROPHY,
+                GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, null);
+        GymNeeds needs = new GymNeeds(four.days(), false, four.split(), four.minutes(), four.focus(),
+                four.experience(), four.place(), Map.of(), null, false, Set.of(), false, false, Set.of(), false,
+                Set.of(), Set.of());
+
+        List<String> names = writer.draft(ATHLETE, four, needs, List.of()).days().stream()
+                .map(GymPlanWriter.Day::name).toList();
+
+        assertThat(names).hasSize(4).doesNotHaveDuplicates();
+        assertThat(names.get(0)).as("il primo resta com'è").doesNotEndWith(" 2");
     }
 
     /**
@@ -168,7 +195,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
         assertThat(day.exercises().get(1).catalogId()).as("inventato: il primo").isEqualTo(first);
         assertThat(draft.days().get(1).exercises()).extracting(ScannedExercise::catalogId)
                 .as("una scheda senza scelte: i primi candidati")
-                .containsExactlyElementsOf(CANDIDATES.firstChoice(NEEDS).get(1).exercises().stream()
+                .containsExactlyElementsOf(first(NEEDS).get(1).exercises().stream()
                         .map(chosen -> chosen.exercise().id()).toList());
         verify(budget).reserve(ATHLETE, "gym-plan");
     }
@@ -208,7 +235,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
     @DisplayName("quello che le parole escludono non c'è, e la spalla non va sopra la testa")
     void theWordsShapeTheCards() {
         when(users.getIntake(ATHLETE)).thenReturn(new AthleteIntake(null, "Spalla destra operata", null, false));
-        String squat = CANDIDATES.firstChoice(NEEDS).get(0).exercises().get(0).exercise().id();
+        String squat = first(NEEDS).get(0).exercises().get(0).exercise().id();
         when(words.read(eq(ATHLETE), any())).thenReturn(new GymWordsReader.Read(Set.of(squat), true, Set.of(), null));
         when(coach.withoutTools()).thenReturn(Optional.empty());
 

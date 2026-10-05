@@ -916,14 +916,18 @@ informativo senza vendor lock-in.
   > trainer (lo sport accanto, la gara vicina, il giorno prima delle ripetute, le abitudini, quello che l'atleta fa
   > già con un carico); il modello sceglie un esercizio per spazio fra quattro e scrive il nome e il perché di ogni
   > scheda. Le parole dell'atleta - preferenze, limitazioni, infortuni - le legge il modello una volta, e **se non si
-  > leggono la proposta non c'è** («Riprova fra poco»). Ogni esercizio arriva con come si esegue, scritto una volta
-  > nel catalogo, e con il suo collegamento al catalogo (anche nell'editor della scheda singola). Senza il modello -
-  > o finite le interazioni, o una risposta che non si legge - le schede arrivano lo stesso, con il primo esercizio
-  > possibile di ogni spazio e un perché fisso, e una riga sopra lo dice. La chat scrive le schede come prima;
+  > leggono la proposta non c'è** («Riprova fra poco»; con il modello spento, una frase che dice che serve lui). Ogni
+  > esercizio arriva con come si esegue, scritto una volta nel catalogo, e con il suo collegamento al catalogo (anche
+  > nell'editor della scheda singola). Senza il modello - o finite le interazioni, o una risposta che non si legge - le
+  > schede arrivano lo stesso, **se non ci sono parole da leggere**, con il primo esercizio possibile di ogni spazio e
+  > un perché fisso, e una riga sopra lo dice; due schede con lo stesso nome fisso diventano «Parte alta» e «Parte alta
+  > 2» (scan del ramo, 05/10). La chat scrive le schede come prima;
   > `GYM_PLAN_FROM_CATALOG_ENABLED=false` rimette anche il builder com'era. `docs/DECISIONI.md` 2026-10-05 (2).
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
-  > con fino a quattro esercizi dello stesso movimento, ognuno con come si esegue, e il comando in fondo. Serie,
-  > ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima. Un esercizio scritto a
+  > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
+  > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando
+  > in fondo. Serie, ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima. Un
+  > esercizio che non ne ha (il farmer's walk) apre il foglio con la frase che lo dice. Un esercizio scritto a
   > mano fuori dalla lista non ha il comando. Senza script è un collegamento (`?sostituisci=`) e il foglio arriva
   > aperto. Nelle linguette della proposta no: le schede si creano insieme e si correggono dopo, una per una.
   > `docs/DECISIONI.md` 2026-10-05 (4).
@@ -936,7 +940,9 @@ informativo senza vendor lock-in.
   > **[v4.112] (2026-10-05)** **Un esercizio con un nome suo si collega al catalogo, e il nome resta il suo.** Sotto
   > un esercizio libero della scheda, «Collega al catalogo ›» apre un foglio con i sei esercizi del catalogo più vicini
   > al nome; scelto uno, sotto il nome compare, piccolo, «collegato a: Panca piana con bilanciere · cambia». «Scollega:
-  > nessuno di questi» lo lascia libero, e nessuno lo ricollega. Senza script `?collega=` manda il foglio aperto. Le
+  > nessuno di questi» lo lascia libero, e nessuno lo ricollega. Collegare e scollegare portano con sé le sedute già
+  > fatte da quella voce, così nei record resta una riga sola (scan del ramo, 05/10). Senza script `?collega=` manda il
+  > foglio aperto. Le
   > schede e le sedute di prima del catalogo si collegano da sole all'avvio, con i soli sinonimi. Un nome libero non lo
   > collega il modello (rimandato, `docs/lavoro/DA-FARE.md` §33). `docs/DECISIONI.md` 2026-10-05 (6).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
@@ -2178,7 +2184,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Area | Tabelle | Note |
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
-| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome; la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo; modello e atleta dal lotto 5) |
+| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome; la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo, l'atleta con «Collega» - e, senza id, il suo «Scollega» -; il modello è ammesso dal vincolo e nessuno lo scrive, lotto 5b). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
@@ -2186,7 +2192,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
-| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 167 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
+| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 169 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
 > di accesso dominante ("le attività dell'utente X, più recenti prima, eventualmente
@@ -3082,7 +3088,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
 | **[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=` | fragments/link-exercise | «Collega al catalogo»: i sei esercizi più vicini al nome, calcolati da Java; il collegamento lo scrive l'atleta (`ATHLETE`), il nome non cambia; «Scollega» lascia il segno che nessuno lo ricolleghi. L'id deve essere uno del catalogo, non ritirato, la scheda dell'atleta | USER (owner) |
-| **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento per un esercizio collegato al catalogo, calcolati da Java; l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi. L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
+| **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi. L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
@@ -3114,7 +3120,8 @@ modifica di dipendenza+config, non di codice.
 > **[v4.107] (2026-10-04)** Il record calcolato della palestra si raggruppa anche per **esercizio del catalogo**:
 > «Panca piana» in una scheda e «Bench press» in un'altra, collegate allo stesso esercizio (`catalog_id`, V139), sono
 > una riga sola, con il nome dell'ultima seduta. Un esercizio sostituito con uno più leggero resta per il suo nome. Il
-> confronto con quello scritto a mano resta per nome (`docs/lavoro/CATALOGO-ESERCIZI.md` §4.5).
+> confronto con quello scritto a mano era per nome: **dal 05/10 è per esercizio** ([v4.111]: un nome del catalogo o un
+> suo sinonimo scritto a mano è la stessa riga).
 >
 > **[v4.108] (2026-10-04)** Dove si scrive il nome di un esercizio (scheda nuova, «Modifica scheda», esercizio aggiunto
 > nel tracker) c'è il **menu a tendina del catalogo**, nelle due lingue, con l'id scelto in un campo nascosto,

@@ -164,8 +164,9 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
 
 ### 4.3 In memoria
 
-`ExerciseCatalog`: le righe del JSON, una volta all'avvio, in mappe immutabili per id, per schema, per sinonimo e per
-parola di ricerca. Circa 170 righe, meno di un megabyte. **Non è una cache** nel senso di `CacheConfig` (un risultato
+`ExerciseCatalog`: le righe del JSON, una volta all'avvio, in mappe immutabili per id e per nome o sinonimo, e un elenco
+delle chiavi di ricerca (gli schemi si filtrano scorrendo le righe: sono 169; il 05/10 lo scan del ramo ha trovato
+scritto «per schema e per parola», che non c'erano). Circa 170 righe, meno di un megabyte. **Non è una cache** nel senso di `CacheConfig` (un risultato
 ricalcolabile con un tetto e una scadenza): sono dati di riferimento fissi, che cambiano solo con un rilascio, cioè
 con un riavvio. Lo dice il javadoc. Nessuna query per proporre una scheda, nessuna per un sinonimo o una ricerca.
 
@@ -186,6 +187,12 @@ ricerca deve funzionare a prescindere dalla lingua»*.
   cartolina da condividere e i prompt lo chiamano tutti; una prova rifiuta un template che stampa `name` di un
   esercizio della scheda senza passare da lì (il modello è `EveryCoachKeepsTheHealthBoundaryTest`: un elenco di
   eccezioni con il perché).
+
+> **[05/10, scan del ramo]** **Non fatto**: il nome mostrato non cambia con la lingua. Le schede tengono il nome di quando
+> l'esercizio è stato scelto (nella lingua dell'atleta di quel momento), e `ExerciseNames` non c'è; DECISIONI 2026-10-04
+> (23) lo rimandava al lotto 6, che non l'ha fatto. Fatte la ricerca e la chat nelle due lingue, che sono quello che
+> Luca ha precisato il 04/10: *«se al modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in ing
+> o in italiano»*. Il nome che cambia con la lingua è una proposta in `DA-FARE.md` §33: decide Luca.
 - **La ricerca trova in tutte e due le lingue**, sempre: nell'interfaccia italiana «bench» trova «Panca piana con
   bilanciere», in quella inglese «panca» trova «Barbell bench press»; il risultato si mostra nella lingua
   impostata. Si cerca nei nomi e nei sinonimi di tutte e due le lingue, normalizzati, per parola e per inizio di
@@ -213,8 +220,9 @@ si raggruppano per nome scritto: «Panca piana» in una scheda e «Bench press»
   schede dell'atleta il cui nome normalizzato è **uno qualunque** dei suoi nomi e sinonimi, nelle due lingue: la
   «Panca piana» scritta a mano a settembre si trova chiedendo «bench press», anche prima che le schede abbiano un
   `catalog_id`. Lo stesso per i record: `getRecordsAndRaces` prende un nome facoltativo, risolto allo stesso modo,
-  e ogni riga della palestra porta il nome nella lingua dell'atleta e, per il modello, anche quello nell'altra
-  lingua. Senza un esercizio del catalogo che corrisponde, resta il confronto di oggi.
+  e ogni riga della palestra porta il nome dell'atleta (il nome nell'altra lingua per il modello non c'è: con la
+  scala basta quello, DECISIONI 2026-10-04 (23)). Senza un esercizio del catalogo che corrisponde, resta il confronto
+  di oggi.
 - **Dal lotto 6, con il collegamento.** Lo storico e i record della palestra si raggruppano per `catalog_id`
   quando c'è (per nome quando no): «Panca piana» e «Bench press» diventano un record solo, con il nome nella
   lingua impostata.
@@ -231,8 +239,8 @@ così, per lo storico di un esercizio e per i record:
    simile è "panca personal"»*. La descrizione dello strumento dice al modello di dirla e di non presentare il
    simile come quello chiesto. Se l'atleta risponde «sì, è quello», la domanda dopo è esatta.
 3. **Niente** (ibrido): Java non trova né esatti né simili - «il record di distensioni», con una scheda che dice
-   «chest press». Lo strumento risponde `match: none` con i nomi degli esercizi dell'atleta che hanno un carico (al
-   più quaranta), e il modello, che è già nella conversazione, sceglie quello che significa la stessa cosa e
+   «chest press». Lo strumento risponde `match: none` con i nomi degli esercizi delle schede dell'atleta (al
+   più quaranta; non solo quelli con un carico, come diceva questa riga fino al 05/10), e il modello, che è già nella conversazione, sceglie quello che significa la stessa cosa e
    richiama lo strumento con quel nome, oppure dice che non c'è. Nessuna chiamata in più pagata a parte: è un
    giro di strumenti dello stesso turno, dentro i tetti di `BoundedToolRounds`.
 
@@ -402,7 +410,8 @@ pratica comune da confermare con Davide).
 
 Java fa la struttura e i filtri; il modello fa solo quello che Java non sa leggere (le parole) e la scelta
 finale fra pochi candidati, con il perché. Ogni risposta del modello è controllata dal server, e **senza il
-modello il builder funziona lo stesso**.
+modello il builder funziona lo stesso** - se l'atleta non ha scritto parole da leggere: con delle preferenze, delle
+limitazioni o degli infortuni aperti, senza modello la proposta non c'è (passo B, e DECISIONI 2026-10-05 (2)).
 
 **A. Il bisogno, in Java** (`GymNeeds`): dal brief e dal contesto (§5.1), un oggetto con giorni, divisione,
 spazi, minuti, livello, luogo, scopo, giorni prima di una seduta dura, abitudini che contano, esercizi già
@@ -411,7 +420,9 @@ fatti con il loro carico.
 **B. Le parole, dal modello, solo se ci sono.** Preferenze, limitazioni e infortuni sono testo libero, e una
 negazione («niente stacco da terra») o una zona («spalla destra operata») Java non la legge in modo sicuro.
 Una chiamata breve li traduce in vincoli chiusi: `{excludeIds, excludePatterns, excludeMuscles,
-avoidOverhead, avoidSpinalLoad, avoidJumps, preferIds}`. Il server accetta **solo** id del catalogo e valori
+avoidOverhead, avoidSpinalLoad, avoidJumps, preferIds}` (fatti nel lotto 3: i nomi da escludere, gli schemi, «niente
+sopra la testa» e i nomi chiesti; `excludeMuscles`, `avoidSpinalLoad` e `avoidJumps` no - il catalogo non ha i muscoli,
+e il carico sulla schiena e i salti passano dagli schemi esclusi). Il server accetta **solo** id del catalogo e valori
 degli enum, butta il resto. Il risultato si tiene **per atleta e per impronta del testo** (la chiave nomina
 l'atleta: `CacheKeyTenantTest`), con tetto e scadenza come ogni cache: una seconda proposta con le stesse parole
 non paga. Senza testo libero, nessuna chiamata. **Se la lettura fallisce e ci sono limitazioni o infortuni**,
@@ -426,7 +437,8 @@ dura e i limiti di ogni sport (§5.7, §5.9), il mantenimento vicino alla gara, 
 l'esperienza, tecnica bassa per un principiante, nulla di escluso al passo B, gambe leggere dove serve) e
 ordinato per punteggio: serve le discipline dell'atleta, pesate sul volume di ognuna (+, §5.9), lo ha già fatto e
 ha un carico (continuità, +), è un base del suo schema (+), varietà fra i giorni (lo stesso esercizio altrove, −),
-equilibrio fra un lato e due. I primi quattro.
+equilibrio fra un lato e due. I primi quattro. *(05/10, scan del ramo: l'equilibrio fra un lato e due non è nel
+punteggio, e `unilateral` non lo legge nessuno, nemmeno il conto dei minuti: `DA-FARE.md` §33.)*
 
 **E. La scelta e il perché, dal modello: è la chiamata che c'è già oggi.** Riceve il ritratto (come oggi), il
 brief e lo scheletro con i quattro candidati di ogni spazio (id e nome), e risponde con un id per spazio,
@@ -453,6 +465,10 @@ esercizio, anche gli altri tre candidati, che diventano le prime proposte di «S
 il modello scrive anche le note di esecuzione. Dopo: la stessa chiamata, con circa 1.500 token in più di
 candidati e circa 600 in uscita; più la lettura delle parole, 400-600 token, solo quando ci sono e solo la
 prima volta. Il totale scende, perché l'uscita costa quattro volte l'entrata (`AiSpendMeter`).
+
+> **[05/10, scan del ramo]** Misurato sul codice del lotto 3: i candidati sono circa 1.500 token con due o tre schede e
+> 2.400-3.000 con sei; l'uscita circa 180 per scheda (circa 1.100 con sei, tetto 1.500); la lettura delle parole ha un
+> tetto di 600 (era 300, e una risposta tagliata fermava la proposta). In più il secondo controllo sulla scelta.
 
 ## 7. Collegare gli esercizi scritti a mano, e il menu a tendina
 
@@ -494,7 +510,8 @@ ordine e un limite per atleta da tenere). Scelta, dell'architetto:
   trovato.
 - **Il tocco non toglie il fuoco** (`pointerdown` con `preventDefault`): altrimenti «pan» all'uscita dal campo e
   «Panca piana» alla scelta sono due salvataggi sulla stessa riga, la trappola della spunta persa (26/09). Nel tracker
-  la scelta lancia un evento che salva una volta sola.
+  la scelta lancia un evento che salva subito; l'uscita dal campo, dopo, riscrive lo stesso nome (htmx ricorda il
+  valore per ogni evento): due scritture uguali, nessun danno (scan del ramo, 05/10).
 - **L'id viaggia in un campo nascosto** (`exercises[i].catalogId`, `catalogId` nel tracker), rinumerato con il nome;
   lo script lo svuota appena il testo non è più il nome scelto.
 - **Il consiglio**, sotto il campo: *«Scegli dalla lista: lo storico e i record lo riconoscono in tutte e due le
@@ -551,7 +568,9 @@ query, come ovunque). Senza script, il foglio è una pagina (`?sostituisci=`), c
 > una per una, come ha deciso il builder del 04/10. I simili non guardano le limitazioni dell'atleta - leggerle vuol
 > dire il modello, e il foglio deve aprirsi senza: sono lo stesso movimento, e sceglie l'atleta. Il luogo la scheda non
 > lo sa: vengono prima quelli che si fanno dove si fa l'esercizio di prima. Il carico si toglie. DECISIONI 2026-10-05
-> (4).
+> (4). **[05/10, scan del ramo]** I simili si contano anche allo stesso modo - ripetizioni, secondi o metri - perché
+> la sostituzione tiene le ripetizioni: un plank sostituito con un dead bug restava «30-45"». Un esercizio che non ne ha
+> (il farmer's walk, il solo trasporto a metri) apre il foglio con la frase che lo dice. DECISIONI 2026-10-05 (7).
 
 ## 9. Le barre a trattini
 
@@ -592,7 +611,8 @@ una nota datata: la barra coerente con quella dell'app è quella a trattini.
 - **Proporre una scheda non fa query sul catalogo**: è in memoria. Lo storico dell'atleta (esercizi fatti, carico
   più alto, ultima volta) è **una** query raggruppata per `catalog_id`, non una per esercizio.
 - **Al più due chiamate al modello per proposta**, la prima solo con testo libero e solo la prima volta; tutte
-  da `AiBudgetGuard`, come ogni altra.
+  da `AiBudgetGuard`, come ogni altra. In più il secondo controllo sulla scelta, come per ogni testo che l'atleta
+  legge: si paga, e non conta fra le sue interazioni (scan del ramo, 05/10).
 - **Collegare i nomi liberi** costa zero chiamate per i nomi comuni, e una per nome per gli altri, una volta.
 - **Le migrazioni sono additive**, le colonne nuove nullabili, con il loro indice; nessun riempimento dentro la
   migrazione.
@@ -656,12 +676,14 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
 | 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) rimandato, decide Luca (`DA-FARE.md` §33) |
-| 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna |
+| 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) no, è una proposta in `DA-FARE.md` §33 |
+| Scan del ramo | **fatto** (05/10, DECISIONI 2026-10-05 (7)): tre revisori, i rilievi corretti con le loro prove; quello che resta è in `DA-FARE.md` §33 |
 
 ## Appendice A — La selezione proposta
 
 Dal dataset del 04/10 (commit `f00c92c7`), ogni nome verificato: **152 da free-exercise-db e 15 nostri**, 167 in
-tutto, divisi per schema. Livello (della sorgente): 107 principiante, 39 intermedio, 6 esperto. Attrezzi: manubri 31,
+tutto, divisi per schema. *(Dal lotto 2 i nostri sono 17, 169 in tutto: il pike push-up e le Y-T-W da proni, per la
+palestra a corpo libero.)* Livello (della sorgente): 107 principiante, 39 intermedio, 6 esperto. Attrezzi: manubri 31,
 bilanciere 29, corpo libero 21, cavi 19, macchine 19, altro 13, kettlebell 8, elastici 3, bilanciere EZ 2, palla
 medica 2, fitball 1, nessuno 4. Le discipline che ogni esercizio serve (`serves`) si scrivono nel lotto 2, con la
 tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere, correggere un nome italiano.

@@ -1,4 +1,7 @@
 SET LOCAL lock_timeout = '5s';
+-- Due indici costruiti su workout_exercise_notes, una riga per esercizio di ogni seduta: piu' dei 30 secondi di ogni
+-- connessione quando la tabella e' grande, e una migrazione fallita e' un'applicazione che non parte.
+SET LOCAL statement_timeout = '10min';
 
 -- Un esercizio della scheda sa a quale esercizio del catalogo corrisponde (04/10, lotto 1b di
 -- docs/lavoro/CATALOGO-ESERCIZI.md §7). Fino a qui era solo il nome scritto: «Panca piana» in una scheda e

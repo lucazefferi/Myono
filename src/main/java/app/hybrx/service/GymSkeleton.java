@@ -39,9 +39,6 @@ public final class GymSkeleton {
             Pattern.HORIZONTAL_PUSH, Pattern.VERTICAL_PUSH, Pattern.HORIZONTAL_PULL, Pattern.VERTICAL_PULL,
             Pattern.POWER);
 
-    /** Gli schemi che caricano le gambe: un giorno di sole gambe è quello che un corridore non fa. */
-    static final Set<Pattern> LEGS = Set.of(Pattern.SQUAT, Pattern.HINGE, Pattern.SINGLE_LEG);
-
     /** Le sedute: ognuna è una lista di schemi, nell'ordine in cui si fanno (§5.3). */
     public enum Kind {
         FULL_A(Pattern.SQUAT, Pattern.HORIZONTAL_PUSH, Pattern.HINGE, Pattern.VERTICAL_PULL, Pattern.SINGLE_LEG,

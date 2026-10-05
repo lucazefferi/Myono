@@ -141,6 +141,45 @@ class TheGymBuilderTest {
      * scritto solo i chilometri), lo sport dell'obiettivo, la gara vicina, le gambe leggere il giorno prima delle
      * ripetute, le abitudini, gli esercizi già fatti con un carico.
      */
+    /**
+     * Il lungo si riconosce contro le corse della sua settimana: la pagina legge da lunedì a domenica, le gambe leggere
+     * due giorni di più, e un 18 km della domenica prima faceva del 16 km di questa domenica una corsa facile - la
+     * pagina avvisava per sabato, e la scheda di sabato aveva le gambe pesanti. Trovato dallo scan del ramo (05/10).
+     */
+    @Test
+    @DisplayName("il lungo della domenica è lo stesso per l'avviso e per le gambe leggere, con la settimana prima")
+    void theLongRunIsTheSameForTheWarningAndTheLegs() {
+        PlannedSessionView longRun = session(SportType.RUNNING, MONDAY.plusDays(6), null, "16");
+        PlannedSessionView before = session(SportType.RUNNING, MONDAY.minusDays(1), null, "18");
+        when(hours.trainingWindows(ATHLETE, MONDAY))
+                .thenReturn(Arrays.asList(null, null, null, null, null, null, null));
+        when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(longRun));
+        when(planned.plannedBetween(ATHLETE, MONDAY.minusDays(2), MONDAY.plusDays(8)))
+                .thenReturn(List.of(before, longRun));
+        when(users.getDisciplines(ATHLETE)).thenReturn(List.of());
+        when(users.getGoals(ATHLETE)).thenReturn(List.of());
+
+        assertThat(builder.page(ATHLETE, TODAY, Locale.ITALIAN).warnings())
+                .extracting(GymBuilderPage.Warning::id).containsExactly("SATURDAY");
+        assertThat(builder.needs(ATHLETE, TODAY, brief(false, DayOfWeek.SATURDAY)).lightLegsDays())
+                .containsExactly(DayOfWeek.SATURDAY);
+    }
+
+    /**
+     * I km arrivano dal database con due decimali ({@code NUMERIC(6,2)}, «20.00»): divisi tenendo la scala erano 2,50
+     * sedute, e l'intero 2 - chi corre 20-24 km non contava come corridore. Trovato dallo scan del ramo (05/10).
+     */
+    @Test
+    @DisplayName("i km con i decimali del database si arrotondano come quelli senza: 20,00 km sono tre sedute")
+    void kmWithDecimalsRoundLikeWholeOnes() {
+        assertThat(GymBuilder.sessionsOf(new app.hybrx.dto.AthleteDiscipline(SportType.RUNNING,
+                new BigDecimal("20.00"), null))).isEqualTo(3);
+        assertThat(GymBuilder.sessionsOf(new app.hybrx.dto.AthleteDiscipline(SportType.RUNNING,
+                new BigDecimal("30.00"), null))).isEqualTo(4);
+        assertThat(GymBuilder.sessionsOf(new app.hybrx.dto.AthleteDiscipline(SportType.RUNNING,
+                new BigDecimal("3.00"), null))).as("una seduta almeno").isEqualTo(1);
+    }
+
     @Test
     @DisplayName("il bisogno: sedute dai km, lo sport dell'obiettivo, la gara vicina, le gambe leggere, le abitudini")
     void theNeedsComeFromWhatHybrxKnows() {

@@ -2,8 +2,10 @@ package app.hybrx.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -64,8 +66,9 @@ public class GymPlanFromCatalog {
     private static final Logger log = LoggerFactory.getLogger(GymPlanFromCatalog.class);
 
     /**
-     * Sei schede di nomi, perché e id: circa centocinquanta token ciascuna. Il tetto per il caso peggiore, non un
-     * obiettivo; la scheda del modello ne chiedeva 4200, perché scriveva anche come si esegue ogni esercizio.
+     * Sei schede di nomi, perché e id: circa centottanta token ciascuna, quindi circa 1.100 per sei. Il tetto per il
+     * caso peggiore, non un obiettivo; la scheda del modello ne chiedeva 4200, perché scriveva anche come si esegue
+     * ogni esercizio.
      */
     private static final int MAX_REPLY_TOKENS = 1500;
 
@@ -139,6 +142,7 @@ public class GymPlanFromCatalog {
         List<Choice> chosen = choose(userId, brief, around, week, written);
 
         List<GymPlanWriter.Day> days = new ArrayList<>();
+        Map<String, Integer> names = new HashMap<>();
         boolean fixed = false;
         for (int index = 0; index < week.size(); index++) {
             CardCandidates card = week.get(index);
@@ -146,6 +150,12 @@ public class GymPlanFromCatalog {
             ChosenCard picked = GymCandidates.pick(card, choice == null ? List.of() : choice.picks());
             String name = choice == null || choice.name() == null ? fixedName(card, week.size(), written)
                     : choice.name();
+            // Due schede con lo stesso nome nella libreria non si distinguono: con quattro giorni il ripiego scriveva
+            // «Parte alta» due volte (scan del ramo, 05/10). La seconda è «Parte alta 2».
+            int same = names.merge(name, 1, Integer::sum);
+            if (same > 1) {
+                name = name + " " + same;
+            }
             String why = choice == null || choice.summary() == null ? fixedWhy(card, written) : choice.summary();
             fixed |= choice == null || choice.summary() == null;
             days.add(new GymPlanWriter.Day(name, why + " " + warmUp(picked, written), exercises(picked, written)));

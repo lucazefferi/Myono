@@ -28911,7 +28911,8 @@ essere in pancia, non ci devono essere chiamate a GitHub: si deve solo importare
 **Adesso**:
 - **`src/main/resources/catalogo/esercizi.json`, l'unica sorgente**: 167 esercizi, 152 dalla sorgente (commit
   `f00c92c7`, pubblico dominio, scritto nel file) e 15 nostri (Hyrox, i nordic, i Copenhagen…), con il nome nelle due
-  lingue, i sinonimi univoci, le parole di ricerca, lo schema di movimento, l'attrezzo e il livello. 58 KB, niente foto,
+  lingue, i sinonimi univoci, le parole di ricerca, lo schema di movimento, l'attrezzo e il livello. 58 KB (dal lotto 2,
+  con i campi delle regole e due esercizi nostri in più, 169 e circa 127 KB), niente foto,
   niente istruzioni della sorgente. Importato una volta qui; l'applicazione non chiama mai GitHub.
 - **`ExerciseCatalog`**, in memoria: legge il file all'avvio con un lettore severo (un campo sconosciuto è un errore,
   non un valore che manca in silenzio) e lo controlla - id con la sua forma, due nomi, lunghezze, niente markup, un nome
@@ -29058,7 +29059,8 @@ generale dello user»*, e *«devono tenere conto anche delle varie discipline ch
   una seduta dura - in ordine di quanto servono le discipline dell'atleta (pesate sulle sedute), della continuità,
   del ruolo, e a pari merito il più comune. Lo stesso esercizio non torna in due giorni finché c'è un'alternativa; uno
   schema senza candidati prende il posto del vicino (a casa senza sbarra la tirata diventa un rematore, o le Y-T-W).
-  `firstChoice` scrive la settimana con il primo di ogni spazio: è il ripiego senza modello del lotto 3.
+  Il primo di ogni spazio (`GymCandidates.pick` senza una scelta) è il ripiego senza modello del lotto 3 (lo faceva
+  `firstChoice`, tolto dallo scan del ramo perché lo chiamavano solo le prove: (7)).
 
 Provato: `AGymWeekIsWrittenLikeATrainerWouldTest` sugli atleti tipo del piano - il principiante a casa, chi corre
 quattro volte con le ripetute il venerdì, trail, bici, nuoto, OCR, camminata e trekking, l'Hyrox a quattro giorni e
@@ -29101,6 +29103,8 @@ solo se con Java non è positivo fare qualcosa o è troppo complesso»*.
   (`GymCandidates.pick`). Il testo passa dai due controlli.
 - **Il ripiego** (passo F): nessun modello, interazioni finite, risposta illeggibile **o trattenuta dai controlli** -
   il primo candidato di ogni spazio, un nome e un perché fissi dai messaggi, e una riga sopra la proposta lo dice.
+  **Solo per chi non ha parole da leggere**: con delle preferenze, delle limitazioni o degli infortuni aperti, senza
+  modello le parole non si leggono e la proposta non c'è (il punto sopra; detto meglio dallo scan, (7)).
 - **Gli esercizi portano il loro id**: come si esegue viene dal catalogo nella lingua dell'atleta, il riscaldamento
   lo scrive Java in fondo al perché, nessun carico; la scheda nasce collegata per scelta (`CHOICE`), anche dall'editor
   della scheda singola, dove l'id viaggia nel campo nascosto accanto al nome e cambiare il nome lo toglie.
@@ -29223,8 +29227,8 @@ condizioni), `ALinkIsNotLostToTheLoadReadingIT`. Catture a 390 e 360.
 
 *Non fatto, di proposito*: **il modello sui nomi liberi (§7.4 punto 1) è rimandato, e decide Luca** (`DA-FARE.md`
 §33): i nomi liberi che restano sono pochi, e un collegamento sbagliato del modello unisce in silenzio due record. Si
-decide su una misura scritta in `OPERAZIONI.md` §6.1bis. «cambia» non propaga il collegamento alle sedute già fatte:
-il trend le prende per voce di scheda (lotto 6), i record restano per il loro nome. Nel foglio non c'è la ricerca
+decide su una misura scritta in `OPERAZIONI.md` §6.1bis. ~~«cambia» non propaga il collegamento alle sedute già
+fatte~~: lo scan (7) ha visto che così i record avevano due righe con lo stesso nome, e ora le propaga. Nel foglio non c'è la ricerca
 libera nel catalogo: se l'esercizio giusto non è fra i sei, si rinomina da «Modifica scheda» con il menu a tendina.
 
 ## 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
@@ -29244,3 +29248,60 @@ all'avvio avrebbe ricollegato per sinonimo le sue sedute nuove, contro la sua sc
 sedute della sua voce, collegate o no (`ExerciseLoadPoint.belongsTo`, e la query che le legge), e il collegamento
 all'avvio salta le sedute di una voce scollegata dall'atleta. Viste rosse senza la correzione:
 `TheTrendFollowsTheCatalogueExerciseTest`, `OldCardsAreLinkedBySynonymsIT`.
+
+**Corretto, dal giro della correttezza e da quello delle prestazioni e dei documenti** - ognuno con la sua prova, vista
+rossa senza la correzione:
+- **I record avevano due righe con lo stesso nome dopo «Collega» o «Scollega».** Le sedute di prima restavano per nome
+  e quelle nuove per esercizio. Adesso collegare e scollegare portano con sé le sedute già fatte da quella voce
+  (`TrainingPlanRepository.linkTheSessionsOf`, l'atleta nella query) - **solo quelle che erano la voce com'era fino a
+  quel momento**: non una sostituita nel tracker con un esercizio più leggero, e non quelle di un esercizio che la voce
+  era prima di un «Sostituisci», che restano a lui. `ALinkReachesTheSessionsOfItsLineIT`.
+- **Un salvataggio del tracker a metà cancellava un «Collega».** La riga della seduta la scrivono il tracker (intera)
+  e il collegamento (il solo `catalog_id`): `@DynamicUpdate` su `WorkoutExerciseLog`, come su `TrainingPlanExercise`.
+  Le due transazioni intrecciate su PostgreSQL, nella stessa IT.
+- **«Modifica scheda» salvata senza toccare il nome cancellava il collegamento dell'atleta**, e il suo «nessuno di
+  questi» tornava un sinonimo: per un nome scritto prima del 02/10 («panca personal»), che il salvataggio riscrive con
+  la maiuscola, il nome «cambiava». Ora il nome di prima si confronta come lo legge il catalogo
+  (`CatalogLink.follow`). `AWrittenNameLinksToTheCatalogueTest`.
+- **I km del database contavano una seduta di meno.** `weekly_km` arriva con due decimali, e «20.00» diviso tenendo
+  la scala dava 2 sedute invece di 3: chi corre 20-24 km non contava come corridore. `GymBuilder.sessionsOf`,
+  `TheGymBuilderTest`.
+- **«Sostituisci» teneva la dose anche cambiando unità**: un plank sostituito con un dead bug restava «30-45"». I simili
+  ora si contano allo stesso modo (ripetizioni, secondi, metri); il farmer's walk, che non ne ha, apre il foglio con la
+  frase che lo dice (era un comando che non apriva niente). `AnExerciseIsReplacedByASimilarOneTest`,
+  `TheReplaceSheetOpensBothWaysTest`.
+- **La pagina avvisava del giorno prima del lungo, e la scheda non metteva le gambe leggere**: le gambe leggere
+  leggono due giorni di più, e con una corsa della domenica prima il lungo di questa domenica diventava una corsa
+  facile. Il lungo si riconosce contro le corse della sua settimana. `TheGymBuilderTest`.
+- **Il ripiego scriveva due schede con lo stesso nome** («Parte alta» due volte con quattro giorni): la seconda è
+  «Parte alta 2». `AGymCardIsWrittenFromTheCatalogueTest`.
+- **«collegato a» spariva dopo «Aggiungi esercizio»** con lo script: lo scambio rendeva il costruttore senza.
+  `TheLinkSheetOpensBothWaysTest`. (Gli andamenti hanno lo stesso vuoto da prima del catalogo: una query, e non è di
+  questo ramo.)
+- **Con il modello spento** chi ha delle parole leggeva «la scrittura delle schede non è attiva»: le regole
+  funzionano, è la lettura delle parole che manca, e ora la frase dice quella (`plan.brief.error.wordsNeedTheModel`).
+- **Il riempimento all'avvio aveva due minuti per esercizio**, non per tabella come diceva `OPERAZIONI.md`: con
+  centosessanta esercizi, ore di aggiornamenti. Ora un tempo per tabella. `TheBackfillKeepsItsTimeTest`.
+- **Una seduta libera senza esercizi del catalogo** faceva scorrere al trend tutta la storia dell'atleta a ogni
+  spunta, per non trovare niente: ora non chiede. `TheTrendFollowsTheCatalogueExerciseTest`.
+- **La lettura delle parole aveva un tetto di 300 token**: una risposta lunga si tagliava, non si leggeva e fermava la
+  proposta, pagata. Ora 600 (tre elenchi di al più venti nomi).
+- **`V139` costruisce due indici su `workout_exercise_notes`**: `SET LOCAL statement_timeout = '10min'`, come chiede
+  `src/main/resources/db/CLAUDE.md`. Mai arrivata in produzione: la riga del registro delle impronte è aggiornata.
+- **Codice morto, tolto**: `GymSkeleton.LEGS`, `GymWordsReader.Words.limitTheBody`, `GymCandidates.firstChoice` (le
+  prove usano `week` e `pick`, la strada vera del ripiego), e da `PlanExerciseView` chi l'ha collegato, il suo metodo e
+  il secondo costruttore, che leggevano solo le prove. E la mappa delle posizioni del catalogo, ricostruita a ogni spazio:
+  l'ordinamento è stabile, e l'ordine del file c'è già.
+- **Commenti e documenti che dicevano il falso**, corretti: 169 esercizi e non 167 (17 nostri), circa 127 KB e non 58;
+  tre chiamate per proposta contando il secondo controllo, non due; i token dei candidati e della risposta; il ripiego
+  che vale solo senza parole; le mappe in memoria, le parole al modello e il ramo «niente» della chat nel piano;
+  `unilateral`, che nessuno legge; «salva una volta» del tracker, che salva subito e poi riscrive lo stesso nome
+  all'uscita dal campo (`changed` di htmx ricorda il valore per evento: due scritture uguali, nessun danno); una prova
+  citata che non esiste; [v4.107] della specifica, superata da [v4.111].
+
+*Non fatto, di proposito, e scritto in `DA-FARE.md` §33*: **il nome mostrato nella lingua del momento** (piano §4.4) -
+le schede tengono il nome di quando l'esercizio è stato scelto; la ricerca e la chat nelle due lingue, che sono quello
+che Luca ha precisato, ci sono: decide Luca. **Un record calcolato tolto può tornare** se lo stesso esercizio arriva da
+un'altra scheda con un altro nome, perché il «togli» si ricorda per nome: raro, e serve una colonna. **`unilateral`**
+non entra nel conto dei minuti né nel punteggio. La pagina della scheda che rilegge la scheda per gli andamenti, e i
+nomi distinti letti a ogni avvio dal riempimento: piccoli oggi, da misurare su un banco popolato.

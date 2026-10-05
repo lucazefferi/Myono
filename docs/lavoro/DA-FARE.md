@@ -2570,7 +2570,7 @@ tenere conto anche delle varie discipline che abbiamo nella nostra app»*; e *«
 italiano che inglese a seconda della lingua impostata, ovviamente la ricerca deve funzionare a prescindere dalla
 lingua»*.
 
-**Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (152 esercizi più 15
+**Il piano** è in [`CATALOGO-ESERCIZI.md`](CATALOGO-ESERCIZI.md): la fonte e la selezione (152 esercizi più 17
 nostri, verificati sul dataset), le discipline dell'app (la palestra per la corsa, il trail, la bici, il nuoto, il
 trekking, l'Hyrox, l'OCR, il CrossFit, §5.9), i due nomi di ogni esercizio con la ricerca in tutte e due le lingue (§4.4), la chat che trova «il record di panca piana» anche chiesto in inglese, e che dice quando trova solo un simile (§4.5), il testo libero fuori dalla lista come esercizio a sé con un consiglio sopra il campo, il catalogo in un file del jar con una tabella per le chiavi e la ricerca in memoria, le regole di un PT con le fonti (ACSM
 2026 e 2009, NSCA, Schoenfeld, l'interferenza fra corsa e forza), l'algoritmo (Java fa scheletro, filtri e
@@ -2586,7 +2586,7 @@ a trattini (DECISIONI 2026-10-04 (21)); il lotto 1, il catalogo con la ricerca n
 builder che scrive le schede dal catalogo, con il modello che sceglie fra quattro e il ripiego senza (DECISIONI
 2026-10-05 (2)); il lotto 4, «Sostituisci» sulla scheda (DECISIONI 2026-10-05 (4)); il lotto 6, lo storico e i record per
 esercizio (DECISIONI 2026-10-05 (5)); il lotto 5 senza il modello: collega, cambia, scollega, e le righe di prima con i
-sinonimi (DECISIONI 2026-10-05 (6)).
+sinonimi (DECISIONI 2026-10-05 (6)); lo scan del ramo, con i rilievi corretti (DECISIONI 2026-10-05 (7)).
 
 **Lotto 5b, il modello sui nomi liberi: rimandato, decide Luca.** Il piano (§7.4 punto 1) voleva che il modello
 collegasse i nomi che non sono un sinonimo, dentro la lettura del carico. Un architetto ha consigliato di rimandarlo:
@@ -2595,6 +2595,27 @@ i nomi liberi che restano sono pochi (foto, bozze della chat, menu ignorato), e 
 ultimi trenta giorni (la query è in `OPERAZIONI.md` §6.1bis); sopra il 15% circa vale quello che costa. *Se non si fa*:
 un nome libero resta suo, con il suo storico e il suo record per nome, finché l'atleta non lo collega dal foglio.
 Un'alternativa più economica: i nomi del catalogo nella trascrizione della foto, che è già una chiamata pagata.
+
+**I nomi nella lingua del momento: una proposta, decide Luca.** Il piano (§4.4) voleva che un esercizio scelto dal
+catalogo si mostrasse nella lingua impostata *adesso*: chi passa all'inglese vedrebbe «Barbell bench press» dove
+vedeva «Panca piana con bilanciere». Non è fatto: le schede tengono il nome di quando l'esercizio è stato scelto, nella
+lingua di allora. Fatte la ricerca e la chat nelle due lingue, che sono quello che Luca ha precisato il 04/10 (*«se al
+modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in ing o in italiano»*). Farlo vuol dire un
+posto solo che decide il nome da mostrare (scheda, tracker, storico, cartolina, prompt) e una prova sui template.
+*Se non si fa*: chi cambia lingua vede i nomi delle schede nella lingua in cui sono nate; i nomi scritti a mano non
+cambierebbero comunque.
+
+**Quello che lo scan del ramo ha lasciato, di proposito** (DECISIONI 2026-10-05 (7)):
+- **Un record calcolato tolto può tornare** quando lo stesso esercizio arriva da un'altra scheda con un altro nome:
+  il «togli» si ricorda per nome, e la riga mostra il nome dell'ultima seduta. Serve ricordarlo per esercizio (una
+  colonna, o una chiave nel nome tolto). Raro: due schede con nomi diversi collegate allo stesso esercizio, e un record
+  tolto.
+- **`unilateral` non lo legge nessuno**: il conto dei minuti non raddoppia le serie di un esercizio a un lato, e il
+  punteggio non guarda l'equilibrio fra un lato e due (§6, passo D). Una regola da PT: la scrive Claude dalle fonti
+  e la rivede Davide.
+- **La pagina della scheda rilegge la scheda** per gli andamenti (`loadTrendsOfPlan`), una query in più su una pagina
+  che l'ha già; e il riempimento all'avvio legge ogni volta i nomi distinti delle righe non collegate. Piccoli oggi, da
+  rivedere con EXPLAIN su un banco popolato.
 
 **La strada vecchia del builder ha una data.** Con `GYM_PLAN_FROM_CATALOG_ENABLED=false` il builder chiede ancora la
 scheda intera al modello (`GymPlanWriter.draft(userId, brief, around)` e `briefBlock`). **Dal 02/11/2026**, se in quattro
@@ -2637,7 +2658,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
-| **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 15 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | in corso (04/10): lotti 0-6 fatti, il 5 senza il modello (5b da decidere) |
+| **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | in corso (04/10): lotti 0-6 fatti, il 5 senza il modello (5b da decidere), lo scan del ramo fatto (05/10); da decidere i nomi nella lingua del momento |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |
