@@ -29281,7 +29281,8 @@ quello calcolato per nome: «Bench press» a mano e «Panca piana con bilanciere
   stessa voce di prima del collegamento**, che il catalogo non lo sapevano: senza, il trend di chi si allena da mesi
   sarebbe ripartito da zero. Una lettura per tutta la pagina, come prima
   (`WorkoutSessionRepository.loadTrendOfExercises`; a chi va ogni punto lo dice `ExerciseLoadPoint.belongsTo`, e due
-  righe della stessa seduta sono un punto, il più alto). Una voce libera resta per voce.
+  righe della stessa seduta sono un punto, il più alto). Una voce libera resta per voce. *Sostituito la sera stessa
+  ((14)): una voce non porta più le sedute di quando era un'altra cosa, e un nome libero si ritrova per nome.*
 - **Il record a mano si accoppia per esercizio.** `bestLifts` dice di quale esercizio del catalogo è ogni record, e
   un record scritto a mano con un nome del catalogo o un suo sinonimo (`ExerciseCatalog.named`) è la stessa riga, con
   il numero più alto. Nel modulo, per la palestra, il nome ha il menu a tendina del catalogo: lo accende l'opzione
@@ -29799,4 +29800,26 @@ e senza spazi ai bordi; una riga sostituita «per oggi» con un'alternativa più
 - **E il consiglio pronto sulla riga si toglie quando l'esercizio cambia**: con «Sostituisci», o con un nome riscritto
   che fa un altro esercizio. Il «+2,5 kg» calcolato sulla piana alla prossima «Esegui» sarebbe salito sull'inclinata
   (trovato dall'architetto). Le maiuscole non fanno un altro esercizio, e lì il consiglio resta.
+- **Il trend segue l'esercizio, e un nome scritto a mano è il suo nome.** Il segno sotto ogni carta e il foglio del
+  trend - sulla scheda, nella seduta, nel ritratto che legge il modello - leggevano per voce: una voce collegata
+  prendeva anche le sedute della voce di prima del collegamento (la regola del lotto 6, (5)), una libera tutte quelle
+  della voce. Dopo «Sostituisci» la panca inclinata mostrava la piana; rinominando «Panca Mario» in «Panca Luigi» la
+  Luigi aveva lo storico della Mario; e «Panca Mario» rimessa in un'altra scheda non lo ritrovava. Adesso tutto passa da
+  `ExerciseHistory`, con la chiave dei record: un esercizio del catalogo da ogni scheda, uno libero per nome da ogni
+  scheda e anche aggiunto in palestra (prima «non ha un prima»), un'alternativa scelta per oggi per il suo nome. Il
+  database filtra (`lower(trim(...)) IN`), la chiave la calcola Java, e le due righe della stessa seduta sono un punto
+  (`AnExerciseIsItsCatalogueIdOrItsNameIT` sul PostgreSQL locale, con una maiuscola accentata - era
+  `AnExerciseKeepsItsHistoryAcrossCardsIT`, la prova del lotto 6 -; i record raggruppano allo stesso modo nella stessa
+  prova). Le tre query per voce sono tolte; `TheTrendFollowsTheCatalogueExerciseTest` dice a chi va ogni punto.
+- **«L'ultima volta» del coach è dello stesso esercizio.** Resta dentro la scheda (il prompt dice «in this schedule»),
+  ma una seduta di un altro esercizio sulla stessa voce non lo è: dopo «Sostituisci» il coach confrontava la prima
+  inclinata da 60 con gli 80 della piana. Per lui adesso è la prima volta, ed è vero (`TheCoachsLastTimeIsTheSameExerciseTest`).
+
+*Non fatto, di proposito*: un nome libero corretto - un refuso, «Panca Mrio» in «Panca Mario» - è un altro esercizio, e
+la riga perde il trend che aveva: è la regola, e le sedute restano del nome con cui sono state scritte. Le righe di
+seduta senza esercizio del catalogo su una voce che oggi è collegata (la voce rinominata da un nome libero a uno del
+catalogo) escono dal trend di quella voce e restano del loro nome: quante sono in produzione non l'ho contato, Railway
+è in sola lettura e il database non si raggiunge da qui. E il confronto senza maiuscole lo fa `lower()` del database:
+su un database con il locale «C» puro una maiuscola accentata («Èrcole») non si abbasserebbe; quello locale è
+`C.UTF-8` e la abbassa, e la CI gira sull'immagine ufficiale di PostgreSQL.
 

@@ -22,7 +22,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.ForgottenWorkout;
 import app.hybrx.dto.GymCoachReply;
-import app.hybrx.dto.LoadPoint;
 import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;
@@ -132,6 +131,11 @@ public class WorkoutSessionService {
     private final ApplicationEventPublisher events;
     /** Il collegamento al catalogo di un esercizio aggiunto in palestra (§7.3 del piano del catalogo). */
     private final CatalogLink links;
+    /**
+     * Lo storico per esercizio: una lettura dello stesso repository delle sedute, costruita qui e non iniettata, perché
+     * non ha altro che quel repository e le sedici prove che costruiscono questo servizio a mano la avrebbero vuota.
+     */
+    private final ExerciseHistory exerciseHistory;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -160,6 +164,7 @@ public class WorkoutSessionService {
         this.heavyLegs = heavyLegs;
         this.events = events;
         this.links = links;
+        this.exerciseHistory = new ExerciseHistory(sessions);
     }
 
     /**
@@ -579,8 +584,11 @@ public class WorkoutSessionService {
      * fatta con una lettura per esercizio è la forma che arriva in produzione e muore all'ottava
      * carta. Il database raggruppa una volta per tutti.
      *
-     * <p>La mappa è per id della riga della seduta e non per voce della scheda, perché è quello che
-     * la pagina ha in mano mentre disegna.
+     * <p>Dal 05/10 ogni riga ha le sedute del suo <b>esercizio</b> ({@link app.hybrx.dto.ExerciseKey}): da ogni scheda,
+     * e anche un esercizio scritto a mano o aggiunto in palestra, per il suo nome. Una seduta con soli nomi segnaposto
+     * non chiede niente.
+     *
+     * <p>La mappa è per id della riga della seduta, perché è quello che la pagina ha in mano mentre disegna.
      *
      * @return una voce per ogni esercizio che ha almeno due sedute alle spalle; gli altri non
      *         compaiono, perché un andamento con un punto solo non è un andamento
@@ -590,11 +598,11 @@ public class WorkoutSessionService {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .map(session -> {
                     java.time.ZoneId zone = clock.zoneOf(userId);
-                    List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, session.getPlanId(),
-                            session.getExercises().stream().map(WorkoutExerciseLog::getCatalogId).toList());
+                    List<app.hybrx.dto.ExerciseLoadPoint> punti = exerciseHistory.points(userId,
+                            session.getExercises().stream().map(WorkoutSessionService::keyOf).toList(), TREND_ROWS);
                     Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
                     for (WorkoutExerciseLog exercise : session.getExercises()) {
-                        List<LoadPoint> suoi = ofTheLine(punti, exercise.getCatalogId(), exercise.getPlanExerciseId());
+                        List<app.hybrx.dto.ExerciseLoadPoint> suoi = ofTheExercise(punti, keyOf(exercise));
                         if (suoi.isEmpty()) {
                             continue;
                         }
@@ -614,11 +622,12 @@ public class WorkoutSessionService {
      *
      * <p><i>"Devo poter vedere il trend anche in modifica scheda e storico."</i> È la stessa
      * lettura che fa la schermata dell'allenamento — un {@code GROUP BY} solo per tutti gli
-     * esercizi — cambia solo la chiave: lì la riga della seduta, qui la voce della scheda, perché è
+     * esercizi — cambia solo la chiave della mappa: lì la riga della seduta, qui la voce della scheda, perché è
      * quello che le due pagine hanno in mano mentre disegnano.
      *
-     * <p>Dal 05/10 (lotto 6 del catalogo) una voce collegata al catalogo porta le sedute del suo esercizio da ogni
-     * scheda, e quelle della voce di prima del collegamento ({@link #ofTheLine}).
+     * <p>Ogni voce porta le sedute del suo esercizio, da ogni scheda ({@link app.hybrx.dto.ExerciseKey}): non quelle della
+     * voce quando era un altro esercizio. Fino al 05/10 una voce collegata prendeva anche le sedute della voce di prima
+     * del collegamento, e una libera tutte le sue: dopo «Sostituisci» la panca inclinata mostrava la piana.
      *
      * <p>La scheda la passa chi chiama, che l'ha già letta con l'atleta dentro la query: rileggerla qui era una query in
      * più per ogni pagina della scheda e per ogni scheda del ritratto (scan del ramo, 05/10). I punti si leggono con
@@ -630,12 +639,14 @@ public class WorkoutSessionService {
     public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, app.hybrx.dto.TrainingPlanView plan) {
         java.time.ZoneId zone = clock.zoneOf(userId);
         List<app.hybrx.dto.PlanExerciseView> voci = plan.exercises();
-        List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, plan.id(),
-                voci.stream().map(app.hybrx.dto.PlanExerciseView::catalogId).toList());
+        List<app.hybrx.dto.ExerciseLoadPoint> punti = exerciseHistory.points(userId,
+                voci.stream().map(voce -> app.hybrx.dto.ExerciseKey.ofLine(voce.catalogId(), voce.name())).toList(),
+                TREND_ROWS);
 
         Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
         for (app.hybrx.dto.PlanExerciseView voce : voci) {
-            List<LoadPoint> suoi = ofTheLine(punti, voce.catalogId(), voce.id());
+            List<app.hybrx.dto.ExerciseLoadPoint> suoi =
+                    ofTheExercise(punti, app.hybrx.dto.ExerciseKey.ofLine(voce.catalogId(), voce.name()));
             if (suoi.isEmpty()) {
                 continue;
             }
@@ -647,34 +658,19 @@ public class WorkoutSessionService {
         return trends;
     }
 
-    /**
-     * I carichi più alti per esercizio e per seduta che servono a queste voci: una lettura sola, per tutte.
-     *
-     * @param catalogIds gli esercizi del catalogo delle voci, con i null di quelle libere
-     */
-    private List<app.hybrx.dto.ExerciseLoadPoint> pointsOf(UUID userId, UUID planId, List<String> catalogIds) {
-        List<String> linked = catalogIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
-        if (linked.isEmpty() && planId == null) {
-            // Una seduta libera senza esercizi del catalogo: nessuna riga può rispondere, e la query scorreva tutta la
-            // storia dell'atleta a ogni scambio del tracker (scan del ramo, 05/10).
-            return List.of();
-        }
-        // Un IN vuoto non si scrive: una stringa vuota non è l'id di nessun esercizio.
-        return sessions.loadTrendOfExercises(userId, planId, linked.isEmpty() ? List.of("") : linked,
-                PageRequest.of(0, TREND_ROWS));
+    /** Quale esercizio è una riga di seduta: un'alternativa scelta per oggi è il suo nome. */
+    private static app.hybrx.dto.ExerciseKey keyOf(WorkoutExerciseLog exercise) {
+        return app.hybrx.dto.ExerciseKey.of(exercise.getCatalogId(), exercise.getExerciseName(),
+                exercise.getReplacedFrom() != null);
     }
 
-    /**
-     * I punti di una voce, uno per seduta: quelli del suo esercizio del catalogo da ogni scheda, e quelli della stessa
-     * voce di prima del collegamento ({@link app.hybrx.dto.ExerciseLoadPoint#belongsTo}). Due righe della stessa seduta
-     * sono un punto, il più alto.
-     */
-    private static List<LoadPoint> ofTheLine(List<app.hybrx.dto.ExerciseLoadPoint> punti, String catalogId,
-            UUID planExerciseId) {
-        Map<java.time.Instant, LoadPoint> perSeduta = new java.util.HashMap<>();
+    /** I punti di un esercizio, uno per seduta: due righe della stessa seduta sono un punto, il più alto. */
+    private static List<app.hybrx.dto.ExerciseLoadPoint> ofTheExercise(List<app.hybrx.dto.ExerciseLoadPoint> punti,
+            app.hybrx.dto.ExerciseKey key) {
+        Map<java.time.Instant, app.hybrx.dto.ExerciseLoadPoint> perSeduta = new java.util.HashMap<>();
         for (app.hybrx.dto.ExerciseLoadPoint punto : punti) {
-            if (punto.belongsTo(catalogId, planExerciseId)) {
-                perSeduta.merge(punto.when(), new LoadPoint(planExerciseId, punto.when(), punto.kg()),
+            if (punto.key().equals(key)) {
+                perSeduta.merge(punto.when(), punto,
                         (one, other) -> one.kg().compareTo(other.kg()) >= 0 ? one : other);
             }
         }
@@ -684,8 +680,8 @@ public class WorkoutSessionService {
     /**
      * L'andamento di una voce di scheda, con le ripetizioni: il foglio aperto dalla scheda.
      *
-     * <p>Lo stesso di quello aperto dalla seduta, per lo stesso esercizio — è la stessa voce di
-     * scheda a identificarlo — ed è il motivo per cui il conto sta in un posto solo.
+     * <p>Lo stesso di quello aperto dalla seduta, per lo stesso esercizio — è l'esercizio della voce a identificarlo,
+     * non la voce — ed è il motivo per cui il conto sta in un posto solo.
      */
     @Transactional(readOnly = true)
     public Optional<LoadTrendView> loadTrendOfPlanExercise(UUID userId, UUID planId,
@@ -694,7 +690,9 @@ public class WorkoutSessionService {
                 .flatMap(plan -> plan.getExercises().stream()
                         .filter(exercise -> exercise.getId().equals(planExerciseId))
                         .findFirst())
-                .map(exercise -> conStorico(userId, exercise.getCatalogId(), exercise.getId(), exercise.getName()));
+                .map(exercise -> conStorico(userId,
+                        app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()),
+                        exercise.getName()));
     }
 
     /**
@@ -705,21 +703,15 @@ public class WorkoutSessionService {
      * conta è la serie più pesante <i>con le sue ripetizioni</i>, e quale sia si decide qui. Senza,
      * il grafico racconterebbe salite che non ci sono state — 70 kg per 3 dopo 65 per 8 è un punto
      * più in alto e quasi mai un progresso.
+     *
+     * <p>Anche un esercizio aggiunto in palestra ha il suo storico, per il suo nome (05/10); solo il nome segnaposto
+     * non ne ha, e il foglio si apre lo stesso e lo dice - "falla comparire sempre con quel messaggio".
      */
     @Transactional(readOnly = true)
     public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .flatMap(session -> session.exercise(exerciseLogId))
-                .map(exercise -> {
-                    // Un esercizio aggiunto in palestra non ha una voce di scheda, quindi non ha un
-                    // prima con cui confrontarsi: il foglio si apre lo stesso e lo dice, invece di
-                    // non aprirsi - "falla comparire sempre con quel messaggio".
-                    if (exercise.getPlanExerciseId() == null && exercise.getCatalogId() == null) {
-                        return new LoadTrendView(exercise.getExerciseName(), List.of());
-                    }
-                    return conStorico(userId, exercise.getCatalogId(), exercise.getPlanExerciseId(),
-                            exercise.getExerciseName());
-                });
+                .map(exercise -> conStorico(userId, keyOf(exercise), exercise.getExerciseName()));
     }
 
     /**
@@ -733,12 +725,12 @@ public class WorkoutSessionService {
      * <p>Senza ripetizioni: il grafico piccolo non le mostra, e il database qui dà un {@code max}
      * e basta.
      */
-    private static List<LoadTrendView.Moment> momenti(List<LoadPoint> punti,
+    private static List<LoadTrendView.Moment> momenti(List<app.hybrx.dto.ExerciseLoadPoint> punti,
             java.time.ZoneId zone) {
         return punti.stream()
                 // Dal database arrivano dalla piu' recente: il grafico legge dall'inizio, e la
                 // finestra si taglia dalla parte vecchia.
-                .sorted(java.util.Comparator.comparing(LoadPoint::when))
+                .sorted(java.util.Comparator.comparing(app.hybrx.dto.ExerciseLoadPoint::when))
                 .skip(Math.max(0, punti.size() - TREND_SESSIONS))
                 .map(punto -> new LoadTrendView.Moment(
                         java.time.LocalDateTime.ofInstant(punto.when(), zone), punto.kg(), null))
@@ -746,19 +738,14 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Le sedute di un esercizio che la scheda nomina, con la serie più pesante di ognuna.
+     * Le sedute di un esercizio, con la serie più pesante di ognuna.
      *
      * <p>Il raggruppamento sta in {@link LoadTrendView#fromSets}, con il perché: qui c'era una
      * mappa per data solare, e due sedute nello stesso giorno diventavano un punto solo.
      */
-    private LoadTrendView conStorico(UUID userId, String catalogId, UUID planExerciseId, String nome) {
-        // Collegato al catalogo: le sedute del suo esercizio da ogni scheda, più quelle della voce di prima del
-        // collegamento (lotto 6). Libero: la voce, come sempre.
-        List<app.hybrx.dto.LoadSet> serie = catalogId != null
-                ? sessions.loadHistoryOfCatalogExercise(userId, catalogId, planExerciseId,
-                        PageRequest.of(0, TREND_ROWS))
-                : sessions.loadHistoryOfExercise(userId, planExerciseId, PageRequest.of(0, TREND_ROWS));
-        return LoadTrendView.fromSets(nome, serie, clock.zoneOf(userId), TREND_SESSIONS);
+    private LoadTrendView conStorico(UUID userId, app.hybrx.dto.ExerciseKey key, String nome) {
+        return LoadTrendView.fromSets(nome, exerciseHistory.sets(userId, key, TREND_ROWS), clock.zoneOf(userId),
+                TREND_SESSIONS);
     }
 
     /**

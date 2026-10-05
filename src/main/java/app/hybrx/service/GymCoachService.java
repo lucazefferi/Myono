@@ -95,25 +95,36 @@ public class GymCoachService {
     }
 
     /**
-     * Per ogni voce della scheda, il carico piu' pesante della seduta piu' recente PRIMA di questa.
+     * Per ogni voce della scheda, il carico piu' pesante della seduta piu' recente PRIMA di questa, con lo stesso
+     * esercizio che la voce ha oggi.
      *
      * <p>Una query sola per tutta la seduta (una per esercizio e' il difetto di partenza), le stesse
      * righe del grafico del carico. Niente per una seduta libera, che non ha una scheda da cui
-     * ricordare.
+     * ricordare. E niente di un altro esercizio sulla stessa voce: dopo «Sostituisci» la voce della panca inclinata
+     * aveva alle spalle la piana, e il coach confrontava la prima inclinata con i chili della piana (05/10). Per lui
+     * e' la prima volta, ed e' vero.
      */
     private java.util.Map<UUID, LoadPoint> lastTimes(WorkoutSession session) {
         if (session.getPlanId() == null || session.getStartedAt() == null) {
             return java.util.Map.of();
         }
+        java.util.Map<UUID, app.hybrx.dto.ExerciseKey> oggi = new java.util.HashMap<>();
+        for (app.hybrx.model.WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.countsForThePlan()) {
+                oggi.put(exercise.getPlanExerciseId(),
+                        app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName()));
+            }
+        }
         java.util.Map<UUID, LoadPoint> last = new java.util.HashMap<>();
-        for (LoadPoint point : sessions.loadTrendOfPlan(session.getUserId(), session.getPlanId(),
-                PageRequest.of(0, LAST_TIME_ROWS))) {
-            if (!point.when().isBefore(session.getStartedAt())) {
+        for (app.hybrx.dto.ExerciseLoadPoint point : sessions.loadTrendOfPlan(session.getUserId(),
+                session.getPlanId(), PageRequest.of(0, LAST_TIME_ROWS))) {
+            if (!point.when().isBefore(session.getStartedAt()) || !point.key().equals(oggi.get(point.planExerciseId()))) {
                 continue;
             }
             LoadPoint seen = last.get(point.planExerciseId());
-            if (seen == null || point.when().isAfter(seen.when())) {
-                last.put(point.planExerciseId(), point);
+            if (seen == null || point.when().isAfter(seen.when()) || point.when().equals(seen.when())
+                    && point.kg().compareTo(seen.kg()) > 0) {
+                last.put(point.planExerciseId(), new LoadPoint(point.planExerciseId(), point.when(), point.kg()));
             }
         }
         return last;

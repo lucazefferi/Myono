@@ -3,19 +3,24 @@ package app.hybrx.dto;
 import java.util.Locale;
 
 /**
- * Quale esercizio è: la chiave con cui lo storico di un esercizio si ritrova, la stessa per i record e per il consiglio
- * di salire.
+ * Quale esercizio è: la chiave con cui lo storico di un esercizio si ritrova, la stessa per i record, il trend dei
+ * carichi, il consiglio di salire e «l'ultima volta» del coach.
  *
  * <p>Un esercizio del catalogo è il suo id, comunque si chiamasse quel giorno; uno scritto a mano è il suo nome, senza
  * maiuscole e senza spazi ai bordi. Luca, 05/10: <i>«un nome che non è del catalogo è un esercizio a sé»</i>, e sulla
  * panca piana sostituita con l'inclinata: le sedute fatte restano della panca piana, e rimettendola lo storico c'è.
- * Fino a quel giorno il consiglio leggeva per <b>riga di scheda</b>, qualunque esercizio la riga fosse stata: dopo
- * «Sostituisci» la riga dell'inclinata imparava i salti della piana.
+ * Fino a quel giorno il trend e il consiglio leggevano per <b>riga di scheda</b>, qualunque esercizio la riga fosse
+ * stata: dopo «Sostituisci» la riga dell'inclinata mostrava la piana e ne imparava i salti.
  *
  * <p>Una riga di seduta sostituita «per oggi» con un'alternativa più leggera ({@code replaced_from}) tiene l'id del
  * catalogo dell'esercizio di prima, ma non è lui: conta per il suo nome. È la regola che i record avevano già
  * ({@code GymRecordRepository.bestLifts}), che la scrivono in SQL con {@code lower} e {@code btrim}
- * ({@code TheExerciseKeyIsOneRuleTest} tiene le due allineate).
+ * ({@code TheExerciseKeyIsOneRuleTest} tiene le due allineate). Le query del trend filtrano con {@code lower(trim(...))}
+ * e lasciano la chiave a Java ({@link ExerciseLoadPoint#key()}).
+ *
+ * <p>Il confronto senza maiuscole nel database lo fa {@code lower()}, che segue il locale del database: con
+ * {@code C.UTF-8} o {@code en_US.UTF-8} abbassa le lettere accentate come Java, con il {@code C} puro no.
+ * {@code AnExerciseIsItsCatalogueIdOrItsNameIT} lo prova con una «È».
  *
  * @param value {@code c:<id del catalogo>} o {@code n:<nome senza maiuscole>}
  */

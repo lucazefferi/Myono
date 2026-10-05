@@ -31,15 +31,18 @@ import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
- * <b>Il trend di una voce collegata al catalogo segue l'esercizio</b> (05/10, lotto 6): le sedute della panca da ogni
- * scheda, più quelle della stessa voce di prima del collegamento; una voce libera tiene le sue. Le query le prova
- * {@code AnExerciseKeepsItsHistoryAcrossCardsIT}; qui a chi va ogni punto, e che due righe della stessa seduta sono un
- * punto.
+ * <b>Il trend segue l'esercizio, non la voce della scheda</b> (05/10). Un esercizio del catalogo porta le sue sedute da
+ * ogni scheda; uno scritto a mano le sue, per il nome; e una voce che è diventata un altro esercizio - «Sostituisci», o
+ * un nome riscritto - non porta con sé le sedute di prima (Luca, sulla panca piana sostituita con l'inclinata: restano
+ * della piana). Fino a quel giorno, per il lotto 6, una voce collegata prendeva anche le sedute della voce di prima del
+ * collegamento, e una libera tutte quelle della voce. Le query le prova {@code AnExerciseIsItsCatalogueIdOrItsNameIT};
+ * qui a chi va ogni punto, e che due righe della stessa seduta sono un punto.
  */
 class TheTrendFollowsTheCatalogueExerciseTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
+    private static final String INCLINE = "Barbell_Incline_Bench_Press_-_Medium_Grip";
 
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
@@ -57,74 +60,101 @@ class TheTrendFollowsTheCatalogueExerciseTest {
                 .toList(), 0);
     }
 
-    private static ExerciseLoadPoint point(String catalogId, UUID line, String day, String kg) {
-        return new ExerciseLoadPoint(catalogId, line, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
+    private static ExerciseLoadPoint point(UUID line, String catalogId, String name, String day, String kg) {
+        return new ExerciseLoadPoint(line, catalogId, null, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
     }
 
     @Test
-    @DisplayName("la panca collegata prende le sedute da ogni scheda e quelle di prima; la voce libera le sue")
+    @DisplayName("la panca prende le sue sedute da ogni scheda, il nome libero le sue per nome; non quelle della voce")
     void eachLineGetsItsExercise() {
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spinta");
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana con bilanciere", null);
         bench.linkToCatalog(BENCH, CatalogLinkedBy.CHOICE);
         TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Il mio circuito", null);
         UUID otherCardLine = UUID.randomUUID();
-        when(sessions.loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), any(), any())).thenReturn(List.of(
-                point(BENCH, otherCardLine, "2026-09-20", "75"),
-                point(BENCH, bench.getId(), "2026-09-10", "70"),
-                point(BENCH, otherCardLine, "2026-09-10", "72"),
-                point(null, bench.getId(), "2026-09-01", "60"),
-                point(null, mine.getId(), "2026-09-01", "20"),
-                point(null, mine.getId(), "2026-09-08", "25"),
-                point("Barbell_Squat", otherCardLine, "2026-09-15", "100")));
+        when(sessions.loadTrendOfExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                point(otherCardLine, BENCH, "Bench press", "2026-09-20", "75"),
+                point(bench.getId(), BENCH, "Panca piana con bilanciere", "2026-09-10", "70"),
+                point(otherCardLine, BENCH, "Bench press", "2026-09-10", "72"),
+                point(bench.getId(), null, "Panca", "2026-09-01", "60"),
+                point(UUID.randomUUID(), null, "il MIO circuito ", "2026-09-01", "20"),
+                point(mine.getId(), null, "Il mio circuito", "2026-09-08", "25"),
+                point(mine.getId(), "Barbell_Squat", "Squat", "2026-09-15", "100")));
 
         Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, viewOf(plan));
 
         assertThat(trends.get(bench.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
-                .as("tre sedute: il 10/09 due righe sono un punto, il più alto; lo squat no")
-                .containsExactly("75", "72", "60");
+                .as("due sedute: il 10/09 due righe sono un punto, il più alto; «Panca» scritta a mano no")
+                .containsExactly("75", "72");
         assertThat(trends.get(mine.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
+                .as("il nome, da qualunque voce, con le maiuscole e gli spazi che vuole; lo squat della voce no")
                 .containsExactly("25", "20");
-        verify(sessions).loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), eq(List.of(BENCH)), any());
+        verify(sessions).loadTrendOfExercises(eq(ATHLETE), eq(List.of(BENCH)), eq(List.of("il mio circuito")), any());
         // La scheda la passa chi chiama, già letta con l'atleta: rileggerla era una query in più (scan, 05/10).
         org.mockito.Mockito.verify(plans, org.mockito.Mockito.never()).findByIdAndUserId(any(), any());
     }
 
     /**
-     * Una seduta libera con soli nomi liberi non ha niente da chiedere: la query, senza scheda e senza esercizi del
-     * catalogo, scorreva tutta la storia dell'atleta a ogni spunta (scan del ramo, 05/10).
+     * La domanda di Luca: dopo «Sostituisci» la voce della panca è la panca inclinata, e le sedute fatte con la piana
+     * restano della piana - nel trend dell'inclinata non ci sono.
      */
     @Test
-    @DisplayName("una seduta libera senza esercizi del catalogo non legge niente")
-    void aFreeSessionReadsNothing() {
+    @DisplayName("una voce diventata un altro esercizio non porta con sé le sedute di prima")
+    void aReplacedLineStartsAfresh() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spinta");
+        TrainingPlanExercise line = plan.addExercise(UUID.randomUUID(), "Panca inclinata con bilanciere", null);
+        line.linkToCatalog(INCLINE, CatalogLinkedBy.CHOICE);
+        when(sessions.loadTrendOfExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                point(line.getId(), BENCH, "Panca piana con bilanciere", "2026-09-10", "80"),
+                point(line.getId(), BENCH, "Panca piana con bilanciere", "2026-09-17", "85")));
+
+        assertThat(service.loadTrendsOfPlan(ATHLETE, viewOf(plan))).doesNotContainKey(line.getId());
+    }
+
+    /**
+     * Un'alternativa scelta per oggi tiene l'id del catalogo dell'esercizio di prima, ma non è lui: conta per il suo
+     * nome, come nei record.
+     */
+    @Test
+    @DisplayName("una riga sostituita per oggi è il suo nome, non l'esercizio della scheda")
+    void aRowReplacedForTodayIsItsName() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
+        TrainingPlanExercise squat = plan.addExercise(UUID.randomUUID(), "Squat con bilanciere", null);
+        squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        TrainingPlanExercise goblet = plan.addExercise(UUID.randomUUID(), "Goblet squat", null);
+        when(sessions.loadTrendOfExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                new ExerciseLoadPoint(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "Goblet squat",
+                        Instant.parse("2026-09-10T17:00:00Z"), new BigDecimal("16")),
+                point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-03", "100"),
+                point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-17", "105"),
+                point(UUID.randomUUID(), null, "Goblet squat", "2026-09-01", "14")));
+
+        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, viewOf(plan));
+
+        assertThat(trends.get(squat.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
+                .as("sedici chili di goblet squat non sono uno squat").containsExactly("105", "100");
+        assertThat(trends.get(goblet.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
+                .containsExactly("16", "14");
+    }
+
+    /**
+     * Una seduta con soli nomi segnaposto non ha niente da chiedere: la query scorreva tutta la storia dell'atleta a ogni
+     * spunta (scan del ramo, 05/10). Un nome scritto a mano invece ha il suo storico, anche aggiunto in palestra.
+     */
+    @Test
+    @DisplayName("una seduta con soli segnaposto non legge niente; un nome libero aggiunto in palestra sì")
+    void aPlaceholderReadsNothingAFreeNameDoes() {
         app.hybrx.model.WorkoutSession free = new app.hybrx.model.WorkoutSession(UUID.randomUUID(), ATHLETE, null,
                 "Libera");
-        free.addExercise(UUID.randomUUID(), null, "Il mio circuito");
+        free.addExercise(UUID.randomUUID(), null, TrainingPlanService.NEW_EXERCISE_NAME);
         when(sessions.findByIdAndUserId(free.getId(), ATHLETE)).thenReturn(Optional.of(free));
 
         assertThat(service.loadTrends(ATHLETE, free.getId())).isEmpty();
         org.mockito.Mockito.verify(sessions, org.mockito.Mockito.never())
                 .loadTrendOfExercises(any(), any(), any(), any());
-    }
 
-    /**
-     * Una voce che era collegata e ora porta un nome libero - riscritto sulla scheda - tiene le sedute della sua voce,
-     * anche quelle di quando era collegata: come il foglio del trend, che le legge per voce. Trovato dallo scan del ramo
-     * (05/10): il segno sulla carta le perdeva, e il foglio no.
-     */
-    @Test
-    @DisplayName("una voce diventata libera tiene le sue sedute, anche quelle di quando era collegata")
-    void anUnlinkedLineKeepsItsSessions() {
-        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spinta");
-        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca mia", null);
-        when(sessions.loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), any(), any())).thenReturn(List.of(
-                point(BENCH, bench.getId(), "2026-09-10", "70"),
-                point(null, bench.getId(), "2026-09-17", "72"),
-                point(BENCH, UUID.randomUUID(), "2026-09-20", "90")));
-
-        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, viewOf(plan));
-
-        assertThat(trends.get(bench.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
-                .as("le sue due sedute; la panca di un'altra scheda no").containsExactly("72", "70");
+        free.addExercise(UUID.randomUUID(), null, "Il mio circuito");
+        service.loadTrends(ATHLETE, free.getId());
+        verify(sessions).loadTrendOfExercises(eq(ATHLETE), eq(List.of("")), eq(List.of("il mio circuito")), any());
     }
 }

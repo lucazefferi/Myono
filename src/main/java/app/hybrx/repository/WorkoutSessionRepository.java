@@ -87,21 +87,19 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             Pageable page);
 
     /**
-     * Il carico più alto di ogni seduta, per ogni esercizio di una scheda.
+     * Il carico più alto di ogni seduta, per ogni voce di una scheda: «l'ultima volta» che il coach confronta con oggi.
      *
-     * <p>Una riga per esercizio e per seduta, il massimo calcolato dal database: la schermata
-     * dell'allenamento disegna una miniatura sotto a ogni esercizio, e farlo con una lettura per
-     * esercizio sarebbe la forma che arriva in produzione e muore alla ottava carta.
+     * <p>Una riga per voce, esercizio e seduta, il massimo calcolato dal database. La riga porta l'esercizio
+     * ({@link app.hybrx.dto.ExerciseLoadPoint#key()}) perché una voce non è un esercizio: dopo «Sostituisci» la voce
+     * della panca inclinata ha alle spalle le sedute della piana, e il coach le confrontava con oggi (05/10). Chi
+     * legge tiene solo quelle dello stesso esercizio.
      *
-     * <p>Solo le serie <b>spuntate</b> e solo gli esercizi che la scheda nomina: una riga aggiunta
-     * in palestra non ha un prima con cui confrontarsi, ed è anche il modo in cui lo stesso
-     * esercizio si riconosce da una seduta all'altra.
-     *
-     * <p>La finestra la mette il chiamante, e il più recente viene per primo: l'andamento che
-     * interessa è quello delle ultime settimane, non del primo mese.
+     * <p>Solo le serie <b>spuntate</b>, e non le alternative scelte per oggi. La finestra la mette il chiamante, e il
+     * più recente viene per primo.
      */
     @Query("""
-            SELECT new app.hybrx.dto.LoadPoint(e.planExerciseId, s.startedAt, max(l.weightKg))
+            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName,
+                   s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
               JOIN e.session s
@@ -112,18 +110,22 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND e.replacedFrom IS NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-            GROUP BY e.planExerciseId, s.startedAt
+            GROUP BY e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName, s.startedAt
             ORDER BY s.startedAt DESC
             """)
-    List<app.hybrx.dto.LoadPoint> loadTrendOfPlan(@Param("userId") UUID userId,
+    List<app.hybrx.dto.ExerciseLoadPoint> loadTrendOfPlan(@Param("userId") UUID userId,
             @Param("planId") UUID planId, Pageable window);
 
     /**
-     * Le serie spuntate di un solo esercizio, dalla più recente: il dettaglio del foglio.
+     * Le serie spuntate di questi esercizi, da ogni scheda, dalla più recente: il dettaglio del foglio del trend.
      *
-     * <p>Qui le ripetizioni servono, quindi non si può chiedere al database un {@code max} e basta:
-     * la riga che conta è la serie più pesante <i>con le sue ripetizioni</i>, e quale sia lo decide
-     * il servizio su queste righe. Sono poche e limitate dalla finestra.
+     * <p>Qui le ripetizioni servono, quindi non si può chiedere al database un {@code max} e basta: la riga che conta è
+     * la serie più pesante <i>con le sue ripetizioni</i>, e quale sia lo decide il servizio su queste righe.
+     *
+     * <p>Un esercizio è il suo id del catalogo, o il suo nome senza maiuscole e senza spazi ai bordi se è scritto a
+     * mano o è un'alternativa scelta per oggi: la regola dei record ({@link app.hybrx.dto.ExerciseKey}). Fino al 05/10
+     * un esercizio libero si cercava per voce di scheda, e dopo «Sostituisci» la panca inclinata leggeva le sedute
+     * della piana. Elenchi mai vuoti: chi chiama mette {@code [""]} ({@code ExerciseHistory}).
      */
     @Query("""
             SELECT new app.hybrx.dto.LoadSet(s.id, s.startedAt, l.weightKg, l.reps)
@@ -131,62 +133,46 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               JOIN l.exerciseLog e
               JOIN e.session s
             WHERE s.userId = :userId
-              AND e.planExerciseId = :planExerciseId
-              AND e.replacedFrom IS NULL
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
+              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
+                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
+                       AND lower(trim(e.exerciseName)) IN :names))
             ORDER BY s.startedAt DESC
             """)
-    List<app.hybrx.dto.LoadSet> loadHistoryOfExercise(@Param("userId") UUID userId,
-            @Param("planExerciseId") UUID planExerciseId, Pageable window);
+    List<app.hybrx.dto.LoadSet> loadHistoryOfExercises(@Param("userId") UUID userId,
+            @Param("catalogIds") java.util.Collection<String> catalogIds,
+            @Param("names") java.util.Collection<String> names, Pageable window);
 
     /**
-     * Le serie spuntate di un esercizio del catalogo, fra tutte le schede, dalla più recente (05/10, lotto 6): «la
-     * panca» è la stessa nella scheda A e nella B. Più quelle della stessa voce di scheda di prima del collegamento,
-     * che il catalogo non lo sapevano ancora: senza, il trend di chi si allena da mesi ripartirebbe da zero.
-     */
-    @Query("""
-            SELECT new app.hybrx.dto.LoadSet(s.id, s.startedAt, l.weightKg, l.reps)
-            FROM WorkoutSetLog l
-              JOIN l.exerciseLog e
-              JOIN e.session s
-            WHERE s.userId = :userId
-              AND (e.catalogId = :catalogId OR (e.catalogId IS NULL AND e.planExerciseId = :planExerciseId))
-              AND e.replacedFrom IS NULL
-              AND s.finishedAt IS NOT NULL
-              AND l.completed = true
-              AND l.weightKg IS NOT NULL
-            ORDER BY s.startedAt DESC
-            """)
-    List<app.hybrx.dto.LoadSet> loadHistoryOfCatalogExercise(@Param("userId") UUID userId,
-            @Param("catalogId") String catalogId, @Param("planExerciseId") UUID planExerciseId, Pageable window);
-
-    /**
-     * Il carico più alto per esercizio e per seduta, per tutte le voci di una scheda in una lettura: quelle collegate al
-     * catalogo per esercizio, fra tutte le schede, e tutte le sedute della scheda per voce - quelle di prima del
-     * collegamento, e quelle di una voce che l'atleta ha scollegato (05/10, lotti 5 e 6). A chi è ogni punto lo decide
-     * {@link app.hybrx.dto.ExerciseLoadPoint#belongsTo}.
+     * Il carico più alto per esercizio e per seduta, per tutti gli esercizi di una pagina in una lettura: la seduta in
+     * corso e la scheda disegnano una miniatura sotto a ogni esercizio, e una lettura per esercizio è la forma che
+     * arriva in produzione e muore all'ottava carta.
      *
-     * @param catalogIds gli esercizi del catalogo delle voci, mai vuoto (un elenco vuoto si passa come {@code [""]})
+     * <p>Lo stesso filtro di {@link #loadHistoryOfExercises}. Il raggruppamento è per colonne e non per la chiave
+     * calcolata, che su PostgreSQL chiederebbe l'espressione intera nel {@code GROUP BY}: a chi va ogni punto lo decide
+     * {@link app.hybrx.dto.ExerciseLoadPoint#key()}, e due righe della stessa seduta diventano un punto nel servizio.
      */
     @Query("""
-            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.catalogId, e.planExerciseId, s.startedAt, max(l.weightKg))
+            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName,
+                   s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
               JOIN e.session s
             WHERE s.userId = :userId
               AND s.finishedAt IS NOT NULL
-              AND e.replacedFrom IS NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND (e.catalogId IN :catalogIds OR (s.planId = :planId AND e.planExerciseId IS NOT NULL))
-            GROUP BY e.catalogId, e.planExerciseId, s.startedAt
+              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
+                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
+                       AND lower(trim(e.exerciseName)) IN :names))
+            GROUP BY e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName, s.startedAt
             ORDER BY s.startedAt DESC
             """)
     List<app.hybrx.dto.ExerciseLoadPoint> loadTrendOfExercises(@Param("userId") UUID userId,
-            @Param("planId") UUID planId, @Param("catalogIds") java.util.Collection<String> catalogIds,
-            Pageable window);
+            @Param("catalogIds") java.util.Collection<String> catalogIds,
+            @Param("names") java.util.Collection<String> names, Pageable window);
 
     /**
      * Il tonnellaggio di una seduta: la somma di ripetizioni x carico sulle serie spuntate.

@@ -62,8 +62,9 @@ public class GymCoachPrompt {
      * the coach say «up 2.5 kg on Monday's squat» instead of judging a load with nothing beside it
      * (03/10, lotto C1). The difference is computed here, in Java; the model reads kilos, never divides.
      *
-     * @param lastTime the heaviest load of the most recent earlier session on this plan exercise, or
-     *                 null when there was none (or the exercise is not on the plan)
+     * @param lastTime the heaviest load of the most recent earlier session on this plan exercise, with the same
+     *                 exercise the line has today (not the one «Sostituisci» replaced), or null when there was none
+     *                 (or the exercise is not on the plan)
      * @param zone     the athlete's zone, for the day of that session
      */
     public String exerciseContext(WorkoutExerciseLog exercise, LoadPoint lastTime, ZoneId zone) {

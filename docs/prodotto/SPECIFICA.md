@@ -938,8 +938,8 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md` 2026-10-05 (4).
   > **[v4.111] (2026-10-05)** **Lo storico e i record seguono l'esercizio, non la scheda.** Il trend dei carichi di un
   > esercizio collegato al catalogo - il foglio e il segno accanto, sulla scheda e nella seduta - conta le sue sedute da
-  > ogni scheda, e quelle della stessa voce di prima del collegamento; anche un esercizio aggiunto in palestra, se è del
-  > catalogo, ha il suo trend. Nel modulo del record, per la palestra, il nome ha il menu a tendina degli esercizi; un
+  > ogni scheda; anche un esercizio aggiunto in palestra, se è del catalogo, ha il suo trend ([v4.118]: non più le
+  > sedute della stessa voce di prima del collegamento, e un nome scritto a mano ha il suo trend, per nome). Nel modulo del record, per la palestra, il nome ha il menu a tendina degli esercizi; un
   > record scritto a mano con un nome del catalogo (o un suo sinonimo) è la stessa riga di quello calcolato per lo
   > stesso esercizio, con il numero più alto. `docs/DECISIONI.md` 2026-10-05 (5).
   > **[v4.112] (2026-10-05)** **Un esercizio con un nome suo si collega al catalogo, e il nome resta il suo.** Sotto
@@ -972,6 +972,13 @@ informativo senza vendor lock-in.
   > lungo in una scatola** - le ripetizioni sono testo libero, «30-45″» per un plank - scende a 16 punti, più leggero,
   > e si legge intero a 360 nella scheda, nel tracker e nella creazione guidata; uno che neanche così ci sta (fino a
   > venti caratteri) scorre dentro la scatola. `docs/DECISIONI.md` 2026-10-05 (12).
+  > **[v4.118] (2026-10-05)** **Lo storico segue l'esercizio, non la riga della scheda.** «Sostituisci» lascia la riga e
+  > cambia l'esercizio: le sedute fatte restano dell'esercizio di prima, e rimettendolo il suo trend e i suoi record ci
+  > sono. Il trend di una riga - il segno e il foglio, sulla scheda e nella seduta - è quello del suo esercizio: del
+  > catalogo da ogni scheda, scritto a mano per nome (senza maiuscole e spazi ai bordi) da ogni scheda e anche aggiunto
+  > in palestra. Il consiglio di salire impara solo dalle sedute dello stesso esercizio, e quello pronto sulla riga si
+  > toglie quando la riga cambia esercizio; «l'ultima volta» che il coach confronta con oggi è dello stesso esercizio.
+  > Un nome libero riscritto è un altro esercizio. `docs/DECISIONI.md` 2026-10-05 (14).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

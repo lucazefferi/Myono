@@ -1,0 +1,155 @@
+package app.hybrx.repository;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import app.hybrx.DatabaseIntegrationTestBase;
+import app.hybrx.RequiresDocker;
+import app.hybrx.dto.ExerciseKey;
+import app.hybrx.dto.ExerciseLoadPoint;
+import app.hybrx.dto.GymRecord;
+import app.hybrx.dto.LoadSet;
+import app.hybrx.dto.ScannedSchedule.ScannedExercise;
+import app.hybrx.dto.ScannedSchedule.ScannedSet;
+import app.hybrx.service.TrainingPlanService;
+
+/**
+ * <b>Un esercizio è il suo id del catalogo, o il suo nome</b> (05/10), e le query dello storico lo trovano così su
+ * PostgreSQL: la panca della scheda A e quella della scheda B sono una, un nome scritto a mano si ritrova con le
+ * maiuscole e gli spazi che vuole, un'alternativa scelta per oggi conta per il suo nome, e niente di un altro atleta.
+ * E la riga della stessa voce scritta a mano quando la voce era un'altra cosa resta di quel nome: fino al 05/10 (lotto 6)
+ * entrava nel trend della panca, ed era la stessa forma per cui, dopo «Sostituisci», la panca inclinata leggeva le
+ * sedute della piana. I record raggruppano con la stessa regola ({@link ExerciseKey}).
+ */
+@SpringBootTest
+@RequiresDocker
+class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase {
+
+    private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
+    private static final List<String> NOTHING = List.of("");
+
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private WorkoutSessionRepository sessions;
+    @Autowired private GymRecordRepository records;
+    @Autowired private TrainingPlanService plans;
+
+    @Test
+    @DisplayName("la panca da due schede; non «Panca» scritta a mano, non un altro atleta")
+    void theCatalogueExerciseAcrossCards() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-catalogue");
+        UUID other = app.hybrx.ItUsers.insert(jdbc, "key-other");
+
+        lift(athlete, null, null, "Panca", null, "60", "2026-09-01T17:00:00Z");
+        lift(athlete, null, BENCH, "Panca piana con bilanciere", null, "70", "2026-09-10T17:00:00Z");
+        lift(athlete, null, BENCH, "Bench press", null, "75", "2026-09-20T17:00:00Z");
+        lift(other, null, BENCH, "Panca piana con bilanciere", null, "200", "2026-09-21T17:00:00Z");
+
+        List<LoadSet> history = sessions.loadHistoryOfExercises(athlete, List.of(BENCH), NOTHING, PageRequest.of(0, 50));
+        assertThat(history).extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("75", "70");
+
+        List<ExerciseLoadPoint> points = sessions.loadTrendOfExercises(athlete, List.of(BENCH), NOTHING,
+                PageRequest.of(0, 50));
+        assertThat(points).extracting(ExerciseLoadPoint::key).containsOnly(ExerciseKey.ofLine(BENCH, "x"));
+        assertThat(points).extracting(point -> point.kg().stripTrailingZeros().toPlainString())
+                .containsExactly("75", "70");
+        assertThat(sessions.loadTrendOfExercises(athlete, NOTHING, NOTHING, PageRequest.of(0, 50)))
+                .as("elenchi vuoti: niente").isEmpty();
+    }
+
+    @Test
+    @DisplayName("un nome scritto a mano si ritrova senza maiuscole e spazi; un'alternativa di oggi è il suo nome")
+    void aFreeNameAndAReplacedRow() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-names");
+
+        lift(athlete, null, null, "Panca Mia", null, "40", "2026-09-01T17:00:00Z");
+        lift(athlete, null, null, " panca MIA ", null, "42.5", "2026-09-08T17:00:00Z");
+        lift(athlete, null, null, "Èrcole press", null, "30", "2026-09-09T17:00:00Z");
+        lift(athlete, null, BENCH, "Panca con manubri", "Panca piana con bilanciere", "24",
+                "2026-09-15T17:00:00Z");
+        lift(athlete, null, null, TrainingPlanService.NEW_EXERCISE_NAME, null, "99", "2026-09-16T17:00:00Z");
+
+        assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING,
+                List.of(ExerciseKey.ofLine(null, "Panca mia").name()), PageRequest.of(0, 50)))
+                .extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("42.5", "40");
+        assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING,
+                List.of(ExerciseKey.ofLine(null, "ÈRCOLE PRESS").name()), PageRequest.of(0, 50)))
+                .as("una maiuscola accentata: lower() del database e quello di Java dicono lo stesso")
+                .hasSize(1);
+        assertThat(sessions.loadTrendOfExercises(athlete, NOTHING,
+                List.of(ExerciseKey.ofLine(null, "Panca con manubri").name()), PageRequest.of(0, 50)))
+                .singleElement().satisfies(point ->
+                        assertThat(point.key()).isEqualTo(ExerciseKey.ofLine(null, "panca con manubri")));
+        assertThat(sessions.loadTrendOfExercises(athlete, List.of(BENCH), NOTHING, PageRequest.of(0, 50)))
+                .as("l'alternativa di oggi non è la panca della scheda, anche se ne tiene l'id").isEmpty();
+    }
+
+    @Test
+    @DisplayName("i record raggruppano come lo storico: «Panca Mia» e « panca MIA » sono un record")
+    void theRecordsUseTheSameKey() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-records");
+        lift(athlete, null, null, "Panca Mia", null, "40", "2026-09-01T17:00:00Z");
+        lift(athlete, null, null, " panca MIA ", null, "42.5", "2026-09-08T17:00:00Z");
+        lift(athlete, null, BENCH, "Bench press", null, "70", "2026-09-10T17:00:00Z");
+        lift(athlete, null, BENCH, "Panca piana con bilanciere", null, "75", "2026-09-20T17:00:00Z");
+
+        List<GymRecord> best = records.bestLifts(athlete, ZoneId.of("Europe/Rome"), TrainingPlanService.NEW_EXERCISE_NAME);
+
+        assertThat(best).hasSize(2);
+        assertThat(best).extracting(record -> record.weightKg().stripTrailingZeros().toPlainString())
+                .containsExactlyInAnyOrder("75", "42.5");
+    }
+
+    @Test
+    @DisplayName("«l'ultima volta» del coach porta l'esercizio di ogni riga della voce")
+    void theLastTimeOfALineSaysWhichExercise() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-coach");
+        UUID card = plans.createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spinta", null,
+                List.of(new ScannedExercise("Panca piana con bilanciere", List.of(new ScannedSet("8", null, null)),
+                        null, BENCH))))).orElseThrow().ids().get(0);
+        UUID line = jdbc.queryForObject("SELECT id FROM training_plan_exercises WHERE plan_id = ?", UUID.class, card);
+        lift(athlete, card, line, BENCH, "Panca piana con bilanciere", null, "80", "2026-09-10T17:00:00Z");
+        lift(athlete, card, line, "Barbell_Incline_Bench_Press_-_Medium_Grip", "Panca inclinata", null, "60",
+                "2026-09-17T17:00:00Z");
+
+        assertThat(sessions.loadTrendOfPlan(athlete, card, PageRequest.of(0, 50)))
+                .extracting(point -> point.key().catalogId())
+                .containsExactly("Barbell_Incline_Bench_Press_-_Medium_Grip", BENCH);
+    }
+
+    private void lift(UUID athlete, UUID line, String catalogId, String name, String replacedFrom, String kg,
+            String when) {
+        lift(athlete, null, line, catalogId, name, replacedFrom, kg, when);
+    }
+
+    private void lift(UUID athlete, UUID card, UUID line, String catalogId, String name, String replacedFrom,
+            String kg, String when) {
+        UUID session = UUID.randomUUID();
+        Instant started = Instant.parse(when);
+        jdbc.update("""
+                INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, started_at, finished_at)
+                VALUES (?, ?, ?, 'Spinta', ?, ?)
+                """, session, athlete, card, Timestamp.from(started), Timestamp.from(started.plusSeconds(3600)));
+        UUID exercise = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, plan_exercise_id, catalog_id,
+                                                    replaced_from)
+                VALUES (?, ?, 1, ?, ?, ?, ?)
+                """, exercise, session, name, line, catalogId, replacedFrom);
+        jdbc.update("""
+                INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, completed)
+                VALUES (?, ?, 1, '5', ?::numeric, true)
+                """, UUID.randomUUID(), exercise, kg);
+    }
+}
