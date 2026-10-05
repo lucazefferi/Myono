@@ -62,14 +62,18 @@ public class HistoryAndRecordsService {
     private final AthleteInjuryRepository injuries;
     private final HiddenRecordRepository hidden;
 
+    /** Il nome di un record scritto a mano letto come esercizio del catalogo, per accoppiarlo a quello calcolato. */
+    private final ExerciseCatalog catalog;
+
     public HistoryAndRecordsService(ActivityQueryRepository activities, GymRecordRepository lifts,
             AthleteRecordRepository declared, AthleteInjuryRepository injuries,
-            HiddenRecordRepository hidden) {
+            HiddenRecordRepository hidden, ExerciseCatalog catalog) {
         this.activities = activities;
         this.lifts = lifts;
         this.declared = declared;
         this.injuries = injuries;
         this.hidden = hidden;
+        this.catalog = catalog;
     }
 
     // ---------------------------------------------------------------- i record
@@ -123,7 +127,8 @@ public class HistoryAndRecordsService {
         for (RecordArea area : RecordArea.values()) {
             List<RecordRow> rows = switch (area) {
                 case RUN -> runRows(activities.records(userId, zone), byHand.get(area), zone);
-                case GYM -> gymRows(lifts.bestLifts(userId, zone, TrainingPlanService.NEW_EXERCISE_NAME), byHand.get(area), zone);
+                case GYM -> gymRows(lifts.bestLifts(userId, zone, TrainingPlanService.NEW_EXERCISE_NAME), byHand.get(area),
+                        zone, catalog);
                 default -> handRows(byHand.get(area), zone);
             };
             // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie
@@ -258,19 +263,27 @@ public class HistoryAndRecordsService {
      * sempre»</i> — e non il nome: un elenco alfabetico di trentuno massimali non risponde a
      * nessuna domanda.
      */
-    private static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand,
-            java.time.ZoneId zone) {
+    static List<RecordRow> gymRows(List<GymRecord> lifted, List<AthleteRecord> byHand,
+            java.time.ZoneId zone, ExerciseCatalog catalog) {
         Map<String, RecordMine> mine = new java.util.LinkedHashMap<>();
         Map<String, AthleteRecord> rawMine = new java.util.LinkedHashMap<>();
         for (AthleteRecord written : byHand == null ? List.<AthleteRecord>of() : byHand) {
-            mine.put(key(written.getLabel()), mineOf(written));
-            rawMine.put(key(written.getLabel()), written);
+            // Un nome del catalogo, o un suo sinonimo, è l'esercizio: «Bench press» scritto a mano e la «Panca piana
+            // con bilanciere» spuntata in palestra sono una riga (05/10, lotto 6). Il menu a tendina del modulo dà
+            // proprio uno di quei nomi.
+            String key = catalog.named(written.getLabel()).map(exercise -> "c:" + exercise.id())
+                    .filter(exercise -> !rawMine.containsKey(exercise))
+                    // Due scritti a mano per lo stesso esercizio restano due righe: con la stessa chiave il secondo
+                    // coprirebbe il primo, e un record dell'atleta sparirebbe dalla pagina.
+                    .orElse(key(written.getLabel()));
+            mine.put(key, mineOf(written));
+            rawMine.put(key, written);
         }
 
         List<RecordRow> rows = new java.util.ArrayList<>();
         java.util.Set<String> paired = new java.util.HashSet<>();
         for (GymRecord lift : lifted) {
-            String key = key(lift.exercise());
+            String key = lift.catalogId() != null ? "c:" + lift.catalogId() : key(lift.exercise());
             AthleteRecord written = rawMine.get(key);
             paired.add(key);
             boolean handWins = written != null

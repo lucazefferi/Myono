@@ -5704,6 +5704,11 @@ window.hybrxPagina = (function () {
     modulo.querySelectorAll('[data-record-labels]').forEach(function (gruppo) {
       gruppo.hidden = gruppo.dataset.recordLabels !== nomi;
     });
+    // In palestra il nome e' un esercizio: il menu a tendina del catalogo si accende sulla casella (05/10). Lo dice
+    // l'opzione (data-catalog, RecordArea.namesAnExercise), come la misura.
+    modulo.querySelectorAll('input[data-record-label]').forEach(function (campo) {
+      campo.toggleAttribute('data-catalog-field', scelta.dataset.catalog === 'true');
+    });
   }
 
   function accendi() {

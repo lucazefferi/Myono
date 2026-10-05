@@ -647,7 +647,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
 | 5. I nomi che restano liberi | da fare |
-| 6. Lo storico e i record per esercizio | da fare |
+| 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna |
 
 ## Appendice A — La selezione proposta
 

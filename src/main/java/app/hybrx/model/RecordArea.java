@@ -48,6 +48,15 @@ public enum RecordArea {
     }
 
     /**
+     * Se il nome di un record di quest'area è un esercizio del catalogo: la palestra. Lì il modulo offre il menu a
+     * tendina del catalogo, e il record scritto si accoppia con quello calcolato per esercizio (05/10, lotto 6). Nelle
+     * altre il nome è una gara o una nuotata, e il catalogo della palestra non c'entra.
+     */
+    public boolean namesAnExercise() {
+        return this == GYM;
+    }
+
+    /**
      * La sagoma dell'area, presa da {@code fragments/icons} e non inventata qui.
      *
      * <p>In Java e non nel template perché è una regola sui dati, la stessa che decide la misura:

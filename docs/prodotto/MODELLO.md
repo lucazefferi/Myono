@@ -550,7 +550,9 @@ settimane di volume con il rapporto acuto/cronico e la prontezza, la tendenza de
 il check-up aggregato su quattro settimane, i record, e la palestra (i carichi per esercizio delle
 schede in corso per una scheda, il conto delle sedute per la settimana). Ogni numero lo calcola Java;
 dove non c'è niente il pezzo lo dice. 3.500-4.500 token, di proposito: una scheda resta per dodici
-settimane. `docs/DECISIONI.md` 2026-10-03 (28).
+settimane. `docs/DECISIONI.md` 2026-10-03 (28). Dal 05/10 (lotto 6 del catalogo) l'andamento dei carichi di un
+esercizio collegato al catalogo conta le sue sedute da ogni scheda, non solo da quella in cui sta; e un record di
+palestra scritto a mano è la stessa riga del record calcolato quando nomina lo stesso esercizio.
 
 **Il builder delle schede, cosa aggiunge al ritratto (04/10).** Da «Crea una nuova scheda» → «Me la scrive Hybrx»
 lo scrittore delle schede riceve in più quello che l'atleta ha scelto nei due passi prima della proposta, scritto

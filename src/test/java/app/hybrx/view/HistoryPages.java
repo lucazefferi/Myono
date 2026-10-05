@@ -189,7 +189,7 @@ public final class HistoryPages {
                     mock(app.hybrx.service.DashboardService.class), results,
                     mock(app.hybrx.service.RaceRuns.class));
             history = new app.hybrx.service.HistoryAndRecordsService(activities, lifts, recordRows,
-                    injuryRows, hidden);
+                    injuryRows, hidden, new app.hybrx.service.ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper()));
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             app.hybrx.controller.CurrentAthlete athlete = mock(app.hybrx.controller.CurrentAthlete.class);
@@ -332,7 +332,14 @@ public final class HistoryPages {
 
         /** Un massimale rilevato dalle serie spuntate. */
         public void lifted(String exercise, String kg, int daysAgo) {
-            lifted.add(new app.hybrx.dto.GymRecord(exercise, new java.math.BigDecimal(kg), TODAY.minusDays(daysAgo)));
+            lifted.add(new app.hybrx.dto.GymRecord(exercise, new java.math.BigDecimal(kg), TODAY.minusDays(daysAgo),
+                    null));
+        }
+
+        /** Un massimale rilevato da un esercizio collegato al catalogo. */
+        public void lifted(String exercise, String catalogId, String kg, int daysAgo) {
+            lifted.add(new app.hybrx.dto.GymRecord(exercise, new java.math.BigDecimal(kg), TODAY.minusDays(daysAgo),
+                    catalogId));
         }
 
         public void noMoreLifts() {

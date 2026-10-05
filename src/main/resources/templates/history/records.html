@@ -358,7 +358,8 @@
                     <option th:each="a : ${areas}" th:value="${a.id()}"
                             th:selected="${typed != null and typed.area() == a.id()}"
                             th:attr="data-measure=${a.measure().id()},
-                                     data-labels=${a.fixedLabels().isEmpty()} ? 'free' : 'fixed'"
+                                     data-labels=${a.fixedLabels().isEmpty()} ? 'free' : 'fixed',
+                                     data-catalog=${a.namesAnExercise()} ? 'true' : null"
                             th:text="#{'records.area.' + ${a.id()}}">Running</option>
                 </select>
 
@@ -392,10 +393,15 @@
 
                 <div data-record-labels="free">
                     <label for="rec-label" th:text="#{records.field.label}">What</label>
+                    <!--/* In palestra il nome è un esercizio, e lo script accende qui il menu a tendina del catalogo
+                         (data-catalog sull'opzione dell'area, 05/10): scelto dalla lista, il record si accoppia con
+                         quello spuntato in palestra per esercizio. Il server lo riconosce dal nome, nessun id. */-->
                     <input id="rec-label" name="label" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_LABEL}"
                            autocomplete="off" th:value="${typed != null} ? ${typed.label()} : null"
                            th:pattern="${T(app.hybrx.dto.RecordForm).NAME_PATTERN}" th:title="#{field.notBlank}"
-                           th:attr="placeholder=#{records.field.label.hint}">
+                           data-record-label
+                           th:attr="placeholder=#{records.field.label.hint},
+                                    data-catalog-suggest=#{exercise.catalog.suggest}">
                 </div>
 
                 <!--/*

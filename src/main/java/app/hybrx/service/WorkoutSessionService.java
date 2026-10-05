@@ -33,6 +33,7 @@ import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
 import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.model.WorkoutSetLog;
@@ -588,22 +589,18 @@ public class WorkoutSessionService {
     @Transactional(readOnly = true)
     public Map<UUID, LoadTrendView> loadTrends(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId)
-                .filter(session -> session.getPlanId() != null)
                 .map(session -> {
                     java.time.ZoneId zone = clock.zoneOf(userId);
-                    Map<UUID, List<LoadPoint>> perVoce = sessions
-                            .loadTrendOfPlan(userId, session.getPlanId(),
-                                    PageRequest.of(0, TREND_ROWS))
-                            .stream()
-                            .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+                    List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, session.getPlanId(),
+                            session.getExercises().stream().map(WorkoutExerciseLog::getCatalogId).toList());
                     Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
                     for (WorkoutExerciseLog exercise : session.getExercises()) {
-                        List<LoadPoint> punti = perVoce.get(exercise.getPlanExerciseId());
-                        if (punti == null) {
+                        List<LoadPoint> suoi = ofTheLine(punti, exercise.getCatalogId(), exercise.getPlanExerciseId());
+                        if (suoi.isEmpty()) {
                             continue;
                         }
                         LoadTrendView trend = LoadTrendView.fromMoments(
-                                exercise.getExerciseName(), momenti(punti, zone));
+                                exercise.getExerciseName(), momenti(suoi, zone));
                         if (trend.hasTrend()) {
                             trends.put(exercise.getId(), trend);
                         }
@@ -622,29 +619,62 @@ public class WorkoutSessionService {
      * esercizi — cambia solo la chiave: lì la riga della seduta, qui la voce della scheda, perché è
      * quello che le due pagine hanno in mano mentre disegnano.
      *
+     * <p>Dal 05/10 (lotto 6 del catalogo) una voce collegata al catalogo porta le sedute del suo esercizio da ogni
+     * scheda, e quelle della voce di prima del collegamento ({@link #ofTheLine}).
+     *
      * @return una voce per ogni esercizio con almeno due sedute alle spalle
      */
     @Transactional(readOnly = true)
     public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, UUID planId,
             Map<UUID, String> nomiPerVoce) {
         java.time.ZoneId zone = clock.zoneOf(userId);
-        Map<UUID, List<LoadPoint>> perVoce = sessions
-                .loadTrendOfPlan(userId, planId, PageRequest.of(0, TREND_ROWS))
-                .stream()
-                .collect(java.util.stream.Collectors.groupingBy(LoadPoint::planExerciseId));
+        List<TrainingPlanExercise> voci = plans.findByIdAndUserId(planId, userId)
+                .map(TrainingPlan::getExercises).orElse(List.of());
+        List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, planId,
+                voci.stream().map(TrainingPlanExercise::getCatalogId).toList());
 
         Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
-        perVoce.forEach((planExerciseId, punti) -> {
-            String nome = nomiPerVoce.get(planExerciseId);
-            if (nome == null) {
-                return;
+        for (TrainingPlanExercise voce : voci) {
+            String nome = nomiPerVoce.get(voce.getId());
+            List<LoadPoint> suoi = ofTheLine(punti, voce.getCatalogId(), voce.getId());
+            if (nome == null || suoi.isEmpty()) {
+                continue;
             }
-            LoadTrendView trend = LoadTrendView.fromMoments(nome, momenti(punti, zone));
+            LoadTrendView trend = LoadTrendView.fromMoments(nome, momenti(suoi, zone));
             if (trend.hasTrend()) {
-                trends.put(planExerciseId, trend);
+                trends.put(voce.getId(), trend);
             }
-        });
+        }
         return trends;
+    }
+
+    /**
+     * I carichi più alti per esercizio e per seduta che servono a queste voci: una lettura sola, per tutte.
+     *
+     * @param catalogIds gli esercizi del catalogo delle voci, con i null di quelle libere
+     */
+    private List<app.hybrx.dto.ExerciseLoadPoint> pointsOf(UUID userId, UUID planId, List<String> catalogIds) {
+        List<String> linked = catalogIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        // Un IN vuoto non si scrive: una stringa vuota non è l'id di nessun esercizio.
+        return sessions.loadTrendOfExercises(userId, planId, linked.isEmpty() ? List.of("") : linked,
+                PageRequest.of(0, TREND_ROWS));
+    }
+
+    /**
+     * I punti di una voce, uno per seduta: quelli del suo esercizio del catalogo da ogni scheda, e quelli della stessa
+     * voce di prima del collegamento ({@link app.hybrx.dto.ExerciseLoadPoint#belongsTo}). Due righe della stessa seduta
+     * sono un punto, il più alto.
+     */
+    private static List<LoadPoint> ofTheLine(List<app.hybrx.dto.ExerciseLoadPoint> punti, String catalogId,
+            UUID planExerciseId) {
+        Map<java.time.Instant, LoadPoint> perSeduta = new java.util.HashMap<>();
+        for (app.hybrx.dto.ExerciseLoadPoint punto : punti) {
+            if (punto.belongsTo(catalogId, planExerciseId)) {
+                perSeduta.merge(punto.when(), new LoadPoint(planExerciseId, punto.when(), punto.kg()),
+                        (one, other) -> one.kg().compareTo(other.kg()) >= 0 ? one : other);
+            }
+        }
+        return List.copyOf(perSeduta.values());
     }
 
     /**
@@ -660,7 +690,7 @@ public class WorkoutSessionService {
                 .flatMap(plan -> plan.getExercises().stream()
                         .filter(exercise -> exercise.getId().equals(planExerciseId))
                         .findFirst())
-                .map(exercise -> conStorico(userId, exercise.getId(), exercise.getName()));
+                .map(exercise -> conStorico(userId, exercise.getCatalogId(), exercise.getId(), exercise.getName()));
     }
 
     /**
@@ -680,10 +710,10 @@ public class WorkoutSessionService {
                     // Un esercizio aggiunto in palestra non ha una voce di scheda, quindi non ha un
                     // prima con cui confrontarsi: il foglio si apre lo stesso e lo dice, invece di
                     // non aprirsi - "falla comparire sempre con quel messaggio".
-                    if (exercise.getPlanExerciseId() == null) {
+                    if (exercise.getPlanExerciseId() == null && exercise.getCatalogId() == null) {
                         return new LoadTrendView(exercise.getExerciseName(), List.of());
                     }
-                    return conStorico(userId, exercise.getPlanExerciseId(),
+                    return conStorico(userId, exercise.getCatalogId(), exercise.getPlanExerciseId(),
                             exercise.getExerciseName());
                 });
     }
@@ -717,11 +747,14 @@ public class WorkoutSessionService {
      * <p>Il raggruppamento sta in {@link LoadTrendView#fromSets}, con il perché: qui c'era una
      * mappa per data solare, e due sedute nello stesso giorno diventavano un punto solo.
      */
-    private LoadTrendView conStorico(UUID userId, UUID planExerciseId, String nome) {
-        return LoadTrendView.fromSets(nome,
-                sessions.loadHistoryOfExercise(userId, planExerciseId,
-                        PageRequest.of(0, TREND_ROWS)),
-                clock.zoneOf(userId), TREND_SESSIONS);
+    private LoadTrendView conStorico(UUID userId, String catalogId, UUID planExerciseId, String nome) {
+        // Collegato al catalogo: le sedute del suo esercizio da ogni scheda, più quelle della voce di prima del
+        // collegamento (lotto 6). Libero: la voce, come sempre.
+        List<app.hybrx.dto.LoadSet> serie = catalogId != null
+                ? sessions.loadHistoryOfCatalogExercise(userId, catalogId, planExerciseId,
+                        PageRequest.of(0, TREND_ROWS))
+                : sessions.loadHistoryOfExercise(userId, planExerciseId, PageRequest.of(0, TREND_ROWS));
+        return LoadTrendView.fromSets(nome, serie, clock.zoneOf(userId), TREND_SESSIONS);
     }
 
     /**

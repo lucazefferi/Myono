@@ -927,6 +927,12 @@ informativo senza vendor lock-in.
   > mano fuori dalla lista non ha il comando. Senza script è un collegamento (`?sostituisci=`) e il foglio arriva
   > aperto. Nelle linguette della proposta no: le schede si creano insieme e si correggono dopo, una per una.
   > `docs/DECISIONI.md` 2026-10-05 (4).
+  > **[v4.111] (2026-10-05)** **Lo storico e i record seguono l'esercizio, non la scheda.** Il trend dei carichi di un
+  > esercizio collegato al catalogo - il foglio e il segno accanto, sulla scheda e nella seduta - conta le sue sedute da
+  > ogni scheda, e quelle della stessa voce di prima del collegamento; anche un esercizio aggiunto in palestra, se è del
+  > catalogo, ha il suo trend. Nel modulo del record, per la palestra, il nome ha il menu a tendina degli esercizi; un
+  > record scritto a mano con un nome del catalogo (o un suo sinonimo) è la stessa riga di quello calcolato per lo
+  > stesso esercizio, con il numero più alto. `docs/DECISIONI.md` 2026-10-05 (5).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

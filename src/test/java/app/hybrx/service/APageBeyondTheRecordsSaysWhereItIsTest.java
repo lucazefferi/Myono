@@ -38,7 +38,8 @@ class APageBeyondTheRecordsSaysWhereItIsTest {
                 new PersonalRecord("10k", 2700, day, PersonalRecord.DETECTED)));
         HistoryAndRecordsService records = new HistoryAndRecordsService(activities,
                 mock(GymRecordRepository.class), mock(AthleteRecordRepository.class),
-                mock(AthleteInjuryRepository.class), mock(HiddenRecordRepository.class));
+                mock(AthleteInjuryRepository.class), mock(HiddenRecordRepository.class),
+                CatalogLinks.EMPTY_CATALOG);
 
         var screen = records.recordsPage(UUID.randomUUID(), ZoneId.of("Europe/Rome"), "run", 10_000);
 

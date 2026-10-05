@@ -58,6 +58,10 @@ class OneCatalogueExerciseIsOneRecordIT extends DatabaseIntegrationTestBase {
                         org.assertj.core.groups.Tuple.tuple("Squat", "100"),
                         org.assertj.core.groups.Tuple.tuple("Bench press", "80"),
                         org.assertj.core.groups.Tuple.tuple("Goblet squat", "20"));
+        // E dice di quale esercizio del catalogo è il record, perché quello scritto a mano ci si accoppi (lotto 6):
+        // il goblet al posto dello squat no, è un nome.
+        assertThat(lifts.bestLifts(athlete, ROME, "Nuovo esercizio")).extracting(GymRecord::catalogId)
+                .containsExactly(SQUAT, BENCH, null);
     }
 
     private UUID session(Instant started) {

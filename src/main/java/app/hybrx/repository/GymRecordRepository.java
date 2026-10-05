@@ -89,14 +89,16 @@ public class GymRecordRepository {
                                PARTITION BY key ORDER BY weight_kg DESC, on_day) AS place
                       FROM lifted
                 )
-                SELECT shown, weight_kg, on_day
+                SELECT shown, weight_kg, on_day,
+                       CASE WHEN key LIKE 'c:%' THEN substr(key, 3) END AS catalog_id
                   FROM ranked WHERE place = 1
                  ORDER BY weight_kg DESC, shown
                 """,
                 (rs, row) -> new GymRecord(
                         rs.getString("shown"),
                         rs.getBigDecimal("weight_kg"),
-                        rs.getObject("on_day", java.time.LocalDate.class)),
+                        rs.getObject("on_day", java.time.LocalDate.class),
+                        rs.getString("catalog_id")),
                 zone.getId(), userId, placeholder);
     }
 }

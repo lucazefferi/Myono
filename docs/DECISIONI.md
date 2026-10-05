@@ -269,6 +269,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 — Le regole da personal trainer in Java: lo scheletro della settimana, i candidati di ogni spazio, la settimana senza modello
 - 2026-10-05 (2) — Il builder scrive le schede dal catalogo: il modello sceglie fra quattro e dice perché, e senza modello le schede ci sono lo stesso
 - 2026-10-05 (4) — «Sostituisci» sulla scheda: quattro esercizi dello stesso movimento, calcolati da Java, e il carico che si toglie
+- 2026-10-05 (5) — Lo storico e i record seguono l'esercizio del catalogo, non la scheda
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29160,3 +29161,35 @@ regola su ogni esercizio del catalogo.
 ha deciso il builder del 04/10. I simili non guardano le limitazioni dell'atleta: leggerle vuol dire il modello, e
 sono lo stesso movimento scelto da lui. Il luogo dell'atleta la scheda non lo sa (le risposte del builder non si
 salvano). Le sedute già fatte con l'esercizio di prima restano con il suo nome: lo storico per esercizio è il lotto 6.
+
+## 2026-10-05 (5) — Lo storico e i record seguono l'esercizio del catalogo, non la scheda
+
+Lotto 6 del piano `docs/lavoro/CATALOGO-ESERCIZI.md`. **Prima** il trend dei carichi di un esercizio contava le sedute
+della sua voce di scheda e basta: la panca della scheda A e quella della scheda B erano due storie, e un esercizio
+aggiunto in palestra non aveva un trend («non ha un prima»). E un record di palestra scritto a mano si accoppiava con
+quello calcolato per nome: «Bench press» a mano e «Panca piana con bilanciere» spuntata erano due righe.
+
+**Adesso**:
+- **Il trend segue l'esercizio.** Per una voce collegata al catalogo il foglio e il segno accanto - sulla scheda, nella
+  seduta, e nel ritratto che legge il modello - contano le sedute del suo esercizio da ogni scheda, **più quelle della
+  stessa voce di prima del collegamento**, che il catalogo non lo sapevano: senza, il trend di chi si allena da mesi
+  sarebbe ripartito da zero. Una lettura per tutta la pagina, come prima
+  (`WorkoutSessionRepository.loadTrendOfExercises`; a chi va ogni punto lo dice `ExerciseLoadPoint.belongsTo`, e due
+  righe della stessa seduta sono un punto, il più alto). Una voce libera resta per voce.
+- **Il record a mano si accoppia per esercizio.** `bestLifts` dice di quale esercizio del catalogo è ogni record, e
+  un record scritto a mano con un nome del catalogo o un suo sinonimo (`ExerciseCatalog.named`) è la stessa riga, con
+  il numero più alto. Nel modulo, per la palestra, il nome ha il menu a tendina del catalogo: lo accende l'opzione
+  dell'area (`RecordArea.namesAnExercise`), non lo script. **Nessuna colonna nuova**: il nome scelto dalla lista è già
+  un nome del catalogo, e il server lo riconosce da lì. Due record a mano dello stesso esercizio restano due righe: con
+  la stessa chiave il secondo avrebbe coperto il primo.
+
+Provato: `AnExerciseKeepsItsHistoryAcrossCardsIT` sul PostgreSQL locale (le due query nuove: due schede, la seduta di
+prima del collegamento, un altro atleta che non entra; viste rosse togliendo il ramo delle sedute di prima e la
+proprietà), `TheTrendFollowsTheCatalogueExerciseTest` (a chi va ogni punto, il più alto per seduta),
+`ARecordByHandMeetsItsExerciseTest`, `AGymRecordNameOffersTheCatalogueTest`, e la colonna nuova in
+`OneCatalogueExerciseIsOneRecordIT`. Nel browser: il menu si accende in palestra e resta spento per il nuoto.
+
+*Non fatto, di proposito*: le sedute **già fatte** senza collegamento e con un nome diverso da quello della voce
+restano fuori dal trend di un'altra scheda, e nei record una riga per nome, finché non si collegano: lo fa il
+riempimento con i sinonimi del lotto 5. Il record a mano scritto prima del menu con un nome libero («panca mia») resta
+accoppiato per nome.
