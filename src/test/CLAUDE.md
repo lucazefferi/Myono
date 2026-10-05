@@ -101,6 +101,13 @@ dai pacchetti e le migrazioni senza TimescaleDB le `*IT` girano tutte, tranne le
 mai vista, perché la CI era ferma; e togliendo le correzioni, due IT verdi restavano verdi. Una IT
 scritta e non eseguita non prova niente, e una eseguita solo sul codice giusto prova la metà.
 
+**Una IT che cancella gli utenti aspetta che la coda degli import sia vuota.** Nella corsa delle IT i contesti di
+Spring delle classi di prima restano vivi nella stessa JVM, e ognuno ha il suo poller dei `.FIT` ogni cinque secondi:
+un lavoro lasciato `PENDING` da una prova lo importa uno di loro, in sottofondo, mentre la prova dopo fa
+`DELETE FROM users`. Due volte un deadlock: `AnImportDoesNotOutliveTheResetIT` il 27/09 (il lavoro della prova si
+segna `RUNNING`, e nessun poller lo prende) e `ImportPipelineIT` il 05/10 sulla CI di `main` (prima di cancellare si
+aspetta che nel database non ci sia niente `PENDING` o `RUNNING`). Si aspetta lo stato nel database, non un poller.
+
 **Il `csrf()` di spring-security-test cambia la catena vera, e per sempre.** Alla prima richiesta che lo usa
 sostituisce il deposito dei gettoni del `CsrfFilter` con il suo, costruito su quello *di Spring*, e il contesto in
 cache se lo tiene per tutte le classi che lo condividono. Il giro 10 (S-238) l'ha visto: con il deposito nostro

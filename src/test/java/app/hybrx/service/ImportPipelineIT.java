@@ -48,8 +48,25 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
 
     private UUID athleteId;
 
+    /**
+     * La coda si svuota prima di cancellare gli utenti. Due prove finiscono con un file ancora in coda (il file rifiutato
+     * caricato di nuovo, le copie simultanee), e un poller programmato - quello di questo contesto o di uno delle prove
+     * di prima, vivi nella stessa JVM, ogni cinque secondi - lo importava in sottofondo mentre la prova dopo cancellava
+     * tutti gli utenti: la CI del 05/10 si e' fermata qui, su «deadlock detected» in {@code DELETE FROM users}. Contati
+     * sul banco, due prove su otto partivano con un lavoro {@code PENDING}. Si aspetta lo stato nel database, non un
+     * poller: chiunque lo prenda, la coda e' vuota quando si cancella. E tutta la coda, non solo l'atleta di prima: un
+     * lavoro lasciato da un'altra classe e' lo stesso lavoro in sottofondo.
+     */
     @BeforeEach
     void createAthlete() {
+        await().atMost(Duration.ofSeconds(60))
+                .pollInterval(Duration.ofMillis(200))
+                .untilAsserted(() -> {
+                    poller.pollQueue();
+                    assertThat(jdbc.queryForObject(
+                            "SELECT count(*) FROM import_jobs WHERE status IN ('PENDING', 'RUNNING')", Integer.class))
+                            .as("niente in coda e niente in corso").isZero();
+                });
         jdbc.update("DELETE FROM users");
         athleteId = users.createAccount(
                 "importer-" + UUID.randomUUID() + "@example.com",

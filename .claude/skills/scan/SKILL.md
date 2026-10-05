@@ -111,7 +111,8 @@ Parti e leggi anche le metriche e le info che puoi ricavare su railway db e non 
   S-086, quindi la prossima è S-087; si guarda comunque l'ultimo id nel registro), e una voce già
   chiusa che si riapre torna aperta con la data e il perché, non con un id nuovo. Il confronto con i due audit d'archivio non è ancora stato fatto: è
   il primo passo del giro 2.
-- **La CI esegue le prove d'integrazione** su PostgreSQL vero, e Railway pubblica solo se la CI è
-  verde: un `*IT` è provato quando la CI del suo commit è verde.
+- **La CI esegue le prove d'integrazione** su PostgreSQL vero: un `*IT` è provato quando la CI del suo commit è
+  verde. Railway invece non la aspetta («Wait for CI» spento, deciso da Luca il 05/10, `OPERAZIONI.md`): un deploy
+  riuscito non dice che la CI lo sia.
 - **Railway resta in sola lettura** anche se nel giro 1 Luca ha autorizzato modifiche puntuali
   (health check, tetto delle chiamate): ogni modifica su Railway è una sua decisione, caso per caso.

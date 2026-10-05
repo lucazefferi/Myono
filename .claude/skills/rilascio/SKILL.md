@@ -17,8 +17,10 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
 5. **La CI**: il workflow `CI` di GitHub Actions sul commit, con le prove unitarie e quelle
    d'integrazione su PostgreSQL vero. Un push nuovo annulla la CI di quello prima (`concurrency`):
    conta l'ultimo commit. Rossa vuol dire correggere subito: un `main` rosso non aspetta.
-6. **Il deploy**: Railway aspetta la CI («Wait for CI», `checkSuites: true` sul servizio `Hybrx`),
-   poi costruisce il `Dockerfile`, avvia, aspetta che `/healthz` risponda (fino a 300 secondi) e gli
+6. **Il deploy**: Railway **non aspetta la CI** - «Wait for CI» è spento, e Luca il 05/10 ha deciso di tenerlo
+   così (`OPERAZIONI.md`, S-002) - quindi un deploy `SUCCESS` non dice niente della CI: si guardano tutte e due. Il
+   05/10 un commit è andato in produzione con la CI rossa (una prova d'integrazione, non il codice), e la risposta
+   aveva detto «deploy riuscito, quindi CI verde». Railway costruisce il `Dockerfile`, avvia, aspetta che `/healthz` risponda (fino a 300 secondi) e gli
    passa il traffico; il vecchio chiude le richieste in corso in 45 secondi. Si controlla, in sola
    lettura, che l'ultimo deploy del servizio `Hybrx` sia `SUCCESS`. Un commit di soli documenti fa
    partire lo stesso CI e deploy.
