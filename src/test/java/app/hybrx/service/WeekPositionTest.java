@@ -54,6 +54,25 @@ class WeekPositionTest {
                 .contains("JUDGE PROGRESS AGAINST THE DAYS GONE");
     }
 
+    /**
+     * La regola dei giorni (05/10): un giorno si scrive con la data accanto, e la data la scrive Java. Fino
+     * alla domenica della settimana dopo, dove arrivano le proposte del coach: «giovedì prossimo» non è più
+     * un conto del modello.
+     */
+    @Test
+    @DisplayName("i giorni da oggi alla domenica dopo, ognuno con la sua data da copiare")
+    void theDaysCarryTheirDates() {
+        // Lunedì 5 ottobre 2026: quattordici giorni, fino a domenica 18.
+        String monday = positionAt(LocalDate.of(2026, 10, 5), LocalTime.of(9, 0));
+        assertThat(monday).contains("THE DAYS, to copy whenever you name one: Mon 05/10 (today), Tue 06/10,")
+                .contains("Thu 15/10").contains("Sun 18/10.\n");
+        assertThat(monday).doesNotContain("Mon 19/10");
+
+        // Di domenica la settimana dopo è tutta lì: otto giorni, e il cambio di mese.
+        String sunday = positionAt(LocalDate.of(2026, 10, 25), LocalTime.of(20, 0));
+        assertThat(sunday).contains("Sun 25/10 (today), Mon 26/10,").contains("Sun 01/11.\n");
+    }
+
     @Test
     @DisplayName("Monday is not a failing week, and Sunday is the last of it")
     void thePositionMovesWithTheWeek() {

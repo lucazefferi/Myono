@@ -62,6 +62,7 @@ final class TrainingWeekPosition {
                 .append(now.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)).append(".\n")
                 .append("- ").append(daysLeft).append(" day(s) of this week remain, today included.")
                 .append(" A weekly target is not due before Sunday night.\n")
+                .append(theDays(today, week))
                 .append("- SO JUDGE PROGRESS AGAINST THE DAYS GONE, NOT AGAINST THE WHOLE WEEK. One")
                 .append(" run of three by Wednesday is on schedule, not behind. Say somebody is")
                 .append(" behind only when what is left cannot fit in the days that remain, and say")
@@ -73,6 +74,35 @@ final class TrainingWeekPosition {
                 .append(" A session planned for today that has not happened yet is simply not done")
                 .append(" YET: never call it missed, skipped or a failure while the day still has")
                 .append(" hours in it.\n");
+    }
+
+    /** «05/10»: il giorno e il mese, come la regola dei giorni chiede di scriverli. */
+    private static final java.time.format.DateTimeFormatter DAY_MONTH =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
+
+    /**
+     * I giorni da oggi alla domenica della settimana dopo, ognuno con la sua data, da copiare.
+     *
+     * <p>Per la regola dei giorni ({@link AthleteLanguage#instructionFor}): un giorno della settimana si
+     * scrive con la data accanto. Il prompt dava le date di questa settimana e, solo verso la domenica, il
+     * lunedì dopo: «giovedì prossimo» la data doveva calcolarla il modello, e un numero derivato dal modello
+     * è un numero sbagliato. Fino alla domenica dopo perché le proposte del coach arrivano lì (una seduta
+     * di questa settimana o della prossima). Al più quattordici giorni, una riga, con il nome corto del
+     * giorno: questo blocco si paga a ogni messaggio della chat ({@code CoachPromptTest.staysShort}).
+     */
+    static String theDays(LocalDate today, TrainingWeek week) {
+        StringBuilder days = new StringBuilder("- THE DAYS, to copy whenever you name one: ");
+        for (LocalDate day = today; !day.isAfter(week.next().sunday()); day = day.plusDays(1)) {
+            if (!day.equals(today)) {
+                days.append(", ");
+            }
+            days.append(day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH))
+                    .append(' ').append(DAY_MONTH.format(day));
+            if (day.equals(today)) {
+                days.append(" (today)");
+            }
+        }
+        return days.append(".\n").toString();
     }
 
     /**

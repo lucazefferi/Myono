@@ -362,6 +362,11 @@ vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.ph
   venire da uno strumento o da un blocco di contesto; se non ce l'ha, lo dice.
 - **I conti li fa Java.** Fusi orari, giorni che mancano, passo al chilometro, calorie: calcolati nel
   codice e consegnati come risposte (`AthleteMoment`), mai lasciati al modello.
+- **Un giorno della settimana ha sempre la sua data** (05/10, Luca: *«quando citi un giorno della settimana devi
+  sempre dire anche la data tipo lunedì 10/01»*): «lunedì 12/10», «Monday 12/10». La regola sta nella riga della lingua
+  (`AthleteLanguage.instructionFor`), che porta ogni prompt che scrive all'atleta. La data si copia, non si calcola:
+  la chat e i riquadri della home hanno i giorni da oggi alla domenica dopo, ognuno con la sua data
+  (`TrainingWeekPosition.theDays`, «THE DAYS»), e le altre superfici le righe datate del loro prompt.
 - **Quello che è già in agenda lo dice il contatore stesso.** In chat la riga di ogni disciplina
   contro l'obiettivo della settimana («running: 1.0 of 3.0 sessions») porta i giorni in cui è ancora
   in agenda da oggi a domenica, o dice che non ce n'è più (`CoachPrompt.stillOnThePlan`). Il 24/09 il

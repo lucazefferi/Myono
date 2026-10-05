@@ -47,6 +47,16 @@ class AthleteLanguageTest {
                 .contains("another language");
     }
 
+    /** La regola dei giorni (05/10, Luca): «quando citi un giorno della settimana devi sempre dire anche la data». */
+    @Test
+    @DisplayName("ogni giorno della settimana con la sua data, copiata e non calcolata, nella forma della lingua")
+    void aWeekdayCarriesItsDate() {
+        assertThat(language.instructionFor(SupportedLanguage.ITALIAN))
+                .contains("whenever you name a day of the week, write its date beside it")
+                .contains("\"lunedì 12/10\"").contains("never work one out");
+        assertThat(language.instructionFor(SupportedLanguage.ENGLISH)).contains("\"Monday 12/10\"");
+    }
+
     @Test
     @DisplayName("the language of the page being served wins over the stored column")
     void theRequestWins() {

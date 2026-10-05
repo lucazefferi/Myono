@@ -356,6 +356,10 @@ class CoachPromptTest {
      * about 150 tokens on every question, and it is the cheapest thing in the prompt: without it the
      * coach called a Wednesday with one of three runs done "not on track", and told an athlete at four
      * in the morning that they had skipped the day's session.
+     *
+     * <p>Da 2.000 a 2.200 il 05/10, per i giorni con la data (fino a quattordici, col nome corto: una
+     * cinquantina di token): <i>«quando citi un giorno della settimana devi sempre dire anche la data»</i>, e
+     * la data di «giovedì prossimo» la deve scrivere Java, non calcolarla il modello.
      */
     @Test
     @DisplayName("the block stays short enough to send with every question")
@@ -367,7 +371,7 @@ class CoachPromptTest {
                 run("2026-07-30T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), NOW, java.util.List.of(), null);
 
-        assertThat(block.length()).isLessThan(2_000);
+        assertThat(block.length()).isLessThan(2_200);
     }
 
     /** The instruction that stops the model spending a tool call to re-read what it already has. */

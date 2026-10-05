@@ -138,6 +138,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
 - 2026-10-05 (10) — Senza allenamenti la chat risponde con quello che sa, e non solo «collega Strava»
 - 2026-10-05 (18) — Il modello passa a gpt-6-luna senza ragionamento, e i parametri li scrive il server per il modello che c'è
+- 2026-10-05 (26) — Un giorno della settimana ha sempre la sua data, e la data la scrive Java
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -30080,4 +30081,25 @@ comunque il foglio con la matita che si muove.
 
 Non fatto: «Caricamento…» dell'import dei `.FIT` resta la scritta nel bottone. È il caricamento del file, non
 un'attesa del modello, e l'animazione è per le attese di secondi. Se va messo l'omino anche lì, è una riga.
+
+## 2026-10-05 (26) — Un giorno della settimana ha sempre la sua data, e la data la scrive Java
+
+Luca, guardando i mock del dolore che adatta le sedute: *«quando citi un giorno della settimana devi sempre dire anche
+la data tipo lunedì 10/01»*, e alla domanda su dove scriverlo: nelle regole del coach. «Giovedì», in una proposta che
+tocca questa settimana e la prossima, non dice quale giovedì.
+
+**La regola sta nella riga della lingua** (`AthleteLanguage.instructionFor`): è la riga che ogni prompt che scrive
+all'atleta porta già, e la forma va con la lingua («lunedì 12/10», «Monday 12/10»). Dice anche di copiare la data dal
+prompt e di non calcolarla mai.
+
+**La data la scrive Java.** Il prompt aveva le date di questa settimana, e il lunedì dopo solo verso la domenica: la data
+di «giovedì prossimo» l'avrebbe calcolata il modello, cioè sbagliata qualche volta. Adesso il blocco della settimana
+(`TrainingWeekPosition`, nella chat e nei riquadri della home) ha una riga con i giorni da oggi alla domenica della
+settimana dopo, ognuno con la sua data («THE DAYS: Mon 05/10 (today), Tue 06/10, …»). Fino alla domenica dopo perché è
+lì che arrivano le proposte del coach. Nomi corti, perché il blocco si paga a ogni messaggio. Il tetto di
+`CoachPromptTest.staysShort` passa da 2.000 a 2.200 caratteri, una cinquantina di token: con gpt-6-luna, mezzo
+centesimo di dollaro ogni mille messaggi.
+
+Non fatto: le altre superfici (la settimana proposta, la lettura di una seduta) non hanno la riga dei giorni. Hanno
+le date delle righe che scrivono, e la regola dice di copiare da lì.
 

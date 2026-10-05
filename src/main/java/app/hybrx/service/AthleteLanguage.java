@@ -100,11 +100,30 @@ public class AthleteLanguage {
         return instructionFor(of(userId));
     }
 
-    /** The same instruction for a language already resolved, so a caller reads the row once. */
+    /**
+     * The same instruction for a language already resolved, so a caller reads the row once.
+     *
+     * <p>Con la regola dei giorni (05/10, Luca: <i>«quando citi un giorno della settimana devi sempre dire
+     * anche la data tipo lunedì 10/01»</i>): «giovedì», in una settimana di proposte che ne tocca due, è
+     * il giovedì di quale settimana. Qui perché è la riga che porta ogni prompt che scrive all'atleta, e
+     * la forma della data va con la lingua. La data la si copia, non la si calcola: la scrive Java
+     * ({@link TrainingWeekPosition}, i giorni fino alla domenica dopo) e le righe datate del prompt.
+     */
     public String instructionFor(SupportedLanguage language) {
         return "\nLANGUAGE: write your entire answer in " + nameOf(language)
                 + ". This is the language the athlete chose for the application. Use it even when"
-                + " the figures, the labels or the athlete's own words are in another language.\n";
+                + " the figures, the labels or the athlete's own words are in another language.\n"
+                + "DAYS: whenever you name a day of the week, write its date beside it as day/month, like "
+                + exampleDay(language) + ". Copy the date from this prompt (THE DAYS, or a dated line);"
+                + " never work one out.\n";
+    }
+
+    /** Un giorno scritto come lo vuole la regola, nella lingua dell'atleta. */
+    private static String exampleDay(SupportedLanguage language) {
+        return switch (language) {
+            case ITALIAN -> "\"lunedì 12/10\"";
+            case ENGLISH -> "\"Monday 12/10\"";
+        };
     }
 
     /**
