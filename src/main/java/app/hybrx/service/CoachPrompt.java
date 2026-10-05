@@ -545,8 +545,12 @@ public class CoachPrompt {
         appendThePlan(when, plan, today);
 
         if (summary == null || !summary.hasData()) {
-            return when + "\nRECENT TRAINING\n- Nothing imported yet. Say so plainly and suggest they "
-                    + "connect Strava or upload a FIT file; do not guess at their fitness.\n";
+            // Solo sull'allenamento (05/10): «Cosa sai di me» con un profilo pieno e nessun allenamento aveva per
+            // risposta «collega Strava». Luca: «doveva rispondere con i dati che sapeva, ovvero profilo».
+            return when + "\nRECENT TRAINING\n- Nothing imported yet. About their training, say so plainly and "
+                    + "suggest they connect Strava or upload a FIT file; do not guess at their fitness. For "
+                    + "everything else - who they are, their profile, goals, disciplines, schedules and "
+                    + "check-ups - answer from the rest of this context.\n";
         }
 
         StringBuilder block = new StringBuilder(when).append(

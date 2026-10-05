@@ -84,12 +84,19 @@ public class LookedAt {
      * contesto, devi chiedere all'utente se vuole espandere la ricerca in un contesto più indietro e poi
      * dovresti utilizzare il tool di ricerca»</i>. Al «sì» il coach legge con {@code getWorkoutsBetween}
      * (la regola è nel prompt); fino al 04/10 pomeriggio chiedeva «per quale periodo?».
+     *
+     * <p>Senza allenamenti null: «non ho dati sui tuoi allenamenti» è vero, non c'è niente più indietro da guardare,
+     * e la risposta resta quella del modello, che dice il resto che sa. Fino al 05/10 qui c'era «collega Strava o
+     * carica un file .FIT» al posto di tutta la risposta, profilo compreso (Luca: <i>«doveva rispondere con i dati
+     * che sapeva, ovvero profilo»</i>).
+     *
+     * @return la frase al posto della risposta, o null quando la risposta resta
      */
     public String askToLookFurther(List<ActivitySummary> lastSessions, List<Days> read, ZoneId zone,
             LocalDate today, SupportedLanguage language) {
         Locale locale = language.toLocale();
         if (lastSessions == null || lastSessions.isEmpty()) {
-            return messages.getMessage("chat.lookedAt.askNothing", null, locale);
+            return null;
         }
         return messages.getMessage("chat.lookedAt.askToLookFurther",
                 new Object[] {what(lastSessions, read, zone, today, locale)}, locale);

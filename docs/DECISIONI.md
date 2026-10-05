@@ -136,6 +136,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (16) — «A soli 0,5 kg dall'obiettivo» a 80 kg contro 78: la distanza la scrive il server, e il modello passa a gpt-4.1-mini
 - 2026-10-04 (18) — I token e quanto costano, in euro, solo nel menu e solo per AI_CONTEXT_ACCOUNTS: via l'avviso e i numeri sotto le risposte
 - 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
+- 2026-10-05 (10) — Senza allenamenti la chat risponde con quello che sa, e non solo «collega Strava»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -29443,3 +29444,25 @@ Il secondo giro di domande dopo lo scan del ramo, con le risposte di Luca del 05
 
 *Resta, di proposito*: il riempimento all'avvio che legge ogni volta i nomi non collegati (piccolo oggi), e il record
 tolto che può tornare (`DA-FARE.md` §33).
+
+## 2026-10-05 (10) — Senza allenamenti la chat risponde con quello che sa, e non solo «collega Strava»
+
+Luca, 05/10, con la cattura della chat: a «Cosa sai di me», con il profilo pieno e nessun allenamento, la risposta era
+*«Non ho ancora allenamenti tuoi da guardare: collega Strava o carica un file .FIT, e poi chiedimelo di nuovo»*; a «Del
+mio profilo», subito dopo, i 23 anni, i 181 cm, i 76,3 kg e l'obiettivo. *«Se non ci son allenamenti doveva rispondere
+con i dati che sapeva, ovvero profilo.»*
+
+**La causa, in due posti.** Il blocco RECENT TRAINING vuoto diceva al modello *«Nothing imported yet. Say so plainly
+and suggest they connect Strava or upload a FIT file»*, senza dire di cosa: il modello lo diceva di tutto. E il
+server, che dal 04/10 (8) sostituisce una risposta che dice di non avere i dati con la domanda «vuoi che guardi più
+indietro?», senza allenamenti la sostituiva con la frase fissa: una risposta con il profilo dentro, se diceva anche «non
+ho dati sui tuoi allenamenti», arrivava come «collega Strava» e basta (le cifre del profilo - kg, cm - non contano
+come una cifra di allenamento, quindi il controllo scattava).
+
+**Adesso**: senza nessun allenamento la risposta del modello resta (`LookedAt.askToLookFurther` non ha niente da
+chiedere), con la riga del server «Risposta generata senza allenamenti da guardare»; il blocco vuoto dice di dirlo
+dell'allenamento, e per il resto - chi è, profilo, obiettivi, discipline, schede, check-up - di rispondere dal
+contesto. La frase fissa `chat.lookedAt.askNothing` è tolta. Provato: `LookedAtTest`, `CoachPromptTest`, viste rosse.
+
+*Non fatto*: la risposta del modello non si può rivedere com'era - il server l'aveva sostituita prima di salvarla -
+quindi non si sa se dicesse già qualcosa del profilo; la correzione vale nei due casi.

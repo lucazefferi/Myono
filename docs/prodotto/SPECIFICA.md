@@ -634,6 +634,11 @@ informativo senza vendor lock-in.
   un periodo e senza il dato nel contesto, anche il coach chiede prima di cercare: «vuoi che guardi più
   indietro?», e al «sì» legge con `getWorkoutsBetween` dal primo allenamento registrato al giorno in cui
   cominciano i sei mesi. La domanda resta nella storia, così il «sì» si legge con la domanda di prima.
+  **[v4.113]** Senza nessun allenamento registrato la risposta del modello resta: «non ho dati sui tuoi
+  allenamenti» è vero, e il resto - profilo, obiettivi, schede - il coach lo dice dal contesto.
+  > **[v4.113] (2026-10-05)** Fino a qui senza allenamenti il server scriveva al posto di tutta la risposta
+  > «collega Strava o carica un file .FIT»: a «Cosa sai di me», con il profilo pieno, non arrivava niente del
+  > profilo (DECISIONI 2026-10-05 (10)).
   > **[v4.95] (2026-10-04)** Fino a qui la risposta non diceva su che cosa era fatta, e a «FC medio?» la
   > chat ha risposto «non ho accesso» un minuto dopo aver elencato una corsa con 165 bpm, consigliando un
   > cardiofrequenzimetro (DECISIONI 2026-10-04 (8)).

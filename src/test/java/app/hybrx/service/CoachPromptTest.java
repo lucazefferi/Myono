@@ -331,7 +331,9 @@ class CoachPromptTest {
 
     /**
      * With nothing imported the honest answer is that there is nothing to see, said in the prompt
-     * so the coach says it too rather than reaching for general principles.
+     * so the coach says it too rather than reaching for general principles - about the training, and only
+     * about it. Luca, 05/10, after «Cosa sai di me» was answered «collega Strava»: *«doveva rispondere con i
+     * dati che sapeva, ovvero profilo»*.
      */
     @Test
     @DisplayName("with no training at all it says so instead of leaving a gap")
@@ -342,6 +344,8 @@ class CoachPromptTest {
 
         assertThat(block).contains("Nothing imported yet");
         assertThat(prompt.recentTraining(null, NOW, java.util.List.of(), null)).contains("Nothing imported yet");
+        assertThat(block).as("il resto lo sa: profilo, obiettivi, schede")
+                .contains("answer from the rest of this context").contains("profile");
     }
 
     /**

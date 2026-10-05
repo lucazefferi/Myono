@@ -100,8 +100,19 @@ class LookedAtTest {
                         + "(dal 28/09 al 03/10), e lì non c'è quello che chiedi. Vuoi che guardi più indietro, in "
                         + "tutto il tuo storico? Rispondi «sì», oppure dimmi un periodo, per esempio «a marzo» o "
                         + "«da gennaio ad aprile».");
-        assertThat(lookedAt.askToLookFurther(List.of(), List.of(), ROME, TODAY, SupportedLanguage.ENGLISH))
-                .startsWith("I have no workouts of yours to look at yet");
+    }
+
+    /**
+     * Senza allenamenti «non ho dati sui tuoi allenamenti» è vero, e la risposta resta quella del modello. Luca, 05/10,
+     * dopo «Cosa sai di me» con un profilo pieno e nessun allenamento: il server aveva buttato la risposta e scritto
+     * «collega Strava o carica un file .FIT» - *«doveva rispondere con i dati che sapeva, ovvero profilo»*.
+     */
+    @Test
+    @DisplayName("senza allenamenti non c'è niente da chiedere: la risposta del modello resta")
+    void withNoWorkoutsTheAnswerStays() {
+        for (SupportedLanguage language : SupportedLanguage.values()) {
+            assertThat(lookedAt.askToLookFurther(List.of(), List.of(), ROME, TODAY, language)).isNull();
+        }
     }
 
     @Test

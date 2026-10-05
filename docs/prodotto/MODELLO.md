@@ -538,6 +538,13 @@ mesi, che il blocco scrive (Luca, 04/10 pomeriggio: *«devi chiedere all'utente 
 contesto più indietro e poi dovresti utilizzare il tool di ricerca»*; DECISIONI 2026-10-04 (11)). La riga del server il modello non la scrive e non la rilegge: sta in una colonna sua, fuori dalla
 storia. `docs/DECISIONI.md` 2026-10-04 (8).
 
+> **[05/10]** **Senza nessun allenamento la risposta del modello resta.** «Non ho dati sui tuoi allenamenti» è vero, e
+> non c'è niente più indietro da guardare: il server non la sostituisce, e sotto c'è la riga «Risposta generata senza
+> allenamenti da guardare». Fino al 05/10 la sostituiva con «collega Strava o carica un file .FIT», profilo compreso:
+> a «Cosa sai di me» Luca ha letto solo quello - *«doveva rispondere con i dati che sapeva, ovvero profilo»*. E il blocco
+> RECENT TRAINING vuoto dice al modello di dirlo solo dell'allenamento, e per il resto - chi è, profilo, obiettivi,
+> discipline, schede, check-up - di rispondere dal contesto. `docs/DECISIONI.md` 2026-10-05 (10).
+
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST
 TIME (28/09): heaviest 60 kg; today's heaviest 62.5 kg (+2.5 kg)». Una query per seduta.

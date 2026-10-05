@@ -503,9 +503,12 @@ public class ChatService {
             if (!serverWrote) {
                 SupportedLanguage speaks = language.of(userId);
                 List<ActivitySummary> lastSessions = summary == null ? List.of() : summary.recentActivities();
-                if (topicPolicy.claimsNoData(answer)) {
+                // Senza allenamenti non c'è niente più indietro: la risposta resta, con la riga che lo dice (05/10).
+                String instead = topicPolicy.claimsNoData(answer)
+                        ? lookedAt.askToLookFurther(lastSessions, read, now.zone(), now.today(), speaks) : null;
+                if (instead != null) {
                     topicPolicy.recordNoData("chat");
-                    answer = lookedAt.askToLookFurther(lastSessions, read, now.zone(), now.today(), speaks);
+                    answer = instead;
                     offered.clear();
                 } else {
                     lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);
