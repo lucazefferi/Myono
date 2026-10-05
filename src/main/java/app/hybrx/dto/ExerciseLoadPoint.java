@@ -18,12 +18,14 @@ public record ExerciseLoadPoint(String catalogId, UUID planExerciseId, Instant w
 
     /**
      * Se questo punto è dell'esercizio di quella voce: lo stesso esercizio del catalogo, o, per una seduta che il
-     * catalogo non lo sapeva ancora, la stessa voce di scheda.
+     * catalogo non lo sapeva ancora, la stessa voce di scheda. Una voce libera - mai collegata, o scollegata
+     * dall'atleta - prende le sedute della sua voce, collegate o no: come il foglio del trend, che le legge per voce.
      */
     public boolean belongsTo(String lineCatalogId, UUID linePlanExerciseId) {
-        if (catalogId != null) {
-            return catalogId.equals(lineCatalogId);
+        boolean sameLine = planExerciseId != null && planExerciseId.equals(linePlanExerciseId);
+        if (lineCatalogId == null || catalogId == null) {
+            return sameLine;
         }
-        return planExerciseId != null && planExerciseId.equals(linePlanExerciseId);
+        return catalogId.equals(lineCatalogId);
     }
 }

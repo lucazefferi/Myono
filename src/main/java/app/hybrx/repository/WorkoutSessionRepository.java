@@ -164,8 +164,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     /**
      * Il carico più alto per esercizio e per seduta, per tutte le voci di una scheda in una lettura: quelle collegate al
-     * catalogo per esercizio, fra tutte le schede, e le sedute di prima del collegamento per voce (05/10, lotto 6). A
-     * chi è ogni punto lo decide {@link app.hybrx.dto.ExerciseLoadPoint#belongsTo}.
+     * catalogo per esercizio, fra tutte le schede, e tutte le sedute della scheda per voce - quelle di prima del
+     * collegamento, e quelle di una voce che l'atleta ha scollegato (05/10, lotti 5 e 6). A chi è ogni punto lo decide
+     * {@link app.hybrx.dto.ExerciseLoadPoint#belongsTo}.
      *
      * @param catalogIds gli esercizi del catalogo delle voci, mai vuoto (un elenco vuoto si passa come {@code [""]})
      */
@@ -179,8 +180,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND e.replacedFrom IS NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND (e.catalogId IN :catalogIds
-                   OR (e.catalogId IS NULL AND s.planId = :planId AND e.planExerciseId IS NOT NULL))
+              AND (e.catalogId IN :catalogIds OR (s.planId = :planId AND e.planExerciseId IS NOT NULL))
             GROUP BY e.catalogId, e.planExerciseId, s.startedAt
             ORDER BY s.startedAt DESC
             """)

@@ -64,9 +64,9 @@ class AnExerciseKeepsItsHistoryAcrossCardsIT extends DatabaseIntegrationTestBase
                 .extracting(point -> point.kg().stripTrailingZeros().toPlainString())
                 .containsExactly("75", "70", "60");
         assertThat(sessions.loadTrendOfExercises(athlete, cardA, List.of(""), PageRequest.of(0, 50)))
-                .as("senza esercizi collegati: le sedute di prima, per voce")
+                .as("senza esercizi collegati - una voce scollegata: tutte le sedute della scheda, per voce")
                 .extracting(point -> point.kg().stripTrailingZeros().toPlainString())
-                .containsExactly("60");
+                .containsExactly("70", "60");
     }
 
     private UUID card(UUID athlete, String name) {

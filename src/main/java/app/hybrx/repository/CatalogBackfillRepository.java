@@ -12,8 +12,9 @@ import org.springframework.stereotype.Repository;
  * solo un id del catalogo accanto a un nome che lo nomina già.
  *
  * <p><b>Mai quello che l'atleta ha deciso</b>: una scheda collegata da lui, o scollegata («nessuno di questi»), ha
- * {@code catalog_linked_by} e qui non entra. Una seduta sostituita con un esercizio più leggero tiene l'id della scheda
- * ma non è lui ({@code replaced_from}), e resta per il suo nome.
+ * {@code catalog_linked_by} e qui non entra, e nemmeno le sedute di una voce che lui ha scollegato. Una seduta
+ * sostituita con un esercizio più leggero tiene l'id della scheda ma non è lui ({@code replaced_from}), e resta per il
+ * suo nome.
  */
 @Repository
 public class CatalogBackfillRepository {
@@ -62,9 +63,13 @@ public class CatalogBackfillRepository {
         return jdbc.update(connection -> {
             var statement = connection.prepareStatement("""
                     UPDATE workout_exercise_notes SET catalog_id = ?
-                     WHERE id IN (SELECT id FROM workout_exercise_notes
-                                   WHERE catalog_id IS NULL AND replaced_from IS NULL
-                                     AND exercise_name = ANY(?) LIMIT ?)
+                     WHERE id IN (SELECT n.id FROM workout_exercise_notes n
+                                   WHERE n.catalog_id IS NULL AND n.replaced_from IS NULL
+                                     AND n.exercise_name = ANY(?)
+                                     AND NOT EXISTS (SELECT 1 FROM training_plan_exercises e
+                                                      WHERE e.id = n.plan_exercise_id
+                                                        AND e.catalog_linked_by = 'ATHLETE')
+                                   LIMIT ?)
                     """);
             statement.setString(1, catalogId);
             statement.setArray(2, connection.createArrayOf("varchar", names.toArray()));

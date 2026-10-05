@@ -271,6 +271,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (4) — «Sostituisci» sulla scheda: quattro esercizi dello stesso movimento, calcolati da Java, e il carico che si toglie
 - 2026-10-05 (5) — Lo storico e i record seguono l'esercizio del catalogo, non la scheda
 - 2026-10-05 (6) — I nomi che restano liberi: l'atleta li collega, le righe di prima si collegano con i sinonimi, il modello aspetta
+- 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29225,3 +29226,21 @@ condizioni), `ALinkIsNotLostToTheLoadReadingIT`. Catture a 390 e 360.
 decide su una misura scritta in `OPERAZIONI.md` §6.1bis. «cambia» non propaga il collegamento alle sedute già fatte:
 il trend le prende per voce di scheda (lotto 6), i record restano per il loro nome. Nel foglio non c'è la ricerca
 libera nel catalogo: se l'esercizio giusto non è fra i sei, si rinomina da «Modifica scheda» con il menu a tendina.
+
+## 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
+
+Luca: *«finita l'implementazione fai uno scan per verificare che sia tutto ok e che non ci siano bug o problemi di
+sicurezza, infine push»*. Uno scan mirato sui lotti 0-6 del catalogo (il ramo rispetto a `main`), non un giro dello
+scan di produzione: tre revisori in parallelo - sicurezza, correttezza, prestazioni e documenti - e ogni rilievo
+riverificato prima di correggerlo.
+
+**Sicurezza: niente di critico, alto o medio.** Ogni indirizzo nuovo cerca la scheda con l'atleta dentro la query, i
+moduli nuovi portano il gettone CSRF (`th:action`), nessuna uscita non escapata, le risposte del modello si tengono
+solo dentro a quello che il server ha offerto.
+
+**Corretto: «Scollega» non valeva per lo storico.** Una voce scollegata dall'atleta perdeva sul segno del trend le
+sedute di quando era collegata (il foglio del trend invece le mostrava: due conti diversi), e il collegamento
+all'avvio avrebbe ricollegato per sinonimo le sue sedute nuove, contro la sua scelta. Adesso una voce libera prende le
+sedute della sua voce, collegate o no (`ExerciseLoadPoint.belongsTo`, e la query che le legge), e il collegamento
+all'avvio salta le sedute di una voce scollegata dall'atleta. Viste rosse senza la correzione:
+`TheTrendFollowsTheCatalogueExerciseTest`, `OldCardsAreLinkedBySynonymsIT`.
