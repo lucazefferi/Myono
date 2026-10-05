@@ -125,6 +125,9 @@ public class AccountResetRepository {
         // riscrive in dieci secondi - lasciarglielo vorrebbe dire un coach che continua a girare
         // intorno a una spalla che l'atleta ha appena dichiarato di voler dimenticare.
         "athlete_injuries",
+        // I dolori detti alla chat (V143): come gli infortuni, cose successe, e una riga aperta lascerebbe il coach a
+        // ridurre le sedute per un dolore di un atleta che ha appena ricominciato da capo.
+        "pain_reports",
         "athlete_records",
         // La decisione "questo record non contarlo" riguarda numeri calcolati da attivita' e serie:
         // se quelle se ne vanno, la decisione non ha piu' niente da nascondere. Tenerla vorrebbe

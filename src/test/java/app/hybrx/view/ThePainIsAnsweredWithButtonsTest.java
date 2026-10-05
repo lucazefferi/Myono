@@ -1,0 +1,86 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.service.CoachPendingActions;
+
+/**
+ * Le risposte a un dolore (05/10) sono bottoni del server, come Sì e No: le undici di «quanto fa male?» e le due
+ * strade di un dolore forte. Sul mock Luca le ha volute <i>«tutte uguali»</i>, e ognuna prende il dito.
+ */
+class ThePainIsAnsweredWithButtonsTest {
+
+    private static final Pattern DECISION = Pattern.compile("name=\"decision\" value=\"([^\"]+)\"");
+
+    private static List<String> decisionsUnder(String type) {
+        CoachPages.Chat chat = new CoachPages.Chat();
+        UUID thread = UUID.randomUUID();
+        when(chat.history.mostRecentConversationId(any())).thenReturn(Optional.of(thread));
+        when(chat.actionTurns.current(any(), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending(type, "polpaccio: quanto?", Instant.now())));
+        String page = CoachPages.render(chat.get("/chat", Map.of()));
+        Matcher values = DECISION.matcher(page);
+        List<String> found = new java.util.ArrayList<>();
+        while (values.find()) {
+            found.add(values.group(1));
+        }
+        return found;
+    }
+
+    @Test
+    @DisplayName("sotto «quanto fa male?»: da 1 a 10, e «È passato» che è lo 0; né Sì né No")
+    void theQuestionHasElevenAnswers() {
+        assertThat(decisionsUnder("PAIN_RATE"))
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "0");
+    }
+
+    @Test
+    @DisplayName("sotto un dolore forte: «Toglile», «Riducile», «No»")
+    void aStrongPainHasTwoWaysAndNo() {
+        assertThat(decisionsUnder("PAIN_CHOICE")).containsExactly("drop", "reduce", "no");
+    }
+
+    @Test
+    @DisplayName("sotto ogni altra proposta, Sì e No come prima")
+    void everyOtherProposalKeepsYesAndNo() {
+        assertThat(decisionsUnder("WEEK_REARRANGE")).containsExactly("yes", "no");
+    }
+
+    @Test
+    @DisplayName("le pillole sono alte 44, cinque per riga tutte uguali, e «È passato» è alto 44")
+    void thePillsTakeAFingerAndAreAllAlike() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> rating = Cascade.chain("html", "body", "main.app-shell.chat-shell", "div.chat-page",
+                "div#thread", "form.chat-action-choices.pain-choices", "fieldset.pain-rating");
+        List<Cascade.El> scale = new java.util.ArrayList<>(rating);
+        scale.addAll(Cascade.chain("div.pain-scale"));
+        List<Cascade.El> pill = new java.util.ArrayList<>(scale);
+        pill.addAll(Cascade.chain("button.btn.btn-secondary.btn-small"));
+        List<Cascade.El> gone = new java.util.ArrayList<>(rating);
+        gone.addAll(Cascade.chain("button.btn.btn-secondary.btn-small.pain-gone"));
+        for (Cascade.Context context : new Cascade.Context[] {Cascade.Context.PHONE,
+                Cascade.Context.PHONE_WITHOUT_SCRIPT}) {
+            assertThat(css.winner(rating, "display", context).value()).as("la griglia, non la fila dei Sì e No")
+                    .isEqualTo("block");
+            assertThat(css.winner(scale, "grid-template-columns", context).value())
+                    .isEqualTo("repeat(5, minmax(0, 1fr))");
+            assertThat(Cascade.px(css.winner(pill, "height", context))).isEqualTo(44);
+            assertThat(css.winner(pill, "width", context).value()).as("larghe quanto la colonna").isEqualTo("100%");
+            assertThat(Cascade.px(css.winner(gone, "min-height", context))).isGreaterThanOrEqualTo(44);
+        }
+    }
+}

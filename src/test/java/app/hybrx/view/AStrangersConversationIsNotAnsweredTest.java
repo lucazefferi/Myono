@@ -3,6 +3,7 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,15 +35,15 @@ class AStrangersConversationIsNotAnsweredTest {
         UUID strangers = UUID.randomUUID();
         CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.answered(mine));
         when(chat.history.mostRecentConversationId(CoachPages.ATHLETE)).thenReturn(Optional.of(mine));
-        when(chat.chat.decide(any(), any(), anyBoolean())).thenReturn(ChatReply.answered(mine));
+        when(chat.chat.decide(any(), any(), anyString())).thenReturn(ChatReply.answered(mine));
 
         assertThat(chat.send(true, strangers, "message", "Quanto ho corso?").status()).isEqualTo(200);
         chat.send(true, strangers, "decision", "yes");
 
         verify(chat.chat).ask(eq(CoachPages.ATHLETE), eq(mine), any(), any(), any(), anyBoolean());
-        verify(chat.chat).decide(eq(CoachPages.ATHLETE), eq(mine), eq(true));
+        verify(chat.chat).decide(eq(CoachPages.ATHLETE), eq(mine), eq("yes"));
         verify(chat.chat, never()).ask(any(), eq(strangers), any(), any(), any(), anyBoolean());
-        verify(chat.chat, never()).decide(any(), eq(strangers), anyBoolean());
+        verify(chat.chat, never()).decide(any(), eq(strangers), anyString());
         verify(chat.history, never()).requireOwned(eq(strangers), any());
     }
 }

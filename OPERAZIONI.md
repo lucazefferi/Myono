@@ -699,6 +699,14 @@ l'errore di Flyway. Per controllare che abbia fatto il suo lavoro, in sola lettu
      WHERE e.catalog_linked_by = 'ALIAS' AND NOT c.retired AND e.name NOT IN (c.name_it, c.name_en);
     SELECT count(*) FROM training_plan_exercises WHERE catalog_linked_by = 'ATHLETE';
 
+**`V143`, una tabella nuova** (05/10): `pain_reports`, i dolori detti alla chat (DECISIONI 2026-10-05 (27)). Nasce
+vuota, nessuna riga cambia: niente da tenere d'occhio al primo avvio. Cresce al più di 68 righe per atleta (una per
+zona e lato) e si svuota da sola: «passato» cancella la riga, come il reset e l'account; nessun lavoro notturno. I
+tocchi sulle pillole e la proposta non chiamano il modello, quindi non spostano la spesa. In sola lettura, quanti
+dolori aperti ci sono:
+
+    SELECT count(*), count(DISTINCT user_id) FROM pain_reports;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

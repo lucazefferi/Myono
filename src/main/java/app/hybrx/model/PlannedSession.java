@@ -210,6 +210,12 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.updatedAt = Instant.now();
     }
 
+    /** La durata nuova, per una seduta che si accorcia senza km (un dolore, 05/10). */
+    public void resizeMinutes(int minutes) {
+        this.durationMin = (short) minutes;
+        this.updatedAt = Instant.now();
+    }
+
     /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */
     public void writtenBy(UUID cycleId) {
         this.macroCycleId = cycleId;

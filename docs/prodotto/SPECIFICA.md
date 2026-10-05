@@ -2274,6 +2274,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
+| Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries` |
 | Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 169 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
@@ -2931,8 +2932,17 @@ con quei nomi — e cinque sono nate dopo.
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
 | `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
 | `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
+| `reportPain(area, side, swellingOrPainAtRest)` **[v4.129]** | una delle 17 zone, il lato, gonfio o fa male da fermo | La domanda del server «quanto fa male, da 1 a 10?» con le pillole: il numero, la proposta per le sedute dei 7 giorni e la conferma non passano dal modello | pain_reports, planned_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
 
+> **[v4.129] (2026-10-05)** Un dolore detto alla chat adatta le sedute dei prossimi 7 giorni, solo dove la zona
+> c'entra con la disciplina (il polso non tocca la corsa). Il modello dice dove (`reportPain`). Il server chiede quanto,
+> da 1 a 10, con undici bottoni; propone, con le regole di `PainAdaptation`, −20% da 3 a 5, e da 6 togliere o fare
+> metà nei primi tre giorni; scrive il perché su ogni riga, e applica al sì (o a «Toglile» / «Riducile»), con
+> «annulla». La palestra non si cambia ancora: la proposta lo dice. Il prompt e `proposeInjury` dicevano di proporre un
+> infortunio per ogni dolore che dura: ora un infortunio si propone solo se l'atleta lo chiede o ne nomina uno
+> diagnosticato. `docs/DECISIONI.md` 2026-10-05 (27).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

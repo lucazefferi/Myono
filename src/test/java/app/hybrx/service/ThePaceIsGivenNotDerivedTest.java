@@ -85,7 +85,7 @@ class ThePaceIsGivenNotDerivedTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
     }
 

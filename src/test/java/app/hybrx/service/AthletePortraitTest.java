@@ -65,7 +65,7 @@ class AthletePortraitTest {
         SixMonths sixMonths = new SixMonths(mock(TrainingHistoryService.class), mock(PlannedSessionService.class),
                 checkIns, weights, history, mock(DashboardService.class), mock(ActivityQueryService.class), clock);
         return new AthletePortrait(users, mock(CoachPrompt.class), new AthleteNotes(mock(MemoryService.class)),
-                new OpenInjuries(history), history, events, mock(TrainingHistoryService.class),
+                new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
                 mock(HealthStepsService.class), checkIns, plans, byName, mock(ActivityQueryService.class),
                 new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)), sixMonths);

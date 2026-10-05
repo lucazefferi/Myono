@@ -36,7 +36,7 @@ class CoachActionTurnsTest {
     @DisplayName("an exact yes applies the live proposal and returns its deterministic section link")
     void confirmationIsExecutedWithoutAnotherModelTurn() {
         CoachPendingActions.Pending action = new CoachPendingActions.Pending(
-                "Impostare obiettivo 5 km.", Instant.now());
+                "GOALS_UPDATE", "Impostare obiettivo 5 km.", Instant.now());
         when(operations.pendingDecision("Sì")).thenReturn(CoachOperations.PendingDecision.CONFIRM);
         when(pending.current(eq(athlete), eq(conversation), any(Instant.class)))
                 .thenReturn(Optional.of(action));
@@ -57,7 +57,7 @@ class CoachActionTurnsTest {
     @DisplayName("the first turn is always the exact stored summary followed by one confirmation")
     void confirmationQuestionComesFromTheServer() {
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
-        CoachPendingActions.Pending action = new CoachPendingActions.Pending(
+        CoachPendingActions.Pending action = new CoachPendingActions.Pending("TRAINING_WEEK_CREATE",
                 "Tre allenamenti: lunedì, mercoledì, sabato.",
                 Instant.now());
 
@@ -75,8 +75,80 @@ class CoachActionTurnsTest {
         verify(pending, never()).current(any(), any(), any());
     }
 
+    // ---------- un dolore (05/10) ----------
+
+    private CoachPendingActions.Pending live(String type) {
+        CoachPendingActions.Pending action = new CoachPendingActions.Pending(type, "polpaccio: quanto?", Instant.now());
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(action));
+        when(operations.pendingDecision(any())).thenCallRealMethod();
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        return action;
+    }
+
+    @Test
+    @DisplayName("«6» o «passato» scritti sotto «quanto fa male?» sono la risposta, senza il modello")
+    void aTypedNumberAnswersThePainQuestion() {
+        live(CoachOperations.PAIN_RATE);
+        when(operations.ratePain(athlete, conversation, 6)).thenReturn(Map.of("status", "rated", "reply", "Segnato."));
+        when(operations.ratePain(athlete, conversation, 0)).thenReturn(Map.of("status", "rated", "reply", "Passato."));
+
+        assertThat(turns.resolve(athlete, conversation, "6/10").orElseThrow().markdown()).isEqualTo("Segnato.");
+        assertThat(turns.resolve(athlete, conversation, "Passato!").orElseThrow().markdown()).isEqualTo("Passato.");
+        verify(operations, never()).confirmPendingChange(any());
+    }
+
+    @Test
+    @DisplayName("un «sì» sotto «quanto fa male?» chiede il numero e non chiude la domanda")
+    void aYesUnderThePainQuestionAsksForTheNumber() {
+        live(CoachOperations.PAIN_RATE);
+
+        assertThat(turns.resolve(athlete, conversation, "sì").orElseThrow().markdown())
+                .isEqualTo("Dimmi quanto fa male con un numero da 1 a 10.");
+        assertThat(turns.decide(athlete, conversation, CoachActionTurns.TAP_YES)).as("il bottone di una pagina vecchia")
+                .isEmpty();
+        verify(operations, never()).confirmPendingChange(any());
+        verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    @DisplayName("un numero sotto un'altra proposta è una domanda qualunque")
+    void aNumberUnderAnotherProposalIsAQuestion() {
+        live("GOALS_UPDATE");
+
+        assertThat(turns.resolve(athlete, conversation, "6")).isEmpty();
+        verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    @DisplayName("«Riducile» tocca la strada giusta")
+    void theTwoWaysAreTaps() {
+        live(CoachOperations.PAIN_CHOICE);
+        when(operations.choosePain(athlete, conversation, false))
+                .thenReturn(Map.of("status", "applied", "action", "week_rearranged"));
+
+        assertThat(turns.decide(athlete, conversation, CoachActionTurns.TAP_REDUCE)).isPresent();
+        verify(operations).choosePain(athlete, conversation, false);
+    }
+
+    @Test
+    @DisplayName("un tocco è uno dei valori dei bottoni, e nient'altro")
+    void onlyOurValuesAreTaps() {
+        assertThat(CoachActionTurns.tapOf("yes")).isEqualTo("yes");
+        assertThat(CoachActionTurns.tapOf("reduce")).isEqualTo("reduce");
+        assertThat(CoachActionTurns.tapOf("0")).isEqualTo("0");
+        assertThat(CoachActionTurns.tapOf("10")).isEqualTo("10");
+        assertThat(CoachActionTurns.tapOf("11")).isNull();
+        assertThat(CoachActionTurns.tapOf("-1")).isNull();
+        assertThat(CoachActionTurns.tapOf("6 ")).isNull();
+        assertThat(CoachActionTurns.tapOf("Sì")).isNull();
+        assertThat(CoachActionTurns.tapOf(null)).isNull();
+    }
+
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
+        source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
+        source.addMessage("pain.rate.needNumber", java.util.Locale.ITALIAN,
+                "Dimmi quanto fa male con un numero da 1 a 10.");
         source.addMessage("chat.action.goalsApplied", java.util.Locale.ITALIAN,
                 "Fatto: ho aggiornato i tuoi obiettivi.");
         source.addMessage("chat.action.confirmation", java.util.Locale.ITALIAN,

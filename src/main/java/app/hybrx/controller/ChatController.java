@@ -256,7 +256,8 @@ public class ChatController {
      *     Only the card's name travels; the question itself is read from the athlete's own stored
      *     advice by {@link #askedBy}, never from the request — a sentence posted by a browser and
      *     written into the thread as the coach's own turn would let anybody put words in its mouth.
-     * @param decision {@code yes} or {@code no}; anything else is no decision at all
+     * @param decision {@code yes} or {@code no}, {@code drop} or {@code reduce} under a strong pain, a number from 0
+     *     to 10 under «quanto fa male?» ({@link CoachActionTurns#tapOf}); anything else is no decision at all
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
@@ -271,8 +272,8 @@ public class ChatController {
         // The athlete's one conversation (04/10), read here and never from the request: a hidden field
         // used to carry the id back, and with it the only check standing between two athletes.
         UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
-        Boolean yes = decisionOf(decision);
-        ChatReply reply = answer(user.id(), message, photos, conversationId, box, yes);
+        String tap = CoachActionTurns.tapOf(decision);
+        ChatReply reply = answer(user.id(), message, photos, conversationId, box, tap);
 
         // The reply's own id when it has one - it is authoritative, including on failures that
         // happened after the thread was created. Falling back to the incoming id lost the thread
@@ -282,7 +283,7 @@ public class ChatController {
             if (!reply.isAnswered()) {
                 redirect.addFlashAttribute("errorKey", reply.messageKey());
             }
-            String draft = yes == null && !reply.questionKept() ? draftOf(message) : null;
+            String draft = tap == null && !reply.questionKept() ? draftOf(message) : null;
             if (draft != null) {
                 redirect.addFlashAttribute("chatDraft", draft);
             }
@@ -304,7 +305,7 @@ public class ChatController {
      * As replies they are answered the way every other outcome is.
      */
     private ChatReply answer(UUID userId, String message, List<MultipartFile> photos, UUID conversationId,
-            String box, Boolean yes) {
+            String box, String tap) {
         // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
         // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
         // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
@@ -316,8 +317,8 @@ public class ChatController {
         if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
             return ChatReply.unavailable("chat.error.dailyLimit");
         }
-        if (yes != null) {
-            return chat.decide(userId, conversationId, yes);
+        if (tap != null) {
+            return chat.decide(userId, conversationId, tap);
         }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
@@ -338,14 +339,6 @@ public class ChatController {
         String said = written || images.isEmpty() ? message
                 : messages.getMessage("chat.photo.sent", null, LocaleContextHolder.getLocale());
         return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written);
-    }
-
-    /** {@code yes} and {@code no}, the values of the two buttons; null for anything else. */
-    private static Boolean decisionOf(String decision) {
-        if ("yes".equals(decision)) {
-            return Boolean.TRUE;
-        }
-        return "no".equals(decision) ? Boolean.FALSE : null;
     }
 
     /**
@@ -395,8 +388,14 @@ public class ChatController {
                 ? List.<app.hybrx.dto.ChatMessageView>of()
                 : history.messagesOf(conversationId, userId, limit);
         model.addAttribute("messages", shown);
-        model.addAttribute("hasPendingAction", conversationId != null
-                && actionTurns.current(userId, conversationId).isPresent());
+        var live = conversationId == null ? java.util.Optional.<app.hybrx.service.CoachPendingActions.Pending>empty()
+                : actionTurns.current(userId, conversationId);
+        model.addAttribute("hasPendingAction", live.isPresent());
+        // Quali bottoni sotto: le undici pillole del dolore, le sue due strade, o Sì e No (05/10).
+        model.addAttribute("pendingAsksARating", live.map(app.hybrx.service.CoachPendingActions.Pending::asksARating)
+                .orElse(false));
+        model.addAttribute("pendingOffersTwoWays", live.map(
+                app.hybrx.service.CoachPendingActions.Pending::offersTwoWays).orElse(false));
         // Grouped from the messages already read, not read a second time (scan S-139: the same query
         // ran twice on every render). Over the whole set rather than per page, which is why "show
         // earlier" re-renders the thread instead of prepending a chunk: a page boundary in the

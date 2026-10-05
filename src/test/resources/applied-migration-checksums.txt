@@ -143,3 +143,4 @@ V139__a_card_exercise_knows_its_catalogue_entry.sql -1833845024
 V140__a_known_name_takes_the_standard_one.sql -1645096306
 V141__hyrox_stations.sql 1797144714
 V142__a_record_for_every_discipline.sql 787838302
+V143__pain_reports.sql 1597354667

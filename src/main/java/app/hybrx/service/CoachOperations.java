@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,6 +30,8 @@ import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.OpenSessions;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
+import app.hybrx.model.BodyArea;
+import app.hybrx.repository.PainReportRepository;
 import app.hybrx.model.AthleteInjury;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.ChatConversation;
@@ -59,6 +62,18 @@ public class CoachOperations {
     private static final String EVENT_CREATE = "EVENT_CREATE";
     /** Quello che resta della settimana, riorganizzato tutto insieme (vedi {@link WeekRearranger}). */
     private static final String WEEK_REARRANGE = "WEEK_REARRANGE";
+
+    /**
+     * «Quanto fa male adesso, da 0 a 10?»: la domanda del server dopo un dolore detto alla chat (05/10). Non è una
+     * proposta da confermare: le risposte sono i numeri, e il numero lo scrive {@link #ratePain}.
+     */
+    static final String PAIN_RATE = "PAIN_RATE";
+    /**
+     * Un dolore forte e le sedute dei primi tre giorni: toglierle o ridurle, e niente senza un tocco dell'atleta
+     * (Luca, 05/10: <i>«consiglia di toglierle ma non le toglie senza il consenso, o consiglia di ridurle»</i>). Due
+     * strade, quindi tre bottoni e non due: {@link #choosePain}.
+     */
+    static final String PAIN_CHOICE = "PAIN_CHOICE";
 
     /** Un infortunio nuovo, e quello da segnare guarito quando ne ha già dieci aperti. */
     private static final String INJURY_CREATE = "INJURY_CREATE";
@@ -102,6 +117,7 @@ public class CoachOperations {
     private final HistoryAndRecordsService history;
     private final MemoryService memory;
     private final WeekRearrangementService rearrangements;
+    private final PainReportRepository pains;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -115,7 +131,9 @@ public class CoachOperations {
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
-            CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory) {
+            CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
+            PainReportRepository pains) {
+        this.pains = pains;
         this.topicPolicy = topicPolicy;
         this.history = history;
         this.memory = memory;
@@ -561,6 +579,36 @@ public class CoachOperations {
         return storePending(userId, conversationId, INJURY_CREATE, payload, summary);
     }
 
+    /** «Passato», scritto invece dello 0. */
+    private static final Set<String> GONE = Set.of("passato", "passata", "è passato", "è passata",
+            "e passato", "e passata", "gone", "it's gone", "it is gone");
+    /** «6», «6/10», «6 / 10». */
+    private static final java.util.regex.Pattern A_RATING = java.util.regex.Pattern.compile("(10|[0-9])(\\s*/\\s*10)?");
+    private static final Set<String> DROP_WORDS = Set.of("toglile", "togli", "toglierle", "take them off",
+            "drop them", "drop");
+    private static final Set<String> REDUCE_WORDS = Set.of("riducile", "riduci", "ridurle", "shorten them",
+            "reduce them", "reduce");
+
+    /**
+     * Un numero da 0 a 10 scritto come risposta alla domanda del dolore («6», «6/10», «passato»), o null. Conta
+     * solo mentre la domanda è viva: un «6» in un altro momento è una domanda qualunque.
+     */
+    static Integer typedRating(String message) {
+        String normalized = normalizeDecision(message);
+        if (GONE.contains(normalized)) {
+            return 0;
+        }
+        java.util.regex.Matcher number = A_RATING.matcher(normalized);
+        return number.matches() ? Integer.parseInt(number.group(1)) : null;
+    }
+
+    /** «Toglile» (true) o «Riducile» (false), scritti invece di toccati; null per tutto il resto. */
+    static Boolean typedWay(String message) {
+        String normalized = normalizeDecision(message);
+        return DROP_WORDS.contains(normalized) ? Boolean.TRUE
+                : REDUCE_WORDS.contains(normalized) ? Boolean.FALSE : null;
+    }
+
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
     PendingDecision pendingDecision(String currentMessage) {
         String normalized = normalizeDecision(currentMessage);
@@ -845,19 +893,206 @@ public class CoachOperations {
     private Map<String, Object> applyRearrangement(UUID userId, ChatConversation conversation,
             String document, Instant now) throws JsonProcessingException {
         RearrangePayload payload = json.readValue(document, RearrangePayload.class);
-        String problem = rearrangements.apply(userId, payload.steps());
+        return applySteps(userId, conversation, payload.steps(), payload.undo(), now);
+    }
+
+    /** I passi, tutti o nessuno, e l'inverso sulla conversazione: la settimana riorganizzata e le due strade di un dolore. */
+    private Map<String, Object> applySteps(UUID userId, ChatConversation conversation,
+            List<WeekRearrangementService.Step> steps, boolean undo, Instant now) throws JsonProcessingException {
+        String problem = rearrangements.apply(userId, steps);
         if (problem != null) {
             return Map.of("status", "not_applied", "reason", problem);
         }
-        if (payload.undo()) {
+        if (undo) {
             conversation.rememberUndo(null, now);
         } else {
             conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true,
-                    WeekRearrangementService.inverseOf(payload.steps()))), now);
+                    WeekRearrangementService.inverseOf(steps))), now);
         }
-        return Map.of("status", "applied", "action",
-                payload.undo() ? "week_restored" : "week_rearranged",
-                "canBeUndone", !payload.undo());
+        return Map.of("status", "applied", "action", undo ? "week_restored" : "week_rearranged",
+                "canBeUndone", !undo);
+    }
+
+    // ---------- un dolore (05/10) ----------
+
+    /**
+     * Un dolore detto alla chat: la domanda «quanto, da 0 a 10?», con le pillole sotto. La zona e il lato li ha
+     * capiti il modello dalle parole dell'atleta; il numero lo dà l'atleta, con un tocco, e non lo indovina il modello.
+     *
+     * @param swellingOrPainAtRest gonfio, fa male da fermo, o dopo un colpo: il messaggio dirà di farlo vedere
+     */
+    public Map<String, Object> reportPain(String area, String side, Boolean swellingOrPainAtRest,
+            ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        BodyArea where = BodyArea.from(area).orElse(null);
+        BodyArea.Side which = BodyArea.Side.from(side).orElse(null);
+        if (where == null || which == null) {
+            return Map.of("status", "rejected", "reason", "unknown_area_or_side",
+                    "areas", java.util.Arrays.stream(BodyArea.values()).map(Enum::name).toList(),
+                    "sides", java.util.Arrays.stream(BodyArea.Side.values()).map(Enum::name).toList());
+        }
+        Locale locale = localeFor(userId);
+        return storePending(userId, conversationId, PAIN_RATE,
+                new PainRatePayload(where.name(), which.name(), Boolean.TRUE.equals(swellingOrPainAtRest)),
+                message(locale, "pain.rate.ask", capitalized(painLabel(where, which, locale), locale)));
+    }
+
+    /**
+     * Il numero toccato sotto la domanda: lo scrive, e se la zona c'entra con le sedute dei prossimi sette giorni
+     * propone cosa cambiare, con il perché su ogni riga. Nessuna chiamata al modello: le frasi sono del pacchetto.
+     *
+     * <p><b>Lo 0 è «passato»</b>, e la riga se ne va. <b>Un numero nella stessa fascia di prima non propone di
+     * nuovo</b>: la settimana l'ha già guardata, e una seconda proposta ridurrebbe una seduta già ridotta.
+     *
+     * @return {@code rated} con la risposta del server, o {@code not_applied} quando la domanda non c'è più
+     */
+    @Transactional
+    public Map<String, Object> ratePain(UUID userId, UUID conversationId, int rating) {
+        if (rating < 0 || rating > 10) {
+            return Map.of("status", "not_applied", "reason", "invalid_rating");
+        }
+        Instant now = Instant.now();
+        ChatConversation conversation = lockedWithLive(userId, conversationId, PAIN_RATE, now);
+        if (conversation == null) {
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+        PainRatePayload asked;
+        BodyArea area;
+        BodyArea.Side side;
+        try {
+            asked = json.readValue(conversation.getPendingActionPayload(), PainRatePayload.class);
+            area = BodyArea.valueOf(asked.area());
+            side = BodyArea.Side.valueOf(asked.side());
+        } catch (JsonProcessingException | IllegalArgumentException | NullPointerException corrupt) {
+            conversation.clearPendingAction();
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        conversation.clearPendingAction();
+
+        Locale locale = localeFor(userId);
+        String where = painLabel(area, side, locale);
+        if (rating == 0) {
+            pains.forget(userId, area, side);
+            return rated(message(locale, "pain.passed", where));
+        }
+        LocalDate today = clock.today(userId);
+        Integer before = pains.intensityOf(userId, area, side).orElse(null);
+        pains.save(userId, area, side, rating, today);
+        String doctor = PainAdaptation.seeSomeone(rating, asked.seeSomeone())
+                ? "\n\n" + message(locale, "pain.seeSomeone") : "";
+        PainAdaptation.Band band = PainAdaptation.Band.of(rating);
+        if (band == PainAdaptation.Band.MILD) {
+            return rated(message(locale, "pain.mild", where, rating) + doctor);
+        }
+        if (before != null && PainAdaptation.Band.of(before).compareTo(band) >= 0) {
+            return rated(message(locale, "pain.alreadyLookedAt", where, rating) + doctor);
+        }
+        PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
+        List<PainAdaptation.Row> rows = week.rows();
+        String gym = week.gymDays().isEmpty() ? "" : "\n\n" + message(locale, "pain.summary.gym",
+                week.gymDays().stream().map(day -> dayLabel(day, locale))
+                        .collect(java.util.stream.Collectors.joining(", ")));
+        if (rows.isEmpty()) {
+            return rated(message(locale, week.gymDays().isEmpty() ? "pain.nothingLoads" : "pain.nothingElseLoads",
+                    where, rating) + gym + doctor);
+        }
+
+        String summary = painSummary(where, rating, rows, locale) + gym + doctor;
+        List<WeekRearrangementService.Step> dropWay = rows.stream()
+                .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
+        List<WeekRearrangementService.Step> reduceWay = rows.stream()
+                .map(PainAdaptation.Row::reduce).filter(Objects::nonNull).toList();
+        try {
+            if (!reduceWay.isEmpty() && !dropWay.equals(reduceWay)) {
+                conversation.proposeAction(PAIN_CHOICE, json.writeValueAsString(
+                        new PainChoicePayload(dropWay, reduceWay)), summary, now);
+                return rated(message(locale, "pain.choice.question", summary));
+            }
+            conversation.proposeAction(WEEK_REARRANGE, json.writeValueAsString(
+                    new RearrangePayload(false, dropWay)), summary, now);
+        } catch (JsonProcessingException impossible) {
+            return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
+        }
+        return rated(message(locale, "chat.action.confirmation", summary));
+    }
+
+    /**
+     * Una delle due strade di un dolore forte: toglie le sedute dei primi tre giorni, o le riduce. Tutte o nessuna,
+     * con l'inverso sulla conversazione come ogni settimana riorganizzata.
+     */
+    @Transactional
+    public Map<String, Object> choosePain(UUID userId, UUID conversationId, boolean drop) {
+        Instant now = Instant.now();
+        ChatConversation conversation = lockedWithLive(userId, conversationId, PAIN_CHOICE, now);
+        if (conversation == null) {
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+        String document = conversation.getPendingActionPayload();
+        conversation.clearPendingAction();
+        try {
+            PainChoicePayload ways = json.readValue(document, PainChoicePayload.class);
+            return applySteps(userId, conversation, drop ? ways.drop() : ways.reduce(), false, now);
+        } catch (JsonProcessingException corrupt) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+    }
+
+    /** La conversazione sotto il lucchetto, se ha ancora viva una domanda di questo tipo; null altrimenti. */
+    private ChatConversation lockedWithLive(UUID userId, UUID conversationId, String type, Instant now) {
+        ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Coach action executed outside its athlete conversation"));
+        return conversation.hasActivePendingAction(now, CoachPendingActions.LIFETIME)
+                && type.equals(conversation.getPendingActionType()) ? conversation : null;
+    }
+
+    private static Map<String, Object> rated(String reply) {
+        return Map.of("status", "rated", "reply", reply);
+    }
+
+    /** La proposta di un dolore: la testa, poi una riga per seduta, ognuna con il suo perché. */
+    private String painSummary(String where, int rating, List<PainAdaptation.Row> rows, Locale locale) {
+        StringBuilder text = new StringBuilder(message(locale, "pain.summary.head", where, rating));
+        for (PainAdaptation.Row row : rows) {
+            PainAdaptation.Planned session = row.session();
+            String what = changeLabel(new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
+                    session.day(), session.km(), true), locale);
+            String day = dayLabel(session.day(), locale);
+            String smaller = row.reduce() == null ? null : row.reduce().km() != null
+                    ? message(locale, "pain.summary.km", kmText(row.reduce().km(), locale))
+                    : message(locale, "pain.summary.minutes", row.reduce().min());
+            String change = row.drop() == null ? smaller
+                    : smaller == null ? message(locale, "pain.summary.drop")
+                    : message(locale, "pain.summary.dropOrReduce", smaller);
+            text.append("\n- ").append(message(locale, "pain.summary.row", what, day, change,
+                    message(locale, row.why())));
+        }
+        return text.toString();
+    }
+
+    /** «Polpaccio, lato destro» in testa a una frase. */
+    private static String capitalized(String text, Locale locale) {
+        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(locale) + text.substring(1);
+    }
+
+    /** «polpaccio, lato destro», «collo». */
+    private String painLabel(BodyArea area, BodyArea.Side side, Locale locale) {
+        String name = message(locale, area.messageKey());
+        return side == BodyArea.Side.NONE ? name
+                : message(locale, "pain.side." + side.name().toLowerCase(Locale.ROOT), name);
+    }
+
+    /**
+     * La domanda conservata: la zona e il lato, e se l'atleta ha detto che è gonfio o fa male da fermo.
+     *
+     * @param seeSomeone gonfio, fa male da fermo, o dopo un colpo
+     */
+    record PainRatePayload(String area, String side, boolean seeSomeone) {
+    }
+
+    /** Le due strade di un dolore forte, già calcolate: toglierle o ridurle. */
+    record PainChoicePayload(List<WeekRearrangementService.Step> drop, List<WeekRearrangementService.Step> reduce) {
     }
 
     /**
@@ -923,8 +1158,14 @@ public class CoachOperations {
         String label = session.kind() != null && session.kind() != app.hybrx.model.SessionKind.REST
                 ? message(locale, "programme.kind." + session.kind().messageSuffix())
                 : message(locale, "sport." + session.sport().name().toLowerCase(Locale.ROOT));
-        return session.km() == null ? label
-                : label + " " + session.km().stripTrailingZeros().toPlainString() + " km";
+        return session.km() == null ? label : label + " " + kmText(session.km(), locale) + " km";
+    }
+
+    /** «4,5» in italiano e «4.5» in inglese: un numero si scrive come si legge nella lingua dell'atleta. */
+    private static String kmText(BigDecimal km, Locale locale) {
+        java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(locale);
+        format.setMaximumFractionDigits(2);
+        return format.format(km);
     }
 
     private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
@@ -1426,8 +1667,13 @@ public class CoachOperations {
                 : label + " " + session.distanceKm().stripTrailingZeros().toPlainString() + " km";
     }
 
+    /**
+     * «mercoledì 07/10»: un giorno della settimana con la sua data, come la regola dei giorni chiede anche al
+     * modello (05/10, DECISIONI 2026-10-05 (26)). In una proposta che tocca due settimane «mercoledì» non diceva quale.
+     */
     private static String dayLabel(LocalDate day, Locale locale) {
-        return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+        return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale) + " "
+                + day.format(DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT));
     }
 
     enum PendingDecision {

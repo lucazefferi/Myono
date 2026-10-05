@@ -124,7 +124,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 clock, users, mock(TrainingHistoryService.class), nextWorkout, planned,
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
-                new OpenInjuries(mock(HistoryAndRecordsService.class)), new CoachTopicPolicy(),
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new app.hybrx.service.LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
         when(provider.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));

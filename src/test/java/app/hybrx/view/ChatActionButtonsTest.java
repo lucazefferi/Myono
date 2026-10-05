@@ -51,8 +51,8 @@ class ChatActionButtonsTest {
     void controllerUsesTheBoundPendingAction() throws IOException {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
         assertThat(controller)
-                .contains("model.addAttribute(\"hasPendingAction\"")
-                .contains("actionTurns.current(userId, conversationId).isPresent()");
+                .contains("model.addAttribute(\"hasPendingAction\", live.isPresent())")
+                .contains("actionTurns.current(userId, conversationId)");
     }
 
     @Test

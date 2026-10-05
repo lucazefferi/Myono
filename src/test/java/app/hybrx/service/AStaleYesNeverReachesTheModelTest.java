@@ -72,7 +72,7 @@ class AStaleYesNeverReachesTheModelTest {
     void aStaleYesIsAnsweredByTheServer() {
         when(pending.current(any(), any(), any())).thenReturn(Optional.empty());
 
-        ChatReply reply = service.decide(athlete, conversationId, true);
+        ChatReply reply = service.decide(athlete, conversationId, "yes");
 
         assertThat(reply.messageKey()).isEqualTo("chat.action.expired");
         assertThat(reply.conversationId()).isEqualTo(conversationId);
@@ -86,7 +86,7 @@ class AStaleYesNeverReachesTheModelTest {
     void aStaleNoSaysItWasAlreadyClosed() {
         when(pending.current(any(), any(), any())).thenReturn(Optional.empty());
 
-        ChatReply reply = service.decide(athlete, conversationId, false);
+        ChatReply reply = service.decide(athlete, conversationId, "no");
 
         assertThat(reply.messageKey()).isEqualTo("chat.action.alreadyClosed");
         verifyNoInteractions(coach, budget, topicPolicy, selfReports);
@@ -104,11 +104,11 @@ class AStaleYesNeverReachesTheModelTest {
     @DisplayName("«Sì» che perde la corsa col primo: nessuna riga nel filo, la frase fissa, nessun invito a richiederla")
     void aYesThatLosesTheRaceWritesNothing() {
         when(pending.current(any(), any(), any()))
-                .thenReturn(Optional.of(new CoachPendingActions.Pending("Segnare la mezza.", Instant.now())));
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("EVENT_CREATE", "Segnare la mezza.", Instant.now())));
         when(operations.confirmPendingChange(any()))
                 .thenReturn(Map.of("status", "not_applied", "reason", "no_live_proposal"));
 
-        ChatReply reply = service.decide(athlete, conversationId, true);
+        ChatReply reply = service.decide(athlete, conversationId, "yes");
 
         assertThat(reply.isAnswered()).as("una proposta già chiusa non è una risposta nel filo").isFalse();
         assertThat(reply.messageKey()).isEqualTo("chat.action.expired");
@@ -126,10 +126,10 @@ class AStaleYesNeverReachesTheModelTest {
     @DisplayName("«No» che perde la corsa col primo: nessuna riga, la frase del «No»")
     void aNoThatLosesTheRaceWritesNothing() {
         when(pending.current(any(), any(), any()))
-                .thenReturn(Optional.of(new CoachPendingActions.Pending("Segnare la mezza.", Instant.now())));
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("EVENT_CREATE", "Segnare la mezza.", Instant.now())));
         when(operations.cancelPendingChange(any())).thenReturn(Map.of("status", "nothing_to_cancel"));
 
-        ChatReply reply = service.decide(athlete, conversationId, false);
+        ChatReply reply = service.decide(athlete, conversationId, "no");
 
         assertThat(reply.isAnswered()).isFalse();
         assertThat(reply.messageKey()).isEqualTo("chat.action.alreadyClosed");
@@ -152,7 +152,7 @@ class AStaleYesNeverReachesTheModelTest {
         when(rows.findByIdAndUserId(conversationId, athlete)).thenReturn(Optional.of(old));
         CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows), operations, language, bundle());
 
-        assertThat(real.decide(athlete, conversationId, true)).isEmpty();
+        assertThat(real.decide(athlete, conversationId, "yes")).isEmpty();
         verify(operations, never()).confirmPendingChange(any());
     }
 
@@ -160,11 +160,11 @@ class AStaleYesNeverReachesTheModelTest {
     @DisplayName("«Sì» su una proposta viva la applica una volta, con la parola che il pacchetto dice all'atleta")
     void aLiveYesIsAppliedWithTheBundleWord() {
         when(pending.current(any(), any(), any()))
-                .thenReturn(Optional.of(new CoachPendingActions.Pending("Segnare la mezza.", Instant.now())));
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("EVENT_CREATE", "Segnare la mezza.", Instant.now())));
         when(operations.confirmPendingChange(any()))
                 .thenReturn(Map.of("status", "applied", "action", "event_created"));
 
-        ChatReply reply = service.decide(athlete, conversationId, true);
+        ChatReply reply = service.decide(athlete, conversationId, "yes");
 
         assertThat(reply.isAnswered()).isTrue();
         ArgumentCaptor<ToolContext> context = ArgumentCaptor.forClass(ToolContext.class);
@@ -200,7 +200,7 @@ class AStaleYesNeverReachesTheModelTest {
         UUID stranger = UUID.randomUUID();
         when(conversations.findByIdAndUserId(stranger, athlete)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.decide(athlete, stranger, true)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.decide(athlete, stranger, "yes")).isInstanceOf(NotFoundException.class);
         verifyNoInteractions(coach, budget);
         verify(operations, never()).confirmPendingChange(any());
     }
@@ -226,6 +226,6 @@ class AStaleYesNeverReachesTheModelTest {
                 mock(HealthSleepService.class), mock(HealthStepsService.class), mock(DailyCheckInService.class),
                 turns, selfReports, mock(AthleteEventService.class), mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off());
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off());
     }
 }

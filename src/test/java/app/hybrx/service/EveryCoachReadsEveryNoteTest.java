@@ -178,7 +178,7 @@ class EveryCoachReadsEveryNoteTest {
         when(memory.listOpen(athlete)).thenReturn(List.of(note("Ricorda che oggi ho mal di gamba", 0)));
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
-                new OpenInjuries(mock(HistoryAndRecordsService.class)), clock,
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock,
                 new AthleteNotes(memory), mock(app.hybrx.repository.WorkoutSessionRepository.class));
         coach.exerciseFeedback(athlete, "EXERCISE: Squat, 4x6");
 

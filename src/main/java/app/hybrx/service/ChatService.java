@@ -552,7 +552,9 @@ public class ChatService {
     }
 
     /**
-     * «Sì» or «No» on the coach's proposal, from the two buttons under it: never a model call.
+     * «Sì» or «No» on the coach's proposal, from the two buttons under it: never a model call. And since 05/10
+     * the other taps a proposal can have: a number from 0 to 10 under «quanto fa male?», «Toglile» or «Riducile»
+     * under a strong pain ({@link CoachActionTurns#tapOf}).
      *
      * <p>The buttons sent the word as a message, and {@link #ask} resolves a word only while the
      * proposal is alive. On one that had expired - the page left open, the proposal confirmed in
@@ -569,18 +571,18 @@ public class ChatService {
      * 27/09). The conversation is resolved first, so a stranger's id is the same
      * {@code NotFoundException} as everywhere else.
      */
-    public ChatReply decide(UUID userId, UUID conversationId, boolean yes) {
-        String closed = yes ? "chat.action.expired" : "chat.action.alreadyClosed";
+    public ChatReply decide(UUID userId, UUID conversationId, String tap) {
+        String closed = CoachActionTurns.TAP_NO.equals(tap) ? "chat.action.alreadyClosed" : "chat.action.expired";
         if (conversationId == null) {
             return ChatReply.unavailable(closed);
         }
         ChatConversation conversation = resolveConversation(userId, conversationId, null);
         Optional<CoachActionTurns.ResolvedAction> action =
-                actionTurns.decide(userId, conversation.getId(), yes);
+                actionTurns.decide(userId, conversation.getId(), tap);
         if (action.isEmpty()) {
             return ChatReply.unavailableInThread(conversation.getId(), closed);
         }
-        return storeResolvedAction(userId, conversation, actionTurns.wordFor(userId, yes), action.get());
+        return storeResolvedAction(userId, conversation, actionTurns.wordFor(userId, tap), action.get());
     }
 
     /**

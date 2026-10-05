@@ -669,9 +669,25 @@ una proposta che non c'era più «Sì» diventava una domanda: il confine, il bu
 parola (sul banco con il fornitore finto, la domanda e il secondo controllo). «Sì» scritto nella casella resta
 com'era: si risolve con una proposta viva, altrimenti è una domanda, e l'ha scritta l'atleta.
 
-**Gli infortuni (25/09).** Quando l'atleta racconta un infortunio o un dolore che dura, il coach
+**Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
+`reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
+l'elenco. Il resto lo fa il server, senza il modello:
+- la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
+- il numero, toccato o scritto («6», «6/10», «passato»);
+- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
+  calcolata da `PainAdaptation`;
+- la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No».
+
+Un «sì» sotto la domanda del numero non la chiude: chiede il numero. Il modello non chiede il numero e non cambia le
+sedute per un dolore: il prompt lo dice, e lo strumento gli dice di non scrivere niente sulle sedute. Ogni coach
+legge i dolori aperti nello stesso blocco degli infortuni, detti come dolori e non come infortuni
+(`docs/DECISIONI.md`, 2026-10-05 (27)).
+
+**Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
-scrive solo al sì. Un indolenzimento dopo una seduta resta conversazione. Gli aperti sono **al più
+scrive solo al sì.
+> **[05/10]** Fino a qui diceva «un infortunio o un dolore che dura»: un dolore va ora a `reportPain`, e diventa
+> un infortunio solo dopo 7 giorni (lotto 3, DA-FARE §36). Un indolenzimento dopo una seduta resta conversazione. Gli aperti sono **al più
 dieci**, deciso da Luca: con dieci aperti lo strumento li elenca e il coach **chiede quale è
 guarito**, senza sceglierlo lui; poi una proposta sola lo segna guarito da oggi e aggiunge il nuovo.
 Segnato guarito e non cancellato: resta nello storico, e il coach lo ritrova. Il tetto sta nel
@@ -852,6 +868,7 @@ per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non 
 | Si chiama Hybrx | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
+| Un dolore: il modello dice dove, il server chiede quanto e decide le sedute | `CoachOperations.reportPain`, `ratePain`, `PainAdaptation` | `PainAdaptationTest`, `CoachOperationsTest`, `CoachActionTurnsTest`, `TheWeekIsRearrangedAsAWholeTest` |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
 | I parametri che il modello accetta: ragionamento `none`, `max_completion_tokens` dalla famiglia gpt-5 in poi | `ModelParameters`, in `AiConfig` | `TheModelIsAskedInParametersItAcceptsTest` |
 | La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |

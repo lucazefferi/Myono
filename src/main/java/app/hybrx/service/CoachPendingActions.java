@@ -64,15 +64,28 @@ public class CoachPendingActions {
                 .ifPresent(ChatConversation::clearPendingAction);
     }
 
-    public record Pending(String summary, Instant createdAt) {
+    /**
+     * La proposta viva, con il suo tipo: da lui la chat sa quali bottoni mettere sotto (05/10, il dolore).
+     */
+    public record Pending(String type, String summary, Instant createdAt) {
 
         static Pending of(ChatConversation conversation) {
-            return new Pending(conversation.getPendingActionSummary(),
+            return new Pending(conversation.getPendingActionType(), conversation.getPendingActionSummary(),
                     conversation.getPendingActionCreatedAt());
         }
 
         public Instant expiresAt() {
             return createdAt.plus(LIFETIME);
+        }
+
+        /** «Quanto fa male, da 0 a 10?»: sotto, le undici pillole e non Sì e No. */
+        public boolean asksARating() {
+            return CoachOperations.PAIN_RATE.equals(type);
+        }
+
+        /** Un dolore forte: «Toglile», «Riducile», «No». */
+        public boolean offersTwoWays() {
+            return CoachOperations.PAIN_CHOICE.equals(type);
         }
     }
 

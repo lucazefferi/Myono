@@ -3,6 +3,7 @@ package app.hybrx.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -68,14 +69,14 @@ class TheChatHasADailyPaceTest {
     void aDecisionCountsToo() {
         UUID thread = UUID.randomUUID();
         CoachPages.Chat chat = new CoachPages.Chat(PER_DAY);
-        when(chat.chat.decide(any(), any(), anyBoolean())).thenReturn(ChatReply.answered(thread));
+        when(chat.chat.decide(any(), any(), anyString())).thenReturn(ChatReply.answered(thread));
 
         BodyPages.Answer last = null;
         for (int i = 0; i <= PER_DAY; i++) {
             last = chat.send(true, thread, "decision", "yes");
         }
 
-        verify(chat.chat, times((int) PER_DAY)).decide(any(), any(), anyBoolean());
+        verify(chat.chat, times((int) PER_DAY)).decide(any(), any(), anyString());
         verify(chat.chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
         assertThat(last.model().get("errorKey")).isEqualTo("chat.error.dailyLimit");
     }

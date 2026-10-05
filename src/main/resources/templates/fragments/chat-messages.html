@@ -204,13 +204,37 @@
       button that was pressed. hx-sync is the chat's one group (closest main): a «Sì» while a question
       is in flight is dropped, and so is the other way round.
     */-->
+    <!--/*
+      Un dolore (05/10) ha altre risposte, sempre chiuse: le undici di «quanto fa male?» (1-10 tutte uguali, e
+      «È passato», che è lo 0) e le due strade di un dolore forte, «Toglile» e «Riducile», con il «No». Il server
+      le legge con CoachActionTurns.tapOf, e nessuna passa dal modello.
+    */-->
     <form class="chat-action-choices" th:if="${hasPendingAction}"
+          th:classappend="${pendingAsksARating or pendingOffersTwoWays} ? 'pain-choices'"
           th:hx-post="@{/chat/messages}"
           hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
           hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
           th:action="@{/chat/messages}" method="post">
         <input type="hidden" name="conversationId" th:value="${conversationId}">
-        <fieldset th:attr="aria-label=#{chat.action.confirmChoice}">
+        <fieldset th:if="${pendingAsksARating}" class="pain-rating" th:attr="aria-label=#{pain.rate.choice}">
+            <div class="pain-scale">
+                <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
+                        class="btn btn-secondary btn-small" th:text="${n}">1</button>
+            </div>
+            <button type="submit" name="decision" value="0" class="btn btn-secondary btn-small pain-gone"
+                    th:text="#{pain.rate.gone}">It's gone</button>
+            <p class="muted pain-scale-legend" th:text="#{pain.rate.legend}">1-2 a niggle</p>
+        </fieldset>
+        <fieldset th:if="${pendingOffersTwoWays}" th:attr="aria-label=#{pain.choice.choice}">
+            <button type="submit" name="decision" value="drop" class="btn btn-primary btn-small"
+                    th:text="#{chat.action.painDrop}">Take them off</button>
+            <button type="submit" name="decision" value="reduce" class="btn btn-secondary btn-small"
+                    th:text="#{chat.action.painReduce}">Shorten them</button>
+            <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
+                    th:text="#{chat.action.confirmNo}">No</button>
+        </fieldset>
+        <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays}"
+                  th:attr="aria-label=#{chat.action.confirmChoice}">
             <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
                     th:text="#{chat.action.confirmYes}">Yes</button>
             <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"

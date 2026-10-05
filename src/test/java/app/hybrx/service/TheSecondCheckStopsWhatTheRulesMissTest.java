@@ -152,7 +152,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
-                new OpenInjuries(mock(HistoryAndRecordsService.class)),
+                new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)),
                 new SecondCheck(coach, budget, policy, true),
                 rewrite ? new FoodRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
                         : SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off())

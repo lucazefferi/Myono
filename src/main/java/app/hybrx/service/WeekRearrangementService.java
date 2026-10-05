@@ -45,6 +45,9 @@ public class WeekRearrangementService {
      */
     static final String ONE_WEEK_AT_A_TIME = "one_week_at_a_time";
 
+    /** I minuti più lunghi che un passo può scrivere: un giorno. Oltre, la proposta salvata è guasta. */
+    private static final int MOST_MINUTES = 1440;
+
     private final PlannedSessionRepository sessions;
     private final UserService users;
     private final AthleteClock clock;
@@ -84,10 +87,24 @@ public class WeekRearrangementService {
      * li ricontrolla. Giorni come stringhe ISO, per la stessa ragione di ogni proposta del coach: un
      * documento JSON che si rilegge in un modo solo.
      *
-     * @param op MOVE, SHORTEN, DROP, CARRY, e per tornare indietro REOPEN e RESIZE
+     * <p>I minuti dal 05/10, per il dolore che accorcia una seduta senza km (un Hyrox, un nuoto a tempo):
+     * {@code SHORTEN_MIN}, e indietro {@code RESIZE_MIN}. Un passo scritto prima li ha nulli.
+     *
+     * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, e per tornare indietro REOPEN, RESIZE e RESIZE_MIN
      */
     public record Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm,
-            String toDay, BigDecimal km) {
+            String toDay, BigDecimal km, Integer expectedMin, Integer min) {
+
+        /** Un passo senza minuti: tutti quelli della settimana riorganizzata. */
+        public Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm, String toDay,
+                BigDecimal km) {
+            this(op, sessionId, expectedDay, expectedKm, toDay, km, null, null);
+        }
+
+        /** Una seduta che passa da {@code expected} a {@code min} minuti. */
+        static Step minutes(String op, UUID sessionId, String day, int expected, int min) {
+            return new Step(op, sessionId, day, null, null, null, expected, min);
+        }
     }
 
     // ---------- abitudini ----------
@@ -180,6 +197,27 @@ public class WeekRearrangementService {
     }
 
     /**
+     * Le sedute dei prossimi sette giorni che un dolore tocca, con cosa proporre per ognuna ({@link PainAdaptation}).
+     *
+     * <p>Una lettura sola, dei sette giorni, e il tipo di ogni seduta letto come lo legge il pianificatore: le
+     * ripetute sono «dure» qui come lì.
+     */
+    @Transactional(readOnly = true)
+    PainAdaptation.Week forPain(UUID userId, app.hybrx.model.BodyArea area, int intensity, LocalDate today) {
+        List<PlannedSession> rows = sessions.between(userId, today, today.plusDays(PainAdaptation.DAYS_AHEAD - 1))
+                .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
+        List<WeekRearranger.Session> read = asSessions(rows, Map.of());
+        List<PainAdaptation.Planned> planned = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            WeekRearranger.Session session = read.get(i);
+            planned.add(new PainAdaptation.Planned(session.id(), session.sport(), session.kind(), session.day(),
+                    session.km(), rows.get(i).getDurationMin()));
+        }
+        return new PainAdaptation.Week(PainAdaptation.rows(area, intensity, today, planned),
+                PainAdaptation.gymDays(today, planned));
+    }
+
+    /**
      * Le stesse righe, sapendo quali schede caricano le gambe.
      *
      * @param heavyLegs per id di scheda, da {@link HeavyLegs#ofPlans}; una scheda assente è «non si sa»
@@ -241,6 +279,7 @@ public class WeekRearrangementService {
             switch (step.op()) {
                 case "MOVE", "CARRY" -> row.moveTo(LocalDate.parse(step.toDay()));
                 case "SHORTEN", "RESIZE" -> row.resize(step.km());
+                case "SHORTEN_MIN", "RESIZE_MIN" -> row.resizeMinutes(step.min());
                 // "Ho deciso di non farlo": l'atleta ha confermato che salta. Non un salto senza
                 // motivo, che WeekHabits conterebbe come un giorno difficile (vedi isAMiss).
                 case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO);
@@ -283,6 +322,15 @@ public class WeekRearrangementService {
                 }
                 if (step.km() == null || step.km().signum() <= 0
                         || step.km().compareTo(BigDecimal.valueOf(500)) > 0) {
+                    return "invalid_stored_proposal";
+                }
+            }
+            case "SHORTEN_MIN", "RESIZE_MIN" -> {
+                Short now = row.getDurationMin();
+                if (now == null || step.expectedMin() == null || now.intValue() != step.expectedMin()) {
+                    return "week_changed_since";
+                }
+                if (step.min() == null || step.min() <= 0 || step.min() > MOST_MINUTES) {
                     return "invalid_stored_proposal";
                 }
             }
@@ -329,6 +377,8 @@ public class WeekRearrangementService {
                 case "SHORTEN", "RESIZE" -> back.add(new Step("RESIZE", step.sessionId(),
                         landed.getOrDefault(step.sessionId(), step.expectedDay()), step.km(), null,
                         step.expectedKm()));
+                case "SHORTEN_MIN", "RESIZE_MIN" -> back.add(Step.minutes("RESIZE_MIN", step.sessionId(),
+                        step.expectedDay(), step.min(), step.expectedMin()));
                 case "DROP" -> back.add(new Step("REOPEN", step.sessionId(), step.expectedDay(),
                         null, null, null));
                 case "REOPEN" -> back.add(new Step("DROP", step.sessionId(), step.expectedDay(),

@@ -80,6 +80,38 @@ class EveryCoachKnowsTheInjuriesTest {
         assertThat(text.toString()).contains("and 3 more still open");
     }
 
+    /**
+     * I dolori detti alla chat (05/10) arrivano a ogni coach dallo stesso blocco, detti come dolori e non come
+     * infortuni, con i giorni contati da Java. E l'impronta dei riquadri si muove per fascia: da 4 a 5 il consiglio
+     * è lo stesso, e cinque riquadri riscritti per un punto sono una spesa per niente.
+     */
+    @Test
+    @DisplayName("un dolore detto alla chat arriva a ogni coach, e l'impronta si muove per fascia")
+    void aPainReachesEveryCoachByBand() {
+        UUID athlete = UUID.randomUUID();
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
+        var calf = new app.hybrx.repository.PainReportRepository.PainReport(app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.RIGHT, 4, TODAY.minusDays(2));
+        when(pains.openFor(athlete)).thenReturn(List.of(calf));
+        OpenInjuries injuries = new OpenInjuries(history, pains);
+
+        StringBuilder text = new StringBuilder();
+        injuries.appendTo(text, athlete, TODAY);
+
+        assertThat(text.toString()).contains("PAIN THEY TOLD THE CHAT, NOT AN INJURY")
+                .contains("- calf, right: 4/10, since " + TODAY.minusDays(2) + " (2 day(s) ago)")
+                .doesNotContain("INJURIES THIS ATHLETE HAS RECORDED");
+
+        String four = injuries.fingerprint(athlete);
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                calf.area(), calf.side(), 5, calf.startedOn())));
+        assertThat(injuries.fingerprint(athlete)).as("da 4 a 5, la stessa fascia").isEqualTo(four);
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                calf.area(), calf.side(), 6, calf.startedOn())));
+        assertThat(injuries.fingerprint(athlete)).as("a 6 cambia fascia").isNotEqualTo(four);
+    }
+
     @Test
     @DisplayName("il coach della palestra manda l'infortunio al modello insieme alla seduta")
     void theGymCoachSendsIt() {
@@ -93,7 +125,7 @@ class EveryCoachKnowsTheInjuriesTest {
         when(clock.today(athlete)).thenReturn(TODAY);
 
         GymCoachService coach = new GymCoachService(oneShot, new GymCoachPrompt(), users,
-                new OpenInjuries(history), clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class));
+                new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), clock, new AthleteNotes(mock(MemoryService.class)), mock(app.hybrx.repository.WorkoutSessionRepository.class));
         coach.exerciseFeedback(athlete, "EXERCISE: Affondi in camminata, 3x12");
 
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);

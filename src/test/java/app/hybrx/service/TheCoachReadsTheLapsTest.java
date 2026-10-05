@@ -199,7 +199,7 @@ class TheCoachReadsTheLapsTest {
                 mock(AthleteClock.class), mock(UserService.class), mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class), mock(PlannedSessionService.class),
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
-                mock(AthleteEventService.class), new OpenInjuries(mock(HistoryAndRecordsService.class)),
+                mock(AthleteEventService.class), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)),
                 new CoachTopicPolicy(), activities, new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
     }
 

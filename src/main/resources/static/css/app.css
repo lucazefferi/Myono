@@ -4615,6 +4615,34 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   width: auto;
   margin: 0;
 }
+/* Il dolore (05/10): le risposte di «quanto fa male?» e le due strade di un dolore forte. Le pillole tutte uguali
+   (Luca, sul mock: «le pillole da 1 a 10 [...] devono essere tutte uguali»), cinque per riga, e «È passato» sotto a
+   tutta larghezza; tre bottoni in 280 punti stavano stretti. */
+.chat-action-choices.pain-choices {
+  width: min(100%, 340px);
+}
+.chat-action-choices fieldset.pain-rating {
+  display: block;
+}
+.pain-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.chat-action-choices .pain-scale .btn {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+}
+.chat-action-choices .pain-gone {
+  width: 100%;
+  margin-top: 8px;
+}
+.pain-scale-legend {
+  margin: 6px 2px 0;
+  font-size: 12.5px;
+}
 
 /*
   scroll-margin-bottom, and it is load-bearing rather than cosmetic.

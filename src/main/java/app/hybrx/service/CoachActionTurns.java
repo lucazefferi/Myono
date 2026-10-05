@@ -22,11 +22,21 @@ import app.hybrx.model.AppSection;
  * shown instead of occasionally making the model propose the same change a second time.
  *
  * <p>Two ways in: a typed word ({@link #resolve}, only while a proposal is alive, otherwise the word is
- * an ordinary question) and the two buttons under the proposal ({@link #decide}, which never become a
- * question: with no live proposal the caller answers a fixed sentence, 26/09).
+ * an ordinary question) and the buttons under the proposal ({@link #decide}, which never become a
+ * question: with no live proposal the caller answers a fixed sentence, 26/09). Since 05/10 the buttons
+ * are also the eleven pills of «quanto fa male?» and the two ways of a strong pain, and the typed answer
+ * may be a number or «passato»: none of them reaches the model.
  */
 @Service
 public class CoachActionTurns {
+
+    /** I valori dei bottoni sotto una proposta ({@link #tapOf}); un numero da 0 a 10 è il quinto. */
+    public static final String TAP_YES = "yes";
+    public static final String TAP_NO = "no";
+    /** Un dolore forte: togliere le sedute dei primi tre giorni. */
+    public static final String TAP_DROP = "drop";
+    /** Un dolore forte: ridurle. */
+    public static final String TAP_REDUCE = "reduce";
 
     private final CoachPendingActions pending;
     private final CoachOperations operations;
@@ -52,8 +62,28 @@ public class CoachActionTurns {
         }
 
         CoachOperations.PendingDecision decision = operations.pendingDecision(currentMessage);
-        if (decision == CoachOperations.PendingDecision.NONE
-                || pending.current(userId, conversationId, Instant.now()).isEmpty()) {
+        Integer rating = CoachOperations.typedRating(currentMessage);
+        Boolean drop = CoachOperations.typedWay(currentMessage);
+        if (decision == CoachOperations.PendingDecision.NONE && rating == null && drop == null) {
+            return Optional.empty();
+        }
+        Optional<CoachPendingActions.Pending> live = pending.current(userId, conversationId, Instant.now());
+        if (live.isEmpty()) {
+            return Optional.empty();
+        }
+        // Un dolore: la risposta è un numero, o una delle due strade. Un «sì» lì non vuol dire niente, e non chiude
+        // la domanda; un numero sotto un'altra proposta è una domanda qualunque.
+        if (live.get().asksARating() && rating != null) {
+            return Optional.of(replyFor(userId, operations.ratePain(userId, conversationId, rating)));
+        }
+        if (live.get().offersTwoWays() && drop != null) {
+            return Optional.of(replyFor(userId, operations.choosePain(userId, conversationId, drop)));
+        }
+        if (decision == CoachOperations.PendingDecision.CONFIRM && answeredWithButtons(live.get())) {
+            return Optional.of(new ResolvedAction(message(userId,
+                    live.get().asksARating() ? "pain.rate.needNumber" : "pain.choice.pick"), List.of()));
+        }
+        if (decision == CoachOperations.PendingDecision.NONE) {
             return Optional.empty();
         }
 
@@ -82,22 +112,55 @@ public class CoachActionTurns {
      * la proposta. Chiedimi di prepararla di nuovo.» into the thread for good - under a proposal that
      * had just been applied, inviting a second paid request for it (verifica del server, D1, 27/09).
      */
-    public Optional<ResolvedAction> decide(UUID userId, UUID conversationId, boolean yes) {
-        if (conversationId == null || pending.current(userId, conversationId, Instant.now()).isEmpty()) {
+    public Optional<ResolvedAction> decide(UUID userId, UUID conversationId, String tap) {
+        Optional<CoachPendingActions.Pending> live = conversationId == null ? Optional.empty()
+                : pending.current(userId, conversationId, Instant.now());
+        if (live.isEmpty()) {
             return Optional.empty();
         }
-        ToolContext context = new ToolContext(Map.of(
-                CoachTools.USER_ID_KEY, userId,
-                CoachOperations.CONVERSATION_ID_KEY, conversationId,
-                CoachTools.USER_MESSAGE_KEY, wordFor(userId, yes)));
-        Map<String, Object> result = yes
-                ? operations.confirmPendingChange(context)
-                : operations.cancelPendingChange(context);
+        Map<String, Object> result;
+        if (TAP_DROP.equals(tap) || TAP_REDUCE.equals(tap)) {
+            result = operations.choosePain(userId, conversationId, TAP_DROP.equals(tap));
+        } else if (TAP_YES.equals(tap) || TAP_NO.equals(tap)) {
+            if (TAP_YES.equals(tap) && answeredWithButtons(live.get())) {
+                // Un «Sì» di una pagina rimasta aperta, sotto una domanda che vuole un numero o una strada.
+                return Optional.empty();
+            }
+            ToolContext context = new ToolContext(Map.of(
+                    CoachTools.USER_ID_KEY, userId,
+                    CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                    CoachTools.USER_MESSAGE_KEY, wordFor(userId, tap)));
+            result = TAP_YES.equals(tap)
+                    ? operations.confirmPendingChange(context)
+                    : operations.cancelPendingChange(context);
+        } else {
+            result = operations.ratePain(userId, conversationId, Integer.parseInt(tap));
+        }
         if (closedMeanwhile(result)) {
             return Optional.empty();
         }
         return Optional.of(replyFor(userId, result));
     }
+
+    /** Una domanda a cui si risponde con un numero o con una delle due strade, non con un «sì». */
+    private static boolean answeredWithButtons(CoachPendingActions.Pending live) {
+        return live.asksARating() || live.offersTwoWays();
+    }
+
+    /**
+     * Il valore di un bottone sotto una proposta, o null quando non è uno dei nostri: Sì, No, le due strade di un
+     * dolore, o un numero da 0 a 10. Un valore scritto a mano nel modulo non è un tocco.
+     */
+    public static String tapOf(String decision) {
+        if (decision == null) {
+            return null;
+        }
+        return switch (decision) {
+            case TAP_YES, TAP_NO, TAP_DROP, TAP_REDUCE -> decision;
+            default -> decision.matches("10|[0-9]") ? decision : null;
+        };
+    }
+
 
     /** The proposal was closed between the unlocked check and the lock: another request decided it. */
     private static boolean closedMeanwhile(Map<String, Object> result) {
@@ -105,9 +168,18 @@ public class CoachActionTurns {
                 || "nothing_to_cancel".equals(result.get("status"));
     }
 
-    /** «Sì» or «No» in the athlete's language: what the button says, and the turn written for it. */
-    public String wordFor(UUID userId, boolean yes) {
-        return message(userId, yes ? "chat.action.confirmYes" : "chat.action.confirmNo");
+    /**
+     * What the button says, in the athlete's language, and the turn written for it: «Sì», «No», «Toglile»,
+     * «Riducile», or the number itself.
+     */
+    public String wordFor(UUID userId, String tap) {
+        return switch (tap) {
+            case TAP_YES -> message(userId, "chat.action.confirmYes");
+            case TAP_NO -> message(userId, "chat.action.confirmNo");
+            case TAP_DROP -> message(userId, "chat.action.painDrop");
+            case TAP_REDUCE -> message(userId, "chat.action.painReduce");
+            default -> tap;
+        };
     }
 
     /** The live proposal, used to guarantee that its exact summary is the first-turn reply. */
@@ -118,7 +190,9 @@ public class CoachActionTurns {
 
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */
     public String confirmationPrompt(UUID userId, CoachPendingActions.Pending proposal) {
-        return message(userId, "chat.action.confirmation", proposal.summary());
+        // La domanda del dolore è già una domanda, e non chiede «Confermi?».
+        return proposal.asksARating() ? proposal.summary()
+                : message(userId, "chat.action.confirmation", proposal.summary());
     }
 
     /** Removes a proposal created by a provider turn whose output had to be rejected. */
@@ -130,6 +204,9 @@ public class CoachActionTurns {
 
     private ResolvedAction replyFor(UUID userId, Map<String, Object> result) {
         String status = String.valueOf(result.get("status"));
+        if ("rated".equals(status)) {
+            return new ResolvedAction(String.valueOf(result.get("reply")), List.of());
+        }
         if ("cancelled".equals(status)) {
             return new ResolvedAction(message(userId, "chat.action.cancelled"), List.of());
         }

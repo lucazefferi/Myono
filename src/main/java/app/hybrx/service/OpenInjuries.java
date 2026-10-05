@@ -8,6 +8,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.model.AthleteInjury;
+import app.hybrx.model.BodyArea;
+import app.hybrx.repository.PainReportRepository;
+import app.hybrx.repository.PainReportRepository.PainReport;
 
 /**
  * Gli infortuni che l'atleta ha segnato e non ha ancora chiuso, scritti per il coach - in un posto
@@ -25,6 +28,9 @@ import app.hybrx.model.AthleteInjury;
  * home, il coach della palestra, la proposta della settimana e la scheda scritta da Hybrx, e
  * {@code EveryCoachKnowsTheInjuriesTest} rifiuta il coach che se lo dimentica.
  *
+ * <p><b>E i dolori detti alla chat</b> (05/10, {@code pain_reports}): nello stesso blocco perché arrivino agli stessi
+ * coach, detti come dolori e non come infortuni.
+ *
  * <p><b>I giorni li conta Java</b>, non il modello: «da 13 giorni» e non una data da cui sottrarre.
  * Il nome e la nota sono testo dell'atleta, quindi dati e mai istruzioni, come ogni nota.
  */
@@ -41,14 +47,17 @@ public class OpenInjuries {
     static final int NOTE_CHARS = 240;
 
     private final HistoryAndRecordsService history;
+    private final PainReportRepository pains;
 
-    public OpenInjuries(HistoryAndRecordsService history) {
+    public OpenInjuries(HistoryAndRecordsService history, PainReportRepository pains) {
         this.history = history;
+        this.pains = pains;
     }
 
-    /** Il blocco per questo atleta, o niente quando non ha infortuni aperti. */
+    /** Il blocco per questo atleta, o niente quando non ha infortuni aperti né dolori detti alla chat. */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
         appendTo(text, history.openInjuries(userId), today);
+        appendPains(text, pains.openFor(userId), today);
     }
 
     /**
@@ -63,7 +72,43 @@ public class OpenInjuries {
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
                     .append(injury.getStartedOn()).append('|').append(injury.getNote()).append(';');
         }
+        return facts.append(painFingerprint(pains.openFor(userId))).toString();
+    }
+
+    /**
+     * I dolori per fascia e non per numero (05/10): da 4 a 5 il consiglio è lo stesso, e un'impronta che si muove
+     * a ogni punto riscriverebbe i cinque riquadri della home per niente.
+     */
+    static String painFingerprint(List<PainReport> open) {
+        StringBuilder facts = new StringBuilder();
+        for (PainReport pain : open) {
+            facts.append("pain|").append(pain.area()).append('|').append(pain.side()).append('|')
+                    .append(PainAdaptation.Band.of(pain.intensity())).append('|').append(pain.startedOn()).append(';');
+        }
         return facts.toString();
+    }
+
+    /**
+     * I dolori detti alla chat (05/10): non sono infortuni, e il blocco lo dice. Il server ha già guardato le sedute
+     * dei prossimi sette giorni per ognuno; il coach deve tenerne conto in quello che consiglia, e per un numero
+     * nuovo («ora va meglio») richiama lo strumento, che lo chiede con i bottoni.
+     */
+    static void appendPains(StringBuilder text, List<PainReport> open, LocalDate today) {
+        if (open == null || open.isEmpty()) {
+            return;
+        }
+        text.append("\nPAIN THEY TOLD THE CHAT, NOT AN INJURY (1-10; the server has adapted or offered to adapt")
+                .append(" the next 7 days):\n");
+        open.stream().limit(MOST).forEach(pain -> {
+            long days = Math.max(0, ChronoUnit.DAYS.between(pain.startedOn(), today));
+            text.append("- ").append(pain.area().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            if (pain.side() != BodyArea.Side.NONE) {
+                text.append(", ").append(pain.side().name().toLowerCase(java.util.Locale.ROOT));
+            }
+            text.append(": ").append(pain.intensity()).append("/10, since ").append(pain.startedOn())
+                    .append(" (").append(days).append(" day(s) ago)\n");
+        });
+        text.append("- Advise around it. If they say it changed or passed, call reportPain again.\n");
     }
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */

@@ -103,6 +103,7 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposeWeekRearrangement",
                 "proposeUndoRearrangement",
                 "proposeAthleteEvent",
+                "reportPain",
                 "proposeInjury",
                 "suggestSections");
     }

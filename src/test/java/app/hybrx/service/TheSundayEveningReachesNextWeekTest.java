@@ -117,7 +117,7 @@ class TheSundayEveningReachesNextWeekTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class));
+                mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class));
     }
 
     private static ToolContext context(String message) {
@@ -144,7 +144,7 @@ class TheSundayEveningReachesNextWeekTest {
         assertThat(proposed).containsEntry("status", "confirmation_required");
         assertThat(proposed.get("summary").toString())
                 .contains("Riorganizzo la settimana che comincia lunedì 5 ottobre 2026")
-                .contains("Ripetute 8 km: da lunedì a mercoledì");
+                .contains("Ripetute 8 km: da lunedì 05/10 a mercoledì 07/10");
         assertThat(intervals.getPlannedOn()).as("niente è scritto prima del sì").isEqualTo(MON);
 
         Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));

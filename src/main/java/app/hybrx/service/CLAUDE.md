@@ -177,6 +177,13 @@ non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perch�
 a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
 `WeekRearranger` con il perché accanto, non una frase nel prompt.
 
+**Un dolore lo dice il modello, lo misura l'atleta, e le sedute le cambia Java** (05/10). `reportPain` prende solo
+dove (zona e lato, elenchi chiusi); il numero da 1 a 10 lo chiede il server con i bottoni, e la proposta la calcola
+`PainAdaptation` sui passi della settimana riorganizzata. Una regola nuova sul dolore è una costante lì, con la fonte
+accanto; uno strumento che fa dire il numero al modello, o un prompt che gli fa cambiare le sedute, è la strada che
+questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `PainAdaptation.loadedBy` non dice cosa
+carica.
+
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
 scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
 quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pubblica

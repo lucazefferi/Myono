@@ -281,6 +281,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (12) — La scheda si modifica dove si legge: ogni carta è un modulo che si salva da solo
 - 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 - 2026-10-05 (17) — Lo storico segue l'esercizio, non la riga della scheda: «Sostituisci» non porta con sé le sedute di prima
+- 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30102,4 +30103,74 @@ centesimo di dollaro ogni mille messaggi.
 
 Non fatto: le altre superfici (la settimana proposta, la lettura di una seduta) non hanno la riga dei giorni. Hanno
 le date delle righe che scrivono, e la regola dice di copiare da lì.
+
+## 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
+
+Luca, con i mock: *«quando l'atleta dice che qualcosa gli fa male, il coach guarda le sedute dei prossimi giorni e
+propone di abbassare il carico o i km, o di spostare»*, e poi *«non deve funzionare solo per le gambe [...] e non solo
+sulle schede, ma su tutti gli sport»*, ma solo dove la zona c'entra: *«se ti dico mi fa male il polso ma io ho una corsa
+tutta la settimana è inutile che ti dico di abbassare i chilometri»*. Deciso a lotti; questo è il lotto 1, rivisto
+da un architetto prima di scrivere il codice (*«chiedi ad un architetto se la soluzione è ok e scalabile [...] codice
+semplice»*). I lotti 2 e 3 sono in `docs/lavoro/DA-FARE.md` §36, con tutte le decisioni del 05/10.
+
+**Come va.**
+1. L'atleta scrive «mi fa male il polpaccio destro». Il modello chiama `reportPain` con la zona e il lato, da un elenco
+   chiuso di 17 zone (`BodyArea`) e 4 lati. Una zona che non c'è si rifiuta.
+2. Il server risponde con la sua frase: «Polpaccio, lato destro: quanto fa male adesso, da 1 a 10?», con la riga del
+   medico e undici bottoni sotto, 1-10 e «È passato». Il numero lo dà l'atleta, non lo indovina il modello.
+3. Il tocco (o «6», «6/10», «passato» scritti) non passa dal modello. Lo scrive in `pain_reports` (V143). Se la zona
+   c'entra con le sedute dei prossimi 7 giorni, propone cosa cambiare, una riga per seduta con il suo «Perché: …».
+4. «Sì» (o «Toglile» / «Riducile») applica i passi tutti insieme, con «annulla» per 7 giorni.
+
+**Le regole sono in Java** (`PainAdaptation`, pura, come `WeekRearranger`), con la letteratura accanto alle costanti:
+- **Le fasce** (modello di monitoraggio del dolore, Silbernagel 2007):
+  - 1-2: ci si allena come previsto.
+  - 3-5: −20% di km o minuti, e le sedute dure a ritmo facile.
+  - 6-10: nei primi tre giorni la scelta fra togliere la seduta o farne metà (le 72 ore del picco, Cheung 2003);
+    dopo, −20%.
+- **Il medico**: da 7 in su, o gonfio, o che fa male da fermo, il messaggio dice di farlo vedere a un medico o a un
+  fisioterapista.
+- **Quale disciplina carica quale zona** è uno `switch` completo su `SportType`: una disciplina nuova non compila
+  finché qualcuno non lo dice.
+
+**Le scelte, e perché.**
+- **Una tabella nuova, piccola**, e non `athlete_injuries`. La pagina degli infortuni, il blocco del prompt e il tetto
+  di dieci aperti leggerebbero un dolore di ieri come un infortunio. Una riga per zona e lato
+  (`UNIQUE (user_id, area, side)`, scritta con `ON CONFLICT`), al più 68 per atleta. Niente data di fine: «passato»
+  la cancella, quindi non serve un lavoro notturno. Il primo giorno resta quando il numero cambia, per i sette giorni
+  del lotto 3.
+- **Un elenco di zone nuovo**, e non le zone del check-up. `SorenessArea` è una maschera di bit con un `CHECK` a
+  numero, e ha «braccia» e «gambe»: un bicipite non è un tricipite. Nel lotto 3 le due si legano con uno `switch`.
+- **Lo stesso numero nella stessa fascia non propone di nuovo**: ridurrebbe una seduta già ridotta.
+- **Nessuna macchina nuova per la proposta.** Usa i passi della settimana riorganizzata (`WEEK_REARRANGE`): tutti o
+  nessuno, ricontrollati alla conferma, con l'inverso. Si aggiungono i minuti (`SHORTEN_MIN`, `RESIZE_MIN`), per le
+  sedute senza km come un Hyrox.
+- **Due tipi di domanda nuovi.** `PAIN_RATE` ha le pillole; `PAIN_CHOICE` ha «Toglile», «Riducile», «No», per la
+  risposta di Luca a 6/10: *«consiglia di toglierle ma non le toglie senza il consenso dello user, o consiglia di
+  ridurle»*. I bottoni mandano un valore chiuso (`CoachActionTurns.tapOf`). Un «sì» sotto la domanda del numero la
+  lascia aperta e chiede il numero.
+- **Il prompt e lo strumento degli infortuni dicevano il contrario**: «dolore → proponi un infortunio». Riscritti:
+  un dolore va a `reportPain`, un infortunio solo se l'atleta chiede di segnarlo o ne nomina uno diagnosticato.
+- **Ogni coach sa dei dolori aperti** dallo stesso blocco degli infortuni (`OpenInjuries`), detti come dolori. Costano
+  circa 25 token, solo a chi ne ha uno. L'impronta dei riquadri della home li conta per fascia: da 4 a 5 non si
+  riscrive niente.
+- **Costi**: la prima risposta è un turno normale della chat. I tocchi, la proposta e la conferma non chiamano il
+  modello.
+- **Sicurezza**: ogni query è dentro l'atleta (provato su PostgreSQL 16: un'altra atleta non legge e non cancella).
+  Zona e lato restano nella domanda conservata dal server, il modulo manda solo il numero. Niente dolore nei log.
+- **Privacy**: il consenso ai dati di salute c'era già (dolore e indolenzimento sono fra le categorie). Su richiesta
+  di Luca l'informativa dice ora «infortuni e dolori segnalati» fra i dati cancellati con l'account (versione 1.13).
+  Il reset e «Elimina l'account» li nominano.
+
+**Anche, nello stesso giro.** I giorni scritti dal server nelle proposte della settimana hanno la data
+(«mercoledì 07/10»), come la regola dei giorni chiede al modello (2026-10-05 (26)). I km si scrivono con la virgola
+in italiano («4,5 km»).
+
+**Non fatto, di proposito.**
+- **La palestra.** Va esercizio per esercizio (lotto 2). Intanto la proposta lo dice: «Palestra di giovedì 08/10:
+  non la cambio io. Alleggerisci gli esercizi che caricano la zona». «Nessuna seduta carica questa zona», con un giorno
+  di gambe in calendario, sarebbe stato falso.
+- **Lo spostamento delle sedute.** Al suo posto ci sono «togli», con «annulla», e «riduci». Spostare voleva un
+  campo nuovo nel pianificatore, e la scelta di Luca a 6/10 è stata fra togliere e ridurre.
+- Una fascia che scende non rimette niente: lo fa «annulla». Il resto dei buchi noti è in DA-FARE §36.
 

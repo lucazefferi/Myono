@@ -401,9 +401,25 @@ public class AiCoachToolCatalog {
         return operations.proposeNoteClosed(noteId, because, context);
     }
 
+    @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "
+            + "The server asks them how much, from 1 to 10, with buttons, and adapts the next 7 days; write nothing "
+            + "about their sessions yourself.")
+    public Map<String, Object> reportPain(
+            @ToolParam(description = "One of NECK, SHOULDER, CHEST, UPPER_BACK, LOWER_BACK, BICEPS, TRICEPS, "
+                    + "ELBOW, WRIST, CORE, HIP, GLUTES, QUADS, HAMSTRINGS, KNEE, CALF, ANKLE_FOOT") String area,
+            @ToolParam(description = "LEFT, RIGHT, BOTH, or null when they did not say", required = false)
+            String side,
+            @ToolParam(description = "true if they said it is swollen, hurts at rest, or came from a knock or a fall",
+                    required = false) Boolean swellingOrPainAtRest,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.reportPain(area, side, swellingOrPainAtRest, context);
+    }
+
     @Tool(description = "Propose adding ONE injury to the athlete's injuries, for the athlete to "
-            + "confirm; never saved by this call. Use it when they report pain, an injury or a "
-            + "physical limitation that will last - not soreness after one session. name is what "
+            + "confirm; never saved by this call. Use it only when they ask to record an injury, or "
+            + "name a diagnosed one (\"ho una tendinite\", \"mi sono rotto il polso\"); for a pain "
+            + "they feel now use reportPain. name is what "
             + "THEY call it; isoStartedOn is the day it started (YYYY-MM-DD, today or earlier; today "
             + "if they did not say). They can have at most ten open injuries: if they already have "
             + "ten, this returns them, and you must ask which one has healed and call this again "

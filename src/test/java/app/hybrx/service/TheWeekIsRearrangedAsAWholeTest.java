@@ -110,7 +110,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class));
+                mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class));
     }
 
     private static ToolContext context(String message) {
@@ -130,7 +130,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(proposed).containsEntry("status", "confirmation_required");
         String summary = proposed.get("summary").toString();
         assertThat(summary).contains("Riorganizzo il resto della settimana")
-                .contains("Ripetute 8 km: da mercoledì a giovedì")
+                .contains("Ripetute 8 km: da mercoledì 23/09 a giovedì 24/09")
                 .contains("corsa e palestra in giorni diversi, come hai scelto");
         assertThat(quality.getPlannedOn()).as("niente è scritto prima del sì").isEqualTo(WED);
 
@@ -180,5 +180,50 @@ class TheWeekIsRearrangedAsAWholeTest {
 
         assertThat(applied).containsEntry("status", "not_applied");
         assertThat(quality.getPlannedOn()).as("nemmeno le ripetute si muovono").isEqualTo(WED);
+    }
+
+    /**
+     * Un dolore (05/10) passa dalla stessa strada: la proposta sono passi della settimana riorganizzata, il «sì» li
+     * applica tutti, e l'inverso li rimette.
+     */
+    @Test
+    @DisplayName("polpaccio 4/10 di mercoledì: le corse dei sette giorni il 20% in meno, la palestra no, e si torna indietro")
+    void aPainShortensTheRunsAndCanBeUndone() {
+        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
+        Map<String, Object> rated = operations.ratePain(ATHLETE, CONVERSATION, 4);
+
+        assertThat(rated.get("reply").toString()).contains("mercoledì 23/09: 6 km").contains("venerdì 25/09: 4,5 km")
+                .contains("domenica 27/09: 11 km").doesNotContain("Forza");
+        assertThat(quality.getDistanceKm()).as("niente prima del sì").isEqualByComparingTo("8");
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");
+        assertThat(rows.get(3).getDistanceKm()).isEqualByComparingTo("4.5");
+        assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("11");
+
+        operations.proposeUndoRearrangement(context("rimetti com'era"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(quality.getDistanceKm()).isEqualByComparingTo("8");
+        assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("14");
+    }
+
+    @Test
+    @DisplayName("una spalla e un Hyrox di 60 minuti: 45 minuti con il sì, 60 con l'annulla")
+    void aPainShortensMinutesAndBack() {
+        PlannedSession hyrox = new PlannedSession(ATHLETE);
+        hyrox.describe(SportType.HYROX, THU, null, null, (short) 60, null, null);
+        List<PlannedSession> week = List.of(hyrox);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
+
+        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla sinistra"));
+        assertThat(operations.ratePain(ATHLETE, CONVERSATION, 5).get("reply").toString())
+                .contains("giovedì 24/09: 45 minuti");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(hyrox.getDurationMin()).isEqualTo((short) 45);
+
+        operations.proposeUndoRearrangement(context("rimetti com'era"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(hyrox.getDurationMin()).isEqualTo((short) 60);
     }
 }
