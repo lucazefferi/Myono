@@ -90,6 +90,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private Short durationMin;
 
     /**
+     * Le stazioni di una seduta di Hyrox, da 1 a 8 (V141, Luca, 05/10: <i>«Hyrox numero di stazioni»</i>). Nulla per
+     * ogni altra disciplina: la tiene solo chi descrive una seduta di Hyrox dal foglio.
+     */
+    @Column(name = "stations")
+    private Short stations;
+
+    /**
      * Il blocco di preparazione da cui questa seduta è stata scritta, quando viene da uno.
      *
      * <p>Nulla per la maggioranza: una seduta scritta a mano o accettata dalla proposta del coach non
@@ -165,7 +172,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      */
     public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
             BigDecimal distanceKm, Short durationMin, UUID planId, String note) {
+        describe(sport, plannedOn, plannedAt, distanceKm, durationMin, planId, note, null);
+    }
 
+    /** Lo stesso, con le stazioni di una seduta di Hyrox: solo il foglio dell'atleta le scrive. */
+    public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String note, Short stations) {
+
+        this.stations = stations;
         this.sport = sport;
         this.plannedOn = plannedOn;
         this.plannedAt = plannedAt;
@@ -342,6 +356,10 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public Short getDurationMin() {
         return durationMin;
+    }
+
+    public Short getStations() {
+        return stations;
     }
 
     public UUID getPlanId() {

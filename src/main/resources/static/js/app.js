@@ -4313,6 +4313,51 @@ window.hybrxPagina = (function () {
 })();
 
 /*
+  I campi della disciplina: il foglio «Nuova seduta» e la piega «Modifica» dell'agenda.
+
+  Luca, 05/10: «Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail trekking e nuoto distanza,
+  palestra la scheda da fare, Hyrox numero di stazioni ecc)». Ogni gruppo di campi porta data-asked-by con le discipline
+  che lo chiedono, scritte dal server (SportType.askedBy); qui si mostra e si accende solo quello della disciplina scelta
+  nel suo modulo - le pastiglie del foglio o la tendina della piega, che si chiamano tutte e due «sport».
+
+  Come l'inserimento manuale qui sopra: senza script si vedono tutti, e il server butta quello che la disciplina non chiede;
+  un campo nascosto si spegne, perche' un campo nascosto e acceso parte lo stesso. Un ascolto solo, sul documento: le pieghe
+  dell'agenda arrivano anche con uno scambio.
+*/
+(function () {
+  'use strict';
+  function scelta(modulo) {
+    var spuntata = modulo.querySelector('input[name="sport"]:checked');
+    if (spuntata) return spuntata.value;
+    var tendina = modulo.querySelector('select[name="sport"]');
+    return tendina ? tendina.value : null;
+  }
+  function aggiorna(modulo) {
+    var sport = scelta(modulo);
+    if (!sport) return;
+    modulo.querySelectorAll('[data-asked-by]').forEach(function (gruppo) {
+      var serve = (gruppo.getAttribute('data-asked-by') || '').split(/\s+/).indexOf(sport) >= 0;
+      gruppo.hidden = !serve;
+      gruppo.querySelectorAll('input, select, textarea').forEach(function (campo) { campo.disabled = !serve; });
+    });
+  }
+  function inizia() {
+    document.querySelectorAll('form').forEach(function (modulo) {
+      if (modulo.querySelector('[data-asked-by]')) aggiorna(modulo);
+    });
+  }
+  document.addEventListener('change', function (evento) {
+    var campo = evento.target;
+    if (campo && campo.name === 'sport' && campo.form && campo.form.querySelector('[data-asked-by]')) {
+      aggiorna(campo.form);
+    }
+  });
+  inizia();
+  window.hybrxPagina.quando(inizia);
+  document.body.addEventListener('htmx:afterSwap', inizia);
+})();
+
+/*
   Il contatore dell'allenamento in corso.
 
   Il server stampa l'ora di inizio in millisecondi epoch e la durata gia' calcolata; questo aggiorna

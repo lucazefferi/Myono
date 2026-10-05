@@ -737,6 +737,10 @@
             <th:block th:if="${col.primary() != null}">
                 <span class="week-disc-icon" th:switch="${col.primary().name()}">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                    <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                    <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                    <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                     <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                     <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                     <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
@@ -812,6 +816,10 @@
               th:if="${event.sportSuffix() != null}">
             <span th:switch="${event.sportSuffix()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                 <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                 <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                 <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
@@ -862,6 +870,10 @@
                 */-->
                 <span class="week-sport-icon" th:switch="${sport.name()}">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                    <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                    <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                    <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                     <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                     <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                     <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>

@@ -1355,6 +1355,10 @@ informativo senza vendor lock-in.
 > **[v4.107] (2026-10-04)** **La piega della carta ha il pannello dell'agenda**: i numeri, cosa è previsto, la tendina del
 > giorno con Sposta, Salta ed Elimina, e «Modifica» che porta all'agenda; ogni gesto torna alla home
 > (`docs/DECISIONI.md`, 2026-10-04 (27)).
+> **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
+> per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
+> tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda
+> (`docs/DECISIONI.md`, 2026-10-05 (14) e (16)).
 > **[v4.54] (2026-09-29)** **Il cibo è un bento**: la carta unica del monitor (v4.51) diventa una pila di tessere - la
 > testata con le calorie, le quattro barre in due colonne con la percentuale, «Registra un pasto» e il parere del coach
 > affiancati, i pasti di oggi, e le due righe dei sette giorni e degli obiettivi - sulla home e su `/diet`
@@ -3141,7 +3145,7 @@ modifica di dipendenza+config, non di codice.
 | ~~**[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=`~~ | — | **[v4.116]** Tolte il 05/10 con «Collega al catalogo»: il collegamento lo decide il nome | — |
 | **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi. L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
-| **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
+| **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
 | **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |

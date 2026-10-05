@@ -211,7 +211,7 @@
                                 <!--/* Le tre caselle del tempo con la forma del server (time-box ::
                                      formBox), e il numero con il suo nome - load o metres - e la sua
                                      forma: RecordForm, lo stesso lettore del «+». */-->
-                                <th:block th:if="${area.measure().name() == 'TIME'}">
+                                <th:block th:if="${row.measure().name() == 'TIME'}">
                                     <label th:for="${foglio} + '-h'"
                                            th:text="#{records.field.time}">Your time</label>
                                     <div class="record-hms"
@@ -220,7 +220,7 @@
                                                  ${typed != null} ? ${typed.form().minutes()} : (${row.hasMine()} ? ${row.mine().minutes()} : null),
                                                  ${typed != null} ? ${typed.form().seconds()} : (${row.hasMine()} ? ${row.mine().seconds()} : null))}"></div>
                                 </th:block>
-                                <th:block th:if="${area.measure().name() == 'LOAD'}">
+                                <th:block th:if="${row.measure().name() == 'LOAD'}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.load}">The load</label>
                                     <input type="text" name="load" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
@@ -229,7 +229,7 @@
                                            th:value="${typed != null} ? ${typed.form().load()}
                                                      : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
                                 </th:block>
-                                <th:block th:if="${area.measure().name() == 'DISTANCE'}">
+                                <th:block th:if="${row.measure().name() == 'DISTANCE'}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.distance}">The distance</label>
                                     <input type="text" name="metres" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
@@ -354,13 +354,17 @@
                      un elenco suo da tenere in pari: la regola sta in RecordArea.measure() e di qui
                      passa soltanto. */-->
                 <label for="rec-area" th:text="#{records.field.area}">Where</label>
+                <!--/* Ogni disciplina (05/10), e subito dopo la sua «distanza più lunga» dove c'e': RecordChoice. Il
+                     nome del record della distanza piu' lunga e' fisso, quindi nessuna casella del nome (labels none). */-->
                 <select id="rec-area" name="area" required data-record-area>
-                    <option th:each="a : ${areas}" th:value="${a.id()}"
-                            th:selected="${typed != null and typed.area() == a.id()}"
-                            th:attr="data-measure=${a.measure().id()},
-                                     data-labels=${a.fixedLabels().isEmpty()} ? 'free' : 'fixed',
-                                     data-catalog=${a.namesAnExercise()} ? 'true' : null"
-                            th:text="#{'records.area.' + ${a.id()}}">Running</option>
+                    <!--/* Il nome della disciplina in una variabile prima: un #{...} dentro agli argomenti di un altro
+                         ferma la pagina a meta' (src/main/resources/templates/CLAUDE.md). */-->
+                    <option th:each="c : ${recordChoices}" th:value="${c.id()}"
+                            th:with="disciplina=#{'records.area.' + ${c.area().id()}}"
+                            th:selected="${typed != null and typed.area() == c.id()}"
+                            th:attr="data-measure=${c.measure().id()}, data-labels=${c.labels()},
+                                     data-catalog=${!c.longest() and c.area().namesAnExercise()} ? 'true' : null"
+                            th:text="${c.longest()} ? #{records.area.longest(${disciplina})} : ${disciplina}">Running</option>
                 </select>
 
                 <!--/*

@@ -319,7 +319,9 @@ public class HistoryAndRecordsService {
     }
 
     private static RecordRow rowOf(AthleteRecord written, java.time.ZoneId zone) {
-        return new RecordRow(null, written.getLabel(),
+        // La distanza piu' lunga ha un nome fisso, detto nella lingua dell'atleta (records.longest).
+        boolean longest = app.hybrx.model.RecordChoice.LONGEST.equals(written.getLabel());
+        return new RecordRow(longest ? "records.longest" : null, longest ? null : written.getLabel(),
                 written.getMeasure().format(written.getValue()),
                 writtenOn(written, zone), PersonalRecord.HAND, mineOf(written), written.getValue(),
                 written.getMeasure());
@@ -372,8 +374,8 @@ public class HistoryAndRecordsService {
         }
 
         /** La chiave della frase, o null dove non c'è niente da dire. */
-        public String sentence(RecordArea area) {
-            return this == NO_NUMBER ? sentence + "." + area.measure().id() : sentence;
+        public String sentence(app.hybrx.model.RecordMeasure measure) {
+            return this == NO_NUMBER ? sentence + "." + measure.id() : sentence;
         }
     }
 
@@ -391,24 +393,26 @@ public class HistoryAndRecordsService {
      */
     @Transactional
     public RecordOutcome declare(UUID userId, RecordForm typed) {
-        RecordArea where = RecordArea.from(typed.area());
+        // La voce della tendina: l'area, o la sua distanza piu' lunga (05/10), che ha un nome fisso e la misura in metri.
+        app.hybrx.model.RecordChoice choice = app.hybrx.model.RecordChoice.from(typed.area());
+        RecordArea where = choice.area();
         // Dove l'elenco e' chiuso vale il menu, e la casella di testo - che senza script e' ancora
         // li' - viene ignorata: due nomi per la stessa cosa sono due righe per la stessa cosa, ed e'
         // esattamente il difetto che il menu e' li' per chiudere.
-        String named = nameIn(where, typed);
+        String named = choice.longest() ? app.hybrx.model.RecordChoice.LONGEST : nameIn(where, typed);
         if (named == null) {
             return RecordOutcome.NO_NAME;
         }
         if (!typed.readable()) {
             return RecordOutcome.UNREADABLE;
         }
-        BigDecimal number = typed.numberFor(where.measure());
+        BigDecimal number = typed.numberFor(choice.measure());
         if (number == null) {
             return RecordOutcome.NO_NUMBER;
         }
         // Tagliato come lo taglia la pagina (TextLimits): senza, una richiesta scritta a mano
         // arrivava a label VARCHAR(120) e diventava un 500.
-        declared.save(new AthleteRecord(userId, where,
+        declared.save(new AthleteRecord(userId, choice,
                 TextLimits.clip(named, TextLimits.RECORD_LABEL), number, typed.achievedOn()));
         return RecordOutcome.SAVED;
     }
@@ -444,7 +448,8 @@ public class HistoryAndRecordsService {
         if (number == null) {
             return RecordOutcome.NO_NUMBER;
         }
-        String named = nameIn(record.getArea(), typed);
+        // La distanza piu' lunga tiene il suo nome fisso: il foglio di correzione non lo manda, e non si rinomina.
+        String named = app.hybrx.model.RecordChoice.LONGEST.equals(record.getLabel()) ? null : nameIn(record.getArea(), typed);
         record.rewrite(named == null ? null : TextLimits.clip(named, TextLimits.RECORD_LABEL), number,
                 typed.achievedOn());
         return RecordOutcome.SAVED;

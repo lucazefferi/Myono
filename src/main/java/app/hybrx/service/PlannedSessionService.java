@@ -1398,7 +1398,7 @@ public class PlannedSessionService {
         }
         PlannedSession session = new PlannedSession(userId);
         session.describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
-                parsed.durationMin(), parsed.planId(), parsed.note());
+                parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         sessions.save(session);
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
@@ -1431,7 +1431,7 @@ public class PlannedSessionService {
             return parsed.errorKey();
         }
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
-                parsed.durationMin(), parsed.planId(), parsed.note());
+                parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         closeIfAlreadyDone(userId, parsed.day());
         trainingChanged(userId);
         return null;
@@ -1800,12 +1800,15 @@ public class PlannedSessionService {
 
     /** A form that has been believed, or the reason it was not. */
     private record Parsed(LocalDate day, LocalTime time, SportType sport, BigDecimal distanceKm,
-            Short durationMin, UUID planId, String note, String errorKey) {
+            Short durationMin, UUID planId, String note, Short stations, String errorKey) {
 
         static Parsed rejected(String errorKey) {
-            return new Parsed(null, null, null, null, null, null, null, errorKey);
+            return new Parsed(null, null, null, null, null, null, null, null, errorKey);
         }
     }
+
+    /** Le stazioni di una gara Hyrox: una seduta ne fa da una a tutte (V141). */
+    static final int MOST_STATIONS = 8;
 
     /**
      * Turns what the athlete typed into something worth storing, or says what was wrong with it.
@@ -1849,8 +1852,11 @@ public class PlannedSessionService {
             return Parsed.rejected("planned.error.sport");
         }
 
+        // Quello che la disciplina non chiede non si legge nemmeno (Luca, 05/10: «Ogni disciplina deve chiedere le
+        // informazioni corrette»): senza script il foglio manda tutti i campi, e un «8» rimasto nei chilometri di una
+        // seduta di palestra non e' un dato. Buttato, non rifiutato: l'atleta non l'ha scritto per questa disciplina.
         BigDecimal distanceKm = null;
-        if (isFilled(form.distanceKm())) {
+        if (sport.asksDistance() && isFilled(form.distanceKm())) {
             // Piu' lungo di quanto la pagina lascia scrivere non e' un numero da leggere: e' una
             // richiesta scritta a mano, e sulle cifre di un esponente setScale lavora per secondi.
             if (!TextLimits.fits(form.distanceKm(), TextLimits.PLANNED_DISTANCE_KM)) {
@@ -1887,7 +1893,7 @@ public class PlannedSessionService {
         }
 
         UUID planId = null;
-        if (isFilled(form.planId())) {
+        if (sport.asksSchedule() && isFilled(form.planId())) {
             try {
                 planId = UUID.fromString(form.planId().strip());
             } catch (IllegalArgumentException notAnId) {
@@ -1905,7 +1911,21 @@ public class PlannedSessionService {
             note = note.substring(0, LONGEST_NOTE);
         }
 
-        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, null);
+        Short stations = null;
+        if (sport.asksStations() && isFilled(form.stations())) {
+            int count;
+            try {
+                count = Integer.parseInt(form.stations().strip());
+            } catch (NumberFormatException notANumber) {
+                return Parsed.rejected("planned.error.stations");
+            }
+            if (count < 1 || count > MOST_STATIONS) {
+                return Parsed.rejected("planned.error.stations");
+            }
+            stations = (short) count;
+        }
+
+        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, stations, null);
     }
 
     private static boolean isFilled(String value) {

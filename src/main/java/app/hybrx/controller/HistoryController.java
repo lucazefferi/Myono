@@ -145,6 +145,8 @@ public class HistoryController {
         model.addAttribute("page", onScreen.page());
         model.addAttribute("pageSize", HistoryAndRecordsService.A_PAGE);
         model.addAttribute("areas", RecordArea.values());
+        // Le voci della tendina del «+»: ogni area, e la distanza piu' lunga dove c'e' (05/10).
+        model.addAttribute("recordChoices", app.hybrx.model.RecordChoice.all());
         // Quale carta si riapre: quella su cui si è appena salvato, e nessun'altra. Senza, si torna
         // qui con tutte le aree chiuse e la correzione appena fatta è sotto a una piega — cioè, per
         // chi guarda, un salvataggio che non è successo. È il difetto riferito come «se tocco la
@@ -252,9 +254,13 @@ public class HistoryController {
      */
     private static String answer(HistoryAndRecordsService.RecordOutcome outcome, RecordForm typed,
             String riga, String p, RedirectAttributes redirect) {
-        String area = typed.area();
+        // La voce della tendina («run-longest») torna alla sua area («run»), e la frase del numero mancante dice la
+        // misura giusta: metri per la distanza piu' lunga, anche correggendola dalla sua riga (05/10).
+        app.hybrx.model.RecordChoice choice = app.hybrx.model.RecordChoice.from(typed.area());
+        String area = choice.area().id();
         int page = Pages.read(p);
-        String sentence = outcome.sentence(RecordArea.from(area));
+        String sentence = outcome.sentence(app.hybrx.model.RecordChoice.LONGEST.equals(typed.label())
+                ? app.hybrx.model.RecordMeasure.DISTANCE : choice.measure());
         if (sentence == null) {
             return backToTheArea(area, page);
         }

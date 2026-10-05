@@ -65,14 +65,23 @@ public class AthleteRecord {
 
     public AthleteRecord(UUID userId, RecordArea area, String label, BigDecimal value,
             LocalDate achievedOn) {
+        this(userId, new RecordChoice(area, false), label, value, achievedOn);
+    }
+
+    /**
+     * Uno nuovo, dalla voce scelta nella tendina: l'area, o la sua distanza più lunga (05/10).
+     *
+     * <p>La misura la decide la voce e non il modulo: un record Hyrox e' un tempo perche' le stazioni sono statiche, e
+     * lasciarla scegliere a chi compila vorrebbe dire permettere un Hyrox misurato in chilogrammi. La distanza più lunga
+     * ha un nome fisso ({@link RecordChoice#LONGEST}), qualunque cosa sia stata scritta.
+     */
+    public AthleteRecord(UUID userId, RecordChoice choice, String label, BigDecimal value,
+            LocalDate achievedOn) {
         this.id = UUID.randomUUID();
         this.userId = userId;
-        this.area = area;
-        this.label = label;
-        // La misura la decide l'area e non il modulo: un record Hyrox e' un tempo perche' le
-        // stazioni sono statiche, e lasciarlo scegliere a chi compila vorrebbe dire permettere un
-        // Hyrox misurato in chilogrammi.
-        this.measure = area.measure();
+        this.area = choice.area();
+        this.label = choice.longest() ? RecordChoice.LONGEST : label;
+        this.measure = choice.measure();
         this.value = value;
         this.achievedOn = achievedOn;
         this.createdAt = Instant.now();

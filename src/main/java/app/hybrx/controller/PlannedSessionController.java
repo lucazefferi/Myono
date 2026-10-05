@@ -412,10 +412,16 @@ public class PlannedSessionController {
      *     oltre l'essere ristampato in un campo data: quello che decide e' il giorno inviato, che
      *     passa dallo stesso parser di uno scritto a mano. Un valore storto apre il foglio vuoto
      *     invece di rompersi. Era {@code ?day=}: da quando lo manda solo il {@code +}, uno basta.
+     * @param da {@code agenda} quando il foglio si apre dall'agenda: salvando si torna li' (05/10). Ogni altro
+     *     valore e' ignorato; l'indirizzo di ritorno non arriva mai dalla richiesta.
      */
     @GetMapping("/programmazione")
-    public String weekly(@RequestParam(required = false) String nuova, Model model) {
+    public String weekly(@RequestParam(required = false) String nuova,
+            @RequestParam(required = false) String da, Model model) {
         agenda(null, null, null, null, null, model);
+        if (FROM_AGENDA.equals(da)) {
+            model.addAttribute("newSessionBack", FROM_AGENDA);
+        }
         /*
           Il foglio arriva aperto quando lo si e' chiesto (?nuova) e quando un invio e' stato
           respinto: la frase sta dentro, e un errore in un foglio chiuso non lo legge nessuno. E il
@@ -626,21 +632,31 @@ public class PlannedSessionController {
             @RequestParam(required = false) String durationMin,
             @RequestParam(required = false) String planId,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String stations,
+            @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note);
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
         String errorKey = planned.schedule(user.id(), written);
+        boolean fromTheAgenda = FROM_AGENDA.equals(back);
         if (errorKey != null) {
+            if (fromTheAgenda) {
+                redirect.addFlashAttribute("newSessionBack", FROM_AGENDA);
+            }
             redirect.addFlashAttribute("newSessionError", errorKey);
             redirect.addFlashAttribute("chosenDay", parseDay(day));
             redirect.addFlashAttribute("newSession", written);
             redirect.addFlashAttribute("newSessionStep", SECOND_STEP.contains(errorKey) ? 2 : 1);
             return "redirect:" + WEEKLY;
         }
-        return answer(null, "planned.saved", redirect, WEEKLY);
+        // Dall'agenda si torna all'agenda, alla settimana che si guardava (05/10); dalla pagina, alla pagina.
+        return answer(null, "planned.saved", redirect, fromTheAgenda ? AGENDA : WEEKLY);
     }
+
+    /** Il foglio «Nuova seduta» aperto dall'agenda: il solo ritorno diverso da {@link #WEEKLY} che {@link #add} conosce. */
+    static final String FROM_AGENDA = "agenda";
 
     /**
      * Gli errori dei campi del passo 2 del foglio «Nuova seduta» - i numeri e la scheda - e solo
@@ -648,7 +664,7 @@ public class PlannedSessionController {
      * la disciplina, troppe sedute aperte) sta sul passo 1.
      */
     private static final java.util.Set<String> SECOND_STEP = java.util.Set.of(
-            "planned.error.distance", "planned.error.duration", "planned.error.plan");
+            "planned.error.distance", "planned.error.duration", "planned.error.plan", "planned.error.stations");
 
     /**
      * Moves or re-describes one. Same parsing, same answers - except a refusal, which goes back into
@@ -663,11 +679,12 @@ public class PlannedSessionController {
             @RequestParam(required = false) String durationMin,
             @RequestParam(required = false) String planId,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String stations,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note);
+                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
         String errorKey = planned.update(user.id(), sessionId, written);
         if (errorKey != null) {
             // Quello che era stato scritto torna nella piega «Modifica», aperta: i campi tornavano ai

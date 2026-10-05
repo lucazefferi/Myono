@@ -377,6 +377,10 @@
                       th:if="${event.sportSuffix() != null}">
                     <span th:switch="${event.sportSuffix()}">
                         <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                        <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                        <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                        <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                        <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                         <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                         <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                         <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
@@ -406,6 +410,10 @@
                               th:classappend="${sport.missed()} ? 'agenda-disc-missed' : ''">
                             <span class="agenda-disc-icon" th:switch="${sport.name()}">
                                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                                <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                                <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                                <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                                <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                                 <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                                 <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                                 <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
@@ -445,6 +453,10 @@
                     <span class="agenda-disc agenda-disc-still">
                         <span class="agenda-disc-icon" th:switch="${fatta.sport()}">
                             <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                            <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                            <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                            <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                            <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                             <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                             <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                             <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
@@ -501,6 +513,10 @@
                            th:classappend="${booked.isSkipped()} ? 'agenda-disc-missed' : ''">
                         <span class="agenda-disc-icon" th:switch="${booked.sportSuffix()}">
                             <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                            <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                            <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                            <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                            <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                             <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                             <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                             <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
@@ -543,7 +559,7 @@
                   bersaglio a 44 (app.css, .agenda-add > span).
                 */-->
                 <a class="agenda-add" th:unless="${slot.isPast(today)}"
-                   th:href="@{/programmazione(nuova=${slot.day()})} + '#nuova-seduta'"
+                   th:href="@{/programmazione(nuova=${slot.day()},da='agenda')} + '#nuova-seduta'"
                    th:attr="aria-label=#{planned.add.on(${slot.dayName(#locale)})}">
                     <span aria-hidden="true">+</span>
                 </a>
@@ -650,6 +666,10 @@
                 <a class="record-open" th:href="@{'/activities/' + ${fatta.id()}}">
                     <span class="record-ico" aria-hidden="true" th:switch="${fatta.sport()}">
                         <th:block th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></th:block>
+                        <th:block th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></th:block>
+                        <th:block th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></th:block>
+                        <th:block th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></th:block>
+                        <th:block th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></th:block>
                         <th:block th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></th:block>
                         <th:block th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block>
                         <th:block th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></th:block>
@@ -711,7 +731,7 @@
         </p>
         <ul class="record-list agenda-list">
             <li class="record-tile agenda-row" th:if="${vuota}">
-                <a class="record-open" th:href="@{/programmazione(nuova='')} + '#nuova-seduta'">
+                <a class="record-open" th:href="@{/programmazione(nuova='',da='agenda')} + '#nuova-seduta'">
                     <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
                     <span class="record-head">
                         <span class="record-what" th:text="#{planned.new.open}">Plan a session</span>
@@ -906,7 +926,7 @@
                     </a>
 
                     <a th:if="${cell.isPlannable() and !cell.hasEvent()}"
-                       th:href="@{/programmazione(nuova=${cell.isoDay()})} + '#nuova-seduta'"
+                       th:href="@{/programmazione(nuova=${cell.isoDay()},da='agenda')} + '#nuova-seduta'"
                        th:attr="aria-label=${cell.isoDay()}
                                 + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
@@ -1064,6 +1084,10 @@
               th:attr="data-sport=${disc}">
             <span th:switch="${disc}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
                 <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
                 <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                 <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>

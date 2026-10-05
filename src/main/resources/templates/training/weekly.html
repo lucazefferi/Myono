@@ -420,6 +420,9 @@
                       class="programme-setup event-sheet-form" data-event-steps data-event-steps-all
                       th:with="scritto=${newSession}"
                       th:attr="data-event-step-open=${newSessionStep != null and newSessionStep > 1} ? ${newSessionStep} : null">
+                    <!--/* Aperto dall'agenda (il «+» di un giorno, la casella del mese), salvando si torna li' (Luca, 05/10:
+                         «mi manda alla pagina per programmare la settimana anziché rimandarmi alla pagina precedente»). */-->
+                    <input type="hidden" name="back" th:if="${newSessionBack != null}" th:value="${newSessionBack}">
 
                     <fieldset class="event-step" data-event-step="1">
                         <legend th:text="#{event.steps.what}">What and when</legend>
@@ -494,11 +497,27 @@
                     <fieldset class="event-step" data-event-step="2">
                         <legend th:text="#{event.more}">More details</legend>
 
-                        <label for="new-session-distance" th:text="#{planned.field.distance}">Kilometres</label>
-                        <input type="text" id="new-session-distance" name="distanceKm" inputmode="decimal"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
-                               th:value="${scritto != null} ? ${scritto.distanceKm()} : null"
-                               th:attr="placeholder=#{planned.field.distancePlaceholder}">
+                        <!--/* OGNI DISCIPLINA CHIEDE LE SUE COSE (Luca, 05/10): i chilometri le discipline a distanza, la
+                             scheda la palestra, le stazioni Hyrox, la durata tutte. Ogni gruppo dice a chi appartiene
+                             (data-asked-by, da SportType.askedBy: la regola sta li'), e app.js («I campi della
+                             disciplina») mostra e accende solo quelli della disciplina scelta. Senza script si vedono
+                             tutti, e il server butta quello che la disciplina non chiede. */-->
+                        <div class="asked-field" th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
+                            <label for="new-session-distance" th:text="#{planned.field.distance}">Kilometres</label>
+                            <input type="text" id="new-session-distance" name="distanceKm" inputmode="decimal"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                                   th:value="${scritto != null} ? ${scritto.distanceKm()} : null"
+                                   th:attr="placeholder=#{planned.field.distancePlaceholder}">
+                        </div>
+
+                        <div class="asked-field" th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
+                            <label for="new-session-stations" th:text="#{planned.field.stations}">Stations</label>
+                            <select id="new-session-stations" name="stations">
+                                <option value="" th:text="#{planned.field.stationsAny}">Not set</option>
+                                <option th:each="n : ${#numbers.sequence(1, 8)}" th:value="${n}" th:text="${n}"
+                                        th:selected="${scritto != null and #strings.equals(scritto.stations(), '' + n)}">8</option>
+                            </select>
+                        </div>
 
                         <label for="new-session-duration" th:text="#{planned.field.duration}">Minutes</label>
                         <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
@@ -510,7 +529,8 @@
 
                         <!--/* Offered only when the athlete has a routine to point at: an empty select is
                              a control that can only be left alone. */-->
-                        <th:block th:if="${!#lists.isEmpty(plans)}">
+                        <div class="asked-field" th:if="${!#lists.isEmpty(plans)}"
+                             th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('schedule')}" th:attr="data-asked-by=${askedBy}">
                             <label for="new-session-plan" th:text="#{planned.field.plan}">Gym schedule</label>
                             <select id="new-session-plan" name="planId">
                                 <option value="" th:text="#{planned.field.noPlan}">None</option>
@@ -518,7 +538,7 @@
                                         th:selected="${scritto != null and plan.id().toString().equals(scritto.planId())}"
                                         th:text="${plan.name()}">Push Day</option>
                             </select>
-                        </th:block>
+                        </div>
 
                         <label for="new-session-note" th:text="#{planned.field.note}">Note</label>
                         <input type="text" id="new-session-note" name="note"

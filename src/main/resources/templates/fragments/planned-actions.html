@@ -156,7 +156,7 @@
     <!--/* I numeri come tessere, come il mock: quelli che la seduta ha, e nessuna tessera vuota. Il
          passo del mock (la durata sulla distanza) non c'e': e' una funzione nuova, e per la palestra
          non vuol dire niente. */-->
-    <div class="tiles agenda-sheet-facts" th:if="${entry.hasDistance() or entry.hasDuration()}">
+    <div class="tiles agenda-sheet-facts" th:if="${entry.hasDistance() or entry.hasDuration() or entry.hasStations()}">
         <div class="tile" th:if="${entry.hasDistance()}">
             <span class="tile-label"
                   th:text="${entry.hasSplit()} ? #{planned.field.distanceTotal} : #{planned.field.distance}">Kilometres</span>
@@ -166,6 +166,11 @@
         <div class="tile" th:if="${entry.hasDuration()}">
             <span class="tile-label" th:text="#{planned.field.duration}">Duration</span>
             <span class="tile-value"><b th:text="${entry.durationMin()}">45</b><em>min</em></span>
+            <span class="tile-foot"></span>
+        </div>
+        <div class="tile" th:if="${entry.hasStations()}">
+            <span class="tile-label" th:text="#{planned.field.stations}">Stations</span>
+            <span class="tile-value"><b th:text="${entry.stations()}">8</b><em th:text="#{planned.field.stationsOf}">of 8</em></span>
             <span class="tile-foot"></span>
         </div>
     </div>
@@ -329,7 +334,8 @@
                                         th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
                             </select>
                         </span>
-                        <span class="planned-field">
+                        <span class="planned-field asked-field"
+                              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
                             <label th:for="'km-' + ${entry.id()}"
                                    th:text="#{planned.field.distance}">Kilometres</label>
                             <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
@@ -347,7 +353,19 @@
                             </th:block>
                         </span>
                     </div>
-                    <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
+                    <span class="planned-field asked-field"
+                          th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
+                        <label th:for="'stations-' + ${entry.id()}"
+                               th:text="#{planned.field.stations}">Stations</label>
+                        <select th:id="'stations-' + ${entry.id()}" name="stations"
+                                th:with="giaScritte=${scritto != null} ? ${scritto.stations()} : (${entry.stations()} != null ? '' + ${entry.stations()} : null)">
+                            <option value="" th:text="#{planned.field.stationsAny}">Not set</option>
+                            <option th:each="n : ${#numbers.sequence(1, 8)}" th:value="${n}" th:text="${n}"
+                                    th:selected="${#strings.equals(giaScritte, '' + n)}">8</option>
+                        </select>
+                    </span>
+                    <span class="planned-field asked-field" th:if="${!#lists.isEmpty(plans)}"
+                          th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('schedule')}" th:attr="data-asked-by=${askedBy}">
                         <label th:for="'plan-' + ${entry.id()}"
                                th:text="#{planned.field.plan}">Gym schedule</label>
                         <select th:id="'plan-' + ${entry.id()}" name="planId">

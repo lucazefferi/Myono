@@ -65,4 +65,55 @@ class EveryDisciplineEverywhereTest {
                     .contains("class=\"goal-fold\"").contains("id=\"goal-" + sport.toLowerCase() + "\"");
         }
     }
+
+    /**
+     * Ogni elenco di sagome scritto per caso ({@code th:case="'running'"}) ha tutte le discipline che si scelgono. Luca, 05/10,
+     * con la settimana della home che scriveva «Cros sFit» a lettere spezzate dove c'era una seduta di CrossFit: la settimana e
+     * l'agenda avevano i loro elenchi, fermi a corsa, camminata, palestra, nuoto, trekking e bici.
+     */
+    @Test
+    @DisplayName("ogni elenco di sagome per disciplina ha tutte le discipline che si scelgono")
+    void everyIconSwitchHasEveryDiscipline() throws Exception {
+        Pattern sw = Pattern.compile("(?s)th:switch=\\\"[^\\\"]*\\\">(.*?)th:case=\\\"\\*\\\"");
+        int switches = 0;
+        for (String file : new String[] {"training/planned.html", "fragments/week-strip.html"}) {
+            String page = Files.readString(Path.of("src/main/resources/templates", file));
+            Matcher m = sw.matcher(page);
+            while (m.find()) {
+                String cases = m.group(1);
+                if (!cases.contains("th:case=\"'running'\"")) {
+                    continue;
+                }
+                switches++;
+                for (SportType sport : SportType.declarable()) {
+                    String suffix = sport.name().toLowerCase(java.util.Locale.ROOT);
+                    assertThat(cases).as("%s, un elenco di sagome senza %s", file, sport)
+                            .contains("th:case=\"'" + suffix + "'\"");
+                }
+            }
+        }
+        assertThat(switches).as("gli elenchi trovati").isGreaterThanOrEqualTo(9);
+    }
+
+    /**
+     * I record hanno un'area per ogni disciplina che si sceglie, più «Altro», e la distanza più lunga per corsa, trail,
+     * camminata, trekking e nuoto (Luca, 05/10: <i>«In tutti i campi di selezione di discipline deve apparire questa
+     * lista, anche nei record»</i>, <i>«Devo poter inserire anche record di distanza massima per corsa camminata trekking
+     * trail running e nuoto»</i>).
+     */
+    @Test
+    @DisplayName("una tendina dei record con tutte le discipline, e la distanza più lunga dove serve")
+    void theRecordsHaveEveryDiscipline() {
+        assertThat(app.hybrx.model.RecordArea.values()).as("una per disciplina, più «Altro»")
+                .hasSize(SportType.declarable().size() + 1);
+        assertThat(app.hybrx.model.RecordChoice.all().stream()
+                        .filter(app.hybrx.model.RecordChoice::longest)
+                        .map(choice -> choice.area().name()).toList())
+                .containsExactly("RUN", "TRAIL", "WALK", "HIKE", "SWIM");
+        app.hybrx.model.RecordChoice longest = app.hybrx.model.RecordChoice.from("run-longest");
+        assertThat(longest.measure()).isEqualTo(app.hybrx.model.RecordMeasure.DISTANCE);
+        assertThat(longest.labels()).isEqualTo("none");
+        assertThat(app.hybrx.model.RecordChoice.from("gym-longest").longest())
+                .as("la palestra non ha una distanza").isFalse();
+    }
 }

@@ -258,6 +258,49 @@ public enum SportType {
     }
 
     /**
+     * <b>Cosa chiede una seduta di questa disciplina</b> (Luca, 05/10, sul foglio «Nuova seduta» che chiedeva a tutte
+     * chilometri, minuti e scheda: <i>«Per certe discipline non ha senso chiedere la distanza e i minuti tipo CrossFit (al
+     * massimo la durata) palestra o OCR. Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail
+     * trekking e nuoto distanza, palestra la scheda da fare, Hyrox numero di stazioni ecc)»</i>).
+     *
+     * <p>La durata la chiedono tutte. I chilometri le discipline a distanza; la scheda la palestra; le stazioni Hyrox.
+     * Una regola sola per il foglio, la piega «Modifica» e il server, che butta quello che la disciplina non chiede
+     * ({@code PlannedSessionService.parse}); il modulo la legge da qui ({@link #askedBy}).
+     */
+    public boolean asksDistance() {
+        return isDistanceBased();
+    }
+
+    /** La scheda da seguire: la palestra, e nessun'altra. Vedi {@link #asksDistance}. */
+    public boolean asksSchedule() {
+        return this == STRENGTH;
+    }
+
+    /** Le stazioni: Hyrox, e nessun'altra. Vedi {@link #asksDistance}. */
+    public boolean asksStations() {
+        return this == HYROX;
+    }
+
+    /**
+     * Le discipline programmabili che chiedono un campo, separate da uno spazio: quello che il modulo scrive su
+     * {@code data-asked-by} perche' lo script mostri il campo solo a loro. Dal server, non scritto nel template: un
+     * elenco nel markup e' un secondo posto dove la regola puo' restare indietro.
+     *
+     * @param field {@code distance}, {@code schedule} o {@code stations}
+     */
+    public static String askedBy(String field) {
+        return plannable().stream()
+                .filter(sport -> switch (field) {
+                    case "distance" -> sport.asksDistance();
+                    case "schedule" -> sport.asksSchedule();
+                    case "stations" -> sport.asksStations();
+                    default -> true;
+                })
+                .map(SportType::name)
+                .collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    /**
      * Maps whatever a provider called it onto our vocabulary.
      *
      * <p>Matching is on a stripped, upper-cased form, so {@code E_BIKING}, {@code EBikeRide} and

@@ -1,0 +1,89 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.PlannedSessionForm;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+
+/**
+ * <b>Ogni disciplina chiede le sue cose</b> (Luca, 05/10: <i>«Per certe discipline non ha senso chiedere la distanza e i
+ * minuti tipo CrossFit (al massimo la durata) palestra o OCR. Ogni disciplina deve chiedere le informazioni corrette
+ * (corsa camminata trail trekking e nuoto distanza, palestra la scheda da fare, Hyrox numero di stazioni ecc)»</i>).
+ * Il foglio mostra i campi della disciplina; il server butta quello che la disciplina non chiede, perche' senza script
+ * il foglio li manda tutti.
+ */
+class EachDisciplineAsksItsOwnTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 5);
+
+    @Test
+    @DisplayName("chilometri alle discipline a distanza, scheda alla palestra, stazioni a Hyrox, durata a tutte")
+    void theRuleIsOne() {
+        for (SportType sport : SportType.plannable()) {
+            assertThat(sport.asksDistance()).as(sport.name()).isEqualTo(java.util.Set.of(SportType.RUNNING,
+                    SportType.TRAIL, SportType.WALKING, SportType.HIKING, SportType.SWIMMING).contains(sport));
+            assertThat(sport.asksSchedule()).as(sport.name()).isEqualTo(sport == SportType.STRENGTH);
+            assertThat(sport.asksStations()).as(sport.name()).isEqualTo(sport == SportType.HYROX);
+        }
+        assertThat(SportType.askedBy("stations")).isEqualTo("HYROX");
+        assertThat(SportType.askedBy("schedule")).isEqualTo("STRENGTH");
+        assertThat(SportType.askedBy("distance").split(" ")).contains("RUNNING", "TRAIL", "SWIMMING")
+                .doesNotContain("CROSSFIT", "OCR", "HYROX", "STRENGTH");
+    }
+
+    @Test
+    @DisplayName("un CrossFit con i chilometri rimasti nel modulo si salva con la sola durata")
+    void whatTheDisciplineDoesNotAskIsDropped() {
+        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "CROSSFIT", "8",
+                "50", null, null, "6"));
+        assertThat(saved.getDistanceKm()).isNull();
+        assertThat(saved.getStations()).isNull();
+        assertThat(saved.getDurationMin()).isEqualTo((short) 50);
+    }
+
+    @Test
+    @DisplayName("un Hyrox tiene le stazioni, da 1 a 8")
+    void hyroxKeepsItsStations() {
+        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "HYROX", "8",
+                "60", null, null, "4"));
+        assertThat(saved.getStations()).isEqualTo((short) 4);
+        assertThat(saved.getDistanceKm()).as("i chilometri non li chiede").isNull();
+
+        assertThat(service().schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "HYROX",
+                null, null, null, null, "9"))).isEqualTo("planned.error.stations");
+    }
+
+    private PlannedSessionRepository sessions;
+
+    private PlannedSessionService service() {
+        sessions = mock(PlannedSessionRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+        return new PlannedSessionService(sessions, mock(ActivityRepository.class), mock(TrainingPlanService.class),
+                clock, mock(DashboardService.class), mock(MemoryService.class));
+    }
+
+    private PlannedSession schedule(PlannedSessionForm form) {
+        PlannedSessionService planned = service();
+        assertThat(planned.schedule(ATHLETE, form)).isNull();
+        ArgumentCaptor<PlannedSession> written = ArgumentCaptor.forClass(PlannedSession.class);
+        verify(sessions).save(written.capture());
+        return written.getValue();
+    }
+}

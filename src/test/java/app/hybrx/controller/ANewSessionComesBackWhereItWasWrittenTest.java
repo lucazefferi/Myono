@@ -91,7 +91,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     private String add(String day) {
-        return controller.add(day, null, "RUNNING", "900", null, null, null, redirect);
+        return controller.add(day, null, "RUNNING", "900", null, null, null, null, null, redirect);
     }
 
     private final RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -108,6 +108,32 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         assertThat(add("2026-10-08")).isEqualTo("redirect:/programmazione");
         assertThat(flash()).containsEntry("successKey", "planned.saved")
                 .doesNotContainKey("newSessionError");
+    }
+
+    @Test
+    @DisplayName("aperta dall'agenda, una seduta salvata torna all'agenda; respinta, il ritorno resta nel foglio")
+    void aSessionOpenedFromTheAgendaGoesBackThere() {
+        // Luca, 05/10: «Dopo aver inserito [...] mi manda alla pagina per programmare la settimana anziché
+        // rimandarmi alla pagina precedente».
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "agenda", redirect))
+                .isEqualTo("redirect:/planned");
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "/altrove",
+                new RedirectAttributesModelMap())).as("un valore qualunque non porta altrove")
+                .isEqualTo("redirect:/programmazione");
+
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
+        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "agenda", refused);
+        assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
+                .containsEntry("newSessionBack", "agenda");
+
+        ExtendedModelMap opened = arriving();
+        controller.weekly("2026-10-08", "agenda", opened);
+        assertThat(opened.getAttribute("newSessionBack")).isEqualTo("agenda");
+        ExtendedModelMap elsewhere = arriving();
+        controller.weekly("2026-10-08", "/altrove", elsewhere);
+        assertThat(elsewhere.getAttribute("newSessionBack")).isNull();
     }
 
     @Test
@@ -130,7 +156,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         model.addAttribute("newSessionError", "planned.error.distance");
         model.addAttribute("chosenDay", "2026-10-08");
 
-        assertThat(controller.weekly(null, model)).isEqualTo("training/weekly");
+        assertThat(controller.weekly(null, null, model)).isEqualTo("training/weekly");
         assertThat(model.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(model.getAttribute("chosenDay"))
                 .as("weekly lo riscriveva a null sopra al flash")
@@ -141,22 +167,22 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @DisplayName("?nuova=GIORNO apre il foglio su quel giorno; un giorno storto lo apre vuoto; senza, resta chiuso")
     void theLinkOfADayOpensTheSheetOnIt() {
         ExtendedModelMap onADay = new ExtendedModelMap();
-        controller.weekly("2026-10-08", onADay);
+        controller.weekly("2026-10-08", null, onADay);
         assertThat(onADay.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(onADay.getAttribute("chosenDay")).isEqualTo("2026-10-08");
 
         ExtendedModelMap bare = new ExtendedModelMap();
-        controller.weekly("", bare);
+        controller.weekly("", null, bare);
         assertThat(bare.getAttribute("openSheet")).as("il comando senza giorno").isEqualTo("new-session");
         assertThat(bare.getAttribute("chosenDay")).isNull();
 
         ExtendedModelMap crooked = new ExtendedModelMap();
-        controller.weekly("abc", crooked);
+        controller.weekly("abc", null, crooked);
         assertThat(crooked.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(crooked.getAttribute("chosenDay")).isNull();
 
         ExtendedModelMap plain = new ExtendedModelMap();
-        controller.weekly(null, plain);
+        controller.weekly(null, null, plain);
         assertThat(plain.getAttribute("openSheet")).as("dal menu la pagina arriva quieta").isNull();
     }
 
@@ -179,7 +205,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
 
         String to = controller.edit(session, "2026-10-08", "07:15", "WALKING", "900", "50", null,
-                "lungo lento", redirect);
+                "lungo lento", null, redirect);
 
         assertThat(to)
                 .as("alla settimana della seduta (?seduta=, che weekOffsetOf cerca fra le sue), e senza"
@@ -292,7 +318,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void aRefusedSessionComesBackWithEverythingWritten() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
 
-        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", redirect);
+        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", null, null, redirect);
 
         assertThat(flash())
                 .as("mai una disciplina rimessa di nascosto: la camminata tornava corsa")
@@ -303,7 +329,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
 
         RedirectAttributesModelMap day = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.dayRange");
-        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, day);
+        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, null, null, day);
         assertThat(new java.util.HashMap<String, Object>(day.getFlashAttributes()))
                 .containsEntry("newSessionStep", 1);
     }

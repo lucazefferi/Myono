@@ -469,6 +469,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (25) — Sulle carte delle sedute il giorno nell'accento, «In programma» nel dettaglio
 - 2026-10-04 (26) — Il giorno toccato nella settimana apre le sue carte subito sotto, e in alto resta il giorno programmato
 - 2026-10-04 (27) — La piega di una carta del giorno ha i dettagli e i comandi dell'agenda
+- 2026-10-05 (14) — Ogni disciplina chiede le sue cose: chilometri, scheda, stazioni di Hyrox
+- 2026-10-05 (15) — I record per ogni disciplina, e la distanza più lunga
+- 2026-10-05 (16) — Le sagome di trail, Hyrox, OCR e CrossFit nella settimana, e «Programma» torna all'agenda
 
 ### Mobile e integrazioni
 
@@ -29698,3 +29701,77 @@ le mutazioni viste rosse.
 *Non fatto, di proposito*: il nome di un esercizio che era collegato a mano resta com'è scritto («Panca personal» resta
 «Panca personal», un esercizio a sé, e le sue sedute con lui); i record che «Collega» aveva unito tornano due righe se i
 due nomi sono diversi. È la regola di Luca: un nome che non è del catalogo è un esercizio a sé.
+
+## 2026-10-05 (14) — Ogni disciplina chiede le sue cose: chilometri, scheda, stazioni di Hyrox
+
+Luca, con le catture del foglio «Nuova seduta» che chiedeva a un CrossFit chilometri, minuti e scheda: *«Per certe
+discipline non ha senso chiedere la distanza e i minuti tipo CrossFit (al massimo la durata) paletara o OCR. Ogni
+disciplina deve chiedere le informazioni corrette (corsa camminata trail trekking e nuoto distanza, paletara la scheda da
+fare, Hyrox numero di stazioni ecc)»*.
+
+La regola sta in `SportType`, una volta sola:
+
+- **la durata** la chiedono tutte;
+- **i chilometri** le discipline a distanza (`asksDistance`, cioè `isDistanceBased`: corsa, trail, camminata, trekking,
+  nuoto);
+- **la scheda** la palestra (`asksSchedule`);
+- **le stazioni** Hyrox (`asksStations`), da 1 a 8, o «Da decidere». Sono una colonna nuova, `planned_sessions.stations`
+  (V141). Le stazioni di una gara sono otto, e una seduta ne fa tutte o una parte.
+
+Il foglio «Nuova seduta» e la piega «Modifica» dell'agenda mettono su ogni gruppo di campi `data-asked-by`, con le
+discipline che lo chiedono scritte dal server (`SportType.askedBy`). `app.js` («I campi della disciplina») mostra e
+accende solo quelli della disciplina scelta. Senza script si vedono tutti, e **il server butta quello che la
+disciplina non chiede** (`PlannedSessionService.parse`): un «8» rimasto nei chilometri di un CrossFit non è un dato.
+Le stazioni sono l'unico campo nuovo che può essere rifiutato (`planned.error.stations`, fuori da 1-8). Le stazioni si
+leggono come tessera nel pannello e nella piega delle carte della home («4 di 8»).
+
+`EachDisciplineAsksItsOwnTest` tiene la regola e il server.
+
+**Non fatto, di proposito**:
+
+- **L'allenamento a mano** chiedeva già le cose giuste: i chilometri alle discipline a distanza, le zone alla palestra,
+  la sola durata a Hyrox, OCR e CrossFit (`data-manual-for`). Lì le stazioni non le ho aggiunte: un allenamento fatto
+  ha un tempo, e il numero di stazioni non ha una colonna fra le attività.
+- **Il coach non legge le stazioni**: il prompt descrive le sedute come prima. Se servono al coach, è una riga nel blocco
+  delle sedute (`docs/prodotto/MODELLO.md`).
+- **Le altre discipline senza una domanda in più**: OCR e CrossFit chiedono solo la durata, come detto da Luca.
+
+## 2026-10-05 (15) — I record per ogni disciplina, e la distanza più lunga
+
+Luca, con la tendina «Dove va» del foglio di un record ferma a corsa, palestra, Hyrox, nuoto e altro: *«In tutti i campi
+di selezione di discipline deve apparire questa lista, anche nei record e nell'inserimento manuale dei record»*, e
+*«Devo poter inserire anche record di distanza massima per corsa camminata trekking trail running e nuoto»*.
+
+- **Un'area per disciplina**: `RecordArea` aggiunge trail, camminata, trekking, OCR e CrossFit, nell'ordine delle
+  discipline, più «Altro». Le sagome sono quelle delle discipline. Il vincolo del database si allarga, su
+  `athlete_records` e su `athlete_hidden_records` (V142). La misura di ogni area: il tempo per corsa, trail, Hyrox, OCR,
+  CrossFit e altro; il carico per la palestra; la distanza per nuoto, camminata e trekking.
+- **La distanza più lunga** è una voce a parte nella tendina («Corsa · distanza più lunga»), per corsa, trail,
+  camminata, trekking e nuoto (`RecordChoice`). Si salva nell'area della disciplina con la misura in metri e il nome
+  fisso `longest`, che la pagina dice «Distanza più lunga». Non serve una colonna: la corsa e il trail misurano i loro
+  record in tempo, e questo è l'unico che non lo è. Il foglio non chiede il nome (`labels none`), e la correzione non lo
+  rinomina.
+
+`EveryDisciplineEverywhereTest` tiene le aree in pari con le discipline.
+
+**Non fatto, di proposito**: la distanza più lunga **non si calcola dalle attività**. Si scrive a mano, come era stato
+chiesto («devo poter inserire»). E si scrive **in metri**, come il nuoto: «32000 m» per una camminata lunga si legge
+peggio di «32 km». Cambiare l'unità vuol dire cambiare anche come si scrivono i record del nuoto, quindi è una domanda
+per Luca.
+
+## 2026-10-05 (16) — Le sagome di trail, Hyrox, OCR e CrossFit nella settimana, e «Programma» torna all'agenda
+
+Due difetti dalle stesse catture.
+
+**«Cros sFit» nella settimana della home.** Dove c'era una seduta di CrossFit, la colonna scriveva il nome a lettere
+spezzate invece della sagoma. Gli elenchi di sagome della settimana e dell'agenda (`th:switch` con un caso per
+disciplina, in `fragments/week-strip.html` e `training/planned.html`, nove in tutto) erano fermi a corsa, camminata,
+palestra, nuoto, trekking e bici. Le sagome esistevano già. Ora ci sono anche trail, Hyrox, OCR e CrossFit, e
+`EveryDisciplineEverywhereTest` trova ogni elenco e chiede che abbia tutte le discipline che si scelgono.
+
+**Dopo «Programma» si finiva su «Programma una settimana».** Il foglio «Nuova seduta» aperto dal «+» di un giorno
+dell'agenda, o dalla sua casella del mese, salvando tornava a `/programmazione`. Luca: *«mi manda alla pagina per
+programmare la settimana anziché rimandarmi alla pagina precedente»*. I collegamenti dell'agenda portano `da=agenda`,
+il foglio lo rimanda (`back`), e il server torna all'agenda, alla settimana che si guardava. Anche dopo un rifiuto il
+ritorno resta nel foglio. Un valore diverso da `agenda` è ignorato, e l'indirizzo di ritorno non arriva mai dalla
+richiesta (`ANewSessionComesBackWhereItWasWrittenTest`).

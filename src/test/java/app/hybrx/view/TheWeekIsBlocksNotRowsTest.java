@@ -81,11 +81,11 @@ class TheWeekIsBlocksNotRowsTest {
                 .as("non sui giorni passati (lunedi' e martedi'): all'indietro non si programma, e"
                         + " un comando che rifiuta ogni pressione e' peggio di nessun comando")
                 .containsExactly(java.util.stream.IntStream.range(0, 5)
-                        .mapToObj(n -> "/programmazione?nuova=" + AgendaPages.OGGI.plusDays(n) + "#nuova-seduta")
+                        .mapToObj(n -> "/programmazione?nuova=" + AgendaPages.OGGI.plusDays(n) + "&amp;da=agenda#nuova-seduta")
                         .toArray(String[]::new));
         // Lo stesso posto in cui porta la casella libera del mese: un foglio solo.
         assertThat(page).contains("href=\"/programmazione?nuova=" + AgendaPages.OGGI.plusDays(2)
-                + "#nuova-seduta\"");
+                + "&amp;da=agenda#nuova-seduta\"");
     }
 
     /**

@@ -251,7 +251,7 @@ class TheAgendaRowsTest {
     void anEmptyWeekSaysWhatToDo() {
         String empty = AgendaPages.planned(model -> { });
         assertThat(empty).contains("Non hai ancora niente in programma")
-                .contains("href=\"/programmazione?nuova=#nuova-seduta\"");
+                .contains("href=\"/programmazione?nuova=&amp;da=agenda#nuova-seduta\"");
 
         String full = AgendaPages.planned(model -> model.put("agendaWeek",
                 AgendaPages.settimana(AgendaPages.corsa(OGGI.plusDays(1)))));

@@ -106,7 +106,7 @@ class AgendaPageTest {
         // data appena toccata. Resa, non letta: e' l'indirizzo che la pagina scrive a contare.
         String rendered = AgendaPages.planned(model -> { });
         assertThat(rendered).contains("href=\"/programmazione?nuova="
-                + AgendaPages.OGGI.plusDays(1) + "#nuova-seduta\"");
+                + AgendaPages.OGGI.plusDays(1) + "&amp;da=agenda#nuova-seduta\"");
         assertThat(AgendaPages.element(AgendaPages.weekly(model -> model.put("chosenDay",
                         AgendaPages.OGGI.plusDays(1).toString())), "id=\"new-session-day\""))
                 .as("and the sheet opens on the day that was tapped")

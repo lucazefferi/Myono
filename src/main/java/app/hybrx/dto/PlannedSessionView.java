@@ -37,7 +37,16 @@ public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
         String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
-        String skipNote) {
+        String skipNote, Short stations) {
+
+    /** Senza le stazioni (V141): la forma di prima, che ogni prova gia' costruisce. */
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
+            String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
+            String skipNote) {
+        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+                actualMin, kind, skipNote, null);
+    }
 
     /** Una seduta senza le parole del salto: la forma di prima di V129, che ogni prova gia' costruisce. */
     public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
@@ -69,7 +78,7 @@ public record PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
                 session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind(),
-                session.getSkipNote());
+                session.getSkipNote(), session.getStations());
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */
@@ -146,6 +155,11 @@ public record PlannedSessionView(
 
     public boolean hasPlan() {
         return planId != null && planName != null;
+    }
+
+    /** Le stazioni di una seduta di Hyrox (V141), quando le ha. */
+    public boolean hasStations() {
+        return stations != null && stations > 0;
     }
 
     public boolean hasNote() {

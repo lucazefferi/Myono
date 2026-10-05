@@ -205,10 +205,10 @@ class ANewSessionIsASheetTest {
                 .as("i cinque giorni non passati, ognuno col suo giorno: il primo è anche oggi, e un +"
                         + " che portasse sempre a oggi passava")
                 .containsExactly(java.util.stream.IntStream.range(0, 5)
-                        .mapToObj(n -> "/programmazione?nuova=" + OGGI.plusDays(n) + "#nuova-seduta")
+                        .mapToObj(n -> "/programmazione?nuova=" + OGGI.plusDays(n) + "&amp;da=agenda#nuova-seduta")
                         .toArray(String[]::new));
         assertThat(page).as("una casella libera del mese")
-                .contains("href=\"/programmazione?nuova=" + OGGI.plusDays(1) + "#nuova-seduta\"");
+                .contains("href=\"/programmazione?nuova=" + OGGI.plusDays(1) + "&amp;da=agenda#nuova-seduta\"");
         assertThat(page).as("il foglio non sta sull'agenda").doesNotContain("id=\"new-session\"")
                 .doesNotContain("/programmazione?day=");
     }
