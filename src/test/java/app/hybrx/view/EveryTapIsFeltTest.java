@@ -107,4 +107,37 @@ class EveryTapIsFeltTest {
                 .contains("[data-sheet-open]").contains("[data-sheet-close]")
                 .contains("a.record-open").as("i campi non sono comandi").doesNotContain("input");
     }
+
+    /**
+     * Le righe sotto un esercizio della scheda che aprono un foglio battono tutte: «Trend carichi» è un bottone, e
+     * «Sostituisci» è un collegamento (senza script porta al foglio aperto dal server), e fuori dall'elenco non batteva -
+     * Luca, 05/10: <i>«anche sostituisci deve avere lo stesso effetto di carico trend»</i>. Sulla pagina resa: ogni
+     * elemento con {@code hx-get} della carta è preso da un pezzo dell'elenco.
+     */
+    @Test
+    @DisplayName("ogni riga della carta che apre un foglio batte, bottone o collegamento")
+    void everySheetDoorOfTheCardBeats() throws IOException {
+        String js = js();
+        int from = js.indexOf("var TAPPABLE");
+        java.util.List<String> pieces = java.util.Arrays.stream(js.substring(from, js.indexOf(';', from))
+                .replaceAll("var TAPPABLE\\s*=|'|\\+|\\s+", " ").split(","))
+                .map(String::strip).toList();
+        app.hybrx.dto.PlanExerciseView bench = new app.hybrx.dto.PlanExerciseView(java.util.UUID.randomUUID(),
+                "Panca piana con bilanciere", null, java.util.List.of(GymPages.serie(1, "8", "60", 90)),
+                "Barbell_Bench_Press_-_Medium_Grip");
+        String card = TemplatePages.element(GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench),
+                null)), "plan-read-item");
+        java.util.regex.Matcher door = java.util.regex.Pattern.compile("<(a|button)\\s[^>]*hx-get[^>]*>").matcher(card);
+        int doors = 0;
+        while (door.find()) {
+            doors++;
+            String tag = door.group(1);
+            java.util.regex.Matcher cls = java.util.regex.Pattern.compile("class=\"([^\"]*)\"").matcher(door.group());
+            java.util.List<String> classes = cls.find() ? java.util.List.of(cls.group(1).split("\\s+")) : java.util.List.of();
+            boolean taken = pieces.contains(tag) || classes.stream().anyMatch(c -> pieces.contains(tag + "." + c)
+                    || pieces.contains("." + c));
+            assertThat(taken).as("batte: " + door.group()).isTrue();
+        }
+        assertThat(doors).as("il trend e «Sostituisci»").isEqualTo(2);
+    }
 }

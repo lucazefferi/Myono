@@ -1276,7 +1276,8 @@ informativo senza vendor lock-in.
   > buttare né un «Aggiorna la scheda»: ogni campo lasciato è salvato, e il segno «Scheda salvata» lo dice. «+ Aggiungi
   > serie» e la X di una serie salvano prima i campi della carta, con e senza script; la X dell'esercizio chiede prima,
   > anche senza script è un modulo che torna alla scheda. Un valore fuori limite non scrive niente e la frase si legge
-  > nella carta, con i campi come sono stati scritti. `docs/DECISIONI.md` 2026-10-05 (12).
+  > nella carta, con i campi come sono stati scritti. Che un nome si cambia toccandolo lo dice la riga in cima alla
+  > carta, senza una matita accanto a ogni nome. `docs/DECISIONI.md` 2026-10-05 (12).
 - **[v1.4] (2026-09-20) A seduta finita la nota della seduta è testo, non un campo**: si legge
   quello che era stato scritto prima di chiudere, e se non era stato scritto niente non compare
   niente — *"note della sessione non deve essere una input ma solo il testo che eventualmente ho

@@ -29541,8 +29541,9 @@ rosso «Elimina scheda», due bottoni a tutta larghezza grandi uguali.
   cose che il server ha cambiato e lo schermo non sa - il nome standard del catalogo, il recupero riempito dalle
   ripetizioni, la porta di «Sostituisci» - e `app.js` non le scrive su un campo in cui si sta scrivendo. A ogni
   salvataggio il segno «Scheda salvata».
-- **Il titolo è un campo che si legge come il titolo**, con il suo modulo; il nome di un esercizio ha la matita accanto;
-  in cima alla carta una riga dice «Tocca un nome o un numero per cambiarlo», con il «?» del nome dalla lista.
+- **Il titolo è un campo che si legge come il titolo**, con il suo modulo; il nome di un esercizio ha la matita accanto
+  (tolta la sera stessa, sotto); in cima alla carta una riga dice «Tocca un nome o un numero per cambiarlo», con il «?»
+  del nome dalla lista.
 - **I comandi di una carta sono invii del suo modulo**: «+ Aggiungi serie» e la X di una serie mandano i campi con
   `command`, il server li salva e poi fa il comando, e torna la carta sola, al posto suo, con il conto «N esercizi · M
   serie» fuori banda. Non un modulo per comando: htmx 2.0.4 dimentica il bottone premuto quando il fuoco se ne va, e una
@@ -29584,6 +29585,23 @@ sta scrivendo.
 *Non fatto, di proposito*: la creazione guidata (`/plans/new`) tiene le sue caselle, che sono un'altra pagina con un
 altro modo di salvare (una scheda che non esiste ancora non si salva campo per campo); allinearle è una domanda per
 Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, che dicono cosa si è allenato quel giorno.
+
+**La sera stessa, dopo averla provata sul telefono** (Luca, con le catture):
+- **La matita accanto ai nomi è tolta**: *«Togli l'icona modificare davanti ai nomi»*. Su Android tagliava anche il
+  nome («Military pre…»): per stare subito dopo il nome il campo si misurava sul testo (`field-sizing: content`), e il
+  telefono lo misurava più corto. Adesso il nome prende la riga; che si tocca lo dice la riga in cima alla carta.
+- **«Sostituisci» batte come «Trend carichi»**: *«anche sostituisci deve avere lo stesso effetto di carico trend»*. Il
+  trend è un bottone, e ogni bottone ha il piccolo battito e la vibrazione (2026-09-29); «Sostituisci» è un
+  collegamento - senza script porta al foglio aperto dal server - e i collegamenti battono solo se sono nell'elenco
+  dei comandi di `app.js` (`TAPPABLE`). Ora c'è, e `EveryTapIsFeltTest` controlla sulla carta resa che ogni riga che
+  apre un foglio sia nell'elenco.
+- **Un mio errore, in produzione per qualche ora**: «Aggiungi un esercizio» nel tracker aveva il titolo a 20 punti
+  invece che alla misura degli altri bottoni. La regola che lo riportava alla misura (`.plan-add-new .plan-add-title`)
+  è uscita con il foglio della scheda, perché la scheda non usa più quel bottone; la prova che la guardava
+  (`ThePlusIsDrawnNotWrittenTest`) è diventata rossa, e io ho tolto l'asserzione credendola della sola scheda. Era la
+  garanzia vera appoggiata a markup che restava vivo altrove (`src/test/CLAUDE.md`, «sposta o cancella»). Rimessa, e
+  la prova ora chiede alla cascata la misura del titolo nel tracker. Rifatto il confronto fra il foglio di stile di
+  prima e quello di adesso: nessun'altra regola tolta serve a una classe ancora usata.
 
 ## 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 

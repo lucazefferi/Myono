@@ -266,15 +266,14 @@
             <span class="plan-read-index" aria-hidden="true" th:text="${number}">1</span>
             <!--/* Il nome e il suo id del catalogo nella stessa etichetta: il menu a tendina si apre dopo
                  l'etichetta, e l'id lo cerca accanto al campo (app.js, «Il menu a tendina degli
-                 esercizi»). La matita dice che il nome si cambia toccandolo. */-->
+                 esercizi»). Che si cambia toccandolo lo dice la riga in cima alla carta: la matita
+                 accanto a ogni nome e' tolta (Luca, 05/10, «togli l'icona modificare davanti ai
+                 nomi») - e su Android, con il campo misurato sul testo, tagliava il nome a meta'. */-->
             <div class="plan-line-name">
                 <label class="plan-line-name-field">
                     <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
                     <input type="hidden" name="exercises[0].catalogId" data-catalog-id
                            th:value="${exercise.catalogId()}">
-                    <span class="plan-line-pen" aria-hidden="true">
-                        <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
-                    </span>
                 </label>
             </div>
         </div>

@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>Dal 05/10 la scheda si modifica dove si legge</b> (il mock approvato da Luca): i numeri stanno
  * in scatole sempre disegnate, la nota è un campo con il suo bordo, e il nome e il titolo si leggono
- * come titoli - a dire che si toccano sono la matita accanto al nome, sempre visibile, e la riga
- * «Tocca un nome o un numero per cambiarlo» in cima alla carta. La prova segue quel disegno, e chiede
+ * come titoli - a dire che si toccano è la riga «Tocca un nome o un numero per cambiarlo» in cima
+ * alla carta (la matita accanto a ogni nome è stata tolta la sera stessa). La prova segue quel disegno, e chiede
  * alla cascata (non a una regola) che niente di tutto questo aspetti un puntatore.
  */
 class AFieldLooksLikeAFieldTest {
@@ -76,22 +76,24 @@ class AFieldLooksLikeAFieldTest {
     }
 
     /**
-     * Il nome si legge come un titolo, e la matita dice che si tocca: sempre, non al passaggio del puntatore.
-     * Sparisce solo mentre ci si scrive, quando il campo acceso lo dice da sé.
+     * Il nome si legge come un titolo, e che si tocca lo dice la riga in cima alla carta, una volta per la pagina. C'era
+     * anche una matita accanto a ogni nome: tolta il 05/10 (Luca: <i>«togli l'icona modificare davanti ai nomi»</i>), e
+     * su Android il campo, misurato sul testo per tenerla accanto al nome, tagliava il nome a metà («Military pre»).
+     * Adesso il nome prende la riga, e la sua larghezza non dipende da come il telefono misura il testo.
      */
     @Test
-    @DisplayName("la matita accanto al nome si vede sempre")
-    void thePenIsAlwaysThere() throws IOException {
-        List<Cascade.El> pen = inTheCard("form.plan-line", "div.plan-read-top", "div.plan-line-name",
-                "label.plan-line-name-field", "span.plan-line-pen");
+    @DisplayName("che il nome si tocca lo dice la riga in cima, e il nome prende la riga")
+    void theHintSaysItAndTheNameTakesTheRow() throws IOException {
+        String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
+        assertThat(page.split("class=\"plan-edit-hint\"", -1)).as("la riga, una volta").hasSize(2);
+        assertThat(page).as("nessuna matita accanto ai nomi").doesNotContain("plan-line-pen");
+
+        List<Cascade.El> name = inTheCard("form.plan-line", "div.plan-read-top", "div.plan-line-name",
+                "label.plan-line-name-field", "textarea.plan-line-name-input");
         Cascade sheet = Cascade.app();
-        Cascade.Winner display = sheet.winner(pen, "display", Cascade.Context.PHONE);
-        assertThat(display).isNotNull();
-        assertThat(display.value()).as("vince «%s»", display.selector()).isNotEqualTo("none");
-        Cascade.Winner opacity = sheet.winner(pen, "opacity", Cascade.Context.PHONE);
-        if (opacity != null) {
-            assertThat(Double.parseDouble(opacity.value())).as("vince «%s»", opacity.selector()).isGreaterThan(0.5);
-        }
+        assertThat(sheet.winner(name, "flex-grow", Cascade.Context.PHONE).value()).isEqualTo("1");
+        Cascade.Winner sizing = sheet.winner(name, "field-sizing", Cascade.Context.PHONE);
+        assertThat(sizing == null ? "fixed" : sizing.value()).as("il campo non si misura sul testo").isNotEqualTo("content");
     }
 
     /**
@@ -103,8 +105,7 @@ class AFieldLooksLikeAFieldTest {
     void noneOfThemHidesBehindHover() throws IOException {
         String css = css();
 
-        for (String field : List.of(".plan-box", ".plan-line-notes", ".plan-line-name-input", ".plan-title-input",
-                ".plan-line-pen")) {
+        for (String field : List.of(".plan-box", ".plan-line-notes", ".plan-line-name-input", ".plan-title-input")) {
             assertThat(css)
                     .as(field + " non ha una regola :hover che scopre il bordo")
                     .doesNotContainPattern("\\" + field + "(?![\\w-])[^{,]*:hover");

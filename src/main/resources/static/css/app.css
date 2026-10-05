@@ -6527,7 +6527,8 @@ body.has-save-float .site-footer {
 .plan-line-error:empty { display: none; }
 .plan-line-save.btn { justify-self: start; width: auto; margin-top: 10px; }
 
-/* La riga che dice cosa si puo' fare: piccola, sotto «Esercizi», con la matita nell'accento. */
+/* La riga che dice cosa si puo' fare: piccola, sotto «Esercizi», con la matita nell'accento. E' l'unica matita della
+   carta: quella accanto a ogni nome e' tolta (Luca, 05/10). */
 .plan-edit-hint {
   display: flex;
   align-items: center;
@@ -6608,16 +6609,6 @@ body.has-save-float .site-footer {
   text-transform: none;
   letter-spacing: 0;
 }
-/* La matita subito dopo il nome, dove il telefono sa misurare il campo sul testo; dove non sa, il
-   nome prende la riga e la matita sta in fondo. */
-@supports (field-sizing: content) {
-  .plan-line-name-input { flex: 0 1 auto; field-sizing: content; max-width: 100%; }
-  /* Mentre ci si scrive, la riga intera: un campo largo quanto «Squat fr» si allargava a ogni lettera. */
-  .plan-line-name-input:focus { flex: 1 1 auto; field-sizing: fixed; }
-}
-.plan-line-pen { display: inline-flex; flex: 0 0 auto; color: var(--accent-text); opacity: .75; }
-.plan-line-pen .ico { width: 15px; height: 15px; }
-.plan-line-name-field:focus-within .plan-line-pen { display: none; }
 .plan-line-name .catalog-list { margin-top: 6px; }
 
 /* La X dell'esercizio nell'angolo, in colonna con quelle delle serie: 44 e lo stesso bordo destro. */
@@ -6748,7 +6739,17 @@ body.has-save-float .site-footer {
 
 /* «+ Aggiungi esercizio» in fondo alla carta, dove c'era «Modifica scheda»: secondario, con la
    scritta nell'accento. */
-.plan-add-new { margin: 16px 0 0; }
+.plan-add-new { margin: 14px 0 0; }
+/* Il titolo dentro al bottone pieno del tracker, «Aggiungi un esercizio» (.plan-new): prende la misura del bottone.
+   Portava i 20px di quando era l'<h2> di una carta a se', e «Aggiungi esercizio» finiva scritto piu' grande di
+   «Esegui scheda» - "ha un font troppo grande rispetto agli altri due bottoni". Tolta per sbaglio il 05/10 con il
+   foglio della scheda, e rimessa la sera stessa: la usa il tracker. */
+.plan-add-new .plan-add-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
 .plan-add-new .plan-add-exercise {
   width: 100%;
   min-height: 52px;

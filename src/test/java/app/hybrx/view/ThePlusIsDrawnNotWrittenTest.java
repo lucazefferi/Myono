@@ -113,17 +113,25 @@ class ThePlusIsDrawnNotWrittenTest {
 
     /**
      * Il bottone pieno e i bottoni normali hanno la stessa misura di testo: stanno uno accanto
-     * all'altro in libreria, e mezzo pixel di differenza si legge come «un'altra famiglia» senza che si
-     * capisca perché. <i>"Ha un font troppo grande rispetto agli altri due bottoni"</i>. (Dentro a una
-     * scheda c'era lo stesso bottone pieno per «Aggiungi esercizio», con un titolo che si riportava la
-     * misura di quando era un {@code <h2>}: dal 05/10 è un bottone secondario come «+ Aggiungi serie».)
+     * all'altro in libreria e nel tracker, e mezzo pixel di differenza si legge come «un'altra famiglia»
+     * senza che si capisca perché. <i>"Ha un font troppo grande rispetto agli altri due bottoni"</i>.
+     *
+     * <p>Il titolo dentro a «Aggiungi un esercizio» del tracker si riportava la misura di quando era un
+     * {@code <h2>}. Il 05/10 la sua regola è uscita con il foglio della scheda, perché la scheda non usa più
+     * quel bottone, e questa prova è stata tagliata come se guardasse solo la scheda: il tracker è andato in
+     * produzione con il titolo a 20 punti. Adesso la prova guarda il tracker, sulla cascata.
      */
     @Test
-    @DisplayName("il bottone pieno ha la misura di testo degli altri bottoni")
+    @DisplayName("il bottone pieno ha la misura di testo degli altri bottoni, e il titolo dentro anche")
     void theFilledButtonMatchesTheOthers() throws IOException {
         String css = css();
 
         assertThat(number(rule(css, ".plan-new"), "font-size"))
                 .isEqualTo(number(rule(css, ".btn"), "font-size"));
+        java.util.List<Cascade.El> title = Cascade.chain("html", "body", "main.app-shell", "div#workout-tracker",
+                "form.plan-add-new", "button.plan-new.plan-add-open", "span.plan-add-title");
+        Cascade.Winner size = Cascade.app().winner(title, "font-size", Cascade.Context.PHONE);
+        assertThat(size).isNotNull();
+        assertThat(size.value()).as("vince «%s»", size.selector()).isEqualTo("inherit");
     }
 }

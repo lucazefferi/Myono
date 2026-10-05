@@ -5630,14 +5630,16 @@ window.hybrxPagina = (function () {
  *    `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
  *    dell'utente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
- *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi.
+ *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi. Una riga che apre un foglio e' un comando anche
+ *    quando e' un collegamento: «Sostituisci» lo e' (senza script porta al foglio aperto dal server) e batte come
+ *    «Trend carichi», che e' un bottone (Luca, 05/10: «anche sostituisci deve avere lo stesso effetto»).
  * ------------------------------------------------------------------------ */
 (function () {
   "use strict";
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
-      + 'a.record-open, a.event-row-open, a.memory-row-edit';
+      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace';
   var NEVER_MOVES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-icon'];
   var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
