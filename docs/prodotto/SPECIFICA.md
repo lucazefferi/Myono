@@ -931,7 +931,7 @@ informativo senza vendor lock-in.
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
   > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando
-  > in fondo. Serie, ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima ([v4.118]:
+  > in fondo. Serie, ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima ([v4.120]:
   > e prende quello dell'ultima seduta dell'esercizio nuovo, se c'è). Un
   > esercizio che non ne ha (il farmer's walk) apre il foglio con la frase che lo dice. Un esercizio scritto a
   > mano fuori dalla lista non ha il comando. Senza script è un collegamento (`?sostituisci=`) e il foglio arriva
@@ -939,7 +939,7 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md` 2026-10-05 (4).
   > **[v4.111] (2026-10-05)** **Lo storico e i record seguono l'esercizio, non la scheda.** Il trend dei carichi di un
   > esercizio collegato al catalogo - il foglio e il segno accanto, sulla scheda e nella seduta - conta le sue sedute da
-  > ogni scheda; anche un esercizio aggiunto in palestra, se è del catalogo, ha il suo trend ([v4.118]: non più le
+  > ogni scheda; anche un esercizio aggiunto in palestra, se è del catalogo, ha il suo trend ([v4.120]: non più le
   > sedute della stessa voce di prima del collegamento, e un nome scritto a mano ha il suo trend, per nome). Nel modulo del record, per la palestra, il nome ha il menu a tendina degli esercizi; un
   > record scritto a mano con un nome del catalogo (o un suo sinonimo) è la stessa riga di quello calcolato per lo
   > stesso esercizio, con il numero più alto. `docs/DECISIONI.md` 2026-10-05 (5).
@@ -973,7 +973,7 @@ informativo senza vendor lock-in.
   > lungo in una scatola** - le ripetizioni sono testo libero, «30-45″» per un plank - scende a 16 punti, più leggero,
   > e si legge intero a 360 nella scheda, nel tracker e nella creazione guidata; uno che neanche così ci sta (fino a
   > venti caratteri) scorre dentro la scatola. `docs/DECISIONI.md` 2026-10-05 (12).
-  > **[v4.118] (2026-10-05)** **Lo storico segue l'esercizio, non la riga della scheda.** «Sostituisci» lascia la riga e
+  > **[v4.120] (2026-10-05)** **Lo storico segue l'esercizio, non la riga della scheda.** «Sostituisci» lascia la riga e
   > cambia l'esercizio: le sedute fatte restano dell'esercizio di prima, e rimettendolo il suo trend e i suoi record ci
   > sono. Il trend di una riga - il segno e il foglio, sulla scheda e nella seduta - è quello del suo esercizio: del
   > catalogo da ogni scheda, scritto a mano per nome (senza maiuscole e spazi ai bordi) da ogni scheda e anche aggiunto
@@ -981,7 +981,7 @@ informativo senza vendor lock-in.
   > toglie quando la riga cambia esercizio; «l'ultima volta» che il coach confronta con oggi è dello stesso esercizio.
   > Un nome libero riscritto è un altro esercizio. **Quando una riga diventa un esercizio già fatto** - «Sostituisci», o
   > «Nuovo esercizio» che prende un nome - le serie senza carico prendono i chili dell'ultima seduta di quell'esercizio,
-  > serie per serie; prima «Sostituisci» li lasciava vuoti. `docs/DECISIONI.md` 2026-10-05 (14).
+  > serie per serie; prima «Sostituisci» li lasciava vuoti. `docs/DECISIONI.md` 2026-10-05 (17).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
@@ -3153,7 +3153,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
 | ~~**[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=`~~ | — | **[v4.116]** Tolte il 05/10 con «Collega al catalogo»: il collegamento lo decide il nome | — |
-| **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi (**[v4.118]** e mette quelli dell'ultima seduta dell'esercizio nuovo, serie per serie, se c'è; toglie anche il consiglio di salire). L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
+| **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi (**[v4.120]** e mette quelli dell'ultima seduta dell'esercizio nuovo, serie per serie, se c'è; toglie anche il consiglio di salire). L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |

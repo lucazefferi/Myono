@@ -29282,7 +29282,7 @@ quello calcolato per nome: «Bench press» a mano e «Panca piana con bilanciere
   sarebbe ripartito da zero. Una lettura per tutta la pagina, come prima
   (`WorkoutSessionRepository.loadTrendOfExercises`; a chi va ogni punto lo dice `ExerciseLoadPoint.belongsTo`, e due
   righe della stessa seduta sono un punto, il più alto). Una voce libera resta per voce. *Sostituito la sera stessa
-  ((14)): una voce non porta più le sedute di quando era un'altra cosa, e un nome libero si ritrova per nome.*
+  ((17)): una voce non porta più le sedute di quando era un'altra cosa, e un nome libero si ritrova per nome.*
 - **Il record a mano si accoppia per esercizio.** `bestLifts` dice di quale esercizio del catalogo è ogni record, e
   un record scritto a mano con un nome del catalogo o un suo sinonimo (`ExerciseCatalog.named`) è la stessa riga, con
   il numero più alto. Nel modulo, per la palestra, il nome ha il menu a tendina del catalogo: lo accende l'opzione
