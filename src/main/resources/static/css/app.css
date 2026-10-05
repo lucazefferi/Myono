@@ -4679,6 +4679,10 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   line-height: 1.35;
 }
 .chat-chosen { color: var(--accent-text); }
+/* La foto che non e' arrivata, su una riga sua come le due sopra; vuoto non e' una riga (05/10). */
+.chat-photo-error { flex: 0 0 100%; }
+.chat-photo-error:empty { display: none; }
+.chat-photo-error .alert { margin: 6px 0 0; }
 
 /* I due comandi, in fondo a destra. */
 .chat-form .chat-clip { margin-left: auto; }

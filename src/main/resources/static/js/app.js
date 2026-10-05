@@ -604,7 +604,8 @@ window.hybrxPagina = (function () {
     }
   });
 
-  ["htmx:responseError", "htmx:sendError"].forEach(function (name) {
+  // E un invio chiuso: la foto che non arrivava («Una foto parte piccola», qui sotto) torna nella casella con le parole.
+  ["htmx:responseError", "htmx:sendError", "htmx:sendAbort"].forEach(function (name) {
     document.body.addEventListener(name, function (event) {
       var form = event.target;
       if (form && form.classList && (form.classList.contains("chat-form")
@@ -2059,6 +2060,235 @@ window.hybrxPagina = (function () {
     }
     file.value = '';
     file.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Una foto parte piccola, e la pagina dice cosa le sta succedendo (05/10).
+ *
+ * Luca, con il pasto fermo su «Sto stimando…»: «rimane all'infinito». Il registro diceva un'altra cosa:
+ * la foto non era mai arrivata. Il telefono mandava l'originale, 5-15 MB, su una rete mobile lenta; dopo
+ * 100-200 secondi rinunciava, il server chiudeva con un 408, e il modello non era mai stato chiamato.
+ * «Sto stimando…» stava aspettando l'invio.
+ *
+ * Due cose, qui insieme perche' sono lo stesso viaggio:
+ *
+ *  - LA FOTO PARTE PICCOLA. Scelta, si ridisegna a LATO punti sul lato lungo, in JPEG: la misura a cui il
+ *    server la porta comunque prima del modello (ImageShrink.MODEL_EDGE_PX), quindi il modello vede la
+ *    stessa immagine di prima e il telefono manda 0,5-1 MB invece di 5-15. Il server la rimpicciolisce
+ *    lo stesso, ed e' lui la garanzia - un browser che non esegue questo script, la posizione GPS tolta
+ *    sempre, le dimensioni che mentono (Luca: «fai quanto detto mantenendo due shrink»). Vale per ogni
+ *    campo di foto che parte con un modulo, cioe' che ha un nome: quello delle immagini da condividere
+ *    non lo ha, e la foto resta nel telefono. E il server legge solo JPEG e PNG (AiPhotoRules): una WebP,
+ *    una GIF o una HEIC che il browser sa aprire parte in JPEG, dove prima era rifiutata. Quello che il
+ *    browser non sa aprire (una HEIC su Chrome) parte com'era, e il server decide come prima.
+ *  - L'INVIO SI VEDE. Un modulo marcato data-photo-watch dice data-photo-sending con la percentuale
+ *    mentre la foto parte, e la sua frase di sempre («Sto stimando…») solo quando e' arrivata. Un invio
+ *    che non avanza per FERMA_MS si chiude, e la frase data-photo-lost arriva nel posto dell'errore del
+ *    modulo (data-photo-lost-here) con htmx.swap: e' il posto dei rifiuti del server, quindi il salva
+ *    torna a riposo dal codice che gia' lo fa per loro (htmx:afterSettle, nel blocco qui sotto).
+ *
+ * La CSP e' "img-src 'self' data:", quindi la foto si legge come data: e non come blob:, come in
+ * story.js: un'immagine bloccata dalla CSP non da' errore, semplicemente non arriva. E il verso: un
+ * <img> disegnato su una tela e' gia' girato come dice il suo EXIF in ogni browser di oggi, ed e' la
+ * ragione per cui si passa da li'.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  /** Il lato lungo: lo stesso di ImageShrink.MODEL_EDGE_PX (ThePhotoLeavesSmallTest li tiene in pari). */
+  var LATO = 2048;
+  /** Alta, perche' il server la ricomprime: la perdita che conta resta la sua, come prima. */
+  var QUALITA = 0.9;
+  /** Gia' entro il lato e sotto questa misura, la foto parte com'e': ridisegnarla perderebbe e basta. */
+  var GIA_PICCOLA = 1024 * 1024;
+  /** Quanto puo' restare fermo un invio, senza un byte in piu', prima di dire che la foto non arriva. */
+  var FERMA_MS = 30000;
+
+  var inCorso = new WeakMap();   // modulo -> la promessa delle sue foto che si stanno ridisegnando
+  var giaFatte = new WeakSet();  // le foto uscite da qui: rimesse nel campo (la chat), non si rifanno
+
+  function leggi(file) {
+    return new Promise(function (ok, no) {
+      var lettore = new FileReader();
+      lettore.onerror = no;
+      lettore.onload = function () {
+        var img = new Image();
+        img.onload = function () { ok(img); };
+        img.onerror = no;
+        img.src = lettore.result;
+      };
+      lettore.readAsDataURL(file);
+    });
+  }
+
+  /**
+   * La foto a LATO punti in JPEG, o lei com'era: gia' piccola in un formato che il server legge, illeggibile
+   * qui, o piu' leggera cosi'. Le SVG restano come sono: sono disegni, non foto.
+   */
+  function rimpicciolisci(file) {
+    if (giaFatte.has(file) || !/^image\//.test(file.type) || /svg/.test(file.type)) {
+      return Promise.resolve(file);
+    }
+    var letta = /^image\/(jpeg|png)$/.test(file.type);
+    return leggi(file).then(function (img) {
+      var w = img.naturalWidth;
+      var h = img.naturalHeight;
+      var scala = Math.min(1, LATO / Math.max(w, h));
+      if (!w || !h || (scala === 1 && letta && file.size <= GIA_PICCOLA)) {
+        return file;
+      }
+      var tela = document.createElement('canvas');
+      tela.width = Math.round(w * scala);
+      tela.height = Math.round(h * scala);
+      tela.getContext('2d').drawImage(img, 0, 0, tela.width, tela.height);
+      return new Promise(function (ok) {
+        tela.toBlob(function (blob) {
+          if (!blob || (letta && blob.size >= file.size)) {
+            ok(file);
+            return;
+          }
+          var piccola = new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg',
+              { type: 'image/jpeg', lastModified: file.lastModified });
+          giaFatte.add(piccola);
+          ok(piccola);
+        }, 'image/jpeg', QUALITA);
+      });
+    }).catch(function () {
+      return file;
+    });
+  }
+
+  /** Una alla volta: dieci foto ridisegnate insieme sono dieci immagini intere in memoria. */
+  function tutte(files) {
+    return files.reduce(function (prima, file) {
+      return prima.then(function (fatte) {
+        return rimpicciolisci(file).then(function (fatta) {
+          fatte.push(fatta);
+          return fatte;
+        });
+      });
+    }, Promise.resolve([]));
+  }
+
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.name
+        || !/image/.test(input.accept || '') || typeof DataTransfer !== 'function') {
+      return;
+    }
+    var scelte = Array.prototype.slice.call(input.files || []);
+    if (!scelte.length) {
+      return;
+    }
+    var form = input.form;
+    var lavoro = tutte(scelte).then(function (piccole) {
+      // Solo sulla scelta di cui sono figlie: un'altra foto scelta nel frattempo, o la X, vince.
+      if (input.files.length !== scelte.length || input.files[0] !== scelte[0]) return;
+      if (piccole.every(function (fatta, i) { return fatta === scelte[i]; })) return;
+      var nuove = new DataTransfer();
+      piccole.forEach(function (fatta) { nuove.items.add(fatta); });
+      input.files = nuove.files;
+    });
+    if (form) {
+      inCorso.set(form, lavoro);
+      lavoro.then(function () {
+        if (inCorso.get(form) === lavoro) inCorso.delete(form);
+      });
+    }
+  });
+
+  /*
+   * Un invio premuto mentre le foto si ridisegnano aspetta loro, e poi parte con lo stesso bottone. Su
+   * window e in cattura: prima di ogni altro ascolto dell'invio (il salva che dice «Salvataggio…», htmx),
+   * che vedranno solo l'invio vero. Un modulo che la validazione ferma non si trattiene.
+   */
+  window.addEventListener('submit', function (event) {
+    var form = event.target;
+    var lavoro = form instanceof HTMLFormElement ? inCorso.get(form) : null;
+    if (!lavoro || (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter))) {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var premuto = event.submitter && event.submitter.form === form ? event.submitter : undefined;
+    lavoro.then(function () {
+      inCorso.delete(form);
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit(premuto);
+      } else {
+        form.submit();
+      }
+    });
+  }, true);
+
+  function portaUnaFoto(formData) {
+    var una = false;
+    if (formData && typeof formData.forEach === 'function') {
+      formData.forEach(function (valore) {
+        if (valore instanceof File && valore.size > 0) una = true;
+      });
+    }
+    return una;
+  }
+
+  /*
+   * L'invio, seguito dove il browser lo misura: xhr.upload. Non da htmx:xhr:progress, che mescola
+   * l'invio e la risposta. Dai dati della richiesta e non dal campo, che la chat svuota prima di
+   * partire (htmx:beforeRequest).
+   */
+  document.body.addEventListener('htmx:beforeSend', function (event) {
+    var form = event.target;
+    var detail = event.detail || {};
+    var xhr = detail.xhr;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-photo-watch') || !xhr
+        || !xhr.upload || !portaUnaFoto(detail.requestConfig && detail.requestConfig.formData)) {
+      return;
+    }
+    var posto = form.querySelector('[data-photo-lost-here]');
+    if (posto) posto.textContent = '';
+    var indicatore = form.getAttribute('hx-indicator');
+    var attesa = indicatore ? document.querySelector(indicatore) : null;
+    var etichetta = attesa ? attesa.querySelector('.waiting-label') : null;
+    var diSempre = etichetta ? etichetta.textContent : null;
+    var invio = form.getAttribute('data-photo-sending');
+    var ferma = null;
+    var persa = false;
+
+    function scrivi(fatto) {
+      if (etichetta && invio) etichetta.textContent = fatto === null ? invio : invio + ' ' + fatto + '%';
+    }
+    function arma() {
+      clearTimeout(ferma);
+      ferma = setTimeout(function () {
+        persa = true;
+        xhr.abort();
+      }, FERMA_MS);
+    }
+
+    scrivi(null);
+    arma();
+    xhr.upload.addEventListener('progress', function (e) {
+      scrivi(e.lengthComputable && e.total ? Math.floor(e.loaded * 100 / e.total) : null);
+      arma();
+    });
+    xhr.upload.addEventListener('load', function () {
+      clearTimeout(ferma);
+      if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
+    });
+    xhr.addEventListener('loadend', function () {
+      clearTimeout(ferma);
+      if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
+      var frase = form.getAttribute('data-photo-lost');
+      if (persa && posto && frase && window.htmx) {
+        var avviso = document.createElement('p');
+        avviso.className = 'alert alert-error';
+        avviso.setAttribute('role', 'alert');
+        avviso.setAttribute('data-arrive-here', '');
+        avviso.textContent = frase;
+        window.htmx.swap(posto, avviso.outerHTML, { swapStyle: 'innerHTML' });
+      }
+    });
   });
 })();
 

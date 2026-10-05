@@ -788,7 +788,10 @@ falling back to disk, which is the correct direction, and the athlete gets a **4
 the chat puts the question back).
 The log says it with a WARN, `Upload could not be received (IOException): the multipart spool may be
 full`: one now and then is two athletes in the same second; many in a row mean the spool is too
-small for the traffic. If the platform lets you size the shared memory, give it a few hundred MB;
+small for the traffic. **But the same WARN beside a 408 and a `Slow request POST …` of two or three minutes is
+not the spool**: it is a phone whose upload stopped on its network (2026-10-05, three in a row from one Android
+on mobile data, with 61 MB free - DECISIONI 2026-10-05 (21)). Since that day photographs leave the phone at
+2048 px (0.5-2 MB), and the meal and the chat close an upload that stops for 30 seconds and say so. If the platform lets you size the shared memory, give it a few hundred MB;
 if it does not, lower `max-request-size` (environment variable
 `SPRING_SERVLET_MULTIPART_MAXREQUESTSIZE`, e.g. `40MB`) - never above the free space the start-up
 line reports.

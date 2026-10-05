@@ -500,7 +500,8 @@
       th:action="@{/nutrition}" method="post" enctype="multipart/form-data"
       th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
       th:hx-disabled-elt="${folded} ? 'find .meal-send, find .meal-analyse' : 'find .meal-log-save, find .meal-analyse'"
-      hx-indicator="#meal-status">
+      hx-indicator="#meal-status"
+      data-photo-watch th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
     <input type="hidden" name="back" th:value="${foodPage}">
     <header class="checkin-dialog-head" th:unless="${folded}">
         <div>
@@ -513,7 +514,9 @@
         </a>
     </header>
     <div th:class="${folded} ? 'meal-log-body' : 'record-sheet-body'">
-        <div id="pasto-error">
+        <!--/* data-photo-lost-here: se la foto non arriva, la frase la mette qui app.js («Una foto parte piccola», 05/10),
+             nello stesso posto dei rifiuti del server. */-->
+        <div id="pasto-error" data-photo-lost-here>
             <p class="alert alert-error" data-arrive-here th:if="${refused}"
                th:text="#{${nutritionError}}">That could not be read.</p>
             <p class="alert alert-error" th:if="${refused and photoAgain == true}"

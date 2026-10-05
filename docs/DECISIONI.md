@@ -542,6 +542,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (5) — Prima dell'ingresso, i difetti: la registrazione scaduta che finiva sull'accesso, l'indirizzo perso a ogni errore, il sospeso che aspettava, tre errori che chiudevano l'ora della rete, i sedici anni muti, la virgola della configurazione
 - 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
 - 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
+- 2026-10-05 (21) — Una foto parte piccola dal telefono, e la pagina dice l'invio e quando la foto non arriva
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -29942,4 +29943,54 @@ tocca per decidere, ed è lei a stare vicino alle carte di oggi.
 
 `DashboardShapeTest`, `TheHomeHasHeadingsBetweenItsCardsTest` e `TheHomeHoldsTheMonitorTest` tengono il nuovo ordine. Il
 commento in cima a `dashboard/index.html` lo dice riga per riga.
+
+## 2026-10-05 (21) — Una foto parte piccola dal telefono, e la pagina dice l'invio e quando la foto non arriva
+
+Luca, la sera del 05/10, dal telefono: *«C'è un problema quando carico la foto analizzando pasto, rimane all'infinito»*,
+*«Sto stimando.... Ma non stima»*, *«Forse è la mia rete?»*.
+
+**La causa, dal registro.** Tre invii di una foto di un pasto da un Android su rete mobile, fra le 20:44 e le 20:52, non
+sono mai arrivati interi: dopo 100-214 secondi il telefono ha rinunciato (499) e Tomcat ha chiuso (408,
+`IOFileUploadException`). Il modello non è mai stato chiamato: un pasto scritto senza foto, alle 20:51, è stato stimato in
+3,9 secondi. Non era lo spool pieno, nonostante la frase del WARN: 61 MB liberi, ed era il primo invio dopo il deploy.
+Nel caricamento non era cambiato niente: **il telefono ha sempre mandato l'originale**, 5-15 MB, e la foto si
+rimpiccioliva solo sul server (`ImageShrink`, S-048), cioè dopo essere arrivata. Con una rete lenta erano minuti, e
+«Sto stimando…» aspettava in realtà l'invio. In parte era la rete, come aveva pensato Luca; in parte la foto intera.
+
+**Adesso** (`app.js`, «Una foto parte piccola»):
+- **La foto si rimpicciolisce nel telefono, alla scelta.** Ogni campo foto che parte con un modulo (cioè con un nome):
+  2.048 punti sul lato lungo, in JPEG 0,9. È la misura a cui il server la porta prima del modello, quindi il modello
+  vede la stessa immagine di prima; `ThePhotoLeavesSmallTest` tiene uguali i due numeri. Il verso lo dà il browser
+  (un `<img>` disegnato su una tela è già girato come dice l'EXIF), la foto si legge come `data:` per la CSP, una
+  alla volta. Una JPEG o PNG già entro la misura e sotto 1 MB parte com'è; una WebP, GIF o HEIC che il browser sa
+  aprire parte in JPEG, e il server, che legge solo JPEG e PNG, la accetta dove prima la rifiutava; una che il
+  browser non sa aprire (HEIC su Chrome) parte com'era. Un invio premuto mentre la foto si ridisegna aspetta, e poi
+  parte con lo stesso bottone.
+- **Il passaggio del server resta** (Luca: *«fai quanto detto mantenendo due shrink»*): è la garanzia per un browser
+  senza lo script, per la posizione GPS tolta sempre, per le dimensioni che mentono e per i formati.
+- **Il pasto e la chat dicono l'invio** (`data-photo-watch`, i due moduli HTMX che mandano foto): «Sto inviando la
+  foto… 40%» mentre parte, poi la frase di sempre («Sto stimando…», «Hybrx sta scrivendo…») quando è arrivata. Un
+  invio che **non avanza per 30 secondi** si chiude, e «La foto non è arrivata: la connessione è lenta o si è
+  interrotta. Riprova, magari con il Wi-Fi.» arriva nel posto dell'errore del modulo (`data-photo-lost-here`): nel
+  pasto è quello dei rifiuti del server, con `htmx.swap`, quindi il salva torna a riposo dal codice che già lo fa; nella
+  chat sta sotto la casella, dove la domanda e la foto tornano (`htmx:sendAbort` fra gli errori che le rimettono).
+  `ThePhotoLeavesSmallTest` chiede il segno a ogni modulo HTMX che manda una foto.
+
+Provato in Chromium a 390 punti, con un banco: la home e la chat rese dal motore delle prove, CSS, `app.js` e htmx
+veri, la CSP di produzione, e un server che risponde o resta fermo senza leggere. Una foto da 12 megapixel e 10,2 MB
+(rumore, il caso peggiore) diventa 1,7 MB, 1.536 per 2.048, dritta, in 0,7 secondi; con l'invio a 64 KB/s la pagina
+dice «Sto inviando la foto… 15%», poi «Sto stimando…», e al server arriva il JPEG piccolo. **Con lo script di prima il
+banco riproduce il difetto**: «Sto stimando…» per 45 secondi, nessuna frase, il bottone spento. Con lo script nuovo,
+dopo 30 secondi fermi: la frase, il bottone di nuovo premibile, la foto ancora scelta; nella chat la domanda e la foto
+di nuovo nella casella. Toccato «Analizza foto» subito dopo la scelta, al server arriva la foto piccola.
+
+*Non fatto, di proposito*:
+- **Gli altri moduli con foto** (la dieta del nutrizionista, la scheda da importare, la foto del profilo e
+  dell'ingresso) sono invii normali, non HTMX: hanno la foto piccola, non la percentuale né i 30 secondi. L'attesa
+  la mostra il browser; portarli su HTMX è un altro lavoro, in lista (Luca: *«in da fare di allineare anche le
+  altre foto»*, `docs/lavoro/DA-FARE.md` §35).
+- **Un invio lento che avanza non si taglia**: mostra la percentuale. I 30 secondi contano solo l'invio fermo
+  (`FERMA_MS` in `app.js`).
+- **La frase del WARN** («the multipart spool may be full») resta com'è: `OPERAZIONI.md` dice ora che la stessa riga,
+  con un 408 dopo minuti, è un telefono il cui invio si è fermato.
 

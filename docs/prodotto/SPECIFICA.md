@@ -2516,6 +2516,10 @@ inline nei template.
   > l'orientamento EXIF prima di buttarlo: una foto verticale del telefono arrivava al modello
   > coricata (scan S-102). Una foto da 48 MP si decodifica a un pixel su due per lato, 118 MB invece
   > di 328 (scan S-140).
+- **E partono già piccole dal telefono** — **[v4.124] (2026-10-05)**: `app.js` ridisegna ogni foto scelta a 2048 px
+  sul lato lungo, in JPEG, prima dell'invio (0,5-2 MB invece di 5-15); il passaggio del server resta, ed è la
+  garanzia. Una WebP, GIF o HEIC che il browser sa aprire parte in JPEG. Il pasto e la chat dicono «Sto inviando la
+  foto… N%», e un invio fermo per 30 secondi si chiude con «La foto non è arrivata». `docs/DECISIONI.md` 2026-10-05 (21).
 - Antivirus (ClamAV) non incluso: i file sono binari non eseguiti e ri-serviti solo al
   proprietario.
 

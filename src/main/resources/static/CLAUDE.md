@@ -258,6 +258,12 @@ CSS, non in Lottie** (03/10): una libreria da 60 KB e un file per festa da far d
 da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi, **e con la sua icona** nel segno
 (03/10): lo script la copia nel disco, perché le sagome stanno nei template e lui non le sa disegnare.
 
+**Una foto parte piccola da sola, e un modulo HTMX che manda foto si segna** (05/10). Ogni `<input type="file">` con un
+nome e `accept` di immagini e' ridisegnato da `app.js` a 2048 punti prima dell'invio, senza scrivere niente: un campo
+nuovo e' coperto. Un modulo HTMX che manda foto porta `data-photo-watch`, le due frasi (`data-photo-sending`,
+`data-photo-lost`) e un posto `data-photo-lost-here` dentro di se', o torna a dire «Sto stimando…» su una foto che non
+parte (`ThePhotoLeavesSmallTest`). Il lato e' quello di `ImageShrink.MODEL_EDGE_PX`: chi cambia uno cambia l'altro.
+
 **Un campo che sceglie un esercizio dal catalogo porta `data-catalog-field`, e accanto, nello stesso contenitore, un
 campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolta sul documento e non chiede altro;
 `data-catalog-suggest` porta la frase di «Intendevi…?». Chi rinumera i nomi dei campi (`reindex`, `renumber`)

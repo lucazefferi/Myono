@@ -149,10 +149,12 @@ class BottomBarTest {
         assertThat(kept.group(1)).as("the value the server writes on a refused thread").isEqualTo(refusedThreadMark());
 
         // Failed: an error status or no network, whatever the status - a 5xx and a lost connection are the
-        // ones where the words were lost (V6: the handler that put them back on a 422 only stayed green).
-        Matcher failed = Pattern.compile("\\[\\s*\"htmx:responseError\"\\s*,\\s*\"htmx:sendError\"\\s*\\]\\.forEach\\(")
-                .matcher(code);
-        assertThat(failed.find()).as("both failures, in one list").isTrue();
+        // ones where the words were lost (V6: the handler that put them back on a 422 only stayed green). And
+        // from 05/10 an upload closed because it had stopped (app.js, «Una foto parte piccola»): the question
+        // and the photograph that did not arrive come back the same way.
+        Matcher failed = Pattern.compile("\\[\\s*\"htmx:responseError\"\\s*,\\s*\"htmx:sendError\"\\s*,"
+                + "\\s*\"htmx:sendAbort\"\\s*\\]\\.forEach\\(").matcher(code);
+        assertThat(failed.find()).as("both failures and the closed upload, in one list").isTrue();
         String onFailure = ScriptSource.block(code, code.indexOf('{', code.indexOf("function", failed.end())));
         assertThat(onFailure).as("the failure puts the question back").contains("rimettiLaDomanda()");
         assertThat(onFailure).as("for any status and for no status at all: the handler reads no status")
