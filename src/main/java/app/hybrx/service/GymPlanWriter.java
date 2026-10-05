@@ -169,25 +169,11 @@ public class GymPlanWriter {
         return draft(userId, days, split, GymFocus.COACH_DECIDES);
     }
 
-    /** La stessa, con anche il tipo di scheda. */
-    public Draft draft(UUID userId, int days, GymSplit split, GymFocus focus) {
-        return draft(userId, days, split, focus, null);
-    }
-
     /**
-     * La stessa, dal builder delle schede (04/10): quante schede e per che giorni, quanto dura una seduta,
-     * l'esperienza, il luogo e gli esercizi che vuole o non vuole - con le altre sedute della settimana dopo
-     * attorno a quei giorni. Solo dati: le regole del prompt sono quelle di sempre («regole come oggi»,
-     * Luca).
-     *
-     * @param aroundTheDays le altre sedute della settimana dopo, una riga per giorno («Friday: running,
-     *                      intervals»), scritte dal server; vuota quando non ce ne sono
+     * La stessa, con anche il tipo di scheda. Il builder delle schede non passa più di qui dal 05/10: scrive dal
+     * catalogo ({@link GymPlanFromCatalog}), e la sua strada vecchia è stata tolta (Luca: «toglila subito»).
      */
-    public Draft draft(UUID userId, GymBrief brief, List<String> aroundTheDays) {
-        return draft(userId, brief.cards(), brief.split(), brief.focus(), briefBlock(brief, aroundTheDays));
-    }
-
-    private Draft draft(UUID userId, int days, GymSplit split, GymFocus focus, String brief) {
+    public Draft draft(UUID userId, int days, GymSplit split, GymFocus focus) {
         int wanted = Math.max(1, Math.min(MOST_DAYS, days));
         // Prima di ogni altra cosa, e non dentro al prompt: una divisione che i giorni non
         // reggono non e' quella divisione, e chiederla al modello vuol dire farsi inventare
@@ -224,7 +210,7 @@ public class GymPlanWriter {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + instructions(wanted) + SecureCoachPrompt.HEALTH_BOUNDARY)
-                    .user(contextFor(userId, wanted, asked, focus) + (brief == null ? "" : brief))
+                    .user(contextFor(userId, wanted, asked, focus))
                     .call()
                     .chatResponse();
 

@@ -6,7 +6,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -344,11 +343,7 @@ public class AthletePortrait {
         }
         int written = 0;
         for (TrainingPlanView card : cards.stream().limit(MOST_PLANS).toList()) {
-            Map<UUID, String> names = new HashMap<>();
-            for (PlanExerciseView exercise : card.exercises()) {
-                names.put(exercise.id(), exercise.name());
-            }
-            Map<UUID, LoadTrendView> trends = workouts.getObject().loadTrendsOfPlan(userId, card.id(), names);
+            Map<UUID, LoadTrendView> trends = workouts.getObject().loadTrendsOfPlan(userId, card);
             text.append("- ").append(card.name()).append(":\n");
             for (PlanExerciseView exercise : card.exercises()) {
                 if (written >= MOST_EXERCISES) {

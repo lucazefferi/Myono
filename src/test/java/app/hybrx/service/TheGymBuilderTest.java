@@ -54,7 +54,6 @@ class TheGymBuilderTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 4);
     private static final LocalDate MONDAY = LocalDate.of(2026, 10, 5);
 
-    private final GymPlanWriter writer = mock(GymPlanWriter.class);
     private final TrainingPlanService plans = mock(TrainingPlanService.class);
     private final PlannedSessionService planned = mock(PlannedSessionService.class);
     private final LifestyleHours hours = mock(LifestyleHours.class);
@@ -63,12 +62,8 @@ class TheGymBuilderTest {
     private final GymPlanFromCatalog fromCatalog = mock(GymPlanFromCatalog.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
     private final MemoryService memory = mock(MemoryService.class);
-    private final GymBuilder builder = builder(true);
-
-    private GymBuilder builder(boolean fromTheCatalogue) {
-        return new GymBuilder(writer, fromCatalog, fromTheCatalogue, plans, planned, hours, users,
-                mock(HistoryAndRecordsService.class), events, memory, clock);
-    }
+    private final GymBuilder builder = new GymBuilder(fromCatalog, plans, planned, hours, users,
+            mock(HistoryAndRecordsService.class), events, memory, clock);
 
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
         return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
@@ -231,18 +226,14 @@ class TheGymBuilderTest {
     }
 
     @Test
-    @DisplayName("la proposta viene dal catalogo, e con l'interruttore spento dallo scrittore di prima")
-    void theSwitchPicksTheWriter() {
+    @DisplayName("la proposta viene dal catalogo, con il bisogno e le sedute attorno")
+    void theProposalComesFromTheCatalogue() {
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         when(memory.habitKeys(ATHLETE)).thenReturn(java.util.Set.of());
         GymBrief brief = brief(false, DayOfWeek.MONDAY);
 
         builder.propose(ATHLETE, brief);
         verify(fromCatalog).draft(eq(ATHLETE), eq(brief), any(), any());
-        verify(writer, never()).draft(any(), any(GymBrief.class), any());
-
-        builder(false).propose(ATHLETE, brief);
-        verify(writer).draft(eq(ATHLETE), eq(brief), any());
     }
 
     // ---------- il calendario ----------

@@ -273,6 +273,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (6) — I nomi che restano liberi: l'atleta li collega, le righe di prima si collegano con i sinonimi, il modello aspetta
 - 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
 - 2026-10-05 (8) — Le domande del catalogo: i nomi restano nella lingua in cui nascono, il modello non collega i nomi liberi
+- 2026-10-05 (9) — Le altre risposte: gli esercizi a un lato contano due volte, il builder perde la strada vecchia, la scheda non si rilegge
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29414,3 +29415,31 @@ Le domande lasciate aperte dallo scan del ramo (7), con le risposte di Luca del 
 
 *Se un giorno si rivede*: il collegamento del modello entrerebbe nella lettura del carico (`ExerciseReader`), scrivendo
 solo dove `catalog_linked_by` è vuoto, e con un valore nuovo nel vincolo, in una migrazione nuova.
+
+## 2026-10-05 (9) — Le altre risposte: gli esercizi a un lato contano due volte, il builder perde la strada vecchia, la scheda non si rilegge
+
+Il secondo giro di domande dopo lo scan del ramo, con le risposte di Luca del 05/10, e quello che ne è venuto.
+
+- **Gli esercizi a un lato** (*«Scrivila ora»*, la regola la rivede Davide). **Prima** il campo `unilateral` del
+  catalogo non lo leggeva nessuno: uno spazio di affondi contava i minuti come uno squat, e una seduta di 30 minuti con
+  gli affondi durava di più di quello che diceva. **Adesso** nello spazio a una gamba il lavoro di ogni serie conta due
+  volte, una per lato (`GymSkeleton.Slot.seconds`): lo scheletro conta i minuti prima di sapere l'esercizio, e nel
+  catalogo 12 su 13 di quello schema sono a un lato. Altrove un esercizio a un lato ha mezzo punto in meno
+  (`GymCandidates.score`): a pari merito vince il gemello a due lati, così il tempo contato resta vero e il lavoro a un
+  lato sta nel suo spazio. Mezzo punto non batte il ruolo né lo sport; e nello spazio della disciplina non vale - un
+  ponte a una gamba per chi corre è proprio quello che serve. Provato: `AGymWeekIsWrittenLikeATrainerWouldTest`, tre
+  mutazioni viste rosse (una sopravvissuta, lo spazio a una gamba, ha avuto la sua riga).
+- **La strada vecchia del builder è tolta** (*«Toglila subito»*, non dal 02/11 come era scritto). Il builder scrive
+  solo dal catalogo (`GymPlanFromCatalog`): via `GYM_PLAN_FROM_CATALOG_ENABLED`, la proprietà
+  `app.gym.plan-from-catalog`, il ramo di `GymBuilder.propose` e la variante di `GymPlanWriter.draft` che riceveva il
+  brief. La chat scrive le schede come prima, con `GymPlanWriter`. *Se servisse tornare indietro*: un rilascio con il
+  commit di prima, non più una variabile. Se la variabile è impostata su Railway, non fa più niente.
+- **La scheda non si rilegge per gli andamenti** (*«Togli la rilettura della scheda»*): `loadTrendsOfPlan` riceve la
+  scheda che chi chiama ha già letto con l'atleta dentro la query (la pagina della scheda, il ritratto per il modello),
+  invece di rileggerla per id: una query in meno per pagina e per scheda del ritratto. I punti si leggono come prima,
+  con l'atleta nella query. Provato: `TheTrendFollowsTheCatalogueExerciseTest`, rossa con la rilettura rimessa.
+- **«Wait for CI» su Railway resta spento** (*«No, resta spento»*): i deploy partono senza aspettare la CI, come dal
+  30/09 (`OPERAZIONI.md` §6, la tabella delle impostazioni del servizio).
+
+*Resta, di proposito*: il riempimento all'avvio che legge ogni volta i nomi non collegati (piccolo oggi), e il record
+tolto che può tornare (`DA-FARE.md` §33).

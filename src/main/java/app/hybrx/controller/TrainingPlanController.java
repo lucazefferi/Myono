@@ -197,10 +197,7 @@ public class TrainingPlanController {
                     // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
                     // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
                     // che fa la schermata dell'allenamento.
-                    model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, planId,
-                            plan.exercises().stream().collect(java.util.stream.Collectors.toMap(
-                                    app.hybrx.dto.PlanExerciseView::id,
-                                    app.hybrx.dto.PlanExerciseView::name))));
+                    model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, plan));
                     /*
                       NIENTE "FATTELA SCRIVERE DA HYBRX" QUI. Stava in cima a questa pagina, chiusa,
                       su OGNI scheda - anche su quella che l'atleta apre da mesi per allenarsi, dove

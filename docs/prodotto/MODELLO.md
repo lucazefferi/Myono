@@ -16,7 +16,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta | `GymCoachPrompt` → `OneShotCoach` |
 | **Programma di allenamento** | una settimana o un blocco di settimane | `PlanProposalService` |
-| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati, il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat, e dal builder con `GYM_PLAN_FROM_CATALOG_ENABLED=false`, la scheda intera | `GymPlanFromCatalog`; `GymPlanWriter` |
+| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati, il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
@@ -566,8 +566,8 @@ prima: *«regole come oggi»*, Luca. Le tre domande di Davide restano prima di o
 risposta sono una chiamata sola, al più sei. `docs/DECISIONI.md` 2026-10-04 (20).
 
 > **[05/10]** Dal lotto 3 del catalogo le regole del builder non stanno più nel prompt: stanno in Java. Il paragrafo
-> sopra resta vero per la chat e per il builder con `GYM_PLAN_FROM_CATALOG_ENABLED=false`; per il builder acceso vale
-> quello sotto.
+> sopra resta vero per la chat; per il builder vale quello sotto. L'interruttore che rimetteva il builder sul prompt
+> (`GYM_PLAN_FROM_CATALOG_ENABLED`) è tolto dal 05/10, con la sua strada (Luca: «toglila subito»).
 
 **Il builder scrive dal catalogo: il modello sceglie fra quattro e dice perché (05/10).** Luca: *«le schede devono
 seguire la logica di costruzione che userebbe un pt professionale»*, e *«il modello deve entrare solo se con Java non

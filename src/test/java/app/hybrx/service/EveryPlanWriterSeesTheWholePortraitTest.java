@@ -59,6 +59,6 @@ class EveryPlanWriterSeesTheWholePortraitTest {
                 .contains("checkIns.lastDays(userId, CHECK_IN_DAYS)")
                 .contains("history.records(userId, zone)")
                 .contains("sixMonths.render(userId)")
-                .contains("loadTrendsOfPlan(userId, card.id(), names)");
+                .contains("loadTrendsOfPlan(userId, card)");
     }
 }

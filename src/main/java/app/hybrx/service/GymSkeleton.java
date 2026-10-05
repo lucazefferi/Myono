@@ -97,9 +97,14 @@ public final class GymSkeleton {
             };
         }
 
-        /** Il tempo che lo spazio prende, in secondi: serie per lavoro più recupero. */
+        /**
+         * Il tempo che lo spazio prende, in secondi: serie per lavoro più recupero. Nello spazio a una gamba il lavoro di
+         * ogni serie conta due volte, una per lato: lo scheletro conta i minuti prima di sapere l'esercizio, e nel
+         * catalogo 12 esercizi su 13 di quello schema sono a un lato (05/10, Luca: «scrivila ora»; la rivede Davide).
+         */
         int seconds() {
-            return sets * (WORK_SECONDS + restSeconds);
+            int work = pattern == Pattern.SINGLE_LEG ? 2 * WORK_SECONDS : WORK_SECONDS;
+            return sets * (work + restSeconds);
         }
     }
 

@@ -285,6 +285,12 @@ public class GymCandidates {
         if (needs.experienceDecided() == GymExperience.BEGINNER && exercise.technique() == 1) {
             score += 1;
         }
+        // Un lato alla volta (05/10): fuori dallo spazio a una gamba, a pari merito viene prima il gemello a due lati.
+        // Il tempo contato dallo scheletro resta vero, e il lavoro a un lato sta nel suo spazio. Mezzo punto: non batte
+        // il ruolo né lo sport. Lo spazio della disciplina no: lì un ponte a una gamba per chi corre è quello che serve.
+        if (exercise.unilateral() && slot.discipline() == null && slot.pattern() != Pattern.SINGLE_LEG) {
+            score -= 0.5;
+        }
         return score;
     }
 }

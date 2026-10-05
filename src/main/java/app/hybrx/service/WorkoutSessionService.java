@@ -33,7 +33,6 @@ import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
 import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.TrainingPlan;
-import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.model.WorkoutSetLog;
@@ -622,27 +621,28 @@ public class WorkoutSessionService {
      * <p>Dal 05/10 (lotto 6 del catalogo) una voce collegata al catalogo porta le sedute del suo esercizio da ogni
      * scheda, e quelle della voce di prima del collegamento ({@link #ofTheLine}).
      *
+     * <p>La scheda la passa chi chiama, che l'ha già letta con l'atleta dentro la query: rileggerla qui era una query in
+     * più per ogni pagina della scheda e per ogni scheda del ritratto (scan del ramo, 05/10). I punti si leggono con
+     * l'atleta dentro la query, come sempre.
+     *
      * @return una voce per ogni esercizio con almeno due sedute alle spalle
      */
     @Transactional(readOnly = true)
-    public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, UUID planId,
-            Map<UUID, String> nomiPerVoce) {
+    public Map<UUID, LoadTrendView> loadTrendsOfPlan(UUID userId, app.hybrx.dto.TrainingPlanView plan) {
         java.time.ZoneId zone = clock.zoneOf(userId);
-        List<TrainingPlanExercise> voci = plans.findByIdAndUserId(planId, userId)
-                .map(TrainingPlan::getExercises).orElse(List.of());
-        List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, planId,
-                voci.stream().map(TrainingPlanExercise::getCatalogId).toList());
+        List<app.hybrx.dto.PlanExerciseView> voci = plan.exercises();
+        List<app.hybrx.dto.ExerciseLoadPoint> punti = pointsOf(userId, plan.id(),
+                voci.stream().map(app.hybrx.dto.PlanExerciseView::catalogId).toList());
 
         Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
-        for (TrainingPlanExercise voce : voci) {
-            String nome = nomiPerVoce.get(voce.getId());
-            List<LoadPoint> suoi = ofTheLine(punti, voce.getCatalogId(), voce.getId());
-            if (nome == null || suoi.isEmpty()) {
+        for (app.hybrx.dto.PlanExerciseView voce : voci) {
+            List<LoadPoint> suoi = ofTheLine(punti, voce.catalogId(), voce.id());
+            if (suoi.isEmpty()) {
                 continue;
             }
-            LoadTrendView trend = LoadTrendView.fromMoments(nome, momenti(suoi, zone));
+            LoadTrendView trend = LoadTrendView.fromMoments(voce.name(), momenti(suoi, zone));
             if (trend.hasTrend()) {
-                trends.put(voce.getId(), trend);
+                trends.put(voce.id(), trend);
             }
         }
         return trends;

@@ -921,8 +921,8 @@ informativo senza vendor lock-in.
   > nell'editor della scheda singola). Senza il modello - o finite le interazioni, o una risposta che non si legge - le
   > schede arrivano lo stesso, **se non ci sono parole da leggere**, con il primo esercizio possibile di ogni spazio e
   > un perché fisso, e una riga sopra lo dice; due schede con lo stesso nome fisso diventano «Parte alta» e «Parte alta
-  > 2» (scan del ramo, 05/10). La chat scrive le schede come prima;
-  > `GYM_PLAN_FROM_CATALOG_ENABLED=false` rimette anche il builder com'era. `docs/DECISIONI.md` 2026-10-05 (2).
+  > 2» (scan del ramo, 05/10). La chat scrive le schede come prima. L'interruttore che rimetteva il builder com'era
+  > (`GYM_PLAN_FROM_CATALOG_ENABLED`) è tolto dal 05/10, con la sua strada. `docs/DECISIONI.md` 2026-10-05 (2) e (9).
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
   > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando

@@ -21,8 +21,9 @@ import app.hybrx.model.SportType;
  * @param level       il livello della sorgente
  * @param role        il suo posto in una seduta (lotto 2, §5.4 del piano): principale, secondario, accessorio
  * @param technique   quanta tecnica chiede, da 1 a 3: un principiante non parte da un 3
- * @param unilateral  un lato alla volta. Nel file e non ancora letto: il conto dei minuti non raddoppia le sue serie, e
- *                    il punteggio non guarda l'equilibrio fra un lato e due ({@code DA-FARE.md} §33)
+ * @param unilateral  un lato alla volta: fuori dallo spazio a una gamba, a pari merito viene prima il gemello a due
+ *                    lati ({@code GymCandidates.score}); lo spazio a una gamba conta già il lavoro due volte
+ *                    ({@code GymSkeleton.Slot.seconds})
  * @param load        cosa carica, come gli esercizi delle schede ({@link ExerciseLoad}): le gambe pesanti non vanno
  *                    il giorno prima di una seduta dura di corsa
  * @param minPlace    il luogo più povero dove si fa: una trazione vuole una sbarra, quindi non il corpo libero

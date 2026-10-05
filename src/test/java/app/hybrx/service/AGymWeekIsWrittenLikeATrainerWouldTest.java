@@ -301,6 +301,41 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 .containsExactly(Kind.PUSH, Kind.PULL, Kind.LEGS);
     }
 
+    /**
+     * Gli esercizi a un lato (05/10, Luca: «scrivila ora»). Lo spazio a una gamba conta il lavoro di ogni serie due
+     * volte, una per lato: nel catalogo 12 esercizi su 13 di quello schema sono a un lato, e lo scheletro conta i
+     * minuti prima di sapere quale. Altrove, a pari merito, viene prima l'esercizio a due lati: il tempo contato resta
+     * vero, e il lavoro a un lato sta nel suo spazio. Lo spazio della disciplina no: lì un ponte a una gamba per chi
+     * corre è proprio quello che serve.
+     */
+    @Test
+    @DisplayName("a un lato: lo spazio a una gamba conta il lavoro due volte, e altrove a pari merito vince il gemello a due lati")
+    void oneSideAtATime() {
+        GymSkeleton.Slot lunge = new GymSkeleton.Slot(Pattern.SINGLE_LEG, CatalogExercise.Role.ASSISTANCE, null, 3,
+                "8-10", 60, false);
+        GymSkeleton.Slot squat = new GymSkeleton.Slot(Pattern.SQUAT, CatalogExercise.Role.ASSISTANCE, null, 3,
+                "8-10", 60, false);
+        assertThat(lunge.seconds()).isEqualTo(3 * (2 * GymSkeleton.WORK_SECONDS + 60));
+        assertThat(squat.seconds()).isEqualTo(3 * (GymSkeleton.WORK_SECONDS + 60));
+
+        GymNeeds plain = needs(List.of(DayOfWeek.MONDAY), 60, GymFocus.HYPERTROPHY, GymExperience.UNDER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(), null);
+        CatalogExercise row = new ExerciseCatalog(new ObjectMapper()).find("One-Arm_Dumbbell_Row").orElseThrow();
+        CatalogExercise both = new CatalogExercise(row.id() + "_both", row.source(), row.nameIt(), row.nameEn(),
+                row.aliases(), row.searchWords(), row.pattern(), row.equipment(), row.level(), row.role(),
+                row.technique(), false, row.load(), row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(),
+                false);
+        GymSkeleton.Slot pull = new GymSkeleton.Slot(Pattern.HORIZONTAL_PULL, row.role(), null, 3, "8-10", 60, false);
+        assertThat(GymCandidates.score(both, pull, plain)).isGreaterThan(GymCandidates.score(row, pull, plain));
+
+        GymSkeleton.Slot station = new GymSkeleton.Slot(null, row.role(), SportType.RUNNING, 2, "10-15", 60, false);
+        assertThat(GymCandidates.score(row, station, plain)).as("lo spazio della disciplina")
+                .isEqualTo(GymCandidates.score(both, station, plain));
+        GymSkeleton.Slot oneLeg = new GymSkeleton.Slot(Pattern.SINGLE_LEG, row.role(), null, 3, "8-10", 60, false);
+        assertThat(GymCandidates.score(row, oneLeg, plain)).as("lo spazio a una gamba, che è a un lato")
+                .isEqualTo(GymCandidates.score(both, oneLeg, plain));
+    }
+
     @Test
     @DisplayName("ogni esercizio che va sopra la testa, nominato a mano, esiste nel catalogo")
     void theOverheadListNamesRealExercises() {

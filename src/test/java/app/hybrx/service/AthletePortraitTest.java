@@ -3,6 +3,7 @@ package app.hybrx.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -93,7 +94,7 @@ class AthletePortraitTest {
         UUID squat = UUID.randomUUID();
         when(plans.all(ATHLETE)).thenReturn(List.of(new TrainingPlanView(planId, "Gambe A", null,
                 List.of(new PlanExerciseView(squat, "Squat", null, List.of(), null)), 12)));
-        when(workouts.loadTrendsOfPlan(eq(ATHLETE), eq(planId), any())).thenReturn(Map.of(squat,
+        when(workouts.loadTrendsOfPlan(eq(ATHLETE), argThat(card -> card.id().equals(planId)))).thenReturn(Map.of(squat,
                 new LoadTrendView("Squat", List.of(
                         new LoadTrendView.Session(LocalDateTime.of(2026, 9, 21, 18, 0), new BigDecimal("60.0"), "8", false),
                         new LoadTrendView.Session(LocalDateTime.of(2026, 9, 28, 18, 0), new BigDecimal("62.5"), "8", false),

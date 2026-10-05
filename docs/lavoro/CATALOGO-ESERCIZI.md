@@ -345,7 +345,9 @@ con un'aderenza che conta più della prescrizione perfetta (ACSM 2026).
   Proposta: principiante 6-10, massa 10-16, forza e condizione 6-10, chi corre 3+ volte gambe 6-8.
 - **La durata la tiene Java**: riscaldamento 8 minuti, poi per ogni serie il lavoro (circa 40") più il
   recupero. Gli spazi dello scheletro si riempiono finché la somma sta nei minuti scelti: 30' sono circa 4
-  esercizi, 60' circa 6, 90' circa 8. Un accessorio che non ci sta si toglie, un principale mai.
+  esercizi, 60' circa 6, 90' circa 8. Un accessorio che non ci sta si toglie, un principale mai. *(05/10, Luca:
+  «scrivila ora»)* Nello spazio a una gamba il lavoro di ogni serie conta due volte, una per lato: 12 esercizi su 13
+  di quello schema sono a un lato, e lo scheletro conta i minuti prima di sapere quale. Da rivedere con Davide.
 
 ### 5.7 Lo sport accanto, le abitudini, gli infortuni
 
@@ -438,8 +440,9 @@ dura e i limiti di ogni sport (§5.7, §5.9), il mantenimento vicino alla gara, 
 l'esperienza, tecnica bassa per un principiante, nulla di escluso al passo B, gambe leggere dove serve) e
 ordinato per punteggio: serve le discipline dell'atleta, pesate sul volume di ognuna (+, §5.9), lo ha già fatto e
 ha un carico (continuità, +), è un base del suo schema (+), varietà fra i giorni (lo stesso esercizio altrove, −),
-equilibrio fra un lato e due. I primi quattro. *(05/10, scan del ramo: l'equilibrio fra un lato e due non è nel
-punteggio, e `unilateral` non lo legge nessuno, nemmeno il conto dei minuti: `DA-FARE.md` §33.)*
+equilibrio fra un lato e due. I primi quattro. *(05/10: l'equilibrio è mezzo punto in meno a un esercizio a un lato
+fuori dallo spazio a una gamba e da quello della disciplina - a pari merito vince il gemello a due lati, e il tempo
+contato resta vero; DECISIONI 2026-10-05 (9).)*
 
 **E. La scelta e il perché, dal modello: è la chiamata che c'è già oggi.** Riceve il ritratto (come oggi), il
 brief e lo scheletro con i quattro candidati di ogni spazio (id e nome), e risponde con un id per spazio,
@@ -658,7 +661,8 @@ massa cinque giorni, spalla operata.
 perché) della §6, il ripiego senza modello (il primo candidato e un perché fisso), le schede scritte con `catalog_id`
 e le note di esecuzione dal catalogo. Dietro **`GYM_PLAN_FROM_CATALOG_ENABLED`**, acceso per default (architetto: è il
 lotto in cui sono in gioco le regole e la qualità delle schede); spento, lo scrittore di oggi, tenuto fino alla data
-scritta in `DA-FARE.md`. Riga in `OPERAZIONI.md`; `MODELLO.md` §1 e §6.
+scritta in `DA-FARE.md`. Riga in `OPERAZIONI.md`; `MODELLO.md` §1 e §6. *(05/10: l'interruttore e lo scrittore di
+prima per il builder sono tolti, Luca: «toglila subito»; DECISIONI 2026-10-05 (9).)*
 
 **Lotto 4 - «Sostituisci».** §8: nelle linguette della proposta e sul foglio della scheda; i simili da Java.
 
@@ -675,7 +679,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
 | 1b. Il collegamento, la chat, il menu | **fatto** (04/10, DECISIONI 2026-10-04 (23) e (24)); il menu attende il via di Luca per `main` |
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
-| 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
+| 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia tolta il 05/10 (DECISIONI 2026-10-05 (9)) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
 | 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) **non si fa** (Luca, 05/10, DECISIONI 2026-10-05 (8)) |
 | 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) non si fa (Luca, 05/10) |

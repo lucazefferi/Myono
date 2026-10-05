@@ -57,8 +57,8 @@ import app.hybrx.service.GymCandidates.SlotCandidates;
  * nessun carico: come la scheda del modello ({@link GymPlanWriter}), il peso lo sceglie l'atleta alla prima seduta.
  * Ogni esercizio porta il suo id del catalogo, e la scheda nasce collegata per scelta ({@code CatalogLinkedBy.CHOICE}).
  *
- * <p>Una scrittura sola, quella che c'era: la chat resta sullo scrittore di prima ({@link GymPlanWriter}), che
- * risponde anche quando {@code GYM_PLAN_FROM_CATALOG_ENABLED} è spento.
+ * <p>Il builder scrive solo da qui: la sua strada di prima, dietro un interruttore, è stata tolta il 05/10. La chat
+ * resta sullo scrittore di prima ({@link GymPlanWriter}).
  */
 @Service
 public class GymPlanFromCatalog {

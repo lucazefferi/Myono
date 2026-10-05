@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.AthleteDiscipline;
@@ -44,9 +43,9 @@ import app.hybrx.model.SportType;
  *
  * <p><b>Raccoglie e passa dati</b> - i giorni per nome, la durata, l'esperienza, il luogo, le parole dell'atleta, le
  * sedute attorno - e dal 05/10 anche il bisogno da personal trainer ({@link #needs}, il passo A del catalogo). Le regole
- * stanno altrove: con {@code GYM_PLAN_FROM_CATALOG_ENABLED} acceso (il default) le schede le scrive
- * {@link GymPlanFromCatalog}, con le regole in Java ({@link GymSkeleton}, {@link GymCandidates}); spento, il prompt di
- * {@link GymPlanWriter}, come prima.
+ * stanno altrove: le schede le scrive {@link GymPlanFromCatalog}, con le regole in Java ({@link GymSkeleton},
+ * {@link GymCandidates}). La strada di prima, il prompt di {@link GymPlanWriter} dietro un interruttore, è stata
+ * tolta il 05/10 (Luca: «toglila subito»).
  */
 @Service
 public class GymBuilder {
@@ -68,9 +67,7 @@ public class GymBuilder {
     /** Le abitudini dei check-up che dicono un recupero basso: una serie in meno sui principali (§5.7). */
     static final Set<String> LOW_RECOVERY = Set.of("checkin.sleep.poor", "checkin.stress.high", "checkin.fatigue.high");
 
-    private final GymPlanWriter writer;
     private final GymPlanFromCatalog fromCatalog;
-    private final boolean catalogWrites;
     private final TrainingPlanService plans;
     private final PlannedSessionService planned;
     private final LifestyleHours hours;
@@ -80,14 +77,11 @@ public class GymBuilder {
     private final MemoryService memory;
     private final AthleteClock clock;
 
-    public GymBuilder(GymPlanWriter writer, GymPlanFromCatalog fromCatalog,
-            @Value("${app.gym.plan-from-catalog:true}") boolean catalogWrites, TrainingPlanService plans,
-            PlannedSessionService planned, LifestyleHours hours, UserService users, HistoryAndRecordsService history,
-            AthleteEventService events, MemoryService memory, AthleteClock clock) {
+    public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
+            LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteEventService events,
+            MemoryService memory, AthleteClock clock) {
         this.clock = clock;
-        this.writer = writer;
         this.fromCatalog = fromCatalog;
-        this.catalogWrites = catalogWrites;
         this.plans = plans;
         this.planned = planned;
         this.hours = hours;
@@ -194,15 +188,10 @@ public class GymBuilder {
 
     // ---------- la proposta ----------
 
-    /**
-     * Chiede le schede del brief, senza scriverle: dal catalogo ({@link GymPlanFromCatalog}), o con
-     * {@code GYM_PLAN_FROM_CATALOG_ENABLED=false} dal modello come prima ({@link GymPlanWriter}).
-     */
+    /** Chiede le schede del brief al catalogo ({@link GymPlanFromCatalog}), senza scriverle. */
     public GymPlanWriter.Draft propose(UUID userId, GymBrief brief) {
         LocalDate today = clock.today(userId);
-        List<String> around = around(userId, today, brief);
-        return catalogWrites ? fromCatalog.draft(userId, brief, needs(userId, today, brief), around)
-                : writer.draft(userId, brief, around);
+        return fromCatalog.draft(userId, brief, needs(userId, today, brief), around(userId, today, brief));
     }
 
     /**

@@ -49,6 +49,14 @@ class TheTrendFollowsTheCatalogueExerciseTest {
             mock(SelfReportNotes.class), mock(DailyCheckInService.class), mock(HeavyLegs.class),
             mock(ApplicationEventPublisher.class), NO_CATALOG);
 
+    /** La scheda come la passa chi chiama: già letta, con l'atleta dentro la query. */
+    private static app.hybrx.dto.TrainingPlanView viewOf(TrainingPlan plan) {
+        return new app.hybrx.dto.TrainingPlanView(plan.getId(), plan.getName(), null, plan.getExercises().stream()
+                .map(line -> new app.hybrx.dto.PlanExerciseView(line.getId(), line.getName(), null, List.of(),
+                        line.getCatalogId()))
+                .toList(), 0);
+    }
+
     private static ExerciseLoadPoint point(String catalogId, UUID line, String day, String kg) {
         return new ExerciseLoadPoint(catalogId, line, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
     }
@@ -60,7 +68,6 @@ class TheTrendFollowsTheCatalogueExerciseTest {
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana con bilanciere", null);
         bench.linkToCatalog(BENCH, CatalogLinkedBy.CHOICE);
         TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Il mio circuito", null);
-        when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         UUID otherCardLine = UUID.randomUUID();
         when(sessions.loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), any(), any())).thenReturn(List.of(
                 point(BENCH, otherCardLine, "2026-09-20", "75"),
@@ -71,8 +78,7 @@ class TheTrendFollowsTheCatalogueExerciseTest {
                 point(null, mine.getId(), "2026-09-08", "25"),
                 point("Barbell_Squat", otherCardLine, "2026-09-15", "100")));
 
-        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, plan.getId(),
-                Map.of(bench.getId(), bench.getName(), mine.getId(), mine.getName()));
+        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, viewOf(plan));
 
         assertThat(trends.get(bench.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
                 .as("tre sedute: il 10/09 due righe sono un punto, il più alto; lo squat no")
@@ -80,6 +86,8 @@ class TheTrendFollowsTheCatalogueExerciseTest {
         assertThat(trends.get(mine.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
                 .containsExactly("25", "20");
         verify(sessions).loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), eq(List.of(BENCH)), any());
+        // La scheda la passa chi chiama, già letta con l'atleta: rileggerla era una query in più (scan, 05/10).
+        org.mockito.Mockito.verify(plans, org.mockito.Mockito.never()).findByIdAndUserId(any(), any());
     }
 
     /**
@@ -110,14 +118,12 @@ class TheTrendFollowsTheCatalogueExerciseTest {
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spinta");
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Bench press", null);
         bench.unlinkedByTheAthlete();
-        when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         when(sessions.loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), any(), any())).thenReturn(List.of(
                 point(BENCH, bench.getId(), "2026-09-10", "70"),
                 point(null, bench.getId(), "2026-09-17", "72"),
                 point(BENCH, UUID.randomUUID(), "2026-09-20", "90")));
 
-        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, plan.getId(),
-                Map.of(bench.getId(), bench.getName()));
+        Map<UUID, LoadTrendView> trends = service.loadTrendsOfPlan(ATHLETE, viewOf(plan));
 
         assertThat(trends.get(bench.getId()).newestFirst()).extracting(moment -> moment.kg().toPlainString())
                 .as("le sue due sedute; la panca di un'altra scheda no").containsExactly("72", "70");
