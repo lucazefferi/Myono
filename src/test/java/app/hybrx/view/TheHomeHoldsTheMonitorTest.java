@@ -63,7 +63,8 @@ class TheHomeHoldsTheMonitorTest {
                 .isEqualTo(count(before, "</details>"));
         assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("data-remember=\"nutrition\"");
         // Dal 30/09 subito sotto le carte di oggi e sopra la settimana («sposta i box dei macro subito sotto gli allenamenti odierni»).
-        assertThat(main.indexOf("week-plans")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        assertThat(main.indexOf("week-today")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        assertThat(main.indexOf(">In programma</h2>")).isLessThan(main.indexOf("<div id=\"nutrition\""));
         assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf("id=\"sezione-programma\""));
     }
 

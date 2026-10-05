@@ -91,10 +91,17 @@ class TheAgendaComesBackToTheSameWeekTest {
                 mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current);
 
         controller.agenda(1, 3, null, null, null, new ExtendedModelMap());
-        String back = controller.move(UUID.randomUUID(), monday.plusDays(1),
+        String back = controller.move(UUID.randomUUID(), monday.plusDays(1), null,
                 new RedirectAttributesModelMap());
 
         assertThat(back).isEqualTo("redirect:/planned?settimana=3&mese=1");
+
+        // Dalla piega di una carta della home (04/10) il gesto torna alla settimana della home; un valore qualunque
+        // no, e l'indirizzo non arriva mai dal modulo.
+        assertThat(controller.move(UUID.randomUUID(), monday.plusDays(1), "dashboard", new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/dashboard#sezione-programma");
+        assertThat(controller.move(UUID.randomUUID(), monday.plusDays(1), "https://altrove.example", new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/planned?settimana=3&mese=1");
     }
 
     @Test

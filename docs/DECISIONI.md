@@ -449,6 +449,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
 - 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
 - 2026-10-04 (12) — Negli import recenti il giorno dell'allenamento, sopra a quello del caricamento
+- 2026-10-04 (21) — Sulle carte delle sedute il giorno nell'accento, «In programma» nel dettaglio
+- 2026-10-04 (22) — Il giorno toccato nella settimana apre le sue carte subito sotto, e in alto resta il giorno programmato
+- 2026-10-04 (23) — La piega di una carta del giorno ha i dettagli e i comandi dell'agenda
 
 ### Mobile e integrazioni
 
@@ -28861,3 +28864,88 @@ chat e quelle del builder scrivono da `createDrafted`, e chi guardava solo i pub
 - **Le schede proposte non si correggono nelle linguette**: un editor per scheda, su un telefono, sono tre pagine in
   una. Si correggono dopo, una per una, come ogni scheda.
 
+## 2026-10-04 (21) — Sulle carte delle sedute il giorno nell'accento, «In programma» nel dettaglio
+
+Luca, con una cattura della carta «IN PROGRAMMA · DOMANI / Palestra» e le due parole cerchiate con una freccia: *«Inverti
+queste due, "domani" o il giorno della seduta color accento, programma color dettaglio»*. Prima l'occhiello era nell'accento
+e il giorno grigio dopo il punto: si notava per primo quello che è uguale su tutte le carte, e il giorno - l'unica parola che
+cambia da una carta all'altra - era la meno visibile.
+
+La prima versione ha invertito anche l'ordine («DOMANI · IN PROGRAMMA»); vista la cattura, Luca ha precisato: *«Anzi
+programma dettaglio e domani/giorno color accento»*. Quindi l'ordine resta «IN PROGRAMMA · DOMANI» e cambiano solo i colori:
+il giorno nell'accento, schiarito di un quinto come era l'occhiello perché sta sulla foto; «In programma» nel colore del
+dettaglio (`--accent-2-text`). Vale per le carte delle sedute della home e per quella del giorno vuoto: la classe è
+`day-lit` sulla testa della carta (`fragments/week-strip.html`), le regole in fondo al blocco della seduta fatta in
+`app.css`.
+
+**La seduta fatta non cambia colore**: «FATTA · OGGI» resta tutto nel dettaglio, com'era dal mock C del 02/10: il giorno in
+accento accanto a «Fatta» sarebbe tornato a dire «da fare».
+
+**Non toccata, di proposito, la carta della gara** («GARA · FRA 2 GIORNI», con la bandierina): Luca ha indicato la carta di
+una seduta; se la gara deve seguire, è la stessa classe sulla sua testa. Chiesto a Luca.
+
+## 2026-10-04 (22) — Il giorno toccato nella settimana apre le sue carte subito sotto, e in alto resta il giorno programmato
+
+Luca, con due catture: la settimana a metà schermo con mercoledì acceso, e le carte di mercoledì comparse in cima alla home,
+sopra Alimentazione - *«Quando clicco un giorno con allenamenti programmati subito sotto la settimana deve farmi apparire le
+card relative alle attività programmate»*. Le colonne della settimana erano etichette per i radio delle carte in «In
+programma»: il tocco apriva il giorno giusto, ma a uno schermo e mezzo di distanza, dove non lo si vedeva.
+
+Chiesto cosa resta in alto, Luca ha scelto «Oggi resta in alto». Quindi due posti, con le carte scritte una volta
+(`week-strip :: dayCards`):
+
+- **In alto**, in «In programma» (`week-strip :: today`): le carte del giorno programmato più vicino (`openDay`: oggi quando
+  oggi ha una seduta, altrimenti il prossimo), sempre aperte e senza radio. Il tocco su una colonna non le cambia più.
+- **Sotto le sette colonne** (`week-strip :: plans`, dentro `strip`): un riquadro per giorno della finestra, tutti chiusi
+  all'arrivo; il tocco su una colonna apre il suo, e la colonna si accende come prima. Senza script funziona uguale: il
+  radio è aperto dall'etichetta.
+
+**Le carte sotto la settimana hanno la faccia delle carte** anche dentro la carta «Piano di allenamento», dove `.card .card`
+le avrebbe spogliate: sono tessere come la settimana e la gara accanto (`.week-plans .week-plan`, stessa faccia, bordo e
+ombra di `.card`; `DominoTileStyleTest` le guarda in tutti e due i posti).
+
+**La foto**: in alto la carta prende la foto successiva del mazzo, sotto quella del giorno senza avanzarlo, così il giorno
+programmato ha la stessa foto nei due posti.
+
+**Non fatto, di proposito**: il giorno di oggi, toccato nella settimana, si apre anche sotto, cioè le stesse carte compaiono
+due volte nella pagina (in alto e sotto la settimana); è quello che Luca ha scelto («Toccando oggi si aprono anche lì»).
+Nessun «chiudi» sotto la settimana: si cambia giorno toccando un'altra colonna, come prima.
+
+## 2026-10-04 (23) — La piega di una carta del giorno ha i dettagli e i comandi dell'agenda
+
+Luca, con una cattura del pannello di una seduta su `/programmazione` (giorno, «Corsa», la tessera dei chilometri, «Fondo
+lento · 6 km @ 5:48», la tendina del giorno, Sposta - Salta - Elimina, «Modifica»): *«Espandendo la card subito sotto deve
+mostrarmi i dettagli così, espandendo e spostando ancora più sotto le altre schede (card e dettagli richiudibili con V in
+alto)»*. La piega della carta diceva «Corsa 6 km 60 min», la nota e un collegamento all'agenda: per spostare o saltare una
+seduta vista sulla home bisognava cambiare pagina.
+
+Adesso la piega (la V in alto a destra, che la apre e la chiude) ha:
+
+- **i dettagli dell'agenda**, dallo stesso frammento del pannello (`planned-actions :: detail`): lo stato se è fatta o
+  saltata, i numeri come tessere, cosa è previsto, riscaldamento e defaticamento; e l'ora, che il pannello scrive
+  nell'occhiello e la carta no;
+- **la tendina del giorno e «Sposta»**, con i giorni della finestra della home da oggi in poi (il server rifiuta comunque
+  un giorno passato);
+- **«Salta» (o «Rimetti») ed «Elimina»**, dal frammento nuovo `planned-actions :: buttons`, che il pannello dell'agenda
+  usa dentro `actions`: una copia sola dei tre moduli;
+- **«Modifica»** come collegamento al pannello dell'agenda (`/planned?seduta=ID`).
+
+Si apre sotto la settimana e in alto, in «In programma»: la carta è la stessa (`dayCards`). Gli id dei moduli portano il
+posto della carta (`in-alto-`, `in-settimana-`), perché la stessa seduta può essere in tutti e due.
+
+**I gesti tornano alla home.** I moduli mandano `back=dashboard`, e `move`, `skip`, `reopen` e `delete` tornano a
+`/dashboard#sezione-programma` invece che all'agenda (`PlannedSessionController.HOME_WEEK`). Il parametro dice solo da
+dove si è partiti: l'indirizzo è una costante, e un valore diverso torna all'agenda come prima
+(`TheAgendaComesBackToTheSameWeekTest`).
+
+**Non fatto, di proposito**:
+
+- **«Modifica» non si apre nella carta**: i suoi campi chiedono l'elenco delle discipline e tutte le schede
+  dell'atleta, cioè due letture in più a ogni apertura della home (che ha le sue query contate, `TheHomeCountsItsQueriesIT`).
+  Porta al pannello dell'agenda, dove ci sono già.
+- **Un rifiuto** (un giorno passato, una seduta fatta) torna al pannello dell'agenda con la frase dentro, com'era: è il
+  posto che sa mostrarla vicino al campo.
+- **Dopo un gesto il giorno non si riapre**: la home torna alla settimana, con la sua icona spostata o tolta.
+
+Tolte due chiavi che non diceva più nessuno: `planned.km.total` e `next.planned.plan` (la riga «Corsa 8 km in tutto ·
+scheda X» della vecchia piega), e le regole di `.next-planned-what`.

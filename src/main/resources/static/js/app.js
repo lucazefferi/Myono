@@ -3354,8 +3354,9 @@ window.hybrxPagina = (function () {
     }
 
     plans.addEventListener('change', show);
-    // E all'arrivo: il giorno gia' scelto dal server dev'essere acceso prima che
-    // si tocchi qualcosa, e tornando indietro il browser ripristina i radio.
+    // E all'arrivo: tornando indietro il browser ripristina il radio, e la colonna va
+    // accesa prima che si tocchi qualcosa. (Dal 04/10 il server non ne apre nessuno: il
+    // giorno programmato sta gia' in alto, e qui sotto si apre quello toccato.)
     show();
   }
   inizia(document, window.hybrxPagina);

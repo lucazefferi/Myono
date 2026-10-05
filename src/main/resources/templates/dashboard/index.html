@@ -99,8 +99,8 @@
         recenti                               della sera («Allenamenti» fino al 04/10)
         note, sync  cosa ha notato; impostato una volta
       Fino al 30/09 la settimana stava subito sotto «Oggi», le carte di oggi sotto di lei, e l'alimentazione in fondo,
-      sotto l'ultima seduta. Le pillole della settimana aprono ancora i giorni delle carte di oggi, che ora stanno sopra
-      di loro: il legame e' per id (week-strip :: plans), non per posizione.
+      sotto l'ultima seduta. Dal 04/10 qui ci sono le carte del giorno programmato piu' vicino (week-strip :: today), e
+      un giorno toccato nella settimana apre le sue carte subito sotto le colonne (week-strip :: plans).
       An earlier version was structurally broken rather than merely out of order: the "recent
       activities" card opened, its heading rendered, and it never closed, so everything below nested
       inside it. TheHomeRendersWholeTest renders <main> to the end for that reason.
@@ -160,7 +160,7 @@
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
-    <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+    <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
       already having logged something, which meant the one card that answers a question people ask
