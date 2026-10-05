@@ -43,7 +43,7 @@ import app.hybrx.util.IdGenerator;
 class AWrittenNameLinksToTheCatalogueTest {
 
     private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
-    private static final CatalogLink LINKS = new CatalogLink(CATALOG);
+    private static final CatalogLink LINKS = CatalogLinks.on(CATALOG);
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
     private static final String LAT = "Wide-Grip_Lat_Pulldown";
 
@@ -70,7 +70,7 @@ class AWrittenNameLinksToTheCatalogueTest {
     @DisplayName("un esercizio ritirato non si sceglie più")
     void aRetiredExerciseIsNotAChoice() {
         CatalogExercise old = CatalogRows.row("old", "Vecchio", "Old", List.of(), List.of(), true);
-        CatalogLink links = new CatalogLink(ExerciseCatalog.of(List.of(old)));
+        CatalogLink links = CatalogLinks.on(ExerciseCatalog.of(List.of(old)));
 
         assertThat(links.of("Vecchio", "old")).isEqualTo(CatalogLink.Link.NONE);
     }
@@ -90,7 +90,7 @@ class AWrittenNameLinksToTheCatalogueTest {
         PlanSaveForm form = new PlanSaveForm();
         form.setName("Spinta");
         form.setExercises(new ArrayList<>(List.of(row(null, "Panca piana con bilanciere", BENCH),
-                row(null, "Lat machine", null), row(null, "Panca personal", null))));
+                row(null, "lat PULLDOWN", null), row(null, "Panca personal", null))));
 
         assertThat(service(plans).createStarted(athlete, form)).isPresent();
 
@@ -101,8 +101,8 @@ class AWrittenNameLinksToTheCatalogueTest {
         assertThat(rows).extracting(TrainingPlanExercise::getCatalogLinkedBy)
                 .containsExactly(CatalogLinkedBy.CHOICE, CatalogLinkedBy.ALIAS, null);
         assertThat(rows).extracting(TrainingPlanExercise::getName)
-                .as("il nome resta quello scritto").containsExactly("Panca piana con bilanciere", "Lat machine",
-                        "Panca personal");
+                .as("il sinonimo prende il nome standard, il nome libero resta com'è scritto")
+                .containsExactly("Panca piana con bilanciere", "Lat machine", "Panca personal");
     }
 
     /**
@@ -183,6 +183,8 @@ class AWrittenNameLinksToTheCatalogueTest {
         org.mockito.Mockito.verify(plans).save(scanned.capture());
         assertThat(scanned.getValue().getExercises()).extracting(TrainingPlanExercise::getCatalogId)
                 .containsExactly(BENCH, null);
+        assertThat(scanned.getValue().getExercises()).extracting(TrainingPlanExercise::getName)
+                .containsExactly("Panca piana con bilanciere", "Panca");
 
         TrainingPlanRepository drafted = mock(TrainingPlanRepository.class);
         assertThat(service(drafted).createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft(
@@ -192,6 +194,8 @@ class AWrittenNameLinksToTheCatalogueTest {
         org.mockito.Mockito.verify(drafted).saveAll(written.capture());
         assertThat(written.getValue().get(0).getExercises()).extracting(TrainingPlanExercise::getCatalogLinkedBy)
                 .containsExactly(CatalogLinkedBy.ALIAS, null);
+        assertThat(written.getValue().get(0).getExercises()).extracting(TrainingPlanExercise::getName)
+                .containsExactly("Panca piana con bilanciere", "Panca");
     }
 
     /**
@@ -247,15 +251,62 @@ class AWrittenNameLinksToTheCatalogueTest {
         service.saveExercise(athlete, session.getId(), added.getId(), java.util.Map.of(), null,
                 "Lat pulldown", null);
         assertThat(added.getCatalogId()).as("il sinonimo collega").isEqualTo(LAT);
+        assertThat(added.getExerciseName()).as("e prende il nome standard").isEqualTo("Lat machine");
 
         added.getSets().get(0).toggle();
         service.keepInPlan(athlete, session.getId(), added.getId(), true);
         service.finish(athlete, session.getId());
         TrainingPlanExercise kept = plan.getExercises().get(1);
-        assertThat(kept.getName()).isEqualTo("Lat pulldown");
+        assertThat(kept.getName()).isEqualTo("Lat machine");
         assertThat(kept.getCatalogId()).isEqualTo(LAT);
-        // Un sinonimo resta un sinonimo; il nome del catalogo («Lat machine») sarebbe stato una scelta.
-        assertThat(kept.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ALIAS);
+        // Il nome standard, con l'id della seduta: una scelta, come dalla lista.
+        assertThat(kept.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.CHOICE);
+    }
+
+    /**
+     * <b>Un nome che il catalogo riconosce prende il nome standard</b> (Luca, 05/10: <i>«se metto panca piana ma
+     * abbiamo Panca Piana deve diventare nome standard»</i>, e <i>«i nomi devono essere case insensitive»</i>), nella
+     * lingua dell'atleta. Un nome libero resta com'è scritto - <i>«se lo user non li ha collegati sono esercizi a
+     * sé»</i> - e quello che l'atleta ha collegato da sé con «Collega» resta il suo. Un nome lasciato com'era non si
+     * tocca: lo porta al nome standard la migrazione V140, una volta.
+     */
+    @Test
+    @DisplayName("un nome riconosciuto, con qualunque maiuscola, diventa il nome standard; il libero e il suo restano")
+    void aKnownNameBecomesTheStandardOne() {
+        assertThat(LINKS.standardName("Panca piana", LINKS.of("Panca piana", null), athlete))
+                .isEqualTo("Panca piana con bilanciere");
+        assertThat(CatalogLinks.on(CATALOG, app.hybrx.model.SupportedLanguage.ENGLISH)
+                .standardName("PANCA PIANA", LINKS.of("PANCA PIANA", null), athlete))
+                .as("nella lingua dell'atleta").isEqualTo("Barbell bench press");
+        assertThat(LINKS.standardName("Panca personal", new CatalogLink.Link(BENCH, CatalogLinkedBy.ATHLETE),
+                athlete)).as("collegato dall'atleta: il nome è suo").isEqualTo("Panca personal");
+        assertThat(LINKS.standardName("Panca personal", CatalogLink.Link.NONE, athlete)).isEqualTo("Panca personal");
+
+        TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
+        UUID planId = UUID.randomUUID();
+        TrainingPlan plan = new TrainingPlan(planId, athlete, "Spinta");
+        TrainingPlanExercise free = plan.addExercise(UUID.randomUUID(), "Squat mio", null);
+        TrainingPlanExercise chosen = plan.addExercise(UUID.randomUUID(), "Panca piana con bilanciere", null);
+        chosen.linkToCatalog(BENCH, CatalogLinkedBy.CHOICE);
+        TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Panca personal", null);
+        mine.linkToCatalog(BENCH, CatalogLinkedBy.ATHLETE);
+        TrainingPlanExercise old = plan.addExercise(UUID.randomUUID(), "Lat pulldown", null);
+        old.linkToCatalog(LAT, CatalogLinkedBy.ALIAS);
+        when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
+
+        PlanSaveForm form = new PlanSaveForm();
+        form.setExercises(new ArrayList<>(List.of(row(free.getId(), "panca PIANA", null),
+                row(chosen.getId(), "panca piana con BILANCIERE", null), row(mine.getId(), "Panca PERSONAL", null),
+                row(old.getId(), "Lat pulldown", null))));
+        assertThat(service(plans).saveAll(athlete, planId, form)).isEmpty();
+
+        assertThat(free.getName()).isEqualTo("Panca piana con bilanciere");
+        assertThat(free.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ALIAS);
+        assertThat(chosen.getName()).as("solo le maiuscole cambiate: torna il nome standard")
+                .isEqualTo("Panca piana con bilanciere");
+        assertThat(mine.getName()).isEqualTo("Panca PERSONAL");
+        assertThat(mine.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
+        assertThat(old.getName()).as("lasciato com'era: non si tocca").isEqualTo("Lat pulldown");
     }
 
     private static PlanSaveForm.ExerciseRow row(UUID id, String name, String catalogId) {

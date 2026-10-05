@@ -90,6 +90,22 @@ public class TrainingPlanService {
     }
 
     /**
+     * Un esercizio nuovo nella scheda, con il collegamento del suo nome e il nome che il catalogo gli dà, se lo
+     * riconosce (Luca, 05/10: <i>«se metto panca piana ma abbiamo Panca Piana deve diventare nome standard»</i>); un
+     * nome libero resta com'è scritto. Tutte le strade che scrivono un esercizio nuovo passano da qui: la scheda
+     * nuova, Hybrx, la chat, la foto.
+     *
+     * @param sentId l'id scelto dalla lista o dal catalogo, o null
+     */
+    private TrainingPlanExercise addNamed(TrainingPlan plan, UUID userId, String written, String notes, String sentId) {
+        String name = exerciseName(written);
+        CatalogLink.Link link = links.of(name, sentId);
+        TrainingPlanExercise added = plan.addExercise(ids.newId(), links.standardName(name, link, userId), notes);
+        link(added, link);
+        return added;
+    }
+
+    /**
      * Dice che un esercizio può essere nuovo o rinominato, e va letto ({@link ExerciseReader}).
      *
      * <p>Da ogni scrittura che aggiunge o rinomina un esercizio: <i>«ogni nuovo inserimento viene
@@ -206,8 +222,8 @@ public class TrainingPlanService {
     }
 
     /**
-     * L'atleta dice «nessuno di questi»: l'esercizio resta libero, con le sue sedute già fatte, e nessun riempimento lo
-     * ricollega.
+     * L'atleta dice «nessuno di questi»: l'esercizio resta libero, con le sue sedute già fatte, e un salvataggio che
+     * non cambia il nome non lo ricollega.
      */
     @Transactional
     public boolean unlink(UUID userId, UUID planId, UUID exerciseId) {
@@ -337,9 +353,8 @@ public class TrainingPlanService {
                 continue;
             }
 
-            TrainingPlanExercise added = plan.addExercise(
-                    ids.newId(), exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
-            link(added, links.of(added.getName(), row.getCatalogId()));
+            TrainingPlanExercise added = addNamed(plan, userId, row.getName(),
+                    clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId());
 
             int addedSets = 0;
             if (row.getSets() != null) {
@@ -435,12 +450,11 @@ public class TrainingPlanService {
                 plan.setSummary(clean(draft.summary(), null, 500));
             }
             for (ScannedExercise exercise : draft.exercises()) {
-                TrainingPlanExercise added = plan.addExercise(
-                        ids.newId(), exerciseName(exercise.name()),
-                        keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null);
                 // L'id c'e' quando l'esercizio l'ha scelto Java dal catalogo (GymPlanFromCatalog): la scheda nasce
                 // collegata per scelta. Senza, come dalla chat, il nome si collega da se'.
-                link(added, links.of(added.getName(), exercise.catalogId()));
+                TrainingPlanExercise added = addNamed(plan, userId, exercise.name(),
+                        keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null,
+                        exercise.catalogId());
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
@@ -662,9 +676,9 @@ public class TrainingPlanService {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
             plan.rename(clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME));
             if (form.isSnapshot()) {
-                applySnapshot(plan, form);
+                applySnapshot(plan, userId, form);
             } else {
-                mergeFields(plan, form);
+                mergeFields(plan, userId, form);
             }
             exercisesWritten(userId);
             log.info("Plan {} saved for user {}: {} exercises{}", planId, userId,
@@ -763,7 +777,7 @@ public class TrainingPlanService {
      * (scan S-109, reopened in round 3), and the twenty-first set when the draft «+» went past
      * twenty (26/09).
      */
-    private void applySnapshot(TrainingPlan plan, PlanSaveForm form) {
+    private void applySnapshot(TrainingPlan plan, UUID userId, PlanSaveForm form) {
         List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
                 ? List.of()
                 : form.getExercises().stream()
@@ -785,9 +799,8 @@ public class TrainingPlanService {
         for (PlanSaveForm.ExerciseRow row : rows) {
             TrainingPlanExercise target;
             if (row.getId() == null) {
-                target = plan.addExercise(ids.newId(),
-                        exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
-                link(target, links.of(target.getName(), row.getCatalogId()));
+                target = addNamed(plan, userId, row.getName(), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES),
+                        row.getCatalogId());
             } else {
                 target = plan.exercise(row.getId()).orElse(null);
                 if (target == null) {
@@ -795,7 +808,7 @@ public class TrainingPlanService {
                 }
                 String before = target.getName();
                 target.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
-                links.follow(target, before, row.getCatalogId());
+                links.follow(target, before, row.getCatalogId(), userId);
             }
             syncSets(target, row);
             exerciseOrder.add(target.getId());
@@ -846,7 +859,7 @@ public class TrainingPlanService {
      * Tiny fallback action forms are not complete snapshots. Merge fields they happened to carry,
      * but never infer deletion from an omitted row.
      */
-    private void mergeFields(TrainingPlan plan, PlanSaveForm form) {
+    private void mergeFields(TrainingPlan plan, UUID userId, PlanSaveForm form) {
         if (form.getExercises() == null) {
             return;
         }
@@ -857,7 +870,7 @@ public class TrainingPlanService {
             plan.exercise(row.getId()).ifPresent(item -> {
                 String before = item.getName();
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
-                links.follow(item, before, row.getCatalogId());
+                links.follow(item, before, row.getCatalogId(), userId);
                 if (row.getSets() == null) {
                     return;
                 }
@@ -899,9 +912,7 @@ public class TrainingPlanService {
                 continue;
             }
 
-            TrainingPlanExercise added =
-                    plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
-            link(added, links.byName(added.getName()));
+            TrainingPlanExercise added = addNamed(plan, userId, exercise.name(), null, null);
             int addedSets = 0;
             if (exercise.sets() != null) {
                 for (ScannedSet set : exercise.sets()) {
@@ -947,9 +958,7 @@ public class TrainingPlanService {
     public int appendScanned(UUID userId, UUID planId, List<ScannedExercise> scanned) {
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
             for (ScannedExercise exercise : scanned) {
-                TrainingPlanExercise added =
-                        plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
-                link(added, links.byName(added.getName()));
+                TrainingPlanExercise added = addNamed(plan, userId, exercise.name(), null, null);
                 for (ScannedSet set : exercise.sets()) {
                     // A photographed schedule almost never states the rest. Filling it in from the
                     // rep count is what makes the tracker's countdown work on a scanned card at all.

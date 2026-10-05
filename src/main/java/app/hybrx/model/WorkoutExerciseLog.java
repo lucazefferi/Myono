@@ -32,9 +32,9 @@ import java.util.UUID;
  * snapshot, taken once, precisely so this session keeps saying what was actually trained that day.
  *
  * <p><b>{@code @DynamicUpdate}</b> (05/10, scan del ramo del catalogo): la riga la scrivono il tracker, che salva
- * l'esercizio intero, e «Collega» e il riempimento con i sinonimi, che scrivono il solo {@code catalog_id} con un
- * {@code UPDATE} loro. Un salvataggio del tracker cominciato prima di un collegamento e finito dopo lo cancellava; ora
- * ognuno scrive le colonne che cambia ({@code ALinkReachesTheSessionsOfItsLineIT}).
+ * l'esercizio intero, e «Collega», che scrive il solo {@code catalog_id} con un {@code UPDATE} suo. Un salvataggio
+ * del tracker cominciato prima di un collegamento e finito dopo lo cancellava; ora ognuno scrive le colonne che cambia
+ * ({@code ALinkReachesTheSessionsOfItsLineIT}).
  */
 @Entity
 @DynamicUpdate

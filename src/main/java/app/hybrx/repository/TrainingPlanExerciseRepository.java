@@ -23,15 +23,15 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
      * Gli esercizi dell'atleta da leggere: mai letti, o rinominati da quando lo sono stati.
      *
      * <p>È questa condizione, e non chi ha scritto cosa, a far rileggere <b>solo l'esercizio
-     * cambiato</b>: uno con {@code readName = name} è letto, qualunque cosa sia successa alle sue
-     * serie o al resto della scheda. La correzione dell'atleta non si rilegge mai, e il segnaposto
+     * cambiato</b>: uno con {@code readName = name}, maiuscole a parte, è letto, qualunque cosa sia successa alle
+     * sue serie o al resto della scheda. La correzione dell'atleta non si rilegge mai, e il segnaposto
      * di una carta appena creata nemmeno - non è ancora un esercizio, è un nome da cambiare.
      */
     @Query("""
             SELECT e FROM TrainingPlanExercise e JOIN e.plan p
             WHERE p.userId = :userId
               AND e.loadSetByAthlete = false
-              AND (e.muscleLoad IS NULL OR e.readName IS NULL OR e.readName <> e.name)
+              AND (e.muscleLoad IS NULL OR e.readName IS NULL OR LOWER(e.readName) <> LOWER(e.name))
               AND e.name <> :placeholder
             ORDER BY p.updatedAt DESC, e.position ASC
             """)

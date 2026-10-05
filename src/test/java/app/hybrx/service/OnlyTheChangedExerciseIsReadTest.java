@@ -60,6 +60,12 @@ class OnlyTheChangedExerciseIsReadTest {
         squat.update("Squat", "più profondo");
         assertThat(squat.needsReading()).as("la nota non è il nome").isFalse();
 
+        // Luca, 05/10: «i nomi devono essere case insensitive». Rileggerlo poteva costare una chiamata al modello.
+        squat.update("SQUAT", null);
+        assertThat(squat.needsReading()).as("solo le maiuscole: lo stesso esercizio").isFalse();
+        assertThat(squat.read("squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat"))
+                .as("e la lettura partita prima si scrive").isTrue();
+
         squat.update("Panca piana", null);
         assertThat(squat.needsReading()).as("rinominato: è un altro esercizio").isTrue();
     }
@@ -87,8 +93,32 @@ class OnlyTheChangedExerciseIsReadTest {
         assertThat(exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge"))
                 .as("una rilettura non la sovrascrive").isFalse();
 
+        exercise.update("HIP THRUST", null);
+        assertThat(exercise.getMuscleLoad()).as("le maiuscole non sono un nome nuovo").isEqualTo(ExerciseLoad.OTHER);
+        assertThat(exercise.read("Hip thrust", ExerciseLoad.HEAVY_LEGS, "Glute bridge")).isFalse();
+
         exercise.update("Stacco", null);
         assertThat(exercise.needsReading()).as("un nome nuovo è un esercizio nuovo").isTrue();
+    }
+
+    /**
+     * Il nome standard del catalogo al posto di quello scritto (Luca, 05/10): è lo stesso esercizio, quindi la lettura
+     * fatta per il nome scritto resta, e non si paga una seconda volta.
+     */
+    @Test
+    @DisplayName("il nome standard al posto di quello scritto non è un esercizio nuovo: la lettura resta")
+    void theStandardNameKeepsTheReading() {
+        TrainingPlanExercise bench = exercise("panca piana");
+        bench.read("panca piana", ExerciseLoad.UPPER, null);
+
+        bench.standardize("Panca piana con bilanciere");
+
+        assertThat(bench.getName()).isEqualTo("Panca piana con bilanciere");
+        assertThat(bench.needsReading()).isFalse();
+
+        TrainingPlanExercise unread = exercise("panca piana");
+        unread.standardize("Panca piana con bilanciere");
+        assertThat(unread.needsReading()).as("mai letto: resta da leggere").isTrue();
     }
 
     // ---------- il lettore ----------

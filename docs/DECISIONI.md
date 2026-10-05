@@ -275,6 +275,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
 - 2026-10-05 (8) — Le domande del catalogo: i nomi restano nella lingua in cui nascono, il modello non collega i nomi liberi
 - 2026-10-05 (9) — Le altre risposte: gli esercizi a un lato contano due volte, il builder perde la strada vecchia, la scheda non si rilegge
+- 2026-10-05 (11) — Un nome che il catalogo riconosce prende il nome standard, le maiuscole non contano, e il giro all'avvio è tolto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29466,3 +29467,51 @@ contesto. La frase fissa `chat.lookedAt.askNothing` è tolta. Provato: `LookedAt
 
 *Non fatto*: la risposta del modello non si può rivedere com'era - il server l'aveva sostituita prima di salvarla -
 quindi non si sa se dicesse già qualcosa del profilo; la correzione vale nei due casi.
+
+## 2026-10-05 (11) — Un nome che il catalogo riconosce prende il nome standard, le maiuscole non contano, e il giro all'avvio è tolto
+
+Tre messaggi di Luca del 05/10, partiti dalla voce aperta «il riempimento all'avvio legge ogni volta i nomi non
+collegati» - *«In che senso?»* - e poi: *«Ma i nomi degli esercizi non collegati devono vivere di vita propria, se lo
+user non li ha collegati sono esercizi a sé»*, *«I nomi devono essere case insensitive»*, *«Se metto panca piana ma
+abbiamo Panca Piana deve diventare nome standard»*. Con le sue risposte: il giro all'avvio *«Toglilo»*; un nome scritto
+uguale a uno del catalogo si collega da solo *«come oggi»*; la regola nuova *«in questo rilascio»*, e per i nomi già
+salvati *«una volta sola»*.
+
+**Prima**:
+- `CatalogBackfill` a ogni avvio leggeva i nomi distinti degli esercizi non collegati di tutti gli atleti, schede e
+  sedute, per collegare quelli che erano un sinonimo. Serviva una volta, per le righe scritte prima del catalogo (in
+  produzione il primo giro ne ha collegati 102 e 29); da lì rileggeva i nomi liberi a ogni rilascio per non trovare
+  niente, con un costo che cresceva con le tabelle. E l'unico caso in cui avrebbe ancora collegato qualcosa - un
+  sinonimo aggiunto al catalogo - è quello che la regola di Luca esclude: un nome libero è un esercizio a sé.
+- Un nome riconosciuto restava com'era scritto: «panca piana» era collegata alla panca del catalogo, e sulla scheda e
+  nei record si leggeva «panca piana» accanto a «Panca piana con bilanciere», lo stesso esercizio scritto in due modi.
+- La lettura dei muscoli confrontava il nome con le maiuscole: «Squat» riscritto «SQUAT» si rileggeva, a volte con
+  una chiamata al modello, e la correzione dell'atleta («non carica le gambe») si perdeva.
+
+**Adesso**:
+- **Il giro all'avvio non c'è più**: via `CatalogBackfill`, `CatalogBackfillRepository` e le loro due prove. Un nome si
+  collega quando si scrive, e solo lì (`CatalogLink`).
+- **Un nome che il catalogo riconosce - un suo nome o un sinonimo, con qualunque maiuscola, accento o punteggiatura -
+  si salva con il nome standard**, nella lingua dell'atleta (`CatalogLink.standardName`, `AthleteLanguage`): «panca
+  piana», «PANCA PIANA» e «bench press» diventano «Panca piana con bilanciere». Su ogni strada: la scheda nuova, Hybrx e
+  la chat, la foto (`TrainingPlanService.addNamed`), il salvataggio della scheda e il tracker (`CatalogLink.follow`). Un
+  nome lasciato com'era non si tocca, nemmeno se è nell'altra lingua: i nomi restano nella lingua in cui nascono, (8).
+  **Restano come sono scritti** il nome libero, che è un esercizio a sé, e quello che l'atleta ha collegato da sé con
+  «Collega» («Panca personal»): il nome è suo.
+- **`V140`, una volta**: gli esercizi delle schede collegati per sinonimo (`ALIAS`) prendono il nome standard nella
+  lingua salvata dell'atleta, quella dei lavori senza una pagina davanti. Non quelli scelti dalla lista, non quelli
+  dell'atleta, non le sedute già fatte, che dicono cosa si è allenato quel giorno con il nome di quel giorno; i record
+  mostrano il nome dell'ultima seduta, quindi quello standard dalla prossima.
+- **Le maiuscole non contano nella lettura dei muscoli** (`TrainingPlanExercise.needsReading`, `read`, `update`, e la
+  query `toRead`), come già non contavano nei record e nel catalogo. E il nome standard al posto di quello scritto non
+  è un esercizio nuovo: la lettura fatta per il nome scritto resta (`standardize`, e `V140` fa lo stesso), così
+  rinominare in bella non costa una chiamata.
+
+Provato: `AWrittenNameLinksToTheCatalogueTest` (il nome standard su ogni strada, nelle due lingue; il libero e quello
+dell'atleta che restano), `OnlyTheChangedExerciseIsReadTest`, `TheExercisesToReadIT` e `AKnownNameTakesTheStandardOneIT`
+(l'istruzione di `V140` letta dal file ed eseguita su PostgreSQL), con le mutazioni viste rosse.
+
+*Non fatto, di proposito*: le sedute già fatte tengono il nome di quel giorno; un sinonimo aggiunto al catalogo non
+collega i nomi già salvati (era il lavoro del giro all'avvio, e la regola di Luca lo esclude); la lingua di `V140` è
+quella salvata, che per un account vecchio mai cambiato può essere l'inglese - lo stesso caso, e la stessa risposta,
+dei lavori della notte.

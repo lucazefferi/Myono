@@ -79,6 +79,12 @@ class TheExercisesToReadIT extends DatabaseIntegrationTestBase {
 
         assertThat(toRead(athlete)).containsExactly("Stacco rumeno");
         assertThat(toRead(other)).containsExactly("Affondi");
+
+        // Le maiuscole non sono un nome nuovo (Luca, 05/10): la query dice quello che dice needsReading.
+        transactions.executeWithoutResult(status -> plans.findByIdAndUserId(plan.getId(), athlete)
+                .flatMap(p -> p.exercise(squat.getId()))
+                .ifPresent(e -> e.update("SQUAT", null)));
+        assertThat(toRead(athlete)).containsExactly("Stacco rumeno");
     }
 
     @Test

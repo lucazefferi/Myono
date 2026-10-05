@@ -426,7 +426,7 @@ public class WorkoutSessionService {
             exercise.rename(TrainingPlanService.exerciseName(name));
             // Il collegamento segue il nome; un esercizio della scheda non si rinomina qui, e tiene il suo.
             if (exercise.isAddedDuringSession()) {
-                links.follow(exercise, before, catalogId);
+                links.follow(exercise, before, catalogId, userId);
             }
         }
         // Ogni serie parte da com'era: un campo che il modulo non manda la lascia (SetFields.parse).

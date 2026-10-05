@@ -41,7 +41,7 @@ class AnExerciseIsReplacedByASimilarOneTest {
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-            events, new CatalogLink(CATALOG), CANDIDATES);
+            events, CatalogLinks.on(CATALOG), CANDIDATES);
 
     private TrainingPlan plan;
     private TrainingPlanExercise squat;

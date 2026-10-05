@@ -2593,15 +2593,15 @@ sinonimi (DECISIONI 2026-10-05 (6)); lo scan del ramo, con i rilievi corretti (D
 collegamento sbagliato unirebbe in silenzio due record, e l'atleta collega da sé con «Collega al catalogo»; i nomi
 restano nella lingua in cui sono nati, senza cambiare con la lingua del momento - la ricerca e la chat nelle due lingue
 bastano.
+E poi (DECISIONI 2026-10-05 (11)): un nome libero è un esercizio a sé, e il collegamento all'avvio delle righe di
+prima è tolto; un nome che il catalogo riconosce, con qualunque maiuscola, si salva con il nome standard (`V140` per
+quelli già salvati).
 
 **Quello che lo scan del ramo ha lasciato, di proposito** (DECISIONI 2026-10-05 (7)):
 - **Un record calcolato tolto può tornare** quando lo stesso esercizio arriva da un'altra scheda con un altro nome:
   il «togli» si ricorda per nome, e la riga mostra il nome dell'ultima seduta. Serve ricordarlo per esercizio (una
   colonna, o una chiave nel nome tolto). Raro: due schede con nomi diversi collegate allo stesso esercizio, e un record
   tolto.
-- **Il riempimento all'avvio legge ogni volta i nomi distinti** delle righe non collegate, di tutti gli atleti.
-  Piccolo oggi (in produzione, al primo avvio, 102 esercizi di schede e 29 di sedute collegati), da rivedere con
-  EXPLAIN quando le tabelle crescono.
 
 **Chi deve muoversi.** *Davide*: la selezione e i nomi italiani, che dal lotto 1 sono un file solo
 (`src/main/resources/catalogo/esercizi.json`, si rivede in un diff); le tabelle di serie, ripetizioni, recuperi e

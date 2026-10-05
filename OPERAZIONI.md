@@ -678,20 +678,19 @@ Cosa tenere d'occhio:
   conosce, e la `V138` è additiva (§4, «Rolling back a deploy»).
 - **In memoria** il catalogo occupa qualche centinaio di KB, fisso: non cresce con gli atleti.
 
-**Dopo l'avvio, in sottofondo, le schede e le sedute di prima si collegano con i sinonimi** (05/10, lotto 5,
-`CatalogBackfill`): «Bench press» scritto prima del catalogo diventa la panca piana del catalogo, perché storico e
-record lo riconoscano. Solo i sinonimi, mai il modello; mai quello che l'atleta ha collegato o scollegato da sé. Nel
-registro una riga, con i soli conteggi (un nome può essere personale):
+**Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
+prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
+avvio dopo il catalogo, e dal 05/10 è tolto - Luca: un nome libero è un esercizio a sé. Un nome si collega quando si
+scrive. Se nel registro di un'immagine vecchia compare ancora quella riga, è l'immagine di prima.
 
-    Catalogue backfill: 120 card exercises and 340 session exercises linked by synonym
+**`V140`, da tenere d'occhio al primo avvio** (05/10): rinomina una volta gli esercizi delle schede collegati per
+sinonimo con il nome standard del catalogo (`panca piana` → `Panca piana con bilanciere`), nella lingua salvata di
+ogni atleta. Un `UPDATE` solo, con `statement_timeout` di dieci minuti; con le tabelle di oggi è un attimo. Non tocca
+le sedute già fatte. Se fallisce l'applicazione non parte (una migrazione fallita): resta attivo il deploy di prima,
+e il registro dice l'errore di Flyway. Per controllare che abbia fatto il suo lavoro, in sola lettura, deve dire 0:
 
-Al primo avvio i numeri sono quelli delle righe di prima, ai successivi 0 o quasi (le righe scritte nel frattempo da
-una foto o dalla chat con un sinonimo nuovo, dopo un rilascio che l'ha aggiunto). Lavora a fette da mille e si ferma
-dopo due minuti per tabella, contati per tutti gli esercizi insieme (fino al 05/10 erano due minuti per esercizio: con
-centosessanta esercizi, ore): un avvio con molte righe ne collega una parte, e il resto al prossimo. Ogni avvio legge
-i nomi distinti delle righe non collegate di tutte e due le tabelle: con le tabelle di oggi è un attimo, e se diventasse
-lento si vede in quanto dopo la riga di avvio arriva quella del riempimento. Se fallisce, il
-registro dice `Catalogue backfill failed`, e l'applicazione resta su: le righe restano com'erano.
+    SELECT count(*) FROM training_plan_exercises e JOIN exercise_catalog c ON c.id = e.catalog_id
+     WHERE e.catalog_linked_by = 'ALIAS' AND NOT c.retired AND e.name NOT IN (c.name_it, c.name_en);
 
 ### 6.2 Uploaded files: no volume
 

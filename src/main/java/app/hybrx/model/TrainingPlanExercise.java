@@ -168,9 +168,13 @@ public class TrainingPlanExercise {
         return sets.stream().filter(set -> set.getId().equals(setId)).findFirst();
     }
 
-    /** Se va letto: mai letto, o il nome è cambiato da quando lo è stato. */
+    /**
+     * Se va letto: mai letto, o il nome è cambiato da quando lo è stato. Le maiuscole non contano (Luca, 05/10: <i>«i
+     * nomi devono essere case insensitive»</i>): «panca personal» riscritto «Panca personal» è lo stesso esercizio, e
+     * rileggerlo poteva costare una chiamata al modello. La stessa regola nella query di {@code toRead}.
+     */
     public boolean needsReading() {
-        return !loadSetByAthlete && (muscleLoad == null || readName == null || !readName.equals(name));
+        return !loadSetByAthlete && (muscleLoad == null || readName == null || !readName.equalsIgnoreCase(name));
     }
 
     /**
@@ -183,7 +187,7 @@ public class TrainingPlanExercise {
      * @return false quando il nome nel frattempo è cambiato, e non si è scritto niente
      */
     public boolean read(String forName, ExerciseLoad load, String alternative) {
-        if (loadSetByAthlete || forName == null || !forName.equals(name) || load == null) {
+        if (loadSetByAthlete || forName == null || !forName.equalsIgnoreCase(name) || load == null) {
             return false;
         }
         this.muscleLoad = load;
@@ -215,8 +219,8 @@ public class TrainingPlanExercise {
     }
 
     /**
-     * L'atleta ha detto «nessuno di questi» (Scollega, 05/10, lotto 5): niente id, e il segno che il riempimento con i
-     * sinonimi non lo ricolleghi a ogni avvio. Vale finché non lo rinomina, come ogni collegamento.
+     * L'atleta ha detto «nessuno di questi» (Scollega, 05/10, lotto 5): niente id, e il segno che il nome, anche se è
+     * un sinonimo, non si ricolleghi da sé a ogni salvataggio. Vale finché non lo rinomina, come ogni collegamento.
      */
     public void unlinkedByTheAthlete() {
         this.catalogId = null;
@@ -237,12 +241,28 @@ public class TrainingPlanExercise {
 
     /** Renames the exercise and rewrites its note. Both may be blank; neither may be dropped. */
     public void update(String name, String notes) {
-        // Un nome nuovo è un esercizio nuovo: la correzione dell'atleta valeva per quello di prima.
-        if (name != null && !name.equals(this.name)) {
+        // Un nome nuovo è un esercizio nuovo: la correzione dell'atleta valeva per quello di prima. Le maiuscole no.
+        if (name != null && !name.equalsIgnoreCase(this.name)) {
             this.loadSetByAthlete = false;
         }
         this.name = name;
         this.notes = notes;
+        plan.touch();
+    }
+
+    /**
+     * Il nome standard del catalogo al posto di quello scritto, che il catalogo ha riconosciuto ({@code CatalogLink}):
+     * è lo stesso esercizio, quindi la lettura dei muscoli fatta per il nome scritto vale anche per lui, e la
+     * correzione dell'atleta resta. Un nome uguale non cambia niente.
+     */
+    public void standardize(String standard) {
+        if (standard == null || standard.equals(name)) {
+            return;
+        }
+        if (readName != null && readName.equalsIgnoreCase(name)) {
+            this.readName = standard;
+        }
+        this.name = standard;
         plan.touch();
     }
 

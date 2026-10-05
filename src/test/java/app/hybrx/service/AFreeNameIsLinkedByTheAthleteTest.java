@@ -34,7 +34,7 @@ class AFreeNameIsLinkedByTheAthleteTest {
 
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
     private final TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-            mock(ApplicationEventPublisher.class), new CatalogLink(CATALOG), new GymCandidates(CATALOG));
+            mock(ApplicationEventPublisher.class), CatalogLinks.on(CATALOG), new GymCandidates(CATALOG));
 
     private TrainingPlan plan;
     private TrainingPlanExercise mine;

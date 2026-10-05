@@ -540,6 +540,13 @@ Si applica in `createStarted`, `applySnapshot`, `mergeFields`, `saveExercise`; `
 copiano il collegamento; `createScanned`, `appendScanned` e `createDrafted` provano i soli sinonimi. Il foglio
 rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`TypedSheet`).
 
+> **[05/10, Luca]** **Un nome riconosciuto prende il nome standard.** *«Se metto panca piana ma abbiamo Panca Piana deve
+> diventare nome standard»*, e *«i nomi devono essere case insensitive»*: un nome scritto (o riscritto, anche solo
+> nelle maiuscole) che è un nome o un sinonimo del catalogo si salva con il nome del catalogo nella lingua
+> dell'atleta (`CatalogLink.standardName`), su ogni strada (`TrainingPlanService.addNamed`, `CatalogLink.follow`). Non
+> il nome libero, che resta un esercizio a sé, e non quello collegato dall'atleta con «Collega». `V140` lo ha fatto una
+> volta per gli esercizi delle schede già collegati per sinonimo. DECISIONI 2026-10-05 (11).
+
 ### 7.4 I nomi che restano liberi
 
 1. **Il modello, una volta** (lotto 5): per i nomi senza sinonimo, Java prende i 10-15 esercizi più vicini e il modello
@@ -559,6 +566,11 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > lì il nome e l'id nascosto si seguono, e un secondo campo per riga toccava i salvataggi del foglio. «Scollega» scrive
 > `ATHLETE` senza id, e il vincolo di `V139` lo ammette. Il punto 3 gira all'avvio, non a ogni apertura, e collega anche
 > le sedute già fatte: senza, la panca di prima e quella di adesso erano due righe nei record.
+>
+> **[05/10, Luca]** Il punto 3 ha fatto il suo giro al primo avvio in produzione (102 esercizi delle schede e 29 delle
+> sedute) ed è **tolto**: rileggeva a ogni avvio i nomi liberi di tutti, per non trovare niente, e l'unico caso in cui
+> avrebbe collegato ancora qualcosa - un sinonimo nuovo nel catalogo - è quello che Luca esclude: *«se lo user non li ha
+> collegati sono esercizi a sé»*. Un nome si collega quando si scrive. DECISIONI 2026-10-05 (11).
 
 ## 8. «Sostituisci»
 
