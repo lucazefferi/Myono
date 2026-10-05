@@ -215,7 +215,7 @@ class TheCoachSeesTheLongViewTest {
         UUID card = UUID.randomUUID();
         UUID bench = UUID.randomUUID();
         when(plans.all(athlete)).thenReturn(List.of(new app.hybrx.dto.TrainingPlanView(card, "Spinta", null,
-                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca piana", null, List.of())), 0)));
+                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca piana", null, List.of(), null)), 0)));
         when(workouts.loadTrendOfPlanExercise(athlete, card, bench)).thenReturn(Optional.of(
                 new app.hybrx.dto.LoadTrendView("Panca piana", List.of(new app.hybrx.dto.LoadTrendView.Session(
                         java.time.LocalDateTime.of(2026, 9, 20, 18, 0), new BigDecimal("80"), "8", false)))));
@@ -225,7 +225,7 @@ class TheCoachSeesTheLongViewTest {
                 .containsEntry("heaviestKgInTheLastSessions", "80").doesNotContainKey("sayFirst");
 
         when(plans.all(athlete)).thenReturn(List.of(new app.hybrx.dto.TrainingPlanView(card, "Spinta", null,
-                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca personal", null, List.of())), 0)));
+                List.of(new app.hybrx.dto.PlanExerciseView(bench, "Panca personal", null, List.of(), null)), 0)));
         Map<String, Object> similar = view.getExerciseHistory("panca", context);
         assertThat(similar).containsEntry("match", "similar").containsEntry("exercise", "Panca personal")
                 .containsEntry("sayFirst", "Non ho un esercizio che si chiama «panca»; il più simile è «Panca personal».");

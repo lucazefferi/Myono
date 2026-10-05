@@ -864,7 +864,7 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds()))
-                        .toList());
+                        .toList(), exercise.getCatalogId());
     }
 
     /**

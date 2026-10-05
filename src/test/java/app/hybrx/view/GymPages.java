@@ -153,7 +153,7 @@ public final class GymPages {
         for (int i = 1; i <= sets; i++) {
             rows.add(serie(i, "8", "60.00", 90));
         }
-        return new PlanExerciseView(UUID.randomUUID(), name, null, rows);
+        return new PlanExerciseView(UUID.randomUUID(), name, null, rows, null);
     }
 
     public static TrainingPlanView scheda(String name, PlanExerciseView... exercises) {
@@ -187,10 +187,10 @@ public final class GymPages {
         PlanExerciseView panca = new PlanExerciseView(UUID.randomUUID(), "Panca piana",
                 "Scapole addotte.", List.of(
                         serie(0, "8", "60.00", 90), serie(1, "8", "62.50", 90),
-                        serie(2, "8", "62.50", 90), serie(3, "8", "62.50", 90)));
+                        serie(2, "8", "62.50", 90), serie(3, "8", "62.50", 90)), null);
         PlanExerciseView squat = new PlanExerciseView(UUID.randomUUID(), "Squat", null, List.of(
-                serie(1, "12", "102.50", 120), serie(3, "10", "17.5", null)));
-        PlanExerciseView plank = new PlanExerciseView(UUID.randomUUID(), "Plank", null, List.of());
+                serie(1, "12", "102.50", 120), serie(3, "10", "17.5", null)), null);
+        PlanExerciseView plank = new PlanExerciseView(UUID.randomUUID(), "Plank", null, List.of(), null);
         return new TrainingPlanView(UUID.randomUUID(), "Forza A — spinta", null,
                 List.of(panca, squat, plank), 6);
     }

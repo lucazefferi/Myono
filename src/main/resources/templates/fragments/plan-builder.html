@@ -533,10 +533,24 @@
                 </form>
             </div>
             <textarea class="plan-exercise-title" rows="1" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" required
-                      form="plan-save" data-plan-field="exercise-name" data-plan-autogrow
+                      form="plan-save" data-plan-field="exercise-name" data-plan-autogrow data-catalog-field
                       th:name="'exercises[' + ${ex.index} + '].name'"
                       th:text="${exercise.name()}"
-                      th:attr="aria-label=#{plan.field.exercise}"></textarea>
+                      th:attr="aria-label=#{plan.field.exercise},
+                               data-catalog-suggest=#{exercise.catalog.suggest}"></textarea>
+            <!--/* L'esercizio del catalogo a cui e' collegato, o vuoto: lo cambia il menu a tendina, lo svuota il nome
+                 riscritto a mano, e lo controlla il server (CatalogLink). Rinumerato con il nome (renumber). */-->
+            <input type="hidden" form="plan-save" data-plan-field="exercise-catalog" data-catalog-id
+                   th:name="'exercises[' + ${ex.index} + '].catalogId'" th:value="${exercise.catalogId()}">
+            <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
+                 nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
+            <details class="explain catalog-hint">
+                <summary>
+                    <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
+            </details>
             <!--/*
               LA NOTA STA SOTTO AL NOME, e prima stavano affiancati - "anzi metti solo note sotto a
               nome esercizio". Mezza carta a testa vuol dire una riga sola di nota larga centottanta

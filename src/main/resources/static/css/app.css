@@ -17787,3 +17787,72 @@ h2.home-heading {
 .turn-tool-call { margin: 0; overflow-wrap: anywhere; }
 .turn-tool-call code { font-size: 11px; color: var(--ink-2); }
 .turn-context-history { margin: 6px 0 0 10px; }
+
+/* ---------- il menu a tendina degli esercizi (04/10, docs/lavoro/CATALOGO-ESERCIZI.md §7.2) ----------
+   Sotto il campo, nel flusso della pagina, e non un pannello che galleggia: dentro a un foglio non c'e' posto, e la
+   tastiera del telefono ne coprirebbe meta'. Sei righe al piu', alte almeno 44 come ogni bersaglio; sotto il nome,
+   piccolo, l'altro nome quando e' quello che ha trovato («bench» trova la panca, e si vede perche'). Le righe le
+   scrive app.js («Il menu a tendina degli esercizi»). */
+.catalog-list {
+  margin: 6px 0 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.catalog-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.catalog-option + .catalog-option { margin-top: 2px; }
+/* La riga scelta con le frecce; il passaggio del mouse solo dove c'e' un mouse, o sul telefono il dito lascia accesa
+   una seconda riga accanto a quella scelta. */
+.catalog-option[aria-selected="true"] { background: var(--accent-soft); }
+@media (hover: hover) {
+  .catalog-option:hover { background: var(--accent-soft); }
+}
+.catalog-option-name { color: var(--ink); font-size: 15px; line-height: 1.3; }
+.catalog-option-other { color: var(--mut); font-size: 12.5px; line-height: 1.3; }
+
+/* Il consiglio sotto il nome: una didascalia con il suo «?», come le altre. Senza script la lista non c'e', e un
+   consiglio di sceglierne una sarebbe un comando morto. */
+.catalog-hint { margin: 6px 0 0; }
+.catalog-hint > summary { min-height: 32px; gap: 8px; }
+.catalog-hint-text { color: var(--mut); font-size: 12.5px; line-height: 1.45; }
+@media (scripting: none) {
+  .catalog-hint { display: none; }
+}
+
+/* «Intendevi Lat machine?»: si tocca o si lascia, e non blocca niente. Una riga di testo e non un bottone: la faccia
+   metallica di button[class] si toglie con l'antenato nel selettore, anche alla pressione. */
+.catalog-suggest { margin: 6px 0 0; }
+.catalog-suggest button.catalog-suggest-button,
+.catalog-suggest button.catalog-suggest-button:active {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Nel corpo della carta della scheda nuova ogni elemento e' una riga di una griglia, con sedici di aria fra l'una e
+   l'altra: la lista, il consiglio e «Intendevi» appartengono al nome, e gli stanno attaccati. */
+.plan-create-exercise-body > .catalog-list,
+.plan-create-exercise-body > .catalog-hint,
+.plan-create-exercise-body > .catalog-suggest { margin-top: -10px; }

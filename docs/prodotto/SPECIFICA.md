@@ -3053,6 +3053,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
+| **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
@@ -3084,6 +3085,11 @@ modifica di dipendenza+config, non di codice.
 > «Panca piana» in una scheda e «Bench press» in un'altra, collegate allo stesso esercizio (`catalog_id`, V139), sono
 > una riga sola, con il nome dell'ultima seduta. Un esercizio sostituito con uno più leggero resta per il suo nome. Il
 > confronto con quello scritto a mano resta per nome (`docs/lavoro/CATALOGO-ESERCIZI.md` §4.5).
+>
+> **[v4.108] (2026-10-04)** Dove si scrive il nome di un esercizio (scheda nuova, «Modifica scheda», esercizio aggiunto
+> nel tracker) c'è il **menu a tendina del catalogo**, nelle due lingue, con l'id scelto in un campo nascosto,
+> «Intendevi …?» all'uscita dal campo e il consiglio «Meglio un nome della lista» con il suo «?». Un nome scritto a mano
+> resta un esercizio a sé (DECISIONI 2026-10-04 (24)).
 
 > **[v2.6] (2026-09-22)** **Un record è una tessera, e toccarla apre un foglio.** L'elenco di righe
 > che si aprivano non c'è più: ogni record è una piccola carta larga quanto la carta che la

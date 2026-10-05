@@ -92,7 +92,7 @@ class AthletePortraitTest {
         UUID planId = UUID.randomUUID();
         UUID squat = UUID.randomUUID();
         when(plans.all(ATHLETE)).thenReturn(List.of(new TrainingPlanView(planId, "Gambe A", null,
-                List.of(new PlanExerciseView(squat, "Squat", null, List.of())), 12)));
+                List.of(new PlanExerciseView(squat, "Squat", null, List.of(), null)), 12)));
         when(workouts.loadTrendsOfPlan(eq(ATHLETE), eq(planId), any())).thenReturn(Map.of(squat,
                 new LoadTrendView("Squat", List.of(
                         new LoadTrendView.Session(LocalDateTime.of(2026, 9, 21, 18, 0), new BigDecimal("60.0"), "8", false),

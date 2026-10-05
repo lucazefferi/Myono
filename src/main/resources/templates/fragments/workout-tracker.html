@@ -929,14 +929,29 @@
             <label th:if="${exercise.addedDuringSession()}"
                    th:with="unnamed=${exercise.exerciseName() == T(app.hybrx.service.TrainingPlanService).NEW_EXERCISE_NAME}">
                 <span th:text="#{session.exercise.nameLabel}">Nome dell'esercizio</span>
+                <!--/* «catalog-picked»: la scelta dal menu a tendina salva una volta, senza aspettare l'uscita dal campo
+                     (app.js, «Il menu a tendina degli esercizi»). */-->
                 <input type="text" name="name" autocomplete="off"
                        th:value="${unnamed} ? '' : ${exercise.exerciseName()}"
                        th:placeholder="${exercise.exerciseName()}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-autosave-field
+                       th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-autosave-field data-catalog-field
+                       th:attr="data-catalog-suggest=#{exercise.catalog.suggest}"
                        th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
-                       hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                       hx-trigger="blur changed, catalog-picked" hx-swap="none" hx-disabled-elt="unset"
                        hx-include="closest form" hx-validate="true">
+                <input type="hidden" name="catalogId" data-catalog-id th:value="${exercise.catalogId()}">
             </label>
+            <th:block th:if="${exercise.addedDuringSession()}">
+                <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
+                     nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
+                <details class="explain catalog-hint">
+                    <summary>
+                        <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
+                </details>
+            </th:block>
 
             <!--/*
               ---------- quante ne devi fare, e quante ne hai fatte ----------

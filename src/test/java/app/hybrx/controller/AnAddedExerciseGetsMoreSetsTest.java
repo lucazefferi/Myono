@@ -61,7 +61,7 @@ class AnAddedExerciseGetsMoreSetsTest {
                 .doesNotContain("name=\"keep\"").doesNotContain("name=\"keepAsked\"");
 
         WorkoutExerciseLogView grown = new WorkoutExerciseLogView(planned.id(), planned.exerciseName(), null, null,
-                false, null, false, planned.sets(), false, null, true, true);
+                false, null, false, planned.sets(), false, null, true, true, null);
         WorkoutSessionView withGrown = new WorkoutSessionView(workout.id(), workout.planName(), workout.startedAt(),
                 null, null, null, List.of(grown), null);
         String card = card(new TrackerPages().with(withGrown).open(withGrown.id()).page(), grown);

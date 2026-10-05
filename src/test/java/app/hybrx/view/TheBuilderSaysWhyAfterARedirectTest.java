@@ -66,7 +66,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
     /** La pagina di là: il frammento, con nel modello quello che il redirect ha portato. */
     private static String builderAfter(RedirectAttributesModelMap redirect) {
         TrainingPlanView plan = new TrainingPlanView(PLAN, "Push Day", null,
-                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
+                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(), null)),
                 0);
         return UnbornPlanTest.render(plan, redirect.getFlashAttributes());
     }

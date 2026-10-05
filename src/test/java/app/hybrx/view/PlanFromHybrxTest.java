@@ -169,7 +169,8 @@ class PlanFromHybrxTest {
     void onlyTheFirstExerciseStartsOpen() {
         String drawn = whatIsDrawn(render(proposal()));
 
-        assertThat(drawn.split("<details", -1).length - 1)
+        // Le carte e non ogni <details>: dal 04/10 sotto ogni nome c'e' anche il consiglio con il suo «?».
+        assertThat(drawn.split("<details class=\"plan-create-exercise-card\"", -1).length - 1)
                 .as("i due esercizi proposti, senza lo stampo")
                 .isEqualTo(2);
         assertThat(drawn.split(" open", -1).length - 1)

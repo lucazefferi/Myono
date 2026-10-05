@@ -251,3 +251,9 @@ senza `is-visible` e' quello finito. **Una festa e' un segno, non un'animazione 
 CSS, non in Lottie** (03/10): una libreria da 60 KB e un file per festa da far disegnare, contro poche regole che prendono
 da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi, **e con la sua icona** nel segno
 (03/10): lo script la copia nel disco, perché le sagome stanno nei template e lui non le sa disegnare.
+
+**Un campo che sceglie un esercizio dal catalogo porta `data-catalog-field`, e accanto, nello stesso contenitore, un
+campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolta sul documento e non chiede altro;
+`data-catalog-suggest` porta la frase di «Intendevi…?». Chi rinumera i nomi dei campi (`reindex`, `renumber`)
+rinumera anche l'id, o la scelta finisce sulla riga accanto; il server decide comunque (`CatalogLink`). Lo tiene
+`ANameFieldOffersTheCatalogueTest`.

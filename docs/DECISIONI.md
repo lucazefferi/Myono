@@ -265,6 +265,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (20) — Il builder delle schede: i giorni e lo scopo prima della proposta, una scheda o una per giorno, e il calendario
 - 2026-10-04 (22) — Il catalogo degli esercizi: un file nel jar, una tabella per le chiavi, la ricerca nelle due lingue in memoria
 - 2026-10-04 (23) — Un nome scritto si collega al catalogo con una regola sola, i record si raggruppano per esercizio, e la chat dice esatto, simile o niente
+- 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28978,3 +28979,47 @@ lotto, con le catture per Luca; i nomi mostrati nella lingua dell'atleta per un 
 `catalog_id` fra schede diverse e il confronto per id con i record scritti a mano sono del lotto 6. `MODEL` e `ATHLETE`
 sono già nel `CHECK` per il lotto 5, così non serve un'altra migrazione. Una riga di un record della palestra non porta
 al modello il nome nell'altra lingua: con la scala basta il nome dell'atleta.
+
+## 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
+
+Lotto 1b del piano `docs/lavoro/CATALOGO-ESERCIZI.md`, la metà con l'interfaccia. Luca: *«quando scrivo un nome a
+mano, devo avere una lista a tendina per scegliere l'esercizio, l'utente può cliccare per autocomplete, così riduciamo
+i nomi esercizi che non sono nel catalogo»*; *«mettere in consiglio sotto alla input o sopra di preferire il nome che
+trova nella lista»*; *«metti i tooltip dove serve, spiegazioni brevi e capibili»*.
+
+**Adesso**, nei tre posti dove si scrive il nome di un esercizio - la scheda nuova (righe e stampo), il foglio
+«Modifica scheda», il tracker per un esercizio aggiunto in palestra:
+- **Il menu a tendina**: da due lettere, al più sei righe alte almeno 44, il nome nella lingua dell'interfaccia e
+  sotto, piccolo, quello che ha trovato quando non è il nome mostrato (l'altro nome: «bench» trova la panca; o il
+  sinonimo: «trazi» trova il rematore inverso, «trazioni australiane»). Frecce, Invio sceglie e non invia, Esc chiude
+  l'elenco e non il foglio; il tocco su una riga non toglie il fuoco al campo (due salvataggi della stessa riga sono la
+  trappola della spunta persa); nel tracker la scelta salva una volta sola (`catalog-picked`).
+- **L'id in un campo nascosto** accanto al nome, rinumerato con lui (`reindex`, `renumber`); riscrivere il nome lo
+  svuota, e il server decide comunque (`CatalogLink`, DECISIONI (23)). Il foglio rimandato per un «5000 kg» tiene la
+  scelta (`TypedSheet`).
+- **«Intendevi «Lat machine»?»** all'uscita dal campo, quando il nome non è stato scelto e comincia come un nome o un
+  sinonimo del catalogo (da tre lettere; a pari merito il più comune, che il catalogo mette prima). Si tocca o si
+  lascia: il nome scritto resta un esercizio a sé.
+- **Il consiglio** «Meglio un nome della lista», con il «?» che lo spiega (il fumetto di sempre): un esercizio scelto
+  lo riconoscono storico, record e coach nelle due lingue, un nome scritto a mano va bene lo stesso.
+- **Il catalogo per il browser**, `GET /esercizi/catalogo.json` (autenticato): costruito all'avvio da `ExerciseCatalog`
+  con le chiavi già normalizzate da Java, 33 KB (qualche KB compressi), tenuto un giorno dal browser e poi chiesto con
+  l'impronta (304 senza corpo). **Diverso da quello che aveva scelto l'architetto** (l'impronta nell'indirizzo e una
+  cache immutabile): l'indirizzo con l'impronta andava scritto in ogni pagina, mentre un catalogo vecchio di un giorno
+  dopo un rilascio non sbaglia niente, perché un id pubblicato non sparisce mai.
+- **Senza script**: il campo di sempre, nessun consiglio (non c'è la lista da preferire), e il server collega i
+  sinonimi al salvataggio.
+
+Provato: `ANameFieldOffersTheCatalogueTest` (i campi, l'id rinumerato, il foglio rifiutato, il JSON con le chiavi del
+server, il 304, lo script che cerca come `ExerciseCatalog.search`) e `AnExerciseAddedAtTheGymOffersTheCatalogueTest`;
+quattro mutazioni viste rosse. Guardato in Chromium a 390 e 360 sulle pagine rese: la scelta, il nome riscritto che
+svuota l'id, «Intendevi», il «?», Esc nel foglio, un salvataggio solo nel tracker. Le catture hanno trovato quattro
+difetti, corretti prima del commit: «Intendevi» prendeva la faccia metallica dei bottoni (`button[class]`, la regola
+già scritta in `src/main/resources/CLAUDE.md`); la riga restava dopo la scelta, perché la cercavo dentro l'etichetta;
+con la regola del pari merito non compariva mai (la lat machine ha tre varianti); e il passaggio del mouse accendeva una
+seconda riga accanto a quella scelta con le frecce.
+
+*Non fatto, di proposito*: con «trazi» il primo è il rematore inverso, perché a pari merito decide l'ordine del file,
+che è per schema e non per popolarità: un ordine di tutto il catalogo lo può dare Davide. Il record scritto a mano
+(`history/records.html`) prende il menu nel lotto 6. `ExerciseCatalog.search` non ha un chiamante in produzione: è la
+regola di riferimento che lo script copia, e la prova che ogni esercizio si trova con i suoi due nomi.

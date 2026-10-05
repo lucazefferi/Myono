@@ -16,12 +16,14 @@ import java.util.UUID;
  * @param offersToKeep se sotto la carta compare «Memorizza per prossime sedute»: esercizio aggiunto, o
  *                   della scheda con una serie aggiunta
  * @param keepInPlan  quella spunta, messa
+ * @param catalogId   l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome di
+ *                   un esercizio aggiunto in palestra
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
-        boolean offersToKeep, boolean keepInPlan) {
+        boolean offersToKeep, boolean keepInPlan, String catalogId) {
 
     /**
      * Senza la riga «Memorizza per prossime sedute»: le prove e le carte che non la chiedono. La
@@ -31,7 +33,7 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
             boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg,
             boolean coachRaisePending, List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom) {
         this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg,
-                coachRaisePending, sets, leftOut, replacedFrom, addedDuringSession, false);
+                coachRaisePending, sets, leftOut, replacedFrom, addedDuringSession, false, null);
     }
 
     /** Un esercizio come si fa di solito: non tolto, non sostituito. */

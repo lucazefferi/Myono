@@ -125,7 +125,7 @@ class TodaysPlanIsNamedOnceTest {
         return new TrainingPlanView(id, name, null,
                 java.util.stream.IntStream.range(0, exercises)
                         .mapToObj(i -> new app.hybrx.dto.PlanExerciseView(
-                                UUID.randomUUID(), "Esercizio " + i, null, List.of()))
+                                UUID.randomUUID(), "Esercizio " + i, null, List.of(), null))
                         .map(view -> (app.hybrx.dto.PlanExerciseView) view)
                         .toList(),
                 exercises);

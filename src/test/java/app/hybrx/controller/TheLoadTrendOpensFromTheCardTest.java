@@ -373,7 +373,7 @@ class TheLoadTrendOpensFromTheCardTest {
             app.hybrx.dto.PlanSetView serie = new app.hybrx.dto.PlanSetView(UUID.randomUUID(),
                     (short) 1, "8", new BigDecimal("70"), (short) 90);
             app.hybrx.dto.PlanExerciseView esercizio = new app.hybrx.dto.PlanExerciseView(
-                    ESERCIZIO, "Panca piana", null, List.of(serie));
+                    ESERCIZIO, "Panca piana", null, List.of(serie), null);
             ctx.setVariable("plan", new app.hybrx.dto.TrainingPlanView(UUID.randomUUID(),
                     "Spinta 2", null, List.of(esercizio), 1));
             ctx.setVariable("trends", Map.of(ESERCIZIO, trend(false)));

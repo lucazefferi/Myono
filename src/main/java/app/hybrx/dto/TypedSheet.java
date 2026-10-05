@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * stesso foglio con i valori del modulo, testo per testo: il «5000», un «70,5», un nome vuoto.
  *
  * <p><b>La stessa forma che il foglio legge da una scheda salvata</b>, metodo per metodo - il nome e
- * gli esercizi; di un esercizio id, nome, nota, serie; di una serie id, ripetizioni,
+ * gli esercizi; di un esercizio id, nome, nota, serie e l'esercizio del catalogo scelto; di una serie id, ripetizioni,
  * {@code weightForInput} e {@code restForInput} - perché il template è uno solo e
  * legge l'una o l'altra ({@code ThePlanSheetComesBackAsTypedTest} le rende tutte e due). Non si
  * aggiungono componenti a {@link PlanSetView}: quella va al modello come JSON
@@ -34,8 +34,12 @@ import java.util.stream.Collectors;
  */
 public record TypedSheet(String name, List<Exercise> exercises) {
 
-    /** Un esercizio del foglio com'era scritto. */
-    public record Exercise(UUID id, String name, String notes, List<Row> sets) {
+    /**
+     * Un esercizio del foglio com'era scritto.
+     *
+     * @param catalogId l'id scelto dalla lista com'era nel modulo: un «5000 kg» rifiutato non fa perdere la scelta
+     */
+    public record Exercise(UUID id, String name, String notes, List<Row> sets, String catalogId) {
     }
 
     /** Una serie del foglio com'era scritta: i tre valori come testo, senza leggerli. */
@@ -58,7 +62,7 @@ public record TypedSheet(String name, List<Exercise> exercises) {
                 UUID id = set.getId() != null && itsSets.contains(set.getId()) ? set.getId() : null;
                 sets.add(new Row(id, set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             }
-            exercises.add(new Exercise(was.id(), row.getName(), row.getNotes(), sets));
+            exercises.add(new Exercise(was.id(), row.getName(), row.getNotes(), sets, row.getCatalogId()));
         }
         return new TypedSheet(typed.getName() == null ? saved.name() : typed.getName(), exercises);
     }

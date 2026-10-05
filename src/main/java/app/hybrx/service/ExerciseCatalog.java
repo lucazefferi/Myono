@@ -221,6 +221,12 @@ public class ExerciseCatalog {
         return entry == null ? List.of() : entry.names();
     }
 
+    /** Le parole di ricerca di un esercizio, normalizzate: suggeriscono, non collegano. */
+    public List<String> wordsOf(CatalogExercise exercise) {
+        Entry entry = entryById.get(exercise.id());
+        return entry == null ? List.of() : entry.words();
+    }
+
     /**
      * Gli esercizi che questa domanda può voler dire, i più probabili prima, in tutte e due le lingue qualunque sia
      * quella dell'atleta (Luca, 04/10: <i>«la ricerca deve funzionare a prescindere dalla lingua»</i>): «bench» trova la
@@ -228,6 +234,10 @@ public class ExerciseCatalog {
      * all'inizio di una parola del nome; i nomi e i sinonimi contano più delle parole di ricerca, e a pari merito viene
      * prima l'esercizio che il file mette prima, cioè il più comune del suo schema («bench» è la panca, non i dip alla
      * panca).
+     *
+     * <p>Il menu a tendina esegue la stessa regola nel browser ({@code app.js}), sulle chiavi che gli dà
+     * {@code ExerciseCatalogController}: questa è la regola di riferimento, che lo script copia
+     * ({@code ANameFieldOffersTheCatalogueTest}), e la prova che ogni esercizio si trova con i suoi due nomi.
      */
     public List<CatalogExercise> search(String query, int limit) {
         String wanted = normalize(query);

@@ -1,0 +1,143 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.controller.ExerciseCatalogController;
+import app.hybrx.dto.CatalogExercise;
+import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.PlanSaveForm;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.dto.TypedSheet;
+import app.hybrx.service.ExerciseCatalog;
+
+/**
+ * <b>Dove si scrive il nome di un esercizio c'è il menu a tendina del catalogo</b> (04/10,
+ * `docs/lavoro/CATALOGO-ESERCIZI.md` §7.2). Luca: <i>«quando scrivo un nome a mano, devo avere una lista a tendina
+ * per scegliere l'esercizio»</i>, e <i>«mettere un consiglio sotto alla input di preferire il nome che trova nella
+ * lista»</i>. Qui: i campi portano il segno per lo script e l'id nascosto con il nome giusto, il foglio rimette l'id
+ * salvato e quello scritto, il consiglio ha il suo «?», e il catalogo per il browser è quello del server con le stesse
+ * chiavi.
+ */
+class ANameFieldOffersTheCatalogueTest {
+
+    private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+
+    @Test
+    @DisplayName("la scheda nuova: il nome ha il menu, l'id nascosto accanto, e il consiglio con il «?»")
+    void theNewCardOffersTheList() {
+        String page = GymPages.newPage(new GymPages.Server().newPlan(null));
+
+        assertThat(page)
+                .contains("data-catalog-field")
+                .contains("data-catalog-suggest=\"Intendevi «%s»?\"")
+                .containsPattern("<input type=\"hidden\" data-catalog-id\\s+name=\"exercises\\[0\\]\\.catalogId\" value=\"\">")
+                .contains("class=\"explain catalog-hint\"").contains("Meglio un nome della lista")
+                .contains("lo storico, i record e il coach lo riconoscono in tutte e due le lingue")
+                .as("lo stampo che lo script clona ha il campo nascosto senza nome: lo rinumera reindex")
+                .containsPattern("<input type=\"hidden\" data-catalog-id value=\"\">");
+    }
+
+    @Test
+    @DisplayName("il foglio della scheda: l'id salvato torna nel campo nascosto, rinumerato con il nome")
+    void theSheetCarriesTheSavedChoice() {
+        PlanExerciseView bench = new PlanExerciseView(UUID.randomUUID(), "Panca piana con bilanciere", null,
+                List.of(GymPages.serie(1, "8", "80", 90)), BENCH);
+        String page = GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench), "true"));
+
+        assertThat(page)
+                .containsPattern("<input type=\"hidden\" form=\"plan-save\" data-plan-field=\"exercise-catalog\" "
+                        + "data-catalog-id\\s+name=\"exercises\\[0\\]\\.catalogId\" value=\"" + BENCH + "\">")
+                .contains("data-catalog-field").contains("class=\"explain catalog-hint\"");
+    }
+
+    /** Un «5000 kg» rifiutato rimanda il foglio com'era scritto: anche la scelta dalla lista (TypedSheet). */
+    @Test
+    @DisplayName("un foglio rifiutato tiene la scelta fatta dalla lista")
+    void aRefusedSheetKeepsTheChoice() {
+        UUID id = UUID.randomUUID();
+        TrainingPlanView saved = GymPages.scheda("Spinta", new PlanExerciseView(id, "Squat", null, List.of(), null));
+        PlanSaveForm typed = new PlanSaveForm();
+        PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
+        row.setId(id);
+        row.setName("Panca piana con bilanciere");
+        row.setCatalogId(BENCH);
+        typed.setExercises(new ArrayList<>(List.of(row)));
+
+        assertThat(TypedSheet.of(saved, typed).exercises()).singleElement()
+                .satisfies(exercise -> assertThat(exercise.catalogId()).isEqualTo(BENCH));
+    }
+
+    /**
+     * Il catalogo per il browser: ogni esercizio non ritirato, con le chiavi che il server usa per cercare, già
+     * normalizzate. Tenuto un giorno dal browser, poi richiesto con l'impronta: un 304 senza corpo.
+     */
+    @Test
+    @DisplayName("il catalogo per il browser: le chiavi del server, un giorno di cache, 304 con la stessa impronta")
+    void theBrowserGetsTheServersKeys() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new ExerciseCatalogController(CATALOG, new ObjectMapper()))
+                .build();
+
+        MvcResult first = mvc.perform(get("/esercizi/catalogo.json"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=86400, private"))
+                .andReturn();
+        String etag = first.getResponse().getHeader("ETag");
+        assertThat(etag).matches("\"[0-9a-f]{16}\"");
+        mvc.perform(get("/esercizi/catalogo.json").header("If-None-Match", etag))
+                .andExpect(status().isNotModified());
+
+        List<Map<String, Object>> rows = new ObjectMapper().readValue(
+                first.getResponse().getContentAsString(StandardCharsets.UTF_8), new TypeReference<>() { });
+        List<CatalogExercise> offered = CATALOG.all().stream().filter(exercise -> !exercise.retired()).toList();
+        assertThat(rows).hasSize(offered.size());
+        Map<String, Object> bench = rows.stream().filter(row -> BENCH.equals(row.get("id"))).findFirst().orElseThrow();
+        assertThat(bench).containsEntry("it", "Panca piana con bilanciere").containsEntry("en", "Barbell bench press");
+        assertThat(bench.get("names")).isEqualTo(CATALOG.namesOf(CATALOG.find(BENCH).orElseThrow()));
+        assertThat(bench.get("words")).isEqualTo(CATALOG.wordsOf(CATALOG.find(BENCH).orElseThrow()));
+    }
+
+    /**
+     * Lo script cerca come il server: la stessa normalizzazione, gli stessi punteggi, la stessa soglia. È un fatto
+     * del sorgente - le due copie della regola - e si guarda sul sorgente; come cerca davvero lo dicono le catture.
+     */
+    @Test
+    @DisplayName("app.js normalizza e ordina come ExerciseCatalog")
+    void theScriptSearchesLikeTheServer() throws Exception {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        String module = js.substring(js.indexOf("Il menu a tendina degli esercizi (04/10"));
+        assertThat(module)
+                .contains(".normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase()")
+                .contains(".replace(/[^a-z0-9]+/g, ' ').trim()")
+                .contains("best = Math.max(best, 100 + weight)")
+                .contains("best = Math.max(best, 50 + weight)")
+                .contains("best = Math.max(best, 20 + weight)")
+                .contains("score(row.names || [], wanted, words, 2), score(row.words || [], wanted, words, 1)")
+                .contains("var FROM = " + ExerciseCatalog.SEARCH_FROM + ";")
+                .contains("var ADDRESS = '/esercizi/catalogo.json';");
+        assertThat(ExerciseCatalog.normalize("Àlzate  LATERALI-con manubri")).isEqualTo("alzate laterali con manubri");
+        assertThat(js).as("la rinumerazione del foglio e della scheda nuova porta anche l'id")
+                .contains("['exercise-catalog', 'catalogId']")
+                .contains("catalog.name = 'exercises[' + exerciseIndex + '].catalogId';");
+    }
+}

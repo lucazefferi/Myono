@@ -3050,6 +3050,7 @@ window.hybrxPagina = (function () {
       [
         ['exercise-id', 'id'],
         ['exercise-name', 'name'],
+        ['exercise-catalog', 'catalogId'],
         ['exercise-notes', 'notes']
       ].forEach(function (pair) {
         var field = exercise.querySelector('[data-plan-field="' + pair[0] + '"]');
@@ -5234,9 +5235,12 @@ window.hybrxPagina = (function () {
 
   function reindex(form) {
     exerciseRows(form).forEach(function (exercise, exerciseIndex) {
-      var name = exercise.querySelector('.plan-create-exercise-name input');
+      var name = exercise.querySelector('.plan-create-exercise-name input[data-catalog-field]');
+      var catalog = exercise.querySelector('.plan-create-exercise-name [data-catalog-id]');
       var notes = exercise.querySelector('.plan-create-exercise-notes textarea');
       if (name) name.name = 'exercises[' + exerciseIndex + '].name';
+      // L'esercizio scelto dal menu a tendina viaggia con il suo nome, nella stessa riga.
+      if (catalog) catalog.name = 'exercises[' + exerciseIndex + '].catalogId';
       if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
 
       // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
@@ -6997,4 +7001,277 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('DOMContentLoaded', prepara);
   document.body.addEventListener('htmx:afterSwap', prepara);
   prepara();
+})();
+
+/* ---------------------------------------------------------------------------
+ * Il menu a tendina degli esercizi (04/10, docs/lavoro/CATALOGO-ESERCIZI.md §7.2).
+ *
+ * Luca: «quando scrivo un nome a mano, devo avere una lista a tendina per scegliere l'esercizio, così
+ * riduciamo i nomi esercizi che non sono nel catalogo»; e un testo fuori dalla lista resta un esercizio a
+ * sé. Il catalogo arriva una volta, al primo campo toccato (/esercizi/catalogo.json, che il browser tiene
+ * un giorno), e si filtra qui: nessuna richiesta a ogni lettera, dal telefono in palestra. Le chiavi le
+ * normalizza Java con la funzione della chat; qui si normalizza solo quello che si scrive, con la stessa
+ * regola, e si ordina come ExerciseCatalog.search (TheDropdownSearchesLikeTheServerTest).
+ *
+ * Un campo con data-catalog-field e, nello stesso contenitore, un campo nascosto data-catalog-id: la scelta
+ * scrive il nome nella lingua dell'interfaccia e l'id; il testo cambiato a mano svuota l'id, e il server
+ * decide (CatalogLink). Si ascolta sul documento, quindi le righe clonate e gli scambi HTMX funzionano senza
+ * riagganci. Senza script il campo resta quello di sempre, e il server collega i sinonimi al salvataggio.
+ *
+ * Il tocco su una riga non toglie il fuoco al campo (pointerdown con preventDefault): altrimenti «pan»
+ * all'uscita dal campo e «Panca piana» alla scelta sarebbero due salvataggi della stessa riga, la trappola
+ * della spunta persa (26/09). Esc chiude l'elenco e non il foglio intorno.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var ADDRESS = '/esercizi/catalogo.json';
+  var MOST = 6;
+  var FROM = 2;
+  var catalogue = null;
+  var loading = null;
+  var open = null;
+  var lists = 0;
+
+  /* La stessa regola di ExerciseCatalog.normalize: senza accenti, minuscolo, uno spazio al posto di tutto
+     quello che non è una lettera o una cifra. */
+  function normalize(text) {
+    return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function load() {
+    if (catalogue) return Promise.resolve(catalogue);
+    if (!loading) {
+      loading = fetch(ADDRESS, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (response) { return response.ok ? response.json() : []; })
+        .then(function (rows) { catalogue = Array.isArray(rows) ? rows : []; return catalogue; })
+        .catch(function () { loading = null; return []; });
+    }
+    return loading;
+  }
+
+  function everyWordStartsAWord(key, words) {
+    var keyWords = key.split(' ');
+    return words.every(function (word) {
+      return keyWords.some(function (keyWord) { return keyWord.indexOf(word) === 0; });
+    });
+  }
+
+  /* Come ExerciseCatalog.score: uguale 100, comincia così 50, ogni parola all'inizio di una parola 20; i
+     nomi e i sinonimi pesano 2, le parole di ricerca 1. */
+  function score(keys, wanted, words, weight) {
+    var best = 0;
+    keys.forEach(function (key) {
+      if (key === wanted) best = Math.max(best, 100 + weight);
+      else if (key.indexOf(wanted) === 0) best = Math.max(best, 50 + weight);
+      else if (everyWordStartsAWord(key, words)) best = Math.max(best, 20 + weight);
+    });
+    return best;
+  }
+
+  function search(text) {
+    var wanted = normalize(text);
+    if (!catalogue || wanted.length < FROM) return [];
+    var words = wanted.split(' ');
+    return catalogue.map(function (row, order) {
+      return {
+        row: row,
+        order: order,
+        score: Math.max(score(row.names || [], wanted, words, 2), score(row.words || [], wanted, words, 1))
+      };
+    }).filter(function (hit) { return hit.score > 0; })
+      .sort(function (one, other) { return other.score - one.score || one.order - other.order; })
+      .slice(0, MOST);
+  }
+
+  function language() {
+    return (document.documentElement.lang || 'it').slice(0, 2) === 'en' ? 'en' : 'it';
+  }
+
+  function idFieldOf(field) {
+    return field.parentNode ? field.parentNode.querySelector('[data-catalog-id]') : null;
+  }
+
+  function close() {
+    if (!open) return;
+    open.field.setAttribute('aria-expanded', 'false');
+    open.field.removeAttribute('aria-activedescendant');
+    if (open.list.parentNode) open.list.parentNode.removeChild(open.list);
+    open = null;
+  }
+
+  /* «Intendevi…?» sta dopo il campo, o dopo l'etichetta che lo contiene: si cerca lì, e non dentro. */
+  function forgetSuggestion(field) {
+    var anchor = anchorOf(field);
+    var line = anchor.parentNode && anchor.parentNode.querySelector(':scope > [data-catalog-suggestion]');
+    if (line) line.parentNode.removeChild(line);
+  }
+
+  /* La scelta: il nome nella lingua dell'interfaccia, l'id accanto, e un evento solo. «input» per chi
+     conta le modifiche (la barra del salva, il riassunto della carta), «catalog-picked» per il tracker,
+     che salva il campo una volta. */
+  function pick(field, row) {
+    var id = idFieldOf(field);
+    var name = row[language()] || row.it;
+    field.dataset.catalogPicked = name;
+    field.value = name;
+    if (id) id.value = row.id;
+    forgetSuggestion(field);
+    close();
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new CustomEvent('catalog-picked', { bubbles: true }));
+  }
+
+  function anchorOf(field) {
+    return field.closest('label') || field;
+  }
+
+  function show(field) {
+    var hits = search(field.value);
+    if (!hits.length) {
+      close();
+      return;
+    }
+    if (!open || open.field !== field) {
+      close();
+      var list = document.createElement('ul');
+      lists += 1;
+      list.id = 'catalog-list-' + lists;
+      list.className = 'catalog-list';
+      list.setAttribute('role', 'listbox');
+      if (field.getAttribute('aria-label')) list.setAttribute('aria-label', field.getAttribute('aria-label'));
+      list.addEventListener('pointerdown', function (event) { event.preventDefault(); });
+      list.addEventListener('click', function (event) {
+        var option = event.target.closest('[role="option"]');
+        if (option && open) pick(open.field, open.hits[Number(option.dataset.index)].row);
+      });
+      var anchor = anchorOf(field);
+      anchor.parentNode.insertBefore(list, anchor.nextSibling);
+      field.setAttribute('role', 'combobox');
+      field.setAttribute('aria-autocomplete', 'list');
+      field.setAttribute('aria-controls', list.id);
+      open = { field: field, list: list, hits: [], active: -1 };
+    }
+    var lang = language();
+    var other = lang === 'en' ? 'it' : 'en';
+    var wanted = normalize(field.value);
+    var words = wanted.split(' ');
+    open.hits = hits;
+    open.active = -1;
+    open.list.textContent = '';
+    hits.forEach(function (hit, index) {
+      var option = document.createElement('li');
+      option.id = open.list.id + '-' + index;
+      option.className = 'catalog-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.index = String(index);
+      var name = document.createElement('span');
+      name.className = 'catalog-option-name';
+      name.textContent = hit.row[lang] || hit.row.it;
+      option.appendChild(name);
+      // Sotto, quello che ha trovato quando non è il nome mostrato: l'altro nome («bench» trova la panca), o il
+      // sinonimo («trazi» trova il rematore inverso, che si chiama anche trazioni australiane). Si vede perché.
+      var byName = score([normalize(hit.row[lang])], wanted, words, 0);
+      var byOther = score([normalize(hit.row[other])], wanted, words, 0);
+      var why = null;
+      if (byOther > byName) {
+        why = hit.row[other];
+      } else if (byName === 0) {
+        why = (hit.row.names || []).concat(hit.row.words || []).filter(function (key) {
+          return score([key], wanted, words, 0) > 0;
+        })[0] || null;
+      }
+      if (why) {
+        var second = document.createElement('span');
+        second.className = 'catalog-option-other';
+        second.textContent = why;
+        option.appendChild(second);
+      }
+      open.list.appendChild(option);
+    });
+    field.setAttribute('aria-expanded', 'true');
+    field.removeAttribute('aria-activedescendant');
+  }
+
+  function move(step) {
+    if (!open || !open.hits.length) return;
+    var options = open.list.querySelectorAll('[role="option"]');
+    if (open.active >= 0) options[open.active].setAttribute('aria-selected', 'false');
+    open.active = (open.active + step + options.length) % options.length;
+    options[open.active].setAttribute('aria-selected', 'true');
+    open.field.setAttribute('aria-activedescendant', options[open.active].id);
+    options[open.active].scrollIntoView({ block: 'nearest' });
+  }
+
+  /* All'uscita dal campo, un nome non scelto con un candidato forte: «Intendevi Lat machine?». Mai un blocco: il
+     nome scritto resta un esercizio a sé se non si tocca. Forte vuol dire un nome o un sinonimo che comincia così
+     (non una parola di ricerca: «panca» sta su più esercizi), da tre lettere; a pari merito il più comune, che il
+     catalogo mette prima. Un nome già uguale a uno del catalogo non si propone: lo collega il server. */
+  function suggest(field) {
+    forgetSuggestion(field);
+    var id = idFieldOf(field);
+    if (!id || id.value || normalize(field.value).length < 3 || !field.dataset.catalogSuggest) return;
+    var hits = search(field.value);
+    if (!hits.length) return;
+    var best = hits[0];
+    var fromAName = best.score % 2 === 0;
+    if (!fromAName || best.score >= 100 || best.score < 22) return;
+    var name = best.row[language()] || best.row.it;
+    var line = document.createElement('p');
+    line.className = 'catalog-suggest';
+    line.setAttribute('data-catalog-suggestion', '');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'catalog-suggest-button';
+    button.textContent = field.dataset.catalogSuggest.replace('%s', name);
+    button.addEventListener('click', function () { pick(field, best.row); });
+    line.appendChild(button);
+    var anchor = anchorOf(field);
+    anchor.parentNode.insertBefore(line, anchor.nextSibling);
+  }
+
+  document.addEventListener('focusin', function (event) {
+    var field = event.target.closest && event.target.closest('[data-catalog-field]');
+    if (!field) return;
+    load().then(function () {
+      if (document.activeElement === field && field.value.trim()) show(field);
+    });
+  });
+
+  document.addEventListener('input', function (event) {
+    var field = event.target.closest && event.target.closest('[data-catalog-field]');
+    if (!field) return;
+    var id = idFieldOf(field);
+    var stillPicked = normalize(field.value) === normalize(field.dataset.catalogPicked);
+    if (id && !stillPicked) id.value = '';
+    forgetSuggestion(field);
+    // Il nome appena scelto non riapre l'elenco: la scelta manda anche lei un «input».
+    if (document.activeElement === field && !stillPicked) show(field);
+  });
+
+  document.addEventListener('focusout', function (event) {
+    var field = event.target.closest && event.target.closest('[data-catalog-field]');
+    if (!field) return;
+    close();
+    suggest(field);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (!open || event.target !== open.field) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      move(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Enter' && open.active >= 0) {
+      // Invio sceglie e non invia: il modulo si manda con il suo bottone.
+      event.preventDefault();
+      pick(open.field, open.hits[open.active].row);
+    } else if (event.key === 'Escape') {
+      // Chiude l'elenco e non il foglio: il <dialog> si chiude con il suo Esc solo a elenco chiuso.
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+  });
 })();

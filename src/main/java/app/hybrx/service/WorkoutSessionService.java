@@ -1428,7 +1428,7 @@ public class WorkoutSessionService {
                 exercise.getSets().stream()
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
                 exercise.isLeftOut(), exercise.getReplacedFrom(),
-                exercise.offersToKeep(), exercise.isKeptInPlan());
+                exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId());
     }
 
     /**

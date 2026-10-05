@@ -468,6 +468,10 @@ sotto o sopra l'input di preferire il nome che trova nella lista»*. Rivisto con
 Scartati il `<datalist>` (il filtro lo fa il browser sul testo: «bench» non trova mai «Panca piana», e non porta un
 id) e una ricerca sul server a ogni lettera (una richiesta a ogni pausa, dal telefono in palestra, con risposte fuori
 ordine e un limite per atleta da tenere). Scelta, dell'architetto:
+- > **[04/10, fatto]** L'indirizzo è fisso, `GET /esercizi/catalogo.json`, con un giorno di cache privata e
+  > l'impronta nell'`ETag` (304): l'impronta nell'indirizzo andava scritta in ogni pagina, e un catalogo vecchio di un
+  > giorno non sbaglia, perché gli id non spariscono (DECISIONI 2026-10-04 (24)). Il testo qui sotto è la proposta
+  > dell'architetto.
 - **Il catalogo come JSON**, `GET /esercizi/catalogo-{impronta}.json`, costruito da `ExerciseCatalog` in memoria:
   per ogni esercizio l'id, i due nomi, e le chiavi di ricerca già normalizzate da Java. Indirizzo **autenticato**,
   `Cache-Control: private, max-age=31536000, immutable`, circa 8 KB compressi; l'impronta è lo SHA-256 del contenuto,
@@ -624,7 +628,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 |---|---|
 | 0. Le barre a trattini | **fatto** (04/10, DECISIONI 2026-10-04 (21)) |
 | 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
-| 1b. Il collegamento, la chat, il menu | **in corso**: il server fatto (04/10, DECISIONI 2026-10-04 (23)); il menu a tendina da fare |
+| 1b. Il collegamento, la chat, il menu | **fatto** (04/10, DECISIONI 2026-10-04 (23) e (24)); il menu attende il via di Luca per `main` |
 | 2. Le regole da PT in Java | da fare |
 | 3. Lo scrittore | da fare |
 | 4. «Sostituisci» | da fare |

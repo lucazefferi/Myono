@@ -47,13 +47,13 @@ class UnbornPlanTest {
 
     private static TrainingPlanView withSet(PlanSetView set) {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
-                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
+                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set), null)),
                 1);
     }
 
     private static TrainingPlanView withOneExercise() {
         return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
-                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of())),
+                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(), null)),
                 0);
     }
 
