@@ -23,8 +23,9 @@ import org.junit.jupiter.api.Test;
  * modifica dieci secondi dopo.
  *
  * <p>Quello che resta da tenere fermo è meno e più importante: che il comando sia <b>un invio
- * solo</b>, che <b>porti con sé quello che è già scritto nella scheda</b>, e che non torni nessun
- * campo da riempire prima di avere la carta.
+ * solo</b>, che <b>non butti via quello che è già scritto nella scheda</b>, e che non torni nessun
+ * campo da riempire prima di avere la carta. Dal 05/10 la scheda si modifica dove si legge, e la
+ * carta nuova è una carta come le altre, da scrivere dove sta.
  */
 class PlanAddExerciseTest {
 
@@ -53,7 +54,7 @@ class PlanAddExerciseTest {
     @DisplayName("il comando sta in fondo alla lista degli esercizi, dentro la sua carta")
     void itSitsAtTheFootOfTheList() throws IOException {
         String markup = read(BUILDER);
-        int list = markup.indexOf("id=\"plan-exercise-list\"");
+        int list = markup.indexOf("class=\"plan-read-list\"");
         int add = markup.indexOf("class=\"plan-add-new\"");
 
         assertThat(list).isGreaterThanOrEqualTo(0);
@@ -79,47 +80,51 @@ class PlanAddExerciseTest {
     }
 
     /**
-     * <b>Porta con sé la scheda aperta.</b> La risposta rimpiazza il costruttore intero, quindi
-     * senza {@code hx-include} premere qui butterebbe via i numeri scritti e non ancora salvati — ed
-     * è per la stessa ragione che il controller salva <em>prima</em> di aggiungere. È la regola di
-     * ogni comando di questa pagina, non una precauzione di questo.
+     * <b>Non butta via la scheda scritta.</b> La risposta rimpiazza la scheda intera, e un numero
+     * appena scritto è ancora solo nel campo. Non serve portarselo dietro: lasciare il campo per
+     * premere qui è un {@code change}, che salva la sua carta, e tutte le richieste della pagina sono
+     * in fila ({@code hx-sync}), quindi questa parte dopo quel salvataggio e la scheda che torna lo
+     * ha già. Fino al 05/10 il comando portava i campi del foglio con sé ({@code hx-include}) e il
+     * controller li salvava prima di aggiungere.
      */
     @Test
     @DisplayName("premere qui non butta via quello che e' stato scritto nella scheda")
-    void itCarriesWhatWasTyped() throws IOException {
-        assertThat(command(withoutComments(read(BUILDER))))
-                .contains("hx-include=\"#plan-save, [form='plan-save']\"")
-                .as("e rimpiazza il costruttore, che e' quello che torna con la carta nuova dentro")
+    void itComesAfterWhatWasTyped() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        assertThat(command(markup))
+                .as("in fila dopo i salvataggi delle carte")
+                .contains("hx-sync=\"closest main:queue all\"")
+                .as("e rimpiazza la scheda, che e' quello che torna con la carta nuova dentro")
                 .contains("hx-target=\"#plan-builder\"");
+        assertThat(markup).as("le carte si salvano lasciando un campo (la fila comune la prova TypingSurvivesThePlusTest)")
+                .contains("hx-trigger=\"change, catalog-picked, submit\"");
 
         String controller = read(CONTROLLER).replaceAll("(?s)/\\*.*?\\*/", "");
         int method = controller.indexOf("public String addExercise(");
         assertThat(method).isGreaterThan(0);
-        String body = controller.substring(method, controller.indexOf("\n    }", method));
-        assertThat(body.indexOf("keepWhatWasTyped"))
-                .as("prima si salva quello che c'era scritto, poi si aggiunge")
-                .isLessThan(body.indexOf("plans.addExercise"));
+        assertThat(controller.substring(method, controller.indexOf(") {", method)))
+                .as("e non legge campi: un secondo posto da cui si scrive la scheda sarebbe un'altra regola")
+                .doesNotContain("PlanSaveForm");
     }
 
     /**
-     * Il bottone pieno della libreria, {@code .plan-new}: è lo stesso comando un livello più giù —
-     * in libreria aggiunge una scheda all'elenco, qui un esercizio alla scheda — quindi stesso
-     * disegno e stesse classi, e l'accento è quello che l'atleta ha scelto.
+     * «+ Aggiungi serie» un livello più su: dentro la carta aggiunge una serie all'esercizio, in fondo
+     * alla scheda un esercizio alla scheda - quindi lo stesso bottone secondario, a tutta larghezza,
+     * con il «+» davanti (il mock del 05/10). Era il pieno della libreria, {@code .plan-new}: in fondo a
+     * una scheda che si scrive, accanto a «Esegui scheda» in cima, faceva due bottoni pieni.
      */
     @Test
-    @DisplayName("ha il disegno del comando che aggiunge una scheda in libreria")
-    void itLooksLikeItsSiblingOneLevelUp() throws IOException {
-        assertThat(command(withoutComments(read(BUILDER))))
-                .contains("class=\"plan-new plan-add-open\"")
-                .as("il '+' e' un buco nell'accento, non un secondo pieno dello stesso colore")
-                .contains("class=\"plan-new-plus\"");
-        assertThat(read(CSS))
-                .as("e la classe e' quella della libreria, non una copia")
-                .contains(".plan-new");
+    @DisplayName("ha il disegno di «+ Aggiungi serie», un livello piu' su")
+    void itLooksLikeItsSiblingOneLevelDown() throws IOException {
+        String markup = withoutComments(read(BUILDER));
+        assertThat(command(markup)).contains("class=\"btn btn-secondary plan-add-exercise\"")
+                .contains("<span aria-hidden=\"true\">+</span>");
+        assertThat(markup).contains("class=\"btn btn-secondary plan-add-set\"");
+        assertThat(read(CSS)).contains(".plan-add-new .plan-add-exercise {");
     }
 
     /**
-     * <b>La carta creata arriva aperta, e la pagina ci si porta sopra.</b>
+     * <b>La pagina si porta sulla carta creata.</b>
      *
      * <p><i>"Quando clicco aggiungi nuovo esercizio in modifica deve fare uno scroll verso la card
      * dell'esercizio creato per enfatizzare dove sta"</i>, e <i>"e la card deve essere aperta"</i>.
@@ -127,28 +132,22 @@ class PlanAddExerciseTest {
      * costruttore: la carta nuova compare appena fuori da dove si stava guardando, e premere senza
      * vedere niente muoversi è indistinguibile da premere e basta.
      *
-     * <p>Aperta la decide il <b>server</b> — {@code openExerciseId} — così vale anche senza
-     * JavaScript, dove la risposta è un redirect con l'ancora su quella stessa carta. Lo scorrimento
-     * invece è per forza dello script, e il suo segno sta sul <b>documento</b>: la risposta butta
-     * via il modulo che ha mandato la richiesta insieme a tutto il resto, quindi qualunque cosa
-     * appesa a lui sparirebbe prima di poterla leggere.
+     * <p>Senza JavaScript la risposta è un redirect con l'ancora su quella carta. Lo scorrimento è
+     * per forza dello script, e il suo segno sta sul <b>documento</b>: la risposta butta via il modulo
+     * che ha mandato la richiesta insieme a tutto il resto, quindi qualunque cosa appesa a lui
+     * sparirebbe prima di poterla leggere. (Fino al 05/10 la carta arrivava anche aperta: era una
+     * piega, e adesso non lo è più.)
      */
     @Test
-    @DisplayName("la carta nuova arriva aperta, e la pagina ci scorre sopra")
-    void theNewCardArrivesOpenAndInView() throws IOException {
-        String markup = withoutComments(read(BUILDER));
+    @DisplayName("la pagina scorre sulla carta nuova")
+    void theNewCardArrivesInView() throws IOException {
         String controller = read(CONTROLLER).replaceAll("(?s)/\\*.*?\\*/", "");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"),
                 StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
 
         assertThat(controller)
-                .as("chi l'ha creata dice quale aprire")
-                .contains("model.addAttribute(\"openExerciseId\", added)")
-                .as("e senza script il redirect ci atterra sopra")
+                .as("senza script il redirect ci atterra sopra")
                 .contains("answer(planId, added, null, htmx, model, response)");
-        assertThat(markup)
-                .as("aperta solo quella, non tutte")
-                .contains("open=${openExerciseId != null and openExerciseId == exercise.id()}");
 
         assertThat(js)
                 .as("il segno sta sul documento - il modulo che manda la richiesta viene buttato"
@@ -157,7 +156,7 @@ class PlanAddExerciseTest {
                         + " deve funzionare come aggiungi un esercizio quando stai creando la"
                         + " scheda, identico\"")
                 .contains("document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;")
-                .contains("var COSTRUTTORE = '#plan-exercise-list .plan-builder-exercise';")
+                .contains("var COSTRUTTORE = '#plan-read .plan-read-item';")
                 .as("si scorre il foglio quando e' lui ad avere la barra, la finestra altrimenti")
                 .contains("scorre.scrollTo({ top: scorre.scrollTop + quanto")
                 .as("e la carta si accende un attimo, che e' la parte \"per enfatizzare dove sta\"")

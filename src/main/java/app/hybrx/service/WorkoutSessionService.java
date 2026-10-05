@@ -610,8 +610,7 @@ public class WorkoutSessionService {
     }
 
     /**
-     * Gli andamenti di una scheda, per voce di scheda: quello che serve alla pagina della scheda e
-     * al foglio «Modifica scheda».
+     * Gli andamenti di una scheda, per voce di scheda: quello che serve alla pagina della scheda.
      *
      * <p><i>"Devo poter vedere il trend anche in modifica scheda e storico."</i> È la stessa
      * lettura che fa la schermata dell'allenamento — un {@code GROUP BY} solo per tutti gli

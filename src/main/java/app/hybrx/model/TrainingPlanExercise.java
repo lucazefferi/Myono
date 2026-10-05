@@ -20,10 +20,10 @@ import java.util.UUID;
 /**
  * One exercise of a schedule — "Panca piana" — and the sets it is made of.
  *
- * <p><b>{@code @DynamicUpdate}</b> (05/10, lotto 5 del catalogo): la riga la scrivono quattro gesti - il foglio,
- * «Sostituisci», «Collega al catalogo» e la lettura del carico che corre in sottofondo ({@code ExerciseReader}) - e
- * una riga riscritta intera rimette quello che l'altro ha appena scritto: la lettura finita un attimo dopo un
- * collegamento lo cancellava. Ognuno scrive le colonne che cambia; {@code ALinkIsNotLostToTheLoadReadingIT}.
+ * <p><b>{@code @DynamicUpdate}</b> (05/10, lotto 5 del catalogo): la riga la scrivono più gesti - la carta della
+ * scheda, «Sostituisci» e la lettura del carico che corre in sottofondo ({@code ExerciseReader}) - e una riga
+ * riscritta intera rimette quello che l'altro ha appena scritto: la lettura finita un attimo dopo un collegamento lo
+ * cancellava. Ognuno scrive le colonne che cambia; {@code ALinkIsNotLostToTheLoadReadingIT}.
  */
 @Entity
 @DynamicUpdate
@@ -42,8 +42,9 @@ public class TrainingPlanExercise {
     private short position;
 
     /**
-     * Il nome come l'atleta lo legge: scritto da lui, scelto dalla lista o scritto da Hybrx. Il collegamento al
-     * catalogo ({@link #catalogId}) non lo riscrive mai: un nome scritto a mano resta il suo.
+     * Il nome come l'atleta lo legge: scritto da lui, scelto dalla lista o scritto da Hybrx. Un nome che il catalogo
+     * riconosce si salva con quello standard ({@code CatalogLink.standardName}, dal 05/10); uno che non riconosce resta
+     * com'è scritto, un esercizio a sé.
      */
     @Column(name = "name", nullable = false, length = 120)
     private String name;
@@ -218,15 +219,6 @@ public class TrainingPlanExercise {
         this.catalogLinkedBy = linked ? by : null;
     }
 
-    /**
-     * L'atleta ha detto «nessuno di questi» (Scollega, 05/10, lotto 5): niente id, e il segno che il nome, anche se è
-     * un sinonimo, non si ricolleghi da sé a ogni salvataggio. Vale finché non lo rinomina, come ogni collegamento.
-     */
-    public void unlinkedByTheAthlete() {
-        this.catalogId = null;
-        this.catalogLinkedBy = CatalogLinkedBy.ATHLETE;
-    }
-
     public String getCatalogId() {
         return catalogId;
     }
@@ -288,20 +280,6 @@ public class TrainingPlanExercise {
     private short nextPosition() {
         // Parenthesised: the cast binds tighter than the addition.
         return (short) (sets.stream().mapToInt(TrainingPlanSet::getPosition).max().orElse(0) + 1);
-    }
-
-    /** Same operation as the plan's exercise ordering, one level down. */
-    public void reorderSets(List<UUID> orderedIds) {
-        java.util.Map<UUID, Integer> order = new java.util.HashMap<>();
-        for (int i = 0; i < orderedIds.size(); i++) {
-            order.putIfAbsent(orderedIds.get(i), i);
-        }
-        sets.sort(java.util.Comparator.comparingInt(
-                item -> order.getOrDefault(item.getId(), Integer.MAX_VALUE)));
-        for (int i = 0; i < sets.size(); i++) {
-            sets.get(i).moveTo((short) (i + 1));
-        }
-        plan.touch();
     }
 
     /** La scheda di cui fa parte, senza caricarla: l'id di un riferimento pigro è già noto. */

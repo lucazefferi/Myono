@@ -21,8 +21,7 @@ import app.hybrx.dto.TextLimits;
  * tracker si salvava da solo all'uscita, sotto i 1000: un carico decuplicato in silenzio. I campi del
  * carico sono di testo, con {@code inputmode="decimal"} per la tastiera e la forma del server come
  * {@code pattern}; il server legge virgola e punto ({@code SetFields.weightKg}). Il tracker lo prova
- * {@code EveryTrackerFieldValidatesOnItsWayOutTest}; qui il foglio della scheda e la creazione
- * guidata. Gli altri campi decimali dell'applicazione (il peso, il profilo, gli obiettivi) restano
+ * {@code EveryTrackerFieldValidatesOnItsWayOutTest}; qui la scheda e la creazione guidata. Gli altri campi decimali dell'applicazione (il peso, il profilo, gli obiettivi) restano
  * numerici: sono in DA-FARE §23.
  */
 class ALoadTakesTheCommaTest {
@@ -48,15 +47,16 @@ class ALoadTakesTheCommaTest {
                 .doesNotContain("step="));
     }
 
+    /** La scheda, che dal 05/10 si modifica dove si legge: la scatola è la lettura, quindi scrive con la virgola. */
     @Test
-    @DisplayName("il foglio della scheda: il carico di ogni serie è testo con la forma del server")
+    @DisplayName("la scheda: il carico di ogni serie è testo con la forma del server, scritto con la virgola")
     void theSheet() {
-        String page = GymPages.planPage(new GymPages.Server().open(GymPages.daLeggere(), "true"));
+        String page = GymPages.planPage(new GymPages.Server().open(GymPages.daLeggere(), null));
 
-        List<String> fields = loads(page, "data-plan-field=\"set-weight\"");
+        List<String> fields = loads(page, ".weightKg\"");
         takesTheComma(fields);
-        assertThat(fields.stream().filter(f -> f.contains("value=\"62.5\"")))
-                .as("il valore resta col punto").isNotEmpty();
+        assertThat(fields.stream().filter(f -> f.contains("value=\"62,5\"")))
+                .as("il valore come si legge").isNotEmpty();
     }
 
     @Test

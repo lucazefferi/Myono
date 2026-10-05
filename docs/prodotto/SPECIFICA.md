@@ -951,11 +951,16 @@ informativo senza vendor lock-in.
   > schede e le sedute di prima del catalogo si sono collegate da sole al primo avvio, con i soli sinonimi (il giro è
   > tolto dal 05/10, [v4.114]). Un nome libero non lo
   > collega il modello (deciso da Luca il 05/10: un collegamento sbagliato unirebbe in silenzio due record). `docs/DECISIONI.md` 2026-10-05 (6).
+  > **[v4.116] (2026-10-05)** **«Collega al catalogo», «Scollega» e «collegato a» sono tolti: il collegamento lo decide
+  > il nome.** Scelto dalla lista, o scritto uguale a un nome o a un sinonimo del catalogo con qualunque maiuscola, un
+  > esercizio è collegato e prende il nome standard; un nome che il catalogo non riconosce è un esercizio a sé, anche
+  > rinominando. Non si vede da nessuna parte: l'atleta vede «Sostituisci» e il trend. I collegamenti fatti a mano si
+  > sono sciolti una volta (`V140`), con le sedute che avevano portato con sé. `docs/DECISIONI.md` 2026-10-05 (13).
   > **[v4.114] (2026-10-05)** **Un nome che il catalogo riconosce prende il nome standard, e le maiuscole non contano.**
   > Scritto o riscritto - anche solo nelle maiuscole - un nome o un sinonimo del catalogo («panca piana», «PANCA
   > PIANA», «bench press») si salva come «Panca piana con bilanciere», nella lingua dell'atleta, sulla scheda, nel
-  > tracker, dalla foto e da Hybrx. Il nome libero resta com'è scritto, un esercizio a sé, e quello collegato con
-  > «Collega» resta dell'atleta. Gli esercizi delle schede già collegati per sinonimo l'hanno preso una volta (`V140`);
+  > tracker, dalla foto e da Hybrx. Il nome libero resta com'è scritto, un esercizio a sé ([v4.116]: anche quello che
+  > era collegato con «Collega»). Gli esercizi delle schede già collegati per sinonimo l'hanno preso una volta (`V140`);
   > le sedute già fatte tengono il nome di quel giorno. Il collegamento delle righe di prima all'avvio non c'è più: un
   > nome si collega quando si scrive. `docs/DECISIONI.md` 2026-10-05 (11).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
@@ -1047,7 +1052,7 @@ informativo senza vendor lock-in.
   > partiva anche su una spunta fermata dalla validazione.
 - **[v4.27] (2026-09-26) Il tracker non perde più un numero, e ogni rifiuto si vede.**
   - **Il carico si scrive con la virgola o con il punto** («62,5» o «62.5»), da 0 a 1000 kg e al più con
-    due decimali, nel tracker, nel foglio della scheda e nella creazione guidata: un campo numerico
+    due decimali, nel tracker, nella scheda e nella creazione guidata: un campo numerico
     perdeva la virgola, e «62,5» diventava 625 e si salvava da solo. Il recupero prende i secondi interi
     da 0 a 3600, **scritti senza virgola e senza decimali** (un recupero da 20 fermava ogni spunta di quella
     serie).
@@ -1265,12 +1270,19 @@ informativo senza vendor lock-in.
   > aperto. Prima il valore si leggeva come «niente» e si scriveva sopra a quello che c'era, sotto
   > «Scheda salvata»: un 5000 cancellava il carico della serie. Il «+» delle serie si ferma a 20, e
   > oltre lo dice. Le ripetizioni sono testo: «max» o «cedimento» si salvano.
+  > **[v4.115] (2026-10-05)** **Il foglio non c'è più: la scheda si modifica dove si legge.** Ogni esercizio è una
+  > carta con i suoi campi - il nome, ripetizioni, carico e recupero di ogni serie, come si esegue - che si salva da
+  > sola uscendo da un campo, come il tracker; il titolo è un campo che si legge come il titolo. Non c'è una bozza da
+  > buttare né un «Aggiorna la scheda»: ogni campo lasciato è salvato, e il segno «Scheda salvata» lo dice. «+ Aggiungi
+  > serie» e la X di una serie salvano prima i campi della carta, con e senza script; la X dell'esercizio chiede prima,
+  > anche senza script è un modulo che torna alla scheda. Un valore fuori limite non scrive niente e la frase si legge
+  > nella carta, con i campi come sono stati scritti. `docs/DECISIONI.md` 2026-10-05 (12).
 - **[v1.4] (2026-09-20) A seduta finita la nota della seduta è testo, non un campo**: si legge
   quello che era stato scritto prima di chiudere, e se non era stato scritto niente non compare
   niente — *"note della sessione non deve essere una input ma solo il testo che eventualmente ho
   messo prima di chiudere la sessione"*.
 - **[v1.4] «Aggiungi esercizio» crea la carta e basta**: «Nuovo esercizio» con dentro una serie
-  vuota, da aprire e correggere dove si corregge tutto il resto della scheda. Non c'è nessun modulo
+  vuota, da correggere dove sta, come tutto il resto della scheda. Non c'è nessun modulo
   da compilare prima.
 - **[v1.1] L'ordine degli esercizi è modificabile.** Un esercizio nuovo si aggiunge in fondo — è dove
   lo si sta scrivendo — e due frecce lo portano dove va: una posizione per volta, su o giù. Una
@@ -1281,6 +1293,9 @@ informativo senza vendor lock-in.
   > trascinando nel foglio di modifica, e si salva con «Aggiorna la scheda». Il foglio si apre anche
   > senza script (`/plans/{id}?modifica=true`), ma lì l'ordine degli esercizi non si cambia. Le frecce
   > restano sulla libreria, per spostare una scheda intera senza script.
+  > **[v4.115] (2026-10-05)** **Le frecce tornano, in «Riordina»**: accanto a «Esercizi» porta a una vista di righe
+  > corte, con due frecce per riga, che funziona anche senza script; «Fatto» torna alla scheda. Il trascinamento è
+  > tolto: una carta piena di campi non si trascina con un dito che intanto scorre la pagina.
 - **[v1.1] Verificato sull'applicazione:** esercizi aggiunti, serie aggiunte e le modifiche a
   ripetizioni, carico, recupero, nome e nota dell'esercizio sopravvivono al ricaricamento della
   pagina, e lo spostamento con esse. Il commento del coach arriva in fondo alla seduta, dopo che la
@@ -2206,7 +2221,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Area | Tabelle | Note |
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
-| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo, l'atleta con «Collega» - e, senza id, il suo «Scollega»; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce |
+| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche come si è collegato (`catalog_linked_by`: scelto dalla lista o sinonimo; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce. **[v4.116]** «Collega» e «Scollega» (`ATHLETE`) sono tolti il 05/10: `V140` ha sciolto i loro collegamenti, voce e sedute |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
@@ -3106,10 +3121,10 @@ modifica di dipendenza+config, non di codice.
 | `/chat`, `/chat/{id}` | chat/index | La conversazione dell'atleta, input testo/voce, collegamenti rapidi. **[v4.87]** Una sola per atleta: niente `?nuova=true`, niente elenco; `/chat/{id}` resta per i collegamenti vecchi | USER (owner) |
 | **[v1.1]** `/nutrition` | fragments/nutrition-card | Solo `POST`: un pasto, la sua correzione e cancellazione, gli obiettivi. **[v4.33]** Risponde con il monitor di `/diet`, o con la porta della home (`back=/dashboard`); **[v4.44]** dal 27/09 con il monitor della pagina da cui arriva, `/diet` o la home (`back=/dashboard` su ogni modulo del monitor della home); un rifiuto con script entra nel foglio (`HX-Retarget`), senza script torna alla pagina con il foglio aperto; **[v4.48]** sulla home il pasto è la piega del monitor: il rifiuto entra lì, e un pasto riuscito senza script torna a `/dashboard#pasto`, dove sta il parere | USER |
 | **[v1.1]** `/diet` | diet/* | **[v4.33]** «Alimentazione»: il monitor di oggi (pasti, parere, obiettivi, sette giorni) e sotto il piano del nutrizionista; `?pasto`, `?correggi=id`, `?obiettivi`, `?settimana`, `?scheda` aprono i fogli. Diceva «scritta dal coach»: la scheda è quella del nutrizionista, trascritta | USER |
-| **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
+| **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto. **[v4.115]** `/plans/{id}` è la scheda che si modifica dove si legge (`?modifica` non c'è più) e `?riordina=1` la vista dell'ordine; `POST /plans/{id}/save` salva il titolo o una carta, con `command=addSet` o `removeSet:{id}` per i comandi della carta; `POST …/exercises` aggiunge, `POST …/exercises/{id}/delete` toglie, `POST …/exercises/{id}/move` (`direction=up|down`) sposta | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
-| **[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=` | fragments/link-exercise | «Collega al catalogo»: i sei esercizi più vicini al nome, calcolati da Java; il collegamento lo scrive l'atleta (`ATHLETE`), il nome non cambia; «Scollega» lascia il segno che nessuno lo ricolleghi. L'id deve essere uno del catalogo, non ritirato, la scheda dell'atleta | USER (owner) |
+| ~~**[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=`~~ | — | **[v4.116]** Tolte il 05/10 con «Collega al catalogo»: il collegamento lo decide il nome | — |
 | **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi. L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
@@ -3145,7 +3160,7 @@ modifica di dipendenza+config, non di codice.
 > confronto con quello scritto a mano era per nome: **dal 05/10 è per esercizio** ([v4.111]: un nome del catalogo o un
 > suo sinonimo scritto a mano è la stessa riga).
 >
-> **[v4.108] (2026-10-04)** Dove si scrive il nome di un esercizio (scheda nuova, «Modifica scheda», esercizio aggiunto
+> **[v4.108] (2026-10-04)** Dove si scrive il nome di un esercizio (scheda nuova, la carta della scheda, esercizio aggiunto
 > nel tracker) c'è il **menu a tendina del catalogo**, nelle due lingue, con l'id scelto in un campo nascosto,
 > «Intendevi …?» all'uscita dal campo e il consiglio «Meglio un nome della lista» con il suo «?». Un nome scritto a mano
 > resta un esercizio a sé (DECISIONI 2026-10-04 (24)).
@@ -3295,6 +3310,10 @@ modifica di dipendenza+config, non di codice.
 > salvato si perde a ogni «+» o «×»: si salva prima; e ogni comando si salva subito, «× esercizio»
 > senza conferma (sopra, [v4.26] a [v1.4]). «Esegui scheda» ed «Elimina» restano sotto il
 > titolo, «Modifica scheda» in fondo agli esercizi.
+> **[v4.115] (2026-10-05)** «Modifica scheda» e il foglio non ci sono più: la scheda si modifica dove si legge, anche
+> senza script (ogni carta ha il suo «Salva»), e «+ Aggiungi esercizio» sta dove stava «Modifica scheda». Sotto il
+> titolo, «Esegui scheda» prende la riga con il suo segno, ed eliminare è un quadrato con il cestino accanto, che chiede
+> prima. Il carico nella scatola si scrive con la virgola della lingua, come nel tracker.
 > **[v4.26] (2026-09-26)** Dopo le verifiche: un salva con un valore fuori limite non scrive niente e
 > torna com'era scritto (prima cancellava il carico della serie); **una scheda senza esercizi non si
 > esegue** nemmeno con una richiesta a mano (si torna alla scheda con la frase); «Crea una nuova

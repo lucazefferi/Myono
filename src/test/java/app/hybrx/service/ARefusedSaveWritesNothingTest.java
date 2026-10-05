@@ -61,7 +61,6 @@ class ARefusedSaveWritesNothingTest {
     private PlanSaveForm sheet(String name, String reps, String kg, String rest) {
         PlanSaveForm form = new PlanSaveForm();
         form.setName(name);
-        form.setSnapshot(true);
         PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
         row.setId(bench.getId());
         row.setName("Panca piana");

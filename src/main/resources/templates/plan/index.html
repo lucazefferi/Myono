@@ -17,12 +17,9 @@
 
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta, una volta sola per la
          pagina: lo stesso posto e lo stesso foglio della schermata dell'allenamento. E quello di
-         «Sostituisci» e di «Collega al catalogo», che senza script arrivano gia' qui dentro, aperti
-         (?sostituisci=, ?collega=). */-->
+         «Sostituisci», che senza script arriva gia' qui dentro, aperto (?sostituisci=). */-->
     <div id="trend-slot"><th:block th:if="${swap != null}"><th:block
-            th:replace="~{fragments/replace-exercise :: sheet}"></th:block></th:block><th:block
-            th:if="${linking != null}"><th:block
-            th:replace="~{fragments/link-exercise :: sheet}"></th:block></th:block></div>
+            th:replace="~{fragments/replace-exercise :: sheet}"></th:block></th:block></div>
     <!--/*
       NIENTE BARRA FLOTTANTE SU QUESTA PAGINA, e non e' una dimenticanza.
 

@@ -113,9 +113,10 @@ class ThePlusIsDrawnNotWrittenTest {
 
     /**
      * Il bottone pieno e i bottoni normali hanno la stessa misura di testo: stanno uno accanto
-     * all'altro in libreria e dentro a una scheda, e mezzo pixel di differenza si legge come «un'altra
-     * famiglia» senza che si capisca perché. <i>"Ha un font troppo grande rispetto agli altri due
-     * bottoni"</i>.
+     * all'altro in libreria, e mezzo pixel di differenza si legge come «un'altra famiglia» senza che si
+     * capisca perché. <i>"Ha un font troppo grande rispetto agli altri due bottoni"</i>. (Dentro a una
+     * scheda c'era lo stesso bottone pieno per «Aggiungi esercizio», con un titolo che si riportava la
+     * misura di quando era un {@code <h2>}: dal 05/10 è un bottone secondario come «+ Aggiungi serie».)
      */
     @Test
     @DisplayName("il bottone pieno ha la misura di testo degli altri bottoni")
@@ -124,8 +125,5 @@ class ThePlusIsDrawnNotWrittenTest {
 
         assertThat(number(rule(css, ".plan-new"), "font-size"))
                 .isEqualTo(number(rule(css, ".btn"), "font-size"));
-        assertThat(rule(css, ".plan-add-new .plan-add-title"))
-                .as("e il titolo dentro non si riporta la misura di quando era un <h2>")
-                .contains("font-size: inherit");
     }
 }

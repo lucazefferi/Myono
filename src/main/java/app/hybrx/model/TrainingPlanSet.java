@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.DynamicUpdate;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -26,8 +27,12 @@ import java.util.UUID;
  * "Esegui", because a real per-session log is what deviation and history need and a boolean here
  * cannot give either: only one workout's tick fits in one row, and it says nothing about what was
  * actually lifted when the numbers differ from the plan.
+ *
+ * <p><b>{@code @DynamicUpdate}</b> (05/10): la serie la scrivono la carta della scheda, che si salva a ogni
+ * campo lasciato, e la fine di un allenamento, che vi riporta i carichi; ognuno scrive le colonne che cambia.
  */
 @Entity
+@DynamicUpdate
 @Table(name = "training_plan_sets")
 public class TrainingPlanSet {
 
@@ -82,11 +87,6 @@ public class TrainingPlanSet {
         this.weightKg = weightKg;
         this.restSeconds = restSeconds;
         exercise.touchPlan();
-    }
-
-    /** Package-level: only the owning exercise may reorder its sets. */
-    void moveTo(short position) {
-        this.position = position;
     }
 
     public UUID getId() {

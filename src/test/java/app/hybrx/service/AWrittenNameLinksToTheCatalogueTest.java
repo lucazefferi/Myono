@@ -106,11 +106,11 @@ class AWrittenNameLinksToTheCatalogueTest {
     }
 
     /**
-     * Il foglio «Modifica scheda»: un salvataggio che non tocca il nome non tocca il collegamento (la pagina senza la
-     * lista non manda l'id), un nome nuovo è un collegamento nuovo.
+     * La carta della scheda: il nome scelto dalla lista torna con il suo id (il campo nascosto accanto al nome) e resta
+     * una scelta; un nome nuovo è un collegamento nuovo.
      */
     @Test
-    @DisplayName("il foglio: il nome di prima tiene il collegamento, un nome nuovo lo rifà")
+    @DisplayName("la carta: la scelta resta una scelta, un nome nuovo rifà il collegamento")
     void theSheetFollowsTheName() {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         UUID planId = UUID.randomUUID();
@@ -122,8 +122,7 @@ class AWrittenNameLinksToTheCatalogueTest {
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
 
         PlanSaveForm form = new PlanSaveForm();
-        form.setSnapshot(true);
-        form.setExercises(new ArrayList<>(List.of(row(chosen.getId(), "Panca piana con bilanciere", null),
+        form.setExercises(new ArrayList<>(List.of(row(chosen.getId(), "Panca piana con bilanciere", BENCH),
                 row(renamed.getId(), "Trazioni alla sbarra mie", null))));
         assertThat(service(plans).saveAll(athlete, planId, form)).isEmpty();
 
@@ -141,33 +140,32 @@ class AWrittenNameLinksToTheCatalogueTest {
     }
 
     /**
-     * Un nome scritto prima del 02/10, quando il salvataggio non metteva ancora la maiuscola né univa gli spazi
-     * («panca personal»), non è un nome nuovo perché il salvataggio lo riscrive in bella. Trovato dallo scan del ramo
-     * (05/10): «Modifica scheda» salvata cambiando un carico cancellava il collegamento dato dall'atleta, e il suo
-     * «nessuno di questi» diventava di nuovo un sinonimo.
+     * <b>Il collegamento lo decide il nome, a ogni salvataggio</b> (Luca, 05/10: <i>«se lo user seleziona un nome dal
+     * menu a tendina o scrive un nome identico deve essere collegato automaticamente, se invece scrive un nome che non
+     * esiste deve essere trattato come un esercizio a sé»</i>). Non c'è più un collegamento a mano che il salvataggio
+     * debba rispettare: un nome libero con un collegamento rimasto da prima lo perde, un sinonimo senza collegamento
+     * lo prende - anche quando il nome non cambia, e allora il nome resta com'è.
      */
     @Test
-    @DisplayName("un nome riscritto in bella dal salvataggio non è un nome nuovo: il collegamento dell'atleta resta")
-    void aNameTidiedByTheSaveIsTheSameName() {
+    @DisplayName("il nome decide il collegamento a ogni salvataggio, anche senza cambiarlo")
+    void theNameDecidesTheLink() {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         UUID planId = UUID.randomUUID();
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Spinta");
-        TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "panca  personal", null);
-        mine.linkToCatalog(BENCH, CatalogLinkedBy.ATHLETE);
-        TrainingPlanExercise unlinked = plan.addExercise(UUID.randomUUID(), "bench press", null);
-        unlinked.unlinkedByTheAthlete();
+        TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Panca personal", null);
+        mine.linkToCatalog(BENCH, CatalogLinkedBy.ALIAS);
+        TrainingPlanExercise synonym = plan.addExercise(UUID.randomUUID(), "Bench press", null);
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
 
         PlanSaveForm form = new PlanSaveForm();
-        form.setSnapshot(true);
-        form.setExercises(new ArrayList<>(List.of(row(mine.getId(), "panca  personal", null),
-                row(unlinked.getId(), "bench press", null))));
+        form.setExercises(new ArrayList<>(List.of(row(mine.getId(), "Panca personal", null),
+                row(synonym.getId(), "Bench press", null))));
         assertThat(service(plans).saveAll(athlete, planId, form)).isEmpty();
 
-        assertThat(mine.getCatalogId()).isEqualTo(BENCH);
-        assertThat(mine.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
-        assertThat(unlinked.getCatalogId()).as("«nessuno di questi» resta, anche con un sinonimo").isNull();
-        assertThat(unlinked.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
+        assertThat(mine.getCatalogId()).as("un nome che non esiste è un esercizio a sé").isNull();
+        assertThat(mine.getCatalogLinkedBy()).isNull();
+        assertThat(synonym.getCatalogId()).isEqualTo(BENCH);
+        assertThat(synonym.getName()).as("il nome lasciato com'era resta").isEqualTo("Bench press");
     }
 
     @Test
@@ -267,19 +265,16 @@ class AWrittenNameLinksToTheCatalogueTest {
      * <b>Un nome che il catalogo riconosce prende il nome standard</b> (Luca, 05/10: <i>«se metto panca piana ma
      * abbiamo Panca Piana deve diventare nome standard»</i>, e <i>«i nomi devono essere case insensitive»</i>), nella
      * lingua dell'atleta. Un nome libero resta com'è scritto - <i>«se lo user non li ha collegati sono esercizi a
-     * sé»</i> - e quello che l'atleta ha collegato da sé con «Collega» resta il suo. Un nome lasciato com'era non si
-     * tocca: lo porta al nome standard la migrazione V140, una volta.
+     * sé»</i>. Un nome lasciato com'era non si tocca: lo porta al nome standard la migrazione V140, una volta.
      */
     @Test
-    @DisplayName("un nome riconosciuto, con qualunque maiuscola, diventa il nome standard; il libero e il suo restano")
+    @DisplayName("un nome riconosciuto, con qualunque maiuscola, diventa il nome standard; il libero resta")
     void aKnownNameBecomesTheStandardOne() {
         assertThat(LINKS.standardName("Panca piana", LINKS.of("Panca piana", null), athlete))
                 .isEqualTo("Panca piana con bilanciere");
         assertThat(CatalogLinks.on(CATALOG, app.hybrx.model.SupportedLanguage.ENGLISH)
                 .standardName("PANCA PIANA", LINKS.of("PANCA PIANA", null), athlete))
                 .as("nella lingua dell'atleta").isEqualTo("Barbell bench press");
-        assertThat(LINKS.standardName("Panca personal", new CatalogLink.Link(BENCH, CatalogLinkedBy.ATHLETE),
-                athlete)).as("collegato dall'atleta: il nome è suo").isEqualTo("Panca personal");
         assertThat(LINKS.standardName("Panca personal", CatalogLink.Link.NONE, athlete)).isEqualTo("Panca personal");
 
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
@@ -289,7 +284,6 @@ class AWrittenNameLinksToTheCatalogueTest {
         TrainingPlanExercise chosen = plan.addExercise(UUID.randomUUID(), "Panca piana con bilanciere", null);
         chosen.linkToCatalog(BENCH, CatalogLinkedBy.CHOICE);
         TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Panca personal", null);
-        mine.linkToCatalog(BENCH, CatalogLinkedBy.ATHLETE);
         TrainingPlanExercise old = plan.addExercise(UUID.randomUUID(), "Lat pulldown", null);
         old.linkToCatalog(LAT, CatalogLinkedBy.ALIAS);
         when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
@@ -304,8 +298,8 @@ class AWrittenNameLinksToTheCatalogueTest {
         assertThat(free.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ALIAS);
         assertThat(chosen.getName()).as("solo le maiuscole cambiate: torna il nome standard")
                 .isEqualTo("Panca piana con bilanciere");
-        assertThat(mine.getName()).isEqualTo("Panca PERSONAL");
-        assertThat(mine.getCatalogLinkedBy()).isEqualTo(CatalogLinkedBy.ATHLETE);
+        assertThat(mine.getName()).as("un nome libero resta com'è scritto").isEqualTo("Panca PERSONAL");
+        assertThat(mine.getCatalogId()).isNull();
         assertThat(old.getName()).as("lasciato com'era: non si tocca").isEqualTo("Lat pulldown");
     }
 

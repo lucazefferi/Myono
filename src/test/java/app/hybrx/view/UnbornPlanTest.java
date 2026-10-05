@@ -157,15 +157,16 @@ class UnbornPlanTest {
                 .doesNotContain("name=\"setRestSeconds\"");
     }
 
+    /** «+ Aggiungi serie» è un comando della carta, un bottone: la serie nasce vuota, e la riga di campi è lei. */
     @Test
-    @DisplayName("il + apre la serie dopo, e non porta campi con se'")
+    @DisplayName("«+ Aggiungi serie» e' un bottone della carta, e non porta campi suoi")
     void thePlusCarriesNoFields() {
         String markup = render(withSet(
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
 
-        assertThat(markup).contains("plan-set-plus");
+        assertThat(markup).containsPattern("<button[^>]*class=\"[^\"]*\\bplan-add-set\\b[^\"]*\"[^>]*value=\"addSet\"");
         assertThat(markup)
-                .as("la riga di campi non sta piu' sotto in attesa di essere spedita")
+                .as("nessun campo di una serie da comporre prima")
                 .doesNotContain("name=\"weightKg\"");
     }
 }

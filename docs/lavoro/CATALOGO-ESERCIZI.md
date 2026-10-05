@@ -144,6 +144,9 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
   `catalog_id` anche su **`workout_exercise_notes`**, perché i record della palestra si leggono dalle sedute
   (`GymRecordRepository.bestLifts`) e un esercizio aggiunto in palestra non ha una riga della scheda (architetto).
   Ogni chiave esterna con il suo indice (`EveryForeignKeyIsIndexedTest`); nullabili, nessun riempimento.
+  > **[05/10, Luca]** `ATHLETE` è uscito dall'enum con «Collega» e «Scollega» (§7.4): `V140` ha sciolto i collegamenti
+  > che portavano quel segno, e nessuno lo scrive più. Il vincolo di `V139` lo ammette ancora - una migrazione applicata
+  > non si cambia - e non serve una migrazione nuova per un valore che nessuno scrive.
 - **Chi riempie la tabella: `ExerciseCatalogLoader`, all'avvio**, dopo Flyway e prima del traffico (un bean con
   `@DependsOn("flywayInitializer")`, non `ApplicationReadyEvent`, che arriva a porta già aperta). Le cinque
   condizioni dell'architetto:
@@ -184,6 +187,8 @@ ricerca deve funzionare a prescindere dalla lingua»*.
   nella lingua del momento: la colonna `name` tiene il nome di quando è stato scelto e non si legge per
   mostrarlo. Un nome **scritto dall'atleta** resta il suo, in qualunque lingua (la regola 6): sotto, piccolo,
   «collegato a» dice l'esercizio del catalogo nella lingua del momento.
+  > **[05/10, Luca]** «Collegato a» non c'è: *«lo user non deve sapere collegato a»*. Un nome che il catalogo
+  > riconosce si salva con il nome standard (§7.3), uno che non riconosce è un esercizio a sé; DECISIONI 2026-10-05 (13).
 - **Un posto solo decide il nome da mostrare**: `ExerciseNames.shown(row, lingua)`. Le pagine, lo storico, la
   cartolina da condividere e i prompt lo chiamano tutti; una prova rifiuta un template che stampa `name` di un
   esercizio della scheda senza passare da lì (il modello è `EveryCoachKeepsTheHealthBoundaryTest`: un elenco di
@@ -486,7 +491,9 @@ sotto o sopra l'input di preferire il nome che trova nella lista»*. Rivisto con
 1. La nuova scheda, righe vive e stampo: `fragments/plan-create.html` (`exercises[i].name`), rinumerata da `reindex`
    in `app.js`; porta a `TrainingPlanService.createStarted`.
 2. Il foglio «Modifica scheda»: `fragments/plan-builder.html` (`data-plan-field="exercise-name"`), rinumerato da
-   `renumber`; porta a `saveAll` → `applySnapshot` / `mergeFields`.
+   `renumber`; porta a `saveAll` → `applySnapshot` / `mergeFields`. *(Dal 05/10 il foglio non c'è: il nome si scrive
+   nella carta della scheda, `plan-builder.html :: nameField`, un esercizio per modulo, e porta a `saveAll` →
+   `mergeFields`; DECISIONI 2026-10-05 (12).)*
 3. Il tracker, l'esercizio aggiunto in seduta: `fragments/workout-tracker.html` (`hx-post` all'uscita dal campo);
    porta a `WorkoutSessionService.saveExercise`, e `keepAddedExercises` lo copia nella scheda.
 4. Il record scritto a mano: `history/records.html` (`label`), al lotto 6.
@@ -536,7 +543,7 @@ Una regola in un posto solo, `CatalogLink`:
 - **Un id sbagliato non rifiuta mai il salvataggio** (una pagina aperta prima di un rilascio lo manda) e non si scrive
   nel registro.
 
-Si applica in `createStarted`, `applySnapshot`, `mergeFields`, `saveExercise`; `copyInto` e `keepAddedExercises`
+Si applica in `createStarted`, `mergeFields` (e fino al 05/10 `applySnapshot`, andato con il foglio), `saveExercise`; `copyInto` e `keepAddedExercises`
 copiano il collegamento; `createScanned`, `appendScanned` e `createDrafted` provano i soli sinonimi. Il foglio
 rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`TypedSheet`).
 
@@ -546,6 +553,12 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > dell'atleta (`CatalogLink.standardName`), su ogni strada (`TrainingPlanService.addNamed`, `CatalogLink.follow`). Non
 > il nome libero, che resta un esercizio a sé, e non quello collegato dall'atleta con «Collega». `V140` lo ha fatto una
 > volta per gli esercizi delle schede già collegati per sinonimo. DECISIONI 2026-10-05 (11).
+>
+> **[05/10, Luca]** **Lo decide il nome, e solo lui**: *«se lo user seleziona un nome dal menu a tendina o scrive un
+> nome identico (case insensitive) deve essere collegato automaticamente, se invece scrive un nome che non esiste deve
+> essere trattato come un esercizio a sé, in modifica deve poter cambiare nome con le stesse regole del menù a
+> tendina»*. Un sinonimo vale come un nome. Rinominare con un nome libero scioglie il collegamento; «Collega» non c'è
+> più (§7.4). DECISIONI 2026-10-05 (13).
 
 ### 7.4 I nomi che restano liberi
 
@@ -571,6 +584,11 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > sedute) ed è **tolto**: rileggeva a ogni avvio i nomi liberi di tutti, per non trovare niente, e l'unico caso in cui
 > avrebbe collegato ancora qualcosa - un sinonimo nuovo nel catalogo - è quello che Luca esclude: *«se lo user non li ha
 > collegati sono esercizi a sé»*. Un nome si collega quando si scrive. DECISIONI 2026-10-05 (11).
+>
+> **[05/10, Luca]** E il **punto 2 è tolto**: *«Lo user non deve sapere collegato a»*, e «Collega», «Scollega» e
+> «collegato a» *«togli tutto»*. Il collegamento lo decide il nome (§7.3); `V140` ha sciolto i collegamenti fatti a mano,
+> con le sedute che «Collega» aveva portato con sé. Un nome che il catalogo non riconosce è un esercizio a sé, e
+> «Panca personal» resta «Panca personal». DECISIONI 2026-10-05 (13).
 
 ## 8. «Sostituisci»
 
@@ -629,8 +647,8 @@ una nota datata: la barra coerente con quella dell'app è quella a trattini.
 - **Al più due chiamate al modello per proposta**, la prima solo con testo libero e solo la prima volta; tutte
   da `AiBudgetGuard`, come ogni altra. In più il secondo controllo sulla scelta, come per ogni testo che l'atleta
   legge: si paga, e non conta fra le sue interazioni (scan del ramo, 05/10).
-- **Collegare i nomi liberi** costa zero chiamate: i sinonimi in Java, e il resto lo collega l'atleta (il modello sui
-  nomi liberi non si fa, Luca, 05/10).
+- **Collegare i nomi liberi** costa zero chiamate: i sinonimi in Java, e il resto resta un esercizio a sé (il modello
+  sui nomi liberi non si fa, e «Collega» è tolto: Luca, 05/10).
 - **Le migrazioni sono additive**, le colonne nuove nullabili, con il loro indice; nessun riempimento dentro la
   migrazione.
 
@@ -676,7 +694,7 @@ lotto in cui sono in gioco le regole e la qualità delle schede); spento, lo scr
 scritta in `DA-FARE.md`. Riga in `OPERAZIONI.md`; `MODELLO.md` §1 e §6. *(05/10: l'interruttore e lo scrittore di
 prima per il builder sono tolti, Luca: «toglila subito»; DECISIONI 2026-10-05 (9).)*
 
-**Lotto 4 - «Sostituisci».** §8: nelle linguette della proposta e sul foglio della scheda; i simili da Java.
+**Lotto 4 - «Sostituisci».** §8: nelle linguette della proposta e sulla scheda; i simili da Java.
 
 **Lotto 5 - I nomi che restano liberi.** §7.4.
 
@@ -693,7 +711,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia tolta il 05/10 (DECISIONI 2026-10-05 (9)) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
-| 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) **non si fa** (Luca, 05/10, DECISIONI 2026-10-05 (8)) |
+| 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) **non si fa** (Luca, 05/10, DECISIONI 2026-10-05 (8)); il giro all'avvio tolto (11), e «Collega», «Scollega» e «collegato a» tolti lo stesso giorno: lo decide il nome (DECISIONI 2026-10-05 (13)) |
 | 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) non si fa (Luca, 05/10) |
 | Scan del ramo | **fatto** (05/10, DECISIONI 2026-10-05 (7)): tre revisori, i rilievi corretti con le loro prove; quello che resta è in `DA-FARE.md` §33 |
 

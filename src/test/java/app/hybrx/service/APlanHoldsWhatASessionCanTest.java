@@ -79,7 +79,7 @@ class APlanHoldsWhatASessionCanTest {
      * silenzio. Il tredicesimo esercizio, appena nominato, spariva sotto un «salvato».
      */
     @Test
-    @DisplayName("il salvataggio completo tiene ogni riga che il «+» può far nascere")
+    @DisplayName("il salvataggio tiene ogni riga che il «+» può far nascere")
     void theFullSaveKeepsWhatThePlusMade() {
         for (int i = 0; i < 20; i++) {
             service.addExercise(ATHLETE, PLAN);
@@ -91,7 +91,6 @@ class APlanHoldsWhatASessionCanTest {
 
         PlanSaveForm form = new PlanSaveForm();
         form.setName("Push Day");
-        form.setSnapshot(true);
         List<PlanSaveForm.ExerciseRow> rows = new ArrayList<>();
         for (TrainingPlanExercise exercise : plan.getExercises()) {
             PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();

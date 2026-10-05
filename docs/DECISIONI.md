@@ -276,6 +276,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (8) — Le domande del catalogo: i nomi restano nella lingua in cui nascono, il modello non collega i nomi liberi
 - 2026-10-05 (9) — Le altre risposte: gli esercizi a un lato contano due volte, il builder perde la strada vecchia, la scheda non si rilegge
 - 2026-10-05 (11) — Un nome che il catalogo riconosce prende il nome standard, le maiuscole non contano, e il giro all'avvio è tolto
+- 2026-10-05 (12) — La scheda si modifica dove si legge: ogni carta è un modulo che si salva da solo
+- 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29498,6 +29500,7 @@ salvati *«una volta sola»*.
   nome lasciato com'era non si tocca, nemmeno se è nell'altra lingua: i nomi restano nella lingua in cui nascono, (8).
   **Restano come sono scritti** il nome libero, che è un esercizio a sé, e quello che l'atleta ha collegato da sé con
   «Collega» («Panca personal»): il nome è suo.
+  > Lo stesso giorno «Collega» è tolto, e con lui i collegamenti fatti a mano: (13).
 - **`V140`, una volta**: gli esercizi delle schede collegati per sinonimo (`ALIAS`) prendono il nome standard nella
   lingua salvata dell'atleta, quella dei lavori senza una pagina davanti. Non quelli scelti dalla lista, non quelli
   dell'atleta, non le sedute già fatte, che dicono cosa si è allenato quel giorno con il nome di quel giorno; i record
@@ -29515,3 +29518,108 @@ dell'atleta che restano), `OnlyTheChangedExerciseIsReadTest`, `TheExercisesToRea
 collega i nomi già salvati (era il lavoro del giro all'avvio, e la regola di Luca lo esclude); la lingua di `V140` è
 quella salvata, che per un account vecchio mai cambiato può essere l'inglese - lo stesso caso, e la stessa risposta,
 dei lavori della notte.
+
+## 2026-10-05 (12) — La scheda si modifica dove si legge: ogni carta è un modulo che si salva da solo
+
+Luca, 05/10: *«L'anteprima della scheda deve essere direttamente modificabile, non c'è bisogno di avere un bottone in
+basso modifica scheda che ti apra dal basso la modifica»*, con *«Migliora leggermente i bottoni in alto, esegui,
+elimina, mettili in un layout più carino»* e *«Metti ovviamente un piccolo testo in alto che dice clicca quello che ti
+interessa modificare»*. Sui mock: *«Aggiungi serie deve essere un bottone»*, *«il numero che contiene il numero
+esercizio deve essere più piccolo»*, *«Brutti i trattini»*, *«le x devono essere allineate verticalmente»*. Poi *«Ok mi
+piace implementa e pusha»*.
+
+**Prima**: la pagina era una tabella da leggere, e «Modifica scheda» apriva un foglio dal basso con gli stessi esercizi
+in forma di campi - due disegni dello stesso esercizio, e il secondo era quello in cui si lavorava. Il foglio era una
+bozza: si salvava tutto con «Aggiorna la scheda» e chiudendolo si buttava (2026-09-20, «Il foglio «Modifica scheda» è
+una bozza, e chiuderlo la butta via»). Gli esercizi si spostavano trascinandoli nel foglio. In cima «Esegui scheda» e il
+rosso «Elimina scheda», due bottoni a tutta larghezza grandi uguali.
+
+**Adesso**:
+- **Ogni esercizio è una carta che è anche il suo modulo** (`data-plan-line`, un esercizio solo: `exercises[0]`): il
+  nome, le ripetizioni, il carico e il recupero di ogni serie in scatole tenui, e la nota sotto «Come si esegue». **Si
+  salva da sola uscendo da un campo**, come il tracker. Il salvataggio non ridisegna niente: tornano fuori banda solo le
+  cose che il server ha cambiato e lo schermo non sa - il nome standard del catalogo, il recupero riempito dalle
+  ripetizioni, la porta di «Sostituisci» - e `app.js` non le scrive su un campo in cui si sta scrivendo. A ogni
+  salvataggio il segno «Scheda salvata».
+- **Il titolo è un campo che si legge come il titolo**, con il suo modulo; il nome di un esercizio ha la matita accanto;
+  in cima alla carta una riga dice «Tocca un nome o un numero per cambiarlo», con il «?» del nome dalla lista.
+- **I comandi di una carta sono invii del suo modulo**: «+ Aggiungi serie» e la X di una serie mandano i campi con
+  `command`, il server li salva e poi fa il comando, e torna la carta sola, al posto suo, con il conto «N esercizi · M
+  serie» fuori banda. Non un modulo per comando: htmx 2.0.4 dimentica il bottone premuto quando il fuoco se ne va, e una
+  domanda di conferma lo fa andare via - «Sì, togli» salvava invece di togliere (critica dell'architetto, 05/10). **La X
+  dell'esercizio**, che chiede prima perché le sedute fatte perdono la loro voce, è un modulo suo fuori dalla carta,
+  nell'angolo, in colonna con le X delle serie.
+- **Tutte le richieste della pagina sono in fila** (`hx-sync="closest main:queue all"`): un comando arriva dopo il
+  salvataggio del campo appena lasciato, e due salvataggi della stessa carta non si invertono.
+- **Un valore che il server non prende** (5000 kg, un nome vuoto) non scrive niente: con lo script la risposta è la
+  frase sola, 422, nella carta o sotto il titolo, e i campi restano come sono scritti; senza script la pagina torna sulla
+  carta con i valori del modulo.
+- **L'ordine si cambia da «Riordina»**: una vista di righe corte con due frecce da 44 per riga, anche senza script.
+  **Il trascinamento è tolto**: una carta piena di campi alta trecento punti non si trascina con un dito che intanto
+  scorre la pagina (critica dell'architetto).
+- **In cima**, «Esegui scheda» con il suo segno prende la riga, ed eliminare è un quadrato con il cestino accanto, rosso
+  il segno e non il bottone, che chiede prima. «+ Aggiungi esercizio» in fondo alla carta, secondario come «+ Aggiungi
+  serie». Il disco del numero dell'esercizio è di 28 punti (quello del tracker resta 40). Un carico vuoto è una scatola
+  vuota, senza trattino.
+- **Il carico nella scatola ha la virgola della lingua**, come nel tracker: il foglio scriveva il punto (DA-FARE §23).
+- **`@DynamicUpdate` su `TrainingPlan` e `TrainingPlanSet`**: il titolo e le carte si salvano con richieste loro, e una
+  carta scritta tocca la riga della scheda (`updated_at`). Con la riga riscritta intera, una carta letta prima del
+  titolo e scritta dopo rimetteva il nome di prima: nella pagina le richieste sono in fila, ma il telefono e il computer
+  aperti insieme no. `ATitleIsNotLostToACardIT` è rossa senza.
+- **Senza script** ogni carta ha il suo «Salva», e ogni comando è un invio vero che torna alla carta con l'ancora.
+
+**Tolti con il foglio**: il foglio e il suo modulo di script (la bozza, la riapertura dopo uno scambio, la chiusura che
+ricaricava), il trascinamento degli esercizi, le rotte `…/exercises/{id}/sets` e `…/sets/{id}/delete` (sono comandi
+della carta), `?modifica`, circa 460 righe di stile e le chiavi che nessuno dice più. Le prove che guardavano il foglio
+sono state spostate dove la garanzia vive ancora - un campo nella piega chiusa non ferma il salvataggio, le X in
+colonna, il nome che va a capo, la riga corta con i puntini in «Riordina», le scatole sempre disegnate - o cancellate
+con quello che guardavano (la piega dell'esercizio, il foglio del check-up, la bozza).
+
+Provato: `ThePlanIsEditedWhereItIsReadTest` (la pagina, e ogni risposta resa con il risolutore vero, con gli id che
+nomina presenti nella pagina), `TypingSurvivesThePlusTest`, `ThePlanSheetComesBackAsTypedTest`, `ExerciseOrderTest`,
+`ATitleIsNotLostToACardIT`, e nel browser a 390 e 360 punti: il salvataggio a ogni campo, il rifiuto nella carta, «+
+Aggiungi serie», la X con la domanda, la fila, il nome standard fuori banda che non scrive sopra a un campo in cui si
+sta scrivendo.
+
+*Non fatto, di proposito*: la creazione guidata (`/plans/new`) tiene le sue caselle, che sono un'altra pagina con un
+altro modo di salvare (una scheda che non esiste ancora non si salva campo per campo); allinearle è una domanda per
+Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, che dicono cosa si è allenato quel giorno.
+
+## 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
+
+Luca, 05/10: *«Lo user non deve sapere collegato a, la regola è se lo user seleziona un nome dal menu a tendina o
+scrive un nome identico (case insensitive) deve essere collegato automaticamente, se invece scrive un nome che non
+esiste deve essere trattato come un esercizio a sé, in modifica deve poter cambiare nome con le stesse regole del menù
+a tendina ovviamente allineando tutto al nome selezionato»*. Con le sue risposte: «Collega», «Scollega» e «collegato a»
+*«togli tutto»*; un sinonimo vale come un nome identico, *«come la lista»*.
+
+**Prima** (2026-10-05 (6), lotto 5): sotto un esercizio libero «Collega al catalogo ›» apriva un foglio con i sei
+esercizi più vicini al nome, e scelto uno compariva «collegato a: Panca piana con bilanciere · cambia»; «Scollega:
+nessuno di questi» lo lasciava libero per sempre (`ATHLETE`). Due modi di decidere lo stesso collegamento, il nome e il
+foglio, e il secondo diceva all'atleta una cosa che non gli serve sapere.
+
+**Adesso**:
+- **Lo decide il nome, e solo lui** (`CatalogLink.follow`, a ogni salvataggio della carta): scelto dalla lista, o
+  scritto uguale a un nome o a un sinonimo del catalogo con qualunque maiuscola, è collegato e prende il nome standard
+  nella lingua dell'atleta (11); un nome che il catalogo non riconosce è un esercizio a sé. Rinominare segue la stessa
+  regola: un nome del catalogo allinea il nome e il collegamento, un nome libero scioglie il collegamento.
+- **Non si vede da nessuna parte**: niente «collegato a», niente foglio, niente comando. Quello che l'atleta vede di un
+  esercizio del catalogo è «Sostituisci» e il trend che conta le sue sedute.
+- **`V140` scioglie i collegamenti fatti a mano** (`ATHLETE`, in produzione dal lotto 5): prima le sedute che «Collega»
+  aveva portato con sé - della stessa voce, con lo stesso esercizio, non sostituite - poi la voce. Il prossimo
+  salvataggio della carta ricollega dal nome quello che il nome riconosce. `CatalogLinkedBy.ATHLETE` non c'è più; la
+  colonna resta, con `CHOICE` e `ALIAS`.
+- Tolti: il foglio `link-exercise`, le rotte `…/link` e `…/unlink`, `?collega=`, `ExerciseCatalog.nearest`, il
+  collegamento delle sedute di una voce (`TrainingPlanRepository.linkTheSessionsOf`), le chiavi `plan.link.*`, e le
+  prove che li guardavano (`AFreeNameIsLinkedByTheAthleteTest`, `TheLinkSheetOpensBothWaysTest`,
+  `ALinkReachesTheSessionsOfItsLineIT`). La garanzia che `ALinkReachesTheSessionsOfItsLineIT` portava sul tracker -
+  due gesti sulla stessa riga della seduta non si cancellano - sta in `TwoGesturesOnAWorkoutRowIT`, sui gesti che
+  restano.
+
+Provato: `AWrittenNameLinksToTheCatalogueTest` (il nome decide il collegamento, anche rinominando), `AKnownNameTakesTheStandardOneIT`
+(lo scioglimento, voce e sedute, eseguito su PostgreSQL dal file di `V140`), `ALinkIsNotLostToTheLoadReadingIT`, con
+le mutazioni viste rosse.
+
+*Non fatto, di proposito*: il nome di un esercizio che era collegato a mano resta com'è scritto («Panca personal» resta
+«Panca personal», un esercizio a sé, e le sue sedute con lui); i record che «Collega» aveva unito tornano due righe se i
+due nomi sono diversi. È la regola di Luca: un nome che non è del catalogo è un esercizio a sé.

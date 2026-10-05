@@ -269,26 +269,17 @@ class SaveFloatTest {
                     .contains("id=\"" + page.formId() + "\"");
         }
 
-        // LA SCHEDA PALESTRA NON CE L'HA PIU', e questa e' la riga che lo dice a voce alta.
-        // La barra esiste perche' su una pagina lunga il salva finisce sotto la tastiera; da
-        // quando la scheda si modifica in un foglio modale, il suo salva e' la riga fissa in
-        // fondo al foglio - sempre sotto il pollice - e una barra dietro allo sfondo inerte non
-        // si potrebbe nemmeno premere.
+        // LA SCHEDA PALESTRA NON CE L'HA PIU', e questa e' la riga che lo dice a voce alta. La barra
+        // esiste perche' su una pagina lunga il salva finisce sotto la tastiera; dal 05/10 la scheda si
+        // modifica dove si legge e ogni carta si salva da sola uscendo da un campo: non c'e' niente da
+        // salvare a mano (ThePlanIsEditedWhereItIsReadTest).
         String planPage = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/plan/index.html")));
         String planBuilder = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/fragments/plan-builder.html")));
-        assertThat(planPage)
-                .as("il salva della scheda sta nel foglio, non in sovraimpressione")
-                .doesNotContain("save-bar :: floating");
-        assertThat(planBuilder)
-                .as("il modulo salvato vive nel frammento che viene renderizzato nella pagina")
-                .contains("id=\"plan-save\"")
-                .as("e il bottone che lo manda e' quello del foglio, con la spunta del check-up")
-                .contains("data-plan-edit-save")
-                .contains("class=\"btn btn-primary checkin-submit\"")
-                .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
-                .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.saveAll}");
+        assertThat(planPage + planBuilder)
+                .as("niente barra in sovraimpressione e niente salva della scheda intera")
+                .doesNotContain("save-bar :: floating", "id=\"plan-save\"", "plan-save-bar", "#{plan.saveAll}");
 
         // E IL PROFILO NEMMENO, dal taglio 9 (27/09): era un modulo lungo tre schermate con la barra;
         // ora ogni cosa si cambia nel suo foglio, e ogni foglio ha il suo salva in fondo. Una barra che
@@ -321,43 +312,5 @@ class SaveFloatTest {
                 // pagina cambia senza ricaricare (o resterebbe a sorvegliare una barra buttata via).
                 .contains("pagina.ascolta(document, 'input', reveal, true)")
                 .contains("pagina.ascolta(document, 'change', reveal, true)");
-        assertThat(js)
-                .as("la scheda mostra la propria barra anche direttamente, senza dipendere da un evento sintetico")
-                .contains("document.querySelector('.save-float[data-watch=\"plan-save\"]')")
-                .contains("if (bar) bar.hidden = false;");
-    }
-
-    @Test
-    @DisplayName("anche le modifiche strutturali della scheda scoprono lo stesso salva")
-    void everyPlanMutationMakesTheDraftDirty() throws IOException {
-        String js = withoutCodeComments(read(JS));
-        String builder = withoutMarkupComments(read(
-                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
-
-        assertThat(builder)
-                .as("nome e note appartengono al modulo sorvegliato")
-                .contains("form=\"plan-save\"")
-                .contains("data-plan-field=\"exercise-notes\"")
-                .contains("data-plan-draft-remove-exercise")
-                .contains("data-plan-draft-remove-set")
-                .contains("data-plan-draft-add-set")
-                .doesNotContain("data-plan-draft-add-exercise")
-                .contains("data-plan-add-exercise");
-
-        assertThat(js)
-                .as("togli, + serie e riordino restano locali finche' non si conferma")
-                .contains("function markDirty()")
-                .contains("markDirty();")
-                .contains("exercise.remove();")
-                .contains("setRow.remove();")
-                .contains("addDraftSet(")
-                // Il riordino trascinando avviene nel browser e si limita a sporcare la bozza:
-                // era `planDrag.changed`, da quando lo scambio avviene al rilascio e' questo.
-                .contains("over.parentNode.insertBefore(moving,")
-                .doesNotContain("target.appendChild(row)");
-
-        assertThat(builder)
-                .as("aggiungere un esercizio e' l'eccezione: salva subito il piano corrente")
-                .contains("hx-include=\"#plan-save, [form='plan-save']\"");
     }
 }

@@ -5,13 +5,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Every editable field on the schedule builder, submitted together.
+ * The fields of the schedule page as one of its forms sends them.
  *
- * <p>The page used to carry a Save button per row: one for the schedule's name, one under each
- * exercise, one on every set. Editing a session of five exercises with four sets each meant
- * twenty-six presses and twenty-six round trips, each one re-rendering the whole builder — and
- * changing three weights in a row meant three chances to walk away with the third unsaved.
- * One form, one button at the end.
+ * <p>Since 05/10 the page is edited where it is read, and every exercise card is its own form,
+ * saved on its own as each field is left: one exercise, {@code exercises[0]}, and its sets. The
+ * title is another form with the name alone. A field the form does not carry is left as it is -
+ * the plan's name is null from a card - and a row it does not name is never removed.
  *
  * <p>Everything arrives as {@code String}, including the numbers. A blank weight box submits an
  * empty string, and binding that to a {@code BigDecimal} is a 400 before any of this code runs:
@@ -39,12 +38,6 @@ public class PlanSaveForm {
     private String summary;
 
     /**
-     * True only for the complete builder form. Tiny fallback action forms are not an authoritative
-     * picture of the whole schedule, so omissions in them must never mean deletion.
-     */
-    private boolean snapshot;
-
-    /**
      * One entry per exercise on the page, in the order it was drawn.
      *
      * <p>Initialised, and with a setter, because Spring's binder grows a list only when it can
@@ -69,13 +62,6 @@ public class PlanSaveForm {
         this.name = name;
     }
 
-    public boolean isSnapshot() {
-        return snapshot;
-    }
-
-    public void setSnapshot(boolean snapshot) {
-        this.snapshot = snapshot;
-    }
 
     public List<ExerciseRow> getExercises() {
         return exercises;

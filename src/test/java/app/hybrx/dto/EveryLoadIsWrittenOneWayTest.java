@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
  * stesso esercizio il foglio del trend scriveva «62,5 kg» e il coach «sali di 2,5 kg». Decisione del
  * 26/09 (D14 del piano del taglio 4a, critica del server E1): il testo che si legge prende la virgola
  * della lingua, come il trend, il coach e SPECIFICA RF-14. Dal ridisegno del tracker (26/09) anche il
- * {@code value} della scatola del carico, che è un campo di testo: «62,5» sotto il «62,5» del piano. Il
- * punto resta nel campo del foglio della scheda ({@link #theSheetFieldKeepsThePoint}).
+ * {@code value} della scatola del carico, che è un campo di testo: «62,5» sotto il «62,5» del piano. E dal
+ * 05/10 la scatola della scheda, che si modifica dove si legge: il punto del foglio di modifica non c'è più.
  *
  * <p>La forma è quella di {@code NoteAgeingTest}: la regola vive in più metodi, e questa prova li tiene
  * in riga passando gli stessi valori a tutti - non un grep di {@code stripTrailingZeros}, che non
@@ -42,8 +42,8 @@ class EveryLoadIsWrittenOneWayTest {
     private static final Map<String, BiFunction<BigDecimal, Locale, String>> TEXTS = new LinkedHashMap<>();
 
     static {
-        TEXTS.put("PlanSetView.weightForDisplay", (kg, locale) ->
-                new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForDisplay(locale));
+        TEXTS.put("PlanSetView.weightForInput", (kg, locale) ->
+                new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForInput(locale));
         TEXTS.put("WorkoutSetLogView.describeActual", (kg, locale) -> kgOf(log(kg).describeActual(locale)));
         TEXTS.put("WorkoutSetLogView.plannedWeightForDisplay", (kg, locale) ->
                 log(kg).plannedWeightForDisplay(locale));
@@ -88,29 +88,11 @@ class EveryLoadIsWrittenOneWayTest {
         }
     }
 
-    /**
-     * Il campo del foglio della scheda tiene il punto in ogni lingua, e niente zeri di coda
-     * (verifiche del taglio 4a, 26/09: scriveva «60.00»). Il server legge virgola e punto; la
-     * scatola del tracker, dal 26/09, scrive con la virgola della lingua (sopra, in {@code TEXTS}).
-     */
-    @Test
-    @DisplayName("il valore del campo del foglio della scheda è «62.5» in ogni lingua")
-    void theSheetFieldKeepsThePoint() {
-        Map<String, java.util.function.Function<BigDecimal, String>> fields = new LinkedHashMap<>();
-        fields.put("PlanSetView.weightForInput", kg ->
-                new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForInput());
-        fields.forEach((name, field) -> {
-            assertThat(field.apply(new BigDecimal("62.50"))).as(name).isEqualTo("62.5");
-            assertThat(field.apply(new BigDecimal("100.00"))).as(name).isEqualTo("100");
-            assertThat(field.apply(null)).as(name).isNull();
-        });
-    }
-
     @Test
     @DisplayName("senza carico non c'è testo, e la serie dice solo le ripetizioni")
     void noLoadNoText() {
         PlanSetView bodyweight = new PlanSetView(UUID.randomUUID(), (short) 1, "12", null, null);
-        assertThat(bodyweight.weightForDisplay(Locale.ITALIAN)).isNull();
+        assertThat(bodyweight.weightForInput(Locale.ITALIAN)).isNull();
         assertThat(log(null).describeActual(Locale.ITALIAN)).isEqualTo("8");
         assertThat(log(null).plannedWeightForDisplay(Locale.ITALIAN)).isNull();
     }

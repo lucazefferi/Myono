@@ -98,35 +98,30 @@ public final class GymPages {
             return new HashMap<>(model);
         }
 
-        /** {@code /plans/{id}}, con o senza {@code ?modifica=}. */
-        public Map<String, Object> open(TrainingPlanView plan, String modifica) {
-            return open(plan, modifica, Map.of());
+        /** {@code /plans/{id}}, con o senza {@code ?riordina=}. */
+        public Map<String, Object> open(TrainingPlanView plan, String riordina) {
+            return open(plan, riordina, Map.of());
         }
 
         /**
          * {@code /plans/{id}} dopo un redirect: gli attributi del flash, che Spring mette nel modello
          * prima di chiamare il controller.
          */
-        public Map<String, Object> open(TrainingPlanView plan, String modifica, Map<String, Object> flash) {
-            return open(plan, modifica, null, null, flash);
+        public Map<String, Object> open(TrainingPlanView plan, String riordina, Map<String, Object> flash) {
+            return open(plan, riordina, null, flash);
         }
 
         /** {@code /plans/{id}?sostituisci=}: il foglio «Sostituisci» di quell'esercizio, aperto dal server. */
         public Map<String, Object> replacing(TrainingPlanView plan, UUID exerciseId) {
-            return open(plan, null, exerciseId, null, Map.of());
+            return open(plan, null, exerciseId, Map.of());
         }
 
-        /** {@code /plans/{id}?collega=}: il foglio «Collega al catalogo» di quell'esercizio, aperto dal server. */
-        public Map<String, Object> linking(TrainingPlanView plan, UUID exerciseId) {
-            return open(plan, null, null, exerciseId, Map.of());
-        }
-
-        private Map<String, Object> open(TrainingPlanView plan, String modifica, UUID sostituisci, UUID collega,
+        private Map<String, Object> open(TrainingPlanView plan, String riordina, UUID sostituisci,
                 Map<String, Object> flash) {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.open(plan.id(), modifica, sostituisci, collega, model);
+            String view = controller.open(plan.id(), riordina, sostituisci, model);
             if (!"plan/index".equals(view)) {
                 throw new IllegalStateException("la scheda non si e' aperta: " + view);
             }

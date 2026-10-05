@@ -7,13 +7,13 @@ import java.util.Locale;
 /**
  * Un carico scritto in un modo solo, e "8 × 62,5 kg" - o la metà che c'è.
  *
- * <p><b>Due modi di scrivere un carico, e non uno.</b> Il testo che si legge prende il separatore
- * della lingua - «62,5» in italiano, «62.5» in inglese - come il trend, il coach e SPECIFICA RF-14;
- * il {@code value} del campo del foglio della scheda ha il punto in ogni lingua. Non perché il campo
- * lo voglia: dal 26/09 nessun campo del carico è numerico, e il server legge la virgola e il punto
- * ({@code SetFields.WEIGHT_PATTERN}); è una scelta rimasta al foglio, in DA-FARE §23, mentre la
- * scatola del tracker scrive come si legge ({@code WorkoutSetLogView.weightForInput}). Tutti e due senza
- * gli zeri che la colonna ({@code NUMERIC(6,2)}) porta con sé: «60», non «60.00». La scheda in
+ * <p><b>Un modo solo, anche nei campi.</b> Il testo che si legge prende il separatore della lingua -
+ * «62,5» in italiano, «62.5» in inglese - come il trend, il coach e SPECIFICA RF-14; e lo stesso il
+ * {@code value} delle scatole, quella del tracker ({@code WorkoutSetLogView.weightForInput}) e dal 05/10
+ * quella della scheda ({@code PlanSetView.weightForInput}), dove il foglio di prima scriveva il punto in
+ * ogni lingua. Il server legge la virgola e il punto ({@code SetFields.WEIGHT_PATTERN}): dal 26/09
+ * nessun campo del carico è numerico. Senza gli zeri che la colonna ({@code NUMERIC(6,2)}) porta con
+ * sé: «60», non «60.00». La scheda in
  * lettura stampava il numero della colonna, e sotto lo stesso esercizio il trend scriveva «62,5 kg»
  * (decisioni del 26/09, taglio 4a). {@code EveryLoadIsWrittenOneWayTest} passa gli stessi carichi a
  * ogni metodo che ne stampa uno, e li tiene uguali.
@@ -35,22 +35,15 @@ final class SetDescription {
         return reps != null ? reps : weight;
     }
 
-    /** Il carico da leggere: «62,5» in italiano, «62.5» in inglese, mai «62,50». Null senza carico. */
-    static String kg(BigDecimal weightKg, Locale locale) {
-        String plain = forField(weightKg);
-        return plain == null ? null
-                : plain.replace('.', new DecimalFormatSymbols(locale).getDecimalSeparator());
-    }
-
     /**
-     * Il carico col punto in ogni lingua, «62.5»: il {@code value} del campo del foglio della scheda,
-     * e la base di {@link #kg}. Il campo non è numerico e prenderebbe anche la virgola: il punto lì è
-     * una scelta aperta (DA-FARE §23), non una richiesta del campo.
+     * Il carico da leggere, e da scrivere nelle scatole della scheda e del tracker: «62,5» in italiano, «62.5» in
+     * inglese, mai «62,50». Null senza carico.
      *
-     * <p>{@code toPlainString} e non {@code toString}: {@code stripTrailingZeros} su {@code 100.00}
-     * dà una scala negativa, e {@code toString} di una scala negativa è «1E+2».
+     * <p>{@code toPlainString} e non {@code toString}: {@code stripTrailingZeros} su {@code 100.00} dà una scala
+     * negativa, e {@code toString} di una scala negativa è «1E+2».
      */
-    static String forField(BigDecimal weightKg) {
-        return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString();
+    static String kg(BigDecimal weightKg, Locale locale) {
+        return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString()
+                .replace('.', new DecimalFormatSymbols(locale).getDecimalSeparator());
     }
 }

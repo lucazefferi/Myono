@@ -44,26 +44,4 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
             WHERE p.userId = :userId AND e.catalogId IS NOT NULL AND s.weightKg > 0
             """)
     List<String> catalogIdsWithALoad(@Param("userId") UUID userId);
-
-    /**
-     * Le sedute già fatte da una voce di scheda prendono il collegamento che l'atleta le ha appena dato, o lo perdono
-     * con «Scollega» (05/10, scan del ramo del catalogo): senza, le sedute di prima restavano per nome e quelle nuove
-     * per esercizio, e nei record comparivano due righe con lo stesso nome. Si spostano solo le sedute che erano la
-     * voce com'era fino a ora ({@code previous}): una sostituita nel tracker con un esercizio più leggero non era lei,
-     * e quelle di un esercizio che la voce era prima di un «Sostituisci» restano a lui. L'atleta dentro la query.
-     *
-     * @param previous l'esercizio a cui la voce era collegata fino a ora, o null se era libera
-     * @param catalogId l'esercizio del catalogo, o null per scollegarle
-     * @return quante sedute ha toccato
-     */
-    @Modifying
-    @Query(value = """
-            UPDATE workout_exercise_notes n SET catalog_id = :catalogId
-              FROM workout_sessions s
-             WHERE s.id = n.session_id AND s.user_id = :userId
-               AND n.plan_exercise_id = :planExerciseId AND n.replaced_from IS NULL
-               AND n.catalog_id IS NOT DISTINCT FROM CAST(:previous AS VARCHAR)
-            """, nativeQuery = true)
-    int linkTheSessionsOf(@Param("userId") UUID userId, @Param("planExerciseId") UUID planExerciseId,
-            @Param("previous") String previous, @Param("catalogId") String catalogId);
 }

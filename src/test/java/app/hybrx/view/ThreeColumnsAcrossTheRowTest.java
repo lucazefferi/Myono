@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
@@ -39,9 +40,9 @@ class ThreeColumnsAcrossTheRowTest {
     /** Il blocco della griglia in sola lettura, senza i commenti che ne parlano. */
     private static String theGrid(String markup) {
         String drawn = markup.replaceAll("(?s)<!--.*?-->", "");
-        int open = drawn.indexOf("<span class=\"plan-read-grid\"");
-        assertThat(open).as("la griglia della lettura").isGreaterThan(0);
-        return drawn.substring(open, drawn.indexOf("</span>", drawn.indexOf("plan-read-value")));
+        int open = drawn.indexOf("<div class=\"plan-read-grid\"");
+        assertThat(open).as("la griglia della scheda").isGreaterThan(0);
+        return drawn.substring(open, drawn.indexOf("class=\"plan-read-n\"", open));
     }
 
     /** La regola CSS che porta quel nome, presa fino alla sua graffa chiusa. */
@@ -62,8 +63,8 @@ class ThreeColumnsAcrossTheRowTest {
                 .contains("repeat(3, minmax(0, 1fr))")
                 .as("e nessun ammasso a sinistra: era quello a lasciare mezza carta vuota")
                 .doesNotContain("justify-content");
-        assertThat(rule(css, ".plan-read-value"))
-                .as("il numero sta in mezzo alla sua colonna, sotto il suo titolo")
+        assertThat(rule(css, ".plan-box input"))
+                .as("il numero sta in mezzo alla sua scatola, sotto il suo titolo")
                 .contains("text-align: center");
     }
 
@@ -125,5 +126,39 @@ class ThreeColumnsAcrossTheRowTest {
                 }
             }
         }
+    }
+
+    /**
+     * Le X sono una colonna: quella dell'esercizio nell'angolo della carta, sopra a quelle delle serie - <i>«le x
+     * devono essere allineate verticalmente»</i> (Luca, 05/10) - e il nome non le passa sotto. Il foglio di prima
+     * aveva messo la crocetta sopra al comando che chiudeva la riga, e sbagliare mira voleva dire cancellare.
+     * Chiesto alla cascata: la carta, il modulo della X nell'angolo, la colonna da 44 della griglia.
+     */
+    @Test
+    @DisplayName("la X dell'esercizio sta in colonna con quelle delle serie, e non sul nome")
+    void theCrossesAreOneColumn() throws IOException {
+        Cascade sheet = Cascade.app();
+        String[] card = {"html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
+                "ol.plan-read-list", "li.plan-read-item"};
+        List<Cascade.El> item = Cascade.chain(card);
+        List<Cascade.El> remove = Cascade.chain(with(card, "form.plan-line-remove"));
+        List<Cascade.El> cross = Cascade.chain(with(card, "form.plan-line-remove", "button.orb-x.plan-exercise-x"));
+        List<Cascade.El> top = Cascade.chain(with(card, "form.plan-line", "div.plan-read-top"));
+
+        assertThat(sheet.winner(remove, "position", Cascade.Context.PHONE).value()).isEqualTo("absolute");
+        assertThat(Cascade.px(sheet.winner(remove, "right", Cascade.Context.PHONE)))
+                .as("il bordo destro della X e' quello della griglia, cioe' l'imbottitura della carta")
+                .isEqualTo(Cascade.px(sheet.winner(item, "padding-right", Cascade.Context.PHONE)));
+        assertThat(Cascade.px(sheet.winner(cross, "width", Cascade.Context.PHONE))).isEqualTo(44);
+        assertThat(rule(read(CSS).replaceAll("(?s)/\\*.*?\\*/", ""), ".plan-read-grid"))
+                .as("e la colonna delle X delle serie e' larga quanto lei").containsPattern(" 44px;");
+        assertThat(Cascade.px(sheet.winner(top, "padding-right", Cascade.Context.PHONE)))
+                .as("il nome si ferma prima della X").isGreaterThanOrEqualTo(44);
+    }
+
+    private static String[] with(String[] chain, String... more) {
+        String[] out = java.util.Arrays.copyOf(chain, chain.length + more.length);
+        System.arraycopy(more, 0, out, chain.length, more.length);
+        return out;
     }
 }

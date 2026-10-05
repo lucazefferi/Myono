@@ -61,21 +61,30 @@ class EveryExerciseWriteIsReadTest {
         row.setName(exercise);
         PlanSaveForm form = new PlanSaveForm();
         form.setName("Gambe A");
-        form.setExercises(List.of(row));
+        form.setExercises(new java.util.ArrayList<>(List.of(row)));
         return form;
     }
 
+    /**
+     * Il segnaposto non si legge, un nome scritto sì - e un salvataggio che non cambia un nome no: la carta della scheda
+     * si salva a ogni campo lasciato (05/10), e un carico scritto non ha niente da far leggere (critica dell'architetto).
+     */
     @Test
-    @DisplayName("salvare la scheda chiede la lettura, e il segnaposto no")
+    @DisplayName("salvare un nome chiede la lettura; il segnaposto e un salvataggio senza nomi nuovi no")
     void savingAsksForTheReading() {
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe A");
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
 
-        service.addExercise(ATHLETE, plan.getId());
+        UUID added = service.addExercise(ATHLETE, plan.getId()).orElseThrow();
         verify(events, never()).publishEvent(any(Object.class));
 
-        service.saveAll(ATHLETE, plan.getId(), aFormWith("Squat"));
+        PlanSaveForm named = aFormWith("Squat");
+        named.getExercises().get(0).setId(added);
+        service.saveAll(ATHLETE, plan.getId(), named);
         verify(events).publishEvent(new PlanExercisesWritten(ATHLETE));
+
+        service.saveAll(ATHLETE, plan.getId(), named);
+        verify(events, org.mockito.Mockito.times(1)).publishEvent(new PlanExercisesWritten(ATHLETE));
     }
 
     @Test
@@ -115,7 +124,7 @@ class EveryExerciseWriteIsReadTest {
             }
         }
         // Scrive chi chiama addExercise o salva i campi, e chi chiama un privato che lo fa: il privato non
-        // pubblica per forza (applySnapshot lo lascia a saveAll), ma ogni pubblico sopra di lui sì.
+        // pubblica per forza (mergeFields lo lascia a saveAll), ma ogni pubblico sopra di lui sì.
         Set<String> writers = new HashSet<>();
         boolean grew = true;
         while (grew) {

@@ -21,8 +21,9 @@ import app.hybrx.dto.TrainingPlanView;
  * colonna ({@code NUMERIC(6,2)}), e il numero della serie era la sua {@code position}. Le posizioni
  * partono da 1, ma togliere una serie lascia un buco finché non si salva ({@code removeSet} non
  * rinumera); lo «0, 1, 2» del README veniva dai dati di prova scritti a mano. Il numero è il
- * posto nell'elenco, anche nel foglio (critica della pagina, E10); il carico è il testo con la
- * virgola, come il trend e il coach (decisioni del 26/09, D14).
+ * posto nell'elenco (critica della pagina, E10); il carico è il testo con la virgola, come il trend e
+ * il coach (decisioni del 26/09, D14). Dal 05/10 la scheda si modifica dove si legge: il carico sta
+ * nella sua scatola, e la virgola nel valore del campo.
  *
  * <p>E <b>ogni serie resta una riga</b>, anche quattro uguali: <i>«ogni serie deve essere esplicita
  * anche se sono uguali»</i>. Il conto «N esercizi · M serie» sta sotto al titolo, e non anche accanto a
@@ -54,7 +55,11 @@ class ThePlanReadsItsNumbersTest {
     @DisplayName("il carico si legge «60» e «62,5», mai con gli zeri della colonna")
     void theLoadIsWrittenAsTheAthleteWritesIt() {
         String card = read(GymPages.daLeggere());
-        List<String> values = cells(card, "plan-read-value");
+        List<String> values = new ArrayList<>();
+        Matcher load = Pattern.compile("<input[^>]*name=\"[^\"]*\\.weightKg\"[^>]*value=\"([^\"]*)\"").matcher(card);
+        while (load.find()) {
+            values.add(load.group(1));
+        }
         assertThat(values).contains("60", "62,5", "102,5", "17,5")
                 .doesNotContain("60.00", "62.50", "62.5", "102.50", "17.5");
     }
@@ -66,15 +71,6 @@ class ThePlanReadsItsNumbersTest {
         assertThat(cells(card, "plan-read-n"))
                 .as("panca 0-3 e squat 1, 3: quattro righe e due righe")
                 .containsExactly("1", "2", "3", "4", "1", "2");
-    }
-
-    @Test
-    @DisplayName("nel foglio di modifica la serie dice lo stesso numero della lettura")
-    void theSheetCountsTheSameWay() {
-        String page = GymPages.planPage(new GymPages.Server().open(GymPages.daLeggere(), null));
-        String sheet = TemplatePages.element(page, "data-plan-edit-dialog");
-        String live = sheet.substring(0, sheet.indexOf("<template"));
-        assertThat(cells(live, "plan-set-index")).containsExactly("1", "2", "3", "4", "1", "2");
     }
 
     @Test

@@ -213,12 +213,12 @@ class TheLibraryRowsTest {
     }
 
     @Test
-    @DisplayName("la guardia vede la presa mandata in fondo, e lascia stare quella dell'esercizio")
+    @DisplayName("la guardia vede la presa mandata in fondo, e lascia stare un order che non la sposta")
     void theGuardSeesAGripSentRight() {
         String sheet = String.join("\n",
                 ".plan-grip { flex: 0 0 auto; order: 9; }",
                 ".plan-row > .plan-grip { order: 2 }",
-                ".plan-exercise-summary > .plan-grip { order: -1; }",
+                ".plan-row > .plan-grip { order: -1; }",
                 ".plan-row > .plan-grip { margin-left: 4px; }");
         assertThat(orderedGrips(sheet)).hasSize(2);
     }
@@ -332,8 +332,7 @@ class TheLibraryRowsTest {
         while (rule.find()) {
             for (String one : rule.group(1).split(",")) {
                 String part = one.strip();
-                if (part.matches(".*\\.plan-grip(?:[.:][\\w-]+)*$") && !part.contains("plan-exercise-summary")
-                        && positive.matcher(rule.group(2)).find()) {
+                if (part.matches(".*\\.plan-grip(?:[.:][\\w-]+)*$") && positive.matcher(rule.group(2)).find()) {
                     found.add(part);
                 }
             }

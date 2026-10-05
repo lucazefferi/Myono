@@ -168,8 +168,11 @@ mandare a capo.
 - **A sinistra, quando la riga ne ha uno, un segno da 40 punti** (`.record-ico`): l'icona di quello
   che e', o la casella del giorno (`.record-ico-day`, giorno e mese, e l'anno sotto quando non e'
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
-  di un esercizio nella scheda in lettura (`.plan-read-index`, 26/09), e nel tracker e nel suo
-  riepilogo (`.session-exercise-n`, nella stessa regola: un disco, una misura). Nasce con la home del mock 01
+  di un esercizio nel tracker e nel suo riepilogo (`.session-exercise-n`). Nella scheda il disco
+  (`.plan-read-index`) e' da 28 dal 05/10, e non e' un'eccezione alla regola: e' un altro elenco, carte
+  piene di campi dove il disco da 40 pesava piu' del nome (Luca: *«il numero che contiene il numero
+  esercizio deve essere piu' piccolo»*), e dentro al suo elenco - le carte e le righe di «Riordina» -
+  la misura e' una. Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
   nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,
   `.history-tile`, `.job-row`, `.record-tile.body-row` `.record-ico .ico`): per conto suo `.ico-training` e' il
@@ -301,10 +304,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   dall'indirizzo** - dal 26/09 su `/planned` (le abitudini), `/programmazione` («Nuova seduta»),
   `/sessions` (`?inserisci`, «Inserisci attività manualmente»: il comando e' un collegamento, e sulla home
   resta il bottone, perche' il frammento lo decide da `manualBack`) e
-  `/plans/{id}` (`?modifica`, il foglio della scheda: la sua X e' `<a data-plan-edit-close>`, perche' il
-  foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
-  foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre; e dal 05/10 `?sostituisci=id`, il foglio
-  «Sostituisci», che con lo script arriva invece in `#trend-slot` come il trend); i
+  `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in
+  `#trend-slot` come il trend; il foglio della scheda con `?modifica` non c'e' piu': la scheda si modifica
+  dove si legge); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
   `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio; e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note
@@ -332,7 +334,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   pagina non scrive a null un valore che il flash ha già messo** (`putListOnModel`, come `NutritionCardModel`).
   **E un rifiuto non scrive niente**: il foglio della scheda leggeva «5000 kg» come «niente carico» e
   lo scriveva sopra al 62,5 della serie, sotto «Scheda salvata». Dal 26/09 il server rifiuta il salva
-  intero e il foglio torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`). **E
+  intero e torna con i valori del modulo (`TrainingPlanService.refusalOf`, `TypedSheet`): dal 05/10 il modulo
+  e' una carta, e con lo script il rifiuto e' la frase sola, nella carta, con i campi lasciati come sono. **E
   il tracker** (stesso giorno): «1025» nel carico diventava NULL uscendo dalle ripetizioni; la regola
   del numero è una, in `SetFields` (`unreadableWeight`, `unreadableRest`, `anyUnreadable`), e con lo
   script il rifiuto è un 422 senza corpo, che non scambia niente. **E il risultato di una gara e i record**
@@ -369,8 +372,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   legge**: nella scatola del tracker «62,5» e non «62.5», sotto il «62,5» del piano (lo stesso numero
   scritto in due modi uno sopra l'altro); il server legge l'una e l'altra, quindi salvare senza toccare
   non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). La virgola nella scatola l'ha scelta Claude nel
-  ridisegno, e Luca l'ha confermata il 26/09 (*«virgola ok»*). Il foglio della scheda tiene ancora il punto, e gli
-  altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
+  ridisegno, e Luca l'ha confermata il 26/09 (*«virgola ok»*). Dal 05/10 la scrive anche la scheda, nelle sue
+  scatole (`PlanSetView.weightForInput`); gli altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
   con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
   non il server). **E il tempo effettivo** (taglio 5): tre caselle di testo con la forma di
   `EffectiveTimeForm` (`time-box :: formBox`); in un numerico «5.0» passava il browser, e il server, che
@@ -498,8 +501,8 @@ controllo che non ha opinioni.
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
 che il server non conosce, e dove il server non ne aveva nessuno la colonna `VARCHAR` diventava un
 500. Il server taglia il testo libero e rifiuta un numero troppo lungo, che tagliato sarebbe un altro
-numero; **il foglio della scheda rifiuta anche il testo troppo lungo**, perche' li' il salva riscrive
-tutto quello che c'e' e un rifiuto torna com'era scritto (26/09, `TrainingPlanService.refusalOf`).
+numero; **la scheda rifiuta anche il testo troppo lungo**, perche' li' il salvataggio di una carta riscrive
+tutta la carta e un rifiuto torna com'era scritto (26/09, `TrainingPlanService.refusalOf`).
 `EveryTextFieldIsBoundOnBothSidesTest` rifiuta il campo senza limite e la costante che un lato non usa.
 
 **One state cannot answer two questions.** In the drawer the accent means exactly one thing — a

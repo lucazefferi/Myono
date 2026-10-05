@@ -8,8 +8,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 /**
  * One exercise and its sets, in order.
  *
- * @param catalogId l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome nel
- *                  foglio «Modifica scheda». Non va al modello ({@code CoachOperations.getGymPlans}): un id è un
+ * @param catalogId l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome nella
+ *                  carta della scheda. Non va al modello ({@code CoachOperations.getGymPlans}): un id è un
  *                  gettone pagato per niente, e il nome dice già tutto
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,

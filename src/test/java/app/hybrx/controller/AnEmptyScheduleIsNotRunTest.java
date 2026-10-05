@@ -40,7 +40,7 @@ class AnEmptyScheduleIsNotRunTest {
         assertThat(carried).containsEntry("builderError", "plan.run.empty");
 
         String page = GymPages.planPage(server.open(empty, null, carried));
-        String top = page.substring(0, page.indexOf("data-plan-edit-dialog"));
+        String top = page.substring(0, page.indexOf("id=\"plan-read\""));
         assertThat(TemplatePages.element(top, "data-arrive-here")).as("in cima, portata in vista")
                 .contains("Una scheda senza esercizi non si esegue");
     }

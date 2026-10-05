@@ -49,9 +49,10 @@ class OrbXStyleTest {
                 // app". La garanzia e' la stessa di prima - una X sola per tutta l'applicazione -
                 // quindi l'asserzione si sposta sul componente nuovo invece di sparire.
                 .contains("icon('remove')");
+        // La scheda dal 05/10: la X dell'esercizio nell'angolo della carta e quella di ogni serie.
         assertThat(read(PLAN))
-                .contains("class=\"plan-exercise-remove delete-x orb-x\"")
-                .contains("class=\"rbtn delete-x orb-x\"");
+                .contains("<button class=\"orb-x plan-exercise-x\"")
+                .contains("<button class=\"orb-x plan-set-x\"");
         assertThat(read(HISTORY)).contains("class=\"rbtn delete-x orb-x\"");
         assertThat(read(NUTRITION)).contains("class=\"rbtn delete-x orb-x\"");
         assertThat(read(DAILY)).contains("class=\"checkin-close orb-x\"");

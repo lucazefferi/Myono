@@ -52,136 +52,76 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * La scheda si modifica in un foglio che si apre dal basso.
+ * La scheda si modifica dove si legge.
  *
- * La pagina della scheda e' in sola lettura; "Modifica scheda" apre un <dialog>, e dentro c'e'
- * tutto quello che si puo' cambiare. E' il modo di fare del check-up giornaliero, chiesto per nome:
- * "la scheda e' solo in visualizzazione poi clicco modifica scheda in basso ed entro in modifica
- * come succede per check-up, poi posso fare salva".
+ * Luca, 05/10: «L'anteprima della scheda deve essere direttamente modificabile». Ogni carta della
+ * scheda e' un modulo che si salva da solo a ogni campo lasciato (hx-trigger sul modulo, in fila
+ * con hx-sync), e la risposta non ridisegna niente: porta, fuori banda, solo quello che il server
+ * ha cambiato e lo schermo non sa. Qui le tre cose che il markup non sa fare.
  *
- * showModal() e non l'attributo open: la trappola del fuoco, l'Escape e lo sfondo inerte li fa il
- * browser. Il ripiego sull'attributo c'e' comunque, perche' un <dialog> senza showModal non si
- * disegna affatto e la pagina resterebbe senza modo di modificare niente.
- *
- * SI RIAPRE DA SOLO dopo uno scambio HTMX: aggiungere un esercizio rimpiazza tutto il costruttore,
- * <dialog> compreso, e quello nuovo arriva chiuso - senza questo, premere "Aggiungi esercizio"
- * sbatteva fuori dal foglio. Il segno e' sul documento e non sull'elemento, che e' appena stato
- * buttato via.
+ *  - UN RIFIUTO SI LEGGE NELLA CARTA. Il server risponde 422 con la frase sola e la ritarga nel
+ *    suo posto dentro alla carta: htmx non scambia un 4xx, quindi glielo si dice qui, e solo per i
+ *    moduli della scheda. I campi restano come sono, con il valore da correggere.
+ *  - UN PASSEGGERO NON SCRIVE SOPRA A UN CAMPO IN USO. Il nome standard del catalogo e il recupero
+ *    riempito tornano come campi interi: se intanto ci si sta scrivendo, o se il valore e' cambiato
+ *    da quando la richiesta e' partita, il campo resta com'e' - la richiesta dopo, in fila, porta il
+ *    valore nuovo, e senza questo controllo avrebbe portato quello vecchio rimesso dal passeggero
+ *    (critica dell'architetto, 05/10).
+ *  - «SCHEDA SALVATA» dopo ogni salvataggio riuscito che non e' un comando: il segno verde in alto,
+ *    lo stesso di ogni salvataggio dell'applicazione (BottomBarAndSavedTest). Una scritta nella
+ *    riga sotto «Esercizi» era fuori dallo schermo dal terzo esercizio in giu'.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  var RIAPRI = 'planEditWasOpen';
+  var MODULI = 'form[data-plan-line], form[data-plan-title]';
 
-  function apri(dialog) {
-    if (typeof dialog.showModal === 'function') {
-      if (!dialog.open) dialog.showModal();
-    } else {
-      dialog.setAttribute('open', '');
-    }
-    document.body.dataset[RIAPRI] = '1';
+  function moduloDi(elt) {
+    return elt && elt.closest ? elt.closest(MODULI) : null;
   }
 
-  function chiudi(dialog) {
-    delete document.body.dataset[RIAPRI];
-    if (typeof dialog.close === 'function') dialog.close();
-    else dialog.removeAttribute('open');
-    // Il ripiego senza <dialog> nativo non fa partire l'evento 'close', quindi la bozza la si
-    // butta via qui: sotto c'e' la stessa chiamata per tutte le altre strade di chiusura.
-    if (typeof dialog.close !== 'function') scarta();
-  }
-
-  /*
-   * CHIUDERE BUTTA VIA LA BOZZA.
-   *
-   * "Quando chiudo la modale e la riapro devo perdere le modifiche fatte se non ho premuto
-   * aggiorna scheda."
-   *
-   * Il costruttore e' una bozza che vive nel DOM: una serie aggiunta col "+", un esercizio tolto,
-   * un numero riscritto non sono nel database finche' non si preme "Aggiorna la scheda". E il
-   * <dialog> non viene ridisegnato quando si riapre - e' lo stesso markup di prima - quindi si
-   * riapriva esattamente com'era: con addosso delle modifiche che la scheda non ha, e nessun modo
-   * di distinguerle da quelle salvate.
-   *
-   * Si ricarica dal server invece di rimettere a posto i campi uno per uno: form.reset() riporta i
-   * valori ma non toglie le righe aggiunte col "+" ne' rimette quelle cancellate, che sono
-   * modifiche esattamente quanto le altre. Il server e' l'unico posto che sa com'e' la scheda.
-   */
-  function scarta() {
-    if (!window.htmx || !document.getElementById('plan-builder')) return;
-    window.htmx.ajax('GET', window.location.href, {
-      target: '#plan-builder', swap: 'outerHTML', select: '#plan-builder'
-    });
-  }
-
-  /*
-   * L'evento 'close' e non il bottone: il foglio si chiude anche con Escape e con close() chiamata
-   * da altrove, e una bozza buttata via solo premendo la X sarebbe una regola vera per una strada
-   * su tre. NON RIMBALZA, quindi si ascolta in fase di cattura - la stessa ragione per cui 'toggle'
-   * si ascolta cosi'.
-   */
-  document.addEventListener('close', function (event) {
-    var dialog = event.target;
-    if (!dialog || !dialog.matches || !dialog.matches('[data-plan-edit-dialog]')) return;
-    delete document.body.dataset[RIAPRI];
-    scarta();
-  }, true);
-
-  function foglio() {
-    return document.querySelector('[data-plan-edit-dialog]');
-  }
-
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest) return;
-    var dialog = foglio();
-    if (!dialog) return;
-
-    if (event.target.closest('[data-plan-edit-open]')) {
-      event.preventDefault();
-      apri(dialog);
-      return;
-    }
-    if (event.target.closest('[data-plan-edit-close]')) {
-      event.preventDefault();
-      chiudi(dialog);
+  document.body.addEventListener('htmx:beforeSwap', function (event) {
+    var detail = event.detail || {};
+    if (detail.xhr && detail.xhr.status === 422 && moduloDi(detail.elt)) {
+      detail.shouldSwap = true;
     }
   });
 
-  /*
-   * Premuto il salva: la parola cambia e la spunta compare, come nel check-up.
-   *
-   * Non si disabilita il bottone e non si ferma l'invio: e' un <form> vero che naviga, e
-   * disabilitarlo prima che parta e' il modo classico di non spedire niente.
-   */
-  document.addEventListener('submit', function (event) {
-    var form = event.target;
-    if (!form || form.id !== 'plan-save') return;
-    if (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter)) return;
-    var save = document.querySelector('[data-plan-edit-save]');
-    if (!save) return;
-    save.classList.add('is-saving');
-    save.setAttribute('aria-busy', 'true');
-    var label = save.querySelector('[data-plan-edit-save-label]');
-    if (label && save.dataset.savingLabel) label.textContent = save.dataset.savingLabel;
-  }, true);
+  // Quello che il modulo mandava, preso quando la richiesta parte: in fila ce n'e' una alla volta.
+  document.body.addEventListener('htmx:beforeRequest', function (event) {
+    var modulo = moduloDi(event.detail && event.detail.elt);
+    if (!modulo) return;
+    var mandati = {};
+    Array.prototype.forEach.call(modulo.elements, function (campo) {
+      if (campo.name) mandati[campo.name] = campo.value;
+    });
+    modulo.planSent = mandati;
+  });
 
-  function riapri() {
-    var dialog = foglio();
-    if (dialog && document.body.dataset[RIAPRI] === '1') apri(dialog);
-  }
+  document.body.addEventListener('htmx:oobBeforeSwap', function (event) {
+    var detail = event.detail || {};
+    var campo = detail.target;
+    if (!campo || !campo.matches || !campo.matches('input, textarea')) return;
+    var modulo = moduloDi(campo);
+    var mandato = modulo && modulo.planSent ? modulo.planSent[campo.name] : undefined;
+    if (document.activeElement === campo || (mandato !== undefined && mandato !== campo.value)) {
+      detail.shouldSwap = false;
+    }
+  });
 
-  /*
-   * Il foglio che il server manda aperto (?modifica, dove porta «Modifica scheda» senza script) lo
-   * apre modale l'apertura generica qui sotto, che non sa niente di questo segno: senza, il primo
-   * «+ Aggiungi esercizio» rimpiazzava il costruttore e il foglio restava chiuso - il difetto scritto
-   * in testa a questo modulo, tornato per un'altra strada (taglio 4a, 26/09).
-   */
-  var marcato = foglio();
-  if (marcato && marcato.hasAttribute('data-sheet-autoopen')) document.body.dataset[RIAPRI] = '1';
-
-  document.addEventListener('DOMContentLoaded', riapri);
-  document.body.addEventListener('htmx:afterSwap', riapri);
-  riapri();
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var detail = event.detail || {};
+    var modulo = moduloDi(detail.elt);
+    if (!modulo || !detail.successful) return;
+    // Un comando della carta ridisegna la carta: si vede da se'.
+    if (detail.requestConfig && detail.requestConfig.parameters
+        && detail.requestConfig.parameters.command) return;
+    var segno = document.querySelector('[data-plan-saved]');
+    if (!segno) return;
+    segno.hidden = false;
+    window.clearTimeout(segno.planTimer);
+    segno.planTimer = window.setTimeout(function () { segno.hidden = true; }, 2000);
+  });
 })();
 
 /* ---------------------------------------------------------------------------
@@ -191,11 +131,7 @@ window.hybrxPagina = (function () {
  * foglio modifica con un bottone sotto per salvare (stesso flusso di aggiorna e visualizza
  * checkup)". I fogli sono uno per record, quindi il comando dice QUALE - e l'ascolto e' delegato
  * sul documento, perche' agganciare trenta bottoni uno per uno vuol dire riagganciarli a ogni
- * scambio HTMX.
- *
- * Non e' il foglio della scheda e non lo diventa: quello ha una bozza da buttare via alla chiusura
- * e si riapre da solo dopo uno scambio, cioe' due comportamenti che qui sarebbero un ricaricamento
- * della pagina per niente. Questo e' l'apri e chiudi, e basta.
+ * scambio HTMX. Questo e' l'apri e chiudi, e basta.
  *
  * showModal() e non l'attributo open: la trappola del fuoco, l'Escape e lo sfondo inerte li fa il
  * browser. Il ripiego sull'attributo c'e' comunque, perche' un <dialog> che non si apre e' un
@@ -236,8 +172,7 @@ window.hybrxPagina = (function () {
    * I casi li decide tutti il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
    * errore dentro a un foglio chiuso non lo legge nessuno - un comando premuto sull'altra schermata
    * (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia, e «Preparala» su una
-   * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Modifica scheda»
-   * senza script (?modifica sulla scheda), che usa queste stesse regole, e «Inserisci attività
+   * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Inserisci attività
    * manualmente» sullo storico (?inserisci), il cui comando e' un collegamento.
    *
    * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi casi soltanto: sono quelli
@@ -300,8 +235,8 @@ window.hybrxPagina = (function () {
         ? premuto
         // Dentro al modulo, o fuori e legato per attributo: il salva del foglio di una gara sta
         // nella barra ferma in fondo, che e' sorella del modulo e non figlia. E' la stessa forma
-        // di "Aggiorna la scheda", ed e' anche il caso in cui `submitter` non basta - i browser
-        // che non lo danno esistono ancora.
+        // del check-up, ed e' anche il caso in cui `submitter` non basta - i browser che non lo
+        // danno esistono ancora.
         : form.querySelector('[data-sheet-save]')
             || (form.id && document.querySelector(
                 '[data-sheet-save][form="' + form.id + '"]'));
@@ -331,9 +266,9 @@ window.hybrxPagina = (function () {
 /* ---------------------------------------------------------------------------
  * Un campo che cresce con quello che contiene.
  *
- * Il nome di un esercizio e' un <textarea> e non un <input> per una ragione sola: deve andare a
- * capo. "Distensioni sopra la testa con manubri" su una riga sola arrivava tagliato a meta' parola,
- * e il resto si leggeva soltanto scorrendoci dentro con il dito.
+ * Il nome di un esercizio, e quello della scheda, sono un <textarea> e non un <input> per una
+ * ragione sola: devono andare a capo. "Distensioni sopra la testa con manubri" su una riga sola
+ * arrivava tagliato a meta' parola, e il resto si leggeva soltanto scorrendoci dentro con il dito.
  *
  * Un <textarea> pero' nasce alto quante righe dice `rows` e li' resta: quello che avanza finisce
  * sotto una barra di scorrimento, cioe' di nuovo nascosto. Quindi l'altezza la scriviamo noi, sul
@@ -346,21 +281,17 @@ window.hybrxPagina = (function () {
  *
  * UN CAMPO NASCOSTO NON SI MISURA. Segnalato cosi': "input nome esercizio e' troppo piccola" - e
  * lo era, alta una fessura, con il nome tagliato a meta' riga. Un elemento che non e' disegnato ha
- * scrollHeight zero, quindi misurarlo li' vuol dire scrivergli height: 0px addosso; e quando poi
- * si apre non succede piu' niente, perche' l'unico momento in cui l'altezza veniva scritta era il
- * caricamento della pagina. Qui i campi nascono TUTTI nascosti - stanno dentro a un <dialog>
- * chiuso, e dentro a un <details> chiuso a sua volta - quindi era la regola, non il caso raro.
- *
- * Due meta': non si misura quello che non si vede, e si rimisura quando si apre. Il `toggle` di
- * <details> NON RISALE, quindi si ascolta in cattura, che e' l'unico modo di sentirlo da qui.
+ * scrollHeight zero, quindi misurarlo li' vuol dire scrivergli height: 0px addosso. Fino al 05/10 i
+ * campi nascevano tutti nascosti, in un <dialog> e in un <details> chiusi, e si rimisuravano
+ * all'apertura; dal 05/10 il titolo e i nomi stanno nella pagina, e la guardia resta: un campo che
+ * non si vede tiene l'altezza di una riga, invece di diventare una fessura.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
   function grow(field) {
     // Non disegnato: scrollHeight sarebbe zero, e l'altezza che scriveremmo un campo alto niente.
-    // Meglio lasciare quella che ha - il minimo del foglio di stile vale una riga - e rifarla
-    // quando si apre.
+    // Meglio lasciare quella che ha: rows="1", una riga.
     if (!field.getClientRects().length) return;
     // Prima a zero: senza, l'altezza puo' solo salire, e cancellando una riga il campo resta alto.
     field.style.height = 'auto';
@@ -382,19 +313,10 @@ window.hybrxPagina = (function () {
     if (field && field.matches && field.matches('[data-plan-autogrow]')) event.preventDefault();
   });
 
-  // Quando una piega si apre, i campi che c'erano dentro esistono per la prima volta: e' li' che
-  // vanno misurati. In cattura, perche' `toggle` non risale fino a document.
-  document.addEventListener('toggle', function (event) {
-    var piega = event.target;
-    if (piega && piega.open && piega.querySelectorAll) growAll(piega);
-  }, true);
-
-  // E quando si apre il foglio: dentro c'e' tutto il resto, e fino a un attimo prima era un
-  // <dialog> chiuso, cioe' niente di disegnato.
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest || !event.target.closest('[data-plan-edit-open]')) return;
-    var dialog = document.querySelector('[data-plan-edit-dialog]');
-    if (dialog) setTimeout(function () { growAll(dialog); }, 0);
+  // E un campo arrivato fuori banda (il nome standard del catalogo, dopo un salvataggio).
+  document.body.addEventListener('htmx:oobAfterSwap', function (event) {
+    var campo = event.detail && event.detail.target;
+    if (campo && campo.matches && campo.matches('[data-plan-autogrow]')) grow(campo);
   });
 
   document.addEventListener('DOMContentLoaded', function () { growAll(); });
@@ -2996,325 +2918,6 @@ window.hybrxPagina = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * Le modifiche alla scheda restano una bozza finche' non premi "Salva modifiche".
- *
- * + serie, rimuovi e il grip di riordino cambiano soltanto il DOM e i campi di plan-save. Aggiungere
- * un esercizio fa eccezione: il terzo passo lo salva subito, insieme alla bozza gia' presente.
- * ------------------------------------------------------------------------- */
-(function () {
-  function builder() { return document.getElementById('plan-builder'); }
-  function saveForm() { return document.getElementById('plan-save'); }
-  function list() { return document.getElementById('plan-exercise-list'); }
-
-  function exerciseRows() {
-    var root = list();
-    return root ? Array.prototype.slice.call(
-      root.querySelectorAll(':scope > .plan-builder-exercise')) : [];
-  }
-
-  function setRows(exercise) {
-    return Array.prototype.slice.call(
-      exercise.querySelectorAll('.plan-sets > [data-plan-set]'));
-  }
-
-  function disableExecute() {
-    var root = builder();
-    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
-    if (execute) execute.disabled = true;
-  }
-
-  function markDirty() {
-    var form = saveForm();
-    if (!form) return;
-    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
-    if (bar) bar.hidden = false;
-    disableExecute();
-  }
-
-  function setCounter(exercise) {
-    var root = list();
-    var meta = exercise.querySelector('[data-plan-set-count]');
-    if (!root || !meta) return;
-    var count = setRows(exercise).length;
-    meta.textContent = count === 0
-      ? root.dataset.setZero
-      : count + ' ' + (count === 1 ? root.dataset.setOne : root.dataset.setMany);
-  }
-
-  function renumber() {
-    var root = list();
-    if (!root) return;
-    var rows = exerciseRows();
-
-    rows.forEach(function (exercise, exerciseIndex) {
-      [
-        ['exercise-id', 'id'],
-        ['exercise-name', 'name'],
-        ['exercise-catalog', 'catalogId'],
-        ['exercise-notes', 'notes']
-      ].forEach(function (pair) {
-        var field = exercise.querySelector('[data-plan-field="' + pair[0] + '"]');
-        if (field) field.name = 'exercises[' + exerciseIndex + '].' + pair[1];
-      });
-
-      setRows(exercise).forEach(function (setRow, setIndex) {
-        var setNumber = setRow.querySelector('.plan-set-index');
-        if (setNumber) setNumber.textContent = String(setIndex + 1);
-        [
-          ['set-id', 'id'],
-          ['set-reps', 'reps'],
-          ['set-weight', 'weightKg'],
-          ['set-rest', 'restSeconds']
-        ].forEach(function (pair) {
-          var field = setRow.querySelector('[data-plan-field="' + pair[0] + '"]');
-          if (field) {
-            field.name = 'exercises[' + exerciseIndex + '].sets[' + setIndex + '].' + pair[1];
-          }
-        });
-      });
-
-      setCounter(exercise);
-      // Sotto il tetto la frase del tetto non ha piu' niente da dire.
-      var full = exercise.querySelector('[data-plan-set-full]');
-      if (full && setRows(exercise).length < mostSets()) full.hidden = true;
-    });
-
-    var count = root.querySelector('[data-plan-exercise-count]');
-    if (count) {
-      count.textContent = rows.length + ' '
-        + (rows.length === 1 ? root.dataset.exerciseOne : root.dataset.exerciseMany);
-    }
-  }
-
-  var planDrag = null;
-
-  /*
-   * L'esercizio sotto al dito, e mai quello che si sta trascinando.
-   *
-   * elementFromPoint e non un confronto fra rettangoli, come nella libreria: la riga presa ha
-   * pointer-events: none finche' e' in aria, quindi il browser vede attraverso lei quello che c'e'
-   * sotto e non serve escluderla a mano.
-   *
-   * E CHIUDE FUORI "AGGIUNGI ESERCIZIO", che da quando e' una riga in fondo alla lista sta dentro
-   * alla stessa carta: closest('.plan-builder-exercise') non lo trova, quindi non diventa mai un
-   * bersaglio e un esercizio non puo' finirci sotto. "Il contenitore di aggiungi esercizio non deve
-   * poter essere scambiato".
-   */
-  function exerciseUnder(x, y, dragged) {
-    var element = document.elementFromPoint(x, y);
-    var row = element && element.closest ? element.closest('.plan-builder-exercise') : null;
-    return row && row !== dragged ? row : null;
-  }
-
-  function highlightExercise(row) {
-    exerciseRows().forEach(function (other) {
-      if (other !== row) other.classList.remove('is-target');
-    });
-    if (row) row.classList.add('is-target');
-  }
-
-  function startExerciseDrag(event, handle) {
-    var exercise = handle.closest('.plan-builder-exercise');
-    if (!exercise) return;
-    var root = list();
-    if (!root) return;
-    event.preventDefault();
-    planDrag = {
-      pointerId: event.pointerId,
-      handle: handle,
-      exercise: exercise,
-      startY: event.clientY,
-      // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
-      startBox: exercise.getBoundingClientRect(),
-      listBox: root.getBoundingClientRect()
-    };
-    exercise.classList.add('is-dragging');
-    document.body.classList.add('is-dragging-session');
-    var selection = window.getSelection();
-    if (selection) selection.removeAllRanges();
-  }
-
-  /*
-   * La riga si solleva e segue il dito; la lista sotto NON si riordina finche' non si lascia.
-   *
-   * Prima si riordinava a ogni movimento, e la riga trascinata non si muoveva affatto: si limitava
-   * a schiarirsi mentre le altre le saltavano intorno. "Gli esercizi la card non sembra fluttuare".
-   * Adesso e' lo stesso gesto della libreria - si alza, si illumina il vicino su cui si sta per
-   * lasciarla, e lo scambio avviene una volta sola, quando il dito si stacca.
-   */
-  function moveExerciseDrag(event) {
-    if (!planDrag || event.pointerId !== planDrag.pointerId) return;
-    event.preventDefault();
-    window.hybrxLift(planDrag.exercise, event.clientY - planDrag.startY,
-        planDrag.listBox, planDrag.startBox);
-    highlightExercise(exerciseUnder(event.clientX, event.clientY, planDrag.exercise));
-  }
-
-  function finishExerciseDrag(event) {
-    if (!planDrag || (event && event.pointerId !== planDrag.pointerId)) return;
-    var state = planDrag;
-    planDrag = null;
-    var moving = state.exercise;
-    moving.classList.remove('is-dragging');
-    moving.style.transform = '';
-    highlightExercise(null);
-    document.body.classList.remove('is-dragging-session');
-
-    var over = event ? exerciseUnder(event.clientX, event.clientY, moving) : null;
-    if (!over) return;
-
-    // Da che parte del vicino si e' lasciata: sopra la sua meta' va prima, sotto va dopo. Senza
-    // questo l'ultima posizione non si raggiunge. "Dopo l'ultimo esercizio" vuol dire comunque
-    // prima della riga "aggiungi esercizio", perche' nextSibling e' lei.
-    var box = over.getBoundingClientRect();
-    var before = event.clientY < box.top + box.height / 2;
-    over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
-    renumber();
-    markDirty();
-  }
-
-  /*
-   * Questi listener devono vivere NELLO STESSO modulo delle funzioni che chiamano.
-   * Erano finiti per errore nel modulo della chat, centinaia di righe prima: il browser arrivava a
-   * "moveExerciseDrag" mentre quel nome non esisteva ancora in quello scope, lanciava ReferenceError
-   * e interrompeva app.js. Tutto cio' che veniva dopo — inclusa la barra salva modifiche — non veniva
-   * mai inizializzato. Qui le funzioni sono gia' dichiarate e il binding e' sicuro.
-   */
-  document.addEventListener('pointerdown', function (event) {
-    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
-    if (handle) startExerciseDrag(event, handle);
-  }, true);
-  /*
-    La maniglia sta dentro al <summary>, quindi un clic su di lei aprirebbe anche la piega: prendere
-    per trascinare e aprire l'esercizio sono due gesti diversi che partono dallo stesso punto, e chi
-    tocca i sei puntini non sta chiedendo di leggere le serie.
-  */
-  document.addEventListener('click', function (event) {
-    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
-    if (handle) event.preventDefault();
-  });
-  document.addEventListener('pointermove', moveExerciseDrag, true);
-  document.addEventListener('pointerup', finishExerciseDrag, true);
-  document.addEventListener('pointercancel', finishExerciseDrag, true);
-
-  /* Quante serie tiene un esercizio: il numero del server (data-set-most), lo stesso a cui il salva
-     si ferma. Senza, nessun tetto qui: lo fa comunque il server, rifiutando. */
-  function mostSets() {
-    var root = list();
-    var most = root ? parseInt(root.dataset.setMost, 10) : NaN;
-    return most > 0 ? most : Infinity;
-  }
-
-  /*
-   * Una serie in bozza, fino al tetto. Oltre, la frase del tetto e nessuna riga: il «+» arrivava a
-   * 22 righe, il salva ne teneva 20 e le altre sparivano sotto «Scheda salvata» (26/09).
-   * Vero se la riga e' nata.
-   */
-  function addDraftSet(exercise) {
-    var template = document.getElementById('plan-set-draft-template');
-    var target = exercise.querySelector('.plan-sets');
-    if (!template || !target) return false;
-    if (setRows(exercise).length >= mostSets()) {
-      var full = exercise.querySelector('[data-plan-set-full]');
-      if (full) full.hidden = false;
-      return false;
-    }
-    target.appendChild(template.content.firstElementChild.cloneNode(true));
-    renumber();
-    return true;
-  }
-
-  document.addEventListener('submit', function (event) {
-    var form = event.target;
-    var root = builder();
-    if (!root || !root.contains(form)) return;
-
-    if (form.matches('[data-plan-draft-remove-exercise]')) {
-      event.preventDefault();
-      var exercise = form.closest('.plan-builder-exercise');
-      if (exercise) {
-        exercise.remove();
-        renumber();
-        markDirty();
-      }
-      return;
-    }
-    if (form.matches('[data-plan-draft-remove-set]')) {
-      event.preventDefault();
-      var setRow = form.closest('[data-plan-set]');
-      if (setRow) {
-        setRow.remove();
-        renumber();
-        markDirty();
-      }
-      return;
-    }
-    if (form.matches('[data-plan-draft-add-set]')) {
-      event.preventDefault();
-      var owner = form.closest('.plan-builder-exercise');
-      if (owner && addDraftSet(owner)) markDirty();
-      return;
-    }
-  }, true);
-
-  document.addEventListener('click', function (event) {
-    var removeExercise = event.target.closest
-      ? event.target.closest('button[data-plan-draft-remove-exercise]') : null;
-    if (removeExercise) {
-      event.preventDefault();
-      var exercise = removeExercise.closest('.plan-builder-exercise');
-      if (exercise) {
-        exercise.remove();
-        renumber();
-        markDirty();
-      }
-      return;
-    }
-
-    var removeSet = event.target.closest
-      ? event.target.closest('button[data-plan-draft-remove-set]') : null;
-    if (removeSet) {
-      event.preventDefault();
-      var setRow = removeSet.closest('[data-plan-set]');
-      if (setRow) {
-        setRow.remove();
-        renumber();
-        markDirty();
-      }
-      return;
-    }
-
-    var addSet = event.target.closest
-      ? event.target.closest('button[data-plan-draft-add-set]') : null;
-    if (addSet) {
-      event.preventDefault();
-      var owner = addSet.closest('.plan-builder-exercise');
-      if (owner && addDraftSet(owner)) markDirty();
-    }
-  }, true);
-
-  document.addEventListener('input', function (event) {
-    var field = event.target;
-    if (field && field.form && field.form.id === 'plan-save') {
-      markDirty();
-    }
-    if (!field || field.getAttribute('data-plan-field') !== 'exercise-name') return;
-    var exercise = field.closest('.plan-builder-exercise');
-    var label = exercise ? exercise.querySelector('.plan-exercise-summary-name') : null;
-    if (label) label.textContent = field.value;
-  }, true);
-
-  document.addEventListener('change', function (event) {
-    var field = event.target;
-    if (field && field.form && field.form.id === 'plan-save') {
-      markDirty();
-    }
-  }, true);
-})();
-
-
-
-/* ---------------------------------------------------------------------------
  * Il giorno aperto, acceso nella striscia della home.
  *
  * "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello
@@ -5083,18 +4686,17 @@ window.hybrxPagina = (function () {
  * dell'esercizio creato per enfatizzare dove sta."
  *
  * Il comando sta in fondo a una lista che su una scheda da sei esercizi e' piu' alta dello schermo,
- * e la risposta rimpiazza tutto il costruttore: la carta nuova compare SOPRA al bottone che si e'
+ * e la risposta rimpiazza tutta la scheda: la carta nuova compare SOPRA al bottone che si e'
  * appena premuto, cioe' appena fuori da dove si stava guardando. Premere e non vedere niente
  * muoversi e' indistinguibile da premere e basta.
  *
  * IL SEGNO STA SUL DOCUMENTO e non sull'elemento: la risposta butta via il modulo che ha mandato la
  * richiesta insieme a tutto il resto, quindi qualunque cosa avessimo appeso a lui sparirebbe prima
- * di poterla leggere. E' lo stesso motivo per cui il foglio di modifica si ricorda di essere aperto.
+ * di poterla leggere.
  *
- * Si scorre il FOGLIO, non la finestra: quando il costruttore sta dentro al <dialog> e' lui ad avere
- * la barra di scorrimento, e window.scrollTo non muoverebbe niente. La carta si accende per un
- * secondo, che e' la parte "per enfatizzare dove sta" - senza, una lista tutta uguale che si e'
- * spostata di poco non dice quale riga e' nuova.
+ * Si scorre il primo antenato che scorre, o la finestra: il tracker puo' stare in un contenitore che
+ * scorre da se'. La carta si accende per un secondo, che e' la parte "per enfatizzare dove sta" -
+ * senza, una lista tutta uguale che si e' spostata di poco non dice quale riga e' nuova.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -5106,7 +4708,7 @@ window.hybrxPagina = (function () {
   // creando la scheda, identico". Due schermate, un comportamento, un pezzo di codice: copiarlo qui
   // sotto cambiando un selettore vorrebbe dire due scorrimenti che si somigliano fino al giorno in
   // cui uno dei due viene corretto.
-  var COSTRUTTORE = '#plan-exercise-list .plan-builder-exercise';
+  var COSTRUTTORE = '#plan-read .plan-read-item';
 
   document.addEventListener('click', function (event) {
     if (!event.target.closest) return;
@@ -5116,8 +4718,7 @@ window.hybrxPagina = (function () {
   });
 
   function contenitore(carta) {
-    // Il primo antenato che scorre davvero: il corpo del foglio quando e' aperto, altrimenti niente
-    // e allora si muove la finestra.
+    // Il primo antenato che scorre davvero, altrimenti niente e allora si muove la finestra.
     var e = carta.parentElement;
     while (e && e !== document.body) {
       var y = window.getComputedStyle(e).overflowY;

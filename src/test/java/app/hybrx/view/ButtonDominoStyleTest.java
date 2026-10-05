@@ -294,11 +294,9 @@ class ButtonDominoStyleTest {
     void compactControlsAreFlat() throws IOException {
         String sheet = css();
 
-        for (String selector : List.of(".plan-exercise-remove {", ".programme-step {")) {
-            assertThat(rule(sheet, selector)).as(selector)
-                    .doesNotContain("var(--lift-edge")
-                    .doesNotContain("var(--button-");
-        }
+        assertThat(rule(sheet, ".programme-step {")).as(".programme-step {")
+                .doesNotContain("var(--lift-edge")
+                .doesNotContain("var(--button-");
         // Le pastiglie della striscia hanno il fianco da due dei riquadri dal 27/09 («pastiglie con bordo
         // 2px», Luca), ma non la materia dei bottoni (DominoTileStyleTest.theChoicePillsHaveATwoPixelSide).
         assertThat(rule(sheet, ".programme-chip {")).as(".programme-chip {").doesNotContain("var(--button-");
@@ -306,5 +304,15 @@ class ButtonDominoStyleTest {
         List<Cascade.El> x = Cascade.chain("html", "body", "main.app-shell", "section.card", "button.orb-x");
         assertThat(cascade.winner(x, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
         assertThat(cascade.winner(x, "background", Cascade.Context.PHONE).value()).isEqualTo("transparent");
+        // Le X della scheda, che dal 05/10 stanno nella carta: quella dell'esercizio e quella di ogni serie.
+        for (List<Cascade.El> planX : List.of(
+                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
+                        "ol.plan-read-list", "li.plan-read-item", "form.plan-line-remove", "button.orb-x.plan-exercise-x"),
+                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
+                        "ol.plan-read-list", "li.plan-read-item", "form.plan-line", "div.plan-read-grid",
+                        "button.orb-x.plan-set-x"))) {
+            assertThat(cascade.winner(planX, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
+            assertThat(cascade.winner(planX, "background", Cascade.Context.PHONE).value()).isEqualTo("transparent");
+        }
     }
 }

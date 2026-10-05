@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,26 +23,30 @@ import org.junit.jupiter.api.Test;
  * deve capire che è un input, devono avere lo stesso stile delle input dove metti kg rip
  * recupero"</i>, e poi <i>"stessa cosa per il titolo della scheda"</i>.
  *
- * <p>La prova non fissa dei numeri: guarda che i tre usino gli stessi <b>token</b> della scatola di
- * una serie ({@code .set-field}), che è il campo di riferimento dell'applicazione, e che nessuno dei
- * tre torni a nascondere il bordo dietro a {@code :hover}.
+ * <p><b>Dal 05/10 la scheda si modifica dove si legge</b> (il mock approvato da Luca): i numeri stanno
+ * in scatole sempre disegnate, la nota è un campo con il suo bordo, e il nome e il titolo si leggono
+ * come titoli - a dire che si toccano sono la matita accanto al nome, sempre visibile, e la riga
+ * «Tocca un nome o un numero per cambiarlo» in cima alla carta. La prova segue quel disegno, e chiede
+ * alla cascata (non a una regola) che niente di tutto questo aspetti un puntatore.
  */
 class AFieldLooksLikeAFieldTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
-    /** I tre campi di testo che si scrivono guardando una scheda. */
-    /**
-     * I campi che devono vedersi come campi.
-     *
-     * <p>Erano tre: il primo era {@code input.plan-title-input}, e nessun elemento lo portava piu'.
-     * La regola e' stata tolta con il resto del foglio morto, e questa riga con lei — <b>era questo
-     * test a tenerla in vita</b>, che e' il modo in cui una regola per un elemento che non esiste
-     * sopravvive a un giro di pulizia.
-     */
-    private static final List<String> FIELDS = List.of(
-            "textarea.plan-exercise-title",
-            ".plan-edit-field-notes > textarea");
+    /** La carta di un esercizio, com'è nella pagina della scheda. */
+    private static List<Cascade.El> inTheCard(String... rest) {
+        String[] chain = new String[7 + rest.length];
+        String[] head = {"html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
+                "ol.plan-read-list", "li.plan-read-item"};
+        System.arraycopy(head, 0, chain, 0, head.length);
+        System.arraycopy(rest, 0, chain, head.length, rest.length);
+        return Cascade.chain(chain);
+    }
+
+    /** I campi che si vedono come campi, con la loro catena. */
+    private static final Map<String, List<Cascade.El>> FIELDS = Map.of(
+            "la scatola di un numero", inTheCard("form.plan-line", "div.plan-read-grid", "label.plan-box"),
+            "la nota", inTheCard("form.plan-line", "details.plan-read-how", "textarea.plan-line-notes"));
 
     private static String css() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8);
@@ -53,23 +59,38 @@ class AFieldLooksLikeAFieldTest {
     }
 
     @Test
-    @DisplayName("i tre campi portano il bordo e il fondo della scatola di una serie")
-    void theyWearTheSameBoxAsASet() throws IOException {
-        String css = css();
-        String reference = rule(css, ".set-field");
+    @DisplayName("le scatole dei numeri e la nota hanno un bordo e un fondo, senza un dito sopra")
+    void theyAreDrawnWithoutAPointer() throws IOException {
+        Cascade sheet = Cascade.app();
+        for (Map.Entry<String, List<Cascade.El>> field : FIELDS.entrySet()) {
+            Cascade.Winner border = sheet.winner(field.getValue(), "border", Cascade.Context.PHONE);
+            assertThat(border).as(field.getKey() + " ha un bordo").isNotNull();
+            assertThat(border.value()).as("%s: vince «%s»", field.getKey(), border.selector())
+                    .startsWith("1px solid").as("un bordo trasparente e' un bordo che non c'e'")
+                    .doesNotMatch("1px solid\\s+transparent\\s*");
+            Cascade.Winner fondo = sheet.winner(field.getValue(), "background", Cascade.Context.PHONE);
+            assertThat(fondo).as(field.getKey() + " ha un fondo").isNotNull();
+            assertThat(fondo.value()).as("%s: vince «%s»", field.getKey(), fondo.selector())
+                    .isNotIn("none", "transparent");
+        }
+    }
 
-        assertThat(reference)
-                .as("la scatola di riferimento, che e' quella di rip/kg/recupero")
-                .contains("border: 1px solid var(--line)")
-                .contains("border-radius: var(--r-sm)")
-                .contains("background: var(--surface-2)");
-
-        for (String field : FIELDS) {
-            assertThat(rule(css, field))
-                    .as(field + " si vede che e' un campo")
-                    .contains("border: 1px solid var(--line)")
-                    .contains("border-radius: var(--r-sm)")
-                    .contains("background: var(--surface-2)");
+    /**
+     * Il nome si legge come un titolo, e la matita dice che si tocca: sempre, non al passaggio del puntatore.
+     * Sparisce solo mentre ci si scrive, quando il campo acceso lo dice da sé.
+     */
+    @Test
+    @DisplayName("la matita accanto al nome si vede sempre")
+    void thePenIsAlwaysThere() throws IOException {
+        List<Cascade.El> pen = inTheCard("form.plan-line", "div.plan-read-top", "div.plan-line-name",
+                "label.plan-line-name-field", "span.plan-line-pen");
+        Cascade sheet = Cascade.app();
+        Cascade.Winner display = sheet.winner(pen, "display", Cascade.Context.PHONE);
+        assertThat(display).isNotNull();
+        assertThat(display.value()).as("vince «%s»", display.selector()).isNotEqualTo("none");
+        Cascade.Winner opacity = sheet.winner(pen, "opacity", Cascade.Context.PHONE);
+        if (opacity != null) {
+            assertThat(Double.parseDouble(opacity.value())).as("vince «%s»", opacity.selector()).isGreaterThan(0.5);
         }
     }
 
@@ -78,14 +99,15 @@ class AFieldLooksLikeAFieldTest {
      * puntatore che passi, quindi quella regola non si accende mai e il campo resta invisibile.
      */
     @Test
-    @DisplayName("nessuno dei tre nasconde il bordo dietro al passaggio del puntatore")
+    @DisplayName("nessun campo della scheda nasconde il bordo dietro al passaggio del puntatore")
     void noneOfThemHidesBehindHover() throws IOException {
         String css = css();
 
-        for (String field : FIELDS) {
+        for (String field : List.of(".plan-box", ".plan-line-notes", ".plan-line-name-input", ".plan-title-input",
+                ".plan-line-pen")) {
             assertThat(css)
                     .as(field + " non ha una regola :hover che scopre il bordo")
-                    .doesNotContain("\n" + field + ":hover");
+                    .doesNotContainPattern("\\" + field + "(?![\\w-])[^{,]*:hover");
         }
     }
 
@@ -101,23 +123,25 @@ class AFieldLooksLikeAFieldTest {
     @DisplayName("l'etichetta di un campo e' maiuscola per conto suo, anche fuori da una <label>")
     void theLabelIsUppercaseOnItsOwn() throws IOException {
         assertThat(rule(css(), ".plan-field-label"))
-                .contains("text-transform: uppercase");
+                .contains("text-transform: uppercase")
+                // Con un blocco suo: stava in un elenco di selettori con un vicino, e togliendo il vicino
+                // e' rimasta appesa alla regola dopo, che se l'e' presa (la prova era in
+                // PlanExerciseFoldStyleTest, andata con la piega dell'esercizio il 05/10).
+                .contains("font-family: var(--cond)");
     }
 
     @Test
-    @DisplayName("e tutti e tre si accendono in accento mentre ci si scrive")
+    @DisplayName("e tutti si accendono in accento mentre ci si scrive")
     void theyLightUpWhileTyping() throws IOException {
         String css = css();
 
-        for (String field : FIELDS) {
-            String focus = rule(css, field + ":focus");
-            assertThat(focus)
-                    .as(field + " mentre ci si scrive")
-                    .contains("border-color: var(--accent-line)")
-                    .contains("outline: none");
-        }
-        assertThat(rule(css, ".set-field:focus-within"))
-                .as("come la scatola di una serie, che ha il campo dentro")
-                .contains("border-color: var(--accent-line)");
+        assertThat(rule(css, ".plan-box:focus-within"))
+                .as("la scatola, che ha il campo dentro").contains("border-color: var(--accent-text)");
+        assertThat(css).as("il nome e il titolo, che senza fuoco si leggono come titoli")
+                .contains(".plan-title-input:focus,\n.plan-line-name-input:focus {");
+        assertThat(rule(css, ".plan-line-name-input:focus")).contains("border-color: var(--accent-text)")
+                .contains("outline: none");
+        assertThat(css).as("la nota, con la regola di ogni campo di testo")
+                .contains("input:focus, textarea:focus, select:focus { border-color: var(--accent-line); }");
     }
 }

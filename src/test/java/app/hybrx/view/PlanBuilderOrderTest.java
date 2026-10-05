@@ -72,8 +72,8 @@ class PlanBuilderOrderTest {
     void theNameComesBeforeTheExercises() throws IOException {
         String markup = builder();
 
-        int name = markup.indexOf("id=\"plan-name\"");
-        int exercises = markup.indexOf("plan-builder-exercise");
+        int name = markup.indexOf("class=\"plan-title-input\"");
+        int exercises = markup.indexOf("th:fragment=\"card\"");
 
         assertThat(name).isGreaterThan(-1);
         assertThat(name).isLessThan(exercises);

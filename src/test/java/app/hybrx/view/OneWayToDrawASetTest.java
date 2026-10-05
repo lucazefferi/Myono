@@ -19,14 +19,17 @@ import org.junit.jupiter.api.Test;
  * volte, una per verso: <i>"quando aggiungo una scheda la visualizzazione degli esercizi deve
  * essere come quando sto visualizzando degli esercizi di una scheda gia' inserita"</i>.
  *
- * <p>Quindi la prova non guarda com'e' fatta una riga: guarda che le tre usino <b>le stesse
+ * <p>Quindi la prova non guarda com'e' fatta una riga: guarda che usino <b>le stesse
  * classi</b>. Una prova su come sono fatte sarebbe verde anche con tre disegni identici scritti
  * tre volte, che e' esattamente lo stato da cui si torna ogni volta.
+ *
+ * <p><b>Dal 05/10 la scheda salvata ha un disegno suo</b>, quello del mock approvato da Luca: la scheda si modifica
+ * dove si legge, e ogni serie e' una riga della tabella con le sue tre scatole e la X in colonna
+ * ({@code ThePlanIsEditedWhereItIsReadTest}). Qui resta la creazione guidata con i suoi stampi; portarla al disegno
+ * nuovo e' in {@code docs/lavoro/DA-FARE.md}.
  */
 class OneWayToDrawASetTest {
 
-    private static final Path BUILDER =
-            Path.of("src/main/resources/templates/fragments/plan-builder.html");
     private static final Path CREATE =
             Path.of("src/main/resources/templates/fragments/plan-create.html");
 
@@ -35,18 +38,12 @@ class OneWayToDrawASetTest {
     }
 
     @Test
-    @DisplayName("le tre schermate danno a una serie la stessa testa")
+    @DisplayName("la creazione guidata da' a una serie la testa di sempre")
     void everySetHasTheSameHead() throws IOException {
-        String builder = read(BUILDER);
         String create = read(CREATE);
 
-        assertThat(builder)
-                .as("la scheda salvata e il modulo che aggiunge un esercizio")
-                .contains("class=\"plan-set-head\"")
-                .contains("class=\"plan-set-index\"")
-                .contains("class=\"plan-set-word\"");
         assertThat(create)
-                .as("e la creazione guidata, con le stesse classi e non con copie")
+                .as("la creazione guidata, con le stesse classi e non con copie")
                 .contains("class=\"plan-set-head\"")
                 .contains("class=\"plan-set-index\"")
                 .contains("class=\"plan-set-word\"");
@@ -55,17 +52,12 @@ class OneWayToDrawASetTest {
     @Test
     @DisplayName("il comando che aggiunge una serie e' lo stesso cerchio")
     void theAddSetControlIsTheSameCircle() throws IOException {
-        String builder = read(BUILDER);
         String create = read(CREATE);
 
-        assertThat(builder)
-                .contains("class=\"plan-set-more\"")
-                .contains("class=\"plan-set-plus\"");
         assertThat(create)
                 .contains("class=\"plan-set-more\"")
-                .contains("class=\"plan-set-plus\"");
-        assertThat(builder + create)
-                .as("il bottone pieno largo quanto la carta non c'e' piu' da nessuna parte")
+                .contains("class=\"plan-set-plus\"")
+                .as("il bottone pieno largo quanto la carta non c'e' piu'")
                 .doesNotContain("plan-create-add-set\"");
     }
 

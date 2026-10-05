@@ -278,59 +278,9 @@ public class ExerciseCatalog {
     }
 
     /**
-     * Gli esercizi più vicini a un nome libero - «panca personal», «stacchi miei» - per il foglio «Collega al
-     * catalogo» (05/10, lotto 5): una parola del nome, da tre lettere in su, uguale a una parola di un nome o di un
-     * sinonimo vale due, una che comincia allo stesso modo ({@link #alike}) uno, e le parole di ricerca la metà; a pari
-     * merito il più comune, che il file mette prima. Mai un ritirato. Non sceglie: propone, e sceglie l'atleta.
-     */
-    public List<CatalogExercise> nearest(String name, int limit) {
-        List<String> words = java.util.Arrays.stream(normalize(name).split(" "))
-                .filter(word -> word.length() >= 3)
-                .toList();
-        if (words.isEmpty() || limit <= 0) {
-            return List.of();
-        }
-        Map<Entry, Integer> scores = new HashMap<>();
-        for (Entry entry : entries) {
-            if (entry.exercise().retired()) {
-                continue;
-            }
-            int score = 2 * closeness(entry.names(), words) + closeness(entry.words(), words);
-            if (score > 0) {
-                scores.put(entry, score);
-            }
-        }
-        return scores.entrySet().stream()
-                .sorted(Comparator.<Map.Entry<Entry, Integer>>comparingInt(Map.Entry::getValue).reversed()
-                        .thenComparingInt(found -> found.getKey().order()))
-                .limit(limit)
-                .map(found -> found.getKey().exercise())
-                .toList();
-    }
-
-    /** Per ogni parola, la migliore fra le chiavi: due uguale, uno simile. */
-    private static int closeness(List<String> keys, List<String> words) {
-        int total = 0;
-        for (String word : words) {
-            int best = 0;
-            for (String key : keys) {
-                for (String keyWord : key.split(" ")) {
-                    if (keyWord.equals(word)) {
-                        best = 2;
-                    } else if (best == 0 && alike(word, keyWord)) {
-                        best = 1;
-                    }
-                }
-            }
-            total += best;
-        }
-        return total;
-    }
-
-    /**
      * Due parole che cominciano allo stesso modo: «pan» e «panca», «panche» e «panca», «trazioni» e «trazione». Le
      * prime quattro lettere, o tre quando la più corta ne ha tre. La regola dei simili della chat
-     * ({@code ExerciseLookup}) e dei più vicini, in un posto solo.
+     * ({@code ExerciseLookup}).
      */
     static boolean alike(String one, String other) {
         int shorter = Math.min(one.length(), other.length());

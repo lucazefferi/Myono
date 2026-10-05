@@ -63,7 +63,9 @@ spunta non la manda - riscriveva la serie intera con la spunta com'era quando l'
 spuntata, nel database no, 7 volte su 30. Un'entità che la pagina salva da più di un gesto porta
 `@DynamicUpdate` (`WorkoutSetLog`, e prima `UserAccount` per S-101, e dal 05/10 `TrainingPlanExercise`: la lettura del
 carico in sottofondo cancellava un collegamento al catalogo, `ALinkIsNotLostToTheLoadReadingIT`; e `WorkoutExerciseLog`: un
-salvataggio del tracker a metà cancellava un «Collega», `ALinkReachesTheSessionsOfItsLineIT`), e ciascun gesto scrive le colonne che
+salvataggio del tracker a metà cancellava la spunta di un altro gesto, `TwoGesturesOnAWorkoutRowIT`; e `TrainingPlan` e
+`TrainingPlanSet`, con la scheda che si modifica dove si legge: il titolo e ogni carta si salvano con richieste loro, e
+una carta rimetteva il nome di prima sopra al titolo appena cambiato, `ATitleIsNotLostToACardIT`), e ciascun gesto scrive le colonne che
 cambia; una colonna che un gesto solo deve scrivere si può anche aprire con un `UPDATE` suo. Si prova con
 una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non con i mock: la riga intera
 la scrive Hibernate al commit.

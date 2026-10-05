@@ -12,8 +12,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Le due liste che si riordinano trascinando si comportano allo stesso modo.
  *
- * <p>Sono tre: le schede nella libreria, gli esercizi dentro a una scheda e le sedute della
- * settimana proposta. Per mesi hanno fatto due
+ * <p>Erano tre: le schede nella libreria, gli esercizi dentro a una scheda e le sedute della
+ * settimana proposta. Dal 05/10 sono due: gli esercizi di una scheda si spostano con le frecce, in una
+ * vista loro, perche' una carta piena di campi non si trascina con un dito che intanto scorre la
+ * pagina. Per mesi le prime due hanno fatto due
  * cose diverse — la scheda seguiva il dito <b>dovunque</b>, fin fuori dalla sua carta e sopra al
  * resto della pagina, e l'esercizio non si muoveva affatto, si limitava a schiarirsi mentre la lista
  * gli si riordinava intorno. Segnalato guardandole una dopo l'altra: <i>"quando cambio posizione
@@ -46,16 +48,16 @@ class LiftedRowStaysInItsListTest {
                 .as("una sola definizione")
                 .isEqualTo(1);
         assertThat(js.split("window\\.hybrxLift\\(", -1).length - 1)
-                .as("la libreria, la scheda e la settimana proposta: tre liste, tre chiamate."
-                        + " E' un pavimento, non un numero: una quarta lista che si riordina"
+                .as("la libreria e la settimana proposta: due liste, due chiamate."
+                        + " E' un pavimento, non un numero: una terza lista che si riordina"
                         + " trascinando deve chiamarlo anche lei")
-                .isGreaterThanOrEqualTo(3);
+                .isGreaterThanOrEqualTo(2);
         // Tolto il corpo dell'aiutante, che la trasformazione la scrive per mestiere: una verifica
         // di assenza va ristretta a cio' di cui parla, e qui parla dei due che lo chiamano.
         int lift = js.indexOf("window.hybrxLift = function");
         String callers = js.substring(0, lift) + js.substring(js.indexOf("};", lift));
         assertThat(callers)
-                .as("nessuna delle due si scrive la trasformazione per conto suo")
+                .as("nessuna si scrive la trasformazione per conto suo")
                 .doesNotContain("translateY(");
     }
 
@@ -79,8 +81,7 @@ class LiftedRowStaysInItsListTest {
                 .contains("Math.min");
         assertThat(js)
                 .as("i rettangoli si prendono quando il dito scende, non a ogni movimento")
-                .contains("startBox = dragging.getBoundingClientRect();")
-                .contains("startBox: exercise.getBoundingClientRect(),");
+                .contains("startBox = dragging.getBoundingClientRect();");
     }
 
     /**
@@ -94,34 +95,10 @@ class LiftedRowStaysInItsListTest {
     void theLiftedRowIsTransparentToThePointer() throws IOException {
         String css = read(CSS);
 
-        int library = css.indexOf(".plan-row.is-dragging {");
-        int exercise = css.indexOf(".plan-builder-exercise.is-dragging {");
-        assertThat(library).isGreaterThan(0);
-        assertThat(exercise).isGreaterThan(0);
-        assertThat(css.substring(library, css.indexOf('}', library)))
-                .contains("pointer-events: none");
-        assertThat(css.substring(exercise, css.indexOf('}', exercise)))
-                .contains("pointer-events: none");
-    }
-
-    /**
-     * «Aggiungi esercizio» è una riga in fondo alla stessa carta degli esercizi, quindi un
-     * trascinamento potrebbe scambiarcisi: <i>"il contenitore di aggiungi esercizio non deve poter
-     * essere scambiato"</i>. Non può, perché il bersaglio si cerca risalendo a
-     * {@code .plan-builder-exercise}, che lui non è.
-     */
-    @Test
-    @DisplayName("aggiungi esercizio non e' mai un bersaglio")
-    void theAddFormIsNeverADropTarget() throws IOException {
-        String js = read(JS);
-
-        int under = js.indexOf("function exerciseUnder(");
-        String body = js.substring(under, js.indexOf("\n  }", under));
-        assertThat(body)
-                .as("solo un esercizio puo' essere il vicino su cui si lascia")
-                .contains("closest('.plan-builder-exercise')");
-        assertThat(withoutComments(js))
-                .as("e nessuno appende piu' in fondo al contenitore, che finirebbe dopo la piega")
-                .doesNotContain("parent.appendChild(dragged)");
+        for (String lifted : java.util.List.of(".plan-row.is-dragging {", ".proposal-item.is-dragging {")) {
+            int at = css.indexOf(lifted);
+            assertThat(at).as(lifted).isGreaterThan(0);
+            assertThat(css.substring(at, css.indexOf('}', at))).as(lifted).contains("pointer-events: none");
+        }
     }
 }

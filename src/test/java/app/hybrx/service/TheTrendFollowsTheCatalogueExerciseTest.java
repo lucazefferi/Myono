@@ -108,16 +108,15 @@ class TheTrendFollowsTheCatalogueExerciseTest {
     }
 
     /**
-     * Una voce che l'atleta ha scollegato («nessuno di questi») tiene le sedute della sua voce, anche quelle di quando era
-     * collegata: come il foglio del trend, che le legge per voce. Trovato dallo scan del ramo (05/10): il segno sulla
-     * carta le perdeva, e il foglio no.
+     * Una voce che era collegata e ora porta un nome libero - riscritto sulla scheda - tiene le sedute della sua voce,
+     * anche quelle di quando era collegata: come il foglio del trend, che le legge per voce. Trovato dallo scan del ramo
+     * (05/10): il segno sulla carta le perdeva, e il foglio no.
      */
     @Test
-    @DisplayName("una voce scollegata tiene le sue sedute, anche quelle di quando era collegata")
+    @DisplayName("una voce diventata libera tiene le sue sedute, anche quelle di quando era collegata")
     void anUnlinkedLineKeepsItsSessions() {
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spinta");
-        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Bench press", null);
-        bench.unlinkedByTheAthlete();
+        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca mia", null);
         when(sessions.loadTrendOfExercises(eq(ATHLETE), eq(plan.getId()), any(), any())).thenReturn(List.of(
                 point(BENCH, bench.getId(), "2026-09-10", "70"),
                 point(null, bench.getId(), "2026-09-17", "72"),

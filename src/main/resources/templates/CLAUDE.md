@@ -14,12 +14,12 @@ Constraint validation is per *form*, not per visible field: a single `required`,
 closed `<dialog>` the browser cannot even focus it to say so. It writes *"An invalid form control
 with name='…' is not focusable"* to the console and does nothing else. No request, no message, the
 button does not even change word. Reported as *"il bottone aggiorna la scheda non funziona"*, and it
-was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where the
-fields live inside folds — which on the plan builder is all of them — the submitter carries
-`formnovalidate` and the server does the validating, which it does anyway: `PlanSaveForm` takes every
-number as a `String`, and a value that is unreadable or out of bounds refuses the whole save - nothing
-written, the sheet handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`,
-`TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
+was one rest of 20 seconds against a `step="15"`, four exercises down, behind a fold. Where a
+field lives inside a fold, it carries no constraint the browser can fail (the plan card's note, in
+«Come si esegue»), or the submitter carries `formnovalidate` (the commands of a plan card) and the
+server does the validating, which it does anyway: `PlanSaveForm` takes every number as a `String`,
+and a value that is unreadable or out of bounds refuses the whole save - nothing written, the card
+handed back as it was typed with the sentence (`TrainingPlanService.refusalOf`, `TypedSheet`). Until 26/09 "unreadable" meant "empty", and the save wrote that empty over the load the
 set had: «5000 kg» turned 62,5 into nothing, under «Scheda salvata».
 **E un `type="date"` è un vincolo anche senza vincoli**: scritto a metà è `badInput`, e dentro una piega chiusa
 ferma «Avanti» come un `required` (la nascita nella piega del nome della configurazione, visto in Chromium il 03/10,

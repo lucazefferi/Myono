@@ -34,9 +34,9 @@ import app.hybrx.service.ExerciseCatalog;
  * <b>Dove si scrive il nome di un esercizio c'è il menu a tendina del catalogo</b> (04/10,
  * `docs/lavoro/CATALOGO-ESERCIZI.md` §7.2). Luca: <i>«quando scrivo un nome a mano, devo avere una lista a tendina
  * per scegliere l'esercizio»</i>, e <i>«mettere un consiglio sotto alla input di preferire il nome che trova nella
- * lista»</i>. Qui: i campi portano il segno per lo script e l'id nascosto con il nome giusto, il foglio rimette l'id
- * salvato e quello scritto, il consiglio ha il suo «?», e il catalogo per il browser è quello del server con le stesse
- * chiavi.
+ * lista»</i>. Qui: i campi portano il segno per lo script e l'id nascosto con il nome giusto, la carta della scheda
+ * rimette l'id salvato e quello scritto, il consiglio ha il suo «?», e il catalogo per il browser è quello del server
+ * con le stesse chiavi.
  */
 class ANameFieldOffersTheCatalogueTest {
 
@@ -59,16 +59,18 @@ class ANameFieldOffersTheCatalogueTest {
     }
 
     @Test
-    @DisplayName("il foglio della scheda: l'id salvato torna nel campo nascosto, rinumerato con il nome")
-    void theSheetCarriesTheSavedChoice() {
+    @DisplayName("la carta della scheda: l'id salvato torna nel campo nascosto accanto al nome")
+    void theCardCarriesTheSavedChoice() {
         PlanExerciseView bench = new PlanExerciseView(UUID.randomUUID(), "Panca piana con bilanciere", null,
                 List.of(GymPages.serie(1, "8", "80", 90)), BENCH);
-        String page = GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench), "true"));
+        String page = GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench), null));
+        String card = TemplatePages.element(page, "plan-line-name-field");
 
-        assertThat(page)
-                .containsPattern("<input type=\"hidden\" form=\"plan-save\" data-plan-field=\"exercise-catalog\" "
-                        + "data-catalog-id\\s+name=\"exercises\\[0\\]\\.catalogId\" value=\"" + BENCH + "\">")
-                .contains("data-catalog-field").contains("class=\"explain catalog-hint\"");
+        assertThat(card)
+                .containsPattern("<input type=\"hidden\" name=\"exercises\\[0\\]\\.catalogId\" data-catalog-id\\s+"
+                        + "value=\"" + BENCH + "\">")
+                .contains("data-catalog-field");
+        assertThat(page).as("il consiglio, una volta per la pagina").contains("class=\"explain catalog-hint\"");
     }
 
     /** Un «5000 kg» rifiutato rimanda il foglio com'era scritto: anche la scelta dalla lista (TypedSheet). */
@@ -136,8 +138,7 @@ class ANameFieldOffersTheCatalogueTest {
                 .contains("var FROM = " + ExerciseCatalog.SEARCH_FROM + ";")
                 .contains("var ADDRESS = '/esercizi/catalogo.json';");
         assertThat(ExerciseCatalog.normalize("Àlzate  LATERALI-con manubri")).isEqualTo("alzate laterali con manubri");
-        assertThat(js).as("la rinumerazione del foglio e della scheda nuova porta anche l'id")
-                .contains("['exercise-catalog', 'catalogId']")
+        assertThat(js).as("la rinumerazione della scheda nuova porta anche l'id")
                 .contains("catalog.name = 'exercises[' + exerciseIndex + '].catalogId';");
     }
 }

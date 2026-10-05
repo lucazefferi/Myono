@@ -785,7 +785,6 @@ body {
    in un'applicazione che nel frattempo ha scelto materia e luce al posto dell'atmosfera: quel che
    servira' allora non e' questo. */
 
-
 /* ---------- niente alone dietro alla pagina: il fondo e' a tinta unita ----------
 
    C'erano tre macchie radiali fisse dietro a tutto - due nel colore dell'accento agli angoli alti e
@@ -801,7 +800,6 @@ body {
    Il disegno di fondo vero e proprio (body::after) resta e resta regolabile dall'atleta con i suoi
    tre passi - pieno, attenuato, spento. Quello e' una texture, non una luce, e non e' mai stato il
    problema. */
-
 
 /* z-index 2 e non 1: un gradino sopra al piè di pagina (.site-footer, 1), sotto alle due barre (30).
    Quello che e' fisso dentro a <main> - la barra del salva dopo un trascinamento - vive nel contesto
@@ -1247,7 +1245,6 @@ input[type="file"] {
   text-transform: none;
   color: var(--ink-2);
 }
-
 
 /* ---------- buttons ---------- */
 /*
@@ -1904,7 +1901,6 @@ input[type="file"] {
 }
 .dash-progress-count:empty { display: none; }
 
-
 /* The doors on the sync question. Cards rather than a list of links: they are the only thing
    on that screen, and each one is a decision with a consequence written under it. */
 .onboarding-routes { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
@@ -2271,7 +2267,6 @@ input[type="file"] {
 }
 .intake .checkbox-row label { text-transform: none; letter-spacing: 0; font-size: 13px; }
 
-
 .onboarding-plan-form { margin-top: 18px; }
 .onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
 
@@ -2474,16 +2469,6 @@ input[type="file"] {
   height: 19px;
   color: var(--ico-tint, var(--accent));
 }
-.plan-exercise-count {
-  flex: 0 0 auto;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
 .plan-exercise-empty {
   display: grid;
   place-items: center;
@@ -2518,251 +2503,6 @@ input[type="file"] {
   line-height: 1.45;
 }
 
-/* ---------- gli esercizi della scheda, chiusi di default ----------
-   La lista resta compatta da chiusa; aperta, una riga diventa un piccolo editor leggibile con
-   controlli, campi e serie chiaramente separati. Gli input NON cambiano forma: continuano a prendere
-   border-radius: 999px dalla regola globale dei form. */
-.plan-exercise-list {
-  display: grid;
-  gap: 10px;
-  padding: 18px;
-}
-.plan-builder-exercise {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: var(--field);
-  transition: border-color .16s ease, box-shadow .16s ease;
-}
-.plan-builder-exercise[open] {
-  border-color: var(--accent-line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .04),
-    0 8px 24px -18px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.plan-exercise-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 76px;
-  padding: 11px 14px;
-  list-style: none;
-  cursor: pointer;
-}
-.plan-exercise-summary::-webkit-details-marker { display: none; }
-.plan-exercise-summary::marker { content: ""; }
-.plan-exercise-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.plan-exercise-summary-copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-/* Una riga e i puntini, e resta cosi': "solo il titolo che sta nella input deve essere esteso, non
-   della card". Il nome per intero si legge aprendo l'esercizio, dove il titolo va a capo; qui una
-   riga per riga tiene la lista leggibile a colpo d'occhio, che e' il lavoro di questa schermata. */
-.plan-exercise-summary-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.plan-exercise-summary-meta {
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: .8px;
-  color: var(--mut2);
-}
-/* SOLO LA FRECCIA, senza la parola. Era il comando del box "Volume settimanale" - ESPANDI in
-   accento che diventava RIDUCI - e su questa riga era di troppo: il nome dell'esercizio, il numero
-   di serie e la maniglia dicono tutti qualcosa dell'esercizio, "ESPANDI" no, e si prendeva ottanta
-   pixel al nome, che infatti arrivava troncato. "Togli espandi e lascia solo l'icona".
-
-   La riga dell'esercizio resta il contenitore cliccabile e porta lei l'etichetta; questo span e'
-   la sola parte visiva del comando, allineata a destra. */
-.plan-exercise-fold-control {
-  margin-left: auto;
-  /* Un filo dentro il bordo: appoggiata ai quattordici pixel di padding sembrava tagliata via dal
-     lato della carta - "e' troppo attaccata al bordo di destra". */
-  margin-right: 6px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent-text);
-}
-.plan-exercise-summary:hover .plan-exercise-fold-control { color: var(--accent); }
-.plan-exercise-fold-control .session-detail-mark { color: currentColor; }
-.plan-builder-exercise[open] > .plan-exercise-summary {
-  border-bottom: 1px solid var(--line-soft);
-}
-.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
-}
-
-.plan-exercise-body {
-  padding: 16px 14px 18px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 20%, transparent), transparent 35%);
-}
-
-/* Quando l'esercizio e' aperto, riordino e X vivono nel corpo, non sopra il comando Riduci.
-   In questo modo il disclosure resta identico a Volume settimanale anche su un telefono stretto. */
-/* ---------- il titolo dell'esercizio aperto, e la crocetta accanto ----------
-
-   La crocetta stava su una riga tutta sua allineata a destra, e a sinistra le restava mezza carta
-   di niente - "a sinistra della x c'e' dello spazio vuoto che non mi piace". Adesso divide la riga
-   con il nome, che da etichetta + pastiglia e' diventato un titolo. */
-/* L'etichetta e la crocetta sulla stessa riga, il campo sotto a tutta larghezza: "la x deve stare
-   parallela all'etichetta non di lato alla input". Cosi' la riga della crocetta dice qualcosa - il
-   vuoto che le stava a sinistra era il difetto di partenza - e un nome lungo ha tutta la carta per
-   andare a capo invece di lasciarne quarantaquattro pixel al bottone. */
-.plan-exercise-title-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  margin-bottom: 2px;
-}
-/* L'etichetta si appoggia al fondo della riga, non al suo centro: la riga e' alta quarantaquattro
-   pixel perche' li' dentro c'e' il bersaglio della crocetta, e un'etichetta centrata lascerebbe
-   sedici pixel d'aria fra lei e il campo che nomina - il doppio di quanta ne lascia "NOTE". */
-.plan-exercise-title-head > .plan-field-label {
-  margin: 0;
-  align-self: end;
-  padding-bottom: 2px;
-}
-.plan-exercise-title-head form { margin: 0; flex: 0 0 auto; }
-/* LA STESSA SCATOLA DELLE SERIE (.set-field): bordo, fondo e raggio identici, e l'accento quando
-   ci si scrive dentro. Per un giro sono stati un testo con il bordo che compariva solo al
-   passaggio - l'effetto del nome della scheda - ed e' andata male dove conta: su un telefono non
-   si passa sopra a niente, quindi il bordo non compariva mai e i due campi sembravano due
-   paragrafi da leggere. "Sia il titolo che le note si deve capire che e' un input, devono avere
-   lo stesso stile delle input dove metti kg rip recupero".
-
-   Le misure del testo restano diverse - il nome e' un titolo, la nota un paragrafo - perche' la
-   richiesta e' che si capisca che sono campi, non che siano lo stesso campo. */
-textarea.plan-exercise-title {
-  width: 100%;
-  min-width: 0;
-  /* Una riga intera come pavimento, e non zero. L'altezza la scrive app.js sul testo che c'e', ma
-     quando non puo' - il campo non e' ancora stato disegnato, lo script non e' arrivato - deve
-     restare un campo alto una riga. Con zero era una fessura con dentro la meta' di una lettera:
-     "input nome esercizio e' troppo piccola". */
-  min-height: calc(1.4em + 20px);
-  margin: 0;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-family: inherit;
-  /* La stessa misura della nota qui sotto: sono due campi dello stesso modulo, e il nome scritto
-     piu' grande li faceva leggere come un titolo e una didascalia. "Il font del nome esercizio
-     deve essere uguale". */
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
-  /* Va a capo e non scorre: l'altezza la mette app.js sul testo che c'e'. La maniglia di
-     ridimensionamento non serve - il nome e' lungo quello che e'. */
-  resize: none;
-  overflow: hidden;
-}
-textarea.plan-exercise-title:focus {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  outline: none;
-}
-
-/* La crocetta dell'esercizio. Una regola sola e non due: da quando la maniglia e' quella della
-   libreria questa classe e' rimasta da sola nel selettore, e le sue misure e il suo glifo stavano
-   in due blocchi separati - due regole a classe secca con lo stesso nome sono esattamente cio' che
-   StylesheetClashTest vieta, perche' la seconda vince in silenzio e chi legge la prima non lo sa. */
-.plan-exercise-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--field);
-  box-shadow: var(--edge-lit), 0 6px 14px -8px rgba(0, 0, 0, .55);
-  font-size: 27px;
-  font-weight: 400;
-  line-height: 1;
-}
-/* La maniglia dell'esercizio e' quella della libreria, .plan-grip: "usa il simbolo presente di
-   fianco a esegui scheda per spostare gli elementi". Il disegno, il cursore e i punti stanno tutti
-   li'; qui cambia solo dove cade.
-
-   A sinistra, prima del nome: "metti a sinistra l'icona per spostare le schede". Nel markup viene
-   dopo il nome, per essere l'ultima cosa che un lettore di schermo incontra, quindi serve un order
-   negativo. Il margine negativo la riallinea al bordo della carta: .plan-grip ha i suoi pixel di
-   bersaglio, che senza questo spingerebbero il nome dentro di sei. */
-.plan-exercise-summary > .plan-grip { order: -1; margin-left: -6px; }
-/* In aria: sollevata, semitrasparente e invisibile al puntatore, cosi' elementFromPoint vede la
-   riga SOTTO di lei e non lei stessa. Le stesse tre proprieta' della scheda trascinata nella
-   libreria - e' lo stesso gesto, e prima era l'unica delle due che non si muoveva affatto. */
-.plan-builder-exercise.is-dragging {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-  border-color: var(--accent);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
-  /* UNO SFONDO PIENO, e non e' un dettaglio estetico: a riposo la riga e' var(--field), cioe' tre
-     centesimi di bianco - si vede attraverso, e va benissimo finche' sotto c'e' la carta. In aria
-     sotto c'e' un'altra riga, e le due scritte si sovrapponevano al punto da non leggersi piu'. */
-  background: var(--surface-2);
-}
-/* Il vicino su cui si sta per lasciarla. */
-.plan-builder-exercise.is-target { border-color: var(--accent); }
-
-/* Nome sopra, nota sotto, come nel modulo che ha scritto l'esercizio: una colonna sola. Erano due
-   affiancate, e mezza carta per una nota di trecento caratteri e' una riga da centottanta pixel -
-   cioe' tre parole e i puntini. La nota qui e' come si esegue l'esercizio, non un'etichetta. */
-.plan-edit-form {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line-soft);
-}
-/* La nota: la stessa scatola del titolo qui sopra e delle serie. Ha fatto il giro completo - era
-   una pastiglia, e' diventata un testo con il bordo al passaggio ("le note sembrano troppo input"),
-   e con il bordo al passaggio su un telefono non si vedeva mai che era un campo. L'etichetta
-   piccola sopra resta comunque: "metti note in piccolo sopra le note". */
-.plan-edit-field-notes > textarea {
-  min-height: 76px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  /* Sedici e non quattordici: sotto i 16px iOS Safari ingrandisce la pagina appena il campo viene
-     toccato, e il meta viewport non lo ferma. FixedZoomTest lo ha fermato qui. */
-  font-size: 16px;
-  line-height: 1.5;
-  resize: vertical;
-}
-.plan-edit-field-notes > textarea:focus {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  outline: none;
-}
-.plan-edit-field-notes > .plan-field-label { padding-left: 4px; }
-.plan-edit-field {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-  margin: 0;
-}
 /* Il maiuscolo sta scritto qui e non solo nella regola globale delle <label>: queste etichette
    sono <span>, e finora erano maiuscole soltanto perche' stavano DENTRO a una <label>, che lo
    eredita. La prima messa fuori da una - quella dell'esercizio, che divide la riga con la crocetta
@@ -2776,24 +2516,7 @@ textarea.plan-exercise-title:focus {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.plan-edit-field input {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-}
 
-/* Una serie e' un blocco: titolo/rimozione sopra, i tre valori sotto. */
-.plan-sets {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.plan-set {
-  display: block;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.plan-set:last-child { border-bottom: none; }
 .plan-set-head {
   display: flex;
   align-items: center;
@@ -2823,23 +2546,12 @@ textarea.plan-exercise-title:focus {
   text-transform: lowercase;
   color: var(--mut2);
 }
-/* La stessa fila della seduta: tre scatole uguali (.set-field porta flex: 1 1 0 e min-width: 0),
-   non tre colonne di larghezza diversa. Era una griglia di pastiglie con l'etichetta sopra. */
-.plan-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-}
-.plan-set-remove { flex: 0 0 auto; margin: 0; }
 /* La carta appena creata si accende per un secondo, dove lo scorrimento l'ha portata: "per
    enfatizzare dove sta". Bordo e fondo, niente alone: l'alone largo appartiene a cio' che e'
    riempito nel colore dell'accento - un bottone - e non a un contorno che si accende, che e' la
    regola tenuta ferma da DashboardShapeTest. E niente che sposti il disegno: una riga che cresce
    farebbe saltare la lista proprio mentre la si sta guardando. */
-.plan-builder-exercise.is-arrived,
+.plan-read-item.is-arrived,
 .session-exercise.is-arrived {
   border-color: var(--accent);
   animation: plan-arrived 1.4s ease-out;
@@ -2852,52 +2564,8 @@ textarea.plan-exercise-title:focus {
   100% { border-color: var(--line-soft); background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plan-builder-exercise.is-arrived,
+  .plan-read-item.is-arrived,
   .session-exercise.is-arrived { animation: none; }
-}
-
-/* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
-   Il simbolo e' CSS, quindi niente nuova icona o asset da mantenere. */
-.plan-series-empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 14px 14px 8px;
-  border: 1px solid var(--line-soft);
-  border-bottom: 0;
-  border-radius: var(--r-sm) var(--r-sm) 0 0;
-  background: color-mix(in srgb, var(--surface-2) 32%, transparent);
-  text-align: center;
-}
-.plan-series-empty-title {
-  justify-self: start;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.plan-series-empty-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-top: 2px;
-  color: var(--mut2);
-}
-.plan-series-empty-icon .ico {
-  width: 38px;
-  height: 38px;
-}
-.plan-series-empty p {
-  max-width: 290px;
-  margin: 0 0 4px;
-  color: var(--mut2);
-  font-size: 13.5px;
-  line-height: 1.45;
 }
 
 .plan-set-more {
@@ -2910,33 +2578,9 @@ textarea.plan-exercise-title:focus {
   border: 1px dashed var(--line);
   border-radius: var(--r-sm);
 }
-.plan-set-more-empty {
-  margin-top: 0;
-  padding: 10px 16px;
-  justify-content: center;
-  border-style: solid;
-  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: 0 0 var(--r-sm) var(--r-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--glow-accent-strong);
-}
-.plan-set-more-empty .plan-set-plus {
-  width: 32px;
-  height: 32px;
-  flex-basis: 32px;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  font-size: 25px;
-}
 .plan-set-more-label {
   font-size: 13.5px;
   color: var(--mut2);
-}
-.plan-set-more-empty .plan-set-more-label {
-  color: inherit;
-  font-weight: 650;
 }
 /* Il bersaglio resta quarantaquattro, il bollo pieno no: "icone + X e penna sempre senza sfondo di
    nessun tipo". E' la stessa regola delle X, che qui dentro sono solo un glifo da un pezzo. */
@@ -2961,8 +2605,6 @@ textarea.plan-exercise-title:focus {
 .plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 380px) {
-  .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
-  .plan-set-edit { gap: 6px; }
   .plan-field-label { font-size: 11px; }
 }
 
@@ -3018,7 +2660,7 @@ textarea.plan-exercise-title:focus {
 
 /* ---------- Una scheda che non esiste ancora ----------
    «Esegui» sparisce finche' non c'e' un esercizio; restano la riga che dice cosa fare, «Elimina»
-   sotto di lei, e «Modifica scheda» in fondo alla carta, da cui si aggiunge il primo. */
+   sotto di lei, e «+ Aggiungi esercizio» in fondo alla carta, da cui si aggiunge il primo. */
 .plan-unborn { margin-top: 16px; }
 
 /* Full width, so it takes the whole first line and the input follows underneath
@@ -3149,7 +2791,7 @@ textarea.plan-exercise-title:focus {
 /* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
    `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
    classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
-   ragione per cui il nome dell'esercizio e' `textarea.plan-exercise-title`. (C'era anche uno
+   ragione per cui la scatola di un numero della scheda e' `.plan-box input`. (C'era anche uno
    <span class="session-box">, la tabella in lettura di una seduta finita: se n'e' andato il 26/09,
    perche' la carta di una seduta finita non si disegna piu'.) */
 input.session-box {
@@ -3509,8 +3151,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   of content, and the question this answers - "what did I lift" - is read across, not down.
 */
 .recap-list {
-  /* Il rientro di quello che sta sotto al nome: il disco (40) e il suo spazio (9), come
-     --plan-read-indent nella scheda in lettura. */
+  /* Il rientro di quello che sta sotto al nome: il disco (40) e il suo spazio (9). */
   --recap-indent: 49px;
   list-style: none;
   margin: 4px 0 0;
@@ -3866,7 +3507,6 @@ label.session-keep {
   text-transform: uppercase;
   color: var(--mut2);
 }
-
 
 /*
   Il selettore della distanza: due rotelle affiancate, chilometri e centinaia di metri.
@@ -4843,8 +4483,6 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .coach-tone-limits { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; }
 .coach-tone-limits > .ico { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
 
-
-
 /* ---------- activity detail ---------- */
 /* Le caselle di questa pagina e quelle dell'ultima seduta sono LA STESSA COSA - stessa griglia,
    stesse classi, stessi dati (distanza, durata, passo, frequenza) - e per mesi sono state scritte
@@ -4913,7 +4551,6 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   text-transform: uppercase;
   color: var(--mut);
 }
-
 
 /* ---------- chat ---------- */
 .thread { display: flex; flex-direction: column; gap: 12px; margin: 18px 0; }
@@ -6709,8 +6346,6 @@ body.has-save-float .site-footer {
 .gauge .mark-stop-mid  { stop-color: var(--ring-3); }
 .gauge .mark-stop-head { stop-color: var(--ring-4); }
 
-
-
 /*
   ---------- the training icons ----------
 
@@ -6798,8 +6433,6 @@ body.has-save-float .site-footer {
 .plan-new-plus::after { width: 2.2px; height: 11px; }
 .plan-set-plus::before { width: 15px; height: 2.6px; }
 .plan-set-plus::after { width: 2.6px; height: 15px; }
-.plan-set-more-empty .plan-set-plus::before { width: 13px; height: 2.4px; }
-.plan-set-more-empty .plan-set-plus::after { width: 2.4px; height: 13px; }
 .manual-entry-plus::before { width: 13px; height: 2.6px; }
 .manual-entry-plus::after { width: 2.6px; height: 13px; }
 .agenda-add::before { width: 10px; height: 1.8px; }
@@ -6812,55 +6445,11 @@ body.has-save-float .site-footer {
 .page-top-plus::before { width: 18px; height: 2.2px; }
 .page-top-plus::after { width: 2.2px; height: 18px; }
 
-/* ---------------------------------------------------------------------------
-   La scheda in sola lettura, e il foglio che la modifica.
-
-   La pagina si apre per guardare la scheda - tre volte a settimana, per mesi - e si modifica
-   quando lo si chiede: "la scheda e' solo in visualizzazione poi clicco modifica scheda in basso
-   ed entro in modifica come succede per check-up". Il foglio riusa le classi del check-up
-   (.checkin-dialog, .checkin-form, .checkin-dialog-head, .checkin-save-row, .checkin-submit) e non
-   delle copie: "stesso stile stessi font" vuol dire lo stesso foglio di stile, o e' la stessa cosa
-   scritta due volte che il giorno dopo diverge.
-   --------------------------------------------------------------------------- */
-.plan-read-list {
-  /* Il rientro di quello che sta sotto al nome: il disco del numero (40) e lo spazio che lo separa
-     dal nome (9). Un gettone solo, perche' le quattro righe sotto al nome - le serie, «Nessuna
-     serie», «Come si esegue» e la sua nota - devono cominciare nello stesso punto, e quattro numeri
-     scritti a mano si allontanano al primo disco che cambia misura. */
-  --plan-read-indent: 49px;
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: none;
-}
-/* Il filetto in accento sul fianco sinistro: "un pizzico di colore, deve sembrare piu' app per
-   cellulare". Un bordo intero in accento farebbe quattro riquadri che gridano; un filetto da tre
-   pixel dice "questa e' una riga di questa applicazione" e lascia il resto tranquillo. */
-.plan-read-item {
-  display: grid;
-  gap: 9px;
-  padding: 14px 16px;
-  border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  background: var(--field);
-}
-.plan-read-top {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-/* Il numero dell'esercizio in un disco: dice l'ordine, che e' l'unica cosa che la lista non
-   diceva, e da' alla riga il segno di partenza che una scheda su carta ha sempre. 40 punti, la
-   misura del segno a sinistra di ogni riga di elenco (mock 08, taglio 4a): era 24. Nell'accento
-   tenue e non pieno - quindici dischi pieni gridano, "un bordo intero in accento avrebbe fatto
-   quattro riquadri che gridano" - e con --accent-text, che nel chiaro si scurisce.
-   Lo stesso disco sulla carta di un esercizio del tracker e nel suo riepilogo (.session-exercise-n,
-   taglio 4b): un disco, una misura, una regola. */
-.plan-read-index,
+/* Il numero dell'esercizio nel tracker e nel suo riepilogo, in un disco: dice l'ordine, e da' alla carta
+   il segno di partenza che una scheda su carta ha sempre. 40 punti, la misura del segno a sinistra di
+   ogni riga di elenco (mock 08, taglio 4a). Nell'accento tenue e non pieno - quindici dischi pieni
+   gridano - e con --accent-text, che nel chiaro si scurisce. Quello della scheda e' piu' piccolo
+   (.plan-read-index, Luca, 05/10). */
 .session-exercise-n {
   display: inline-grid;
   place-items: center;
@@ -6874,30 +6463,173 @@ body.has-save-float .site-footer {
   font-size: 16px;
   font-weight: 700;
 }
-.plan-read-name {
-  flex: 1 1 auto;
+
+/* ---------------------------------------------------------------------------
+   La scheda, che si modifica dove si legge.
+
+   Luca, 05/10: «L'anteprima della scheda deve essere direttamente modificabile». Ogni valore e'
+   un campo che si legge come la lettura: il nome e il titolo sono testo finche' non li si tocca,
+   i tre numeri di ogni serie stanno in scatole tenui, e un carico che non c'e' e' una scatola vuota
+   da riempire («Brutti i trattini»). Il mock approvato e' quello del 05/10, con le correzioni di
+   Luca: il disco del numero piu' piccolo, niente rientro a sinistra, le X in colonna.
+   --------------------------------------------------------------------------- */
+
+/* Esegui ed elimina in una riga: «Esegui scheda» prende il posto, il cestino e' un quadrato accanto,
+   rosso il segno e non il bottone. Alti uguali: il cestino si allunga quanto «Esegui». */
+.plan-actions.plan-actions-row { flex-direction: row; align-items: stretch; gap: 10px; }
+.plan-actions .plan-run { flex: 1 1 auto; min-width: 0; }
+.plan-actions .plan-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.plan-actions .plan-run .ico { width: 18px; height: 18px; }
+.plan-actions .plan-delete { display: flex; flex: 0 0 auto; }
+.plan-actions .btn.plan-delete-button {
+  width: 60px;
+  min-width: 60px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger);
+}
+.plan-actions .plan-delete-button .ico { width: 22px; height: 22px; }
+
+/* Il titolo e' un campo che sembra il titolo: lo stesso carattere, nessun bordo finche' non lo si
+   tocca. Il margine negativo tiene il testo dove stava il titolo; il bordo trasparente c'e' sempre,
+   cosi' toccandolo non si sposta niente. */
+.plan-title-form { margin: 0; }
+.plan-title-form .page-title { margin: 0; }
+.plan-title-input,
+.plan-line-name-input {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  min-height: 0;
+  margin: -4px -8px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  resize: none;
+  overflow: hidden;
+  box-shadow: none;
+}
+.plan-title-input:focus,
+.plan-line-name-input:focus {
+  outline: none;
+  border-color: var(--accent-text);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 22%, transparent);
+}
+.plan-line-error { margin: 8px 0 0; }
+.plan-line-error:empty { display: none; }
+.plan-line-save.btn { justify-self: start; width: auto; margin-top: 10px; }
+
+/* La riga che dice cosa si puo' fare: piccola, sotto «Esercizi», con la matita nell'accento. */
+.plan-edit-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 0 12px;
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.plan-edit-hint > .ico { width: 16px; height: 16px; flex: 0 0 auto; color: var(--accent-text); }
+.plan-edit-hint-text { min-width: 0; }
+.plan-edit-hint .explain { margin-left: auto; flex: 0 0 auto; }
+
+.plan-read-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Il filetto in accento sul fianco sinistro: "un pizzico di colore, deve sembrare piu' app per
+   cellulare". Un bordo intero in accento farebbe quattro riquadri che gridano. La carta tiene la X
+   dell'esercizio nell'angolo: e' un modulo suo, fuori da quello della carta, messo li' sopra. */
+.plan-read-item {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  scroll-margin-top: 90px;
+}
+.plan-line { display: grid; gap: 9px; margin: 0; }
+.plan-read-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   min-width: 0;
+  /* Il posto della X, che sta sopra a questa riga: 44 e un respiro. */
+  padding-right: 50px;
+}
+/* Il disco del numero: piccolo - «il numero che contiene il numero esercizio deve essere piu'
+   piccolo» (Luca, 05/10) - nell'accento tenue di sempre. Era 40, la misura del segno di una riga di
+   elenco; qui stava sopra a una tabella di campi e pesava piu' del nome. Quello del tracker resta 40. */
+.plan-read-index {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.plan-line-name { flex: 1 1 auto; min-width: 0; }
+.plan-line-name-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.plan-line-name-input {
+  flex: 1 1 auto;
+  width: auto;
+  margin-right: 0;
   font-size: 16.5px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
 }
-/* Le colonne occupano la riga, e ogni numero sta in mezzo alla sua.
+/* La matita subito dopo il nome, dove il telefono sa misurare il campo sul testo; dove non sa, il
+   nome prende la riga e la matita sta in fondo. */
+@supports (field-sizing: content) {
+  .plan-line-name-input { flex: 0 1 auto; field-sizing: content; max-width: 100%; }
+  /* Mentre ci si scrive, la riga intera: un campo largo quanto «Squat fr» si allargava a ogni lettera. */
+  .plan-line-name-input:focus { flex: 1 1 auto; field-sizing: fixed; }
+}
+.plan-line-pen { display: inline-flex; flex: 0 0 auto; color: var(--accent-text); opacity: .75; }
+.plan-line-pen .ico { width: 15px; height: 15px; }
+.plan-line-name-field:focus-within .plan-line-pen { display: none; }
+.plan-line-name .catalog-list { margin-top: 6px; }
 
-   Erano strette quanto il loro contenuto e tutte spinte a sinistra, per non far attraversare un
-   vuoto all'occhio fra "8" e "60". Il vuoto pero' si e' spostato dall'altra parte, e li' si vede:
-   "e fianco gli esercizi c'e' troppo spazio, occupa piu' spazio verso destra" - tre colonne
-   ammassate sotto il nome e mezza carta bianca accanto.
+/* La X dell'esercizio nell'angolo, in colonna con quelle delle serie: 44 e lo stesso bordo destro. */
+.plan-line-remove { position: absolute; top: 6px; right: 16px; margin: 0; }
+.plan-read-item .orb-x.plan-exercise-x { width: 44px; height: 44px; }
 
-   Quindi tre colonne uguali che si dividono la larghezza, con il numero centrato nella sua: il
-   titolo di colonna sta sopra il suo valore, e la distanza fra due celle e' la stessa ovunque.
-   Il numero della serie resta a sinistra, in una colonna sua e stretta, perche' e' la voce che dice
-   dove si e' arrivati e non uno dei tre valori. */
+/* Le serie: il numero sotto al disco, tre scatole che si dividono la riga, la X in una colonna da 44. */
 .plan-read-grid {
   display: grid;
-  grid-template-columns: 18px repeat(3, minmax(0, 1fr));
-  gap: 5px 8px;
-  padding-left: var(--plan-read-indent);
+  grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 44px;
+  align-items: center;
+  gap: 8px 6px;
   font-size: 15.5px;
   color: var(--ink);
 }
@@ -6935,21 +6667,72 @@ body.has-save-float .site-footer {
   opacity: .9;
 }
 .plan-read-n {
-  align-self: center;
+  justify-self: center;
   font-family: var(--cond);
   font-size: 12.5px;
   color: var(--mut2);
 }
-.plan-read-value { text-align: center; font-variant-numeric: tabular-nums; }
-.plan-read-none { padding-left: var(--plan-read-indent); color: var(--mut2); font-size: 14px; }
-/* La nota, ripiegata: si legge una volta e poi occuperebbe meta' della riga per mesi. */
-/* Alta 44: e' un comando, e una riga di testo condensato da 11 punti non prende un dito. */
+/* La scatola di un valore: tenue, un filo intorno, e il campo dentro senza bordo suo. Toccata si
+   accende come il nome. Il recupero porta la sua «s» accanto al numero, e senza numero non la porta. */
+.plan-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  cursor: text;
+  text-transform: none;
+  letter-spacing: 0;
+  /* Il carattere del testo e non quello delle etichette, e almeno 16: sotto, Safari su iPhone
+     ingrandisce la pagina appena ci si mette a fuoco dentro (come input.session-box). */
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 500;
+}
+.plan-box:focus-within {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 22%, transparent);
+}
+.plan-box input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.plan-box input:focus { outline: none; box-shadow: none; }
+.plan-box-rest input { width: 4ch; flex: 0 1 auto; padding-right: 0; text-align: right; }
+/* Dove il telefono misura il campo sul testo, «90s» sta in mezzo alla scatola come gli altri numeri. */
+@supports (field-sizing: content) {
+  .plan-box-rest input { width: auto; min-width: 1ch; field-sizing: content; }
+}
+.plan-box-unit { flex: 0 0 auto; padding-left: 1px; }
+.plan-box-rest input:placeholder-shown + .plan-box-unit { visibility: hidden; }
+.plan-read-item .orb-x.plan-set-x { width: 44px; height: 44px; justify-self: center; }
+.plan-read-none { margin: 0; color: var(--mut2); font-size: 14px; }
+
+/* «Aggiungi serie deve essere un bottone»: a tutta la larghezza della carta, secondario. */
+.plan-sets-row { display: flex; margin-top: 4px; }
+.plan-sets-row .plan-add-set { flex: 1 1 auto; min-height: 44px; padding: 0 18px; gap: 6px; }
+
+/* Come si esegue: la piega, alta 44 perche' e' un comando, e dentro la nota da scrivere. */
 .plan-read-how > summary {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding-left: var(--plan-read-indent);
   list-style: none;
   cursor: pointer;
   font-family: var(--cond);
@@ -6961,59 +6744,70 @@ body.has-save-float .site-footer {
 .plan-read-how > summary > .ico { width: 13px; height: 13px; }
 .plan-read-how > summary::-webkit-details-marker { display: none; }
 .plan-read-how > summary::marker { content: ""; }
-.plan-read-how p {
-  margin: 6px 0 0;
-  padding-left: var(--plan-read-indent);
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--mut2);
-}
-.plan-edit-open {
+.plan-line-notes { display: block; width: 100%; margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
+
+/* «+ Aggiungi esercizio» in fondo alla carta, dove c'era «Modifica scheda»: secondario, con la
+   scritta nell'accento. */
+.plan-add-new { margin: 16px 0 0; }
+.plan-add-new .plan-add-exercise {
   width: 100%;
-  margin-top: 16px;
+  min-height: 52px;
+  gap: 8px;
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
-/* Il foglio: fuori sta un <dialog> che porta anche le classi del check-up, quindi misura,
-   raggio, animazione e sfondo arrivano da li'. Qui dentro ci va solo cio' che il check-up non
-   poteva sapere: che il corpo e' fatto di carte, e dentro a un foglio una carta dentro a una
-   carta e' un bordo di troppo. */
-.plan-edit-body {
-  min-height: 0;
-  padding: 14px 20px 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+/* L'ordine: righe corte con il disco, il nome con i puntini e le due frecce da 44. */
+.plan-reorder-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--accent-text);
 }
-.plan-edit-body > .card {
+/* Una colonna che puo' stringersi: un elemento di griglia e' largo almeno quanto il suo contenuto, e un nome
+   lungo con i puntini portava la riga - e le frecce - fuori dalla carta. */
+.plan-order-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
   margin: 14px 0 0;
   padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
+  list-style: none;
 }
-.plan-edit-body > .card:first-child { margin-top: 0; }
-/* Il rifiuto di un comando del foglio (la scheda piena), in cima al suo corpo: con il foglio modale
-   riaperto dopo lo scambio, la frase in cima alla pagina stava dietro allo sfondo (26/09). */
-.plan-edit-error { margin: 0 0 12px; }
-/* Senza script il foglio arriva aperto come pannello, e ci si arriva con l'ancora (#plan-edit, o
-   #exercise-… dopo un comando): fermo sotto la barra in alto e non dietro, come le sezioni con un id.
-   E la carta del tracker, dove porta il redirect di una spunta o di un salva senza script
-   (#session-exercise-…), e la nota della seduta: arrivavano col bordo alto sotto la testata fissa,
-   e a schermo c'era il fondo della carta (26/09, verifica browser D2). */
-.plan-edit-dialog,
-.plan-builder-exercise,
+.plan-order-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  scroll-margin-top: 90px;
+}
+.plan-order-row .plan-read-index { margin-right: 3px; }
+.plan-order-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.plan-order-row form { margin: 0; flex: 0 0 auto; }
+.plan-order-row .exercise-move-btn { width: 44px; min-height: 44px; margin: 0; }
+.plan-order-gap { flex: 0 0 44px; width: 44px; }
+
+/* La carta del tracker, dove porta il redirect di una spunta o di un salva senza script
+   (#session-exercise-…), e la nota della seduta: arrivavano col bordo alto sotto la testata fissa, e
+   a schermo c'era il fondo della carta (26/09, verifica browser D2). Le carte della scheda hanno lo
+   stesso scarto nella loro regola. */
 .session-exercise,
 #session-note { scroll-margin-top: 90px; }
-.plan-edit-field-name { display: grid; gap: 6px; }
-input.plan-name-input {
-  width: 100%;
-  margin: 0;
-}
-.plan-edit-close { color: var(--mut); }
-
-@media (max-width: 520px) {
-  .plan-edit-body { padding-left: 16px; padding-right: 16px; }
-}
 
 /* ---------- text must never overflow its card ---------- */
 /* clip, not hidden. The two look identical - neither shows the overflow, neither offers a
@@ -7074,7 +6868,6 @@ body { overflow-x: clip; }
 */
 .bubble-text table { display: block; max-width: 100%; overflow-x: auto; }
 .bubble-text img { max-width: 100%; height: auto; }
-
 
 /* ---------- readiness ring ---------- */
 /*
@@ -8113,7 +7906,7 @@ input, select, textarea { color-scheme: inherit; }
    migration. New ones are capitalised on the way in (TrainingPlanService#exerciseName);
    this covers what is already in the database. ::first-letter, not text-transform:
    capitalize, which would make "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl". */
-.plan-builder-exercise h3::first-letter,
+
 .session-exercise h3::first-letter { text-transform: uppercase; }
 
 /* The × that removes a logged workout. Deliberately quiet and at the end of the row:
@@ -8370,7 +8163,6 @@ input, select, textarea { color-scheme: inherit; }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
    readable, and it is replaced by the word itself a moment later. */
 .metric-grade-wait { font-size: 12px; line-height: 1.35; }
-
 
 /* ---------- nutrition monitor ----------
    The one place in the application where an icon is not monochrome. Calories, carbohydrate,
@@ -8844,7 +8636,6 @@ input, select, textarea { color-scheme: inherit; }
 }
 .reset-list li + li { margin-top: 6px; }
 
-
 /* ---------- the schedule builder's one Save ---------- */
 /*
   Sticky above the bottom bar. A schedule of five exercises is four or five screens, and a Save
@@ -9237,7 +9028,6 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 12.5px;
   line-height: 1.45;
 }
-
 
 /*
   La scheda prevista oggi, in cima alla carta delle schede.
@@ -12404,7 +12194,6 @@ body.is-dragging-session * {
 .sync-off { background: var(--line); }
 .sync-go { margin-left: auto; font-size: 17px; color: var(--accent-text); }
 
-
 /*
   ---------- gli spazi che nessuno aveva dichiarato ----------
 
@@ -12578,7 +12367,6 @@ details.proposal-move-by-hand[open] > summary {
   padding-left: 16px;
 }
 
-
 /*
   La spunta che conferma di aggiungere in fondo a una scheda che ha gia' degli esercizi.
 
@@ -12586,9 +12374,6 @@ details.proposal-move-by-hand[open] > summary {
   due volte su un telefono, e una casella centrata su due righe di testo non si capisce a cosa
   appartenga. Un po' d'aria sopra la separa dalla domanda dei giorni, che e' un'altra domanda.
 */
-
-
-
 
 /* ---------- weekly weight reminder ---------- */
 .weight-reminder-intro { margin: 0 0 14px; line-height: 1.5; }
@@ -12650,7 +12435,6 @@ details.proposal-move-by-hand[open] > summary {
   text-transform: uppercase;
   color: var(--accent-text);
 }
-
 
 /* ---------- editable imported eating plan ---------- */
 .diet-replace-warning {
@@ -12718,7 +12502,6 @@ details.proposal-move-by-hand[open] > summary {
 }
 .diet-edit-save { width: 100%; margin-top: 12px; }
 
-
 .diet-edit-alternative {
   display: block;
   margin-top: 12px !important;
@@ -12729,7 +12512,6 @@ details.proposal-move-by-hand[open] > summary {
   min-height: 82px;
   resize: vertical;
 }
-
 
 /* ---------- Coach raised the load (progression) ----------
    La freccia accanto a un esercizio su cui il coach ha alzato il carico, and the confirm/keep prompt shown during the
@@ -12936,27 +12718,6 @@ h3.session-exercise-name {
 .trend-badge.is-up { color: var(--ok); }
 .trend-badge.is-down { color: var(--danger); }
 .session-trend-go { margin-left: auto; font-size: 17px; line-height: 1; color: var(--accent-text); }
-/* La stessa voce dentro alla carta del costruttore: li' la riga di separazione sopra c'e' gia',
-   e il selettore e' lungo per lo stesso motivo dell'altra - button[class] pesa quanto una classe
-   secca e viene dopo nel foglio. Un antenato e non un figlio diretto: il bottone sta dentro al
-   corpo della carta, non appeso al <details>, e con ">" la regola non lo prendeva - la riga usciva
-   larga quanto la parola invece che quanto la carta. */
-.plan-builder-exercise button.plan-trend-entry {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  margin: 14px 0 0;
-  padding: 13px 2px 0;
-  border: 0;
-  border-top: 1px solid var(--line-soft);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  text-align: left;
-}
-.plan-builder-exercise button.plan-trend-entry .microlbl { margin: 0; }
 /* La voce in fondo all'esercizio della scheda in lettura. Il selettore porta l'antenato e non solo
    la classe: button[class] da' a ogni bottone con una classe la faccia metallica e vale 0-1-1,
    tanto quanto button.plan-read-trend, e a parita' vince la regola che viene dopo - che e' quella,
@@ -12993,29 +12754,6 @@ h3.session-exercise-name {
   text-decoration: none;
 }
 .plan-read-item a.plan-read-replace .microlbl { margin: 0; }
-/* «collegato a: … · cambia» sotto il nome (lotto 5): piccolo, sotto il nome e allineato a lui, nel colore muto; «cambia»
-   nell'accento, con il bersaglio allargato a 44 punti da uno pseudo-elemento, senza cambiare il disegno. */
-.plan-read-item .plan-read-link {
-  display: block;
-  margin: 4px 0 0 49px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--mut);
-}
-.plan-read-item .plan-read-link-change {
-  position: relative;
-  margin-left: 6px;
-  color: var(--accent-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-.plan-read-item .plan-read-link-change::after {
-  content: '';
-  position: absolute;
-  inset: -14px -10px;
-}
-.link-dialog .link-unlink { margin: 0 16px 16px; }
-.link-dialog .link-unlink .btn { width: 100%; }
 /* Il foglio «Sostituisci»: la frase e le carte con i sedici punti di lato del corpo, come il trend; come si esegue
    in due righe, perche' quattro carte alte cinque righe non stanno in un foglio - intera e' sulla scheda. */
 .replace-dialog .replace-copy,
@@ -13978,7 +13716,6 @@ h3.session-exercise-name {
 .programme-save > .btn { width: 100%; }
 .programme-save > .programme-help { margin-top: 8px; text-align: center; }
 
-
 /*
   ---------- ogni bottone e' metallo bombato, con il bordo tagliato e quattro pixel di spessore ----------
 
@@ -14095,7 +13832,6 @@ button:not([class]):active,
     var(--shadow-button),
     var(--button-glow);
 }
-
 
 /* ---------- tutti i segni sono una X, un + o un'icona su una tessera piccola ----------
    Il bersaglio resta 44x44 per essere comodo da toccare, e l'elemento stesso non disegna niente: ne'
@@ -14248,8 +13984,7 @@ button.orb-x.session-share:hover {
   border-radius: 12px;
 }
 
-
-/* Il titolo dei moduli «Aggiungi esercizio» (il foglio della scheda e il tracker). */
+/* Il titolo del modulo «Aggiungi esercizio» del tracker. */
 .plan-add-title {
   margin: 0;
   font-size: 20px;
@@ -14398,8 +14133,8 @@ button.orb-x.session-share:hover {
 /*
   SENZA SCRIPT, NESSUN COMANDO MORTO. «Avanti» e «Indietro», i «+» e le «×» del passo 2 sono
   bottoni che vivono di script (type="button"): senza, non fanno niente. Non si disegnano, con le
-  loro righe; la scheda si crea con l'esercizio e la serie che ci sono, e il resto si aggiunge dal
-  foglio della scheda, che dal 26/09 si apre anche senza script. E «Trend carichi» (la scheda e
+  loro righe; la scheda si crea con l'esercizio e la serie che ci sono, e il resto si aggiunge nella
+  scheda, che si modifica anche senza script. E «Trend carichi» (la scheda e
   l'allenamento): un hx-get senza indirizzo, che senza script non apre niente. Con i suoi antenati
   nel selettore, perche' le regole che la disegnano come voce di menu li hanno (0-2-1). In DA-FARE
   §23 la pagina del trend senza script.
@@ -14414,7 +14149,7 @@ button.orb-x.session-share:hover {
   .plan-create-wizard .plan-set-more,
   .plan-create-remove-exercise-wrap,
   .session-trend-entry,
-  :is(.plan-read-item, .plan-builder-exercise, .session-exercise, .recap-exercise) button.session-trend-entry { display: none; }
+  :is(.plan-read-item, .session-exercise, .recap-exercise) button.session-trend-entry { display: none; }
 }
 .plan-create-hybrx .intake { margin-top: 0; }
 .plan-create-write { width: 100%; margin-top: 4px; }
@@ -14608,7 +14343,6 @@ button.plan-create-remove-set.orb-x {
   align-self: center;
   color: var(--ink);
 }
-
 
 .plan-create-remove-exercise-wrap {
   padding-top: 14px;
@@ -14812,7 +14546,6 @@ button.plan-create-remove-exercise.badge-delete {
   .plan-create-set-fields { gap: 6px; }
   .set-field input { font-size: 16px; }
 }
-
 
 /* ---------- la cartolina da condividere ----------
 
@@ -15034,7 +14767,6 @@ button.plan-create-remove-exercise.badge-delete {
 .story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .story-note { margin: 10px 0 0; font-size: 12px; }
 
-
 /* ---------- perché questa scheda ----------
 
    Due o tre frasi del coach sulla scheda che ha appena scritto, nel modulo di creazione e poi sulla
@@ -15127,26 +14859,6 @@ button.plan-create-remove-exercise.badge-delete {
   font-size: 14px;
   line-height: 1.5;
   color: var(--ink);
-}
-
-/* ---------- aggiungi esercizio: una riga in fondo alla lista ----------
-
-   Era una carta a se', sotto a quella degli esercizi e grande quanto lei, per un comando. Poi e'
-   diventata una piega che apriva un modulo - nome, note, le serie da comporre - e adesso e' quello
-   che era gia' un livello piu' giu': un comando che CREA e basta, "Nuovo esercizio" con dentro una
-   serie vuota, da aprire e correggere come tutti gli altri.
-
-   Quindi qui non resta quasi niente da dire: il disegno e' quello di .plan-new, il bottone pieno
-   che in libreria crea una scheda, e questa regola dice solo dove sta e che il titolo dentro al
-   bottone prende la misura del bottone. Portava ancora i 20px di quando era l'<h2> di una carta a
-   se', ed e' cosi' che "Aggiungi esercizio" finiva scritto piu' grande di "Esegui scheda" dieci
-   centimetri piu' su - "ha un font troppo grande rispetto agli altri due bottoni". */
-.plan-add-new { margin-top: 14px; }
-.plan-add-new .plan-add-title {
-  margin: 0;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
 }
 
 /* ---------- il livello dichiarato, come sezione della disciplina ----------
@@ -17317,8 +17029,6 @@ label.error-page-menu {
 :root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
 .nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
 
-
-
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
    Un piccolo battito, tipo contrazione, al posto di una rotazione: un'icona si stringe del 20% e torna intera, una scritta
    - il comando - del 10%; e toccata l'icona si stringe lei sola, non la scritta accanto. **Mai un riquadro** (Luca:
@@ -17475,8 +17185,6 @@ label.error-page-menu {
 /* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
    riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). */
 .next-commands .manual-entry-what { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); }
-
-
 
 /* LA X, UN PO' PIU' DIFFICILE DA PRENDERE (Luca, 29/09: «la X ovunque, diminuisci leggermente i px di clic per evitare clic
    indesiderati»). Il bersaglio da 44 di layout resta - le righe non cambiano misura e le prove che le contano non si muovono -

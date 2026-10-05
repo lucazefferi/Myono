@@ -98,7 +98,7 @@ taking back** - `position: static` costs a line and says what it is for.
 `input[type="text"], … input[type="number"] { … }` — a class *and* an element, which outranks a
 single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silently to the global
 `18px` padding and `16px` size, and "62,5" came out as "62." in a box that looked fine in the diff.
-Write `input.session-box`, the way `textarea.plan-exercise-title` already does, and check the
+Write `input.session-box` (and `.plan-box input`, element plus class), and check the
 *computed* value rather than the rule you wrote. **The same trap has a button side**: `button[class]`
 gives every classed button the metal face, and it weighs exactly as much as `button.my-thing` — at a
 tie the later rule wins, and that one is a thousand lines further down. A control meant to look like
@@ -176,11 +176,11 @@ compositor, which mobile browsers reposition a frame late during a scroll — th
 that needs a transform goes on `.bottom-bar::before`, which is not fixed.
 
 **Deleting one selector from a grouped rule leaves its neighbour without a block.**
-`.plan-edit-field, .plan-set-field { ... }` — remove the second and the declarations go with it, so
-`.plan-edit-field,` stays dangling and swallows the *next* rule, which then belongs to both. The
-braces stay balanced, nothing errors, no test goes red, and the page renders: the name field simply
-loses its padding and the text sits outside the pill. Same for `.plan-edit-field input,
-.plan-set-field input`, one rule further down. When a class leaves a shared selector list, check
+It happened to `.plan-edit-field, .plan-set-field { ... }` (the plan's edit sheet, gone since 05/10):
+remove the second and the declarations go with it, so `.plan-edit-field,` stays dangling and swallows
+the *next* rule, which then belongs to both. The braces stay balanced, nothing errors, no test goes
+red, and the page renders: the name field simply loses its padding and the text sits outside the
+pill. When a class leaves a shared selector list, check
 what the list is attached to — and give what remains its own block.
 
 **Un `var()` di un gettone che non esiste non e' un errore: e' `inherit`.** Senza ripiego, la

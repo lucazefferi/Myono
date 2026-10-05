@@ -17,7 +17,6 @@ import app.hybrx.controller.PhotoIntake;
 import app.hybrx.controller.PhotoUploadLimit;
 import app.hybrx.controller.TrainingPlanController;
 import app.hybrx.dto.PlanExerciseView;
-import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
@@ -77,12 +76,11 @@ class TheBuilderSaysWhyAfterARedirectTest {
         when(plans.addExercise(ATHLETE, PLAN)).thenReturn(Optional.empty());
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String view = controller.addExercise(PLAN, new PlanSaveForm(), null, new ExtendedModelMap(), redirect,
+        String view = controller.addExercise(PLAN, null, new ExtendedModelMap(), redirect,
                 new org.springframework.mock.web.MockHttpServletResponse());
 
-        // Di là il foglio, aperto: il comando era suo, e senza script il foglio è un pannello nella
-        // pagina (?modifica=true, #plan-edit - taglio 4a, 26/09).
-        assertThat(view).isEqualTo("redirect:/plans/" + PLAN + "?modifica=true#plan-edit");
+        // Di là la lista degli esercizi, dove il comando stava (dal 05/10 la scheda si modifica dove si legge).
+        assertThat(view).isEqualTo("redirect:/plans/" + PLAN + "#plan-read");
         assertThat(builderAfter(redirect)).contains("alert-error").contains("plan.exercise.full");
     }
 

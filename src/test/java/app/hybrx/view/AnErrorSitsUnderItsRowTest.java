@@ -59,9 +59,9 @@ class AnErrorSitsUnderItsRowTest {
                 .contains("!(submitter && submitter.formNoValidate)");
 
         // Ogni punto che accende is-saving, e la rotella di data-waiting, viene dopo la domanda.
+        // (Il salva del foglio della scheda, «save.classList.add», se n'e' andato con il foglio il 05/10.)
         for (String acceso : new String[] {
                 "salva.classList.add('is-saving')",
-                "save.classList.add('is-saving')",
                 "waiting.hidden = false"}) {
             int dove = js.indexOf(acceso);
             assertThat(dove).as(acceso + " c'e'").isPositive();

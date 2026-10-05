@@ -31,10 +31,10 @@ import java.util.UUID;
  * may later be renamed or removed (the column is {@code ON DELETE SET NULL}): the name is a
  * snapshot, taken once, precisely so this session keeps saying what was actually trained that day.
  *
- * <p><b>{@code @DynamicUpdate}</b> (05/10, scan del ramo del catalogo): la riga la scrivono il tracker, che salva
- * l'esercizio intero, e «Collega», che scrive il solo {@code catalog_id} con un {@code UPDATE} suo. Un salvataggio
- * del tracker cominciato prima di un collegamento e finito dopo lo cancellava; ora ognuno scrive le colonne che cambia
- * ({@code ALinkReachesTheSessionsOfItsLineIT}).
+ * <p><b>{@code @DynamicUpdate}</b> (05/10, scan del ramo del catalogo): la riga la scrivono il salvataggio del
+ * tracker, che porta l'esercizio intero, e gesti che ne scrivono una colonna sola - la spunta «Memorizza per prossime
+ * sedute», e fino al 05/10 «Collega al catalogo». Un salvataggio cominciato prima di uno di loro e finito dopo lo
+ * cancellava; ora ognuno scrive le colonne che cambia ({@code TwoGesturesOnAWorkoutRowIT}).
  */
 @Entity
 @DynamicUpdate

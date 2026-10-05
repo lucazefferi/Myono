@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
@@ -28,39 +29,37 @@ import app.hybrx.view.GymPages;
 import app.hybrx.view.TemplatePages;
 
 /**
- * <b>Un salva respinto torna com'era scritto, e la frase si vede.</b>
+ * <b>Una carta respinta torna com'era scritta, e la frase si legge nella carta.</b>
  *
- * <p>La verifica nel browser del taglio 4a (26/09, D1): con 5000 nel campo kg «Aggiorna la scheda»
- * chiudeva il foglio con «Scheda salvata» e il carico di prima era perso. Adesso il servizio rifiuta
- * ({@code ARefusedSaveWritesNothingTest}) e il controller rimanda il foglio: aperto, con la frase
- * dentro, l'esercizio del campo sbagliato aperto, e i valori del modulo - il «5000», il nome
- * svuotato, la serie aggiunta col «+» che non ha ancora un id. Senza script passa dal flash, con lo
- * script («+ Aggiungi esercizio» porta i campi con sé) dalla risposta HTMX. E il foglio di una scheda
- * salvata scrive i carichi come li vuole il campo: «62.5» e «60», non «62.50» e «60.00».
+ * <p>La verifica nel browser del taglio 4a (26/09, D1): con 5000 nel campo kg il salva diceva «Scheda salvata» e il
+ * carico di prima era perso. Il servizio rifiuta ({@code ARefusedSaveWritesNothingTest}); qui il controller e la
+ * pagina. Dal 05/10 la scheda si modifica dove si legge, una carta per modulo: con lo script la risposta e' la frase
+ * sola, 422, nel suo posto dentro alla carta, e i campi restano come sono; senza, la pagina torna sulla carta,
+ * disegnata con i valori del modulo, e le altre carte come sono salvate - con una carta sola nel modulo, la pagina
+ * di prima ne disegnava una sola (critica dell'architetto, 05/10). E una scheda salvata scrive i carichi come si
+ * leggono: «62,5» e «60», non «62.50» e «60.00».
  */
 class ThePlanSheetComesBackAsTypedTest {
 
-    private static String dialogOf(String page) {
-        String dialog = TemplatePages.element(page, "data-plan-edit-dialog");
-        assertThat(dialog).as("il foglio c'è").isNotEmpty();
-        return dialog;
-    }
-
-    /** Il {@code value} del campo che si chiama {@code name}, o null se il campo non ce l'ha. */
-    private static String valueOf(String html, String name) {
-        Matcher field = Pattern.compile("<(?:input|textarea)[^>]*name=\"" + Pattern.quote(name) + "\"[^>]*>")
-                .matcher(html);
+    /** Il {@code value} del campo che si chiama {@code name} in questo pezzo di pagina, o null. */
+    static String valueOf(String html, String name) {
+        Matcher field = Pattern.compile("<input[^>]*name=\"" + Pattern.quote(name) + "\"[^>]*>").matcher(html);
         assertThat(field.find()).as("il campo " + name).isTrue();
         Matcher value = Pattern.compile("\\svalue=\"([^\"]*)\"").matcher(field.group());
         return value.find() ? value.group(1) : null;
     }
 
-    /** Il foglio come l'atleta l'ha lasciato: nome svuotato, 5000 kg, e una serie nuova col «+». */
+    /** Il testo di un {@code <textarea>} che si chiama {@code name}. */
+    static String textOf(String html, String name) {
+        Matcher field = Pattern.compile("<textarea[^>]*name=\"" + Pattern.quote(name) + "\"[^>]*>([^<]*)</textarea>")
+                .matcher(html);
+        assertThat(field.find()).as("il campo " + name).isTrue();
+        return field.group(1);
+    }
+
+    /** La carta dello squat come l'atleta l'ha lasciata: il nome cambiato, 5000 kg nella prima serie. */
     private static PlanSaveForm typed(TrainingPlanView plan) {
         PlanExerciseView squat = plan.exercises().get(0);
-        PlanSaveForm form = new PlanSaveForm();
-        form.setName("");
-        form.setSnapshot(true);
         PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
         row.setId(squat.id());
         row.setName("Squat bulgaro");
@@ -73,18 +72,15 @@ class ThePlanSheetComesBackAsTypedTest {
             one.setRestSeconds("90");
             sets.add(one);
         });
-        PlanSaveForm.SetRow drafted = new PlanSaveForm.SetRow();
-        drafted.setReps("6");
-        drafted.setWeightKg("70,5");
-        sets.add(drafted);
         row.setSets(sets);
+        PlanSaveForm form = new PlanSaveForm();
         form.setExercises(new ArrayList<>(List.of(row)));
         return form;
     }
 
     @Test
-    @DisplayName("senza script il salva respinto torna al foglio aperto, con la frase e il modulo in flash")
-    void aRefusedSaveComesBackToTheSheet() {
+    @DisplayName("senza script la carta respinta torna sulla carta, con la frase e il modulo in flash")
+    void aRefusedCardComesBackToTheCard() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         UUID squat = plan.exercises().get(0).id();
@@ -93,110 +89,99 @@ class ThePlanSheetComesBackAsTypedTest {
                 Optional.of(new TrainingPlanService.Refusal("plan.refused.weight", squat)));
 
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.save(plan.id(), form, null, new ExtendedModelMap(), flash, new org.springframework.mock.web.MockHttpServletResponse()))
-                .as("al foglio, dove la frase sta in cima: sull'esercizio restava sopra lo schermo")
-                .isEqualTo("redirect:/plans/" + plan.id() + "?modifica=true#plan-edit");
+        assertThat(server.controller.save(plan.id(), form, null, null, new ExtendedModelMap(), flash,
+                new MockHttpServletResponse()))
+                .isEqualTo("redirect:/plans/" + plan.id() + "#exercise-" + squat);
         assertThat(new HashMap<String, Object>(flash.getFlashAttributes()))
                 .containsEntry("builderError", "plan.refused.weight")
                 .containsEntry("planTyped", form)
-                .containsEntry("openExerciseId", squat)
+                .containsEntry("refusedExerciseId", squat)
                 .as("niente «Scheda salvata» su un salva che non ha scritto niente")
                 .doesNotContainKey("savedKey");
     }
 
     @Test
-    @DisplayName("la pagina ridisegna il foglio com'era scritto, e sopra la scheda salvata")
-    void theSheetIsDrawnAsTyped() {
+    @DisplayName("la pagina disegna la carta com'era scritta, con la frase dentro, e le altre come sono salvate")
+    void theCardIsDrawnAsTyped() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         UUID squat = plan.exercises().get(0).id();
         Map<String, Object> flash = new HashMap<>();
         flash.put("builderError", "plan.refused.weight");
         flash.put("planTyped", typed(plan));
-        flash.put("openExerciseId", squat);
-        String page = GymPages.planPage(server.open(plan, "true", flash));
+        flash.put("refusedExerciseId", squat);
+        String page = GymPages.planPage(server.open(plan, null, flash));
 
-        assertThat(TemplatePages.element(page, "page-title")).as("la pagina dice quello che è salvato")
-                .contains(plan.name());
-        String sheet = dialogOf(page);
-        assertThat(sheet.substring(0, sheet.indexOf('>'))).as("il foglio arriva aperto")
-                .containsPattern("\\sopen(?=[\\s>=])");
-        assertThat(TemplatePages.element(TemplatePages.element(sheet, "plan-edit-body"), "alert-error"))
-                .as("la frase dentro al foglio, con il tetto che il server applica")
+        String card = TemplatePages.element(page, "id=\"exercise-" + squat + "\"");
+        assertThat(card).isNotEmpty();
+        assertThat(TemplatePages.element(card, "plan-line-error"))
+                .as("la frase nella carta, con il tetto che il server applica")
                 .contains("fino a " + app.hybrx.dto.SetFields.MAX_WEIGHT_KG.toPlainString() + " kg");
-        assertThat(valueOf(sheet, "name")).as("il nome svuotato resta vuoto").isEmpty();
-        assertThat(valueOf(sheet, "exercises[0].sets[0].weightKg")).as("il 5000 torna").isEqualTo("5000");
-        assertThat(valueOf(sheet, "exercises[0].sets[1].weightKg")).isEqualTo("60");
-        assertThat(sheet).contains("Squat bulgaro");
+        assertThat(page.substring(0, page.indexOf("plan-read-list")))
+                .as("e non anche in cima: e' di questa carta").doesNotContain("fino a 1000 kg");
+        assertThat(textOf(card, "exercises[0].name")).isEqualTo("Squat bulgaro");
+        assertThat(valueOf(card, "exercises[0].sets[0].weightKg")).as("il 5000 torna").isEqualTo("5000");
+        assertThat(valueOf(card, "exercises[0].sets[1].weightKg")).isEqualTo("60");
 
-        String drafted = "exercises[0].sets[" + plan.exercises().get(0).sets().size() + "]";
-        assertThat(valueOf(sheet, drafted + ".weightKg")).as("la serie del «+» torna, com'era scritta")
-                .isEqualTo("70,5");
-        assertThat(valueOf(sheet, drafted + ".id")).as("senza un id: è ancora una serie nuova").isNullOrEmpty();
-        assertThat(sheet).as("e la sua crocetta è una bozza, non un modulo verso /sets/null")
-                .doesNotContain("/sets/null/");
-
-        Matcher open = Pattern.compile("<details[^>]*id=\"exercise-" + squat + "\"[^>]*>").matcher(sheet);
-        assertThat(open.find()).isTrue();
-        assertThat(open.group()).as("l'esercizio del campo sbagliato è aperto").containsPattern("\\sopen");
-        assertThat(sheet).as("gli esercizi che il modulo non aveva non si disegnano")
-                .doesNotContain("Panca piana");
+        String bench = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(1).id() + "\"");
+        assertThat(textOf(bench, "exercises[0].name")).as("le altre carte ci sono, come sono salvate")
+                .isEqualTo("Panca piana");
+        assertThat(valueOf(bench, "exercises[0].sets[0].weightKg")).isEqualTo("60");
+        assertThat(TemplatePages.element(page, "page-title")).as("il titolo e' quello salvato")
+                .contains(plan.name());
     }
 
     @Test
-    @DisplayName("con lo script «+ Aggiungi esercizio» respinto non aggiunge niente e rimanda il foglio scritto")
-    void aRefusedCommandComesBackInTheHtmxAnswer() {
+    @DisplayName("con lo script il rifiuto e' la frase sola, 422, nel suo posto dentro alla carta")
+    void withAScriptTheRefusalIsTheSentenceInTheCard() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         UUID squat = plan.exercises().get(0).id();
         PlanSaveForm form = typed(plan);
-        when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
         when(server.plans.saveAll(GymPages.ATHLETE, plan.id(), form)).thenReturn(
-                Optional.of(new TrainingPlanService.Refusal("plan.refused.name", null)));
+                Optional.of(new TrainingPlanService.Refusal("plan.refused.weight", squat)));
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.addExercise(plan.id(), form, "true", model,
-                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletResponse());
-        assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
-        verify(server.plans, never()).addExercise(any(), any());
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        String view = server.controller.save(plan.id(), form, "addSet", "true", model,
+                new RedirectAttributesModelMap(), response);
 
-        String sheet = dialogOf(TemplatePages.view(view, new HashMap<>(model)));
-        assertThat(TemplatePages.element(TemplatePages.element(sheet, "plan-edit-body"), "alert-error"))
-                .contains("Dai un nome alla scheda");
-        assertThat(valueOf(sheet, "exercises[0].sets[0].weightKg")).isEqualTo("5000");
-        assertThat(sheet).contains("Squat bulgaro");
+        assertThat(view).isEqualTo(TrainingPlanController.REFUSAL);
+        assertThat(response.getStatus()).isEqualTo(422);
+        assertThat(response.getHeader("HX-Retarget")).isEqualTo("#exercise-" + squat + "-error");
+        assertThat(response.getHeader("HX-Reswap")).isEqualTo("innerHTML");
+        verify(server.plans, never()).addSet(any(), any(), any());
+        assertThat(TemplatePages.view(view, new HashMap<>(model))).as("la frase sola, nessun markup intorno")
+                .contains("fino a 1000 kg").doesNotContain("<");
+
+        // Il rifiuto del titolo va sotto il titolo.
+        PlanSaveForm title = new PlanSaveForm();
+        title.setName("");
+        when(server.plans.saveAll(GymPages.ATHLETE, plan.id(), title)).thenReturn(
+                Optional.of(new TrainingPlanService.Refusal("plan.refused.name", null)));
+        MockHttpServletResponse titled = new MockHttpServletResponse();
+        server.controller.save(plan.id(), title, null, "true", new ExtendedModelMap(),
+                new RedirectAttributesModelMap(), titled);
+        assertThat(titled.getHeader("HX-Retarget")).isEqualTo("#plan-title-error");
+
+        // E i due posti ci sono, sulla pagina: un legame fra due file si prova sui due lati.
+        String page = GymPages.planPage(server.open(plan, null));
+        assertThat(page).contains("id=\"exercise-" + squat + "-error\"").contains("id=\"plan-title-error\"");
     }
 
     @Test
-    @DisplayName("il foglio di una scheda salvata scrive «62.5» e «60» nei campi, non «62.50» e «60.00»")
-    void theFieldsOfASavedPlanHaveNoTrailingZeros() {
+    @DisplayName("le scatole di una scheda salvata scrivono «62,5» e «60», non «62.50» e «60.00»")
+    void theBoxesOfASavedPlanHaveNoTrailingZeros() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.daLeggere();
-        String sheet = dialogOf(GymPages.planPage(server.open(plan, "true")));
+        String page = GymPages.planPage(server.open(plan, null));
+        String panca = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(0).id() + "\"");
+        String squat = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(1).id() + "\"");
 
-        assertThat(valueOf(sheet, "exercises[0].sets[0].weightKg")).isEqualTo("60");
-        assertThat(valueOf(sheet, "exercises[0].sets[1].weightKg")).isEqualTo("62.5");
-        assertThat(valueOf(sheet, "exercises[1].sets[0].weightKg")).isEqualTo("102.5");
-        assertThat(valueOf(sheet, "exercises[0].sets[0].restSeconds")).isEqualTo("90");
-        assertThat(valueOf(sheet, "exercises[1].sets[1].restSeconds")).as("senza recupero").isNullOrEmpty();
-    }
-
-    @Test
-    @DisplayName("senza script il «+» al tetto delle serie lo dice, invece di tornare zitto")
-    void thePlusAtTheCeilingSaysSo() {
-        GymPages.Server server = new GymPages.Server();
-        UUID plan = UUID.randomUUID();
-        UUID exercise = UUID.randomUUID();
-        when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(false);
-        RedirectAttributesModelMap full = new RedirectAttributesModelMap();
-        assertThat(server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), full, new org.springframework.mock.web.MockHttpServletResponse()))
-                .as("al foglio, dove la frase sta in cima").isEqualTo("redirect:/plans/" + plan + "?modifica=true#plan-edit");
-        assertThat(new HashMap<String, Object>(full.getFlashAttributes()))
-                .containsEntry("builderError", "plan.set.full");
-
-        when(server.plans.addSet(GymPages.ATHLETE, plan, exercise)).thenReturn(true);
-        RedirectAttributesModelMap added = new RedirectAttributesModelMap();
-        server.controller.addSet(plan, exercise, new PlanSaveForm(), null, new ExtendedModelMap(), added, new org.springframework.mock.web.MockHttpServletResponse());
-        assertThat(added.getFlashAttributes()).doesNotContainKey("builderError");
+        assertThat(valueOf(panca, "exercises[0].sets[0].weightKg")).isEqualTo("60");
+        assertThat(valueOf(panca, "exercises[0].sets[1].weightKg")).isEqualTo("62,5");
+        assertThat(valueOf(squat, "exercises[0].sets[0].weightKg")).isEqualTo("102,5");
+        assertThat(valueOf(panca, "exercises[0].sets[0].restSeconds")).isEqualTo("90");
+        assertThat(valueOf(squat, "exercises[0].sets[1].restSeconds")).as("senza recupero").isNullOrEmpty();
     }
 }

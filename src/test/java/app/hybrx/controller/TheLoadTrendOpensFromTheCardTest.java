@@ -312,20 +312,17 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
-     * <b>Anche da «modifica scheda», e dalla stessa voce.</b> <i>"Devo poter vedere il trend anche
-     * in modifica scheda e storico."</i> Lo storico ce l'aveva già — una seduta passata si apre con
-     * la stessa schermata dell'allenamento — mentre il costruttore no, ed è il posto dove si decide
-     * il carico della prossima volta: è lì che sapere come è andata finora serve davvero.
-     *
-     * <p>Stessa regola del modulo: un bottone dentro al costruttore è un invio, quindi premere
-     * «trend carichi» avrebbe salvato la scheda.
+     * <b>La voce c'è sotto ogni esercizio della scheda</b>, che dal 05/10 si legge e si modifica nello stesso posto:
+     * <i>"ovunque ci sia un riferimento all'esercizio, storico, modifica, in esegui scheda"</i>. Fuori dal modulo della
+     * carta, con {@code type="button"}: dentro, un bottone senza tipo sarebbe un invio, cioè premere «trend» salverebbe
+     * la carta. E accanto al nome non c'è nessuna cifra.
      */
     @Test
-    @DisplayName("la voce c'e' anche nel costruttore, fuori da ogni modulo")
-    void theBuilderHasTheEntryToo() {
+    @DisplayName("la carta della scheda ha la voce, fuori dal suo modulo, e il nome non ha numeri")
+    void thePlanCardHasTheEntry() {
         String html = scheda();
 
-        int voce = html.indexOf("plan-trend-entry");
+        int voce = html.indexOf("plan-read-trend");
         assertThat(voce).as("la voce c'e'").isGreaterThan(0);
         String bottone = html.substring(voce, html.indexOf("</button>", voce));
         assertThat(bottone)
@@ -338,34 +335,15 @@ class TheLoadTrendOpensFromTheCardTest {
         assertThat(fino.lastIndexOf("<form")).as("l'ultimo modulo aperto prima della voce...")
                 .isLessThan(fino.lastIndexOf("</form>"));
 
+        int nome = html.indexOf("plan-line-name");
+        assertThat(html.substring(nome, html.indexOf("plan-read-grid", nome)))
+                .as("niente cifra accanto al nome")
+                .doesNotContain("trend-delta")
+                .doesNotContain("+10 kg");
+
         assertThat(leggi("src/main/resources/templates/plan/index.html"))
                 .as("e la pagina ha il posto dove il foglio arriva, una volta sola")
                 .contains("id=\"trend-slot\"");
-    }
-
-    /**
-     * <b>E la voce c'è anche nella scheda in lettura</b>, che è la terza delle schermate dove un
-     * esercizio compare: <i>"ovunque ci sia un riferimento all'esercizio, storico, modifica, in
-     * esegui scheda"</i>. Qui c'era il solo scarto accanto al nome, ed è andato via con gli altri.
-     */
-    @Test
-    @DisplayName("la scheda in lettura ha la voce, e il titolo non ha numeri")
-    void thePlanReadRowHasTheEntryAndNoNumber() {
-        String html = scheda();
-
-        int riga = html.indexOf("plan-read-name");
-        String testa = html.substring(riga, html.indexOf("plan-read-grid", riga));
-        assertThat(testa)
-                .as("niente cifra accanto al nome")
-                .doesNotContain("trend-delta")
-                .doesNotContain("+10 kg")
-                .doesNotContain("<svg");
-
-        int voce = html.indexOf("plan-read-trend");
-        assertThat(voce).as("e la voce che apre il foglio c'e'").isGreaterThan(0);
-        assertThat(html.substring(voce, html.indexOf("</button>", voce)))
-                .contains("/trend\"")
-                .contains("hx-target=\"#trend-slot\"");
     }
 
     private static String scheda() {

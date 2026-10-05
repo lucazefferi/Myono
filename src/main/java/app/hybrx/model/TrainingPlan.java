@@ -9,6 +9,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,8 +31,14 @@ import java.util.UUID;
  *
  * <p>Not an {@code Activity}: that table is for sessions that happened and were measured. A routine
  * is what the athlete intends to do — no date, no heart rate, no place in the training load.
+ *
+ * <p><b>{@code @DynamicUpdate}</b> (05/10, la scheda modificabile sul posto): il titolo e ogni carta si
+ * salvano da soli, ognuno con la sua richiesta, e ogni salvataggio tocca {@code updated_at}. Con la
+ * riga intera riscritta, una carta che aveva letto il nome di prima lo rimetteva sopra al titolo appena
+ * cambiato - la spunta persa, un livello più su ({@code ATitleIsNotLostToACardIT}).
  */
 @Entity
+@DynamicUpdate
 @Table(name = "training_plans")
 public class TrainingPlan {
 

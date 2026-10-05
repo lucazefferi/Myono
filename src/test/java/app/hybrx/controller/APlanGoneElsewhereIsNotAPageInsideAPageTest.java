@@ -39,7 +39,6 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final UUID PLAN = UUID.randomUUID();
     private static final UUID EXERCISE = UUID.randomUUID();
-    private static final UUID SET = UUID.randomUUID();
 
     private final MockMvc mvc;
 
@@ -65,19 +64,19 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
             "/plans/{plan}/save",
             "/plans/{plan}/exercises",
             "/plans/{plan}/exercises/{exercise}/delete",
-            "/plans/{plan}/exercises/{exercise}/sets",
-            "/plans/{plan}/exercises/{exercise}/sets/{set}/delete"})
+            "/plans/{plan}/exercises/{exercise}/move"})
     void withHtmxTheBrowserIsToldToGoToTheLibrary(String path) throws Exception {
-        String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString())
-                .replace("{set}", SET.toString());
+        String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());
 
-        mvc.perform(post(url).header("HX-Request", "true").param("name", "Forza A"))
+        mvc.perform(post(url).header("HX-Request", "true").param("name", "Forza A")
+                        .param("exercises[0].id", EXERCISE.toString()).param("exercises[0].name", "Squat")
+                        .param("command", "addSet"))
                 .andExpect(status().isNoContent())
                 .andExpect(header().string("HX-Redirect", "/plans"));
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"/plans/{plan}/exercises", "/plans/{plan}/exercises/{exercise}/sets"})
+    @ValueSource(strings = {"/plans/{plan}/exercises", "/plans/{plan}/save"})
     void withoutHtmxItIsStillARedirect(String path) throws Exception {
         String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());
 

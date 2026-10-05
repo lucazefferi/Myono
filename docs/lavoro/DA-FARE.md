@@ -1406,11 +1406,10 @@ fermarsi, il perché e il «se non si fa».
 - **D11, la spunta 56 × 56 del mock**. È 44 × 56 (la faccia 52 e il fianco della tessera 4): alta come le
   scatole, larga come la sua colonna, perché allargarla stringerebbe le tre scatole e «102,5» non starebbe
   intero a 360. *Se non si fa:* resta 44 di larghezza, che è la misura di un bersaglio.
-- **Il campo del carico nel foglio della scheda scrive ancora «62.5»** (il punto), sotto una scheda che
-  legge «62,5»: il 26/09 il valore nella forma della lingua è stato deciso per la scatola del tracker, e il
-  foglio (e la creazione guidata) sono un altro modulo, con `TypedSheet` che rimanda indietro quello che
-  era scritto. Il server legge l'una e l'altra. *Se non si fa:* nel foglio lo stesso carico è scritto col
-  punto, e si salva uguale.
+- ~~**Il campo del carico nel foglio della scheda scrive ancora «62.5»**~~ **Fatto il 05/10 per la scheda**: il
+  foglio non c'è più, e le scatole della scheda scrivono il carico come si legge, «62,5» (DECISIONI 2026-10-05 (12)).
+  **Resta la creazione guidata** (`/plans/new`), che scrive ancora il punto. Il server legge l'una e l'altra. *Se non
+  si fa:* nella creazione guidata lo stesso carico è scritto col punto, e si salva uguale.
 - **La barra delle serie è un `<progress>`** disegnato con le pseudo-parti di Chromium, Safari e Firefox;
   provato solo in Chromium. *Se non si fa:* su un iPhone la barra potrebbe avere l'aspetto di sistema;
   il ripiego è un `<svg>` con la larghezza come attributo.
@@ -1419,7 +1418,7 @@ fermarsi, il perché e il «se non si fa».
   il riepilogo dice «MAX 62,5 KG», come adesso.
 - ~~**La virgola nella scatola del tracker, da confermare con Luca.**~~ **Confermata da Luca il 26/09:**
   *«virgola ok»*. La scatola scrive il carico come si legge, «62,5», come il numero del piano sopra
-  (DECISIONI 2026-09-26 (6)). Resta il foglio della scheda, che scrive ancora il punto (la voce sopra).
+  (DECISIONI 2026-09-26 (6)). Resta la creazione guidata, che scrive ancora il punto (la voce sopra).
 
 **In lista dopo le verifiche del tracker (4b, 26/09)**, con il perché e il «se non si fa»:
 - **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira.**
@@ -1469,7 +1468,10 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
 - **«3 × 8» in una riga**, come il mock 08: è una regola di allenamento, quindi di Davide, e va contro
   «ogni serie deve essere esplicita anche se sono uguali». *Se non si fa:* la scheda resta una tabella
   con una riga per serie.
-- **Senza script i «+» e le «×» del foglio di una scheda buttano via quello che si è scritto e non
+- **[05/10: in parte fatto]** Il foglio non c'è più: la scheda si modifica dove si legge, e senza script «+ Aggiungi
+  serie» e la × di una serie sono invii del modulo della carta, che salvano prima quello che c'è scritto (DECISIONI
+  2026-10-05 (12)). **Resta la × dell'esercizio**, che senza script non chiede conferma. Il testo di prima:
+  **Senza script i «+» e le «×» del foglio di una scheda buttano via quello che si è scritto e non
   salvato, e si salvano subito.** I campi appartengono al modulo del salva (`form="plan-save"`) e i
   moduli dei comandi mandano solo se stessi; con lo script `hx-include` li porta, senza no. E ogni
   comando è un POST vero: la X del foglio non lo annulla, e **«× esercizio» non chiede conferma** (la
@@ -1490,17 +1492,17 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   705), ~~il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
   dell'iscrizione~~ (**la configurazione guidata l'ha avuta il 27/09, taglio 10, D6**: peso, altezza, circonferenze,
   km, sedute, anni e peso target, DECISIONI 2026-09-27 (5)), il passo, e
-  **il recupero del foglio della scheda e della creazione
-  guidata** («1,5» fa 15; nel foglio c'è anche un `step="15"` che un recupero da 20 non rispetta, e che il
-  salva del foglio scavalca con `formnovalidate`: il recupero del tracker è di testo dal 26/09,
-  `SetFields.REST_PATTERN`). La correzione è la stessa - un campo di testo con
+  **il recupero della creazione guidata** («1,5» fa 15: il recupero del tracker è di testo dal 26/09,
+  `SetFields.REST_PATTERN`, e quello della scheda dal 05/10, con il foglio tolto). La correzione è la stessa - un campo di testo con
   `inputmode="decimal"`, una forma scritta una volta per la pagina e il server, il rifiuto di quello che
   non si legge - modulo per modulo, ognuno con il suo limite (il profilo l'ha avuta il 27/09, taglio 9, D2:
   peso, altezza e circonferenze, `BodyWeightField` e `BodyMeasureField`), e guardata su un telefono vero (Safari su
   iPhone non è stato provato nemmeno per i carichi). *Se non si fa:* chi scrive la virgola in quei campi
   si ritrova un numero decuplicato, che vede nel campo solo se lo guarda, o un campo che lo ferma sul
   limite senza dire che era la virgola.
-- **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
+- **[05/10]** Il foglio non c'è più; nella carta della scheda i segni sono in `--accent-text`, e il filetto a sinistra
+  è `--accent-line`, da guardare con volt nel chiaro. Il testo di prima:
+  **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
   sono giallo chiaro su bianco, quasi invisibili (`--accent` e `--accent-line`). La correzione tocca i
   gettoni dell'accento di un pezzo del foglio condiviso col tracker. *Se non si fa:* con volt nel chiaro
   l'esercizio aperto si distingue poco da quelli chiusi. (Nel tracker i segni sono in `--accent-text` dal
@@ -2596,6 +2598,10 @@ bastano.
 E poi (DECISIONI 2026-10-05 (11)): un nome libero è un esercizio a sé, e il collegamento all'avvio delle righe di
 prima è tolto; un nome che il catalogo riconosce, con qualunque maiuscola, si salva con il nome standard (`V140` per
 quelli già salvati).
+E infine (DECISIONI 2026-10-05 (13)): «Collega al catalogo», «Scollega» e «collegato a» sono tolti - *«lo user non deve
+sapere collegato a»*: il collegamento lo decide il nome, scelto dalla lista o scritto uguale a un nome o a un sinonimo
+del catalogo; `V140` scioglie i collegamenti fatti a mano. La pagina della scheda si modifica dove si legge (DECISIONI
+2026-10-05 (12)).
 
 **Quello che lo scan del ramo ha lasciato, di proposito** (DECISIONI 2026-10-05 (7)):
 - **Un record calcolato tolto può tornare** quando lo stesso esercizio arriva da un'altra scheda con un altro nome:

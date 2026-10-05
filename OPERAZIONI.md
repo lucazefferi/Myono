@@ -683,14 +683,24 @@ prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel reg
 avvio dopo il catalogo, e dal 05/10 è tolto - Luca: un nome libero è un esercizio a sé. Un nome si collega quando si
 scrive. Se nel registro di un'immagine vecchia compare ancora quella riga, è l'immagine di prima.
 
-**`V140`, da tenere d'occhio al primo avvio** (05/10): rinomina una volta gli esercizi delle schede collegati per
-sinonimo con il nome standard del catalogo (`panca piana` → `Panca piana con bilanciere`), nella lingua salvata di
-ogni atleta. Un `UPDATE` solo, con `statement_timeout` di dieci minuti; con le tabelle di oggi è un attimo. Non tocca
-le sedute già fatte. Se fallisce l'applicazione non parte (una migrazione fallita): resta attivo il deploy di prima,
-e il registro dice l'errore di Flyway. Per controllare che abbia fatto il suo lavoro, in sola lettura, deve dire 0:
+**`V140`, da tenere d'occhio al primo avvio** (05/10): tre `UPDATE`, con `statement_timeout` di dieci minuti; con
+le tabelle di oggi è un attimo.
+- **Scioglie i collegamenti fatti a mano** con «Collega» e «Scollega» (`catalog_linked_by = 'ATHLETE'`), tolti lo
+  stesso giorno: prima le sedute che «Collega» aveva collegato insieme alla voce (stessa voce, stesso esercizio, non
+  sostituite), poi la voce. Il nome scritto dall'atleta resta.
+- **Rinomina una volta** gli esercizi delle schede collegati per sinonimo con il nome standard del catalogo
+  (`panca piana` → `Panca piana con bilanciere`), nella lingua salvata di ogni atleta. Non tocca i nomi delle sedute
+  già fatte.
+
+Se fallisce l'applicazione non parte (una migrazione fallita): resta attivo il deploy di prima, e il registro dice
+l'errore di Flyway. Per controllare che abbia fatto il suo lavoro, in sola lettura, tutte e due devono dire 0:
 
     SELECT count(*) FROM training_plan_exercises e JOIN exercise_catalog c ON c.id = e.catalog_id
      WHERE e.catalog_linked_by = 'ALIAS' AND NOT c.retired AND e.name NOT IN (c.name_it, c.name_en);
+    SELECT count(*) FROM training_plan_exercises WHERE catalog_linked_by = 'ATHLETE';
+
+Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
+«Collega al catalogo» su quelle, e niente si rompe.
 
 ### 6.2 Uploaded files: no volume
 

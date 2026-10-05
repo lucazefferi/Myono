@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
@@ -55,7 +54,7 @@ class AFullScheduleSaysSoTest {
                 mock(GymBuilder.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.addExercise(PLAN, new PlanSaveForm(), "true", model, new RedirectAttributesModelMap(),
+        controller.addExercise(PLAN, "true", model, new RedirectAttributesModelMap(),
                 new org.springframework.mock.web.MockHttpServletResponse());
 
         assertThat(model.getAttribute("builderError")).isEqualTo("plan.exercise.full");

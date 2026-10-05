@@ -179,88 +179,6 @@ public class TrainingPlanService {
         return true;
     }
 
-    /** Quanti esercizi propone il foglio «Collega al catalogo»: abbastanza per trovare quello giusto, una schermata. */
-    public static final int LINK_OPTIONS = 6;
-
-    /**
-     * Un esercizio della scheda e gli esercizi del catalogo più vicini al suo nome: il foglio «Collega al catalogo»
-     * (05/10, lotto 5). Vuoto quando la scheda o l'esercizio non sono dell'atleta.
-     */
-    @Transactional(readOnly = true)
-    public Optional<LinkChoice> linkChoice(UUID userId, UUID planId, UUID exerciseId) {
-        return plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId))
-                .map(exercise -> new LinkChoice(exercise.getName(), exercise.getCatalogId(),
-                        links.nearest(exercise.getName(), LINK_OPTIONS).stream()
-                                .filter(option -> !option.id().equals(exercise.getCatalogId()))
-                                .toList()));
-    }
-
-    /**
-     * Collega un esercizio della scheda a un esercizio del catalogo, per scelta dell'atleta: il nome resta il suo
-     * («Panca personal»), il collegamento dice quale esercizio è, per lo storico e i record - anche delle sedute già
-     * fatte da questa voce ({@link TrainingPlanRepository#linkTheSessionsOf}). Un id che non si può
-     * scegliere ({@link CatalogLink#valid}) non scrive niente; un vuoto non scollega mai - per quello c'è
-     * {@link #unlink}.
-     *
-     * @return false quando non si è scritto niente
-     */
-    @Transactional
-    public boolean linkTo(UUID userId, UUID planId, UUID exerciseId, String catalogId) {
-        TrainingPlanExercise exercise = plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId)).orElse(null);
-        app.hybrx.dto.CatalogExercise chosen = links.valid(catalogId).orElse(null);
-        if (exercise == null || chosen == null) {
-            return false;
-        }
-        String previous = exercise.getCatalogId();
-        link(exercise, new CatalogLink.Link(chosen.id(), app.hybrx.model.CatalogLinkedBy.ATHLETE));
-        // Le sedute già fatte da questa voce sono lo stesso esercizio: senza, i record avevano due righe con lo stesso
-        // nome, una per le sedute di prima e una per quelle nuove.
-        plans.linkTheSessionsOf(userId, exerciseId, previous, chosen.id());
-        return true;
-    }
-
-    /**
-     * L'atleta dice «nessuno di questi»: l'esercizio resta libero, con le sue sedute già fatte, e un salvataggio che
-     * non cambia il nome non lo ricollega.
-     */
-    @Transactional
-    public boolean unlink(UUID userId, UUID planId, UUID exerciseId) {
-        return plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId))
-                .map(exercise -> {
-                    String previous = exercise.getCatalogId();
-                    exercise.unlinkedByTheAthlete();
-                    plans.linkTheSessionsOf(userId, exerciseId, previous, null);
-                    return true;
-                })
-                .orElse(false);
-    }
-
-    /**
-     * «collegato a: …» per ogni esercizio della scheda collegato a un esercizio del catalogo di cui non porta il nome,
-     * nella lingua della pagina.
-     */
-    public Map<UUID, String> linkLabels(TrainingPlanView plan, String language) {
-        Map<UUID, String> labels = new java.util.HashMap<>();
-        for (PlanExerciseView exercise : plan.exercises()) {
-            links.shownAs(exercise.name(), exercise.catalogId(), language)
-                    .ifPresent(label -> labels.put(exercise.id(), label));
-        }
-        return labels;
-    }
-
-    /**
-     * Quello che il foglio «Collega al catalogo» mostra.
-     *
-     * @param exerciseName il nome com'è sulla scheda
-     * @param catalogId    l'esercizio a cui è collegato adesso, o null
-     * @param options      i più vicini al nome, senza quello di adesso
-     */
-    public record LinkChoice(String exerciseName, String catalogId, List<app.hybrx.dto.CatalogExercise> options) {
-    }
-
     /**
      * Quello che il foglio «Sostituisci» mostra.
      *
@@ -604,6 +522,28 @@ public class TrainingPlanService {
     }
 
     /**
+     * Sposta un esercizio di un posto, su o giù: le frecce della vista «Riordina» della scheda (05/10). Era il
+     * trascinamento del foglio di modifica, che con la scheda modificabile sul posto non c'è più: una carta piena di
+     * campi non si trascina con il dito che intanto scorre la pagina.
+     *
+     * <p>Come {@link #movePlan}: lo scambio con il vicino, nell'elenco dell'atleta - un id che non è della sua
+     * scheda non c'è - e al bordo dell'elenco non succede niente.
+     */
+    @Transactional
+    public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
+            List<UUID> order = new ArrayList<>(plan.getExercises().stream().map(TrainingPlanExercise::getId).toList());
+            int here = order.indexOf(exerciseId);
+            int there = up ? here - 1 : here + 1;
+            if (here < 0 || there < 0 || there >= order.size()) {
+                return;
+            }
+            java.util.Collections.swap(order, here, there);
+            plan.reorderExercises(order);
+        });
+    }
+
+    /**
      * Opens one more blank set at the end of an exercise.
      *
      * <p>It used to take reps, load and rest, because the way to add a set was to type them into a
@@ -657,9 +597,7 @@ public class TrainingPlanService {
      *
      * <p>Rows the form does not mention are left alone rather than deleted - on the field-by-field
      * save. Removing a set is what the × is for, and a save that quietly dropped whatever the browser
-     * failed to submit would be the worst possible reading of a network hiccup. The full save of the
-     * edit sheet is the other reading ({@link #applySnapshot}): there a missing row is a row
-     * removed on screen.
+     * failed to submit would be the worst possible reading of a network hiccup.
      *
      * @return why nothing was written, or empty when the form was saved (or there was no such plan)
      */
@@ -674,16 +612,17 @@ public class TrainingPlanService {
             return refused;
         }
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
-            plan.rename(clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME));
-            if (form.isSnapshot()) {
-                applySnapshot(plan, userId, form);
-            } else {
-                mergeFields(plan, userId, form);
+            String name = clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME);
+            if (!name.equals(plan.getName())) {
+                plan.rename(name);
             }
-            exercisesWritten(userId);
-            log.info("Plan {} saved for user {}: {} exercises{}", planId, userId,
-                    form.getExercises() == null ? 0 : form.getExercises().size(),
-                    form.isSnapshot() ? " (snapshot)" : "");
+            // La lettura dei muscoli guarda solo i nomi cambiati: un carico scritto non ha niente da farle
+            // leggere, e la pagina ora salva a ogni campo lasciato (critica dell'architetto, 05/10).
+            if (mergeFields(plan, userId, form)) {
+                exercisesWritten(userId);
+            }
+            log.info("Plan {} saved for user {}: {} exercises", planId, userId,
+                    form.getExercises() == null ? 0 : form.getExercises().size());
         });
         return Optional.empty();
     }
@@ -768,111 +707,30 @@ public class TrainingPlanService {
     }
 
     /**
-     * The edit sheet's save submits the complete builder. In that request absence is meaningful:
-     * a row removed on screen is a row the athlete wants removed, and list order is intentional.
+     * Scrive i campi che il modulo porta, riga per riga: una carta della scheda manda il suo esercizio,
+     * il titolo il solo nome. Una riga che il modulo non nomina non si tocca e non si toglie: togliere
+     * è il mestiere delle X, e un salvataggio che cancellasse quello che il browser non ha mandato
+     * sarebbe la peggiore lettura di un intoppo di rete.
      *
-     * <p>Every row is written: past the ceiling a session holds, and not the twelve of a schedule
-     * written in one go, the save never gets here ({@link #refusalOf}). Here it kept the first rows
-     * and dropped the rest under a "saved" - the thirteenth exercise when the ceiling was twelve
-     * (scan S-109, reopened in round 3), and the twenty-first set when the draft «+» went past
-     * twenty (26/09).
+     * @return vero se un nome è cambiato, cioè se c'è qualcosa da far leggere ({@link ExerciseReader})
      */
-    private void applySnapshot(TrainingPlan plan, UUID userId, PlanSaveForm form) {
-        List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
-                ? List.of()
-                : form.getExercises().stream()
-                        .filter(java.util.Objects::nonNull)
-                        .toList();
-
-        java.util.Set<UUID> keptExercises = rows.stream()
-                .map(PlanSaveForm.ExerciseRow::getId)
-                .filter(java.util.Objects::nonNull)
-                .collect(java.util.stream.Collectors.toSet());
-
-        for (TrainingPlanExercise existing : new ArrayList<>(plan.getExercises())) {
-            if (!keptExercises.contains(existing.getId())) {
-                plan.removeExercise(existing.getId());
-            }
-        }
-
-        List<UUID> exerciseOrder = new ArrayList<>();
-        for (PlanSaveForm.ExerciseRow row : rows) {
-            TrainingPlanExercise target;
-            if (row.getId() == null) {
-                target = addNamed(plan, userId, row.getName(), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES),
-                        row.getCatalogId());
-            } else {
-                target = plan.exercise(row.getId()).orElse(null);
-                if (target == null) {
-                    continue;
-                }
-                String before = target.getName();
-                target.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
-                links.follow(target, before, row.getCatalogId(), userId);
-            }
-            syncSets(target, row);
-            exerciseOrder.add(target.getId());
-        }
-        plan.reorderExercises(exerciseOrder);
-    }
-
-    private void syncSets(TrainingPlanExercise exercise, PlanSaveForm.ExerciseRow row) {
-        List<PlanSaveForm.SetRow> rows = row.getSets() == null
-                ? List.of()
-                : row.getSets().stream()
-                        .filter(java.util.Objects::nonNull)
-                        .toList();
-
-        java.util.Set<UUID> keptSets = rows.stream()
-                .map(PlanSaveForm.SetRow::getId)
-                .filter(java.util.Objects::nonNull)
-                .collect(java.util.stream.Collectors.toSet());
-
-        for (app.hybrx.model.TrainingPlanSet existing : new ArrayList<>(exercise.getSets())) {
-            if (!keptSets.contains(existing.getId())) {
-                exercise.removeSet(existing.getId());
-            }
-        }
-
-        List<UUID> setOrder = new ArrayList<>();
-        for (PlanSaveForm.SetRow rowValue : rows) {
-            String reps = clean(rowValue.getReps(), null, TextLimits.SET_REPS);
-            BigDecimal weight = app.hybrx.dto.SetFields.weightKg(rowValue.getWeightKg());
-            Short seconds = app.hybrx.dto.SetFields.restSeconds(rowValue.getRestSeconds());
-            app.hybrx.model.TrainingPlanSet target;
-            if (rowValue.getId() == null) {
-                target = exercise.addSet(ids.newId(), reps, weight,
-                        rest.fillIfMissing(reps, seconds));
-            } else {
-                target = exercise.set(rowValue.getId()).orElse(null);
-                if (target == null) {
-                    continue;
-                }
-                target.update(reps, weight, rest.fillIfMissing(reps, seconds));
-            }
-            setOrder.add(target.getId());
-        }
-        exercise.reorderSets(setOrder);
-    }
-
-    /**
-     * Tiny fallback action forms are not complete snapshots. Merge fields they happened to carry,
-     * but never infer deletion from an omitted row.
-     */
-    private void mergeFields(TrainingPlan plan, UUID userId, PlanSaveForm form) {
+    private boolean mergeFields(TrainingPlan plan, UUID userId, PlanSaveForm form) {
         if (form.getExercises() == null) {
-            return;
+            return false;
         }
+        boolean renamed = false;
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
             if (row == null || row.getId() == null) {
                 continue;
             }
-            plan.exercise(row.getId()).ifPresent(item -> {
+            TrainingPlanExercise item = plan.exercise(row.getId()).orElse(null);
+            if (item != null) {
                 String before = item.getName();
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 links.follow(item, before, row.getCatalogId(), userId);
+                renamed |= !item.getName().equals(before);
                 if (row.getSets() == null) {
-                    return;
+                    continue;
                 }
                 for (PlanSaveForm.SetRow setRow : row.getSets()) {
                     if (setRow == null || setRow.getId() == null) {
@@ -884,8 +742,9 @@ public class TrainingPlanService {
                     item.set(setRow.getId()).ifPresent(value ->
                             value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
                 }
-            });
+            }
         }
+        return renamed;
     }
 
     /**
