@@ -693,15 +693,6 @@ i nomi distinti delle righe non collegate di tutte e due le tabelle: con le tabe
 lento si vede in quanto dopo la riga di avvio arriva quella del riempimento. Se fallisce, il
 registro dice `Catalogue backfill failed`, e l'applicazione resta su: le righe restano com'erano.
 
-**La misura per il modello sui nomi liberi** (lotto 5b, `docs/lavoro/DA-FARE.md` §33, decide Luca): la quota di
-esercizi non collegati nelle schede usate negli ultimi trenta giorni. Sopra il 15% circa, il modello che collega i nomi
-liberi comincia a valere quello che costa:
-
-    SELECT round(100.0 * count(*) FILTER (WHERE e.catalog_id IS NULL) / nullif(count(*), 0), 1) AS unlinked_percent
-      FROM training_plan_exercises e
-     WHERE e.plan_id IN (SELECT DISTINCT plan_id FROM workout_sessions
-                          WHERE plan_id IS NOT NULL AND started_at > now() - interval '30 days');
-
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

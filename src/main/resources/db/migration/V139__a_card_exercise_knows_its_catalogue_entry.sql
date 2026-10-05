@@ -9,8 +9,9 @@ SET LOCAL statement_timeout = '10min';
 --
 -- catalog_id lo scrive CatalogLink, una regola sola per tutte le strade: l'id scelto dalla lista quando il nome
 -- e' uno dei suoi due (CHOICE), altrimenti un sinonimo univoco del catalogo (ALIAS), altrimenti niente - il nome
--- resta dell'atleta, un esercizio a se'. MODEL e ATHLETE sono per il lotto 5 (il modello che collega un nome
--- libero, l'atleta che corregge). Il nome resta la colonna name: il collegamento non lo riscrive mai.
+-- resta dell'atleta, un esercizio a se'. ATHLETE e' l'atleta che collega o scollega da se' (lotto 5). Un nome
+-- libero non lo collega il modello: deciso da Luca il 05/10, e MODEL tolto prima che la migrazione arrivasse in
+-- produzione. Il nome resta la colonna name: il collegamento non lo riscrive mai.
 --
 -- Anche sulla seduta, perche' i record della palestra si leggono da li' (GymRecordRepository.bestLifts) e un
 -- esercizio aggiunto in palestra non ha una riga della scheda. Sulla seduta vale finche' l'esercizio non e'
@@ -24,7 +25,7 @@ ALTER TABLE training_plan_exercises ADD COLUMN catalog_id VARCHAR(80) REFERENCES
 ALTER TABLE training_plan_exercises ADD COLUMN catalog_linked_by VARCHAR(10);
 ALTER TABLE training_plan_exercises
     ADD CONSTRAINT chk_training_plan_exercises_linked_by
-        CHECK (catalog_linked_by IN ('CHOICE', 'ALIAS', 'MODEL', 'ATHLETE'));
+        CHECK (catalog_linked_by IN ('CHOICE', 'ALIAS', 'ATHLETE'));
 -- Un id e chi l'ha scritto vanno insieme; l'unico «chi» senza id e' l'atleta che ha detto «nessuno di questi»
 -- (Scollega, lotto 5): senza quel segno il riempimento con i sinonimi ricollegherebbe a ogni avvio quello che lui
 -- ha scollegato.

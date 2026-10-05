@@ -139,4 +139,4 @@ V135__what_an_advice_cost.sql 681398721
 V136__what_an_answer_was_given.sql -2130695418
 V137__the_advice_cost_goes_to_the_menu.sql -2005572804
 V138__the_exercise_catalog.sql -800437586
-V139__a_card_exercise_knows_its_catalogue_entry.sql -1990045927
+V139__a_card_exercise_knows_its_catalogue_entry.sql -1833845024

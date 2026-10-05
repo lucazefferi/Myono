@@ -944,7 +944,7 @@ informativo senza vendor lock-in.
   > fatte da quella voce, così nei record resta una riga sola (scan del ramo, 05/10). Senza script `?collega=` manda il
   > foglio aperto. Le
   > schede e le sedute di prima del catalogo si collegano da sole all'avvio, con i soli sinonimi. Un nome libero non lo
-  > collega il modello (rimandato, `docs/lavoro/DA-FARE.md` §33). `docs/DECISIONI.md` 2026-10-05 (6).
+  > collega il modello (deciso da Luca il 05/10: un collegamento sbagliato unirebbe in silenzio due record). `docs/DECISIONI.md` 2026-10-05 (6).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
@@ -2193,7 +2193,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Area | Tabelle | Note |
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
-| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome; la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo, l'atleta con «Collega» - e, senza id, il suo «Scollega» -; il modello è ammesso dal vincolo e nessuno lo scrive, lotto 5b). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce |
+| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome; la scheda dice anche chi l'ha collegato (`catalog_linked_by`: scelto dalla lista, sinonimo, l'atleta con «Collega» - e, senza id, il suo «Scollega»; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |

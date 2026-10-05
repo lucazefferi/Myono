@@ -138,7 +138,8 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
 - **`V138__the_exercise_catalog.sql`**: `exercise_catalog(id VARCHAR(80) PRIMARY KEY, name_it VARCHAR(120) NOT NULL,
   name_en VARCHAR(120) NOT NULL, retired BOOLEAN NOT NULL DEFAULT FALSE)`. Niente dati nella migrazione.
 - **`V139__a_card_exercise_knows_its_catalogue_entry.sql`**: `catalog_id VARCHAR(80) REFERENCES exercise_catalog(id)`
-  e `catalog_linked_by VARCHAR(10) CHECK IN ('CHOICE', 'ALIAS', 'MODEL', 'ATHLETE')` su `training_plan_exercises`
+  e `catalog_linked_by VARCHAR(10) CHECK IN ('CHOICE', 'ALIAS', 'ATHLETE')` (`MODEL` tolto il 05/10: il modello non
+  collega i nomi liberi) su `training_plan_exercises`
   (i nomi dell'enum `CatalogLinkedBy`, come ogni enum salvato come testo);
   `catalog_id` anche su **`workout_exercise_notes`**, perché i record della palestra si leggono dalle sedute
   (`GymRecordRepository.bestLifts`) e un esercizio aggiunto in palestra non ha una riga della scheda (architetto).
@@ -192,7 +193,7 @@ ricerca deve funzionare a prescindere dalla lingua»*.
 > l'esercizio è stato scelto (nella lingua dell'atleta di quel momento), e `ExerciseNames` non c'è; DECISIONI 2026-10-04
 > (23) lo rimandava al lotto 6, che non l'ha fatto. Fatte la ricerca e la chat nelle due lingue, che sono quello che
 > Luca ha precisato il 04/10: *«se al modello chiedo il record di panca piana, lo deve trovare sia se lo scrivo in ing
-> o in italiano»*. Il nome che cambia con la lingua è una proposta in `DA-FARE.md` §33: decide Luca.
+> o in italiano»*. Il nome che cambia con la lingua **non si fa**: Luca, 05/10, «non serve» (DECISIONI 2026-10-05 (8)).
 - **La ricerca trova in tutte e due le lingue**, sempre: nell'interfaccia italiana «bench» trova «Panca piana con
   bilanciere», in quella inglese «panca» trova «Barbell bench press»; il risultato si mostra nella lingua
   impostata. Si cerca nei nomi e nei sinonimi di tutte e due le lingue, normalizzati, per parola e per inizio di
@@ -550,8 +551,8 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > **[05/10, lotto 5]** Fatti i punti 2, 3 e 4, con il parere di un architetto. Il **punto 1, il modello, è rimandato**:
 > con il menu a tendina, il builder e i sinonimi i nomi liberi che restano vengono da foto, bozze della chat e menu
 > ignorati, e un collegamento sbagliato del modello unisce in silenzio due record (`bestLifts` raggruppa per
-> esercizio). Se si fa, dentro la chiamata di `ExerciseReader` e scrivendo solo dove `catalog_linked_by` è vuoto; si
-> decide su una misura (`OPERAZIONI.md` §6.1bis). Il punto 2 sta nella pagina della scheda e non in «Modifica scheda»:
+> esercizio). **Luca, 05/10: non si fa** (DECISIONI 2026-10-05 (8)); `MODEL` è uscito dall'enum e dal vincolo di
+> `V139` prima che arrivasse in produzione. Il punto 2 sta nella pagina della scheda e non in «Modifica scheda»:
 > lì il nome e l'id nascosto si seguono, e un secondo campo per riga toccava i salvataggi del foglio. «Scollega» scrive
 > `ATHLETE` senza id, e il vincolo di `V139` lo ammette. Il punto 3 gira all'avvio, non a ogni apertura, e collega anche
 > le sedute già fatte: senza, la panca di prima e quella di adesso erano due righe nei record.
@@ -613,7 +614,8 @@ una nota datata: la barra coerente con quella dell'app è quella a trattini.
 - **Al più due chiamate al modello per proposta**, la prima solo con testo libero e solo la prima volta; tutte
   da `AiBudgetGuard`, come ogni altra. In più il secondo controllo sulla scelta, come per ogni testo che l'atleta
   legge: si paga, e non conta fra le sue interazioni (scan del ramo, 05/10).
-- **Collegare i nomi liberi** costa zero chiamate per i nomi comuni, e una per nome per gli altri, una volta.
+- **Collegare i nomi liberi** costa zero chiamate: i sinonimi in Java, e il resto lo collega l'atleta (il modello sui
+  nomi liberi non si fa, Luca, 05/10).
 - **Le migrazioni sono additive**, le colonne nuove nullabili, con il loro indice; nessun riempimento dentro la
   migrazione.
 
@@ -675,8 +677,8 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
-| 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) rimandato, decide Luca (`DA-FARE.md` §33) |
-| 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) no, è una proposta in `DA-FARE.md` §33 |
+| 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) **non si fa** (Luca, 05/10, DECISIONI 2026-10-05 (8)) |
+| 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) non si fa (Luca, 05/10) |
 | Scan del ramo | **fatto** (05/10, DECISIONI 2026-10-05 (7)): tre revisori, i rilievi corretti con le loro prove; quello che resta è in `DA-FARE.md` §33 |
 
 ## Appendice A — La selezione proposta

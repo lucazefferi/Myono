@@ -272,6 +272,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (5) — Lo storico e i record seguono l'esercizio del catalogo, non la scheda
 - 2026-10-05 (6) — I nomi che restano liberi: l'atleta li collega, le righe di prima si collegano con i sinonimi, il modello aspetta
 - 2026-10-05 (7) — Lo scan del ramo del catalogo: quello che ha trovato, e cosa si è corretto
+- 2026-10-05 (8) — Le domande del catalogo: i nomi restano nella lingua in cui nascono, il modello non collega i nomi liberi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -28988,7 +28989,8 @@ Provato: `AWrittenNameLinksToTheCatalogueTest` (la regola e ogni strada; cinque 
 *Non fatto, di proposito*: il menu a tendina, il consiglio sotto il campo e «Intendevi…?» sono la seconda metà del
 lotto, con le catture per Luca; i nomi mostrati nella lingua dell'atleta per un esercizio scelto, lo storico per
 `catalog_id` fra schede diverse e il confronto per id con i record scritti a mano sono del lotto 6. `MODEL` e `ATHLETE`
-sono già nel `CHECK` per il lotto 5, così non serve un'altra migrazione. Una riga di un record della palestra non porta
+sono già nel `CHECK` per il lotto 5, così non serve un'altra migrazione (`MODEL` ne è uscito il 05/10, prima della
+produzione: (8) del 05/10). Una riga di un record della palestra non porta
 al modello il nome nell'altra lingua: con la scala basta il nome dell'atleta.
 
 ## 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
@@ -29394,3 +29396,21 @@ che Luca ha precisato, ci sono: decide Luca. **Un record calcolato tolto può to
 un'altra scheda con un altro nome, perché il «togli» si ricorda per nome: raro, e serve una colonna. **`unilateral`**
 non entra nel conto dei minuti né nel punteggio. La pagina della scheda che rilegge la scheda per gli andamenti, e i
 nomi distinti letti a ogni avvio dal riempimento: piccoli oggi, da misurare su un banco popolato.
+
+## 2026-10-05 (8) — Le domande del catalogo: i nomi restano nella lingua in cui nascono, il modello non collega i nomi liberi
+
+Le domande lasciate aperte dallo scan del ramo (7), con le risposte di Luca del 05/10.
+
+- **Il ramo va su `main`**: *«Sì, porta su main»*. I lotti 0-6 e lo scan sono in produzione da questo rilascio.
+- **I nomi degli esercizi non cambiano con la lingua del momento**: *«Non serve»*. Il piano (§4.4) voleva che chi passa
+  all'inglese vedesse «Barbell bench press» dove vedeva «Panca piana con bilanciere»; le schede tengono il nome della
+  lingua in cui sono nate, e la ricerca e la chat trovano l'esercizio nelle due lingue, che è quello che Luca aveva
+  chiesto il 04/10. Niente `ExerciseNames`.
+- **Il modello non collega i nomi liberi** (lotto 5b): *«Mai»*. Un collegamento sbagliato unirebbe in silenzio due
+  record; un nome libero resta dell'atleta, che lo collega con «Collega al catalogo». `MODEL` esce dall'enum
+  `CatalogLinkedBy` e dal vincolo di `V139`, che non era ancora in produzione (la riga delle impronte è aggiornata), e da
+  `OPERAZIONI.md` esce la query che misurava quando farlo.
+- **Il record tolto che può tornare resta in lista** (`DA-FARE.md` §33): raro, e serve una colonna.
+
+*Se un giorno si rivede*: il collegamento del modello entrerebbe nella lettura del carico (`ExerciseReader`), scrivendo
+solo dove `catalog_linked_by` è vuoto, e con un valore nuovo nel vincolo, in una migrazione nuova.
