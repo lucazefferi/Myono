@@ -37,7 +37,7 @@
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
-                       data-plan-create-set-many=#{plan.createWizard.manySets('__COUNT__')}"
+                       data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}"
               th:action="@{/plans/new}" method="post">
 
             <!--/* La barra dei passi a trattini, quella di tutta l'app (04/10, Luca: «le barre di avanzamento devono

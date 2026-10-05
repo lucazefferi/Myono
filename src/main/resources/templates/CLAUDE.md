@@ -138,3 +138,9 @@ tornavano tutti a `/diet`, e il riempitore di `/diet` metteva `boxComments` con 
 home avrebbe cancellato il parere degli altri riquadri. La pagina viaggia nel modello (`foodPage`, messo dal
 riempitore, e `back` su ogni modulo), e la home ha il suo riempitore (`NutritionCardModel.putOnTheHome`), che non
 tocca quello che la home mette per tutti. `TheHomeHoldsTheMonitorTest` confronta i due contenitori resi.
+
+**I doppi trattini bassi sono la pre-elaborazione di Thymeleaf, anche dentro una stringa.** Il modulo della scheda
+nuova lasciava allo script la frase delle serie con il segnaposto `'__COUNT__'`: Thymeleaf lo ha pre-elaborato,
+l'attributo usciva «COUNT serie», lo script cercava `__COUNT__` e non lo trovava, e sotto ogni esercizio della
+proposta di Hybrx si leggeva «COUNT serie» (05/10). Un segnaposto per uno script si scrive senza trattini doppi
+(`{count}`), e si prova sulla pagina resa contro quello che lo script sostituisce (`TheSetCountSaysTheNumberTest`).

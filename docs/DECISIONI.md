@@ -455,6 +455,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
 - 2026-10-04 (12) — Negli import recenti il giorno dell'allenamento, sopra a quello del caricamento
 - 2026-10-04 (21) — Tutte le barre di avanzamento a trattini, con il componente nato per l'onboarding
+- 2026-10-05 (3) — «COUNT serie» sotto ogni esercizio: i doppi trattini bassi di un segnaposto sono la pre-elaborazione di Thymeleaf
 
 ### Mobile e integrazioni
 
@@ -29118,3 +29119,16 @@ builder. Gli altri tre candidati di ogni esercizio non si tengono nella proposta
 da Java. Il bottone «Me la scrive Hybrx» resta solo dove il modello è configurato, anche se il ripiego funzionerebbe
 senza. **I numeri restano proposte per Davide** (`DA-FARE.md` §33), con in più le sedute tipo per i chilometri e i
 testi fissi dei perché.
+
+## 2026-10-05 (3) — «COUNT serie» sotto ogni esercizio: i doppi trattini bassi di un segnaposto sono la pre-elaborazione di Thymeleaf
+
+Trovato nelle catture del lotto 3 del catalogo. **Prima**: nella scheda nuova, sotto il nome di ogni esercizio, lo
+script riscrive quante serie ha da una frase che il template gli lascia, `#{plan.createWizard.manySets('__COUNT__')}`.
+I doppi trattini bassi in Thymeleaf aprono una pre-elaborazione, e l'attributo usciva «COUNT serie»; lo script
+cercava `__COUNT__`, non lo trovava, e lasciava la frase com'era. Si vedeva su ogni esercizio della proposta di Hybrx
+(lo script ricalcola i conteggi quando la proposta arriva) e dopo ogni serie aggiunta o tolta, da `b120a39`.
+
+**Adesso** il segnaposto è `{count}`, nel template e nello script. `TheSetCountSaysTheNumberTest` rende la pagina e
+confronta la frase con il segnaposto che lo script sostituisce davvero: vista rossa sul codice di prima («COUNT
+serie»). La trappola sta nel `CLAUDE.md` dei template. *Non fatto*: nessun altro template usa trattini doppi in una
+stringa (cercato).

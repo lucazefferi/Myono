@@ -5203,8 +5203,10 @@ window.hybrxPagina = (function () {
     if (count === 1) {
       return form.getAttribute('data-plan-create-set-one') || '1 set';
     }
-    var many = form.getAttribute('data-plan-create-set-many') || '__COUNT__ sets';
-    return many.replace('__COUNT__', String(count));
+    // «{count}» e non «__COUNT__»: i doppi trattini bassi in Thymeleaf sono la pre-elaborazione, e il template
+    // scriveva «COUNT serie» (05/10, TheSetCountSaysTheNumberTest).
+    var many = form.getAttribute('data-plan-create-set-many') || '{count} sets';
+    return many.replace('{count}', String(count));
   }
 
   function updateSummary(form, exercise) {
