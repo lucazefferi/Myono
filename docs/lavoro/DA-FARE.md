@@ -2615,7 +2615,8 @@ volume, e la palestra per ogni disciplina (§5 e §5.9 del piano), che dal lotto
 testi fissi del ripiego (`plan.fixed.*`), le sedute tipo per chi scrive solo i chilometri (`GymBuilder.KM_PER_SESSION`).
 *Davide* anche: la regola degli esercizi a un lato (DECISIONI 2026-10-05 (9)), e i chili che la scheda propone quando
 rimetti un esercizio già fatto - l'ultima seduta, serie per serie, senza gli zeri (DECISIONI 2026-10-05 (14)): una regola
-scritta da Claude con l'architetto, da confermare. *Luca*: i due punti lasciati dallo scan, qui sopra.
+scritta da Claude con l'architetto, da confermare. Contano solo le serie spuntate e con un carico: se l'ultima volta la
+seconda serie non era spuntata (o era a corpo libero), il carico della terza finisce nella seconda casella. *Luca*: i due punti lasciati dallo scan, qui sopra.
 
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che
