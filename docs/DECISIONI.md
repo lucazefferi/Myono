@@ -477,6 +477,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (19) — L'anello delle calorie sul netto, il microfono nel campo del pasto, la distanza più lunga in km
 - 2026-10-05 (20) — «Piano di allenamento» sopra ad «Alimentazione» sulla home
 - 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
+- 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
 
 ### Mobile e integrazioni
 
@@ -30009,4 +30010,19 @@ alla home (`back=dashboard`); `move` non legge più `back` e torna sempre all'ag
 Non fatto, di proposito: tenere la tendina e cambiarle solo il punto di partenza. Un giorno preselezionato diverso da
 quello della seduta avrebbe spostato con un tocco in un giorno non scelto; senza preselezione si sarebbe aggiunto un
 passo che l'agenda fa già meglio, con la settimana sotto gli occhi. `TheAgendaComesBackToTheSameWeekTest` tiene il ritorno.
+
+## 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
+
+Luca, il 05/10: *«A schermata chat deve essere fissa […], taglia la parte bassa che qua non serve e da problemi perché
+scorre sempre su e giù. Schermata fissa e scorrimento solo nel box chat»*. Dal 01/10 la conversazione scorre in un
+riquadro alto quanto lo schermo lascia; ma sotto la casella c'era ancora il piè di pagina (marchio, «I tuoi dati»,
+«Assistenza», la lingua), che allungava la pagina di 330 punti a 390×844. Il dito che scorreva la conversazione, arrivato
+in cima o in fondo al riquadro, trascinava la pagina intera.
+
+Ora sulla chat il piè non c'è (`body:has(.chat-shell) .site-footer`), e quando app.js misura che il riquadro ci sta
+mette `chat-fixed` su `<html>`: la pagina non scorre e non rimbalza. Scorre solo il riquadro.
+
+Non fatto, di proposito: fermare la pagina sempre. Sotto il pavimento di 180 punti (a 360×640 con l'avviso del profilo)
+la casella esce di 50 punti dallo schermo, e una pagina ferma la renderebbe irraggiungibile. Lì la pagina scorre quanto
+basta per arrivarci. I collegamenti del piè restano su ogni altra pagina. `ChatScrollTest` tiene la regola.
 

@@ -4235,6 +4235,15 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
   border: 1px solid var(--line-soft);
   border-radius: 18px;
 }
+/*
+  La chat e' una schermata ferma (Luca, 05/10: «taglia la parte bassa che qua non serve e da problemi perche'
+  scorre sempre su e giu'»): il piè di pagina sotto la casella allungava la pagina di 330 punti a 390x844, e il
+  dito che scorreva la conversazione trascinava la pagina intera. Senza il piè, e con la pagina ferma quando app.js
+  ha visto che tutto ci sta (`chat-fixed`), scorre solo il riquadro. I collegamenti del piè ci sono su ogni altra
+  pagina e nel menu.
+*/
+body:has(.chat-shell) .site-footer { display: none; }
+html.chat-fixed, html.chat-fixed body { overflow: hidden; overscroll-behavior: none; }
 .chat-scroll .thread { margin: 12px 0; }
 .chat-scroll .waiting-wrap { margin: 0 0 12px; }
 

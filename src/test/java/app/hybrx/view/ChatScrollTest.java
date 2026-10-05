@@ -50,6 +50,25 @@ class ChatScrollTest {
     }
 
     /**
+     * La chat e' una schermata ferma (Luca, 05/10: «taglia la parte bassa che qua non serve e da problemi
+     * perche' scorre sempre su e giu'»): il piè sotto la casella allungava la pagina di 330 punti a 390x844,
+     * e scorrendo la conversazione si trascinava la pagina. Ferma solo quando tutto ci sta: sotto il
+     * pavimento la casella deve restare raggiungibile.
+     */
+    @Test
+    @DisplayName("la pagina della chat sta ferma: niente piè, e scorre solo il riquadro")
+    void thePageStaysStill() throws IOException {
+        String css = withoutComments(read(CSS));
+        assertThat(css)
+                .as("il piè di pagina non c'e' sotto la casella")
+                .contains("body:has(.chat-shell) .site-footer { display: none; }")
+                .containsPattern("html\\.chat-fixed, html\\.chat-fixed body \\{[^}]*overflow: hidden");
+        assertThat(read(JS))
+                .as("ferma solo se il riquadro non e' sul pavimento")
+                .contains("document.documentElement.classList.toggle('chat-fixed', resta >= 180);");
+    }
+
+    /**
      * E l'arrivo alla fine resta, dentro al riquadro: al caricamento, dopo una risposta, e non dopo il
      * bottone che chiede i messaggi piu' vecchi, che vuole il contrario.
      */
@@ -64,7 +83,7 @@ class ChatScrollTest {
         assertThat(js).contains("el.scrollTo({ top: el.scrollHeight");
         assertThat(js)
                 .as("l'altezza e' misurata, e si rimisura")
-                .contains("box.style.setProperty('--chat-box-h', alto + 'px');");
+                .contains("box.style.setProperty('--chat-box-h', Math.max(180, resta) + 'px');");
         assertThat(js).contains("DOMContentLoaded");
         assertThat(js)
                 .as("the swap replaces the thread, and the box must follow the new last message")

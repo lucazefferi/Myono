@@ -2804,6 +2804,10 @@ window.hybrxPagina = (function () {
    * di stile perche' sopra e sotto cambiano: il sottotitolo va a capo o no, la casella ha la riga delle
    * foto o no. Si rimisura girando il telefono e quando la finestra cambia; su Android si restringe anche
    * con la tastiera aperta, ed e' quello che si vuole: la casella resta sopra la tastiera.
+   *
+   * E quando tutto ci sta, la pagina sta ferma (`chat-fixed` su <html>): scorre solo il riquadro (Luca, 05/10:
+   * «schermata fissa e scorrimento solo nel box chat», la pagina andava su e giu' sotto il dito). Sotto il
+   * pavimento di 180 la casella esce dallo schermo, e allora la pagina deve poter scorrere fino a lei.
    */
   function misura() {
     var box = document.getElementById('chat-scroll');
@@ -2816,8 +2820,9 @@ window.hybrxPagina = (function () {
     var sopra = r.top + window.scrollY;
     var sotto = form.getBoundingClientRect().bottom - r.bottom;
     var barra = bar ? window.innerHeight - bar.getBoundingClientRect().top + 12 : 16;
-    var alto = Math.max(180, Math.floor(window.innerHeight - sopra - sotto - barra));
-    box.style.setProperty('--chat-box-h', alto + 'px');
+    var resta = Math.floor(window.innerHeight - sopra - sotto - barra);
+    box.style.setProperty('--chat-box-h', Math.max(180, resta) + 'px');
+    document.documentElement.classList.toggle('chat-fixed', resta >= 180);
   }
 
   function toBottom(smooth) {
