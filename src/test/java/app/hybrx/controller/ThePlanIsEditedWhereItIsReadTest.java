@@ -51,6 +51,8 @@ class ThePlanIsEditedWhereItIsReadTest {
             PlanSaveForm.SetRow set = new PlanSaveForm.SetRow();
             set.setId(exercise.sets().get(i).id());
             set.setReps("8");
+            // Il carico come la scatola lo manda: quello salvato, scritto come si legge.
+            set.setWeightKg(exercise.sets().get(i).weightForInput(java.util.Locale.ITALIAN));
             set.setRestSeconds(i < rests.length ? rests[i] : "90");
             sets.add(set);
         }
@@ -158,6 +160,41 @@ class ThePlanIsEditedWhereItIsReadTest {
                 .containsExactly("plan-title-error");
 
         // Ogni passeggero ha il suo posto nella pagina.
+        String page = GymPages.planPage(server.open(plan, null));
+        for (String id : oobIds(answer)) {
+            assertThat(page).as(id).contains("id=\"" + id + "\"");
+        }
+    }
+
+    /**
+     * «+ Aggiungi esercizio» e poi il nome di un esercizio già fatto: il server mette nelle serie vuote i chili
+     * dell'ultima volta (Luca, 05/10), e la risposta li porta fuori banda alle loro scatole. Un carico mandato com'era
+     * salvato - «62.5» o «62,5» - non torna indietro.
+     */
+    @Test
+    @DisplayName("i chili dell'ultima volta tornano alle scatole vuote, e solo a quelle")
+    void theLastLoadsComeBackToTheEmptyBoxes() {
+        GymPages.Server server = new GymPages.Server();
+        PlanSetView first = GymPages.serie(1, "8", "60.00", 90);
+        PlanSetView second = GymPages.serie(2, "8", "65.00", 90);
+        PlanSetView typed = GymPages.serie(3, "8", "62.50", 90);
+        PlanExerciseView bench = new PlanExerciseView(UUID.randomUUID(), "Panca piana con bilanciere", null,
+                List.of(first, second, typed), "Barbell_Bench_Press_-_Medium_Grip");
+        TrainingPlanView plan = GymPages.scheda("Spinta", bench);
+        when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+        when(server.plans.saveAll(any(), any(), any())).thenReturn(Optional.empty());
+
+        PlanSaveForm sent = card(bench, "Panca piana con bilanciere");
+        sent.getExercises().get(0).getSets().get(0).setWeightKg("");
+        sent.getExercises().get(0).getSets().get(1).setWeightKg(null);
+        sent.getExercises().get(0).getSets().get(2).setWeightKg("62.5");
+        ExtendedModelMap model = new ExtendedModelMap();
+        server.controller.save(plan.id(), sent, null, "true", model, new RedirectAttributesModelMap(), NO_RESPONSE);
+        String answer = TemplatePages.view(TrainingPlanController.SAVED_ANSWER, new HashMap<>(model));
+
+        assertThat(oobIds(answer)).contains("set-" + first.id() + "-weight", "set-" + second.id() + "-weight")
+                .doesNotContain("set-" + typed.id() + "-weight");
+        assertThat(answer).contains("name=\"exercises[0].sets[0].weightKg\"").contains("value=\"60\"");
         String page = GymPages.planPage(server.open(plan, null));
         for (String id : oobIds(answer)) {
             assertThat(page).as(id).contains("id=\"" + id + "\"");

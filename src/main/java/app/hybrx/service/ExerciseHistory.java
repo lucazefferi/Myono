@@ -15,7 +15,8 @@ import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
  * Lo storico di un esercizio, ritrovato per esercizio e non per voce di scheda: il trend dei carichi della seduta, della
- * scheda e del foglio, tutti dalla stessa regola ({@link ExerciseKey}, la chiave dei record).
+ * scheda e del foglio, e i chili che la scheda propone, tutti dalla stessa regola ({@link ExerciseKey}, la chiave dei
+ * record).
  *
  * <p>Esiste perché la regola era scritta in quattro posti, e ognuno leggeva per voce: dopo «Sostituisci» la panca
  * inclinata mostrava il trend della piana (Luca, 05/10). Le query filtrano nel database (l'id del catalogo, o il nome
@@ -62,6 +63,31 @@ public class ExerciseHistory {
         }
         return sessions.loadHistoryOfExercises(userId, catalogIds(List.of(key)), names(List.of(key)),
                 PageRequest.of(0, rows));
+    }
+
+    /**
+     * I carichi dell'ultima volta di un esercizio, serie per serie nell'ordine in cui sono state fatte: le serie
+     * spuntate della sua riga più recente, senza gli zeri. Vuoto quando non è mai stato fatto con un carico.
+     *
+     * <p>Serie per serie e non «il più alto su tutte»: una piramide 60, 65, 70 resta una piramide, e non tre serie da
+     * 70 con le ripetizioni della prima (critica dell'architetto, 05/10). Che carico proporre è una regola di
+     * allenamento: da rivedere con Davide (DA-FARE §33).
+     */
+    public List<java.math.BigDecimal> lastLoads(UUID userId, ExerciseKey key) {
+        if (!hasHistory(key)) {
+            return List.of();
+        }
+        List<app.hybrx.dto.LoggedLoad> rows = sessions.lastLoadsOfExercises(userId, catalogIds(List.of(key)),
+                names(List.of(key)), PageRequest.of(0, 2 * WorkoutSessionService.MAX_SETS_PER_EXERCISE));
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        app.hybrx.dto.LoggedLoad first = rows.get(0);
+        return rows.stream()
+                .takeWhile(row -> row.sessionId().equals(first.sessionId())
+                        && row.exerciseLogId().equals(first.exerciseLogId()))
+                .map(app.hybrx.dto.LoggedLoad::kg)
+                .toList();
     }
 
     private static List<String> catalogIds(Collection<ExerciseKey> keys) {

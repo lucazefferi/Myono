@@ -487,7 +487,7 @@ public class TrainingPlanController {
             model.addAttribute("plan", plan);
             if (exerciseId == null || plan.exercises().stream().noneMatch(one -> one.id().equals(exerciseId))) {
                 // Il titolo, o un esercizio tolto da un'altra scheda aperta: niente da dire fuori dalla frase vuota.
-                return savedAnswer(model, null, false, java.util.Set.of());
+                return savedAnswer(model, null, false, java.util.Set.of(), java.util.Set.of());
             }
             int at = 0;
             while (!plan.exercises().get(at).id().equals(exerciseId)) {
@@ -495,7 +495,8 @@ public class TrainingPlanController {
             }
             app.hybrx.dto.PlanExerciseView exercise = plan.exercises().get(at);
             if (!commanded) {
-                return savedAnswer(model, exercise, !exercise.name().equals(row.getName()), filledRests(row, exercise));
+                return savedAnswer(model, exercise, !exercise.name().equals(row.getName()), filledRests(row, exercise),
+                        filledWeights(row, exercise));
             }
             model.addAttribute("exercise", exercise);
             model.addAttribute("number", at + 1);
@@ -525,14 +526,37 @@ public class TrainingPlanController {
 
     /**
      * Quello che un salvataggio riuscito porta indietro: la frase di rifiuto svuotata, e fuori banda il nome se il
-     * server l'ha portato al nome standard, i recuperi che ha riempito, e la porta di «Sostituisci», che segue il nome.
+     * server l'ha portato al nome standard, i recuperi e i carichi che ha riempito, e la porta di «Sostituisci», che
+     * segue il nome.
      */
     private String savedAnswer(Model model, app.hybrx.dto.PlanExerciseView exercise, boolean nameChanged,
-            java.util.Set<UUID> filledRests) {
+            java.util.Set<UUID> filledRests, java.util.Set<UUID> filledWeights) {
         model.addAttribute("exercise", exercise);
         model.addAttribute("nameChanged", nameChanged);
         model.addAttribute("filledRests", filledRests);
+        model.addAttribute("filledWeights", filledWeights);
         return SAVED_ANSWER;
+    }
+
+    /**
+     * Le serie mandate senza carico che ne hanno uno salvato: i chili dell'ultima volta, messi dal server quando la carta
+     * «Nuovo esercizio» ha preso il nome di un esercizio gia' fatto. Si confronta il numero e non il testo: «62.5»
+     * mandato e «62,5» salvato sono lo stesso carico, e riscriverlo nella scatola sarebbe una sorpresa.
+     */
+    private static java.util.Set<UUID> filledWeights(PlanSaveForm.ExerciseRow row, app.hybrx.dto.PlanExerciseView saved) {
+        java.util.Set<UUID> sentEmpty = new java.util.HashSet<>();
+        for (PlanSaveForm.SetRow set : row.getSets() == null ? List.<PlanSaveForm.SetRow>of() : row.getSets()) {
+            if (set != null && set.getId() != null && app.hybrx.dto.SetFields.weightKg(set.getWeightKg()) == null) {
+                sentEmpty.add(set.getId());
+            }
+        }
+        java.util.Set<UUID> filled = new java.util.HashSet<>();
+        for (app.hybrx.dto.PlanSetView set : saved.sets()) {
+            if (sentEmpty.contains(set.id()) && set.weightKg() != null) {
+                filled.add(set.id());
+            }
+        }
+        return filled;
     }
 
     /** Le serie il cui recupero salvato non e' quello mandato: lo ha riempito il server dalle ripetizioni. */

@@ -347,12 +347,7 @@
                 <input class="session-box" type="text" autocomplete="off" th:name="${row} + '.reps'"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}"
                        th:attr="aria-label=#{plan.field.reps}" th:value="${set.reps()}">
-                <input class="session-box" type="text" inputmode="decimal" autocomplete="off"
-                       th:name="${row} + '.weightKg'"
-                       th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
-                       th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
-                       th:title="#{plan.field.weightFormat}"
-                       th:attr="aria-label=#{plan.field.weight}" th:value="${set.weightForInput(#locale)}">
+                <th:block th:replace="~{fragments/plan-builder :: weightField(${row}, false)}"></th:block>
                 <th:block th:replace="~{fragments/plan-builder :: restField(${row}, false)}"></th:block>
                 <!--/* Un comando della carta e non un modulo suo: torna la carta, con i campi gia' salvati
                      davanti in fila. formnovalidate: un carico sbagliato in un'altra serie non ferma la
@@ -450,6 +445,15 @@
           th:attr="hx-swap-oob=${oob} ? 'true' : null, aria-label=#{plan.field.exercise},
                    data-catalog-suggest=#{exercise.catalog.suggest}"
           th:text="${exercise.name()}">Panca piana</textarea>
+<!--/* Il carico di una serie, nella carta e fuori banda: quando la carta «Nuovo esercizio» prende il nome di un
+     esercizio gia' fatto, il server riempie le serie vuote con i chili dell'ultima volta, e tornano qui. */-->
+<input th:fragment="weightField(row, oob)" class="session-box" type="text" inputmode="decimal" autocomplete="off"
+       th:name="${row} + '.weightKg'" th:id="'set-' + ${set.id()} + '-weight'"
+       th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
+       th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
+       th:title="#{plan.field.weightFormat}"
+       th:attr="hx-swap-oob=${oob} ? 'true' : null, aria-label=#{plan.field.weight}"
+       th:value="${set.weightForInput(#locale)}">
 <input th:fragment="restField(row, oob)" class="session-box" type="text" inputmode="numeric" autocomplete="off"
        th:name="${row} + '.restSeconds'" th:id="'set-' + ${set.id()} + '-rest'"
        th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
@@ -510,6 +514,12 @@
                   th:if="${filledRests != null and filledRests.contains(set.id())}">
             <th:block th:with="row='exercises[0].sets[' + ${setStat.index} + ']'">
                 <th:block th:replace="~{fragments/plan-builder :: restField(${row}, true)}"></th:block>
+            </th:block>
+        </th:block>
+        <th:block th:each="set, setStat : ${exercise.sets()}"
+                  th:if="${filledWeights != null and filledWeights.contains(set.id())}">
+            <th:block th:with="row='exercises[0].sets[' + ${setStat.index} + ']'">
+                <th:block th:replace="~{fragments/plan-builder :: weightField(${row}, true)}"></th:block>
             </th:block>
         </th:block>
     </th:block>

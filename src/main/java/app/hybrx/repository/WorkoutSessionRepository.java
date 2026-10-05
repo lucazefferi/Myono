@@ -175,6 +175,33 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             @Param("names") java.util.Collection<String> names, Pageable window);
 
     /**
+     * I carichi delle serie spuntate di questi esercizi, dalla seduta più recente, serie per serie: i chili che la
+     * scheda propone quando una riga diventa un esercizio fatto prima (05/10, Luca: «se dovessi inserire nuovamente
+     * panca avrei già dei dati»). Lo stesso filtro di {@link #loadHistoryOfExercises}; senza gli zeri, che sono un
+     * corpo libero e non un carico da proporre.
+     *
+     * <p>L'ordine è completo - la seduta, poi l'id della seduta, la riga, la serie - perché chi legge prende le righe
+     * della prima riga della prima seduta: due sedute con lo stesso inizio, senza l'id, si mescolerebbero.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.LoggedLoad(s.id, e.id, l.weightKg)
+            FROM WorkoutSetLog l
+              JOIN l.exerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND s.finishedAt IS NOT NULL
+              AND l.completed = true
+              AND l.weightKg > 0
+              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
+                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
+                       AND lower(trim(e.exerciseName)) IN :names))
+            ORDER BY s.startedAt DESC, s.id, e.position, e.id, l.position
+            """)
+    List<app.hybrx.dto.LoggedLoad> lastLoadsOfExercises(@Param("userId") UUID userId,
+            @Param("catalogIds") java.util.Collection<String> catalogIds,
+            @Param("names") java.util.Collection<String> names, Pageable window);
+
+    /**
      * Il tonnellaggio di una seduta: la somma di ripetizioni x carico sulle serie spuntate.
      *
      * <p><i>«Deve mostrare il tonnellaggio calcolato in base ai carichi, rep e serie concluse e

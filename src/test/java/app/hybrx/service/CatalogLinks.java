@@ -19,6 +19,10 @@ public final class CatalogLinks {
     /** I simili di «Sostituisci» sullo stesso catalogo vuoto: nessuno. */
     public static final GymCandidates NO_SWAPS = new GymCandidates(EMPTY_CATALOG);
 
+    /** Uno storico degli esercizi vuoto, per le prove che non lo guardano: nessun carico dell'ultima volta. */
+    public static final ExerciseHistory NO_HISTORY =
+            new ExerciseHistory(mock(app.hybrx.repository.WorkoutSessionRepository.class));
+
     private CatalogLinks() {
     }
 

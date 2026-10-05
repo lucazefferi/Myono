@@ -41,7 +41,7 @@ class ExerciseOrderTest {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS);
+                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
 
         service.moveExercise(ATHLETE, plan.getId(), bench.getId(), true);
         assertThat(plan.getExercises()).containsExactly(bench, squat, row);
@@ -68,7 +68,7 @@ class ExerciseOrderTest {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS);
+                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
 
         service.orderExercises(ATHLETE, plan.getId(), java.util.List.of(row.getId(), squat.getId(), bench.getId()));
         assertThat(plan.getExercises()).containsExactly(row, squat, bench);

@@ -74,15 +74,18 @@ public class TrainingPlanService {
     private final CatalogLink links;
     /** I simili di un esercizio per «Sostituisci»: il catalogo in memoria, nessuna query. */
     private final GymCandidates candidates;
+    /** I chili dell'ultima volta di un esercizio, per una riga che lo diventa. */
+    private final ExerciseHistory history;
 
     public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest,
-            ApplicationEventPublisher events, CatalogLink links, GymCandidates candidates) {
+            ApplicationEventPublisher events, CatalogLink links, GymCandidates candidates, ExerciseHistory history) {
         this.plans = plans;
         this.ids = ids;
         this.rest = rest;
         this.events = events;
         this.links = links;
         this.candidates = candidates;
+        this.history = history;
     }
 
     private static void link(TrainingPlanExercise exercise, CatalogLink.Link link) {
@@ -148,7 +151,9 @@ public class TrainingPlanService {
     /**
      * Sostituisce un esercizio della scheda con uno dei suoi simili: il nome e come si esegue nella lingua dell'atleta,
      * collegato per scelta. Restano le serie, le ripetizioni e i recuperi; i carichi no - erano dell'esercizio di
-     * prima, e un numero sulla scheda è uno che l'atleta prova - e nemmeno il consiglio di salire, che era suo.
+     * prima, e un numero sulla scheda è uno che l'atleta prova - e nemmeno il consiglio di salire, che era suo. I
+     * carichi diventano quelli dell'ultima volta che l'esercizio nuovo è stato fatto, serie per serie, e restano vuoti
+     * se non lo è mai stato (Luca, 05/10: «se dovessi inserire nuovamente panca avrei già dei dati»).
      *
      * <p>Il server non crede all'id del modulo: deve essere fra i simili che {@link #swapsFor} propone, e la scheda
      * dell'atleta (la proprietà dentro la query, come ovunque).
@@ -175,6 +180,7 @@ public class TrainingPlanService {
         for (app.hybrx.model.TrainingPlanSet set : exercise.getSets()) {
             set.update(set.getReps(), null, set.getRestSeconds());
         }
+        loadsOfLastTime(userId, exercise);
         // Il «+2,5 kg» che la riga aveva pronto era della panca piana: alla prossima «Esegui» sarebbe salito
         // sull'inclinata (critica dell'architetto, 05/10).
         exercise.setCoachRaiseStep(null);
@@ -760,9 +766,30 @@ public class TrainingPlanService {
                     item.set(setRow.getId()).ifPresent(value ->
                             value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
                 }
+                if (NEW_EXERCISE_NAME.equals(before) && !NEW_EXERCISE_NAME.equals(item.getName())) {
+                    // «+ Aggiungi esercizio» ha preso un nome: se l'esercizio è già stato fatto, i chili dell'ultima
+                    // volta nelle serie ancora vuote. Solo qui e con «Sostituisci»: a ogni rinomina, un nome salvato a
+                    // metà («Squat», riempito a 120) e poi finito («Squat bulgaro») resterebbe a 120 (l'architetto).
+                    loadsOfLastTime(userId, item);
+                }
             }
         }
         return renamed;
+    }
+
+    /**
+     * I chili dell'ultima volta che l'esercizio di questa riga è stato fatto, serie per serie, nelle serie senza un
+     * carico: mai sopra a uno scritto. Una serie in più di quelle fatte l'ultima volta resta vuota.
+     */
+    private void loadsOfLastTime(UUID userId, TrainingPlanExercise exercise) {
+        List<BigDecimal> last = history.lastLoads(userId,
+                app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()));
+        for (int i = 0; i < exercise.getSets().size() && i < last.size(); i++) {
+            app.hybrx.model.TrainingPlanSet set = exercise.getSets().get(i);
+            if (set.getWeightKg() == null) {
+                set.update(set.getReps(), last.get(i), set.getRestSeconds());
+            }
+        }
     }
 
     /**

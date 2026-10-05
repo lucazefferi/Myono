@@ -29815,8 +29815,21 @@ e senza spazi ai bordi; una riga sostituita «per oggi» con un'alternativa più
   ma una seduta di un altro esercizio sulla stessa voce non lo è: dopo «Sostituisci» il coach confrontava la prima
   inclinata da 60 con gli 80 della piana. Per lui adesso è la prima volta, ed è vero (`TheCoachsLastTimeIsTheSameExerciseTest`).
 
+- **I chili dell'ultima volta tornano sulla scheda** (*«se dovessi inserire nuovamente panca avrei già dei dati»*).
+  Quando una riga diventa un esercizio già fatto - con «Sostituisci», o la carta «Nuovo esercizio» che prende il suo
+  nome - le serie senza carico prendono quelli dell'ultima seduta di quell'esercizio, **serie per serie** (una piramide
+  60, 65, 70 resta una piramide: l'architetto, contro il «più alto su tutte» che avevo proposto), senza gli zeri e mai
+  sopra a un carico scritto; una serie in più di quelle fatte l'ultima volta resta vuota. Non a ogni rinomina: un nome
+  salvato a metà («Squat», riempito) e poi finito («Squat bulgaro») terrebbe i chili dello squat (`ExerciseHistory.lastLoads`,
+  `TheLastLoadsComeBackTest`, la query nella prova su PostgreSQL). Con lo script i chili tornano alle scatole fuori banda,
+  come i recuperi riempiti, e non su una scatola in cui si sta scrivendo (`weightField`, `ThePlanIsEditedWhereItIsReadTest`).
+  Prima «Sostituisci» toglieva i carichi e basta. La regola - quale seduta, quale serie - è di allenamento: in DA-FARE
+  §33 per Davide.
+
 *Non fatto, di proposito*: un nome libero corretto - un refuso, «Panca Mrio» in «Panca Mario» - è un altro esercizio, e
-la riga perde il trend che aveva: è la regola, e le sedute restano del nome con cui sono state scritte. Le righe di
+la riga perde il trend che aveva: è la regola, e le sedute restano del nome con cui sono state scritte. I chili dell'ultima
+volta non arrivano nella creazione guidata (`/plans/new`, dove la proposta di Hybrx lascia i carichi vuoti di proposito)
+né nel tracker per un esercizio aggiunto in palestra: Luca ha chiesto la scheda. Le righe di
 seduta senza esercizio del catalogo su una voce che oggi è collegata (la voce rinominata da un nome libero a uno del
 catalogo) escono dal trend di quella voce e restano del loro nome: quante sono in produzione non l'ho contato, Railway
 è in sola lettura e il database non si raggiunge da qui. E il confronto senza maiuscole lo fa `lower()` del database:

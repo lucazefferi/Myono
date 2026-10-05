@@ -44,6 +44,7 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
     @Autowired private WorkoutSessionRepository sessions;
     @Autowired private GymRecordRepository records;
     @Autowired private TrainingPlanService plans;
+    @Autowired private app.hybrx.service.ExerciseHistory history;
 
     @Test
     @DisplayName("la panca da due schede; non «Panca» scritta a mano, non un altro atleta")
@@ -128,12 +129,30 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
                 .containsExactly("Barbell_Incline_Bench_Press_-_Medium_Grip", BENCH);
     }
 
-    private void lift(UUID athlete, UUID line, String catalogId, String name, String replacedFrom, String kg,
-            String when) {
-        lift(athlete, null, line, catalogId, name, replacedFrom, kg, when);
+    @Test
+    @DisplayName("i chili dell'ultima volta: l'ultima seduta, serie per serie, spuntate e non a zero")
+    void theLoadsOfLastTime() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-last");
+        lift(athlete, null, BENCH, "Panca piana con bilanciere", null, "50", "2026-09-10T17:00:00Z");
+        UUID last = lift(athlete, null, BENCH, "Bench press", null, "60", "2026-09-17T17:00:00Z");
+        set(last, 2, "65", true);
+        set(last, 3, "0", true);
+        set(last, 4, "70", true);
+        set(last, 5, "80", false);
+
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x")))
+                .extracting(kg -> kg.stripTrailingZeros().toPlainString()).containsExactly("60", "65", "70");
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(null, "Panca piana con bilanciere")))
+                .as("scritta a mano è un altro esercizio").isEmpty();
     }
 
-    private void lift(UUID athlete, UUID card, UUID line, String catalogId, String name, String replacedFrom,
+    private UUID lift(UUID athlete, UUID line, String catalogId, String name, String replacedFrom, String kg,
+            String when) {
+        return lift(athlete, null, line, catalogId, name, replacedFrom, kg, when);
+    }
+
+    /** Una seduta finita con una riga e la sua prima serie spuntata; la riga, per aggiungerle serie. */
+    private UUID lift(UUID athlete, UUID card, UUID line, String catalogId, String name, String replacedFrom,
             String kg, String when) {
         UUID session = UUID.randomUUID();
         Instant started = Instant.parse(when);
@@ -147,9 +166,14 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
                                                     replaced_from)
                 VALUES (?, ?, 1, ?, ?, ?, ?)
                 """, exercise, session, name, line, catalogId, replacedFrom);
+        set(exercise, 1, kg, true);
+        return exercise;
+    }
+
+    private void set(UUID exercise, int position, String kg, boolean done) {
         jdbc.update("""
                 INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, completed)
-                VALUES (?, ?, 1, '5', ?::numeric, true)
-                """, UUID.randomUUID(), exercise, kg);
+                VALUES (?, ?, ?, '5', ?::numeric, ?)
+                """, UUID.randomUUID(), exercise, position, kg, done);
     }
 }

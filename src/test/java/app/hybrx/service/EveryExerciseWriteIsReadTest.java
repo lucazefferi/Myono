@@ -54,7 +54,7 @@ class EveryExerciseWriteIsReadTest {
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final TrainingPlanService service =
-            new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(), events, NO_CATALOG, CatalogLinks.NO_SWAPS);
+            new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(), events, NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
 
     private static PlanSaveForm aFormWith(String exercise) {
         PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();

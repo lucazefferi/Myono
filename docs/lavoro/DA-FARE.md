@@ -2613,8 +2613,9 @@ del catalogo; `V140` scioglie i collegamenti fatti a mano. La pagina della sched
 (`src/main/resources/catalogo/esercizi.json`, si rivede in un diff); le tabelle di serie, ripetizioni, recuperi e
 volume, e la palestra per ogni disciplina (§5 e §5.9 del piano), che dal lotto 3 scrivono le schede del builder; e i
 testi fissi del ripiego (`plan.fixed.*`), le sedute tipo per chi scrive solo i chilometri (`GymBuilder.KM_PER_SESSION`).
-*Davide* anche: la regola degli esercizi a un lato (DECISIONI 2026-10-05 (9)). *Luca*: i due punti lasciati dallo
-scan, qui sopra.
+*Davide* anche: la regola degli esercizi a un lato (DECISIONI 2026-10-05 (9)), e i chili che la scheda propone quando
+rimetti un esercizio già fatto - l'ultima seduta, serie per serie, senza gli zeri (DECISIONI 2026-10-05 (14)): una regola
+scritta da Claude con l'architetto, da confermare. *Luca*: i due punti lasciati dallo scan, qui sopra.
 
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che

@@ -42,7 +42,7 @@ class APlanHoldsWhatASessionCanTest {
     void setUp() {
         TrainingPlanRepository plans = Mockito.mock(TrainingPlanRepository.class);
         service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                Mockito.mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS);
+                Mockito.mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
         plan = new TrainingPlan(PLAN, ATHLETE, "Push Day");
         when(plans.findByIdAndUserId(PLAN, ATHLETE)).thenReturn(Optional.of(plan));
     }
