@@ -123,6 +123,42 @@ class PlanAddExerciseTest {
     }
 
     /**
+     * E lo stesso bottone pieno nella creazione guidata (Luca, 05/10: <i>«bottone pieno anche nella creazione
+     * guidata»</i>), dove era il secondario con il bordo. Il titolo senza {@code .plan-add-title}: quella classe porta i
+     * 20 punti di quando era un {@code <h2>}, e li perde solo dentro al modulo {@code .plan-add-new} - qui uscirebbe piu'
+     * grande di «Crea scheda» sotto. Che la classe non ci sia lo dice il markup; che un titolo senza classe prenda la
+     * misura del bottone, 15 come «Crea scheda», lo dice la cascata. E al tetto degli esercizi il bottone spento si vede
+     * spento.
+     */
+    @Test
+    @DisplayName("nella creazione guidata «+ Aggiungi esercizio» e' lo stesso bottone pieno, con il titolo nella sua misura")
+    void theWizardHasTheSameFilledButton() throws IOException {
+        String wizard = withoutComments(read(Path.of("src/main/resources/templates/fragments/plan-create.html")));
+        int start = wizard.indexOf("data-plan-create-add-exercise>");
+        assertThat(start).as("il comando esiste").isGreaterThan(0);
+        String tag = wizard.substring(wizard.lastIndexOf("<button", start), wizard.indexOf("</button>", start));
+        assertThat(tag).contains("class=\"plan-new plan-create-add-exercise\"").contains("class=\"plan-new-plus\"")
+                .doesNotContain("plan-add-title").doesNotContain("btn-secondary");
+
+        java.util.List<Cascade.El> button = Cascade.chain("html", "body", "main.app-shell", "section.card.plan-create",
+                "form.plan-create-wizard", "div#plan-create-steps", "fieldset.plan-create-step",
+                "button.plan-new.plan-create-add-exercise");
+        Cascade sheet = Cascade.app();
+        Cascade.Winner size = sheet.winner(button, "font-size", Cascade.Context.PHONE);
+        assertThat(size.value()).as("vince «%s»", size.selector()).isEqualTo("15px");
+        java.util.List<Cascade.El> title = new java.util.ArrayList<>(button);
+        title.addAll(Cascade.chain("span"));
+        Cascade.Winner titleSize = sheet.winner(title, "font-size", Cascade.Context.PHONE);
+        assertThat(titleSize == null ? "inherit" : titleSize.value()).as("il titolo prende la misura del bottone")
+                .isEqualTo("inherit");
+        // La cascata di prova non valuta :disabled (per lei non vale mai): lo stato spento si guarda sulla sua regola.
+        String css = read(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
+        int off = css.indexOf("\n.plan-create-add-exercise:disabled {");
+        assertThat(off).as("spento al tetto degli esercizi").isGreaterThan(0);
+        assertThat(css.substring(off, css.indexOf('}', off))).containsPattern("opacity:\\s*\\.\\d+");
+    }
+
+    /**
      * <b>La pagina si porta sulla carta creata.</b>
      *
      * <p><i>"Quando clicco aggiungi nuovo esercizio in modifica deve fare uno scroll verso la card

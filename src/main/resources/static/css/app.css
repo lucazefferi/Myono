@@ -14055,11 +14055,10 @@ button.plan-create-remove-exercise.badge-delete {
   font-weight: 700;
 }
 
-.plan-create-add-exercise {
-  width: 100%;
-  min-height: 48px;
-  margin: 12px 0 0;
-}
+/* Il bottone pieno della scheda (.plan-new), qui solo dove sta. Al tetto degli esercizi lo script lo spegne, e un pieno
+   spento che resta pieno si legge come un comando che non risponde. */
+.plan-create-add-exercise { margin: 12px 0 0; }
+.plan-create-add-exercise:disabled { opacity: .42; filter: none; cursor: default; }
 
 .plan-create-nav {
   display: flex;

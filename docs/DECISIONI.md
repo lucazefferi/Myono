@@ -29635,7 +29635,10 @@ Luca (allineata la sera stessa, sotto). Rinominare un esercizio della scheda non
   disegnato (`.plan-set-more`, `.plan-set-plus`: i cerchi con il «+» sono quattro) e la chiave `plan.field.sets`.
 - **«+ Aggiungi esercizio» è il bottone pieno del tracker** (`button.plan-new.plan-add-open`, con il «+» disegnato):
   *«è rimasto il bottone secondario del mock, mentre nel tracker è quello pieno. Vuoi quello?»* - sì. Le due regole
-  `.plan-add-new` e `.plan-add-title` sono di nuovo di due pagine.
+  `.plan-add-new` e `.plan-add-title` sono di nuovo di due pagine. Dopo le catture, *«bottone pieno anche nella
+  creazione guidata»*: lo stesso, con il titolo senza `.plan-add-title` (fuori dal modulo `.plan-add-new` porta i 20
+  punti di quando era un `<h2>`, e sarebbe uscito più grande di «Crea scheda»), spento a vista al tetto degli
+  esercizi; la chiave `plan.createWizard.addExercise`, che scriveva il «+» nel testo, è tolta.
 - **Un testo lungo in una scatola si legge intero** (*«a 360 punti «30-45″» si taglia, nella scheda come nel
   tracker»*). Le ripetizioni sono testo libero, e un plank si scrive «30-45″». La scatola misura il testo (`app.js`), e
   quando esce prende `is-long`: 16 punti - sotto, Safari su iPhone ingrandisce la pagina mettendo a fuoco -, il Jost
@@ -29648,7 +29651,7 @@ Luca (allineata la sera stessa, sotto). Rinominare un esercizio della scheda non
 
 Provato: `OneWayToDrawASetTest` (una sola riga di serie, quella del tracker, nel tracker, nella scheda e nella creazione
 guidata; la riga e i suoi stampi sono un frammento; il numero in mezzo dove sopra non c'è il piano), `PlanCreateWizardTest`, `PlanAddExerciseTest` (il bottone del
-tracker), `ThePlusIsDrawnNotWrittenTest`, `ALongTextFitsItsBoxTest` (la cascata nelle tre pagine, e lo script), con le
+tracker, nella scheda e nella creazione guidata), `ThePlusIsDrawnNotWrittenTest`, `ALongTextFitsItsBoxTest` (la cascata nelle tre pagine, e lo script), con le
 mutazioni viste rosse; nel browser a 390 e 360: nessuno scorrimento di lato, i carichi «62,5», «+ AGGIUNGI SERIE» che
 rinumera i nomi dei campi, «30-45″» intero al caricamento e scrivendo.
 

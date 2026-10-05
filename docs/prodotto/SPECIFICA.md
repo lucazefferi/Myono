@@ -967,7 +967,8 @@ informativo senza vendor lock-in.
   > esercizio le intestazioni RIP · KG · SEC, una riga per serie con il numero, le tre scatole e la X, e «+ AGGIUNGI
   > SERIE»; non più le caselle con l'etichetta sopra sotto «Serie 1», né «+ serie». Il carico si scrive con la virgola
   > della lingua («62,5», come nella scheda e nel tracker), e il recupero è di testo come nel tracker, in secondi interi
-  > («1,5» non diventa più 15). **Sulla scheda «+ Aggiungi esercizio» è il bottone pieno del tracker.** E **un testo
+  > («1,5» non diventa più 15). **Sulla scheda e nella creazione guidata «+ Aggiungi esercizio» è il bottone pieno
+  > del tracker**, spento al tetto degli esercizi. E **un testo
   > lungo in una scatola** - le ripetizioni sono testo libero, «30-45″» per un plank - scende a 16 punti, più leggero,
   > e si legge intero a 360 nella scheda, nel tracker e nella creazione guidata; uno che neanche così ci sta (fino a
   > venti caratteri) scorre dentro la scatola. `docs/DECISIONI.md` 2026-10-05 (12).

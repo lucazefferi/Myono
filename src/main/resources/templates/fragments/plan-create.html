@@ -222,9 +222,13 @@
             </details>
         </div>
 
-        <button class="btn btn-secondary plan-create-add-exercise" type="button"
-                data-plan-create-add-exercise
-                th:text="#{plan.createWizard.addExercise}">+ Add exercise</button>
+        <!--/* Il bottone pieno della scheda e del tracker (Luca, 05/10: «bottone pieno anche nella creazione guidata»).
+             Il titolo senza .plan-add-title: quella classe porta i 20 punti di quando era un <h2>, e li perde solo
+             dentro al modulo .plan-add-new. */-->
+        <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-exercise>
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span th:text="#{plan.exercise.add}">Add exercise</span>
+        </button>
 
         <!--/*
           Gli stampi che lo script clona per una riga in più. Un <template> non si disegna, quindi i
