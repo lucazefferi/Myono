@@ -137,6 +137,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (18) — I token e quanto costano, in euro, solo nel menu e solo per AI_CONTEXT_ACCOUNTS: via l'avviso e i numeri sotto le risposte
 - 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
 - 2026-10-05 (10) — Senza allenamenti la chat risponde con quello che sa, e non solo «collega Strava»
+- 2026-10-05 (18) — Il modello passa a gpt-6-luna senza ragionamento, e i parametri li scrive il server per il modello che c'è
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -29836,3 +29837,56 @@ catalogo) escono dal trend di quella voce e restano del loro nome: quante sono i
 su un database con il locale «C» puro una maiuscola accentata («Èrcole») non si abbasserebbe; quello locale è
 `C.UTF-8` e la abbassa, e la CI gira sull'immagine ufficiale di PostgreSQL.
 
+## 2026-10-05 (18) — Il modello passa a gpt-6-luna senza ragionamento, e i parametri li scrive il server per il modello che c'è
+
+Luca: *«devo migrare a GPT 6 Luna, che mi permette di avere prestazioni nettamente migliori a un costo nettamente
+inferiore [...] implementare l'uso del GPT 6 Luna livello medio»*. Saputo che a `medium` la chat perde gli strumenti, ha
+chiesto la soluzione più semplice, e poi: *«procedi, metti in da fare il potenziale passaggio a medium per accendere il
+ragionamento»*.
+
+**Prima.** In produzione `gpt-4.1-mini` dal 04/10, con la variabile su Railway; il default del codice era ancora
+`gpt-4o-mini`. Ogni chiamata mandava `temperature` e `max_tokens`, e la (16) del 04/10 lo diceva già: un modello che
+ragiona li rifiuta, e con la sola variabile ogni chiamata sarebbe fallita.
+
+**Cosa chiede gpt-6-luna** (dai listini e dalle note di integrazione pubblicate al lancio, il 22/09: la pagina di OpenAI
+da dove si lavorava non si apriva). Il tetto della risposta si chiama `max_completion_tokens`. Il ragionamento ha un
+livello, da `none` a `max`, e se non lo si dice è `medium`. A un livello diverso da `none` rifiuta la `temperature`, e su
+Chat Completions accetta gli strumenti solo a `none`. Spring AI 1.1.8 parla solo Chat Completions (la Responses API, che
+tiene strumenti e ragionamento insieme, è in Spring AI 2.1), e la chat manda i 29 strumenti del coach a ogni messaggio.
+Il prezzo è 0,10 dollari per milione in entrata, 0,01 in cache, 0,50 in uscita: gpt-4.1-mini è 0,40, 0,10 e 1,60.
+
+**Adesso.**
+- **Il default del codice è `gpt-6-luna`.** Su Railway la variabile dice ancora `gpt-4.1-mini` e va cambiata (Luca,
+  `OPERAZIONI.md`).
+- **`ModelParameters` scrive i parametri per il modello che c'è**, sul modello dei due client (`AiConfig`), così che
+  nessuna superficie debba ricordarselo. Per un modello dalla famiglia gpt-5 in poi ogni chiamata dichiara
+  `reasoning_effort: none`, e il tetto che il chiamante scrive come `maxTokens` esce come `max_completion_tokens`, con lo
+  stesso numero; la temperatura resta, perché a `none` dichiarato è accettata. Per `gpt-4.1-mini` e `gpt-4o-mini` il
+  modello esce com'era, e la richiesta è quella di prima: tornare indietro è ancora la sola variabile.
+- **In due punti, e non in uno.** Spring AI unisce i parametri della chiamata ai default di `application.properties`, e
+  un parametro nullo nella chiamata vuol dire «usa il default»: riscritta solo la chiamata, il `max_tokens` 700 di default
+  rientrava accanto al `max_completion_tokens`, e OpenAI rifiuta i due insieme. Quindi i default si riscrivono una volta
+  sul modello (`mutate`), e i parametri di ogni chiamata a ogni chiamata.
+- **Il contatore del menu** ha il prezzo di gpt-6-luna (`AiSpendMeter`), con la data dei prezzi al 05/10; il cambio resta
+  quello del 04/10, perché il riferimento del giorno non si è trovato.
+- **Il controllo sul fornitore** riconosceva già «GPT-6 Luna» («sono basato su», «funziono grazie a», «Sei GPT-6
+  Luna?»): i casi sono nelle prove e in `answers.txt`.
+
+**Quanto costa.** Con i token misurati il 04/10, una domanda in chat senza strumenti passa da 0,0035-0,0056 a
+0,0008-0,0015 dollari, con gli strumenti da 0,010-0,025 a 0,002-0,007: circa un quarto. Al tetto di oggi su Railway (1.000
+chiamate al giorno) circa 15-20 dollari al mese invece di 75-90 (`OPERAZIONI.md` §8). Costa meno anche di gpt-4o-mini.
+
+Provato in `TheModelIsAskedInParametersItAcceptsTest`, sulla richiesta vera: l'`OpenAiChatModel` di Spring AI, con i
+default di `application.properties`, che parla a un server finto, e il corpo letto come arriva a OpenAI. Vista fallire
+togliendo la riga in `AiConfig` (la chat partiva senza `reasoning_effort`) e togliendo la riscrittura dei default
+(`max_tokens` 700 accanto a `max_completion_tokens`). Il modello vero non si chiama da qui, perché la chiave non c'è: la
+prova vera è la prima domanda dopo il cambio della variabile, e il registro.
+
+*Non fatto, di proposito*:
+- **Il ragionamento (`medium`).** La chat lo avrebbe solo perdendo gli strumenti, o passando alla Responses API, che vuole
+  Spring AI 2.1 (e quindi Boot 4, §17 di DA-FARE) o un client scritto da noi. In più il ragionamento si conta dentro
+  `max_completion_tokens`, e i tetti di oggi (5 token per il secondo controllo, 200, 400) andrebbero rifatti, insieme
+  all'attesa di 60 secondi. In lista: `docs/lavoro/DA-FARE.md` §34.
+- **La temperatura non si toglie.** Con `none` dichiarato OpenAI la accetta; su Bedrock no, ma non lo usiamo. Se la
+  prima chiamata vera la rifiutasse, si torna indietro con la variabile e la si toglie in `ModelParameters`.
+- **«Luna» da sola non è un nome del fornitore**: è anche la luna di una corsa serale (`answers.txt`, M05-N01).

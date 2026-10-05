@@ -88,6 +88,9 @@ class AiSpendMeterTest {
         // 0,5 × 0,40 + 0,5 × 0,10 + 0,1 × 1,60 = 0,41 dollari.
         BigDecimal dollars = AiSpendMeter.priceOf("gpt-4.1-mini-2025-04-14").dollars(1_000_000, 500_000, 100_000);
         assertThat(dollars).isEqualByComparingTo("0.41");
+        // Lo stesso su gpt-6-luna, dal 05/10: 0,5 × 0,10 + 0,5 × 0,01 + 0,1 × 0,50 = 0,105, circa un quarto.
+        assertThat(AiSpendMeter.priceOf("gpt-6-luna-2026-09-22").dollars(1_000_000, 500_000, 100_000))
+                .isEqualByComparingTo("0.105");
         assertThat(AiSpendMeter.priceOf("gpt-4o-mini-2024-07-18").dollars(1_000_000, 0, 1_000_000))
                 .isEqualByComparingTo("0.75");
         assertThat(AiSpendMeter.priceOf("gpt-5-mini")).as("un modello che la tabella non ha").isNull();

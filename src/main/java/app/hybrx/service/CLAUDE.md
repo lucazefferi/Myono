@@ -37,6 +37,11 @@ deployment. Four, and not one, so that no single mistake removes them all.
   della sua casella.
 - **`AiMetrics` is how any of this is known to be true.** A limit with no counter behind it is a
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
+- **I parametri che il modello accetta li scrive `ModelParameters`, per tutte le superfici.** Una superficie scrive
+  `maxTokens` e la temperatura come sempre; per gpt-6-luna escono come `max_completion_tokens` con il ragionamento
+  `none`. Un parametro nuovo va lì, e in due punti: Spring AI unisce la chiamata ai default di `application.properties`,
+  e un nullo nella chiamata vuol dire «usa il default». Riscritta solo la chiamata, il `max_tokens` 700 di default
+  rientrava accanto al `max_completion_tokens` (05/10, DECISIONI 2026-10-05 (18)).
 
 ### What does it open, when the model is involved?
 

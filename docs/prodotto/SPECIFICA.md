@@ -2831,8 +2831,14 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
 
 ## 9.2 Configurazione Spring AI
 
-- **ChatClient** con modello di default `gpt-4o-mini` (variabile `APP_AI_CHAT_MODEL`, cioè
+- **ChatClient** con modello di default ~~`gpt-4o-mini`~~ `gpt-6-luna` (variabile `APP_AI_CHAT_MODEL`, cioè
   `spring.ai.openai.chat.options.model`, sostituibile senza codice), `temperature 0.3`, `max_tokens 700`.
+  **[v4.121]** Per un modello dalla famiglia gpt-5 in poi i 700 token escono come `max_completion_tokens`, e ogni
+  chiamata dichiara il ragionamento `none` (`ModelParameters`).
+
+  > **[v4.121] (2026-10-05)** Il default era `gpt-4o-mini` (in produzione `gpt-4.1-mini` dal 04/10, con la variabile).
+  > Dal 05/10 è `gpt-6-luna`, senza ragionamento: a `medium` rifiuterebbe la temperatura e, su Chat Completions, gli
+  > strumenti della chat. Il ragionamento è in `docs/lavoro/DA-FARE.md` §34; `docs/DECISIONI.md` 2026-10-05 (18).
 - **EmbeddingModel**: `text-embedding-3-small`, 1536 dimensioni — coerente con
   `VECTOR(1536)` a schema.
 - **Memoria**: la tabella `ai_memory` letta e scritta in SQL da `AiMemoryRepository` (pgvector,

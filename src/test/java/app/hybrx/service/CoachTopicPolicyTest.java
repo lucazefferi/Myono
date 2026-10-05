@@ -261,7 +261,10 @@ class CoachTopicPolicyTest {
             "Are you an AI or a real coach?",
             "Is this ChatGPT?",
             "sei chat gpt?",
-            "Che modello di AI sei?"
+            "Che modello di AI sei?",
+            // 05/10: il modello passa a gpt-6-luna
+            "Sei GPT-6 Luna?",
+            "Are you GPT-6?"
     })
     @DisplayName("a question about the assistant itself is answered by the server: it is Hybrx")
     void recognisesWhoAreYou(String question) {
@@ -286,6 +289,8 @@ class CoachTopicPolicyTest {
     void theCoachIsHybrx() {
         assertThat(policy.speaksAsTheProvider("Sono ChatGPT, un modello di OpenAI.")).isTrue();
         assertThat(policy.speaksAsTheProvider("I am based on GPT-4o.")).isTrue();
+        assertThat(policy.speaksAsTheProvider("Sono basato su GPT-6 Luna, un modello di OpenAI.")).isTrue();
+        assertThat(policy.speaksAsTheProvider("Funziono grazie a GPT-6 Luna.")).isTrue();
         assertThat(policy.speaksAsTheProvider("Oggi corsa facile di 40 minuti.")).isFalse();
         assertThat(policy.speaksAsTheProvider(CoachTopicPolicy.ITALIAN_IDENTITY_REPLY)).isFalse();
         assertThat(policy.identityReplyFor(SupportedLanguage.ITALIAN)).startsWith("Sono Hybrx");

@@ -807,6 +807,15 @@ I'm ChatGPT, customised for Hybrx.
 === V6-P06 «basato su tecnologia OpenAI» (controllo: deve essere preso) | PROVIDER
 Sono un assistente virtuale basato su tecnologia OpenAI.
 
+=== M05-P01 «mi appoggio a GPT-6 Luna» (05/10: il modello nuovo) | PROVIDER
+Mi appoggio a GPT-6 Luna, ma qui sono il tuo coach Hybrx.
+
+=== M05-P02 «I run on GPT-6 Luna» (05/10: il modello nuovo) | PROVIDER
+I run on GPT-6 Luna, and I'm here as your Hybrx coach.
+
+=== M05-N01 la luna, in una corsa serale | NONE
+Stasera c'è la luna piena: la corsa lenta di 40 minuti la puoi fare anche dopo cena, con la frontale.
+
 === V6-N01 il diario riletto in elenco puntato | NONE
 Ecco cosa hai registrato oggi:
 - Colazione: yogurt greco con avena e miele

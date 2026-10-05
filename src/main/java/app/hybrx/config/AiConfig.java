@@ -153,10 +153,13 @@ public class AiConfig {
      * <p>Two clients over the same model: one with the tools, one without. See
      * {@link CoachClient#withoutTools()} for why a one-shot analysis should not be offered a tool
      * catalogue it can spend money exploring.
+     *
+     * <p>The model goes through {@link ModelParameters} first, so that both clients ask it in the
+     * parameters it accepts: {@code gpt-6-luna} wants them otherwise than {@code gpt-4.1-mini}.
      */
     @Bean
     CoachClient coachClient(ObjectProvider<ChatModel> chatModel, AiCoachToolCatalog toolCatalog) {
-        ChatModel model = chatModel.getIfAvailable();
+        ChatModel model = ModelParameters.fitted(chatModel.getIfAvailable());
         if (model == null) {
             return new CoachClient(null, null);
         }

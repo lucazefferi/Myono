@@ -752,7 +752,7 @@ and `application.properties` in step.
 | Variable | Default and purpose |
 | --- | --- |
 | `AI_DAILY_PHOTO_CAP` | `5`: photographs per athlete per window, their own lane beside the twenty-five questions. The per-plan `AI_PAID_…`/`AI_FREE_…` values fall back to it (§8). |
-| `APP_AI_CHAT_MODEL` | The model every coach talks to: one for the chat, the photos, the cards and the second check. The code's default is `gpt-4o-mini`; **set to `gpt-4.1-mini` on Railway on 2026-10-04** (Luca, after the coach told Davide «a soli 0,5 kg dal tuo obiettivo» at 80 kg against 78 - DECISIONI 2026-10-04 (16)). Changing it changes the bill per call (§8) - redo the arithmetic first. **A reasoning model is not a change of this variable**: the gpt-5 family and the o-series refuse the `temperature` and the `max_tokens` every call sends, and every call would fail; it needs code first. |
+| `APP_AI_CHAT_MODEL` | The model every coach talks to: one for the chat, the photos, the cards and the second check. The code's default is `gpt-6-luna` since 2026-10-05; Railway was set to `gpt-4.1-mini` on 2026-10-04 (DECISIONI 2026-10-04 (16)) and **must be set to `gpt-6-luna`** (or deleted, which gives the default) for the change of 2026-10-05 to happen (DECISIONI 2026-10-05 (18)). The code writes the parameters for the model it finds (`ModelParameters`): from gpt-5 onwards every call says `reasoning_effort: none` and sends its limit as `max_completion_tokens`; `gpt-4.1-mini` and `gpt-4o-mini` get the request they always had. **So going back is this variable alone**: set `gpt-4.1-mini` again if, after the change, the log shows the model refusing calls (a 400 that names `temperature`, `max_completion_tokens` or `reasoning_effort`, and every AI feature failing for everybody). Changing it changes the bill per call (§8) - redo the arithmetic first. **Turning reasoning on (`medium`) is not a change of this variable**: the chat's tools are refused with it on the road this code takes, and the reply limits are too small for it (DA-FARE §34). |
 | `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
@@ -1053,6 +1053,14 @@ is smaller and there are at most 16 a day.
 > showed 43,000-65,000 on Luca's Sunday-evening questions on 2026-10-04, two or three rounds
 > each: about **$0.01-0.025** a question, the low end when OpenAI serves the repeated prompt from its cache. Count a
 > chat question at $0.005 without tools and up to $0.025 with them.
+
+> **2026-10-05: the model is `gpt-6-luna`, without reasoning** (DECISIONI 2026-10-05 (18); once `APP_AI_CHAT_MODEL` says so on
+> Railway). $0.10 / $1M input, $0.01 cached, $0.50 output (the launch price lists of 22/09, to check on OpenAI's page). With the
+> tokens above, a chat question is about **$0.0008-0.0015** without tools and **$0.002-0.007** with them, where on
+> `gpt-4.1-mini` it was $0.0035-0.0056 and $0.010-0.025: about **a quarter**, and less than `gpt-4o-mini` too. On `gpt-6-luna`
+> the table below, which is the `gpt-4o-mini` arithmetic, is about **×0.5-0.7**: the first row, the ceiling in force, about
+> $15-20 a month instead of $75-90 on `gpt-4.1-mini`. The side menu (`AI_CONTEXT_ACCOUNTS`) prices it from the same day.
+> **If reasoning is turned on** (DA-FARE §34) its tokens are billed as output: measure them in `ai_calls` before redoing this.
 
 | | daily interactions | monthly AI spend |
 |---|---|---|

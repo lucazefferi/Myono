@@ -40,12 +40,17 @@ import app.hybrx.repository.AiCallRepository;
 @Service
 public class AiSpendMeter {
 
-    /** Il giorno in cui {@link #PRICES} e {@link #USD_PER_EUR} sono stati letti. */
-    static final LocalDate PRICES_OF = LocalDate.of(2026, 10, 4);
+    /**
+     * Il giorno dell'ultimo prezzo entrato in {@link #PRICES}: il 05/10, gpt-6-luna. Il cambio è del giorno
+     * prima ({@link #USD_PER_EUR}), e la pagina li dice con questa data sola.
+     */
+    static final LocalDate PRICES_OF = LocalDate.of(2026, 10, 5);
 
     /**
      * Quanti dollari fa un euro: la media del 04/10/2026 fra il riferimento della BCE dell'ultimo giorno
-     * lavorativo (1,1225, il 02/10) e il mercato del giorno (1,1258).
+     * lavorativo (1,1225, il 02/10) e il mercato del giorno (1,1258). Tenuto il 05/10, quando la tabella ha
+     * preso gpt-6-luna: il riferimento del giorno non si è trovato, e il cambio si muove di qualche
+     * millesimo (Luca: <i>«nel lungo periodo non fa molta differenza»</i>).
      */
     static final BigDecimal USD_PER_EUR = new BigDecimal("1.124");
 
@@ -55,7 +60,8 @@ public class AiSpendMeter {
      * Dollari per milione di token: in entrata, in entrata già in cache, in uscita.
      *
      * @param input  il prezzo pieno dell'entrata
-     * @param cached l'entrata che OpenAI aveva in cache: un quarto su gpt-4.1-mini, metà su gpt-4o-mini
+     * @param cached l'entrata che OpenAI aveva in cache: un decimo su gpt-6-luna, un quarto su gpt-4.1-mini,
+     *               metà su gpt-4o-mini
      * @param output l'uscita
      */
     record Price(BigDecimal input, BigDecimal cached, BigDecimal output) {
@@ -72,12 +78,15 @@ public class AiSpendMeter {
 
     /**
      * I modelli che questa applicazione chiama, per prefisso: OpenAI risponde con il nome della versione
-     * («gpt-4.1-mini-2025-04-14»). gpt-4o-mini c'è perché il mese di ottobre è cominciato con lui: il
-     * modello è passato a gpt-4.1-mini il 04/10.
+     * («gpt-4.1-mini-2025-04-14»). gpt-4o-mini e gpt-4.1-mini ci sono perché il mese di ottobre è cominciato
+     * con loro: il modello è passato a gpt-4.1-mini il 04/10, e il 05/10 a gpt-6-luna. Il prezzo di
+     * gpt-6-luna è quello dei listini pubblicati al lancio (22/09), letto il 05/10 senza la pagina di OpenAI,
+     * che da dove si lavorava non si apriva: va confrontato con lei.
      */
     static final Map<String, Price> PRICES = new LinkedHashMap<>();
 
     static {
+        PRICES.put("gpt-6-luna", new Price(new BigDecimal("0.10"), new BigDecimal("0.01"), new BigDecimal("0.50")));
         PRICES.put("gpt-4.1-mini", new Price(new BigDecimal("0.40"), new BigDecimal("0.10"), new BigDecimal("1.60")));
         PRICES.put("gpt-4o-mini", new Price(new BigDecimal("0.15"), new BigDecimal("0.075"), new BigDecimal("0.60")));
     }
@@ -87,7 +96,7 @@ public class AiSpendMeter {
     private final String chatModel;
 
     public AiSpendMeter(AiCallRepository calls, ChatTurnContexts viewers,
-            @Value("${spring.ai.openai.chat.options.model:gpt-4o-mini}") String chatModel) {
+            @Value("${spring.ai.openai.chat.options.model:gpt-6-luna}") String chatModel) {
         this.calls = calls;
         this.viewers = viewers;
         this.chatModel = chatModel;

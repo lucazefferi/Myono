@@ -27,6 +27,12 @@ conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lett
 esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
 05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6).
 
+**Il modello è uno per tutte**, `APP_AI_CHAT_MODEL`: dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde
+subito, come faceva `gpt-4.1-mini`, senza la «brutta copia» nascosta che un modello che ragiona scrive prima della
+risposta: a `medium`, sulla strada che usa Spring AI 1.1.8, la chat perderebbe gli strumenti, e i tetti delle risposte
+sono fatti per un modello che non ragiona. I parametri della chiamata li adatta al modello `ModelParameters`, in un punto
+solo; accendere il ragionamento è `docs/lavoro/DA-FARE.md` §34 (`docs/DECISIONI.md` 2026-10-05 (18)).
+
 ## 2. Salute: le regole che niente sospende
 
 Scritte una volta sola, in `SecureCoachPrompt.HEALTH_BOUNDARY`, e aggiunte **in fondo** alle
@@ -700,9 +706,10 @@ fine.
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
 token utilizzati e il costo deve essere il menù laterale»*). Per gli account di `AI_CONTEXT_ACCOUNTS`, sotto
 «Uso di oggi»: il modello che risponde in chat, e i token con la loro stima in euro, di chi guarda e di tutta
-l'app, oggi e nel mese (`AiSpendMeter`, dal registro `ai_calls`). I prezzi sono una tabella nostra (gpt-4.1-mini
-0,40 / 0,10 in cache / 1,60 dollari per milione) e il cambio è fisso, 1,124 dollari per euro, letti il 04/10: è
-una stima, la fattura è la dashboard di OpenAI. Il modello non sa niente di questi numeri. Lo stesso giorno, per
+l'app, oggi e nel mese (`AiSpendMeter`, dal registro `ai_calls`). I prezzi sono una tabella nostra (gpt-6-luna
+0,10 / 0,01 in cache / 0,50 dollari per milione dal 05/10; gpt-4.1-mini 0,40 / 0,10 / 1,60 e gpt-4o-mini, che hanno
+risposto all'inizio di ottobre) e il cambio è fisso, 1,124 dollari per euro, letto il 04/10: è una stima, la fattura
+è la dashboard di OpenAI. Il modello non sa niente di questi numeri. Lo stesso giorno, per
 qualche ora, i token di ogni azione erano a schermo per tutti, con un avviso e sotto le risposte: tolti
 (`docs/DECISIONI.md` 2026-10-04 (14) e (18)).
 
@@ -841,6 +848,7 @@ per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non 
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
+| I parametri che il modello accetta: ragionamento `none`, `max_completion_tokens` dalla famiglia gpt-5 in poi | `ModelParameters`, in `AiConfig` | `TheModelIsAskedInParametersItAcceptsTest` |
 | La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |
 | Quanto era in cache, per chiamata | `AiBudgetGuard.recordSpend`, `BoundedToolRounds` | `TheLedgerKnowsWhatWasCachedTest` |
 | La storia lunga, solo quella dell'atleta e con un tetto | `CoachLongView`, `ProgrammeFeedbackRepository.findForTheCoach` | `TheCoachSeesTheLongViewTest`, `AProgrammesFeedbackIsReadByItsOwnerIT`, `EveryToolFailsClosedWithoutAnAthleteTest` |
