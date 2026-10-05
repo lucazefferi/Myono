@@ -476,6 +476,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (16) — Le sagome di trail, Hyrox, OCR e CrossFit nella settimana, e «Programma» torna all'agenda
 - 2026-10-05 (19) — L'anello delle calorie sul netto, il microfono nel campo del pasto, la distanza più lunga in km
 - 2026-10-05 (20) — «Piano di allenamento» sopra ad «Alimentazione» sulla home
+- 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
 
 ### Mobile e integrazioni
 
@@ -29993,4 +29994,19 @@ di nuovo nella casella. Toccato «Analizza foto» subito dopo la scelta, al serv
   (`FERMA_MS` in `app.js`).
 - **La frase del WARN** («the multipart spool may be full») resta com'è: `OPERAZIONI.md` dice ora che la stessa riga,
   con un 408 dopo minuti, è un telefono il cui invio si è fermato.
+## 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
+
+Luca, il 05/10: *«Se clicco sposta su un attività mi ricarica la home anziché aprirmi l'apposita sezione per spostare
+attività»*. La causa: nella piega della carta (2026-10-04 (27)) «Sposta» era il bottone di un modulo con la tendina dei
+giorni, e la tendina partiva dal giorno della seduta stessa. Chi toccava «Sposta» senza aprire prima la tendina spostava
+la seduta sul giorno dove già stava, e il server tornava alla home: dall'esterno, la pagina si ricaricava e basta.
+
+Ora «Sposta» è un collegamento a `/planned?seduta=ID#settimana`: l'agenda si apre sulla settimana della seduta con il suo
+pannello aperto, dove si trascina l'icona o si sceglie il giorno, come nell'agenda di sempre. La tendina nella carta
+della home non c'è più. Una seduta già fatta non ha «Sposta», come prima. Salta ed Elimina restano moduli e tornano
+alla home (`back=dashboard`); `move` non legge più `back` e torna sempre all'agenda.
+
+Non fatto, di proposito: tenere la tendina e cambiarle solo il punto di partenza. Un giorno preselezionato diverso da
+quello della seduta avrebbe spostato con un tocco in un giorno non scelto; senza preselezione si sarebbe aggiunto un
+passo che l'agenda fa già meglio, con la settimana sotto gli occhi. `TheAgendaComesBackToTheSameWeekTest` tiene il ritorno.
 

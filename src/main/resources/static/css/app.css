@@ -10465,7 +10465,9 @@ body.is-dragging-session * {
   margin-top: 12px;
 }
 .agenda-panel-controls > .planned-actions { display: contents; }
+/* «Sposta» nella carta della home e' un collegamento all'agenda (05/10), in fila con i moduli: largo come loro. */
 .agenda-panel-controls > form,
+.agenda-panel-controls > a.btn,
 .agenda-panel-controls > .planned-actions > form { flex: 1 1 0; min-width: 0; margin: 0; }
 .agenda-panel-controls .btn { width: 100%; min-height: 48px; margin: 0; padding-inline: 6px; }
 .agenda-panel-controls > .planned-edit { flex: 1 0 100%; margin-top: 4px; }

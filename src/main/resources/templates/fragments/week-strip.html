@@ -387,34 +387,23 @@
                 </summary>
                 <!--/* I DETTAGLI E I COMANDI DELL'AGENDA (Luca, 04/10, con il pannello di /programmazione: «Espandendo la
                      card subito sotto deve mostrarmi i dettagli così, espandendo e spostando ancora più sotto le altre
-                     schede»): i numeri come tessere, cosa e' previsto, la tendina del giorno con Sposta, Salta ed Elimina
-                     - gli stessi frammenti del pannello (planned-actions :: detail, buttons) - e «Modifica» come
-                     collegamento al pannello dell'agenda. Ogni gesto torna alla home (back=dashboard). Gli id portano
-                     il posto della carta: la stessa seduta puo' essere in alto e sotto la settimana. */-->
-                <div class="agenda-sheet next-planned-sheet"
-                     th:with="where=${lead ? 'in-alto-' : 'in-settimana-'} + ${booked.id()}">
+                     schede»): i numeri come tessere, cosa e' previsto, Sposta, Salta ed Elimina - gli stessi frammenti del
+                     pannello (planned-actions :: detail, buttons) - e «Modifica». Salta ed Elimina tornano alla home
+                     (back=dashboard); Sposta e Modifica portano al pannello della seduta nell'agenda. */-->
+                <div class="agenda-sheet next-planned-sheet">
                     <!--/* L'ora, che il pannello dell'agenda scrive nell'occhiello e la carta no. */-->
                     <p class="muted agenda-sheet-split" th:if="${booked.hasTime()}"
                        th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</p>
                     <th:block th:replace="~{fragments/planned-actions :: detail(${booked})}"></th:block>
-                    <th:block th:if="${!booked.isDone()}">
-                        <label class="field-label agenda-move-hint" th:for="'to-' + ${where}"
-                               th:text="#{planned.session.moveHint}">Pick a day</label>
-                        <select th:id="'to-' + ${where}" name="day" th:attr="form='move-' + ${where}">
-                            <option th:each="choice : ${weekPlans}" th:unless="${today != null and choice.day().isBefore(today)}"
-                                    th:value="${choice.day()}"
-                                    th:selected="${choice.day().equals(booked.plannedOn())}"
-                                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
-                        </select>
-                    </th:block>
+                    <!--/* «SPOSTA» APRE L'AGENDA SULLA SEDUTA (Luca, 05/10: «Se clicco sposta su un attività mi ricarica la home
+                         anziché aprirmi l'apposita sezione per spostare attività»). Era un modulo con la tendina del giorno,
+                         ferma sul giorno della seduta: premuto senza cambiarla spostava la seduta dove gia' stava e tornava
+                         alla home, che sembrava ricaricarsi. Ora porta al pannello della seduta nell'agenda, con la
+                         settimana viva sopra: li' si trascina l'icona o si sceglie il giorno. */-->
                     <div class="agenda-panel-controls">
-                        <form class="agenda-move" method="post" th:if="${!booked.isDone()}"
-                              th:id="'move-' + ${where}"
-                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
-                            <input type="hidden" name="back" value="dashboard">
-                            <button class="btn btn-secondary" type="submit"
-                                    th:text="#{planned.propose.move}">Move</button>
-                        </form>
+                        <a class="btn btn-secondary agenda-move" th:if="${!booked.isDone()}"
+                           th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
+                           th:text="#{planned.propose.move}">Move</a>
                         <th:block th:replace="~{fragments/planned-actions :: buttons(${booked}, 'dashboard')}"></th:block>
                     </div>
                     <a class="next-planned-edit"

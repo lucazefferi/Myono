@@ -737,13 +737,12 @@ public class PlannedSessionController {
     public String move(@PathVariable UUID sessionId,
             @RequestParam(name = "day", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
-            @RequestParam(name = "back", required = false) String back,
             RedirectAttributes redirect) {
         String errorKey = planned.moveTo(currentUserProvider.get().id(), sessionId, day);
         if (errorKey != null) {
             return refuse(sessionId, errorKey, redirect);
         }
-        return "redirect:" + (fromTheHome(back) ? HOME_WEEK : agendaWhereItWas());
+        return "redirect:" + agendaWhereItWas();
     }
 
     /**
@@ -859,7 +858,8 @@ public class PlannedSessionController {
 
     /**
      * Dove torna un gesto fatto dalla piega di una carta della home (Luca, 04/10: i comandi dell'agenda dentro la carta
-     * del giorno): alla settimana della home, non all'agenda. L'indirizzo e' una costante, e il parametro dice solo
+     * del giorno): alla settimana della home, non all'agenda - Salta, Rimetti ed Elimina; Sposta porta all'agenda (05/10).
+     * L'indirizzo e' una costante, e il parametro dice solo
      * da dove si e' partiti - nessun indirizzo arriva dal modulo, quindi non c'e' un rinvio aperto da costruire. Un
      * rifiuto torna comunque al pannello dell'agenda ({@link #refuse}), che ha la frase e la piega «Modifica».
      */

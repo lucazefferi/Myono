@@ -278,7 +278,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
 
-        assertThat(controller.move(session, MONDAY.plusDays(3), null, redirect))
+        assertThat(controller.move(session, MONDAY.plusDays(3), redirect))
                 .as("senza script la frase non resta sotto la barra in basso: l'ancora porta al pannello")
                 .isEqualTo("redirect:/planned?seduta=" + session + "#seduta-" + session);
 
@@ -296,7 +296,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.moveTo(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.done");
 
-        assertThat(controller.move(session, MONDAY.plusDays(3), null, redirect))
+        assertThat(controller.move(session, MONDAY.plusDays(3), redirect))
                 .isEqualTo("redirect:/planned?seduta=" + session + "&mese=2#seduta-" + session);
     }
 

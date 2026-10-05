@@ -125,7 +125,7 @@ class TheAgendaTakesAFingerTest {
         assertThat(selectors).containsExactlyInAnyOrder(
                 ".agenda-panel-controls",
                 ".agenda-panel-controls > .planned-actions",
-                ".agenda-panel-controls > form, .agenda-panel-controls > .planned-actions > form",
+                ".agenda-panel-controls > form, .agenda-panel-controls > a.btn, .agenda-panel-controls > .planned-actions > form",
                 ".agenda-panel-controls .btn",
                 ".agenda-panel-controls > .planned-edit",
                 ".agenda-panel-controls > .planned-edit > summary",

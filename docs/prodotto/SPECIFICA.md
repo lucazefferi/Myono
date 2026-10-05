@@ -1362,9 +1362,11 @@ informativo senza vendor lock-in.
 > **[v4.106] (2026-10-04)** **Il giorno toccato si apre sotto la settimana**: in «In programma» restano sempre le carte del
 > giorno programmato più vicino; toccando una colonna della settimana le carte di quel giorno compaiono subito sotto le
 > colonne, dentro «Piano di allenamento» (`docs/DECISIONI.md`, 2026-10-04 (26)).
-> **[v4.107] (2026-10-04)** **La piega della carta ha il pannello dell'agenda**: i numeri, cosa è previsto, la tendina del
-> giorno con Sposta, Salta ed Elimina, e «Modifica» che porta all'agenda; ogni gesto torna alla home
-> (`docs/DECISIONI.md`, 2026-10-04 (27)).
+> **[v4.107] (2026-10-04)** **La piega della carta ha il pannello dell'agenda**: i numeri, cosa è previsto, Sposta, Salta ed
+> Elimina, e «Modifica» che porta all'agenda; Salta ed Elimina tornano alla home (`docs/DECISIONI.md`, 2026-10-04 (27)).
+> **[v4.125] (2026-10-05)** **«Sposta» nella carta della home apre l'agenda**: al posto della tendina del giorno (che partiva
+> dal giorno della seduta, e spostava sullo stesso giorno ricaricando la home) porta a `/planned?seduta=ID`, con la settimana
+> e il pannello della seduta aperti per trascinare l'icona o scegliere il giorno (`docs/DECISIONI.md`, 2026-10-05 (22)).
 > **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
 > per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
 > tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda
