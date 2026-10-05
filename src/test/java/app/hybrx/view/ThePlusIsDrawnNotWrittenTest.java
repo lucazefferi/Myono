@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * cliccati diventano x con l'animazione non sono centrati rispetto il cerchio"</i>.
  *
  * <p>Due barre in posizione assoluta con {@code margin: auto} sono centrate per costruzione, a
- * qualunque misura e in qualunque font. La prova guarda quello: che nessuno dei cinque torni a
+ * qualunque misura e in qualunque font. La prova guarda quello: che nessuno dei cerchi torni a
  * scrivere il segno, e che le due barre siano una il contrario dell'altra — altrimenti la croce non
  * è una croce.
  */
@@ -31,9 +31,12 @@ class ThePlusIsDrawnNotWrittenTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
-    /** I cinque cerchi che portano un «+». */
+    /**
+     * I cerchi che portano un «+». Erano cinque: il «+» delle serie della creazione guidata ({@code .plan-set-plus}) se
+     * n'è andato il 05/10, quando le sue serie hanno preso «+ AGGIUNGI SERIE» del tracker, che è una scritta.
+     */
     private static final List<String> CIRCLES = List.of(
-            "plan-new-plus", "plan-set-plus", "manual-entry-plus", "agenda-add", "story-plus");
+            "plan-new-plus", "manual-entry-plus", "agenda-add", "story-plus");
 
     private static String css() throws IOException {
         return Files.readString(CSS, StandardCharsets.UTF_8);
@@ -53,10 +56,10 @@ class ThePlusIsDrawnNotWrittenTest {
     }
 
     @Test
-    @DisplayName("nessuno dei cinque scrive il segno: il glifo del markup e' a misura zero")
+    @DisplayName("nessuno dei cerchi scrive il segno: il glifo del markup e' a misura zero")
     void noneOfThemTypesetsTheMark() throws IOException {
         String css = css();
-        int group = css.indexOf(".plan-new-plus,\n.plan-set-plus,");
+        int group = css.indexOf(".plan-new-plus,\n.manual-entry-plus,");
         assertThat(group).as("il gruppo che azzera il testo").isGreaterThan(0);
         String block = css.substring(group, css.indexOf('}', group));
 

@@ -258,9 +258,11 @@
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
               hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
-            <button class="btn btn-secondary plan-add-exercise" type="submit">
-                <span aria-hidden="true">+</span>
-                <span th:text="#{plan.exercise.add}">Add exercise</span>
+            <!--/* Il bottone pieno del tracker, «Aggiungi un esercizio», con le sue classi (Luca, 05/10: la scheda
+                 come l'allenamento, e «procedi» sul bottone pieno): il «+» e' un buco nell'accento. */-->
+            <button class="plan-new plan-add-open" type="submit">
+                <span class="plan-new-plus" aria-hidden="true">+</span>
+                <span class="plan-add-title" th:text="#{plan.exercise.add}">Add exercise</span>
             </button>
         </form>
     </section>

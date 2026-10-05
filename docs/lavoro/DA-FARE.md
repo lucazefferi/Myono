@@ -1408,8 +1408,9 @@ fermarsi, il perché e il «se non si fa».
   intero a 360. *Se non si fa:* resta 44 di larghezza, che è la misura di un bersaglio.
 - ~~**Il campo del carico nel foglio della scheda scrive ancora «62.5»**~~ **Fatto il 05/10 per la scheda**: il
   foglio non c'è più, e le scatole della scheda scrivono il carico come si legge, «62,5» (DECISIONI 2026-10-05 (12)).
-  **Resta la creazione guidata** (`/plans/new`), che scrive ancora il punto. Il server legge l'una e l'altra. *Se non
-  si fa:* nella creazione guidata lo stesso carico è scritto col punto, e si salva uguale.
+  ~~**Resta la creazione guidata** (`/plans/new`), che scrive ancora il punto.~~ **Fatto la sera stessa**: le sue
+  serie sono la riga del tracker, e il carico si scrive «62,5» (`ScannedSet.weightForInput`, DECISIONI 2026-10-05
+  (12)).
 - **La barra delle serie è un `<progress>`** disegnato con le pseudo-parti di Chromium, Safari e Firefox;
   provato solo in Chromium. *Se non si fa:* su un iPhone la barra potrebbe avere l'aspetto di sistema;
   il ripiego è un `<svg>` con la larghezza come attributo.
@@ -1418,7 +1419,7 @@ fermarsi, il perché e il «se non si fa».
   il riepilogo dice «MAX 62,5 KG», come adesso.
 - ~~**La virgola nella scatola del tracker, da confermare con Luca.**~~ **Confermata da Luca il 26/09:**
   *«virgola ok»*. La scatola scrive il carico come si legge, «62,5», come il numero del piano sopra
-  (DECISIONI 2026-09-26 (6)). Resta la creazione guidata, che scrive ancora il punto (la voce sopra).
+  (DECISIONI 2026-09-26 (6)). La creazione guidata, l'ultima che scriveva il punto, dal 05/10 (la voce sopra).
 
 **In lista dopo le verifiche del tracker (4b, 26/09)**, con il perché e il «se non si fa»:
 - **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira.**
@@ -1491,9 +1492,8 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   `type="number"`, dove Chromium in italiano perde la virgola scritta con la tastiera («70,5» diventa
   705), ~~il peso del corpo dell'iscrizione, il peso target dell'iscrizione, i km
   dell'iscrizione~~ (**la configurazione guidata l'ha avuta il 27/09, taglio 10, D6**: peso, altezza, circonferenze,
-  km, sedute, anni e peso target, DECISIONI 2026-09-27 (5)), il passo, e
-  **il recupero della creazione guidata** («1,5» fa 15: il recupero del tracker è di testo dal 26/09,
-  `SetFields.REST_PATTERN`, e quello della scheda dal 05/10, con il foglio tolto). La correzione è la stessa - un campo di testo con
+  km, sedute, anni e peso target, DECISIONI 2026-09-27 (5)), e il passo; ~~il recupero della creazione guidata~~
+  (**di testo dal 05/10**, con `SetFields.REST_PATTERN` come il tracker e la scheda: DECISIONI 2026-10-05 (12)). La correzione è la stessa - un campo di testo con
   `inputmode="decimal"`, una forma scritta una volta per la pagina e il server, il rifiuto di quello che
   non si legge - modulo per modulo, ognuno con il suo limite (il profilo l'ha avuta il 27/09, taglio 9, D2:
   peso, altezza e circonferenze, `BodyWeightField` e `BodyMeasureField`), e guardata su un telefono vero (Safari su

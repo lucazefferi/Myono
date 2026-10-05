@@ -217,9 +217,10 @@ class PlanCreateWizardTest {
      * <p>Il suffisso stava <b>dentro</b> alla pastiglia, e per questo tre campi in fila non ci
      * stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
      * prendeva l'etichetta, quindi le ripetizioni si prendevano una riga tutta loro e carico e
-     * recupero stavano sotto. Poi l'etichetta è passata sopra al campo, e adesso è una didascalia
+     * recupero stavano sotto. Poi l'etichetta è passata sopra al campo, poi è stata una didascalia
      * <b>sotto</b> al valore, dentro a una scatola: <i>"in visualizza e crea esercizi le input
-     * devono avere questa forma"</i>, cioè quella della seduta.
+     * devono avere questa forma"</i>, cioè quella della seduta. Dal 05/10 è proprio la riga della
+     * seduta: le intestazioni RIP · KG · SEC una volta in testa, e le scatole del tracker.
      *
      * <p>La prova guarda la <b>proprietà</b> e non i nomi vecchi: tre scatole che si dividono la
      * riga in parti uguali, ognuna con il proprio nome scritto, e quel nome mai affidato a un
@@ -228,15 +229,18 @@ class PlanCreateWizardTest {
      * Hybrx, quindi sparirebbe subito.
      */
     @Test
-    @DisplayName("tre scatole in fila, ognuna col suo nome sotto e non nel segnaposto")
+    @DisplayName("tre scatole in fila, con il nome in testa come nel tracker e non nel segnaposto")
     void theThreeSetFieldsSitInOneRowEachNamed() throws IOException {
         String html = read(STEPS);
         String css = read(CSS);
 
+        // Dal 05/10 le scatole del tracker e della scheda, con le intestazioni in testa una volta («allineata alle
+        // carte nuove», Luca): la didascalia sotto ogni scatola (.set-field) se n'e' andata con la riga di prima.
         assertThat(html)
                 .as("le scatole della seduta, non una copia con un altro nome")
-                .contains("class=\"set-field\"")
-                .contains("<span class=\"set-field-name\" th:text=\"#{plan.field.restShort}\"");
+                .contains("<input class=\"session-box\"")
+                .contains("<span class=\"session-grid-h\" th:text=\"#{plan.field.restShort}\"")
+                .doesNotContain("set-field");
 
         // Il nome del campo non e' un segnaposto: su una proposta i campi arrivano pieni.
         assertThat(withoutMarkupComments(html))
@@ -244,17 +248,12 @@ class PlanCreateWizardTest {
                 .doesNotContain("placeholder=#{plan.field.weight}")
                 .doesNotContain("placeholder=#{plan.field.rest}");
 
-        // La fila e' una flex, e le tre parti uguali le fa .set-field con flex: 1 1 0.
-        int regola = css.indexOf(".plan-create-set-fields {");
+        // Le tre parti uguali le fa la griglia del tracker, una per riga.
+        int regola = css.indexOf(".session-grid-kg {");
         assertThat(regola).isGreaterThan(0);
         assertThat(css.substring(regola, css.indexOf('}', regola)))
-                .as("una fila, non una griglia di colonne di misure diverse")
-                .contains("display: flex");
-        int scatola = css.indexOf(".set-field {");
-        assertThat(css.substring(scatola, css.indexOf('}', scatola)))
-                .as("flex: 1 1 0 con min-width: 0 e' quello che le rende uguali")
-                .contains("flex: 1 1 0")
-                .contains("min-width: 0");
+                .as("tre colonne uguali che possono stringersi")
+                .contains("repeat(3, minmax(0, 1fr))");
 
         // I commenti si tolgono: quello sopra la regola SPIEGA che il suffisso stava dentro, quindi
         // lo nomina. E' la trappola scritta in CLAUDE.md, e morde sulle verifiche di assenza.

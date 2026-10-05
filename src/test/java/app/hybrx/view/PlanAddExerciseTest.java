@@ -31,7 +31,6 @@ class PlanAddExerciseTest {
 
     private static final Path BUILDER =
             Path.of("src/main/resources/templates/fragments/plan-builder.html");
-    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
 
@@ -108,17 +107,19 @@ class PlanAddExerciseTest {
     }
 
     /**
-     * Un bottone secondario a tutta larghezza, con il «+» davanti (il mock del 05/10). Era il pieno della libreria,
-     * {@code .plan-new}: in fondo a una scheda che si scrive, accanto a «Esegui scheda» in cima, faceva due bottoni
-     * pieni. (Il tracker tiene il suo, pieno: lì «Termina allenamento» sta in un'altra carta.)
+     * Il bottone pieno del tracker, «Aggiungi un esercizio», con le sue classi ({@code .plan-new}, il «+» che è un buco
+     * nell'accento): la scheda si disegna come l'allenamento, e Luca, 05/10, ha detto «procedi» anche su questo. La
+     * mattina era un bottone secondario (il mock), perché in cima c'era già «Esegui scheda» pieno.
      */
     @Test
-    @DisplayName("e' un bottone secondario a tutta larghezza, con il «+» davanti")
-    void itIsTheSecondaryButton() throws IOException {
+    @DisplayName("e' il bottone pieno del tracker, con le stesse classi")
+    void itIsTheTrackersButton() throws IOException {
         String markup = withoutComments(read(BUILDER));
-        assertThat(command(markup)).contains("class=\"btn btn-secondary plan-add-exercise\"")
-                .contains("<span aria-hidden=\"true\">+</span>");
-        assertThat(read(CSS)).contains(".plan-add-new .plan-add-exercise {");
+        String tracker = withoutComments(Files.readString(Path.of("src/main/resources/templates/fragments/workout-tracker.html"),
+                StandardCharsets.UTF_8));
+        String button = "<button class=\"plan-new plan-add-open\" type=\"submit\">";
+        assertThat(command(markup)).contains(button).contains("class=\"plan-new-plus\"").contains("class=\"plan-add-title\"");
+        assertThat(tracker).as("lo stesso del tracker").contains(button);
     }
 
     /**

@@ -44,6 +44,9 @@ class EveryLoadIsWrittenOneWayTest {
     static {
         TEXTS.put("PlanSetView.weightForInput", (kg, locale) ->
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", kg, null).weightForInput(locale));
+        // La scatola della creazione guidata, dal 05/10 con la virgola come la scheda (DA-FARE §23).
+        TEXTS.put("ScannedSet.weightForInput", (kg, locale) ->
+                new ScannedSchedule.ScannedSet("8", kg, null).weightForInput(locale));
         TEXTS.put("WorkoutSetLogView.describeActual", (kg, locale) -> kgOf(log(kg).describeActual(locale)));
         TEXTS.put("WorkoutSetLogView.plannedWeightForDisplay", (kg, locale) ->
                 log(kg).plannedWeightForDisplay(locale));

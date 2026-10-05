@@ -12,6 +12,12 @@ it opens — and note that `toggle` **does not bubble**, so listening on `docume
 phase — and give the element a floor in the stylesheet for the case where the script never ran at
 all.
 
+**Una misura presa prima che arrivi il carattere e' la misura di un altro carattere.** I nostri caratteri sono file in
+`/fonts`, e al primo giro dello script la pagina puo' essere ancora nel carattere di riserva: le scatole che misurano
+il loro testo (`is-long`, 05/10) lo trovavano piu' stretto del Jost, si dicevano giuste, e «30-45″» restava tagliato
+finche' non ci si scriveva - il ResizeObserver non scatta, la scatola non cambia misura. Chi misura del testo rimisura
+su `document.fonts.ready` e su `loadingdone` (`ALongTextFitsItsBoxTest`).
+
 **Due gesti su un dito solo: il browser sceglie, e sceglie male.** Una superficie su cui si
 trascina qualcosa non puo' stare dentro - o accanto, sulla stessa pagina - a qualcosa che si sfoglia
 trascinando. Chi prende un bersaglio da trentasei pixel lo prende di sbieco, e i due pixel fuori

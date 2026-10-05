@@ -963,6 +963,14 @@ informativo senza vendor lock-in.
   > era collegato con «Collega»). Gli esercizi delle schede già collegati per sinonimo l'hanno preso una volta (`V140`);
   > le sedute già fatte tengono il nome di quel giorno. Il collegamento delle righe di prima all'avvio non c'è più: un
   > nome si collega quando si scrive. `docs/DECISIONI.md` 2026-10-05 (11).
+  > **[v4.117] (2026-10-05)** **Le serie della creazione guidata sono quelle del tracker e della scheda**: sotto ogni
+  > esercizio le intestazioni RIP · KG · SEC, una riga per serie con il numero, le tre scatole e la X, e «+ AGGIUNGI
+  > SERIE»; non più le caselle con l'etichetta sopra sotto «Serie 1», né «+ serie». Il carico si scrive con la virgola
+  > della lingua («62,5», come nella scheda e nel tracker), e il recupero è di testo come nel tracker, in secondi interi
+  > («1,5» non diventa più 15). **Sulla scheda «+ Aggiungi esercizio» è il bottone pieno del tracker.** E **un testo
+  > lungo in una scatola** - le ripetizioni sono testo libero, «30-45″» per un plank - scende a 16 punti, più leggero,
+  > e si legge intero a 360 nella scheda, nel tracker e nella creazione guidata; uno che neanche così ci sta (fino a
+  > venti caratteri) scorre dentro la scatola. `docs/DECISIONI.md` 2026-10-05 (12).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

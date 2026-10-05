@@ -163,9 +163,15 @@
                                            aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
                     </label>
 
+                    <!--/* Le serie come nella carta della scheda e del tracker (Luca, 05/10: la creazione guidata
+                         «allineata alle carte nuove», «procedi»): le intestazioni RIP · KG · SEC una volta, una
+                         riga per serie con il numero, le tre scatole e la X. Ogni riga e' una griglia sua con le
+                         stesse colonne (.session-grid-kg), cosi' una X nascosta lascia la sua colonna vuota e le
+                         righe restano incolonnate; e lo script la clona, la toglie e la rinumera intera. */-->
                     <div class="plan-create-set-block">
-                        <div class="plan-create-set-list" data-plan-create-set-list>
-                            <div class="plan-create-set-row" data-plan-create-set-row
+                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
+                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
+                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row
                                  th:each="set, setRow : ${ex.sets()}">
                                 <th:block th:replace="~{fragments/plan-create :: setRow(
                                         'exercises[' + ${exRow.index} + '].sets['
@@ -175,14 +181,10 @@
                             </div>
                         </div>
 
-                        <div class="plan-set-more">
-                            <button class="plan-set-plus" type="button" data-plan-create-add-set
-                                    th:attr="aria-label=#{plan.set.add}">
-                                <span aria-hidden="true">+</span>
-                            </button>
-                            <span class="plan-set-more-label"
-                                  th:text="#{plan.set.add}">Add set</span>
-                        </div>
+                        <button class="session-add-set" type="button" data-plan-create-add-set>
+                            <span aria-hidden="true">+</span>
+                            <span th:text="#{plan.set.add}">Add set</span>
+                        </button>
                         <!--/*
                           ---------- il carico si puo' mettere dopo ----------
 
@@ -272,21 +274,18 @@
                     </label>
 
                     <div class="plan-create-set-block">
-                        <div class="plan-create-set-list" data-plan-create-set-list>
-                            <div class="plan-create-set-row" data-plan-create-set-row>
+                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
+                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
+                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
                                 <th:block th:replace="~{fragments/plan-create ::
                                         setRow(null, null, 1, 1)}"></th:block>
                             </div>
                         </div>
 
-                        <div class="plan-set-more">
-                            <button class="plan-set-plus" type="button" data-plan-create-add-set
-                                    th:attr="aria-label=#{plan.set.add}">
-                                <span aria-hidden="true">+</span>
-                            </button>
-                            <span class="plan-set-more-label"
-                                  th:text="#{plan.set.add}">Add set</span>
-                        </div>
+                        <button class="session-add-set" type="button" data-plan-create-add-set>
+                            <span aria-hidden="true">+</span>
+                            <span th:text="#{plan.set.add}">Add set</span>
+                        </button>
                         <!--/* Lo stesso promemoria della carta viva: un esercizio aggiunto a
                              mano ha la scatola dei chili vuota come tutti gli altri. */-->
                         <p class="plan-create-load-later"
@@ -307,7 +306,7 @@
         </template>
 
         <template data-plan-create-set-template>
-            <div class="plan-create-set-row" data-plan-create-set-row>
+            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
                 <th:block th:replace="~{fragments/plan-create ::
                         setRow(null, null, 1, 1)}"></th:block>
             </div>
@@ -398,67 +397,51 @@
   <template>, che non si disegna. E' esattamente la forma in cui due righe smettono di somigliarsi
   senza che niente vada rosso.
 
-  La riga ha la stessa testa di una serie in una scheda gia' creata - "1 serie" e la crocetta - e
-  gli stessi tre campi sotto: <i>"quando aggiungo una scheda la visualizzazione degli esercizi deve
-  essere come quando sto visualizzando degli esercizi di una scheda gia' inserita"</i>. Le classi
-  sono quelle della scheda (.plan-set-head, .plan-set-title, .plan-set-index), non copie: dove il
-  disegno e' lo stesso, la regola e' una sola.
+  La riga e' quella della carta della scheda e del tracker (05/10, «allineata alle carte nuove»): il
+  numero della serie, tre scatole (input.session-box) e la X nella colonna da 44 - le classi del
+  tracker, non copie: dove il disegno e' lo stesso, la regola e' una sola. Il carico con la virgola
+  della lingua (ScannedSet.weightForInput, come la scheda e il tracker), il recupero un campo di
+  testo con la forma del server (REST_PATTERN: era un type="number", e «1,5» diventava 15).
 
   I PARAMETRI SONO NOMINALI e questo frammento viene incluso da dentro a una pagina, mai restituito
   da un controller: un nome di vista con dei parametri e' un 500 (vedi CLAUDE.md). prefix a null
   vuol dire "sei uno stampo": niente name, niente value, e i nomi glieli mette app.js rinumerando.
 */-->
 <th:block th:fragment="setRow(prefix, set, number, total)">
-    <div class="plan-set-head">
-        <span class="plan-set-title">
-            <span class="plan-set-index" th:text="${number}">1</span>
-            <span class="plan-set-word" th:text="#{plan.field.sets}">sets</span>
-        </span>
-        <button class="orb-x plan-create-remove-set" type="button" data-plan-create-remove-set
-                th:attr="hidden=${total} le 1 ? 'hidden' : null,
-                         aria-label=#{plan.createWizard.removeSet}">
-            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-        </button>
-    </div>
-    <!--/* Una scatola per valore, con la didascalia sotto: la stessa della seduta e della scheda
-         salvata (.set-field). "In visualizza e crea esercizi le input devono avere questa forma".
-         E niente segnaposto per il nome del campo - su una proposta di Hybrx le ripetizioni
-         arrivano gia' scritte, e un segnaposto sparisce appena il campo e' pieno. */-->
-    <div class="plan-create-set-fields">
-        <!--/* Le ripetizioni per prime: sono la cosa che si legge per sapere che serie e', e su una
-             proposta di Hybrx sono l'unica delle tre che arriva gia' scritta - i carichi non li da'
-             per scelta. */-->
-        <label class="set-field">
-            <input type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" autocomplete="off" inputmode="numeric"
-                   data-plan-create-field="reps"
-                   th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null,
-                            aria-label=#{plan.field.reps}"
-                   th:value="${set?.reps()}">
-            <span class="set-field-name" th:text="#{plan.field.repsShort}">Reps</span>
-        </label>
-        <!--/* Il carico come nel tracker e nella scheda: testo con la forma del server
-             (SetFields.WEIGHT_PATTERN), perche' in un campo numerico «62,5» diventava 625 (26/09). */-->
-        <label class="set-field">
-            <input type="text" inputmode="decimal" autocomplete="off"
-                   th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
-                   th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
-                   th:title="#{plan.field.weightFormat}"
-                   data-plan-create-field="weight"
-                   th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null,
-                            aria-label=#{plan.field.weight}"
-                   th:value="${set?.weightKg()}">
-            <span class="set-field-name" th:text="#{plan.field.weight}">Kg</span>
-        </label>
-        <label class="set-field">
-            <input type="number" min="0" max="3600" step="1" inputmode="numeric"
-                   data-plan-create-field="rest"
-                   th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null,
-                            aria-label=#{plan.field.rest}"
-                   th:value="${set?.restSeconds()}">
-            <span class="set-field-name" th:text="#{plan.field.restShort}">sec</span>
-        </label>
-    </div>
+    <span class="session-row-n" th:text="${number}">1</span>
+    <!--/* Le ripetizioni per prime: su una proposta di Hybrx sono l'unica delle tre che arriva gia'
+         scritta - i carichi non li da' per scelta. */-->
+    <input class="session-box" type="text" th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}"
+           autocomplete="off" inputmode="numeric" data-plan-create-field="reps"
+           th:attr="name=${prefix} != null ? ${prefix} + 'reps' : null, aria-label=#{plan.field.reps}"
+           th:value="${set?.reps()}">
+    <input class="session-box" type="text" inputmode="decimal" autocomplete="off"
+           th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
+           th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
+           th:title="#{plan.field.weightFormat}" data-plan-create-field="weight"
+           th:attr="name=${prefix} != null ? ${prefix} + 'weightKg' : null, aria-label=#{plan.field.weight}"
+           th:value="${set?.weightForInput(#locale)}">
+    <input class="session-box" type="text" inputmode="numeric" autocomplete="off"
+           th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
+           th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
+           th:title="#{plan.field.restFormat}" data-plan-create-field="rest"
+           th:attr="name=${prefix} != null ? ${prefix} + 'restSeconds' : null, aria-label=#{plan.field.rest}"
+           th:value="${set?.restSeconds()}">
+    <button class="orb-x plan-create-remove-set" type="button" data-plan-create-remove-set
+            th:attr="hidden=${total} le 1 ? 'hidden' : null,
+                     aria-label=#{plan.createWizard.removeSet}">
+        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+    </button>
 </th:block>
+
+<!--/* Le intestazioni delle colonne, una volta per esercizio, con le parole del tracker e della scheda. */-->
+<div th:fragment="setHeads" class="session-grid session-grid-kg plan-create-set-heads">
+    <span class="session-grid-h" aria-hidden="true"></span>
+    <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
+    <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
+    <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+    <span class="session-grid-h" aria-hidden="true"></span>
+</div>
 
 </body>
 </html>

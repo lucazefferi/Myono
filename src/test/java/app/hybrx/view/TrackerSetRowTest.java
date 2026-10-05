@@ -229,10 +229,9 @@ class TrackerSetRowTest {
         assertThat(cssRule(css, ".session-grid-kg {"))
                 .as("tre colonne uguali, e sempre tre")
                 .contains("repeat(3, minmax(0, 1fr))");
-        assertThat(cssRule(css, ".set-field {"))
-                .as("e nella riga che aggiunge una serie lo fa il flex, come ha sempre fatto")
-                .contains("flex: 1 1 0")
-                .contains("min-width: 0");
+        // La riga di una serie della creazione guidata e' la stessa griglia dal 05/10: la sua scatola a
+        // parte, .set-field, con le tre parti uguali fatte dal flex, se n'e' andata con lei.
+        assertThat(css).doesNotContain(".set-field {");
     }
 
     /**

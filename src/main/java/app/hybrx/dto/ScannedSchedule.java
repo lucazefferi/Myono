@@ -58,5 +58,13 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      * says nothing about weight, and a bodyweight exercise never will.
      */
     public record ScannedSet(String reps, BigDecimal weightKg, Short restSeconds) {
+
+        /**
+         * Il carico nella scatola della creazione guidata, come nella scheda e nel tracker: «62,5» in italiano, senza
+         * gli zeri della colonna; null senza carico. Era {@code weightKg} grezzo, «62.5» in ogni lingua (DA-FARE §23).
+         */
+        public String weightForInput(java.util.Locale locale) {
+            return SetDescription.kg(weightKg, locale);
+        }
     }
 }

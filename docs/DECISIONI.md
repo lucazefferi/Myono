@@ -29584,7 +29584,7 @@ sta scrivendo.
 
 *Non fatto, di proposito*: la creazione guidata (`/plans/new`) tiene le sue caselle, che sono un'altra pagina con un
 altro modo di salvare (una scheda che non esiste ancora non si salva campo per campo); allinearle è una domanda per
-Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, che dicono cosa si è allenato quel giorno.
+Luca (allineata la sera stessa, sotto). Rinominare un esercizio della scheda non rinomina le sedute già fatte, che dicono cosa si è allenato quel giorno.
 
 **La sera stessa, dopo averla provata sul telefono** (Luca, con le catture):
 - **La matita accanto ai nomi è tolta**: *«Togli l'icona modificare davanti ai nomi»*. Su Android tagliava anche il
@@ -29619,7 +29619,41 @@ Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, ch
   e il nome da 20 come nel tracker. Un disegno e non una copia: la scatola della scheda è quella del tracker, senza il
   numero del piano sopra. Le tre icone delle intestazioni (*«metti qualche icona carina»*, 26/09) sono uscite con lo
   stesso giro, e la «s» accanto al recupero (l'intestazione dice SEC). «Esercizi» e «Riordina» stanno sopra alle
-  carte; «+ Aggiungi esercizio» resta il bottone secondario del mock.
+  carte; «+ Aggiungi esercizio» resta il bottone secondario del mock (poche ore, sotto).
+
+**Dopo le catture, con il via di Luca** (*«a tutto rispondo: procedi»*, alle tre domande che chiudevano il giro):
+- **La creazione guidata come le carte** (*«Creazione guidata: ha ancora le caselle vecchie. La allineo alle carte
+  nuove?»*). Le serie di ogni esercizio sono la griglia del tracker: le intestazioni RIP · KG · SEC una volta per
+  esercizio, il numero della serie, le tre scatole (`input.session-box`), la X della serie nella colonna della spunta e
+  «+ AGGIUNGI SERIE» del tracker. La riga viva e i due stampi che lo script clona sono un frammento solo
+  (`plan-create :: setRow`), come le intestazioni (`setHeads`): erano tre copie dello stesso markup. **Il carico ha la
+  virgola della lingua** (`ScannedSet.weightForInput`): era l'ultimo posto che scriveva «62.5» sotto un «62,5» (DA-FARE
+  §23). **Il recupero è di testo** con `SetFields.REST_PATTERN`: era un `type="number"`, dove «1,5» diventa 15. Tolte le
+  caselle con l'etichetta sopra (`.set-field*`), la testata «Serie 1» (`.plan-set-head`), «+ serie» con il suo «+»
+  disegnato (`.plan-set-more`, `.plan-set-plus`: i cerchi con il «+» sono quattro) e la chiave `plan.field.sets`.
+- **«+ Aggiungi esercizio» è il bottone pieno del tracker** (`button.plan-new.plan-add-open`, con il «+» disegnato):
+  *«è rimasto il bottone secondario del mock, mentre nel tracker è quello pieno. Vuoi quello?»* - sì. Le due regole
+  `.plan-add-new` e `.plan-add-title` sono di nuovo di due pagine.
+- **Un testo lungo in una scatola si legge intero** (*«a 360 punti «30-45″» si taglia, nella scheda come nel
+  tracker»*). Le ripetizioni sono testo libero, e un plank si scrive «30-45″». La scatola misura il testo (`app.js`), e
+  quando esce prende `is-long`: 16 punti - sotto, Safari su iPhone ingrandisce la pagina mettendo a fuoco -, il Jost
+  500 e le lettere a -0,02em. **Scendere a 16 non bastava**: nel peso delle altre scatole «30-45″» chiede 51,5 punti e a
+  360 ne ha 48, così leggero 45,6 (il carattere è nostro, in `/fonts`, quindi la misura è la stessa su ogni telefono).
+  **E lo script misurava una volta, prima che arrivasse il Jost**: col carattere di riserva, più stretto, le scatole
+  sembravano giuste, e al caricamento del tracker e della scheda «30-45″» restava tagliato finché non ci si scriveva.
+  Ora rimisura quando arrivano i caratteri, e toglie la classe a tutte le scatole prima di leggerle: una lettura per
+  pagina, non una per scatola.
+
+Provato: `OneWayToDrawASetTest` (una sola riga di serie, quella del tracker, nel tracker, nella scheda e nella creazione
+guidata; la riga e i suoi stampi sono un frammento), `PlanCreateWizardTest`, `PlanAddExerciseTest` (il bottone del
+tracker), `ThePlusIsDrawnNotWrittenTest`, `ALongTextFitsItsBoxTest` (la cascata nelle tre pagine, e lo script), con le
+mutazioni viste rosse; nel browser a 390 e 360: nessuno scorrimento di lato, i carichi «62,5», «+ AGGIUNGI SERIE» che
+rinumera i nomi dei campi, «30-45″» intero al caricamento e scrivendo.
+
+*Non fatto, di proposito*: le ripetizioni arrivano a venti caratteri («8-12 per lato»), e un testo così in una scatola
+da 48 punti non ci sta a nessuna misura leggibile: scorre dentro la scatola, come prima. Il Barlow Condensed, che il
+foglio ha già, ne farebbe stare qualcuno di più, ma una scatola sola in un altro carattere accanto alle altre due è un
+disegno nuovo, e non è stato chiesto.
 
 ## 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 

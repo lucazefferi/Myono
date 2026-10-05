@@ -2517,35 +2517,6 @@ input[type="file"] {
   color: var(--mut2);
 }
 
-.plan-set-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.plan-set-title {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--ink-2);
-}
-.plan-set-index {
-  min-width: auto;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.plan-set-word {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: .5px;
-  text-transform: lowercase;
-  color: var(--mut2);
-}
 /* La carta appena creata si accende per un secondo, dove lo scorrimento l'ha portata: "per
    enfatizzare dove sta". Bordo e fondo, niente alone: l'alone largo appartiene a cio' che e'
    riempito nel colore dell'accento - un bottone - e non a un contorno che si accende, che e' la
@@ -2567,42 +2538,6 @@ input[type="file"] {
   .plan-read-item.is-arrived,
   .session-exercise.is-arrived { animation: none; }
 }
-
-.plan-set-more {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  margin: 12px 0 0;
-  padding: 6px 10px 6px 6px;
-  border: 1px dashed var(--line);
-  border-radius: var(--r-sm);
-}
-.plan-set-more-label {
-  font-size: 13.5px;
-  color: var(--mut2);
-}
-/* Il bersaglio resta quarantaquattro, il bollo pieno no: "icone + X e penna sempre senza sfondo di
-   nessun tipo". E' la stessa regola delle X, che qui dentro sono solo un glifo da un pezzo. */
-.plan-set-plus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--accent-text);
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
-}
-.plan-set-plus:active { background: transparent; box-shadow: none; }
-.plan-set-plus:hover { filter: brightness(1.06); }
-.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 380px) {
   .plan-field-label { font-size: 11px; }
@@ -2820,6 +2755,11 @@ input.session-box {
 @media (max-width: 379px) {
   input.session-box { padding-inline: 2px; }
 }
+/* Un testo che a 19 esce dalla scatola - «30-45″» a 360 punti - scende a 16, il minimo sotto cui Safari su iPhone
+   ingrandisce la pagina mettendo a fuoco. Lo decide app.js misurando la scatola (05/10). A 16 e nel peso delle
+   altre scatole «30-45″» chiedeva 51,5 punti e ne aveva 48 a 360, 50 a 390: tagliato lo stesso. Con il Jost 500
+   e le lettere un poco piu' strette ne chiede 45,6 (misurato in Chromium, il carattere e' nostro, /fonts). */
+input.session-box.is-long { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
 input.session-box:focus {
   border-color: var(--accent-line);
   background: var(--accent-soft);
@@ -3056,58 +2996,6 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   .plan-tick.is-just-ticked > span,
   .plan-tick.is-just-ticked::after { animation: none; }
   .plan-tick.is-just-ticked::after { content: none; }
-}
-
-/*
-  ---------- una scatola per valore ----------
-
-  "Crea dei box piu' evidenti per carichi, rep e rest."
-
-  Erano tre pillole nude, e l'unica cosa che diceva quale fosse quale era il segnaposto - che sparisce
-  appena il campo ha un valore. Qui il campo ha SEMPRE un valore: le tre cifre arrivano gia' scritte
-  dalla scheda. Quindi la didascalia non c'era mai quando serviva, e restava "10 16 60" da indovinare.
-
-  Adesso la didascalia sta sotto il numero e non dentro: e' una <label> vera, quindi non sparisce, si
-  puo' premere per mettere a fuoco il campo, e il campo dentro perde bordo e sfondo perche' il bordo
-  ce l'ha la scatola. Il numero e' grande e centrato - e' la cosa che si legge da un metro, in piedi,
-  fra una serie e l'altra.
-
-  16px minimo sul campo, come ovunque: sotto quella misura Safari su iPhone ingrandisce la pagina da
-  solo quando ci si mette a fuoco dentro.
-*/
-.set-field {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 7px 8px 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  cursor: text;
-}
-.set-field:focus-within { border-color: var(--accent-line); background: var(--accent-soft); }
-.set-field input {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  border-radius: 0;
-  text-align: center;
-  font-size: 17px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-.set-field input:focus { border-color: transparent; outline: none; }
-.set-field-name {
-  font-family: var(--cond);
-  font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--mut2);
 }
 
 /* One Salva for the exercise, under its sets, right-aligned so it reads as the end of the block
@@ -6405,7 +6293,6 @@ body.has-save-float .site-footer {
    e' l'invito a spostarlo di un pixel, che centra un caso e rompe il successivo.
    --------------------------------------------------------------------------- */
 .plan-new-plus,
-.plan-set-plus,
 .manual-entry-plus,
 .agenda-add,
 .story-plus,
@@ -6415,7 +6302,6 @@ body.has-save-float .site-footer {
   font-size: 0;
 }
 .plan-new-plus::before, .plan-new-plus::after,
-.plan-set-plus::before, .plan-set-plus::after,
 .manual-entry-plus::before, .manual-entry-plus::after,
 .agenda-add::before, .agenda-add::after,
 .story-plus::before, .story-plus::after,
@@ -6431,8 +6317,6 @@ body.has-save-float .site-footer {
 /* Barra orizzontale e barra verticale: lunghezza e spessore per misura di cerchio. */
 .plan-new-plus::before { width: 11px; height: 2.2px; }
 .plan-new-plus::after { width: 2.2px; height: 11px; }
-.plan-set-plus::before { width: 15px; height: 2.6px; }
-.plan-set-plus::after { width: 2.6px; height: 15px; }
 .manual-entry-plus::before { width: 13px; height: 2.6px; }
 .manual-entry-plus::after { width: 2.6px; height: 13px; }
 .agenda-add::before { width: 10px; height: 1.8px; }
@@ -6618,25 +6502,17 @@ body.has-save-float .site-footer {
 .plan-read-how > summary::marker { content: ""; }
 .plan-line-notes { display: block; width: 100%; margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
 
-/* «+ Aggiungi esercizio» in fondo alla carta, dove c'era «Modifica scheda»: secondario, con la
-   scritta nell'accento. */
+/* «Aggiungi esercizio» in fondo alle carte, e «Aggiungi un esercizio» nel tracker: lo stesso bottone pieno (.plan-new),
+   e qui solo dove sta e che il titolo dentro prende la misura del bottone. Portava i 20px di quando era l'<h2> di una
+   carta a se', e «Aggiungi esercizio» finiva scritto piu' grande di «Esegui scheda» - "ha un font troppo grande
+   rispetto agli altri due bottoni". Tolta per sbaglio il 05/10 con il foglio della scheda, e rimessa la sera
+   stessa. */
 .plan-add-new { margin: 14px 0 0; }
-/* Il titolo dentro al bottone pieno del tracker, «Aggiungi un esercizio» (.plan-new): prende la misura del bottone.
-   Portava i 20px di quando era l'<h2> di una carta a se', e «Aggiungi esercizio» finiva scritto piu' grande di
-   «Esegui scheda» - "ha un font troppo grande rispetto agli altri due bottoni". Tolta per sbaglio il 05/10 con il
-   foglio della scheda, e rimessa la sera stessa: la usa il tracker. */
 .plan-add-new .plan-add-title {
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
-}
-.plan-add-new .plan-add-exercise {
-  width: 100%;
-  min-height: 52px;
-  gap: 8px;
-  color: var(--accent-text);
-  font-weight: 700;
 }
 
 /* «Riordina», il collegamento accanto a «Esercizi», e «Fatto». */
@@ -12694,7 +12570,8 @@ h3.session-exercise-name {
    il bersaglio di un dito. Dal 05/10 lo stesso sulla carta della scheda, che si disegna come quella
    dell'allenamento. */
 .session-exercise-form button.session-add-set,
-.plan-line button.session-add-set {
+.plan-line button.session-add-set,
+.plan-create-set-block button.session-add-set {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12715,7 +12592,8 @@ h3.session-exercise-name {
   text-transform: uppercase;
 }
 .session-exercise-form button.session-add-set > span[aria-hidden],
-.plan-line button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
+.plan-line button.session-add-set > span[aria-hidden],
+.plan-create-set-block button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
 
 /* «Termina esercizio»: il comando pieno della carta di un esercizio aggiunto, largo come la carta,
    sopra a «Rimuovi esercizio». */
@@ -13637,7 +13515,6 @@ button.btn-primary,
 .btn.btn-primary,
 button.plan-new,
 a.plan-new,
-button.plan-set-plus,
 button.chat-send,
 button.meal-send {
   --solid: var(--accent);
@@ -14004,7 +13881,7 @@ button.orb-x.session-share:hover {
   [data-plan-create-add-set],
   [data-plan-create-remove-exercise],
   [data-plan-create-remove-set],
-  .plan-create-wizard .plan-set-more,
+  .plan-create-set-block button.session-add-set,
   .plan-create-remove-exercise-wrap,
   .session-trend-entry,
   :is(.plan-read-item, .session-exercise, .recap-exercise) button.session-trend-entry { display: none; }
@@ -14153,54 +14030,13 @@ button.orb-x.session-share:hover {
   min-width: 0;
 }
 
-.plan-create-set-block {
-  display: grid;
-  gap: 10px;
-}
-/* Il "+" porta gia' il suo respiro dalla scheda salvata; sommato al gap del blocco farebbe
-   ventidue pixel fra l'ultima serie e il comando. */
-.plan-create-set-block > .plan-set-more { margin-top: 0; }
-.plan-create-set-list { display: block; }
-/* ---------- la serie: la stessa di una scheda gia' creata ----------
-
-   Le tre etichette stavano DENTRO alle pastiglie, come suffisso, e per questo tre campi in fila
-   non ci stavano: su una colonna da 390 restavano ottantotto pixel a pastiglia e quaranta se li
-   prendeva l'etichetta. Da lì venivano le due righe - ripetizioni sopra, carico e recupero sotto -
-   e il recupero che si prendeva anche la colonna della X per lasciare abbastanza testo leggibile.
-
-   Spostare l'etichetta SOPRA toglie il problema invece di aggirarlo: il campo si tiene tutta la
-   sua larghezza per il valore, e i tre stanno in fila. Chiesto così, con una schermata: "quando
-   sto inserendo gli esercizi le input devono essere allineate in questo modo".
-
-   E la riga ha la testa di una serie in una scheda salvata - "1 serie" e la crocetta a destra -
-   perché è la stessa cosa vista nello stesso momento: "quando aggiungo una scheda la
-   visualizzazione degli esercizi deve essere come quando sto visualizzando degli esercizi di una
-   scheda già inserita". Stessa misura (.plan-set), stesse colonne (.plan-set-edit), e la crocetta
-   sale nella testa: sotto, a destra, era l'unico posto dove le due schermate si somigliavano solo
-   per modo di dire.
-
-   align-items: end perché le tre etichette non sono lunghe uguali: "Recupero (s)" va a capo dove
-   "Kg" non ci va, e allineando in alto le pastiglie finirebbero su tre quote diverse. */
-.plan-create-set-row {
-  display: block;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.plan-create-set-row:last-child { border-bottom: none; }
-.plan-create-set-row:first-child { padding-top: 4px; }
-.plan-create-set-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
-button.plan-create-remove-set.orb-x {
-  align-self: center;
-  color: var(--ink);
-}
+/* Le serie della creazione guidata sono le righe della carta della scheda e del tracker (05/10): ogni riga una
+   griglia .session-grid-kg sua, con le stesse colonne delle intestazioni, cosi' la X nascosta della serie unica lascia
+   la colonna vuota e le righe restano incolonnate. Fra una riga e l'altra il passo della griglia del tracker. */
+.plan-create-set-block { display: grid; gap: 4px; }
+.plan-create-set-list > .session-grid { margin-top: 8px; }
+.plan-create-set-list > .plan-create-set-heads { margin-top: 0; }
+.plan-create-set-row .orb-x.plan-create-remove-set { width: 44px; height: 44px; justify-self: center; color: var(--ink); }
 
 .plan-create-remove-exercise-wrap {
   padding-top: 14px;
@@ -14401,8 +14237,6 @@ button.plan-create-remove-exercise.badge-delete {
     padding-inline: 14px;
   }
   .plan-create-exercise-body { padding-inline: 14px; }
-  .plan-create-set-fields { gap: 6px; }
-  .set-field input { font-size: 16px; }
 }
 
 /* ---------- la cartolina da condividere ----------

@@ -371,7 +371,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   scritto in due modi uno sopra l'altro); il server legge l'una e l'altra, quindi salvare senza toccare
   non cambia niente (`TheLoadInTheBoxSavesAsItWasTest`). La virgola nella scatola l'ha scelta Claude nel
   ridisegno, e Luca l'ha confermata il 26/09 (*«virgola ok»*). Dal 05/10 la scrive anche la scheda, nelle sue
-  scatole (`PlanSetView.weightForInput`); gli altri campi decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
+  scatole (`PlanSetView.weightForInput`), e la creazione guidata (`ScannedSet.weightForInput`); gli altri campi
+  decimali non ci sono ancora arrivati (DA-FARE §23). **Il recupero come il carico**: di testo,
   con `SetFields.REST_PATTERN`, secondi interi (in un numerico «1,5» era 15, e «60.0» passava il browser e
   non il server). **E il tempo effettivo** (taglio 5): tre caselle di testo con la forma di
   `EffectiveTimeForm` (`time-box :: formBox`); in un numerico «5.0» passava il browser, e il server, che

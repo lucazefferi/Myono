@@ -3466,6 +3466,63 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un testo lungo in una scatola stretta scende di misura, invece di tagliarsi.
+ *
+ * Luca, 05/10: «30-45″» nella scatola delle ripetizioni, a 360 punti, si leggeva «30-45'» - nella
+ * scheda come nel tracker. La scatola e' larga una sessantina di punti, e a 19 il testo ne chiede di
+ * piu'. Si misura e non si contano le lettere: «8-12» ci sta, e «102,5» anche (misurato il 26/09).
+ * Quando il testo esce, la scatola prende is-long e scende a 16, piu' leggero e un poco piu' stretto
+ * (app.css): sotto i 16 Safari su iPhone ingrandisce la pagina appena ci si mette a fuoco. Le
+ * ripetizioni sono testo libero fino a venti caratteri («8-12 per lato»): un testo che cosi' ancora
+ * non ci sta si legge intero dentro, scorrendo, come prima.
+ *
+ * Si rimisura scrivendo, dopo uno scambio HTMX, e quando la scatola cambia misura: nella creazione
+ * guidata le scatole nascono nascoste (un passo non mostrato, una piega chiusa), e una scatola non
+ * disegnata e' larga zero - la si misura quando appare (ResizeObserver). E quando arrivano i
+ * caratteri: misurate col carattere di riserva, piu' stretto del Jost, sul tracker e sulla scheda le
+ * scatole risultavano tutte giuste, e «30-45″» restava tagliato finche' non ci si scriveva (visto in
+ * Chromium, 05/10). Prima si tolgono tutte le classi e poi si legge: togliere e leggere una scatola
+ * alla volta ricalcola la pagina una volta per scatola.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function misuraLeScatole(scatole) {
+    scatole.forEach(function (box) { box.classList.remove('is-long'); });
+    scatole.filter(function (box) {
+      return box.scrollWidth > box.clientWidth + 1;
+    }).forEach(function (box) { box.classList.add('is-long'); });
+  }
+
+  var osserva = window.ResizeObserver ? new window.ResizeObserver(function (voci) {
+    misuraLeScatole(voci.map(function (voce) { return voce.target; }));
+  }) : null;
+
+  function misuraTutte(radice) {
+    var scatole = Array.prototype.slice.call((radice || document).querySelectorAll('input.session-box'));
+    misuraLeScatole(scatole);
+    if (osserva) {
+      scatole.forEach(function (box) { osserva.observe(box); });
+    }
+  }
+
+  document.addEventListener('input', function (event) {
+    var box = event.target;
+    if (box && box.matches && box.matches('input.session-box')) {
+      misuraLeScatole([box]);
+    }
+  });
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    misuraTutte(event.target && event.target.querySelectorAll ? event.target : document);
+  });
+  if (document.fonts) {
+    document.fonts.ready.then(function () { misuraTutte(document); });
+    document.fonts.addEventListener('loadingdone', function () { misuraTutte(document); });
+  }
+  misuraTutte(document);
+})();
+
+/* ---------------------------------------------------------------------------
  * «Riordina»: un esercizio della scheda si trascina dalla sua presa, come una scheda in libreria.
  *
  * Luca, 05/10, sulla vista con le frecce: «Il riordina non mi piace deve avere il solito simbolo per
@@ -4970,7 +5027,7 @@ window.hybrxPagina = (function () {
         });
         // Il numero scritto nella testa della riga, che altrimenti direbbe 1, 2, 2 dopo che la
         // seconda serie di tre e' stata tolta.
-        var number = set.querySelector('.plan-set-index');
+        var number = set.querySelector('.session-row-n');
         if (number) number.textContent = String(setIndex + 1);
       });
 
