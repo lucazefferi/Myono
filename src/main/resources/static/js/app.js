@@ -3466,19 +3466,19 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Riordina»: un esercizio della scheda si trascina dalla sua presa.
+ * «Riordina»: un esercizio della scheda si trascina dalla sua presa, come una scheda in libreria.
  *
  * Luca, 05/10, sulla vista con le frecce: «Il riordina non mi piace deve avere il solito simbolo per
- * trascinare». La presa della libreria e della settimana proposta, lo stesso sollevamento
- * (hybrxLift), lo stesso rilascio: sopra la meta' del vicino va prima, sotto va dopo.
+ * trascinare», e poi, sulla libreria: «stessa logica e stile che c'e' qui». La presa, lo stesso
+ * sollevamento (hybrxLift), lo stesso rilascio - sopra la meta' del vicino va prima, sotto va dopo - e
+ * lo stesso patto: il rilascio non spedisce niente. Scopre la barra «Salva modifiche» con un evento
+ * input da uno dei campi dell'ordine, che e' come la barra sa di quale modulo e' (il suo modulo
+ * fuori dall'elenco, per attributo form). I campi nascosti stanno nelle righe e le seguono nel
+ * documento: il salva li manda nell'ordine nuovo, e «Annulla» ricarica la pagina com'era.
  *
- * DIVERSO DALLA LIBRERIA IN UNA COSA: qui non c'e' un salva da premere - la scheda si salva da sola -
- * e al rilascio parte il modulo dell'ordine, con gli id nell'ordine in cui le righe sono adesso (i
- * campi nascosti stanno nelle righe e le seguono nel documento). Torna la vista, con i numeri rifatti
- * dal server; la richiesta e' in fila con le altre della pagina (hx-sync sul modulo).
- *
- * Delegato sul documento e non agganciato alla lista: la vista arriva e riarriva con gli scambi HTMX,
- * e ogni rilascio la ridisegna. Le frecce per chi non ha lo script le nasconde il foglio di stile.
+ * Diverso dal modulo della libreria per un motivo solo: quello si aggancia alla lista una volta, al
+ * caricamento, e qui la lista e' dentro alla scheda, che gli scambi HTMX ridisegnano. Quindi delegato
+ * sul documento. Le frecce di chi non ha lo script si nascondono qui, come in libreria.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -3556,19 +3556,25 @@ window.hybrxPagina = (function () {
     var box = over.getBoundingClientRect();
     var before = event.clientY < box.top + box.height / 2;
     over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
-    var form = document.getElementById('plan-exercise-order');
-    if (!form) {
-      return;
-    }
-    // requestSubmit e non submit(): passa dall'evento submit, che e' quello che htmx ascolta.
-    if (form.requestSubmit) {
-      form.requestSubmit();
-    } else if (window.htmx) {
-      window.htmx.trigger(form, 'submit');
+    // Qualcosa da salvare: la barra in sovraimpressione si scopre all'input di un campo del suo modulo.
+    var campo = moving.querySelector('input[name="ids"]');
+    if (campo) {
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
 
   document.addEventListener('pointercancel', reset);
+
+  // Con il trascinamento vivo le frecce sono un secondo modo, piu' lento, di fare la stessa cosa.
+  function nascondiLeFrecce(radice) {
+    (radice || document).querySelectorAll('.plan-order-list .plan-move').forEach(function (frecce) {
+      frecce.hidden = true;
+    });
+  }
+  nascondiLeFrecce(document);
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    nascondiLeFrecce(event.target && event.target.querySelectorAll ? event.target : document);
+  });
 })();
 
 /* ---------------------------------------------------------------------------

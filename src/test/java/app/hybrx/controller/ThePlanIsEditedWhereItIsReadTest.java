@@ -250,69 +250,67 @@ class ThePlanIsEditedWhereItIsReadTest {
     }
 
     @Test
-    @DisplayName("le frecce di «Riordina» spostano, e si resta nella vista con lo script e senza")
+    @DisplayName("le frecce di «Riordina», senza script, spostano e si torna alla vista sulla riga")
     void theArrowsMoveAndStay() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         UUID second = plan.exercises().get(1).id();
         when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
 
-        assertThat(server.controller.moveExercise(plan.id(), second, "up", null, new ExtendedModelMap(), NO_RESPONSE))
+        assertThat(server.controller.moveExercise(plan.id(), second, "up"))
                 .isEqualTo("redirect:/plans/" + plan.id() + "?riordina=1#order-" + second);
         verify(server.plans).moveExercise(GymPages.ATHLETE, plan.id(), second, true);
-
-        ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.moveExercise(plan.id(), second, "down", "true", model, NO_RESPONSE);
+        server.controller.moveExercise(plan.id(), second, "down");
         verify(server.plans).moveExercise(GymPages.ATHLETE, plan.id(), second, false);
-        String answer = TemplatePages.view(view, new HashMap<>(model));
-        assertThat(answer).contains("plan-order-list").doesNotContain("data-plan-line");
-        int size = plan.exercises().size();
-        assertThat(Pattern.compile("name=\"direction\" value=\"up\"").matcher(answer).results().count())
-                .as("la prima non sale").isEqualTo(size - 1);
-        assertThat(Pattern.compile("name=\"direction\" value=\"down\"").matcher(answer).results().count())
-                .as("l'ultima non scende").isEqualTo(size - 1);
 
         String page = GymPages.planPage(server.open(plan, "1"));
         assertThat(page).contains("plan-order-list").contains("id=\"order-" + second + "\"")
+                .doesNotContain("data-plan-line")
                 .as("e «Fatto» torna alla scheda").contains("href=\"/plans/" + plan.id() + "#plan-read\"");
+        int size = plan.exercises().size();
+        assertThat(Pattern.compile("name=\"direction\" value=\"up\"").matcher(page).results().count())
+                .as("la prima non sale").isEqualTo(size - 1);
+        assertThat(Pattern.compile("name=\"direction\" value=\"down\"").matcher(page).results().count())
+                .as("l'ultima non scende").isEqualTo(size - 1);
         assertThat(GymPages.planPage(server.open(plan, null))).as("dalla scheda ci si arriva con un collegamento")
                 .contains("href=\"/plans/" + plan.id() + "?riordina=1#plan-read\"");
     }
 
     /**
-     * «Il riordina non mi piace deve avere il solito simbolo per trascinare» (Luca, 05/10): ogni riga ha la presa, e il
-     * suo id in un campo del modulo dell'ordine, che al rilascio parte con le righe nel loro ordine nuovo. Il modulo e'
-     * in fila con il resto della pagina e torna la vista; un id storto si salta.
+     * «Il riordina non mi piace deve avere il solito simbolo per trascinare», e poi, sulla libreria: «stessa logica e
+     * stile che c'e' qui» (Luca, 05/10). Ogni riga e' una tessera della libreria con la presa a sinistra e il suo id
+     * in un campo del modulo dell'ordine; il modulo lo manda la barra «Salva modifiche» della libreria, e si torna
+     * alla vista con «Scheda salvata». Un id storto si salta.
      */
     @Test
-    @DisplayName("in «Riordina» ogni riga ha la presa, e il rilascio manda l'ordine intero")
-    void theGripSendsTheWholeOrder() {
+    @DisplayName("in «Riordina» le righe della libreria, e «Salva modifiche» manda l'ordine intero")
+    void theSaveBarSendsTheWholeOrder() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
         String page = GymPages.planPage(server.open(plan, "1"));
 
-        String form = TemplatePages.element(page, "id=\"plan-exercise-order\"");
-        assertThat(form).contains("action=\"/plans/" + plan.id() + "/exercises/order\"")
-                .contains("hx-post=\"/plans/" + plan.id() + "/exercises/order\"").contains("hx-target=\"#plan-builder\"")
-                .contains("hx-sync=\"closest main:queue all\"");
+        assertThat(TemplatePages.element(page, "id=\"plan-exercise-order\""))
+                .contains("action=\"/plans/" + plan.id() + "/exercises/order\"").doesNotContain("hx-post");
+        assertThat(TemplatePages.element(page, "save-float")).as("la barra della libreria, che guarda questo modulo")
+                .contains("data-watch=\"plan-exercise-order\"").contains("form=\"plan-exercise-order\"")
+                .contains("data-discard");
         for (PlanExerciseView exercise : plan.exercises()) {
             String row = TemplatePages.element(page, "id=\"order-" + exercise.id() + "\"");
-            assertThat(row).contains("class=\"plan-grip\"")
-                    .containsPattern("<input type=\"hidden\" name=\"ids\" form=\"plan-exercise-order\" value=\""
-                            + exercise.id() + "\">");
+            assertThat(row).as("una tessera della libreria").startsWith("<li class=\"record-tile plan-row plan-order-row\"");
+            assertThat(row.indexOf("class=\"plan-grip\"")).as("la presa a sinistra, prima del nome")
+                    .isLessThan(row.indexOf("record-what")).isPositive();
+            assertThat(row).containsPattern("<input type=\"hidden\" name=\"ids\" form=\"plan-exercise-order\" value=\""
+                    + exercise.id() + "\">").contains("class=\"plan-move\"");
         }
         assertThat(Pattern.compile("name=\"ids\"").matcher(page).results().count()).isEqualTo(plan.exercises().size());
 
         UUID first = plan.exercises().get(0).id();
         UUID last = plan.exercises().get(plan.exercises().size() - 1).id();
-        ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.orderExercises(plan.id(), List.of(last.toString(), "non-un-id", first.toString()),
-                "true", model, NO_RESPONSE);
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.orderExercises(plan.id(), List.of(last.toString(), "non-un-id", first.toString()),
+                redirect)).isEqualTo("redirect:/plans/" + plan.id() + "?riordina=1#plan-read");
         verify(server.plans).orderExercises(GymPages.ATHLETE, plan.id(), List.of(last, first));
-        assertThat(TemplatePages.view(view, new HashMap<>(model))).as("si resta nella vista")
-                .contains("plan-order-list").doesNotContain("data-plan-line");
-        assertThat(server.controller.orderExercises(plan.id(), null, null, new ExtendedModelMap(), NO_RESPONSE))
-                .isEqualTo("redirect:/plans/" + plan.id() + "?riordina=1#plan-read");
+        assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
     }
 }

@@ -96,8 +96,8 @@ class LiftedRowStaysInItsListTest {
     void theLiftedRowIsTransparentToThePointer() throws IOException {
         String css = read(CSS);
 
-        for (String lifted : java.util.List.of(".plan-row.is-dragging {", ".proposal-item.is-dragging {",
-                ".plan-order-row.is-dragging {")) {
+        // «Riordina» della scheda ha le righe della libreria (.plan-row), e con loro questa regola.
+        for (String lifted : java.util.List.of(".plan-row.is-dragging {", ".proposal-item.is-dragging {")) {
             int at = css.indexOf(lifted);
             assertThat(at).as(lifted).isGreaterThan(0);
             assertThat(css.substring(at, css.indexOf('}', at))).as(lifted).contains("pointer-events: none");
@@ -105,21 +105,23 @@ class LiftedRowStaysInItsListTest {
     }
 
     /**
-     * In «Riordina» la presa c'e' con lo script, e senza no: senza non si trascina, e al suo posto ci sono le frecce,
-     * che con lo script spariscono. Chiesto alla cascata, con e senza script: la vista arriva con gli scambi HTMX, e
-     * per questo lo dice il foglio di stile e non uno script che le nasconde una volta.
+     * «Riordina» ha la logica della libreria (Luca, 05/10: «stessa logica e stile che c'e' qui»): le frecce di chi non
+     * ha lo script le nasconde lo script, e allora la presa torna (la regola {@code .plan-row:has(...)} della
+     * libreria); il rilascio non spedisce niente, scopre la barra «Salva modifiche» con un input da un campo
+     * dell'ordine. Sono fatti dello script e si guardano sullo script, senza i commenti; come si comporta lo dicono le
+     * catture (il trascinamento provato in Chromium, 05/10).
      */
     @Test
-    @DisplayName("in «Riordina» la presa con lo script, le frecce senza")
-    void theGripWithAScriptTheArrowsWithout() throws IOException {
-        Cascade sheet = Cascade.app();
-        java.util.List<Cascade.El> grip = Cascade.chain("html", "body", "main.app-shell", "div#plan-builder",
-                "section#plan-read.plan-read", "div.card.plan-order-card", "ol.plan-order-list", "li.plan-order-row", "span.plan-grip");
-        java.util.List<Cascade.El> arrows = Cascade.chain("html", "body", "main.app-shell", "div#plan-builder",
-                "section#plan-read.plan-read", "div.card.plan-order-card", "ol.plan-order-list", "li.plan-order-row", "span.plan-order-move");
-        assertThat(sheet.winner(grip, "display", Cascade.Context.PHONE).value()).isNotEqualTo("none");
-        assertThat(sheet.winner(arrows, "display", Cascade.Context.PHONE).value()).isEqualTo("none");
-        assertThat(sheet.winner(grip, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).isEqualTo("none");
-        assertThat(sheet.winner(arrows, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).isNotEqualTo("none");
+    @DisplayName("in «Riordina» lo script nasconde le frecce e il rilascio scopre il salva, come in libreria")
+    void theReorderViewWorksLikeTheLibrary() throws IOException {
+        String js = withoutComments(read(JS));
+        int module = js.indexOf("closest('.plan-order-list .plan-grip')");
+        assertThat(module).as("la presa di «Riordina»").isPositive();
+        String body = js.substring(module, js.indexOf("})();", module));
+        assertThat(body)
+                .contains("querySelectorAll('.plan-order-list .plan-move')").contains("frecce.hidden = true;")
+                .contains("campo.dispatchEvent(new Event('input', { bubbles: true }));")
+                .as("il rilascio non spedisce niente").doesNotContain("requestSubmit").doesNotContain("htmx.ajax");
+        assertThat(read(CSS)).contains(".plan-row:has(> .plan-move:not([hidden])) > .plan-grip { display: none; }");
     }
 }

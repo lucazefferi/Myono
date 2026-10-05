@@ -65,10 +65,10 @@ class TheHomeRowsFollowThePaletteTest {
             ".agenda-habits", ".agenda-empty", ".agenda-move-hint", ".agenda-manage-body",
             ".agenda-row-end",
             // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Hybrx, le
-            // tre carte e il pannello della foto di /plans/new, il disco del numero dell'esercizio,
-            // l'occhiello della testata.
+            // tre carte e il pannello della foto di /plans/new, l'occhiello della testata. (Il disco del
+            // numero della scheda e' dal 05/10 quello del tracker, .session-exercise-n, qui sotto.)
             ".plan-row", ".plan-way", ".plan-create-choice", ".plan-create-photo",
-            ".plan-read-index", ".page-top",
+            ".page-top",
             // Il taglio 4b (il tracker, 26/09): la testata con l'occhiello, i numeri e la barra, il
             // disco dell'esercizio, la riga del riepilogo. Che i segni del tracker non siano in
             // --accent nudo lo tiene TheTrackerTakesAFingerTest; per i prefissi del taglio 5 lo tiene

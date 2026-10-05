@@ -6445,11 +6445,11 @@ body.has-save-float .site-footer {
 .page-top-plus::before { width: 18px; height: 2.2px; }
 .page-top-plus::after { width: 2.2px; height: 18px; }
 
-/* Il numero dell'esercizio nel tracker e nel suo riepilogo, in un disco: dice l'ordine, e da' alla carta
-   il segno di partenza che una scheda su carta ha sempre. 40 punti, la misura del segno a sinistra di
-   ogni riga di elenco (mock 08, taglio 4a). Nell'accento tenue e non pieno - quindici dischi pieni
-   gridano - e con --accent-text, che nel chiaro si scurisce. Quello della scheda e' piu' piccolo
-   (.plan-read-index, Luca, 05/10). */
+/* Il numero dell'esercizio nel tracker, nel suo riepilogo e dal 05/10 nelle carte della scheda, in un disco:
+   dice l'ordine, e da' alla carta il segno di partenza che una scheda su carta ha sempre. 40 punti, la misura
+   del segno a sinistra di ogni riga di elenco (mock 08, taglio 4a). Nell'accento tenue e non pieno - quindici
+   dischi pieni gridano - e con --accent-text, che nel chiaro si scurisce. La mattina del 05/10 quello della
+   scheda era da 28; la sera Luca l'ha voluto «come il tracker», con la carta intera. */
 .session-exercise-n {
   display: inline-grid;
   place-items: center;
@@ -6564,21 +6564,6 @@ body.has-save-float .site-footer {
   /* Il posto della X, che sta sopra a questa riga: 44 e un respiro. */
   padding-right: 50px;
 }
-/* Il disco del numero nelle righe di «Riordina»: piccolo, perche' la riga e' corta. Quello delle carte e' il
-   cerchio del tracker, .session-exercise-n, da 40 (Luca, 05/10: «come il tracker»). */
-.plan-read-index {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-family: var(--cond);
-  font-size: 13.5px;
-  font-weight: 700;
-}
 .plan-line-name { flex: 1 1 auto; min-width: 0; }
 .plan-line-name-field {
   display: flex;
@@ -6654,7 +6639,7 @@ body.has-save-float .site-footer {
   font-weight: 700;
 }
 
-/* L'ordine: righe corte con la presa, il disco e il nome con i puntini; senza script le due frecce da 44. */
+/* «Riordina», il collegamento accanto a «Esercizi», e «Fatto». */
 .plan-reorder-open {
   display: inline-flex;
   align-items: center;
@@ -6668,59 +6653,9 @@ body.has-save-float .site-footer {
 }
 /* Una colonna che puo' stringersi: un elemento di griglia e' largo almeno quanto il suo contenuto, e un nome
    lungo con i puntini portava la riga - e le frecce - fuori dalla carta. */
-.plan-order-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.plan-order-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px 4px 2px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: var(--field);
-  scroll-margin-top: 90px;
-}
-.plan-order-row .plan-read-index { margin-right: 3px; }
-/* La presa a sinistra, come nella libreria - «deve avere il solito simbolo per trascinare» (Luca, 05/10) - e le
-   frecce solo per chi non ha lo script, che non trascina. Detto dal foglio di stile e non da app.js: la vista arriva
-   e riarriva con gli scambi HTMX, e una regola vale anche per le righe appena arrivate. */
-.plan-order-move { display: flex; gap: 6px; flex: 0 0 auto; }
-@media (scripting: enabled) {
-  .plan-order-move { display: none; }
-}
-@media (scripting: none) {
-  .plan-order-row .plan-grip { display: none; }
-  .plan-order-row { padding-left: 12px; }
-}
-/* La riga che segue il dito: sollevata, piena e trasparente ai puntatori, come quella della libreria - senza
-   pointer-events: none elementFromPoint restituirebbe lei, e ogni rilascio finirebbe dove era gia'. */
-.plan-order-row.is-dragging {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-  border-color: var(--accent);
-  background: var(--surface-2);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
-}
-/* Il vicino su cui si sta per lasciarla. */
-.plan-order-row.is-target { border-color: var(--accent); }
-.plan-order-name {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 700;
-}
-.plan-order-row form { margin: 0; flex: 0 0 auto; }
-.plan-order-row .exercise-move-btn { width: 44px; min-height: 44px; margin: 0; }
-.plan-order-gap { flex: 0 0 44px; width: 44px; }
+/* «Riordina»: le righe della libreria (.record-tile.plan-row, la presa, le frecce senza script, la riga in aria) in
+   una carta sua. Qui solo quello che cambia: la riga non e' un collegamento, quindi niente manina. */
+.plan-order-row > .record-open { cursor: default; }
 
 /* La carta del tracker, dove porta il redirect di una spunta o di un salva senza script
    (#session-exercise-…), e la nota della seduta: arrivavano col bordo alto sotto la testata fissa, e

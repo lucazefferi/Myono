@@ -63,8 +63,7 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
     @ValueSource(strings = {
             "/plans/{plan}/save",
             "/plans/{plan}/exercises",
-            "/plans/{plan}/exercises/{exercise}/delete",
-            "/plans/{plan}/exercises/{exercise}/move"})
+            "/plans/{plan}/exercises/{exercise}/delete"})
     void withHtmxTheBrowserIsToldToGoToTheLibrary(String path) throws Exception {
         String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());
 
@@ -76,7 +75,10 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"/plans/{plan}/exercises", "/plans/{plan}/save"})
+    @ValueSource(strings = {"/plans/{plan}/exercises", "/plans/{plan}/save",
+            // «Riordina» e' una pagina intera, come la libreria: il salva e le frecce sono invii veri, e un redirect
+            // a una scheda che non c'e' piu' porta alla libreria da se'.
+            "/plans/{plan}/exercises/order", "/plans/{plan}/exercises/{exercise}/move"})
     void withoutHtmxItIsStillARedirect(String path) throws Exception {
         String url = path.replace("{plan}", PLAN.toString()).replace("{exercise}", EXERCISE.toString());
 

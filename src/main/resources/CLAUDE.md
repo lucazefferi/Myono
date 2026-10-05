@@ -170,7 +170,7 @@ mandare a capo.
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
   di un esercizio nel tracker, nel suo riepilogo e nelle carte della scheda (`.session-exercise-n`, lo
   stesso cerchio: dal 05/10 la carta della scheda si disegna come quella dell'allenamento). Le righe
-  corte di «Riordina» hanno il loro, da 28 (`.plan-read-index`): un altro elenco, una sua misura. Nasce con la home del mock 01
+  di «Riordina» sono quelle della libreria, senza disco. Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
   nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,
   `.history-tile`, `.job-row`, `.record-tile.body-row` `.record-ico .ico`): per conto suo `.ico-training` e' il

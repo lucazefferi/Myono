@@ -812,15 +812,14 @@ public class TrainingPlanController {
     }
 
     /**
-     * L'ordine lasciato trascinando la presa in «Riordina»: gli id nell'ordine delle righe, e si resta nella vista con i
-     * numeri rifatti dal server. Un id che non si legge si salta - l'ordine degli altri vale lo stesso - e un elenco
-     * vuoto non sposta niente. Senza script non si trascina, ci sono le frecce: un invio a mano torna alla vista.
+     * «Salva modifiche» di «Riordina»: l'ordine lasciato trascinando la presa, con gli id nell'ordine delle righe. Come
+     * la libreria (Luca, 05/10: «stessa logica e stile che c'e' qui»): trascinare non spedisce niente, la barra in
+     * sovraimpressione manda il modulo, e si torna alla vista con «Scheda salvata». Un id che non si legge si salta -
+     * l'ordine degli altri vale lo stesso - e un elenco vuoto non sposta niente.
      */
     @PostMapping("/plans/{planId}/exercises/order")
     public String orderExercises(@PathVariable UUID planId,
-            @RequestParam(name = "ids", required = false) List<String> ids,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            @RequestParam(name = "ids", required = false) List<String> ids, RedirectAttributes redirect) {
         List<UUID> order = new java.util.ArrayList<>();
         for (String id : ids == null ? List.<String>of() : ids) {
             try {
@@ -830,28 +829,20 @@ public class TrainingPlanController {
             }
         }
         plans.orderExercises(currentUser.get().id(), planId, order);
-        if (htmx == null) {
-            return "redirect:/plans/" + planId + "?riordina=1#plan-read";
-        }
-        model.addAttribute("reordering", true);
-        return answer(planId, null, null, htmx, model, response);
+        redirect.addFlashAttribute("savedKey", "saved.plan");
+        return "redirect:/plans/" + planId + "?riordina=1#plan-read";
     }
 
     /**
-     * Una freccia della vista «Riordina», per chi non ha lo script: l'esercizio un posto su o giu', e si resta nella
-     * vista. Senza script torna alla vista con l'ancora sulla riga, che e' dove era il dito.
+     * Una freccia di «Riordina», per chi non ha lo script e quindi non trascina: l'esercizio un posto su o giu', e
+     * si torna alla vista con l'ancora sulla riga, che e' dove era il dito. Come le frecce della libreria, un invio
+     * vero e un redirect: con lo script le frecce non ci sono.
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
     public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String direction,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
-            HttpServletResponse response) {
+            @RequestParam(required = false) String direction) {
         plans.moveExercise(currentUser.get().id(), planId, exerciseId, "up".equals(direction));
-        if (htmx == null) {
-            return "redirect:/plans/" + planId + "?riordina=1#order-" + exerciseId;
-        }
-        model.addAttribute("reordering", true);
-        return answer(planId, null, null, htmx, model, response);
+        return "redirect:/plans/" + planId + "?riordina=1#order-" + exerciseId;
     }
 
     /**

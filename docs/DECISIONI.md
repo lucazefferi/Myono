@@ -29602,12 +29602,14 @@ Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, ch
   garanzia vera appoggiata a markup che restava vivo altrove (`src/test/CLAUDE.md`, «sposta o cancella»). Rimessa, e
   la prova ora chiede alla cascata la misura del titolo nel tracker. Rifatto il confronto fra il foglio di stile di
   prima e quello di adesso: nessun'altra regola tolta serve a una classe ancora usata.
-- **«Riordina» si trascina dalla presa**: *«Il riordina non mi piace deve avere il solito simbolo per trascinare»*.
-  La presa della libreria e della settimana proposta, a sinistra di ogni riga, con lo stesso sollevamento
-  (`hybrxLift`); al rilascio parte l'ordine intero (`POST /plans/{id}/exercises/order`, gli id nell'ordine delle righe,
-  `TrainingPlanService.orderExercises`) e torna la vista con i numeri rifatti. Senza script non si trascina: restano le
-  frecce, e la presa non si disegna; lo decide il foglio di stile (`scripting`), perché la vista arriva con gli
-  scambi HTMX.
+- **«Riordina» è la libreria**: *«Il riordina non mi piace deve avere il solito simbolo per trascinare»*, e poi, sulla
+  cattura della libreria delle schede, *«stessa logica e stile che c'è qui»*. Le stesse tessere (`.record-tile
+  .plan-row`, il nome e sotto le serie), la presa a sinistra con lo stesso sollevamento (`hybrxLift`), e lo stesso
+  patto: trascinare non spedisce niente, scopre la barra «Non salvato · Annulla · Salva modifiche» (`save-bar ::
+  floating`), che manda l'ordine intero (`POST /plans/{id}/exercises/order`, gli id nell'ordine delle righe,
+  `TrainingPlanService.orderExercises`) e torna alla vista con «Scheda salvata»; «Annulla» ricarica. Senza script
+  restano le frecce in colonna, e le nasconde lo script come in libreria. Un primo giro salvava al rilascio, con la
+  presa a destra: tolto prima di arrivare su `main`. Il cerchio piccolo da 28 delle righe se n'è andato con lui.
 - **Le carte della scheda come quelle dell'allenamento**: *«la visualizzazione deve essere simile a quando esegui la
   scheda»*, con la cattura del tracker. Chiesto a Luca che cosa: le carte della scheda, e il cerchio del numero da 40
   come nel tracker (la mattina l'aveva voluto più piccolo, 28). Una carta per esercizio direttamente sulla pagina, e

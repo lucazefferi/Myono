@@ -269,17 +269,20 @@ class SaveFloatTest {
                     .contains("id=\"" + page.formId() + "\"");
         }
 
-        // LA SCHEDA PALESTRA NON CE L'HA PIU', e questa e' la riga che lo dice a voce alta. La barra
-        // esiste perche' su una pagina lunga il salva finisce sotto la tastiera; dal 05/10 la scheda si
-        // modifica dove si legge e ogni carta si salva da sola uscendo da un campo: non c'e' niente da
-        // salvare a mano (ThePlanIsEditedWhereItIsReadTest).
+        // LA SCHEDA PALESTRA NON HA UN SALVA DELLA SCHEDA INTERA, e questa e' la riga che lo dice a voce
+        // alta: dal 05/10 si modifica dove si legge e ogni carta si salva da sola uscendo da un campo
+        // (ThePlanIsEditedWhereItIsReadTest). La barra c'e' solo in «Riordina», come nella libreria -
+        // «stessa logica e stile che c'e' qui» (Luca, 05/10) - e guarda il modulo dell'ordine.
         String planPage = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/plan/index.html")));
         String planBuilder = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/fragments/plan-builder.html")));
         assertThat(planPage + planBuilder)
-                .as("niente barra in sovraimpressione e niente salva della scheda intera")
-                .doesNotContain("save-bar :: floating", "id=\"plan-save\"", "plan-save-bar", "#{plan.saveAll}");
+                .as("niente salva della scheda intera")
+                .doesNotContain("id=\"plan-save\"", "plan-save-bar", "#{plan.saveAll}");
+        assertThat(planBuilder.split("save-bar :: floating", -1)).as("una barra sola, quella di «Riordina»").hasSize(2);
+        assertThat(planBuilder).contains("~{fragments/save-bar :: floating('plan-exercise-order')}")
+                .contains("id=\"plan-exercise-order\"");
 
         // E IL PROFILO NEMMENO, dal taglio 9 (27/09): era un modulo lungo tre schermate con la barra;
         // ora ogni cosa si cambia nel suo foglio, e ogni foglio ha il suo salva in fondo. Una barra che

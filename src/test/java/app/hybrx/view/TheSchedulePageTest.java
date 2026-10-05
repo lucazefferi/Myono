@@ -81,12 +81,12 @@ class TheSchedulePageTest {
     @DisplayName("il disco del numero e le icone delle carte non sono nell'accento pieno")
     void theDiscAndTheIconsAreSoft() throws IOException {
         String css = css();
-        assertThat(String.join("\n", rulesFor(css, ".plan-read-index")))
+        assertThat(String.join("\n", rulesFor(css, ".session-exercise-n")))
                 .contains("background: var(--accent-soft)").contains("color: var(--accent-text)");
         assertThat(String.join("\n", rulesFor(css, ".plan-create-choice-ico")))
                 .contains("color: var(--accent-text)");
         assertThat(loud(css)).isEmpty();
-        assertThat(loud(".plan-read-index { background: var(--accent); color: var(--on-accent); }"))
+        assertThat(loud(".session-exercise-n { background: var(--accent); color: var(--on-accent); }"))
                 .as("la guardia lo vede").hasSize(1);
         assertThat(loud(".plan-create-choice-card .plan-create-choice-ico { color: var(--accent); }"))
                 .hasSize(1);
@@ -119,7 +119,7 @@ class TheSchedulePageTest {
         while (rule.find()) {
             for (String one : rule.group(1).split(",")) {
                 String part = one.strip();
-                if ((part.endsWith(".plan-read-index") || part.matches(".*\\.plan-create-choice-ico(?: \\.ico)?$"))
+                if ((part.endsWith(".session-exercise-n") || part.matches(".*\\.plan-create-choice-ico(?: \\.ico)?$"))
                         && full.matcher(rule.group(2)).find()) {
                     found.add(part);
                 }

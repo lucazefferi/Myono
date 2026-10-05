@@ -197,54 +197,55 @@
         </ol>
 
         <!--/*
-          ---------- «Riordina»: le righe corte, e la presa per trascinarle ----------
+          ---------- «Riordina»: le righe della libreria, la presa e il salva in sovraimpressione ----------
 
-          «Il riordina non mi piace deve avere il solito simbolo per trascinare» (Luca, 05/10): la presa
-          della libreria e della settimana proposta, a sinistra, con lo stesso sollevamento (app.js,
-          hybrxLift). Al rilascio parte il modulo dell'ordine, con gli id nell'ordine in cui le righe
-          sono adesso: i campi nascosti stanno nelle righe e seguono la riga nel documento, quindi non
-          c'e' niente da rinumerare. Il modulo e' vuoto e sta fuori dall'elenco, perche' ogni riga ha i
-          suoi moduli delle frecce, e un modulo dentro a un modulo il browser lo butta.
+          «Il riordina non mi piace deve avere il solito simbolo per trascinare», e poi, sulla libreria
+          delle schede: «stessa logica e stile che c'e' qui» (Luca, 05/10). Le stesse tessere (.record-tile
+          .plan-row), la stessa presa a sinistra con lo stesso sollevamento (app.js, hybrxLift), e lo
+          stesso patto: trascinare non salva niente, scopre la barra «Non salvato · Annulla · Salva
+          modifiche» (save-bar :: floating), che spedisce l'ordine intero. I campi nascosti stanno nelle
+          righe e seguono la riga nel documento, quindi il modulo li manda nell'ordine nuovo senza niente
+          da rinumerare; il modulo e' vuoto e fuori dall'elenco, perche' ogni riga ha i moduli delle frecce.
 
-          Le frecce restano per chi non ha lo script, che non trascina: con lo script le nasconde il
-          foglio di stile, e senza la presa non si disegna (scripting: none).
+          Le frecce, in colonna al posto della presa, restano per chi non ha lo script, che non trascina:
+          app.js le nasconde, e allora la presa torna (la regola .plan-row:has(...) della libreria).
         */-->
-        <form id="plan-exercise-order" class="plan-order-save" method="post"
-              th:if="${reordering == true and !plan.exercises().isEmpty()}"
-              th:action="@{'/plans/' + ${plan.id()} + '/exercises/order'}"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/order'}"
-              hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all"></form>
+        <form id="plan-exercise-order" method="post" th:if="${reordering == true and plan.exercises().size() > 1}"
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises/order'}"></form>
         <div class="card plan-order-card" th:if="${reordering == true and !plan.exercises().isEmpty()}">
-            <ol class="plan-order-list">
-                <li class="plan-order-row" th:each="exercise, ex : ${plan.exercises()}"
+            <ul class="record-list plan-order-list">
+                <li class="record-tile plan-row plan-order-row" th:each="exercise, ex : ${plan.exercises()}"
                     th:id="'order-' + ${exercise.id()}">
                     <span class="plan-grip" aria-hidden="true"></span>
-                    <span class="plan-read-index" aria-hidden="true" th:text="${ex.count}">1</span>
-                    <span class="plan-order-name" th:text="${exercise.name()}">Panca piana</span>
+                    <span class="record-open">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${exercise.name()}">Panca piana</span>
+                            <span class="record-sub"
+                                  th:text="#{plan.order.sets(${exercise.sets().size()})}">3 serie</span>
+                        </span>
+                    </span>
                     <input type="hidden" name="ids" form="plan-exercise-order" th:value="${exercise.id()}">
-                    <span class="plan-order-move">
+                    <span class="plan-move" th:if="${plan.exercises().size() > 1}">
                         <form th:unless="${ex.first}" method="post"
-                              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                              hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
+                              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
                             <input type="hidden" name="direction" value="up">
                             <button class="btn btn-quiet exercise-move-btn" type="submit"
                                     th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
                         </form>
-                        <span class="plan-order-gap" th:if="${ex.first}" aria-hidden="true"></span>
                         <form th:unless="${ex.last}" method="post"
-                              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                              hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
+                              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
                             <input type="hidden" name="direction" value="down">
                             <button class="btn btn-quiet exercise-move-btn" type="submit"
                                     th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
                         </form>
-                        <span class="plan-order-gap" th:if="${ex.last}" aria-hidden="true"></span>
                     </span>
                 </li>
-            </ol>
+            </ul>
         </div>
+        <!--/* Il th:if sul blocco e non sull'inclusione: th:replace ha la precedenza (FragmentPrecedenceTest). */-->
+        <th:block th:if="${reordering == true and plan.exercises().size() > 1}">
+            <div th:replace="~{fragments/save-bar :: floating('plan-exercise-order')}"></div>
+        </th:block>
 
         <!--/*
           ---------- aggiungi esercizio: una carta nuova, subito ----------

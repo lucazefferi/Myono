@@ -125,8 +125,10 @@ class TheNameWrapsWhereItIsWrittenTest {
     @Test
     @DisplayName("la riga corta, quella che riordina, resta a una riga sola con i puntini")
     void theShortRowStaysOnOneLine() throws IOException {
-        List<Cascade.El> name = inThePage("section#plan-read.plan-read", "div.card.plan-order-card", "ol.plan-order-list", "li.plan-order-row",
-                "span.plan-order-name");
+        // Le righe di «Riordina» sono le tessere della libreria (.record-tile .record-what), con i loro puntini.
+        List<Cascade.El> name = inThePage("section#plan-read.plan-read", "div.card.plan-order-card",
+                "ul.record-list.plan-order-list", "li.record-tile.plan-row.plan-order-row", "span.record-open",
+                "span.record-head", "span.record-what");
         Cascade sheet = Cascade.app();
         for (String[] wanted : new String[][] {{"white-space", "nowrap"}, {"text-overflow", "ellipsis"},
                 {"overflow", "hidden"}}) {
