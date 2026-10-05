@@ -509,8 +509,8 @@ informativo senza vendor lock-in.
 
 > **[v4.68] (2026-10-02)** E un allenamento fatto **fuori calendario**, in uno sport che nel calendario c'è,
 > **conta come in più**: «3 / 2 Corsa», e la settimana può passare il 100% (con il tetto dell'anello e
-> l'avviso «più del previsto» che tornano a valere). Uno sport che in calendario non c'è resta fuori dalla
-> percentuale. Nella striscia, il cerchio di un giorno con una seduta fatta e una da fare mostra **la fatta**.
+> l'avviso «più del previsto» che tornano a valere). Uno sport che in calendario non c'è entra con fatte su fatte
+> (sostituito dal [v4.127]). Nella striscia, il cerchio di un giorno con una seduta fatta e una da fare mostra **la fatta**.
 > E la frase sotto l'anello, quando non c'è il commento del coach, dice la causa vera di «Attenzione» o
 > «Rallenta»: la fatica degli ultimi tre giorni, o la settimana oltre il solito. `docs/DECISIONI.md`,
 > 2026-10-02 (4).
@@ -1369,6 +1369,9 @@ informativo senza vendor lock-in.
 > e il pannello della seduta aperti per trascinare l'icona o scegliere il giorno (`docs/DECISIONI.md`, 2026-10-05 (22)).
 > **[v4.126] (2026-10-05)** **La chat è una schermata ferma**: sotto la casella non c'è più il piè di pagina, e quando tutto
 > sta nello schermo la pagina non scorre; scorre solo il riquadro della conversazione (`docs/DECISIONI.md`, 2026-10-05 (23)).
+> **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
+> calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, fatte su fatte («Camminata 1/1»),
+> ed entra nella media. Prima restava fuori (v4.68) (`docs/DECISIONI.md`, 2026-10-05 (24)).
 > **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
 > per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
 > tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda

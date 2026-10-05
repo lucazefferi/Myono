@@ -130,14 +130,13 @@ class TheWeekCountsTheCalendarTest {
     }
 
     /**
-     * Uno sport che il calendario della settimana non ha resta fuori dalla percentuale (Luca, 02/10: «Fuori, ma
-     * visibile»). Due corse in calendario, fatte, e una nuotata che nessuno aveva programmato: la casella dice 2 su 2
-     * e il 100%, non una riga «Nuoto 1/0» che gonfia la media. La nuotata si vede nella striscia della settimana, che
-     * disegna ogni allenamento registrato ({@link PlannedSessionService#thisWeek}).
+     * Uno sport fatto che il calendario non ha entra lo stesso, fatte su fatte (Luca, 05/10: «Il fatto conta
+     * sempre»). Fino ad allora restava fuori dalla media (02/10, «Fuori, ma visibile»). Due corse in calendario,
+     * fatte, e una nuotata che nessuno aveva programmato: «Nuoto 1/1» accanto a «Corsa 2/2», e il 100%.
      */
     @Test
-    @DisplayName("uno sport mai in calendario non ha una riga e non sposta la percentuale")
-    void aSportNeverPlannedStaysOutOfThePercentage() {
+    @DisplayName("uno sport fatto e mai in calendario ha la sua riga, fatte su fatte")
+    void aSportNeverPlannedCountsAsDone() {
         LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
         when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
                 new PlannedWeekCount(SportType.RUNNING, 2, 2)));
@@ -148,8 +147,30 @@ class TheWeekCountsTheCalendarTest {
         DashboardSummary.PlannedWeek week = settimana();
 
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
-                .containsExactly("RUNNING 2/2");
+                .containsExactly("RUNNING 2/2", "SWIMMING 1/1");
         assertThat(week.ratio()).isEqualTo(1.0);
+    }
+
+    /**
+     * Il caso segnalato il 05/10: corsa 0/2, palestra 0/1 e una camminata da 2 km programmata e fatta (16 km)
+     * davano 33%. Cancellata la seduta di camminata, la casella diceva 0%: *«Cancellare un'attivita'
+     * programmata non deve rendere invisibili le altre»*. La camminata fatta resta, 1 su 1.
+     */
+    @Test
+    @DisplayName("cancellare la seduta di una camminata fatta non toglie la camminata dalla settimana")
+    void deletingThePlannedWalkKeepsTheWalk() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 2, 0),
+                new PlannedWeekCount(SportType.STRENGTH, 1, 0)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.WALKING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 16000)));
+
+        DashboardSummary.PlannedWeek week = settimana();
+
+        assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .contains("WALKING 1/1");
+        assertThat(Math.round(week.ratio() * 100)).isEqualTo(33);
     }
 
     @Test

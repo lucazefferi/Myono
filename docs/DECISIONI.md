@@ -478,6 +478,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (20) — «Piano di allenamento» sopra ad «Alimentazione» sulla home
 - 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
 - 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
+- 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
 
 ### Mobile e integrazioni
 
@@ -30025,4 +30026,26 @@ mette `chat-fixed` su `<html>`: la pagina non scorre e non rimbalza. Scorre solo
 Non fatto, di proposito: fermare la pagina sempre. Sotto il pavimento di 180 punti (a 360×640 con l'avviso del profilo)
 la casella esce di 50 punti dallo schermo, e una pagina ferma la renderebbe irraggiungibile. Lì la pagina scorre quanto
 basta per arrivarci. I collegamenti del piè restano su ogni altra pagina. `ChatScrollTest` tiene la regola.
+
+## 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
+
+Segnalato il 05/10 sera, con la home di Davide: *«Con una camminata programmata da 2k e i miei 16k di oggi qua segnava
+33%, ho cancellato la camminata in programma perché ampiamente superato il target di oggi e ora è sparita dal programma
+settimanale e segna 0%, non va bene. Cancellare un'attività programmata non deve rendere invisibili le altre»*.
+
+La causa: la casella fa la media sport per sport, e una riga l'aveva solo uno sport con una seduta in calendario
+(2026-10-02 (8): *«uno sport mai in calendario resta fuori dalla percentuale»*). Il 33% era corsa 0/2, palestra 0/1,
+camminata 1/1; cancellata la seduta, la camminata non aveva più una riga e i 16 km uscivano dal conto.
+
+Alla domanda su come correggere, Luca ha scelto *«Il fatto conta sempre»*: uno sport allenato questa settimana che in
+calendario non c'è entra con una riga fatte su fatte («Camminata 1/1»), e pesa nella media come gli altri
+(`DashboardService.calendarWeek`). Vale anche per uno sport mai programmato: una nuotata in una settimana di sole corse è
+«Nuoto 1/1». **Questo sostituisce la regola del 02/10**, e `TheWeekCountsTheCalendarTest` ora tiene la nuova, con il
+caso di Davide scritto così com'era. La spiegazione della «?» lo dice.
+
+Scartate: togliere «Elimina» da una seduta già fatta (la regola del 02/10 restava, ma la camminata cancellata stasera
+sarebbe rimasta fuori), e una riga visibile ma fuori dalla media (la casella avrebbe detto ancora 0%).
+
+Da sapere: uno sport fuori calendario è sempre al 100%, quindi alza la media. Una settimana con due corse da fare e una
+nuotata fatta dice 50%, non 0%. È la conseguenza della scelta, ed è scritta qui perché non sembri un difetto.
 
