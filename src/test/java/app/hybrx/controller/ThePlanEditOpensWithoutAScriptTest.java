@@ -97,7 +97,7 @@ class ThePlanEditOpensWithoutAScriptTest {
         UUID theirs = UUID.randomUUID();
         when(server.plans.find(GymPages.ATHLETE, theirs)).thenReturn(Optional.empty());
         ExtendedModelMap model = new ExtendedModelMap();
-        assertThat(server.controller.open(theirs, "true", null, model)).isEqualTo("redirect:/plans");
+        assertThat(server.controller.open(theirs, "true", null, null, model)).isEqualTo("redirect:/plans");
         assertThat(model).doesNotContainKeys("editOpen", "plan", "typedSheet");
     }
 

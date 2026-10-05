@@ -678,6 +678,27 @@ Cosa tenere d'occhio:
   conosce, e la `V138` è additiva (§4, «Rolling back a deploy»).
 - **In memoria** il catalogo occupa qualche centinaio di KB, fisso: non cresce con gli atleti.
 
+**Dopo l'avvio, in sottofondo, le schede e le sedute di prima si collegano con i sinonimi** (05/10, lotto 5,
+`CatalogBackfill`): «Bench press» scritto prima del catalogo diventa la panca piana del catalogo, perché storico e
+record lo riconoscano. Solo i sinonimi, mai il modello; mai quello che l'atleta ha collegato o scollegato da sé. Nel
+registro una riga, con i soli conteggi (un nome può essere personale):
+
+    Catalogue backfill: 120 card exercises and 340 session exercises linked by synonym
+
+Al primo avvio i numeri sono quelli delle righe di prima, ai successivi 0 o quasi (le righe scritte nel frattempo da
+una foto o dalla chat con un sinonimo nuovo, dopo un rilascio che l'ha aggiunto). Lavora a fette da mille e si ferma
+dopo due minuti per tabella: un avvio con molte righe ne collega una parte, e il resto al prossimo. Se fallisce, il
+registro dice `Catalogue backfill failed`, e l'applicazione resta su: le righe restano com'erano.
+
+**La misura per il modello sui nomi liberi** (lotto 5b, `docs/lavoro/DA-FARE.md` §33, decide Luca): la quota di
+esercizi non collegati nelle schede usate negli ultimi trenta giorni. Sopra il 15% circa, il modello che collega i nomi
+liberi comincia a valere quello che costa:
+
+    SELECT round(100.0 * count(*) FILTER (WHERE e.catalog_id IS NULL) / nullif(count(*), 0), 1) AS unlinked_percent
+      FROM training_plan_exercises e
+     WHERE e.plan_id IN (SELECT DISTINCT plan_id FROM workout_sessions
+                          WHERE plan_id IS NOT NULL AND started_at > now() - interval '30 days');
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

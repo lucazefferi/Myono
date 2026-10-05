@@ -162,6 +162,78 @@ public class TrainingPlanService {
         return true;
     }
 
+    /** Quanti esercizi propone il foglio «Collega al catalogo»: abbastanza per trovare quello giusto, una schermata. */
+    public static final int LINK_OPTIONS = 6;
+
+    /**
+     * Un esercizio della scheda e gli esercizi del catalogo più vicini al suo nome: il foglio «Collega al catalogo»
+     * (05/10, lotto 5). Vuoto quando la scheda o l'esercizio non sono dell'atleta.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LinkChoice> linkChoice(UUID userId, UUID planId, UUID exerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId))
+                .map(exercise -> new LinkChoice(exercise.getName(), exercise.getCatalogId(),
+                        links.nearest(exercise.getName(), LINK_OPTIONS).stream()
+                                .filter(option -> !option.id().equals(exercise.getCatalogId()))
+                                .toList()));
+    }
+
+    /**
+     * Collega un esercizio della scheda a un esercizio del catalogo, per scelta dell'atleta: il nome resta il suo
+     * («Panca personal»), il collegamento dice quale esercizio è, per lo storico e i record. Un id che non si può
+     * scegliere ({@link CatalogLink#valid}) non scrive niente; un vuoto non scollega mai - per quello c'è
+     * {@link #unlink}.
+     *
+     * @return false quando non si è scritto niente
+     */
+    @Transactional
+    public boolean linkTo(UUID userId, UUID planId, UUID exerciseId, String catalogId) {
+        TrainingPlanExercise exercise = plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId)).orElse(null);
+        app.hybrx.dto.CatalogExercise chosen = links.valid(catalogId).orElse(null);
+        if (exercise == null || chosen == null) {
+            return false;
+        }
+        link(exercise, new CatalogLink.Link(chosen.id(), app.hybrx.model.CatalogLinkedBy.ATHLETE));
+        return true;
+    }
+
+    /** L'atleta dice «nessuno di questi»: l'esercizio resta libero, e nessun riempimento lo ricollega. */
+    @Transactional
+    public boolean unlink(UUID userId, UUID planId, UUID exerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId))
+                .map(exercise -> {
+                    exercise.unlinkedByTheAthlete();
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    /**
+     * «collegato a: …» per ogni esercizio della scheda collegato a un esercizio del catalogo di cui non porta il nome,
+     * nella lingua della pagina.
+     */
+    public Map<UUID, String> linkLabels(TrainingPlanView plan, String language) {
+        Map<UUID, String> labels = new java.util.HashMap<>();
+        for (PlanExerciseView exercise : plan.exercises()) {
+            links.shownAs(exercise.name(), exercise.catalogId(), language)
+                    .ifPresent(label -> labels.put(exercise.id(), label));
+        }
+        return labels;
+    }
+
+    /**
+     * Quello che il foglio «Collega al catalogo» mostra.
+     *
+     * @param exerciseName il nome com'è sulla scheda
+     * @param catalogId    l'esercizio a cui è collegato adesso, o null
+     * @param options      i più vicini al nome, senza quello di adesso
+     */
+    public record LinkChoice(String exerciseName, String catalogId, List<app.hybrx.dto.CatalogExercise> options) {
+    }
+
     /**
      * Quello che il foglio «Sostituisci» mostra.
      *
@@ -931,7 +1003,7 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds()))
-                        .toList(), exercise.getCatalogId());
+                        .toList(), exercise.getCatalogId(), exercise.getCatalogLinkedBy());
     }
 
     /**

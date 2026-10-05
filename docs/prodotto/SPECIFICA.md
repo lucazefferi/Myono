@@ -933,6 +933,12 @@ informativo senza vendor lock-in.
   > catalogo, ha il suo trend. Nel modulo del record, per la palestra, il nome ha il menu a tendina degli esercizi; un
   > record scritto a mano con un nome del catalogo (o un suo sinonimo) è la stessa riga di quello calcolato per lo
   > stesso esercizio, con il numero più alto. `docs/DECISIONI.md` 2026-10-05 (5).
+  > **[v4.112] (2026-10-05)** **Un esercizio con un nome suo si collega al catalogo, e il nome resta il suo.** Sotto
+  > un esercizio libero della scheda, «Collega al catalogo ›» apre un foglio con i sei esercizi del catalogo più vicini
+  > al nome; scelto uno, sotto il nome compare, piccolo, «collegato a: Panca piana con bilanciere · cambia». «Scollega:
+  > nessuno di questi» lo lascia libero, e nessuno lo ricollega. Senza script `?collega=` manda il foglio aperto. Le
+  > schede e le sedute di prima del catalogo si collegano da sole all'avvio, con i soli sinonimi. Un nome libero non lo
+  > collega il modello (rimandato, `docs/lavoro/DA-FARE.md` §33). `docs/DECISIONI.md` 2026-10-05 (6).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e
@@ -3075,6 +3081,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/plans`, `/plans/new`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione. **[v4.25]** `/plans` è la libreria (una riga per scheda con «Esegui», e «Me la scrive Hybrx»); `/plans/new` la creazione guidata con le tre strade (`?strada=hybrx`, `?strada=foto`) e la scansione; `/plans/{id}` la scheda da leggere, e `?modifica=true` la manda con il foglio di modifica aperto | USER (owner) |
 | **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker. **[v2.5]** Vive nel gruppo «Storico e record» del cassetto, non più sotto «Allenamenti». **[v4.31]** `?inserisci` apre il foglio «Inserisci attività manualmente» | USER (owner) |
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
+| **[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=` | fragments/link-exercise | «Collega al catalogo»: i sei esercizi più vicini al nome, calcolati da Java; il collegamento lo scrive l'atleta (`ATHLETE`), il nome non cambia; «Scollega» lascia il segno che nessuno lo ricolleghi. L'id deve essere uno del catalogo, non ritirato, la scheda dell'atleta | USER (owner) |
 | **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento per un esercizio collegato al catalogo, calcolati da Java; l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi. L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (corsa, palestra, Hyrox, nuoto, altro). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |

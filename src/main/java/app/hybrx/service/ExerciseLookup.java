@@ -144,29 +144,13 @@ public class ExerciseLookup {
                     best = 2;
                     break;
                 }
-                if (alike(word, their)) {
+                if (ExerciseCatalog.alike(word, their)) {
                     best = 1;
                 }
             }
             score += best;
         }
         return score;
-    }
-
-    /**
-     * Due parole che cominciano allo stesso modo: «pan» e «panca», «panche» e «panca», «trazioni» e «trazione». Le
-     * prime quattro lettere, o tre quando la più corta ne ha tre.
-     */
-    private static boolean alike(String one, String other) {
-        int shorter = Math.min(one.length(), other.length());
-        if (shorter < 3) {
-            return false;
-        }
-        int common = 0;
-        while (common < shorter && one.charAt(common) == other.charAt(common)) {
-            common++;
-        }
-        return common >= Math.min(4, shorter);
     }
 
     /** «Non ho un esercizio che si chiama "panca"; il più simile è "panca personal"», nella lingua dell'atleta. */

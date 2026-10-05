@@ -530,6 +530,15 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
    di nuovo.
 4. **Non collegato** resta com'è oggi, con la sua lettura del carico.
 
+> **[05/10, lotto 5]** Fatti i punti 2, 3 e 4, con il parere di un architetto. Il **punto 1, il modello, è rimandato**:
+> con il menu a tendina, il builder e i sinonimi i nomi liberi che restano vengono da foto, bozze della chat e menu
+> ignorati, e un collegamento sbagliato del modello unisce in silenzio due record (`bestLifts` raggruppa per
+> esercizio). Se si fa, dentro la chiamata di `ExerciseReader` e scrivendo solo dove `catalog_linked_by` è vuoto; si
+> decide su una misura (`OPERAZIONI.md` §6.1bis). Il punto 2 sta nella pagina della scheda e non in «Modifica scheda»:
+> lì il nome e l'id nascosto si seguono, e un secondo campo per riga toccava i salvataggi del foglio. «Scollega» scrive
+> `ATHLETE` senza id, e il vincolo di `V139` lo ammette. Il punto 3 gira all'avvio, non a ogni apertura, e collega anche
+> le sedute già fatte: senza, la panca di prima e quella di adesso erano due righe nei record.
+
 ## 8. «Sostituisci»
 
 Sotto ogni esercizio, nelle linguette della proposta e sulla scheda: un foglio con 3-4 esercizi **simili** -
@@ -646,7 +655,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
-| 5. I nomi che restano liberi | da fare |
+| 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) rimandato, decide Luca (`DA-FARE.md` §33) |
 | 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna |
 
 ## Appendice A — La selezione proposta

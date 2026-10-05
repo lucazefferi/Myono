@@ -230,6 +230,17 @@
                           th:text="${ex.count}">1</span>
                     <span class="plan-read-name" th:text="${exercise.name()}">Panca piana</span>
                 </span>
+                <!--/* «collegato a: Panca piana con bilanciere · cambia» (05/10, lotto 5): sotto un esercizio che porta un
+                     nome suo ed è collegato al catalogo, per sapere quale esercizio è per lo storico e i record. «cambia»
+                     apre il foglio come «Sostituisci»: senza script con ?collega=, con lo script in #trend-slot. */-->
+                <span class="plan-read-link" th:if="${catalogLinks != null and catalogLinks.containsKey(exercise.id())}">
+                    <span th:text="#{plan.link.to(${catalogLinks.get(exercise.id())})}">linked to: Bench press</span>
+                    <a class="plan-read-link-change"
+                       th:href="@{'/plans/' + ${plan.id()}(collega=${exercise.id()})} + '#link-' + ${exercise.id()}"
+                       th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/link'}"
+                       hx-target="#trend-slot" hx-swap="innerHTML" hx-push-url="false"
+                       th:text="#{plan.link.change}">change</a>
+                </span>
 
                 <!--/*
                   ---------- una riga per serie, sempre ----------
@@ -335,6 +346,15 @@
                    th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
                    hx-target="#trend-slot" hx-swap="innerHTML" hx-push-url="false">
                     <span class="microlbl" th:text="#{plan.replace.open}">Replace</span>
+                    <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+                </a>
+                <!--/* Un esercizio libero - un nome suo, o scollegato dall'atleta - si collega da qui (lotto 5): poi ha
+                     anche «Sostituisci». */-->
+                <a class="plan-read-replace plan-read-connect" th:if="${exercise.catalogId() == null}"
+                   th:href="@{'/plans/' + ${plan.id()}(collega=${exercise.id()})} + '#link-' + ${exercise.id()}"
+                   th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/link'}"
+                   hx-target="#trend-slot" hx-swap="innerHTML" hx-push-url="false">
+                    <span class="microlbl" th:text="#{plan.link.open}">Link to the catalogue</span>
                     <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
                 </a>
             </li>

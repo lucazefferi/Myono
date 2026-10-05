@@ -1,5 +1,7 @@
 package app.hybrx.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.CatalogExercise;
@@ -47,12 +49,36 @@ public class CatalogLink {
      * @param sentId l'id scelto dalla lista, o null quando non c'è (senza script, o una strada che non ha la lista)
      */
     public Link of(String name, String sentId) {
-        CatalogExercise chosen = sentId == null || !ExerciseCatalog.ID.matcher(sentId).matches() ? null
-                : catalog.find(sentId).filter(exercise -> !exercise.retired()).orElse(null);
+        CatalogExercise chosen = valid(sentId).orElse(null);
         if (chosen != null && isOneOfItsNames(chosen, name)) {
             return new Link(chosen.id(), CatalogLinkedBy.CHOICE);
         }
         return byName(name);
+    }
+
+    /**
+     * L'esercizio di un id arrivato da un modulo, se è uno che si può scegliere: la forma giusta, nel catalogo, non
+     * ritirato. Un id che non lo è non vale, e non è un errore: una pagina aperta prima di un rilascio lo manda.
+     */
+    public java.util.Optional<CatalogExercise> valid(String id) {
+        return id == null || !ExerciseCatalog.ID.matcher(id).matches() ? java.util.Optional.empty()
+                : catalog.find(id).filter(exercise -> !exercise.retired());
+    }
+
+    /**
+     * «collegato a: Panca piana con bilanciere» sotto un esercizio della scheda (05/10, lotto 5): il nome dell'esercizio
+     * del catalogo nella lingua della pagina, quando l'esercizio ne porta un altro - «Panca personal». Quando porta uno
+     * dei suoi due nomi non c'è niente da dire: è lui.
+     */
+    public java.util.Optional<String> shownAs(String name, String catalogId, String language) {
+        return catalog.find(catalogId)
+                .filter(exercise -> !isOneOfItsNames(exercise, name))
+                .map(exercise -> exercise.name(language));
+    }
+
+    /** Gli esercizi a cui un nome libero potrebbe collegarsi, i più vicini prima ({@link ExerciseCatalog#nearest}). */
+    public List<CatalogExercise> nearest(String name, int limit) {
+        return catalog.nearest(name, limit);
     }
 
     /** Il collegamento di un nome che nessuno ha scelto da una lista: la foto di una scheda, Hybrx. */

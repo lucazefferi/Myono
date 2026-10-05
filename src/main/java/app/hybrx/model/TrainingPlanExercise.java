@@ -11,13 +11,22 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** One exercise of a schedule — "Panca piana" — and the sets it is made of. */
+/**
+ * One exercise of a schedule — "Panca piana" — and the sets it is made of.
+ *
+ * <p><b>{@code @DynamicUpdate}</b> (05/10, lotto 5 del catalogo): la riga la scrivono quattro gesti - il foglio,
+ * «Sostituisci», «Collega al catalogo» e la lettura del carico che corre in sottofondo ({@code ExerciseReader}) - e
+ * una riga riscritta intera rimette quello che l'altro ha appena scritto: la lettura finita un attimo dopo un
+ * collegamento lo cancellava. Ognuno scrive le colonne che cambia; {@code ALinkIsNotLostToTheLoadReadingIT}.
+ */
 @Entity
+@DynamicUpdate
 @Table(name = "training_plan_exercises")
 public class TrainingPlanExercise {
 
@@ -203,6 +212,15 @@ public class TrainingPlanExercise {
         boolean linked = catalogId != null && by != null;
         this.catalogId = linked ? catalogId : null;
         this.catalogLinkedBy = linked ? by : null;
+    }
+
+    /**
+     * L'atleta ha detto «nessuno di questi» (Scollega, 05/10, lotto 5): niente id, e il segno che il riempimento con i
+     * sinonimi non lo ricolleghi a ogni avvio. Vale finché non lo rinomina, come ogni collegamento.
+     */
+    public void unlinkedByTheAthlete() {
+        this.catalogId = null;
+        this.catalogLinkedBy = CatalogLinkedBy.ATHLETE;
     }
 
     public String getCatalogId() {

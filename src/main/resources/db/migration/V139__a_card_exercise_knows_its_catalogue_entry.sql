@@ -22,9 +22,13 @@ ALTER TABLE training_plan_exercises ADD COLUMN catalog_linked_by VARCHAR(10);
 ALTER TABLE training_plan_exercises
     ADD CONSTRAINT chk_training_plan_exercises_linked_by
         CHECK (catalog_linked_by IN ('CHOICE', 'ALIAS', 'MODEL', 'ATHLETE'));
+-- Un id e chi l'ha scritto vanno insieme; l'unico «chi» senza id e' l'atleta che ha detto «nessuno di questi»
+-- (Scollega, lotto 5): senza quel segno il riempimento con i sinonimi ricollegherebbe a ogni avvio quello che lui
+-- ha scollegato.
 ALTER TABLE training_plan_exercises
     ADD CONSTRAINT chk_training_plan_exercises_link_whole
-        CHECK ((catalog_id IS NULL) = (catalog_linked_by IS NULL));
+        CHECK ((catalog_id IS NOT NULL AND catalog_linked_by IS NOT NULL)
+            OR (catalog_id IS NULL AND (catalog_linked_by IS NULL OR catalog_linked_by = 'ATHLETE')));
 
 ALTER TABLE workout_exercise_notes ADD COLUMN catalog_id VARCHAR(80) REFERENCES exercise_catalog;
 

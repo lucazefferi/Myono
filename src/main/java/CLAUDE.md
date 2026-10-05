@@ -61,7 +61,8 @@ rimette quello che l'altra ha appena scritto.** La spunta persa (26/09): scrivo 
 spunta, l'uscita dal campo e la spunta partono nello stesso istante, e il salvataggio del campo - che la
 spunta non la manda - riscriveva la serie intera con la spunta com'era quando l'aveva letta: a schermo
 spuntata, nel database no, 7 volte su 30. Un'entità che la pagina salva da più di un gesto porta
-`@DynamicUpdate` (`WorkoutSetLog`, e prima `UserAccount` per S-101), e ciascun gesto scrive le colonne che
+`@DynamicUpdate` (`WorkoutSetLog`, e prima `UserAccount` per S-101, e dal 05/10 `TrainingPlanExercise`: la lettura del
+carico in sottofondo cancellava un collegamento al catalogo, `ALinkIsNotLostToTheLoadReadingIT`), e ciascun gesto scrive le colonne che
 cambia; una colonna che un gesto solo deve scrivere si può anche aprire con un `UPDATE` suo. Si prova con
 una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non con i mock: la riga intera
 la scrive Hibernate al commit.

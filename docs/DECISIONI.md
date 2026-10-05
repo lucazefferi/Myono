@@ -270,6 +270,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (2) — Il builder scrive le schede dal catalogo: il modello sceglie fra quattro e dice perché, e senza modello le schede ci sono lo stesso
 - 2026-10-05 (4) — «Sostituisci» sulla scheda: quattro esercizi dello stesso movimento, calcolati da Java, e il carico che si toglie
 - 2026-10-05 (5) — Lo storico e i record seguono l'esercizio del catalogo, non la scheda
+- 2026-10-05 (6) — I nomi che restano liberi: l'atleta li collega, le righe di prima si collegano con i sinonimi, il modello aspetta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29193,3 +29194,34 @@ proprietà), `TheTrendFollowsTheCatalogueExerciseTest` (a chi va ogni punto, il 
 restano fuori dal trend di un'altra scheda, e nei record una riga per nome, finché non si collegano: lo fa il
 riempimento con i sinonimi del lotto 5. Il record a mano scritto prima del menu con un nome libero («panca mia») resta
 accoppiato per nome.
+
+## 2026-10-05 (6) — I nomi che restano liberi: l'atleta li collega, le righe di prima si collegano con i sinonimi, il modello aspetta
+
+Lotto 5 del piano `docs/lavoro/CATALOGO-ESERCIZI.md` (§7.4), con il parere di un architetto. **Prima** un esercizio
+con un nome suo - «Panca personal» - non aveva un esercizio del catalogo, e le schede e le sedute scritte prima del
+catalogo nemmeno quando il nome era un sinonimo: nei record la panca di prima e quella di adesso erano due righe.
+
+**Adesso**:
+- **L'atleta collega.** Sotto un esercizio libero, «Collega al catalogo ›» apre un foglio con i sei esercizi più vicini
+  al nome (`ExerciseCatalog.nearest`, con la regola dei simili della chat spostata lì e non copiata). Il nome resta il
+  suo; sotto compare «collegato a: … · cambia». «Scollega: nessuno di questi» scrive `ATHLETE` senza id: il vincolo di
+  `V139` lo ammette (corretto in `V139` stessa, mai arrivata in produzione), e nessun riempimento lo ricollega. L'id
+  deve essere del catalogo e non ritirato (`CatalogLink.valid`); un vuoto non scollega mai. Nella pagina della scheda e
+  non in «Modifica scheda»: lì il nome e l'id nascosto si seguono, e un secondo campo per riga toccava i salvataggi.
+- **Le righe di prima si collegano con i sinonimi** all'avvio, in sottofondo (`CatalogBackfill`): gli esercizi delle
+  schede che nessuno ha collegato e quelli delle sedute già fatte, sostituiti esclusi, a fette da mille, con i soli
+  conteggi nel registro. Un secondo avvio scrive zero.
+- **`@DynamicUpdate` su `TrainingPlanExercise`**: la riga la scrivono quattro gesti, e la lettura del carico finita un
+  attimo dopo un collegamento lo cancellava - visto rosso su PostgreSQL, `ALinkIsNotLostToTheLoadReadingIT`.
+- **`ExerciseReader` in `LedgerRecordsSpendTest`**: pagava il modello e la prova non lo guardava. Trovato
+  dall'architetto.
+
+Provato: `AFreeNameIsLinkedByTheAthleteTest`, `TheLinkSheetOpensBothWaysTest`, `OldCardsAreLinkedBySynonymsIT` (più
+righe, fette da due, lo scollegato e il sostituito che restano, il secondo giro a zero; viste rosse le due
+condizioni), `ALinkIsNotLostToTheLoadReadingIT`. Catture a 390 e 360.
+
+*Non fatto, di proposito*: **il modello sui nomi liberi (§7.4 punto 1) è rimandato, e decide Luca** (`DA-FARE.md`
+§33): i nomi liberi che restano sono pochi, e un collegamento sbagliato del modello unisce in silenzio due record. Si
+decide su una misura scritta in `OPERAZIONI.md` §6.1bis. «cambia» non propaga il collegamento alle sedute già fatte:
+il trend le prende per voce di scheda (lotto 6), i record restano per il loro nome. Nel foglio non c'è la ricerca
+libera nel catalogo: se l'esercizio giusto non è fra i sei, si rinomina da «Modifica scheda» con il menu a tendina.

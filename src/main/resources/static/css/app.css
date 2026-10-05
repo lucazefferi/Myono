@@ -12994,6 +12994,29 @@ h3.session-exercise-name {
   text-decoration: none;
 }
 .plan-read-item a.plan-read-replace .microlbl { margin: 0; }
+/* «collegato a: … · cambia» sotto il nome (lotto 5): piccolo, sotto il nome e allineato a lui, nel colore muto; «cambia»
+   nell'accento, con il bersaglio allargato a 44 punti da uno pseudo-elemento, senza cambiare il disegno. */
+.plan-read-item .plan-read-link {
+  display: block;
+  margin: 4px 0 0 49px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+.plan-read-item .plan-read-link-change {
+  position: relative;
+  margin-left: 6px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.plan-read-item .plan-read-link-change::after {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+.link-dialog .link-unlink { margin: 0 16px 16px; }
+.link-dialog .link-unlink .btn { width: 100%; }
 /* Il foglio «Sostituisci»: la frase e le carte con i sedici punti di lato del corpo, come il trend; come si esegue
    in due righe, perche' quattro carte alte cinque righe non stanno in un foglio - intera e' sulla scheda. */
 .replace-dialog .replace-copy,

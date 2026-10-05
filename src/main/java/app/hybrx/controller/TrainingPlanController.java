@@ -172,7 +172,8 @@ public class TrainingPlanController {
     @GetMapping("/plans/{planId}")
     public String open(@PathVariable UUID planId,
             @RequestParam(required = false) String modifica,
-            @RequestParam(name = "sostituisci", required = false) UUID sostituisci, Model model) {
+            @RequestParam(name = "sostituisci", required = false) UUID sostituisci,
+            @RequestParam(name = "collega", required = false) UUID collega, Model model) {
         UUID userId = currentUser.get().id();
         return plans.find(userId, planId)
                 .map(plan -> {
@@ -185,7 +186,13 @@ public class TrainingPlanController {
                     if (sostituisci != null && !"true".equals(modifica)) {
                         plans.swapsFor(userId, planId, sostituisci).ifPresent(swap -> model.addAttribute("swap",
                                 new SwapSheet(planId, sostituisci, swap, language(), true)));
+                    } else if (collega != null && !"true".equals(modifica)) {
+                        // «Collega al catalogo» senza script, come «Sostituisci»: un foglio per volta.
+                        plans.linkChoice(userId, planId, collega).ifPresent(choice -> model.addAttribute("linking",
+                                new LinkSheet(planId, collega, choice, language(), true)));
                     }
+                    // «collegato a: …» sotto gli esercizi che portano un nome loro (lotto 5).
+                    model.addAttribute("catalogLinks", plans.linkLabels(plan, language()));
                     typedBack(plan, model);
                     // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
                     // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
@@ -649,6 +656,50 @@ public class TrainingPlanController {
      */
     public record SwapSheet(UUID planId, UUID exerciseId, TrainingPlanService.Swap swap, String language,
             boolean pageOpen) {
+    }
+
+    /**
+     * Quello che il foglio «Collega al catalogo» mostra.
+     *
+     * @param pageOpen vero quando arriva con la pagina ({@code ?collega=}): aperto, e la X è un collegamento
+     */
+    public record LinkSheet(UUID planId, UUID exerciseId, TrainingPlanService.LinkChoice choice, String language,
+            boolean pageOpen) {
+    }
+
+    /**
+     * Il foglio «Collega al catalogo» di un esercizio della scheda (05/10, lotto 5 del catalogo): gli esercizi del
+     * catalogo più vicini al suo nome, calcolati da Java, e «Scollega» quando è collegato. Il nome resta quello
+     * dell'atleta; il collegamento dice di quale esercizio si tratta, per lo storico e i record. Arriva dentro
+     * {@code #trend-slot}, come «Sostituisci».
+     */
+    @GetMapping("/plans/{planId}/exercises/{exerciseId}/link")
+    public String linkSheet(@PathVariable UUID planId, @PathVariable UUID exerciseId, Model model) {
+        return plans.linkChoice(currentUser.get().id(), planId, exerciseId)
+                .map(choice -> {
+                    model.addAttribute("linking", new LinkSheet(planId, exerciseId, choice, language(), false));
+                    return "fragments/link-exercise :: sheet";
+                })
+                .orElse("fragments/load-trend :: nothing");
+    }
+
+    /** Collega l'esercizio a quello scelto nel foglio, e torna alla scheda; un id che non si può scegliere, niente. */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/link")
+    public String link(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "catalogId", required = false) String catalogId, RedirectAttributes redirect) {
+        boolean linked = plans.linkTo(currentUser.get().id(), planId, exerciseId, catalogId);
+        redirect.addFlashAttribute(linked ? "savedKey" : "builderError",
+                linked ? "saved.exercise.linked" : "plan.link.error");
+        return "redirect:/plans/" + planId;
+    }
+
+    /** «Nessuno di questi»: l'esercizio resta libero, e torna alla scheda. */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/unlink")
+    public String unlink(@PathVariable UUID planId, @PathVariable UUID exerciseId, RedirectAttributes redirect) {
+        if (plans.unlink(currentUser.get().id(), planId, exerciseId)) {
+            redirect.addFlashAttribute("savedKey", "saved.exercise.unlinked");
+        }
+        return "redirect:/plans/" + planId;
     }
 
     /** «it» o «en», la lingua della pagina: i nomi del catalogo si scrivono in quella. */
