@@ -43,7 +43,11 @@ class WaitingAnimationTest {
         assertThat(fragment).doesNotContain("<animate");
         assertThat(fragment)
                 .as("monochrome, so each wait inherits the colour of the card it sits in")
-                .contains("stroke=\"currentColor\"");
+                .contains("fill=\"currentColor\"")
+                .as("e i buchi del foglio sono buchi, con una maschera per foglio: un colore scritto"
+                        + " sarebbe giusto su una carta sola, e un id ripetuto si presterebbe la maschera")
+                .contains("<mask th:id=\"${cut}\"")
+                .contains("#strings.randomAlphanumeric(8)");
         assertThat(fragment)
                 .as("decoration beside a sentence that already says what is happening")
                 .contains("aria-hidden=\"true\"");
@@ -86,7 +90,7 @@ class WaitingAnimationTest {
     void onlyTheSlowWaits() throws IOException {
         assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
                 .as("reading a photo is a model call and gets one")
-                .contains("waiting :: wait('barbell'")
+                .contains("waiting :: wait('runner'")
                 .as("e fuori da HTMX qualcuno deve pur scoprirla")
                 .contains("data-waiting=\"plan-import-wait\"")
                 .contains("id=\"plan-import-wait\" hidden");
@@ -98,18 +102,27 @@ class WaitingAnimationTest {
     }
 
     /**
-     * Themed rather than one mascot everywhere: the animation says what is being read. That is the
-     * difference between craft and decoration, and it is easy to lose by copying a call site.
+     * Themed rather than one mascot everywhere: the animation says what is being waited for. That is
+     * the difference between craft and decoration, and it is easy to lose by copying a call site.
+     * Dal 05/10 sono i tre disegni di Luca: l'omino quando Hybrx legge, la padella per il cibo, il
+     * foglio quando scrive. Scarpe, bilanciere e forchetta non ci sono piu', ne' nel frammento ne'
+     * nel foglio di stile.
      */
     @Test
-    @DisplayName("each wait is themed to what is being read")
+    @DisplayName("each wait is themed to what is being waited for")
     void eachWaitIsThemed() throws IOException {
         assertThat(read(Path.of("src/main/resources/templates/chat/index.html")))
-                .contains("wait('shoes'");
+                .contains("wait('sheet'");
         assertThat(read(Path.of("src/main/resources/templates/fragments/nutrition-card.html")))
-                .contains("wait('fork'");
+                .contains("wait('wok'");
+        assertThat(read(Path.of("src/main/resources/templates/onboarding/goals.html")))
+                .contains("wait('runner'");
         assertThat(read(Path.of("src/main/resources/templates/fragments/workout-tracker.html")))
-                .contains("wait('barbell'");
+                .contains("wait('sheet'");
+        assertThat(read(FRAGMENT))
+                .contains("th:case=\"'runner'\"", "th:case=\"'wok'\"", "th:case=\"'sheet'\"")
+                .doesNotContain("th:case=\"'shoes'\"", "th:case=\"'barbell'\"", "th:case=\"'fork'\"");
+        assertThat(read(CSS)).doesNotContain(".waiting-shoes", ".waiting-barbell", ".waiting-fork");
     }
 
     /**

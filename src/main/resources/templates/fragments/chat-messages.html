@@ -179,7 +179,7 @@
         <input type="hidden" name="message" th:value="${pendingAsk}">
         <input type="hidden" name="box" th:value="${pendingBox}">
         <p class="muted waiting-wrap chat-pending-wait">
-            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+            <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
         </p>
         <!--/*
           Il bottone dentro a <noscript>: con JavaScript acceso non esiste proprio, quindi non c'e'

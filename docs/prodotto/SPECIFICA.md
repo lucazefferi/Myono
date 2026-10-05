@@ -1372,6 +1372,11 @@ informativo senza vendor lock-in.
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
 > calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, fatte su fatte («Camminata 1/1»),
 > ed entra nella media. Prima restava fuori (v4.68) (`docs/DECISIONI.md`, 2026-10-05 (24)).
+> **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
+> hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
+> scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;
+> 36 punti accanto alla frase, nel colore del punto dove stanno; con «riduci movimento» restano disegnati e fermi
+> (`docs/DECISIONI.md`, 2026-10-05 (25)).
 > **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
 > per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
 > tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda

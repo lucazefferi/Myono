@@ -271,10 +271,11 @@
             <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <span class="box-ask-title" th:text="#{nutrition.assessSoFar}">How am I doing so far?</span>
                     </button>
-        <!--/* A fork, because this is the coach reading what was eaten. Every one of these waits is a
-             real model call of several seconds. */-->
+        <!--/* Il foglio, perche' la frase dice «Hybrx sta scrivendo»: e' il commento che arriva, non il pasto
+             stimato (quello ha la padella). Ognuna di queste attese e' una chiamata vera al modello, di
+             qualche secondo. */-->
         <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
-            <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
+            <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
         </span>
     </form>
 </th:block>

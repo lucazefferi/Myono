@@ -43,11 +43,11 @@
             <div class="chat-scroll" id="chat-scroll">
                 <div th:replace="~{fragments/chat-messages :: thread}"></div>
 
-                <!--/* Shoes, because what the coach is reading while you wait is your running. In fondo
+                <!--/* Il foglio, perche' quello che si aspetta e' Hybrx che scrive (05/10). In fondo
                      alla conversazione, dentro al riquadro, dove arrivera' la risposta: fuori spingeva la
                      casella sotto la barra mentre la domanda aspettava. */-->
                 <p id="typing" class="muted htmx-indicator waiting-wrap">
-                    <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
                 </p>
             </div>
 

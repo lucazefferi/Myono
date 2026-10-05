@@ -64,7 +64,7 @@
                         th:classappend="${stepDone} ? 'btn-secondary' : 'btn-primary onboarding-go'"
                         th:text="${stepDone} ? #{onboarding.plan.again} : #{onboarding.plan.ask}">Propose my week</button>
                 <p class="waiting-wrap" id="plan-propose-wait" hidden>
-                    <th:block th:replace="~{fragments/waiting :: wait('shoes', #{onboarding.plan.writing})}"></th:block>
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{onboarding.plan.writing})}"></th:block>
                 </p>
                 <p class="muted" th:text="#{onboarding.plan.cost}">
                     One interaction from today's allowance. It takes a few seconds.

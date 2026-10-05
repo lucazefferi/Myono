@@ -583,7 +583,7 @@
             Each meal logged uses one AI interaction.
         </p>
         <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
-            <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
+            <th:block th:replace="~{fragments/waiting :: wait('wok', #{nutrition.log.estimating})}"></th:block>
         </p>
     </div>
     <div class="checkin-save-row" th:unless="${folded}">

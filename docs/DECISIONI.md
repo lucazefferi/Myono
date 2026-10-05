@@ -479,6 +479,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
 - 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
+- 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 
 ### Mobile e integrazioni
 
@@ -30048,4 +30049,35 @@ sarebbe rimasta fuori), e una riga visibile ma fuori dalla media (la casella avr
 
 Da sapere: uno sport fuori calendario è sempre al 100%, quindi alza la media. Una settimana con due corse da fare e una
 nuotata fatta dice 50%, non 0%. È la conseguenza della scelta, ed è scritta qui perché non sembri un difetto.
+
+## 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
+
+Luca aveva mandato tre icone sue (un omino che corre, una padella, un foglio con la matita) con *«Anima queste in svg da
+poter mettere al posto di: Caricamento / Sto stimando / Sto scrivendo»*; ricalcate dai suoi disegni (*«deve essere
+identico»*, la padella con *«bordo inferiore concavo e manici più dritti»*) e animate in un artifact il 04/10. Il 05/10:
+*«Implementa le tre animazioni di attesa nell'app»*.
+
+Prima le attese erano quattro disegni a tratto nostri: scarpe (la chat, gli obiettivi, la settimana dell'avvio),
+bilanciere (le schede, la domanda sull'esercizio), forchetta (il pasto, la dieta, il commento della carta del cibo),
+puntini di ripiego. Ora `fragments/waiting.html` ha:
+- **l'omino** (`runner`) quando Hybrx legge e non scrive: gli obiettivi dell'avvio, la foto di una scheda;
+- **la padella** (`wok`) per il cibo: il pasto stimato, la dieta letta;
+- **il foglio** (`sheet`) quando scrive: la chat, il commento di una carta (anche quella del cibo, perché la frase è
+  «Hybrx sta scrivendo»), la scheda e la settimana dell'avvio, la creazione guidata, la domanda sull'esercizio.
+
+I puntini restano per un'attesa senza soggetto. Scarpe, bilanciere e forchetta sono tolti, disegni e regole.
+
+Come nell'artifact: solo SVG e CSS, niente script né SMIL, 36 punti (erano 52×26: i disegni nuovi sono quasi quadrati),
+nel colore del punto dove stanno. Con «riduci movimento» restano fermi e interi, e la matita sta in fondo all'ultima
+riga invece che nell'angolo.
+
+**Il foglio non usa un colore per i tagli.** Nell'artifact le righe e il bordo della matita erano tratti del colore
+della carta (`--cut`); nell'app le attese stanno su carte e bottoni diversi, e un colore sarebbe stato giusto su uno
+solo. Sono una maschera, con un id suo per ogni foglio (`#strings.randomAlphanumeric`), perché la chat ne ha due nella
+stessa pagina. La matita è disegnata due volte, nella maschera e sopra, con la stessa animazione. Verificato in
+Chromium; su Safari una maschera animata da CSS non l'ho potuta guardare qui: se le righe restassero ferme, si vede
+comunque il foglio con la matita che si muove.
+
+Non fatto: «Caricamento…» dell'import dei `.FIT` resta la scritta nel bottone. È il caricamento del file, non
+un'attesa del modello, e l'animazione è per le attese di secondi. Se va messo l'omino anche lì, è una riga.
 
