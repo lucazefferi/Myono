@@ -1500,8 +1500,8 @@ da 54). Il 4b, il tracker, è il prossimo, con le voci «4b» delle due critiche
   iPhone non è stato provato nemmeno per i carichi). *Se non si fa:* chi scrive la virgola in quei campi
   si ritrova un numero decuplicato, che vede nel campo solo se lo guarda, o un campo che lo ferma sul
   limite senza dire che era la virgola.
-- **[05/10]** Il foglio non c'è più; nella carta della scheda i segni sono in `--accent-text`, e il filetto a sinistra
-  è `--accent-line`, da guardare con volt nel chiaro. Il testo di prima:
+- **[05/10]** Il foglio non c'è più, e la carta della scheda si disegna come quella del tracker, che ha i segni in
+  `--accent-text` dal 26/09: da guardare con volt nel chiaro solo la riga «Tocca un nome…». Il testo di prima:
   **Volt nel chiaro sul foglio della scheda**: la freccia della piega e il bordo dell'esercizio aperto
   sono giallo chiaro su bianco, quasi invisibili (`--accent` e `--accent-line`). La correzione tocca i
   gettoni dell'accento di un pezzo del foglio condiviso col tracker. *Se non si fa:* con volt nel chiaro

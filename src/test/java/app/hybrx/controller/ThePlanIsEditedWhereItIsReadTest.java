@@ -186,7 +186,7 @@ class ThePlanIsEditedWhereItIsReadTest {
         assertThat(answer.strip()).startsWith("<li").contains("id=\"exercise-" + squat.id() + "\"")
                 .doesNotContain("id=\"exercise-" + plan.exercises().get(1).id() + "\"");
         assertThat(oobIds(answer)).containsExactly("plan-count");
-        assertThat(TemplatePages.element(answer, "plan-read-index")).as("il numero della carta resta il suo")
+        assertThat(TemplatePages.element(answer, "session-exercise-n")).as("il numero della carta resta il suo")
                 .contains(">1<");
 
         // Al tetto la carta lo dice, nel suo posto della frase.
@@ -277,5 +277,42 @@ class ThePlanIsEditedWhereItIsReadTest {
                 .as("e «Fatto» torna alla scheda").contains("href=\"/plans/" + plan.id() + "#plan-read\"");
         assertThat(GymPages.planPage(server.open(plan, null))).as("dalla scheda ci si arriva con un collegamento")
                 .contains("href=\"/plans/" + plan.id() + "?riordina=1#plan-read\"");
+    }
+
+    /**
+     * «Il riordina non mi piace deve avere il solito simbolo per trascinare» (Luca, 05/10): ogni riga ha la presa, e il
+     * suo id in un campo del modulo dell'ordine, che al rilascio parte con le righe nel loro ordine nuovo. Il modulo e'
+     * in fila con il resto della pagina e torna la vista; un id storto si salta.
+     */
+    @Test
+    @DisplayName("in «Riordina» ogni riga ha la presa, e il rilascio manda l'ordine intero")
+    void theGripSendsTheWholeOrder() {
+        GymPages.Server server = new GymPages.Server();
+        TrainingPlanView plan = GymPages.forzaA();
+        when(server.plans.find(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+        String page = GymPages.planPage(server.open(plan, "1"));
+
+        String form = TemplatePages.element(page, "id=\"plan-exercise-order\"");
+        assertThat(form).contains("action=\"/plans/" + plan.id() + "/exercises/order\"")
+                .contains("hx-post=\"/plans/" + plan.id() + "/exercises/order\"").contains("hx-target=\"#plan-builder\"")
+                .contains("hx-sync=\"closest main:queue all\"");
+        for (PlanExerciseView exercise : plan.exercises()) {
+            String row = TemplatePages.element(page, "id=\"order-" + exercise.id() + "\"");
+            assertThat(row).contains("class=\"plan-grip\"")
+                    .containsPattern("<input type=\"hidden\" name=\"ids\" form=\"plan-exercise-order\" value=\""
+                            + exercise.id() + "\">");
+        }
+        assertThat(Pattern.compile("name=\"ids\"").matcher(page).results().count()).isEqualTo(plan.exercises().size());
+
+        UUID first = plan.exercises().get(0).id();
+        UUID last = plan.exercises().get(plan.exercises().size() - 1).id();
+        ExtendedModelMap model = new ExtendedModelMap();
+        String view = server.controller.orderExercises(plan.id(), List.of(last.toString(), "non-un-id", first.toString()),
+                "true", model, NO_RESPONSE);
+        verify(server.plans).orderExercises(GymPages.ATHLETE, plan.id(), List.of(last, first));
+        assertThat(TemplatePages.view(view, new HashMap<>(model))).as("si resta nella vista")
+                .contains("plan-order-list").doesNotContain("data-plan-line");
+        assertThat(server.controller.orderExercises(plan.id(), null, null, new ExtendedModelMap(), NO_RESPONSE))
+                .isEqualTo("redirect:/plans/" + plan.id() + "?riordina=1#plan-read");
     }
 }

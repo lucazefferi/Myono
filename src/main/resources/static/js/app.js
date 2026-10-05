@@ -3466,6 +3466,112 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Riordina»: un esercizio della scheda si trascina dalla sua presa.
+ *
+ * Luca, 05/10, sulla vista con le frecce: «Il riordina non mi piace deve avere il solito simbolo per
+ * trascinare». La presa della libreria e della settimana proposta, lo stesso sollevamento
+ * (hybrxLift), lo stesso rilascio: sopra la meta' del vicino va prima, sotto va dopo.
+ *
+ * DIVERSO DALLA LIBRERIA IN UNA COSA: qui non c'e' un salva da premere - la scheda si salva da sola -
+ * e al rilascio parte il modulo dell'ordine, con gli id nell'ordine in cui le righe sono adesso (i
+ * campi nascosti stanno nelle righe e le seguono nel documento). Torna la vista, con i numeri rifatti
+ * dal server; la richiesta e' in fila con le altre della pagina (hx-sync sul modulo).
+ *
+ * Delegato sul documento e non agganciato alla lista: la vista arriva e riarriva con gli scambi HTMX,
+ * e ogni rilascio la ridisegna. Le frecce per chi non ha lo script le nasconde il foglio di stile.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var dragging = null;
+  var pointerId = null;
+  var startY = 0;
+  var startBox = null;
+  var listBox = null;
+
+  function rowUnder(x, y) {
+    var element = document.elementFromPoint(x, y);
+    return element && element.closest ? element.closest('.plan-order-list > .plan-order-row') : null;
+  }
+
+  function highlight(row) {
+    document.querySelectorAll('.plan-order-row.is-target').forEach(function (other) {
+      if (other !== row) {
+        other.classList.remove('is-target');
+      }
+    });
+    if (row && row !== dragging) {
+      row.classList.add('is-target');
+    }
+  }
+
+  function reset() {
+    if (dragging) {
+      dragging.classList.remove('is-dragging');
+      dragging.style.transform = '';
+    }
+    highlight(null);
+    document.body.classList.remove('is-dragging-session');
+    dragging = null;
+    pointerId = null;
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    var grip = event.target.closest ? event.target.closest('.plan-order-list .plan-grip') : null;
+    if (!grip) {
+      return;
+    }
+    dragging = grip.closest('.plan-order-row');
+    if (!dragging) {
+      return;
+    }
+    pointerId = event.pointerId;
+    startY = event.clientY;
+    dragging.classList.add('is-dragging');
+    // Misurate ADESSO: durante il trascinamento la riga e' gia' spostata dalla trasformazione.
+    startBox = dragging.getBoundingClientRect();
+    listBox = dragging.parentNode.getBoundingClientRect();
+    document.body.classList.add('is-dragging-session');
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    window.hybrxLift(dragging, event.clientY - startY, listBox, startBox);
+    highlight(rowUnder(event.clientX, event.clientY));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    var over = rowUnder(event.clientX, event.clientY);
+    var moving = dragging;
+    reset();
+    if (!over || over === moving) {
+      return;
+    }
+    var box = over.getBoundingClientRect();
+    var before = event.clientY < box.top + box.height / 2;
+    over.parentNode.insertBefore(moving, before ? over : over.nextSibling);
+    var form = document.getElementById('plan-exercise-order');
+    if (!form) {
+      return;
+    }
+    // requestSubmit e non submit(): passa dall'evento submit, che e' quello che htmx ascolta.
+    if (form.requestSubmit) {
+      form.requestSubmit();
+    } else if (window.htmx) {
+      window.htmx.trigger(form, 'submit');
+    }
+  });
+
+  document.addEventListener('pointercancel', reset);
+})();
+
+/* ---------------------------------------------------------------------------
  * The big figures count up from zero.
  *
  * Its own module because the one above returns early on every page without a

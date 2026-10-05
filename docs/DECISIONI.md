@@ -29602,6 +29602,22 @@ Luca. Rinominare un esercizio della scheda non rinomina le sedute già fatte, ch
   garanzia vera appoggiata a markup che restava vivo altrove (`src/test/CLAUDE.md`, «sposta o cancella»). Rimessa, e
   la prova ora chiede alla cascata la misura del titolo nel tracker. Rifatto il confronto fra il foglio di stile di
   prima e quello di adesso: nessun'altra regola tolta serve a una classe ancora usata.
+- **«Riordina» si trascina dalla presa**: *«Il riordina non mi piace deve avere il solito simbolo per trascinare»*.
+  La presa della libreria e della settimana proposta, a sinistra di ogni riga, con lo stesso sollevamento
+  (`hybrxLift`); al rilascio parte l'ordine intero (`POST /plans/{id}/exercises/order`, gli id nell'ordine delle righe,
+  `TrainingPlanService.orderExercises`) e torna la vista con i numeri rifatti. Senza script non si trascina: restano le
+  frecce, e la presa non si disegna; lo decide il foglio di stile (`scripting`), perché la vista arriva con gli
+  scambi HTMX.
+- **Le carte della scheda come quelle dell'allenamento**: *«la visualizzazione deve essere simile a quando esegui la
+  scheda»*, con la cattura del tracker. Chiesto a Luca che cosa: le carte della scheda, e il cerchio del numero da 40
+  come nel tracker (la mattina l'aveva voluto più piccolo, 28). Una carta per esercizio direttamente sulla pagina, e
+  non più righe dentro alla carta «Esercizi»; dentro, le classi del tracker - il cerchio (`.session-exercise-n`), la
+  griglia e le intestazioni RIP · KG · SEC senza icone (`.session-grid`, `.session-grid-h`), il numero della serie, le
+  scatole (`input.session-box`), «+ AGGIUNGI SERIE» (`.session-add-set`) - con la X della serie al posto della spunta
+  e il nome da 20 come nel tracker. Un disegno e non una copia: la scatola della scheda è quella del tracker, senza il
+  numero del piano sopra. Le tre icone delle intestazioni (*«metti qualche icona carina»*, 26/09) sono uscite con lo
+  stesso giro, e la «s» accanto al recupero (l'intestazione dice SEC). «Esercizi» e «Riordina» stanno sopra alle
+  carte; «+ Aggiungi esercizio» resta il bottone secondario del mock.
 
 ## 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 

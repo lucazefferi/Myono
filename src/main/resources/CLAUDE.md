@@ -168,11 +168,9 @@ mandare a capo.
 - **A sinistra, quando la riga ne ha uno, un segno da 40 punti** (`.record-ico`): l'icona di quello
   che e', o la casella del giorno (`.record-ico-day`, giorno e mese, e l'anno sotto quando non e'
   quest'anno). **Una misura per elenco**, o i nomi non si incolonnano; da 40 anche il disco del numero
-  di un esercizio nel tracker e nel suo riepilogo (`.session-exercise-n`). Nella scheda il disco
-  (`.plan-read-index`) e' da 28 dal 05/10, e non e' un'eccezione alla regola: e' un altro elenco, carte
-  piene di campi dove il disco da 40 pesava piu' del nome (Luca: *«il numero che contiene il numero
-  esercizio deve essere piu' piccolo»*), e dentro al suo elenco - le carte e le righe di «Riordina» -
-  la misura e' una. Nasce con la home del mock 01
+  di un esercizio nel tracker, nel suo riepilogo e nelle carte della scheda (`.session-exercise-n`, lo
+  stesso cerchio: dal 05/10 la carta della scheda si disegna come quella dell'allenamento). Le righe
+  corte di «Riordina» hanno il loro, da 28 (`.plan-read-index`): un altro elenco, una sua misura. Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
   nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,
   `.history-tile`, `.job-row`, `.record-tile.body-row` `.record-ico .ico`): per conto suo `.ico-training` e' il

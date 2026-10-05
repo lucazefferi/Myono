@@ -306,10 +306,10 @@ class ButtonDominoStyleTest {
         assertThat(cascade.winner(x, "background", Cascade.Context.PHONE).value()).isEqualTo("transparent");
         // Le X della scheda, che dal 05/10 stanno nella carta: quella dell'esercizio e quella di ogni serie.
         for (List<Cascade.El> planX : List.of(
-                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
-                        "ol.plan-read-list", "li.plan-read-item", "form.plan-line-remove", "button.orb-x.plan-exercise-x"),
-                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
-                        "ol.plan-read-list", "li.plan-read-item", "form.plan-line", "div.plan-read-grid",
+                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "section#plan-read.plan-read",
+                        "ol.plan-read-list", "li.card.plan-read-item", "form.plan-line-remove", "button.orb-x.plan-exercise-x"),
+                Cascade.chain("html", "body", "main.app-shell", "div#plan-builder", "section#plan-read.plan-read",
+                        "ol.plan-read-list", "li.card.plan-read-item", "form.plan-line", "div.session-grid.session-grid-kg",
                         "button.orb-x.plan-set-x"))) {
             assertThat(cascade.winner(planX, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
             assertThat(cascade.winner(planX, "background", Cascade.Context.PHONE).value()).isEqualTo("transparent");

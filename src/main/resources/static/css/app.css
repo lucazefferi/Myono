@@ -2790,8 +2790,8 @@ input[type="file"] {
 
 /* input.session-box e non .session-box: la regola globale dei campi di testo e' scritta
    `input[type="text"], ... input[type="number"]`, che come peso e' classe+elemento e batte una
-   classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Stessa
-   ragione per cui la scatola di un numero della scheda e' `.plan-box input`. (C'era anche uno
+   classe secca - i suoi diciotto pixel di imbottitura restavano, e "62,5" usciva "62.". Dal 05/10
+   e' anche la scatola delle carte della scheda, che si disegnano come quelle del tracker. (C'era anche uno
    <span class="session-box">, la tabella in lettura di una seduta finita: se n'e' andato il 26/09,
    perche' la carta di una seduta finita non si disegna piu'.) */
 input.session-box {
@@ -6542,39 +6542,30 @@ body.has-save-float .site-footer {
 .plan-edit-hint-text { min-width: 0; }
 .plan-edit-hint .explain { margin-left: auto; flex: 0 0 auto; }
 
+/* Le carte degli esercizi una sotto l'altra, come quelle del tracker: il passo lo da' la carta (.card). */
+/* La sezione degli esercizi non e' una carta: «Esercizi» e «Riordina» stanno sopra alle carte, staccati da quella
+   prima con il passo di una sezione. */
+.plan-read { margin-top: calc(var(--passo-sezione) + 8px); scroll-margin-top: 90px; }
 .plan-read-list {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-/* Il filetto in accento sul fianco sinistro: "un pizzico di colore, deve sembrare piu' app per
-   cellulare". Un bordo intero in accento farebbe quattro riquadri che gridano. La carta tiene la X
+/* Una carta per esercizio (.card), come nel tracker: «la visualizzazione deve essere simile a quando esegui la
+   scheda» (Luca, 05/10). Prima era una riga con il filetto in accento dentro alla carta «Esercizi». Tiene la X
    dell'esercizio nell'angolo: e' un modulo suo, fuori da quello della carta, messo li' sopra. */
-.plan-read-item {
-  position: relative;
-  display: grid;
-  gap: 9px;
-  padding: 14px 16px;
-  border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  background: var(--field);
-  scroll-margin-top: 90px;
-}
+.plan-read-item { display: grid; scroll-margin-top: 90px; }
 .plan-line { display: grid; gap: 9px; margin: 0; }
 .plan-read-top {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
   /* Il posto della X, che sta sopra a questa riga: 44 e un respiro. */
   padding-right: 50px;
 }
-/* Il disco del numero: piccolo - «il numero che contiene il numero esercizio deve essere piu'
-   piccolo» (Luca, 05/10) - nell'accento tenue di sempre. Era 40, la misura del segno di una riga di
-   elenco; qui stava sopra a una tabella di campi e pesava piu' del nome. Quello del tracker resta 40. */
+/* Il disco del numero nelle righe di «Riordina»: piccolo, perche' la riga e' corta. Quello delle carte e' il
+   cerchio del tracker, .session-exercise-n, da 40 (Luca, 05/10: «come il tracker»). */
 .plan-read-index {
   display: inline-grid;
   place-items: center;
@@ -6593,130 +6584,35 @@ body.has-save-float .site-footer {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 40px;
   margin: 0;
   text-transform: none;
   letter-spacing: 0;
 }
+/* Il nome con la misura del nome nel tracker (h3.session-exercise-name, 20): la riga che si cerca scorrendo. */
 .plan-line-name-input {
   flex: 1 1 auto;
   width: auto;
   margin-right: 0;
-  font-size: 16.5px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
 }
 .plan-line-name .catalog-list { margin-top: 6px; }
 
-/* La X dell'esercizio nell'angolo, in colonna con quelle delle serie: 44 e lo stesso bordo destro. */
-.plan-line-remove { position: absolute; top: 6px; right: 16px; margin: 0; }
+/* La X dell'esercizio nell'angolo, in colonna con quelle delle serie: 44, lo stesso bordo destro della griglia
+   (l'imbottitura della carta), e in riga con il cerchio da 40. */
+.plan-line-remove { position: absolute; top: 18px; right: 18px; margin: 0; }
 .plan-read-item .orb-x.plan-exercise-x { width: 44px; height: 44px; }
 
-/* Le serie: il numero sotto al disco, tre scatole che si dividono la riga, la X in una colonna da 44. */
-.plan-read-grid {
-  display: grid;
-  grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 44px;
-  align-items: center;
-  gap: 8px 6px;
-  font-size: 15.5px;
-  color: var(--ink);
-}
-/* L'icona accanto al nome della colonna: piccola, in accento, e mai da sola - la parola resta. */
-.plan-read-lbl {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-family: var(--cond);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .7px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-/* L'accento per tutte e tre, e detto cambiando la TINTA e non il colore.
-
-   Il bilanciere porta ovunque il secondo colore del marchio, quello dell'allenamento: e' cosi' che
-   una schermata piena di icone dice a colpo d'occhio di che famiglia e' una riga. Qui pero' le tre
-   non sono tre famiglie - sono i titoli di tre colonne della stessa tabella, e una delle tre in un
-   altro colore si legge come una colonna a parte.
-
-   Scritto come `color: var(--accent)` sarebbe la regola che BrandLookTest conta e vieta: una
-   regola che dipinge un'icona di accento *ignorando* la tinta rimanda all'accento qualunque icona
-   di categoria ci finisca dentro, in silenzio e per sempre. Qui la tinta viene riscritta, quindi
-   l'eccezione e' dichiarata in un posto solo e vale solo dentro questa etichetta. */
-.plan-read-lbl > .ico {
-  /* --accent-text e non --accent: con volt nel chiaro l'accento pieno e' un giallo chiaro su una
-     carta bianca, e le tre icone non si vedevano (26/09). */
-  --ico-tint: var(--accent-text);
-  width: 12px;
-  height: 12px;
-  color: var(--ico-tint, var(--accent));
-  opacity: .9;
-}
-.plan-read-n {
-  justify-self: center;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  color: var(--mut2);
-}
-/* La scatola di un valore: tenue, un filo intorno, e il campo dentro senza bordo suo. Toccata si
-   accende come il nome. Il recupero porta la sua «s» accanto al numero, e senza numero non la porta. */
-.plan-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 40px;
-  margin: 0;
-  padding: 0 4px;
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  cursor: text;
-  text-transform: none;
-  letter-spacing: 0;
-  /* Il carattere del testo e non quello delle etichette, e almeno 16: sotto, Safari su iPhone
-     ingrandisce la pagina appena ci si mette a fuoco dentro (come input.session-box). */
-  font-family: var(--sans);
-  font-size: 17px;
-  font-weight: 500;
-}
-.plan-box:focus-within {
-  border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 22%, transparent);
-}
-.plan-box input {
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.plan-box input:focus { outline: none; box-shadow: none; }
-.plan-box-rest input { width: 4ch; flex: 0 1 auto; padding-right: 0; text-align: right; }
-/* Dove il telefono misura il campo sul testo, «90s» sta in mezzo alla scatola come gli altri numeri. */
-@supports (field-sizing: content) {
-  .plan-box-rest input { width: auto; min-width: 1ch; field-sizing: content; }
-}
-.plan-box-unit { flex: 0 0 auto; padding-left: 1px; }
-.plan-box-rest input:placeholder-shown + .plan-box-unit { visibility: hidden; }
+/* Le serie sono la griglia del tracker (.session-grid). La scatola ha un numero solo, senza quello del piano
+   sopra: niente imbottitura in alto, e il numero sta in mezzo. La X al posto della spunta, nella sua colonna. */
+.plan-read-item input.session-box { padding-top: 0; }
 .plan-read-item .orb-x.plan-set-x { width: 44px; height: 44px; justify-self: center; }
 .plan-read-none { margin: 0; color: var(--mut2); font-size: 14px; }
-
-/* «Aggiungi serie deve essere un bottone»: a tutta la larghezza della carta, secondario. */
-.plan-sets-row { display: flex; margin-top: 4px; }
-.plan-sets-row .plan-add-set { flex: 1 1 auto; min-height: 44px; padding: 0 18px; gap: 6px; }
 
 /* Come si esegue: la piega, alta 44 perche' e' un comando, e dentro la nota da scrivere. */
 .plan-read-how > summary {
@@ -6758,7 +6654,7 @@ body.has-save-float .site-footer {
   font-weight: 700;
 }
 
-/* L'ordine: righe corte con il disco, il nome con i puntini e le due frecce da 44. */
+/* L'ordine: righe corte con la presa, il disco e il nome con i puntini; senza script le due frecce da 44. */
 .plan-reorder-open {
   display: inline-flex;
   align-items: center;
@@ -6776,7 +6672,7 @@ body.has-save-float .site-footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -6784,13 +6680,36 @@ body.has-save-float .site-footer {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 6px 4px 12px;
+  padding: 4px 6px 4px 2px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   background: var(--field);
   scroll-margin-top: 90px;
 }
 .plan-order-row .plan-read-index { margin-right: 3px; }
+/* La presa a sinistra, come nella libreria - «deve avere il solito simbolo per trascinare» (Luca, 05/10) - e le
+   frecce solo per chi non ha lo script, che non trascina. Detto dal foglio di stile e non da app.js: la vista arriva
+   e riarriva con gli scambi HTMX, e una regola vale anche per le righe appena arrivate. */
+.plan-order-move { display: flex; gap: 6px; flex: 0 0 auto; }
+@media (scripting: enabled) {
+  .plan-order-move { display: none; }
+}
+@media (scripting: none) {
+  .plan-order-row .plan-grip { display: none; }
+  .plan-order-row { padding-left: 12px; }
+}
+/* La riga che segue il dito: sollevata, piena e trasparente ai puntatori, come quella della libreria - senza
+   pointer-events: none elementFromPoint restituirebbe lei, e ogni rilascio finirebbe dove era gia'. */
+.plan-order-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  border-color: var(--accent);
+  background: var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+/* Il vicino su cui si sta per lasciarla. */
+.plan-order-row.is-target { border-color: var(--accent); }
 .plan-order-name {
   flex: 1 1 0;
   min-width: 0;
@@ -12837,8 +12756,10 @@ h3.session-exercise-name {
    accento, perche' non e' il comando della carta - quello e' «Termina esercizio» sotto - e una
    seconda cosa verde fra le spunte verdi si confonderebbe con una serie fatta. Il selettore e' piu'
    specifico di button[class], che da' a ogni bottone la sua faccia: senza, la faccia vinceva. Alto 48,
-   il bersaglio di un dito. */
-.session-exercise-form button.session-add-set {
+   il bersaglio di un dito. Dal 05/10 lo stesso sulla carta della scheda, che si disegna come quella
+   dell'allenamento. */
+.session-exercise-form button.session-add-set,
+.plan-line button.session-add-set {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12858,7 +12779,8 @@ h3.session-exercise-name {
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.session-exercise-form button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
+.session-exercise-form button.session-add-set > span[aria-hidden],
+.plan-line button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
 
 /* «Termina esercizio»: il comando pieno della carta di un esercizio aggiunto, largo come la carta,
    sopra a «Rimuovi esercizio». */

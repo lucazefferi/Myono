@@ -164,7 +164,7 @@ class UnbornPlanTest {
         String markup = render(withSet(
                 new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
 
-        assertThat(markup).containsPattern("<button[^>]*class=\"[^\"]*\\bplan-add-set\\b[^\"]*\"[^>]*value=\"addSet\"");
+        assertThat(markup).containsPattern("<button[^>]*class=\"[^\"]*\\bsession-add-set\\b[^\"]*\"[^>]*value=\"addSet\"");
         assertThat(markup)
                 .as("nessun campo di una serie da comporre prima")
                 .doesNotContain("name=\"weightKg\"");

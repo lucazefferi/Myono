@@ -13,17 +13,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le tre colonne di una serie prendono la riga, e ognuna ha la sua icona.
+ * Le tre colonne di una serie prendono la riga, con le intestazioni del tracker.
  *
  * <p><b>Due richieste, una tabella.</b> Le colonne erano strette quanto il loro contenuto e tutte
  * spinte a sinistra, per non far attraversare all'occhio un vuoto fra «8» e «60»; il vuoto si era
  * spostato dall'altra parte, dove si vedeva: <i>"e fianco gli esercizi c'è troppo spazio, occupa
- * più spazio verso destra"</i>. E poi <i>"metti qualche icona carina"</i>, che qui vuol dire tre —
- * una per colonna, accanto alla parola e mai al posto suo.
+ * più spazio verso destra"</i>. E poi <i>"metti qualche icona carina"</i>, tre icone accanto alle
+ * parole - tolte il 05/10, quando la carta della scheda ha preso il disegno di quella del tracker.
  *
  * <p>Si verificano le <b>proprietà</b>, non i numeri: che le tre colonne dei valori si dividano la
- * riga in parti uguali e possano stringersi sotto il loro contenuto, e che ogni titolo di colonna
- * porti insieme un'icona del file condiviso e la sua chiave di testo. Un valore scritto qui — «16px
+ * riga in parti uguali e possano stringersi sotto il loro contenuto, e che le intestazioni siano le
+ * parole del tracker. Un valore scritto qui — «16px
  * per il numero della serie» — sarebbe una prova che si rompe da sola al primo ritocco, e la via
  * più a portata di mano per rifarla verde è cancellarla.
  */
@@ -37,12 +37,12 @@ class ThreeColumnsAcrossTheRowTest {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 
-    /** Il blocco della griglia in sola lettura, senza i commenti che ne parlano. */
+    /** La griglia della carta della scheda, senza i commenti che ne parlano. */
     private static String theGrid(String markup) {
         String drawn = markup.replaceAll("(?s)<!--.*?-->", "");
-        int open = drawn.indexOf("<div class=\"plan-read-grid\"");
+        int open = drawn.indexOf("<div class=\"session-grid session-grid-kg\"");
         assertThat(open).as("la griglia della scheda").isGreaterThan(0);
-        return drawn.substring(open, drawn.indexOf("class=\"plan-read-n\"", open));
+        return drawn.substring(open, drawn.indexOf("class=\"session-row-n\"", open));
     }
 
     /** La regola CSS che porta quel nome, presa fino alla sua graffa chiusa. */
@@ -56,76 +56,39 @@ class ThreeColumnsAcrossTheRowTest {
     @DisplayName("le tre colonne si dividono la riga, e possono stringersi")
     void theThreeColumnsShareTheRow() throws IOException {
         String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
-        String grid = rule(css, ".plan-read-grid");
 
-        assertThat(grid)
-                .as("tre colonne uguali che prendono quello che resta della riga")
+        assertThat(rule(css, ".session-grid-kg"))
+                .as("tre colonne uguali che prendono quello che resta della riga, nel tracker e nella scheda")
                 .contains("repeat(3, minmax(0, 1fr))")
                 .as("e nessun ammasso a sinistra: era quello a lasciare mezza carta vuota")
                 .doesNotContain("justify-content");
-        assertThat(rule(css, ".plan-box input"))
+        assertThat(rule(css, "input.session-box"))
                 .as("il numero sta in mezzo alla sua scatola, sotto il suo titolo")
                 .contains("text-align: center");
     }
 
     /**
-     * Un'icona non è mai da sola: la parola resta scritta accanto, come ovunque in questo file — chi
-     * non riconosce la sagoma non deve perdere niente. E vengono tutte dal file condiviso, che è
-     * l'unico posto in cui un disegno di questa applicazione esiste.
+     * Le intestazioni sono quelle del tracker, con le sue parole e senza icone. Il 26/09 erano tre icone accanto
+     * alle parole (<i>"metti qualche icona carina"</i>); il 05/10 Luca ha chiesto la carta della scheda <i>«simile a
+     * quando esegui la scheda»</i> e scelto le intestazioni del tracker, RIP · KG · SEC, senza icone. La parola c'è
+     * sempre, ed è la stessa chiave dei due lati: una colonna che nella scheda si chiama in un modo e in palestra in
+     * un altro sarebbero due tabelle.
      */
     @Test
-    @DisplayName("ogni titolo di colonna porta un'icona del file condiviso e la sua parola")
-    void everyColumnHeadingHasAnIconAndItsWord() throws IOException {
+    @DisplayName("le intestazioni sono quelle del tracker: la parola, con la stessa chiave")
+    void theHeadingsAreTheTrackers() throws IOException {
         String grid = theGrid(read(BUILDER));
+        String tracker = Files.readString(Path.of("src/main/resources/templates/fragments/workout-tracker.html"),
+                StandardCharsets.UTF_8);
 
-        Matcher labels = Pattern
-                .compile("<span class=\"plan-read-lbl\">(.*?)</span>\\s*</span>", Pattern.DOTALL)
-                .matcher(grid);
-        int found = 0;
-        while (labels.find()) {
-            String label = labels.group(1);
-            assertThat(label)
-                    .as("l'icona viene dal file condiviso")
-                    .contains("~{fragments/icons :: icon(")
-                    .as("e la parola resta: l'icona non e' l'unica a dirlo")
-                    .containsPattern("th:text=\"#\\{[^}]+}\"");
-            found++;
+        Matcher heads = Pattern.compile("<span class=\"session-grid-h\" th:text=\"(#\\{[^}]+})\">").matcher(grid);
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        while (heads.find()) {
+            keys.add(heads.group(1));
+            assertThat(tracker).as("la stessa parola del tracker").contains("th:text=\"" + heads.group(1) + "\"");
         }
-        assertThat(found).as("ripetizioni, carico, recupero").isEqualTo(3);
-    }
-
-    /**
-     * Le tre icone prendono l'accento, tinta di categoria compresa. Il bilanciere altrove porta il
-     * colore dell'allenamento — è così che una dashboard dice a colpo d'occhio di che famiglia è una
-     * riga — ma qui le tre non sono tre famiglie: sono i titoli di tre colonne della stessa tabella,
-     * e una in un altro colore si legge come una colonna a parte.
-     *
-     * <p>Dal 26/09 nell'accento da leggere, {@code --accent-text}: con volt nel tema chiaro
-     * l'accento pieno è un giallo chiaro su una carta bianca, e le tre icone non si vedevano (il
-     * controllo nel browser del taglio 4a). Resta un solo colore per tutte e tre.
-     */
-    @Test
-    @DisplayName("le tre icone della tabella sono dello stesso colore")
-    void theThreeIconsAreOneColour() throws IOException {
-        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
-
-        assertThat(rule(css, ".plan-read-lbl > .ico"))
-                .as("la tinta riscritta, non il colore: una regola che dipinge d'accento ignorando"
-                        + " la tinta rimanda all'accento ogni icona di categoria che ci finisce")
-                .contains("--ico-tint: var(--accent-text);")
-                .contains("color: var(--ico-tint, var(--accent))");
-        // E nessun'altra regola che raggiunge le tre icone rimette la tinta dell'accento pieno: una
-        // regola dopo con un altro selettore restava verde (verifica delle prove, V14b).
-        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css);
-        while (rule.find()) {
-            for (String one : rule.group(1).split(",")) {
-                String part = one.strip();
-                if (part.contains(".plan-read-lbl") && part.matches(".*\\.ico$")) {
-                    assertThat(rule.group(2)).as(part)
-                            .doesNotContainPattern("(?:--ico-tint|color)\\s*:\\s*var\\(--accent\\)");
-                }
-            }
-        }
+        assertThat(keys).containsExactly("#{plan.field.repsShort}", "#{plan.field.weight}", "#{plan.field.restShort}");
+        assertThat(grid).as("senza icone").doesNotContain("icons :: icon(");
     }
 
     /**
@@ -138,8 +101,8 @@ class ThreeColumnsAcrossTheRowTest {
     @DisplayName("la X dell'esercizio sta in colonna con quelle delle serie, e non sul nome")
     void theCrossesAreOneColumn() throws IOException {
         Cascade sheet = Cascade.app();
-        String[] card = {"html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
-                "ol.plan-read-list", "li.plan-read-item"};
+        String[] card = {"html", "body", "main.app-shell", "div#plan-builder", "section#plan-read.plan-read",
+                "ol.plan-read-list", "li.card.plan-read-item"};
         List<Cascade.El> item = Cascade.chain(card);
         List<Cascade.El> remove = Cascade.chain(with(card, "form.plan-line-remove"));
         List<Cascade.El> cross = Cascade.chain(with(card, "form.plan-line-remove", "button.orb-x.plan-exercise-x"));
@@ -150,7 +113,7 @@ class ThreeColumnsAcrossTheRowTest {
                 .as("il bordo destro della X e' quello della griglia, cioe' l'imbottitura della carta")
                 .isEqualTo(Cascade.px(sheet.winner(item, "padding-right", Cascade.Context.PHONE)));
         assertThat(Cascade.px(sheet.winner(cross, "width", Cascade.Context.PHONE))).isEqualTo(44);
-        assertThat(rule(read(CSS).replaceAll("(?s)/\\*.*?\\*/", ""), ".plan-read-grid"))
+        assertThat(rule(read(CSS).replaceAll("(?s)/\\*.*?\\*/", ""), ".session-grid-kg"))
                 .as("e la colonna delle X delle serie e' larga quanto lei").containsPattern(" 44px;");
         assertThat(Cascade.px(sheet.winner(top, "padding-right", Cascade.Context.PHONE)))
                 .as("il nome si ferma prima della X").isGreaterThanOrEqualTo(44);

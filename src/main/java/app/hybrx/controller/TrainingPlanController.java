@@ -812,8 +812,34 @@ public class TrainingPlanController {
     }
 
     /**
-     * Una freccia della vista «Riordina»: l'esercizio un posto su o giu', e si resta nella vista. Senza script
-     * torna alla vista con l'ancora sulla riga, che e' dove era il dito.
+     * L'ordine lasciato trascinando la presa in «Riordina»: gli id nell'ordine delle righe, e si resta nella vista con i
+     * numeri rifatti dal server. Un id che non si legge si salta - l'ordine degli altri vale lo stesso - e un elenco
+     * vuoto non sposta niente. Senza script non si trascina, ci sono le frecce: un invio a mano torna alla vista.
+     */
+    @PostMapping("/plans/{planId}/exercises/order")
+    public String orderExercises(@PathVariable UUID planId,
+            @RequestParam(name = "ids", required = false) List<String> ids,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            HttpServletResponse response) {
+        List<UUID> order = new java.util.ArrayList<>();
+        for (String id : ids == null ? List.<String>of() : ids) {
+            try {
+                order.add(UUID.fromString(id.strip()));
+            } catch (IllegalArgumentException notAnId) {
+                // Non e' un id: si salta, come un id di un'altra scheda.
+            }
+        }
+        plans.orderExercises(currentUser.get().id(), planId, order);
+        if (htmx == null) {
+            return "redirect:/plans/" + planId + "?riordina=1#plan-read";
+        }
+        model.addAttribute("reordering", true);
+        return answer(planId, null, null, htmx, model, response);
+    }
+
+    /**
+     * Una freccia della vista «Riordina», per chi non ha lo script: l'esercizio un posto su o giu', e si resta nella
+     * vista. Senza script torna alla vista con l'ancora sulla riga, che e' dove era il dito.
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
     public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,

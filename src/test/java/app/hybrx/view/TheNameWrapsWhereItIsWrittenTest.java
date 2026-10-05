@@ -60,7 +60,7 @@ class TheNameWrapsWhereItIsWrittenTest {
         Cascade sheet = Cascade.app();
         for (List<Cascade.El> field : List.of(
                 inThePage("header.page-top", "form.plan-title-form", "h1.page-title", "textarea.plan-title-input"),
-                inThePage("div#plan-read.card.plan-read", "ol.plan-read-list", "li.plan-read-item", "form.plan-line",
+                inThePage("section#plan-read.plan-read", "ol.plan-read-list", "li.card.plan-read-item", "form.plan-line",
                         "div.plan-read-top", "div.plan-line-name", "label.plan-line-name-field",
                         "textarea.plan-line-name-input"))) {
             assertThat(sheet.winner(field, "resize", Cascade.Context.PHONE).value())
@@ -125,7 +125,7 @@ class TheNameWrapsWhereItIsWrittenTest {
     @Test
     @DisplayName("la riga corta, quella che riordina, resta a una riga sola con i puntini")
     void theShortRowStaysOnOneLine() throws IOException {
-        List<Cascade.El> name = inThePage("div#plan-read.card.plan-read", "ol.plan-order-list", "li.plan-order-row",
+        List<Cascade.El> name = inThePage("section#plan-read.plan-read", "div.card.plan-order-card", "ol.plan-order-list", "li.plan-order-row",
                 "span.plan-order-name");
         Cascade sheet = Cascade.app();
         for (String[] wanted : new String[][] {{"white-space", "nowrap"}, {"text-overflow", "ellipsis"},

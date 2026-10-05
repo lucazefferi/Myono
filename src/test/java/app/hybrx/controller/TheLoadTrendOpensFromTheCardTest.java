@@ -336,7 +336,7 @@ class TheLoadTrendOpensFromTheCardTest {
                 .isLessThan(fino.lastIndexOf("</form>"));
 
         int nome = html.indexOf("plan-line-name");
-        assertThat(html.substring(nome, html.indexOf("plan-read-grid", nome)))
+        assertThat(html.substring(nome, html.indexOf("session-grid", nome)))
                 .as("niente cifra accanto al nome")
                 .doesNotContain("trend-delta")
                 .doesNotContain("+10 kg");

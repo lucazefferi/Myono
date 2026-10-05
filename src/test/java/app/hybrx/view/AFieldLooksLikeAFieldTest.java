@@ -24,7 +24,8 @@ import org.junit.jupiter.api.Test;
  * recupero"</i>, e poi <i>"stessa cosa per il titolo della scheda"</i>.
  *
  * <p><b>Dal 05/10 la scheda si modifica dove si legge</b> (il mock approvato da Luca): i numeri stanno
- * in scatole sempre disegnate, la nota è un campo con il suo bordo, e il nome e il titolo si leggono
+ * nelle scatole del tracker, sempre disegnate (la sera stessa la carta ha preso il disegno di quella
+ * dell'allenamento), la nota è un campo con il suo bordo, e il nome e il titolo si leggono
  * come titoli - a dire che si toccano è la riga «Tocca un nome o un numero per cambiarlo» in cima
  * alla carta (la matita accanto a ogni nome è stata tolta la sera stessa). La prova segue quel disegno, e chiede
  * alla cascata (non a una regola) che niente di tutto questo aspetti un puntatore.
@@ -36,8 +37,8 @@ class AFieldLooksLikeAFieldTest {
     /** La carta di un esercizio, com'è nella pagina della scheda. */
     private static List<Cascade.El> inTheCard(String... rest) {
         String[] chain = new String[7 + rest.length];
-        String[] head = {"html", "body", "main.app-shell", "div#plan-builder", "div#plan-read.card.plan-read",
-                "ol.plan-read-list", "li.plan-read-item"};
+        String[] head = {"html", "body", "main.app-shell", "div#plan-builder", "section#plan-read.plan-read",
+                "ol.plan-read-list", "li.card.plan-read-item"};
         System.arraycopy(head, 0, chain, 0, head.length);
         System.arraycopy(rest, 0, chain, head.length, rest.length);
         return Cascade.chain(chain);
@@ -45,7 +46,8 @@ class AFieldLooksLikeAFieldTest {
 
     /** I campi che si vedono come campi, con la loro catena. */
     private static final Map<String, List<Cascade.El>> FIELDS = Map.of(
-            "la scatola di un numero", inTheCard("form.plan-line", "div.plan-read-grid", "label.plan-box"),
+            "la scatola di un numero", inTheCard("form.plan-line", "div.session-grid.session-grid-kg",
+                    "input.session-box"),
             "la nota", inTheCard("form.plan-line", "details.plan-read-how", "textarea.plan-line-notes"));
 
     private static String css() throws IOException {
@@ -105,7 +107,7 @@ class AFieldLooksLikeAFieldTest {
     void noneOfThemHidesBehindHover() throws IOException {
         String css = css();
 
-        for (String field : List.of(".plan-box", ".plan-line-notes", ".plan-line-name-input", ".plan-title-input")) {
+        for (String field : List.of(".session-box", ".plan-line-notes", ".plan-line-name-input", ".plan-title-input")) {
             assertThat(css)
                     .as(field + " non ha una regola :hover che scopre il bordo")
                     .doesNotContainPattern("\\" + field + "(?![\\w-])[^{,]*:hover");
@@ -136,8 +138,8 @@ class AFieldLooksLikeAFieldTest {
     void theyLightUpWhileTyping() throws IOException {
         String css = css();
 
-        assertThat(rule(css, ".plan-box:focus-within"))
-                .as("la scatola, che ha il campo dentro").contains("border-color: var(--accent-text)");
+        assertThat(rule(css, "input.session-box:focus"))
+                .as("la scatola, quella del tracker").contains("border-color: var(--accent-line)");
         assertThat(css).as("il nome e il titolo, che senza fuoco si leggono come titoli")
                 .contains(".plan-title-input:focus,\n.plan-line-name-input:focus {");
         assertThat(rule(css, ".plan-line-name-input:focus")).contains("border-color: var(--accent-text)")

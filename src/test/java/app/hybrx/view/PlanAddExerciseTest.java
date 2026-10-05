@@ -108,18 +108,16 @@ class PlanAddExerciseTest {
     }
 
     /**
-     * «+ Aggiungi serie» un livello più su: dentro la carta aggiunge una serie all'esercizio, in fondo
-     * alla scheda un esercizio alla scheda - quindi lo stesso bottone secondario, a tutta larghezza,
-     * con il «+» davanti (il mock del 05/10). Era il pieno della libreria, {@code .plan-new}: in fondo a
-     * una scheda che si scrive, accanto a «Esegui scheda» in cima, faceva due bottoni pieni.
+     * Un bottone secondario a tutta larghezza, con il «+» davanti (il mock del 05/10). Era il pieno della libreria,
+     * {@code .plan-new}: in fondo a una scheda che si scrive, accanto a «Esegui scheda» in cima, faceva due bottoni
+     * pieni. (Il tracker tiene il suo, pieno: lì «Termina allenamento» sta in un'altra carta.)
      */
     @Test
-    @DisplayName("ha il disegno di «+ Aggiungi serie», un livello piu' su")
-    void itLooksLikeItsSiblingOneLevelDown() throws IOException {
+    @DisplayName("e' un bottone secondario a tutta larghezza, con il «+» davanti")
+    void itIsTheSecondaryButton() throws IOException {
         String markup = withoutComments(read(BUILDER));
         assertThat(command(markup)).contains("class=\"btn btn-secondary plan-add-exercise\"")
                 .contains("<span aria-hidden=\"true\">+</span>");
-        assertThat(markup).contains("class=\"btn btn-secondary plan-add-set\"");
         assertThat(read(CSS)).contains(".plan-add-new .plan-add-exercise {");
     }
 

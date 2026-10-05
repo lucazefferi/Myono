@@ -68,7 +68,7 @@ class ThePlanReadsItsNumbersTest {
     @DisplayName("le serie sono contate da 1, anche da posizioni con un buco o scritte da 0")
     void theSetsAreCountedFromOne() {
         String card = read(GymPages.daLeggere());
-        assertThat(cells(card, "plan-read-n"))
+        assertThat(cells(card, "session-row-n"))
                 .as("panca 0-3 e squat 1, 3: quattro righe e due righe")
                 .containsExactly("1", "2", "3", "4", "1", "2");
     }
@@ -78,8 +78,8 @@ class ThePlanReadsItsNumbersTest {
     void fourEqualSetsAreFourRows() {
         String card = read(GymPages.forzaA());
         String squat = TemplatePages.element(card, "plan-read-item");
-        assertThat(cells(squat, "plan-read-n")).containsExactly("1", "2", "3");
-        assertThat(nonEmpty(TemplatePages.element(squat, "plan-read-grid"))).doesNotContain("×");
+        assertThat(cells(squat, "session-row-n")).containsExactly("1", "2", "3");
+        assertThat(nonEmpty(TemplatePages.element(squat, "session-grid"))).doesNotContain("×");
     }
 
     @Test

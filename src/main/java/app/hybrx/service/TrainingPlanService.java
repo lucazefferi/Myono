@@ -522,9 +522,19 @@ public class TrainingPlanService {
     }
 
     /**
-     * Sposta un esercizio di un posto, su o giù: le frecce della vista «Riordina» della scheda (05/10). Era il
-     * trascinamento del foglio di modifica, che con la scheda modificabile sul posto non c'è più: una carta piena di
-     * campi non si trascina con il dito che intanto scorre la pagina.
+     * L'ordine di tutti gli esercizi, come l'atleta l'ha lasciato trascinando la presa in «Riordina» (Luca, 05/10:
+     * <i>«il riordina ... deve avere il solito simbolo per trascinare»</i>). Arriva l'elenco intero, nell'ordine delle
+     * righe sulla pagina: un id che non è di questa scheda non si trova e non conta, e le voci che l'elenco non nomina
+     * restano dopo, nel loro ordine ({@link TrainingPlan#reorderExercises}). La proprietà è nella lettura della scheda.
+     */
+    @Transactional
+    public void orderExercises(UUID userId, UUID planId, List<UUID> ids) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.reorderExercises(ids));
+    }
+
+    /**
+     * Sposta un esercizio di un posto, su o giù: le frecce della vista «Riordina», per chi non ha lo script e quindi
+     * non trascina (05/10). Con lo script si trascina la presa, e l'ordine arriva intero ({@link #orderExercises}).
      *
      * <p>Come {@link #movePlan}: lo scambio con il vicino, nell'elenco dell'atleta - un id che non è della sua
      * scheda non c'è - e al bordo dell'elenco non succede niente.
