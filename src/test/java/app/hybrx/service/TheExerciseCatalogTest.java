@@ -37,8 +37,7 @@ class TheExerciseCatalogTest {
     private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
 
     private static CatalogExercise row(String id, String it, String en, List<String> aliases) {
-        return new CatalogExercise(id, "hybrx", it, en, aliases, List.of(), Pattern.CORE, Equipment.BODY_ONLY,
-                Level.BEGINNER, false);
+        return CatalogRows.row(id, it, en, aliases, List.of(), false);
     }
 
     @Test
@@ -139,8 +138,8 @@ class TheExerciseCatalogTest {
     @Test
     @DisplayName("un esercizio ritirato non si propone e non si collega, ma si ritrova per id")
     void aRetiredExerciseStaysFindable() {
-        CatalogExercise old = new CatalogExercise("old", "hybrx", "Vecchio", "Old", List.of("vecchio esercizio"),
-                List.of("vecchio"), Pattern.CORE, Equipment.BODY_ONLY, Level.BEGINNER, true);
+        CatalogExercise old = CatalogRows.row("old", "Vecchio", "Old", List.of("vecchio esercizio"),
+                List.of("vecchio"), true);
         ExerciseCatalog catalog = ExerciseCatalog.of(List.of(old));
         assertThat(catalog.search("vecchio", 6)).isEmpty();
         assertThat(catalog.named("vecchio esercizio")).isEmpty();

@@ -127,6 +127,7 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 | `retired` | tolto: non si propone più, non si cancella mai | 1 |
 | `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves` | ruolo nella seduta, tecnica 1-3, un lato, cosa carica (`ExerciseLoad`), il luogo più povero dove si fa (corretto a mano: le trazioni vogliono una sbarra), le discipline che serve (§5.9) | 2 |
 | `cueIt`, `cueEn` | come si esegue, una o due frasi, testo semplice | 2 |
+| `dose` | come si conta una serie: `REPS`, `SECONDS` (un plank, il vogatore), `METRES` (la slitta, i trasporti) | 2 |
 
 Sinonimi univoci e parole di ricerca sono **due liste** (architetto): «panca» da solo non può collegare, perché
 legherebbe la panca con manubri alla piana con il bilanciere. **Le parole degli atleti non diventano mai sinonimi**:
@@ -629,7 +630,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 0. Le barre a trattini | **fatto** (04/10, DECISIONI 2026-10-04 (21)) |
 | 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
 | 1b. Il collegamento, la chat, il menu | **fatto** (04/10, DECISIONI 2026-10-04 (23) e (24)); il menu attende il via di Luca per `main` |
-| 2. Le regole da PT in Java | da fare |
+| 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
 | 3. Lo scrittore | da fare |
 | 4. «Sostituisci» | da fare |
 | 5. I nomi che restano liberi | da fare |
@@ -642,6 +643,10 @@ tutto, divisi per schema. Livello (della sorgente): 107 principiante, 39 interme
 bilanciere 29, corpo libero 21, cavi 19, macchine 19, altro 13, kettlebell 8, elastici 3, bilanciere EZ 2, palla
 medica 2, fitball 1, nessuno 4. Le discipline che ogni esercizio serve (`serves`) si scrivono nel lotto 2, con la
 tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere, correggere un nome italiano.
+
+> **[05/10, lotto 2]** Due esercizi nostri in più, 169 in tutto (152 e 17): **piegamenti a V** (spinta verticale) e
+> **Y-T-W a terra** (scapole), perché a corpo libero non c'erano una spinta sopra la testa per principianti né una
+> tirata.
 
 > **[04/10, lotto 1]** La proposta ne aveva 153: **Lying Triceps Press** è uscita al momento di scrivere il file,
 > perché nella sorgente è la stessa French press della EZ-Bar Skullcrusher, e i due nomi italiani si sarebbero

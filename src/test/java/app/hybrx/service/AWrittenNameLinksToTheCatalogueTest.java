@@ -69,8 +69,7 @@ class AWrittenNameLinksToTheCatalogueTest {
     @Test
     @DisplayName("un esercizio ritirato non si sceglie più")
     void aRetiredExerciseIsNotAChoice() {
-        CatalogExercise old = new CatalogExercise("old", "hybrx", "Vecchio", "Old", List.of(), List.of(),
-                CatalogExercise.Pattern.CORE, CatalogExercise.Equipment.BODY_ONLY, CatalogExercise.Level.BEGINNER, true);
+        CatalogExercise old = CatalogRows.row("old", "Vecchio", "Old", List.of(), List.of(), true);
         CatalogLink links = new CatalogLink(ExerciseCatalog.of(List.of(old)));
 
         assertThat(links.of("Vecchio", "old")).isEqualTo(CatalogLink.Link.NONE);

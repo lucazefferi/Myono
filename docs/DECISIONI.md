@@ -266,6 +266,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (22) — Il catalogo degli esercizi: un file nel jar, una tabella per le chiavi, la ricerca nelle due lingue in memoria
 - 2026-10-04 (23) — Un nome scritto si collega al catalogo con una regola sola, i record si raggruppano per esercizio, e la chat dice esatto, simile o niente
 - 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
+- 2026-10-05 — Le regole da personal trainer in Java: lo scheletro della settimana, i candidati di ogni spazio, la settimana senza modello
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29023,3 +29024,46 @@ seconda riga accanto a quella scelta con le frecce.
 che è per schema e non per popolarità: un ordine di tutto il catalogo lo può dare Davide. Il record scritto a mano
 (`history/records.html`) prende il menu nel lotto 6. `ExerciseCatalog.search` non ha un chiamante in produzione: è la
 regola di riferimento che lo script copia, e la prova che ogni esercizio si trova con i suoi due nomi.
+
+## 2026-10-05 — Le regole da personal trainer in Java: lo scheletro della settimana, i candidati di ogni spazio, la settimana senza modello
+
+Lotto 2 del piano `docs/lavoro/CATALOGO-ESERCIZI.md`. **Prima** la scheda la scriveva tutta il modello - esercizi,
+ordine, serie, recuperi, note - e niente la confrontava con le regole di un allenatore. Luca, 04/10: *«le schede devono
+seguire la logica di costruzione che userebbe un PT professionale, tenendo conto anche delle abitudini e del contesto
+generale dello user»*, e *«devono tenere conto anche delle varie discipline che abbiamo nella nostra app»*.
+
+**Adesso**, tutto in Java, senza database e senza modello (il builder lo usa dal lotto 3):
+- **Il catalogo sa di più**: per ognuno dei 169 esercizi il ruolo (principale, secondario, accessorio), la tecnica da 1
+  a 3, se è a un lato, cosa carica, il luogo più povero dove si fa, le discipline che serve, la misura (ripetizioni,
+  secondi o metri: un plank non si fa «dieci volte») e come si esegue nelle due lingue. Due esercizi nostri in più,
+  **piegamenti a V** e **Y-T-W a terra**: a corpo libero non c'erano una spinta sopra la testa per principianti né una
+  tirata, e la prima settimana stampata lo ha mostrato.
+- **`GymNeeds`**: quello che serve sapere dell'atleta - giorni, scheda unica, divisione, minuti, scopo, esperienza,
+  luogo, le altre discipline con le sedute, l'obiettivo, la gara vicina, i giorni senza gambe pesanti, aderenza e
+  recupero, le esclusioni, una spalla da proteggere, i carichi già fatti.
+- **`GymSkeleton`**: la divisione dai giorni (§5.2; chi corre da tre volte a settimana non ha mai un giorno di sole
+  gambe; una divisione scelta dall'atleta si rispetta), gli spazi per schema di movimento nell'ordine giusto, serie,
+  ripetizioni e recuperi per scopo (§5.5), uno spazio della disciplina principale dopo i multiarticolari e prima del
+  core (due se è l'obiettivo), mantenimento a due settimane da una gara, una serie in meno con un recupero basso, una
+  seduta più corta a chi salta spesso, e i minuti: otto di riscaldamento, quaranta secondi a serie più il recupero, e
+  si toglie prima un accessorio, poi il secondo spazio della disciplina, il core, un secondario, mai un principale.
+- **`GymCandidates`**: per ogni spazio i primi quattro esercizi adatti - lo schema, il luogo, la tecnica che
+  l'esperienza regge, niente di escluso, niente sopra la testa per una spalla, niente gambe pesanti il giorno prima di
+  una seduta dura - in ordine di quanto servono le discipline dell'atleta (pesate sulle sedute), della continuità,
+  del ruolo, e a pari merito il più comune. Lo stesso esercizio non torna in due giorni finché c'è un'alternativa; uno
+  schema senza candidati prende il posto del vicino (a casa senza sbarra la tirata diventa un rematore, o le Y-T-W).
+  `firstChoice` scrive la settimana con il primo di ogni spazio: è il ripiego senza modello del lotto 3.
+
+Provato: `AGymWeekIsWrittenLikeATrainerWouldTest` sugli atleti tipo del piano - il principiante a casa, chi corre
+quattro volte con le ripetute il venerdì, trail, bici, nuoto, OCR, camminata e trekking, l'Hyrox a quattro giorni e
+a due settimane dalla gara, CrossFit esperto e non, la massa a cinque giorni, la spalla operata, i minuti, la scheda
+unica, chi salta spesso, la divisione scelta. Sulle regole e non sugli esercizi esatti, che Davide può cambiare.
+Undici mutazioni viste rosse; tre sopravvissute hanno trovato un doppione (lo scambio della tirata verticale nello
+scheletro, che il ripiego dei candidati faceva già: tolto) e una regola non provata (lo spazio della disciplina: prova
+aggiunta). Il primo giro sulle settimane stampate ha corretto la tirata che spariva a corpo libero, l'Hyrox che
+prendeva plank e affondi invece delle stazioni, e i tagli che toglievano prima la disciplina a chi prepara una gara.
+
+*Non fatto, di proposito*: niente è ancora collegato al builder (lotto 3). **I numeri sono proposte da confermare con
+Davide** (`DA-FARE.md` §33): le tabelle, le divisioni, gli esercizi sopra la testa, e i dati dei 169 esercizi,
+istruzioni comprese. Il tempo di un esercizio a un lato non conta doppio, perché lo scheletro non sa ancora quale
+esercizio riempirà lo spazio. I giorni senza gambe pesanti e le abitudini li calcola chi riempie `GymNeeds`, al lotto 3.

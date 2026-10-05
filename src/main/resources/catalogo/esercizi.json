@@ -24,7 +24,20 @@
    ],
    "pattern": "SQUAT",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CYCLING",
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere sui trapezi, piedi alla larghezza delle spalle: scendi con il petto alto e le ginocchia in linea con le punte, risali spingendo con tutto il piede.",
+   "cueEn": "Bar on your upper back, feet shoulder-width: sit down with your chest up and knees tracking your toes, then drive up through the whole foot.",
+   "dose": "REPS"
   },
   {
    "id": "Front_Barbell_Squat",
@@ -40,7 +53,20 @@
    ],
    "pattern": "SQUAT",
    "equipment": "BARBELL",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CYCLING",
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere sulle spalle davanti, gomiti alti: scendi con il busto dritto e risali senza far cadere i gomiti.",
+   "cueEn": "Bar resting on the front of your shoulders, elbows high: squat with an upright torso and keep the elbows up on the way up.",
+   "dose": "REPS"
   },
   {
    "id": "Goblet_Squat",
@@ -58,7 +84,23 @@
    ],
    "pattern": "SQUAT",
    "equipment": "KETTLEBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "WALKING",
+    "HIKING",
+    "HYROX"
+   ],
+   "cueIt": "Tieni il manubrio o il kettlebell al petto, scendi tra le ginocchia con la schiena dritta e risali spingendo con i talloni.",
+   "cueEn": "Hold the dumbbell or kettlebell at your chest, sit down between your knees with a straight back and stand up through your heels.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Squat",
@@ -74,7 +116,22 @@
    ],
    "pattern": "SQUAT",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Un manubrio per mano lungo i fianchi: scendi con il busto alto e le ginocchia in linea con le punte, poi risali.",
+   "cueEn": "A dumbbell in each hand at your sides: squat down with your chest up and knees over your toes, then stand up.",
+   "dose": "REPS"
   },
   {
    "id": "Bodyweight_Squat",
@@ -91,7 +148,21 @@
    ],
    "pattern": "SQUAT",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Braccia avanti per l'equilibrio, scendi come per sederti finché le cosce sono parallele e risali senza staccare i talloni.",
+   "cueEn": "Arms forward for balance, sit back until your thighs are parallel and stand up without lifting your heels.",
+   "dose": "REPS"
   },
   {
    "id": "Box_Squat",
@@ -106,7 +177,19 @@
    ],
    "pattern": "SQUAT",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CYCLING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Scendi controllato fino a sederti sul box senza rilassarti, poi risali spingendo con i talloni.",
+   "cueEn": "Lower under control until you sit on the box without relaxing, then drive up through your heels.",
+   "dose": "REPS"
   },
   {
    "id": "Leg_Press",
@@ -124,7 +207,23 @@
    ],
    "pattern": "SQUAT",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "WALKING",
+    "HIKING",
+    "HYROX"
+   ],
+   "cueIt": "Piedi alla larghezza delle spalle a metà pedana: scendi finché il bacino resta appoggiato e spingi senza bloccare le ginocchia.",
+   "cueEn": "Feet shoulder-width in the middle of the platform: lower as far as your hips stay down and press without locking your knees.",
+   "dose": "REPS"
   },
   {
    "id": "Hack_Squat",
@@ -140,7 +239,18 @@
    ],
    "pattern": "SQUAT",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING"
+   ],
+   "cueIt": "Schiena appoggiata allo schienale, scendi con le ginocchia in linea con le punte e risali senza bloccarle in alto.",
+   "cueEn": "Back flat against the pad, lower with your knees over your toes and push up without locking them at the top.",
+   "dose": "REPS"
   },
   {
    "id": "Smith_Machine_Squat",
@@ -159,7 +269,18 @@
    ],
    "pattern": "SQUAT",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING"
+   ],
+   "cueIt": "Piedi un poco avanti rispetto al bilanciere: scendi con il busto alto e risali spingendo con tutto il piede.",
+   "cueEn": "Feet slightly in front of the bar: squat down with your chest up and drive up through the whole foot.",
+   "dose": "REPS"
   },
   {
    "id": "Front_Squats_With_Two_Kettlebells",
@@ -176,7 +297,19 @@
    ],
    "pattern": "SQUAT",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Due kettlebell in posizione di rack sul petto: scendi con il busto dritto e risali tenendo i gomiti vicini.",
+   "cueEn": "Two kettlebells racked at your chest: squat with an upright torso and keep your elbows tucked on the way up.",
+   "dose": "REPS"
   },
   {
    "id": "Chair_Squat",
@@ -194,7 +327,19 @@
    ],
    "pattern": "SQUAT",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Siediti piano sulla sedia senza lasciarti cadere e rialzati spingendo con i talloni, braccia avanti.",
+   "cueEn": "Sit down slowly onto the chair without dropping and stand up through your heels, arms forward.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Deadlift",
@@ -212,7 +357,20 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CYCLING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere sopra la metà del piede, schiena neutra: spingi il pavimento con le gambe e porta il bilanciere su vicino al corpo.",
+   "cueEn": "Bar over mid-foot, neutral back: push the floor away with your legs and keep the bar close as it rises.",
+   "dose": "REPS"
   },
   {
    "id": "Romanian_Deadlift",
@@ -229,7 +387,21 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "HYROX"
+   ],
+   "cueIt": "Ginocchia appena flesse, porta il bacino indietro e scendi con il bilanciere lungo le cosce finché senti i femorali, poi risali.",
+   "cueEn": "Knees soft, push your hips back and slide the bar down your thighs until you feel your hamstrings, then stand up.",
+   "dose": "REPS"
   },
   {
    "id": "Stiff-Legged_Dumbbell_Deadlift",
@@ -247,7 +419,20 @@
    ],
    "pattern": "HINGE",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING"
+   ],
+   "cueIt": "Manubri davanti alle cosce, ginocchia appena flesse: scendi spingendo il bacino indietro con la schiena dritta e risali.",
+   "cueEn": "Dumbbells in front of your thighs, knees soft: hinge back with a straight back and stand up.",
+   "dose": "REPS"
   },
   {
    "id": "Trap_Bar_Deadlift",
@@ -264,7 +449,20 @@
    ],
    "pattern": "HINGE",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Al centro della trap bar, schiena neutra: spingi con le gambe e alzati tenendo il petto alto.",
+   "cueEn": "Stand in the middle of the trap bar, neutral back: push with your legs and stand up with your chest high.",
+   "dose": "REPS"
   },
   {
    "id": "Sumo_Deadlift",
@@ -279,7 +477,18 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Piedi larghi e punte in fuori, mani dentro le gambe: spingi le ginocchia in fuori e alzati con la schiena neutra.",
+   "cueEn": "Wide stance, toes out, hands inside your legs: push your knees out and stand up with a neutral back.",
+   "dose": "REPS"
   },
   {
    "id": "Kettlebell_One-Legged_Deadlift",
@@ -298,7 +507,21 @@
    ],
    "pattern": "HINGE",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "In equilibrio su una gamba, porta il bacino indietro e la gamba libera dietro, poi torna su contraendo il gluteo.",
+   "cueEn": "Balance on one leg, hinge back as the free leg reaches behind, then return by squeezing the glute.",
+   "dose": "REPS"
   },
   {
    "id": "Good_Morning",
@@ -314,7 +537,18 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere sui trapezi, ginocchia appena flesse: inclinati in avanti dal bacino con la schiena dritta, poi torna su.",
+   "cueEn": "Bar on your upper back, knees soft: hinge forward from the hips with a straight back, then come back up.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Hip_Thrust",
@@ -330,7 +564,21 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "HYROX"
+   ],
+   "cueIt": "Scapole sulla panca, bilanciere sul bacino: spingi in alto finché il busto è in linea con le cosce e stringi i glutei.",
+   "cueEn": "Shoulder blades on the bench, bar over your hips: drive up until your torso is in line with your thighs and squeeze your glutes.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Glute_Bridge",
@@ -347,7 +595,20 @@
    ],
    "pattern": "HINGE",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING"
+   ],
+   "cueIt": "Schiena a terra, bilanciere sul bacino: solleva il bacino stringendo i glutei e scendi controllato.",
+   "cueEn": "Lying on the floor, bar over your hips: lift your hips by squeezing your glutes and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "Single_Leg_Glute_Bridge",
@@ -365,7 +626,21 @@
    ],
    "pattern": "HINGE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Schiena a terra e un piede a terra: solleva il bacino con una gamba sola tenendolo dritto, poi scendi piano.",
+   "cueEn": "Lying down with one foot planted: lift your hips on one leg keeping them level, then lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Hyperextensions_Back_Extensions",
@@ -382,7 +657,21 @@
    ],
    "pattern": "HINGE",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "SWIMMING"
+   ],
+   "cueIt": "Bacino sul cuscinetto, scendi con la schiena dritta e risali fino a essere in linea con le gambe, senza inarcarti.",
+   "cueEn": "Hips on the pad, lower with a straight back and rise until you are in line with your legs, without arching.",
+   "dose": "REPS"
   },
   {
    "id": "Pull_Through",
@@ -399,7 +688,19 @@
    ],
    "pattern": "HINGE",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Di spalle al cavo, corda tra le gambe: porta il bacino indietro e torna su spingendolo in avanti con i glutei.",
+   "cueEn": "Facing away from the cable, rope between your legs: hinge back and drive your hips forward with your glutes.",
+   "dose": "REPS"
   },
   {
    "id": "Glute_Ham_Raise",
@@ -414,7 +715,19 @@
    ],
    "pattern": "HINGE",
    "equipment": "MACHINE",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Ginocchia sul cuscinetto e piedi bloccati: scendi in avanti controllato e torna su tirando con i femorali.",
+   "cueEn": "Knees on the pad, feet locked: lower forward under control and pull yourself back up with your hamstrings.",
+   "dose": "REPS"
   },
   {
    "id": "Superman",
@@ -430,7 +743,19 @@
    ],
    "pattern": "HINGE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "WALKING"
+   ],
+   "cueIt": "A pancia in giù, solleva insieme braccia e gambe di pochi centimetri, tieni un momento e scendi.",
+   "cueEn": "Face down, lift your arms and legs a few centimetres together, hold for a moment and lower.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_nordic_curl",
@@ -447,7 +772,20 @@
    ],
    "pattern": "HINGE",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR"
+   ],
+   "cueIt": "In ginocchio con i talloni bloccati, scendi in avanti il più lentamente possibile con il busto dritto, poi aiutati con le mani per tornare.",
+   "cueEn": "Kneeling with your heels anchored, lower forward as slowly as you can with a straight body, then push back up with your hands.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Lunges",
@@ -463,7 +801,23 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Un passo avanti lungo, scendi finché il ginocchio dietro sfiora il pavimento e torna spingendo con il piede davanti.",
+   "cueEn": "Take a long step forward, lower until the back knee nearly touches the floor and push back with the front foot.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Lunge",
@@ -478,7 +832,21 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Bilanciere sui trapezi, un passo avanti e scendi con il busto alto, poi torna spingendo con il piede davanti.",
+   "cueEn": "Bar on your upper back, step forward and lower with your chest up, then push back with the front foot.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Walking_Lunge",
@@ -493,7 +861,21 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Bilanciere sui trapezi, avanza un affondo dopo l'altro con il busto dritto e il ginocchio davanti sopra il piede.",
+   "cueEn": "Bar on your upper back, walk forward one lunge after another with an upright torso and the front knee over the foot.",
+   "dose": "REPS"
   },
   {
    "id": "Bodyweight_Walking_Lunge",
@@ -510,7 +892,23 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "NONE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Avanza un affondo dopo l'altro, il ginocchio dietro vicino al pavimento e il busto dritto.",
+   "cueEn": "Walk forward one lunge after another, back knee close to the floor, torso upright.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Rear_Lunge",
@@ -527,7 +925,21 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Fai un passo indietro e scendi finché il ginocchio sfiora il pavimento, poi torna spingendo con il piede davanti.",
+   "cueEn": "Step back and lower until your knee nearly touches the floor, then push back with the front foot.",
+   "dose": "REPS"
   },
   {
    "id": "Elevated_Back_Lunge",
@@ -542,7 +954,19 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Davanti su un rialzo, passo indietro e scendi in profondità con il busto alto, poi torna spingendo con il piede sul rialzo.",
+   "cueEn": "Front foot on a low step, step back and lower deep with your chest up, then push back through the raised foot.",
+   "dose": "REPS"
   },
   {
    "id": "Split_Squat_with_Dumbbells",
@@ -559,7 +983,22 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "HYROX"
+   ],
+   "cueIt": "Piedi sfalsati e fermi: scendi in verticale finché il ginocchio dietro sfiora il pavimento e risali.",
+   "cueEn": "Staggered stance, feet fixed: lower straight down until the back knee nearly touches the floor, then rise.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Step_Ups",
@@ -577,7 +1016,23 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Sali sul gradino spingendo con il piede sopra, senza spinta da quello a terra, e scendi controllato.",
+   "cueEn": "Step up driving through the foot on the box, not pushing off the floor, and step down under control.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Step_Ups",
@@ -593,7 +1048,20 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HIKING"
+   ],
+   "cueIt": "Bilanciere sui trapezi, sali sul gradino spingendo con il piede sopra e scendi controllato.",
+   "cueEn": "Bar on your upper back, step up driving through the top foot and step down under control.",
+   "dose": "REPS"
   },
   {
    "id": "Monster_Walk",
@@ -612,7 +1080,21 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BANDS",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Elastico sopra le ginocchia, leggermente piegato: cammina di lato a passi piccoli senza far cedere le ginocchia verso dentro.",
+   "cueEn": "Band above your knees, slight squat: walk sideways in small steps without letting your knees cave in.",
+   "dose": "METRES"
   },
   {
    "id": "hybrx_bulgarian_split_squat",
@@ -631,7 +1113,22 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Piede dietro sulla panca: scendi in verticale sulla gamba davanti e risali spingendo con il tallone.",
+   "cueEn": "Back foot on the bench: lower straight down on the front leg and drive up through the heel.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_sandbag_lunge",
@@ -649,7 +1146,19 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Sandbag sulle spalle, affondo dopo affondo con il ginocchio dietro che sfiora il pavimento e il busto dritto.",
+   "cueEn": "Sandbag on your shoulders, lunge after lunge with the back knee brushing the floor and your torso upright.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_lateral_lunge",
@@ -666,7 +1175,22 @@
    ],
    "pattern": "SINGLE_LEG",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING",
+    "OCR"
+   ],
+   "cueIt": "Passo laterale ampio, scendi sulla gamba piegata tenendo l'altra tesa, poi torna al centro spingendo.",
+   "cueEn": "Take a wide step to the side, sit down on the bent leg with the other straight, then push back to the middle.",
+   "dose": "REPS"
   },
   {
    "id": "Leg_Extensions",
@@ -683,7 +1207,19 @@
    ],
    "pattern": "KNEE_ISOLATION",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING",
+    "WALKING"
+   ],
+   "cueIt": "Schiena allo schienale, estendi le gambe fino in alto senza slanci e scendi lentamente.",
+   "cueEn": "Back against the pad, straighten your legs fully without swinging and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Lying_Leg_Curls",
@@ -702,7 +1238,20 @@
    ],
    "pattern": "KNEE_ISOLATION",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING"
+   ],
+   "cueIt": "A pancia in giù, porta i talloni verso i glutei senza alzare il bacino e scendi lentamente.",
+   "cueEn": "Face down, curl your heels towards your glutes without lifting your hips and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Seated_Leg_Curl",
@@ -720,7 +1269,20 @@
    ],
    "pattern": "KNEE_ISOLATION",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING"
+   ],
+   "cueIt": "Seduto con il cuscinetto sopra le ginocchia, porta i talloni sotto la sedia e torna lentamente.",
+   "cueEn": "Seated with the pad above your knees, pull your heels under the seat and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Ball_Leg_Curl",
@@ -738,7 +1300,19 @@
    ],
    "pattern": "KNEE_ISOLATION",
    "equipment": "EXERCISE_BALL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Talloni sulla fitball e bacino alto: porta la palla verso di te piegando le ginocchia e torna senza far scendere il bacino.",
+   "cueEn": "Heels on the ball, hips up: roll the ball in by bending your knees and back out without dropping your hips.",
+   "dose": "REPS"
   },
   {
    "id": "Standing_Calf_Raises",
@@ -756,7 +1330,21 @@
    ],
    "pattern": "CALVES",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "In punta di piedi il più in alto possibile, un momento fermo, poi scendi lentamente sotto il gradino.",
+   "cueEn": "Rise onto your toes as high as you can, pause, then lower slowly below the step.",
+   "dose": "REPS"
   },
   {
    "id": "Seated_Calf_Raise",
@@ -773,7 +1361,19 @@
    ],
    "pattern": "CALVES",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Ginocchia sotto il cuscinetto, sali in punta di piedi, fermati un momento e scendi lentamente.",
+   "cueEn": "Knees under the pad, rise onto your toes, pause and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Standing_Dumbbell_Calf_Raise",
@@ -790,7 +1390,21 @@
    ],
    "pattern": "CALVES",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Un manubrio in mano, sali in punta di piedi su un gradino, fermati un momento e scendi lentamente.",
+   "cueEn": "Dumbbell in hand, rise onto your toes on a step, pause and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Calf_Press_On_The_Leg_Press_Machine",
@@ -807,7 +1421,20 @@
    ],
    "pattern": "CALVES",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "CYCLING"
+   ],
+   "cueIt": "Punte dei piedi sul bordo della pedana, gambe quasi tese: spingi con le punte e torna lentamente.",
+   "cueEn": "Balls of your feet on the edge of the platform, legs nearly straight: press with your toes and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Seated_One-Leg_Calf_Raise",
@@ -824,7 +1451,19 @@
    ],
    "pattern": "CALVES",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "Seduto, manubrio sul ginocchio e punta su un rialzo: alza il tallone il più possibile e scendi lentamente.",
+   "cueEn": "Seated, dumbbell on your knee and toes on a raise: lift your heel as high as you can and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_tibialis_raise",
@@ -842,7 +1481,20 @@
    ],
    "pattern": "CALVES",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HIKING"
+   ],
+   "cueIt": "Schiena al muro e talloni avanti: solleva le punte dei piedi il più possibile e scendi piano.",
+   "cueEn": "Back against a wall, heels forward: lift your toes as high as you can and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Bench_Press_-_Medium_Grip",
@@ -861,7 +1513,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Scapole strette e piedi a terra: scendi con il bilanciere a metà petto e spingi in alto senza staccare i glutei.",
+   "cueEn": "Shoulder blades pinched, feet planted: lower the bar to mid-chest and press up without lifting your glutes.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
@@ -878,7 +1541,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Panca a 30 gradi, scapole strette: scendi con il bilanciere sotto le clavicole e spingi in alto.",
+   "cueEn": "Bench at 30 degrees, shoulder blades pinched: lower the bar below your collarbones and press up.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Bench_Press",
@@ -896,7 +1570,20 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "HYROX"
+   ],
+   "cueIt": "Un manubrio per mano sopra il petto: scendi con i gomiti a 45 gradi dal corpo e spingi in alto.",
+   "cueEn": "A dumbbell in each hand over your chest: lower with elbows at 45 degrees from your body and press up.",
+   "dose": "REPS"
   },
   {
    "id": "Incline_Dumbbell_Press",
@@ -913,7 +1600,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Panca a 30 gradi, scendi con i manubri ai lati del petto alto e spingi in alto avvicinandoli.",
+   "cueEn": "Bench at 30 degrees, lower the dumbbells beside your upper chest and press up bringing them together.",
+   "dose": "REPS"
   },
   {
    "id": "Decline_Barbell_Bench_Press",
@@ -930,7 +1628,16 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "cueIt": "Piedi bloccati, scendi con il bilanciere sulla parte bassa del petto e spingi in alto.",
+   "cueEn": "Feet locked, lower the bar to your lower chest and press up.",
+   "dose": "REPS"
   },
   {
    "id": "Machine_Bench_Press",
@@ -948,7 +1655,20 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "SWIMMING",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Impugnature all'altezza del petto, spingi in avanti senza bloccare i gomiti e torna lentamente.",
+   "cueEn": "Handles at chest height, press forward without locking your elbows and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Leverage_Chest_Press",
@@ -964,7 +1684,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Schiena allo schienale, spingi le leve in avanti e torna lentamente senza far toccare i pesi.",
+   "cueEn": "Back against the pad, press the levers forward and return slowly without letting the weights touch.",
+   "dose": "REPS"
   },
   {
    "id": "Close-Grip_Barbell_Bench_Press",
@@ -981,7 +1712,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Mani alla larghezza delle spalle, gomiti vicini al corpo: scendi a metà petto e spingi in alto.",
+   "cueEn": "Hands shoulder-width, elbows close to your body: lower to mid-chest and press up.",
+   "dose": "REPS"
   },
   {
    "id": "Pushups",
@@ -1001,7 +1743,25 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Mani sotto le spalle e corpo dritto dalla testa ai talloni: scendi con il petto vicino al pavimento e spingi su.",
+   "cueEn": "Hands under your shoulders, body straight from head to heels: lower your chest near the floor and push up.",
+   "dose": "REPS"
   },
   {
    "id": "Incline_Push-Up",
@@ -1019,7 +1779,19 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "Mani su una panca o un rialzo, corpo dritto: scendi con il petto verso il bordo e spingi su.",
+   "cueEn": "Hands on a bench or a step, body straight: lower your chest to the edge and push up.",
+   "dose": "REPS"
   },
   {
    "id": "Decline_Push-Up",
@@ -1037,7 +1809,19 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "NONE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Piedi su un rialzo, corpo dritto: scendi con il petto vicino al pavimento e spingi su.",
+   "cueEn": "Feet on a raise, body straight: lower your chest near the floor and push up.",
+   "dose": "REPS"
   },
   {
    "id": "Push-Ups_-_Close_Triceps_Position",
@@ -1055,7 +1839,18 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Mani vicine sotto il petto, gomiti lungo i fianchi: scendi controllato e spingi su.",
+   "cueEn": "Hands close under your chest, elbows by your sides: lower under control and push up.",
+   "dose": "REPS"
   },
   {
    "id": "Dips_-_Chest_Version",
@@ -1073,7 +1868,19 @@
    ],
    "pattern": "HORIZONTAL_PUSH",
    "equipment": "OTHER",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Alle parallele, busto un po' in avanti: scendi finché le spalle sono all'altezza dei gomiti e spingi su.",
+   "cueEn": "On the parallel bars, lean slightly forward: lower until your shoulders reach elbow height and push up.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Flyes",
@@ -1090,7 +1897,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Gomiti appena flessi, apri le braccia ai lati finché senti il petto allungarsi e richiudi sopra il petto.",
+   "cueEn": "Elbows slightly bent, open your arms until you feel your chest stretch and bring them back over your chest.",
+   "dose": "REPS"
   },
   {
    "id": "Incline_Dumbbell_Flyes",
@@ -1107,7 +1923,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Panca a 30 gradi, gomiti appena flessi: apri le braccia ai lati e richiudi sopra il petto.",
+   "cueEn": "Bench at 30 degrees, elbows slightly bent: open your arms out and bring them back over your chest.",
+   "dose": "REPS"
   },
   {
    "id": "Cable_Crossover",
@@ -1125,7 +1950,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Cavi alti, un passo avanti: porta le mani verso il basso e al centro con i gomiti appena flessi, poi torna lentamente.",
+   "cueEn": "High cables, one step forward: bring your hands down and together with soft elbows, then return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Low_Cable_Crossover",
@@ -1143,7 +1977,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Cavi bassi: porta le mani verso l'alto e al centro con i gomiti appena flessi, poi torna lentamente.",
+   "cueEn": "Low cables: bring your hands up and together with soft elbows, then return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Butterfly",
@@ -1162,7 +2005,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "cueIt": "Schiena allo schienale, chiudi le braccia davanti al petto e torna lentamente senza far toccare i pesi.",
+   "cueEn": "Back against the pad, close your arms in front of your chest and return slowly without letting the weights touch.",
+   "dose": "REPS"
   },
   {
    "id": "Flat_Bench_Cable_Flyes",
@@ -1179,7 +2031,16 @@
    ],
    "pattern": "CHEST_ISOLATION",
    "equipment": "CABLE",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Sdraiato tra i cavi bassi, apri le braccia ai lati con i gomiti appena flessi e richiudi sopra il petto.",
+   "cueEn": "Lying between low cables, open your arms with soft elbows and bring them together over your chest.",
+   "dose": "REPS"
   },
   {
    "id": "Standing_Military_Press",
@@ -1197,7 +2058,20 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "In piedi, glutei e addome stretti: spingi il bilanciere sopra la testa portando il viso sotto, poi scendi alle clavicole.",
+   "cueEn": "Standing, glutes and abs tight: press the bar overhead moving your head through, then lower it to your collarbones.",
+   "dose": "REPS"
   },
   {
    "id": "Seated_Barbell_Military_Press",
@@ -1214,7 +2088,18 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Seduto con la schiena allo schienale, spingi il bilanciere sopra la testa e scendi davanti al viso fino al mento.",
+   "cueEn": "Seated with your back against the pad, press the bar overhead and lower it in front of your face to chin height.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Shoulder_Press",
@@ -1232,7 +2117,20 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Manubri all'altezza delle spalle, spingi in alto senza inarcare la schiena e scendi controllato.",
+   "cueEn": "Dumbbells at shoulder height, press up without arching your back and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "Arnold_Dumbbell_Press",
@@ -1248,7 +2146,16 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Parti con i palmi verso di te davanti alle spalle, ruota le mani mentre spingi in alto e torna ruotando.",
+   "cueEn": "Start with palms facing you in front of your shoulders, rotate them as you press up and rotate back down.",
+   "dose": "REPS"
   },
   {
    "id": "Machine_Shoulder_Military_Press",
@@ -1265,7 +2172,18 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Impugnature all'altezza delle spalle, spingi in alto senza bloccare i gomiti e scendi lentamente.",
+   "cueEn": "Handles at shoulder height, press up without locking your elbows and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Push_Press",
@@ -1281,7 +2199,19 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "BARBELL",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere sulle spalle, piccolo piegamento delle gambe e spinta esplosiva per portarlo sopra la testa a braccia tese.",
+   "cueEn": "Bar on your shoulders, a quick dip of the knees and an explosive drive to press it overhead to straight arms.",
+   "dose": "REPS"
   },
   {
    "id": "Two-Arm_Kettlebell_Military_Press",
@@ -1298,7 +2228,19 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Due kettlebell in rack, glutei e addome stretti: spingi sopra la testa e scendi controllato.",
+   "cueEn": "Two kettlebells racked, glutes and abs tight: press overhead and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "Handstand_Push-Ups",
@@ -1316,7 +2258,51 @@
    ],
    "pattern": "VERTICAL_PUSH",
    "equipment": "BODY_ONLY",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "In verticale con i piedi al muro, scendi con la testa vicino al pavimento e spingi fino alle braccia tese.",
+   "cueEn": "In a handstand against the wall, lower your head near the floor and press back to straight arms.",
+   "dose": "REPS"
+  },
+  {
+   "id": "hybrx_pike_push_up",
+   "source": "hybrx",
+   "nameIt": "Piegamenti a V",
+   "nameEn": "Pike push-up",
+   "aliases": [
+    "pike push up",
+    "pike pushup",
+    "piegamenti pike"
+   ],
+   "searchWords": [
+    "spalle",
+    "piegamenti",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Bacino alto e corpo a V rovesciata: piega i gomiti portando la testa verso il pavimento davanti alle mani, poi spingi su.",
+   "cueEn": "Hips high in an upside-down V: bend your elbows bringing your head towards the floor in front of your hands, then push up.",
+   "dose": "REPS"
   },
   {
    "id": "Side_Lateral_Raise",
@@ -1334,7 +2320,16 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Gomiti appena flessi, alza i manubri ai lati fino all'altezza delle spalle e scendi lentamente.",
+   "cueEn": "Elbows slightly bent, raise the dumbbells out to shoulder height and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Seated_Side_Lateral_Raise",
@@ -1350,7 +2345,16 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Seduto con la schiena dritta, alza i manubri ai lati fino alle spalle senza slanci e scendi lentamente.",
+   "cueEn": "Seated tall, raise the dumbbells out to shoulder height without swinging and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Cable_Seated_Lateral_Raise",
@@ -1367,7 +2371,16 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Cavo basso dal lato opposto, alza il braccio di lato fino alla spalla e torna lentamente.",
+   "cueEn": "Low cable from the opposite side, raise your arm out to shoulder height and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Front_Dumbbell_Raise",
@@ -1384,7 +2397,16 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Alza i manubri davanti fino all'altezza delle spalle con i gomiti appena flessi e scendi lentamente.",
+   "cueEn": "Raise the dumbbells in front to shoulder height with soft elbows and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Reverse_Flyes",
@@ -1403,7 +2425,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Busto inclinato in avanti e schiena dritta, apri le braccia ai lati stringendo le scapole e torna lentamente.",
+   "cueEn": "Hinged forward with a straight back, open your arms out squeezing your shoulder blades and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Reverse_Machine_Flyes",
@@ -1420,7 +2453,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Petto allo schienale, apri le braccia indietro stringendo le scapole e torna lentamente.",
+   "cueEn": "Chest against the pad, open your arms back squeezing your shoulder blades and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Cable_Rear_Delt_Fly",
@@ -1437,7 +2481,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Cavi incrociati all'altezza delle spalle, apri le braccia indietro stringendo le scapole e torna lentamente.",
+   "cueEn": "Cables crossed at shoulder height, open your arms back squeezing your shoulder blades and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Face_Pull",
@@ -1454,7 +2509,19 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "CABLE",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Corda all'altezza del viso, tira verso la fronte aprendo i gomiti in alto e ruotando le mani indietro.",
+   "cueEn": "Rope at face height, pull towards your forehead with elbows high, rotating your hands back.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Shrug",
@@ -1471,7 +2538,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR"
+   ],
+   "cueIt": "Bilanciere davanti alle cosce, alza le spalle verso le orecchie senza ruotarle e scendi lentamente.",
+   "cueEn": "Bar in front of your thighs, lift your shoulders towards your ears without rolling them and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Shrug",
@@ -1488,7 +2566,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "OCR"
+   ],
+   "cueIt": "Un manubrio per mano, alza le spalle verso le orecchie senza ruotarle e scendi lentamente.",
+   "cueEn": "A dumbbell in each hand, lift your shoulders towards your ears without rolling them and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "External_Rotation",
@@ -1508,7 +2597,19 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Sdraiato sul fianco, gomito al fianco piegato a 90 gradi: ruota il manubrio verso l'alto e torna lentamente.",
+   "cueEn": "Lying on your side, elbow at your side bent at 90 degrees: rotate the dumbbell up and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "External_Rotation_with_Band",
@@ -1529,7 +2630,19 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "BANDS",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Elastico all'altezza del gomito, gomito al fianco a 90 gradi: ruota l'avambraccio verso l'esterno e torna lentamente.",
+   "cueEn": "Band at elbow height, elbow at your side at 90 degrees: rotate your forearm out and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Band_Pull_Apart",
@@ -1547,7 +2660,18 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "BANDS",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Elastico davanti al petto a braccia tese, aprilo stringendo le scapole e torna lentamente.",
+   "cueEn": "Band in front of your chest with straight arms, pull it apart squeezing your shoulder blades and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Scaption",
@@ -1564,7 +2688,51 @@
    ],
    "pattern": "SHOULDER_ISOLATION",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Pollici in alto, alza i manubri in avanti a Y fino all'altezza delle spalle e scendi lentamente.",
+   "cueEn": "Thumbs up, raise the dumbbells forward in a Y to shoulder height and lower slowly.",
+   "dose": "REPS"
+  },
+  {
+   "id": "hybrx_prone_ytw",
+   "source": "hybrx",
+   "nameIt": "Y-T-W a terra",
+   "nameEn": "Prone Y-T-W raise",
+   "aliases": [
+    "ytw",
+    "y t w",
+    "alzate y t w"
+   ],
+   "searchWords": [
+    "spalle",
+    "scapole",
+    "dorso",
+    "corpo libero"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "RUNNING",
+    "TRAIL"
+   ],
+   "cueIt": "A pancia in giù, solleva le braccia tese a Y, poi a T, poi a W stringendo le scapole, senza alzare il petto.",
+   "cueEn": "Face down, lift your straight arms into a Y, then a T, then a W, squeezing your shoulder blades without lifting your chest.",
+   "dose": "REPS"
   },
   {
    "id": "Bent_Over_Barbell_Row",
@@ -1582,7 +2750,20 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Busto inclinato e schiena dritta, tira il bilanciere verso l'ombelico stringendo le scapole e scendi controllato.",
+   "cueEn": "Hinged over with a straight back, row the bar to your belly button squeezing your shoulder blades and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "One-Arm_Dumbbell_Row",
@@ -1601,7 +2782,21 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "OCR"
+   ],
+   "cueIt": "Mano e ginocchio sulla panca, tira il manubrio verso il fianco con il gomito vicino al corpo e scendi lentamente.",
+   "cueEn": "Hand and knee on the bench, row the dumbbell to your hip with your elbow close and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Bent_Over_Two-Dumbbell_Row",
@@ -1618,7 +2813,19 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING",
+    "OCR"
+   ],
+   "cueIt": "Busto inclinato e schiena dritta, tira i manubri verso i fianchi stringendo le scapole e scendi lentamente.",
+   "cueEn": "Hinged over with a straight back, row the dumbbells to your hips squeezing your shoulder blades and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Seated_Cable_Rows",
@@ -1637,7 +2844,22 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "CYCLING"
+   ],
+   "cueIt": "Busto dritto, tira l'impugnatura verso l'addome portando le scapole indietro e torna senza piegarti in avanti.",
+   "cueEn": "Sitting tall, pull the handle to your stomach drawing your shoulder blades back and return without rounding forward.",
+   "dose": "REPS"
   },
   {
    "id": "T-Bar_Row_with_Handle",
@@ -1654,7 +2876,18 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "OCR"
+   ],
+   "cueIt": "Busto inclinato e schiena dritta, tira l'impugnatura verso il petto stringendo le scapole e scendi controllato.",
+   "cueEn": "Hinged over with a straight back, pull the handle to your chest squeezing your shoulder blades and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "Leverage_Iso_Row",
@@ -1672,7 +2905,18 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Petto allo schienale, tira le leve verso di te stringendo le scapole e torna lentamente.",
+   "cueEn": "Chest against the pad, pull the levers towards you squeezing your shoulder blades and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Inverted_Row",
@@ -1690,7 +2934,20 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "NONE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Sotto una sbarra bassa con il corpo dritto, tira il petto verso la sbarra e scendi controllato.",
+   "cueEn": "Under a low bar with your body straight, pull your chest to the bar and lower under control.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Incline_Row",
@@ -1708,7 +2965,18 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Petto sulla panca inclinata, tira i manubri verso i fianchi stringendo le scapole e scendi lentamente.",
+   "cueEn": "Chest on the incline bench, row the dumbbells to your hips squeezing your shoulder blades and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Alternating_Renegade_Row",
@@ -1724,7 +2992,19 @@
    ],
    "pattern": "HORIZONTAL_PULL",
    "equipment": "KETTLEBELL",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "In plank sui manubri, tira un manubrio al fianco senza ruotare il bacino, poi l'altro.",
+   "cueEn": "In a plank on the dumbbells, row one to your hip without rotating your hips, then the other.",
+   "dose": "REPS"
   },
   {
    "id": "Pullups",
@@ -1744,7 +3024,21 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT",
+    "HYROX"
+   ],
+   "cueIt": "Presa più larga delle spalle, tira fino al mento sopra la sbarra partendo dalle scapole e scendi a braccia tese.",
+   "cueEn": "Grip wider than your shoulders, pull your chin over the bar starting from your shoulder blades and lower to straight arms.",
+   "dose": "REPS"
   },
   {
    "id": "Chin-Up",
@@ -1762,7 +3056,20 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Palmi verso di te, tira fino al mento sopra la sbarra e scendi lentamente a braccia tese.",
+   "cueEn": "Palms facing you, pull your chin over the bar and lower slowly to straight arms.",
+   "dose": "REPS"
   },
   {
    "id": "Band_Assisted_Pull-Up",
@@ -1779,7 +3086,19 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "OCR"
+   ],
+   "cueIt": "Elastico alla sbarra sotto le ginocchia o i piedi, tira fino al mento sopra la sbarra e scendi lentamente.",
+   "cueEn": "Band on the bar under your knees or feet, pull your chin over the bar and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Wide-Grip_Lat_Pulldown",
@@ -1799,7 +3118,22 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "MAIN",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "CYCLING"
+   ],
+   "cueIt": "Presa larga, petto alto: tira la barra al petto portando i gomiti verso i fianchi e torna lentamente.",
+   "cueEn": "Wide grip, chest up: pull the bar to your chest driving your elbows to your sides and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Close-Grip_Front_Lat_Pulldown",
@@ -1815,7 +3149,18 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Presa stretta, petto alto: tira la barra al petto con i gomiti vicini al corpo e torna lentamente.",
+   "cueEn": "Close grip, chest up: pull the bar to your chest with your elbows close and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "V-Bar_Pulldown",
@@ -1832,7 +3177,18 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "CABLE",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Triangolo al cavo alto, tira verso il petto con i gomiti vicini al corpo e torna lentamente.",
+   "cueEn": "V-handle on the high cable, pull to your chest with your elbows close and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Underhand_Cable_Pulldowns",
@@ -1849,7 +3205,18 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Palmi verso di te, tira la barra al petto portando i gomiti in basso e torna lentamente.",
+   "cueEn": "Palms facing you, pull the bar to your chest driving your elbows down and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Straight-Arm_Pulldown",
@@ -1866,7 +3233,19 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING",
+    "HYROX"
+   ],
+   "cueIt": "Braccia quasi tese, porta la barra dal viso alle cosce con i dorsali e torna lentamente.",
+   "cueEn": "Arms nearly straight, sweep the bar from face height to your thighs with your lats and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Rope_Climb",
@@ -1883,7 +3262,19 @@
    ],
    "pattern": "VERTICAL_PULL",
    "equipment": "OTHER",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Mani alte sulla fune, blocca la fune tra i piedi, spingi con le gambe e riporta su le mani; scendi a mano a mano.",
+   "cueEn": "Hands high on the rope, clamp it between your feet, stand up on it and reach higher; come down hand over hand.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Curl",
@@ -1899,7 +3290,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Gomiti fermi lungo i fianchi, porta il bilanciere alle spalle senza slanci e scendi lentamente.",
+   "cueEn": "Elbows fixed at your sides, curl the bar to your shoulders without swinging and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "EZ-Bar_Curl",
@@ -1917,7 +3317,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "EZ_BAR",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Gomiti fermi lungo i fianchi, porta il bilanciere EZ alle spalle e scendi lentamente.",
+   "cueEn": "Elbows fixed at your sides, curl the EZ bar to your shoulders and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Bicep_Curl",
@@ -1935,7 +3344,18 @@
    ],
    "pattern": "BICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "OCR"
+   ],
+   "cueIt": "Gomiti fermi, porta i manubri alle spalle ruotando i palmi verso l'alto e scendi lentamente.",
+   "cueEn": "Elbows still, curl the dumbbells up turning your palms up and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Hammer_Curls",
@@ -1952,7 +3372,18 @@
    ],
    "pattern": "BICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "OCR"
+   ],
+   "cueIt": "Palmi uno verso l'altro e gomiti fermi, porta i manubri alle spalle e scendi lentamente.",
+   "cueEn": "Palms facing each other, elbows still, curl the dumbbells to your shoulders and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Incline_Dumbbell_Curl",
@@ -1969,7 +3400,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Schiena sulla panca inclinata e braccia lungo il corpo, porta i manubri alle spalle e scendi lentamente.",
+   "cueEn": "Back on the incline bench, arms hanging, curl the dumbbells to your shoulders and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Preacher_Curl",
@@ -1986,7 +3426,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "BARBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "cueIt": "Braccia appoggiate sulla panca Scott, porta il bilanciere in alto e scendi lentamente fino quasi alle braccia tese.",
+   "cueEn": "Arms on the preacher pad, curl the bar up and lower slowly until your arms are nearly straight.",
+   "dose": "REPS"
   },
   {
    "id": "Concentration_Curls",
@@ -2003,7 +3452,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Seduto, gomito contro l'interno della coscia: porta il manubrio alla spalla e scendi lentamente.",
+   "cueEn": "Seated, elbow against your inner thigh: curl the dumbbell to your shoulder and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Standing_Biceps_Cable_Curl",
@@ -2020,7 +3478,16 @@
    ],
    "pattern": "BICEPS",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Cavo basso, gomiti fermi lungo i fianchi: porta la barra alle spalle e scendi lentamente.",
+   "cueEn": "Low cable, elbows fixed at your sides: curl the bar to your shoulders and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Triceps_Pushdown",
@@ -2038,7 +3505,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Gomiti fermi lungo i fianchi, spingi la barra in basso fino alle braccia tese e torna lentamente.",
+   "cueEn": "Elbows fixed at your sides, push the bar down to straight arms and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Triceps_Pushdown_-_Rope_Attachment",
@@ -2055,7 +3531,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Gomiti fermi, spingi la corda in basso aprendola in fondo e torna lentamente.",
+   "cueEn": "Elbows still, push the rope down, spreading it at the bottom, and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Cable_Rope_Overhead_Triceps_Extension",
@@ -2072,7 +3557,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Di spalle al cavo con la corda dietro la testa, distendi le braccia in avanti e in alto e torna lentamente.",
+   "cueEn": "Facing away from the cable, rope behind your head, extend your arms forward and up and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "EZ-Bar_Skullcrusher",
@@ -2089,7 +3583,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "EZ_BAR",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "Sdraiato, braccia verso il soffitto: piega i gomiti portando il bilanciere vicino alla fronte e distendi.",
+   "cueEn": "Lying down, arms up: bend your elbows bringing the bar near your forehead, then extend.",
+   "dose": "REPS"
   },
   {
    "id": "Standing_Dumbbell_Triceps_Extension",
@@ -2106,7 +3609,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Manubrio sopra la testa con due mani, scendi dietro la testa piegando i gomiti e distendi.",
+   "cueEn": "Dumbbell overhead in both hands, lower it behind your head by bending your elbows and extend.",
+   "dose": "REPS"
   },
   {
    "id": "Tricep_Dumbbell_Kickback",
@@ -2123,7 +3635,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "DUMBBELL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "cueIt": "Busto inclinato, gomito alto e fermo: distendi l'avambraccio indietro e torna lentamente.",
+   "cueEn": "Hinged over, elbow high and still: extend your forearm back and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Dips_-_Triceps_Version",
@@ -2143,7 +3664,19 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Alle parallele, busto dritto e gomiti indietro: scendi a 90 gradi e spingi fino alle braccia tese.",
+   "cueEn": "On the parallel bars, torso upright and elbows back: lower to 90 degrees and press to straight arms.",
+   "dose": "REPS"
   },
   {
    "id": "Bench_Dips",
@@ -2161,7 +3694,16 @@
    ],
    "pattern": "TRICEPS",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "cueIt": "Mani sul bordo della panca o di una sedia, scendi piegando i gomiti a 90 gradi e spingi su.",
+   "cueEn": "Hands on the edge of a bench or chair, lower by bending your elbows to 90 degrees and push back up.",
+   "dose": "REPS"
   },
   {
    "id": "Plank",
@@ -2178,7 +3720,25 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Avambracci a terra e corpo dritto dalla testa ai talloni, addome e glutei stretti, respira senza far cadere il bacino.",
+   "cueEn": "Forearms down, body straight from head to heels, abs and glutes tight, breathe without letting your hips sag.",
+   "dose": "SECONDS"
   },
   {
    "id": "Dead_Bug",
@@ -2194,7 +3754,22 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "A pancia in su con braccia e ginocchia in alto, allunga un braccio e la gamba opposta tenendo la schiena a terra.",
+   "cueEn": "On your back, arms and knees up: reach one arm and the opposite leg out while keeping your lower back on the floor.",
+   "dose": "REPS"
   },
   {
    "id": "Pallof_Press",
@@ -2211,7 +3786,21 @@
    ],
    "pattern": "CORE",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "HYROX"
+   ],
+   "cueIt": "Di fianco al cavo, spingi l'impugnatura avanti dal petto e resisti alla rotazione, poi torna.",
+   "cueEn": "Side-on to the cable, press the handle out from your chest resisting the twist, then bring it back.",
+   "dose": "REPS"
   },
   {
    "id": "Hanging_Leg_Raise",
@@ -2230,7 +3819,19 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Appeso alla sbarra senza oscillare, alza le gambe fino all'altezza del bacino o più su e scendi lentamente.",
+   "cueEn": "Hanging from the bar without swinging, raise your legs to hip height or higher and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Flat_Bench_Lying_Leg_Raise",
@@ -2249,7 +3850,18 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Sdraiato con le mani sotto il bacino, alza le gambe tese fino in verticale e scendi senza staccare la schiena.",
+   "cueEn": "Lying with your hands under your hips, raise straight legs to vertical and lower without arching your back.",
+   "dose": "REPS"
   },
   {
    "id": "Ab_Roller",
@@ -2268,7 +3880,19 @@
    ],
    "pattern": "CORE",
    "equipment": "OTHER",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "In ginocchio, rotola in avanti con l'addome stretto finché riesci a tenere la schiena dritta, poi torna.",
+   "cueEn": "Kneeling, roll forward with tight abs as far as your back stays straight, then roll back.",
+   "dose": "REPS"
   },
   {
    "id": "Barbell_Ab_Rollout_-_On_Knees",
@@ -2285,7 +3909,18 @@
    ],
    "pattern": "CORE",
    "equipment": "BARBELL",
-   "level": "EXPERT"
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "In ginocchio con il bilanciere, rotola in avanti con l'addome stretto e torna senza inarcare la schiena.",
+   "cueEn": "Kneeling with the bar, roll forward with tight abs and return without arching your back.",
+   "dose": "REPS"
   },
   {
    "id": "Cable_Crunch",
@@ -2302,7 +3937,16 @@
    ],
    "pattern": "CORE",
    "equipment": "CABLE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "cueIt": "In ginocchio sotto il cavo con la corda alla testa, arrotola il busto verso le ginocchia e torna lentamente.",
+   "cueEn": "Kneeling under the cable with the rope at your head, curl your torso towards your knees and return slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Crunches",
@@ -2320,7 +3964,16 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "cueIt": "A pancia in su con le ginocchia piegate, solleva le spalle dal pavimento contraendo l'addome e scendi lentamente.",
+   "cueEn": "On your back with your knees bent, lift your shoulders off the floor by contracting your abs and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Reverse_Crunch",
@@ -2336,7 +3989,16 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "cueIt": "A pancia in su con le ginocchia piegate, porta le ginocchia verso il petto sollevando il bacino e scendi lentamente.",
+   "cueEn": "On your back with your knees bent, bring them to your chest lifting your hips and lower slowly.",
+   "dose": "REPS"
   },
   {
    "id": "Russian_Twist",
@@ -2352,7 +4014,19 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "HYROX"
+   ],
+   "cueIt": "Seduto con il busto inclinato indietro, ruota le spalle da un lato all'altro tenendo la schiena dritta.",
+   "cueEn": "Seated leaning back, rotate your shoulders from side to side keeping your back straight.",
+   "dose": "REPS"
   },
   {
    "id": "Mountain_Climbers",
@@ -2370,7 +4044,22 @@
    ],
    "pattern": "CORE",
    "equipment": "NONE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "In posizione di piegamento, porta le ginocchia al petto una dopo l'altra veloce tenendo il bacino basso.",
+   "cueEn": "In a push-up position, drive your knees to your chest one after the other, fast, with your hips low.",
+   "dose": "SECONDS"
   },
   {
    "id": "Push_Up_to_Side_Plank",
@@ -2386,7 +4075,19 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Fai un piegamento, poi ruota in plank laterale con il braccio in alto; torna e cambia lato.",
+   "cueEn": "Do a push-up, then rotate into a side plank with your arm up; come back and switch sides.",
+   "dose": "REPS"
   },
   {
    "id": "Kettlebell_Turkish_Get-Up_Squat_style",
@@ -2403,7 +4104,19 @@
    ],
    "pattern": "CORE",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Kettlebell sempre in alto a braccio teso: da sdraiato arriva in piedi passo dopo passo, poi torna giù allo stesso modo.",
+   "cueEn": "Kettlebell always overhead on a straight arm: get up from lying to standing step by step, then return the same way.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_side_plank",
@@ -2421,7 +4134,24 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING",
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Sul fianco su un avambraccio, corpo dritto e bacino alto: tieni senza farlo cadere, poi cambia lato.",
+   "cueEn": "On your side on one forearm, body straight and hips up: hold without sagging, then switch sides.",
+   "dose": "SECONDS"
   },
   {
    "id": "hybrx_hollow_hold",
@@ -2438,7 +4168,19 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "A pancia in su, schiena bassa a terra, braccia e gambe tese sollevate: tieni la posizione respirando.",
+   "cueEn": "On your back, lower back pressed down, arms and legs straight and lifted: hold while breathing.",
+   "dose": "SECONDS"
   },
   {
    "id": "hybrx_copenhagen_plank",
@@ -2455,7 +4197,20 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR"
+   ],
+   "cueIt": "Plank laterale con il piede di sopra sulla panca e l'altra gamba sotto: tieni il bacino alto, poi cambia lato.",
+   "cueEn": "Side plank with your top foot on the bench and the other leg underneath: keep your hips up, then switch sides.",
+   "dose": "SECONDS"
   },
   {
    "id": "hybrx_bird_dog",
@@ -2471,7 +4226,22 @@
    ],
    "pattern": "CORE",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "CORE",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "WALKING",
+    "HIKING"
+   ],
+   "cueIt": "A quattro zampe, allunga un braccio e la gamba opposta senza ruotare il bacino, poi cambia lato.",
+   "cueEn": "On all fours, reach one arm and the opposite leg out without rotating your hips, then switch sides.",
+   "dose": "REPS"
   },
   {
    "id": "Farmers_Walk",
@@ -2491,7 +4261,21 @@
    ],
    "pattern": "CARRY",
    "equipment": "OTHER",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "OTHER",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "HIKING",
+    "WALKING"
+   ],
+   "cueIt": "Un peso pesante per mano, spalle basse e busto dritto: cammina a passi corti e decisi.",
+   "cueEn": "A heavy weight in each hand, shoulders down and torso upright: walk with short, firm steps.",
+   "dose": "METRES"
   },
   {
    "id": "Sandbag_Load",
@@ -2507,7 +4291,19 @@
    ],
    "pattern": "CARRY",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Accucciati sul sandbag, abbraccialo, portalo alle cosce e poi in piedi sulla spalla o sul piano.",
+   "cueEn": "Squat over the sandbag, hug it to your lap, then stand and load it onto your shoulder or a platform.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_dead_hang",
@@ -2525,7 +4321,19 @@
    ],
    "pattern": "CARRY",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "OTHER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "OCR",
+    "SWIMMING"
+   ],
+   "cueIt": "Appeso alla sbarra a braccia tese e spalle attive, tieni il più a lungo possibile senza oscillare.",
+   "cueEn": "Hang from the bar with straight arms and active shoulders, hold as long as you can without swinging.",
+   "dose": "SECONDS"
   },
   {
    "id": "One-Arm_Kettlebell_Swings",
@@ -2543,7 +4351,22 @@
    ],
    "pattern": "POWER",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Porta il kettlebell indietro tra le gambe con un movimento d'anca e spingilo avanti all'altezza del petto con i glutei.",
+   "cueEn": "Hike the kettlebell back between your legs from the hips and swing it to chest height with your glutes.",
+   "dose": "REPS"
   },
   {
    "id": "Box_Jump_Multiple_Response",
@@ -2560,7 +4383,21 @@
    ],
    "pattern": "POWER",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Salta sul box atterrando morbido con le ginocchia piegate, alzati in piedi e scendi con un passo.",
+   "cueEn": "Jump onto the box landing softly with bent knees, stand up and step down.",
+   "dose": "REPS"
   },
   {
    "id": "Freehand_Jump_Squat",
@@ -2577,7 +4414,21 @@
    ],
    "pattern": "POWER",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Scendi in mezzo squat e salta verso l'alto il più possibile, atterrando morbido sulle punte.",
+   "cueEn": "Drop into a half squat and jump as high as you can, landing softly on the balls of your feet.",
+   "dose": "REPS"
   },
   {
    "id": "One-Arm_Medicine_Ball_Slam",
@@ -2594,7 +4445,20 @@
    ],
    "pattern": "POWER",
    "equipment": "MEDICINE_BALL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Porta la palla medica sopra la testa e lanciala a terra con forza davanti ai piedi, poi raccoglila.",
+   "cueEn": "Raise the medicine ball overhead and slam it to the floor in front of your feet, then pick it up.",
+   "dose": "REPS"
   },
   {
    "id": "Medicine_Ball_Chest_Pass",
@@ -2610,7 +4474,18 @@
    ],
    "pattern": "POWER",
    "equipment": "MEDICINE_BALL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "SWIMMING"
+   ],
+   "cueIt": "Palla medica al petto, lanciala avanti con forza contro un muro distendendo le braccia e riprendila.",
+   "cueEn": "Ball at your chest, throw it hard against a wall by extending your arms and catch it.",
+   "dose": "REPS"
   },
   {
    "id": "Kettlebell_Thruster",
@@ -2626,7 +4501,19 @@
    ],
    "pattern": "POWER",
    "equipment": "KETTLEBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Kettlebell al petto, scendi in squat e risalendo spingilo sopra la testa in un solo movimento.",
+   "cueEn": "Kettlebell at your chest, squat down and press it overhead as you stand, in one movement.",
+   "dose": "REPS"
   },
   {
    "id": "Dumbbell_Clean",
@@ -2643,7 +4530,19 @@
    ],
    "pattern": "POWER",
    "equipment": "DUMBBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Manubri davanti alle ginocchia, estendi con forza anche e gambe e portali sulle spalle piegando i gomiti.",
+   "cueEn": "Dumbbells at your knees, extend your hips and legs explosively and catch them on your shoulders.",
+   "dose": "REPS"
   },
   {
    "id": "Power_Clean",
@@ -2659,7 +4558,18 @@
    ],
    "pattern": "POWER",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Dal pavimento, tira il bilanciere con le gambe, estendi con forza l'anca e ricevilo sulle spalle in mezzo squat.",
+   "cueEn": "From the floor, pull with your legs, extend your hips explosively and catch the bar on your shoulders in a half squat.",
+   "dose": "REPS"
   },
   {
    "id": "Hang_Clean",
@@ -2675,7 +4585,18 @@
    ],
    "pattern": "POWER",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "CROSSFIT"
+   ],
+   "cueIt": "Bilanciere alle cosce, estendi con forza l'anca e ricevilo sulle spalle con i gomiti alti.",
+   "cueEn": "Bar at your thighs, extend your hips explosively and catch it on your shoulders with your elbows high.",
+   "dose": "REPS"
   },
   {
    "id": "Clean_and_Press",
@@ -2691,7 +4612,19 @@
    ],
    "pattern": "POWER",
    "equipment": "BARBELL",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "MAIN",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Porta il bilanciere sulle spalle con una girata, poi spingilo sopra la testa a braccia tese.",
+   "cueEn": "Clean the bar to your shoulders, then press it overhead to straight arms.",
+   "dose": "REPS"
   },
   {
    "id": "Sled_Push",
@@ -2707,7 +4640,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Mani sulle maniglie e corpo inclinato, spingi con passi corti e decisi senza fermarti.",
+   "cueEn": "Hands on the handles, body leaning in, drive with short firm steps without stopping.",
+   "dose": "METRES"
   },
   {
    "id": "Sled_Drag_-_Harness",
@@ -2722,7 +4667,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Imbracatura indossata, cammina in avanti inclinato con passi corti e costanti.",
+   "cueEn": "Harness on, walk forward leaning in with short, steady steps.",
+   "dose": "METRES"
   },
   {
    "id": "Sled_Row",
@@ -2737,7 +4694,18 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX"
+   ],
+   "cueIt": "Corda alla slitta, tira la slitta verso di te mano dopo mano tenendo la schiena dritta.",
+   "cueEn": "Rope tied to the sled, pull it towards you hand over hand keeping your back straight.",
+   "dose": "METRES"
   },
   {
    "id": "Rowing_Stationary",
@@ -2757,7 +4725,22 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "MACHINE",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "RUNNING",
+    "TRAIL",
+    "SWIMMING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Spingi prima con le gambe, poi apri il busto e tira la maniglia all'addome; torna nello stesso ordine al contrario.",
+   "cueEn": "Drive with your legs first, then lean back and pull the handle to your stomach; return in reverse order.",
+   "dose": "SECONDS"
   },
   {
    "id": "Air_Bike",
@@ -2774,7 +4757,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING",
+    "CROSSFIT"
+   ],
+   "cueIt": "Pedala e spingi-tira le maniglie insieme a ritmo costante, o a tutta negli intervalli.",
+   "cueEn": "Pedal and push-pull the handles together at a steady pace, or all out in the intervals.",
+   "dose": "SECONDS"
   },
   {
    "id": "Rope_Jumping",
@@ -2791,7 +4786,21 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "OTHER",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "RUNNING",
+    "TRAIL",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Saltelli bassi sulle punte con i gomiti vicini al corpo, la corda girata dai polsi.",
+   "cueEn": "Small bounces on the balls of your feet, elbows close, turning the rope from your wrists.",
+   "dose": "SECONDS"
   },
   {
    "id": "Bicycling_Stationary",
@@ -2809,7 +4818,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "CYCLING",
+    "WALKING"
+   ],
+   "cueIt": "Sella all'altezza dell'anca, pedala a ritmo costante con le ginocchia in linea con i piedi.",
+   "cueEn": "Saddle at hip height, pedal at a steady pace with your knees in line with your feet.",
+   "dose": "SECONDS"
   },
   {
    "id": "hybrx_wall_ball",
@@ -2826,7 +4847,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "MEDICINE_BALL",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [
+    "HYROX",
+    "CROSSFIT"
+   ],
+   "cueIt": "Palla medica al petto, scendi in squat e risalendo lanciala al bersaglio sul muro; riprendila e riparti.",
+   "cueEn": "Ball at your chest, squat and throw it to the target on the wall as you stand; catch it and go again.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_burpee",
@@ -2842,7 +4875,20 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "BODY_ONLY",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "OCR",
+    "CROSSFIT"
+   ],
+   "cueIt": "Scendi con il petto a terra, torna in piedi e salta con le mani sopra la testa.",
+   "cueEn": "Drop your chest to the floor, get back up and jump with your hands overhead.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_burpee_broad_jump",
@@ -2858,7 +4904,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "BODY_ONLY",
-   "level": "INTERMEDIATE"
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [
+    "HYROX",
+    "OCR"
+   ],
+   "cueIt": "Burpee con il petto a terra, poi un salto in lungo a piedi uniti atterrando morbido.",
+   "cueEn": "A chest-to-floor burpee, then a two-footed broad jump with a soft landing.",
+   "dose": "REPS"
   },
   {
    "id": "hybrx_skierg",
@@ -2875,7 +4933,19 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "MACHINE",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX",
+    "SWIMMING"
+   ],
+   "cueIt": "Braccia in alto, tira le maniglie in basso piegando anca e ginocchia, poi torna su allungandoti.",
+   "cueEn": "Arms up, pull the handles down by hinging at the hips and bending your knees, then reach back up.",
+   "dose": "SECONDS"
   },
   {
    "id": "hybrx_sled_pull",
@@ -2892,7 +4962,18 @@
    ],
    "pattern": "CONDITIONING",
    "equipment": "OTHER",
-   "level": "BEGINNER"
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "minPlace": "FULL_GYM",
+   "serves": [
+    "HYROX"
+   ],
+   "cueIt": "Corda alla slitta, tira mano dopo mano con le gambe piegate e il busto fermo, raccogliendo la corda dietro di te.",
+   "cueEn": "Rope tied to the sled, pull hand over hand with bent knees and a still torso, gathering the rope behind you.",
+   "dose": "METRES"
   }
  ]
 }

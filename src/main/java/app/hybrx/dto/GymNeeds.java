@@ -1,0 +1,104 @@
+package app.hybrx.dto;
+
+import java.time.DayOfWeek;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import app.hybrx.model.GymExperience;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymPlace;
+import app.hybrx.model.GymSplit;
+import app.hybrx.model.SportType;
+
+/**
+ * Quello che serve sapere di un atleta per scrivergli la palestra come la scriverebbe un personal trainer: il passo A
+ * del piano (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md` §5.1 e §6). Lo riempie chi ha i dati - il builder, le
+ * discipline, il calendario, le abitudini - e lo leggono lo scheletro ({@code GymSkeleton}) e i candidati
+ * ({@code GymCandidates}), che non toccano né il database né il modello.
+ *
+ * @param days           i giorni scelti, in ordine: una scheda per giorno, o una per tutti con {@code oneCard}
+ * @param oneCard        una scheda sola per tutti i giorni: sempre total body
+ * @param split          la divisione chiesta; {@code COACH_DECIDES} la decide lo scheletro
+ * @param minutes        quanto dura una seduta, riscaldamento compreso
+ * @param focus          lo scopo; {@code COACH_DECIDES} lo decide {@link #focusDecided}
+ * @param experience     l'esperienza in palestra; {@code COACH_DECIDES} la decide {@link #experienceDecided}
+ * @param place          dove si allena: un esercizio che vuole di più non si propone
+ * @param disciplines    le altre discipline dell'atleta con le sedute a settimana di ognuna (la palestra no): il peso
+ *                       di ognuna nella scelta degli esercizi (§5.9)
+ * @param goalSport      la disciplina dell'obiettivo o della gara che prepara, o null: due spazi per lei, non uno
+ * @param raceSoon       una gara di quella disciplina nei prossimi quattordici giorni: mantenimento (Rønnestad e
+ *                       Mujika)
+ * @param lightLegsDays  i giorni scelti in cui le gambe pesanti non vanno: il giorno prima delle ripetute o del lungo,
+ *                       o accanto a due corse di fila che lasciano dolore (§5.7)
+ * @param lowAdherence   l'atleta salta spesso le sedute: più corte, perché la scheda che si fa vale più di quella
+ *                       perfetta (ACSM 2026)
+ * @param lowRecovery    sonno, stress o fatica bassi nei check-up: una serie in meno sui principali
+ * @param excluded       gli id del catalogo da non proporre: le limitazioni e gli infortuni letti al passo B
+ * @param avoidOverhead  niente sopra la testa: una spalla da proteggere
+ * @param withALoad      gli id che l'atleta ha già fatto con un carico: la continuità vale qualcosa
+ */
+public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
+        GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
+        boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
+        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad) {
+
+    /** Le discipline che la palestra non serve: la palestra stessa, e quelle senza un contenuto. */
+    private static final Set<SportType> NOT_SERVED = Set.of(SportType.STRENGTH, SportType.TRAINING, SportType.OTHER);
+
+    /** Chi corre da tre sedute a settimana in su: mai un giorno di sole gambe pesanti (Wilson 2012). */
+    public static final int RUNNER_SESSIONS = 3;
+
+    public GymNeeds {
+        days = days == null ? List.of() : List.copyOf(days);
+        disciplines = disciplines == null ? Map.of() : Map.copyOf(disciplines);
+        lightLegsDays = lightLegsDays == null ? Set.of() : Set.copyOf(lightLegsDays);
+        excluded = excluded == null ? Set.of() : Set.copyOf(excluded);
+        withALoad = withALoad == null ? Set.of() : Set.copyOf(withALoad);
+        split = split == null ? GymSplit.COACH_DECIDES : split;
+        focus = focus == null ? GymFocus.COACH_DECIDES : focus;
+        experience = experience == null ? GymExperience.COACH_DECIDES : experience;
+        place = place == null ? GymPlace.FULL_GYM : place;
+    }
+
+    /**
+     * Lo scopo, quando l'atleta l'ha lasciato a Hybrx: chi fa un altro sport si allena per quello (condizione), chi
+     * fa solo palestra per la massa, la richiesta più comune.
+     */
+    public GymFocus focusDecided() {
+        if (focus != GymFocus.COACH_DECIDES) {
+            return focus;
+        }
+        return goalSport != null || !disciplines.isEmpty() ? GymFocus.CONDITIONING : GymFocus.HYPERTROPHY;
+    }
+
+    /** L'esperienza, quando l'atleta l'ha lasciata a Hybrx: con dei carichi già scritti non è un principiante. */
+    public GymExperience experienceDecided() {
+        if (experience != GymExperience.COACH_DECIDES) {
+            return experience;
+        }
+        return withALoad.isEmpty() ? GymExperience.BEGINNER : GymExperience.UNDER_TWO_YEARS;
+    }
+
+    /** Le sedute di corsa a settimana, strada e trail insieme. */
+    public int runningSessions() {
+        return disciplines.getOrDefault(SportType.RUNNING, 0) + disciplines.getOrDefault(SportType.TRAIL, 0);
+    }
+
+    /**
+     * La disciplina che la palestra serve per prima: quella dell'obiettivo, o quella con più sedute; null per chi fa
+     * solo palestra.
+     */
+    public SportType mainDiscipline() {
+        if (goalSport != null) {
+            return goalSport;
+        }
+        return disciplines.entrySet().stream()
+                .filter(entry -> entry.getValue() != null && entry.getValue() > 0)
+                .filter(entry -> !NOT_SERVED.contains(entry.getKey()))
+                .max(Map.Entry.<SportType, Integer>comparingByValue()
+                        .thenComparing(entry -> entry.getKey().name(), java.util.Comparator.reverseOrder()))
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
+}

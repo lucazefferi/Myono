@@ -2,6 +2,10 @@ package app.hybrx.dto;
 
 import java.util.List;
 
+import app.hybrx.model.ExerciseLoad;
+import app.hybrx.model.GymPlace;
+import app.hybrx.model.SportType;
+
 /**
  * Un esercizio del catalogo (04/10, `docs/lavoro/CATALOGO-ESERCIZI.md`): una riga di
  * {@code src/main/resources/catalogo/esercizi.json}, l'unica sorgente.
@@ -15,19 +19,37 @@ import java.util.List;
  * @param pattern     lo schema di movimento
  * @param equipment   l'attrezzo
  * @param level       il livello della sorgente
+ * @param role        il suo posto in una seduta (lotto 2, §5.4 del piano): principale, secondario, accessorio
+ * @param technique   quanta tecnica chiede, da 1 a 3: un principiante non parte da un 3
+ * @param unilateral  un lato alla volta: il tempo della seduta conta le serie due volte
+ * @param load        cosa carica, come gli esercizi delle schede ({@link ExerciseLoad}): le gambe pesanti non vanno
+ *                    il giorno prima di una seduta dura di corsa
+ * @param minPlace    il luogo più povero dove si fa: una trazione vuole una sbarra, quindi non il corpo libero
+ * @param serves      le discipline dell'app che serve (§5.9): la palestra di chi corre non è quella di chi nuota
+ * @param dose        come si conta una serie: ripetizioni, secondi (un plank, il vogatore) o metri (la slitta)
+ * @param cueIt       come si esegue, in italiano: una o due frasi, scritte una volta e riviste da Davide
+ * @param cueEn       come si esegue, in inglese
  * @param retired     tolto: non si propone più, ma un id pubblicato non sparisce mai
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
-        List<String> searchWords, Pattern pattern, Equipment equipment, Level level, boolean retired) {
+        List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,
+        boolean unilateral, ExerciseLoad load, GymPlace minPlace, List<SportType> serves, Dose dose, String cueIt,
+        String cueEn, boolean retired) {
 
     public CatalogExercise {
         aliases = aliases == null ? List.of() : List.copyOf(aliases);
         searchWords = searchWords == null ? List.of() : List.copyOf(searchWords);
+        serves = serves == null ? List.of() : List.copyOf(serves);
     }
 
     /** Il nome nella lingua dell'atleta: l'inglese per {@code en}, l'italiano per tutto il resto. */
     public String name(String language) {
         return "en".equals(language) ? nameEn : nameIt;
+    }
+
+    /** Come si esegue, nella lingua dell'atleta, con la stessa regola del nome. */
+    public String cue(String language) {
+        return "en".equals(language) ? cueEn : cueIt;
     }
 
     /** Lo schema di movimento: un personal trainer riempie una seduta per schemi, e solo dopo pensa ai muscoli. */
@@ -45,5 +67,19 @@ public record CatalogExercise(String id, String source, String nameIt, String na
     /** Il livello della sorgente. */
     public enum Level {
         BEGINNER, INTERMEDIATE, EXPERT
+    }
+
+    /**
+     * Il posto in una seduta (NSCA, ACSM 2009): prima i principali, multiarticolari pesanti; poi i secondari,
+     * multiarticolari di supporto e una gamba; in fondo gli accessori, isolamento, core e condizionamento. Quando i
+     * minuti non bastano si toglie un accessorio, mai un principale.
+     */
+    public enum Role {
+        MAIN, ASSISTANCE, ACCESSORY
+    }
+
+    /** Come si conta una serie: un plank non si fa «dieci volte», e una slitta si spinge per metri. */
+    public enum Dose {
+        REPS, SECONDS, METRES
     }
 }

@@ -214,3 +214,9 @@ seduta da fare di un altro piano. Una regola nuova di allenamento è una costant
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive).
+
+**Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
+serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul
+catalogo in memoria. Una regola nuova di palestra è una costante o una riga di tabella lì, con il perché accanto, e un
+atleta tipo in `AGymWeekIsWrittenLikeATrainerWouldTest`, che prova le regole e non gli esercizi esatti: i dati li
+rivede Davide.

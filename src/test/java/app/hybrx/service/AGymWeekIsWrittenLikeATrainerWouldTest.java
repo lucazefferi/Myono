@@ -1,0 +1,305 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.DayOfWeek;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.dto.CatalogExercise;
+import app.hybrx.dto.CatalogExercise.Pattern;
+import app.hybrx.dto.GymNeeds;
+import app.hybrx.model.ExerciseLoad;
+import app.hybrx.model.GymExperience;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymPlace;
+import app.hybrx.model.GymSplit;
+import app.hybrx.model.SportType;
+import app.hybrx.service.GymCandidates.ChosenCard;
+import app.hybrx.service.GymSkeleton.Kind;
+
+/**
+ * <b>La settimana in palestra si scrive come la scriverebbe un personal trainer</b> (04/10,
+ * `docs/lavoro/CATALOGO-ESERCIZI.md` §5 e §6, lotto 2). Luca: <i>«le schede devono seguire la logica di costruzione che
+ * userebbe un PT professionale, tenendo conto anche delle abitudini e del contesto generale dello user»</i>, e
+ * <i>«devono tenere conto anche delle varie discipline che abbiamo nella nostra app»</i>.
+ *
+ * <p>Gli atleti tipo del piano, uno per prova, e per ognuno le regole e non gli esercizi esatti: gli esercizi li
+ * sceglie l'ordine del catalogo, che Davide può cambiare, e una prova che li nomina tutti diventerebbe rossa a ogni
+ * revisione senza che niente sia sbagliato. Tutto in memoria: niente database, niente modello.
+ */
+class AGymWeekIsWrittenLikeATrainerWouldTest {
+
+    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(new ObjectMapper()));
+
+    private static final Set<Pattern> PUSHES = EnumSet.of(Pattern.HORIZONTAL_PUSH, Pattern.VERTICAL_PUSH);
+    private static final Set<Pattern> PULLS = EnumSet.of(Pattern.HORIZONTAL_PULL, Pattern.VERTICAL_PULL);
+
+    private static GymNeeds needs(List<DayOfWeek> days, int minutes, GymFocus focus, GymExperience experience,
+            GymPlace place, Map<SportType, Integer> disciplines, SportType goal) {
+        return new GymNeeds(days, false, GymSplit.COACH_DECIDES, minutes, focus, experience, place, disciplines, goal,
+                false, Set.of(), false, false, Set.of(), false, Set.of());
+    }
+
+    private static List<CatalogExercise> exercises(ChosenCard card) {
+        return card.exercises().stream().map(GymCandidates.Chosen::exercise).toList();
+    }
+
+    /**
+     * Ogni scheda ha i suoi spazi della disciplina, e la settimana scritta li riempie tutti con esercizi che la
+     * servono: tanti esercizi quanti spazi, e almeno tanti che servono la disciplina quanti sono i suoi spazi.
+     */
+    private static void everyCardServes(GymNeeds needs, SportType sport, int slotsPerCard) {
+        List<GymSkeleton.Card> skeleton = GymSkeleton.of(needs);
+        List<ChosenCard> week = CANDIDATES.firstChoice(needs);
+        for (int i = 0; i < skeleton.size(); i++) {
+            assertThat(skeleton.get(i).slots()).as("%s: gli spazi della disciplina", sport)
+                    .filteredOn(slot -> slot.discipline() == sport).hasSize(slotsPerCard);
+            assertThat(week.get(i).exercises()).as("%s: ogni spazio riempito", sport)
+                    .hasSize(skeleton.get(i).slots().size());
+            assertThat(exercises(week.get(i))).as("%s: esercizi che la servono", sport)
+                    .filteredOn(exercise -> exercise.serves().contains(sport)).hasSizeGreaterThanOrEqualTo(slotsPerCard);
+        }
+    }
+
+    private static long count(List<ChosenCard> week, Set<Pattern> patterns) {
+        return week.stream().flatMap(card -> exercises(card).stream())
+                .filter(exercise -> patterns.contains(exercise.pattern())).count();
+    }
+
+    @Test
+    @DisplayName("principiante a casa, due giorni: total body A e B, tutto a corpo libero, tecnica semplice, "
+            + "e una spinta e una tirata ogni giorno anche senza sbarra")
+    void aBeginnerAtHome() {
+        List<ChosenCard> week = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 45,
+                GymFocus.COACH_DECIDES, GymExperience.BEGINNER, GymPlace.BODYWEIGHT, Map.of(), null));
+
+        assertThat(week).extracting(ChosenCard::kind).containsExactly(Kind.FULL_A, Kind.FULL_B);
+        for (ChosenCard card : week) {
+            assertThat(exercises(card)).as("a corpo libero e semplice")
+                    .allMatch(exercise -> exercise.minPlace() == GymPlace.BODYWEIGHT && exercise.technique() == 1);
+            assertThat(exercises(card)).as("una spinta").anyMatch(exercise -> PUSHES.contains(exercise.pattern()));
+            assertThat(exercises(card)).as("una tirata, o le scapole dove non c'e' una sbarra")
+                    .anyMatch(exercise -> PULLS.contains(exercise.pattern())
+                            || exercise.pattern() == Pattern.SHOULDER_ISOLATION);
+            assertThat(card.exercises().get(0).reps()).as("principiante: 8-12 sui principali").isEqualTo("8-12");
+        }
+    }
+
+    /**
+     * Chi corre quattro volte non ha un giorno di sole gambe, il giovedì prima delle ripetute non ha gambe pesanti, e
+     * ogni seduta ha qualcosa per la corsa.
+     */
+    @Test
+    @DisplayName("corre quattro volte, palestra due: total body, niente gambe pesanti prima delle ripetute, "
+            + "qualcosa per la corsa ogni giorno")
+    void aRunner() {
+        GymNeeds runner = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), false, GymSplit.COACH_DECIDES,
+                60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(SportType.RUNNING, 4), null, false, Set.of(DayOfWeek.THURSDAY), false, false, Set.of(), false,
+                Set.of());
+        List<ChosenCard> week = CANDIDATES.firstChoice(runner);
+
+        assertThat(week).extracting(ChosenCard::kind).doesNotContain(Kind.LEGS, Kind.LOWER);
+        assertThat(exercises(week.get(1))).as("giovedi', il giorno prima delle ripetute")
+                .noneMatch(exercise -> exercise.load() == ExerciseLoad.HEAVY_LEGS);
+        assertThat(exercises(week.get(0))).as("lunedi' le gambe pesanti ci sono")
+                .anyMatch(exercise -> exercise.load() == ExerciseLoad.HEAVY_LEGS);
+        everyCardServes(runner, SportType.RUNNING, 1);
+
+        GymNeeds fiveDays = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY, DayOfWeek.FRIDAY), 60, GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(SportType.RUNNING, 3), null);
+        assertThat(GymSkeleton.of(fiveDays)).extracting(GymSkeleton.Card::kind).as("mai un giorno di sole gambe")
+                .doesNotContain(Kind.LEGS);
+    }
+
+    @Test
+    @DisplayName("trail, bici, nuoto, OCR: ogni seduta ha un esercizio della disciplina")
+    void everyDisciplineGetsItsSpace() {
+        for (SportType sport : List.of(SportType.TRAIL, SportType.CYCLING, SportType.SWIMMING, SportType.OCR,
+                SportType.WALKING, SportType.HIKING)) {
+            everyCardServes(needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 60, GymFocus.COACH_DECIDES,
+                    GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(sport, 3), null), sport, 1);
+        }
+        List<ChosenCard> swimmer = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY), 60,
+                GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.BASIC_GYM,
+                Map.of(SportType.SWIMMING, 3), null));
+        assertThat(swimmer).allSatisfy(card -> assertThat(exercises(card)).as("le spalle di chi nuota")
+                .anyMatch(exercise -> exercise.pattern() == Pattern.SHOULDER_ISOLATION
+                        && exercise.serves().contains(SportType.SWIMMING)));
+    }
+
+    /** Hyrox quattro giorni a tre settimane dalla gara: alto/basso, e due stazioni in ogni seduta, dopo i principali. */
+    @Test
+    @DisplayName("Hyrox, quattro giorni: alto/basso e due esercizi delle stazioni in ogni seduta; "
+            + "a due settimane dalla gara, mantenimento")
+    void aHyroxAthlete() {
+        GymNeeds hyrox = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
+                60, GymFocus.COACH_DECIDES, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(SportType.HYROX, 2, SportType.RUNNING, 3), SportType.HYROX);
+        List<ChosenCard> week = CANDIDATES.firstChoice(hyrox);
+
+        assertThat(week).extracting(ChosenCard::kind).containsExactly(Kind.UPPER, Kind.LOWER, Kind.UPPER, Kind.LOWER);
+        everyCardServes(hyrox, SportType.HYROX, 2);
+        assertThat(week.stream().flatMap(card -> exercises(card).stream()))
+                .as("le stazioni: slitta, SkiErg, vogatore, wall ball, farmer's walk")
+                .filteredOn(exercise -> exercise.pattern() == Pattern.CONDITIONING || exercise.pattern() == Pattern.CARRY)
+                .hasSizeGreaterThanOrEqualTo(4);
+
+        GymNeeds soon = new GymNeeds(hyrox.days(), false, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
+                GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, hyrox.disciplines(), SportType.HYROX, true, Set.of(),
+                false, false, Set.of(), false, Set.of());
+        List<ChosenCard> close = CANDIDATES.firstChoice(soon);
+        assertThat(close.get(0).exercises().get(0).sets()).as("una serie in meno sui principali")
+                .isEqualTo(week.get(0).exercises().get(0).sets() - 1);
+        assertThat(close.get(0).exercises()).as("e un esercizio in meno")
+                .hasSizeLessThan(week.get(0).exercises().size());
+    }
+
+    /** Nello spazio della disciplina conta quanto l'esercizio è suo: la slitta è dell'Hyrox, un affondo di tutti. */
+    @Test
+    @DisplayName("nello spazio dell'Hyrox la slitta batte gli affondi")
+    void theDisciplineSpaceWantsItsOwnExercise() {
+        ExerciseCatalog catalog = new ExerciseCatalog(new ObjectMapper());
+        GymNeeds hyrox = needs(List.of(DayOfWeek.MONDAY), 60, GymFocus.CONDITIONING, GymExperience.OVER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(SportType.HYROX, 2, SportType.RUNNING, 3), SportType.HYROX);
+        GymSkeleton.Slot station = new GymSkeleton.Slot(null, CatalogExercise.Role.ACCESSORY, SportType.HYROX, 2,
+                "10-15", 60, false);
+
+        assertThat(GymCandidates.score(catalog.find("Sled_Push").orElseThrow(), station, hyrox))
+                .isGreaterThan(GymCandidates.score(catalog.find("Barbell_Lunge").orElseThrow(), station, hyrox));
+    }
+
+    @Test
+    @DisplayName("CrossFit: i sollevamenti tecnici solo a chi si allena da piu' di due anni")
+    void theTechnicalLiftsWaitForExperience() {
+        GymNeeds expert = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), 60,
+                GymFocus.CONDITIONING, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(SportType.CROSSFIT, 3), SportType.CROSSFIT);
+        GymNeeds younger = needs(expert.days(), 60, GymFocus.CONDITIONING, GymExperience.UNDER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(SportType.CROSSFIT, 3), SportType.CROSSFIT);
+
+        assertThat(CANDIDATES.firstChoice(expert).stream().flatMap(card -> exercises(card).stream()))
+                .anyMatch(exercise -> exercise.technique() == 3);
+        assertThat(CANDIDATES.firstChoice(younger).stream().flatMap(card -> exercises(card).stream()))
+                .allMatch(exercise -> exercise.technique() <= 2);
+    }
+
+    @Test
+    @DisplayName("massa, cinque giorni da esperto: alto, basso, spinta, tirata, gambe; 4 x 6-10 sui principali")
+    void massFiveDays() {
+        GymNeeds mass = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY,
+                DayOfWeek.FRIDAY), 75, GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(), null);
+        List<ChosenCard> week = CANDIDATES.firstChoice(mass);
+
+        assertThat(week).extracting(ChosenCard::kind)
+                .containsExactly(Kind.UPPER, Kind.LOWER, Kind.PUSH, Kind.PULL, Kind.LEGS);
+        assertThat(week.get(0).exercises().get(0)).satisfies(first -> {
+            assertThat(first.sets()).isEqualTo(4);
+            assertThat(first.reps()).isEqualTo("6-10");
+            assertThat(first.restSeconds()).isEqualTo(105);
+        });
+        assertThat(count(week, PUSHES)).as("spinta e tirata pari, per le spalle").isEqualTo(count(week, PULLS));
+    }
+
+    /** Una spalla da proteggere: niente sopra la testa, e spinta e tirata restano pari. */
+    @Test
+    @DisplayName("spalla operata: niente sopra la testa, e spinta e tirata pari")
+    void aShoulderToProtect() {
+        GymNeeds shoulder = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), false,
+                GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(SportType.SWIMMING, 2), null, false, Set.of(), false, false, Set.of("Barbell_Shrug"), true,
+                Set.of());
+        List<ChosenCard> week = CANDIDATES.firstChoice(shoulder);
+
+        assertThat(week.stream().flatMap(card -> exercises(card).stream()))
+                .noneMatch(exercise -> exercise.pattern() == Pattern.VERTICAL_PUSH
+                        || exercise.pattern() == Pattern.VERTICAL_PULL
+                        || GymCandidates.OVERHEAD.contains(exercise.id())
+                        || exercise.id().equals("Barbell_Shrug"));
+        assertThat(count(week, EnumSet.of(Pattern.HORIZONTAL_PUSH)))
+                .isEqualTo(count(week, EnumSet.of(Pattern.HORIZONTAL_PULL)));
+    }
+
+    /** Le regole della settimana: lo stesso esercizio non torna in due giorni, e ogni schema principale due volte. */
+    @Test
+    @DisplayName("la settimana: nessun esercizio in due giorni, squat e stacco due volte, spinta e tirata pari")
+    void theWeekRules() {
+        List<ChosenCard> week = CANDIDATES.firstChoice(needs(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), 60,
+                GymFocus.STRENGTH, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null));
+
+        List<String> ids = new ArrayList<>();
+        week.forEach(card -> exercises(card).forEach(exercise -> ids.add(exercise.id())));
+        assertThat(new HashSet<>(ids)).as("nessun esercizio in due giorni").hasSize(ids.size());
+        assertThat(count(week, EnumSet.of(Pattern.SQUAT))).isGreaterThanOrEqualTo(2);
+        assertThat(count(week, EnumSet.of(Pattern.HINGE))).isGreaterThanOrEqualTo(2);
+        assertThat(count(week, PUSHES)).isEqualTo(count(week, PULLS));
+        assertThat(week.get(0).exercises().get(0)).as("forza: pochi, pesanti, recuperi lunghi")
+                .satisfies(first -> assertThat(first.reps()).isEqualTo("3-6"));
+    }
+
+    @Test
+    @DisplayName("i minuti: con 30 si tolgono gli accessori e mai un principale, con 90 c'e' tutto")
+    void theMinutes() {
+        GymNeeds thirty = needs(List.of(DayOfWeek.MONDAY), 30, GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(), null);
+        GymNeeds ninety = needs(List.of(DayOfWeek.MONDAY), 90, GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(), null);
+        GymSkeleton.Card shortDay = GymSkeleton.of(thirty).get(0);
+        GymSkeleton.Card longDay = GymSkeleton.of(ninety).get(0);
+
+        assertThat(shortDay.slots()).hasSizeLessThan(longDay.slots().size());
+        assertThat(longDay.slots()).hasSize(Kind.FULL_A.patterns().size());
+        assertThat(shortDay.slots()).filteredOn(slot -> slot.role() == CatalogExercise.Role.MAIN).hasSize(2);
+        assertThat(shortDay.slots().stream().mapToInt(slot -> slot.sets() * (GymSkeleton.WORK_SECONDS
+                + slot.restSeconds())).sum())
+                .as("dentro ai minuti, riscaldamento escluso")
+                .isLessThanOrEqualTo((30 - GymSkeleton.WARM_UP_MINUTES) * 60);
+    }
+
+    @Test
+    @DisplayName("una scheda sola: total body per tutti i giorni; chi salta spesso ha una seduta piu' corta")
+    void oneCardAndAShorterSessionForWhoSkips() {
+        GymNeeds one = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), true, GymSplit.COACH_DECIDES, 60,
+                GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false,
+                Set.of(), false, false, Set.of(), false, Set.of());
+        assertThat(GymSkeleton.of(one)).singleElement().satisfies(card -> {
+            assertThat(card.kind()).isEqualTo(Kind.FULL_A);
+            assertThat(card.days()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
+        });
+
+        GymNeeds skips = new GymNeeds(one.days(), true, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
+                GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false, Set.of(), true, false,
+                Set.of(), false, Set.of());
+        assertThat(GymSkeleton.of(skips).get(0).slots()).hasSize(GymSkeleton.of(one).get(0).slots().size() - 1);
+    }
+
+    @Test
+    @DisplayName("la divisione scelta dall'atleta si rispetta")
+    void theChosenSplitHolds() {
+        GymNeeds ppl = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), false,
+                GymSplit.PUSH_PULL_LEGS, 60, GymFocus.COACH_DECIDES, GymExperience.BEGINNER, GymPlace.FULL_GYM,
+                Map.of(SportType.RUNNING, 4), null, false, Set.of(), false, false, Set.of(), false, Set.of());
+
+        assertThat(GymSkeleton.of(ppl)).extracting(GymSkeleton.Card::kind)
+                .containsExactly(Kind.PUSH, Kind.PULL, Kind.LEGS);
+    }
+
+    @Test
+    @DisplayName("ogni esercizio che va sopra la testa, nominato a mano, esiste nel catalogo")
+    void theOverheadListNamesRealExercises() {
+        ExerciseCatalog catalog = new ExerciseCatalog(new ObjectMapper());
+        assertThat(GymCandidates.OVERHEAD).allMatch(id -> catalog.find(id).isPresent());
+    }
+}

@@ -51,6 +51,9 @@ public class ExerciseCatalog {
     /** La lunghezza delle colonne dei nomi ({@code V138}). */
     static final int NAME_LENGTH = 120;
 
+    /** Quanto è lunga al più una spiegazione di come si esegue: una o due frasi, la casella delle note. */
+    static final int CUE_LENGTH = 300;
+
     /** Da quante lettere si cerca: una lettera sola trova mezzo catalogo. */
     public static final int SEARCH_FROM = 2;
 
@@ -145,6 +148,17 @@ public class ExerciseCatalog {
         }
         if (exercise.pattern() == null || exercise.equipment() == null || exercise.level() == null) {
             throw new IllegalStateException("catalogo: schema, attrezzo o livello mancante in " + id);
+        }
+        // Le discipline no: il record le copia con List.copyOf, che rifiuta un null, e un nome sconosciuto lo rifiuta
+        // gia' Jackson. E List.of(...).contains(null) lancia (src/main/java/CLAUDE.md).
+        if (exercise.role() == null || exercise.load() == null || exercise.minPlace() == null
+                || exercise.dose() == null || exercise.technique() < 1 || exercise.technique() > 3) {
+            throw new IllegalStateException("catalogo: ruolo, carico, luogo, misura o tecnica sbagliati in " + id);
+        }
+        for (String cue : List.of(text(exercise.cueIt(), id), text(exercise.cueEn(), id))) {
+            if (cue.length() > CUE_LENGTH) {
+                throw new IllegalStateException("catalogo: istruzioni troppo lunghe in " + id);
+            }
         }
     }
 

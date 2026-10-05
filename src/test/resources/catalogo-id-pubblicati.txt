@@ -159,6 +159,8 @@ hybrx_dead_hang
 hybrx_hollow_hold
 hybrx_lateral_lunge
 hybrx_nordic_curl
+hybrx_pike_push_up
+hybrx_prone_ytw
 hybrx_sandbag_lunge
 hybrx_side_plank
 hybrx_skierg

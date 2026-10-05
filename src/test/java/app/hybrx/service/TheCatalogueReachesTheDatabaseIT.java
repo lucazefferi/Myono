@@ -36,8 +36,7 @@ class TheCatalogueReachesTheDatabaseIT extends DatabaseIntegrationTestBase {
     @Autowired private PlatformTransactionManager transactions;
 
     private static CatalogExercise row(String id, String it, String en, boolean retired) {
-        return new CatalogExercise(id, "hybrx", it, en, List.of(), List.of(), Pattern.CORE, Equipment.BODY_ONLY,
-                Level.BEGINNER, retired);
+        return CatalogRows.row(id, it, en, List.of(), List.of(), retired);
     }
 
     @Test
