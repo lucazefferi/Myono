@@ -206,6 +206,8 @@ public class HistoryController {
             @RequestParam(required = false) String distance,
             @RequestParam(required = false) String load,
             @RequestParam(required = false) String metres,
+            @RequestParam(required = false) String km,
+            @RequestParam(required = false) String hundreds,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
@@ -214,7 +216,8 @@ public class HistoryController {
             @RequestParam(required = false) String riga,
             @RequestParam(required = false) String p,
             RedirectAttributes redirect) {
-        RecordForm typed = new RecordForm(area, label, distance, load, metres, hours, minutes, seconds,
+        RecordForm typed = new RecordForm(area, label, distance, load, RecordForm.metresFrom(metres, km, hundreds), hours, minutes,
+                seconds,
                 achievedOn);
         var outcome = history.rewrite(currentUser.get().id(), recordId, typed);
         return answer(outcome, typed, riga, p, redirect);
@@ -234,6 +237,8 @@ public class HistoryController {
             @RequestParam(required = false) String distance,
             @RequestParam(required = false) String load,
             @RequestParam(required = false) String metres,
+            @RequestParam(required = false) String km,
+            @RequestParam(required = false) String hundreds,
             @RequestParam(required = false) String hours,
             @RequestParam(required = false) String minutes,
             @RequestParam(required = false) String seconds,
@@ -242,7 +247,8 @@ public class HistoryController {
             @RequestParam(required = false) String riga,
             @RequestParam(required = false) String p,
             RedirectAttributes redirect) {
-        RecordForm typed = new RecordForm(area, label, distance, load, metres, hours, minutes, seconds,
+        RecordForm typed = new RecordForm(area, label, distance, load, RecordForm.metresFrom(metres, km, hundreds), hours, minutes,
+                seconds,
                 achievedOn);
         var outcome = history.declare(currentUser.get().id(), typed);
         return answer(outcome, typed, riga, p, redirect);

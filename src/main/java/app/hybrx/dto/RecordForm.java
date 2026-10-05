@@ -90,6 +90,32 @@ public record RecordForm(String area, String label, String distance, String load
                 time.hours(), time.minutes(), time.seconds(), achievedOn);
     }
 
+    /**
+     * I metri di una distanza piu' lunga, dalle due caselle del foglio: i chilometri e le centinaia di metri (Luca, 05/10:
+     * <i>«Distanza più lunga due box con placeholder "km" unità e "m" in centinaia»</i>). La casella dei metri, quando
+     * e' scritta, vince: e' quella del nuoto. Quello che non ha la forma torna come testo illeggibile, cosi' il foglio si
+     * rifiuta con la frase invece di salvare dodici metri al posto di dodici chilometri.
+     *
+     * @return i metri come testo, null se le due caselle sono vuote o a zero
+     */
+    public static String metresFrom(String metres, String km, String hundreds) {
+        if (!blank(metres) || (blank(km) && blank(hundreds))) {
+            return metres;
+        }
+        String k = km == null ? "" : km.strip();
+        String h = hundreds == null ? "" : hundreds.strip();
+        if (!k.isEmpty() && !KM.matcher(k).matches() || !h.isEmpty() && !HUNDREDS.matcher(h).matches()) {
+            return "?";
+        }
+        int total = (k.isEmpty() ? 0 : Integer.parseInt(k)) * 1000 + (h.isEmpty() ? 0 : Integer.parseInt(h));
+        return total == 0 ? null : String.valueOf(total);
+    }
+
+    /** I chilometri di una distanza piu' lunga: fino a 999. */
+    public static final String KM_PATTERN = "[0-9]{1," + TextLimits.RECORD_KM + "}";
+    private static final Pattern KM = Pattern.compile(KM_PATTERN);
+    private static final Pattern HUNDREDS = Pattern.compile("[0-9]00|0");
+
     private static BigDecimal positive(String typed, BigDecimal most) {
         if (blank(typed)) {
             return null;

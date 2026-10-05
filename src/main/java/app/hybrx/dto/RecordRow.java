@@ -84,8 +84,28 @@ public record RecordRow(String labelKey, String label, String value, LocalDate w
         if (measure == null || measure == app.hybrx.model.RecordMeasure.TIME || numberForOrder == null) {
             return value;
         }
+        if (isLongest()) {
+            // In chilometri, come si scrive (05/10): «32 km», «21,1 km», non «32000 m».
+            return SetDescription.kg(numberForOrder.movePointLeft(3), locale) + " km";
+        }
         return SetDescription.kg(numberForOrder, locale)
                 + (measure == app.hybrx.model.RecordMeasure.LOAD ? " kg" : " m");
+    }
+
+    /** Il record della distanza piu' lunga (05/10): si scrive e si legge in chilometri e centinaia di metri. */
+    public boolean isLongest() {
+        return "records.longest".equals(labelKey);
+    }
+
+    /** I chilometri interi della distanza piu' lunga, per la sua casella. */
+    public String longestKm() {
+        return isLongest() && numberForOrder != null ? String.valueOf(numberForOrder.intValue() / 1000) : null;
+    }
+
+    /** Le centinaia di metri della distanza piu' lunga, arrotondate al cento, per la sua tendina. */
+    public String longestHundreds() {
+        return isLongest() && numberForOrder != null
+                ? String.valueOf(Math.round((numberForOrder.intValue() % 1000) / 100f) * 100 % 1000) : null;
     }
 
     /** «4 MAG 2026», nella lingua dell'atleta — mai {@code #temporals}, che stampa nel fuso del server. */

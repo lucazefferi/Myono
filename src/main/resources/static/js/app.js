@@ -912,6 +912,103 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Dettare in una casella: il microfono dentro al campo del pasto (05/10).
+ *
+ * Luca, sulla piega «Registra un pasto» con la tastiera aperta: «Manca la possibilità di inserimento vocale qua».
+ * Un bottone [data-dictate] dentro al contenitore del campo: si accende solo dove il browser sa trascrivere (nasce
+ * hidden, e senza Web Speech API resta cosi'), e detta nella casella accanto finche' non lo si preme di nuovo. Non
+ * manda niente: il pasto parte con la sua freccia, dopo averlo riletto - un'interazione col modello e' un costo, e
+ * una parola capita male si corregge prima. Come la chat: il riconoscimento sta nel browser, al server arriva il testo.
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  const Riconoscitore = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Riconoscitore) {
+    return; // il bottone resta nascosto: dove non si trascrive, non si promette
+  }
+
+  function accendi() {
+    document.querySelectorAll('button[data-dictate][hidden]').forEach((bottone) => {
+      bottone.hidden = false;
+      if (bottone.parentElement) {
+        bottone.parentElement.classList.add('has-dictate');
+      }
+    });
+  }
+  accendi();
+  window.hybrxPagina.quando(accendi);
+  document.body.addEventListener('htmx:afterSwap', accendi);
+
+  let ascolto = null;  // la sessione in corso, una sola per pagina
+  let acceso = null;   // il bottone che l'ha aperta
+
+  function spegni() {
+    if (acceso) {
+      acceso.classList.remove('is-listening');
+      acceso.setAttribute('aria-label', acceso.dataset.idleLabel || acceso.getAttribute('aria-label'));
+    }
+    acceso = null;
+    ascolto = null;
+  }
+
+  document.addEventListener('click', (evento) => {
+    const bottone = evento.target.closest ? evento.target.closest('button[data-dictate]') : null;
+    if (!bottone) {
+      return;
+    }
+    evento.preventDefault();
+    if (ascolto) {
+      // Di nuovo: smette. Le ultime parole arrivano ancora prima della chiusura, e "end" spegne il segno.
+      ascolto.stop();
+      return;
+    }
+    const campo = bottone.parentElement && bottone.parentElement.querySelector('input[type="text"], textarea');
+    if (!campo) {
+      return;
+    }
+    const partenza = campo.value.trim();
+    let detto = '';
+    ascolto = new Riconoscitore();
+    ascolto.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
+    ascolto.continuous = true;
+    ascolto.interimResults = true;
+    ascolto.onresult = (e) => {
+      let provvisorio = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const pezzo = e.results[i][0].transcript.trim();
+        if (e.results[i].isFinal) {
+          detto = detto ? detto + ' ' + pezzo : pezzo;
+        } else {
+          provvisorio = provvisorio ? provvisorio + ' ' + pezzo : pezzo;
+        }
+      }
+      campo.value = [partenza, detto, provvisorio].filter(Boolean).join(' ');
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    ascolto.onend = spegni;
+    ascolto.onerror = spegni;
+    acceso = bottone;
+    bottone.dataset.idleLabel = bottone.getAttribute('aria-label');
+    if (bottone.dataset.listeningLabel) {
+      bottone.setAttribute('aria-label', bottone.dataset.listeningLabel);
+    }
+    bottone.classList.add('is-listening');
+    try {
+      ascolto.start();
+    } catch (e) {
+      spegni(); // gia' in ascolto altrove, o il permesso negato: il campo resta com'era
+    }
+  });
+  // Una pagina che cambia sotto chiude l'ascolto: la casella a cui scriveva non c'e' piu'.
+  window.hybrxPagina.quando(() => {
+    if (ascolto) {
+      try { ascolto.abort(); } catch (e) { /* gia' chiusa */ }
+      spegni();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Voice dictation for the chat (RF-10).
  *
  * Progressive enhancement, and note which way round it goes: the control in the

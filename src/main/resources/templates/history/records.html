@@ -229,7 +229,22 @@
                                            th:value="${typed != null} ? ${typed.form().load()}
                                                      : (${row.hasMine()} ? ${row.mine().typedFor(#locale)} : null)">
                                 </th:block>
-                                <th:block th:if="${row.measure().name() == 'DISTANCE'}">
+                                <th:block th:if="${row.isLongest()}">
+                                    <label th:for="${foglio} + '-km'" th:text="#{records.field.longest}">How far</label>
+                                    <div class="record-km">
+                                        <input type="text" name="km" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_KM}" th:id="${foglio} + '-km'"
+                                               th:pattern="${T(app.hybrx.dto.RecordForm).KM_PATTERN}"
+                                               th:title="#{records.field.km.shape}" th:value="${row.longestKm()}"
+                                               th:attr="placeholder=#{unit.km}">
+                                        <select name="hundreds" th:attr="aria-label=#{records.field.hundreds}">
+                                            <option value="" th:text="#{unit.metres}">m</option>
+                                            <option th:each="h : ${#numbers.sequence(0, 900, 100)}" th:value="${h}"
+                                                    th:selected="${#strings.equals(row.longestHundreds(), '' + h)}"
+                                                    th:text="${h} + ' m'">100 m</option>
+                                        </select>
+                                    </div>
+                                </th:block>
+                                <th:block th:if="${row.measure().name() == 'DISTANCE' and !row.isLongest()}">
                                     <label th:for="${foglio} + '-v'" th:text="#{records.field.distance}">The distance</label>
                                     <input type="text" name="metres" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_VALUE}"
                                            inputmode="decimal" th:id="${foglio} + '-v'"
@@ -362,7 +377,7 @@
                     <option th:each="c : ${recordChoices}" th:value="${c.id()}"
                             th:with="disciplina=#{'records.area.' + ${c.area().id()}}"
                             th:selected="${typed != null and typed.area() == c.id()}"
-                            th:attr="data-measure=${c.measure().id()}, data-labels=${c.labels()},
+                            th:attr="data-measure=${c.longest()} ? 'longest' : ${c.measure().id()}, data-labels=${c.labels()},
                                      data-catalog=${!c.longest() and c.area().namesAnExercise()} ? 'true' : null"
                             th:text="${c.longest()} ? #{records.area.longest(${disciplina})} : ${disciplina}">Running</option>
                 </select>
@@ -456,6 +471,23 @@
                            th:title="#{records.field.distance.shape}"
                            th:value="${typed != null} ? ${typed.metres()} : null"
                            th:attr="placeholder=#{records.field.distance.hint}">
+                </div>
+
+                <!--/* La distanza piu' lunga in chilometri e centinaia di metri (Luca, 05/10: «Distanza più lunga due box con
+                     placeholder "km" unità e "m" in centinaia»): la casella dei km e la tendina dei cento metri, come
+                     l'allenamento a mano. Il server li fa metri (RecordForm.metresFrom). */-->
+                <div data-record-measure="longest">
+                    <label for="rec-km" th:text="#{records.field.longest}">How far</label>
+                    <div class="record-km">
+                        <input id="rec-km" name="km" type="text" inputmode="numeric" th:maxlength="${T(app.hybrx.dto.TextLimits).RECORD_KM}"
+                               th:pattern="${T(app.hybrx.dto.RecordForm).KM_PATTERN}" th:title="#{records.field.km.shape}"
+                               th:attr="placeholder=#{unit.km}">
+                        <select name="hundreds" th:attr="aria-label=#{records.field.hundreds}">
+                            <option value="" th:text="#{unit.metres}">m</option>
+                            <option th:each="h : ${#numbers.sequence(0, 900, 100)}" th:value="${h}"
+                                    th:text="${h} + ' m'">100 m</option>
+                        </select>
+                    </div>
                 </div>
 
                 <label for="rec-day" th:text="#{records.field.day}">When</label>

@@ -1394,6 +1394,9 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-09-29 (6)).
 > **[v4.60] (2026-09-29)** Sulla home non c'è più la riga «Alimentazione» sopra al monitor del cibo (`/diet` è nel menu), e la testata delle
 > calorie ha un anello con la percentuale del mangiato sull'obiettivo (`docs/DECISIONI.md`, 2026-09-29 (4)).
+> **[v4.122] (2026-10-05)** **L'anello è delle calorie effettive**, assunte meno attive, come la cifra grande e la
+> barra «Calorie»; il campo del pasto ha un microfono che detta nella casella; la distanza più lunga di un record si
+> scrive in km e centinaia di metri e si legge in km (`docs/DECISIONI.md`, 2026-10-05 (19)).
 > **[v4.61] (2026-09-29)** **La prima parte della home e la barra in basso seguono il mock**: fondo `#031022`, carte `#07172C` con il filo blu `#16345A`,
 > il saluto in una carta con l'onda, il punteggio nell'accento e niente foto dietro all'anello e ai numeri; la barra è dritta, con il filo neon,
 > la pagina in cui si è accesa e il microfono in un quadrato scuro (prima: inclinata, a tinta piena). Le V di «In programma» e «Il giorno prima» stanno

@@ -203,6 +203,9 @@ public final class TextLimits {
     public static final int RECORD_LABEL = 120;
     /** Il valore di un record scritto a mano, come si scrive: «142,5». */
     public static final int RECORD_VALUE = 12;
+
+    /** I chilometri di una distanza piu' lunga (05/10): fino a 999. */
+    public static final int RECORD_KM = 3;
     /** Le considerazioni dell'atleta su un risultato di gara. */
     public static final int RESULT_NOTE = 1_000;
 

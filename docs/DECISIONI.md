@@ -474,6 +474,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (14) — Ogni disciplina chiede le sue cose: chilometri, scheda, stazioni di Hyrox
 - 2026-10-05 (15) — I record per ogni disciplina, e la distanza più lunga
 - 2026-10-05 (16) — Le sagome di trail, Hyrox, OCR e CrossFit nella settimana, e «Programma» torna all'agenda
+- 2026-10-05 (19) — L'anello delle calorie sul netto, il microfono nel campo del pasto, la distanza più lunga in km
 
 ### Mobile e integrazioni
 
@@ -29890,3 +29891,34 @@ prova vera è la prima domanda dopo il cambio della variabile, e il registro.
 - **La temperatura non si toglie.** Con `none` dichiarato OpenAI la accetta; su Bedrock no, ma non lo usiamo. Se la
   prima chiamata vera la rifiutasse, si torna indietro con la variabile e la si toglie in `ModelParameters`.
 - **«Luna» da sola non è un nome del fornitore**: è anche la luna di una corsa serale (`answers.txt`, M05-N01).
+
+## 2026-10-05 (19) — L'anello delle calorie sul netto, il microfono nel campo del pasto, la distanza più lunga in km
+
+Tre richieste di Luca della sera, con le catture.
+
+**L'anello delle calorie misura le effettive.** Luca, cerchiando «101%» accanto a «2130 / 2300» e «Assunte 2330»:
+*«Deve considerare le calorie effettive cioè sottratte le attive»*. Dal 29/09 l'anello misurava le assunte
+sull'obiettivo (*«un anello con percentuale calorie assunte rispetto al totale obiettivo»*). Con un allenamento in
+mezzo, quindi, diceva 101% accanto a una cifra grande al 93%, e la barra «Calorie» sotto diceva 93%. Ora l'anello è
+`CalorieBalance.netBar`, lo stesso netto della cifra e della barra. Senza un allenamento il netto è uguale alle assunte,
+e l'anello resta com'era. `NutritionDay.intakeBar`, che non legge più nessuno, è tolto.
+
+**Il microfono nel campo del pasto.** Luca, sulla piega «Registra un pasto» con la tastiera aperta: *«Manca la
+possibilità di inserimento vocale qua»*. Dentro la casella, a destra, c'è un microfono (`button.meal-mic[data-dictate]`,
+44 punti). Detta nella casella finché non lo si ripreme, con l'anello che si allarga mentre ascolta.
+
+- **Non manda il pasto**: parte con la sua freccia, dopo averlo riletto. Un pasto è un'interazione col modello, e una
+  parola capita male si corregge prima.
+- **Nasce nascosto**: lo accende `app.js` («Dettare in una casella») solo dove il browser sa trascrivere. Con una foto
+  scelta lascia il posto alla X.
+- **Il riconoscimento sta nel browser**, come quello della chat: al server arriva il testo, mai l'audio.
+
+Il microfono grande della barra resta quello che era: detta nella chat o nella riga «chiedi a Hybrx».
+
+**La distanza più lunga in chilometri e centinaia di metri.** Luca: *«Distanza più lunga due box con placeholder "km"
+unità e "m" in centinaia»*. Nel foglio del «+» e in quello di correzione, la voce «… · distanza più lunga» ha una casella
+per i chilometri interi (fino a 999, `TextLimits.RECORD_KM`) e una tendina dei cento metri, come l'allenamento a mano.
+Il server li fa metri (`RecordForm.metresFrom`): un valore senza forma torna illeggibile, con la frase, invece di
+salvare dodici metri al posto di dodici chilometri. La pagina la legge in chilometri: «21,1 km», non «21100 m». Il nuoto
+e gli altri record a distanza restano in metri.
+

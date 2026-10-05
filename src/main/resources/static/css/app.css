@@ -8233,6 +8233,42 @@ input, select, textarea { color-scheme: inherit; }
 /* display: block toglie lo spazio dei discendenti sotto all'icona: in linea, una svg da 14px vive
    in una riga da ~19 e il centraggio del contenitore centra la riga, non il disegno. */
 .meal-field .meal-photo-clear svg { display: block; }
+/* Il microfono, dentro alla casella all'estremo destro come la X della foto (05/10): 44 punti di bersaglio, il segno
+   nell'accento, e il testo gli lascia il posto (has-dictate, da app.js quando lo accende). Con una foto scelta la X
+   prende il suo posto: dettare accanto a una foto non ha niente da scrivere. Mentre ascolta, un anello che si allarga,
+   lo stesso del microfono della barra. */
+.meal-field .meal-mic {
+  position: absolute;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.meal-field .meal-mic svg { display: block; }
+.meal-field.has-dictate input:not(.has-photo) { padding-right: 46px; }
+.meal-field .meal-photo-clear:not([hidden]) ~ .meal-mic { display: none; }
+.meal-field .meal-mic.is-listening::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: mic-ring 1.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meal-field .meal-mic.is-listening::after { animation: none; }
+}
 /* Con una foto dentro, la casella smette di suggerire e dice cosa porta: il segnaposto passa
    dal grigio dei suggerimenti all'inchiostro della pagina - nero su fondo chiaro, chiaro su fondo
    scuro, che e' quello che fa --ink in tutti e due i temi. La classe la mette app.js quando il
@@ -15436,6 +15472,11 @@ button.plan-create-remove-exercise.badge-delete {
   gap: 6px;
 }
 .record-hms input { flex: 1 1 0; min-width: 0; text-align: center; }
+/* La distanza piu' lunga (05/10): la casella dei km e la tendina dei cento metri, meta' e meta', come le caselle del
+   tempo qui sopra. */
+.record-km { display: flex; align-items: center; gap: 6px; }
+.record-km input, .record-km select { flex: 1 1 0; min-width: 0; margin: 0; }
+.record-km input { text-align: center; }
 /* Le frecce del campo numerico, su un desktop, coprono la meta' destra di un segnaposto centrato:
    "min" diventa "m". Come per input.session-box. */
 .time-box::-webkit-outer-spin-button,
