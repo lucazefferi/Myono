@@ -189,7 +189,7 @@ class EveryCoachReadsEveryNoteTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ChatService", "DashboardCommentService", "PlanProposalService",
-            "GymPlanWriter", "GymCoachService", "WorkoutEffectivenessService"})
+            "GymPlanWriter", "GymPlanFromCatalog", "GymCoachService", "WorkoutEffectivenessService"})
     @DisplayName("ogni coach legge le note aperte, tutte")
     void everyCoachReadsThem(String coach) throws IOException {
         String source = Files.readString(

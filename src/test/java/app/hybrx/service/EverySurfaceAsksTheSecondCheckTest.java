@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 class EverySurfaceAsksTheSecondCheckTest {
 
     private static final List<String> ADVICE_SURFACES = List.of(
-            "ChatService", "OneShotCoach", "PlanProposalService", "GymPlanWriter");
+            "ChatService", "OneShotCoach", "PlanProposalService", "GymPlanWriter", "GymPlanFromCatalog");
 
     @Test
     @DisplayName("chat, home e coach della palestra, i due piani e l'osservazione notturna")

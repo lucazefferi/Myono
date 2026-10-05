@@ -47,7 +47,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     private static GymNeeds needs(List<DayOfWeek> days, int minutes, GymFocus focus, GymExperience experience,
             GymPlace place, Map<SportType, Integer> disciplines, SportType goal) {
         return new GymNeeds(days, false, GymSplit.COACH_DECIDES, minutes, focus, experience, place, disciplines, goal,
-                false, Set.of(), false, false, Set.of(), false, Set.of());
+                false, Set.of(), false, false, Set.of(), false, Set.of(), Set.of());
     }
 
     private static List<CatalogExercise> exercises(ChosenCard card) {
@@ -106,7 +106,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds runner = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), false, GymSplit.COACH_DECIDES,
                 60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(SportType.RUNNING, 4), null, false, Set.of(DayOfWeek.THURSDAY), false, false, Set.of(), false,
-                Set.of());
+                Set.of(), Set.of());
         List<ChosenCard> week = CANDIDATES.firstChoice(runner);
 
         assertThat(week).extracting(ChosenCard::kind).doesNotContain(Kind.LEGS, Kind.LOWER);
@@ -158,7 +158,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
 
         GymNeeds soon = new GymNeeds(hyrox.days(), false, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
                 GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, hyrox.disciplines(), SportType.HYROX, true, Set.of(),
-                false, false, Set.of(), false, Set.of());
+                false, false, Set.of(), false, Set.of(), Set.of());
         List<ChosenCard> close = CANDIDATES.firstChoice(soon);
         assertThat(close.get(0).exercises().get(0).sets()).as("una serie in meno sui principali")
                 .isEqualTo(week.get(0).exercises().get(0).sets() - 1);
@@ -220,7 +220,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         GymNeeds shoulder = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), false,
                 GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM,
                 Map.of(SportType.SWIMMING, 2), null, false, Set.of(), false, false, Set.of("Barbell_Shrug"), true,
-                Set.of());
+                Set.of(), Set.of());
         List<ChosenCard> week = CANDIDATES.firstChoice(shoulder);
 
         assertThat(week.stream().flatMap(card -> exercises(card).stream()))
@@ -273,7 +273,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     void oneCardAndAShorterSessionForWhoSkips() {
         GymNeeds one = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), true, GymSplit.COACH_DECIDES, 60,
                 GymFocus.COACH_DECIDES, GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false,
-                Set.of(), false, false, Set.of(), false, Set.of());
+                Set.of(), false, false, Set.of(), false, Set.of(), Set.of());
         assertThat(GymSkeleton.of(one)).singleElement().satisfies(card -> {
             assertThat(card.kind()).isEqualTo(Kind.FULL_A);
             assertThat(card.days()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
@@ -281,7 +281,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
 
         GymNeeds skips = new GymNeeds(one.days(), true, GymSplit.COACH_DECIDES, 60, GymFocus.COACH_DECIDES,
                 GymExperience.UNDER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false, Set.of(), true, false,
-                Set.of(), false, Set.of());
+                Set.of(), false, Set.of(), Set.of());
         assertThat(GymSkeleton.of(skips).get(0).slots()).hasSize(GymSkeleton.of(one).get(0).slots().size() - 1);
     }
 
@@ -290,7 +290,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     void theChosenSplitHolds() {
         GymNeeds ppl = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), false,
                 GymSplit.PUSH_PULL_LEGS, 60, GymFocus.COACH_DECIDES, GymExperience.BEGINNER, GymPlace.FULL_GYM,
-                Map.of(SportType.RUNNING, 4), null, false, Set.of(), false, false, Set.of(), false, Set.of());
+                Map.of(SportType.RUNNING, 4), null, false, Set.of(), false, false, Set.of(), false, Set.of(), Set.of());
 
         assertThat(GymSkeleton.of(ppl)).extracting(GymSkeleton.Card::kind)
                 .containsExactly(Kind.PUSH, Kind.PULL, Kind.LEGS);
@@ -301,5 +301,23 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     void theOverheadListNamesRealExercises() {
         ExerciseCatalog catalog = new ExerciseCatalog(new ObjectMapper());
         assertThat(GymCandidates.OVERHEAD).allMatch(id -> catalog.find(id).isPresent());
+    }
+    /**
+     * Un esercizio chiesto con le parole dell'atleta («mi piace lo stacco rumeno», letto al passo B) passa davanti agli
+     * altri del suo schema: la scheda è sua.
+     */
+    @Test
+    @DisplayName("un esercizio chiesto con le sue parole passa davanti agli altri del suo schema")
+    void anExerciseAskedForComesFirst() {
+        GymNeeds plain = needs(List.of(DayOfWeek.MONDAY), 60, GymFocus.HYPERTROPHY, GymExperience.UNDER_TWO_YEARS,
+                GymPlace.FULL_GYM, Map.of(), null);
+        GymSkeleton.Slot hinge = GymSkeleton.of(plain).get(0).slots().stream()
+                .filter(slot -> slot.pattern() == Pattern.HINGE).findFirst().orElseThrow();
+        List<CatalogExercise> before = CANDIDATES.forSlot(hinge, plain, Set.of());
+        String asked = before.get(before.size() - 1).id();
+        GymNeeds wanting = plain.withWords(Set.of(), false, Set.of(asked));
+
+        assertThat(CANDIDATES.forSlot(hinge, wanting, Set.of()).get(0).id()).isEqualTo(asked);
+        assertThat(before.get(0).id()).isNotEqualTo(asked);
     }
 }

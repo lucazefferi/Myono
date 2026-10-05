@@ -165,6 +165,27 @@ class AWrittenNameLinksToTheCatalogueTest {
     }
 
     /**
+     * Le schede scritte dal catalogo (05/10, lotto 3) portano l'id che Java ha scelto, e nascono collegate per scelta;
+     * un id che il nome non conferma non vale, come dal modulo.
+     */
+    @Test
+    @DisplayName("le schede scritte dal catalogo nascono collegate per scelta")
+    void aCatalogueCardIsLinkedByChoice() {
+        TrainingPlanRepository drafted = mock(TrainingPlanRepository.class);
+        List<ScannedExercise> chosen = List.of(
+                new ScannedExercise("Panca piana con bilanciere", List.of(new ScannedSet("8", null, null)), null, BENCH),
+                new ScannedExercise("Un altro nome", List.of(new ScannedSet("8", null, null)), null, BENCH));
+
+        assertThat(service(drafted).createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft(
+                "Spinta", "Perché", chosen)))).isPresent();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TrainingPlan>> written = ArgumentCaptor.forClass(List.class);
+        org.mockito.Mockito.verify(drafted).saveAll(written.capture());
+        assertThat(written.getValue().get(0).getExercises()).extracting(TrainingPlanExercise::getCatalogLinkedBy)
+                .containsExactly(CatalogLinkedBy.CHOICE, null);
+    }
+
+    /**
      * Il tracker: un esercizio aggiunto in palestra prende il collegamento del nome che gli si scrive, la seduta
      * copiata dalla scheda prende quello della scheda, e «Memorizza per prossime sedute» lo porta nella scheda.
      */

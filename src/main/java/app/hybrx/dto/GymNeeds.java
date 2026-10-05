@@ -37,11 +37,13 @@ import app.hybrx.model.SportType;
  * @param excluded       gli id del catalogo da non proporre: le limitazioni e gli infortuni letti al passo B
  * @param avoidOverhead  niente sopra la testa: una spalla da proteggere
  * @param withALoad      gli id che l'atleta ha già fatto con un carico: la continuità vale qualcosa
+ * @param preferred      gli id che l'atleta ha chiesto con le sue parole, letti al passo B: vengono prima, a parità
+ *                       di schema
  */
 public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
         GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
         boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
-        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad) {
+        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred) {
 
     /** Le discipline che la palestra non serve: la palestra stessa, e quelle senza un contenuto. */
     private static final Set<SportType> NOT_SERVED = Set.of(SportType.STRENGTH, SportType.TRAINING, SportType.OTHER);
@@ -55,10 +57,25 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         lightLegsDays = lightLegsDays == null ? Set.of() : Set.copyOf(lightLegsDays);
         excluded = excluded == null ? Set.of() : Set.copyOf(excluded);
         withALoad = withALoad == null ? Set.of() : Set.copyOf(withALoad);
+        preferred = preferred == null ? Set.of() : Set.copyOf(preferred);
         split = split == null ? GymSplit.COACH_DECIDES : split;
         focus = focus == null ? GymFocus.COACH_DECIDES : focus;
         experience = experience == null ? GymExperience.COACH_DECIDES : experience;
         place = place == null ? GymPlace.FULL_GYM : place;
+    }
+
+    /**
+     * Gli stessi bisogni, con quello che le parole dell'atleta escludono e chiedono (il passo B,
+     * {@code GymWordsReader}): sommati a quelli che c'erano, mai al loro posto.
+     */
+    public GymNeeds withWords(Set<String> moreExcluded, boolean overhead, Set<String> morePreferred) {
+        Set<String> allExcluded = new java.util.HashSet<>(excluded);
+        allExcluded.addAll(moreExcluded);
+        Set<String> allPreferred = new java.util.HashSet<>(preferred);
+        allPreferred.addAll(morePreferred);
+        return new GymNeeds(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon,
+                lightLegsDays, lowAdherence, lowRecovery, allExcluded, avoidOverhead || overhead, withALoad,
+                allPreferred);
     }
 
     /**

@@ -6,19 +6,27 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.GymBrief;
 import app.hybrx.dto.GymBuilderPage;
+import app.hybrx.dto.GymNeeds;
 import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.AthleteGoal;
+import app.hybrx.model.EventKind;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
@@ -34,9 +42,11 @@ import app.hybrx.model.SportType;
  * scrive Hybrx» faceva le tre domande e proponeva una scheda sola, mentre {@link GymPlanWriter} sapeva già
  * scriverne fino a sei con la loro divisione e il loro scopo.
  *
- * <p><b>Le regole sono quelle di prima.</b> Questa classe raccoglie e passa dati - i giorni per nome, la
- * durata, l'esperienza, il luogo, le parole dell'atleta, le sedute attorno - e le regole su serie,
- * ripetizioni, recuperi e carichi restano quelle del prompt di {@link GymPlanWriter}, che non cambia.
+ * <p><b>Raccoglie e passa dati</b> - i giorni per nome, la durata, l'esperienza, il luogo, le parole dell'atleta, le
+ * sedute attorno - e dal 05/10 anche il bisogno da personal trainer ({@link #needs}, il passo A del catalogo). Le regole
+ * stanno altrove: con {@code GYM_PLAN_FROM_CATALOG_ENABLED} acceso (il default) le schede le scrive
+ * {@link GymPlanFromCatalog}, con le regole in Java ({@link GymSkeleton}, {@link GymCandidates}); spento, il prompt di
+ * {@link GymPlanWriter}, come prima.
  */
 @Service
 public class GymBuilder {
@@ -44,23 +54,47 @@ public class GymBuilder {
     /** Quante settimane di calendario scrive «Mettile anche in calendario», dalla settimana dopo. */
     public static final int CALENDAR_WEEKS = 4;
 
+    /** Quanto vicina è una gara perché la palestra vada in mantenimento (Rønnestad e Mujika, §5.9). */
+    static final int RACE_SOON_DAYS = 14;
+
+    /**
+     * I chilometri di una seduta tipo, per contare le sedute di chi ha scritto solo i chilometri a settimana: il peso di
+     * ogni disciplina nella scelta degli esercizi (§5.9). Proposta, da rivedere con Davide; una disciplina che non è
+     * qui, con i soli chilometri, conta una seduta.
+     */
+    static final Map<SportType, Integer> KM_PER_SESSION = Map.of(SportType.RUNNING, 8, SportType.TRAIL, 10,
+            SportType.CYCLING, 40, SportType.SWIMMING, 2, SportType.WALKING, 6, SportType.HIKING, 12);
+
+    /** Le abitudini dei check-up che dicono un recupero basso: una serie in meno sui principali (§5.7). */
+    static final Set<String> LOW_RECOVERY = Set.of("checkin.sleep.poor", "checkin.stress.high", "checkin.fatigue.high");
+
     private final GymPlanWriter writer;
+    private final GymPlanFromCatalog fromCatalog;
+    private final boolean catalogWrites;
     private final TrainingPlanService plans;
     private final PlannedSessionService planned;
     private final LifestyleHours hours;
     private final UserService users;
     private final HistoryAndRecordsService history;
+    private final AthleteEventService events;
+    private final MemoryService memory;
     private final AthleteClock clock;
 
-    public GymBuilder(GymPlanWriter writer, TrainingPlanService plans, PlannedSessionService planned,
-            LifestyleHours hours, UserService users, HistoryAndRecordsService history, AthleteClock clock) {
+    public GymBuilder(GymPlanWriter writer, GymPlanFromCatalog fromCatalog,
+            @Value("${app.gym.plan-from-catalog:true}") boolean catalogWrites, TrainingPlanService plans,
+            PlannedSessionService planned, LifestyleHours hours, UserService users, HistoryAndRecordsService history,
+            AthleteEventService events, MemoryService memory, AthleteClock clock) {
         this.clock = clock;
         this.writer = writer;
+        this.fromCatalog = fromCatalog;
+        this.catalogWrites = catalogWrites;
         this.plans = plans;
         this.planned = planned;
         this.hours = hours;
         this.users = users;
         this.history = history;
+        this.events = events;
+        this.memory = memory;
     }
 
     /**
@@ -153,9 +187,96 @@ public class GymBuilder {
 
     // ---------- la proposta ----------
 
-    /** Chiede le schede del brief: una interazione, nessuna scrittura. */
+    /**
+     * Chiede le schede del brief, senza scriverle: dal catalogo ({@link GymPlanFromCatalog}), o con
+     * {@code GYM_PLAN_FROM_CATALOG_ENABLED=false} dal modello come prima ({@link GymPlanWriter}).
+     */
     public GymPlanWriter.Draft propose(UUID userId, GymBrief brief) {
-        return writer.draft(userId, brief, around(userId, clock.today(userId), brief));
+        LocalDate today = clock.today(userId);
+        List<String> around = around(userId, today, brief);
+        return catalogWrites ? fromCatalog.draft(userId, brief, needs(userId, today, brief), around)
+                : writer.draft(userId, brief, around);
+    }
+
+    /**
+     * Quello che un personal trainer chiederebbe prima di scrivere la scheda, dai dati che Hybrx ha già: il passo A
+     * del catalogo (§5.1). Le parole libere - preferenze, limitazioni, infortuni - no: le legge
+     * {@link GymWordsReader}, perché Java non le legge in modo sicuro.
+     *
+     * <p>Una lettura per fonte: le discipline, gli obiettivi, le gare della settimana dopo e quella dopo ancora, le
+     * sedute in calendario attorno ai giorni scelti, le abitudini, gli esercizi con un carico.
+     */
+    GymNeeds needs(UUID userId, LocalDate today, GymBrief brief) {
+        Map<SportType, Integer> disciplines = new EnumMap<>(SportType.class);
+        for (AthleteDiscipline discipline : users.getDisciplines(userId)) {
+            int sessions = sessionsOf(discipline);
+            if (discipline.sport() != SportType.STRENGTH && sessions > 0) {
+                disciplines.merge(discipline.sport(), sessions, Integer::sum);
+            }
+        }
+        SportType goalSport = users.getGoals(userId).stream()
+                .map(AthleteGoal::discipline)
+                .filter(sport -> sport != null && sport != SportType.STRENGTH)
+                .findFirst().orElse(null);
+        Set<String> habits = memory.habitKeys(userId);
+        boolean lowAdherence = habits.stream().anyMatch(key -> key.startsWith("adherence.") && key.endsWith(".missed"));
+        boolean lowRecovery = habits.stream().anyMatch(LOW_RECOVERY::contains);
+        boolean runsHurt = habits.stream().anyMatch(key -> key.startsWith(WeekHabits.RUNS_BACK_TO_BACK_HURT));
+
+        GymNeeds needs = new GymNeeds(brief.days(), brief.oneCard(), brief.split(), brief.minutes(), brief.focus(),
+                brief.experience(), brief.place(), disciplines, goalSport, false,
+                lightLegsDays(userId, today, brief, runsHurt), lowAdherence, lowRecovery, Set.of(), false,
+                plans.catalogIdsWithALoad(userId), Set.of());
+        SportType main = needs.mainDiscipline();
+        boolean raceSoon = main != null && events.between(userId, today, today.plusDays(RACE_SOON_DAYS)).stream()
+                .filter(event -> event.kind() == EventKind.RACE)
+                .map(AthleteEventView::sport)
+                // Una gara senza disciplina scritta conta: prudenza, il mantenimento costa poco.
+                .anyMatch(sport -> sport == null || sport == main);
+        return raceSoon ? new GymNeeds(needs.days(), needs.oneCard(), needs.split(), needs.minutes(), needs.focus(),
+                needs.experience(), needs.place(), needs.disciplines(), needs.goalSport(), true, needs.lightLegsDays(),
+                needs.lowAdherence(), needs.lowRecovery(), needs.excluded(), needs.avoidOverhead(), needs.withALoad(),
+                needs.preferred()) : needs;
+    }
+
+    /** Le sedute a settimana di una disciplina: quelle scritte, o i chilometri contati in sedute tipo. */
+    static int sessionsOf(AthleteDiscipline discipline) {
+        if (discipline.weeklySessions() != null) {
+            return Math.max(0, discipline.weeklySessions());
+        }
+        if (discipline.weeklyKm() == null || discipline.weeklyKm().signum() <= 0) {
+            return 0;
+        }
+        Integer perSession = KM_PER_SESSION.get(discipline.sport());
+        return perSession == null ? 1
+                : Math.max(1, discipline.weeklyKm().divide(BigDecimal.valueOf(perSession), java.math.RoundingMode.HALF_UP)
+                        .intValue());
+    }
+
+    /**
+     * I giorni scelti in cui le gambe pesanti non vanno (§5.7): il giorno prima di una seduta dura - ripetute, lungo,
+     * gara -, la regola che l'avviso del builder già dice; e, per chi dopo due corse di fila sente dolore, il giorno
+     * accanto a due corse di fila.
+     */
+    private Set<DayOfWeek> lightLegsDays(UUID userId, LocalDate today, GymBrief brief, boolean runsHurt) {
+        TrainingWeek next = TrainingWeek.containing(today).next();
+        List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(2), next.sunday().plusDays(2));
+        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
+        for (DayOfWeek day : brief.days()) {
+            LocalDate date = next.monday().plusDays(day.ordinal());
+            boolean hardTomorrow = hardOn(week, date.plusDays(1)) != null;
+            boolean besideTwoRuns = runsHurt && (runsOn(week, date.minusDays(1)) && runsOn(week, date.minusDays(2))
+                    || runsOn(week, date.plusDays(1)) && runsOn(week, date.plusDays(2)));
+            if (hardTomorrow || besideTwoRuns) {
+                light.add(day);
+            }
+        }
+        return light;
+    }
+
+    private static boolean runsOn(List<PlannedSessionView> week, LocalDate date) {
+        return week.stream().anyMatch(session -> session.plannedOn().equals(date)
+                && (session.sport() == SportType.RUNNING || session.sport() == SportType.TRAIL));
     }
 
     /**

@@ -219,4 +219,7 @@ numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la su
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul
 catalogo in memoria. Una regola nuova di palestra è una costante o una riga di tabella lì, con il perché accanto, e un
 atleta tipo in `AGymWeekIsWrittenLikeATrainerWouldTest`, che prova le regole e non gli esercizi esatti: i dati li
-rivede Davide.
+rivede Davide. **Il modello sceglie, non scrive** (lotto 3): `GymPlanFromCatalog` gli chiede un id per spazio fra i
+candidati, il nome e il perché, e una scelta che non è fra i candidati la sostituisce `GymCandidates.pick`. Una cosa che
+la scheda deve fare - un esercizio da evitare, una dose, un ordine - non va nel suo prompt: va nello scheletro o nei
+candidati, dove vale anche per il ripiego senza modello.

@@ -911,6 +911,16 @@ informativo senza vendor lock-in.
   > **[v4.105] (2026-10-04)** La barra dei passi è a trattini, come tutte le barre di avanzamento dell'app (onboarding,
   > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Hybrx, con «Passo
   > 2 di 4 · Giorni» sopra. `docs/DECISIONI.md` 2026-10-04 (21).
+  > **[v4.109] (2026-10-05)** **Le schede del builder si scrivono dal catalogo degli esercizi.** La divisione, gli
+  > esercizi possibili di ogni spazio, serie, ripetizioni e recuperi li decide Java con le regole di un personal
+  > trainer (lo sport accanto, la gara vicina, il giorno prima delle ripetute, le abitudini, quello che l'atleta fa
+  > già con un carico); il modello sceglie un esercizio per spazio fra quattro e scrive il nome e il perché di ogni
+  > scheda. Le parole dell'atleta - preferenze, limitazioni, infortuni - le legge il modello una volta, e **se non si
+  > leggono la proposta non c'è** («Riprova fra poco»). Ogni esercizio arriva con come si esegue, scritto una volta
+  > nel catalogo, e con il suo collegamento al catalogo (anche nell'editor della scheda singola). Senza il modello -
+  > o finite le interazioni, o una risposta che non si legge - le schede arrivano lo stesso, con il primo esercizio
+  > possibile di ogni spazio e un perché fisso, e una riga sopra lo dice. La chat scrive le schede come prima;
+  > `GYM_PLAN_FROM_CATALOG_ENABLED=false` rimette anche il builder com'era. `docs/DECISIONI.md` 2026-10-05 (2).
 - **[v1.4] (2026-09-20) Nello storico ogni riga porta la sagoma della sua disciplina** — corsa,
   bicicletta, nuoto, camminata, trekking, palestra — e non più un solo segno per tutto ciò che non
   era palestra: *"per ogni attività usa l'icona appropriata, non solo quelle 3"*. «Allenamento» e

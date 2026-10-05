@@ -29,13 +29,14 @@ import app.hybrx.model.SportType;
  * sopra la testa per una spalla da proteggere; niente gambe pesanti dove lo spazio non le vuole.
  *
  * <p><b>L'ordine</b>: le discipline dell'atleta che l'esercizio serve, pesate sulle sedute di ognuna (chi corre
- * quaranta chilometri e nuota una volta ha soprattutto esercizi da corridore); un esercizio già fatto con un carico
- * (la continuità); il ruolo giusto per lo spazio; la tecnica più semplice per un principiante; e a pari merito il più
+ * quaranta chilometri e nuota una volta ha soprattutto esercizi da corridore); un esercizio chiesto con le sue parole;
+ * uno già fatto con un carico (la continuità); il ruolo giusto per lo spazio; la tecnica più semplice per un principiante; e a pari merito il più
  * comune del suo schema, che il catalogo mette prima. Lo stesso esercizio in due giorni della settimana no, finché c'è
  * un altro candidato.
  *
- * <p>Il passo E - il modello che sceglie fra i quattro, con il perché - è del lotto 3; senza modello (spento, budget
- * finito, risposta illeggibile) la settimana è quella di {@link #firstChoice}.
+ * <p>Il passo E - il modello che sceglie fra i quattro, con il perché - lo fa {@link GymPlanFromCatalog} su
+ * {@link #week}; senza modello (spento, budget finito, risposta illeggibile) la settimana è quella di
+ * {@link #firstChoice}, cioè il primo candidato di ogni spazio.
  */
 @Component
 public class GymCandidates {
@@ -87,6 +88,14 @@ public class GymCandidates {
     public record ChosenCard(GymSkeleton.Kind kind, List<DayOfWeek> days, List<Chosen> exercises) {
     }
 
+    /** Uno spazio e i suoi candidati, il più adatto prima: mai vuoto. */
+    public record SlotCandidates(GymSkeleton.Slot slot, List<CatalogExercise> candidates) {
+    }
+
+    /** Una scheda dello scheletro con i candidati di ogni spazio: quello fra cui il modello sceglie (passo E). */
+    public record CardCandidates(GymSkeleton.Kind kind, List<DayOfWeek> days, List<SlotCandidates> slots) {
+    }
+
     /**
      * I primi {@value #HOW_MANY} candidati di uno spazio, il più adatto prima.
      *
@@ -117,14 +126,16 @@ public class GymCandidates {
     }
 
     /**
-     * La settimana con il primo candidato di ogni spazio: il ripiego senza modello (passo F), e la proposta di
-     * partenza. Uno spazio senza candidati - una tirata verticale a casa senza sbarra - si toglie.
+     * La settimana con i candidati di ogni spazio. Gli esercizi già usati - negli spazi prima, nei giorni prima -
+     * si contano sul primo candidato, quello del ripiego: il modello che ne sceglie un altro non sposta i candidati
+     * degli spazi dopo, e lo stesso esercizio due volte nella stessa scheda lo toglie chi sceglie ({@link #pick}).
+     * Uno spazio senza candidati - una tirata verticale a casa senza sbarra - si toglie.
      */
-    public List<ChosenCard> firstChoice(GymNeeds needs) {
+    public List<CardCandidates> week(GymNeeds needs) {
         Set<String> used = new HashSet<>();
-        List<ChosenCard> cards = new ArrayList<>();
+        List<CardCandidates> cards = new ArrayList<>();
         for (GymSkeleton.Card card : GymSkeleton.of(needs)) {
-            List<Chosen> chosen = new ArrayList<>();
+            List<SlotCandidates> slots = new ArrayList<>();
             Set<String> today = new HashSet<>();
             for (GymSkeleton.Slot slot : card.slots()) {
                 Set<String> avoid = new HashSet<>(used);
@@ -135,14 +146,50 @@ public class GymCandidates {
                 if (candidates.isEmpty()) {
                     continue;
                 }
-                CatalogExercise first = candidates.get(0);
-                today.add(first.id());
-                chosen.add(new Chosen(first, slot.sets(), slot.dose(first), slot.restSeconds()));
+                today.add(candidates.get(0).id());
+                slots.add(new SlotCandidates(slot, candidates));
             }
             used.addAll(today);
-            cards.add(new ChosenCard(card.kind(), card.days(), List.copyOf(chosen)));
+            cards.add(new CardCandidates(card.kind(), card.days(), List.copyOf(slots)));
         }
         return List.copyOf(cards);
+    }
+
+    /**
+     * La settimana con il primo candidato di ogni spazio: il ripiego senza modello (passo F), e la proposta di
+     * partenza.
+     */
+    public List<ChosenCard> firstChoice(GymNeeds needs) {
+        return week(needs).stream().map(card -> pick(card, List.of())).toList();
+    }
+
+    /**
+     * La scheda con gli id scelti, uno per spazio nell'ordine degli spazi: un id che non è fra i candidati del suo
+     * spazio, o che la scheda ha già, prende il primo candidato libero (§6, passo E: il server non crede alla
+     * risposta). Uno spazio senza scelta, lo stesso.
+     *
+     * @param picks gli id della risposta, anche meno degli spazi o nulli
+     */
+    public static ChosenCard pick(CardCandidates card, List<String> picks) {
+        List<Chosen> chosen = new ArrayList<>();
+        Set<String> today = new HashSet<>();
+        for (int index = 0; index < card.slots().size(); index++) {
+            SlotCandidates slot = card.slots().get(index);
+            String asked = index < picks.size() ? picks.get(index) : null;
+            CatalogExercise exercise = slot.candidates().stream()
+                    .filter(candidate -> candidate.id().equals(asked) && !today.contains(candidate.id()))
+                    .findFirst()
+                    .or(() -> slot.candidates().stream().filter(candidate -> !today.contains(candidate.id())).findFirst())
+                    .orElse(null);
+            if (exercise == null) {
+                // Tutti i candidati sono gia' nella scheda, scelti dal modello negli spazi prima: uno spazio in meno,
+                // non un esercizio due volte.
+                continue;
+            }
+            today.add(exercise.id());
+            chosen.add(new Chosen(exercise, slot.slot().sets(), slot.slot().dose(exercise), slot.slot().restSeconds()));
+        }
+        return new ChosenCard(card.kind(), card.days(), List.copyOf(chosen));
     }
 
     private List<CatalogExercise> fitting(GymSkeleton.Slot slot, GymNeeds needs) {
@@ -213,6 +260,10 @@ public class GymCandidates {
         }
         if (needs.withALoad().contains(exercise.id())) {
             score += 2;
+        }
+        // Chiesto dall'atleta con le sue parole («mi piace lo stacco»): pesa quanto lo sport, perché e' la sua scheda.
+        if (needs.preferred().contains(exercise.id())) {
+            score += 3;
         }
         if (exercise.role() == slot.role()) {
             score += 1;

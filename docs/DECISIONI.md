@@ -267,6 +267,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (23) — Un nome scritto si collega al catalogo con una regola sola, i record si raggruppano per esercizio, e la chat dice esatto, simile o niente
 - 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
 - 2026-10-05 — Le regole da personal trainer in Java: lo scheletro della settimana, i candidati di ogni spazio, la settimana senza modello
+- 2026-10-05 (2) — Il builder scrive le schede dal catalogo: il modello sceglie fra quattro e dice perché, e senza modello le schede ci sono lo stesso
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29067,3 +29068,53 @@ prendeva plank e affondi invece delle stazioni, e i tagli che toglievano prima l
 Davide** (`DA-FARE.md` §33): le tabelle, le divisioni, gli esercizi sopra la testa, e i dati dei 169 esercizi,
 istruzioni comprese. Il tempo di un esercizio a un lato non conta doppio, perché lo scheletro non sa ancora quale
 esercizio riempirà lo spazio. I giorni senza gambe pesanti e le abitudini li calcola chi riempie `GymNeeds`, al lotto 3.
+
+## 2026-10-05 (2) — Il builder scrive le schede dal catalogo: il modello sceglie fra quattro e dice perché, e senza modello le schede ci sono lo stesso
+
+Lotto 3 del piano `docs/lavoro/CATALOGO-ESERCIZI.md`. **Prima** «Me la scrive Hybrx» chiedeva al modello la scheda
+intera: gli esercizi erano nomi scritti ogni volta in un modo («Panca piana con bilanciere» un giorno, «Bench press»
+il giorno dopo), le regole di un allenatore erano righe di un prompt, come si esegue lo scriveva il modello al volo, e
+senza modello - spento, interazioni finite, risposta illeggibile - la pagina diceva solo che non era andata. Luca:
+*«le schede devono seguire la logica di costruzione che userebbe un pt professionale»*, e *«il modello deve entrare
+solo se con Java non è positivo fare qualcosa o è troppo complesso»*.
+
+**Adesso**, dietro `GYM_PLAN_FROM_CATALOG_ENABLED` (acceso):
+- **Il bisogno lo raccoglie il builder** (`GymBuilder.needs`, passo A): le discipline in sedute a settimana (chi ha
+  scritto solo i chilometri, contati in sedute tipo: 8 km di corsa, 40 di bici, 2 di nuoto - proposta per Davide), lo
+  sport del primo obiettivo che ne ha uno, una gara nei prossimi quattordici giorni della disciplina principale (una
+  gara senza sport conta: prudenza), le gambe leggere il giorno prima di una seduta dura e accanto a due corse di fila
+  per chi dopo sente dolore, l'aderenza bassa e il recupero basso dalle abitudini della notte, gli esercizi del
+  catalogo che l'atleta ha su una scheda con un carico (una query, `TrainingPlanRepository.catalogIdsWithALoad`).
+- **Le parole le legge il modello, in vincoli chiusi** (`GymWordsReader`, passo B): preferenze, limitazioni, infortuni
+  aperti diventano nomi da escludere, schemi da escludere, «niente sopra la testa» e nomi chiesti. Il server tiene i
+  nomi che il catalogo conosce, nelle due lingue, e gli schemi dell'enum. Una volta per atleta e per impronta del
+  testo (cache `gymWords`, 2.000 voci, un giorno; la chiave nomina l'atleta). **Se ci sono parole e la lettura
+  fallisce, nessuna proposta**, anche con le sole preferenze: sono quello che l'atleta ha appena scritto, e con delle
+  limitazioni una scheda che le ignora è peggio di nessuna.
+- **Il modello sceglie fra i quattro candidati, e scrive nome e perché** (`GymPlanFromCatalog`, passo E). Il server
+  non crede alla scelta: un id fuori dai candidati del suo spazio, o già nella scheda, prende il primo libero
+  (`GymCandidates.pick`). Il testo passa dai due controlli.
+- **Il ripiego** (passo F): nessun modello, interazioni finite, risposta illeggibile **o trattenuta dai controlli** -
+  il primo candidato di ogni spazio, un nome e un perché fissi dai messaggi, e una riga sopra la proposta lo dice.
+- **Gli esercizi portano il loro id**: come si esegue viene dal catalogo nella lingua dell'atleta, il riscaldamento
+  lo scrive Java in fondo al perché, nessun carico; la scheda nasce collegata per scelta (`CHOICE`), anche dall'editor
+  della scheda singola, dove l'id viaggia nel campo nascosto accanto al nome e cambiare il nome lo toglie.
+
+Provato: `AGymCardIsWrittenFromTheCatalogueTest` (il ripiego con i suoi esercizi, nomi, note, serie e nessun peso; la
+scelta valida e quella inventata; la risposta trattenuta; le limitazioni non lette; le esclusioni e la spalla),
+`TheAthletesWordsBecomeCatalogueIdsTest` (i nomi nelle due lingue, gli schemi, l'esclusione che vince sulla preferenza,
+la risposta illeggibile, la cache vera: le stesse parole si pagano una volta, un fallimento no), `TheGymBuilderTest`
+(il bisogno e l'interruttore), `TheBuilderShowsEveryCardFirstTest` (l'id nel campo, la riga), il collegamento `CHOICE`,
+e `ACardWithALoadIsWhatTheAthleteDoesIT` sul PostgreSQL locale. Diciotto mutazioni viste rosse; una sopravvissuta (il
+peso delle preferenze nel punteggio) ha avuto la sua prova.
+
+*Scelte che il piano non diceva così.* Al passo B il modello risponde con **nomi**, non con id: mandargli i 169 id
+costava circa tremila token a lettura, e i nomi li risolve `ExerciseCatalog.meaning`, lo stesso della chat. Una
+risposta **trattenuta** dai controlli fa il ripiego invece dell'errore dello scrittore di prima: le schede sono di
+Java, e si butta solo il testo.
+
+*Non fatto, di proposito*: la chat scrive le schede come prima (`GymPlanWriter`), e con l'interruttore spento anche il
+builder. Gli altri tre candidati di ogni esercizio non si tengono nella proposta: «Sostituisci» (lotto 4) li ricalcola
+da Java. Il bottone «Me la scrive Hybrx» resta solo dove il modello è configurato, anche se il ripiego funzionerebbe
+senza. **I numeri restano proposte per Davide** (`DA-FARE.md` §33), con in più le sedute tipo per i chilometri e i
+testi fissi dei perché.

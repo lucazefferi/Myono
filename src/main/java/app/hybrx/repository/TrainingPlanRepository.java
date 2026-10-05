@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * An athlete's schedules.
@@ -30,4 +32,15 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
     List<TrainingPlan> findByUserIdOrderByPositionAscUpdatedAtDesc(UUID userId);
 
     long countByUserId(UUID userId);
+
+    /**
+     * Gli esercizi del catalogo che l'atleta ha su una scheda con un carico scritto: quelli che fa davvero, e su cui
+     * la scheda nuova tiene la continuità ({@code GymCandidates.score}). Una query, al più tanti id quanti sono gli
+     * esercizi del catalogo.
+     */
+    @Query("""
+            SELECT DISTINCT e.catalogId FROM TrainingPlan p JOIN p.exercises e JOIN e.sets s
+            WHERE p.userId = :userId AND e.catalogId IS NOT NULL AND s.weightKg > 0
+            """)
+    List<String> catalogIdsWithALoad(@Param("userId") UUID userId);
 }

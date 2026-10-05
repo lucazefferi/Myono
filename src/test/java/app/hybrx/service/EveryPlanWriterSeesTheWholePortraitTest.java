@@ -33,7 +33,7 @@ class EveryPlanWriterSeesTheWholePortraitTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"PlanProposalService", "GymPlanWriter"})
+    @ValueSource(strings = {"PlanProposalService", "GymPlanWriter", "GymPlanFromCatalog"})
     @DisplayName("chi scrive un piano o una scheda chiama il ritratto, e non ricopia i suoi pezzi")
     void everyPlanWriterCallsThePortrait(String writer) throws IOException {
         String source = source(writer);

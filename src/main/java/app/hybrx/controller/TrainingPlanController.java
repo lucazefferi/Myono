@@ -319,6 +319,8 @@ public class TrainingPlanController {
         GymBrief brief = read.brief();
         GymPlanWriter.Draft proposal = builder.propose(userId, brief);
         session.removeAttribute(BUILDER_PROPOSAL);
+        // Le schede scritte senza il modello (il ripiego del catalogo) lo dicono in una riga: il perche' e' quello fisso.
+        model.addAttribute("draftNotice", proposal.noticeKey());
         if (proposal.failed() || proposal.days().isEmpty()) {
             model.addAttribute("draft", PlanDraftView.blank());
             model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);

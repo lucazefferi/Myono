@@ -60,8 +60,15 @@ class TheGymBuilderTest {
     private final LifestyleHours hours = mock(LifestyleHours.class);
     private final UserService users = mock(UserService.class);
     private final AthleteClock clock = mock(AthleteClock.class);
-    private final GymBuilder builder = new GymBuilder(writer, plans, planned, hours, users,
-            mock(HistoryAndRecordsService.class), clock);
+    private final GymPlanFromCatalog fromCatalog = mock(GymPlanFromCatalog.class);
+    private final AthleteEventService events = mock(AthleteEventService.class);
+    private final MemoryService memory = mock(MemoryService.class);
+    private final GymBuilder builder = builder(true);
+
+    private GymBuilder builder(boolean fromTheCatalogue) {
+        return new GymBuilder(writer, fromCatalog, fromTheCatalogue, plans, planned, hours, users,
+                mock(HistoryAndRecordsService.class), events, memory, clock);
+    }
 
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
         return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
@@ -125,6 +132,78 @@ class TheGymBuilderTest {
         List<String> around = builder.around(ATHLETE, TODAY, brief(false, DayOfWeek.THURSDAY));
 
         assertThat(around).containsExactly("Friday 2026-10-09: running, quality, 10 km");
+    }
+
+    // ---------- il bisogno (passo A del catalogo) ----------
+
+    /**
+     * Quello che un personal trainer chiederebbe, dai dati che Hybrx ha: le discipline pesate in sedute (anche da chi ha
+     * scritto solo i chilometri), lo sport dell'obiettivo, la gara vicina, le gambe leggere il giorno prima delle
+     * ripetute, le abitudini, gli esercizi già fatti con un carico.
+     */
+    @Test
+    @DisplayName("il bisogno: sedute dai km, lo sport dell'obiettivo, la gara vicina, le gambe leggere, le abitudini")
+    void theNeedsComeFromWhatHybrxKnows() {
+        when(users.getDisciplines(ATHLETE)).thenReturn(List.of(
+                new app.hybrx.dto.AthleteDiscipline(SportType.RUNNING, new BigDecimal("40"), null),
+                new app.hybrx.dto.AthleteDiscipline(SportType.SWIMMING, null, 1),
+                new app.hybrx.dto.AthleteDiscipline(SportType.STRENGTH, null, 2)));
+        when(users.getGoals(ATHLETE)).thenReturn(List.of(app.hybrx.model.AthleteGoal.WEIGHT_LOSS,
+                app.hybrx.model.AthleteGoal.MARATHON));
+        when(memory.habitKeys(ATHLETE)).thenReturn(java.util.Set.of("adherence.strength.missed",
+                "checkin.sleep.poor"));
+        when(plans.catalogIdsWithALoad(ATHLETE)).thenReturn(java.util.Set.of("Barbell_Squat"));
+        when(planned.plannedBetween(ATHLETE, MONDAY.minusDays(2), MONDAY.plusDays(8))).thenReturn(List.of(
+                session(SportType.RUNNING, MONDAY.plusDays(4), SessionKind.QUALITY, "10")));
+        when(events.between(ATHLETE, TODAY, TODAY.plusDays(GymBuilder.RACE_SOON_DAYS))).thenReturn(List.of(
+                new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), TODAY.plusDays(10),
+                        app.hybrx.model.EventKind.RACE, "Mezza", null, SportType.RUNNING, 10, null, null, null, false)));
+
+        app.hybrx.dto.GymNeeds needs = builder.needs(ATHLETE, TODAY,
+                brief(false, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY));
+
+        assertThat(needs.disciplines()).as("40 km sono cinque sedute; la palestra non e' una disciplina accanto")
+                .containsExactlyInAnyOrderEntriesOf(Map.of(SportType.RUNNING, 5, SportType.SWIMMING, 1));
+        assertThat(needs.goalSport()).as("il primo obiettivo con uno sport: il peso no").isEqualTo(SportType.RUNNING);
+        assertThat(needs.raceSoon()).as("una mezza fra dieci giorni").isTrue();
+        assertThat(needs.lightLegsDays()).as("giovedi', il giorno prima delle ripetute")
+                .containsExactly(DayOfWeek.THURSDAY);
+        assertThat(needs.lowAdherence()).isTrue();
+        assertThat(needs.lowRecovery()).isTrue();
+        assertThat(needs.withALoad()).containsExactly("Barbell_Squat");
+    }
+
+    @Test
+    @DisplayName("una gara di un altro sport non mette la palestra in mantenimento, e senza abitudini niente cala")
+    void anotherSportsRaceIsNotSoon() {
+        when(users.getDisciplines(ATHLETE)).thenReturn(List.of(
+                new app.hybrx.dto.AthleteDiscipline(SportType.CYCLING, null, 3)));
+        when(memory.habitKeys(ATHLETE)).thenReturn(java.util.Set.of());
+        when(events.between(ATHLETE, TODAY, TODAY.plusDays(GymBuilder.RACE_SOON_DAYS))).thenReturn(List.of(
+                new app.hybrx.dto.AthleteEventView(UUID.randomUUID(), TODAY.plusDays(5),
+                        app.hybrx.model.EventKind.RACE, "Mezza", null, SportType.RUNNING, 5, null, null, null, false)));
+
+        app.hybrx.dto.GymNeeds needs = builder.needs(ATHLETE, TODAY, brief(false, DayOfWeek.MONDAY));
+
+        assertThat(needs.raceSoon()).isFalse();
+        assertThat(needs.lowAdherence()).isFalse();
+        assertThat(needs.lowRecovery()).isFalse();
+        assertThat(needs.lightLegsDays()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la proposta viene dal catalogo, e con l'interruttore spento dallo scrittore di prima")
+    void theSwitchPicksTheWriter() {
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(memory.habitKeys(ATHLETE)).thenReturn(java.util.Set.of());
+        GymBrief brief = brief(false, DayOfWeek.MONDAY);
+
+        builder.propose(ATHLETE, brief);
+        verify(fromCatalog).draft(eq(ATHLETE), eq(brief), any(), any());
+        verify(writer, never()).draft(any(), any(GymBrief.class), any());
+
+        builder(false).propose(ATHLETE, brief);
+        verify(writer).draft(eq(ATHLETE), eq(brief), any());
     }
 
     // ---------- il calendario ----------

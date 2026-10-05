@@ -16,7 +16,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta | `GymCoachPrompt` → `OneShotCoach` |
 | **Programma di allenamento** | una settimana o un blocco di settimane | `PlanProposalService` |
-| **Schede di palestra** | una scheda con esercizi, serie e ripetizioni | `GymPlanWriter` |
+| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati, il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat, e dal builder con `GYM_PLAN_FROM_CATALOG_ENABLED=false`, la scheda intera | `GymPlanFromCatalog`; `GymPlanWriter` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
@@ -24,7 +24,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
-esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata.
+esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
+05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6).
 
 ## 2. Salute: le regole che niente sospende
 
@@ -561,6 +562,33 @@ ogni giorno scelto («Friday 2026-10-09: running, quality, 10 km»), che il mode
 regole del prompt - serie, ripetizioni, recuperi, carichi lasciati vuoti, il confine della salute - sono quelle di
 prima: *«regole come oggi»*, Luca. Le tre domande di Davide restano prima di ogni scheda. Più schede in una
 risposta sono una chiamata sola, al più sei. `docs/DECISIONI.md` 2026-10-04 (20).
+
+> **[05/10]** Dal lotto 3 del catalogo le regole del builder non stanno più nel prompt: stanno in Java. Il paragrafo
+> sopra resta vero per la chat e per il builder con `GYM_PLAN_FROM_CATALOG_ENABLED=false`; per il builder acceso vale
+> quello sotto.
+
+**Il builder scrive dal catalogo: il modello sceglie fra quattro e dice perché (05/10).** Luca: *«le schede devono
+seguire la logica di costruzione che userebbe un pt professionale»*, e *«il modello deve entrare solo se con Java non
+è positivo fare qualcosa»*. Java fa la divisione, gli spazi di ogni scheda, serie, ripetizioni e recuperi
+(`GymSkeleton`) e i candidati di ogni spazio (`GymCandidates`, i primi quattro); il modello riceve il ritratto, il
+blocco del builder e le schede costruite (`GymPlanFromCatalog.weekBlock`: spazio per spazio, il ruolo, lo schema o lo
+sport, le serie, il recupero, e i candidati con l'id e il nome nella lingua dell'atleta), e risponde con **un id per
+spazio, il nome e il perché** di ogni scheda. Il server non crede alla scelta: un id che non è fra i candidati del suo
+spazio, o che la scheda ha già, prende il primo candidato libero (`GymCandidates.pick`). Il testo passa da
+`CoachTopicPolicy` e dal secondo controllo; una risposta trattenuta, illeggibile, o nessun modello, o le interazioni
+finite: la scheda è il primo candidato di ogni spazio con un nome e un perché fissi dei messaggi
+(`plan.fixed.*`), e una riga sopra la proposta lo dice (`plan.brief.notice.fixed`). **Come si esegue** viene dal
+catalogo nella lingua dell'atleta, il riscaldamento lo scrive Java in fondo al perché, nessun carico. Una
+interazione; l'uscita scende da ~2.500 token a qualche centinaio, l'entrata sale di ~1.500 per i candidati.
+
+**Le parole dell'atleta, in vincoli chiusi (05/10).** Preferenze del builder, limitazioni delle tre domande,
+infortuni aperti: testo libero, con negazioni («niente stacco») e zone («spalla operata») che Java non legge in modo
+sicuro. `GymWordsReader` le manda al modello (solo loro, senza ritratto) e chiede nomi da escludere, schemi da escludere
+fra quelli dell'enum, «niente sopra la testa», nomi chiesti; il server tiene solo i nomi che il catalogo conosce
+(`ExerciseCatalog.meaning`, nelle due lingue) e gli schemi dell'enum, il resto si butta. La risposta non arriva
+all'atleta (niente confine sulla salute né controllo, come la lettura dell'obiettivo). Una volta per atleta e per
+impronta del testo (cache `gymWords`, un giorno); senza parole nessuna chiamata. **Se le parole ci sono e la lettura
+fallisce, nessuna proposta**: la pagina dice di riprovare. `docs/DECISIONI.md` 2026-10-05 (2).
 
 **Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
 riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra

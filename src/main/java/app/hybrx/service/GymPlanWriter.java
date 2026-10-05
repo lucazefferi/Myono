@@ -549,8 +549,19 @@ public class GymPlanWriter {
     public record Day(String name, String summary, List<ScannedExercise> exercises) {
     }
 
-    /** A validated but inert proposal. */
-    public record Draft(List<Day> days, String errorKey) {
+    /**
+     * A validated but inert proposal.
+     *
+     * @param noticeKey una riga da dire sopra alla proposta, o null: le schede scritte dal catalogo senza il modello
+     *                  ({@code GymPlanFromCatalog}, il ripiego) lo dicono, perché il perché di ogni scheda è
+     *                  quello fisso e non quello scritto per l'atleta
+     */
+    public record Draft(List<Day> days, String errorKey, String noticeKey) {
+
+        /** Una proposta senza niente da dire sopra: quella del modello, o un errore. */
+        public Draft(List<Day> days, String errorKey) {
+            this(days, errorKey, null);
+        }
 
         static Draft problem(String errorKey) {
             return new Draft(List.of(), errorKey);

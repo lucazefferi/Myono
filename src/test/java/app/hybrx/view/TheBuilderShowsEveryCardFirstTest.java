@@ -281,4 +281,41 @@ class TheBuilderShowsEveryCardFirstTest {
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
                 .contains("34 anni · 78,4 kg");
     }
+    /**
+     * Una scheda scritta dal catalogo arriva nell'editor con l'id di ogni esercizio accanto al nome, e la scheda nasce
+     * collegata per scelta; scritta senza il modello, la pagina lo dice in una riga (05/10, lotto 3).
+     */
+    @Test
+    @DisplayName("dal catalogo: l'id accanto al nome nell'editor, e la riga quando il perché è quello fisso")
+    void aCatalogueCardCarriesItsIdsAndSaysWhenItIsFixed() {
+        GymPages.Server server = new GymPages.Server();
+        GymPlanWriter.Day day = new GymPlanWriter.Day("Total body", "Tutto il corpo in una seduta.",
+                List.of(new ScannedExercise("Squat con bilanciere", List.of(new ScannedSet("6-10", null, (short) 105)),
+                        "Piedi alla larghezza delle spalle.", "Barbell_Squat")));
+        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymPlanWriter.Draft(List.of(day), null, "plan.brief.notice.fixed"));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", "MONDAY"), "true", model,
+                new MockHttpSession(), new MockHttpServletResponse());
+
+        String page = steps(model);
+        assertThat(page).containsPattern("name=\"exercises\\[0\\]\\.catalogId\" value=\"Barbell_Squat\"")
+                .contains("class=\"alert alert-notice\"")
+                .contains("il perché di ogni scheda, questa volta, è quello standard");
+    }
+
+    @Test
+    @DisplayName("una proposta del modello non ha la riga del ripiego")
+    void aModelCardHasNoNotice() {
+        GymPages.Server server = new GymPages.Server();
+        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymPlanWriter.Draft(List.of(card("Total body")), null));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", "MONDAY"), "true", model,
+                new MockHttpSession(), new MockHttpServletResponse());
+
+        assertThat(steps(model)).doesNotContain("alert-notice");
+    }
 }

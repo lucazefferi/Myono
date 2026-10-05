@@ -33,6 +33,8 @@ class LedgerRecordsSpendTest {
             "MealEstimateService",
             "GoalTextReader",
             "GymPlanWriter",
+            "GymPlanFromCatalog",
+            "GymWordsReader",
             "PlanProposalService",
             "DietVisionService",
             "ScheduleVisionService",

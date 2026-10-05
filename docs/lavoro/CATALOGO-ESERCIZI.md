@@ -442,6 +442,13 @@ riga. È la regola della casa: un fornitore giù fa dire qualcosa a una funzione
 **G. Si scrive**: le schede con `catalog_id` e `catalog_linked_by = choice`; nella proposta in sessione, per ogni
 esercizio, anche gli altri tre candidati, che diventano le prime proposte di «Sostituisci».
 
+> **[05/10, lotto 3]** Tre cose fatte diversamente da qui sopra. Al passo B il modello risponde con **nomi** e non con
+> id: gli id dei 169 esercizi nel prompt costavano circa tremila token a lettura, e i nomi li risolve
+> `ExerciseCatalog.meaning` nelle due lingue, come nella chat; e **ogni** parola non letta ferma la proposta, anche le
+> sole preferenze. Al passo E una risposta **trattenuta** dai controlli fa il ripiego, non un errore. Al passo G gli
+> altri tre candidati **non** si tengono in sessione: «Sostituisci» li ricalcola da Java (lotto 4). DECISIONI
+> 2026-10-05 (2).
+
 **Il costo**: oggi una chiamata con il ritratto (3.500-4.500 token in entrata) e circa 2.500 in uscita, perché
 il modello scrive anche le note di esecuzione. Dopo: la stessa chiamata, con circa 1.500 token in più di
 candidati e circa 600 in uscita; più la lettura delle parole, 400-600 token, solo quando ci sono e solo la
@@ -631,7 +638,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 1. Il catalogo | **fatto** (04/10, DECISIONI 2026-10-04 (22)) |
 | 1b. Il collegamento, la chat, il menu | **fatto** (04/10, DECISIONI 2026-10-04 (23) e (24)); il menu attende il via di Luca per `main` |
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
-| 3. Lo scrittore | da fare |
+| 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
 | 4. «Sostituisci» | da fare |
 | 5. I nomi che restano liberi | da fare |
 | 6. Lo storico e i record per esercizio | da fare |

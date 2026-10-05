@@ -36,6 +36,11 @@
     <div class="alert alert-error" th:if="${draftError}" th:text="#{${draftError}}">
         Hybrx could not write it.
     </div>
+    <!--/* Le schede scritte dalle regole senza il modello (spento, interazioni finite, risposta illeggibile): gli
+         esercizi sono quelli giusti, il perché è quello fisso, e l'atleta lo sa (GymPlanFromCatalog, passo F). */-->
+    <p class="alert alert-notice" th:if="${draftNotice}" th:text="#{${draftNotice}}">
+        This time the why of each card is the standard one.
+    </p>
 
     <!--/*
       Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
@@ -130,9 +135,11 @@
                                         aria-label=#{plan.field.exercise},
                                         data-catalog-suggest=#{exercise.catalog.suggest}">
                         <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
-                             non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. */-->
+                             non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
+                             proposta di Hybrx arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
+                             (GymPlanFromCatalog), e cambiare il nome lo toglie come una scelta dal menu. */-->
                         <input type="hidden" data-catalog-id
-                               th:name="'exercises[' + ${exRow.index} + '].catalogId'" value="">
+                               th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
                     </label>
                     <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
                          nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->

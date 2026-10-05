@@ -105,7 +105,7 @@ class EveryCoachKnowsTheInjuriesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ChatService", "DashboardCommentService", "PlanProposalService",
-            "GymPlanWriter", "GymCoachService"})
+            "GymPlanWriter", "GymPlanFromCatalog", "GymCoachService"})
     @DisplayName("ogni coach chiama il blocco degli infortuni")
     void everyCoachCallsIt(String coach) throws IOException {
         String source = Files.readString(

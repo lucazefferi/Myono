@@ -112,6 +112,12 @@ public class TrainingPlanService {
                 .stream().map(TrainingPlanService::toView).toList();
     }
 
+    /** Gli esercizi del catalogo che l'atleta ha su una scheda con un carico: la continuità della scheda nuova. */
+    @Transactional(readOnly = true)
+    public java.util.Set<String> catalogIdsWithALoad(UUID userId) {
+        return java.util.Set.copyOf(plans.catalogIdsWithALoad(userId));
+    }
+
     /** All of them, in the order the athlete put them in, for the list page. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> all(UUID userId) {
@@ -290,7 +296,9 @@ public class TrainingPlanService {
                 TrainingPlanExercise added = plan.addExercise(
                         ids.newId(), exerciseName(exercise.name()),
                         keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null);
-                link(added, links.byName(added.getName()));
+                // L'id c'e' quando l'esercizio l'ha scelto Java dal catalogo (GymPlanFromCatalog): la scheda nasce
+                // collegata per scelta. Senza, come dalla chat, il nome si collega da se'.
+                link(added, links.of(added.getName(), exercise.catalogId()));
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
