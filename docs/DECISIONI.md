@@ -475,6 +475,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (15) — I record per ogni disciplina, e la distanza più lunga
 - 2026-10-05 (16) — Le sagome di trail, Hyrox, OCR e CrossFit nella settimana, e «Programma» torna all'agenda
 - 2026-10-05 (19) — L'anello delle calorie sul netto, il microfono nel campo del pasto, la distanza più lunga in km
+- 2026-10-05 (20) — «Piano di allenamento» sopra ad «Alimentazione» sulla home
 
 ### Mobile e integrazioni
 
@@ -29921,4 +29922,24 @@ per i chilometri interi (fino a 999, `TextLimits.RECORD_KM`) e una tendina dei c
 Il server li fa metri (`RecordForm.metresFrom`): un valore senza forma torna illeggibile, con la frase, invece di
 salvare dodici metri al posto di dodici chilometri. La pagina la legge in chilometri: «21,1 km», non «21100 m». Il nuoto
 e gli altri record a distanza restano in metri.
+
+## 2026-10-05 (20) — «Piano di allenamento» sopra ad «Alimentazione» sulla home
+
+Luca, il 05/10 sera: *«sposta intero box piano di allenamento sopra a nutrizione»*. Ora la home si legge così:
+
+- la testata;
+- «Oggi»;
+- «In programma», con la gara e le carte del giorno;
+- **«Piano di allenamento»**: la settimana, il giorno toccato con le sue carte, la gara in arrivo, i due comandi, «perché
+  l'hai saltato?»;
+- **«Alimentazione»**: il monitor intero;
+- «Attività recenti».
+
+È il contrario del 30/09, quando il cibo era salito subito sotto alle carte di oggi (*«l'inserimento dei pasti è l'azione
+che l'utente ripete più spesso durante la giornata»*). Il cibo resta comunque sotto a «In programma», una carta più giù.
+Da quando il giorno toccato si apre sotto la settimana (2026-10-04 (26)), la settimana e le sue carte sono la parte che si
+tocca per decidere, ed è lei a stare vicino alle carte di oggi.
+
+`DashboardShapeTest`, `TheHomeHasHeadingsBetweenItsCardsTest` e `TheHomeHoldsTheMonitorTest` tengono il nuovo ordine. Il
+commento in cima a `dashboard/index.html` lo dice riga per riga.
 

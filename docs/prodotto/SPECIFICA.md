@@ -1418,6 +1418,8 @@ informativo senza vendor lock-in.
 > **[v4.82] (2026-10-03)** Fra le carte della home ci sono tre titoli bianchi, fuori dalle carte: «In programma» sopra la gara e le
 > sedute, «Alimentazione» sopra il cibo, «Piano di allenamento» sopra la carta della settimana, che non ha più l'occhiello «Programma»
 > dentro (`docs/DECISIONI.md`, 2026-10-03 (19)).
+> **[v4.123] (2026-10-05)** **«Piano di allenamento» sta sopra ad «Alimentazione»**: dopo «In programma» viene la settimana con
+> la gara e i due comandi, poi il cibo (`docs/DECISIONI.md`, 2026-10-05 (20)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
 > **[v4.81] (2026-10-03)** **Il tema chiaro non c'è più neanche nel codice**: nessuna tavolozza lo accendeva dal 29/09, e le sue

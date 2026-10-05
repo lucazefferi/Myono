@@ -92,9 +92,9 @@
         Oggi        come sto, cosa dice       l'anello e i numeri, l'allenamento aperto, «Hybrx dice», il check-up e
                     il coach                  «com'e' andata?» della gara (home-today)
         in programma  cosa devo fare ora      le carte di oggi con la foto, una sopra l'altra: si toccano per partire
+        Programma   cosa tiene la settimana   i giorni a pillola, il giorno toccato, la gara in avvicinamento, i due
+                                              comandi, «perche' l'hai saltato?» (sopra al cibo dal 05/10)
         alimentazione cosa ho mangiato        il monitor intero: e' l'azione ripetuta piu' spesso nella giornata
-        Programma   cosa tiene la settimana   i giorni a pillola, la gara in avvicinamento, i due comandi, «perche' l'hai
-                                              saltato?»: si guarda una volta al giorno, per pianificare
         Attività    cosa ho fatto             l'ultima seduta, le gare finite e gli ultimi sette giorni: la revisione
         recenti                               della sera («Allenamenti» fino al 04/10)
         note, sync  cosa ha notato; impostato una volta
@@ -161,6 +161,17 @@
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
+    <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
+         settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
+         il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli
+         allenamenti odierni»): il cibo resta comunque sotto a «In programma», solo una carta piu' giu'. */-->
+    <!--/* Il titolo fuori dalla carta prende il posto dell'occhiello «Programma» che c'era dentro: due nomi per la stessa
+         carta, uno sopra l'altro, erano uno di troppo. */-->
+    <h2 class="home-heading" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
+    <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
+    <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
+    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
+    </section>
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
       already having logged something, which meant the one card that answers a question people ask
@@ -182,13 +193,6 @@
     */-->
     <h2 class="home-heading" th:text="#{home.heading.food}">Alimentazione</h2>
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
-    <!--/* Il titolo fuori dalla carta prende il posto dell'occhiello «Programma» che c'era dentro: due nomi per la stessa
-         carta, uno sopra l'altro, erano uno di troppo. */-->
-    <h2 class="home-heading" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
-    <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
-    <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
-    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
-    </section>
 
 
 

@@ -58,7 +58,7 @@ class DashboardShapeTest {
      * Quello che si diceva qui sopra sul posto del cibo, sotto l'ultima seduta, non vale piu'.
      */
     @Test
-    @DisplayName("testata, «Oggi», le sedute di oggi, il cibo, la settimana, poi la cronologia")
+    @DisplayName("testata, «Oggi», le sedute di oggi, la settimana, il cibo, poi la cronologia")
     void theCardsAreInDecisionOrder() throws IOException {
         String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
 
@@ -69,9 +69,9 @@ class DashboardShapeTest {
                                                 // and beside the ring what it is made of (28/09)
                 "home-today :: today",          // what is there to do today
                 "week-strip :: today",          // cosa devo fare ora: le carte di oggi, dal 30/09 subito sotto «Oggi»
+                "id=\"sezione-programma\"",    // dal 05/10 sopra al cibo: «sposta intero box piano di allenamento sopra a nutrizione»
+                "next-workout :: nextWorkout",  // cosa tiene la settimana
                 "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)
-                "id=\"sezione-programma\"",
-                "next-workout :: nextWorkout",  // cosa tiene la settimana: si guarda una volta al giorno
                 "id=\"sezione-allenamenti\"",
                 "last-session :: lastSession",  // what did I just do
                 "id=\"days\"",                  // what has this week been: dentro «Allenamenti», sotto l'ultima seduta

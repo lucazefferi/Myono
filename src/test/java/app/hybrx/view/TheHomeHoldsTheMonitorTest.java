@@ -65,7 +65,8 @@ class TheHomeHoldsTheMonitorTest {
         // Dal 30/09 subito sotto le carte di oggi e sopra la settimana («sposta i box dei macro subito sotto gli allenamenti odierni»).
         assertThat(main.indexOf("week-today")).isLessThan(main.indexOf("<div id=\"nutrition\""));
         assertThat(main.indexOf(">In programma</h2>")).isLessThan(main.indexOf("<div id=\"nutrition\""));
-        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf("id=\"sezione-programma\""));
+        // Dal 05/10 sotto al piano di allenamento, non piu' sopra («sposta intero box piano di allenamento sopra a nutrizione»).
+        assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
     }
 
     /**

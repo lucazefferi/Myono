@@ -21,7 +21,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     private static final Pattern HEADING = Pattern.compile("<h2 class=\"home-heading\"[^>]*>([^<]+)</h2>");
 
     @Test
-    @DisplayName("«In programma», «Alimentazione», «Piano di allenamento», «Allenamenti», ognuno sopra le sue carte")
+    @DisplayName("«In programma», «Piano di allenamento», «Alimentazione», «Allenamenti», ognuno sopra le sue carte")
     void eachHeadingSitsOverItsCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -30,7 +30,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         while (m.find()) {
             headings.add(m.group(1).trim());
         }
-        assertThat(headings).containsExactly("In programma", "Alimentazione", "Piano di allenamento");
+        // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»).
+        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Alimentazione");
 
         int planned = main.indexOf(">In programma</h2>");
         int food = main.indexOf(">Alimentazione</h2>");
@@ -44,9 +45,9 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         }
         assertThat(planned).isLessThan(food);
         assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
-        assertThat(food).isLessThan(main.indexOf("<div id=\"nutrition\""));
-        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(plan);
         assertThat(plan).isLessThan(main.indexOf("id=\"sezione-programma\""));
+        assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(food);
+        assertThat(food).isLessThan(main.indexOf("<div id=\"nutrition\""));
 
         String programme = TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-programma\"");
         assertThat(programme).as("la carta del programma non ripete il suo nome").doesNotContain("home-section-title");
