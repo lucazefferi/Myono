@@ -14037,6 +14037,9 @@ button.orb-x.session-share:hover {
 .plan-create-set-list > .session-grid { margin-top: 8px; }
 .plan-create-set-list > .plan-create-set-heads { margin-top: 0; }
 .plan-create-set-row .orb-x.plan-create-remove-set { width: 44px; height: 44px; justify-self: center; color: var(--ink); }
+/* Come nella carta della scheda: niente numero del piano sopra, quindi niente imbottitura in alto e il numero in mezzo.
+   Con quella del tracker i numeri stavano sette punti sotto il centro (visto nelle catture, 05/10). */
+.plan-create-set-row input.session-box { padding-top: 0; }
 
 .plan-create-remove-exercise-wrap {
   padding-top: 14px;

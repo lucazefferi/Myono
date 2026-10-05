@@ -29625,7 +29625,9 @@ Luca (allineata la sera stessa, sotto). Rinominare un esercizio della scheda non
 - **La creazione guidata come le carte** (*«Creazione guidata: ha ancora le caselle vecchie. La allineo alle carte
   nuove?»*). Le serie di ogni esercizio sono la griglia del tracker: le intestazioni RIP · KG · SEC una volta per
   esercizio, il numero della serie, le tre scatole (`input.session-box`), la X della serie nella colonna della spunta e
-  «+ AGGIUNGI SERIE» del tracker. La riga viva e i due stampi che lo script clona sono un frammento solo
+  «+ AGGIUNGI SERIE» del tracker; il numero sta in mezzo alla scatola, come nella scheda, perché sopra non c'è quello
+  del piano (con l'imbottitura del tracker stava sette punti sotto il centro, visto nelle catture). La riga viva e i due
+  stampi che lo script clona sono un frammento solo
   (`plan-create :: setRow`), come le intestazioni (`setHeads`): erano tre copie dello stesso markup. **Il carico ha la
   virgola della lingua** (`ScannedSet.weightForInput`): era l'ultimo posto che scriveva «62.5» sotto un «62,5» (DA-FARE
   §23). **Il recupero è di testo** con `SetFields.REST_PATTERN`: era un `type="number"`, dove «1,5» diventa 15. Tolte le
@@ -29645,7 +29647,7 @@ Luca (allineata la sera stessa, sotto). Rinominare un esercizio della scheda non
   pagina, non una per scatola.
 
 Provato: `OneWayToDrawASetTest` (una sola riga di serie, quella del tracker, nel tracker, nella scheda e nella creazione
-guidata; la riga e i suoi stampi sono un frammento), `PlanCreateWizardTest`, `PlanAddExerciseTest` (il bottone del
+guidata; la riga e i suoi stampi sono un frammento; il numero in mezzo dove sopra non c'è il piano), `PlanCreateWizardTest`, `PlanAddExerciseTest` (il bottone del
 tracker), `ThePlusIsDrawnNotWrittenTest`, `ALongTextFitsItsBoxTest` (la cascata nelle tre pagine, e lo script), con le
 mutazioni viste rosse; nel browser a 390 e 360: nessuno scorrimento di lato, i carichi «62,5», «+ AGGIUNGI SERIE» che
 rinumera i nomi dei campi, «30-45″» intero al caricamento e scrivendo.

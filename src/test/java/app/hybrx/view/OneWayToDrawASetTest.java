@@ -88,4 +88,32 @@ class OneWayToDrawASetTest {
         assertThat(fragment.lastIndexOf("<input class=\"session-box\""))
                 .as("la X dopo le tre scatole").isLessThan(fragment.indexOf("data-plan-create-remove-set"));
     }
+    /**
+     * La scatola del tracker ha quindici punti in alto per il numero del piano che le sta sopra. La scheda e la
+     * creazione guidata quel numero non ce l'hanno: con l'imbottitura del tracker il numero stava sette punti sotto il
+     * centro della scatola (la creazione guidata, nelle catture del 05/10).
+     */
+    @Test
+    @DisplayName("dove sopra la scatola non c'e' il numero del piano, il numero sta in mezzo")
+    void theNumberSitsInTheMiddleWithoutThePlanAbove() throws IOException {
+        Cascade sheet = Cascade.app();
+        List<Cascade.El> tracker = Cascade.chain("html", "body", "main.app-shell", "div#workout-tracker",
+                "details.card.session-exercise", "form.session-exercise-form", "div.session-grid.session-grid-kg",
+                "span.session-cell", "input.session-box");
+        List<Cascade.El> plan = Cascade.chain("html", "body", "main.app-shell", "div#plan-builder",
+                "section#plan-read.plan-read", "ol.plan-read-list", "li.card.plan-read-item", "form.plan-line",
+                "div.session-grid.session-grid-kg", "input.session-box");
+        List<Cascade.El> wizard = Cascade.chain("html", "body", "main.app-shell", "section.card.plan-create",
+                "form.plan-create-wizard", "div#plan-create-steps", "fieldset.plan-create-step",
+                "div.plan-create-exercise-list", "details.plan-create-exercise-card", "div.plan-create-exercise-body",
+                "div.plan-create-set-block", "div.plan-create-set-list",
+                "div.session-grid.session-grid-kg.plan-create-set-row", "input.session-box");
+
+        assertThat(sheet.winner(tracker, "padding-top", Cascade.Context.PHONE).value())
+                .as("il tracker lascia il posto al piano").isEqualTo("15px");
+        for (List<Cascade.El> box : List.of(plan, wizard)) {
+            Cascade.Winner top = sheet.winner(box, "padding-top", Cascade.Context.PHONE);
+            assertThat(top.value()).as("vince «%s»", top.selector()).isIn("0", "0px");
+        }
+    }
 }
