@@ -238,7 +238,7 @@ class AWrittenNameLinksToTheCatalogueTest {
 
     private static TrainingPlanService service(TrainingPlanRepository plans) {
         return new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), LINKS);
+                mock(ApplicationEventPublisher.class), LINKS, new GymCandidates(CATALOG));
     }
 
     private static WorkoutSessionService workouts(WorkoutSessionRepository sessions, TrainingPlanRepository plans) {

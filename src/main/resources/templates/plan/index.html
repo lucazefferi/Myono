@@ -16,8 +16,10 @@
     <div th:replace="~{fragments/plan-builder :: builder}">Builder.</div>
 
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta, una volta sola per la
-         pagina: lo stesso posto e lo stesso foglio della schermata dell'allenamento. */-->
-    <div id="trend-slot"></div>
+         pagina: lo stesso posto e lo stesso foglio della schermata dell'allenamento. E quello di
+         «Sostituisci», che senza script arriva gia' qui dentro, aperto (?sostituisci=). */-->
+    <div id="trend-slot"><th:block th:if="${swap != null}"><th:block
+            th:replace="~{fragments/replace-exercise :: sheet}"></th:block></th:block></div>
     <!--/*
       NIENTE BARRA FLOTTANTE SU QUESTA PAGINA, e non e' una dimenticanza.
 

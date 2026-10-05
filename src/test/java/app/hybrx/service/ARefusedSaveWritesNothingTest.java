@@ -50,7 +50,7 @@ class ARefusedSaveWritesNothingTest {
     void setUp() {
         TrainingPlanRepository plans = Mockito.mock(TrainingPlanRepository.class);
         service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                Mockito.mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                Mockito.mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS);
         plan = new TrainingPlan(PLAN, ATHLETE, "Forza A");
         bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
         heavy = bench.addSet(UUID.randomUUID(), "8", new BigDecimal("62.5"), (short) 90);

@@ -538,6 +538,12 @@ calcolati da Java, nessuna chiamata. Un tocco sostituisce l'esercizio e tiene se
 Il server controlla che l'id sia fra quelli proposti e che la scheda sia dell'atleta (la proprietà dentro la
 query, come ovunque). Senza script, il foglio è una pagina (`?sostituisci=`), come le altre.
 
+> **[05/10, lotto 4]** Fatto sulla scheda soltanto: le linguette della proposta si creano insieme e si correggono dopo,
+> una per una, come ha deciso il builder del 04/10. I simili non guardano le limitazioni dell'atleta - leggerle vuol
+> dire il modello, e il foglio deve aprirsi senza: sono lo stesso movimento, e sceglie l'atleta. Il luogo la scheda non
+> lo sa: vengono prima quelli che si fanno dove si fa l'esercizio di prima. Il carico si toglie. DECISIONI 2026-10-05
+> (4).
+
 ## 9. Le barre a trattini
 
 **Un componente solo, quello dell'onboarding**: un trattino per passo, alto 5, fatti pieni, quello in corso pieno
@@ -639,7 +645,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 1b. Il collegamento, la chat, il menu | **fatto** (04/10, DECISIONI 2026-10-04 (23) e (24)); il menu attende il via di Luca per `main` |
 | 2. Le regole da PT in Java | **fatto** (05/10, DECISIONI 2026-10-05) |
 | 3. Lo scrittore | **fatto** (05/10, DECISIONI 2026-10-05 (2)); la strada vecchia si toglie dal 02/11 (`DA-FARE.md` §33) |
-| 4. «Sostituisci» | da fare |
+| 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
 | 5. I nomi che restano liberi | da fare |
 | 6. Lo storico e i record per esercizio | da fare |
 

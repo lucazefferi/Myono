@@ -325,6 +325,18 @@
                     </th:block>
                     <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
                 </button>
+
+                <!--/* «Sostituisci» (05/10, lotto 4 del catalogo): solo per un esercizio collegato al catalogo, che
+                     ha un movimento da cui cercare i simili. Un collegamento e non un bottone, al contrario del
+                     trend: senza script porta a ?sostituisci= e il foglio arriva aperto; con lo script hx-get lo
+                     porta in #trend-slot, dove lo apre il modulo del trend. */-->
+                <a class="plan-read-replace" th:if="${exercise.catalogId() != null}"
+                   th:href="@{'/plans/' + ${plan.id()}(sostituisci=${exercise.id()})} + '#replace-' + ${exercise.id()}"
+                   th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                   hx-target="#trend-slot" hx-swap="innerHTML" hx-push-url="false">
+                    <span class="microlbl" th:text="#{plan.replace.open}">Replace</span>
+                    <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+                </a>
             </li>
         </ol>
 

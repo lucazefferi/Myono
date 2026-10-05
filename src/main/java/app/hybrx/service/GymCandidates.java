@@ -192,6 +192,29 @@ public class GymCandidates {
         return new ChosenCard(card.kind(), card.days(), List.copyOf(chosen));
     }
 
+    /**
+     * Gli esercizi che possono prendere il posto di questo su una scheda: «Sostituisci» (§8, lotto 4), calcolati qui e
+     * senza modello. Lo stesso schema di movimento, non ritirati; prima quelli che si fanno dove si fa lui (il luogo
+     * dell'atleta la scheda non lo sa) e con una tecnica non più difficile, poi quelli dello stesso ruolo, e a pari
+     * merito il più comune, che il catalogo mette prima. Al più {@value #HOW_MANY}; niente per un id che il catalogo
+     * non conosce.
+     */
+    public List<CatalogExercise> similarTo(String catalogId) {
+        CatalogExercise exercise = catalog.find(catalogId).orElse(null);
+        if (exercise == null) {
+            return List.of();
+        }
+        return catalog.all().stream()
+                .filter(other -> !other.retired() && !other.id().equals(exercise.id())
+                        && other.pattern() == exercise.pattern())
+                .sorted(Comparator.comparingInt((CatalogExercise other) ->
+                                PLACES.indexOf(other.minPlace()) <= PLACES.indexOf(exercise.minPlace())
+                                        && other.technique() <= exercise.technique() ? 0 : 1)
+                        .thenComparingInt(other -> other.role() == exercise.role() ? 0 : 1))
+                .limit(HOW_MANY)
+                .toList();
+    }
+
     private List<CatalogExercise> fitting(GymSkeleton.Slot slot, GymNeeds needs) {
         List<CatalogExercise> fitting = new ArrayList<>();
         for (CatalogExercise exercise : catalog.all()) {

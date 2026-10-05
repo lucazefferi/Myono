@@ -171,7 +171,8 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/{planId}")
     public String open(@PathVariable UUID planId,
-            @RequestParam(required = false) String modifica, Model model) {
+            @RequestParam(required = false) String modifica,
+            @RequestParam(name = "sostituisci", required = false) UUID sostituisci, Model model) {
         UUID userId = currentUser.get().id();
         return plans.find(userId, planId)
                 .map(plan -> {
@@ -179,6 +180,12 @@ public class TrainingPlanController {
                     // Il foglio di modifica arriva aperto solo se lo si e' chiesto: "true" e
                     // nient'altro, cosi' ?modifica=false non apre (e un null non e' un 500).
                     model.addAttribute("editOpen", "true".equals(modifica));
+                    // «Sostituisci» senza script: il collegamento porta qui, e il foglio arriva aperto. Con lo script
+                    // lo stesso foglio arriva da similar(), dentro #trend-slot.
+                    if (sostituisci != null && !"true".equals(modifica)) {
+                        plans.swapsFor(userId, planId, sostituisci).ifPresent(swap -> model.addAttribute("swap",
+                                new SwapSheet(planId, sostituisci, swap, language(), true)));
+                    }
                     typedBack(plan, model);
                     // Gli andamenti dei carichi, per voce di scheda: "devo poter vedere il trend
                     // anche in modifica scheda". Una lettura sola per tutta la pagina, la stessa
@@ -633,6 +640,50 @@ public class TrainingPlanController {
         model.addAttribute("openExerciseId", added);
         redirect.addFlashAttribute("openExerciseId", added);
         return answer(planId, added, null, htmx, model, response);
+    }
+
+    /**
+     * Quello che il foglio «Sostituisci» mostra, con la lingua dei nomi e se l'ha aperto il server.
+     *
+     * @param pageOpen vero quando arriva con la pagina ({@code ?sostituisci=}): aperto, e la X è un collegamento
+     */
+    public record SwapSheet(UUID planId, UUID exerciseId, TrainingPlanService.Swap swap, String language,
+            boolean pageOpen) {
+    }
+
+    /** «it» o «en», la lingua della pagina: i nomi del catalogo si scrivono in quella. */
+    private static String language() {
+        return "en".equals(LocaleContextHolder.getLocale().getLanguage()) ? "en" : "it";
+    }
+
+    /**
+     * Il foglio «Sostituisci» di un esercizio della scheda (05/10, lotto 4 del catalogo): fino a quattro esercizi dello
+     * stesso movimento, calcolati da Java ({@code GymCandidates.similarTo}), nessuna chiamata al modello. Luca: <i>«al
+     * massimo lo user poi può sostituirli con dei consigliati mostrati sotto, ovviamente simili»</i>. Arriva dentro
+     * {@code #trend-slot}, come il trend; un esercizio senza collegamento al catalogo non ha il comando, e qui non ha
+     * niente.
+     */
+    @GetMapping("/plans/{planId}/exercises/{exerciseId}/similar")
+    public String similar(@PathVariable UUID planId, @PathVariable UUID exerciseId, Model model) {
+        return plans.swapsFor(currentUser.get().id(), planId, exerciseId)
+                .map(swap -> {
+                    model.addAttribute("swap", new SwapSheet(planId, exerciseId, swap, language(), false));
+                    return "fragments/replace-exercise :: sheet";
+                })
+                .orElse("fragments/load-trend :: nothing");
+    }
+
+    /**
+     * Sostituisce l'esercizio con quello scelto nel foglio, e torna alla scheda. L'id lo controlla il servizio contro
+     * i simili che il foglio ha proposto; un id che non lo è non scrive niente, e la pagina lo dice.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/replace")
+    public String replace(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "catalogId", required = false) String catalogId, RedirectAttributes redirect) {
+        boolean replaced = plans.replace(currentUser.get().id(), planId, exerciseId, catalogId, language());
+        redirect.addFlashAttribute(replaced ? "savedKey" : "builderError",
+                replaced ? "saved.exercise.replaced" : "plan.replace.error");
+        return "redirect:/plans/" + planId;
     }
 
     /**

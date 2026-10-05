@@ -303,7 +303,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   resta il bottone, perche' il frammento lo decide da `manualBack`) e
   `/plans/{id}` (`?modifica`, il foglio della scheda: la sua X e' `<a data-plan-edit-close>`, perche' il
   foglio ha il suo modulo di script, che butta la bozza chiudendo, e lo script segna come aperto il
-  foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre); i
+  foglio arrivato aperto, cosi' dopo uno scambio HTMX si riapre; e dal 05/10 `?sostituisci=id`, il foglio
+  «Sostituisci», che con lo script arriva invece in `#trend-slot` come il trend); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
   `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio; e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note

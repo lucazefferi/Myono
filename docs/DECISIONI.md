@@ -268,6 +268,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (24) — Il menu a tendina degli esercizi: il catalogo nel browser, l'id accanto al nome, «Intendevi…?» e il consiglio con il «?»
 - 2026-10-05 — Le regole da personal trainer in Java: lo scheletro della settimana, i candidati di ogni spazio, la settimana senza modello
 - 2026-10-05 (2) — Il builder scrive le schede dal catalogo: il modello sceglie fra quattro e dice perché, e senza modello le schede ci sono lo stesso
+- 2026-10-05 (4) — «Sostituisci» sulla scheda: quattro esercizi dello stesso movimento, calcolati da Java, e il carico che si toglie
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29132,3 +29133,30 @@ cercava `__COUNT__`, non lo trovava, e lasciava la frase com'era. Si vedeva su o
 confronta la frase con il segnaposto che lo script sostituisce davvero: vista rossa sul codice di prima («COUNT
 serie»). La trappola sta nel `CLAUDE.md` dei template. *Non fatto*: nessun altro template usa trattini doppi in una
 stringa (cercato).
+
+## 2026-10-05 (4) — «Sostituisci» sulla scheda: quattro esercizi dello stesso movimento, calcolati da Java, e il carico che si toglie
+
+Lotto 4 del piano `docs/lavoro/CATALOGO-ESERCIZI.md` (§8). Luca, 04/10: *«al massimo lo user poi può sostituirli con
+dei consigliati mostrati sotto, ovviamente simili»*. **Prima** cambiare un esercizio voleva dire aprire «Modifica
+scheda» e riscriverne il nome a mano, e il nome nuovo era spesso uno fuori dal catalogo.
+
+**Adesso**, sotto ogni esercizio collegato al catalogo, una riga «Sostituisci» sotto «Trend carichi». Apre un foglio
+con fino a quattro esercizi **dello stesso schema di movimento** (`GymCandidates.similarTo`): prima quelli che si fanno
+dove si fa l'esercizio di prima e con una tecnica non più difficile, poi quelli dello stesso ruolo, e a pari merito il
+più comune. Ognuno con come si esegue, in due righe. L'invio cambia nome e come si esegue nella lingua della pagina,
+collega per scelta (`CHOICE`), **tiene serie, ripetizioni e recuperi e toglie i carichi** - erano dell'esercizio di
+prima, e un numero sulla scheda è uno che l'atleta prova. Il server accetta solo un id fra i simili, su una scheda
+dell'atleta (`TrainingPlanService.replace`, la proprietà dentro la query), e pubblica `PlanExercisesWritten`, perché
+l'esercizio nuovo va riletto. Con lo script il foglio arriva in `#trend-slot` e lo apre il modulo del trend; senza, la
+riga è un collegamento a `?sostituisci=` e il foglio arriva aperto, con la X che torna alla scheda.
+
+Provato: `AnExerciseIsReplacedByASimilarOneTest` (i simili di ogni esercizio del catalogo sono del suo schema; la
+sostituzione; un id che non è fra i simili, una scheda di un altro, un nome libero), `TheReplaceSheetOpensBothWaysTest`
+(la riga solo sotto l'esercizio collegato, il foglio nelle due strade, l'invio). Sette mutazioni viste rosse; una
+sopravvissuta - il filtro dello schema tolto, con la prova sullo squat, che sta in cima al file - ha fatto provare la
+regola su ogni esercizio del catalogo.
+
+*Non fatto, di proposito*: nelle linguette della proposta no - le schede si creano insieme e si correggono dopo, come
+ha deciso il builder del 04/10. I simili non guardano le limitazioni dell'atleta: leggerle vuol dire il modello, e
+sono lo stesso movimento scelto da lui. Il luogo dell'atleta la scheda non lo sa (le risposte del builder non si
+salvano). Le sedute già fatte con l'esercizio di prima restano con il suo nome: lo storico per esercizio è il lotto 6.

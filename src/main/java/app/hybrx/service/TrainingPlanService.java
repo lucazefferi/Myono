@@ -72,14 +72,17 @@ public class TrainingPlanService {
     private final ApplicationEventPublisher events;
     /** Il collegamento al catalogo di ogni esercizio scritto qui: una regola sola (§7.3 del piano del catalogo). */
     private final CatalogLink links;
+    /** I simili di un esercizio per «Sostituisci»: il catalogo in memoria, nessuna query. */
+    private final GymCandidates candidates;
 
     public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest,
-            ApplicationEventPublisher events, CatalogLink links) {
+            ApplicationEventPublisher events, CatalogLink links, GymCandidates candidates) {
         this.plans = plans;
         this.ids = ids;
         this.rest = rest;
         this.events = events;
         this.links = links;
+        this.candidates = candidates;
     }
 
     private static void link(TrainingPlanExercise exercise, CatalogLink.Link link) {
@@ -110,6 +113,62 @@ public class TrainingPlanService {
         return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
                         userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
                 .stream().map(TrainingPlanService::toView).toList();
+    }
+
+    /**
+     * Un esercizio della scheda e quelli che possono prenderne il posto («Sostituisci», 05/10, lotto 4 del catalogo).
+     * Vuoto quando la scheda non è dell'atleta, l'esercizio non è suo, o non è collegato al catalogo: un nome libero
+     * non ha un movimento da cui cercare i simili.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Swap> swapsFor(UUID userId, UUID planId, UUID exerciseId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId))
+                .map(exercise -> new Swap(exercise.getName(), candidates.similarTo(exercise.getCatalogId())))
+                .filter(swap -> !swap.options().isEmpty());
+    }
+
+    /**
+     * Sostituisce un esercizio della scheda con uno dei suoi simili: il nome e come si esegue nella lingua dell'atleta,
+     * collegato per scelta. Restano le serie, le ripetizioni e i recuperi; i carichi no - erano dell'esercizio di
+     * prima, e un numero sulla scheda è uno che l'atleta prova.
+     *
+     * <p>Il server non crede all'id del modulo: deve essere fra i simili che {@link #swapsFor} propone, e la scheda
+     * dell'atleta (la proprietà dentro la query, come ovunque).
+     *
+     * @param language «it» o «en», la lingua della pagina
+     * @return false quando non c'era niente da sostituire con quell'id, e non si è scritto niente
+     */
+    @Transactional
+    public boolean replace(UUID userId, UUID planId, UUID exerciseId, String catalogId, String language) {
+        TrainingPlanExercise exercise = plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId)).orElse(null);
+        if (exercise == null || catalogId == null) {
+            return false;
+        }
+        app.hybrx.dto.CatalogExercise chosen = candidates.similarTo(exercise.getCatalogId()).stream()
+                .filter(option -> option.id().equals(catalogId))
+                .findFirst().orElse(null);
+        if (chosen == null) {
+            return false;
+        }
+        exercise.update(exerciseName(chosen.name(language)),
+                clean(chosen.cue(language), null, TextLimits.EXERCISE_NOTES));
+        link(exercise, new CatalogLink.Link(chosen.id(), app.hybrx.model.CatalogLinkedBy.CHOICE));
+        for (app.hybrx.model.TrainingPlanSet set : exercise.getSets()) {
+            set.update(set.getReps(), null, set.getRestSeconds());
+        }
+        exercisesWritten(userId);
+        return true;
+    }
+
+    /**
+     * Quello che il foglio «Sostituisci» mostra.
+     *
+     * @param exerciseName il nome com'è sulla scheda
+     * @param options      i simili, il più adatto prima
+     */
+    public record Swap(String exerciseName, List<app.hybrx.dto.CatalogExercise> options) {
     }
 
     /** Gli esercizi del catalogo che l'atleta ha su una scheda con un carico: la continuità della scheda nuova. */

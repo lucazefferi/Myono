@@ -108,10 +108,20 @@ public final class GymPages {
          * prima di chiamare il controller.
          */
         public Map<String, Object> open(TrainingPlanView plan, String modifica, Map<String, Object> flash) {
+            return open(plan, modifica, null, flash);
+        }
+
+        /** {@code /plans/{id}?sostituisci=}: il foglio «Sostituisci» di quell'esercizio, aperto dal server. */
+        public Map<String, Object> replacing(TrainingPlanView plan, UUID exerciseId) {
+            return open(plan, null, exerciseId, Map.of());
+        }
+
+        private Map<String, Object> open(TrainingPlanView plan, String modifica, UUID sostituisci,
+                Map<String, Object> flash) {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.open(plan.id(), modifica, model);
+            String view = controller.open(plan.id(), modifica, sostituisci, model);
             if (!"plan/index".equals(view)) {
                 throw new IllegalStateException("la scheda non si e' aperta: " + view);
             }
