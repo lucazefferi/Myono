@@ -168,6 +168,34 @@ class AWrittenNameLinksToTheCatalogueTest {
         assertThat(synonym.getName()).as("il nome lasciato com'era resta").isEqualTo("Bench press");
     }
 
+    /**
+     * Un altro esercizio sulla stessa riga non si porta dietro il consiglio di salire di quello di prima: il «+2,5 kg»
+     * pronto per la panca sarebbe salito sulla lat machine alla prossima «Esegui» (critica dell'architetto, 05/10). Le
+     * maiuscole non fanno un altro esercizio, e il consiglio resta.
+     */
+    @Test
+    @DisplayName("un altro esercizio sulla riga perde il consiglio di salire; le maiuscole no")
+    void anotherExerciseDropsTheRaise() {
+        TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
+        UUID planId = UUID.randomUUID();
+        TrainingPlan plan = new TrainingPlan(planId, athlete, "Spinta");
+        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana con bilanciere", null);
+        bench.linkToCatalog(BENCH, CatalogLinkedBy.CHOICE);
+        bench.setCoachRaiseStep(new java.math.BigDecimal("2.5"));
+        TrainingPlanExercise mine = plan.addExercise(UUID.randomUUID(), "Panca personal", null);
+        mine.setCoachRaiseStep(new java.math.BigDecimal("2.5"));
+        when(plans.findByIdAndUserId(planId, athlete)).thenReturn(Optional.of(plan));
+
+        PlanSaveForm form = new PlanSaveForm();
+        form.setExercises(new ArrayList<>(List.of(row(bench.getId(), "Lat machine", LAT),
+                row(mine.getId(), "panca PERSONAL", null))));
+        assertThat(service(plans).saveAll(athlete, planId, form)).isEmpty();
+
+        assertThat(bench.getCatalogId()).isEqualTo(LAT);
+        assertThat(bench.getCoachRaiseStepKg()).as("era della panca").isNull();
+        assertThat(mine.getCoachRaiseStepKg()).as("le maiuscole non fanno un altro esercizio").isEqualByComparingTo("2.5");
+    }
+
     @Test
     @DisplayName("la foto di una scheda e Hybrx collegano solo con i sinonimi")
     void aPhotoAndHybrxLinkBySynonyms() {

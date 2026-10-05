@@ -179,7 +179,10 @@ quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pub
 un'alternativa più leggera tiene il `planExerciseId` ma **non conta per la scheda**: né il
 write-back, né la progressione, né il grafico del carico
 (`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL`). Una query nuova sui pesi per voce
-di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat».
+di scheda che se lo dimentica riscrive sedici chili di goblet squat su «Squat». **E una voce non è un
+esercizio**: «Sostituisci» lascia la voce e cambia l'esercizio, quindi chi legge la storia di una voce
+tiene solo le sedute dello stesso esercizio che la voce ha oggi (`ExerciseKey`, la chiave dei record;
+05/10, la panca inclinata che imparava i salti della piana).
 
 - **The work an athlete waits for is not the work an athlete asked for.** Imports and anything that
   walks a provider's history run on the import executor, not on the request thread.

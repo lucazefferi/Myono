@@ -278,6 +278,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (11) — Un nome che il catalogo riconosce prende il nome standard, le maiuscole non contano, e il giro all'avvio è tolto
 - 2026-10-05 (12) — La scheda si modifica dove si legge: ogni carta è un modulo che si salva da solo
 - 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
+- 2026-10-05 (17) — Lo storico segue l'esercizio, non la riga della scheda: «Sostituisci» non porta con sé le sedute di prima
 
 ### Nutrizione, peso, check-up e salute
 
@@ -29775,3 +29776,27 @@ programmare la settimana anziché rimandarmi alla pagina precedente»*. I colleg
 il foglio lo rimanda (`back`), e il server torna all'agenda, alla settimana che si guardava. Anche dopo un rifiuto il
 ritorno resta nel foglio. Un valore diverso da `agenda` è ignorato, e l'indirizzo di ritorno non arriva mai dalla
 richiesta (`ANewSessionComesBackWhereItWasWrittenTest`).
+
+## 2026-10-05 (17) — Lo storico segue l'esercizio, non la riga della scheda: «Sostituisci» non porta con sé le sedute di prima
+
+Luca, 05/10: *«Se in una scheda ho panca piana con i suoi record e serie salvate a db e un giorno decido di cambiare
+esercizio sostituendo panca con panca inclinata, le vecchie serie associate si collegheranno a panca inclinata? O
+rimarranno attaccate a panca? Così che se dovessi inserire nuovamente panca avrei già dei dati»*. Le sedute restano
+della panca piana, e i record già lo facevano. Ma tre cose leggevano per **riga di scheda**, qualunque esercizio la riga
+fosse stata, e «Sostituisci» lascia la riga e cambia l'esercizio. Deciso con Luca: *«fai tutti e 3»*, dopo una revisione
+dell'architetto.
+
+**Una chiave sola di quale esercizio è** (`ExerciseKey`), la stessa dei record (`GymRecordRepository.bestLifts`): un
+esercizio del catalogo è il suo id, comunque si chiamasse quel giorno; uno scritto a mano è il suo nome, senza maiuscole
+e senza spazi ai bordi; una riga sostituita «per oggi» con un'alternativa più leggera conta per il suo nome.
+`TheExerciseKeyIsOneRuleTest` tiene la regola Java e quella SQL dei record in passo.
+
+- **Il consiglio di salire impara solo dallo stesso esercizio.** Leggeva le ultime sedute della scheda per riga: dopo
+  «Sostituisci» la riga della panca inclinata aveva la storia della piana, e il passo (la mediana dei salti fatti)
+  veniva dai salti della piana - tre sedute salite di cinque chili, e alla prima inclinata chiusa bene il consiglio era
+  +5. Adesso una seduta conta per la riga solo se l'esercizio è quello che la riga ha oggi
+  (`WorkoutSessionService.comeEAndata`, `TheRaiseLearnsOnlyFromTheSameExerciseTest`).
+- **E il consiglio pronto sulla riga si toglie quando l'esercizio cambia**: con «Sostituisci», o con un nome riscritto
+  che fa un altro esercizio. Il «+2,5 kg» calcolato sulla piana alla prossima «Esegui» sarebbe salito sull'inclinata
+  (trovato dall'architetto). Le maiuscole non fanno un altro esercizio, e lì il consiglio resta.
+

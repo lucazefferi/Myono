@@ -148,7 +148,7 @@ public class TrainingPlanService {
     /**
      * Sostituisce un esercizio della scheda con uno dei suoi simili: il nome e come si esegue nella lingua dell'atleta,
      * collegato per scelta. Restano le serie, le ripetizioni e i recuperi; i carichi no - erano dell'esercizio di
-     * prima, e un numero sulla scheda è uno che l'atleta prova.
+     * prima, e un numero sulla scheda è uno che l'atleta prova - e nemmeno il consiglio di salire, che era suo.
      *
      * <p>Il server non crede all'id del modulo: deve essere fra i simili che {@link #swapsFor} propone, e la scheda
      * dell'atleta (la proprietà dentro la query, come ovunque).
@@ -175,6 +175,9 @@ public class TrainingPlanService {
         for (app.hybrx.model.TrainingPlanSet set : exercise.getSets()) {
             set.update(set.getReps(), null, set.getRestSeconds());
         }
+        // Il «+2,5 kg» che la riga aveva pronto era della panca piana: alla prossima «Esegui» sarebbe salito
+        // sull'inclinata (critica dell'architetto, 05/10).
+        exercise.setCoachRaiseStep(null);
         exercisesWritten(userId);
         return true;
     }
@@ -736,9 +739,14 @@ public class TrainingPlanService {
             TrainingPlanExercise item = plan.exercise(row.getId()).orElse(null);
             if (item != null) {
                 String before = item.getName();
+                app.hybrx.dto.ExerciseKey was = app.hybrx.dto.ExerciseKey.ofLine(item.getCatalogId(), before);
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 links.follow(item, before, row.getCatalogId(), userId);
                 renamed |= !item.getName().equals(before);
+                if (!app.hybrx.dto.ExerciseKey.ofLine(item.getCatalogId(), item.getName()).equals(was)) {
+                    // Un altro esercizio sulla stessa riga: il consiglio di salire era di quello di prima.
+                    item.setCoachRaiseStep(null);
+                }
                 if (row.getSets() == null) {
                     continue;
                 }

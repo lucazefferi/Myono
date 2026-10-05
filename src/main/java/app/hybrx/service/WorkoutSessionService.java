@@ -1131,8 +1131,12 @@ public class WorkoutSessionService {
                     .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
                             userId, plan.getId(), PageRequest.of(0, PROGRESSION_WINDOW)));
             java.util.Collections.reverse(runs);
+            // Quale esercizio e' ogni riga adesso: dopo «Sostituisci» la riga e' la stessa, l'esercizio no.
+            Map<UUID, app.hybrx.dto.ExerciseKey> esercizi = new java.util.HashMap<>();
+            plan.getExercises().forEach(line -> esercizi.put(line.getId(),
+                    app.hybrx.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName())));
             List<Map<UUID, LoadProgression.Run>> storia = runs.stream()
-                    .map(WorkoutSessionService::comeEAndata)
+                    .map(run -> comeEAndata(run, esercizi))
                     .toList();
             // Il veto del check-up: il consiglio si trattiene quando l'atleta ha dichiarato di
             // essere stanco o indolenzito. Il piu' recente entro due giorni, che e' la lettura
@@ -1157,16 +1161,24 @@ public class WorkoutSessionService {
      * ripetizioni previste sono state chiuse tutte.
      *
      * <p>Gli esercizi aggiunti in palestra restano fuori — non c'è una voce di scheda da far
-     * progredire, e niente con cui confrontarli da una volta all'altra.
+     * progredire, e niente con cui confrontarli da una volta all'altra. E resta fuori una seduta di un
+     * <b>altro esercizio</b> sulla stessa voce: dopo «Sostituisci» la voce della panca inclinata è quella
+     * che era della piana, e i salti della piana le insegnavano di quanto salire (Luca, 05/10: le sedute
+     * restano dell'esercizio con cui sono state fatte). Quale esercizio è lo dice {@link app.hybrx.dto.ExerciseKey}.
      *
      * <p>Il carico è la serie più pesante <b>spuntata</b>, o la più pesante prevista quando non è
      * stato spuntato niente: serve solo a misurare i salti passati, e una seduta non eseguita non
      * porta comunque nessun consiglio, perché le ripetizioni non sono state chiuse.
      */
-    private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session) {
+    private static Map<UUID, LoadProgression.Run> comeEAndata(WorkoutSession session,
+            Map<UUID, app.hybrx.dto.ExerciseKey> esercizi) {
         Map<UUID, LoadProgression.Run> runs = new java.util.HashMap<>();
         for (WorkoutExerciseLog exercise : session.getExercises()) {
             if (!exercise.countsForThePlan()) {
+                continue;
+            }
+            if (!app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName())
+                    .equals(esercizi.get(exercise.getPlanExerciseId()))) {
                 continue;
             }
             BigDecimal done = heaviest(exercise, true);

@@ -78,9 +78,10 @@ class AnExerciseIsReplacedByASimilarOneTest {
     }
 
     @Test
-    @DisplayName("sostituito: il nome e come si esegue nella lingua, collegato per scelta, serie e recuperi restano, i carichi no")
+    @DisplayName("sostituito: il nome e come si esegue nella lingua, collegato per scelta, serie e recuperi restano, i carichi e il consiglio no")
     void theExerciseIsReplaced() {
         aCardWithASquat();
+        squat.setCoachRaiseStep(new java.math.BigDecimal("2.5"));
         CatalogExercise chosen = CANDIDATES.similarTo(SQUAT).get(1);
 
         assertThat(service.swapsFor(ATHLETE, plan.getId(), squat.getId())).get()
@@ -96,6 +97,8 @@ class AnExerciseIsReplacedByASimilarOneTest {
             assertThat(set.getRestSeconds()).isEqualTo((short) 150);
             assertThat(set.getWeightKg()).as("il carico era dello squat con il bilanciere").isNull();
         });
+        assertThat(squat.getCoachRaiseStepKg()).as("e il consiglio di salire anche: alla prossima «Esegui» "
+                + "sarebbe salito sull'esercizio nuovo").isNull();
         verify(events).publishEvent(new PlanExercisesWritten(ATHLETE));
     }
 
