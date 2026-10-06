@@ -1377,6 +1377,9 @@ informativo senza vendor lock-in.
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;
 > 36 punti accanto alla frase, nel colore del punto dove stanno; con «riduci movimento» restano disegnati e fermi
 > (`docs/DECISIONI.md`, 2026-10-05 (25)).
+> **[v4.129] (2026-10-06)** **Le attese si muovono anche mentre la pagina cambia**: ogni pezzo che si muove è un disegno
+> intero, così su iPhone l'omino, la padella e il foglio restano animati anche dopo un modulo normale; e in chat, partita
+> la domanda, il riquadro scende fino a «Hybrx sta scrivendo…» (`docs/DECISIONI.md`, 2026-10-06 (1)).
 > **[v4.118] (2026-10-05)** **Ogni disciplina chiede le sue cose**: nel foglio «Nuova seduta» e in «Modifica» i chilometri
 > per corsa, trail, camminata, trekking e nuoto, la scheda per la palestra, le stazioni (da 1 a 8) per Hyrox, la durata per
 > tutte; il server butta quello che la disciplina non chiede. Aperto dall'agenda, il foglio salvando torna all'agenda

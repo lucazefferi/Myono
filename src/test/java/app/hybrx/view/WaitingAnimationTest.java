@@ -44,10 +44,8 @@ class WaitingAnimationTest {
         assertThat(fragment)
                 .as("monochrome, so each wait inherits the colour of the card it sits in")
                 .contains("fill=\"currentColor\"")
-                .as("e i buchi del foglio sono buchi, con una maschera per foglio: un colore scritto"
-                        + " sarebbe giusto su una carta sola, e un id ripetuto si presterebbe la maschera")
-                .contains("<mask th:id=\"${cut}\"")
-                .contains("#strings.randomAlphanumeric(8)");
+                .as("niente maschere: un buco nel foglio e' un pezzo dentro al disegno, e su iPhone si ferma")
+                .doesNotContain("<mask");
         assertThat(fragment)
                 .as("decoration beside a sentence that already says what is happening")
                 .contains("aria-hidden=\"true\"");
@@ -65,6 +63,44 @@ class WaitingAnimationTest {
         assertThat(preceding).contains("prefers-reduced-motion: reduce");
         // Not display:none. Somebody who dislikes movement still needs to know the coach is working.
         assertThat(css.substring(rule - 400, rule + 200)).doesNotContain("display: none");
+    }
+
+    /**
+     * Ogni animazione dei tre disegni muove un elemento intero - un {@code <svg>} o il corpo dell'omino -
+     * e mai un pezzo dentro a un disegno (Luca, 06/10: «l'omino rimane fermo, non è animato»). Le attese
+     * che partono da un modulo normale aspettano una pagina nuova, e su iPhone Safari non ridisegna piu'
+     * quella vecchia: continua solo cio' che il telefono muove da se', un elemento intero. Un
+     * {@code <g>} o un {@code <path>} animato restava al primo fotogramma.
+     *
+     * <p>Per ogni regola del foglio di stile che anima qualcosa dentro un'attesa, la classe che nomina
+     * per ultima deve stare su un {@code <svg>} del frammento (o sul {@code <span class="corpo">}).
+     */
+    @Test
+    @DisplayName("ogni animazione muove un svg intero, mai un pezzo dentro al disegno")
+    void everyMovingPartIsAWholeElement() throws IOException {
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
+        String fragment = read(FRAGMENT);
+        java.util.regex.Matcher rule = java.util.regex.Pattern
+                .compile("(\\.waiting-(?:runner|wok|sheet)[^{}]*)\\{([^{}]*animation[^{}]*)\\}").matcher(css);
+        int seen = 0;
+        while (rule.find()) {
+            for (String selector : rule.group(1).split(",")) {
+                String[] parts = selector.strip().split("\\s+");
+                String last = parts[parts.length - 1].replaceAll("^\\.", "").replaceAll("[:\\[].*$", "");
+                if (last.startsWith("waiting-")) {
+                    continue;
+                }
+                seen++;
+                assertThat(fragment)
+                        .as("«." + last + "» si anima: deve essere un <svg> intero, non un pezzo del disegno")
+                        .containsPattern("<(svg|span) [^>]*class=\"[^\"]*\\b" + java.util.regex.Pattern.quote(last) + "\\b");
+                assertThat(fragment)
+                        .as("e nessun pezzo dentro a un disegno porta la stessa classe")
+                        .doesNotContainPattern("<(g|path|rect|circle) [^>]*class=\"[^\"]*\\b"
+                                + java.util.regex.Pattern.quote(last) + "\\b");
+            }
+        }
+        assertThat(seen).as("le regole delle tre attese ci sono").isGreaterThan(10);
     }
 
     /**
