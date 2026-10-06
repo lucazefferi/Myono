@@ -161,18 +161,22 @@ class TheDatesTheyMarkedTest {
      * eventi e obiettivi», con {@code ?aggiungi} perché di là il riquadro sia già aperto: mandare
      * qualcuno su una pagina dove deve ripremere il comando appena premuto è cerimonia al posto di
      * un'azione.
+     *
+     * <p><b>Dal 06/10 la tessera prima non e' piu' l'inserimento manuale</b>: sotto la settimana «Aggiungi attività»
+     * programma una seduta (il foglio «Nuova seduta»), e «Registra un allenamento» sta in «Attività recenti»
+     * ({@code TheHomeTellsPlanningFromRecordingTest}). L'ordine resta: prima l'allenamento, poi la data.
      */
     @Test
-    @DisplayName("sulla home c'e' un collegamento alla sezione dedicata, sotto l'inserimento manuale")
+    @DisplayName("sulla home c'e' un collegamento alla sezione dedicata, dopo «Aggiungi attività»")
     void theHomeLinksToTheDedicatedSection() throws IOException {
         String page = read(WEEK_CARD);
 
-        int manual = page.indexOf("~{fragments/manual-activity :: manualActivity}");
+        int adding = page.indexOf("@{/programmazione(nuova='',da='dashboard')}");
         int events = page.indexOf("@{/programma(aggiungi=true)}");
 
-        assertThat(manual).as("l'inserimento manuale c'è").isGreaterThan(-1);
+        assertThat(adding).as("«Aggiungi attività» c'è, e programma").isGreaterThan(-1);
         assertThat(events).as("e il collegamento alle date anche").isGreaterThan(-1);
-        assertThat(events).as("sotto, non sopra").isGreaterThan(manual);
+        assertThat(events).as("dopo, non prima").isGreaterThan(adding);
         assertThat(page)
                 .as("e il modulo NON si apre piu' qui: e' la richiesta, alla lettera")
                 .doesNotContain("~{fragments/athlete-events :: athleteEvents}");

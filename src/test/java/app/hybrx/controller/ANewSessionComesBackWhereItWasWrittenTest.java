@@ -136,6 +136,37 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         assertThat(elsewhere.getAttribute("newSessionBack")).isNull();
     }
 
+    /**
+     * Dal 06/10 anche la home apre il foglio («Aggiungi attività» sotto la settimana, Luca: «mi aspetto che al clic di
+     * aggiungi attività mi si apra lo stesso foglio [...] come quando sono nel calendario e clicco il più»): salvando
+     * si torna alla settimana della home, respinta si resta nel foglio con il ritorno, e la X riporta da dove si è
+     * venuti invece di lasciare l'atleta su /programmazione.
+     */
+    @Test
+    @DisplayName("aperta dalla home, una seduta salvata torna alla home; la X riporta dove si era")
+    void aSessionOpenedFromTheHomeGoesBackThere() {
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
+        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard", redirect))
+                .isEqualTo("redirect:/dashboard#sezione-programma");
+
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
+        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "dashboard", refused);
+        assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
+                .containsEntry("newSessionBack", "dashboard");
+
+        ExtendedModelMap fromHome = arriving();
+        controller.weekly("", "dashboard", fromHome);
+        assertThat(fromHome.getAttribute("newSessionBack")).isEqualTo("dashboard");
+        assertThat(fromHome.getAttribute("newSessionClose")).isEqualTo("/dashboard#sezione-programma");
+        ExtendedModelMap fromAgenda = arriving();
+        controller.weekly("2026-10-08", "agenda", fromAgenda);
+        assertThat(fromAgenda.getAttribute("newSessionClose")).isEqualTo("/planned");
+        ExtendedModelMap plain = arriving();
+        controller.weekly("", null, plain);
+        assertThat(plain.getAttribute("newSessionClose")).as("dalla pagina stessa la X chiude e basta").isNull();
+    }
+
     @Test
     @DisplayName("respinta, torna col foglio da riaprire, la frase dentro e il giorno che era stato scelto")
     void aRefusedSessionComesBackInsideTheSheet() {

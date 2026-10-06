@@ -21,7 +21,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     private static final Pattern HEADING = Pattern.compile("<h2 class=\"home-heading\"[^>]*>([^<]+)</h2>");
 
     @Test
-    @DisplayName("«In programma», «Piano di allenamento», «Alimentazione», «Allenamenti», ognuno sopra le sue carte")
+    @DisplayName("«In programma», «Piano di allenamento», «Alimentazione», «Attività recenti», ognuno sopra le sue carte")
     void eachHeadingSitsOverItsCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -30,8 +30,9 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         while (m.find()) {
             headings.add(m.group(1).trim());
         }
-        // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»).
-        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Alimentazione");
+        // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»). E dal
+        // 06/10 «Attività recenti» c'è anche su questa home senza storico: dentro c'è «Registra un allenamento».
+        assertThat(headings).containsExactly("In programma", "Piano di allenamento", "Alimentazione", "Attività recenti");
 
         int planned = main.indexOf(">In programma</h2>");
         int food = main.indexOf(">Alimentazione</h2>");
@@ -48,6 +49,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         assertThat(plan).isLessThan(main.indexOf("id=\"sezione-programma\""));
         assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(food);
         assertThat(food).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        assertThat(main.indexOf("<div id=\"nutrition\"")).isLessThan(main.indexOf(">Attività recenti</h2>"));
+        assertThat(main.indexOf(">Attività recenti</h2>")).isLessThan(main.indexOf("id=\"sezione-allenamenti\""));
 
         String programme = TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-programma\"");
         assertThat(programme).as("la carta del programma non ripete il suo nome").doesNotContain("home-section-title");

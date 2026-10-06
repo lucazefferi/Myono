@@ -396,7 +396,13 @@
                     <ol class="dash-progress sheet-steps" data-event-sheet-progress aria-hidden="true" hidden></ol>
                     <h2 data-event-sheet-title th:text="#{planned.new.heading}">New session</h2>
                 </div>
-                <a class="orb-x" data-sheet-close th:href="@{/programmazione}"
+                <!--/* Aperto dalla home o dall'agenda la X riporta li' (newSessionClose, 06/10), anche con lo script: un
+                     collegamento e basta. Dalla pagina stessa chiude il foglio. */-->
+                <a class="orb-x" data-sheet-close th:if="${newSessionClose == null}" th:href="@{/programmazione}"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+                <a class="orb-x" th:unless="${newSessionClose == null}" th:href="${newSessionClose}"
                    th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </a>
@@ -420,8 +426,9 @@
                       class="programme-setup event-sheet-form" data-event-steps data-event-steps-all
                       th:with="scritto=${newSession}"
                       th:attr="data-event-step-open=${newSessionStep != null and newSessionStep > 1} ? ${newSessionStep} : null">
-                    <!--/* Aperto dall'agenda (il «+» di un giorno, la casella del mese), salvando si torna li' (Luca, 05/10:
-                         «mi manda alla pagina per programmare la settimana anziché rimandarmi alla pagina precedente»). */-->
+                    <!--/* Aperto dall'agenda (il «+» di un giorno, la casella del mese) o dalla home («Aggiungi attività» sotto
+                         la settimana, 06/10), salvando si torna li' (Luca, 05/10: «mi manda alla pagina per programmare la
+                         settimana anziché rimandarmi alla pagina precedente»). */-->
                     <input type="hidden" name="back" th:if="${newSessionBack != null}" th:value="${newSessionBack}">
 
                     <fieldset class="event-step" data-event-step="1">

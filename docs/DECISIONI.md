@@ -301,6 +301,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (24) — «Dolori e infortuni»: Hybrx dice che li segna lui, ogni sezione con il suo «+», e un dolore si aggiunge a mano
 - 2026-10-06 (26) — Il pannello di una seduta è fatto di caselle, e ognuna apre il suo foglio
 - 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
+- 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31186,3 +31187,44 @@ foglio della casella che si apre al posto di quello della riga), `AFormSendsWhat
 mandano la seduta intera), `TheAgendaTakesAFingerTest` (le caselle alte 60; la fila dei comandi senza le regole
 della piega). Viste fallire con il foglio della riga segnato anche lui, con le pastiglie di questa settimana in una
 seduta lontana e con le caselle senza la settimana.
+
+## 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
+
+Luca, 06/10, con lo screenshot della home: *«Attualmente aggiungi attività ti permette di inserire un'attività che
+nessuno ha tracciato, però essendo nella home page sotto al calendario mi confondo un po' perché l'utente immagino che
+vedendola creda che serva per inserire un'attività da fare, non per registrare un'attività già fatta [...] mi aspetto
+che al clic di aggiungi attività mi si apra [...] lo stesso foglio che mi si apre [...] come quando sono nel calendario
+e clicco il più nel giorno [...] e magari spostare quella aggiungi attività in un'altra parte»*. Sul mock: *«Vai
+procedi»*.
+
+**Com'era.** Sotto la settimana della home la tessera «Aggiungi attività» apriva il foglio dell'inserimento a mano, per
+un allenamento che nessun dispositivo ha registrato (DECISIONI 2026-09-22, «Tutti i "+" aprono il foglio dal basso»).
+Sotto un calendario un «+ Aggiungi attività» si legge come «programma qualcosa», ed era l'opposto.
+
+**Com'è adesso.**
+- **«Aggiungi attività» sotto la settimana programma**: porta al foglio «Nuova seduta» di
+  `/programmazione?nuova=&da=dashboard`, lo stesso del «+» di un giorno dell'agenda. Salvando si torna alla settimana
+  della home (`/dashboard#sezione-programma`), anche dopo un rifiuto corretto (il ritorno viaggia nel flash, come per
+  l'agenda); l'indirizzo lo scrive il server, `da` sceglie solo fra due valori.
+- **La X del foglio «Nuova seduta» riporta da dove si è venuti**: alla home o all'agenda (alla settimana e al mese che
+  si guardavano). Prima chiudeva il foglio e lasciava l'atleta su `/programmazione`, una pagina che non aveva aperto.
+  Aperto dalla pagina stessa, la X chiude il foglio come prima.
+- **L'inserimento a mano si chiama «Registra un allenamento»**, con l'occhiello «Già fatto» sul foglio e la spunta al
+  posto del «+» sulla tessera: sulla home sta in **«Attività recenti»**, sotto l'ultima sessione - sotto quello che è
+  già stato fatto - e nello storico allenamenti, dove c'era già. «Attività recenti» c'è sempre, anche per chi non ha
+  ancora niente: il comando serve soprattutto a lui. L'ultima sessione e i sette giorni hanno le loro condizioni.
+- **Salvato dalla home, si torna su «Attività recenti»** (`/dashboard#sezione-allenamenti`), dove sta il riquadro con il
+  passo, la velocità e le calorie. Prima si tornava in cima alla home, e il riquadro era più giù.
+
+**Cosa non si fa.** «Fissa una gara o un evento» resta accanto ad «Aggiungi attività», com'era: è anche lui una cosa da
+fare. Lo storico allenamenti non cambia posto al comando, cambia solo il nome e il segno.
+
+Le prove: `TheHomeTellsPlanningFromRecordingTest` (la tessera sotto la settimana porta a «Nuova seduta» e il foglio
+dell'allenamento fatto non c'è; «Registra un allenamento» in «Attività recenti», con la spunta, anche senza storico; il
+ritorno del salvataggio nomina la sezione che ha il riquadro, sui due lati),
+`ANewSessionComesBackWhereItWasWrittenTest` (dalla home si torna alla home, salvato o respinto e poi salvato),
+`ANewSessionIsASheetTest` (la X aperta dalla home è un collegamento alla home, senza `data-sheet-close`),
+`AManualActivityComesBackWhereItWasWrittenTest` (il ritorno sulla home ha l'ancora); spostate
+`TheHomeHasHeadingsBetweenItsCardsTest` (quattro titoli, con «Attività recenti» anche senza storico) e
+`TheDatesTheyMarkedTest` («Fissa una gara o un evento» dopo «Aggiungi attività»). Viste fallire con la tessera
+ancora sul foglio a mano, con il ritorno a `/programmazione` e con il ritorno in cima alla home.

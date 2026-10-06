@@ -60,7 +60,8 @@ class TheWeekIsABentoTest {
         assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/week-strip.html"), StandardCharsets.UTF_8))
                 .as("la classe la scrive il server").contains("'week-dates-many'");
         assertThat(Files.readString(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8))
-                .contains("manual.open=Aggiungi attività");
+                .as("la tessera sotto la settimana programma (06/10): la sua parola e' sua, non quella dell'allenamento fatto")
+                .contains("home.plan.add=Aggiungi attività");
     }
 
     /**

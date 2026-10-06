@@ -124,16 +124,16 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     }
 
     @Test
-    @DisplayName("senza back, o con un indirizzo che non e' in lista, si torna sulla home come prima")
+    @DisplayName("senza back, o con un indirizzo che non e' in lista, si torna sulla home, in «Attività recenti»")
     void anythingElseIsTheHome() throws Exception {
         for (String back : new String[] {null, "", "/dashboard", "https://evil.example/sessions",
                 "//evil.example", "/sessions/../x", "/sessions?page=2", "/SESSIONS"}) {
             refuses("manual.error.duration");
             assertThat(send(walk(back)).getResponse().getRedirectedUrl())
                     .as("back=%s: mai l'indirizzo cosi' com'e' (un redirect aperto)", back)
-                    .isEqualTo("/dashboard");
+                    .isEqualTo("/dashboard#sezione-allenamenti");
             saves();
-            assertThat(send(walk(back)).getResponse().getRedirectedUrl()).isEqualTo("/dashboard");
+            assertThat(send(walk(back)).getResponse().getRedirectedUrl()).isEqualTo("/dashboard#sezione-allenamenti");
         }
     }
 

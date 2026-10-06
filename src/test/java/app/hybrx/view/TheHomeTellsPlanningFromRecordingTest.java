@@ -1,0 +1,101 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import app.hybrx.controller.ManualActivityController;
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.ManualActivityService;
+import app.hybrx.service.ManualEffort;
+
+/**
+ * <b>Sulla home «Aggiungi attività» programma, e «Registra un allenamento» registra quello che è già fatto</b> (06/10).
+ *
+ * <p>Luca, con lo screenshot della home: <i>«aggiungi attività ti permette di inserire un'attività che nessuno ha
+ * tracciato, però essendo nella home page sotto al calendario mi confondo [...] l'utente immagino che vedendola creda che
+ * serva per inserire un'attività da fare [...] mi aspetto che al clic di aggiungi attività mi si apra lo stesso foglio
+ * [...] come quando sono nel calendario e clicco il più nel giorno [...] e magari spostare quella aggiungi attività in
+ * un'altra parte»</i>; sul mock, <i>«Vai procedi»</i>.
+ *
+ * <p>Quindi la tessera sotto la settimana porta al foglio «Nuova seduta» ({@code /programmazione?nuova}), che salvando
+ * torna alla home ({@code da=dashboard}); l'inserimento a mano si chiama «Registra un allenamento» e sta in «Attività
+ * recenti», sotto quello che è già stato fatto - anche per chi non ha ancora niente, dove la sezione c'è per lui.
+ */
+class TheHomeTellsPlanningFromRecordingTest {
+
+    private static String home() throws Exception {
+        return new HomePages().render(Map.of());
+    }
+
+    @Test
+    @DisplayName("sotto la settimana «Aggiungi attività» porta a «Nuova seduta», e il foglio dell'allenamento fatto non c'è")
+    void addingUnderTheWeekPlansASession() throws Exception {
+        String plan = TemplatePages.element(home(), "id=\"sezione-programma\"");
+        String commands = TemplatePages.element(plan, "class=\"next-commands\"");
+
+        assertThat(commands).contains("href=\"/programmazione?nuova=&amp;da=dashboard#nuova-seduta\"")
+                .contains(">Aggiungi attività<")
+                .as("il foglio dell'allenamento fatto non sta più sotto la settimana")
+                .doesNotContain("manual-sheet").doesNotContain("Registra un allenamento");
+    }
+
+    @Test
+    @DisplayName("«Registra un allenamento» sta in «Attività recenti», con la spunta, anche senza storico")
+    void recordingSitsUnderWhatWasDone() throws Exception {
+        String page = home();
+
+        assertThat(page).as("il banco non ha storico: la sezione c'è lo stesso, per il comando")
+                .contains("id=\"sezione-allenamenti-titolo\"");
+        String recent = TemplatePages.element(page, "id=\"sezione-allenamenti\"");
+        String tile = TemplatePages.element(recent, "class=\"manual-entry-open\"");
+        assertThat(tile).contains("data-sheet-open=\"manual-sheet\"").contains("Registra un allenamento")
+                .as("la spunta e non il più: è fatto, non da fare").containsPattern("manual-entry-done");
+        assertThat(recent).contains("id=\"manual-sheet\"");
+        assertThat(page.indexOf("id=\"manual-sheet\"")).as("un foglio solo")
+                .isEqualTo(page.lastIndexOf("id=\"manual-sheet\""));
+        String sheet = TemplatePages.element(recent, "id=\"manual-sheet\"");
+        assertThat(sheet).contains(">Già fatto<").contains(">Registra un allenamento</h2>");
+    }
+
+    /**
+     * <b>Salvato dalla home, si atterra sul riquadro</b>: il comando sta in «Attività recenti», e il ritorno del
+     * controller nomina quella sezione. I due lati: l'ancora del redirect, per HTTP, e l'id della home resa con il flash
+     * che il controller ha messo, con dentro il riquadro del passo e delle calorie. Prima si tornava in cima alla home.
+     */
+    @Test
+    @DisplayName("salvato dalla home, il ritorno nomina la sezione che ha il riquadro con passo e calorie")
+    void aSaveFromTheHomeLandsOnItsBox() throws Exception {
+        UUID athlete = UUID.randomUUID();
+        ManualActivityService manual = mock(ManualActivityService.class);
+        when(manual.record(eq(athlete), any())).thenReturn(new ManualActivityService.Recorded(null,
+                new ManualEffort.Effort(new BigDecimal("351"), 368, 42.0)));
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new ManualActivityController(manual, current)).build();
+
+        MvcResult saved = mvc.perform(post("/activities/manual").param("sport", "WALKING")
+                .param("distanceKm", "5").param("durationMin", "30")).andReturn();
+        String target = saved.getResponse().getRedirectedUrl();
+        assertThat(target).startsWith("/dashboard#");
+
+        String home = new HomePages().render(saved.getFlashMap());
+        String section = TemplatePages.element(home, "id=\"" + target.substring("/dashboard#".length()) + "\"");
+        assertThat(TemplatePages.element(section, "class=\"manual-entry-body\"")).contains("368 kcal");
+    }
+}

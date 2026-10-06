@@ -290,10 +290,15 @@
          «titolo oggi in carta, allenamento fuori»): «Oggi» tiene il suo occhiello dentro. */-->
     <!--/* «Attività recenti» (04/10, era «Allenamenti»): dentro ci sono anche le gare finite, e una sezione
          con le sole gare - chi ha corso la mezza e non ha un orologio - si disegna lo stesso. */-->
-    <th:block th:if="${summary.hasData() or !#lists.isEmpty(trainingDays)}">
+    <!--/* SEMPRE, DAL 06/10: dentro c'e' «Registra un allenamento», che serve anche a chi non ha ancora niente - ed e'
+         qui, sotto quello che si e' fatto, e non piu' sotto la settimana, dove si leggeva come «aggiungi una cosa da
+         fare» (Luca: «mi confondo un po'»). L'ultima sessione e i sette giorni hanno le loro condizioni. */-->
     <h2 class="home-heading" id="sezione-allenamenti-titolo" th:text="#{home.section.recent}">Attività recenti</h2>
     <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo">
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
+    <div class="next-commands next-commands-one">
+        <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+    </div>
     <!--/*
       ---------- the last seven days ----------
 
@@ -422,7 +427,6 @@
         </ul>
     </section>
     </section>
-    </th:block>
 
     <!--/*
       Dove atterra il foglio della condivisione, una volta sola per tutta la pagina.

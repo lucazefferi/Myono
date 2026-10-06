@@ -78,13 +78,18 @@ public class ManualActivityController {
     }
 
     /**
-     * Where the sheet was: the history when it says so, the home otherwise.
+     * Where the sheet was: the history when it says so, the home otherwise - on the home, «Attività recenti»,
+     * where the sheet's command and the box with what the session came to have stood since 06/10. Before, the
+     * home was its top, and the box was a scroll away from the athlete who had just saved.
      *
      * <p>An allow-list and not the parameter itself, like {@code ActivityController}'s: a redirect to
      * whatever the request asked for is an open redirect, and {@code back=//elsewhere} would bounce
      * the athlete off this site with their session still warm.
      */
     private static String returnTo(String back) {
-        return "/sessions".equals(back) ? "/sessions" : "/dashboard";
+        return "/sessions".equals(back) ? "/sessions" : HOME_RECENT;
     }
+
+    /** «Attività recenti» on the home: the section {@code dashboard/index.html} puts the manual sheet in. */
+    static final String HOME_RECENT = "/dashboard#sezione-allenamenti";
 }

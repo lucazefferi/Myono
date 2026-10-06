@@ -57,7 +57,9 @@ class TheTwoPlusesAreSheetsTest {
             assertThat(prima)
                     .as("%s: il comando apre il foglio, e non e' piu' una piega", caso.fragment())
                     .contains("data-sheet-open=\"" + caso.id() + "\"")
-                    .contains("class=\"manual-entry-plus\"")
+                    .as("%s: il segno nella sua casella (la spunta dell'allenamento fatto ha una classe in più, 06/10)",
+                            caso.fragment())
+                    .containsPattern("class=\"manual-entry-plus\\b")
                     .doesNotContain("<summary");
             assertThat(html)
                     .as("%s: il foglio e' quello del check-up, salva compreso", caso.fragment())

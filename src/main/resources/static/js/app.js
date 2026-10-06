@@ -172,8 +172,8 @@ window.hybrxPagina = (function () {
    * I casi li decide tutti il SERVER: un invio rifiutato - l'errore sta dentro al foglio, e un
    * errore dentro a un foglio chiuso non lo legge nessuno - un comando premuto sull'altra schermata
    * (?aggiungi dalla home), dove chiedere di premerlo di nuovo e' cerimonia, e «Preparala» su una
-   * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Inserisci attività
-   * manualmente» sullo storico (?inserisci), il cui comando e' un collegamento.
+   * gara appena segnata (?evento), che porta ai passi del programma. E dal 26/09 «Registra un
+   * allenamento» (era «Inserisci attività manualmente») sullo storico (?inserisci), il cui comando e' un collegamento.
    *
    * Un foglio che si apre da solo e' aggressivo e qui e' voluto in questi casi soltanto: sono quelli
    * in cui l'atleta ha gia' chiesto quel modulo. Una schermata vuota NON lo apre - la si guarda, e

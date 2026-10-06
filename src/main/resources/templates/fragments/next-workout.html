@@ -137,9 +137,19 @@
       Uno sotto l'altro e nella stessa scatola: sono due modi della stessa cosa - "aggiungi qualcosa
       che nessun dispositivo ha registrato" - e uno riguarda un allenamento che c'e' stato, l'altro
       una data verso cui l'allenamento punta.
+
+      DAL 06/10 «AGGIUNGI ATTIVITA'» PROGRAMMA. Luca: «essendo nella home page sotto al calendario mi confondo un po'
+      perché l'utente immagino che vedendola creda che serva per inserire un'attività da fare»; e cosi' porta al foglio
+      «Nuova seduta», lo stesso del «+» di un giorno nel calendario, che salvando torna qui (da=dashboard). Un
+      allenamento gia' fatto si registra da «Attivita' recenti», sotto quello che si e' fatto (dashboard/index.html).
     */-->
     <div class="next-commands">
-        <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+        <a class="manual-entry manual-entry-open"
+           th:href="@{/programmazione(nuova='',da='dashboard')} + '#nuova-seduta'">
+            <span class="manual-entry-plus" aria-hidden="true">+</span>
+            <span class="manual-entry-kicker" th:text="#{home.plan.add.kicker}">To do</span>
+            <span class="manual-entry-what" th:text="#{home.plan.add}">Add an activity</span>
+        </a>
         <!--/*
           ---------- un collegamento, non il modulo ----------
 

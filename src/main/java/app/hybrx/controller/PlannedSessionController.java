@@ -421,16 +421,26 @@ public class PlannedSessionController {
      *     oltre l'essere ristampato in un campo data: quello che decide e' il giorno inviato, che
      *     passa dallo stesso parser di uno scritto a mano. Un valore storto apre il foglio vuoto
      *     invece di rompersi. Era {@code ?day=}: da quando lo manda solo il {@code +}, uno basta.
-     * @param da {@code agenda} quando il foglio si apre dall'agenda: salvando si torna li' (05/10). Ogni altro
-     *     valore e' ignorato; l'indirizzo di ritorno non arriva mai dalla richiesta.
+     * @param da {@code agenda} quando il foglio si apre dall'agenda (05/10), {@code dashboard} quando lo apre «Aggiungi
+     *     attivita'» sotto la settimana della home (06/10): salvando si torna li', e la X ci riporta
+     *     ({@code newSessionClose}). Ogni altro valore e' ignorato; l'indirizzo di ritorno non arriva mai dalla
+     *     richiesta.
      */
     @GetMapping("/programmazione")
     public String weekly(@RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da, Model model) {
         agenda(null, null, null, null, null, null, model);
-        if (FROM_AGENDA.equals(da)) {
-            model.addAttribute("newSessionBack", FROM_AGENDA);
+        if (FROM_AGENDA.equals(da) || FROM_HOME.equals(da)) {
+            model.addAttribute("newSessionBack", da);
         }
+        /*
+          LA X RIPORTA DA DOVE SI E' VENUTI (06/10): aperto dalla home o dall'agenda, chiudere il foglio lasciava
+          l'atleta su /programmazione, una pagina che non aveva aperto. Il ritorno arriva da ?da o, dopo un rifiuto,
+          dal flash; l'indirizzo lo scrive il server, mai la richiesta.
+        */
+        Object back = model.getAttribute("newSessionBack");
+        model.addAttribute("newSessionClose", FROM_HOME.equals(back) ? HOME_WEEK
+                : FROM_AGENDA.equals(back) ? agendaWhereItWas() : null);
         /*
           Il foglio arriva aperto quando lo si e' chiesto (?nuova) e quando un invio e' stato
           respinto: la frase sta dentro, e un errore in un foglio chiuso non lo legge nessuno. E il
@@ -649,10 +659,10 @@ public class PlannedSessionController {
         PlannedSessionForm written =
                 new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
         String errorKey = planned.schedule(user.id(), written);
-        boolean fromTheAgenda = FROM_AGENDA.equals(back);
+        String origin = FROM_AGENDA.equals(back) || FROM_HOME.equals(back) ? back : null;
         if (errorKey != null) {
-            if (fromTheAgenda) {
-                redirect.addFlashAttribute("newSessionBack", FROM_AGENDA);
+            if (origin != null) {
+                redirect.addFlashAttribute("newSessionBack", origin);
             }
             redirect.addFlashAttribute("newSessionError", errorKey);
             redirect.addFlashAttribute("chosenDay", parseDay(day));
@@ -660,12 +670,17 @@ public class PlannedSessionController {
             redirect.addFlashAttribute("newSessionStep", SECOND_STEP.contains(errorKey) ? 2 : 1);
             return "redirect:" + WEEKLY;
         }
-        // Dall'agenda si torna all'agenda, alla settimana che si guardava (05/10); dalla pagina, alla pagina.
-        return answer(null, "planned.saved", redirect, fromTheAgenda ? AGENDA : WEEKLY);
+        // Dall'agenda si torna all'agenda, alla settimana che si guardava (05/10); dalla home alla sua settimana
+        // (06/10); dalla pagina, alla pagina.
+        return answer(null, "planned.saved", redirect,
+                FROM_HOME.equals(origin) ? HOME_WEEK : FROM_AGENDA.equals(origin) ? AGENDA : WEEKLY);
     }
 
-    /** Il foglio «Nuova seduta» aperto dall'agenda: il solo ritorno diverso da {@link #WEEKLY} che {@link #add} conosce. */
+    /** Il foglio «Nuova seduta» aperto dall'agenda: uno dei due ritorni diversi da {@link #WEEKLY} che {@link #add} conosce. */
     static final String FROM_AGENDA = "agenda";
+
+    /** Il foglio «Nuova seduta» aperto da «Aggiungi attivita'» sulla home (06/10): l'altro ritorno, a {@link #HOME_WEEK}. */
+    static final String FROM_HOME = "dashboard";
 
     /**
      * Gli errori dei campi del passo 2 del foglio «Nuova seduta» - i numeri e la scheda - e solo

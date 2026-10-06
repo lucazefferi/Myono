@@ -12894,8 +12894,8 @@ h3.session-exercise-name {
    non deve esserlo - quello che si rimpicciolisce e' la riga chiusa, non il modulo aperto. */
 .next-commands { margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .next-commands .manual-entry { margin-top: 0; }
-/* E in minuscolo, dal 26/09 (mock 01): «Inserisci attività manualmente» e «Fissa una gara o un
-   evento» sono frasi, e il maiuscolo condensato in questa applicazione e' per le etichette corte.
+/* E in minuscolo, dal 26/09 (mock 01): «Registra un allenamento» (era «Inserisci attività manualmente»), «Aggiungi
+   attività» e «Fissa una gara o un evento» sono frasi, e il maiuscolo condensato in questa applicazione e' per le etichette corte.
    Qui dentro e, dal taglio 5, sotto la testata dello storico allenamenti (.history-commands); dal
    taglio 8 anche sotto quella degli storici di gare, infortuni e record. */
 .next-commands .manual-entry-open,
@@ -17137,6 +17137,14 @@ label.error-page-menu {
 .next-commands .manual-entry-flag::before,
 .next-commands .manual-entry-flag::after { content: none; }
 .next-commands .manual-entry-flag .ico { display: block; width: 20px; height: 20px; }
+/* «Registra un allenamento» ha la spunta e non il piu' (06/10): e' fatto, non da fare. Sotto la settimana il piu' di
+   «Aggiungi attività» programma; qui, in «Attività recenti» e nello storico, si registra quello che c'e' gia' stato.
+   La spunta e' l'icona della casa, al posto delle due barre disegnate. */
+.manual-entry-done::before,
+.manual-entry-done::after { content: none; }
+.manual-entry-done .ico { display: block; width: 58%; height: 58%; }
+/* In «Attività recenti» la tessera e' una sola, a tutta riga, staccata dall'ultima sessione. */
+.next-commands-one { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
 .manual-entry-kicker { display: none; }
 /* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
    riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). */

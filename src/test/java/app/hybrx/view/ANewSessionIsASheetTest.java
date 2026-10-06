@@ -113,6 +113,14 @@ class ANewSessionIsASheetTest {
         String sheet = sheet(AgendaPages.weekly(model -> model.put("openSheet", "new-session")));
 
         assertThat(sheet).containsPattern("<a class=\"orb-x\" data-sheet-close[^>]*href=\"/programmazione\"");
+        // Aperto dalla home o dall'agenda (06/10) la X riporta la', anche con lo script: un collegamento e basta.
+        String fromHome = sheet(AgendaPages.weekly(model -> {
+            model.put("openSheet", "new-session");
+            model.put("newSessionClose", "/dashboard#sezione-programma");
+        }));
+        String cross = AgendaPages.element(fromHome, "class=\"orb-x\"");
+        assertThat(cross.substring(0, cross.indexOf('>'))).contains("href=\"/dashboard#sezione-programma\"")
+                .doesNotContain("data-sheet-close");
         assertThat(sheet).containsPattern("<button[^>]*data-event-back[^>]*hidden");
         assertThat(sheet).containsPattern("<button[^>]*data-event-next[^>]*hidden");
         String submit = AgendaPages.element(sheet, "data-event-build");
