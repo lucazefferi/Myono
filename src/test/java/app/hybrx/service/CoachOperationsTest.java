@@ -969,4 +969,26 @@ class CoachOperationsTest {
         assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT)).get().extracting(CoachOperations.AskedAgain::blocked).isNull();
     }
+
+    /**
+     * «Aggiungi un dolore» dalla pagina (06/10): la domanda del numero si mette in attesa anche per un dolore che non c'è
+     * ancora - askAgain la rifiuta - e il numero passa da ratePain, che lo scrive.
+     */
+    @Test
+    @DisplayName("un dolore nuovo dalla pagina: la domanda in attesa senza un dolore aperto, e il numero si scrive")
+    void aNewPainIsAskedWithoutAnOpenOne() {
+        when(pains.intensityOf(any(), any(), any())).thenReturn(java.util.Optional.empty());
+        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.HIP,
+                app.hybrx.model.BodyArea.Side.LEFT)).isEmpty();
+
+        assertThat(operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.HIP,
+                app.hybrx.model.BodyArea.Side.LEFT)).contains(new CoachOperations.AskedAgain("Anca, lato sinistro", null));
+        assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");
+
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.HIP, 2, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.HIP, 2, PAIN_DAY, List.of(), Map.of(),
+                        List.of()));
+        assertThat(operations.ratePain(athlete, conversationId, 2)).containsEntry("status", "rated");
+        verify(pains).save(athlete, app.hybrx.model.BodyArea.HIP, app.hybrx.model.BodyArea.Side.LEFT, 2, PAIN_DAY);
+    }
 }

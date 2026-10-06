@@ -596,7 +596,29 @@ public class ChatService {
     public ChatReply painFromHome(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
             int rating) {
         ChatConversation conversation = conversationOf(userId, null);
-        Optional<CoachOperations.AskedAgain> asked = actionTurns.askPainAgain(userId, conversation.getId(), area, side);
+        return rated(userId, conversation, actionTurns.askPainAgain(userId, conversation.getId(), area, side), rating);
+    }
+
+    /**
+     * «Aggiungi un dolore» nella pagina «Dolori e infortuni» (06/10): come «Come va?», ma per un dolore che può non
+     * esserci ancora - la domanda della chat messa in attesa per la zona e il lato scelti, e il numero che passa da
+     * ratePain, con la proposta per le sedute. Nessuna chiamata al modello.
+     *
+     * @param rating da 1 a 10
+     */
+    public ChatReply newPainFromPage(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
+            int rating) {
+        ChatConversation conversation = conversationOf(userId, null);
+        return rated(userId, conversation, actionTurns.askNewPain(userId, conversation.getId(), area, side), rating);
+    }
+
+    /**
+     * Il numero di un dolore toccato fuori dalla chat: due righe nella conversazione, il numero dell'atleta e la
+     * risposta del server; o, con un'altra proposta aperta, il numero e la frase che chiede di chiuderla, senza
+     * segnare niente.
+     */
+    private ChatReply rated(UUID userId, ChatConversation conversation, Optional<CoachOperations.AskedAgain> asked,
+            int rating) {
         if (asked.isEmpty()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
         }

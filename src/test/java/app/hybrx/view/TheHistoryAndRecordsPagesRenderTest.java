@@ -380,10 +380,10 @@ class TheHistoryAndRecordsPagesRenderTest {
                 .doesNotContain("injury-fold");
 
         // Un foglio per riga, e nessuno di piu': con due infortuni sono due, piu' quello vuoto che
-        // ne aggiunge uno.
+        // ne aggiunge uno, e dal 06/10 quello vuoto che aggiunge un dolore.
         assertThat(main.split("<dialog", -1).length - 1)
                 .as("i fogli resi")
-                .isEqualTo(3);
+                .isEqualTo(4);
         // La nota sta DENTRO al foglio: in elenco faceva una tessera piu' alta delle altre.
         String tessere = main.substring(main.indexOf("<li class=\"record-tile"),
                 main.indexOf("<dialog"));

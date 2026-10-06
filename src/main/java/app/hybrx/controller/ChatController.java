@@ -328,6 +328,37 @@ public class ChatController {
     }
 
     /**
+     * «Aggiungi un dolore» nella pagina «Dolori e infortuni» (06/10, Luca: «fai possibilità di inserire anche
+     * dolore»): la zona, il lato e il numero toccato vanno in chat come dopo un «mi fa male» detto al coach, con le
+     * regole di sempre e la proposta per le sedute. Zona e lato da elenchi chiusi, il numero da 1 a 10 (lo 0 è «è
+     * passato», e un dolore nuovo non è passato); un modulo scritto a mano torna alla pagina. Conta come un messaggio sul
+     * secchio del giorno.
+     */
+    @PostMapping("/chat/pain/new")
+    public String newPainFromPage(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String side, @RequestParam(required = false) String decision,
+            RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        var where = app.hybrx.model.BodyArea.from(area);
+        var which = app.hybrx.model.BodyArea.Side.from(side);
+        String tap = CoachActionTurns.tapOf(decision);
+        if (where.isEmpty() || which.isEmpty() || tap == null || !tap.chars().allMatch(Character::isDigit)
+                || "0".equals(tap)) {
+            return "redirect:/storico/infortuni";
+        }
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            redirect.addFlashAttribute("errorKey", "chat.error.dailyLimit");
+            return "redirect:/chat#chat-errore";
+        }
+        ChatReply reply = chat.newPainFromPage(userId, where.get(), which.get(), Integer.parseInt(tap));
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+            return "redirect:/chat#chat-errore";
+        }
+        return "redirect:/chat#chat-ultimo";
+    }
+
+    /**
      * Al settimo giorno, «Segnalo fra gli infortuni» sulla carta «Come va?» (lotto 3, 06/10): la proposta va in chat, da
      * confermare con Sì e No (Luca, 06/10). Zona e lato da elenchi chiusi, e il dolore deve essere dell'atleta e
      * ancora aperto ({@code CoachOperations.proposeInjuryFromPain}). Conta sul secchio dei messaggi del giorno.

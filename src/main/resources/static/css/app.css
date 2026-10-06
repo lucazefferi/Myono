@@ -15727,6 +15727,43 @@ button.plan-create-remove-exercise.badge-delete {
 .pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
 .pain-sheet-injury { margin: 16px 0 8px; }
 .pain-sheet-wide { width: 100%; }
+/* Le due sezioni della pagina hanno ciascuna il suo «+» sotto la frase (06/10, Luca: «sistema layout»): «Aggiungi un
+   infortunio» stava sotto la testata, sopra i dolori. Il primo titolo dopo la carta di Hybrx ha meno aria. */
+.hybrx-says + .pain-section > .pain-heading { margin-top: 18px; }
+.pain-section > .history-commands { margin: 0 0 12px; }
+.pain-add-form select { width: 100%; }
+/* Hybrx che parla in prima persona (06/10): una carta come le altre, con le stelle a sinistra nel colore dell'accento
+   e la frase accanto, il nome in grassetto davanti. Le stelle brillano a turno - ognuna si accende e si spegne,
+   sulla proprieta' scale e non transform, come il battito dei comandi - con un alone dell'accento. */
+.hybrx-says {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.hybrx-says-magic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.hybrx-says-magic .ico { width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 0 4px var(--accent-line)); }
+.hybrx-says-text { margin: 0; font-size: 15px; line-height: 1.45; }
+.hybrx-says-who { display: block; margin-bottom: 2px; color: var(--accent-text); }
+.ico-magic path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
+.ico-magic .magic-2 { animation-delay: .6s; }
+.ico-magic .magic-3 { animation-delay: 1.2s; }
+@keyframes magic-twinkle {
+  0%, 100% { opacity: 1; scale: 1; }
+  50% { opacity: .35; scale: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ico-magic path { animation: none; }
+}
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
    dentro alla sua riga: la riga va a capo e il pannello la prende intera, sotto il collegamento e la X.

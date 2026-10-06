@@ -2,7 +2,9 @@
 <!--
   Lo storico degli infortuni: cosa, da quando, e da quando e' passato (mock 20 e 20b, taglio 8 del 27/09). Dal 06/10
   la pagina e' «Dolori e infortuni»: sopra, i dolori aperti detti al coach, separati dagli infortuni veri (Luca:
-  «categorizzarli come dolore lieve medio alto tenendoli separati da vero infortunio»), con la stessa riga.
+  «categorizzarli come dolore lieve medio alto tenendoli separati da vero infortunio»), con la stessa riga. E lo
+  stesso giorno: Hybrx in cima che dice, in prima persona, che li segna lui; due sezioni con il loro «+» ciascuna; e
+  un dolore si aggiunge anche a mano.
 
   LA RIGA DELLA CASA, come lo storico allenamenti e le gare: il nome su una riga, sotto la riga piccola
   con le date e in coda lo stato, a destra la cifra - i giorni da quando e' cominciato, o quanto e'
@@ -40,18 +42,18 @@
         </p>
     </header>
 
-    <!--/* «Aggiungi un infortunio» sotto la testata, nel flusso e in minuscolo, come il comando dello
-         storico allenamenti; stava in fondo, sotto l'elenco. Un collegamento a ?aggiungi: senza script
-         il server manda il foglio aperto (D3). */-->
-    <div class="history-commands">
-        <div class="manual-entry">
-            <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
-               data-sheet-open="inj-add">
-                <span class="manual-entry-plus" aria-hidden="true">+</span>
-                <span th:text="#{injuries.add.open}">Add an injury</span>
-            </a>
-        </div>
-    </div>
+    <!--/* Hybrx che parla in prima persona (Luca, 06/10: «sai che se parli con hybrx dei tuoi dolori o infortuni lui li
+         salva automaticamente? [...] parlando in prima persona come se fosse AI a parlare, con un'icona che ricorda
+         magia che ha un'animazione»). Vero com'è scritto: un dolore detto in chat si segna dopo il numero, un
+         infortunio dopo il Sì. Le stelle brillano a turno; ferme con «riduci movimento». */-->
+    <aside class="card hybrx-says" role="note">
+        <span class="hybrx-says-magic"><span th:replace="~{fragments/icons :: icon('magic')}"></span></span>
+        <p class="hybrx-says-text">
+            <strong class="hybrx-says-who" th:text="#{injuries.hybrx.who}">Hybrx</strong>
+            <span th:text="#{injuries.hybrx.says}">Did you know? Tell me about a pain or an injury in the chat and I
+                write it down here myself.</span>
+        </p>
+    </aside>
 
     <!--/*
       I DOLORI APERTI (06/10, dal mock approvato da Luca): quelli detti al coach, dal piu' forte, con la riga della casa -
@@ -61,10 +63,22 @@
       foglio ha la barra del numero di adesso e «E' passato», che vanno in chat come da «Come va?», e da 3 in su
       «Segnalo fra gli infortuni». Senza dolori aperti la pagina e' quella di prima, senza i due titoli.
     */-->
-    <th:block th:if="${!#lists.isEmpty(pains)}">
+    <section class="pain-section" id="dolori">
         <h2 class="home-heading pain-heading" th:text="#{injuries.pains.heading}">Pains</h2>
         <p class="muted pain-lead" th:text="#{injuries.pains.lead}">What you told the coach.</p>
-        <div class="card history-rows" id="dolori">
+        <!--/* Ogni sezione ha il suo «+» (06/10, Luca: «sistema layout»): «Aggiungi un infortunio» stava sotto la
+             testata, sopra i dolori, e si leggeva come il comando dei dolori. Un collegamento a ?nuovo-dolore: senza
+             script il server manda il foglio aperto. */-->
+        <div class="history-commands">
+            <div class="manual-entry">
+                <a class="manual-entry-open" th:href="@{/storico/infortuni(nuovo-dolore=true)} + '#pain-add'"
+                   data-sheet-open="pain-add">
+                    <span class="manual-entry-plus" aria-hidden="true">+</span>
+                    <span th:text="#{injuries.pains.add.open}">Add a pain</span>
+                </a>
+            </div>
+        </div>
+        <div class="card history-rows" th:if="${!#lists.isEmpty(pains)}">
             <ul class="record-list">
                 <li class="record-tile injury-row pain-row" th:each="pain : ${pains}"
                     th:classappend="'pain-' + ${pain.band()}"
@@ -143,8 +157,21 @@
                 </li>
             </ul>
         </div>
-        <h2 class="home-heading pain-heading" th:text="#{injuries.list.heading}">Injuries</h2>
-    </th:block>
+    </section>
+
+    <section class="pain-section" id="infortuni">
+    <h2 class="home-heading pain-heading" th:text="#{injuries.list.heading}">Injuries</h2>
+    <!--/* «Aggiungi un infortunio» sotto il suo titolo, nel flusso e in minuscolo, come il comando dello storico
+         allenamenti. Un collegamento a ?aggiungi: senza script il server manda il foglio aperto (D3). */-->
+    <div class="history-commands">
+        <div class="manual-entry">
+            <a class="manual-entry-open" th:href="@{/storico/infortuni(aggiungi=true)} + '#inj-add'"
+               data-sheet-open="inj-add">
+                <span class="manual-entry-plus" aria-hidden="true">+</span>
+                <span th:text="#{injuries.add.open}">Add an injury</span>
+            </a>
+        </div>
+    </div>
 
     <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet: a 360 la riga piccola di un
          infortunio guarito, «28 MAG → 17 LUG» e «guarito», chiede 181 punti, e con il rientro di 18 ne
@@ -294,8 +321,54 @@
         </th:block>
     </div>
 
-    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Lo apre il comando sotto la
-         testata. Parte una volta (data-send-once): il doppio tocco su «Salva» apriva due infortuni
+    <!--/* Vuoto: la cosa da fare e' il comando qui sopra, che apre il foglio. */-->
+    <p class="card muted" th:if="${#lists.isEmpty(injuries)}"
+       th:text="#{injuries.empty}">Nothing here yet.</p>
+    </section>
+
+    <!--/* Aggiungere un dolore (06/10, Luca: «fai possibilità di inserire anche dolore»): dove e il lato, da elenchi
+         chiusi, e la barra del numero senza «È passato» - un dolore nuovo non è passato. Il tocco su un gradino è
+         l'invio, come sotto «Come va?»: il numero va in chat con la risposta del server e, quando c'è, la proposta per
+         le sedute (CoachOperations.askNew). La zona è obbligatoria: senza, il tocco non parte. */-->
+    <dialog class="checkin-dialog" id="pain-add" th:with="apre=${openSheet == 'pain-add'}"
+            th:attr="aria-label=#{injuries.pains.add.open}, open=${apre} ? 'open' : null,
+                     data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'nuovo-dolore' : null">
+        <form th:action="@{/chat/pain/new}" method="post" class="checkin-form pain-add-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{injuries.pains.heading}">Pains</p>
+                    <h2 th:text="#{injuries.pains.add.open}">Add a pain</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/storico/infortuni} + '#dolori'"
+                   th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <label for="pain-add-area" th:text="#{injuries.pains.field.area}">Where</label>
+                <select id="pain-add-area" name="area" required>
+                    <option value="" th:text="#{injuries.pains.field.area.pick}">Pick the area</option>
+                    <option th:each="zone : ${T(app.hybrx.model.BodyArea).values()}" th:value="${zone.name()}"
+                            th:text="${#strings.capitalize(#messages.msg(zone.messageKey()))}">Knee</option>
+                </select>
+                <label for="pain-add-side" th:text="#{injuries.pains.field.side}">Side</label>
+                <!--/* «Nessun lato» per primo: il collo, la schiena e il core non ne hanno, e un lato scelto per
+                     default sarebbe un lato inventato. */-->
+                <select id="pain-add-side" name="side">
+                    <option th:each="lato : ${ {'NONE', 'LEFT', 'RIGHT', 'BOTH'} }" th:value="${lato}"
+                            th:text="#{'injuries.pains.side.' + ${lato}}">None</option>
+                </select>
+                <p class="muted pain-sheet-lead" th:text="#{injuries.pains.add.lead}">Tap how much it hurts now.</p>
+                <div class="chat-action-choices pain-choices pain-sheet-choices">
+                    <fieldset th:replace="~{fragments/pain-pills :: first}"></fieldset>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* Aggiungerne uno: lo stesso foglio dal basso dei record, vuoto. Lo apre il comando sotto il
+         titolo «Infortuni». Parte una volta (data-send-once): il doppio tocco su «Salva» apriva due infortuni
          uguali anche con lo script, e il coach li contava due volte, su due dei dieci posti degli aperti
          (verifica del codice del taglio 8, 27/09). Senza script il doppio tocco resta: DA-FARE §23. */-->
     <dialog class="checkin-dialog" id="inj-add"
@@ -351,9 +424,6 @@
         </form>
     </dialog>
 
-    <!--/* Vuoto: la cosa da fare e' il comando sotto la testata, che apre il foglio. */-->
-    <p class="card muted" th:if="${#lists.isEmpty(injuries)}"
-       th:text="#{injuries.empty}">Nothing here yet.</p>
 </main>
 </body>
 </html>

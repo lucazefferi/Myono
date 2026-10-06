@@ -298,6 +298,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (21) — Il dolore: una seduta ricorda com'era prima del primo alleggerimento, e non si alleggerisce due volte
 - 2026-10-06 (22) — Il dolore: la home propone le sedute aggiunte dopo l'ultimo numero
 - 2026-10-06 (23) — Il dolore: un tocco sulla home non conferma un'altra proposta aperta, e dopo un No la riga delle sedute aggiunte non torna
+- 2026-10-06 (24) — «Dolori e infortuni»: Hybrx dice che li segna lui, ogni sezione con il suo «+», e un dolore si aggiunge a mano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31015,3 +31016,41 @@ solo le tre di TimescaleDB.
 
 *Non fatto, di proposito*: una proposta aperta da un tocco della home non scade prima delle sue 24 ore. Chi non vuole
 rispondere la chiude con «No» in chat.
+
+## 2026-10-06 (24) — «Dolori e infortuni»: Hybrx dice che li segna lui, ogni sezione con il suo «+», e un dolore si aggiunge a mano
+
+Luca, 06/10, su una cattura della pagina dal telefono: *«Sistema layout, fai possibilità di inserire anche dolore, e
+poi specifica "sai che se parli con hybrx dei tuoi dolori o infortuni lui li salva automaticamente?" Qualcosa del
+genere magari parlando in prima persona come se fosse AI a parlare magari con icona che ricorda magia che ha
+un'animazione»*. E poi: *«metti un omino 3d in quella sezione con i colori delle varie parti del corpo in base agli
+infortuni»*, e *«Omino fallo solo mock il resto fallo»*.
+
+**Il layout.** «+ Aggiungi un infortunio» stava sotto la testata, sopra «Dolori», e nella cattura si leggeva come il
+comando dei dolori. Ora la pagina ha due sezioni, sempre, ognuna con il suo «+» sotto la frase: «Dolori» con
+«Aggiungi un dolore», «Infortuni» con «Aggiungi un infortunio». Prima, senza dolori, i due titoli non c'erano.
+
+**Hybrx in prima persona.** In cima una carta: le stelle nel colore dell'accento e *«Hybrx — Lo sai? Se in chat mi
+parli di un dolore o di un infortunio, li segno io qui, e ne tengo conto quando ti preparo gli allenamenti.»* Vero com'è
+scritto: un dolore detto in chat si segna dopo il numero, un infortunio dopo il Sì. L'icona è nuova nel set
+(`magic`, le stelle di `ai` piene e una terza piccola): le tre stelle brillano a turno, sulla proprietà `scale` e non
+`transform`, con un alone dell'accento, e stanno ferme con «riduci movimento».
+
+**Un dolore a mano.** Il foglio «Aggiungi un dolore»: dove (le 17 zone, obbligatoria), il lato («Nessun lato» per
+primo: un lato scelto per default sarebbe inventato) e la barra del numero senza «È passato». Il tocco su un gradino
+va in chat come dopo un «mi fa male» detto al coach (`POST /chat/pain/new`, `CoachOperations.askNew`): il numero, la
+risposta del server e, quando c'è, la proposta per le sedute, con le regole di sempre - e la regola di (23), una
+proposta aperta prima si chiude. Per un dolore che c'è già è il suo numero nuovo. La barra è un pezzo solo
+(`pain-pills :: bar`) per la scala con «È passato» e quella senza.
+
+`ThePainsAreOnTheInjuriesPageTest` (l'ordine di Hybrx, sezioni e comandi; il foglio, le 17 zone e i 4 lati, dieci
+gradini e niente 0; la strada nuova, che rifiuta lo 0, una zona vuota o inventata e l'11), `HowIsItGoingFromTheHomeTest`
+e `CoachOperationsTest` (la domanda per un dolore che non c'è ancora). La prova «senza dolori la pagina è quella di
+prima» è stata spostata sulla regola nuova. Viste fallire con la pagina di prima, lo 0 accettato e «È passato» nel
+foglio. Guardata in Chromium a 390 e 360 su tre tavolozze, con il dito: senza zona il gradino non parte, con la zona sì;
+le stelle si muovono, e con «riduci movimento» no.
+
+**L'omino è solo un mock** (nello scratchpad, non nel codice): due figure, davanti e dietro, fatte di forme semplici
+con la luce in alto a sinistra, e le 17 zone colorate per fascia - lieve verde, medio ambra, forte rosso che pulsa - e
+l'infortunio nell'accento, tratteggiato. *Non fatto, di proposito, finché Luca non decide*: un infortunio scritto a
+mano non ha una zona (`body_area` c'è solo per quelli nati da un dolore, V145), quindi nell'omino vero non si
+colorerebbe; servirebbe la zona anche nel foglio «Aggiungi un infortunio».

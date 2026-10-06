@@ -10,10 +10,23 @@
   pagina «Dolori e infortuni»: due copie dello stesso bottone sono due bottoni che si allontanano. Il valore va in
   `decision`, come ogni tocco sotto una proposta (CoachActionTurns.tapOf). Il nome del file resta: lo chiamano tre
   template, e la cosa che disegna è sempre la scala del dolore.
+
+  `first` è la stessa barra senza «È passato», per «Aggiungi un dolore» (06/10): un dolore nuovo non è passato. I
+  gradini e le fasce sono un pezzo solo (`bar`), così le due scale non si allontanano.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <body>
 <fieldset th:fragment="scale(was)" class="pain-rating" th:attr="aria-label=#{pain.rate.choice}">
+    <th:block th:replace="~{fragments/pain-pills :: bar(${was})}"></th:block>
+    <button type="submit" name="decision" value="0" class="btn btn-secondary btn-small pain-gone"
+            th:text="#{pain.rate.gone}">It's gone</button>
+</fieldset>
+
+<fieldset th:fragment="first" class="pain-rating" th:attr="aria-label=#{pain.rate.choice}">
+    <th:block th:replace="~{fragments/pain-pills :: bar(null)}"></th:block>
+</fieldset>
+
+<th:block th:fragment="bar(was)">
     <div class="pain-bar">
         <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
                 th:class="'pain-step pain-step-' + ${n}"
@@ -25,8 +38,6 @@
         <span class="pain-moderate" th:text="#{pain.band.moderate}">moderate</span>
         <span class="pain-severe" th:text="#{pain.band.severe}">strong</span>
     </div>
-    <button type="submit" name="decision" value="0" class="btn btn-secondary btn-small pain-gone"
-            th:text="#{pain.rate.gone}">It's gone</button>
-</fieldset>
+</th:block>
 </body>
 </html>

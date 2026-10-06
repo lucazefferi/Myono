@@ -149,6 +149,12 @@ public class CoachActionTurns {
         return operations.askAgain(userId, conversationId, area, side);
     }
 
+    /** Un dolore nuovo dalla pagina «Dolori e infortuni»: la domanda del numero in attesa ({@link CoachOperations#askNew}). */
+    public Optional<CoachOperations.AskedAgain> askNewPain(UUID userId, UUID conversationId,
+            app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
+        return operations.askNew(userId, conversationId, area, side);
+    }
+
     /** Al settimo giorno, dalla home: la proposta dell'infortunio ({@link CoachOperations#proposeInjuryFromPain}). */
     public Optional<String> proposeInjuryFromPain(UUID userId, UUID conversationId, app.hybrx.model.BodyArea area,
             app.hybrx.model.BodyArea.Side side) {

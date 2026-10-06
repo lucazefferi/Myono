@@ -87,6 +87,27 @@ class HowIsItGoingFromTheHomeTest {
     }
 
     @Test
+    @DisplayName("un dolore nuovo dalla pagina: «Ginocchio, lato destro: 6 su 10.» e la risposta del server, in chat")
+    void aNewPainIsWrittenIntoTheChat() {
+        when(operations.askNew(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro", null)));
+        when(pending.current(eq(athlete), eq(conversationId), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now())));
+        when(operations.ratePain(athlete, conversationId, 6))
+                .thenReturn(Map.of("status", "rated", "reply", "Dolore 6/10, ginocchio, lato destro."));
+
+        ChatReply reply = service.newPainFromPage(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+
+        assertThat(reply.isAnswered()).isTrue();
+        ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
+                .contains("Ginocchio, lato destro: 6 su 10.", "Dolore 6/10, ginocchio, lato destro.");
+        verify(operations, never()).askAgain(any(), any(), any(), any());
+        verifyNoInteractions(coach);
+    }
+
+    @Test
     @DisplayName("un'altra proposta aperta: il numero non si segna, e la risposta la ripete")
     void anOpenProposalStopsTheNumber() {
         when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))

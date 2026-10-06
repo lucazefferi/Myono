@@ -964,6 +964,22 @@ public class CoachOperations {
         if (pains.intensityOf(userId, area, side).isEmpty()) {
             return java.util.Optional.empty();
         }
+        return ask(userId, conversationId, area, side);
+    }
+
+    /**
+     * Un dolore aggiunto dalla pagina «Dolori e infortuni» (06/10, Luca: «fai possibilità di inserire anche dolore»): la
+     * stessa domanda di {@link #askAgain}, anche per un dolore che non c'è ancora, così il numero toccato passa da
+     * {@link #ratePain} con le regole di sempre - la proposta per le sedute compresa - come dopo un «mi fa male» detto
+     * al coach. Per un dolore che c'è già è il suo numero nuovo.
+     */
+    @Transactional
+    public java.util.Optional<AskedAgain> askNew(UUID userId, UUID conversationId, BodyArea area, BodyArea.Side side) {
+        return ask(userId, conversationId, area, side);
+    }
+
+    /** La domanda del numero in attesa sulla conversazione, o la proposta aperta che la ferma. */
+    private java.util.Optional<AskedAgain> ask(UUID userId, UUID conversationId, BodyArea area, BodyArea.Side side) {
         Locale locale = localeFor(userId);
         String where = capitalized(painLabel(area, side, locale), locale);
         String question = message(locale, "pain.rate.ask", where);

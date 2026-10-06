@@ -334,12 +334,14 @@ public class HistoryController {
      *     questa pagina
      * @param dolore {@code ?dolore=KNEE-RIGHT}: il foglio di quel dolore arriva aperto, se è aperto
      * @param aggiungi {@code ?aggiungi}: il foglio «Aggiungi un infortunio» arriva aperto
+     * @param newPain {@code ?nuovo-dolore}: il foglio «Aggiungi un dolore» arriva aperto (06/10)
      */
     @GetMapping("/storico/infortuni")
     public String injuries(@RequestParam(required = false, name = "p") String page,
             @RequestParam(required = false) String infortunio,
             @RequestParam(required = false) String dolore,
-            @RequestParam(required = false) String aggiungi, Model model) {
+            @RequestParam(required = false) String aggiungi,
+            @RequestParam(required = false, name = "nuovo-dolore") String newPain, Model model) {
         UUID userId = currentUser.get().id();
         var open = pains.listed(userId, athlete.now(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
         model.addAttribute("pains", open);
@@ -357,7 +359,7 @@ public class HistoryController {
                 .map(id -> "inj-" + id)
                 .or(() -> open.stream().filter(pain -> pain.key().equals(dolore)).findFirst()
                         .map(app.hybrx.service.PainFollowUp.Listed::sheet))
-                .orElse(aggiungi != null ? "inj-add" : NO_SHEET);
+                .orElse(aggiungi != null ? "inj-add" : newPain != null ? "pain-add" : NO_SHEET);
         model.addAttribute("openSheet", opened);
         return "history/injuries";
     }
