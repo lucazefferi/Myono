@@ -94,7 +94,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // E la sera stessa le gare finite entrano nelle attivita' recenti (DECISIONI 2026-10-04 (5)): una lettura dei
         // risultati delle gare disegnate, una per pagina e solo quando una gara c'e'. Il fixture ne ha una finita ieri,
         // con il suo risultato, perche' la soglia e' quella del giorno piu' caro: 54.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(54);
+        // Il 06/10 il lotto 3 del dolore aggiunge due letture per pagina, sull'indice dell'atleta e non una per riga:
+        // i dolori aperti per «Come va?» (pain_reports, al piu' 68 righe) e il check-up piu' recente per i DOMS
+        // (daily_check_ins); le sedute dei due giorni si leggono solo quando i DOMS contano, e qui non contano (DOMS 1,
+        // nessuna zona). Misurato in CI: 55 con la prima, 56 con la seconda (DECISIONI 2026-10-06 (13), (15)).
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
     }
 
     /**

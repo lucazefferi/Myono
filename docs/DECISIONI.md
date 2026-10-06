@@ -30695,6 +30695,12 @@ una lista. La home dice quante sedute, la chat dice quali e di quanto.
 
 **Il lotto 3 è finito**: i DOMS (12 e questa), «Come va?» (13), l'infortunio al giorno 7 (14).
 
+**Costo della home.** Due letture in più per pagina, sull'indice dell'atleta: i dolori aperti per «Come va?» e il
+check-up più recente per i DOMS; le sedute dei due giorni solo quando i DOMS contano. `TheHomeCountsItsQueriesIT` è
+passata da 54 a 56, con il perché accanto. **Arrivato rosso su `main`**: la CI del ramo era rossa su (13) e (14) per
+questa soglia - la prova gira solo su PostgreSQL, in CI - e i tre commit sono andati su `main` senza guardarla. Corretto
+subito dopo; la regola del rilascio (CI verde prima di `main`) vale anche per il ramo.
+
 ## 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 
 Luca, con la cattura di `/diet` e poi con quella del monitor della home: *«Rimetti comandi per impostare manualmente i cap
