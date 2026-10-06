@@ -1474,7 +1474,8 @@ informativo senza vendor lock-in.
 > volta: chiama `proposeWeekRearrangement` e il resto della settimana - o, dal v4.102, la
 > settimana dopo intera - lo calcola `WeekRearranger`,
 > in Java, con le regole dello sport e quelle dell'atleta. Una conferma sola per tutti i
-> cambiamenti, applicati tutti o nessuno, e si torna indietro con `proposeUndoRearrangement`. Le
+> cambiamenti, applicati tutti o nessuno, e si torna indietro con `proposeUndoRearrangement`
+> (**[v4.130] (2026-10-06)** solo da oggi in avanti: un giorno passato non si riapre). Le
 > regole dell'atleta stanno nella pagina della settimana («Come organizzi la settimana»: corsa e
 > palestra separate, giorni in cui non si allena mai) e, se non le ha scelte, le ricava lo storico
 > (`WeekHabits`). Ogni seduta porta il suo tipo (`planned_sessions.session_kind`, V106) quando la

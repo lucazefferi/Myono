@@ -283,6 +283,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (13) — Il collegamento al catalogo lo decide il nome: «Collega», «Scollega» e «collegato a» sono tolti
 - 2026-10-05 (17) — Lo storico segue l'esercizio, non la riga della scheda: «Sostituisci» non porta con sé le sedute di prima
 - 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
+- 2026-10-06 (4) — «Annulla» non riapre un giorno passato
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30292,3 +30293,15 @@ telefoni da 360 a 768; vista fallire con i 18 punti di prima (a 360, 26,8 contro
 *Non fatto, di proposito*: le icone non si stringono (restano 46 punti, sopra i 44 della casa), e la campana non si
 restringe per far restare le icone dov'erano: Luca l'aveva già detto il 02/10, *«campana di home troppo stretta, uguale a
 quella su calendario»*.
+## 2026-10-06 (4) — «Annulla» non riapre un giorno passato
+
+Trovato dall'architetto preparando i lotti 2 e 3 del dolore (DA-FARE §36), e scritto fra i buchi del lotto 1. Un
+«annulla» confermato giorni dopo una settimana riorganizzata, o dopo un «Toglile» del dolore, rimetteva tutto: riapriva
+le ripetute tolte di mercoledì quando era già venerdì, perché il controllo di una riapertura guardava solo il giorno e
+lo stato, non se il giorno fosse passato. Oppure non applicava niente: una seduta accorciata e poi fatta non era più
+quella della proposta, e il «tutto o niente» fermava tutto.
+
+Ora l'annulla tocca solo da oggi in avanti (`WeekRearrangementService.fromToday`): alla proposta, che quindi dice il
+vero, e alla conferma, se arriva il giorno dopo. Se tutti i giorni cambiati sono passati, non c'è niente da annullare,
+e il coach lo dice. Un giorno passato è storia: una seduta tolta resta tolta.
+

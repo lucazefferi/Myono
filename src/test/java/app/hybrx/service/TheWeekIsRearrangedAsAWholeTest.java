@@ -57,6 +57,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     private PlannedSession quality;
     private PlannedSession gymThu;
     private List<PlannedSession> rows;
+    private AthleteClock clock;
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -88,7 +89,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         // Corsa e palestra separate, detto da lui: la regola che il coach non conosceva.
         when(users.getWeekPreferences(ATHLETE))
                 .thenReturn(new UserService.WeekPreferences(true, EnumSet.noneOf(java.time.DayOfWeek.class)));
-        AthleteClock clock = mock(AthleteClock.class);
+        clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class));
@@ -225,5 +226,27 @@ class TheWeekIsRearrangedAsAWholeTest {
         operations.proposeUndoRearrangement(context("rimetti com'era"));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 60);
+    }
+
+    /**
+     * «Annulla» due giorni dopo non riapre una seduta di un giorno passato (lotto 3, debito del lotto 1): il giorno è
+     * storia. Prima l'inverso riapriva le ripetute di mercoledì il venerdì, o non applicava niente.
+     */
+    @Test
+    @DisplayName("annulla di venerdì, dopo «Toglile» di mercoledì: riapre solo da venerdì in avanti")
+    void anUndoDoesNotReopenAPastDay() {
+        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio"));
+        operations.ratePain(ATHLETE, CONVERSATION, 6);
+        assertThat(operations.choosePain(ATHLETE, CONVERSATION, true)).containsEntry("status", "applied");
+        assertThat(quality.getStatus()).isEqualTo(PlannedStatus.SKIPPED);
+        assertThat(rows.get(3).getStatus()).as("il lento di venerdì, nei tre giorni").isEqualTo(PlannedStatus.SKIPPED);
+
+        when(clock.today(ATHLETE)).thenReturn(MON.plusDays(4));
+        operations.proposeUndoRearrangement(context("rimetti com'era"));
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+
+        assertThat(quality.getStatus()).as("mercoledì è passato: resta com'era").isEqualTo(PlannedStatus.SKIPPED);
+        assertThat(rows.get(3).getStatus()).isEqualTo(PlannedStatus.PLANNED);
+        assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("14");
     }
 }

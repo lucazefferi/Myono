@@ -880,7 +880,13 @@ public class CoachOperations {
         } catch (JsonProcessingException corrupt) {
             return Map.of("status", "nothing_to_undo");
         }
-        return storePending(userId, conversationId, WEEK_REARRANGE, undo,
+        // Solo da oggi in avanti: un giorno passato non si riapre (06/10).
+        List<WeekRearrangementService.Step> fromToday =
+                WeekRearrangementService.fromToday(undo.steps(), clock.today(userId));
+        if (fromToday.isEmpty()) {
+            return Map.of("status", "nothing_to_undo", "reason", "the changed days are past");
+        }
+        return storePending(userId, conversationId, WEEK_REARRANGE, new RearrangePayload(true, fromToday),
                 message(localeFor(userId), "chat.action.summary.rearrangeUndo"));
     }
 
@@ -899,6 +905,10 @@ public class CoachOperations {
     /** I passi, tutti o nessuno, e l'inverso sulla conversazione: la settimana riorganizzata e le due strade di un dolore. */
     private Map<String, Object> applySteps(UUID userId, ChatConversation conversation,
             List<WeekRearrangementService.Step> steps, boolean undo, Instant now) throws JsonProcessingException {
+        // Un annulla proposto ieri e confermato oggi: ieri è passato anche per lui.
+        if (undo) {
+            steps = WeekRearrangementService.fromToday(steps, clock.today(userId));
+        }
         String problem = rearrangements.apply(userId, steps);
         if (problem != null) {
             return Map.of("status", "not_applied", "reason", problem);

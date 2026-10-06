@@ -358,6 +358,21 @@ public class WeekRearrangementService {
     }
 
     /**
+     * I passi che toccano solo oggi e i giorni dopo: un «annulla» non riapre, non sposta e non riallunga una seduta di
+     * un giorno passato (06/10). Il giorno passato è storia; prima l'inverso riapriva le ripetute di mercoledì il
+     * venerdì, o non applicava niente perché una seduta fatta non era più quella della proposta.
+     */
+    public static List<Step> fromToday(List<Step> steps, LocalDate today) {
+        return steps.stream().filter(step -> notBefore(step.expectedDay(), today)
+                && (step.toDay() == null || notBefore(step.toDay(), today))).toList();
+    }
+
+    private static boolean notBefore(String iso, LocalDate today) {
+        LocalDate day = parse(iso);
+        return day != null && !day.isBefore(today);
+    }
+
+    /**
      * Il contrario dei passi appena applicati, per tornare indietro.
      *
      * <p>Ogni passo inverso parte da dove il passo lo ha lasciato: una seduta spostata a giovedì si

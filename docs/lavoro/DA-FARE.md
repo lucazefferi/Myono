@@ -2679,7 +2679,7 @@ un'attesa con l'animazione, a cui dare la frase dell'invio; profilo e ingresso n
 **Se non si fa.** Le foto partono piccole lo stesso, quindi un blocco come quello del 05/10 è molto più raro; ma
 dove capita, su questi quattro moduli la pagina aspetta senza dire niente.
 
-## 36. Il dolore e i DOMS che adattano le sedute: i lotti 2 e 3 — *lotto 1 fatto (05/10), 2 e 3 decisi*
+## 36. Il dolore e i DOMS che adattano le sedute: i lotti 2 e 3 — *lotto 1 fatto (05/10), 2 e 3 in corso (06/10)*
 
 **Stato:** deciso con Luca il 05/10, *«adesso, a lotti»*, dopo i mock e una revisione di un architetto. Il **lotto 1**
 c'è (`docs/DECISIONI.md`, 2026-10-05 (27)): il dolore detto alla chat, la domanda «quanto, da 1 a 10» con le pillole,
@@ -2729,11 +2729,65 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
 
 **Cosa resta fuori, scritto.**
 - Una fascia che scende non rimette niente: lo fa «annulla» (7 giorni).
-- Un dolore detto alla chat diventa anche una nota (`SelfReportNotes`), come un infortunio: due righe sullo stesso
-  fatto, da chiudere quando arriva il lotto 3.
-- Un «annulla» dopo «passato» può riaprire una seduta tolta il cui giorno è passato: `problemWith` non guarda il
-  giorno per REOPEN. Vale già per ogni settimana riorganizzata.
 - Un programma riscritto da `PlanCalendar` rimette i km ridotti: vale già per le riorganizzazioni.
+- ~~Un dolore detto alla chat diventa anche una nota~~: non succede, `SelfReportNotes.IN_CHAT` esclude «an injury or a
+  pain» dal 03/10 (verificato il 06/10). Diventa una nota solo un dolore scritto nel check-up, dove non c'è nessuno che
+  proponga altro.
+- ~~Un «annulla» dopo «passato» riapre una seduta di un giorno passato~~: corretto il 06/10, l'annulla tocca solo da
+  oggi in avanti (`WeekRearrangementService.fromToday`, DECISIONI 2026-10-06 (4)).
+
+**Il piano dei lotti 2 e 3** (06/10, con un architetto e un analista funzionale, chiesto da Luca: *«sviscera lotto 2 e
+3 e parti»*). Nessuna chiamata al modello in più, nessuna istruzione SQL nuova a parte due colonne.
+- **Quale esercizio carica quale zona**: lo schema di movimento del catalogo, più tre regole sull'attrezzo:
+  - polso: un peso libero in mano, una trazione o un trasporto, una spinta a corpo libero;
+  - collo: spinte sopra la testa, scrollate, trasporti, squat con bilanciere;
+  - zona lombare: stacchi, esercizi esplosivi e trasporti, più gli esercizi con il peso libero.
+
+  Un esercizio non collegato al catalogo conta solo se la lettura dice «gambe pesanti» (anca, gluteo, quadricipite,
+  ginocchio) o «core»; il resto è «non si sa» e non ha avviso. Il lato non conta in palestra. La tabella la rivede
+  Davide.
+- **Quanto meno**: le stesse costanti del lotto 1.
+  - Da 3 a 5: −20%.
+  - Da 6 a 10, nei tre giorni dall'ultimo numero dato: metà, o saltarlo non spuntando le serie. Dopo: −20%.
+  - L'arrotondamento è in giù al mezzo chilo (il disco più piccolo di `LoadProgression`).
+  - Un esercizio senza kg ha l'avviso senza bottoni.
+- **Il tracker**: l'avviso in cima alla carta dell'esercizio, sopra le serie. Ha «Usa 50 kg» / «Tieni 62,5 kg», poi
+  «Rimetti 62,5 kg», con il perché, e un segno nella testa della carta («Alleggerito»).
+  - Tocca solo le serie non spuntate e non toccate.
+  - La scelta resta sulla riga dell'esercizio della seduta (`pain_eased`: non risposto, usa, tieni).
+  - Un esercizio alleggerito **non conta per la scheda**: né il carico che si riscrive a «Termina», né la
+    progressione, né «l'ultima volta» del coach.
+  - Sotto un dolore la domanda dell'aumento del coach non compare.
+- **La proposta della chat guarda dentro la scheda**: un ginocchio e un giorno di petto non nominano più la palestra.
+  Una scheda che carica la zona, o di cui non si sa, la nomina.
+- **La riga sulla home e sulla pagina della scheda**, il giorno della palestra: quali esercizi caricano la zona.
+- **«Come va?» sulla home** due giorni dopo l'ultimo numero, con le stesse pillole (un frammento solo per chat e
+  home).
+  - La risposta va nella chat, come tre righe della conversazione, e una proposta che nasce lì si conferma in chat.
+  - Un dolore che non è dell'atleta, o già passato, non scrive niente.
+- **Il giorno 7**: sulla carta «Come va?» il bottone «Segnalo fra gli infortuni», se l'ultimo numero è almeno 3.
+  - L'infortunio prende zona e lato (due colonne nuove) e la riga del dolore se ne va.
+  - Gli infortuni con una zona continuano il consiglio in palestra (−20%) finché non sono guariti.
+  - Con dieci infortuni aperti il dolore resta, e la frase porta alla pagina degli infortuni.
+- **I DOMS dal check-up**: il check-up più recente delle ultime 48 ore con DOMS 4-5 e una zona.
+  - 48 ore dal check-up, che si compila la mattina dopo, sono circa le 72 ore dalla seduta.
+  - Le zone del check-up diventano zone del corpo (`SorenessArea.parts()`), solo muscoli.
+  - Nel tracker −20%, con il perché; nessuna riga in `pain_reports`. Un dolore sulla stessa zona vince.
+
+**Da decidere (Luca)**, con la risposta consigliata da tutti e due, che vale finché non dice altro:
+- L1: zona e lato passano all'infortunio e il consiglio continua, consigliato. Altrimenti segnarlo spegnerebbe
+  l'aiuto.
+- L2: le proposte nate sulla home si confermano in chat, consigliato.
+- L3: il «Togli per oggi» del riquadro «Gambe pesanti», bocciato nel mock: lasciarlo finché non si tocca quel
+  riquadro.
+- DOMS: 48 ore dal check-up, o 72 ore per data.
+
+**Da rivedere (Davide):** la tabella schema → zone; −20% e metà portati ai kg; un esercizio senza kg (oggi senza
+bottoni, l'analista propone −20% delle ripetizioni); i DOMS solo in palestra o anche una riga per la corsa del giorno.
+
+**L'ordine**: lotto 2 in quattro commit (la proposta che guarda la scheda; l'avviso nel tracker; «Usa» con la colonna;
+la riga sulla home e sulla scheda), poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si mostrano
+prima di `main`.
 
 **Se non si fa.** Il lotto 1 regge da solo, ma la palestra resta fuori: chi ha un giorno di gambe con un
 quadricipite dolorante riceve la riga che dice di alleggerire da sé, senza i kg.
@@ -2765,7 +2819,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
-| **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | la palestra esercizio per esercizio sul tracker («Usa 50 kg» / «Tieni 62,5 kg» / «Rimetti»), la riga sulla scheda e sulla home; «Come va?» sulla home dopo 2-3 giorni, la proposta di infortunio dopo 7, i DOMS dal check-up | il lotto 1 in produzione | decisi (05/10) |
+| **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | la palestra esercizio per esercizio sul tracker («Usa 50 kg» / «Tieni 62,5 kg» / «Rimetti»), la riga sulla scheda e sulla home; «Come va?» sulla home dopo 2-3 giorni, la proposta di infortunio dopo 7, i DOMS dal check-up | il lotto 1 in produzione | in corso (06/10) |
 | **§35** | Le altre foto come il pasto e la chat | dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva; le foto partono già piccole | — | in lista (05/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
