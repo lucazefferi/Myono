@@ -1404,6 +1404,12 @@ public class WorkoutSessionService {
         return gymPain.forPlan(userId, planId, locale);
     }
 
+    /** Lo stesso per la home, con i dolori aperti che ha già letto per «Come va?» (06/10). */
+    public Optional<GymPain.PlanUnderPain> painOfPlan(UUID userId, UUID planId,
+            List<app.hybrx.repository.PainReportRepository.PainReport> openPains, java.util.Locale locale) {
+        return gymPain.forPlan(userId, planId, openPains, locale);
+    }
+
     /**
      * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Usa» alleggerisce le serie non spuntate, «Tieni» lo
      * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Usa» si ricalcola qui

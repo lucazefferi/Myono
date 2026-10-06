@@ -227,7 +227,16 @@ public class GymPain {
      */
     @Transactional(readOnly = true)
     public Optional<PlanUnderPain> forPlan(UUID userId, UUID planId, Locale locale) {
-        List<PainReport> open = openPains(userId);
+        return forPlan(userId, planId, pains.openFor(userId), locale);
+    }
+
+    /**
+     * Lo stesso, con i dolori aperti già letti: la home li legge una volta per «Come va?» e per questa riga, invece di
+     * due nei giorni di palestra (06/10).
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlanUnderPain> forPlan(UUID userId, UUID planId, List<PainReport> openPains, Locale locale) {
+        List<PainReport> open = strong(openPains);
         if (open.isEmpty() || planId == null) {
             return Optional.empty();
         }
@@ -252,8 +261,13 @@ public class GymPain {
     }
 
     private List<PainReport> openPains(UUID userId) {
-        return pains.openFor(userId).stream()
-                .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD).toList();
+        return strong(pains.openFor(userId));
+    }
+
+    /** I dolori da 3 in su: uno da 1 o 2 non cambia i carichi. */
+    private static List<PainReport> strong(List<PainReport> open) {
+        return open.stream().filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD)
+                .toList();
     }
 
     private Causes causes(UUID userId, Instant now) {

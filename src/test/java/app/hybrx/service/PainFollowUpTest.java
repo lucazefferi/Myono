@@ -55,7 +55,7 @@ class PainFollowUpTest {
         when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5,
                 LocalDate.of(2026, 10, 3), LocalDate.of(2026, 10, 4))));
 
-        PainFollowUp.Ask ask = followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN).orElseThrow();
+        PainFollowUp.Ask ask = followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN).orElseThrow();
 
         assertThat(ask.where()).isEqualTo("Ginocchio, lato destro");
         assertThat(ask.lastTime()).isEqualTo("Domenica 04/10");
@@ -69,14 +69,14 @@ class PainFollowUpTest {
         PainReport yesterday = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 1),
                 LocalDate.of(2026, 10, 5));
         when(pains.openFor(ATHLETE)).thenReturn(List.of(yesterday));
-        assertThat(followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).isEmpty();
 
         PainReport older = pain(BodyArea.SHOULDER, BodyArea.Side.NONE, 4, LocalDate.of(2026, 9, 30),
                 LocalDate.of(2026, 10, 2));
         PainReport newer = pain(BodyArea.CALF, BodyArea.Side.LEFT, 3, LocalDate.of(2026, 10, 3),
                 LocalDate.of(2026, 10, 4));
         when(pains.openFor(ATHLETE)).thenReturn(List.of(yesterday, newer, older));
-        assertThat(followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN)).get().extracting(PainFollowUp.Ask::area)
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).get().extracting(PainFollowUp.Ask::area)
                 .isEqualTo(BodyArea.SHOULDER);
     }
 
@@ -85,13 +85,13 @@ class PainFollowUpTest {
     void theSeventhDay() {
         when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 4,
                 LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 3))));
-        PainFollowUp.Ask ask = followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN).orElseThrow();
+        PainFollowUp.Ask ask = followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN).orElseThrow();
         assertThat(ask.injuryDue()).isTrue();
         assertThat(ask.since()).isEqualTo("martedì 29/09");
 
         when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 2,
                 LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 3))));
-        assertThat(followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN).orElseThrow().injuryDue()).isFalse();
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN).orElseThrow().injuryDue()).isFalse();
     }
 
     @Test
@@ -104,7 +104,7 @@ class PainFollowUpTest {
         PainAdaptation.Row row = PainAdaptation.domsRows(sore, NOW.today(), List.of(run)).get(0);
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE),
                 org.mockito.ArgumentMatchers.eq(NOW.today()), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row))));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of())));
 
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
                 + " segnato DOMS 4 su 5 (gambe), e una seduta dei prossimi due giorni carica quei muscoli. Per 48 ore il"
@@ -112,13 +112,13 @@ class PainFollowUpTest {
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row))));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
                 .contains("2 sedute dei prossimi due giorni caricano quei muscoli"));
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of())));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
     }
 }

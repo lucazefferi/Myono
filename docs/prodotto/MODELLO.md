@@ -704,7 +704,7 @@ l'elenco. Il resto lo fa il server, senza il modello:
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza
   scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto
-  dura. Quando l'atleta lo scrive, il coach risponde a parole: il blocco dei dolori glielo dice («say in words how to
+  dura; e quelle troppo corte per ridurle, che restano com'è con il consiglio di saltarle se fa male (2026-10-06 (18)). Quando l'atleta lo scrive, il coach risponde a parole: il blocco dei dolori glielo dice («say in words how to
   keep it lighter on the area»), e non calcola chili (`docs/DECISIONI.md`, 2026-10-06 (9)).
 - (06/10) «Come va?» sulla home: il numero toccato lì entra nella conversazione come un tocco sulle pillole, con la
   risposta del server; il modello non lo vede passare, e lo legge nel blocco dei dolori alla domanda dopo

@@ -91,8 +91,15 @@ class TheHeavyLegsCardRendersTest {
                 "dashboard.heavyLegs.action", "/plans/x", List.of("Gambe A", "Squat, Stacco"));
 
         assertThat(banners(Locale.ITALIAN, banner))
-                .contains("Domani hai le ripetute e la scheda di oggi, «Gambe A», carica le gambe: Squat, Stacco.")
+                .contains("Domani hai le ripetute e la scheda di oggi, «Gambe A», carica le gambe (Squat, Stacco).")
                 .contains("Apri la scheda");
+        // Con più di tre nomi la lista finisce con «…» (HeavyLegs.firstNames), e il punto subito dopo faceva
+        // «Leg press….» (06/10): i nomi stanno fra parentesi, come nella riga del dolore della home.
+        SetupBanner many = new SetupBanner("dashboard.heavyLegs.today.long_run", "dashboard.heavyLegs.action",
+                "/plans/x", List.of("Gambe A", "Squat, Stacco, Leg press…"));
+        assertThat(banners(Locale.ITALIAN, many)).contains("carica le gambe (Squat, Stacco, Leg press…).")
+                .doesNotContain("….");
+        assertThat(banners(Locale.ENGLISH, many)).contains("(Squat, Stacco, Leg press…).").doesNotContain("….");
         assertThat(banners(Locale.ENGLISH, banner))
                 .as("l'apostrofo di today's sopravvive a MessageFormat")
                 .contains("today&#39;s plan").contains("Squat, Stacco");

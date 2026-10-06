@@ -91,20 +91,31 @@ final class PainAdaptation {
      * muscoli, il 20% in meno. Una seduta senza km né minuti non si riduce, e la gara non si tocca.
      */
     static List<Row> domsRows(Sore sore, LocalDate today, List<Planned> planned) {
-        Set<BodyArea> parts = sore.parts();
-        LocalDate lastDay = sore.day().plusDays(1);
         List<Row> rows = new ArrayList<>();
-        for (Planned session : planned) {
-            if (!ahead(today, session) || session.day().isAfter(lastDay)
-                    || loadedBy(session).stream().noneMatch(parts::contains)) {
-                continue;
-            }
+        for (Planned session : soreLoads(sore, today, planned)) {
             WeekRearrangementService.Step reduce = reduced(session, MODERATE_KEEPS);
             if (reduce != null) {
                 rows.add(new Row(session, reduce, null, "pain.why.doms"));
             }
         }
         return rows;
+    }
+
+    /**
+     * Le sedute dei DOMS che hanno i km o i minuti ma sono troppo corte per alleggerirle: si dicono, e restano com'è
+     * (Luca, 06/10: «dirlo»). Prima si saltavano senza una parola.
+     */
+    static List<Planned> domsTooShort(Sore sore, LocalDate today, List<Planned> planned) {
+        return soreLoads(sore, today, planned).stream()
+                .filter(session -> reduced(session, MODERATE_KEEPS) == null && measured(session)).toList();
+    }
+
+    /** Le sedute del giorno del check-up e del giorno dopo, non gare, che caricano i muscoli dei DOMS. */
+    private static List<Planned> soreLoads(Sore sore, LocalDate today, List<Planned> planned) {
+        Set<BodyArea> parts = sore.parts();
+        LocalDate lastDay = sore.day().plusDays(1);
+        return planned.stream().filter(session -> ahead(today, session) && !session.day().isAfter(lastDay)
+                && loadedBy(session).stream().anyMatch(parts::contains)).toList();
     }
 
     /** Da qui in su il messaggio dice di farlo vedere: un dolore così non è uno da gestire con il calendario. */
@@ -206,10 +217,11 @@ final class PainAdaptation {
 
     /**
      * Le sedute dei sette giorni che toccano la zona; i giorni di palestra e le gare che la caricano, che qui non si
-     * cambiano; e quelle di cui mancano i dati. La proposta dice tutte e quattro, invece di far credere che una
-     * scheda di gambe o un corso siano stati guardati.
+     * cambiano; quelle di cui mancano i dati; e quelle troppo corte per ridurle, che restano com'è. La proposta dice
+     * tutte e cinque, invece di far credere che una scheda di gambe o un corso siano stati guardati.
      */
-    record Week(List<Row> rows, List<LocalDate> gymDays, List<Race> races, List<Unclear> unclear) {
+    record Week(List<Row> rows, List<LocalDate> gymDays, List<Race> races, List<Unclear> unclear,
+            List<Planned> tooShort) {
     }
 
     private PainAdaptation() {
@@ -295,7 +307,8 @@ final class PainAdaptation {
 
     /**
      * Tutto quello che un dolore tocca nei sette giorni: le sedute da ridurre ({@link #rows}), i giorni di palestra,
-     * le gare che caricano la zona, e le sedute e le gare di cui mancano i dati, in ordine di giorno. Vuoto per un
+     * le gare che caricano la zona, le sedute e le gare di cui mancano i dati, in ordine di giorno, e quelle che la
+     * caricano ma sono troppo corte per ridurle (mezzo chilometro, cinque minuti: Luca, 06/10, «dirlo»). Vuoto per un
      * dolore da 1 a 2, che non cambia niente.
      *
      * @param loads  per scheda, da {@code GymPain.plansLoading}: TRUE, FALSE, o null (o assente) quando non si sa
@@ -306,13 +319,21 @@ final class PainAdaptation {
         List<Row> rows = rows(area, intensity, today, planned);
         List<Race> races = new ArrayList<>();
         List<Unclear> unclear = new ArrayList<>();
+        List<Planned> tooShort = new ArrayList<>();
         if (Band.of(intensity) == Band.MILD) {
-            return new Week(rows, List.of(), races, unclear);
+            return new Week(rows, List.of(), races, unclear, tooShort);
         }
         for (Planned session : planned) {
-            Missing missing = ahead(today, session) ? missing(area, session, rows, loads) : null;
+            if (!ahead(today, session)) {
+                continue;
+            }
+            boolean hasARow = rows.stream().anyMatch(row -> row.session().equals(session));
+            Missing missing = missing(area, session, hasARow, loads);
             if (missing != null) {
                 unclear.add(new Unclear(session.day(), session, null, missing));
+            } else if (!hasARow && loadedBy(session).contains(area)) {
+                // Carica la zona, ha i km o i minuti, e il taglio non lascerebbe niente.
+                tooShort.add(session);
             }
         }
         for (Race race : marked) {
@@ -327,11 +348,11 @@ final class PainAdaptation {
             }
         }
         unclear.sort(java.util.Comparator.comparing(Unclear::day));
-        return new Week(rows, gymDays(today, planned, loads), races, unclear);
+        return new Week(rows, gymDays(today, planned, loads), races, unclear, tooShort);
     }
 
     /** Cosa manca a una seduta per dire se, e quanto, il dolore la tocca; null quando non manca niente. */
-    private static Missing missing(BodyArea area, Planned session, List<Row> rows,
+    private static Missing missing(BodyArea area, Planned session, boolean hasARow,
             java.util.Map<UUID, Boolean> loads) {
         if (session.sport() == SportType.STRENGTH) {
             if (session.planId() == null) {
@@ -342,9 +363,14 @@ final class PainAdaptation {
         if (loadedBy(session).isEmpty()) {
             return Missing.LOAD;
         }
-        // Carica la zona e non ha una riga: niente km né minuti da ridurre, e non è da togliere.
-        boolean hasARow = rows.stream().anyMatch(row -> row.session().equals(session));
-        return loadedBy(session).contains(area) && !hasARow ? Missing.MEASURE : null;
+        // Carica la zona e non ha una riga perché non ha né km né minuti; con quelli, e senza riga, è troppo corta.
+        return loadedBy(session).contains(area) && !hasARow && !measured(session) ? Missing.MEASURE : null;
+    }
+
+    /** Una seduta con i km o con i minuti: qualcosa che {@link #reduced} può tagliare. */
+    private static boolean measured(Planned session) {
+        return session.km() != null && session.km().signum() > 0
+                || session.minutes() != null && session.minutes() > 0;
     }
 
     /**

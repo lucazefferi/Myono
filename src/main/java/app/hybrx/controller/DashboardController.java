@@ -463,19 +463,20 @@ public class DashboardController {
         // Which session put it there, so the card can name the day rather than merely appearing.
         model.addAttribute("gymToday", gymToday);
         // Il dolore e la scheda di oggi (lotto 2, 06/10): quali esercizi caricano dove fa male, finché la seduta è da
-        // fare. Senza un dolore aperto è la lettura dei dolori e basta. Lo disegna la home sopra il titolo «In
+        // fare. Senza un dolore aperto non legge niente: i dolori li legge «Come va?», qui sotto, una volta per tutte e due. Lo disegna la home sopra il titolo «In
         // programma», non fra gli avvisi in cima: Luca, sulle catture, «non mi piacciono molto gli avvisi lì in alto».
         // Il nome della scheda lo porta gymToday.
         // «Come va?» (lotto 3, 06/10): il dolore aperto il cui ultimo numero ha due giorni, sopra «In programma» come
-        // la riga qui sotto. Una lettura sola, sull'indice dei dolori.
-        model.addAttribute("painAsk", painFollowUp.dueFor(user.id(), athlete.now(),
+        // la riga qui sotto. Una lettura sola, sull'indice dei dolori, e la stessa lista serve alla riga della scheda.
+        var openPains = painFollowUp.open(user.id());
+        model.addAttribute("painAsk", painFollowUp.dueFor(openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
         // E i DOMS del check-up su una seduta di oggi o di domani fuori dalla palestra: la riga, e la proposta in chat.
         model.addAttribute("domsLine", painFollowUp.domsLine(user.id(), athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
         model.addAttribute("painGymToday", gymToday == null || gymToday.planId() == null
                 || gymToday.status() != app.hybrx.model.PlannedStatus.PLANNED ? null
-                : workouts.painOfPlan(user.id(), gymToday.planId(),
+                : workouts.painOfPlan(user.id(), gymToday.planId(), openPains,
                         org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
 
         // Whether the athlete has chosen any goal at all. It used to decide which areas of the home

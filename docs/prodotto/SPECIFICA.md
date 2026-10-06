@@ -2982,6 +2982,11 @@ con quei nomi — e cinque sono nate dopo.
 > quando caricano una seduta di oggi o del giorno dopo il check-up, con «Proponimelo in chat»; in chat la proposta, il
 > 20% in meno con il perché, Sì e No, e «annulla» (`docs/DECISIONI.md` 2026-10-06 (15)).
 >
+> **[v4.139] (2026-10-06)** Una seduta che carica la zona ma è troppo corta per ridurla (il 20% in meno non lascerebbe
+> niente) si dice, per un dolore e per i DOMS: «la seduta è già corta e la lascio com'è. Se fa male, valuta di
+> saltarla». Prima, con un dolore, finiva fra quelle senza dati; con i DOMS non si diceva (`docs/DECISIONI.md`
+> 2026-10-06 (18)).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -69,13 +70,22 @@ public class PainFollowUp {
     }
 
     /**
-     * Il dolore da richiedere oggi, o vuoto: il più vecchio fra quelli il cui ultimo numero ha almeno due giorni. Uno
-     * alla volta, perché tre carte di domande sono un modulo, e un modulo si chiude senza leggerlo.
+     * I dolori aperti dell'atleta, letti una volta per la home: servono a {@link #dueFor} e alla riga della scheda di
+     * oggi ({@code WorkoutSessionService.painOfPlan}), che prima li rileggeva nei giorni di palestra (06/10).
      */
     @Transactional(readOnly = true)
-    public Optional<Ask> dueFor(UUID userId, AthleteNow now, Locale locale) {
+    public List<PainReport> open(UUID userId) {
+        return pains.openFor(userId);
+    }
+
+    /**
+     * Il dolore da richiedere oggi fra quelli aperti ({@link #open}), o vuoto: il più vecchio fra quelli il cui ultimo
+     * numero ha almeno due giorni. Uno alla volta, perché tre carte di domande sono un modulo, e un modulo si chiude
+     * senza leggerlo.
+     */
+    public Optional<Ask> dueFor(List<PainReport> open, AthleteNow now, Locale locale) {
         LocalDate today = now.today();
-        return pains.openFor(userId).stream()
+        return open.stream()
                 .filter(pain -> !lastDay(pain, now).isAfter(today.minusDays(ASK_AFTER_DAYS)))
                 .min(Comparator.comparing(PainReport::ratedAt))
                 .map(pain -> new Ask(pain.area(), pain.side(),

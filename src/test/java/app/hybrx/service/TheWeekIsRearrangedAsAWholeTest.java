@@ -339,13 +339,16 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .thenReturn(app.hybrx.model.SorenessArea.maskOf(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS)));
         when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
         when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
-        when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu));
+        // E mezzo chilometro di sciolta giovedì: troppo corto per alleggerirlo, si dice e resta (Luca, 06/10: «dirlo»).
+        PlannedSession shakeout = row(SportType.RUNNING, SessionKind.EASY_RUN, THU, "0.5", null);
+        when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu, shakeout));
 
         CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
 
         assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
         assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato DOMS 4 su 5 (gambe)")
                 .contains("mercoledì 23/09: 6 km. Perché: con i DOMS da 4 su 5 si carica il 20% in meno")
+                .contains("giovedì 24/09: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.")
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");

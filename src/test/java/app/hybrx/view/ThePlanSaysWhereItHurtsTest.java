@@ -86,7 +86,7 @@ class ThePlanSaysWhereItHurtsTest {
                 java.util.UUID.randomUUID(), app.hybrx.model.SportType.STRENGTH, BodyPages.NOW.today(), null, null,
                 (short) 60, plan, "Gambe A", null, app.hybrx.model.PlannedStatus.PLANNED, null, null,
                 app.hybrx.model.SessionKind.STRENGTH, null)));
-        when(home.workouts.painOfPlan(eq(BodyPages.ATHLETE), eq(plan), any())).thenReturn(Optional.of(KNEE));
+        when(home.workouts.painOfPlan(eq(BodyPages.ATHLETE), eq(plan), any(), any())).thenReturn(Optional.of(KNEE));
 
         String page = home.render(Map.of());
 
@@ -97,7 +97,7 @@ class ThePlanSaysWhereItHurtsTest {
         assertThat(line).as("sopra il titolo «In programma»").isPositive()
                 .isLessThan(page.indexOf(">In programma</h2>"));
 
-        when(home.workouts.painOfPlan(any(), any(), any())).thenReturn(Optional.empty());
+        when(home.workouts.painOfPlan(any(), any(), any(), any())).thenReturn(Optional.empty());
         assertThat(home.render(Map.of())).doesNotContain("home-pain");
     }
 }

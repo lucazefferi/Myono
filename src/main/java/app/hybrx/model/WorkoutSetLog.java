@@ -22,6 +22,12 @@ import org.hibernate.annotations.DynamicUpdate;
  * plain columns are what actually happened, and start out equal to the snapshot — the tracker does
  * not begin with blank fields, it begins with the plan, ready to be changed where reality differs.
  *
+ * <p><b>Tranne il carico previsto quando l'atleta rifiuta l'aumento del coach</b> ({@link #shiftLoad}): l'aumento
+ * si applica a «Esegui», prima che la riga esista, e «Tieni il precedente» lo toglie dopo. Con la colonna
+ * {@code updatable = false} Hibernate la lasciava fuori dall'UPDATE senza dire niente, e la serie restava con 60 fatti
+ * contro 62,5 previsti: accesa come scostata, «Rimetti» la riportava a 62,5 e l'avviso del dolore la leggeva come già
+ * alleggerita (06/10, {@code ADeclinedRaiseIsWrittenIT}).
+ *
  * <p>{@link #isDeviated()} is therefore a comparison of two columns on the same row, not a join
  * back to a template that may since have been edited or deleted. That is the point of copying
  * rather than referencing: the plan can change shape next week without rewriting what this session
@@ -55,7 +61,7 @@ public class WorkoutSetLog {
     @Column(name = "planned_reps", length = 20, updatable = false)
     private String plannedReps;
 
-    @Column(name = "planned_weight_kg", precision = 6, scale = 2, updatable = false)
+    @Column(name = "planned_weight_kg", precision = 6, scale = 2)
     private BigDecimal plannedWeightKg;
 
     @Column(name = "planned_rest_seconds", updatable = false)

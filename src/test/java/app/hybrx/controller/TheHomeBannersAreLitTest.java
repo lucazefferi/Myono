@@ -78,6 +78,7 @@ class TheHomeBannersAreLitTest {
     private final UserService users = mock(UserService.class);
     private final DailyEnergyService dailyEnergy = mock(DailyEnergyService.class);
     private final HeavyLegs heavyLegs = mock(HeavyLegs.class);
+    private final app.hybrx.service.PainFollowUp painFollowUp = mock(app.hybrx.service.PainFollowUp.class);
     private final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
 
     private DashboardController controller;
@@ -105,8 +106,7 @@ class TheHomeBannersAreLitTest {
                 mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
-                mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs,
-                mock(app.hybrx.service.PainFollowUp.class));
+                mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp);
     }
 
     @Test
@@ -176,11 +176,20 @@ class TheHomeBannersAreLitTest {
                 app.hybrx.model.PlannedStatus.PLANNED)));
         app.hybrx.service.GymPain.PlanUnderPain knee = new app.hybrx.service.GymPain.PlanUnderPain(
                 "ginocchio, lato destro, 5 su 10", List.of("Squat", "Affondi"));
-        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), any())).thenReturn(java.util.Optional.of(knee));
+        List<app.hybrx.repository.PainReportRepository.PainReport> open = List.of(
+                new app.hybrx.repository.PainReportRepository.PainReport(app.hybrx.model.BodyArea.KNEE,
+                        app.hybrx.model.BodyArea.Side.RIGHT, 5, java.time.LocalDate.of(2026, 10, 5),
+                        java.time.Instant.parse("2026-10-05T18:00:00Z")));
+        when(painFollowUp.open(ATHLETE)).thenReturn(open);
+        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), org.mockito.ArgumentMatchers.same(open), any()))
+                .thenReturn(java.util.Optional.of(knee));
 
         ExtendedModelMap model = homeModel();
         assertThat(model.getAttribute("painGymToday")).isEqualTo(knee);
         assertThat(model.getAttribute("setupBanners")).asList().isEmpty();
+        // I dolori si leggono una volta, per «Come va?» e per questa riga: nei giorni di palestra erano due (06/10).
+        org.mockito.Mockito.verify(painFollowUp).open(ATHLETE);
+        org.mockito.Mockito.verify(painFollowUp).dueFor(org.mockito.ArgumentMatchers.same(open), any(), any());
     }
 
     @Test
@@ -191,7 +200,7 @@ class TheHomeBannersAreLitTest {
                 app.hybrx.model.PlannedStatus.DONE)));
 
         assertThat(homeModel().getAttribute("painGymToday")).isNull();
-        org.mockito.Mockito.verify(workouts, org.mockito.Mockito.never()).painOfPlan(any(), any(), any());
+        org.mockito.Mockito.verify(workouts, org.mockito.Mockito.never()).painOfPlan(any(), any(), any(), any());
     }
 
     private ExtendedModelMap homeModel() {

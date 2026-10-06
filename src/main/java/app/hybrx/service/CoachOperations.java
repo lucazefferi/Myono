@@ -993,7 +993,7 @@ public class CoachOperations {
         }
         String areas = PainAdaptation.soreLabel(messages, week.sore(), locale);
         String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas,
-                week.sore().level()) + rowsText(week.rows(), locale);
+                week.sore().level()) + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale);
         List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
         try {
             pending.propose(userId, conversationId, WEEK_REARRANGE,
@@ -1187,6 +1187,7 @@ public class CoachOperations {
             text.append("\n\n").append(message(locale, "pain.summary.race", race.title(),
                     dayLabel(race.day(), locale)));
         }
+        text.append(tooShortText(week.tooShort(), locale));
         if (!week.unclear().isEmpty()) {
             text.append("\n\n").append(message(locale, "pain.unclear.head"));
             for (PainAdaptation.Unclear unclear : week.unclear()) {
@@ -1196,6 +1197,19 @@ public class CoachOperations {
                         message(locale, unclear.missing().messageKey())));
             }
             text.append("\n").append(message(locale, "pain.unclear.tail"));
+        }
+        return text.toString();
+    }
+
+    /**
+     * Le sedute che caricano la zona ma sono troppo corte per ridurle: restano com'è, e se fa male si saltano (Luca,
+     * 06/10: «dirlo»). Per il dolore e per i DOMS.
+     */
+    private String tooShortText(List<PainAdaptation.Planned> sessions, Locale locale) {
+        StringBuilder text = new StringBuilder();
+        for (PainAdaptation.Planned session : sessions) {
+            text.append("\n\n").append(message(locale, "pain.short", sessionLabel(session, locale),
+                    dayLabel(session.day(), locale)));
         }
         return text.toString();
     }

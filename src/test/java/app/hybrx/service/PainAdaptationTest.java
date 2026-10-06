@@ -219,6 +219,43 @@ class PainAdaptationTest {
         assertThat(seen.unclear().get(2).session()).isEqualTo(bareHyrox);
     }
 
+    /**
+     * Luca, 06/10, sulla seduta che carica la zona ma è troppo corta per ridurla: «dirlo». Non manca di dati - ha i km o
+     * i minuti - e non ha una riga: il taglio non lascerebbe niente. Prima finiva fra quelle senza dati.
+     */
+    @Test
+    @DisplayName("ginocchio 4/10: mezzo chilometro di corsa e 5 minuti di bici sono già corti e si dicono; una corsa senza misura manca di dati")
+    void aSessionTooShortToReduceIsSaid() {
+        PainAdaptation.Planned shortRun = run(MON.plusDays(1), SessionKind.EASY_RUN, "0.5");
+        PainAdaptation.Planned shortRide = other(SportType.CYCLING, MON.plusDays(2), null, 5);
+        PainAdaptation.Planned bare = other(SportType.RUNNING, MON.plusDays(3), null, null);
+        PainAdaptation.Planned easy = run(MON.plusDays(4), SessionKind.EASY_RUN, "8");
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON,
+                List.of(shortRun, shortRide, bare, easy), java.util.Map.of(), List.of());
+
+        assertThat(seen.rows()).extracting(row -> row.session().id()).containsExactly(easy.id());
+        assertThat(seen.tooShort()).containsExactly(shortRun, shortRide);
+        assertThat(seen.unclear()).extracting(PainAdaptation.Unclear::session).containsExactly(bare);
+        assertThat(PainAdaptation.week(BodyArea.KNEE, 7, MON, List.of(shortRun), java.util.Map.of(), List.of())
+                .tooShort()).as("un dolore forte nei primi tre giorni la può togliere: ha la sua riga").isEmpty();
+    }
+
+    @Test
+    @DisplayName("gambe 4/5: la corsa di mezzo chilometro è già corta, e si dice accanto a quella che si alleggerisce")
+    void aDomsSessionTooShortIsSaid() {
+        PainAdaptation.Planned shortRun = run(MON, SessionKind.EASY_RUN, "0.5");
+        PainAdaptation.Planned easy = run(MON.plusDays(1), SessionKind.EASY_RUN, "10");
+        PainAdaptation.Planned thirdDay = run(MON.plusDays(2), SessionKind.EASY_RUN, "0.5");
+
+        List<PainAdaptation.Planned> planned = List.of(shortRun, easy, thirdDay);
+
+        assertThat(PainAdaptation.domsRows(legs(MON), MON, planned)).extracting(row -> row.session().id())
+                .containsExactly(easy.id());
+        assertThat(PainAdaptation.domsTooShort(legs(MON), MON, planned)).as("il terzo giorno è fuori dalle 48 ore")
+                .containsExactly(shortRun);
+    }
+
     /** Luca, 06/10: il metcon dei programmi Hyrox si conta «come un Hyrox, cioè tutto il corpo». */
     @Test
     @DisplayName("ginocchio 4/10: il metcon di un programma si accorcia come un Hyrox; un altro allenamento senza tipo non si sa")

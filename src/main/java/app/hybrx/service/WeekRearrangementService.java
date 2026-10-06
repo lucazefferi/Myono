@@ -240,12 +240,17 @@ public class WeekRearrangementService {
         return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now).map(sore -> {
             List<PlannedSession> rows = sessions.between(userId, today, sore.day().plusDays(1)).stream()
                     .filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
-            return new DomsWeek(sore, PainAdaptation.domsRows(sore, today, plannedFrom(rows)));
+            List<PainAdaptation.Planned> planned = plannedFrom(rows);
+            return new DomsWeek(sore, PainAdaptation.domsRows(sore, today, planned),
+                    PainAdaptation.domsTooShort(sore, today, planned));
         });
     }
 
-    /** I DOMS che contano, e le sedute che alleggeriscono, ognuna con il suo passo e il perché. */
-    record DomsWeek(PainAdaptation.Sore sore, List<PainAdaptation.Row> rows) {
+    /**
+     * I DOMS che contano, le sedute che alleggeriscono, ognuna con il suo passo e il perché, e quelle già troppo corte
+     * per alleggerirle, che la proposta nomina e lascia com'è.
+     */
+    record DomsWeek(PainAdaptation.Sore sore, List<PainAdaptation.Row> rows, List<PainAdaptation.Planned> tooShort) {
     }
 
     /**

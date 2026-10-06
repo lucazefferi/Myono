@@ -293,6 +293,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
 - 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
 - 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
+- 2026-10-06 (18) — Il dolore, la chiusura: «Tieni il precedente» scrive anche il previsto, la seduta troppo corta si dice, i dolori si leggono una volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30756,3 +30757,32 @@ di `:root` è il colore della barra in basso, quasi nero, e senza la colonna sar
 senza). Guardato in Chromium a 390 e 360, con più discipline e con una sola, su due tavolozze.
 
 *Non fatto, di proposito*: a 360 punti «16,6 km» tocca «RIPOSO» della colonna accanto; c'era già, e non è il colore.
+
+## 2026-10-06 (18) — Il dolore, la chiusura: «Tieni il precedente» scrive anche il previsto, la seduta troppo corta si dice, i dolori si leggono una volta
+
+Luca, 06/10, alle domande per chiudere il dolore: *«Fai un check su tutti e tre»* (il sospetto su «Tieni il
+precedente», «Leg press….», la doppia lettura), e per la seduta troppo corta da ridurre: «Dirlo».
+
+**«Tieni il precedente» lasciava alzato il carico previsto: difetto vero.** L'aumento del coach si applica a «Esegui»,
+prima che la serie sia scritta: il previsto e il fatto salgono insieme, da 60 a 62,5. Rifiutarlo li riportava giù solo in
+memoria: `planned_weight_kg` era `updatable = false`, e Hibernate toglie una colonna così dall'UPDATE senza dire niente
+(la stessa trappola di `MealCorrectionTest`). Nel database restavano 60 fatti contro 62,5 previsti: la serie accesa come
+scostata, «Rimetti» che la riportava a 62,5, il coach della palestra che leggeva 62,5 previsti, e l'avviso del dolore che
+la prendeva per già alleggerita. Ora la colonna si scrive, e il javadoc di `WorkoutSetLog` dice perché; il resto della
+fotografia di «Esegui» resta fermo. `ADeclinedRaiseIsWrittenIT`, vista rossa in CI senza la correzione (la prima corsa
+era rossa per il motivo sbagliato: una scheda scritta dal coach nasce senza kg).
+
+**La seduta troppo corta per ridurla si dice.** Mezzo chilometro di corsa o cinque minuti di bici che caricano la zona:
+il 20% in meno non lascia niente. Con un dolore finivano fra quelle «senza dati» («non ha km né minuti che posso
+ridurre», e i km li avevano); con i DOMS si saltavano senza una parola. Ora, per tutti e due, una riga dopo le altre:
+«…, giovedì 08/10: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.» Non entra nella proposta;
+un dolore forte nei primi tre giorni la può ancora togliere, perché lì ha la sua riga (`PainAdaptation.Week.tooShort`,
+`PainAdaptation.domsTooShort`). «Senza dati» resta per chi non ha né km né minuti.
+
+**«Leg press….».** L'avviso delle gambe pesanti chiudeva la frase con i nomi, e con più di tre esercizi i tre puntini
+prendevano il punto. I nomi stanno fra parentesi, come nella riga del dolore della home.
+
+**I dolori si leggono una volta.** Nei giorni di palestra con una scheda la home leggeva i dolori aperti due volte, per
+«Come va?» e per la riga della scheda. Ora li legge `PainFollowUp.open` e la stessa lista serve a tutte e due
+(`TheHomeBannersAreLitTest` lo conta); la pagina della scheda li legge da sé. La soglia di `TheHomeCountsItsQueriesIT`
+resta 56: il suo fixture non ha una palestra oggi.

@@ -235,6 +235,20 @@ class GymPainTest {
     }
 
     @Test
+    @DisplayName("con i dolori già letti dalla home la scheda non li rilegge, e un dolore da 2 resta fuori anche lì")
+    void theHomeHandsOverWhatItRead() {
+        legs.addExercise(UUID.randomUUID(), "Squat", null).linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        when(exercises.inPlans(ATHLETE, List.of(legs.getId()))).thenReturn(legs.getExercises());
+
+        GymPain.PlanUnderPain pain = gymPain.forPlan(ATHLETE, legs.getId(),
+                List.of(openPain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5), openPain(BodyArea.HIP, BodyArea.Side.LEFT, 2)),
+                java.util.Locale.ITALIAN).orElseThrow();
+
+        assertThat(pain.where()).isEqualTo("ginocchio, lato destro, 5 su 10");
+        verify(pains, never()).openFor(any());
+    }
+
+    @Test
     @DisplayName("sulla home i primi tre nomi e «…»: il resto lo mostra la scheda")
     void theHomeNamesTheFirstThree() {
         assertThat(new GymPain.PlanUnderPain("ginocchio, 5 su 10", List.of("Squat", "Affondi", "Leg press", "Stacco"))
