@@ -482,6 +482,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
+- 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
 
 ### Mobile e integrazioni
 
@@ -25920,6 +25921,9 @@ separato. E il microfono resta dov'è sopra al filo: nel passaggio da un lato al
 > con bordo barra, anche se venisse stretto va bene»*. Ora il lato verso il centro ha la larghezza delle icone di mezzo, e
 > quello verso l'angolo scende fino all'inizio della curva dell'angolo della barra, con la tangente orizzontale, e continua
 > nel bordo (`tracciato` in `app.js`). La simmetria chiesta il 01/10 non c'è più vicino agli angoli, per scelta.
+>
+> **[06/10]** Superata: la campana storta sotto la Home è stata segnalata da Davide, e ora è intera e identica sotto ogni
+> icona, con le icone agli estremi più vicine al centro. Vedi 2026-10-06 (3).
 
 ## 2026-10-01 (3) — Home, Calendario e Chat senza ricaricare la pagina
 
@@ -30165,3 +30169,31 @@ interazioni dell'atleta. Al prezzo di gpt-6-luna, meno di un decimo di centesimo
 - **Una risposta che nessuno ha giudicato non si mostra**, nemmeno ora: due controlli senza verdetto e due
   riscritture senza verdetto la lasciano fuori. Mostrarla vorrebbe dire togliere il secondo controllo dove il
   fornitore balbetta, ed è il caso per cui c'è (S-230).
+
+## 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
+
+Davide, 06/10, con la cattura della home: *«la campana sulla home è asimmetrica (lato sx poi chiuso), falla IDENTICA alla
+campana sulle altre schede della barra»*.
+
+**Perché era storta.** Dal 02/10 (2026-10-01 (2), la nota del 02/10) la campana aveva la stessa larghezza sotto ogni icona,
+ma vicino a un angolo il lato verso l'angolo si accorciava fino all'inizio della curva: sotto la Home, che stava a 47,8
+punti dal bordo della barra, la metà sinistra era 29,8 punti e la destra 42 (a 390 punti di schermo; 26,8 e 39 a 360).
+Il lato sinistro saliva più ripido e finiva nell'angolo: «poi chiuso». Misurato in Chromium con la barra vera, il
+foglio di stile e lo script dell'app.
+
+**Cosa cambia.**
+- **Le icone agli estremi si spostano verso il centro**: la barra ha 34 punti ai lati invece di 18, il minimo perché la
+  campana intera stia prima della curva dell'angolo a ogni larghezza (il conto dà 33,25, uguale per ogni telefono finché la
+  barra non arriva ai 460 punti). La Home passa da 47,8 a 60,6 punti dal bordo a 390, e da 44,8 a 57,6 a 360; il microfono
+  resta al centro. A 360 fra un'icona e l'altra resta poco più di un punto fra i due bersagli da 46.
+- **Lo script misura la campana una volta per disposizione**, uguale sotto ogni icona e mai più larga di quanto lasciano le
+  icone agli estremi: se un giorno lo spazio non bastasse, la campana si stringe dappertutto, e resta identica. Prima la
+  larghezza si ricalcolava a ogni fotogramma della corsa.
+- Il cassetto, all'altro estremo, ha la stessa campana (non è mai accesa: non è una pagina).
+
+`TheBellIsWholeUnderEveryIconTest` fa il conto con i numeri del foglio di stile e dello script, alle larghezze dei
+telefoni da 360 a 768; vista fallire con i 18 punti di prima (a 360, 26,8 contro 39).
+
+*Non fatto, di proposito*: le icone non si stringono (restano 46 punti, sopra i 44 della casa), e la campana non si
+restringe per far restare le icone dov'erano: Luca l'aveva già detto il 02/10, *«campana di home troppo stretta, uguale a
+quella su calendario»*.

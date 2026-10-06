@@ -5905,7 +5905,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 8px 18px;
+  /* Trentaquattro ai lati, non diciotto: e' lo spazio che serve perche' sotto la Home e sotto il cassetto la campana stia
+     intera prima della curva dell'angolo (Davide, 06/10: «la campana sulla home e' asimmetrica, lato sx poi chiuso, falla
+     IDENTICA alla campana sulle altre schede»). Con diciotto la meta' verso l'angolo era 29,8 punti contro 42 a 390, e 26,8
+     contro 39 a 360. La larghezza la decide app.js («Il filo della barra in basso»), uguale per tutte le icone: se questo
+     spazio si stringe, la campana si stringe ovunque, e resta identica. */
+  padding: 8px 34px;
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
