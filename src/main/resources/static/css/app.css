@@ -8827,16 +8827,6 @@ input, select, textarea { color-scheme: inherit; }
 
 .planned-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .planned-actions form { margin: 0; }
-.planned-edit { margin-top: 10px; }
-.planned-edit summary {
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  cursor: pointer;
-}
-.planned-edit form { margin-top: 8px; }
 
 /*
   The dashboard's one line from all this, above the weekly shortfall: the more specific answer to
@@ -10652,19 +10642,15 @@ body.is-dragging-session * {
 /* La nota scritta: intera, a capo come una frase, nel peso di «cosa e' previsto» (.agenda-sheet-plan). */
 .agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
 
-/* I comandi in fila: nel pannello dell'agenda Salta (o Rimettila) ed Elimina, sotto le caselle (06/10); nella piega
-   della carta della home «Sposta», che porta all'agenda, Salta ed Elimina; nel foglio di una seduta fuori settimana
-   Salta ed Elimina, con «Modifica» sotto. Era "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09): nel
-   pannello «Sposta» e' diventato la casella del giorno.
+/* I comandi in fila: Salta (o Rimettila) ed Elimina sotto le caselle, nel pannello dell'agenda e nel foglio di una
+   seduta fuori settimana (06/10); nella piega della carta della home «Sposta», che porta all'agenda, Salta ed Elimina.
+   Era "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09), con «Modifica» sotto: nel pannello «Sposta» e'
+   diventato la casella del giorno, e «Modifica» le caselle.
 
    Sono MODULI - azioni diverse sul server - e i moduli si mettono in fila solo se sono fratelli nella stessa
    riga. Da qui il display: contents sul gruppo che arriva dal frammento condiviso: i suoi due moduli diventano
    figli di questa riga invece di restare chiusi in un blocco loro. Larghi uguali (flex 1 1 0); quando la seduta
-   e' fatta resta il solo «Elimina», a tutta riga.
-
-   «Modifica» va a capo a tutta larghezza (flex-basis 100%): e' una piega con un modulo di sette
-   campi, e in un terzo di riga sarebbe una colonna di parole. Il suo «Salva» sta dentro al corpo
-   della pagina, non fermo in fondo come nei fogli: e' il prezzo di "Modifica resta fuori e sotto". */
+   e' fatta resta il solo «Elimina», a tutta riga. */
 .agenda-panel-controls {
   display: flex;
   flex-wrap: wrap;
@@ -10677,14 +10663,6 @@ body.is-dragging-session * {
 .agenda-panel-controls > a.btn,
 .agenda-panel-controls > .planned-actions > form { flex: 1 1 0; min-width: 0; margin: 0; }
 .agenda-panel-controls .btn { width: 100%; min-height: 48px; margin: 0; padding-inline: 6px; }
-.agenda-panel-controls > .planned-edit { flex: 1 0 100%; margin-top: 4px; }
-/* «Modifica» e' un comando e prende un dito: era 244x19, largo quanto il pannello e alto una riga di
-   testo (verifiche del 26/09). Il margine dentro e non una scatola intorno: il segno della piega e
-   il binario restano quelli di ogni piega. */
-.agenda-panel-controls > .planned-edit > summary { min-height: 44px; padding-block: 12px; box-sizing: border-box; }
-/* E il suo Salva si stacca dal campo Nota: stavano a zero punti, e con l'ombra il bottone sembrava
-   sopra al campo. */
-.agenda-panel-controls .planned-edit form > .btn { margin-top: 16px; }
 
 /* Il fuoco da tastiera: il radio e' fuori schermo, quindi senza questa riga non si vedrebbe dove si
    e' arrivati tabulando. Sulla X, che e' l'etichetta che chiude. */
@@ -12304,7 +12282,6 @@ body.is-dragging-session * {
 */
 details.card-fold:not(.card)[open],
 details.explain[open],
-details.planned-edit[open],
 details.propose-card[open],
 details.diet-alt[open],
 details.session-when[open],
@@ -12316,7 +12293,6 @@ details.proposal-move-by-hand[open] {
 }
 details.card-fold:not(.card)[open] > summary,
 details.explain[open] > summary,
-details.planned-edit[open] > summary,
 details.propose-card[open] > summary,
 details.diet-alt[open] > summary,
 details.session-when[open] > summary,

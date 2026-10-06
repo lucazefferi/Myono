@@ -43,7 +43,7 @@
 
   moveDays: i giorni che il foglio «Quando» offre come pastiglie, quelli della settimana in pagina (un altro
   giorno si scrive nel campo data). Le sedute fuori settimana non usano questo pannello: hanno il loro foglio
-  dal basso (sheet), con la piega «Modifica».
+  dal basso (sheet), con le stesse caselle.
 */-->
 <th:block th:fragment="panel(entry, moveDays)">
 <input type="radio" name="agenda-open" class="agenda-manage-toggle"
@@ -114,7 +114,9 @@
   direbbe. E la casella prima di lei, se resta sola nella sua riga, si allarga anche lei (has-note, app.css).
 
   Ogni casella e' un collegamento al foglio: con lo script lo apre data-sheet-open, senza porta all'indirizzo
-  che lo manda aperto (?seduta=ID&foglio=...). Di una seduta fatta si leggono e basta.
+  che lo manda aperto (?seduta=ID&foglio=...), con la settimana, il mese e la pagina scritti - senza, la pagina
+  salterebbe alla settimana della seduta, e una seduta fuori settimana diventerebbe un'altra. Di una seduta fatta
+  si leggono e basta.
 */-->
 <th:block th:fragment="cells(entry)">
 <ul class="agenda-cells" th:classappend="${entry.hasNote()} ? 'has-note'"
@@ -152,7 +154,8 @@
      quando la seduta e' fatta. wide: la nota scritta, a tutta riga. */-->
 <li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
     <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
-       th:href="@{/planned(seduta=${entry.id()}, foglio=${sheet})}"
+       th:href="@{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
+                          seduta=${entry.id()}, foglio=${sheet})}"
        th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}">
         <span class="agenda-cell-label" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
@@ -190,8 +193,9 @@
                th:text="#{${sessionError}}">Something was wrong.</p>
             <!--/* Le pastiglie dei giorni di questa settimana, come in «Nuova seduta»: scrivono il campo data
                  (data-day-field, app.js) e non partono (form= verso un modulo che non c'e'); il giorno e' uno
-                 solo, il campo. Senza script non si vedono, e il campo basta. */-->
-            <fieldset class="programme-days-off agenda-new-days">
+                 solo, il campo. Senza script non si vedono, e il campo basta. Una seduta fuori settimana non le
+                 ha (moveDays nullo): i giorni di questa settimana non sono i suoi, e resta il campo, «Giorno». */-->
+            <fieldset class="programme-days-off agenda-new-days" th:if="${moveDays != null}">
                 <legend th:text="#{planned.field.day}">Day</legend>
                 <label class="programme-pill" th:each="d : ${moveDays}" th:unless="${d.isPast(today)}">
                     <input type="radio" th:name="'dayPick-' + ${entry.id()}"
@@ -202,10 +206,12 @@
                     <b th:text="${d.dayNumber()}">21</b>
                 </label>
             </fieldset>
-            <label th:for="'day-' + ${entry.id()}">
+            <label th:for="'day-' + ${entry.id()}" th:if="${moveDays != null}">
                 <span class="agenda-new-other" th:text="#{planned.new.otherDay}">Another day</span>
                 <span class="agenda-new-plain" th:text="#{planned.field.day}">Day</span>
             </label>
+            <label th:for="'day-' + ${entry.id()}" th:unless="${moveDays != null}"
+                   th:text="#{planned.field.day}">Day</label>
             <input type="date" th:id="'day-' + ${entry.id()}" name="day" required th:value="${giorno}">
             <!--/* The time is optional for a reason that reaches all the way into the coach's mouth - with no
                  time set, nothing anywhere is allowed to quote one, because nobody chose it. */-->
@@ -268,7 +274,9 @@
         <p class="eyebrow" th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</p>
         <h2 th:text="${title}">When</h2>
     </div>
-    <a class="orb-x" data-sheet-close th:href="@{/planned(seduta=${entry.id()})} + '#seduta-' + ${entry.id()}"
+    <a class="orb-x" data-sheet-close
+       th:href="@{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
+                          seduta=${entry.id()})} + '#seduta-' + ${entry.id()}"
        th:attr="aria-label=#{planned.session.close}">
         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
     </a>
@@ -396,17 +404,21 @@
   script lo toglie dall'indirizzo aprendolo (data-sheet-autoopen-drop), cosi' ricaricando non si riapre.
   Un foglio aperto per volta: openSession e' una sola.
 
-  I COMANDI sono quelli del pannello - salta o rimetti, elimina, «Modifica» - dallo stesso frammento
-  (actions), e non c'e' «Sposta»: una seduta fuori settimana si sposta di giorno da «Modifica», perche' i
-  giorni di questa settimana non sono i suoi. Un rifiuto di «Modifica» o di un gesto torna qui, con il foglio
-  aperto e la frase dentro.
+  DENTRO, DAL 06/10, LE CASELLE DEL PANNELLO (Luca: «Adesso»), e i loro tre fogli dopo di lui: si aprono sopra,
+  e chiudendoli si torna qui. «Quando» non ha le pastiglie di questa settimana, perche' i suoi giorni non sono
+  quelli della seduta: c'e' il campo data. Sotto, salta o rimetti ed elimina, come nel pannello. Era la piega
+  «Modifica». Chiesto il foglio di una casella (?foglio), all'arrivo lo script apre lui e non questo, che app.js
+  apre solo il primo segnato: questo resta aperto senza segno, e senza script sono due pannelli uno sotto
+  l'altro. Un gesto respinto torna qui, con il foglio aperto e la frase dentro.
 */-->
-<dialog th:fragment="sheet(entry)" class="checkin-dialog agenda-dialog" th:id="'seduta-' + ${entry.id()}"
-        th:with="aperta=${openSession != null and openSession.equals(entry.id())}"
+<th:block th:fragment="sheet(entry)">
+<dialog class="checkin-dialog agenda-dialog" th:id="'seduta-' + ${entry.id()}"
+        th:with="aperta=${openSession != null and openSession.equals(entry.id())},
+                 suoFoglio=${aperta and openSheet != null and openSheet.endsWith('-' + entry.id())}"
         th:attr="aria-label=${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}},
                  open=${aperta} ? 'open' : null,
-                 data-sheet-autoopen=${aperta} ? '1' : null,
-                 data-sheet-autoopen-drop=${aperta} ? 'seduta' : null">
+                 data-sheet-autoopen=${aperta and !suoFoglio} ? '1' : null,
+                 data-sheet-autoopen-drop=${aperta and !suoFoglio} ? 'seduta' : null">
     <div class="checkin-form">
         <header class="checkin-dialog-head">
             <div>
@@ -424,22 +436,33 @@
             </a>
         </header>
         <div class="record-sheet-body agenda-sheet">
-            <p class="alert alert-error" role="alert" data-arrive-here th:if="${aperta and sessionError != null}"
+            <p class="alert alert-error" role="alert" data-arrive-here
+               th:if="${aperta and sessionError != null and !suoFoglio}"
                th:text="#{${sessionError}}">Something was wrong.</p>
-            <th:block th:replace="~{fragments/planned-actions :: detail(${entry})}"></th:block>
+            <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
+            <th:block th:replace="~{fragments/planned-actions :: cells(${entry})}"></th:block>
+            <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
             <div class="agenda-panel-controls">
-                <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+                <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
             </div>
         </div>
     </div>
 </dialog>
+<!--/* I fogli delle caselle, dopo il foglio della riga: con lo script si aprono sopra di lui. «Quando» senza le
+     pastiglie di questa settimana. */-->
+<th:block th:unless="${entry.isDone()}">
+    <th:block th:replace="~{fragments/planned-actions :: whenSheet(${entry}, null)}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${entry}, ${sports}, ${plans})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: noteSheet(${entry})}"></th:block>
+</th:block>
+</th:block>
 
 <!--/*
   ---------- salta o rimetti, elimina ----------
 
-  Le due azioni che non chiedono campi, a parte dal «Modifica» (actions) perche' la home le mostra senza di lui (04/10): la
-  piega di una carta del giorno ha i comandi dell'agenda, e «Modifica» li' e' un collegamento al pannello dell'agenda, che
-  ha le discipline e tutte le schede (sulla home sarebbero due letture in piu' a ogni apertura).
+  Le due azioni che non chiedono campi, nel pannello e nel foglio di una seduta fuori settimana sotto le caselle, e nella
+  piega di una carta del giorno sulla home (04/10), dove «Modifica» e' un collegamento al pannello dell'agenda, che ha le
+  discipline e tutte le schede (sulla home sarebbero due letture in piu' a ogni apertura).
   back: "dashboard" dalla home, perche' il gesto ci riporti; null sull'agenda, che torna dov'era.
 */-->
 <th:block th:fragment="buttons(entry, back)">
@@ -470,10 +493,9 @@
 <!--/*
   ---------- la disciplina e i suoi numeri ----------
 
-  Una volta sola, per il foglio «Allenamento» delle caselle (06/10) e per la piega «Modifica» delle sedute fuori
-  settimana: la disciplina, i chilometri, la durata, le stazioni e la scheda, ognuno per le discipline che lo
-  chiedono (data-asked-by, app.js «I campi della disciplina»). scritto: quello che era stato scritto, dopo un
-  rifiuto; altrimenti i valori della seduta.
+  Il foglio «Allenamento» delle caselle (06/10): la disciplina, i chilometri, la durata, le stazioni e la scheda,
+  ognuno per le discipline che lo chiedono (data-asked-by, app.js «I campi della disciplina»). scritto: quello che
+  era stato scritto, dopo un rifiuto; altrimenti i valori della seduta.
 */-->
 <th:block th:fragment="workoutFields(entry, sports, plans, scritto)">
         <div class="planned-row">
@@ -541,53 +563,6 @@
                         th:text="${plan.name()}">Push Day</option>
             </select>
         </span>
-</th:block>
-
-<th:block th:fragment="actions(entry, sports, plans)">
-            <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
-
-            <!--/*
-              Correcting one. A <details> rather than a second page or a dialog: it needs no
-              script, it opens where the athlete is looking, and the whole session is re-sent so
-              a half-applied change - the new day with the old distance - cannot happen.
-
-              RESPINTA, RINASCE APERTA CON QUELLO CHE ERA STATO SCRITTO ("scritto", dal flash
-              sessionEdit, solo per la seduta aperta): tornava chiusa e con i valori del database,
-              e il km 900 da correggere andava cercato e riscritto con tutto il resto (verifiche
-              del 26/09). Arrivando dalla home, senza un rifiuto, resta chiusa.
-            */-->
-            <details class="planned-edit" th:if="${!entry.isDone()}"
-                     th:with="scritto=${sessionEdit != null and openSession != null
-                                        and openSession.equals(entry.id())} ? ${sessionEdit} : null"
-                     th:attr="open=${scritto != null} ? 'open' : null">
-                <summary th:text="#{planned.editIt}">Change it</summary>
-                <form th:action="@{'/planned/' + ${entry.id()}}" method="post">
-                    <div class="planned-row">
-                        <span class="planned-field">
-                            <label th:for="'day-' + ${entry.id()}"
-                                   th:text="#{planned.field.day}">Day</label>
-                            <input type="date" th:id="'day-' + ${entry.id()}" name="day"
-                                   required th:value="${scritto != null} ? ${scritto.day()} : ${entry.plannedOn()}">
-                        </span>
-                        <span class="planned-field">
-                            <label th:for="'time-' + ${entry.id()}"
-                                   th:text="#{planned.field.time}">Time</label>
-                            <input type="time" th:id="'time-' + ${entry.id()}" name="time"
-                                   th:value="${scritto != null} ? ${scritto.time()} : ${entry.timeLabel()}">
-                        </span>
-                    </div>
-                    <th:block th:replace="~{fragments/planned-actions :: workoutFields(${entry}, ${sports}, ${plans}, ${scritto})}"></th:block>
-                    <span class="planned-field">
-                        <label th:for="'note-' + ${entry.id()}"
-                               th:text="#{planned.field.note}">Note</label>
-                        <input type="text" th:id="'note-' + ${entry.id()}" name="note"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
-                               th:value="${scritto != null} ? ${scritto.note()} : ${entry.note()}">
-                    </span>
-                    <button class="btn btn-primary" type="submit"
-                            th:text="#{planned.save}">Save</button>
-                </form>
-            </details>
 </th:block>
 
 </body>

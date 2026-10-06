@@ -1377,7 +1377,11 @@ informativo senza vendor lock-in.
 > pastiglie e l'ora), «Allenamento», «Nota» - che salva la seduta intera; senza script `?seduta=ID&foglio=quando`. Un
 > foglio respinto si riapre con la frase dentro. Sotto, Salta (o Rimettila) ed Elimina, rosso. Al posto della tendina
 > con «Sposta», della piega «Modifica», dei numeri a tessere e di «Una seduta alla volta.»; le sedute fuori settimana
-> restano com'erano. Il trascinamento non cambia (`docs/DECISIONI.md`, 2026-10-06 (26)).
+> restano com'erano *(fino a [v4.147])*. Il trascinamento non cambia (`docs/DECISIONI.md`, 2026-10-06 (26)).
+> **[v4.147] (2026-10-06)** **Anche le sedute fuori da questa settimana sono caselle**: il loro foglio dal basso ha le
+> caselle del pannello, e i fogli delle caselle si aprono sopra di lui; «Quando» senza le pastiglie, con il campo data.
+> La piega «Modifica» non c'è più da nessuna parte. Le caselle portano settimana, mese e pagina nell'indirizzo. La durata
+> stimata dalla scheda non si fa (Luca: «Non serve») (`docs/DECISIONI.md`, 2026-10-06 (27)).
 > **[v4.126] (2026-10-05)** **La chat è una schermata ferma**: sotto la casella non c'è più il piè di pagina, e quando tutto
 > sta nello schermo la pagina non scorre; scorre solo il riquadro della conversazione (`docs/DECISIONI.md`, 2026-10-05 (23)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in

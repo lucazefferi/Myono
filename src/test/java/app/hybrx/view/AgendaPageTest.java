@@ -302,10 +302,9 @@ class AgendaPageTest {
                 .contains("~{fragments/planned-actions :: panel(${booked}, ${agendaWeek})}")
                 .contains("~{fragments/planned-actions :: sheet(${entry})}");
         assertThat(read(ACTIONS))
-                .as("and the panel carries the controls: skip, put back, delete and correct")
-                .contains("~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}")
+                .as("and both carry the controls - skip, put back, delete - and the cells that correct it (06/10)")
                 .contains("'/skip'").contains("'/reopen'").contains("'/delete'")
-                .contains("class=\"planned-edit\"");
+                .containsPattern("(?s)th:fragment=\"panel\\(entry, moveDays\\)\".*~\\{fragments/planned-actions :: cells\\(\\$\\{entry\\}\\)\\}.*th:fragment=\"sheet\\(entry\\)\".*~\\{fragments/planned-actions :: cells\\(\\$\\{entry\\}\\)\\}");
         assertThat(read(ACTIONS))
                 .as("and deleting still asks first")
                 .contains("data-confirm=#{planned.deleteConfirm}");

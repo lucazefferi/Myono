@@ -4621,13 +4621,13 @@ window.hybrxPagina = (function () {
 })();
 
 /*
-  I campi della disciplina: il foglio «Nuova seduta», il foglio «Allenamento» delle caselle e la piega «Modifica» dell'agenda.
+  I campi della disciplina: il foglio «Nuova seduta» e il foglio «Allenamento» delle caselle di una seduta.
 
   Luca, 05/10: «Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail trekking e nuoto distanza,
   palestra la scheda da fare, Hyrox numero di stazioni ecc)». Ogni gruppo di campi porta data-asked-by con le discipline
   che lo chiedono, scritte dal server (SportType.askedBy); qui si mostra e si accende solo quello della disciplina scelta
-  nel suo modulo - le pastiglie di «Nuova seduta», o la tendina del foglio «Allenamento» di una seduta e della piega
-  «Modifica», che si chiamano tutte «sport».
+  nel suo modulo - le pastiglie di «Nuova seduta» o la tendina del foglio «Allenamento», che si chiamano tutte e due
+  «sport».
 
   Come l'inserimento manuale qui sopra: senza script si vedono tutti, e il server butta quello che la disciplina non chiede;
   un campo nascosto si spegne, perche' un campo nascosto e acceso parte lo stesso. Un ascolto solo, sul documento: le pieghe

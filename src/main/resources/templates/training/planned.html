@@ -602,7 +602,7 @@
           non si toglie premendolo di nuovo, si sposta - quindi la X del pannello e' un'etichetta che
           lo sceglie. Scelto solo quando non si arriva con una seduta da aprire: dalla home - "deve
           aprirmi «la tua settimana» con l'attivita' di corsa giovedi' aperta e modificabile" - o da
-          un «Modifica» respinto, che torna con il suo pannello aperto e la frase dentro.
+          un foglio respinto, che torna con il suo pannello aperto e la frase nel foglio.
         */-->
         <div class="agenda-panels">
             <input type="radio" name="agenda-open" id="agenda-open-none"
@@ -967,8 +967,8 @@
       aprire il foglio dal basso»): la riga e' un collegamento, con lo script apre il suo <dialog>
       (data-sheet-open), senza porta a ?seduta=ID e il server lo manda aperto. Era un pannello dentro la
       riga, aperto da un radio dello stesso gruppo delle sedute della settimana; quelle restano il pannello
-      sotto la griglia, che serve viva e visibile mentre si modifica. Senza la tendina "sposta": una seduta
-      fuori settimana si sposta di giorno da «Modifica», perche' i giorni di questa settimana non sono i suoi.
+      sotto la griglia, che serve viva e visibile mentre si modifica. Dentro, dal 06/10, le caselle del pannello;
+      il foglio «Quando» senza le pastiglie, perche' i giorni di questa settimana non sono i suoi.
     */-->
     <section class="card agenda-outside" id="fuori" th:unless="${#lists.isEmpty(planned)}">
         <h2 class="card-h" th:text="#{planned.outside.heading}">Outside this week</h2>

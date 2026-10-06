@@ -300,6 +300,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (23) — Il dolore: un tocco sulla home non conferma un'altra proposta aperta, e dopo un No la riga delle sedute aggiunte non torna
 - 2026-10-06 (24) — «Dolori e infortuni»: Hybrx dice che li segna lui, ogni sezione con il suo «+», e un dolore si aggiunge a mano
 - 2026-10-06 (26) — Il pannello di una seduta è fatto di caselle, e ognuna apre il suo foglio
+- 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31059,6 +31060,10 @@ con la luce in alto a sinistra, e le 17 zone colorate per fascia - lieve verde, 
 l'infortunio nell'accento, tratteggiato. Il limite che aveva, se fosse diventato vero: un infortunio scritto a
 mano non ha una zona (`body_area` c'è solo per quelli nati da un dolore, V145), quindi nell'omino vero non si
 colorerebbe; servirebbe la zona anche nel foglio «Aggiungi un infortunio».
+> **[06/10]** Lo stesso per la home ridisegnata con il manichino snodato, uomo e donna, con le zone colorate
+> dall'usura degli allenamenti, dai dolori e dagli infortuni (mock nello scratchpad, sera del 06/10): Luca,
+> *«Non serve»*. La home resta com'è; per farla sarebbero serviti due modelli 3D con licenza e una regola per
+> l'usura giornaliera dei muscoli, che oggi non esiste.
 
 ## 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
 
@@ -31135,6 +31140,9 @@ disciplina sono un frammento solo (`workoutFields`), per la piega e per «Allena
 c'è**: la durata stimata di una scheda dalle serie e dai recuperi è un calcolo che oggi non esiste, e aspetta una
 decisione; la casella mostra la durata scritta nella seduta, o «Da fissare». Le icone su «Salta» ed «Elimina» del
 mock non ci sono: una sagoma nuova per «Salta» non c'era da ricalcare.
+> **[06/10]** La sera stessa, alle domande per chiudere il giro: la durata stimata *«Non serve»* - la casella resta
+> la durata della seduta - e le sedute fuori settimana *«Adesso»*: hanno le caselle anche loro, e la piega
+> «Modifica» non c'è più, 2026-10-06 (27). Il pannello è su `main`.
 
 Le prove: `TheSessionPanelIsTheSheetTest` (le caselle, il valore che manca, cosa chiede ogni disciplina, ogni
 casella col suo foglio e il suo indirizzo, la seduta intera da ogni foglio, le pastiglie, la seduta fatta che non
@@ -31148,3 +31156,33 @@ dal server con i fogli di stile e lo script veri, a 390 e 360, rosa e tiffany: u
 corsa con la nota lunga, Hyrox con le stazioni, il foglio «Quando» e «Allenamento» respinto con i km 900; niente
 esce dallo schermo né resta tagliato. Col dito (CDP): la casella apre il foglio modale, la pastiglia scrive il
 giorno, la X chiude; e l'icona trascinata da mercoledì a giovedì riscrive anche il giorno del foglio.
+
+## 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
+
+Alle domande per chiudere il giro (06/10, sera), sulle sedute fuori da questa settimana che avevano ancora il foglio
+con i numeri a tessere e la piega «Modifica»: Luca, *«Adesso»*. Una seduta si modifica in un modo solo, ovunque.
+
+**Com'è adesso.** Il foglio dal basso di una riga di «Fuori da questa settimana» ha le stesse caselle del pannello,
+e sotto Salta (o Rimettila) ed Elimina; i tre fogli delle caselle stanno dopo di lui, nella riga, e con lo script si
+aprono sopra di lui: chiudendoli si torna al foglio della riga. **«Quando» di una seduta lontana non ha le pastiglie
+dei giorni**: sono i giorni di questa settimana, non i suoi; resta il campo data, che si chiama «Giorno».
+
+**Le caselle portano la settimana, il mese e la pagina nell'indirizzo** (anche nel pannello): senza script, con
+`?seduta` e senza `?settimana` la pagina salta alla settimana della seduta, e una seduta fuori settimana sarebbe
+diventata quella di un'altra pagina. La X dei fogli torna alla seduta con gli stessi tre.
+
+**Chiesto il foglio di una casella, all'arrivo si apre lui e non il foglio della riga.** Lo script apre il primo
+foglio segnato (`data-sheet-autoopen`), e uno solo: il foglio della riga resta aperto senza segno e la frase di un
+rifiuto sta nel foglio della casella. Senza script sono due pannelli, uno sotto l'altro. Un foglio respinto torna
+comunque alla settimana della seduta (`refuse`, senza `?settimana`), dove la seduta ha il pannello: lì il foglio del
+campo si riapre come per tutte.
+
+**Cosa non c'è più**: la piega «Modifica» (il frammento `actions` e le sue regole: `.planned-edit`, il suo binario,
+il suo «Salva» staccato dalla nota) e i numeri a tessere nel foglio delle sedute lontane. I numeri a tessere restano
+nella piega di una carta della home (`detail`), che non ha caselle.
+
+Le prove: `TheAgendaRowsTest` (il foglio della riga con le caselle e i loro indirizzi, «Quando» senza pastiglie, il
+foglio della casella che si apre al posto di quello della riga), `AFormSendsWhatItsHandlerReadsTest` (sei moduli
+mandano la seduta intera), `TheAgendaTakesAFingerTest` (le caselle alte 60; la fila dei comandi senza le regole
+della piega). Viste fallire con il foglio della riga segnato anche lui, con le pastiglie di questa settimana in una
+seduta lontana e con le caselle senza la settimana.

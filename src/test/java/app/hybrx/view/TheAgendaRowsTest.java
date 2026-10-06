@@ -149,8 +149,21 @@ class TheAgendaRowsTest {
         assertThat(sheet).contains("class=\"checkin-dialog agenda-dialog\"").contains("id=\"seduta-" + avanti.id() + "\"")
                 .as("chiuso: non e' aperto a meno che il server lo chieda")
                 .doesNotContain("data-sheet-autoopen")
-                .as("i comandi della seduta: salta, elimina, modifica; e non «Sposta»")
-                .contains("/skip").contains("/delete").contains("planned-edit").doesNotContain("/move");
+                .as("i comandi della seduta: salta ed elimina; e non «Sposta»")
+                .contains("/skip").contains("/delete").doesNotContain("/move")
+                .as("e dal 06/10 le caselle del pannello, al posto della piega «Modifica»")
+                .doesNotContainPattern("class=\"[^\"]*\\bplanned-edit\\b")
+                .contains("data-sheet-open=\"quando-" + avanti.id() + "\"")
+                .contains("data-sheet-open=\"allenamento-" + avanti.id() + "\"")
+                .contains("data-sheet-open=\"nota-" + avanti.id() + "\"")
+                .as("che senza script portano al foglio con la settimana, il mese e la pagina scritti")
+                .contains("href=\"/planned?settimana=0&amp;mese=0&amp;pagina=0&amp;seduta=" + avanti.id()
+                        + "&amp;foglio=quando\"");
+        String when = AgendaPages.element(row, "id=\"quando-" + avanti.id() + "\"");
+        assertThat(when).as("i fogli delle caselle stanno nella riga, dopo il suo foglio").isNotEmpty()
+                .as("«Quando» di una seduta lontana non ha le pastiglie di questa settimana: i suoi giorni sono altri")
+                .doesNotContain("data-day-field").doesNotContain("Un altro giorno")
+                .containsPattern(">Giorno</label>\\s*<input type=\"date\"");
         assertThat(AgendaPages.element(row, "class=\"record-erase\""))
                 .as("e la X della riga e' una sola, fuori dal foglio").contains("/delete");
     }
@@ -174,6 +187,31 @@ class TheAgendaRowsTest {
         String shut = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + altra.id() + "\"");
         assertThat(shut.substring(0, shut.indexOf('>'))).doesNotContain("open=").doesNotContain("data-sheet-autoopen");
         assertThat(shut).doesNotContain("data-arrive-here");
+    }
+
+    /**
+     * Il foglio di una casella di una seduta fuori settimana sta sopra al foglio della riga. Senza script sono due
+     * pannelli aperti, uno sotto l'altro; con lo script se ne apre uno solo all'arrivo (app.js apre il primo segnato),
+     * e deve essere quello della casella, con la frase dentro: il foglio della riga resta aperto senza segno.
+     */
+    @Test
+    @DisplayName("chiesto il foglio di una casella fuori settimana, si apre lui con la frase, non quello della riga")
+    void theSheetOfACellOpensOverTheRow() {
+        PlannedSessionView avanti = AgendaPages.corsa(LocalDate.of(2026, 10, 20));
+        String page = AgendaPages.planned(model -> {
+            model.put("planned", List.of(avanti));
+            model.put("openSession", avanti.id());
+            model.put("openSheet", "allenamento-" + avanti.id());
+            model.put("sessionError", "planned.error.distance");
+        });
+        String row = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + avanti.id() + "\"");
+        assertThat(row.substring(0, row.indexOf('>'))).containsPattern("\\sopen=\"open\"")
+                .doesNotContain("data-sheet-autoopen");
+        assertThat(row).doesNotContain("data-arrive-here");
+        String cell = AgendaPages.element(page, "id=\"allenamento-" + avanti.id() + "\"");
+        assertThat(cell.substring(0, cell.indexOf('>'))).contains("data-sheet-autoopen=\"1\"")
+                .contains("data-sheet-autoopen-drop=\"foglio\"");
+        assertThat(cell).contains("data-arrive-here").contains("I chilometri devono stare fra 0,1 e 500.");
     }
 
     @Test

@@ -180,7 +180,8 @@ class TheSessionPanelIsTheSheetTest {
             var found = Pattern.compile("data-sheet-open=\"([a-z]+)-" + id + "\"").matcher(tag);
             assertThat(found.find()).as("la casella %s apre un foglio", tag).isTrue();
             assertThat(tag).as("e senza script porta all'indirizzo che lo manda aperto")
-                    .contains("href=\"/planned?seduta=" + id + "&amp;foglio=" + found.group(1) + "\"");
+                    .contains("href=\"/planned?settimana=0&amp;mese=0&amp;pagina=0&amp;seduta=" + id + "&amp;foglio="
+                            + found.group(1) + "\"");
             return found.group(1);
         }).toList();
         assertThat(opened).containsExactly("quando", "quando", "allenamento", "allenamento", "allenamento", "nota");

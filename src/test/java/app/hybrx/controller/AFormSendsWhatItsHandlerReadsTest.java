@@ -180,8 +180,8 @@ class AFormSendsWhatItsHandlerReadsTest {
 
     /**
      * «Modifica» di una seduta rimanda la seduta intera, e un campo che mancasse la cancellerebbe (taglio 3, verifiche
-     * del 26/09). Dal 06/10 a mandarla sono quattro moduli - i fogli «Quando», «Allenamento» e «Nota» delle caselle
-     * del pannello, e la piega «Modifica» di una seduta fuori settimana - fatti di frammenti, quindi si leggono sulla
+     * del 26/09). Dal 06/10 a mandarla sono i fogli «Quando», «Allenamento» e «Nota» delle caselle - del pannello di
+     * una seduta della settimana e del foglio di una fuori - fatti di frammenti, quindi si leggono sulla
      * pagina resa, come li manda il browser: un campo con {@code form=} verso un altro modulo (le pastiglie dei giorni)
      * non parte, un campo spento nemmeno. Ognuno manda ogni parametro di {@code edit}, una volta, e niente che
      * {@code edit} non legga.
@@ -219,7 +219,7 @@ class AFormSendsWhatItsHandlerReadsTest {
             assertThat(sent).as("%s: una volta sola", where).doesNotHaveDuplicates();
             forms++;
         }
-        assertThat(forms).as("i tre fogli della seduta della settimana e la piega di quella fuori").isEqualTo(4);
+        assertThat(forms).as("i tre fogli della seduta della settimana, e i tre di quella fuori").isEqualTo(6);
     }
 
     private static Set<String> sentIn(String markup) {

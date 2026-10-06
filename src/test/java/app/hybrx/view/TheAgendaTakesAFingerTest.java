@@ -95,25 +95,20 @@ class TheAgendaTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("«Modifica» nel pannello è alto 44, e il suo Salva non sta attaccato alla nota")
-    void theChangeFoldTakesAFinger() throws IOException {
-        String css = read();
-        String summary = body(css, ".agenda-panel-controls > .planned-edit > summary");
-        assertThat(summary)
-                .as("era 244×19: largo, ma alto una riga di testo")
-                .contains("min-height: 44px");
-        assertThat(body(css, ".agenda-panel-controls .planned-edit form > .btn"))
-                .as("il campo Nota finiva a y=1750 e il Salva cominciava a y=1750")
-                .containsPattern("margin-top: 1[2-9]px");
+    @DisplayName("le caselle del pannello prendono un dito: alte 60")
+    void theCellsTakeAFinger() throws IOException {
+        // Dal 06/10 al posto della piega «Modifica», che era 244×19 prima di prendere i suoi 44.
+        assertThat(body(read(), ".agenda-cell")).contains("min-height: 60px");
     }
 
     /**
-     * «Sposta, salta ed elimina sulla stessa riga» è una proprietà del disegno, e la misura vera è
-     * nel browser (lo stesso {@code offsetTop} per i tre). Qui la lista delle regole che toccano la
-     * fila, scritta per intero: una regola nuova che manda «Elimina» a capo è una regola in più.
+     * I comandi in fila - Salta ed Elimina nel pannello, con «Sposta» nella carta della home - sono una proprietà
+     * del disegno, e la misura vera è nel browser (lo stesso {@code offsetTop}). Qui la lista delle regole che
+     * toccano la fila, scritta per intero: una regola nuova che manda «Elimina» a capo è una regola in più. Dal 06/10
+     * senza le tre della piega «Modifica», che non c'è più.
      */
     @Test
-    @DisplayName("la fila dei tre comandi ha le sue regole, e nessun'altra")
+    @DisplayName("la fila dei comandi ha le sue regole, e nessun'altra")
     void theRowOfThreeHasItsRulesOnly() throws IOException {
         List<String> selectors = new ArrayList<>();
         Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(read());
@@ -126,10 +121,7 @@ class TheAgendaTakesAFingerTest {
                 ".agenda-panel-controls",
                 ".agenda-panel-controls > .planned-actions",
                 ".agenda-panel-controls > form, .agenda-panel-controls > a.btn, .agenda-panel-controls > .planned-actions > form",
-                ".agenda-panel-controls .btn",
-                ".agenda-panel-controls > .planned-edit",
-                ".agenda-panel-controls > .planned-edit > summary",
-                ".agenda-panel-controls .planned-edit form > .btn");
+                ".agenda-panel-controls .btn");
     }
 
     /**

@@ -111,9 +111,9 @@ public class PlannedSessionController {
           Senza, si arrivava su sette colonne tutte chiuse e bisognava ritrovare da se' la seduta da
           cui si era partiti - cioe' rifare la stessa scelta una seconda volta.
 
-          E dopo un «Modifica» o uno «Sposta» respinto: la seduta arriva in flash (vedi refuse()), e
-          qui non la si riscrive a null - il pannello rinasce aperto con la frase dentro, invece che
-          chiuso con l'avviso in cima alla pagina, fuori vista.
+          E dopo un foglio di una casella respinto: la seduta arriva in flash (vedi refuse()), e qui
+          non la si riscrive a null - il pannello rinasce aperto, con il foglio e la frase dentro, invece
+          che chiuso con l'avviso in cima alla pagina, fuori vista.
 
           Non si verifica che sia dell'atleta ed e' voluto: l'unico effetto di questo valore e' quale
           dei radio della pagina nasce scelto, e quei radio esistono soltanto per le sedute che la
@@ -690,9 +690,10 @@ public class PlannedSessionController {
             "planned.error.stations", "allenamento");
 
     /**
-     * Moves or re-describes one: the three sheets of the panel's cells, and «Modifica» of a session
-     * outside the week. Each sends the whole session. Same parsing, same answers - except a refusal,
-     * which goes back into the session's own panel and sheet with what was written (see {@link #refuse}).
+     * Moves or re-describes one: the three sheets of the cells, in the panel of a session of the week
+     * and in the sheet of one outside it. Each sends the whole session. Same parsing, same answers -
+     * except a refusal, which goes back into the session's own sheet with what was written (see
+     * {@link #refuse}).
      */
     @PostMapping("/planned/{sessionId}")
     public String edit(@PathVariable UUID sessionId,
@@ -735,8 +736,8 @@ public class PlannedSessionController {
      * L'ancora porta al pannello chi non ha lo script: la frase non resta sotto la barra in basso.
      * Con lo script la porta in vista app.js, invece di rimettere la pagina al pixel di prima. Se il
      * pannello non c'e' comunque - la seduta non esiste piu' - la frase va in cima
-     * ({@link #whereTheOpenSessionIs}). Una seduta fuori settimana non ha i fogli delle caselle: il
-     * {@code ?foglio} non trova niente da aprire, e il suo foglio dal basso si apre con la frase come prima.
+     * ({@link #whereTheOpenSessionIs}). Senza {@code ?settimana} la pagina va alla settimana della
+     * seduta: anche una seduta che era fuori settimana torna nel suo pannello, con il foglio del campo.
      */
     private static String refuse(UUID sessionId, String errorKey, RedirectAttributes redirect) {
         redirect.addFlashAttribute("openSession", sessionId);
