@@ -6689,17 +6689,37 @@ window.hybrxPagina = (function () {
     return { cx: a.left - r.left + a.width / 2, h: Math.max(0, m.hb - FILO / 2 - tetto) };
   }
 
-  function larghezzaCampana(m) {
+  /*
+   * La larghezza della campana, la stessa sotto ogni icona: quella del suo posto nella fila, ma non piu' di quanto lasciano le
+   * icone agli estremi prima della curva dell'angolo. Fino al 06/10 sotto la Home la meta' verso l'angolo si accorciava
+   * fino all'inizio della curva, e la campana era storta (Davide: «asimmetrica (lato sx poi chiuso), falla IDENTICA alla
+   * campana sulle altre schede»). Ora le icone agli estremi hanno lo spazio (il padding di `.bottom-bar`), e questo tetto
+   * tiene identiche le campane anche il giorno che lo spazio non bastasse. Misurata una volta per disposizione, non a ogni
+   * fotogramma della corsa.
+   */
+  var larghezza = 84;
+  function misuraCampana() {
+    var m = misure();
     var icone = bar.querySelectorAll('.bar-icon, .mic-fab');
-    return icone.length ? Math.min(100, (m.w - 36) / icone.length + 22) : 84;
+    var larga = icone.length ? Math.min(100, (m.w - 36) / icone.length + 22) : 84;
+    var r = bar.getBoundingClientRect();
+    Array.prototype.forEach.call(icone, function (icona) {
+      if (!icona.getClientRects().length) return;   // il microfono nascosto non occupa un posto
+      var b = icona.getBoundingClientRect();
+      var c = b.left - r.left + b.width / 2;
+      larga = Math.min(larga, 2 * (c - RAGGIO), 2 * (m.w - RAGGIO - c));
+    });
+    larghezza = Math.max(0, larga);
+  }
+  function larghezzaCampana() {
+    return larghezza;
   }
 
   /*
    * Il contorno, in senso orario dall'angolo in alto a sinistra; sul bordo basso, da destra a sinistra, la campana: due curve
    * a S con la cima tonda. Per un giro ha avuto il tetto piatto con gli angoli smussati, e Luca l'ha rimessa tonda tenendo
-   * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Larga sempre come sotto le icone di
-   * mezzo; vicino a un angolo della barra il lato verso l'angolo si accorcia e scende fino all'inizio della curva dell'angolo,
-   * dove si raccorda al bordo (02/10, sotto).
+   * l'altezza nuova (01/10: «lascia il tetto a meta' strada ma rimetti tetto tutto tondo»). Larga uguale sotto ogni icona
+   * (larghezzaCampana), e dal 06/10 intera anche sotto la Home.
    */
   function tracciato(cx, h) {
     var m = misure();
@@ -6709,11 +6729,10 @@ window.hybrxPagina = (function () {
     var r = RAGGIO - i;
     cx = Math.max(RAGGIO + 12, Math.min(w - RAGGIO - 12, cx));
     // Larga come sotto il Calendario, su tutte le icone (Luca, 02/10: «campana di home troppo stretta, uguale a quella su
-    // calendario, identica, e raccorda con bordo barra, anche se venisse stretto va bene»). Fino al 02/10 vicino a un angolo
-    // si stringeva da tutti e due i lati per restare simmetrica (01/10), e sotto la Home era la piu' stretta delle cinque. Ora
-    // il lato verso il centro tiene la meta' intera, e quello verso l'angolo arriva al massimo all'inizio della curva
-    // dell'angolo (RAGGIO): li' la tangente e' orizzontale come quella dell'arco, e la campana continua nel bordo della barra.
-    var meta = larghezzaCampana(m) / 2;
+    // calendario, identica, e raccorda con bordo barra»). Il 02/10 il lato verso l'angolo si accorciava fino all'inizio
+    // della curva (RAGGIO), e sotto la Home la campana restava storta; dal 06/10 ci sta intera (larghezzaCampana), e i due
+    // limiti qui sotto restano solo per una campana che parte da dove l'aveva lasciata una pagina con un'altra misura.
+    var meta = larghezzaCampana() / 2;
     var destra = Math.min(cx + meta, w - RAGGIO);
     var sinistra = Math.max(cx - meta, RAGGIO);
     var giu = hb - i;
@@ -6742,7 +6761,7 @@ window.hybrxPagina = (function () {
     filo.setAttribute('d', tracciato(stato.cx, stato.h));
     // Appena sotto la cima, largo poco meno della campana e alto un terzo di lei; con la campana a terra non c'e'.
     var giu = m.hb - FILO / 2;
-    var meta = larghezzaCampana(m) / 2;
+    var meta = larghezzaCampana() / 2;
     var cx = Math.max(RAGGIO + 12, Math.min(m.w - RAGGIO - 12, stato.cx));
     bagliore.setAttribute('cx', String(Math.round(cx * 100) / 100));
     bagliore.setAttribute('cy', String(Math.round((giu - stato.h + stato.h * 0.32) * 100) / 100));
@@ -6790,6 +6809,7 @@ window.hybrxPagina = (function () {
     requestAnimationFrame(passo);
   }
 
+  misuraCampana();
   var arrivo = bersaglio();
   scorri(prima() || arrivo, arrivo);
   bar.classList.add('has-wave');
@@ -6803,6 +6823,7 @@ window.hybrxPagina = (function () {
       if (m.w === misurata.w && m.hb === misurata.hb) return;
       misurata = m;
       corsa++;
+      misuraCampana();
       disegna(bersaglio());
     }).observe(bar);
   }
