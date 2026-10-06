@@ -218,7 +218,7 @@
         <input type="hidden" name="conversationId" th:value="${conversationId}">
         <!--/* Le pillole: lo stesso frammento della home («Come va?»). Su un blocco esterno, perché th:replace sullo
              stesso tag vale più della condizione. */-->
-        <th:block th:if="${pendingAsksARating}"><fieldset th:replace="~{fragments/pain-pills :: scale}"></fieldset></th:block>
+        <th:block th:if="${pendingAsksARating}"><fieldset th:replace="~{fragments/pain-pills :: scale(null)}"></fieldset></th:block>
         <fieldset th:if="${pendingOffersTwoWays}" th:attr="aria-label=#{pain.choice.choice}">
             <button type="submit" name="decision" value="drop" class="btn btn-primary btn-small"
                     th:text="#{chat.action.painDrop}">Take them off</button>

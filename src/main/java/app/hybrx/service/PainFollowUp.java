@@ -22,8 +22,8 @@ import app.hybrx.repository.PainReportRepository.PainReport;
  * segnarlo fra gli infortuni. Le decisioni di Luca del 05/10: un dolore dura finché non è «passato», la home lo
  * richiede dopo due giorni, e al settimo il coach propone di segnarlo come infortunio.
  *
- * <p>Solo la lettura: il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di
- * sempre.
+ * <p>Il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di sempre. Qui anche i
+ * dolori aperti come li mostra la pagina «Dolori e infortuni», e la loro X (06/10).
  */
 @Service
 public class PainFollowUp {
@@ -96,6 +96,55 @@ public class PainFollowUp {
                         ChronoUnit.DAYS.between(pain.startedOn(), today) >= INJURY_AFTER_DAYS
                                 && pain.intensity() >= INJURY_FROM,
                         CoachOperations.dayLabel(pain.startedOn(), locale)));
+    }
+
+    /**
+     * Un dolore aperto come lo mostra la pagina «Dolori e infortuni» (Luca, 06/10: «salvare a db i dolori nella stessa
+     * sezione infortuni [...] categorizzarli come dolore lieve medio alto tenendoli separati da vero infortunio»): la
+     * zona, il numero, la fascia ({@code mild}, {@code moderate}, {@code severe}: le parole e i colori della pagina), il
+     * giorno d'inizio e quello dell'ultimo numero.
+     */
+    public record Listed(BodyArea area, BodyArea.Side side, String where, int intensity, String band,
+            LocalDate startedOn, String lastTime) {
+
+        /** L'id del suo foglio: «pain-knee-right». */
+        public String sheet() {
+            return "pain-" + area.name().toLowerCase(Locale.ROOT) + "-" + side.name().toLowerCase(Locale.ROOT);
+        }
+
+        /** Il valore di {@code ?dolore=} che apre il foglio senza script: «KNEE-RIGHT». */
+        public String key() {
+            return area.name() + "-" + side.name();
+        }
+
+        /** Da 3 in su si può segnare fra gli infortuni, come al settimo giorno della home. */
+        public boolean canBecomeAnInjury() {
+            return intensity >= INJURY_FROM;
+        }
+    }
+
+    /** I dolori aperti, dal più forte; a parità, l'ultimo numero più recente prima. */
+    @Transactional(readOnly = true)
+    public List<Listed> listed(UUID userId, AthleteNow now, Locale locale) {
+        return pains.openFor(userId).stream()
+                .sorted(Comparator.comparingInt(PainReport::intensity).reversed()
+                        .thenComparing(PainReport::ratedAt, Comparator.reverseOrder()))
+                .map(pain -> new Listed(pain.area(), pain.side(),
+                        CoachOperations.capitalized(PainAdaptation.label(messages, pain.area(), pain.side(), locale),
+                                locale),
+                        pain.intensity(), PainAdaptation.Band.of(pain.intensity()).name().toLowerCase(Locale.ROOT),
+                        pain.startedOn(), CoachOperations.dayLabel(lastDay(pain, now), locale)))
+                .toList();
+    }
+
+    /**
+     * La X della pagina: il dolore se ne va senza passare dalla chat (Luca, 06/10: «dai la possibilità di cancellare
+     * dolori allo user»). Palestra, home e coach smettono di contarlo; le sedute già alleggerite restano com'erano, e
+     * le rimette «annulla» in chat.
+     */
+    @Transactional
+    public void forget(UUID userId, BodyArea area, BodyArea.Side side) {
+        pains.forget(userId, area, side);
     }
 
     /** Il giorno dell'ultimo numero, nel fuso dell'atleta. */

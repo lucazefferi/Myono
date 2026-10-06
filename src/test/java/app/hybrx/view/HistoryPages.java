@@ -161,6 +161,9 @@ public final class HistoryPages {
                 mock(app.hybrx.repository.AthleteRecordRepository.class);
         public final app.hybrx.repository.AthleteInjuryRepository injuryRows =
                 mock(app.hybrx.repository.AthleteInjuryRepository.class);
+        /** I dolori aperti della pagina «Dolori e infortuni» (06/10): vuoto finché una prova non ne mette. */
+        public final app.hybrx.repository.PainReportRepository painRows =
+                mock(app.hybrx.repository.PainReportRepository.class);
         public final app.hybrx.repository.HiddenRecordRepository hidden =
                 mock(app.hybrx.repository.HiddenRecordRepository.class);
         public final app.hybrx.repository.ActivityQueryRepository activities =
@@ -248,11 +251,21 @@ public final class HistoryPages {
 
             mvc = MockMvcBuilders.standaloneSetup(
                             new app.hybrx.controller.HistoryController(history, events, results,
-                                    org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete),
+                                    org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete,
+                                    new app.hybrx.service.PainFollowUp(painRows, painMessages(),
+                                            org.mockito.Mockito.mock(app.hybrx.service.WeekRearrangementService.class))),
                             new app.hybrx.controller.AthleteEventController(events, results,
                                     org.mockito.Mockito.mock(app.hybrx.service.RaceRuns.class), current, athlete,
                                     limiter, 30))
                     .setConversionService(conversions()).build();
+        }
+
+        private static org.springframework.context.MessageSource painMessages() {
+            org.springframework.context.support.ResourceBundleMessageSource messages =
+                    new org.springframework.context.support.ResourceBundleMessageSource();
+            messages.setBasename("messages");
+            messages.setDefaultEncoding("UTF-8");
+            return messages;
         }
 
         /**
@@ -347,7 +360,9 @@ public final class HistoryPages {
         }
 
         public BodyPages.Answer get(String path, Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path);
+            // In italiano, come la pagina che render() disegna: i nomi dei dolori li scrive Java nella lingua della
+            // richiesta (06/10), e una richiesta senza lingua li scriveva in inglese in una pagina italiana.
+            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }

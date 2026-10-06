@@ -294,6 +294,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
 - 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
 - 2026-10-06 (18) — Il dolore, la chiusura: «Tieni il precedente» scrive anche il previsto, la seduta troppo corta si dice, i dolori si leggono una volta
+- 2026-10-06 (20) — «Dolori e infortuni»: i dolori aperti sopra gli infortuni, con la X, e la barra a gradini al posto delle pillole
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30821,3 +30822,38 @@ secondi la frase, il bottone di nuovo premibile.
 
 *Non fatto, di proposito*: il server lento dopo che la foto è arrivata (il modello che legge) non è una foto persa, e
 resta l'attesa con l'animazione, come per il pasto.
+
+## 2026-10-06 (20) — «Dolori e infortuni»: i dolori aperti sopra gli infortuni, con la X, e la barra a gradini al posto delle pillole
+
+Luca, 06/10, sulla domanda se un dolore detto in chat si perde dopo trenta messaggi (no: sta in `pain_reports`, e lo
+leggono palestra, home e coach): *«potrebbe essere utile salvare a db i dolori nella stessa sezione infortuni? Magari
+categorizzarli come dolore lieve medio alto tenendoli separati da vero infortunio»*. Erano già salvati e separati;
+mancava vederli. Poi, sul mock: *«dai la possibilità di cancellare dolori allo user»*, *«non mi fanno impazzire le
+pillole dei numeri, c'è qualcosa di più bello graficamente?»* (scelta la barra a gradini fra due alternative) e
+*«Segnalo tra gli infortuni deve essere di colore accentato»*.
+
+**Cosa si vede.** La pagina si chiama «Dolori e infortuni» (anche nel menu). Con dei dolori aperti, sopra gli
+infortuni c'è «Dolori»: una riga per dolore, dal più forte, con la zona e il lato, «da 23 SET», la fascia (lieve in
+grigio, medio in ambra, forte in rosso), il numero su 10 e la X. Senza dolori la pagina è quella di prima.
+- **La X** chiede conferma («Vuoi togliere "Ginocchio, lato destro" dai dolori?») e toglie la riga: palestra, home e
+  coach smettono di contarlo. Non passa dalla chat e non rimette le sedute già alleggerite: lo fa «annulla».
+- **Il foglio** di un dolore ha la scala del numero di adesso e «È passato», che vanno in chat come da «Come va?», e da
+  3 in su «Segnalo fra gli infortuni», nel colore dell'accento come sulla home.
+- **La scala** è una barra a gradini: dieci gradini attaccati che si scaldano dentro la loro fascia, le tre fasce scritte
+  sotto, il numero di prima segnato da un bordo e un punto. Un tocco è la risposta, come le pillole. Un frammento solo
+  (`fragments/pain-pills :: scale(was)`) per la chat, la home e il foglio; la legenda «1-2 fastidio · 3-5 dolore · 6-10
+  forte» non c'è più: le fasce si chiamano lieve, medio e forte dappertutto.
+
+**Come.** `PainFollowUp.listed` dà le righe e `PainFollowUp.forget` la X; `HistoryController` le mette nel modello e
+prende `POST /storico/dolori/delete`, con zona e lato da elenchi chiusi e l'atleta della sessione. La riga porta anche
+`injury-row`: è la stessa riga della stessa pagina, e X, cifra e foglio prendono le stesse regole (nel mock la X usciva
+più piccola). La tinta dei gradini sta su `.pain-rating .pain-step-N` e non su un bottone della casa: nel mock perdeva
+contro la trama dei bottoni, e i gradini uscivano tutti blu.
+
+`ThePainsAreOnTheInjuriesPageTest` (ordine, fasce, X, foglio, «Segnalo» da 3, senza script, una zona scritta a mano);
+`ThePainIsAnsweredWithButtonsTest` misura la barra con la cascata (dieci colonne, gradini da 54, la tinta che vince).
+Prove viste fallire con le mutazioni. Guardato in Chromium a 390 e 360, su due tavolozze, con il dito: la riga apre il
+foglio, la X la conferma della casa.
+
+*Non fatto, di proposito*: la X non tocca le sedute già alleggerite per quel dolore. Rimetterle da sola sarebbe una
+seconda proposta nascosta; la strada è «annulla» in chat, che dice cosa rimette.

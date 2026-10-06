@@ -2985,6 +2985,13 @@ con quei nomi — e cinque sono nate dopo.
 > quando caricano una seduta di oggi o del giorno dopo il check-up, con «Proponimelo in chat»; in chat la proposta, il
 > 20% in meno con il perché, Sì e No, e «annulla» (`docs/DECISIONI.md` 2026-10-06 (15)).
 >
+> **[v4.141] (2026-10-06)** I dolori aperti si vedono nella pagina «Dolori e infortuni» (era «Storico infortuni»),
+> sopra gli infortuni e separati da loro: zona e lato, la fascia (lieve 1-2, medio 3-5, forte 6-10), il numero e la X,
+> che li toglie senza passare dalla chat. Il foglio ha la scala del numero di adesso e «È passato», che vanno in chat
+> come da «Come va?», e da 3 in su «Segnalo fra gli infortuni». La scala non è più di pillole: è una barra a gradini,
+> dieci gradini che si scaldano dentro la loro fascia, con le fasce scritte sotto e il numero di prima segnato; vale per
+> la chat, la home e il foglio (`docs/DECISIONI.md` 2026-10-06 (20)).
+>
 > **[v4.139] (2026-10-06)** Una seduta che carica la zona ma è troppo corta per ridurla (il 20% in meno non lascerebbe
 > niente) si dice, per un dolore e per i DOMS: «la seduta è già corta e la lascio com'è. Se fa male, valuta di
 > saltarla». Prima, con un dolore, finiva fra quelle senza dati; con i DOMS non si diceva (`docs/DECISIONI.md`
@@ -3240,7 +3247,7 @@ modifica di dipendenza+config, non di codice.
 | **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi (**[v4.120]** e mette quelli dell'ultima seduta dell'esercizio nuovo, serie per serie, se c'è; toglie anche il consiglio di salire). L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
-| **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta | USER (owner) |
+| **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
 | **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |

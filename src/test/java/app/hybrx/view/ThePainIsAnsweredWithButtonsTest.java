@@ -60,27 +60,37 @@ class ThePainIsAnsweredWithButtonsTest {
         assertThat(decisionsUnder("WEEK_REARRANGE")).containsExactly("yes", "no");
     }
 
+    /**
+     * Dal 06/10 la barra a gradini al posto delle pillole (Luca: «non mi fanno impazzire le pillole dei numeri»): dieci
+     * colonne su una riga, gradini alti 54, la tinta della loro fascia che vince sulla trama dei bottoni della casa - nel
+     * mock la perdeva, e i gradini uscivano tutti blu - e «È passato» a tutta larghezza.
+     */
     @Test
-    @DisplayName("le pillole sono alte 44, cinque per riga tutte uguali, e «È passato» è alto 44")
-    void thePillsTakeAFingerAndAreAllAlike() throws IOException {
+    @DisplayName("la barra: dieci gradini su una riga, alti almeno 44, con la tinta della fascia; «È passato» alto 44")
+    void theBarTakesAFingerAndShowsTheBands() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> rating = Cascade.chain("html", "body", "main.app-shell.chat-shell", "div.chat-page",
                 "div#thread", "form.chat-action-choices.pain-choices", "fieldset.pain-rating");
-        List<Cascade.El> scale = new java.util.ArrayList<>(rating);
-        scale.addAll(Cascade.chain("div.pain-scale"));
-        List<Cascade.El> pill = new java.util.ArrayList<>(scale);
-        pill.addAll(Cascade.chain("button.btn.btn-secondary.btn-small"));
+        List<Cascade.El> bar = new java.util.ArrayList<>(rating);
+        bar.addAll(Cascade.chain("div.pain-bar"));
+        List<Cascade.El> mild = new java.util.ArrayList<>(bar);
+        mild.addAll(Cascade.chain("button.pain-step.pain-step-1"));
+        List<Cascade.El> severe = new java.util.ArrayList<>(bar);
+        severe.addAll(Cascade.chain("button.pain-step.pain-step-10"));
         List<Cascade.El> gone = new java.util.ArrayList<>(rating);
         gone.addAll(Cascade.chain("button.btn.btn-secondary.btn-small.pain-gone"));
         for (Cascade.Context context : new Cascade.Context[] {Cascade.Context.PHONE,
                 Cascade.Context.PHONE_WITHOUT_SCRIPT}) {
-            assertThat(css.winner(rating, "display", context).value()).as("la griglia, non la fila dei Sì e No")
+            assertThat(css.winner(rating, "display", context).value()).as("un blocco, non la fila dei Sì e No")
                     .isEqualTo("block");
-            assertThat(css.winner(scale, "grid-template-columns", context).value())
-                    .isEqualTo("repeat(5, minmax(0, 1fr))");
-            assertThat(Cascade.px(css.winner(pill, "height", context))).isEqualTo(44);
-            assertThat(css.winner(pill, "width", context).value()).as("larghe quanto la colonna").isEqualTo("100%");
+            assertThat(css.winner(bar, "grid-template-columns", context).value())
+                    .isEqualTo("repeat(10, minmax(0, 1fr))");
+            assertThat(Cascade.px(css.winner(mild, "height", context))).isGreaterThanOrEqualTo(44);
+            assertThat(css.winner(mild, "background-color", context).value()).contains("var(--ok)");
+            assertThat(css.winner(severe, "background-color", context).value()).contains("var(--danger)");
+            assertThat(css.winner(mild, "background-image", context).value()).isEqualTo("none");
             assertThat(Cascade.px(css.winner(gone, "min-height", context))).isGreaterThanOrEqualTo(44);
+            assertThat(css.winner(gone, "width", context).value()).isEqualTo("100%");
         }
     }
 }

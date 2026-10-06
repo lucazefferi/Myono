@@ -4629,33 +4629,84 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   width: auto;
   margin: 0;
 }
-/* Il dolore (05/10): le risposte di «quanto fa male?» e le due strade di un dolore forte. Le pillole tutte uguali
-   (Luca, sul mock: «le pillole da 1 a 10 [...] devono essere tutte uguali»), cinque per riga, e «È passato» sotto a
-   tutta larghezza; tre bottoni in 280 punti stavano stretti. */
+/* Il dolore: le risposte di «quanto fa male?» e le due strade di un dolore forte. Dal 06/10 la barra a gradini al posto
+   delle pillole (Luca: «non mi fanno impazzire le pillole»; dal mock, «A · barra a gradini»): dieci gradini attaccati
+   che si scaldano dentro la loro fascia, lieve verde, medio ambra, forte rosso, mescolati alla superficie perché il
+   numero bianco si legga su tutte le tavolozze. Le regole stanno su .pain-rating .pain-step, e non su un bottone della
+   casa: i gradini non sono .btn, e la loro tinta non deve perdere contro la trama dei bottoni. «È passato» sotto, a
+   tutta larghezza. */
 .chat-action-choices.pain-choices {
   width: min(100%, 340px);
 }
-.chat-action-choices fieldset.pain-rating {
+.chat-action-choices fieldset.pain-rating,
+fieldset.pain-rating {
   display: block;
-}
-.pain-scale {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-.chat-action-choices .pain-scale .btn {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
+  border: 0;
   padding: 0;
+  margin: 0;
+  min-width: 0;
 }
-.chat-action-choices .pain-gone {
+.pain-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+.pain-rating .pain-step {
+  position: relative;
+  height: 54px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-image: none;
+  box-shadow: none;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pain-rating .pain-step:first-child { border-radius: 16px 6px 6px 16px; }
+.pain-rating .pain-step:last-child { border-radius: 6px 16px 16px 6px; }
+.pain-rating .pain-step-1 { background-color: color-mix(in srgb, var(--ok) 26%, var(--surface)); }
+.pain-rating .pain-step-2 { background-color: color-mix(in srgb, var(--ok) 40%, var(--surface)); }
+.pain-rating .pain-step-3 { background-color: color-mix(in srgb, var(--warn) 28%, var(--surface)); }
+.pain-rating .pain-step-4 { background-color: color-mix(in srgb, var(--warn) 40%, var(--surface)); }
+.pain-rating .pain-step-5 { background-color: color-mix(in srgb, var(--warn) 54%, var(--surface)); }
+.pain-rating .pain-step-6 { background-color: color-mix(in srgb, var(--danger) 32%, var(--surface)); }
+.pain-rating .pain-step-7 { background-color: color-mix(in srgb, var(--danger) 42%, var(--surface)); }
+.pain-rating .pain-step-8 { background-color: color-mix(in srgb, var(--danger) 52%, var(--surface)); }
+.pain-rating .pain-step-9 { background-color: color-mix(in srgb, var(--danger) 62%, var(--surface)); }
+.pain-rating .pain-step-10 { background-color: color-mix(in srgb, var(--danger) 74%, var(--surface)); }
+/* Il numero di prima: un bordo e un punto sotto, che si vedono anche senza colori. */
+.pain-rating .pain-step[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.pain-rating .pain-step[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.pain-bar-bands {
+  display: grid;
+  grid-template-columns: 2fr 3fr 5fr;
+  gap: 3px;
+  margin: 14px 0 12px;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.pain-bar-bands span { border-top: 2px solid currentColor; padding-top: 5px; }
+.pain-bar-bands .pain-mild { color: var(--ok); }
+.pain-bar-bands .pain-moderate { color: var(--warn); }
+.pain-bar-bands .pain-severe { color: var(--danger); }
+.pain-rating .pain-gone {
   width: 100%;
-  margin-top: 8px;
-}
-.pain-scale-legend {
-  margin: 6px 2px 0;
-  font-size: 12.5px;
 }
 
 /*
@@ -15663,6 +15714,19 @@ button.plan-create-remove-exercise.badge-delete {
 /* La cifra: i giorni di un aperto nel colore dell'avviso, quelli di un guarito quieti. */
 .injury-open-row .injury-days { color: var(--warn); }
 .injury-healed .injury-days { color: var(--mut); }
+/* I dolori aperti sopra gli infortuni (06/10): due titoli come quelli della home, la frase sotto «Dolori», e la fascia
+   nel colore dell'avviso che dice: lieve muto, medio ambra come «ancora aperto», forte rosso. La cifra prende lo stesso
+   colore da medio in su; la riga e' quella dell'infortunio (injury-row). */
+.pain-heading { margin: 22px 6px 6px; }
+.pain-lead { margin: 0 6px 10px; font-size: 14px; }
+.pain-mild .pain-band { color: var(--mut2); }
+.pain-moderate .pain-band, .pain-moderate .pain-number { color: var(--warn); }
+.pain-severe .pain-band, .pain-severe .pain-number { color: var(--danger); }
+.pain-moderate .record-declared.pain-band { color: var(--warn); }
+.pain-sheet-lead { margin: 4px 0 12px; }
+.pain-sheet-choices.chat-action-choices.pain-choices { width: 100%; }
+.pain-sheet-injury { margin: 16px 0 8px; }
+.pain-sheet-wide { width: 100%; }
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
    dentro alla sua riga: la riga va a capo e il pannello la prende intera, sotto il collegamento e la X.

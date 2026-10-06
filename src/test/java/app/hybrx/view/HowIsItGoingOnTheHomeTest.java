@@ -28,7 +28,7 @@ class HowIsItGoingOnTheHomeTest {
             "Ginocchio, lato destro", "Sabato 03/10", 5, false, "martedì 29/09");
 
     @Test
-    @DisplayName("la carta: il dolore, l'ultimo numero, le undici pillole verso /chat/pain, sopra «In programma»")
+    @DisplayName("la carta: il dolore, l'ultimo numero segnato sulla barra verso /chat/pain, sopra «In programma»")
     void theCardAsks() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(KNEE));
@@ -41,6 +41,7 @@ class HowIsItGoingOnTheHomeTest {
                 .contains("action=\"/chat/pain\"").contains("name=\"area\" value=\"KNEE\"")
                 .contains("name=\"side\" value=\"RIGHT\"");
         assertThat(card.split("name=\"decision\"", -1)).as("1-10 e «È passato»").hasSize(12);
+        assertThat(card).as("il 5 di sabato, segnato sulla barra (06/10)").containsPattern("value=\"5\"[^>]*aria-current=\"true\"");
         assertThat(page.indexOf("home-pain-ask")).isLessThan(page.indexOf(">In programma</h2>"));
 
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.empty());

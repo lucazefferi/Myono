@@ -178,7 +178,7 @@
         <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post">
             <input type="hidden" name="area" th:value="${painAsk.area()}">
             <input type="hidden" name="side" th:value="${painAsk.side()}">
-            <fieldset th:replace="~{fragments/pain-pills :: scale}"></fieldset>
+            <fieldset th:replace="~{fragments/pain-pills :: scale(${painAsk.intensity()})}"></fieldset>
         </form>
         <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
         <th:block th:if="${painAsk.injuryDue()}">

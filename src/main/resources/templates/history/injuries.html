@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Lo storico degli infortuni: cosa, da quando, e da quando e' passato (mock 20 e 20b, taglio 8 del 27/09).
+  Lo storico degli infortuni: cosa, da quando, e da quando e' passato (mock 20 e 20b, taglio 8 del 27/09). Dal 06/10
+  la pagina e' «Dolori e infortuni»: sopra, i dolori aperti detti al coach, separati dagli infortuni veri (Luca:
+  «categorizzarli come dolore lieve medio alto tenendoli separati da vero infortunio»), con la stessa riga.
 
   LA RIGA DELLA CASA, come lo storico allenamenti e le gare: il nome su una riga, sotto la riga piccola
   con le date e in coda lo stato, a destra la cifra - i giorni da quando e' cominciato, o quanto e'
@@ -50,6 +52,99 @@
             </a>
         </div>
     </div>
+
+    <!--/*
+      I DOLORI APERTI (06/10, dal mock approvato da Luca): quelli detti al coach, dal piu' forte, con la riga della casa -
+      la zona, «da 3 OTT» e la fascia in coda, il numero a destra, la X sorella del collegamento. La riga porta anche
+      injury-row: e' la stessa riga della stessa pagina, e la X, la cifra e il foglio prendono le stesse regole.
+      La X toglie il dolore senza passare dalla chat (Luca: «dai la possibilita' di cancellare dolori allo user»); il
+      foglio ha la barra del numero di adesso e «E' passato», che vanno in chat come da «Come va?», e da 3 in su
+      «Segnalo fra gli infortuni». Senza dolori aperti la pagina e' quella di prima, senza i due titoli.
+    */-->
+    <th:block th:if="${!#lists.isEmpty(pains)}">
+        <h2 class="home-heading pain-heading" th:text="#{injuries.pains.heading}">Pains</h2>
+        <p class="muted pain-lead" th:text="#{injuries.pains.lead}">What you told the coach.</p>
+        <div class="card history-rows" id="dolori">
+            <ul class="record-list">
+                <li class="record-tile injury-row pain-row" th:each="pain : ${pains}"
+                    th:classappend="'pain-' + ${pain.band()}"
+                    th:with="apre=${openSheet == pain.sheet()}">
+                    <a class="record-open" th:attr="data-sheet-open=${pain.sheet()}"
+                       th:href="@{/storico/infortuni(dolore=${pain.key()})} + '#' + ${pain.sheet()}">
+                        <span class="record-head">
+                            <span class="record-what" th:text="${pain.where()}">Ginocchio, lato destro</span>
+                            <span class="record-sub injury-sub">
+                                <span class="injury-when"
+                                      th:text="#{injuries.since(${T(app.hybrx.dto.Days).shortLabel(pain.startedOn(), today, #locale)})}">da 3 OTT</span>
+                                <span class="injury-state pain-band"
+                                      th:text="#{'pain.band.' + ${pain.band()}}">medio</span>
+                            </span>
+                        </span>
+                        <span class="record-time pain-number"><th:block th:text="${pain.intensity()}">5</th:block><small
+                                th:text="#{pain.row.ofTen}">su 10</small></span>
+                    </a>
+
+                    <form class="record-erase" method="post" th:action="@{/storico/dolori/delete}">
+                        <input type="hidden" name="area" th:value="${pain.area()}">
+                        <input type="hidden" name="side" th:value="${pain.side()}">
+                        <button class="orb-x" type="submit"
+                                th:attr="data-confirm=#{pain.drop.confirm(${pain.where()})},
+                                         data-confirm-yes=#{pain.drop.confirm.yes},
+                                         data-confirm-no=#{pain.drop.confirm.no},
+                                         aria-label=#{pain.drop}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </form>
+
+                    <dialog class="checkin-dialog" th:id="${pain.sheet()}"
+                            th:attr="aria-label=${pain.where()}, open=${apre} ? 'open' : null,
+                                     data-sheet-autoopen=${apre} ? '1' : null,
+                                     data-sheet-autoopen-drop=${apre} ? 'dolore' : null">
+                        <div class="checkin-form">
+                            <header class="checkin-dialog-head">
+                                <div>
+                                    <p class="eyebrow" th:text="#{injuries.pains.heading}">Pains</p>
+                                    <h2 th:text="${pain.where()}">Ginocchio, lato destro</h2>
+                                </div>
+                                <a class="orb-x" data-sheet-close th:href="@{/storico/infortuni} + '#dolori'"
+                                   th:attr="aria-label=#{records.edit.close}">
+                                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                                </a>
+                            </header>
+                            <div class="record-sheet-body">
+                                <p class="record-note">
+                                    <span th:text="#{injuries.since(${T(app.hybrx.dto.Days).label(pain.startedOn(), #locale)})}">da 3 OTT</span>
+                                    <span class="record-declared pain-band"><th:block
+                                            th:text="#{'pain.band.' + ${pain.band()}}">medio</th:block> · <th:block
+                                            th:text="#{pain.sheet.ofTen(${pain.intensity()})}">5 su 10</th:block></span>
+                                </p>
+                                <p class="muted pain-sheet-lead"
+                                   th:text="#{pain.sheet.lead(${pain.lastTime()}, ${pain.intensity()})}">Last time it was 5.</p>
+                                <form class="chat-action-choices pain-choices pain-sheet-choices"
+                                      th:action="@{/chat/pain}" method="post">
+                                    <input type="hidden" name="area" th:value="${pain.area()}">
+                                    <input type="hidden" name="side" th:value="${pain.side()}">
+                                    <fieldset th:replace="~{fragments/pain-pills :: scale(${pain.intensity()})}"></fieldset>
+                                </form>
+                                <th:block th:if="${pain.canBecomeAnInjury()}">
+                                    <p class="muted pain-sheet-injury" th:text="#{pain.sheet.injury}">If it does not pass.</p>
+                                    <form th:action="@{/chat/pain/injury}" method="post">
+                                        <input type="hidden" name="area" th:value="${pain.area()}">
+                                        <input type="hidden" name="side" th:value="${pain.side()}">
+                                        <!--/* Nel colore dell'accento, come sulla home (Luca, 06/10: «Segnalo tra gli infortuni deve
+                                             essere di colore accentato»). */-->
+                                        <button type="submit" class="btn btn-primary btn-small pain-sheet-wide"
+                                                th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
+                                    </form>
+                                </th:block>
+                            </div>
+                        </div>
+                    </dialog>
+                </li>
+            </ul>
+        </div>
+        <h2 class="home-heading pain-heading" th:text="#{injuries.list.heading}">Injuries</h2>
+    </th:block>
 
     <!--/* La carta tiene le righe a 6 punti dal bordo, come i pasti di /diet: a 360 la riga piccola di un
          infortunio guarito, «28 MAG → 17 LUG» e «guarito», chiede 181 punti, e con il rientro di 18 ne
@@ -129,7 +224,7 @@
                           th:action="@{'/storico/infortuni/' + ${hurt.getId()} + '/resolved'}">
                         <header class="checkin-dialog-head">
                             <div>
-                                <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
+                                <p class="eyebrow" th:text="#{injuries.list.heading}">Injuries</p>
                                 <h2 th:text="${hurt.getName()}">Soleo destro</h2>
                             </div>
                             <a class="orb-x" data-sheet-close
@@ -213,7 +308,7 @@
               class="manual-entry-form checkin-form">
             <header class="checkin-dialog-head">
                 <div>
-                    <p class="eyebrow" th:text="#{injuries.page.title}">Injuries</p>
+                    <p class="eyebrow" th:text="#{injuries.list.heading}">Injuries</p>
                     <h2 th:text="#{injuries.add.open}">Add an injury</h2>
                 </div>
                 <a class="orb-x" data-sheet-close th:href="@{/storico/infortuni}"

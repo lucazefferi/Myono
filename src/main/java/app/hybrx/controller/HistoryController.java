@@ -56,10 +56,13 @@ public class HistoryController {
     private final CurrentUserProvider currentUser;
     /** Il giorno dell'atleta, non quello del server: vedi {@link #healed}. */
     private final CurrentAthlete athlete;
+    /** I dolori aperti della pagina «Dolori e infortuni», e la loro X (06/10). */
+    private final app.hybrx.service.PainFollowUp pains;
 
     public HistoryController(HistoryAndRecordsService history, AthleteEventService events,
             AthleteResultService results, app.hybrx.service.RaceRuns raceRuns, CurrentUserProvider currentUser,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, app.hybrx.service.PainFollowUp pains) {
+        this.pains = pains;
         this.history = history;
         this.events = events;
         this.results = results;
@@ -324,17 +327,22 @@ public class HistoryController {
     // ------------------------------------------------------------- gli infortuni
 
     /**
-     * Gli infortuni, dal più recente.
+     * Gli infortuni, dal più recente, e sopra i dolori aperti, dal più forte (06/10: la pagina è «Dolori e
+     * infortuni»).
      *
      * @param infortunio {@code ?infortunio=<id>}: il foglio di quell'infortunio arriva aperto, se è su
      *     questa pagina
+     * @param dolore {@code ?dolore=KNEE-RIGHT}: il foglio di quel dolore arriva aperto, se è aperto
      * @param aggiungi {@code ?aggiungi}: il foglio «Aggiungi un infortunio» arriva aperto
      */
     @GetMapping("/storico/infortuni")
     public String injuries(@RequestParam(required = false, name = "p") String page,
             @RequestParam(required = false) String infortunio,
+            @RequestParam(required = false) String dolore,
             @RequestParam(required = false) String aggiungi, Model model) {
         UUID userId = currentUser.get().id();
+        var open = pains.listed(userId, athlete.now(), org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        model.addAttribute("pains", open);
         int wanted = Pages.read(page);
         var rows = history.injuries(userId, wanted);
         if (rows.isEmpty() && wanted > 0) {
@@ -347,6 +355,8 @@ public class HistoryController {
         model.addAttribute("today", athlete.now().today());
         String opened = HistoryAndRecordsService.onThePage(rows, infortunio)
                 .map(id -> "inj-" + id)
+                .or(() -> open.stream().filter(pain -> pain.key().equals(dolore)).findFirst()
+                        .map(app.hybrx.service.PainFollowUp.Listed::sheet))
                 .orElse(aggiungi != null ? "inj-add" : NO_SHEET);
         model.addAttribute("openSheet", opened);
         return "history/injuries";
@@ -424,6 +434,22 @@ public class HistoryController {
             @RequestParam(required = false) String p) {
         history.forgetInjury(currentUser.get().id(), injuryId);
         return backToTheInjuries(Pages.read(p));
+    }
+
+    /**
+     * La X di un dolore (Luca, 06/10: «dai la possibilità di cancellare dolori allo user»): via senza passare dalla
+     * chat. Zona e lato sono elenchi chiusi; un valore scritto a mano non toglie niente, e il dolore è dell'atleta della
+     * sessione, mai di un id che arriva dal modulo.
+     */
+    @PostMapping("/storico/dolori/delete")
+    public String forgetPain(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String side) {
+        var where = app.hybrx.model.BodyArea.from(area);
+        var which = app.hybrx.model.BodyArea.Side.from(side);
+        if (where.isPresent() && which.isPresent()) {
+            pains.forget(currentUser.get().id(), where.get(), which.get());
+        }
+        return "redirect:/storico/infortuni#dolori";
     }
 
     /**
