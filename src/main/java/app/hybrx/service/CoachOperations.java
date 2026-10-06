@@ -1000,15 +1000,14 @@ public class CoachOperations {
         }
         PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
         List<PainAdaptation.Row> rows = week.rows();
-        String gym = week.gymDays().isEmpty() ? "" : "\n\n" + message(locale, "pain.summary.gym",
-                week.gymDays().stream().map(day -> dayLabel(day, locale))
-                        .collect(java.util.stream.Collectors.joining(", ")));
+        String around = aroundThePain(week, locale);
         if (rows.isEmpty()) {
-            return rated(message(locale, week.gymDays().isEmpty() ? "pain.nothingLoads" : "pain.nothingElseLoads",
-                    where, rating) + gym + doctor);
+            // «Nessuna seduta carica questa zona» solo quando è vero: non con una gara, una palestra o un corso.
+            return rated(message(locale, around.isEmpty() ? "pain.nothingLoads" : "pain.noted", where, rating)
+                    + around + doctor);
         }
 
-        String summary = painSummary(where, rating, rows, locale) + gym + doctor;
+        String summary = painSummary(where, rating, rows, locale) + around + doctor;
         List<WeekRearrangementService.Step> dropWay = rows.stream()
                 .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
         List<WeekRearrangementService.Step> reduceWay = rows.stream()
@@ -1066,8 +1065,7 @@ public class CoachOperations {
         StringBuilder text = new StringBuilder(message(locale, "pain.summary.head", where, rating));
         for (PainAdaptation.Row row : rows) {
             PainAdaptation.Planned session = row.session();
-            String what = changeLabel(new WeekRearranger.Session(session.id(), session.sport(), session.kind(),
-                    session.day(), session.km(), true), locale);
+            String what = sessionLabel(session, locale);
             String day = dayLabel(session.day(), locale);
             String smaller = row.reduce() == null ? null : row.reduce().km() != null
                     ? message(locale, "pain.summary.km", kmText(row.reduce().km(), locale))
@@ -1079,6 +1077,40 @@ public class CoachOperations {
                     message(locale, row.why())));
         }
         return text.toString();
+    }
+
+    /**
+     * Quello che la proposta non cambia, detto invece di taciuto (06/10): la palestra la cui scheda carica la zona, le
+     * gare che la caricano, e le sedute e le gare di cui mancano i dati, con il consiglio di stare attento e di
+     * scrivere qui com'è fatta. Vuoto quando non c'è niente di tutto questo.
+     */
+    private String aroundThePain(PainAdaptation.Week week, Locale locale) {
+        StringBuilder text = new StringBuilder();
+        if (!week.gymDays().isEmpty()) {
+            text.append("\n\n").append(message(locale, "pain.summary.gym", week.gymDays().stream()
+                    .map(day -> dayLabel(day, locale)).collect(java.util.stream.Collectors.joining(", "))));
+        }
+        for (PainAdaptation.Race race : week.races()) {
+            text.append("\n\n").append(message(locale, "pain.summary.race", race.title(),
+                    dayLabel(race.day(), locale)));
+        }
+        if (!week.unclear().isEmpty()) {
+            text.append("\n\n").append(message(locale, "pain.unclear.head"));
+            for (PainAdaptation.Unclear unclear : week.unclear()) {
+                String what = unclear.race() != null ? unclear.race().title()
+                        : sessionLabel(unclear.session(), locale);
+                text.append("\n- ").append(message(locale, "pain.unclear.row", what, dayLabel(unclear.day(), locale),
+                        message(locale, unclear.missing().messageKey())));
+            }
+            text.append("\n").append(message(locale, "pain.unclear.tail"));
+        }
+        return text.toString();
+    }
+
+    /** «Lungo 14 km», «Hyrox», «Metcon»: una seduta come la nomina una proposta. */
+    private String sessionLabel(PainAdaptation.Planned session, Locale locale) {
+        return changeLabel(new WeekRearranger.Session(session.id(), session.sport(), session.kind(), session.day(),
+                session.km(), true), locale);
     }
 
     /** «Polpaccio, lato destro» in testa a una frase. */

@@ -2943,9 +2943,17 @@ con quei nomi — e cinque sono nate dopo.
 > c'entra con la disciplina (il polso non tocca la corsa). Il modello dice dove (`reportPain`). Il server chiede quanto,
 > da 1 a 10, con undici bottoni; propone, con le regole di `PainAdaptation`, −20% da 3 a 5, e da 6 togliere o fare
 > metà nei primi tre giorni; scrive il perché su ogni riga, e applica al sì (o a «Toglile» / «Riducile»), con
-> «annulla». La palestra non si cambia ancora: la proposta lo dice. Il prompt e `proposeInjury` dicevano di proporre un
+> «annulla». La palestra non si cambia dalla chat: la proposta la nomina quando la scheda carica la zona, e i chili li
+> propone l'allenamento (**[v4.131]**). Il prompt e `proposeInjury` dicevano di proporre un
 > infortunio per ogni dolore che dura: ora un infortunio si propone solo se l'atleta lo chiede o ne nomina uno
 > diagnosticato. `docs/DECISIONI.md` 2026-10-05 (27).
+>
+> **[v4.132] (2026-10-06)** Quello che la proposta non può misurare si dice: una seduta senza km né minuti, un corso,
+> «altro allenamento» e «altro», una palestra senza scheda o con una scheda che non si sa, una gara o un test senza
+> disciplina. La risposta elenca cosa manca a ognuna, consiglia di stare attenti e chiede di scrivere in chat cosa si
+> fa e quanto dura. Una gara o un test che caricano la zona si nominano («una gara non la cambio io»). Prima si
+> tacevano, e la risposta diceva «nessuna seduta in programma carica questa zona» anche quando non era vero.
+> `docs/DECISIONI.md` 2026-10-06 (9).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

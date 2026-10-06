@@ -2698,6 +2698,10 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   ma non le toglie senza il consenso dello user, o consiglia di ridurle»*).
 - **Le pillole sono tutte uguali.**
 - **Ogni giorno nominato ha la sua data** («mercoledì 07/10»).
+- **Tutti gli sport** (06/10: *«tutta questa logica dei 3 lotti deve funzionare per tutti gli sport che abbiamo in
+  app»*): quello che vale per la corsa vale per ogni disciplina, DOMS compresi. Dove mancano i dati per capire se il
+  dolore tocca una seduta o una gara, **si dice** (*«semplicemente dire non ho dati a sufficienza»*), si consiglia di
+  stare attenti e si chiede di scriverlo in chat: fatto il 06/10 (DECISIONI 2026-10-06 (9)).
 
 **Lotto 2 — la palestra, esercizio per esercizio.**
 - Sul **tracker**, **sopra l'esercizio** che carica la zona (non in cima alla pagina), un avviso con il perché e due
@@ -2735,6 +2739,8 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   proponga altro.
 - ~~Un «annulla» dopo «passato» riapre una seduta di un giorno passato~~: corretto il 06/10, l'annulla tocca solo da
   oggi in avanti (`WeekRearrangementService.fromToday`, DECISIONI 2026-10-06 (4)).
+- ~~Una seduta senza km né minuti, un corso, una gara si tacevano~~, e la risposta diceva «nessuna seduta carica questa
+  zona»: dal 06/10 si dice cosa manca, con il consiglio di stare attenti e di scrivere in chat (DECISIONI 2026-10-06 (9)).
 
 **Il piano dei lotti 2 e 3** (06/10, con un architetto e un analista funzionale, chiesto da Luca: *«sviscera lotto 2 e
 3 e parti»*). Nessuna chiamata al modello in più, nessuna istruzione SQL nuova a parte due colonne.
@@ -2773,6 +2779,8 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   - 48 ore dal check-up, che si compila la mattina dopo, sono circa le 72 ore dalla seduta.
   - Le zone del check-up diventano zone del corpo (`SorenessArea.parts()`), solo muscoli.
   - Nel tracker −20%, con il perché; nessuna riga in `pain_reports`. Un dolore sulla stessa zona vince.
+  - **Per tutti gli sport** (06/10), non solo in palestra: il −20% anche sulle sedute di corsa, bici, nuoto e Hyrox che
+    caricano la zona indolenzita. Dal check-up non c'è una chat: la proposta va sulla home, da mostrare sul mock.
 
 **Da decidere (Luca)**, con la risposta consigliata da tutti e due, che vale finché non dice altro:
 - L1: zona e lato passano all'infortunio e il consiglio continua, consigliato. Altrimenti segnarlo spegnerebbe
@@ -2782,14 +2790,17 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   riquadro.
 - DOMS: 48 ore dal check-up, o 72 ore per data.
 
-**Da rivedere (Davide):** la tabella schema → zone; −20% e metà portati ai kg; un esercizio senza kg (oggi senza
-bottoni, l'analista propone −20% delle ripetizioni); i DOMS solo in palestra o anche una riga per la corsa del giorno.
+**Da rivedere (Davide):** la tabella schema → zone, e quella disciplina → zone (il nuoto oggi non conta il ginocchio, e
+la rana lo carica); −20% e metà portati ai kg; un esercizio senza kg (oggi senza bottoni, l'analista propone −20% delle
+ripetizioni); il metcon dei programmi Hyrox, che è «altro allenamento» e quindi «non so cosa carica»: contarlo come un
+Hyrox, tutto il corpo?
 
 **L'ordine**: lotto 2 in quattro commit, poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si
 mostrano prima di `main`.
 1. ~~La proposta che guarda la scheda~~: fatto il 06/10 (DECISIONI 2026-10-06 (5)).
 2. ~~L'avviso nel tracker~~ e 3. ~~«Usa» con la colonna~~: fatti il 06/10 (DECISIONI 2026-10-06 (7)).
-4. La riga sulla home e sulla scheda.
+4. La riga sulla home e sulla scheda. (La frase della chat che rimanda all'allenamento è fatta il 06/10, DECISIONI
+   2026-10-06 (9).)
 
 **Se non si fa.** Il lotto 1 regge da solo, ma la palestra resta fuori: chi ha un giorno di gambe con un
 quadricipite dolorante riceve la riga che dice di alleggerire da sé, senza i kg.

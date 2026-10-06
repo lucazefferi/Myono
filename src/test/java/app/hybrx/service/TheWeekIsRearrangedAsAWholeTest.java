@@ -60,6 +60,8 @@ class TheWeekIsRearrangedAsAWholeTest {
     private AthleteClock clock;
     private final app.hybrx.repository.TrainingPlanExerciseRepository planExercises =
             mock(app.hybrx.repository.TrainingPlanExerciseRepository.class);
+    private final app.hybrx.repository.AthleteEventRepository events =
+            mock(app.hybrx.repository.AthleteEventRepository.class);
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -100,7 +102,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 new GymPain(planExercises, new ExerciseCatalog(new ObjectMapper()),
                         mock(org.springframework.context.ApplicationEventPublisher.class),
-                        mock(app.hybrx.repository.PainReportRepository.class), messages));
+                        mock(app.hybrx.repository.PainReportRepository.class), messages), events);
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -198,8 +200,12 @@ class TheWeekIsRearrangedAsAWholeTest {
         operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
         Map<String, Object> rated = operations.ratePain(ATHLETE, CONVERSATION, 4);
 
-        assertThat(rated.get("reply").toString()).contains("mercoledì 23/09: 6 km").contains("venerdì 25/09: 4,5 km")
-                .contains("domenica 27/09: 11 km").doesNotContain("Forza");
+        String reply = rated.get("reply").toString();
+        String proposal = reply.substring(0, reply.indexOf("Non ho i dati"));
+        assertThat(proposal).contains("mercoledì 23/09: 6 km").contains("venerdì 25/09: 4,5 km")
+                .contains("domenica 27/09: 11 km").as("la palestra non si riduce dalla chat").doesNotContain("Forza");
+        assertThat(reply).as("una palestra senza scheda: mancano i dati, e si dice (06/10)")
+                .contains("- Forza, giovedì 24/09: non ha una scheda da cui capire cosa carica.");
         assertThat(quality.getDistanceKm()).as("niente prima del sì").isEqualByComparingTo("8");
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
@@ -283,5 +289,29 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString())
                 .contains("Palestra di giovedì 24/09");
     }
-}
 
+    /**
+     * Luca, 06/10: <i>«semplicemente dire non ho dati a sufficienza»</i>. Da capo a fondo: le gare e i test si leggono
+     * dal calendario, un «altro allenamento» è detto, e un rientro, che non è una gara, no.
+     */
+    @Test
+    @DisplayName("ginocchio 4/10: la gara di sabato è nominata, l'allenamento di venerdì è fra quelli senza dati, il rientro no")
+    void theRacesAndTheUnknownAreReadFromTheCalendar() {
+        PlannedSession course = new PlannedSession(ATHLETE);
+        course.describe(SportType.TRAINING, MON.plusDays(4), null, null, (short) 50, null, null);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(course));
+        app.hybrx.model.AthleteEvent race = new app.hybrx.model.AthleteEvent(ATHLETE, MON.plusDays(5),
+                app.hybrx.model.EventKind.RACE, "10 km del parco", null, SportType.RUNNING);
+        app.hybrx.model.AthleteEvent comeback = new app.hybrx.model.AthleteEvent(ATHLETE, MON.plusDays(6),
+                app.hybrx.model.EventKind.RETURN, "Rientro", null, SportType.RUNNING);
+        when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, WED, WED.plusDays(6)))
+                .thenReturn(List.of(race, comeback));
+
+        operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
+        String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
+
+        assertThat(reply).contains("10 km del parco, sabato 26/09: carica questa zona")
+                .contains("- Metcon, venerdì 25/09: non so cosa carica.")
+                .doesNotContain("Rientro").doesNotContain("nessuna seduta in programma carica questa zona");
+    }
+}

@@ -700,7 +700,12 @@ l'elenco. Il resto lo fa il server, senza il modello:
 - il numero, toccato o scritto («6», «6/10», «passato»);
 - la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
   calcolata da `PainAdaptation`;
-- la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No».
+- la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
+- (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
+  io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza
+  scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto
+  dura. Quando l'atleta lo scrive, il coach risponde a parole: il blocco dei dolori glielo dice («say in words how to
+  keep it lighter on the area»), e non calcola chili (`docs/DECISIONI.md`, 2026-10-06 (9)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

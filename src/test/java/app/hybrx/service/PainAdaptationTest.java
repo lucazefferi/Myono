@@ -141,30 +141,108 @@ class PainAdaptationTest {
         assertThat(PainAdaptation.seeSomeone(3, true)).isTrue();
     }
 
-    @Test
-    @DisplayName("i giorni di palestra dei sette, perché la proposta li nomini invece di tacerli")
-    void theGymDaysAreNamed() {
-        List<PainAdaptation.Planned> week = List.of(other(SportType.STRENGTH, MON.plusDays(1), null, 60),
-                other(SportType.STRENGTH, MON.plusDays(1), null, 30), run(MON.plusDays(2), SessionKind.EASY_RUN, "8"),
-                other(SportType.STRENGTH, MON.plusDays(7), null, 60));
-
-        assertThat(PainAdaptation.gymDays(MON, week, java.util.Map.of())).containsExactly(MON.plusDays(1));
+    private static PainAdaptation.Planned gym(LocalDate day, UUID plan) {
+        return new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null, day, null, null, plan);
     }
 
     @Test
-    @DisplayName("una scheda che non carica la zona non nomina il suo giorno; una che non si sa, sì")
-    void aGymDayIsNamedOnlyWhenItsPlanMayLoadTheArea() {
+    @DisplayName("i giorni di palestra dei sette la cui scheda carica la zona, perché la proposta li nomini")
+    void theGymDaysAreNamed() {
+        UUID legs = UUID.randomUUID();
+        List<PainAdaptation.Planned> week = List.of(gym(MON.plusDays(1), legs), gym(MON.plusDays(1), legs),
+                run(MON.plusDays(2), SessionKind.EASY_RUN, "8"), gym(MON.plusDays(7), legs));
+
+        assertThat(PainAdaptation.gymDays(MON, week, java.util.Map.of(legs, Boolean.TRUE)))
+                .containsExactly(MON.plusDays(1));
+    }
+
+    /**
+     * Una scheda che non si sa, o una palestra senza scheda, non sono più «Palestra di giovedì: alleggerisci»: sono fra
+     * quelle di cui mancano i dati (06/10), dove la risposta lo dice.
+     */
+    @Test
+    @DisplayName("una scheda che carica la zona nomina il suo giorno; una che non la carica no; una che non si sa va fra quelle senza dati")
+    void aGymDayIsNamedOnlyWhenItsPlanLoadsTheArea() {
         UUID chest = UUID.randomUUID();
+        UUID legs = UUID.randomUUID();
         UUID unknown = UUID.randomUUID();
-        List<PainAdaptation.Planned> week = List.of(
-                new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null, MON.plusDays(1), null, null, chest),
-                new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null, MON.plusDays(3), null, null,
-                        unknown));
+        List<PainAdaptation.Planned> week = List.of(gym(MON.plusDays(1), chest), gym(MON.plusDays(2), legs),
+                gym(MON.plusDays(3), unknown), gym(MON.plusDays(4), null));
         java.util.Map<UUID, Boolean> loads = new java.util.HashMap<>();
         loads.put(chest, Boolean.FALSE);
+        loads.put(legs, Boolean.TRUE);
         loads.put(unknown, null);
 
-        assertThat(PainAdaptation.gymDays(MON, week, loads)).containsExactly(MON.plusDays(3));
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON, week, loads, List.of());
+
+        assertThat(seen.gymDays()).containsExactly(MON.plusDays(2));
+        assertThat(seen.unclear()).extracting(PainAdaptation.Unclear::day, PainAdaptation.Unclear::missing)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(MON.plusDays(3), PainAdaptation.Missing.LOAD),
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(4), PainAdaptation.Missing.CARD));
+    }
+
+    /**
+     * Luca, 06/10: <i>«se abbiamo uno sport, una seduta, una gara che non ha informazioni sufficienti per capire se
+     * l'infortunio attuale può intaccare la stessa, semplicemente dire non ho dati a sufficienza»</i>. Prima si
+     * tacevano, e la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario.
+     */
+    @Test
+    @DisplayName("ginocchio 4/10: un Hyrox senza durata, un corso, una gara senza disciplina sono detti; la mezza che carica la zona è nominata")
+    void whatCannotBeMeasuredIsSaid() {
+        PainAdaptation.Planned bareHyrox = other(SportType.HYROX, MON.plusDays(3), null, null);
+        PainAdaptation.Planned course = other(SportType.TRAINING, MON.plusDays(2), null, 50);
+        PainAdaptation.Planned other = other(SportType.OTHER, MON.plusDays(1), null, 30);
+        PainAdaptation.Planned easy = run(MON.plusDays(1), SessionKind.EASY_RUN, "8");
+        PainAdaptation.Planned swim = other(SportType.SWIMMING, MON.plusDays(4), "2", null);
+        PainAdaptation.Planned nextWeek = other(SportType.TRAINING, MON.plusDays(7), null, 50);
+        PainAdaptation.Race half = new PainAdaptation.Race(MON.plusDays(6), "Mezza di Bergamo", SportType.RUNNING);
+        PainAdaptation.Race unnamed = new PainAdaptation.Race(MON.plusDays(5), "Gara del paese", null);
+        PainAdaptation.Race lifting = new PainAdaptation.Race(MON.plusDays(4), "Gara di stacco", SportType.STRENGTH);
+        PainAdaptation.Race swimRace = new PainAdaptation.Race(MON.plusDays(6), "Traversata", SportType.SWIMMING);
+        PainAdaptation.Race farAway = new PainAdaptation.Race(MON.plusDays(9), "Maratona", SportType.RUNNING);
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON,
+                List.of(bareHyrox, course, other, easy, swim, nextWeek), java.util.Map.of(),
+                List.of(half, unnamed, lifting, swimRace, farAway));
+
+        assertThat(seen.rows()).extracting(row -> row.session().id()).containsExactly(easy.id());
+        assertThat(seen.races()).as("il nuoto non carica il ginocchio, e la maratona è fra nove giorni")
+                .containsExactly(half);
+        assertThat(seen.unclear()).as("in ordine di giorno; il nuoto e la corsa con i km non mancano di niente")
+                .extracting(PainAdaptation.Unclear::day, PainAdaptation.Unclear::missing).containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(1), PainAdaptation.Missing.LOAD),
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(2), PainAdaptation.Missing.LOAD),
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(3), PainAdaptation.Missing.MEASURE),
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(4), PainAdaptation.Missing.LOAD),
+                        org.assertj.core.groups.Tuple.tuple(MON.plusDays(5), PainAdaptation.Missing.SPORT));
+        assertThat(seen.unclear().get(3).race()).isEqualTo(lifting);
+        assertThat(seen.unclear().get(2).session()).isEqualTo(bareHyrox);
+    }
+
+    @Test
+    @DisplayName("una seduta senza misura nei primi tre giorni di un dolore forte si può togliere: è una riga, non un dato che manca")
+    void aBareSessionThatCanBeDroppedIsARow() {
+        PainAdaptation.Planned tomorrow = other(SportType.RUNNING, MON.plusDays(1), null, null);
+        PainAdaptation.Planned fifthDay = other(SportType.RUNNING, MON.plusDays(4), null, null);
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.CALF, 7, MON, List.of(tomorrow, fifthDay),
+                java.util.Map.of(), List.of());
+
+        assertThat(seen.rows()).extracting(row -> row.session().id()).containsExactly(tomorrow.id());
+        assertThat(seen.unclear()).extracting(PainAdaptation.Unclear::session).containsExactly(fifthDay);
+    }
+
+    @Test
+    @DisplayName("da 1 a 2 non si dice niente nemmeno di quello che manca")
+    void aMildPainSaysNothingAboutWhatIsMissing() {
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 2, MON,
+                List.of(other(SportType.TRAINING, MON.plusDays(1), null, 50), gym(MON.plusDays(2), null)),
+                java.util.Map.of(), List.of(new PainAdaptation.Race(MON.plusDays(3), "Mezza", SportType.RUNNING)));
+
+        assertThat(seen.rows()).isEmpty();
+        assertThat(seen.gymDays()).isEmpty();
+        assertThat(seen.races()).isEmpty();
+        assertThat(seen.unclear()).isEmpty();
     }
 
     @Test

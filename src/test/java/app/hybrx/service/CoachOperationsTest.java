@@ -663,7 +663,7 @@ class CoachOperationsTest {
         operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
         PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of()));
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of(), List.of(), List.of()));
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 4);
 
@@ -702,7 +702,7 @@ class CoachOperationsTest {
         operations.reportPain("CALF", null, false, context("mi fa male il polpaccio"));
         PainAdaptation.Planned tomorrow = easyRun(PAIN_DAY.plusDays(1), "9");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY, List.of(tomorrow)), List.of()));
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY, List.of(tomorrow)), List.of(), List.of(), List.of()));
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 6);
 
@@ -728,7 +728,7 @@ class CoachOperationsTest {
     void aStrongPainSendsToADoctorAndAStrayNumberWritesNothing() {
         operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 8, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(List.of(), List.of()));
+                .thenReturn(new PainAdaptation.Week(List.of(), List.of(), List.of(), List.of()));
         Map<String, Object> strong = operations.ratePain(athlete, conversationId, 8);
         assertThat(strong.get("reply").toString()).contains("nessuna seduta in programma carica questa zona")
                 .contains("fallo vedere a un medico o a un fisioterapista");
@@ -743,20 +743,73 @@ class CoachOperationsTest {
     }
 
     /**
-     * La palestra non si guarda nel lotto 1, e la risposta lo dice: «nessuna seduta carica la zona» con un giorno di
-     * gambe in calendario sarebbe falso.
+     * La scheda non si cambia dalla chat, e la risposta lo dice: «nessuna seduta carica la zona» con un giorno di
+     * gambe in calendario sarebbe falso. Dal lotto 2 (06/10) dice dove si alleggerisce: nell'allenamento.
      */
     @Test
-    @DisplayName("con una palestra nei sette giorni, la risposta dice che non la cambia e cosa fare")
+    @DisplayName("con una palestra che carica la zona, la risposta dice che la scheda resta e che i chili arrivano nell'allenamento")
     void theGymIsNamedNotSkippedInSilence() {
         operations.reportPain("QUADS", "RIGHT", false, context("mi fa male il quadricipite"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.QUADS, 5, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(List.of(), List.of(PAIN_DAY.plusDays(1))));
+                .thenReturn(new PainAdaptation.Week(List.of(), List.of(PAIN_DAY.plusDays(1)), List.of(), List.of()));
 
         String reply = operations.ratePain(athlete, conversationId, 5).get("reply").toString();
 
-        assertThat(reply).contains("A parte la palestra, nei prossimi 7 giorni nessuna seduta")
-                .contains("Palestra di giovedì 27/08: non la cambio io. Alleggerisci gli esercizi che caricano la zona")
-                .doesNotContain("nessuna seduta in programma carica questa zona, quindi");
+        assertThat(reply).startsWith("Segnato: quadricipite, lato destro, 5/10.")
+                .contains("Palestra di giovedì 27/08: la scheda non la cambio. Quando apri l'allenamento, sopra ogni"
+                        + " esercizio che carica la zona ti dico come alleggerirlo.")
+                .doesNotContain("nessuna seduta in programma carica questa zona");
+    }
+
+    /**
+     * Luca, 06/10: <i>«semplicemente dire non ho dati a sufficienza [...] ma ti consiglio comunque di stare attento, o
+     * di darmi informazioni migliori in modo tale che ti posso scrivere qualcosina in chat»</i>. Prima un Hyrox senza
+     * durata, un corso e una gara si tacevano, e la risposta diceva che nessuna seduta caricava la zona.
+     */
+    @Test
+    @DisplayName("una gara che carica la zona e quello di cui mancano i dati sono detti, con il consiglio di stare attento")
+    void whatHasNoDataIsSaidNotDenied() {
+        operations.reportPain("KNEE", null, false, context("mi fa male il ginocchio"));
+        PainAdaptation.Planned bareHyrox = new PainAdaptation.Planned(UUID.randomUUID(), SportType.HYROX, null,
+                PAIN_DAY.plusDays(1), null, null, null);
+        PainAdaptation.Planned course = new PainAdaptation.Planned(UUID.randomUUID(), SportType.TRAINING, null,
+                PAIN_DAY.plusDays(2), null, (short) 50, null);
+        PainAdaptation.Race half = new PainAdaptation.Race(PAIN_DAY.plusDays(4), "Mezza di Bergamo", SportType.RUNNING);
+        PainAdaptation.Race unnamed = new PainAdaptation.Race(PAIN_DAY.plusDays(5), "Gara del paese", null);
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY, List.of(bareHyrox, course),
+                        Map.of(), List.of(half, unnamed)));
+
+        String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
+
+        assertThat(reply).startsWith("Segnato: ginocchio, 4/10.")
+                .contains("Mezza di Bergamo, domenica 30/08: carica questa zona, e una gara non la cambio io.")
+                .contains("Non ho i dati che mi servono per capire se e quanto il dolore tocca:\n"
+                        + "- Hyrox, giovedì 27/08: carica la zona, ma non ha km né minuti che posso ridurre.\n"
+                        + "- Altro allenamento, venerdì 28/08: non so cosa carica.\n"
+                        + "- Gara del paese, lunedì 31/08: non so di che disciplina è.\n"
+                        + "Ti consiglio comunque di stare attento. Se mi scrivi qui cosa fai e quanto dura, ti dico come"
+                        + " adattarti.")
+                .doesNotContain("nessuna seduta in programma carica questa zona");
+        assertThat(conversation.getPendingActionType()).as("niente da confermare: nessuna seduta si cambia").isNull();
+    }
+
+    @Test
+    @DisplayName("una proposta con le sue righe dice anche quello di cui mancano i dati, prima della domanda")
+    void aProposalAlsoSaysWhatHasNoData() {
+        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio"));
+        PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
+        PainAdaptation.Planned gymWithoutCard = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null,
+                PAIN_DAY.plusDays(1), null, (short) 60, null);
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY,
+                        List.of(saturday, gymWithoutCard), Map.of(), List.of()));
+
+        String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
+
+        assertThat(reply).contains("Fondo lento 10 km, sabato 29/08: 8 km")
+                .contains("- Palestra, giovedì 27/08: non ha una scheda da cui capire cosa carica.");
+        assertThat(conversation.getPendingActionSummary()).contains("non ha una scheda da cui capire cosa carica");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
     }
 }

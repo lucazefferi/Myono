@@ -33,7 +33,9 @@ import app.hybrx.model.SportType;
  *
  * <p><b>Fuori, di proposito</b>: la palestra (si riduce esercizio per esercizio, lotto 2: una scheda carica zone
  * diverse da un esercizio all'altro), una disciplina di cui non si sa cosa carica (un corso, «altro»: inventarlo
- * sarebbe peggio di non dire niente), e la gara, che non si tocca mai.
+ * sarebbe peggio di non dire niente), e la gara, che non si tocca mai. <b>Fuori, ma detto</b> (06/10): la gara che
+ * carica la zona, e ogni seduta o gara di cui mancano i dati ({@link Missing}). Tacerle faceva dire «nessuna seduta
+ * carica questa zona» con un Hyrox senza durata in calendario.
  */
 final class PainAdaptation {
 
@@ -113,10 +115,39 @@ final class PainAdaptation {
     }
 
     /**
-     * Le sedute dei sette giorni che toccano la zona, e i giorni di palestra, che qui non si cambiano: la proposta
-     * lo dice, invece di far credere che una scheda di gambe sia stata guardata.
+     * Perché di una seduta o di una gara non si può dire se, e quanto, il dolore la tocca (06/10). Luca:
+     * <i>«semplicemente dire non ho dati a sufficienza [...] ma ti consiglio comunque di stare attento, o di darmi
+     * informazioni migliori in modo tale che ti posso scrivere qualcosina in chat»</i>.
      */
-    record Week(List<Row> rows, List<LocalDate> gymDays) {
+    enum Missing {
+        /** Carica la zona, ma non ha km o minuti da ridurre. */
+        MEASURE,
+        /** Un corso, «altro», una scheda che nessuno ha ancora letto: non si sa cosa carica. */
+        LOAD,
+        /** Una palestra senza scheda. */
+        CARD,
+        /** Una gara o un test segnati senza la disciplina. */
+        SPORT;
+
+        String messageKey() {
+            return "pain.unclear." + name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** Una gara o un test segnati in calendario: il giorno, il nome, e la disciplina se l'atleta l'ha detta. */
+    record Race(LocalDate day, String title, SportType sport) {
+    }
+
+    /** Una seduta, o una gara, dei sette giorni di cui mancano i dati, e quale. Una delle due è nulla. */
+    record Unclear(LocalDate day, Planned session, Race race, Missing missing) {
+    }
+
+    /**
+     * Le sedute dei sette giorni che toccano la zona; i giorni di palestra e le gare che la caricano, che qui non si
+     * cambiano; e quelle di cui mancano i dati. La proposta dice tutte e quattro, invece di far credere che una
+     * scheda di gambe o un corso siano stati guardati.
+     */
+    record Week(List<Row> rows, List<LocalDate> gymDays, List<Race> races, List<Unclear> unclear) {
     }
 
     private PainAdaptation() {
@@ -166,12 +197,10 @@ final class PainAdaptation {
             return rows;
         }
         for (Planned session : planned) {
-            long inDays = ChronoUnit.DAYS.between(today, session.day());
-            if (inDays < 0 || inDays >= DAYS_AHEAD || !loadedBy(session.sport()).contains(area)
-                    || WeekRearranger.weightOf(session.kind(), session.sport()) == WeekRearranger.Weight.RACE) {
+            if (!ahead(today, session) || !loadedBy(session.sport()).contains(area)) {
                 continue;
             }
-            boolean early = band == Band.SEVERE && inDays < SEVERE_DAYS;
+            boolean early = band == Band.SEVERE && ChronoUnit.DAYS.between(today, session.day()) < SEVERE_DAYS;
             WeekRearrangementService.Step reduce = reduced(session, early ? SEVERE_KEEPS : MODERATE_KEEPS);
             WeekRearrangementService.Step drop = early ? new WeekRearrangementService.Step("DROP", session.id(),
                     session.day().toString(), session.km(), null, null) : null;
@@ -187,15 +216,77 @@ final class PainAdaptation {
         return rows;
     }
 
+    /** Una seduta dei sette giorni, da oggi, che non sia una gara: la gara non si tocca. */
+    private static boolean ahead(LocalDate today, Planned session) {
+        long inDays = ChronoUnit.DAYS.between(today, session.day());
+        return inDays >= 0 && inDays < DAYS_AHEAD
+                && WeekRearranger.weightOf(session.kind(), session.sport()) != WeekRearranger.Weight.RACE;
+    }
+
     /**
-     * I giorni di palestra dei prossimi sette, ancora da fare, la cui scheda carica la zona o non si sa (06/10): un
-     * ginocchio e un giorno di petto non nominano la palestra. Una palestra senza scheda non si sa.
+     * Tutto quello che un dolore tocca nei sette giorni: le sedute da ridurre ({@link #rows}), i giorni di palestra,
+     * le gare che caricano la zona, e le sedute e le gare di cui mancano i dati, in ordine di giorno. Vuoto per un
+     * dolore da 1 a 2, che non cambia niente.
+     *
+     * @param loads  per scheda, da {@code GymPain.plansLoading}: TRUE, FALSE, o null (o assente) quando non si sa
+     * @param marked le gare e i test segnati in calendario
+     */
+    static Week week(BodyArea area, int intensity, LocalDate today, List<Planned> planned,
+            java.util.Map<UUID, Boolean> loads, List<Race> marked) {
+        List<Row> rows = rows(area, intensity, today, planned);
+        List<Race> races = new ArrayList<>();
+        List<Unclear> unclear = new ArrayList<>();
+        if (Band.of(intensity) == Band.MILD) {
+            return new Week(rows, List.of(), races, unclear);
+        }
+        for (Planned session : planned) {
+            Missing missing = ahead(today, session) ? missing(area, session, rows, loads) : null;
+            if (missing != null) {
+                unclear.add(new Unclear(session.day(), session, null, missing));
+            }
+        }
+        for (Race race : marked) {
+            long inDays = ChronoUnit.DAYS.between(today, race.day());
+            if (inDays < 0 || inDays >= DAYS_AHEAD) {
+                continue;
+            }
+            if (race.sport() == null || loadedBy(race.sport()).isEmpty()) {
+                unclear.add(new Unclear(race.day(), null, race, race.sport() == null ? Missing.SPORT : Missing.LOAD));
+            } else if (loadedBy(race.sport()).contains(area)) {
+                races.add(race);
+            }
+        }
+        unclear.sort(java.util.Comparator.comparing(Unclear::day));
+        return new Week(rows, gymDays(today, planned, loads), races, unclear);
+    }
+
+    /** Cosa manca a una seduta per dire se, e quanto, il dolore la tocca; null quando non manca niente. */
+    private static Missing missing(BodyArea area, Planned session, List<Row> rows,
+            java.util.Map<UUID, Boolean> loads) {
+        if (session.sport() == SportType.STRENGTH) {
+            if (session.planId() == null) {
+                return Missing.CARD;
+            }
+            return loads.get(session.planId()) == null ? Missing.LOAD : null;
+        }
+        if (loadedBy(session.sport()).isEmpty()) {
+            return Missing.LOAD;
+        }
+        // Carica la zona e non ha una riga: niente km né minuti da ridurre, e non è da togliere.
+        boolean hasARow = rows.stream().anyMatch(row -> row.session().equals(session));
+        return loadedBy(session.sport()).contains(area) && !hasARow ? Missing.MEASURE : null;
+    }
+
+    /**
+     * I giorni di palestra dei prossimi sette, ancora da fare, la cui scheda carica la zona (06/10): un ginocchio e
+     * un giorno di petto non nominano la palestra. Una scheda che non si sa, o una palestra senza scheda, vanno fra
+     * quelle di cui mancano i dati ({@link #week}).
      *
      * @param loads per scheda, da {@code GymPain.plansLoading}: TRUE, FALSE, o null quando non si sa
      */
     static List<LocalDate> gymDays(LocalDate today, List<Planned> planned, java.util.Map<UUID, Boolean> loads) {
         return planned.stream().filter(session -> session.sport() == SportType.STRENGTH)
-                .filter(session -> session.planId() == null || !Boolean.FALSE.equals(loads.get(session.planId())))
+                .filter(session -> session.planId() != null && Boolean.TRUE.equals(loads.get(session.planId())))
                 .map(Planned::day).filter(day -> !day.isBefore(today) && day.isBefore(today.plusDays(DAYS_AHEAD)))
                 .distinct().sorted().toList();
     }

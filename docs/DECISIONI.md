@@ -287,6 +287,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (4) — «Annulla» non riapre un giorno passato
 - 2026-10-06 (5) — Il dolore, lotto 2: quale esercizio carica quale zona, e la proposta guarda dentro la scheda
 - 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
+- 2026-10-06 (9) — Il dolore: quando a una seduta o a una gara mancano i dati, il coach lo dice, invece di dire che niente carica la zona
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30459,3 +30460,49 @@ copia nello scambio), vista fallire sullo script di prima.
 *Non fatto, di proposito*: un 403 di un invio HTMX non ricarica la pagina da solo. Con la testata giusta non deve più succedere
 per questo motivo, e una pagina che si ricarica sotto il dito su un rifiuto vero (un modulo da un altro sito, un permesso) nasconderebbe
 il motivo invece di dirlo.
+
+
+## 2026-10-06 (9) — Il dolore: quando a una seduta o a una gara mancano i dati, il coach lo dice, invece di dire che niente carica la zona
+
+Luca, 06/10, alla domanda se i tre lotti valgono per tutti gli sport: *«se abbiamo uno sport, una seduta, una gara che
+non ha informazioni sufficienti per capire se l'infortunio attuale può intaccare la stessa, semplicemente dire non ho
+dati a sufficienza [...] ma ti consiglio comunque di stare attento, o di darmi informazioni migliori in modo tale che ti
+posso scrivere qualcosina in chat»*.
+
+**Cosa era sbagliato.** Una seduta senza km e senza minuti (scritta a mano senza durata), con un dolore da 3 a 5, non
+aveva niente da ridurre e si saltava; un corso, «altro allenamento» e «altro» non caricavano niente che si sapesse e si
+saltavano; una gara non è una seduta (sta fra le date segnate) e non si guardava. Se non restava altro, la risposta
+diceva *«Nei prossimi 7 giorni nessuna seduta in programma carica questa zona»*: con un Hyrox senza durata giovedì era
+falso. Verificato su ogni disciplina dell'app prima di correggere.
+
+**Cosa dice adesso**, dopo le righe da ridurre (se ci sono) e prima della domanda:
+- **la palestra la cui scheda carica la zona**: «Palestra di giovedì 08/10: la scheda non la cambio. Quando apri
+  l'allenamento, sopra ogni esercizio che carica la zona ti dico come alleggerirlo» (il tracker del lotto 2, 06/10 (7));
+- **la gara o il test che carica la zona**: «Mezza di Bergamo, domenica 11/10: carica questa zona, e una gara non la
+  cambio io. Se a ridosso fa ancora male, dimmelo e ne parliamo qui»;
+- **quelle di cui mancano i dati**, con cosa manca a ognuna, e il consiglio:
+  - «carica la zona, ma non ha km né minuti che posso ridurre» (e non è nei tre giorni di un dolore forte, dove si
+    può togliere);
+  - «non so cosa carica»: un corso, «altro allenamento», «altro», una scheda che nessuno ha ancora letto, una gara di
+    palestra;
+  - «non ha una scheda da cui capire cosa carica»: una palestra senza scheda;
+  - «non so di che disciplina è»: una gara segnata senza disciplina;
+  - in fondo: «Ti consiglio comunque di stare attento. Se mi scrivi qui cosa fai e quanto dura, ti dico come
+    adattarti.»
+
+«Nessuna seduta in programma carica questa zona» resta solo quando è vero. La risposta del coach a quello che l'atleta
+scrive dopo è a parole: il blocco dei dolori nel prompt glielo dice, e i chili restano del tracker.
+
+**Le regole** stanno in `PainAdaptation.week` (pura, con `Missing`, `Race`, `Unclear`); `WeekRearrangementService.forPain`
+legge una volta le sedute e una volta le gare e i test dei sette giorni (la query dell'atleta di `AthleteEventRepository`).
+Un rientro, un intervento e «altro» fra le date segnate non sono gare e non si nominano. Nessuna chiamata al modello in
+più; da 1 a 2 non si dice niente, come prima.
+
+**Cambiato insieme.** Una palestra senza scheda, o con una scheda che non si sa, non è più «Palestra di giovedì: non la
+cambio io, alleggerisci»: va fra quelle di cui mancano i dati. Il giorno di palestra si nomina solo se la scheda carica
+davvero la zona.
+
+**Non fatto, di proposito.** Le sedute di metcon dei programmi Hyrox sono «altro allenamento» (`PlanCalendar`), quindi
+oggi rientrano in «non so cosa carica»: farle contare come un Hyrox (tutto il corpo) è una regola di allenamento, ed è
+nella lista per Davide (DA-FARE §36). Una seduta di cui l'atleta scrive la durata dopo non rifà la proposta da sola:
+risponde il coach, in chat.

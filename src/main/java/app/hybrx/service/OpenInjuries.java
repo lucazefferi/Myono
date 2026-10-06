@@ -91,7 +91,8 @@ public class OpenInjuries {
     /**
      * I dolori detti alla chat (05/10): non sono infortuni, e il blocco lo dice. Il server ha già guardato le sedute
      * dei prossimi sette giorni per ognuno; il coach deve tenerne conto in quello che consiglia, e per un numero
-     * nuovo («ora va meglio») richiama lo strumento, che lo chiede con i bottoni.
+     * nuovo («ora va meglio») richiama lo strumento, che lo chiede con i bottoni. Di una seduta o di una gara di cui
+     * il server non aveva i dati (06/10) l'atleta può scrivere com'è fatta: il coach risponde a parole.
      */
     static void appendPains(StringBuilder text, List<PainReport> open, LocalDate today) {
         if (open == null || open.isEmpty()) {
@@ -109,7 +110,9 @@ public class OpenInjuries {
                     .append(" (").append(days).append(" day(s) ago)\n");
         });
         text.append("- Advise around it. If they say it changed or passed, call reportPain again. In the gym the")
-                .append(" workout screen offers lighter loads on the exercises that load the area: never work out kilos.\n");
+                .append(" workout screen offers lighter loads on the exercises that load the area: never work out kilos.")
+                .append(" When they describe a session or race the server lacked data for, say in words how to keep")
+                .append(" it lighter on the area.\n");
     }
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */

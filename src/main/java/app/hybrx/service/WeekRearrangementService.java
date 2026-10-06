@@ -55,11 +55,13 @@ public class WeekRearrangementService {
     private final HeavyLegs heavyLegs;
     private final MemoryService memory;
     private final GymPain gymPain;
+    private final app.hybrx.repository.AthleteEventRepository events;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
-            GymPain gymPain) {
+            GymPain gymPain, app.hybrx.repository.AthleteEventRepository events) {
         this.gymPain = gymPain;
+        this.events = events;
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
@@ -200,14 +202,16 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Le sedute dei prossimi sette giorni che un dolore tocca, con cosa proporre per ognuna ({@link PainAdaptation}).
+     * Le sedute dei prossimi sette giorni che un dolore tocca, con cosa proporre per ognuna, e le gare e i test segnati
+     * negli stessi giorni ({@link PainAdaptation#week}).
      *
-     * <p>Una lettura sola, dei sette giorni, e il tipo di ogni seduta letto come lo legge il pianificatore: le
-     * ripetute sono «dure» qui come lì.
+     * <p>Una lettura sola per tabella, dei sette giorni, e il tipo di ogni seduta letto come lo legge il
+     * pianificatore: le ripetute sono «dure» qui come lì.
      */
     @Transactional(readOnly = true)
     PainAdaptation.Week forPain(UUID userId, app.hybrx.model.BodyArea area, int intensity, LocalDate today) {
-        List<PlannedSession> rows = sessions.between(userId, today, today.plusDays(PainAdaptation.DAYS_AHEAD - 1))
+        LocalDate lastDay = today.plusDays(PainAdaptation.DAYS_AHEAD - 1);
+        List<PlannedSession> rows = sessions.between(userId, today, lastDay)
                 .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
         List<WeekRearranger.Session> read = asSessions(rows, Map.of());
         List<PainAdaptation.Planned> planned = new ArrayList<>();
@@ -220,8 +224,12 @@ public class WeekRearrangementService {
         Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
                 .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
                 .filter(Objects::nonNull).collect(Collectors.toSet()), area);
-        return new PainAdaptation.Week(PainAdaptation.rows(area, intensity, today, planned),
-                PainAdaptation.gymDays(today, planned, loads));
+        List<PainAdaptation.Race> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay)
+                .stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE
+                        || event.getKind() == app.hybrx.model.EventKind.TEST)
+                .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
+                .toList();
+        return PainAdaptation.week(area, intensity, today, planned, loads, races);
     }
 
     /**

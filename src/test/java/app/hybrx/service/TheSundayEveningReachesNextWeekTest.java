@@ -99,7 +99,7 @@ class TheSundayEveningReachesNextWeekTest {
         when(clock.today(ATHLETE)).thenReturn(SUN);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
-                mock(GymPain.class));
+                mock(GymPain.class), mock(app.hybrx.repository.AthleteEventRepository.class));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "scambia le ripetute");
