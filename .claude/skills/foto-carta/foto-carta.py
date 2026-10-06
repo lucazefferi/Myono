@@ -3,6 +3,7 @@
 
 Uso: python3 foto-carta.py ORIGINALE TESTA_Y PIEDI_Y CENTRO_X NOME
      python3 foto-carta.py ORIGINALE --viso TESTA_Y MENTO_Y CENTRO_X NOME   (un primo piano: il viso alto il 16%)
+     python3 foto-carta.py ORIGINALE --fino-a TESTA_Y FONDO_Y CENTRO_X NOME (dalla testa a FONDO_Y nella carta chiusa)
      python3 foto-carta.py --solo-sfumatura FOTO_480x282 NOME   (una foto senza originale: solo la sfumatura standard)
   TESTA_Y, PIEDI_Y, CENTRO_X: in pixel dell'originale (la cima della testa, la suola, il centro del busto).
   NOME: il file che esce in src/main/resources/static/img/home/NOME.webp (sempre un nome nuovo: cache di un anno).
@@ -28,6 +29,11 @@ from PIL import Image, ImageFilter, ImageOps
 
 SUBJECT_X, HEAD_Y, HIPS_Y = 0.72, 0.12, 0.58
 FACE = 0.16
+# Fin dove arriva quello che deve vedersi nella carta chiusa di una seduta, che mostra la meta' alta della foto (145 righe su
+# 282): un po' sopra, perche' la sfumatura sotto non lo copra (--fino-a).
+CLOSED = 0.48
+# Il buio che si mette sopra la testa al posto del riflesso (--fino-a), e quante righe dello scatto ci sfumano dentro.
+DARK, DARK_BLEND = 14, 24
 BLACK, MID, WHITE = 8, 92, 185
 GAMMA = (0.55, 1.5)
 FADE_START, FADE_CURVE, FADE_WIDTH = 0.18, 0.06, 0.58
@@ -199,11 +205,50 @@ def by_face(path, head, chin, cx, name):
     make(path, head, head + h * (HIPS_Y - HEAD_Y) * 2, cx, name)
 
 
+def down_to(path, head, bottom, cx, name):
+    """Quando nella carta chiusa deve vedersi qualcosa sotto il viso: dalla testa (al 12%) a FONDO_Y (al CLOSED).
+
+    La palestra (Luca, 06/10, con la cattura della home: «Le foto nelle card sono mal inquadrate e non si capisce il soggetto
+    della foto»): la carta chiusa mostrava un viso tagliato sulla fronte, e il manubrio, che dice che e' palestra, stava sotto.
+    Inquadrata dal corpo o dal viso, lo scatto - stretto, con il viso vicino al bordo destro - si ingrandiva per non lasciare
+    vuoto a destra, e il manubrio usciva di nuovo. Qui comanda quello che deve vedersi: a destra lo sfondo si genera come a
+    sinistra, e sopra la testa si mette il buio, che sfuma nelle prime righe dello scatto: riflessa, una testa al bordo alto
+    tornava capovolta sopra se stessa, e con lei la lampada."""
+    src, cut_x, cut_y = trimmed(Image.open(path).convert('RGB'))
+    head, bottom, cx = head - cut_y, bottom - cut_y, cx - cut_x
+    h = (bottom - head) / (CLOSED - HEAD_Y)
+    w = h * OUT_W / OUT_H
+    left, top = cx - SUBJECT_X * w, head - HEAD_Y * h
+    above = max(0, int(math.ceil(-top)))
+    if above:
+        src = dark_above(src, above)
+        top += above
+    box = tuple(round(v) for v in (left, top, left + w, top + h))
+    crop = extended(src, box)
+    g = ImageOps.grayscale(crop.resize((OUT_W, OUT_H), Image.LANCZOS))
+    save(faded(toned(g)), name)
+
+
+def dark_above(src, rows):
+    """Lo scatto con ROWS righe di buio sopra, e le sue prime DARK_BLEND righe che ci sfumano dentro."""
+    w, h = src.size
+    tall = Image.new('RGB', (w, h + rows), (DARK, DARK, DARK))
+    tall.paste(src, (0, rows))
+    px = tall.load()
+    for y in range(min(DARK_BLEND, h)):
+        k = (y / DARK_BLEND) ** 1.2
+        for x in range(w):
+            px[x, rows + y] = tuple(int(DARK * (1 - k) + c * k) for c in px[x, rows + y])
+    return tall
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--solo-sfumatura':
         refade(sys.argv[2], sys.argv[3])
     elif len(sys.argv) == 7 and sys.argv[2] == '--viso':
         by_face(sys.argv[1], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), sys.argv[6])
+    elif len(sys.argv) == 7 and sys.argv[2] == '--fino-a':
+        down_to(sys.argv[1], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), sys.argv[6])
     elif len(sys.argv) == 6:
         make(sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5])
     else:

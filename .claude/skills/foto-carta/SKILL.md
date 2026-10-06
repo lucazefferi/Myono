@@ -38,6 +38,11 @@ vede intero e della stessa grandezza. Se il viso sta sul bordo destro dello scat
 altre (il muro dell'OCR): si scarta. Lo script toglie da solo la cornice bianca o nera di uno screenshot, che riflessa nello
 sfondo generato diventava una riga.
 
+**Quando sotto il viso c'e' la cosa che dice lo sport** (il manubrio della palestra, 06/10: «non si capisce il soggetto della
+foto»): `foto-carta.py ORIGINALE --fino-a TESTA_Y FONDO_Y CENTRO_X NOME`, con FONDO_Y il punto piu' basso che deve vedersi nella
+carta chiusa. La testa resta al 12% e FONDO_Y va al 48%; lo sfondo si genera anche a destra, se lo scatto e' stretto, e sopra la
+testa va il buio invece del riflesso. Si usa quando il primo piano o il corpo intero lasciano fuori la cosa: non per tutte.
+
 **Guardarle tutte insieme**, nella carta chiusa di una seduta: e' quella che ne mostra meno, e dove un viso tagliato si vede.
 
 **I toni sono gli stessi in tutte** (03/10, «i mezzitoni e i neri devono essere uguali»): lo script misura la foto sulla

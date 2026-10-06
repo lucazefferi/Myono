@@ -147,7 +147,7 @@ class TheRunCardHasItsPhotoTest {
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("right: 0").contains("mask-image")
                 .contains("pointer-events: none").contains("z-index: -1");
         for (String photo : List.of("run:corsa-pista-luce", "swim:nuoto-vasca", "hyrox:hyrox-muro", "crossfit:crossfit-squat",
-                "gym:palestra-carta-luce", "walk:camminata-tapis")) {
+                "gym:palestra-manubrio", "walk:camminata-tapis")) {
             String key = photo.substring(0, photo.indexOf(':'));
             String file = photo.substring(photo.indexOf(':') + 1) + ".webp";
             assertThat(css).as("la regola di %s nomina il file", key)
