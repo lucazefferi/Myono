@@ -84,6 +84,9 @@ class TheDayCardIsTheSessionPanelTest {
                 .contains("data-sheet-open=\"allenamento-" + gym.id() + "\"")
                 .contains("data-sheet-open=\"nota-" + gym.id() + "\"");
         String controls = TemplatePages.element(fold, "class=\"agenda-panel-controls\"");
+        assertThat(controls).as("Salta chiede prima, come Elimina (06/10)")
+                .contains("data-confirm=\"Saltare questa seduta? Resta in calendario come saltata, e la puoi rimettere.\"")
+                .contains("data-confirm-yes=\"Sì, saltala\"").contains("data-confirm-no=\"No, tienila\"");
         assertThat(controls).contains(">Salta<").contains("class=\"btn btn-danger\"")
                 .as("Salta ed Elimina tornano alla home").contains("name=\"back\" value=\"dashboard\"");
         assertThat(fold).as("Sposta e «Modifica» sono le caselle").doesNotContain(">Sposta<")

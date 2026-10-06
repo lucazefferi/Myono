@@ -1449,7 +1449,8 @@ informativo senza vendor lock-in.
 > casella Giorno - e Salta ed Elimina come nel calendario, su ogni carta del giorno. La palestra di oggi ha due tessere,
 > «Le altre schede» e «Storico», e il parere del coach. Al posto dei numeri a tessere, di Sposta, di «Modifica», di
 > «Schede palestra» con «Tutte», del riquadro «Scheda prevista oggi», di «Storico allenamenti (N)» e dell'elenco delle
-> schede recenti (`docs/DECISIONI.md`, 2026-10-06 (29)).
+> schede recenti (`docs/DECISIONI.md`, 2026-10-06 (29)). «Salta» chiede conferma («No, tienila» / «Sì, saltala»), sulla
+> home e nel calendario.
 > **[v4.148] (2026-10-06)** **Sotto la settimana della home «Aggiungi attività» programma una seduta**: porta al foglio «Nuova
 > seduta» (`/programmazione?nuova=&da=dashboard`), lo stesso del «+» di un giorno dell'agenda, e salvando si torna alla settimana
 > della home. Prima apriva l'inserimento a mano di un allenamento già fatto, che sotto un calendario si leggeva come «da fare».

@@ -434,7 +434,12 @@
                 <form th:if="${entry.isOpen()}"
                       th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
                     <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
+                    <!--/* Con la domanda, come Elimina (Luca, 06/10: «Il bottone salta deve avere pop up di conferma»):
+                         accanto alle caselle e sotto «Esegui scheda» e' un tocco che parte per sbaglio, e la seduta
+                         sparisce dalla settimana. Le parole dell'azione sui due bottoni. */-->
                     <button class="btn btn-secondary" type="submit"
+                            th:attr="data-confirm=#{planned.skipConfirm}, data-confirm-yes=#{planned.skipConfirm.yes},
+                                     data-confirm-no=#{planned.skipConfirm.no}"
                             th:text="#{planned.skip}">Skip</button>
                 </form>
                 <form th:if="${!entry.isOpen() and !entry.isDone()}"

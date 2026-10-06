@@ -31293,3 +31293,8 @@ caselle con l'indirizzo della home, Salta ed Elimina che tornano alla home, nien
 seduta, con tutte le schede e la X verso la home; le due tessere al posto dell'elenco; l'indirizzo che apre un foglio, e
 un rifiuto che ci torna con la frase), `ANewSessionComesBackWhereItWasWrittenTest` (un foglio aperto dalla home torna
 alla home, salvato o respinto).
+> **[06/10]** La sera stessa, con la cattura della carta: *«Il bottone salta deve avere pop up di conferma»*. «Salta»
+> chiede prima, come «Elimina», con la domanda della casa e le parole dell'azione: «Saltare questa seduta? Resta in
+> calendario come saltata, e la puoi rimettere.», «No, tienila» e «Sì, saltala». Nel frammento dei due bottoni, quindi
+> anche nel pannello del calendario e nel foglio delle sedute fuori settimana. «Rimettila» non chiede: rimette e basta.
+> Prova in `TheDayCardIsTheSessionPanelTest`, vista fallire senza la domanda; guardato col dito a 360.
