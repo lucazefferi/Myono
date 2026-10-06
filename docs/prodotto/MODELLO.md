@@ -713,6 +713,10 @@ l'elenco. Il resto lo fa il server, senza il modello:
   il modello; il modello lo legge poi fra gli infortuni aperti, come ogni altro (`docs/DECISIONI.md`, 2026-10-06 (14)).
 - (06/10) I DOMS del check-up su corsa, bici, nuoto e Hyrox: «Proponimelo in chat» scrive la proposta del server, senza
   il modello (`docs/DECISIONI.md`, 2026-10-06 (15)).
+- (06/10) Una seduta già alleggerita non si propone di nuovo: il taglio si conta da com'era prima del primo
+  alleggerimento, e la risposta del server la nomina («la seduta è già alleggerita, e la lascio com'è»). Lo stesso
+  numero detto due volte propone di nuovo quello che resta da fare, anche dopo un No (`docs/DECISIONI.md`,
+  2026-10-06 (21)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

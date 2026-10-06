@@ -993,7 +993,8 @@ public class CoachOperations {
         }
         String areas = PainAdaptation.soreLabel(messages, week.sore(), locale);
         String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas,
-                week.sore().level()) + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale);
+                week.sore().level()) + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale)
+                + easedText(week.eased(), locale);
         List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
         try {
             pending.propose(userId, conversationId, WEEK_REARRANGE,
@@ -1040,8 +1041,10 @@ public class CoachOperations {
      * Il numero toccato sotto la domanda: lo scrive, e se la zona c'entra con le sedute dei prossimi sette giorni
      * propone cosa cambiare, con il perché su ogni riga. Nessuna chiamata al modello: le frasi sono del pacchetto.
      *
-     * <p><b>Lo 0 è «passato»</b>, e la riga se ne va. <b>Un numero nella stessa fascia di prima non propone di
-     * nuovo</b>: la settimana l'ha già guardata, e una seconda proposta ridurrebbe una seduta già ridotta.
+     * <p><b>Lo 0 è «passato»</b>, e la riga se ne va. <b>Una seduta già alleggerita non si propone di nuovo</b>: il taglio
+     * si conta da com'era prima del primo alleggerimento (V146), e una seduta già lì si nomina e resta com'è. Fino al
+     * 06/10 il freno era il numero di prima nella stessa fascia, e non bastava: un dolore sceso a 2 e risalito a 5
+     * riduceva di nuovo le sedute già ridotte, e una proposta rifiutata bloccava la successiva.
      *
      * @return {@code rated} con la risposta del server, o {@code not_applied} quando la domanda non c'è più
      */
@@ -1075,16 +1078,12 @@ public class CoachOperations {
             return rated(message(locale, "pain.passed", where));
         }
         LocalDate today = clock.today(userId);
-        Integer before = pains.intensityOf(userId, area, side).orElse(null);
         pains.save(userId, area, side, rating, today);
         String doctor = PainAdaptation.seeSomeone(rating, asked.seeSomeone())
                 ? "\n\n" + message(locale, "pain.seeSomeone") : "";
         PainAdaptation.Band band = PainAdaptation.Band.of(rating);
         if (band == PainAdaptation.Band.MILD) {
             return rated(message(locale, "pain.mild", where, rating) + doctor);
-        }
-        if (before != null && PainAdaptation.Band.of(before).compareTo(band) >= 0) {
-            return rated(message(locale, "pain.alreadyLookedAt", where, rating) + doctor);
         }
         PainAdaptation.Week week = rearrangements.forPain(userId, area, rating, today);
         List<PainAdaptation.Row> rows = week.rows();
@@ -1187,7 +1186,7 @@ public class CoachOperations {
             text.append("\n\n").append(message(locale, "pain.summary.race", race.title(),
                     dayLabel(race.day(), locale)));
         }
-        text.append(tooShortText(week.tooShort(), locale));
+        text.append(tooShortText(week.tooShort(), locale)).append(easedText(week.eased(), locale));
         if (!week.unclear().isEmpty()) {
             text.append("\n\n").append(message(locale, "pain.unclear.head"));
             for (PainAdaptation.Unclear unclear : week.unclear()) {
@@ -1209,6 +1208,19 @@ public class CoachOperations {
         StringBuilder text = new StringBuilder();
         for (PainAdaptation.Planned session : sessions) {
             text.append("\n\n").append(message(locale, "pain.short", sessionLabel(session, locale),
+                    dayLabel(session.day(), locale)));
+        }
+        return text.toString();
+    }
+
+    /**
+     * Le sedute che caricano la zona ma sono già alleggerite per quanto chiede questa fascia (V146, 06/10): restano
+     * com'è, e si nominano, perché «nessuna seduta carica questa zona» sarebbe falso.
+     */
+    private String easedText(List<PainAdaptation.Planned> sessions, Locale locale) {
+        StringBuilder text = new StringBuilder();
+        for (PainAdaptation.Planned session : sessions) {
+            text.append("\n\n").append(message(locale, "pain.eased", sessionLabel(session, locale),
                     dayLabel(session.day(), locale)));
         }
         return text.toString();

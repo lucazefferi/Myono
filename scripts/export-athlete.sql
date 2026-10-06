@@ -118,6 +118,9 @@ UNION ALL
 SELECT jsonb_build_object('table', 'plan_proposal_sessions', 'row', to_jsonb(t))::text
   FROM plan_proposal_sessions t JOIN plan_proposals p ON p.id = t.proposal_id JOIN me ON p.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'planned_session_eases', 'row', to_jsonb(t))::text
+  FROM planned_session_eases t JOIN planned_sessions s ON s.id = t.session_id JOIN me ON s.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'training_plan_exercises', 'row', to_jsonb(t))::text
   FROM training_plan_exercises t JOIN training_plans p ON p.id = t.plan_id JOIN me ON p.user_id = me.id
 UNION ALL

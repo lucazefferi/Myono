@@ -717,6 +717,14 @@ In sola lettura, quanti infortuni sono nati da un dolore:
 
     SELECT count(*) FROM athlete_injuries WHERE body_area IS NOT NULL;
 
+**`V146`, una tabella nuova** (06/10): `planned_session_eases`, com'era una seduta alleggerita prima del primo
+alleggerimento (DECISIONI 2026-10-06 (21)). Nasce vuota, nessuna riga cambia: niente da tenere d'occhio al primo avvio.
+Una riga per seduta alleggerita, che se ne va con la seduta (cascata: la seduta cancellata, il reset, l'account);
+nessun lavoro notturno. È nell'export di un atleta (`scripts/export-athlete.sql`), arrivandoci dalla seduta. Le sedute alleggerite prima del rilascio non hanno la riga: per loro un altro dolore conta
+ancora da com'erano, una volta. In sola lettura, quante sedute alleggerite ci sono:
+
+    SELECT count(*) FROM planned_session_eases;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

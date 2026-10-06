@@ -43,7 +43,8 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
     private static final Set<String> WITHOUT_USER_ID = Set.of(
             "users", "flyway_schema_history", "strava_subscription", "persistent_logins", "provider_events",
             "training_plan_exercises", "training_plan_sets", "macro_cycle_feedback",
-            "plan_proposal_sessions", "workout_exercise_notes", "workout_set_logs", "exercise_catalog");
+            "plan_proposal_sessions", "workout_exercise_notes", "workout_set_logs", "exercise_catalog",
+            "planned_session_eases");
 
     @Autowired
     private JdbcTemplate jdbc;

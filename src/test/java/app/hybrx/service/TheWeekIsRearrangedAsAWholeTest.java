@@ -64,6 +64,9 @@ class TheWeekIsRearrangedAsAWholeTest {
             mock(app.hybrx.repository.AthleteEventRepository.class);
     private final app.hybrx.repository.DailyCheckInRepository checkIns =
             mock(app.hybrx.repository.DailyCheckInRepository.class);
+    /** Com'era una seduta prima del primo alleggerimento (V146): vuota finché una prova non la riempie. */
+    private final app.hybrx.repository.PlannedSessionEaseRepository eases =
+            mock(app.hybrx.repository.PlannedSessionEaseRepository.class);
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -106,7 +109,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                         mock(org.springframework.context.ApplicationEventPublisher.class),
                         mock(app.hybrx.repository.PainReportRepository.class), messages,
                         mock(app.hybrx.repository.DailyCheckInRepository.class),
-                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns);
+                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns, eases);
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -237,10 +240,39 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .contains("giovedì 24/09: 45 minuti");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 45);
+        // Com'era prima del primo alleggerimento, e com'è dopo (V146): il prossimo dolore conta da 60.
+        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 45);
 
+        when(eases.of(eq(ATHLETE), anyCollection())).thenReturn(java.util.Map.of(hyrox.getId(),
+                new app.hybrx.repository.PlannedSessionEaseRepository.Ease(null, (short) 60, null, (short) 45)));
         operations.proposeUndoRearrangement(context("rimetti com'era"));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 60);
+        // Tornata com'era prima: la riga se ne va.
+        org.mockito.Mockito.verify(eases).forget(ATHLETE, hyrox.getId());
+    }
+
+    /**
+     * Il secondo taglio tiene il «prima» del primo (V146, 06/10): l'Hyrox è già a 48 da 60 e il dolore sale a 7. La metà
+     * si conta da 60, e la riga ricorda ancora 60 - non 48, o un terzo dolore conterebbe dalla seduta già tagliata.
+     */
+    @Test
+    @DisplayName("Hyrox già a 48 da 60, dolore a 7: la metà è 30, e la riga tiene 60")
+    void aSecondEaseKeepsTheFirstBefore() {
+        PlannedSession hyrox = new PlannedSession(ATHLETE);
+        hyrox.describe(SportType.HYROX, THU, null, null, (short) 48, null, null);
+        List<PlannedSession> week = List.of(hyrox);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
+        when(eases.of(eq(ATHLETE), anyCollection())).thenReturn(java.util.Map.of(hyrox.getId(),
+                new app.hybrx.repository.PlannedSessionEaseRepository.Ease(null, (short) 60, null, (short) 48)));
+
+        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla sinistra"));
+        operations.ratePain(ATHLETE, CONVERSATION, 7);
+        assertThat(operations.choosePain(ATHLETE, CONVERSATION, false)).containsEntry("status", "applied");
+
+        assertThat(hyrox.getDurationMin()).isEqualTo((short) 30);
+        org.mockito.Mockito.verify(eases).remember(ATHLETE, hyrox.getId(), null, (short) 60, null, (short) 30);
     }
 
     /**

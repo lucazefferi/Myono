@@ -104,7 +104,7 @@ class PainFollowUpTest {
         PainAdaptation.Row row = PainAdaptation.domsRows(sore, NOW.today(), List.of(run)).get(0);
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE),
                 org.mockito.ArgumentMatchers.eq(NOW.today()), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of())));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of(), List.of())));
 
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
                 + " segnato DOMS 4 su 5 (gambe), e una seduta dei prossimi due giorni carica quei muscoli. Per 48 ore il"
@@ -112,13 +112,13 @@ class PainFollowUpTest {
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of())));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
                 .contains("2 sedute dei prossimi due giorni caricano quei muscoli"));
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
-                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(), List.of())));
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
     }
 }

@@ -295,6 +295,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
 - 2026-10-06 (18) — Il dolore, la chiusura: «Tieni il precedente» scrive anche il previsto, la seduta troppo corta si dice, i dolori si leggono una volta
 - 2026-10-06 (20) — «Dolori e infortuni»: i dolori aperti sopra gli infortuni, con la X, e la barra a gradini al posto delle pillole
+- 2026-10-06 (21) — Il dolore: una seduta ricorda com'era prima del primo alleggerimento, e non si alleggerisce due volte
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30168,6 +30169,8 @@ semplice»*). I lotti 2 e 3 sono in `docs/lavoro/DA-FARE.md` §36, con tutte le 
 - **Un elenco di zone nuovo**, e non le zone del check-up. `SorenessArea` è una maschera di bit con un `CHECK` a
   numero, e ha «braccia» e «gambe»: un bicipite non è un tricipite. Nel lotto 3 le due si legano con uno `switch`.
 - **Lo stesso numero nella stessa fascia non propone di nuovo**: ridurrebbe una seduta già ridotta.
+  > **[06/10]** Sostituito: il freno è la seduta, non il numero. Una seduta ricorda com'era prima del primo
+  > alleggerimento (V146), e il taglio si conta da lì: 2026-10-06 (21).
 - **Nessuna macchina nuova per la proposta.** Usa i passi della settimana riorganizzata (`WEEK_REARRANGE`): tutti o
   nessuno, ricontrollati alla conferma, con l'inverso. Si aggiungono i minuti (`SHORTEN_MIN`, `RESIZE_MIN`), per le
   sedute senza km come un Hyrox.
@@ -30857,3 +30860,65 @@ foglio, la X la conferma della casa.
 
 *Non fatto, di proposito*: la X non tocca le sedute già alleggerite per quel dolore. Rimetterle da sola sarebbe una
 seconda proposta nascosta; la strada è «annulla» in chat, che dice cosa rimette.
+
+## 2026-10-06 (21) — Il dolore: una seduta ricorda com'era prima del primo alleggerimento, e non si alleggerisce due volte
+
+Trovato mentre si rispondeva alla domanda di Luca sui dolori che durano (2026-10-06 (20)): l'unico freno contro un
+secondo taglio era il numero di prima dello stesso dolore - *un numero nella stessa fascia non propone di nuovo* - e
+non bastava:
+- un dolore a 5 che scende a 2 e torna a 5 riduceva di nuovo una corsa già ridotta: 10 km, poi 8, poi 6,4;
+- «È passato» e poi lo stesso dolore il giorno dopo: la riga era nuova, e il taglio pure;
+- i DOMS del check-up proposti due volte toglievano un altro 20%: non hanno un numero di prima;
+- e al contrario, una proposta rifiutata («No») bloccava la successiva nella stessa fascia: il numero era scritto, e
+  il server diceva «l'ho già guardata».
+Luca, fra tre strade: *«Con la tabella»* - ogni seduta ricorda da cosa è stata alleggerita.
+
+**Cosa cambia per l'atleta.** Il 20% in meno, e la metà da 6 in su, si contano da com'era la seduta prima del primo
+alleggerimento. Una seduta già lì, o sotto, non entra nella proposta: la risposta la nomina, *«sabato 29/08: la seduta
+è già alleggerita, e la lascio com'è»*, perché «nessuna seduta carica questa zona» sarebbe falso. Un dolore che sale
+conta dalla seduta intera: un Hyrox da 60 minuti già a 48 per un dolore a 5, e il dolore sale a 7 - la metà di 60,
+30 minuti, non di 48. Lo stesso numero detto due volte, anche dopo un No, propone quello che resta da fare. I DOMS
+fanno lo stesso: una seduta già alleggerita non è «troppo corta», è alleggerita, e si dice così.
+
+**Come.** `planned_session_eases` (V146): una riga per seduta, con km e minuti di prima (`km_before`, `min_before`) e
+di dopo (`km_after`, `min_after`), `created_at` e `updated_at` con il trigger di tutte.
+- **Senza `user_id`.** La riga è della seduta; `PlannedSessionEaseRepository` unisce `planned_sessions` e filtra
+  sull'atleta in ogni istruzione - scrivere, leggere, cancellare - e la riga se ne va con la seduta, per cascata.
+- **Chi la scrive è `WeekRearrangementService.apply`**, a ogni `SHORTEN`, `RESIZE`, `SHORTEN_MIN` e `RESIZE_MIN`,
+  anche di una riorganizzazione chiesta al coach. Il «prima» è quello di una riga che vale ancora, se no la seduta di
+  un attimo prima; una seduta riportata a com'era prima («annulla») toglie la riga.
+- **Vale finché la seduta è com'era dopo.** Se l'atleta la cambia a mano, quella è la sua seduta nuova: la riga non
+  conta più, e il prossimo dolore conta da lì.
+- **Chi la legge è `plannedFrom`**, una query per tutte le sedute dei sette giorni; `PainAdaptation.alreadyEased`
+  decide, `Week.eased` le porta alla risposta (`CoachOperations.easedText`). Tolto da `ratePain` il freno della
+  fascia, e la frase che lo diceva (`pain.alreadyLookedAt`).
+
+`ASessionRemembersWhatItWasIT` su PostgreSQL (il banco del 2026-09-24 (14), rimontato): km, minuti con i nulli, la
+seconda scrittura sulla stessa riga, la seduta di un altro atleta né scritta né letta né cancellata, «annulla» e la
+cascata, il `CHECK`. Viste fallire tre mutazioni, una per istruzione, togliendo l'atleta dalla query.
+`TheWeekIsRearrangedAsAWholeTest`: il primo taglio scrive 60 → 45, «annulla» toglie la riga, e il secondo taglio tiene
+60 (rosse tutte e due con il «prima» preso sempre da un attimo fa). `PainAdaptationTest`: quattro casi nuovi, cinque
+rossi contando dalla seduta di adesso.
+
+**Il banco ha trovato due dimenticanze**, con tutte le IT eseguite (236, rosse solo le tre di TimescaleDB): l'export
+di un atleta (`scripts/export-athlete.sql`) e la prova della cancellazione dell'account non conoscevano la tabella.
+Ora l'export ci arriva dalla seduta, e il fixture ha una riga per l'atleta e una per lo spettatore
+(`AnAthletesDataLeavesWholeIT`, `ThePasswordDeletesEverythingIT`, rosse prima e verdi dopo). E `EveryTableSaysWhenTest`
+ha chiesto `updated_at` con il suo trigger.
+
+Una scoperta sul banco: il javadoc diceva che senza un `CAST` PostgreSQL rifiuta un nullo dentro un
+`INSERT ... SELECT`. Non è vero - prende il tipo dalla colonna di destinazione - e la mutazione senza `CAST` è rimasta
+verde: tolti i `CAST` e la frase.
+
+*Non fatto, di proposito*:
+- **Le sedute alleggerite prima del rilascio** non hanno la riga, e niente dice com'erano: per loro un altro dolore
+  conta ancora da adesso, una volta. Nessun recupero all'indietro.
+- **Una seduta già a metà non si offre da togliere** quando il dolore forte si ridice nei primi tre giorni: è
+  alleggerita quanto la fascia chiede, quindi non ha riga, e la risposta la nomina. Toglierla resta una domanda al
+  coach in chat, che la propone con Sì e No.
+- **La palestra** ha già il suo meccanismo (l'avviso sull'esercizio, V144, che non riscrive la scheda): la tabella è
+  per le sedute in agenda.
+- **Una riga che non vale più** (la seduta cambiata a mano) resta finché resta la seduta: è piccola, e cancellarla
+  vorrebbe dire scrivere a ogni modifica a mano.
+- **«Annulla» rimette solo l'ultima modifica**, come prima. La tabella non lo cambia.
+- **Le sedute aggiunte dopo un dolore** - la riga sulla home che le propone - sono il passo dopo, in un commit suo.

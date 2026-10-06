@@ -49,7 +49,8 @@ INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', 
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
- (gen_random_uuid(), '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
+ ('{ID19}', '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
+INSERT INTO planned_session_eases (session_id, km_before, km_after) VALUES ('{ID19}', 10, 8);
 INSERT INTO provider_connections (id, user_id, provider, provider_user_id, access_token_ciphertext, refresh_token_ciphertext, token_expires_at) VALUES
  (gen_random_uuid(), '{A}', 'STRAVA', {STRAVA}, 'cifrato', 'cifrato', now()+interval '1 hour');
 INSERT INTO provider_events (dedup_key, provider, provider_user_id, external_object_id, event_type, status) VALUES
@@ -76,5 +77,7 @@ INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID16
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID16}', 1, 'LESS_VOLUME', 'spettatore');
 INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID17}', '{B}', 'spettatore');
 INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID17}', 1, 'RUN', current_date, 'spettatore');
+INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
+INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
 INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));

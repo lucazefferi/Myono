@@ -2275,7 +2275,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.131] (2026-10-06)** `workout_exercise_notes.pain_eased` (V144): la scelta davanti all'avviso del dolore (null, tenuto, alleggerito); un esercizio alleggerito non riscrive la scheda e non fa progredire. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche come si è collegato (`catalog_linked_by`: scelto dalla lista o sinonimo; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce. **[v4.116]** «Collega» e «Scollega» (`ATHLETE`) sono tolti il 05/10: `V140` ha sciolto i loro collegamenti, voce e sedute |
-| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
+| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions`, `planned_session_eases` | La proposta vive separata finché non viene accettata. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |
@@ -2996,6 +2996,13 @@ con quei nomi — e cinque sono nate dopo.
 > niente) si dice, per un dolore e per i DOMS: «la seduta è già corta e la lascio com'è. Se fa male, valuta di
 > saltarla». Prima, con un dolore, finiva fra quelle senza dati; con i DOMS non si diceva (`docs/DECISIONI.md`
 > 2026-10-06 (18)).
+>
+> **[v4.142] (2026-10-06)** Una seduta non si alleggerisce due volte. Il 20% in meno e la metà si contano da com'era
+> prima del primo alleggerimento (`planned_session_eases`, V146), e una seduta già lì o sotto non si propone: si nomina,
+> «la seduta è già alleggerita, e la lascio com'è». Un dolore che sale conta dalla seduta intera (un Hyrox da 60 già a
+> 48, dolore a 7: metà di 60, 30 minuti). Tolto il freno di prima, «un numero nella stessa fascia non propone di nuovo»
+> ([v4.129]): non fermava un dolore sceso e risalito, né i DOMS proposti due volte, e bloccava la proposta dopo un No
+> (`docs/DECISIONI.md` 2026-10-06 (21)).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

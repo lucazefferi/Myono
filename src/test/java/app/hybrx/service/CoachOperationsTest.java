@@ -665,7 +665,7 @@ class CoachOperationsTest {
         operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
         PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of(), List.of(), List.of(), List.of()));
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 4);
 
@@ -678,17 +678,27 @@ class CoachOperationsTest {
         verify(rearrangements, never()).apply(any(), any());
     }
 
+    /**
+     * Una seduta già alleggerita non si riduce di nuovo (V146, 06/10): da 10 km a 8 per un dolore da 4, e il 4 di oggi
+     * chiede ancora 8, quindi niente proposta e la seduta nominata. Fino al 06/10 il freno era il numero di prima nella
+     * stessa fascia, e un dolore sceso a 2 e risalito riduceva di nuovo.
+     */
     @Test
-    @DisplayName("lo stesso dolore nella stessa fascia non riduce di nuovo; lo 0 lo cancella")
-    void theSameBandIsNotCutTwiceAndZeroForgets() {
+    @DisplayName("una seduta già alleggerita non si riduce di nuovo, e si dice; lo 0 cancella il dolore")
+    void anEasedSessionIsNotCutTwiceAndZeroForgets() {
         operations.reportPain("CALF", "RIGHT", false, context("mi fa ancora male"));
-        when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT))
-                .thenReturn(java.util.Optional.of(5));
+        PainAdaptation.Planned eased = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                app.hybrx.model.SessionKind.EASY_RUN, PAIN_DAY.plusDays(3), new java.math.BigDecimal("8"), null, null,
+                new java.math.BigDecimal("10"), null);
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(eased), Map.of(),
+                        List.of()));
 
         Map<String, Object> again = operations.ratePain(athlete, conversationId, 4);
 
-        assertThat(again.get("reply").toString()).contains("le abbiamo già guardate");
-        verify(rearrangements, never()).forPain(any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
+        assertThat(again.get("reply").toString()).startsWith("Segnato: polpaccio, lato destro, 4/10.")
+                .contains("sabato 29/08: la seduta è già alleggerita, e la lascio com'è.")
+                .doesNotContain("Confermi?");
         assertThat(conversation.getPendingActionType()).isNull();
 
         operations.reportPain("CALF", "RIGHT", false, context("è passato"));
@@ -704,7 +714,7 @@ class CoachOperationsTest {
         operations.reportPain("CALF", null, false, context("mi fa male il polpaccio"));
         PainAdaptation.Planned tomorrow = easyRun(PAIN_DAY.plusDays(1), "9");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY, List.of(tomorrow)), List.of(), List.of(), List.of(), List.of()));
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY, List.of(tomorrow)), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 6);
 
@@ -730,7 +740,7 @@ class CoachOperationsTest {
     void aStrongPainSendsToADoctorAndAStrayNumberWritesNothing() {
         operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 8, PAIN_DAY))
-                .thenReturn(new PainAdaptation.Week(List.of(), List.of(), List.of(), List.of(), List.of()));
+                .thenReturn(new PainAdaptation.Week(List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
         Map<String, Object> strong = operations.ratePain(athlete, conversationId, 8);
         assertThat(strong.get("reply").toString()).contains("nessuna seduta in programma carica questa zona")
                 .contains("fallo vedere a un medico o a un fisioterapista");
@@ -754,7 +764,7 @@ class CoachOperationsTest {
         operations.reportPain("QUADS", "RIGHT", false, context("mi fa male il quadricipite"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.QUADS, 5, PAIN_DAY))
                 .thenReturn(new PainAdaptation.Week(List.of(), List.of(PAIN_DAY.plusDays(1)), List.of(), List.of(),
-                        List.of()));
+                        List.of(), List.of()));
 
         String reply = operations.ratePain(athlete, conversationId, 5).get("reply").toString();
 
@@ -837,7 +847,7 @@ class CoachOperationsTest {
 
     /**
      * «Come va?» dalla home (lotto 3, 06/10): la domanda torna in attesa sulla conversazione come dopo reportPain, e il
-     * numero passa da ratePain con le regole di sempre - qui 3 dopo 5, la stessa fascia, che non propone di nuovo.
+     * numero passa da ratePain con le regole di sempre - qui 3 dopo 5, e nessuna seduta in programma.
      */
     @Test
     @DisplayName("«Come va?» dalla home: la domanda torna in attesa per un dolore aperto, e il numero passa da ratePain")
@@ -849,9 +859,12 @@ class CoachOperationsTest {
                 app.hybrx.model.BodyArea.Side.RIGHT)).contains("Ginocchio, lato destro");
         assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");
 
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY, List.of(), Map.of(),
+                        List.of()));
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 3);
         assertThat(rated).containsEntry("status", "rated");
-        assertThat(rated.get("reply").toString()).contains("le abbiamo già guardate");
+        assertThat(rated.get("reply").toString()).contains("nessuna seduta in programma carica questa zona");
         verify(pains).save(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 3, PAIN_DAY);
     }
 

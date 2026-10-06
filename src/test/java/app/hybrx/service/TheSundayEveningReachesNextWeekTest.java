@@ -100,7 +100,8 @@ class TheSundayEveningReachesNextWeekTest {
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 mock(GymPain.class), mock(app.hybrx.repository.AthleteEventRepository.class),
-                mock(app.hybrx.repository.DailyCheckInRepository.class));
+                mock(app.hybrx.repository.DailyCheckInRepository.class),
+                mock(app.hybrx.repository.PlannedSessionEaseRepository.class));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "scambia le ripetute");

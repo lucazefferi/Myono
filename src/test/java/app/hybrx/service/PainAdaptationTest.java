@@ -256,6 +256,66 @@ class PainAdaptationTest {
                 .containsExactly(shortRun);
     }
 
+    /** Una corsa già alleggerita (V146): 10 km diventati 8, ancora com'era dopo. */
+    private static PainAdaptation.Planned eased(LocalDate day, String kmNow, String kmBefore) {
+        return new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING, SessionKind.EASY_RUN, day,
+                new BigDecimal(kmNow), null, null, new BigDecimal(kmBefore), null);
+    }
+
+    /**
+     * Il difetto del 06/10: un dolore sceso a 2 e risalito a 5, o passato e tornato, riduceva di nuovo le sedute già
+     * ridotte - 10 km, poi 8, poi 6,5. Il taglio si conta da com'era prima del primo alleggerimento (V146).
+     */
+    @Test
+    @DisplayName("ginocchio 4/10 su una corsa già portata da 10 a 8: niente riga, ed è fra le già alleggerite")
+    void anEasedSessionIsNotCutAgain() {
+        PainAdaptation.Planned run = eased(MON.plusDays(1), "8", "10");
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON, List.of(run), java.util.Map.of(),
+                List.of());
+
+        assertThat(seen.rows()).isEmpty();
+        assertThat(seen.eased()).containsExactly(run);
+        assertThat(seen.tooShort()).as("non è troppo corta: è già alleggerita").isEmpty();
+        assertThat(seen.unclear()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("e se il dolore sale a 7 nei primi tre giorni: la metà di 10, cioè 5, e non la metà di 8")
+    void aStrongerPainCountsFromBefore() {
+        PainAdaptation.Planned run = eased(MON.plusDays(1), "8", "10");
+
+        List<PainAdaptation.Row> rows = PainAdaptation.rows(BodyArea.KNEE, 7, MON, List.of(run));
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).reduce().km()).isEqualByComparingTo("5");
+        assertThat(rows.get(0).reduce().expectedKm()).as("il passo controlla gli 8 di adesso").isEqualByComparingTo("8");
+        assertThat(rows.get(0).drop()).isNotNull();
+        assertThat(PainAdaptation.rows(BodyArea.KNEE, 7, MON, List.of(eased(MON.plusDays(1), "5", "10"))))
+                .as("già a metà: niente, né ridurla né toglierla").isEmpty();
+    }
+
+    @Test
+    @DisplayName("i minuti contano da prima anche loro: 45 portati a 35, e il 20% in meno di 45 è ancora 35")
+    void minutesCountFromBeforeToo() {
+        PainAdaptation.Planned ride = new PainAdaptation.Planned(UUID.randomUUID(), SportType.CYCLING, null,
+                MON.plusDays(2), null, (short) 35, null, null, (short) 45);
+
+        assertThat(PainAdaptation.reduced(ride, new BigDecimal("0.8"))).isNull();
+        assertThat(PainAdaptation.alreadyEased(ride, new BigDecimal("0.8"))).isTrue();
+        assertThat(PainAdaptation.alreadyEased(ride, new BigDecimal("0.5"))).as("a metà no: 20 minuti").isFalse();
+    }
+
+    @Test
+    @DisplayName("i DOMS proposti due volte: la seconda trova la corsa già alleggerita, e non toglie un altro 20%")
+    void domsAreNotTakenTwice() {
+        PainAdaptation.Planned run = eased(MON, "8", "10");
+
+        assertThat(PainAdaptation.domsRows(legs(MON), MON, List.of(run))).isEmpty();
+        assertThat(PainAdaptation.domsEased(legs(MON), MON, List.of(run))).containsExactly(run);
+        assertThat(PainAdaptation.domsTooShort(legs(MON), MON, List.of(run))).isEmpty();
+    }
+
     /** Luca, 06/10: il metcon dei programmi Hyrox si conta «come un Hyrox, cioè tutto il corpo». */
     @Test
     @DisplayName("ginocchio 4/10: il metcon di un programma si accorcia come un Hyrox; un altro allenamento senza tipo non si sa")

@@ -18,6 +18,8 @@ import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SkipReason;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.PlannedSessionEaseRepository;
+import app.hybrx.repository.PlannedSessionEaseRepository.Ease;
 import app.hybrx.repository.PlannedSessionRepository;
 import app.hybrx.service.WeekRearranger.Change;
 
@@ -55,6 +57,8 @@ public class WeekRearrangementService {
     private final HeavyLegs heavyLegs;
     private final MemoryService memory;
     private final GymPain gymPain;
+    /** Com'era una seduta prima del primo alleggerimento (V146): il taglio si conta da lì, e lo scrive {@link #apply}. */
+    private final PlannedSessionEaseRepository eases;
     private final app.hybrx.repository.AthleteEventRepository events;
     /** Il check-up, per i DOMS sulle sedute (lotto 3, 06/10): il repository, come in {@link GymPain}. */
     private final app.hybrx.repository.DailyCheckInRepository checkIns;
@@ -62,7 +66,9 @@ public class WeekRearrangementService {
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.hybrx.repository.AthleteEventRepository events,
-            app.hybrx.repository.DailyCheckInRepository checkIns) {
+            app.hybrx.repository.DailyCheckInRepository checkIns,
+            PlannedSessionEaseRepository eases) {
+        this.eases = eases;
         this.gymPain = gymPain;
         this.events = events;
         this.checkIns = checkIns;
@@ -217,7 +223,7 @@ public class WeekRearrangementService {
         LocalDate lastDay = today.plusDays(PainAdaptation.DAYS_AHEAD - 1);
         List<PlannedSession> rows = sessions.between(userId, today, lastDay)
                 .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
-        List<PainAdaptation.Planned> planned = plannedFrom(rows);
+        List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
         // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
         Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
                 .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
@@ -240,24 +246,28 @@ public class WeekRearrangementService {
         return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now).map(sore -> {
             List<PlannedSession> rows = sessions.between(userId, today, sore.day().plusDays(1)).stream()
                     .filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
-            List<PainAdaptation.Planned> planned = plannedFrom(rows);
+            List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
             return new DomsWeek(sore, PainAdaptation.domsRows(sore, today, planned),
-                    PainAdaptation.domsTooShort(sore, today, planned));
+                    PainAdaptation.domsTooShort(sore, today, planned), PainAdaptation.domsEased(sore, today, planned));
         });
     }
 
     /**
-     * I DOMS che contano, le sedute che alleggeriscono, ognuna con il suo passo e il perché, e quelle già troppo corte
-     * per alleggerirle, che la proposta nomina e lascia com'è.
+     * I DOMS che contano, le sedute che alleggeriscono, ognuna con il suo passo e il perché, quelle già troppo corte
+     * per alleggerirle e quelle già alleggerite (V146), che la proposta nomina e lascia com'è.
      */
-    record DomsWeek(PainAdaptation.Sore sore, List<PainAdaptation.Row> rows, List<PainAdaptation.Planned> tooShort) {
+    record DomsWeek(PainAdaptation.Sore sore, List<PainAdaptation.Row> rows, List<PainAdaptation.Planned> tooShort,
+            List<PainAdaptation.Planned> eased) {
     }
 
     /**
      * Le sedute ancora da fare come le leggono le regole del dolore: il tipo come lo legge il pianificatore (le ripetute
      * sono «dure» qui come lì), i minuti e la scheda.
      */
-    private static List<PainAdaptation.Planned> plannedFrom(List<PlannedSession> rows) {
+    private List<PainAdaptation.Planned> plannedFrom(UUID userId, List<PlannedSession> rows) {
+        // Com'erano prima del primo alleggerimento, in una lettura: vale solo per una seduta ancora com'era dopo.
+        Map<UUID, Ease> known = eases.of(userId,
+                rows.stream().map(PlannedSession::getId).toList());
         List<WeekRearranger.Session> read = asSessions(rows, Map.of());
         List<PainAdaptation.Planned> planned = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
@@ -266,8 +276,12 @@ public class WeekRearrangementService {
             // lo deduce per tutti, e per il dolore un corso scritto a mano sarebbe diventato tutto il corpo, e «Metcon».
             app.hybrx.model.SessionKind kind = session.sport() == SportType.TRAINING ? rows.get(i).getSessionKind()
                     : session.kind();
+            PlannedSession row = rows.get(i);
+            var ease = known.get(row.getId());
+            boolean holds = ease != null && ease.holdsFor(row.getDistanceKm(), row.getDurationMin());
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
-                    session.km(), rows.get(i).getDurationMin(), rows.get(i).getPlanId()));
+                    session.km(), row.getDurationMin(), row.getPlanId(), holds ? ease.kmBefore() : null,
+                    holds ? ease.minBefore() : null));
         }
         return planned;
     }
@@ -329,12 +343,21 @@ public class WeekRearrangementService {
                 return problem;
             }
         }
+        Map<UUID, Ease> known = eases.of(userId, rows.keySet());
         for (Step step : steps) {
             PlannedSession row = rows.get(step.sessionId());
+            BigDecimal kmWas = row.getDistanceKm();
+            Short minWas = row.getDurationMin();
             switch (step.op()) {
                 case "MOVE", "CARRY" -> row.moveTo(LocalDate.parse(step.toDay()));
-                case "SHORTEN", "RESIZE" -> row.resize(step.km());
-                case "SHORTEN_MIN", "RESIZE_MIN" -> row.resizeMinutes(step.min());
+                case "SHORTEN", "RESIZE" -> {
+                    row.resize(step.km());
+                    remember(userId, row, known.get(row.getId()), kmWas, minWas);
+                }
+                case "SHORTEN_MIN", "RESIZE_MIN" -> {
+                    row.resizeMinutes(step.min());
+                    remember(userId, row, known.get(row.getId()), kmWas, minWas);
+                }
                 // "Ho deciso di non farlo": l'atleta ha confermato che salta. Non un salto senza
                 // motivo, che WeekHabits conterebbe come un giorno difficile (vedi isAMiss).
                 case "DROP" -> row.skip(SkipReason.CHOSE_NOT_TO);
@@ -344,6 +367,26 @@ public class WeekRearrangementService {
         }
         planned.agendaChanged(userId);
         return null;
+    }
+
+    /**
+     * Com'era la seduta prima del primo alleggerimento, e com'è adesso (V146): il «prima» di una riga che vale ancora
+     * resta, se no è la seduta di un attimo fa. Tornata com'era prima - «annulla» - la riga se ne va. Vale per ogni
+     * taglio, anche di una riorganizzazione chiesta al coach: il prossimo dolore conta dalla seduta intera.
+     */
+    private void remember(UUID userId, PlannedSession row, Ease known,
+            BigDecimal kmWas, Short minWas) {
+        boolean holds = known != null && known.holdsFor(kmWas, minWas);
+        BigDecimal kmBefore = holds ? known.kmBefore() : kmWas;
+        Short minBefore = holds ? known.minBefore() : minWas;
+        if (PlannedSessionEaseRepository.sameKm(kmBefore, row.getDistanceKm())
+                && Objects.equals(minBefore, row.getDurationMin())) {
+            if (known != null) {
+                eases.forget(userId, row.getId());
+            }
+            return;
+        }
+        eases.remember(userId, row.getId(), kmBefore, minBefore, row.getDistanceKm(), row.getDurationMin());
     }
 
     /** Perché questo passo non si può applicare, o null. */

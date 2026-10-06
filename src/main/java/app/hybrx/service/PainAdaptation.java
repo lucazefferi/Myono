@@ -107,7 +107,15 @@ final class PainAdaptation {
      */
     static List<Planned> domsTooShort(Sore sore, LocalDate today, List<Planned> planned) {
         return soreLoads(sore, today, planned).stream()
-                .filter(session -> reduced(session, MODERATE_KEEPS) == null && measured(session)).toList();
+                .filter(session -> reduced(session, MODERATE_KEEPS) == null && measured(session)
+                        && !alreadyEased(session, MODERATE_KEEPS))
+                .toList();
+    }
+
+    /** Le sedute dei DOMS già alleggerite (V146): non si tolgono un altro 20%, e la proposta le nomina. */
+    static List<Planned> domsEased(Sore sore, LocalDate today, List<Planned> planned) {
+        return soreLoads(sore, today, planned).stream().filter(session -> alreadyEased(session, MODERATE_KEEPS))
+                .toList();
     }
 
     /** Le sedute del giorno del check-up e del giorno dopo, non gare, che caricano i muscoli dei DOMS. */
@@ -171,10 +179,23 @@ final class PainAdaptation {
     /**
      * Una seduta ancora da fare, con quello che serve per dire se carica la zona e quanto toglierle.
      *
-     * @param planId la scheda di una seduta di palestra, o null: per chiedere se la scheda carica la zona
+     * @param planId    la scheda di una seduta di palestra, o null: per chiedere se la scheda carica la zona
+     * @param kmBefore  i km prima del primo alleggerimento, quando la seduta è già stata alleggerita ed è ancora com'era
+     *                  dopo ({@code planned_session_eases}, V146), o null: il taglio si conta da qui
+     * @param minBefore lo stesso per i minuti
      */
     record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes,
-            UUID planId) {
+            UUID planId, BigDecimal kmBefore, Short minBefore) {
+
+        /** Una seduta mai alleggerita. */
+        Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId) {
+            this(id, sport, kind, day, km, minutes, planId, null, null);
+        }
+
+        /** Già alleggerita, e ancora com'era dopo: c'è un «prima» da cui contare. */
+        boolean wasEased() {
+            return kmBefore != null || minBefore != null;
+        }
     }
 
     /**
@@ -218,10 +239,11 @@ final class PainAdaptation {
     /**
      * Le sedute dei sette giorni che toccano la zona; i giorni di palestra e le gare che la caricano, che qui non si
      * cambiano; quelle di cui mancano i dati; e quelle troppo corte per ridurle, che restano com'è. La proposta dice
-     * tutte e cinque, invece di far credere che una scheda di gambe o un corso siano stati guardati.
+     * tutte e cinque, invece di far credere che una scheda di gambe o un corso siano stati guardati. E quelle già
+     * alleggerite per quanto la fascia chiede (V146, 06/10), che restano com'è e si nominano.
      */
     record Week(List<Row> rows, List<LocalDate> gymDays, List<Race> races, List<Unclear> unclear,
-            List<Planned> tooShort) {
+            List<Planned> tooShort, List<Planned> eased) {
     }
 
     private PainAdaptation() {
@@ -282,8 +304,13 @@ final class PainAdaptation {
             if (!ahead(today, session) || !loadedBy(session).contains(area)) {
                 continue;
             }
-            boolean early = band == Band.SEVERE && ChronoUnit.DAYS.between(today, session.day()) < SEVERE_DAYS;
-            WeekRearrangementService.Step reduce = reduced(session, early ? SEVERE_KEEPS : MODERATE_KEEPS);
+            boolean early = early(band, today, session);
+            BigDecimal keeps = keeps(band, today, session);
+            if (alreadyEased(session, keeps)) {
+                // Già alleggerita almeno quanto questa fascia chiede: niente riga, né per ridurla né per toglierla.
+                continue;
+            }
+            WeekRearrangementService.Step reduce = reduced(session, keeps);
             WeekRearrangementService.Step drop = early ? new WeekRearrangementService.Step("DROP", session.id(),
                     session.day().toString(), session.km(), null, null) : null;
             if (reduce == null && drop == null) {
@@ -296,6 +323,16 @@ final class PainAdaptation {
             rows.add(new Row(session, reduce, drop, why));
         }
         return rows;
+    }
+
+    /** Quanto resta di una seduta in questa fascia: la metà nei primi tre giorni di un dolore forte, se no il 20% in meno. */
+    private static BigDecimal keeps(Band band, LocalDate today, Planned session) {
+        return early(band, today, session) ? SEVERE_KEEPS : MODERATE_KEEPS;
+    }
+
+    /** Un dolore forte, e la seduta nei primi tre giorni: la metà, o toglierla. */
+    private static boolean early(Band band, LocalDate today, Planned session) {
+        return band == Band.SEVERE && ChronoUnit.DAYS.between(today, session.day()) < SEVERE_DAYS;
     }
 
     /** Una seduta dei sette giorni, da oggi, che non sia una gara: la gara non si tocca. */
@@ -320,8 +357,9 @@ final class PainAdaptation {
         List<Race> races = new ArrayList<>();
         List<Unclear> unclear = new ArrayList<>();
         List<Planned> tooShort = new ArrayList<>();
+        List<Planned> eased = new ArrayList<>();
         if (Band.of(intensity) == Band.MILD) {
-            return new Week(rows, List.of(), races, unclear, tooShort);
+            return new Week(rows, List.of(), races, unclear, tooShort, eased);
         }
         for (Planned session : planned) {
             if (!ahead(today, session)) {
@@ -332,8 +370,8 @@ final class PainAdaptation {
             if (missing != null) {
                 unclear.add(new Unclear(session.day(), session, null, missing));
             } else if (!hasARow && loadedBy(session).contains(area)) {
-                // Carica la zona, ha i km o i minuti, e il taglio non lascerebbe niente.
-                tooShort.add(session);
+                // Carica la zona e ha i km o i minuti: già alleggerita (V146), o il taglio non lascerebbe niente.
+                (alreadyEased(session, keeps(Band.of(intensity), today, session)) ? eased : tooShort).add(session);
             }
         }
         for (Race race : marked) {
@@ -348,7 +386,7 @@ final class PainAdaptation {
             }
         }
         unclear.sort(java.util.Comparator.comparing(Unclear::day));
-        return new Week(rows, gymDays(today, planned, loads), races, unclear, tooShort);
+        return new Week(rows, gymDays(today, planned, loads), races, unclear, tooShort, eased);
     }
 
     /** Cosa manca a una seduta per dire se, e quanto, il dolore la tocca; null quando non manca niente. */
@@ -471,21 +509,57 @@ final class PainAdaptation {
     }
 
     /**
-     * La seduta più corta: i km arrotondati in giù al mezzo chilometro, o i minuti ai cinque, quando non ha km. Null
-     * quando non ha nessuno dei due, o quando ne resterebbe meno di mezzo chilometro o di cinque minuti.
+     * La seduta più corta: i km arrotondati in giù al mezzo chilometro, o i minuti ai cinque, quando non ha km, contati
+     * da com'era prima del primo alleggerimento (V146). Null quando non ha nessuno dei due, quando ne resterebbe meno di
+     * mezzo chilometro o di cinque minuti, o quando è già lì o sotto ({@link #alreadyEased}).
      */
     static WeekRearrangementService.Step reduced(Planned session, BigDecimal keeps) {
         if (session.km() != null && session.km().signum() > 0) {
-            BigDecimal km = session.km().multiply(keeps).multiply(BigDecimal.TWO)
-                    .setScale(0, RoundingMode.FLOOR).divide(BigDecimal.TWO, 1, RoundingMode.UNNECESSARY);
-            return km.signum() <= 0 ? null : new WeekRearrangementService.Step("SHORTEN", session.id(),
-                    session.day().toString(), session.km(), null, km);
+            BigDecimal km = keptKm(session, keeps);
+            // Già lì o sotto: una seduta alleggerita non si alleggerisce una seconda volta (V146).
+            return km.signum() <= 0 || km.compareTo(session.km()) >= 0 ? null
+                    : new WeekRearrangementService.Step("SHORTEN", session.id(), session.day().toString(),
+                            session.km(), null, km);
         }
         if (session.minutes() != null && session.minutes() > 0) {
-            int minutes = keeps.multiply(BigDecimal.valueOf(session.minutes())).intValue() / 5 * 5;
-            return minutes <= 0 ? null : WeekRearrangementService.Step.minutes("SHORTEN_MIN", session.id(),
-                    session.day().toString(), session.minutes(), minutes);
+            int minutes = keptMinutes(session, keeps);
+            return minutes <= 0 || minutes >= session.minutes() ? null
+                    : WeekRearrangementService.Step.minutes("SHORTEN_MIN", session.id(), session.day().toString(),
+                            session.minutes(), minutes);
         }
         return null;
+    }
+
+    /**
+     * Già alleggerita almeno quanto chiede questa fascia (06/10, V146): il taglio contato da com'era prima arriva dove la
+     * seduta è già, o sopra. Niente riga, né per ridurla né per toglierla: un dolore che scende e risale, o i DOMS
+     * proposti due volte, la riducevano di nuovo (10 km, poi 8, poi 6,5).
+     */
+    static boolean alreadyEased(Planned session, BigDecimal keeps) {
+        if (!session.wasEased()) {
+            return false;
+        }
+        if (session.km() != null && session.km().signum() > 0) {
+            BigDecimal km = keptKm(session, keeps);
+            return km.signum() > 0 && km.compareTo(session.km()) >= 0;
+        }
+        if (session.minutes() != null && session.minutes() > 0) {
+            int minutes = keptMinutes(session, keeps);
+            return minutes > 0 && minutes >= session.minutes();
+        }
+        return false;
+    }
+
+    /** I km che restano, contati da com'era prima del primo alleggerimento: in giù al mezzo chilometro. */
+    private static BigDecimal keptKm(Planned session, BigDecimal keeps) {
+        BigDecimal from = session.kmBefore() != null ? session.kmBefore() : session.km();
+        return from.multiply(keeps).multiply(BigDecimal.TWO).setScale(0, RoundingMode.FLOOR)
+                .divide(BigDecimal.TWO, 1, RoundingMode.UNNECESSARY);
+    }
+
+    /** I minuti che restano, contati da com'era prima: in giù ai cinque. */
+    private static int keptMinutes(Planned session, BigDecimal keeps) {
+        int from = session.minBefore() != null ? session.minBefore() : session.minutes();
+        return keeps.multiply(BigDecimal.valueOf(from)).intValue() / 5 * 5;
     }
 }
