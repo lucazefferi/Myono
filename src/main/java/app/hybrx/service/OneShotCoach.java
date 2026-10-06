@@ -48,14 +48,14 @@ public class OneShotCoach {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
     private final SecondCheck secondCheck;
-    private final FoodRewrite foodRewrite;
+    private final SafeRewrite safeRewrite;
 
     public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             CoachReplyRenderer renderer, AthleteLanguage language, CoachTopicPolicy topicPolicy,
-            SecondCheck secondCheck, FoodRewrite foodRewrite) {
+            SecondCheck secondCheck, SafeRewrite safeRewrite) {
         this.topicPolicy = topicPolicy;
         this.secondCheck = secondCheck;
-        this.foodRewrite = foodRewrite;
+        this.safeRewrite = safeRewrite;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -194,8 +194,8 @@ public class OneShotCoach {
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());
 
-            // Paid for and counted above, and still not shown: see CoachTopicPolicy#screen. Unless it
-            // crossed only on food: then it is written again without the food, once (FoodRewrite, 02/10).
+            // Paid for and counted above, and not shown as it is: see CoachTopicPolicy#screen. Written again
+            // without what crossed, and checked again (SafeRewrite: 02/10 for food, 06/10 for the rest).
             CoachTopicPolicy.Crossing crossing = topicPolicy.screen(answer);
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
                 topicPolicy.recordWithheld(crossing, "one-shot coach");
@@ -203,7 +203,7 @@ public class OneShotCoach {
                 crossing = secondCheck.screen(userId, answer, "one-shot coach");
             }
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
-                answer = foodRewrite.withoutFood(userId, answer, crossing, "one-shot coach");
+                answer = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
                 if (answer == null) {
                     return GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY);
                 }

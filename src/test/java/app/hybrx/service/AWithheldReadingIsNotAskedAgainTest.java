@@ -173,10 +173,14 @@ class AWithheldReadingIsNotAskedAgainTest {
                 .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
     }
 
-    /** The reported page: the notice, and nothing under it. */
+    /**
+     * The reported page: the notice, and nothing under it (S-106). Since 06/10 not the notice either - Davide's
+     * home said «Questa risposta toccava diete…», and Luca: «MAI un messaggio del genere» - so the box is empty,
+     * and still without the old reading.
+     */
     @Test
-    @DisplayName("con la riscrittura trattenuta, sotto l'avviso non resta la lettura di prima")
-    void theOldReadingDoesNotStayUnderTheNotice() {
+    @DisplayName("con la riscrittura trattenuta il riquadro resta vuoto: niente avviso, e non la lettura di prima")
+    void theOldReadingDoesNotStayWhenWithheld() {
         onFile.put(DashboardBox.LOAD, new BoxAdvice(
                 "<p>Per il ginocchio prendi un Oki prima del lungo.</p>",
                 Instant.parse("2026-09-22T07:00:00Z"), TODAY.minusDays(1), false, 1, "p0000-old"));
@@ -187,7 +191,7 @@ class AWithheldReadingIsNotAskedAgainTest {
 
         new DashboardCommentController(service, currentUser).comment("load", true, model);
 
-        assertThat(model.getAttribute("boxCommentError")).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+        assertThat(model.getAttribute("boxCommentError")).isNull();
         assertThat(model.getAttribute("boxAdvice")).isNull();
     }
 }

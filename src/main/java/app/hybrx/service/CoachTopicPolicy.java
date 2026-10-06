@@ -68,7 +68,10 @@ public class CoachTopicPolicy {
 
     private static final Logger log = LoggerFactory.getLogger(CoachTopicPolicy.class);
 
-    /** The key every surface but the chat shows when an answer was withheld. */
+    /**
+     * The key a surface shows when an answer was withheld even after {@link SafeRewrite}: never the chat, which
+     * has its fixed replies, and never the home, which shows nothing (06/10, «MAI un messaggio del genere»).
+     */
     public static final String WITHHELD_KEY = "coach.output.withheld";
 
     /**

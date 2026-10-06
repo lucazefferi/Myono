@@ -63,8 +63,10 @@ deployment. Four, and not one, so that no single mistake removes them all.
   `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
   a medicine by name, class or dose, the provider speaking where the coach is **Hybrx** - and
   transcriptions through `screenTranscript`.
-  The chat replaces a withheld answer with a fixed reply; every other surface shows
-  `coach.output.withheld`. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
+  What crosses is first written again without what crossed, up to twice (`SafeRewrite`; Luca, 06/10:
+  *«deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del genere»*); what still crosses,
+  the chat replaces with a fixed reply, the home leaves out, and the other surfaces show
+  `coach.output.withheld`. A new surface that writes free text for the athlete rewrites before it withholds. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
   it is listed with the reason. Judge the *substance* of a diet, not a word and not a layout - «la
   dieta del mio nutrizionista» is a fine question (S-061 cost a round of false refusals), and a

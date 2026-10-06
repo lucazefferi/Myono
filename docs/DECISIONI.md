@@ -138,6 +138,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (19) — Il blocco dei sei mesi pesa circa 1.650 token, non 400, 600 o 700: misurato
 - 2026-10-05 (10) — Senza allenamenti la chat risponde con quello che sa, e non solo «collega Strava»
 - 2026-10-05 (18) — Il modello passa a gpt-6-luna senza ragionamento, e i parametri li scrive il server per il modello che c'è
+- 2026-10-06 (2) — Mai «Questa risposta toccava diete…» sulla home: la risposta si riscrive, e il controllo senza verdetto si richiede
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -30115,3 +30116,52 @@ Non verificato qui: il comportamento di Safari. In questo ambiente c'è solo Chr
 riproduce. La diagnosi viene da come WebKit tratta le animazioni durante il caricamento di una pagina e da quello che si
 vedeva (la padella via HTMX si muoveva, l'omino via modulo no). Va riprovato sull'iPhone.
 
+## 2026-10-06 (2) — Mai «Questa risposta toccava diete…» sulla home: la risposta si riscrive, e il controllo senza verdetto si richiede
+
+Davide, martedì 06/10 alle 07:43, sulla home: nel riquadro «Oggi», sotto al monitor, *«Questa risposta toccava
+diete, farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro. Per diete e farmaci rivolgiti a un
+medico; per il resto riprova»*. Luca: *«Risolvi l'errore [del] messaggio in home (se modello sta toccando argomenti
+che non dovrebbe semplicemente deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del
+genere)»*.
+
+**Perché era comparso.** Non per una dieta né per un farmaco. Il registro di Railway, alle 05:43 UTC: `Model answer
+on one-shot coach second check withheld: UNCHECKED`, cioè il secondo controllo non aveva dato un verdetto e la
+lettura, che nessuno aveva giudicato, si tratteneva per prudenza. Gli `UNCHECKED` cominciano il 05/10 alle 21:08,
+dopo il passaggio a gpt-6-luna (2026-10-05 (18)), e sono otto in dieci ore, tutti sui commenti della home; prima il
+controllo dava verdetti veri (DIAGNOSIS il 04/10, DIET in chat anche il 05/10 sera). Il controllo aveva 5 token per
+rispondere e leggeva solo la prima parola. Cosa abbia risposto il modello il registro non lo dice: scriveva solo
+`UNCHECKED`. Da qui non si chiama il modello vero, quindi la causa esatta resta da confermare.
+
+**Cosa cambia.**
+- **Il secondo controllo** (`SecondCheck`) ha 32 token invece di 5, cerca il verdetto fra le prime tre parole
+  («Verdict: OK» vale, e una dieta vince su un OK accanto), e quando non ne trova uno chiede una seconda volta. Quando
+  non c'è un verdetto il registro dice il motivo della fine e la lunghezza della risposta, mai il testo: la prossima
+  volta la causa si legge invece di indovinarla (`OPERAZIONI.md`).
+- **La riscrittura vale per ogni motivo** (`FoodRewrite` diventa `SafeRewrite`): un farmaco, una diagnosi, il nome
+  del fornitore, un fuori tema e una risposta senza verdetto si riscrivono come il cibo dal 02/10. Togliendo solo la
+  parte che li ha fermati, e dicendo al posto suo una frase che rimanda al medico, al farmacista o al fisioterapista
+  dove serve. Fino a due volte, la seconda con il motivo per cui la prima non passava; ogni riscrittura si
+  ricontrolla con le regole e il secondo controllo. Vale per la chat, i commenti della home, il coach della palestra
+  e l'efficacia di una seduta.
+- **Sulla home il riquadro rosso non c'è più.** Quello che non passa nemmeno dopo due riscritture lascia il
+  riquadro vuoto, com'era già alla visita dopo (il segno della lettura trattenuta resta, così la visita dopo non la
+  paga di nuovo, S-105). Lo fa `DashboardCommentController`, e il frammento non ha più la condizione sul bottone
+  «Riprova» che serviva solo a quel caso. In chat resta la frase fissa del motivo, che è una risposta del coach e
+  non un avviso.
+
+`AWithheldAnswerHasNoRetryTest` diventa `AWithheldAnswerLeavesTheBoxEmptyTest`, e passa dal controller vero. Viste
+fallire senza la correzione: `aWithheldAnswerLeavesTheBoxEmpty` (l'avviso nel riquadro) e
+`SecondCheckTest.askedAgainWithoutAVerdict`. `SafeRewriteTest` prova ogni motivo e i due tentativi.
+
+**Cosa costa.** Solo quando capita: una seconda domanda al controllo (pochi token in uscita), e per una riscrittura
+una chiamata della lunghezza della risposta più il suo controllo, nella corsia `check:` del registro, fuori dalle 25
+interazioni dell'atleta. Al prezzo di gpt-6-luna, meno di un decimo di centesimo per una risposta salvata.
+
+*Non fatto, di proposito*:
+- **Le superfici strutturate** - le letture delle foto (pasto, scheda, dieta del nutrizionista), le due scritture
+  dei piani, la stima del pasto - non passano dalla riscrittura, e dove un controllo le ferma mostrano ancora
+  `coach.output.withheld`. Lì il testo è un campo di una risposta JSON e la riscrittura è un'altra cosa (un campo
+  per volta, o la lettura rifatta). Da decidere con Luca se farla subito o metterla in lista.
+- **Una risposta che nessuno ha giudicato non si mostra**, nemmeno ora: due controlli senza verdetto e due
+  riscritture senza verdetto la lasciano fuori. Mostrarla vorrebbe dire togliere il secondo controllo dove il
+  fornitore balbetta, ed è il caso per cui c'è (S-230).

@@ -57,7 +57,7 @@ public class SecureCoachPrompt extends CoachPrompt {
      * di cibi, menu: no; e, alle sue domande dello stesso giorno, nemmeno una dieta con un nome o un
      * protocollo, mentre un cibo intorno a una sola seduta resta. Prima (Davide, 25/09) era il contrario:
      * i numeri fuori, un cibo e una ricetta dentro. Quello che scrive comunque un cibo di troppo si
-     * riscrive senza ({@code FoodRewrite}).
+     * riscrive senza ({@code SafeRewrite}, che dal 06/10 riscrive anche un farmaco o una diagnosi).
      *
      * <p>Here, in the perimeter, because this is where the perimeter is written - and public, because
      * this class wraps only the chat: the dashboard boxes ({@code OneShotCoach}), the two plan

@@ -133,7 +133,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " risposta prima di salvarla (NoDietLeavesTheChatTest)",
             "ExerciseReader.java", "il carico e' un'etichetta da un elenco chiuso; l'alternativa piu'"
                     + " leggera, l'unico testo libero, si controlla in parse"
-                    + " (TheModelsFreeTextIsCheckedTest)");
+                    + " (TheModelsFreeTextIsCheckedTest)",
+            "SafeRewrite.java", "rewrite fa la chiamata; withinTheBoundary controlla ogni riscrittura con le"
+                    + " regole e il secondo controllo prima di restituirla (SafeRewriteTest)");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve

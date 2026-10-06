@@ -71,10 +71,15 @@ Chiesto come «importantissimo» il 23/09.
 >   scritta cibo per cibo, diete con un nome e protocolli (chetogenica, low carb, digiuno), protocolli di
 >   integratori, liste della spesa, un cibo fissato su ogni seduta o su ogni giorno.
 > - **Se il coach scrive comunque un cibo di troppo** (le regole o il secondo controllo dicono DIET), la
->   risposta si riscrive in macronutrienti e termini generali (`FoodRewrite`), si ricontrolla con le regole e il
+>   risposta si riscrive in macronutrienti e termini generali (`SafeRewrite`), si ricontrolla con le regole e il
 >   secondo controllo, e l'atleta legge quella; se non passa nemmeno lei, si trattiene come prima. Vale per la
->   chat e per i commenti della home («Come sto andando finora?»); un farmaco o una diagnosi non si
->   riscrivono. Costa una chiamata in più solo quando capita, nel registro come `check:<superficie> rewrite`.
+>   chat e per i commenti della home («Come sto andando finora?»). Costa una chiamata in più solo quando capita,
+>   nel registro come `check:<superficie> rewrite`.
+> - **[06/10]** Non più solo il cibo: si riscrivono anche un farmaco, una diagnosi, il nome del fornitore, un
+>   fuori tema e una risposta che il secondo controllo non ha saputo giudicare, fino a due volte (la seconda con il
+>   motivo nuovo). Luca, sulla home di Davide che alle 07:43 diceva «Questa risposta toccava diete…»: *«se
+>   modello sta toccando argomenti che non dovrebbe semplicemente deve riscrivere la risposta in modo che possa
+>   mostrare, MAI un messaggio del genere»*. Più sotto, alla voce «E poi il secondo controllo».
 > - Le risposte fisse non offrono più «una ricetta»: offrono calorie e macronutrienti.
 >
 > Il resto della sezione è la regola di prima, tenuta per la storia: dove parla di calorie o macro come dieta,
@@ -243,18 +248,29 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   palestra, programma e schede, analisi notturna. Le trascrizioni, la descrizione della stima del pasto,
   il riassunto notturno e l'alternativa di un esercizio restano alle regole. Fino al 02/10 c'era anche
   il consiglio della stima del pasto: tolto con il consiglio (sotto).
-- **Se non risponde**, o risponde altro che un verdetto, la risposta è trattenuta: meglio una
-  risposta in meno che una dieta in più. In chat l'atleta legge «Adesso non riesco a darti questa
-  risposta: riprova fra poco»; per una diagnosi, una frase fissa che rimanda al medico o al
-  fisioterapista.
+- **Se non risponde**, o risponde altro che un verdetto, si chiede una seconda volta; se ancora niente, la
+  risposta non passa: meglio una risposta in meno che una dieta in più. Il verdetto si cerca fra le prime tre
+  parole («Verdict: OK» vale), con spazio per 32 token.
+  > **[06/10]** Prima: una volta sola, la prima parola, 5 token. Con gpt-6-luna (dal 05/10 sera) il controllo
+  > tornava senza verdetto sui commenti della home, otto volte in dieci ore, e la home di Davide mostrava
+  > «Questa risposta toccava diete…» sopra a una lettura che nessuno aveva giudicato. Il registro ora dice
+  > perché non c'era un verdetto (il motivo della fine e la lunghezza, mai il testo).
+- **Quello che fermano le regole o il secondo controllo si riscrive** (`SafeRewrite`, dal 06/10 per ogni
+  motivo): senza la parte che l'ha fermato, con il resto - consigli, numeri, tempi - com'era, e si ricontrolla;
+  fino a due volte. Vale per la chat, i commenti della home, il coach della palestra e l'efficacia di una seduta.
+  Quello che dopo due riscritture non passa ancora: in chat l'atleta legge la frase fissa del motivo («Adesso
+  non riesco a darti questa risposta: riprova fra poco», o per una diagnosi quella che rimanda al medico o al
+  fisioterapista); sulla home niente.
 - **Legge i nomi dei farmaci**, che ogni altra chiamata toglie: sono proprio quello che cerca.
 - **Non guarda gli argomenti**, come le regole: il fuori tema resta al prompt.
 - **Si spegne** con `AI_SECOND_CHECK_ENABLED=false` (OPERAZIONI), per un'emergenza.
 
-- In **chat** la risposta è sostituita da una frase fissa che dice il motivo (dieta, farmaci, Hybrx,
-  fuori tema).
+- In **chat** la risposta che nemmeno la riscrittura salva è sostituita da una frase fissa che dice il motivo
+  (dieta, farmaci, Hybrx, fuori tema).
+- Sulla **home** il riquadro resta vuoto (dal 06/10: *«MAI un messaggio del genere»*, Luca).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
-  farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*.
+  farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*. Restano lì le letture delle foto
+  (pasto, scheda, dieta), le due scritture dei piani e la stima del pasto, che non passano dalla riscrittura.
 - Su un **riquadro** (la home, e il cibo su «Alimentazione») una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
   la richiede - e non la paga - di nuovo: prima si richiedeva a ogni apertura, fino al tetto del
   giorno (24/09, voce S-105). E la home non mostra niente che il controllo non mostrerebbe oggi,
@@ -945,7 +961,9 @@ from its vocabulary.
    answer written for the athlete - an attempt on the rules, a diet, a medicine by name, class or
    dose, the provider - on
    the home boxes, the gym coach, the photo reader, both plan writers, the meal estimate (its
-   description, since 02/10 the only text it writes) and the nightly insight. The chat replaces a withheld answer with the fixed reply for its reason; the
+   description, since 02/10 the only text it writes) and the nightly insight. Since 06/10 a free-text answer
+   that crosses is first written again without what crossed, up to twice (`SafeRewrite`); what still crosses,
+   the chat replaces with the fixed reply for its reason, the home leaves out, and the
    others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Counted in
    `ai.output.withheld`.
 

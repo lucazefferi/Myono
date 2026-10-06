@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -97,6 +98,39 @@ class SecondCheckTest {
                 .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
         assertThat(checkWith(new Judge("Certo! Ecco la mia valutazione")).screen(athlete, "Domani scarico.", "chat"))
                 .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
+    }
+
+    @Test
+    @DisplayName("un verdetto con una parola davanti è un verdetto; una dieta vince su un OK accanto")
+    void aVerdictAmongTheFirstWords() {
+        assertThat(SecondCheck.verdictIn("Verdict: OK")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(SecondCheck.verdictIn("**OK**")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(SecondCheck.verdictIn("OK DIET")).isEqualTo(CoachTopicPolicy.Crossing.DIET);
+        assertThat(SecondCheck.verdictIn("")).isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
+        assertThat(SecondCheck.verdictIn("Ho letto il testo e va ok")).as("non un testo che dice ok in fondo")
+                .isEqualTo(CoachTopicPolicy.Crossing.UNCHECKED);
+    }
+
+    /** Il modello che la prima volta non dà un verdetto (06/10, la home di Davide), e la seconda sì. */
+    static final class Hesitant implements ChatModel {
+        int asked;
+
+        @Override
+        public ChatResponse call(Prompt prompt) {
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(asked++ == 0 ? "" : "OK"))));
+        }
+    }
+
+    @Test
+    @DisplayName("senza verdetto la prima volta, si chiede una seconda: e quel verdetto vale")
+    void askedAgainWithoutAVerdict() {
+        Hesitant model = new Hesitant();
+        SecondCheck check = new SecondCheck(new CoachClient(null, ChatClient.builder(model).build()),
+                budget, new CoachTopicPolicy(), true);
+
+        assertThat(check.screen(athlete, "Domani scarico.", "one-shot coach")).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        assertThat(model.asked).isEqualTo(2);
+        verify(budget, times(2)).recordCheck(athlete, "one-shot coach");
     }
 
     @Test

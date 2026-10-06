@@ -1940,7 +1940,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-105 — Un consiglio della home trattenuto viene richiesto, e pagato, a ogni visita
-**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · CORRETTO (una lettura trattenuta si salva come segno con i suoi fatti: gli stessi fatti non si richiedono, e il riquadro non offre «Riprova». AWithheldReadingIsNotAskedAgainTest: tre visite, una chiamata (viste rosse le quattro parti), AWithheldAnswerHasNoRetryTest rende il frammento) · VERIFICATO (giro 10)**
+**MEDIO · VERIFICATO (giro 2: `DashboardCommentService` vero, eseguito) · CORRETTO (una lettura trattenuta si salva come segno con i suoi fatti: gli stessi fatti non si richiedono, e il riquadro non offre «Riprova». AWithheldReadingIsNotAskedAgainTest: tre visite, una chiamata (viste rosse le quattro parti), AWithheldAnswerLeavesTheBoxEmptyTest rende il frammento, col nome nuovo dal 06/10) · VERIFICATO (giro 10)**
 
 - **Dove**: `DashboardCommentService.java:739-743` scrive solo `if (reply.isAnswered())`; `:486-490` il
   riquadro resta da scrivere, perché `writes_today` sale solo scrivendo; `OneShotCoach.java:137`
