@@ -117,4 +117,38 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .contains("risposta.redirected")
                 .contains("interaPagina(destinazione.href)");
     }
+
+    /**
+     * Il gettone dei moduli viaggia con la pagina nuova (06/10).
+     *
+     * <p>HTMX manda il gettone nell'intestazione, letto dalle due righe {@code meta} della testata, e lo scambio
+     * sostituiva il {@code <main>} e non la testata. Dopo il rilascio delle 09:01 la prima richiesta della chat ha
+     * aperto una sessione nuova (il «ricordami») con il suo gettone, e la testata mandava ancora quello della sessione
+     * di prima: ogni invio un 403, e Luca: <i>«appare per un istante "Hybrx sta scrivendo" ma poi il mio messaggio non
+     * viene inviato»</i>. Sui due lati: le righe che il guscio scrive sono quelle che lo scambio copia. Il giro intero
+     * l'ha visto Chromium (la home con un gettone, la chat con un altro, l'invio con quello della chat; con lo script
+     * di prima partiva quello della home).
+     */
+    @Test
+    @DisplayName("lo scambio porta nella testata il gettone della pagina nuova, quello che HTMX manda")
+    void theFormTokenComesWithTheNewPage() throws IOException {
+        String layout = withoutMarkupComments(read(LAYOUT));
+        assertThat(layout)
+                .contains("<meta name=\"_csrf\" th:content=\"${_csrf?.token}\">")
+                .contains("<meta name=\"_csrf_header\" th:content=\"${_csrf?.headerName}\">");
+
+        String js = withoutCodeComments(read(JS));
+        int inizio = js.indexOf("function scambia(");
+        assertThat(inizio).as("lo scambio").isPositive();
+        String scambia = js.substring(inizio, js.indexOf("\n  function ", inizio + 1));
+        assertThat(scambia)
+                .as("le due righe della testata, dalla pagina nuova")
+                .contains("['_csrf', '_csrf_header'].forEach(")
+                .contains("doc.querySelector('meta[name=\"' + nome + '\"]')")
+                .as("sul posto: la scelta del colore tiene l'elemento")
+                .contains("mio.setAttribute('content',");
+        assertThat(js)
+                .as("ed e' da li' che HTMX lo legge")
+                .contains("document.querySelector('meta[name=\"_csrf\"]')");
+    }
 }

@@ -231,6 +231,10 @@ intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli e
 `htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
 avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
 caricare una volta sola (`story.js`), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
+**E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
+scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
+gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
+che uno script legge a ogni richiesta va copiata anche lei.
 
 **Un `:has()` che non è l'ultimo pezzo del selettore costa caro, su una pagina che si anima.** `.box-comment:has(.advice-more[open])
 .ai-feedback` faceva ricalcolare al browser lo stile di ~870 elementi della Home a ogni fotogramma delle animazioni d'arrivo, 25 ms
