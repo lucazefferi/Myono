@@ -143,7 +143,8 @@ public class CoachActionTurns {
     }
 
     /** «Come va?» dalla home: la domanda del dolore rimessa in attesa ({@link CoachOperations#askAgain}). */
-    public Optional<String> askPainAgain(UUID userId, UUID conversationId, app.hybrx.model.BodyArea area,
+    public Optional<CoachOperations.AskedAgain> askPainAgain(UUID userId, UUID conversationId,
+            app.hybrx.model.BodyArea area,
             app.hybrx.model.BodyArea.Side side) {
         return operations.askAgain(userId, conversationId, area, side);
     }

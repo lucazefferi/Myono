@@ -596,17 +596,23 @@ public class ChatService {
     public ChatReply painFromHome(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
             int rating) {
         ChatConversation conversation = conversationOf(userId, null);
-        Optional<String> where = actionTurns.askPainAgain(userId, conversation.getId(), area, side);
-        if (where.isEmpty()) {
+        Optional<CoachOperations.AskedAgain> asked = actionTurns.askPainAgain(userId, conversation.getId(), area, side);
+        if (asked.isEmpty()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        String said = actionTurns.painWord(userId, asked.get().where(), rating);
+        if (asked.get().blocked() != null) {
+            // Un'altra proposta aperta: il numero non si segna, su questo dolore né su quello della domanda aperta.
+            storeMessage(conversation, userId, ChatMessage.Role.USER, said);
+            storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, asked.get().blocked());
+            return ChatReply.answered(conversation.getId());
         }
         Optional<CoachActionTurns.ResolvedAction> action =
                 actionTurns.decide(userId, conversation.getId(), String.valueOf(rating));
         if (action.isEmpty()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
         }
-        return storeResolvedAction(userId, conversation, actionTurns.painWord(userId, where.get(), rating),
-                action.get());
+        return storeResolvedAction(userId, conversation, said, action.get());
     }
 
     /**

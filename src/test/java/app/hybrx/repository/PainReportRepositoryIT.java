@@ -73,4 +73,31 @@ class PainReportRepositoryIT extends DatabaseIntegrationTestBase {
         assertThatThrownBy(() -> pains.save(athlete, BodyArea.WRIST, BodyArea.Side.LEFT, 11, MON))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
+
+    /**
+     * La proposta della home si segna senza spostare l'ultimo numero (V147): l'ultimo numero era {@code updated_at}, e
+     * il trigger di tutte le tabelle lo sposta a ogni UPDATE - segnare la proposta avrebbe spostato «Come va?».
+     */
+    @Test
+    @DisplayName("la proposta della home si segna senza spostare l'ultimo numero; un numero nuovo lo sposta")
+    void theHomeProposalKeepsTheLastNumber() {
+        UUID athlete = ItUsers.insert(jdbc, "dolore-proposto");
+        UUID theirs = ItUsers.insert(jdbc, "dolore-proposto-altrui");
+        pains.save(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 5, MON);
+        pains.save(theirs, BodyArea.KNEE, BodyArea.Side.RIGHT, 5, MON);
+        jdbc.update("UPDATE pain_reports SET rated_at = now() - interval '1 day' WHERE user_id = ?", athlete);
+        java.time.Instant rated = pains.openFor(athlete).get(0).ratedAt();
+        java.time.Instant at = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
+
+        pains.addedProposed(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, at);
+
+        PainReportRepository.PainReport read = pains.openFor(athlete).get(0);
+        assertThat(read.ratedAt()).as("«Come va?» non si sposta").isEqualTo(rated);
+        assertThat(read.addedProposedAt()).isEqualTo(at);
+        assertThat(read.addedSince()).isEqualTo(at);
+        assertThat(pains.openFor(theirs).get(0).addedProposedAt()).as("il dolore di un'altra atleta").isNull();
+
+        pains.save(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6, MON.plusDays(1));
+        assertThat(pains.openFor(athlete).get(0).ratedAt()).as("un numero nuovo sì").isAfter(rated);
+    }
 }

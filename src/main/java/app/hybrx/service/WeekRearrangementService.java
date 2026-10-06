@@ -237,8 +237,9 @@ public class WeekRearrangementService {
     }
 
     /**
-     * Per ogni dolore, quante sedute dei prossimi sette giorni nate dopo il suo ultimo numero si possono alleggerire
-     * (06/10): la riga della home, che le propone. Prima nessuno le guardava: il dolore si leggeva solo quando si
+     * Per ogni dolore, quante sedute dei prossimi sette giorni nate dopo il suo ultimo numero - o dopo che la home le ha
+     * proposte, se è venuto dopo ({@code PainReport.addedSince}, V147) - si possono alleggerire (06/10): la riga della
+     * home, che le propone. Prima nessuno le guardava: il dolore si leggeva solo quando si
      * diceva il numero, e una corsa aggiunta il giorno dopo restava intera fino alla domanda successiva.
      *
      * <p>Una lettura delle sedute e una delle loro righe di alleggerimento per tutti i dolori, e nessuna quando non ci
@@ -249,7 +250,7 @@ public class WeekRearrangementService {
         if (pains.isEmpty()) {
             return List.of();
         }
-        Instant oldest = pains.stream().map(PainReportRepository.PainReport::ratedAt).min(Instant::compareTo)
+        Instant oldest = pains.stream().map(PainReportRepository.PainReport::addedSince).min(Instant::compareTo)
                 .orElseThrow();
         List<PlannedSession> fresh = sessions.between(userId, today, today.plusDays(PainAdaptation.DAYS_AHEAD - 1))
                 .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED && s.getCreatedAt().isAfter(oldest))
@@ -262,7 +263,7 @@ public class WeekRearrangementService {
         for (PainReportRepository.PainReport pain : pains) {
             List<PainAdaptation.Planned> after = new ArrayList<>();
             for (int i = 0; i < fresh.size(); i++) {
-                if (fresh.get(i).getCreatedAt().isAfter(pain.ratedAt())) {
+                if (fresh.get(i).getCreatedAt().isAfter(pain.addedSince())) {
                     after.add(planned.get(i));
                 }
             }

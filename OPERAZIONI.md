@@ -725,6 +725,14 @@ ancora da com'erano, una volta. In sola lettura, quante sedute alleggerite ci so
 
     SELECT count(*) FROM planned_session_eases;
 
+**`V147`, due colonne e una copia** (06/10): `pain_reports.rated_at` (l'ultimo numero) e `added_proposed_at` (quando
+la home ha proposto le sedute aggiunte), DECISIONI 2026-10-06 (23). Al primo avvio un `UPDATE` di tutta
+`pain_reports` copia `updated_at` in `rated_at`: una tabella di al più 68 righe per atleta, con i dolori aperti e
+basta; il trigger sposta `updated_at` di quelle righe all'ora della migrazione, ed è atteso. Provata sul banco con una
+riga dentro. Niente da tenere d'occhio. In sola lettura, quanti dolori hanno avuto la proposta della home:
+
+    SELECT count(*) FROM pain_reports WHERE added_proposed_at IS NOT NULL;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

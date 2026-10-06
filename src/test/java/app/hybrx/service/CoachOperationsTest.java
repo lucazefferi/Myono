@@ -856,7 +856,8 @@ class CoachOperationsTest {
                 .thenReturn(java.util.Optional.of(5));
 
         assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
-                app.hybrx.model.BodyArea.Side.RIGHT)).contains("Ginocchio, lato destro");
+                app.hybrx.model.BodyArea.Side.RIGHT))
+                .contains(new CoachOperations.AskedAgain("Ginocchio, lato destro", null));
         assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");
 
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY))
@@ -921,5 +922,51 @@ class CoachOperationsTest {
 
         assertThat(operations.proposeInjuryFromPain(athlete, conversationId, app.hybrx.model.BodyArea.WRIST,
                 app.hybrx.model.BodyArea.Side.LEFT)).as("nessun dolore al polso").isEmpty();
+    }
+
+    /**
+     * Una proposta ancora aperta nella conversazione non si sostituisce (06/10): «Segnalo fra gli infortuni» dalla home
+     * scriveva «Confermi?» sotto il suo riepilogo, e i bottoni - e il «sì» - confermavano l'altra.
+     */
+    @Test
+    @DisplayName("«Segnalo fra gli infortuni» con un'altra proposta aperta: la ripete e chiede di chiuderla")
+    void anOpenProposalStopsTheInjury() {
+        conversation.proposeAction("WEEK_REARRANGE", "{}", "Sposto la corsa di sabato a domenica.",
+                java.time.Instant.now());
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY.minusDays(8),
+                java.time.Instant.now())));
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(true);
+
+        String said = operations.proposeInjuryFromPain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
+
+        assertThat(said).startsWith("Prima c'è da chiudere la proposta ancora aperta")
+                .contains("Sposto la corsa di sabato a domenica.").doesNotContain("Confermi?");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
+    }
+
+    /**
+     * «Come va?» dalla home con la domanda di un altro dolore aperta in chat (06/10): prima la domanda della home non
+     * entrava, il numero passava lo stesso, e il 6 del ginocchio si segnava sulla spalla. Ora si ferma e lo dice; la
+     * stessa domanda già aperta - lo stesso ginocchio - vale come fatta.
+     */
+    @Test
+    @DisplayName("«Come va?» del ginocchio con la domanda della spalla aperta: si ferma; con quella del ginocchio, no")
+    void anOpenQuestionOnAnotherPainStopsTheHome() {
+        when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(5));
+        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+
+        CoachOperations.AskedAgain asked = operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
+        assertThat(asked.blocked()).startsWith("Prima c'è da chiudere la proposta ancora aperta")
+                .contains("Spalla, lato sinistro: quanto fa male adesso");
+        assertThat(conversation.getPendingActionPayload()).contains("SHOULDER");
+
+        conversation.clearPendingAction();
+        operations.reportPain("KNEE", "RIGHT", false, context("mi fa male il ginocchio"));
+        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT)).get().extracting(CoachOperations.AskedAgain::blocked).isNull();
     }
 }

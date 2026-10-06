@@ -954,23 +954,58 @@ public class CoachOperations {
      * {@link #ratePain} come un tocco sulle pillole. Vuoto quando quel dolore non c'è più, o non è suo: niente da
      * chiedere, e niente da scrivere.
      *
-     * @return la zona come la legge l'atleta («Ginocchio, lato destro»), per la sua riga nella conversazione
+     * <p>Con un'altra proposta ancora aperta la domanda non entra ({@link CoachPendingActions} non la sostituisce), e
+     * {@link AskedAgain#blocked} dice quale: fino al 06/10 il numero passava lo stesso, e con la domanda di un altro
+     * dolore aperta in chat il 6 del ginocchio si segnava sulla spalla. La stessa domanda già aperta vale come fatta.
      */
     @Transactional
-    public java.util.Optional<String> askAgain(UUID userId, UUID conversationId, BodyArea area, BodyArea.Side side) {
+    public java.util.Optional<AskedAgain> askAgain(UUID userId, UUID conversationId, BodyArea area,
+            BodyArea.Side side) {
         if (pains.intensityOf(userId, area, side).isEmpty()) {
             return java.util.Optional.empty();
         }
         Locale locale = localeFor(userId);
         String where = capitalized(painLabel(area, side, locale), locale);
+        String question = message(locale, "pain.rate.ask", where);
+        CoachPendingActions.Proposed proposed;
         try {
-            pending.propose(userId, conversationId, PAIN_RATE, json.writeValueAsString(
-                    new PainRatePayload(area.name(), side.name(), false)), message(locale, "pain.rate.ask", where),
-                    Instant.now());
+            proposed = pending.propose(userId, conversationId, PAIN_RATE, json.writeValueAsString(
+                    new PainRatePayload(area.name(), side.name(), false)), question, Instant.now());
         } catch (JsonProcessingException impossible) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(where);
+        boolean asked = proposed.stored()
+                || PAIN_RATE.equals(proposed.pending().type()) && question.equals(proposed.pending().summary());
+        return java.util.Optional.of(new AskedAgain(where, asked ? null : openProposal(proposed, locale)));
+    }
+
+    /**
+     * «Come va?» rimessa in attesa: la zona come la legge l'atleta («Ginocchio, lato destro»), per la sua riga nella
+     * conversazione, e la risposta del coach quando un'altra proposta aperta l'ha fermata, o null.
+     */
+    public record AskedAgain(String where, String blocked) {
+    }
+
+    /**
+     * Una proposta da un tocco sulla home (06/10): salvata, la domanda sotto il riepilogo. Con un'altra proposta ancora
+     * aperta nella conversazione - l'ultima dell'atleta, dove va ogni tocco della home - {@link CoachPendingActions}
+     * non la sostituisce, e la risposta la ripete e chiede di chiuderla. Fino al 06/10 i DOMS e «Segnalo fra gli
+     * infortuni» scrivevano «Confermi?» lo stesso, e i bottoni - e il «sì» - confermavano l'altra.
+     */
+    private FromHome proposedFromHome(UUID userId, UUID conversationId, String type, String payload, String summary,
+            String question, Locale locale) {
+        CoachPendingActions.Proposed proposed = pending.propose(userId, conversationId, type, payload, summary,
+                Instant.now());
+        return new FromHome(proposed.stored() ? question : openProposal(proposed, locale), proposed.stored());
+    }
+
+    /** La risposta del coach a un tocco sulla home, e se la proposta è entrata. */
+    private record FromHome(String answered, boolean stored) {
+    }
+
+    /** «Prima c'è da chiudere la proposta ancora aperta», con il suo riepilogo. */
+    private String openProposal(CoachPendingActions.Proposed proposed, Locale locale) {
+        return message(locale, "chat.action.pendingFirst", proposed.pending().summary());
     }
 
     /** Due righe che il server scrive nella conversazione per un tocco sulla home: dell'atleta e del coach. */
@@ -996,24 +1031,24 @@ public class CoachOperations {
                 week.sore().level()) + rowsText(week.rows(), locale) + tooShortText(week.tooShort(), locale)
                 + easedText(week.eased(), locale);
         List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
+        String answered;
         try {
-            pending.propose(userId, conversationId, WEEK_REARRANGE,
-                    json.writeValueAsString(new RearrangePayload(false, steps)), summary, Instant.now());
+            answered = proposedFromHome(userId, conversationId, WEEK_REARRANGE,
+                    json.writeValueAsString(new RearrangePayload(false, steps)), summary,
+                    message(locale, "chat.action.confirmation", summary), locale).answered();
         } catch (JsonProcessingException impossible) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(new HomeTurn(message(locale, "pain.doms.said", areas),
-                message(locale, "chat.action.confirmation", summary)));
+        return java.util.Optional.of(new HomeTurn(message(locale, "pain.doms.said", areas), answered));
     }
 
     /**
      * Le sedute aggiunte dopo l'ultimo numero di un dolore, dalla home (06/10, Luca: «la home propone le sedute
      * nuove»): la proposta per quelle sole, con le regole e le parole della risposta al numero, da confermare in chat.
-     * Vuoto quando il dolore non c'è più, è sceso sotto 3, o le sedute non si possono più alleggerire.
+     * Vuoto quando il dolore non c'è più, è sceso sotto 3, o le sedute non si possono più alleggerire. Una proposta
+     * entrata si segna sul dolore (V147): quelle sedute non si ripropongono, nemmeno dopo un No.
      *
-     * <p>Una proposta ancora aperta nella conversazione non si sostituisce ({@link CoachPendingActions}): la risposta la
-     * ripete e chiede di chiuderla prima, perché un «Confermi?» con sotto i bottoni di un'altra proposta farebbe
-     * confermare la cosa sbagliata.
+     * <p>Una proposta ancora aperta nella conversazione non si sostituisce: {@link #proposedFromHome}.
      */
     @Transactional
     public java.util.Optional<HomeTurn> proposeAddedSessions(UUID userId, UUID conversationId, BodyArea area,
@@ -1024,7 +1059,7 @@ public class CoachOperations {
             return java.util.Optional.empty();
         }
         PainAdaptation.Week week = rearrangements.forPainSince(userId, area, pain.intensity(), clock.today(userId),
-                pain.ratedAt());
+                pain.addedSince());
         if (week.rows().isEmpty()) {
             return java.util.Optional.empty();
         }
@@ -1040,11 +1075,14 @@ public class CoachOperations {
         } catch (JsonProcessingException impossible) {
             return java.util.Optional.empty();
         }
-        CoachPendingActions.Proposed proposed = pending.propose(userId, conversationId, proposal.type(),
-                proposal.payload(), summary, Instant.now());
-        String said = message(locale, "pain.added.said", capitalized(where, locale));
-        return java.util.Optional.of(new HomeTurn(said, proposed.stored() ? proposal.question()
-                : message(locale, "pain.added.pendingFirst", proposed.pending().summary())));
+        FromHome answer = proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(), summary,
+                proposal.question(), locale);
+        if (answer.stored()) {
+            // Proposte: la riga della home non le ripropone, nemmeno dopo un No (V147, Luca: «risolvi»).
+            pains.addedProposed(userId, area, side, Instant.now());
+        }
+        return java.util.Optional.of(new HomeTurn(message(locale, "pain.added.said", capitalized(where, locale)),
+                answer.answered()));
     }
 
     /**
@@ -1070,12 +1108,13 @@ public class CoachOperations {
         String summary = message(locale, "chat.action.summary.injuryCreate", name, fullDay(pain.startedOn(), locale))
                 + " " + message(locale, "pain.injury.keeps");
         try {
-            pending.propose(userId, conversationId, INJURY_CREATE, json.writeValueAsString(new InjuryPayload(name,
-                    pain.startedOn().toString(), null, null, area.name(), side.name())), summary, Instant.now());
+            return java.util.Optional.of(proposedFromHome(userId, conversationId, INJURY_CREATE,
+                    json.writeValueAsString(new InjuryPayload(name, pain.startedOn().toString(), null, null,
+                            area.name(), side.name())), summary, message(locale, "chat.action.confirmation", summary),
+                    locale).answered());
         } catch (JsonProcessingException impossible) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(message(locale, "chat.action.confirmation", summary));
     }
 
     /**

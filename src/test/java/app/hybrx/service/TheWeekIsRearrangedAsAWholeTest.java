@@ -286,6 +286,9 @@ class TheWeekIsRearrangedAsAWholeTest {
                 app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow().answered();
         assertThat(answered).contains("Queste sedute le hai aggiunte da quando l'hai segnato")
                 .contains("sabato 26/09: 8 km").doesNotContain("domenica 27/09").doesNotContain("venerdì 25/09");
+        // Proposta: la riga della home non la ripropone, nemmeno dopo un No (V147).
+        org.mockito.Mockito.verify(pains).addedProposed(eq(ATHLETE), eq(app.hybrx.model.BodyArea.KNEE),
+                eq(app.hybrx.model.BodyArea.Side.RIGHT), any());
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(added.getDistanceKm()).isEqualByComparingTo("8");
@@ -314,6 +317,32 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(answered).startsWith("Prima c'è da chiudere la proposta ancora aperta")
                 .contains("Spalla, lato sinistro");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
+        // Non proposta: la riga della home resta.
+        org.mockito.Mockito.verify(pains, org.mockito.Mockito.never()).addedProposed(any(), any(), any(), any());
+    }
+
+    /**
+     * Dopo la proposta della home, un No resta un No (06/10, V147; Luca: «risolvi»): il sabato proposto non è più
+     * «aggiunto». Una seduta aggiunta dopo la proposta sì.
+     */
+    @Test
+    @DisplayName("proposto il sabato e detto No: la riga non torna; una domenica aggiunta dopo, sì")
+    void aRefusedProposalDoesNotComeBack() {
+        java.time.Instant rated = java.time.Instant.now().plusSeconds(1);
+        PlannedSession added = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(5), "10", null);
+        org.springframework.test.util.ReflectionTestUtils.setField(added, "createdAt", rated.plusSeconds(3600));
+        PainReportRepository.PainReport proposed = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 5, MON, rated, rated.plusSeconds(7200));
+        List<PlannedSession> week = new java.util.ArrayList<>(List.of(added));
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+
+        assertThat(rearrangements.addedAfter(ATHLETE, List.of(proposed), WED)).isEmpty();
+
+        PlannedSession later = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(6), "12", null);
+        org.springframework.test.util.ReflectionTestUtils.setField(later, "createdAt", rated.plusSeconds(10800));
+        week.add(later);
+        assertThat(rearrangements.addedAfter(ATHLETE, List.of(proposed), WED))
+                .containsExactly(new WeekRearrangementService.Added(proposed, 1));
     }
 
     /**
@@ -448,5 +477,29 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
         assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");
+    }
+
+    /**
+     * I DOMS dalla home con un'altra proposta aperta (06/10): prima «Confermi?» sotto i DOMS, e il Sì confermava
+     * l'altra. Ora la risposta la ripete e chiede di chiuderla; i DOMS non sostituiscono niente.
+     */
+    @Test
+    @DisplayName("i DOMS dalla home con la domanda del numero aperta: la ripete e chiede di chiuderla")
+    void anOpenProposalStopsTheDoms() {
+        app.hybrx.model.DailyCheckIn checkIn = mock(app.hybrx.model.DailyCheckIn.class);
+        when(checkIn.getCheckInDate()).thenReturn(WED);
+        when(checkIn.getSorenessLevel()).thenReturn(4);
+        when(checkIn.getSorenessAreasMask())
+                .thenReturn(app.hybrx.model.SorenessArea.maskOf(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS)));
+        when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
+        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+        when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu));
+        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+
+        CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
+
+        assertThat(turn.answered()).startsWith("Prima c'è da chiudere la proposta ancora aperta")
+                .contains("Spalla, lato sinistro").doesNotContain("Confermi?");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
     }
 }

@@ -2282,7 +2282,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
-| Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va |
+| Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va. **[v4.144] (2026-10-06)** `rated_at`, l'ultimo numero (era `updated_at`, che si sposta a ogni scrittura), e `added_proposed_at`, quando la home ne ha proposto le sedute aggiunte (V147) |
 | Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 169 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
@@ -3009,6 +3009,12 @@ con quei nomi — e cinque sono nate dopo.
 > zona e lato da elenchi chiusi): la proposta in chat è per quelle sole, come la risposta al numero, senza il modello.
 > Non nei giorni di «Come va?», che le propone già tutte. Con un'altra proposta aperta nella conversazione la risposta
 > chiede di chiuderla prima (`docs/DECISIONI.md` 2026-10-06 (22)).
+>
+> **[v4.144] (2026-10-06)** Ogni tocco della home che scrive in chat - «Come va?», «Segnalo fra gli infortuni», i DOMS,
+> le sedute aggiunte - con un'altra proposta ancora aperta nella conversazione non scrive niente: la risposta la
+> ripete e chiede di chiuderla prima. Prima i DOMS e «Segnalo» scrivevano «Confermi?» e il Sì confermava l'altra, e il
+> numero di «Come va?» poteva finire su un altro dolore. Dopo che la home ha proposto le sedute aggiunte la sua riga
+> non torna, nemmeno dopo un No; una seduta aggiunta dopo sì (`docs/DECISIONI.md` 2026-10-06 (23)).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

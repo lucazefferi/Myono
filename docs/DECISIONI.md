@@ -297,6 +297,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (20) — «Dolori e infortuni»: i dolori aperti sopra gli infortuni, con la X, e la barra a gradini al posto delle pillole
 - 2026-10-06 (21) — Il dolore: una seduta ricorda com'era prima del primo alleggerimento, e non si alleggerisce due volte
 - 2026-10-06 (22) — Il dolore: la home propone le sedute aggiunte dopo l'ultimo numero
+- 2026-10-06 (23) — Il dolore: un tocco sulla home non conferma un'altra proposta aperta, e dopo un No la riga delle sedute aggiunte non torna
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30968,9 +30969,49 @@ fixture non ha dolori, e con un dolore da 3 le letture sono due in più per pagi
 *Non fatto, di proposito*:
 - **Dopo un No la riga resta** finché il dolore non torna nei giorni di «Come va?», al più due giorni: come quella dei
   DOMS nelle sue 48 ore. Ricordare il No vorrebbe una colonna, per una riga che scade da sola.
+  > **[06/10]** Sostituito lo stesso giorno: la colonna c'è (V147), e la riga non torna. 2026-10-06 (23).
 - **La palestra** non entra nella riga: le sedute di palestra le guarda l'allenamento, esercizio per esercizio.
 
 *Trovato, e non corretto*: la proposta dei DOMS dalla home (`proposeDoms`) e «Segnalo fra gli infortuni»
 (`proposeInjuryFromPain`) non guardano se la proposta è stata salvata. Con un'altra proposta ancora aperta nella
 conversazione scrivono «Confermi?» sotto il loro riepilogo, e i bottoni (e il «sì») confermano l'altra. La correzione
 è la stessa di qui; è fuori da questo giro, ed è una domanda per Luca.
+> **[06/10]** Corretto lo stesso giorno, con «Come va?» che aveva lo stesso difetto: 2026-10-06 (23).
+
+## 2026-10-06 (23) — Il dolore: un tocco sulla home non conferma un'altra proposta aperta, e dopo un No la riga delle sedute aggiunte non torna
+
+Luca, 06/10, sui due punti aperti della voce (22): *«Porta su main e risolvi i due problemi»*.
+
+**Un tocco sulla home non conferma un'altra proposta.** Ogni tocco della home va nell'ultima conversazione
+dell'atleta, e `CoachPendingActions` non sostituisce una proposta ancora aperta. Tre strade non lo guardavano:
+- **i DOMS** e **«Segnalo fra gli infortuni»** scrivevano «Confermi?» sotto il loro riepilogo, e i bottoni - e il
+  «sì» - confermavano l'altra proposta;
+- **«Come va?»**, il peggiore, trovato correggendo gli altri due: la domanda della home non entrava, il numero passava
+  lo stesso, e con la domanda di un altro dolore aperta in chat il 6 toccato per il ginocchio si segnava sulla spalla.
+Ora una regola sola, `CoachOperations.proposedFromHome`, per DOMS, «Segnalo» e le sedute aggiunte: con un'altra
+proposta aperta la risposta la ripete e chiede di chiuderla (*«Prima c'è da chiudere la proposta ancora aperta: …
+Rispondi a quella, poi torna sulla home e tocca di nuovo.»*), e non scrive niente. «Come va?» fa lo stesso
+(`askAgain` dà `AskedAgain.blocked`), e il numero non si segna né su questo dolore né su quello della domanda aperta.
+La stessa domanda già aperta - lo stesso dolore, chiesto in chat - vale come fatta.
+
+**Dopo un No la riga delle sedute aggiunte non torna.** Prima restava fino al giorno di «Come va?». Ora un dolore
+ricorda quando la home ne ha proposto le sedute aggiunte (`pain_reports.added_proposed_at`, V147): contano come
+aggiunte solo le sedute nate dopo il più recente fra l'ultimo numero e la proposta (`PainReport.addedSince`). Una
+seduta aggiunta dopo la proposta riaccende la riga. Si segna solo una proposta entrata: una fermata da un'altra
+proposta aperta lascia la riga com'era.
+
+**E l'ultimo numero ha la sua colonna** (`rated_at`, V147). Era `updated_at`, che il trigger di tutte le tabelle
+sposta a ogni `UPDATE`: segnare la proposta avrebbe spostato anche «Come va?» e i tre giorni di un dolore forte. Le
+righe che c'erano prendono `rated_at` da `updated_at` (provato sul banco con una riga del 04/10: `rated_at` resta il
+04/10, `updated_at` si sposta, come deve).
+
+Prove: `CoachOperationsTest` («Segnalo» con una proposta aperta; «Come va?» del ginocchio con la domanda della
+spalla aperta, e con quella del ginocchio), `TheWeekIsRearrangedAsAWholeTest` (i DOMS con una proposta aperta; la
+proposta entrata si segna, quella fermata no; dopo il segno il sabato non conta, una domenica aggiunta dopo sì),
+`HowIsItGoingFromTheHomeTest` (il numero non passa), `PainReportRepositoryIT` su PostgreSQL (la proposta non sposta
+l'ultimo numero, un numero nuovo sì, il dolore di un'altra atleta non si tocca). Le due prove dei DOMS e di «Segnalo»
+erano rosse sul codice di prima, per il motivo giusto; otto mutazioni, tutte rosse. Tutte le IT sul banco (237): rosse
+solo le tre di TimescaleDB.
+
+*Non fatto, di proposito*: una proposta aperta da un tocco della home non scade prima delle sue 24 ore. Chi non vuole
+rispondere la chiude con «No» in chat.

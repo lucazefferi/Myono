@@ -719,6 +719,8 @@ l'elenco. Il resto lo fa il server, senza il modello:
   2026-10-06 (21)).
 - (06/10) Le sedute aggiunte dopo l'ultimo numero: «Proponimelo in chat» sotto la riga della home scrive la proposta
   del server per quelle sole, senza il modello (`docs/DECISIONI.md`, 2026-10-06 (22)).
+- (06/10) Un tocco della home con un'altra proposta ancora aperta in chat non scrive niente: il server risponde con la
+  proposta aperta e chiede di chiuderla prima (`docs/DECISIONI.md`, 2026-10-06 (23)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

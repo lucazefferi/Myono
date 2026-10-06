@@ -71,7 +71,7 @@ class HowIsItGoingFromTheHomeTest {
     @DisplayName("6 toccato sulla home: «Ginocchio, lato destro: 6 su 10.» e la risposta del server, in chat")
     void theNumberIsWrittenIntoTheChat() {
         when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
-                .thenReturn(Optional.of("Ginocchio, lato destro"));
+                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro", null)));
         when(pending.current(eq(athlete), eq(conversationId), any()))
                 .thenReturn(Optional.of(new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now())));
         when(operations.ratePain(athlete, conversationId, 6))
@@ -83,6 +83,24 @@ class HowIsItGoingFromTheHomeTest {
         verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
         assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
                 .contains("Ginocchio, lato destro: 6 su 10.", "Dolore 6/10, ginocchio, lato destro.");
+        verifyNoInteractions(coach);
+    }
+
+    @Test
+    @DisplayName("un'altra proposta aperta: il numero non si segna, e la risposta la ripete")
+    void anOpenProposalStopsTheNumber() {
+        when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro",
+                        "Prima c'è da chiudere la proposta ancora aperta:\n\nSpalla, lato sinistro: quanto fa male?")));
+
+        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+
+        assertThat(reply.isAnswered()).isTrue();
+        ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent).contains("Ginocchio, lato destro: 6 su 10.",
+                "Prima c'è da chiudere la proposta ancora aperta:\n\nSpalla, lato sinistro: quanto fa male?");
+        verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
         verifyNoInteractions(coach);
     }
 
