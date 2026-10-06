@@ -186,7 +186,7 @@ public class GymPain {
      */
     public record PlanUnderPain(String where, List<String> exercises) {
 
-        /** I primi nomi, per l'avviso della home: il resto lo mostra la scheda. */
+        /** I primi nomi, per la riga della home: il resto lo mostra la scheda. */
         public String fewNames() {
             return HeavyLegs.firstNames(exercises);
         }

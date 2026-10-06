@@ -162,22 +162,24 @@ class TheHomeBannersAreLitTest {
                 null, null, (short) 60, plan, "Gambe A", null, status, null, null, SessionKind.STRENGTH, null);
     }
 
-    /** Il dolore, lotto 2 (06/10): la scheda di oggi carica dove fa male, e la home lo dice prima di aprirla. */
+    /**
+     * Il dolore, lotto 2 (06/10): la scheda di oggi carica dove fa male, e la home lo legge - ma non fra gli avvisi in
+     * cima (Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto»). Lo disegna sopra «In programma»
+     * ({@code ThePlanSaysWhereItHurtsTest}).
+     */
     @Test
-    @DisplayName("un dolore e una scheda di oggi che lo carica: la home lo dice, con la zona e gli esercizi")
+    @DisplayName("un dolore e una scheda di oggi che lo carica: la home lo legge, e non è un avviso in cima")
     void aPainAndTodaysPlan() {
         UUID plan = UUID.randomUUID();
         when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
                 app.hybrx.model.PlannedStatus.PLANNED)));
-        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), any())).thenReturn(java.util.Optional.of(
-                new app.hybrx.service.GymPain.PlanUnderPain("ginocchio, lato destro, 5 su 10",
-                        List.of("Squat", "Affondi", "Leg press", "Stacco"))));
+        app.hybrx.service.GymPain.PlanUnderPain knee = new app.hybrx.service.GymPain.PlanUnderPain(
+                "ginocchio, lato destro, 5 su 10", List.of("Squat", "Affondi"));
+        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), any())).thenReturn(java.util.Optional.of(knee));
 
-        List<SetupBanner> banners = bannersOnTheHome();
-        assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.painGym");
-        assertThat(banners.get(0).href()).isEqualTo("/plans/" + plan);
-        assertThat(banners.get(0).args())
-                .containsExactly("Gambe A", "ginocchio, lato destro, 5 su 10", "Squat, Affondi, Leg press…");
+        ExtendedModelMap model = homeModel();
+        assertThat(model.getAttribute("painGymToday")).isEqualTo(knee);
+        assertThat(model.getAttribute("setupBanners")).asList().isEmpty();
     }
 
     @Test
@@ -187,8 +189,14 @@ class TheHomeBannersAreLitTest {
         when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
                 app.hybrx.model.PlannedStatus.DONE)));
 
-        assertThat(bannersOnTheHome()).isEmpty();
+        assertThat(homeModel().getAttribute("painGymToday")).isNull();
         org.mockito.Mockito.verify(workouts, org.mockito.Mockito.never()).painOfPlan(any(), any(), any());
+    }
+
+    private ExtendedModelMap homeModel() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(controller.dashboard(model, new MockHttpServletRequest(), null)).isEqualTo("dashboard/index");
+        return model;
     }
 
     @SuppressWarnings("unchecked")

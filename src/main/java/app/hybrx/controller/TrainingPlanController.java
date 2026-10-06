@@ -202,13 +202,7 @@ public class TrainingPlanController {
                                 new SwapSheet(planId, sostituisci, swap, language(), true)));
                     }
                     typedBack(plan, model);
-                    // Gli andamenti dei carichi, per voce di scheda: una lettura sola per tutta la pagina, la
-                    // stessa che fa la schermata dell'allenamento.
-                    model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, plan));
-                    // Dove fa male e quali esercizi lo caricano (lotto 2, 06/10): una riga in cima, fuori dal
-                    // frammento che i comandi ridisegnano, perché un dolore non cambia mentre si scrive una carta.
-                    model.addAttribute("planPain", sessions.painOfPlan(userId, planId, LocaleContextHolder.getLocale())
-                            .orElse(null));
+                    builderReads(userId, plan, model);
                     return "plan/index";
                 })
                 .orElse("redirect:/plans");
@@ -929,11 +923,23 @@ public class TrainingPlanController {
             return plans.find(currentUser.get().id(), planId).map(plan -> {
                 model.addAttribute("plan", plan);
                 model.addAttribute(BUILDER_ERROR, errorKey);
-                model.addAttribute("trends", sessions.loadTrendsOfPlan(currentUser.get().id(), plan));
+                builderReads(currentUser.get().id(), plan, model);
                 return BUILDER;
             }).orElseGet(() -> goneToTheLibrary(response));
         }
         return "redirect:/plans/" + planId + (exerciseId == null ? "#plan-read" : "#exercise-" + exerciseId);
+    }
+
+    /**
+     * Quello che il costruttore legge oltre alla scheda, nei due posti che lo disegnano intero (la pagina e la risposta
+     * a un comando): uno solo, perché una lettura dimenticata nel secondo fa sparire il suo pezzo al primo comando.
+     * Gli andamenti dei carichi, per voce di scheda, una lettura sola per tutta la pagina come nell'allenamento; e dove
+     * fa male, con gli esercizi che lo caricano (lotto 2, 06/10), per la riga sotto «Esegui».
+     */
+    private void builderReads(UUID userId, app.hybrx.dto.TrainingPlanView plan, Model model) {
+        model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, plan));
+        model.addAttribute("planPain", sessions.painOfPlan(userId, plan.id(), LocaleContextHolder.getLocale())
+                .orElse(null));
     }
 
     /** Una scheda che non c'e' piu', a una richiesta HTMX: alla libreria con HX-Redirect, mai un redirect:. */

@@ -110,6 +110,15 @@
         </form>
     </div>
 
+    <!--/* Il dolore (lotto 2, 06/10): dove fa male e quali esercizi di questa scheda lo caricano, sotto «Esegui» -
+         Luca, sulle catture: «lo metterei sotto il tasto esegui», non in cima alla pagina. Dentro al frammento,
+         quindi lo legge ogni risposta che lo ridisegna (TrainingPlanController.builderReads). I chili li propone
+         l'allenamento, sopra ogni esercizio. */-->
+    <p class="alert alert-notice plan-pain" role="status" th:if="${planPain != null and !plan.isEmpty()}"
+       th:text="#{plan.pain(${planPain.where()}, ${#strings.listJoin(planPain.exercises(), ', ')})}">
+        This plan loads where it hurts.
+    </p>
+
     <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
         Name it and add the first exercise: it can be run once it has one.
     </p>

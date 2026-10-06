@@ -2955,9 +2955,10 @@ con quei nomi — e cinque sono nate dopo.
 > tacevano, e la risposta diceva «nessuna seduta in programma carica questa zona» anche quando non era vero.
 > `docs/DECISIONI.md` 2026-10-06 (9).
 >
-> **[v4.133] (2026-10-06)** La home e la pagina della scheda dicono quali esercizi caricano dove fa male: sulla home un
-> avviso nel giorno di palestra, finché la seduta è da fare, che porta alla scheda (i primi tre nomi); sulla scheda una
-> riga in cima, ogni giorno, con tutti i nomi. I chili restano dell'allenamento (`docs/DECISIONI.md` 2026-10-06 (11)).
+> **[v4.133] (2026-10-06)** La home e la pagina della scheda dicono quali esercizi caricano dove fa male: sulla home una
+> riga sopra il titolo «In programma», nel giorno di palestra e finché la seduta è da fare (i primi tre nomi); sulla
+> scheda una riga sotto «Esegui scheda», ogni giorno, con tutti i nomi. I chili restano dell'allenamento
+> (`docs/DECISIONI.md` 2026-10-06 (11)).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

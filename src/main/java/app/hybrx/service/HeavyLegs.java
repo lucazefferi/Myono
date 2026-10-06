@@ -77,7 +77,7 @@ public class HeavyLegs {
 
     /**
      * I primi tre nomi, e «…» quando ce ne sono altri: un avviso della home non elenca una scheda intera. Anche per
-     * quello del dolore ({@link GymPain.PlanUnderPain}).
+     * la riga del dolore ({@link GymPain.PlanUnderPain}).
      */
     static String firstNames(List<String> all) {
         String shown = String.join(", ", all.subList(0, Math.min(NAMES_IN_THE_BANNER, all.size())));

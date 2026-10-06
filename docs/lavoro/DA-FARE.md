@@ -2782,13 +2782,16 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   - **Per tutti gli sport** (06/10), non solo in palestra: il −20% anche sulle sedute di corsa, bici, nuoto e Hyrox che
     caricano la zona indolenzita. Dal check-up non c'è una chat: la proposta va sulla home, da mostrare sul mock.
 
-**Da decidere (Luca)**, con la risposta consigliata da tutti e due, che vale finché non dice altro:
-- L1: zona e lato passano all'infortunio e il consiglio continua, consigliato. Altrimenti segnarlo spegnerebbe
-  l'aiuto.
-- L2: le proposte nate sulla home si confermano in chat, consigliato.
+**Deciso da Luca il 06/10** (le tre risposte consigliate):
+- L1: **zona e lato passano all'infortunio, e il consiglio in palestra continua** finché non è guarito (la colonna
+  nuova, V145). Altrimenti segnarlo spegnerebbe l'aiuto.
+- L2: **le proposte nate sulla home si confermano in chat**: il tocco sulla home scrive nella conversazione, e Sì/No e
+  «annulla» sono quelli che ci sono già.
+- DOMS: **48 ore dal check-up**, circa le 72 ore dalla seduta.
+
+**Da decidere (Luca):**
 - L3: il «Togli per oggi» del riquadro «Gambe pesanti», bocciato nel mock: lasciarlo finché non si tocca quel
-  riquadro.
-- DOMS: 48 ore dal check-up, o 72 ore per data.
+  riquadro (consigliato).
 
 **Da rivedere (Davide):** la tabella schema → zone, e quella disciplina → zone (il nuoto oggi non conta il ginocchio, e
 la rana lo carica); −20% e metà portati ai kg; un esercizio senza kg (oggi senza bottoni, l'analista propone −20% delle

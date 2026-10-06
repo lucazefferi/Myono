@@ -157,6 +157,14 @@
          "alimentazione" "piano di allenamento"», dal mock del 22/09 con «Allenamento di oggi» e «Le tue statistiche»):
          fuori dalle carte, bianchi, e dicono di che cosa sono le carte sotto. Il titolo delle sedute solo quando ce n'e'
          una da mostrare. */-->
+    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra il titolo «In programma» e non fra
+         gli avvisi in cima alla pagina - Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto [...] oppure
+         sopra il titolo in programma». Solo finché la seduta è da fare (DashboardController); i chili li propone
+         l'allenamento, sopra ogni esercizio. */-->
+    <p class="alert alert-notice home-pain" role="status" th:if="${painGymToday != null and gymToday != null}"
+       th:text="#{home.pain(${gymToday.planName()}, ${painGymToday.where()}, ${painGymToday.fewNames()})}">
+        Today's plan loads where it hurts.
+    </p>
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

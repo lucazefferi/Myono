@@ -30549,28 +30549,31 @@ Il quarto passo del lotto 2 (DA-FARE §36): *«una riga sulla carta della scheda
 palestra»*. Prima l'avviso c'era solo dentro all'allenamento, sopra l'esercizio, e chi apriva la home o la scheda non
 sapeva che quella scheda caricava il ginocchio che gli faceva male.
 
-**Cosa si vede.**
-- **Sulla home**, nel giorno di palestra e finché la seduta è da fare, un avviso come «Gambe pesanti», che porta alla
-  scheda: «La scheda di oggi, «Gambe A», carica dove ti fa male (ginocchio, lato destro, 5 su 10). Quando apri
-  l'allenamento ti dico come alleggerire gli esercizi che caricano la zona (Squat, Affondi bulgari, Leg press…).» I
-  primi tre nomi, come l'avviso delle gambe pesanti (`HeavyLegs.firstNames`, uno per tutti e due). I nomi sono fra
-  parentesi in fondo perché «Leg press…» seguito dal punto si leggeva «Leg press….».
-- **Sulla pagina della scheda**, in cima, sopra il titolo: «Questa scheda carica dove ti fa male (ginocchio, lato
-  destro, 5 su 10): Squat, Affondi bulgari, Leg press, Leg extension. Quando apri l'allenamento, sopra ogni esercizio ti
-  dico come alleggerirlo.» Tutti i nomi, e ogni giorno: il dolore è aperto adesso, qualunque giorno si apra la scheda.
+**Cosa si vede.** Dove, l'ha deciso Luca sulle catture: *«non mi piacciono molto gli avvisi lì in alto, nella seconda
+lo metterei sotto il tasto esegui, nella home [...] sopra il titolo in programma»*. La prima versione era un avviso fra
+quelli in cima alla home, e una riga in cima alla scheda, sopra il titolo.
+- **Sulla home**, nel giorno di palestra e finché la seduta è da fare, una riga sopra il titolo «In programma», cioè
+  subito sopra la carta della palestra di oggi: «La scheda di oggi, «Gambe A», carica dove ti fa male (ginocchio, lato
+  destro, 5 su 10). Quando apri l'allenamento ti dico come alleggerire gli esercizi che caricano la zona (Squat,
+  Affondi bulgari, Leg press…).» I primi tre nomi, come l'avviso delle gambe pesanti (`HeavyLegs.firstNames`, uno per
+  tutti e due), fra parentesi in fondo: «Leg press…» seguito dal punto si leggeva «Leg press….».
+- **Sulla pagina della scheda**, sotto «Esegui scheda» e prima degli esercizi: «Questa scheda carica dove ti fa male
+  (ginocchio, lato destro, 5 su 10): Squat, Affondi bulgari, Leg press, Leg extension. Quando apri l'allenamento, sopra
+  ogni esercizio ti dico come alleggerirlo.» Tutti i nomi, e ogni giorno: il dolore è aperto adesso, qualunque giorno si
+  apra la scheda.
 
 Con più dolori la parentesi li elenca tutti e due («ginocchio, lato destro, 5 su 10; spalla, 4 su 10»), ma solo quelli
 che la scheda carica: un polso da 2 o un polpaccio che nessun esercizio tocca non si nominano.
 
 **Le regole** stanno in `GymPain.forPlan`, con le stesse zone dell'allenamento (`zonesOf`) e gli stessi dolori (da 3
 in su). Senza un dolore aperto da 3 in su gli esercizi non si leggono nemmeno: la home costa una lettura sola,
-sull'indice dei dolori, e solo nel giorno di palestra con una scheda. La pagina della scheda la riceve da
+sull'indice dei dolori, e solo nel giorno di palestra con una scheda. Le due pagine la ricevono da
 `WorkoutSessionService.painOfPlan`, come l'allenamento riceve gli avvisi.
 
-**Dove sta la riga della scheda.** Fuori dal frammento del costruttore, che i comandi ridisegnano: dentro, sparirebbe
-al primo comando che non la rimette nel modello, e un dolore non cambia mentre si scrive una carta. Per questo sta
-sopra il titolo e non sotto.
+**La riga della scheda sta nel frammento che i comandi ridisegnano** (sotto «Esegui» c'è solo lui), quindi la leggono
+tutti e due i posti che lo disegnano intero - la pagina e la risposta a un comando che cambia la scheda - da un metodo
+solo, `TrainingPlanController.builderReads`. Letta in uno solo, la riga sarebbe sparita al primo «+ esercizio».
 
 **Non fatto, di proposito.** Le carte degli esercizi della scheda non portano un segno loro: i nomi sono nella riga, e
-il consiglio con i chili è dell'allenamento. Una seduta già fatta non mostra l'avviso sulla home: «quando apri
+il consiglio con i chili è dell'allenamento. Una seduta già fatta non mostra la riga sulla home: «quando apri
 l'allenamento» sarebbe tardi.

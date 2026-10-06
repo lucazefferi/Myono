@@ -67,6 +67,7 @@ final class HomePages {
     final UserService users = mock(UserService.class);
     final WeightLogService weights = mock(WeightLogService.class);
     final DashboardCommentService comments = mock(DashboardCommentService.class);
+    final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
     final DashboardController controller;
 
     HomePages() {
@@ -99,7 +100,7 @@ final class HomePages {
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
-                comments, weights, users, mock(TrainingPlanService.class), mock(WorkoutSessionService.class),
+                comments, weights, users, mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null), currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class));
