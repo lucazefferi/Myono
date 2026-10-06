@@ -205,6 +205,10 @@ public class TrainingPlanController {
                     // Gli andamenti dei carichi, per voce di scheda: una lettura sola per tutta la pagina, la
                     // stessa che fa la schermata dell'allenamento.
                     model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, plan));
+                    // Dove fa male e quali esercizi lo caricano (lotto 2, 06/10): una riga in cima, fuori dal
+                    // frammento che i comandi ridisegnano, perché un dolore non cambia mentre si scrive una carta.
+                    model.addAttribute("planPain", sessions.painOfPlan(userId, planId, LocaleContextHolder.getLocale())
+                            .orElse(null));
                     return "plan/index";
                 })
                 .orElse("redirect:/plans");

@@ -178,6 +178,51 @@ public class GymPain {
         return under;
     }
 
+    // ---------- la scheda, sulla home e sulla sua pagina (lotto 2, 06/10) ----------
+
+    /**
+     * Dove fa male, per i dolori che la scheda carica («ginocchio, lato destro, 5 su 10»), e gli esercizi che li
+     * caricano, nell'ordine della scheda.
+     */
+    public record PlanUnderPain(String where, List<String> exercises) {
+
+        /** I primi nomi, per l'avviso della home: il resto lo mostra la scheda. */
+        public String fewNames() {
+            return HeavyLegs.firstNames(exercises);
+        }
+    }
+
+    /**
+     * Una scheda e i dolori aperti da 3 in su che carica: per la riga della home nel giorno di palestra e per la pagina
+     * della scheda. Vuoto quando nessun dolore aperto c'entra, e allora gli esercizi non si leggono nemmeno: senza un
+     * dolore è una lettura sola, sull'indice.
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlanUnderPain> forPlan(UUID userId, UUID planId, Locale locale) {
+        List<PainReport> open = openPains(userId);
+        if (open.isEmpty() || planId == null) {
+            return Optional.empty();
+        }
+        List<String> names = new java.util.ArrayList<>();
+        Set<PainReport> loaded = new java.util.HashSet<>();
+        for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
+            Set<BodyArea> zones = zonesOf(exercise).orElse(Set.of());
+            List<PainReport> hit = open.stream().filter(pain -> zones.contains(pain.area())).toList();
+            if (!hit.isEmpty()) {
+                names.add(exercise.getName());
+                loaded.addAll(hit);
+            }
+        }
+        if (names.isEmpty()) {
+            return Optional.empty();
+        }
+        String where = open.stream().filter(loaded::contains)
+                .map(pain -> text("pain.where", locale,
+                        PainAdaptation.label(messages, pain.area(), pain.side(), locale), pain.intensity()))
+                .collect(java.util.stream.Collectors.joining("; "));
+        return Optional.of(new PlanUnderPain(where, List.copyOf(names)));
+    }
+
     private List<PainReport> openPains(UUID userId) {
         return pains.openFor(userId).stream()
                 .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD).toList();

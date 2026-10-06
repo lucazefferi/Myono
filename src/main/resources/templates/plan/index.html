@@ -8,6 +8,15 @@
 <main class="app-shell">
     <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
+    <!--/* Il dolore (lotto 2, 06/10): dove fa male e quali esercizi di questa scheda lo caricano. Fuori dal
+         builder, che i comandi ridisegnano: un dolore non cambia mentre si scrive una carta, e una riga dentro
+         al frammento sparirebbe al primo comando che non la rimette nel modello. I chili li propone
+         l'allenamento, sopra ogni esercizio. */-->
+    <p class="alert alert-notice plan-pain" role="status" th:if="${planPain != null}"
+       th:text="#{plan.pain(${planPain.where()}, ${#strings.listJoin(planPain.exercises(), ', ')})}">
+        This plan loads where it hurts.
+    </p>
+
     <!--/*
       Everything below is in a fragment, because every edit on this page answers twice: a swapped
       fragment for HTMX, a redirect back to this page for a plain form post. One definition, so the

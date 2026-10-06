@@ -3,6 +3,7 @@ package app.hybrx.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -77,6 +78,7 @@ class TheHomeBannersAreLitTest {
     private final UserService users = mock(UserService.class);
     private final DailyEnergyService dailyEnergy = mock(DailyEnergyService.class);
     private final HeavyLegs heavyLegs = mock(HeavyLegs.class);
+    private final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
 
     private DashboardController controller;
 
@@ -100,7 +102,7 @@ class TheHomeBannersAreLitTest {
                 mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class),
                 mock(LastSessionsService.class), mock(DashboardCommentService.class), weights, users,
-                mock(TrainingPlanService.class), mock(WorkoutSessionService.class),
+                mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
                 mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs);
@@ -153,6 +155,40 @@ class TheHomeBannersAreLitTest {
                 .containsExactly("dashboard.heavyLegs.tomorrow.quality");
         assertThat(banners.get(0).href()).isEqualTo("/plans/" + plan);
         assertThat(banners.get(0).args()).containsExactly("Gambe A", "Squat, Stacco");
+    }
+
+    private static app.hybrx.dto.PlannedSessionView gymOn(UUID plan, app.hybrx.model.PlannedStatus status) {
+        return new app.hybrx.dto.PlannedSessionView(UUID.randomUUID(), app.hybrx.model.SportType.STRENGTH, SUNDAY,
+                null, null, (short) 60, plan, "Gambe A", null, status, null, null, SessionKind.STRENGTH, null);
+    }
+
+    /** Il dolore, lotto 2 (06/10): la scheda di oggi carica dove fa male, e la home lo dice prima di aprirla. */
+    @Test
+    @DisplayName("un dolore e una scheda di oggi che lo carica: la home lo dice, con la zona e gli esercizi")
+    void aPainAndTodaysPlan() {
+        UUID plan = UUID.randomUUID();
+        when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
+                app.hybrx.model.PlannedStatus.PLANNED)));
+        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), any())).thenReturn(java.util.Optional.of(
+                new app.hybrx.service.GymPain.PlanUnderPain("ginocchio, lato destro, 5 su 10",
+                        List.of("Squat", "Affondi", "Leg press", "Stacco"))));
+
+        List<SetupBanner> banners = bannersOnTheHome();
+        assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.painGym");
+        assertThat(banners.get(0).href()).isEqualTo("/plans/" + plan);
+        assertThat(banners.get(0).args())
+                .containsExactly("Gambe A", "ginocchio, lato destro, 5 su 10", "Squat, Affondi, Leg press…");
+    }
+
+    @Test
+    @DisplayName("una palestra già fatta non chiede del dolore: «quando apri l'allenamento» sarebbe tardi")
+    void aDoneGymSaysNothingAboutThePain() {
+        UUID plan = UUID.randomUUID();
+        when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
+                app.hybrx.model.PlannedStatus.DONE)));
+
+        assertThat(bannersOnTheHome()).isEmpty();
+        org.mockito.Mockito.verify(workouts, org.mockito.Mockito.never()).painOfPlan(any(), any(), any());
     }
 
     @SuppressWarnings("unchecked")

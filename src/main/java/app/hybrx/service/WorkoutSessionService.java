@@ -1397,6 +1397,14 @@ public class WorkoutSessionService {
     }
 
     /**
+     * I dolori aperti che questa scheda carica, e con quali esercizi (lotto 2, 06/10): la riga della home nel giorno di
+     * palestra e quella della pagina della scheda. Vuoto quando nessun dolore c'entra.
+     */
+    public Optional<GymPain.PlanUnderPain> painOfPlan(UUID userId, UUID planId, java.util.Locale locale) {
+        return gymPain.forPlan(userId, planId, locale);
+    }
+
+    /**
      * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Usa» alleggerisce le serie non spuntate, «Tieni» lo
      * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Usa» si ricalcola qui
      * dal dolore aperto: dal modulo arriva solo l'azione. Un dolore passato nel frattempo non alleggerisce niente.

@@ -183,5 +183,57 @@ class GymPainTest {
         assertThat(bodyweight.buttons()).isEmpty();
         assertThat(bodyweight.text()).startsWith("Questo esercizio carica una zona che ti fa male (polso, 4 su 10)");
     }
-}
 
+    // ---------- la scheda, sulla home e sulla sua pagina ----------
+
+    private static app.hybrx.repository.PainReportRepository.PainReport openPain(BodyArea area, BodyArea.Side side,
+            int intensity) {
+        return new app.hybrx.repository.PainReportRepository.PainReport(area, side, intensity,
+                java.time.LocalDate.of(2026, 10, 5), NOW);
+    }
+
+    /**
+     * Il passo 4 del lotto 2 (DA-FARE §36): la riga della home nel giorno di palestra e quella della pagina della scheda
+     * dicono dove fa male e quali esercizi lo caricano, nell'ordine della scheda.
+     */
+    @Test
+    @DisplayName("ginocchio 5 e spalla 4: lo squat e la panca li caricano, il curl no; un dolore da 2 non conta")
+    void aPlanSaysWhichExercisesLoadWhereItHurts() {
+        legs.addExercise(UUID.randomUUID(), "Squat", null).linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        legs.addExercise(UUID.randomUUID(), "Curl", null).linkToCatalog("Barbell_Curl", CatalogLinkedBy.CHOICE);
+        legs.addExercise(UUID.randomUUID(), "Panca", null)
+                .linkToCatalog("Barbell_Bench_Press_-_Medium_Grip", CatalogLinkedBy.CHOICE);
+        when(exercises.inPlans(ATHLETE, List.of(legs.getId()))).thenReturn(legs.getExercises());
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(openPain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5),
+                openPain(BodyArea.WRIST, BodyArea.Side.LEFT, 2), openPain(BodyArea.SHOULDER, BodyArea.Side.NONE, 4),
+                openPain(BodyArea.CALF, BodyArea.Side.LEFT, 6)));
+
+        GymPain.PlanUnderPain pain = gymPain.forPlan(ATHLETE, legs.getId(), java.util.Locale.ITALIAN).orElseThrow();
+
+        assertThat(pain.exercises()).containsExactly("Squat", "Panca");
+        assertThat(pain.where()).as("solo i dolori che la scheda carica: non il polso da 2, non il polpaccio")
+                .isEqualTo("ginocchio, lato destro, 5 su 10; spalla, 4 su 10");
+    }
+
+    @Test
+    @DisplayName("senza un dolore da 3 in su la scheda non si legge nemmeno; una scheda che non carica la zona non dice niente")
+    void noPainNoReading() {
+        legs.addExercise(UUID.randomUUID(), "Curl", null).linkToCatalog("Barbell_Curl", CatalogLinkedBy.CHOICE);
+        when(exercises.inPlans(ATHLETE, List.of(legs.getId()))).thenReturn(legs.getExercises());
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(openPain(BodyArea.KNEE, BodyArea.Side.RIGHT, 2)));
+
+        assertThat(gymPain.forPlan(ATHLETE, legs.getId(), java.util.Locale.ITALIAN)).isEmpty();
+        verify(exercises, never()).inPlans(any(), anyCollection());
+
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(openPain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5)));
+        assertThat(gymPain.forPlan(ATHLETE, legs.getId(), java.util.Locale.ITALIAN)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("sulla home i primi tre nomi e «…»: il resto lo mostra la scheda")
+    void theHomeNamesTheFirstThree() {
+        assertThat(new GymPain.PlanUnderPain("ginocchio, 5 su 10", List.of("Squat", "Affondi", "Leg press", "Stacco"))
+                .fewNames()).isEqualTo("Squat, Affondi, Leg press…");
+        assertThat(new GymPain.PlanUnderPain("ginocchio, 5 su 10", List.of("Squat")).fewNames()).isEqualTo("Squat");
+    }
+}

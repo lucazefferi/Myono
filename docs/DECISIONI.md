@@ -288,6 +288,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (5) — Il dolore, lotto 2: quale esercizio carica quale zona, e la proposta guarda dentro la scheda
 - 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
 - 2026-10-06 (9) — Il dolore: quando a una seduta o a una gara mancano i dati, il coach lo dice, invece di dire che niente carica la zona
+- 2026-10-06 (11) — Il dolore, lotto 2, ultimo passo: la home e la pagina della scheda dicono quali esercizi caricano dove fa male
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30540,3 +30541,36 @@ carta chiusa mostra la metà alta della foto):
 *Non fatto, di proposito*: Trekking 2 e OCR 2 restano. Spostarne l'inquadratura non le rende più chiare, e toglierle o
 sostituirle è una scelta di Luca, con una foto nuova o con due varianti in meno (`PhotoDeck` sa quante sono). La foto della tessera
 «Bruciate in allenamento» è un altro ritaglio dello stesso scatto, quasi quadrato, e mostra già viso e manubrio: non tocca.
+
+
+## 2026-10-06 (11) — Il dolore, lotto 2, ultimo passo: la home e la pagina della scheda dicono quali esercizi caricano dove fa male
+
+Il quarto passo del lotto 2 (DA-FARE §36): *«una riga sulla carta della scheda e una sulla home, il giorno della
+palestra»*. Prima l'avviso c'era solo dentro all'allenamento, sopra l'esercizio, e chi apriva la home o la scheda non
+sapeva che quella scheda caricava il ginocchio che gli faceva male.
+
+**Cosa si vede.**
+- **Sulla home**, nel giorno di palestra e finché la seduta è da fare, un avviso come «Gambe pesanti», che porta alla
+  scheda: «La scheda di oggi, «Gambe A», carica dove ti fa male (ginocchio, lato destro, 5 su 10). Quando apri
+  l'allenamento ti dico come alleggerire gli esercizi che caricano la zona (Squat, Affondi bulgari, Leg press…).» I
+  primi tre nomi, come l'avviso delle gambe pesanti (`HeavyLegs.firstNames`, uno per tutti e due). I nomi sono fra
+  parentesi in fondo perché «Leg press…» seguito dal punto si leggeva «Leg press….».
+- **Sulla pagina della scheda**, in cima, sopra il titolo: «Questa scheda carica dove ti fa male (ginocchio, lato
+  destro, 5 su 10): Squat, Affondi bulgari, Leg press, Leg extension. Quando apri l'allenamento, sopra ogni esercizio ti
+  dico come alleggerirlo.» Tutti i nomi, e ogni giorno: il dolore è aperto adesso, qualunque giorno si apra la scheda.
+
+Con più dolori la parentesi li elenca tutti e due («ginocchio, lato destro, 5 su 10; spalla, 4 su 10»), ma solo quelli
+che la scheda carica: un polso da 2 o un polpaccio che nessun esercizio tocca non si nominano.
+
+**Le regole** stanno in `GymPain.forPlan`, con le stesse zone dell'allenamento (`zonesOf`) e gli stessi dolori (da 3
+in su). Senza un dolore aperto da 3 in su gli esercizi non si leggono nemmeno: la home costa una lettura sola,
+sull'indice dei dolori, e solo nel giorno di palestra con una scheda. La pagina della scheda la riceve da
+`WorkoutSessionService.painOfPlan`, come l'allenamento riceve gli avvisi.
+
+**Dove sta la riga della scheda.** Fuori dal frammento del costruttore, che i comandi ridisegnano: dentro, sparirebbe
+al primo comando che non la rimette nel modello, e un dolore non cambia mentre si scrive una carta. Per questo sta
+sopra il titolo e non sotto.
+
+**Non fatto, di proposito.** Le carte degli esercizi della scheda non portano un segno loro: i nomi sono nella riga, e
+il consiglio con i chili è dell'allenamento. Una seduta già fatta non mostra l'avviso sulla home: «quando apri
+l'allenamento» sarebbe tardi.

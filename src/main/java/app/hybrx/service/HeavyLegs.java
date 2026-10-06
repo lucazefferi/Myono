@@ -71,10 +71,17 @@ public class HeavyLegs {
 
         /** I nomi per la home, i primi tre: il resto lo mostra la seduta. */
         public String names() {
-            List<String> all = heavy.stream().map(Exercise::name).toList();
-            String shown = String.join(", ", all.subList(0, Math.min(NAMES_IN_THE_BANNER, all.size())));
-            return all.size() > NAMES_IN_THE_BANNER ? shown + "…" : shown;
+            return firstNames(heavy.stream().map(Exercise::name).toList());
         }
+    }
+
+    /**
+     * I primi tre nomi, e «…» quando ce ne sono altri: un avviso della home non elenca una scheda intera. Anche per
+     * quello del dolore ({@link GymPain.PlanUnderPain}).
+     */
+    static String firstNames(List<String> all) {
+        String shown = String.join(", ", all.subList(0, Math.min(NAMES_IN_THE_BANNER, all.size())));
+        return all.size() > NAMES_IN_THE_BANNER ? shown + "…" : shown;
     }
 
     private final TrainingPlanExerciseRepository exercises;

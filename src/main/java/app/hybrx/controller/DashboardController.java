@@ -459,6 +459,12 @@ public class DashboardController {
         model.addAttribute("showPlan", showPlan);
         // Which session put it there, so the card can name the day rather than merely appearing.
         model.addAttribute("gymToday", gymToday);
+        // Il dolore e la scheda di oggi (lotto 2, 06/10): quali esercizi caricano dove fa male, finché la seduta è da
+        // fare. Senza un dolore aperto è la lettura dei dolori e basta. Letto qui, disegnato da gatherBanners.
+        model.addAttribute("painGymToday", gymToday == null || gymToday.planId() == null
+                || gymToday.status() != app.hybrx.model.PlannedStatus.PLANNED ? null
+                : workouts.painOfPlan(user.id(), gymToday.planId(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
 
         // Whether the athlete has chosen any goal at all. It used to decide which areas of the home
         // were switched on - ticking "bodybuilding" drew the gym card, an empty weight group hid the
@@ -586,6 +592,13 @@ public class DashboardController {
             banners.add(new SetupBanner("dashboard.heavyLegs." + legs.keySuffix(),
                     "dashboard.heavyLegs.action", "/plans/" + legs.planId(),
                     List.of(legs.planName(), legs.names())));
+        }
+        // Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Porta alla scheda; i chili li propone
+        // l'allenamento, sopra ogni esercizio.
+        if (model.getAttribute("painGymToday") instanceof app.hybrx.service.GymPain.PlanUnderPain pain
+                && model.getAttribute("gymToday") instanceof app.hybrx.dto.PlannedSessionView gym) {
+            banners.add(new SetupBanner("dashboard.painGym", "dashboard.heavyLegs.action", "/plans/" + gym.planId(),
+                    List.of(gym.planName(), pain.where(), pain.fewNames())));
         }
         model.addAttribute("setupBanners", List.copyOf(banners));
     }
