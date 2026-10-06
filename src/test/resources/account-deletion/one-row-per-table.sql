@@ -26,6 +26,8 @@ INSERT INTO athlete_results (id, user_id, event_id, happened_on, note) VALUES
 INSERT INTO athlete_hidden_records (id, user_id, area, label) VALUES (gen_random_uuid(), '{A}', 'RUN', '{MARK} 5k');
 INSERT INTO athlete_injuries (id, user_id, name, started_on, note) VALUES (gen_random_uuid(), '{A}', '{MARK} spalla', current_date-10, '{MARK}');
 INSERT INTO athlete_records (id, user_id, area, label, measure, value, note) VALUES (gen_random_uuid(), '{A}', 'GYM', '{MARK} squat', 'LOAD', 100, '{MARK}');
+INSERT INTO pain_reports (id, user_id, area, side, intensity, started_on) VALUES (gen_random_uuid(), '{A}', 'CALF', 'RIGHT', 4, current_date-1);
+INSERT INTO pain_reports (id, user_id, area, side, intensity, started_on) VALUES (gen_random_uuid(), '{B}', 'KNEE', 'LEFT', 6, current_date-2);
 INSERT INTO chat_conversations (id, user_id, title) VALUES ('{ID7}', '{A}', '{MARK} conversazione');
 INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES (gen_random_uuid(), '{ID7}', '{A}', 'USER', '{MARK} ho mal di schiena');
 INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES ('{ID18}', '{ID7}', '{A}', 'ASSISTANT', '{MARK} risposta');

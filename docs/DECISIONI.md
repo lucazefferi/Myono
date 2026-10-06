@@ -30160,7 +30160,9 @@ semplice»*). I lotti 2 e 3 sono in `docs/lavoro/DA-FARE.md` §36, con tutte le 
   Zona e lato restano nella domanda conservata dal server, il modulo manda solo il numero. Niente dolore nei log.
 - **Privacy**: il consenso ai dati di salute c'era già (dolore e indolenzimento sono fra le categorie). Su richiesta
   di Luca l'informativa dice ora «infortuni e dolori segnalati» fra i dati cancellati con l'account (versione 1.13).
-  Il reset e «Elimina l'account» li nominano.
+  Il reset e «Elimina l'account» li nominano, e l'esportazione dei dati di un atleta (`scripts/export-athlete.sql`)
+  li comprende: dimenticata nel primo commit, l'ha trovata la CI (`AnAthletesDataLeavesWholeIT`), insieme alle righe
+  di prova del reset e della cancellazione.
 
 **Anche, nello stesso giro.** I giorni scritti dal server nelle proposte della settimana hanno la data
 («mercoledì 07/10»), come la regola dei giorni chiede al modello (2026-10-05 (26)). I km si scrivono con la virgola
