@@ -219,10 +219,15 @@
           butta via in silenzio, e "elimina" diventerebbe un invio di "termina".
         */-->
         <div class="session-actions-head" th:unless="${workout.isFinished()}">
+            <!--/* show:window:top: il riepilogo arriva con la pagina in cima, sul commento del coach (06/10, «il box
+                 col commento del coach deve stare in alto all'inizio della pagina»). La testata e' ferma mentre si
+                 corre, quindi «Termina» si preme da qualunque punto: lo scambio lasciava la pagina dov'era, e il
+                 riepilogo, piu' corto delle carte, si apriva sul fondo. Senza script il redirect e' una pagina
+                 nuova, e parte gia' dall'alto. */-->
             <form class="session-actions-finish"
                   th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
-                  hx-target="#workout-tracker" hx-swap="outerHTML"
+                  hx-target="#workout-tracker" hx-swap="outerHTML show:window:top"
                   hx-indicator="#session-wait">
                 <button class="btn btn-primary" type="submit"
                         th:attr="data-confirm=#{session.finishConfirm}"
@@ -238,13 +243,40 @@
     </div>
 
     <!--/*
+      ---------- il riepilogo del coach, in cima ----------
+
+      The final analysis: generated once at "Termina Allenamento" and cached on the session, so
+      re-opening this page later never spends another call to show it again.
+
+      SUBITO SOTTO LA TESTATA, prima di «Cosa hai fatto» (Luca, 06/10, con la cattura di una seduta chiusa:
+      «Quando chiudo e termino una scheda di allenamento, il box col commento del coach deve stare in alto
+      all'inizio della pagina»). Stava nella carta «La seduta», in fondo: dopo «Termina» la pagina si apriva
+      sulla testata, e il commento appena scritto si leggeva solo scorrendo tutto il riepilogo degli esercizi.
+      Una carta sua, con il titolo come le altre; «La seduta» tiene la nota, «Chiedi al coach» ed «Elimina».
+    */-->
+    <section class="card ai-summary" th:if="${workout.isFinished()}">
+        <div class="card-top">
+            <h2 th:text="#{session.summary.heading}">Coach's summary</h2>
+        </div>
+        <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
+             th:utext="${workout.aiSummary()}">Overall analysis.</div>
+        <!--/* Una frase sola per il coach che non c'e': il perche' di «Termina» quando e' appena
+             successo (errorAt 'summary'), altrimenti che il commento non c'e'. */-->
+        <p class="muted" th:if="${workout.aiSummary() == null}"
+           th:text="${errorAt == 'summary' and gymError != null} ? #{${gymError}} : #{session.summary.unavailable}">
+            No comment available for this workout.
+        </p>
+    </section>
+
+    <!--/*
       ---------- what was actually done ----------
 
       Asked for by Davide: at the end, a recap of the exercises done with their reps and weights.
       Only on a finished workout, and only the exercises that were actually trained - a recap that
       lists what was skipped is the plan again.
 
-      First after the head, because on a finished workout this is what the athlete opened it for - and
+      Right after the head and the coach's summary, because on a finished workout this is what the athlete
+      opened it for - and
       since 25/09 the only account of the exercises: the per-exercise cards are not drawn once the
       workout is finished, and each exercise here carries its load trend and the coach's comment.
 
@@ -453,9 +485,9 @@
       la data e la durata stanno nella piega in cima, sotto a quando si e' svolto (DECISIONI 2026-09-26
       (6), D10: le richieste scritte vincono sul mock).
 
-      A seduta finita l'ordine e' quello del mock: la nota, il riepilogo del coach, «Chiedi al coach»,
-      e «Elimina» in fondo - quello che distrugge sta in fondo. Prima il riepilogo stava sotto
-      «Elimina».
+      A seduta finita: la nota, «Chiedi al coach», e «Elimina» in fondo - quello che distrugge sta in
+      fondo. Il riepilogo del coach stava qui fra la nota e la casella (prima ancora sotto «Elimina»):
+      dal 06/10 e' in cima alla pagina, sotto la testata.
     */-->
     <div class="card">
         <h2 th:text="#{session.card.heading}">The session</h2>
@@ -535,20 +567,6 @@
                   th:text="#{session.note.saved}">Saved</span>
         </form>
 
-        <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
-             session, so re-opening this page later never spends another call to show it again. */-->
-        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
-            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
-            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
-                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
-            <!--/* Una frase sola per il coach che non c'e': il perche' di «Termina» quando e' appena
-                 successo (errorAt 'summary'), altrimenti che il commento non c'e'. */-->
-            <p class="muted" th:if="${workout.aiSummary() == null}"
-               th:text="${errorAt == 'summary' and gymError != null} ? #{${gymError}} : #{session.summary.unavailable}">
-                No comment available for this workout.
-            </p>
-        </div>
-
         <!--/*
           ---------- parlare con il coach di questo allenamento ----------
 
@@ -600,8 +618,8 @@
           stava il promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e'
           davvero sparita.
         */-->
-        <!--/* A seduta finita il comando sta qui, in fondo alla carta: dopo il riepilogo del coach e
-             la casella, perche' quello che distrugge sta in fondo. Mentre ci si allena lo stesso
+        <!--/* A seduta finita il comando sta qui, in fondo alla carta: dopo la nota e la casella,
+             perche' quello che distrugge sta in fondo. Mentre ci si allena lo stesso
              modulo sta nella testata, accanto a «Termina».
 
              La condizione sta su un blocco ATTORNO all'inclusione e non sullo stesso tag:

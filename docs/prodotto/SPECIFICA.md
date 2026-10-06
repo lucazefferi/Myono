@@ -1114,6 +1114,9 @@ informativo senza vendor lock-in.
     scatole accanto.
   - **«La seduta»** è l'ultima carta: la nota (con il suo bottone), la casella del coach, e a seduta
     finita il riepilogo del coach prima della casella e **«Elimina questo allenamento» in fondo**.
+    > **[v4.139] (2026-10-06)** **A seduta finita il riepilogo del coach è in cima**: una carta sua subito sotto la
+    > testata, prima di «Cosa hai fatto», e dopo «Termina» la pagina arriva lì. «La seduta» tiene la nota, la casella
+    > del coach ed «Elimina» in fondo (`docs/DECISIONI.md`, 2026-10-06 (18)).
   - **Non ci sono** (DA-FARE §23): la testata ferma, «Termina» in basso e il recupero dentro
     all'esercizio, il foglio della serie con − e + (11b), il volume, il confronto con la volta prima,
     «Carichi saliti», Condividi e il `⋯` sulla seduta finita.

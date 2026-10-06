@@ -44,7 +44,7 @@ class TheCoachAtTheEndIsSaidOnceTest {
 
         assertThat(count(html, UNAVAILABLE)).as("una volta").isEqualTo(1);
         assertThat(count(html, NO_COMMENT)).as("non anche l'altra").isZero();
-        assertThat(html).containsPattern("class=\"ai-feedback ai-summary\"[\\s\\S]*" + UNAVAILABLE)
+        assertThat(html).containsPattern("class=\"card ai-summary\"[\\s\\S]*" + UNAVAILABLE)
                 .doesNotContainPattern("class=\"alert alert-error\"[^>]*>\\s*" + UNAVAILABLE);
     }
 

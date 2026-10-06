@@ -293,6 +293,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
 - 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
 - 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
+- 2026-10-06 (18) — A seduta finita il riepilogo del coach è in cima, e «Termina» porta lì
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30756,3 +30757,28 @@ di `:root` è il colore della barra in basso, quasi nero, e senza la colonna sar
 senza). Guardato in Chromium a 390 e 360, con più discipline e con una sola, su due tavolozze.
 
 *Non fatto, di proposito*: a 360 punti «16,6 km» tocca «RIPOSO» della colonna accanto; c'era già, e non è il colore.
+
+## 2026-10-06 (18) — A seduta finita il riepilogo del coach è in cima, e «Termina» porta lì
+
+Luca, con la cattura di una seduta di palestra appena chiusa (il commento in fondo, sotto sette esercizi): *«Quando chiudo e
+termino una scheda di allenamento, il box col commento del coach deve stare in alto all'inizio della pagina.»*
+
+**Prima.** Il riepilogo del coach stava nella carta «La seduta», l'ultima della pagina: dopo la testata, «Cosa hai fatto»
+con tutti gli esercizi, poi la nota, il riepilogo, «Chiedi al coach» ed «Elimina». E dopo «Termina» lo schermo non andava
+in cima: la testata è ferma mentre si corre (29/09), quindi «Termina» si preme da qualunque punto, e lo scambio del tracker
+lasciava la pagina dov'era. Il riepilogo è più corto delle carte, e si apriva sul fondo.
+
+**Ora.**
+- **Il riepilogo è una carta sua, subito sotto la testata**, prima di «Cosa hai fatto»: il titolo «Riepilogo del coach» e
+  il riquadro del commento, o la frase quando il coach non ha risposto a «Termina» (sempre una volta sola, lì). «La seduta»
+  tiene la nota, «Chiedi al coach» ed «Elimina» in fondo.
+- **«Termina» porta in cima** (`hx-swap="outerHTML show:window:top"`): provato in Chromium col dito, dalla pagina scorsa
+  fino in fondo; senza, la carta del coach restava 407 punti sopra lo schermo, con la pagina a metà; con, la pagina parte
+  da 0 e il commento è in vista, a 390 e a 360. Senza script il redirect è una pagina nuova, e parte già dall'alto.
+
+`AFinishedWorkoutReadsTest` chiede l'ordine (testata, riepilogo, «Cosa hai fatto», la nota, la casella, «Elimina») e il
+modificatore sul modulo di «Termina», viste rosse tutte e due sul template di prima; `TheCoachAtTheEndIsSaidOnceTest` cerca
+la frase del coach assente nella carta nuova.
+
+**Non fatto, di proposito.** «Chiedi al coach» resta nella carta «La seduta», in fondo: la richiesta nomina il box col
+commento, non la casella. Portare anche la casella sotto al commento, in cima, è un passo in più da chiedere.

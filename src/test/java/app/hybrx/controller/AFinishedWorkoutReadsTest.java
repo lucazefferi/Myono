@@ -15,9 +15,13 @@ import app.hybrx.view.TemplatePages;
 
 /**
  * Una seduta finita si legge come la pagina 10 del mock (taglio 4b, 26/09), con le richieste scritte
- * che vincono: la testata ferma, «Cosa hai fatto», la domanda sugli esercizi aggiunti, e la carta «La
- * seduta» - la nota, il riepilogo del coach, «Chiedi al coach», e <b>«Elimina» in fondo</b>: quello che
- * distrugge sta in fondo, e prima il riepilogo stava sotto «Elimina».
+ * che vincono: la testata ferma, <b>il riepilogo del coach subito sotto</b>, «Cosa hai fatto», la domanda
+ * sugli esercizi aggiunti, e la carta «La seduta» - la nota, «Chiedi al coach», e <b>«Elimina» in
+ * fondo</b>: quello che distrugge sta in fondo, e prima il riepilogo stava sotto «Elimina».
+ *
+ * <p><b>Il coach in cima</b> (Luca, 06/10, con la cattura di una seduta chiusa: <i>«Quando chiudo e termino una
+ * scheda di allenamento, il box col commento del coach deve stare in alto all'inizio della pagina»</i>): stava
+ * nella carta «La seduta», in fondo, e dopo «Termina» si leggeva solo scorrendo tutto il riepilogo.
  *
  * <p><b>Ogni serie esplicita</b> (<i>«4x8 non è vero… ogni serie deve essere esplicita anche se sono
  * uguali»</i>): quattro serie uguali sono quattro segni, mai «4 × 8». <b>Il numero del riepilogo è 1..N
@@ -35,11 +39,12 @@ class AFinishedWorkoutReadsTest {
     }
 
     @Test
-    @DisplayName("l'ordine: testata, cosa hai fatto, la nota, il coach, chiedi, elimina in fondo")
+    @DisplayName("l'ordine: testata, il riepilogo del coach, cosa hai fatto, la nota, chiedi, elimina in fondo")
     void itReadsInOrder() {
         String page = page();
-        List<String> order = List.of("session-top", "session-recap", ">La seduta</h2>",
-                "session-note-done", "ai-summary", "session-ask", "value=\"tracker\"");
+        List<String> order = List.of("session-top", "class=\"card ai-summary\"", ">Riepilogo del coach</h2>",
+                "Squat su di 2,5 kg.", "session-recap", ">La seduta</h2>", "session-note-done", "session-ask",
+                "value=\"tracker\"");
         int last = -1;
         for (String mark : order) {
             int at = page.indexOf(mark);
@@ -47,6 +52,23 @@ class AFinishedWorkoutReadsTest {
             last = at;
         }
         assertThat(page.split("value=\"tracker\"", -1).length - 1).as("un «Elimina» solo").isEqualTo(1);
+    }
+
+    /**
+     * <b>E dopo «Termina» si arriva in cima</b>, sul commento. La testata e' ferma mentre si corre, quindi «Termina» si
+     * preme da qualunque punto della pagina; lo scambio del tracker lasciava la pagina dov'era, e il riepilogo - piu' corto
+     * delle carte - si apriva sul fondo, con il commento fuori vista. Misurato in Chromium con il dito, dalla pagina scorsa
+     * fino in fondo: senza il modificatore la carta del coach restava 407 punti sopra lo schermo; con, la pagina parte da 0
+     * e la carta e' in vista.
+     */
+    @Test
+    @DisplayName("«Termina» scambia il tracker e porta la pagina in cima, dove c'e' il commento del coach")
+    void finishingLandsOnTheCoach() {
+        WorkoutSessionView running = TrackerPages.inCorso();
+        String page = pages.with(running).open(running.id()).page();
+        String form = TemplatePages.element(page, "<form class=\"session-actions-finish\"");
+        assertThat(form).contains("hx-target=\"#workout-tracker\"")
+                .contains("hx-swap=\"outerHTML show:window:top\"");
     }
 
     @Test

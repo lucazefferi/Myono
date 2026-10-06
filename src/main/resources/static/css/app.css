@@ -3557,7 +3557,11 @@ label.session-keep {
 /* Dentro al riquadro il comando non ha piu' niente sopra da cui staccarsi. */
 .ai-feedback-foot > .advice-more { margin: 0; }
 
-.ai-summary { margin-top: 20px; }
+/* Il riepilogo del coach di una seduta finita: dal 06/10 una carta sua in cima alla pagina, sotto la testata («il box col
+   commento del coach deve stare in alto all'inizio della pagina»). Era un blocco dentro «La seduta», staccato dalla nota di
+   20 punti; ora la carta ha il passo delle carte, e sotto il titolo il riquadro o la frase prendono l'aria del titolo. */
+.card.ai-summary > .ai-feedback-body,
+.card.ai-summary > .muted { margin: 10px 0 0; }
 
 /* ---------- disciplines on the profile ----------
    One row per sport: the tick on the left, the weekly target on the right. The
