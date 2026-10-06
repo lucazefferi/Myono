@@ -1123,7 +1123,9 @@ by `CoachTopicPolicy.screen` before it is shown - an attempt on the rules, a die
 name, class or dose), the coach speaking as the provider. A refusal writes `Model answer on <surface> withheld: <reason>` at WARN (never the
 text) and increments `ai.output.withheld{surface,reason}`. A steady trickle is the model testing the
 rules; a jump after a prompt change means the prompt now asks for something the server refuses, and
-athletes are reading *«Questa risposta toccava diete, farmaci…»* instead of advice. Nothing to set.
+the answers are being written twice (`SafeRewrite`, below) - or, where even the rewrite fails, athletes see
+nothing on the home and *«Questa risposta toccava diete, farmaci…»* on the surfaces that still show it.
+Nothing to set.
 **Expect `reason=DIET` to rise after 2026-09-24**: the diet check reads substance since then (a menu
 in a table, under headings, in JSON or in prose, scan S-090), and the medicine check brands, classes
 and doses (S-091). Expect `reason=OFF_TOPIC` to fall: on answers it now fires only on an attempt on
@@ -1280,15 +1282,24 @@ constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
 
 Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the nightly
 observation - goes through the rules and then through one more model
-call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS`. Anything else, or no answer,
-withholds (`UNCHECKED`).
+call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS` (the verdict is looked for among the
+first three words, with room for 32 tokens). No verdict is asked once more; no verdict twice withholds
+(`UNCHECKED`).
 
-Since 02/10, too, an answer withheld **only for food** (DIET: a recipe, a list of foods, a menu) in the chat
-or under the home boxes is rewritten once without the food and checked again (`FoodRewrite`): rows
-`check:chat rewrite` / `check:one-shot coach rewrite` in `ai_calls`, two per rewrite (the rewrite and its
-check), not counted among the athlete's 25. Expect few: calories and macros no longer count as a diet, so
-the old cause - the food card withholding almost every answer - is gone. Many such rows mean the coach's
-prompt keeps naming foods, and are worth a look.
+**`Second check on <surface> gave no verdict: finish <reason>, <n> characters`** (WARN, since 06/10, never the text):
+the model answered the check with something that is not a verdict. It is what was behind Davide's home on 06/10:
+eight `UNCHECKED` on `one-shot coach` from 21:08 the evening before, right after the switch to gpt-6-luna, with
+the check's room still at 5 tokens. `finish length` with a few characters means the room is still too small for
+the model; `finish stop` with many means it is writing sentences instead of a word. Either way the answers are
+rewritten rather than lost, but each one costs a rewrite: worth a look if it repeats.
+
+Since 02/10 an answer withheld for food, and since 06/10 for any reason - a medicine, a diagnosis, the provider,
+off topic, or a check with no verdict (Luca: *«MAI un messaggio del genere»*) - is rewritten without what crossed
+and checked again, up to twice (`SafeRewrite`), in the chat, under the home boxes, in the gym coach and for the
+effectiveness of a session: rows `check:chat rewrite` / `check:one-shot coach rewrite` in `ai_calls`, two per
+rewrite (the rewrite and its check), not counted among the athlete's 25. Expect few. Many such rows mean the
+coach's prompt keeps tripping on the same thing, and are worth a look. What fails twice is withheld as before -
+except on the home, which shows nothing instead of the notice.
 
 Since 02/10 the meal estimate writes no advice (Luca: it cost a sentence and a second check at every
 meal). From the deploy on, `check:meal estimate` rows stop appearing in `ai_calls`, and the completion

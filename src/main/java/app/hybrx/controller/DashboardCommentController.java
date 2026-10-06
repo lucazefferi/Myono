@@ -12,6 +12,7 @@ import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.model.DashboardBox;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.CoachTopicPolicy;
 import app.hybrx.service.DashboardCommentService;
 
 /**
@@ -59,8 +60,18 @@ public class DashboardCommentController {
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.
-        return render(model, section, storedAdvice(userId, section),
-                reply.isAnswered() ? null : reply.messageKey());
+        return render(model, section, storedAdvice(userId, section), notice(reply));
+    }
+
+    /**
+     * What the box says when there is no advice: why it failed, so the athlete can try again - and nothing for
+     * an answer the checks withheld even after it was written again (SafeRewrite). Luca, 06/10, over Davide's
+     * home at 07:43 saying «Questa risposta toccava diete, farmaci…»: «MAI un messaggio del genere». The box
+     * stays empty, as it does at the next visit, which drops the withheld mark ({@code stored}).
+     */
+    private static String notice(GymCoachReply reply) {
+        return reply.isAnswered() || CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())
+                ? null : reply.messageKey();
     }
 
     /** The advice already on file, so a failed rewrite does not erase what is there. */

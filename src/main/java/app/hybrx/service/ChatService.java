@@ -120,7 +120,7 @@ public class ChatService {
     private final LookedAt lookedAt;
     private final ChatTurnContexts turnContexts;
     private final SecondCheck secondCheck;
-    private final FoodRewrite foodRewrite;
+    private final SafeRewrite safeRewrite;
     private final PlannedSessionService planned;
 
     /**
@@ -206,7 +206,7 @@ public class ChatService {
             BoundedToolRounds toolRounds,
             OpenInjuries injuries,
             SecondCheck secondCheck,
-            FoodRewrite foodRewrite,
+            SafeRewrite safeRewrite,
             LifestyleHours hours,
             SixMonths sixMonths,
             LookedAt lookedAt,
@@ -218,7 +218,7 @@ public class ChatService {
         this.hours = hours;
         this.sixMonths = sixMonths;
         this.secondCheck = secondCheck;
-        this.foodRewrite = foodRewrite;
+        this.safeRewrite = safeRewrite;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.energy = energy;
@@ -457,11 +457,11 @@ public class ChatService {
             } else {
                 crossing = secondCheck.screen(userId, answer, "chat");
             }
-            // Crossed only on food - a recipe, a list of foods, a menu -: written again without it, once,
-            // and checked again (FoodRewrite, 02/10: «deve sempre rispondere»). What it cannot save is
-            // withheld with the fixed reply, as before.
+            // Crossed: written again without what crossed, and checked again, up to twice (SafeRewrite: 02/10
+            // for food, «deve sempre rispondere»; 06/10 for the rest, «MAI un messaggio del genere»). What it
+            // cannot save is withheld with the fixed reply, as before.
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
-                String rewritten = foodRewrite.withoutFood(userId, answer, crossing, "chat");
+                String rewritten = safeRewrite.withinTheBoundary(userId, answer, crossing, "chat");
                 if (rewritten != null) {
                     answer = rewritten;
                     crossing = CoachTopicPolicy.Crossing.NONE;

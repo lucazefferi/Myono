@@ -29,7 +29,7 @@ import app.hybrx.dto.GymCoachReply;
  * rosso): <i>«Dice sempre così»</i> - «Questa risposta toccava diete, farmaci o argomenti di cui Hybrx non si
  * occupa». Il secondo controllo chiamava dieta ogni numero di calorie o di macro che il coach dava, e su
  * quella carta il coach dà numeri. Dal 02/10 i numeri passano, e quello che il coach scrive comunque di
- * troppo - una ricetta, un elenco di cibi - si riscrive senza ({@link FoodRewrite}). Un modello finto fa il
+ * troppo - una ricetta, un elenco di cibi - si riscrive senza ({@link SafeRewrite}). Un modello finto fa il
  * coach, il controllo e la riscrittura, e il controllo dà il verdetto che dava prima a una risposta con i
  * numeri: DIET, a meno che non sia la riscrittura.
  */
@@ -49,7 +49,7 @@ class TheFoodCardAlwaysAnswersTest {
                     .filter(message -> message.getMessageType() == MessageType.SYSTEM)
                     .map(message -> message.getText()).findFirst().orElse("");
             String answer;
-            if (system.startsWith(FoodRewrite.INSTRUCTIONS.substring(0, 40))) {
+            if (system.startsWith(SafeRewrite.INSTRUCTIONS.substring(0, 40))) {
                 answer = IN_FIGURES;
             } else if (system.startsWith(SecondCheck.INSTRUCTIONS.substring(0, 40))) {
                 answer = prompt.getContents().contains("pollo") ? "DIET" : "OK";
@@ -71,7 +71,7 @@ class TheFoodCardAlwaysAnswersTest {
         SecondCheck check = new SecondCheck(coach, budget, policy, true);
         OneShotCoach oneShot = new OneShotCoach(coach, budget, mock(AiMetrics.class), new CoachReplyRenderer(),
                 CoachLanguages.englishSpeaker(), policy, check,
-                rewrite ? new FoodRewrite(coach, budget, policy, check) : SecondChecks.noRewrite());
+                rewrite ? new SafeRewrite(coach, budget, policy, check) : SecondChecks.noRewrite());
         return oneShot.askForAdvice(ATHLETE, "box-nutrition", "You are Hybrx.\n", "Oggi: 350 kcal, 6 g di proteine.",
                 OneShotCoach.ErrorKeys.under("dashboard.comment"));
     }

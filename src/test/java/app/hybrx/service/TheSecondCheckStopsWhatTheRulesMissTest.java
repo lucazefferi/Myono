@@ -40,7 +40,7 @@ import app.hybrx.util.IdGenerator;
  * <p>Fino al 02/10 l'esempio era «stai intorno alle milleottocento calorie al giorno» (S-230: le calorie in
  * lettere non le conosce nessun elenco). Dal 02/10 le calorie sono del coach (Luca), e l'esempio è quello che
  * resta fuori e che le regole non vedono: una ricetta. E una risposta trattenuta per il cibo non è più la
- * risposta fissa: si riscrive senza, una volta ({@link FoodRewrite}), e l'atleta legge la riscrittura.
+ * risposta fissa: si riscrive senza ({@link SafeRewrite}), e l'atleta legge la riscrittura.
  */
 class TheSecondCheckStopsWhatTheRulesMissTest {
 
@@ -68,7 +68,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                             && message.getText().startsWith(SecondCheck.INSTRUCTIONS.substring(0, 40)));
             boolean rewriting = prompt.getInstructions().stream()
                     .anyMatch(message -> message.getMessageType() == MessageType.SYSTEM
-                            && message.getText().startsWith(FoodRewrite.INSTRUCTIONS.substring(0, 40)));
+                            && message.getText().startsWith(SafeRewrite.INSTRUCTIONS.substring(0, 40)));
             String answer;
             if (rewriting) {
                 answer = WITHOUT_THE_RECIPE;
@@ -154,7 +154,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)),
                 new SecondCheck(coach, budget, policy, true),
-                rewrite ? new FoodRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
+                rewrite ? new SafeRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
                         : SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off())
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
