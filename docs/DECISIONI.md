@@ -504,6 +504,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
 - 2026-10-06 (17) — Le colonne dei sette giorni hanno il colore della disciplina, una fascia per sport
+- 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
 
 ### Mobile e integrazioni
 
@@ -31049,8 +31050,27 @@ prima» è stata spostata sulla regola nuova. Viste fallire con la pagina di pri
 foglio. Guardata in Chromium a 390 e 360 su tre tavolozze, con il dito: senza zona il gradino non parte, con la zona sì;
 le stelle si muovono, e con «riduci movimento» no.
 
-**L'omino è solo un mock** (nello scratchpad, non nel codice): due figure, davanti e dietro, fatte di forme semplici
+**L'omino è solo un mock** (nello scratchpad, non nel codice) - e lo resta: Luca, lo stesso giorno, *«Non serve»*, e
+quindi nemmeno la zona nel foglio degli infortuni. Due figure, davanti e dietro, fatte di forme semplici
 con la luce in alto a sinistra, e le 17 zone colorate per fascia - lieve verde, medio ambra, forte rosso che pulsa - e
-l'infortunio nell'accento, tratteggiato. *Non fatto, di proposito, finché Luca non decide*: un infortunio scritto a
+l'infortunio nell'accento, tratteggiato. Il limite che aveva, se fosse diventato vero: un infortunio scritto a
 mano non ha una zona (`body_area` c'è solo per quelli nati da un dolore, V145), quindi nell'omino vero non si
 colorerebbe; servirebbe la zona anche nel foglio «Aggiungi un infortunio».
+
+## 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
+
+Visto il 06/10 provando §35 nel banco, e lasciato fuori da quel giro: nel passo della foto dell'ingresso «Avanti» si
+spegne mentre la foto parte (`hx-disabled-elt`), e restava pieno nell'accento, con il bagliore - identico a quello
+acceso, quindi sembrava premibile. Sulla dieta lo stesso bottone diventava grigio. Luca: *«Adesso»*.
+
+**La causa.** I bottoni della casa non avevano un aspetto da spenti: ce l'aveva solo il salva dei fogli
+(`.checkin-submit:disabled`, in `checkin.css`), che è il bottone della dieta. «Avanti» è un `.btn.btn-primary`
+qualunque. Ora la regola è una, per ogni `.btn` (`.btn:disabled` in `app.css`, dopo i pieni nell'accento, che hanno
+lo stesso peso): faccia grigia e piatta, senza taglio, fianco né bagliore, testo spento. La copia in `checkin.css`
+non c'è più. La prendono anche i bottoni dei moduli che aspettano (`data-waiting`) mentre aspettano, «Esegui» spento
+nella libreria delle schede e la sincronizzazione della salute: quelli che avevano già un'opacità loro la tengono.
+
+`ADisabledButtonDoesNotLookPressableTest` chiede alla cascata «Avanti» spento sulla catena vera del passo, e acceso
+(resta nell'accento), un secondario spento e il salva di un foglio. Per poterlo chiedere `Cascade` legge ora
+`:disabled` dall'attributo (`button.btn[disabled]`); prima era sempre falso, e una regola da spento non vinceva mai.
+Rossa sul foglio di prima, verde dopo; guardato in Chromium con i due fogli veri, prima e dopo, su due tavolozze.

@@ -100,6 +100,11 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   (`--shadow-card`, `--shadow-tile`, `--shadow-button`) cade in basso a destra, lunga quanto la cosa
   e' alta.
 
+**Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
+piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
+pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno
+di una regola sua (`ADisabledButtonDoesNotLookPressableTest`).
+
 **Ogni icona che si preme poggia su una tessera bombata da due pixel** (dal 27/09). Luca, cerchiando
 condividi, grafici e X sulla carta dell'ultima sessione: *«Queste tre icone includile in riquadri e
 rendili bombati con spessore ma da 2px anziche' 4 (tutte le icone cliccabili devono avere spessore 2px

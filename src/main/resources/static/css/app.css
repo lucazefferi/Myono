@@ -13765,6 +13765,20 @@ button:not([class]):active,
     var(--button-glow);
 }
 
+/* Spento non sembra premibile (06/10): una faccia grigia e piatta, senza taglio, fianco ne' bagliore, il testo spento.
+   «Avanti» del passo della foto nell'ingresso si spegne mentre la foto parte e restava pieno nell'accento: l'aspetto
+   da spento c'era solo per il salva dei fogli, in checkin.css, ed e' quella regola, ora una per ogni .btn - anche i
+   bottoni dei moduli che aspettano (data-waiting) mentre aspettano. Dopo i pieni nell'accento, che hanno lo stesso
+   peso: vince per posizione. */
+.btn:disabled {
+  border-color: var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--mut2);
+  cursor: not-allowed;
+  opacity: .72;
+}
+
 /* ---------- tutti i segni sono una X, un + o un'icona su una tessera piccola ----------
    Il bersaglio resta 44x44 per essere comodo da toccare, e l'elemento stesso non disegna niente: ne'
    fondo, ne' bordo, ne' la materia metallica globale dei button, nemmeno premuto. Il disegno e' la

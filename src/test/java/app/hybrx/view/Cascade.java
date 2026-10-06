@@ -32,7 +32,8 @@ import java.util.regex.Pattern;
  * dell'elemento si saltano in silenzio, come fa un browser con quelle che non combaciano.
  *
  * <p>Il contesto è un telefono: niente {@code :hover}, salvo che la prova lo chieda; un {@code @media}
- * sulla larghezza si valuta sulla larghezza data; {@code (scripting: none)} vale solo senza script.
+ * sulla larghezza si valuta sulla larghezza data; {@code (scripting: none)} vale solo senza script. E
+ * {@code :disabled} vale per un elemento che porta l'attributo ({@code button.btn[disabled]}, 06/10).
  */
 final class Cascade {
 
@@ -450,7 +451,12 @@ final class Cascade {
                 if (compound(inner.trim(), chain, index, context, selector)) {
                     return false;
                 }
-            } else if (piece.matches(":(active|focus|focus-visible|focus-within|visited|checked|disabled|"
+            } else if (piece.equals(":disabled")) {
+                // Un controllo spento lo dice l'attributo: «button.btn[disabled]» (06/10, «Avanti» spento e rosa).
+                if (!el.attributes().contains("disabled")) {
+                    return false;
+                }
+            } else if (piece.matches(":(active|focus|focus-visible|focus-within|visited|checked|"
                     + "placeholder-shown|invalid|target|open|popover-open|modal|empty|user-invalid)")) {
                 return false;
             } else if (piece.equals(":link") || piece.equals(":any-link")) {
