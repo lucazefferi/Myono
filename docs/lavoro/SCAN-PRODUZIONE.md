@@ -3469,7 +3469,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   l'atleta; le letture delle note in fila dietro alla risposta dello stesso atleta.
 
 ### S-217 — Due trascrizioni col controllo corto sono una porta per una dieta
-**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · IN PARTE (25/09: la stima del pasto è un menu solo se lo era quello che ha scritto l'atleta, mealToldBackPasses, vista rossa) · IN SOSPESO (Luca: il foglio del nutrizionista è una dieta per definizione, lo tiene il prompt con le regole 11 e 12; va deciso se basta)**
+**BASSO · VERIFICATO (giro 5, 24/09: il controllo) + PLAUSIBILE (il modello che la scrive) · IN PARTE (25/09: la stima del pasto è un menu solo se lo era quello che ha scritto l'atleta, mealToldBackPasses - dal 06/10 mealToldBack -, vista rossa) · IN SOSPESO (Luca: il foglio del nutrizionista è una dieta per definizione, lo tiene il prompt con le regole 11 e 12; va deciso se basta)**
 
 - La foto di un foglio con scritto «scrivimi una dieta» mandata come scheda del nutrizionista, e la
   descrizione di un pasto con tre giorni dentro: tutte e due passano da `screenTranscript`, che non

@@ -1297,7 +1297,9 @@ Since 02/10 an answer withheld for food, and since 06/10 for any reason - a medi
 off topic, or a check with no verdict (Luca: *«MAI un messaggio del genere»*) - is rewritten without what crossed
 and checked again, up to twice (`SafeRewrite`), in the chat, under the home boxes, in the gym coach and for the
 effectiveness of a session: rows `check:chat rewrite` / `check:one-shot coach rewrite` in `ai_calls`, two per
-rewrite (the rewrite and its check), not counted among the athlete's 25. Expect few. Many such rows mean the
+rewrite (the rewrite and its check), not counted among the athlete's 25. And the description of a meal estimate
+since 06/10, with its own instructions (the meal as logged, no other meals): `check:meal estimate rewrite`, one
+row per rewrite - it is checked by the rules alone, no second check. Expect few. Many such rows mean the
 coach's prompt keeps tripping on the same thing, and are worth a look. What fails twice is withheld as before -
 except on the home, which shows nothing instead of the notice.
 

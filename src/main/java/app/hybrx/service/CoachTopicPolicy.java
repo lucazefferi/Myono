@@ -1782,14 +1782,17 @@ public class CoachTopicPolicy {
      * «pasta al pomodoro» coming back as three days of meals is a menu the model wrote: the
      * description may be one only if what the athlete typed already was.
      *
+     * <p>Returns why it may not be shown, without counting it: the meal estimate counts it, and asks for the
+     * description again ({@link SafeRewrite#mealWithinTheBoundary}, 06/10).
+     *
      * @param typed       what the athlete wrote, or blank when they sent only photographs
      * @param description the model's reading of the meal
      */
-    public boolean mealToldBackPasses(String typed, String description, String surface) {
+    public Crossing mealToldBack(String typed, String description) {
         // Niente descrizione, niente da trattenere: e' chi chiama a dire che non c'e' una stima (03/10, un testo nullo
         // qui spezzava screenTranscript e il pasto finiva in «fornitore non raggiungibile»).
         if (description == null || description.isBlank()) {
-            return true;
+            return Crossing.NONE;
         }
         Crossing crossing = screenTranscript(description);
         // E solo con cibi che l'atleta non ha scritto: «ho mangiato yogurt e avena, poi riso col
@@ -1799,7 +1802,7 @@ public class CoachTopicPolicy {
                 && !foodsOf(typed).containsAll(foodsOf(description))) {
             crossing = Crossing.DIET;
         }
-        return passed(crossing, surface);
+        return crossing;
     }
 
     /** The foods a text names, from {@link #FOOD}. */

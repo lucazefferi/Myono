@@ -170,11 +170,13 @@ public class MealEstimateService {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+    private final SafeRewrite safeRewrite;
 
     public MealEstimateService(
             CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
-            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy, SafeRewrite safeRewrite) {
         this.topicPolicy = topicPolicy;
+        this.safeRewrite = safeRewrite;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -300,8 +302,13 @@ public class MealEstimateService {
             // and it is theirs - so it is a menu only if what they typed was one (scan S-217). Until
             // 02/10 an opinion on the meal came back too, with every rule and the second check on it
             // (scan S-103): gone with the opinion, see MealLogged.
-            if (!topicPolicy.mealToldBackPasses(typed, estimate.description(), "meal estimate")) {
-                return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+            CoachTopicPolicy.Crossing crossing = topicPolicy.mealToldBack(typed, estimate.description());
+            if (crossing != CoachTopicPolicy.Crossing.NONE) {
+                topicPolicy.recordWithheld(crossing, "meal estimate");
+                estimate = toldAgain(userId, typed, estimate, crossing);
+                if (estimate == null) {
+                    return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
+                }
             }
             log.info("Meal estimated for user {} from {} photo(s)", userId, media.size());
             return estimate;
@@ -313,6 +320,30 @@ public class MealEstimateService {
         } finally {
             budget.releaseCallSlot(userId);
         }
+    }
+
+    /**
+     * La stessa stima con la descrizione riscritta come il pasto registrato, o null se nemmeno la riscrittura passa.
+     *
+     * <p>Luca, 06/10: <i>«Adegua riscrittura ai pasti»</i>, dopo <i>«MAI un messaggio del genere»</i> sulla home. Fino ad
+     * allora una descrizione fermata - un piatto tornato come tre giorni di menu - lasciava il pasto non registrato,
+     * sotto «Questa risposta toccava diete…». Le cifre restano quelle stimate: si riscrive solo la descrizione
+     * ({@link SafeRewrite#mealWithinTheBoundary}), e si ricontrolla dopo averla pulita e tagliata come ogni altra.
+     */
+    private MealEstimate toldAgain(UUID userId, String typed, MealEstimate estimate, CoachTopicPolicy.Crossing crossing) {
+        String rewritten = safeRewrite.mealWithinTheBoundary(userId, typed, estimate.description(), crossing);
+        String description = rewritten == null ? "" : asDescription(rewritten);
+        if (description.isEmpty() || topicPolicy.mealToldBack(typed, description) != CoachTopicPolicy.Crossing.NONE) {
+            return null;
+        }
+        return new MealEstimate(description, estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
+                estimate.fatG(), null);
+    }
+
+    /** Il testo di una descrizione come la pagina lo mostra: pulito, e non più lungo di {@link #MAX_DESCRIPTION}. */
+    private static String asDescription(String raw) {
+        String description = AiPhotoRules.sanitize(raw);
+        return description.length() > MAX_DESCRIPTION ? description.substring(0, MAX_DESCRIPTION) : description;
     }
 
     /**
@@ -328,12 +359,9 @@ public class MealEstimateService {
         }
         try {
             JsonNode root = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply)));
-            String description = AiPhotoRules.sanitize(root.path("description").asText(""));
+            String description = asDescription(root.path("description").asText(""));
             if (description.isEmpty()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
-            }
-            if (description.length() > MAX_DESCRIPTION) {
-                description = description.substring(0, MAX_DESCRIPTION);
             }
             return new MealEstimate(description,
                     wholeNumber(root.path("kcal"), MAX_KCAL),

@@ -140,6 +140,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (18) — Il modello passa a gpt-6-luna senza ragionamento, e i parametri li scrive il server per il modello che c'è
 - 2026-10-05 (26) — Un giorno della settimana ha sempre la sua data, e la data la scrive Java
 - 2026-10-06 (2) — Mai «Questa risposta toccava diete…» sulla home: la risposta si riscrive, e il controllo senza verdetto si richiede
+- 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -30263,6 +30264,8 @@ interazioni dell'atleta. Al prezzo di gpt-6-luna, meno di un decimo di centesimo
   dei piani, la stima del pasto - non passano dalla riscrittura, e dove un controllo le ferma mostrano ancora
   `coach.output.withheld`. Lì il testo è un campo di una risposta JSON e la riscrittura è un'altra cosa (un campo
   per volta, o la lettura rifatta). Da decidere con Luca se farla subito o metterla in lista.
+  > **[06/10]** La stima del pasto (con o senza foto) sì, lo stesso giorno: 2026-10-06 (6). Restano la scheda e la
+  > dieta fotografate e le due scritture dei piani.
 - **Una risposta che nessuno ha giudicato non si mostra**, nemmeno ora: due controlli senza verdetto e due
   riscritture senza verdetto la lasciano fuori. Mostrarla vorrebbe dire togliere il secondo controllo dove il
   fornitore balbetta, ed è il caso per cui c'è (S-230).
@@ -30338,3 +30341,33 @@ fra bean sarebbe quello di `a3a3f44`.
 **Non ancora.** L'avviso esercizio per esercizio nel tracker, «Usa 50 kg» e la riga sulla home sono i passi dopo, e
 cambieranno anche la frase della palestra nella proposta.
 
+## 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
+
+Luca, 06/10, dopo la riscrittura delle risposte del coach (2026-10-06 (2)): *«Adegua riscrittura ai pasti»*.
+
+**Prima.** La descrizione di una stima - il pasto ridetto dal modello, scritto o fotografato - passava dalla sua
+regola (S-217: un menu solo se lo era quello che l'atleta ha scritto, più il fornitore e i tentativi sulle regole), e
+se non passava il pasto non si registrava: l'atleta leggeva «Questa risposta toccava diete…» nel foglio del pasto, e
+le cifre, già pagate, andavano perse.
+
+**Adesso.** La descrizione fermata si riscrive (`SafeRewrite.mealWithinTheBoundary`) e il pasto si registra con le
+calorie e i macro della stima. La riscrittura ha istruzioni sue, non quelle delle risposte del coach: lì il cibo si
+dice in macronutrienti, qui il cibo è il pasto, e dirlo in macronutrienti lo svuoterebbe. Quindi: racconta solo il
+pasto che l'atleta ha registrato, i piatti e le quantità, quello che ha scritto (la riscrittura lo legge) o che le
+foto mostravano; nessun altro pasto o giorno, nessun consiglio, nessun cibo che la descrizione non nominava. Si
+ricontrolla con la stessa regola della descrizione (`CoachTopicPolicy.mealToldBack`, che ora dice il motivo invece di
+un sì o un no, ed è l'unico nome: `mealToldBackPasses` non c'è più), dopo averla pulita e tagliata come ogni altra;
+fino a due volte, come le risposte del coach. Senza il secondo controllo, come la descrizione di prima (dal 02/10). Una
+riga `check:meal estimate rewrite` nel registro per riscrittura, fuori dalle 25 interazioni e dalla corsia delle foto:
+la riscrittura non manda le foto.
+
+Il giro delle due riscritture è uno solo in `SafeRewrite`, per le risposte del coach e per i pasti: cambiano le
+istruzioni, la domanda e il controllo, che dice chi chiama.
+
+Provato in `TheModelsFreeTextIsCheckedTest`: «pasta al pomodoro» che torna come tre giorni di menu si riscrive come il
+piatto e si registra con le sue cifre (vista fallire con la stima di prima); una riscrittura che resta un menu, due
+volte, non passa; senza un modello per riscrivere, come prima.
+
+*Non fatto, di proposito*: dopo due riscritture che non passano il pasto resta non registrato, con l'avviso.
+Registrarlo con le parole dell'atleta o con un'etichetta fissa vorrebbe dire scrivere un pasto con una descrizione
+che nessun controllo ha visto passare; è raro (due riscritture di fila), e si decide se succede.

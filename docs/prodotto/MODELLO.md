@@ -270,7 +270,8 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
 - Sulla **home** il riquadro resta vuoto (dal 06/10: *«MAI un messaggio del genere»*, Luca).
 - Altrove è trattata come una risposta non usabile: l'atleta legge *«Questa risposta toccava diete,
   farmaci o argomenti di cui Hybrx non si occupa, quindi non la mostro…»*. Restano lì le letture delle foto
-  (pasto, scheda, dieta), le due scritture dei piani e la stima del pasto, che non passano dalla riscrittura.
+  (scheda, dieta del nutrizionista) e le due scritture dei piani, che non passano dalla riscrittura. La stima del
+  pasto ci passa dal 06/10, con una riscrittura sua (sotto, «La descrizione della stima di un pasto»).
 - Su un **riquadro** (la home, e il cibo su «Alimentazione») una lettura trattenuta si segna con i fatti di cui parlava, così la visita dopo non
   la richiede - e non la paga - di nuovo: prima si richiedeva a ogni apertura, fino al tetto del
   giorno (24/09, voce S-105). E la home non mostra niente che il controllo non mostrerebbe oggi,
@@ -280,7 +281,14 @@ salute (§2, parola per parola) e risponde con una parola: `OK`, `DIET`, `MEDICI
   La descrizione della **stima di un pasto** è il pasto dell'atleta ridetto: una giornata scritta
   tutta insieme sembra un menu, ed è sua. Dal 25/09 può esserlo **solo se lo era quello che l'atleta
   ha scritto**: «pasta al pomodoro» che torna come tre giorni di pasti è un menu del modello, e non
-  passa (`mealToldBackPasses`, voce S-217).
+  passa (`mealToldBack`, voce S-217).
+  > **[06/10]** E non si perde il pasto (Luca: *«Adegua riscrittura ai pasti»*). Prima una descrizione fermata
+  > lasciava il pasto non registrato, sotto «Questa risposta toccava diete…»; ora si riscrive come il pasto che
+  > l'atleta ha registrato - i piatti e le quantità, quello che ha scritto o che le foto mostrano, nessun altro
+  > pasto o giorno, nessun consiglio - e si ricontrolla con la stessa regola, fino a due volte
+  > (`SafeRewrite.mealWithinTheBoundary`). Le calorie e i macro restano quelli stimati. La riscrittura non è la
+  > stessa delle risposte del coach: lì il cibo si dice in macronutrienti, qui il cibo è il pasto. Senza il
+  > secondo controllo, come la descrizione di prima. Quello che dopo due riscritture non passa resta trattenuto.
   > **[02/10]** La stima **non scrive più un commento sul pasto** (Luca: *«Elimina questo commento
   > automatico che parte a ogni caricamento di un pasto [...] dovrebbe costare meno a noi in token. Se
   > utente vuole un commento clicca il bottone "come sto andando"»*). Il prompt chiede le cifre e la

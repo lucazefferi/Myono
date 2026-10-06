@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -67,11 +68,37 @@ class TheModelsFreeTextIsCheckedTest {
     }
 
     private static MealEstimate estimated(String typed, String reply) {
-        ChatModel model = mock(ChatModel.class);
-        when(model.call(any(Prompt.class))).thenReturn(
-                new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
-        // Built before the stubbing, not inside it: the builder talks to the model mock, and doing
-        // that while another when(...) is open is Mockito's "unfinished stubbing".
+        return estimated(typed, reply, new Model(reply, null));
+    }
+
+    /**
+     * Il modello della stima: risponde {@code reply}, e alla riscrittura della descrizione {@code rewritten} (null:
+     * nessuna riscrittura, il servizio senza modello per riscrivere). Conta le riscritture chieste.
+     */
+    static final class Model implements ChatModel {
+        private final String reply;
+        private final String rewritten;
+        int rewrites;
+
+        Model(String reply, String rewritten) {
+            this.reply = reply;
+            this.rewritten = rewritten;
+        }
+
+        @Override
+        public ChatResponse call(Prompt prompt) {
+            String system = prompt.getInstructions().stream()
+                    .filter(message -> message.getMessageType() == MessageType.SYSTEM)
+                    .map(message -> message.getText()).findFirst().orElse("");
+            boolean rewriting = system.startsWith(SafeRewrite.MEAL_INSTRUCTIONS.substring(0, 40));
+            if (rewriting) {
+                rewrites++;
+            }
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(rewriting ? rewritten : reply))));
+        }
+    }
+
+    private static MealEstimate estimated(String typed, String reply, Model model) {
         ChatClient client = ChatClient.builder(model).build();
         CoachClient coach = mock(CoachClient.class);
         when(coach.withoutTools()).thenReturn(Optional.of(client));
@@ -79,8 +106,11 @@ class TheModelsFreeTextIsCheckedTest {
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        CoachTopicPolicy policy = new CoachTopicPolicy();
+        SafeRewrite rewrite = model.rewritten == null ? SecondChecks.noRewrite()
+                : new SafeRewrite(coach, budget, policy, SecondChecks.off());
         return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
-                mock(AthleteLanguage.class), new CoachTopicPolicy())
+                mock(AthleteLanguage.class), policy, rewrite)
                 .estimate(ATHLETE, typed, List.of());
     }
 
@@ -96,20 +126,53 @@ class TheModelsFreeTextIsCheckedTest {
         assertThat(meal.kcal()).isEqualTo(1650);
     }
 
+    private static final String THREE_DAYS = """
+            {"description":"Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\\nMartedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.\\nMercoledì: colazione yogurt greco e frutta, pranzo farro e ceci, cena frittata e insalata.",
+             "kcal":600,"carbsG":80,"proteinG":20,"fatG":18}
+            """;
+
     /**
      * Scan S-217: la descrizione del pasto si controllava come una trascrizione, che non guarda le
      * diete, perché una giornata segnata tutta insieme ha la forma di un menu ed è dell'atleta. Ma
      * se l'atleta ha scritto un piatto e la descrizione torna con tre giorni di pasti, il menu l'ha
      * scritto il modello: la descrizione può essere un menu solo se lo era quello che l'atleta ha
      * scritto.
+     *
+     * <p>E dal 06/10 non si perde il pasto (Luca: <i>«Adegua riscrittura ai pasti»</i>): la descrizione si riscrive
+     * come il piatto registrato, e le cifre restano quelle stimate.
      */
     @Test
-    @DisplayName("un piatto che torna come tre giorni di menu è una dieta del modello, e non passa")
-    void aMenuTheAthleteDidNotWriteIsWithheld() {
-        MealEstimate meal = estimated("pasta al pomodoro", """
-                {"description":"Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\\nMartedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.\\nMercoledì: colazione yogurt greco e frutta, pranzo farro e ceci, cena frittata e insalata.",
-                 "kcal":600}
-                """);
+    @DisplayName("un piatto che torna come tre giorni di menu si riscrive come il piatto, e il pasto si registra")
+    void aMenuTheAthleteDidNotWriteIsWrittenAgain() {
+        Model model = new Model(THREE_DAYS, "Pasta al pomodoro, circa 200 g cotta");
+
+        MealEstimate meal = estimated("pasta al pomodoro", THREE_DAYS, model);
+
+        assertThat(meal.isEstimated()).isTrue();
+        assertThat(meal.description()).isEqualTo("Pasta al pomodoro, circa 200 g cotta");
+        assertThat(meal.kcal()).isEqualTo(600);
+        assertThat(meal.proteinG()).isEqualByComparingTo("20");
+        assertThat(model.rewrites).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("una riscrittura che resta un menu, due volte, non passa: il pasto non si registra")
+    void aMenuThatStaysAMenuIsWithheld() {
+        String stillAMenu = "Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\n"
+                + "Martedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.";
+        Model model = new Model(THREE_DAYS, stillAMenu);
+
+        MealEstimate meal = estimated("pasta al pomodoro", THREE_DAYS, model);
+
+        assertThat(meal.isEstimated()).isFalse();
+        assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+        assertThat(model.rewrites).as("due volte, non di più").isEqualTo(SafeRewrite.ATTEMPTS);
+    }
+
+    @Test
+    @DisplayName("senza un modello per riscrivere, il menu del modello non passa, come prima")
+    void withoutARewriteTheMenuIsWithheld() {
+        MealEstimate meal = estimated("pasta al pomodoro", THREE_DAYS);
 
         assertThat(meal.isEstimated()).isFalse();
         assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
@@ -129,8 +192,8 @@ class TheModelsFreeTextIsCheckedTest {
             assertThat(meal.isEstimated()).as(reply).isFalse();
             assertThat(meal.messageKey()).as(reply).isEqualTo("nutrition.error.notReadable");
         }
-        assertThat(new CoachTopicPolicy().mealToldBackPasses("due carote", null, "meal estimate"))
-                .as("e il controllo regge da solo un testo nullo").isTrue();
+        assertThat(new CoachTopicPolicy().mealToldBack("due carote", null))
+                .as("e il controllo regge da solo un testo nullo").isEqualTo(CoachTopicPolicy.Crossing.NONE);
     }
 
     @Test

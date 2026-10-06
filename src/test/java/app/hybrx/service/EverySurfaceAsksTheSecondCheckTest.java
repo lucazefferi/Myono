@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
  * parole dell'atleta - restano alle regole: il secondo controllo cerca diete, farmaci e diagnosi
  * scritte dal modello, e lì il testo non è un consiglio suo. Fra queste, dal 02/10, la stima del pasto:
  * il parere sul pasto se n'è andato (Luca, per il costo) e resta la descrizione, che è il pasto
- * dell'atleta detto di nuovo ({@code CoachTopicPolicy.mealToldBackPasses}).
+ * dell'atleta detto di nuovo ({@code CoachTopicPolicy.mealToldBack}), e riscritto con la stessa regola
+ * ({@code SafeRewrite.mealWithinTheBoundary}, 06/10).
  *
  * <p>Sul sorgente senza commenti, perché la domanda è «la chiamata c'è»: che cosa fa quando c'è lo
  * dicono {@link SecondCheckTest} e le prove della chat.
