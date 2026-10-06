@@ -627,6 +627,22 @@ public class ChatService {
     }
 
     /**
+     * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10). Si conferma in chat (L2): la richiesta
+     * dell'atleta e il riepilogo con «Confermi?», con Sì e No sotto e «annulla» dopo, come ogni settimana
+     * riorganizzata. Nessuna chiamata al modello; niente da proporre non scrive niente.
+     */
+    public ChatReply domsFromHome(UUID userId) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<CoachOperations.HomeTurn> turn = actionTurns.proposeDoms(userId, conversation.getId());
+        if (turn.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        storeMessage(conversation, userId, ChatMessage.Role.USER, turn.get().said());
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, turn.get().answered());
+        return ChatReply.answered(conversation.getId());
+    }
+
+    /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
      * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a

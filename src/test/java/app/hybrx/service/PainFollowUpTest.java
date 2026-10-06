@@ -33,7 +33,8 @@ class PainFollowUpTest {
     private static final AthleteNow NOW = new AthleteNow(ROME, LocalDate.of(2026, 10, 6), LocalTime.of(9, 0));
 
     private final PainReportRepository pains = mock(PainReportRepository.class);
-    private final PainFollowUp followUp = new PainFollowUp(pains, messages());
+    private final WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
+    private final PainFollowUp followUp = new PainFollowUp(pains, messages(), rearrangements);
 
     private static ResourceBundleMessageSource messages() {
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
@@ -91,5 +92,33 @@ class PainFollowUpTest {
         when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 2,
                 LocalDate.of(2026, 9, 29), LocalDate.of(2026, 10, 3))));
         assertThat(followUp.dueFor(ATHLETE, NOW, Locale.ITALIAN).orElseThrow().injuryDue()).isFalse();
+    }
+
+    @Test
+    @DisplayName("i DOMS della home: una seduta «carica», due «caricano»; niente da alleggerire, niente riga")
+    void theDomsLine() {
+        PainAdaptation.Sore sore = new PainAdaptation.Sore(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS), 4,
+                NOW.today());
+        PainAdaptation.Planned run = new PainAdaptation.Planned(UUID.randomUUID(), app.hybrx.model.SportType.RUNNING,
+                app.hybrx.model.SessionKind.EASY_RUN, NOW.today(), new java.math.BigDecimal("10"), null, null);
+        PainAdaptation.Row row = PainAdaptation.domsRows(sore, NOW.today(), List.of(run)).get(0);
+        org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE),
+                org.mockito.ArgumentMatchers.eq(NOW.today()), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row))));
+
+        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
+                + " segnato DOMS 4 su 5 (gambe), e una seduta dei prossimi due giorni carica quei muscoli. Per 48 ore il"
+                + " 20% in meno.");
+
+        org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row))));
+        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
+                .contains("2 sedute dei prossimi due giorni caricano quei muscoli"));
+
+        org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of())));
+        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
     }
 }

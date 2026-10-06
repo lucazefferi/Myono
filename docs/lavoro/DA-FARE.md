@@ -2679,7 +2679,7 @@ un'attesa con l'animazione, a cui dare la frase dell'invio; profilo e ingresso n
 **Se non si fa.** Le foto partono piccole lo stesso, quindi un blocco come quello del 05/10 è molto più raro; ma
 dove capita, su questi quattro moduli la pagina aspetta senza dire niente.
 
-## 36. Il dolore e i DOMS che adattano le sedute: i lotti 2 e 3 — *lotti 1 e 2 fatti (05-06/10), il 3 da fare*
+## 36. Il dolore e i DOMS che adattano le sedute: i lotti 2 e 3 — *fatti tutti e tre (05-06/10); restano le revisioni di Davide*
 
 **Stato:** deciso con Luca il 05/10, *«adesso, a lotti»*, dopo i mock e una revisione di un architetto. Il **lotto 1**
 c'è (`docs/DECISIONI.md`, 2026-10-05 (27)): il dolore detto alla chat, la domanda «quanto, da 1 a 10» con le pillole,
@@ -2804,7 +2804,8 @@ mostrano prima di `main`.
    all'allenamento il 06/10 (DECISIONI 2026-10-06 (9)). **Il lotto 2 è finito**; resta il lotto 3.
 5. Lotto 3: ~~i DOMS in palestra~~, fatti il 06/10 (DECISIONI 2026-10-06 (12)); ~~«Come va?» sulla home~~, fatto il
    06/10 (DECISIONI 2026-10-06 (13)); ~~l'infortunio al giorno 7~~, fatto il 06/10 (DECISIONI 2026-10-06 (14), V145);
-   resta l'ultimo: i DOMS sulle altre discipline (sulla home, confermati in chat). I mock li ha approvati Luca il 06/10.
+   ~~i DOMS sulle altre discipline~~, fatti il 06/10 (DECISIONI 2026-10-06 (15)). **Il lotto 3 è finito.** I mock li ha
+   approvati Luca il 06/10.
 
 **Se non si fa** (il lotto 3). I lotti 1 e 2 reggono da soli, ma nessuno richiede com'è andata: un dolore resta aperto,
 con il suo consiglio, finché l'atleta non dice «passato»; dopo sette giorni nessuno propone di segnarlo come
@@ -2837,7 +2838,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
-| **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio sul tracker («Usa 50 kg» / «Tieni 62,5 kg» / «Rimetti»), la riga sulla scheda e sulla home~~ (lotto 2, fatto il 06/10); «Come va?» sulla home dopo 2-3 giorni, la proposta di infortunio dopo 7, i DOMS dal check-up per tutti gli sport | il lotto 1 in produzione | lotto 3 da fare (06/10) |
+| **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. Restano le revisioni di Davide (le tabelle delle zone, i tagli in chili, gli esercizi senza peso) | Davide | fatta (06/10) |
 | **§35** | Le altre foto come il pasto e la chat | dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva; le foto partono già piccole | — | in lista (05/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |

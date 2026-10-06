@@ -192,6 +192,16 @@
             </form>
         </th:block>
     </section>
+    <!--/* I DOMS del check-up su corsa, bici, nuoto, Hyrox (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
+         per tutti gli sport»): la riga, e la proposta in chat con Sì e No (L2). La palestra no: lì lo dice
+         l'allenamento, sopra l'esercizio. Nel mock approvato il 06/10. */-->
+    <div class="alert alert-notice home-pain home-doms" role="status" th:if="${domsLine != null}">
+        <p class="home-doms-text" th:text="${domsLine}">The check-up says your legs are sore.</p>
+        <form th:action="@{/chat/doms}" method="post">
+            <button type="submit" class="btn btn-secondary btn-small" th:text="#{home.doms.button}">Suggest it in the
+                chat</button>
+        </form>
+    </div>
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

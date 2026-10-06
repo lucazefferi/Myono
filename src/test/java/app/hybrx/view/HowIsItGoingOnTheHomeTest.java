@@ -91,4 +91,23 @@ class HowIsItGoingOnTheHomeTest {
         verify(chat.chat).injuryFromHome(any(), org.mockito.ArgumentMatchers.eq(BodyArea.KNEE),
                 org.mockito.ArgumentMatchers.eq(BodyArea.Side.RIGHT));
     }
+
+    @Test
+    @DisplayName("i DOMS sulla home: la riga sopra «In programma» con «Proponimelo in chat», che va in chat")
+    void theDomsLine() throws Exception {
+        HomePages home = new HomePages();
+        when(home.painFollowUp.domsLine(any(), any(), any()))
+                .thenReturn(Optional.of("Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5 (gambe)."));
+
+        String page = home.render(Map.of());
+        String line = TemplatePages.element(page, "<div class=\"alert alert-notice home-pain home-doms\"");
+        assertThat(line).contains("hai segnato DOMS 4 su 5 (gambe).").contains("action=\"/chat/doms\"")
+                .contains(">Proponimelo in chat<");
+        assertThat(page.indexOf("home-doms")).isLessThan(page.indexOf(">In programma</h2>"));
+
+        CoachPages.Chat chat = new CoachPages.Chat();
+        when(chat.chat.domsFromHome(any())).thenReturn(ChatReply.answered(UUID.randomUUID()));
+        assertThat(chat.post("/chat/doms").redirect()).isEqualTo("/chat#chat-ultimo");
+        verify(chat.chat).domsFromHome(any());
+    }
 }

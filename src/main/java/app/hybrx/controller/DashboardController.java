@@ -470,6 +470,9 @@ public class DashboardController {
         // la riga qui sotto. Una lettura sola, sull'indice dei dolori.
         model.addAttribute("painAsk", painFollowUp.dueFor(user.id(), athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
+        // E i DOMS del check-up su una seduta di oggi o di domani fuori dalla palestra: la riga, e la proposta in chat.
+        model.addAttribute("domsLine", painFollowUp.domsLine(user.id(), athlete.now(),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
         model.addAttribute("painGymToday", gymToday == null || gymToday.planId() == null
                 || gymToday.status() != app.hybrx.model.PlannedStatus.PLANNED ? null
                 : workouts.painOfPlan(user.id(), gymToday.planId(),

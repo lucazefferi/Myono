@@ -62,6 +62,8 @@ class TheWeekIsRearrangedAsAWholeTest {
             mock(app.hybrx.repository.TrainingPlanExerciseRepository.class);
     private final app.hybrx.repository.AthleteEventRepository events =
             mock(app.hybrx.repository.AthleteEventRepository.class);
+    private final app.hybrx.repository.DailyCheckInRepository checkIns =
+            mock(app.hybrx.repository.DailyCheckInRepository.class);
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -104,7 +106,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                         mock(org.springframework.context.ApplicationEventPublisher.class),
                         mock(app.hybrx.repository.PainReportRepository.class), messages,
                         mock(app.hybrx.repository.DailyCheckInRepository.class),
-                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events);
+                        mock(app.hybrx.repository.AthleteInjuryRepository.class)), events, checkIns);
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -320,5 +322,32 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .as("scritto a mano, con il suo nome: non è un metcon")
                 .contains("- Altro allenamento, venerdì 25/09: non so cosa carica.")
                 .doesNotContain("Rientro").doesNotContain("nessuna seduta in programma carica questa zona");
+    }
+
+    /**
+     * I DOMS sulle altre discipline, da capo a fondo (lotto 3, 06/10): gambe 4/5 nel check-up di mercoledì, le ripetute
+     * di mercoledì 8 km diventano 6 al Sì in chat; la palestra di giovedì no (la dice l'allenamento), il venerdì è fuori
+     * dalle 48 ore.
+     */
+    @Test
+    @DisplayName("gambe 4/5 nel check-up di mercoledì: la proposta in chat accorcia le ripetute di mercoledì, e basta")
+    void theDomsShortenTheRunsOfTheTwoDays() {
+        app.hybrx.model.DailyCheckIn checkIn = mock(app.hybrx.model.DailyCheckIn.class);
+        when(checkIn.getCheckInDate()).thenReturn(WED);
+        when(checkIn.getSorenessLevel()).thenReturn(4);
+        when(checkIn.getSorenessAreasMask())
+                .thenReturn(app.hybrx.model.SorenessArea.maskOf(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS)));
+        when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
+        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+        when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu));
+
+        CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
+
+        assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
+        assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato DOMS 4 su 5 (gambe)")
+                .contains("mercoledì 23/09: 6 km. Perché: con i DOMS da 4 su 5 si carica il 20% in meno")
+                .doesNotContain("Forza").endsWith("Confermi?");
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");
     }
 }

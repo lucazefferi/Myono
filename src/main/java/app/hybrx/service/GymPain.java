@@ -124,12 +124,6 @@ public class GymPain {
     }
 
     /**
-     * I DOMS del check-up di meno di 48 ore, da 4 su 5 in su (lotto 3, 06/10): dove, e quanto.
-     */
-    private record Sore(Set<app.hybrx.model.SorenessArea> areas, int level) {
-    }
-
-    /**
      * Quello che decide per un esercizio, e quanto resta del carico: un dolore aperto ({@code pain}), un infortunio con
      * la sua zona ({@code injury}), o i DOMS di una zona del check-up ({@code sore}, con il suo livello). Uno solo dei
      * tre c'è.
@@ -144,7 +138,8 @@ public class GymPain {
     }
 
     /** Tutto quello che può alleggerire un esercizio, letto una volta: i dolori, gli infortuni con una zona, i DOMS. */
-    private record Causes(List<PainReport> pains, List<app.hybrx.model.AthleteInjury> injuries, Optional<Sore> sore) {
+    private record Causes(List<PainReport> pains, List<app.hybrx.model.AthleteInjury> injuries,
+            Optional<PainAdaptation.Sore> sore) {
 
         boolean none() {
             return pains.isEmpty() && injuries.isEmpty() && sore.isEmpty();
@@ -266,15 +261,9 @@ public class GymPain {
                 soreNow(userId, now));
     }
 
-    /** I DOMS del check-up più recente, se ha meno di 48 ore e dice 4 o 5 con almeno una zona. */
-    private Optional<Sore> soreNow(UUID userId, Instant now) {
-        return checkIns.findLatestByUserId(userId)
-                .filter(row -> row.getUpdatedAt() != null
-                        && row.getUpdatedAt().isAfter(now.minus(DailyCheckInService.RECENT_WINDOW)))
-                .filter(row -> row.getSorenessLevel() >= PainAdaptation.DOMS_FROM)
-                .map(row -> new Sore(app.hybrx.model.SorenessArea.fromMask(row.getSorenessAreasMask()),
-                        row.getSorenessLevel()))
-                .filter(sore -> !sore.areas().isEmpty());
+    /** I DOMS del check-up più recente, se contano ({@link PainAdaptation.Sore#of}). */
+    private Optional<PainAdaptation.Sore> soreNow(UUID userId, Instant now) {
+        return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now);
     }
 
     private Optional<Set<BodyArea>> zonesOfCatalogue(String catalogId) {

@@ -117,4 +117,21 @@ class HowIsItGoingFromTheHomeTest {
         when(operations.proposeInjuryFromPain(any(), any(), any(), any())).thenReturn(Optional.empty());
         assertThat(service.injuryFromHome(athlete, BodyArea.WRIST, BodyArea.Side.LEFT).isAnswered()).isFalse();
     }
+
+    @Test
+    @DisplayName("«Proponimelo in chat» sotto i DOMS: le due righe del server in chat; niente da proporre, niente")
+    void theDomsAreProposedInTheChat() {
+        when(operations.proposeDoms(athlete, conversationId)).thenReturn(Optional.of(new CoachOperations.HomeTurn(
+                "DOMS (gambe): proponimi le sedute più leggere.", "Riepilogo:\n\nNel check-up...\n\nConfermi?")));
+
+        assertThat(service.domsFromHome(athlete).isAnswered()).isTrue();
+        ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
+                .contains("DOMS (gambe): proponimi le sedute più leggere.");
+        verifyNoInteractions(coach);
+
+        when(operations.proposeDoms(any(), any())).thenReturn(Optional.empty());
+        assertThat(service.domsFromHome(athlete).isAnswered()).isFalse();
+    }
 }

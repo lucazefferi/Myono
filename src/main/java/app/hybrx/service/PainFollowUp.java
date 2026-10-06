@@ -46,10 +46,26 @@ public class PainFollowUp {
 
     private final PainReportRepository pains;
     private final MessageSource messages;
+    private final WeekRearrangementService rearrangements;
 
-    public PainFollowUp(PainReportRepository pains, MessageSource messages) {
+    public PainFollowUp(PainReportRepository pains, MessageSource messages, WeekRearrangementService rearrangements) {
         this.pains = pains;
         this.messages = messages;
+        this.rearrangements = rearrangements;
+    }
+
+    /**
+     * I DOMS del check-up sulle altre discipline (lotto 3, 06/10): la riga della home quando caricano una seduta di oggi
+     * o del giorno dopo il check-up che si può alleggerire, o vuoto. La proposta con le sedute la scrive la chat.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale) {
+        return rearrangements.forDoms(userId, now.today(), java.time.Instant.now())
+                .filter(week -> !week.rows().isEmpty())
+                .map(week -> messages.getMessage("home.doms", new Object[] {
+                        CoachOperations.dayLabel(week.sore().day(), locale),
+                        PainAdaptation.soreLabel(messages, week.sore(), locale), week.sore().level(),
+                        week.rows().size()}, locale));
     }
 
     /**

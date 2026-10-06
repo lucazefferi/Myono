@@ -354,6 +354,25 @@ public class ChatController {
     }
 
     /**
+     * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10): la proposta va in chat, da confermare con Sì e
+     * No (L2). Niente dal modulo: i DOMS e le sedute li legge il server. Conta sul secchio dei messaggi del giorno.
+     */
+    @PostMapping("/chat/doms")
+    public String domsFromHome(RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            redirect.addFlashAttribute("errorKey", "chat.error.dailyLimit");
+            return "redirect:/chat#chat-errore";
+        }
+        ChatReply reply = chat.domsFromHome(userId);
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+            return "redirect:/chat#chat-errore";
+        }
+        return "redirect:/chat#chat-ultimo";
+    }
+
+    /**
      * What one post asks for, with every refusal that comes before the service as a reply of its own.
      *
      * <p>A photograph refused, the daily pace, the photo limit: they returned {@code "redirect:/chat"}

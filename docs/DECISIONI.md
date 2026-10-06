@@ -292,6 +292,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (12) — Il dolore, lotto 3: i DOMS del check-up alleggeriscono in palestra l'esercizio che carica quei muscoli
 - 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
 - 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
+- 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30668,3 +30669,26 @@ mano o proposto dal coach per nome resta senza zona: Java non la sa leggere, e i
 
 **Non fatto, di proposito.** Gli infortuni con una zona non riducono le sedute della settimana come un dolore: lo fa la
 proposta del dolore, una volta, e «annulla» la rimette. Il consiglio continua dove si decide un carico, in palestra.
+
+
+## 2026-10-06 (15) — Il dolore, lotto 3: i DOMS del check-up su corsa, bici, nuoto e Hyrox, proposti sulla home e confermati in chat
+
+Luca, 06/10: *«tutta questa logica dei 3 lotti deve funzionare per tutti gli sport che abbiamo in app»*, e L2: le
+proposte nate sulla home si confermano in chat. L'ultimo passo del lotto 3: la palestra l'aveva già (12).
+
+**Cosa si vede.** Sopra «In programma», quando il check-up delle ultime 48 ore dice DOMS da 4 in su con una zona e una
+seduta di oggi o del giorno dopo il check-up carica quei muscoli: «Nel check-up di martedì 06/10 hai segnato DOMS 4 su 5
+(gambe), e una seduta dei prossimi due giorni carica quei muscoli. Per 48 ore il 20% in meno.», con «Proponimelo in
+chat». In chat: «DOMS (gambe): proponimi le sedute più leggere.», poi il riepilogo - «Fondo lento 10 km, martedì 06/10:
+8 km. Perché: con i DOMS da 4 su 5 si carica il 20% in meno, per 48 ore dal check-up.» - con Sì e No; al Sì le sedute si
+accorciano come per un dolore, e «annulla» le rimette.
+
+**Le regole** (`PainAdaptation.domsRows`, pura): le sedute di oggi e del giorno dopo il check-up, le 48 ore; quelle che
+caricano quei muscoli (`SorenessArea.parts` contro le zone della disciplina, il metcon dei programmi tutto il corpo); il
+20% in meno dei km o dei minuti. Fuori la palestra (la dice l'allenamento), la gara, e una seduta senza km né minuti. La
+lettura dei DOMS sta in un posto solo (`PainAdaptation.Sore.of`), per palestra, home e chat.
+
+**Diverso dal mock, di proposito.** Il mock diceva «8 km invece di 10» sulla home: con due sedute la frase diventava
+una lista. La home dice quante sedute, la chat dice quali e di quanto.
+
+**Il lotto 3 è finito**: i DOMS (12 e questa), «Come va?» (13), l'infortunio al giorno 7 (14).

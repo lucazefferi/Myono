@@ -58,6 +58,55 @@ final class PainAdaptation {
      */
     static final int DOMS_FROM = 4;
 
+    /**
+     * I DOMS del check-up che contano adesso (lotto 3, 06/10): le zone segnate, il livello da 1 a 5, e il giorno del
+     * check-up. Uno solo per l'app: lo leggono la palestra ({@code GymPain}), la riga della home e la proposta in chat.
+     */
+    record Sore(Set<app.hybrx.model.SorenessArea> areas, int level, LocalDate day) {
+
+        /** Le zone del corpo che le zone del check-up coprono, solo muscoli ({@code SorenessArea.parts}). */
+        Set<BodyArea> parts() {
+            Set<BodyArea> parts = EnumSet.noneOf(BodyArea.class);
+            areas.forEach(area -> parts.addAll(area.parts()));
+            return parts;
+        }
+
+        /**
+         * I DOMS di un check-up, se contano: meno di 48 ore ({@code DailyCheckInService.RECENT_WINDOW}), da 4 su 5 in su
+         * ({@link #DOMS_FROM}), con almeno una zona.
+         */
+        static Optional<Sore> of(Optional<app.hybrx.model.DailyCheckIn> latest, java.time.Instant now) {
+            return latest.filter(row -> row.getUpdatedAt() != null
+                            && row.getUpdatedAt().isAfter(now.minus(DailyCheckInService.RECENT_WINDOW)))
+                    .filter(row -> row.getSorenessLevel() >= DOMS_FROM)
+                    .map(row -> new Sore(app.hybrx.model.SorenessArea.fromMask(row.getSorenessAreasMask()),
+                            row.getSorenessLevel(), row.getCheckInDate()))
+                    .filter(sore -> !sore.areas().isEmpty());
+        }
+    }
+
+    /**
+     * Le sedute che i DOMS alleggeriscono, fuori dalla palestra (lotto 3, 06/10; Luca: «tutta questa logica deve
+     * funzionare per tutti gli sport»): quelle di oggi e del giorno dopo il check-up - le 48 ore - che caricano quei
+     * muscoli, il 20% in meno. Una seduta senza km né minuti non si riduce, e la gara non si tocca.
+     */
+    static List<Row> domsRows(Sore sore, LocalDate today, List<Planned> planned) {
+        Set<BodyArea> parts = sore.parts();
+        LocalDate lastDay = sore.day().plusDays(1);
+        List<Row> rows = new ArrayList<>();
+        for (Planned session : planned) {
+            if (!ahead(today, session) || session.day().isAfter(lastDay)
+                    || loadedBy(session).stream().noneMatch(parts::contains)) {
+                continue;
+            }
+            WeekRearrangementService.Step reduce = reduced(session, MODERATE_KEEPS);
+            if (reduce != null) {
+                rows.add(new Row(session, reduce, null, "pain.why.doms"));
+            }
+        }
+        return rows;
+    }
+
     /** Da qui in su il messaggio dice di farlo vedere: un dolore così non è uno da gestire con il calendario. */
     static final int SEE_SOMEONE_FROM = 7;
 
@@ -71,6 +120,12 @@ final class PainAdaptation {
         return side == BodyArea.Side.NONE ? name
                 : messages.getMessage("pain.side." + side.name().toLowerCase(java.util.Locale.ROOT),
                         new Object[] {name}, locale);
+    }
+
+    /** «gambe, polpacci»: le zone del check-up come le legge una frase. */
+    static String soreLabel(org.springframework.context.MessageSource messages, Sore sore, java.util.Locale locale) {
+        return sore.areas().stream().map(area -> messages.getMessage(area.messageKey(), null, locale).toLowerCase(locale))
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 
     /**

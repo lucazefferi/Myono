@@ -310,4 +310,59 @@ class PainAdaptationTest {
         assertThat(PainAdaptation.loadedBy(app.hybrx.model.ExerciseLoad.LIGHT_LEGS)).isEmpty();
         assertThat(PainAdaptation.loadedBy((app.hybrx.model.ExerciseLoad) null)).isEmpty();
     }
+
+    // ---------- i DOMS del check-up sulle altre discipline (lotto 3, 06/10) ----------
+
+    private static PainAdaptation.Sore legs(LocalDate day) {
+        return new PainAdaptation.Sore(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS), 4, day);
+    }
+
+    /** Luca, 06/10: «tutta questa logica dei 3 lotti deve funzionare per tutti gli sport». */
+    @Test
+    @DisplayName("gambe 4/5 nel check-up di lunedì: la corsa di lunedì e di martedì il 20% in meno; mercoledì, il nuoto, la palestra no")
+    void domsShortenWhatLoadsThoseMusclesForTwoDays() {
+        PainAdaptation.Planned today = run(MON, SessionKind.EASY_RUN, "10");
+        PainAdaptation.Planned tomorrow = run(MON.plusDays(1), SessionKind.QUALITY, "8");
+        PainAdaptation.Planned thirdDay = run(MON.plusDays(2), SessionKind.EASY_RUN, "10");
+        PainAdaptation.Planned swim = other(SportType.SWIMMING, MON, "2", null);
+        PainAdaptation.Planned gym = gym(MON, UUID.randomUUID());
+        PainAdaptation.Planned bare = other(SportType.RUNNING, MON.plusDays(1), null, null);
+        PainAdaptation.Planned metcon = new PainAdaptation.Planned(UUID.randomUUID(), SportType.TRAINING,
+                SessionKind.METCON, MON.plusDays(1), null, (short) 45, null);
+
+        List<PainAdaptation.Row> rows = PainAdaptation.domsRows(legs(MON), MON,
+                List.of(today, tomorrow, thirdDay, swim, gym, bare, metcon));
+
+        assertThat(rows).extracting(row -> row.session().id()).containsExactly(today.id(), tomorrow.id(), metcon.id());
+        assertThat(rows.get(0).reduce().km()).isEqualByComparingTo("8");
+        assertThat(rows.get(2).reduce().min()).isEqualTo(35);
+        assertThat(rows).allSatisfy(row -> {
+            assertThat(row.drop()).isNull();
+            assertThat(row.why()).isEqualTo("pain.why.doms");
+        });
+        assertThat(PainAdaptation.domsRows(legs(MON.minusDays(1)), MON, List.of(tomorrow)))
+                .as("check-up di domenica: martedì è fuori dalle 48 ore").isEmpty();
+    }
+
+    @Test
+    @DisplayName("i DOMS contano da 4 su 5, con una zona, nelle 48 ore del check-up")
+    void whichDomsCount() {
+        java.time.Instant now = java.time.Instant.parse("2026-10-06T08:00:00Z");
+        app.hybrx.model.DailyCheckIn checkIn = org.mockito.Mockito.mock(app.hybrx.model.DailyCheckIn.class);
+        org.mockito.Mockito.when(checkIn.getCheckInDate()).thenReturn(MON.plusDays(1));
+        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(4);
+        org.mockito.Mockito.when(checkIn.getSorenessAreasMask())
+                .thenReturn(app.hybrx.model.SorenessArea.maskOf(java.util.Set.of(app.hybrx.model.SorenessArea.LEGS)));
+        org.mockito.Mockito.when(checkIn.getUpdatedAt()).thenReturn(now.minus(java.time.Duration.ofHours(2)));
+
+        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).get()
+                .satisfies(sore -> assertThat(sore.parts()).containsExactlyInAnyOrder(BodyArea.QUADS,
+                        BodyArea.HAMSTRINGS));
+        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(3);
+        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).isEmpty();
+        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(5);
+        org.mockito.Mockito.when(checkIn.getUpdatedAt()).thenReturn(now.minus(java.time.Duration.ofHours(49)));
+        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).isEmpty();
+        assertThat(PainAdaptation.Sore.of(java.util.Optional.empty(), now)).isEmpty();
+    }
 }

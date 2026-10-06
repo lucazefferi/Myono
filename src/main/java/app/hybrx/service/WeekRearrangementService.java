@@ -56,12 +56,16 @@ public class WeekRearrangementService {
     private final MemoryService memory;
     private final GymPain gymPain;
     private final app.hybrx.repository.AthleteEventRepository events;
+    /** Il check-up, per i DOMS sulle sedute (lotto 3, 06/10): il repository, come in {@link GymPain}. */
+    private final app.hybrx.repository.DailyCheckInRepository checkIns;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
-            GymPain gymPain, app.hybrx.repository.AthleteEventRepository events) {
+            GymPain gymPain, app.hybrx.repository.AthleteEventRepository events,
+            app.hybrx.repository.DailyCheckInRepository checkIns) {
         this.gymPain = gymPain;
         this.events = events;
+        this.checkIns = checkIns;
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
@@ -213,6 +217,42 @@ public class WeekRearrangementService {
         LocalDate lastDay = today.plusDays(PainAdaptation.DAYS_AHEAD - 1);
         List<PlannedSession> rows = sessions.between(userId, today, lastDay)
                 .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
+        List<PainAdaptation.Planned> planned = plannedFrom(rows);
+        // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
+        Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
+                .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()), area);
+        List<PainAdaptation.Race> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay)
+                .stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE
+                        || event.getKind() == app.hybrx.model.EventKind.TEST)
+                .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
+                .toList();
+        return PainAdaptation.week(area, intensity, today, planned, loads, races);
+    }
+
+    /**
+     * I DOMS del check-up e le sedute di oggi e del giorno dopo il check-up che caricano quei muscoli, fuori dalla
+     * palestra (lotto 3, 06/10): la riga della home e la proposta in chat. Vuoto quando il check-up non dice DOMS da 4
+     * in su con una zona nelle ultime 48 ore; le righe vuote quando nessuna seduta si può alleggerire.
+     */
+    @Transactional(readOnly = true)
+    java.util.Optional<DomsWeek> forDoms(UUID userId, LocalDate today, java.time.Instant now) {
+        return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now).map(sore -> {
+            List<PlannedSession> rows = sessions.between(userId, today, sore.day().plusDays(1)).stream()
+                    .filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
+            return new DomsWeek(sore, PainAdaptation.domsRows(sore, today, plannedFrom(rows)));
+        });
+    }
+
+    /** I DOMS che contano, e le sedute che alleggeriscono, ognuna con il suo passo e il perché. */
+    record DomsWeek(PainAdaptation.Sore sore, List<PainAdaptation.Row> rows) {
+    }
+
+    /**
+     * Le sedute ancora da fare come le leggono le regole del dolore: il tipo come lo legge il pianificatore (le ripetute
+     * sono «dure» qui come lì), i minuti e la scheda.
+     */
+    private static List<PainAdaptation.Planned> plannedFrom(List<PlannedSession> rows) {
         List<WeekRearranger.Session> read = asSessions(rows, Map.of());
         List<PainAdaptation.Planned> planned = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
@@ -224,16 +264,7 @@ public class WeekRearrangementService {
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
                     session.km(), rows.get(i).getDurationMin(), rows.get(i).getPlanId()));
         }
-        // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
-        Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
-                .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
-                .filter(Objects::nonNull).collect(Collectors.toSet()), area);
-        List<PainAdaptation.Race> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay)
-                .stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE
-                        || event.getKind() == app.hybrx.model.EventKind.TEST)
-                .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
-                .toList();
-        return PainAdaptation.week(area, intensity, today, planned, loads, races);
+        return planned;
     }
 
     /**

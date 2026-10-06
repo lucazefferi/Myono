@@ -2974,6 +2974,10 @@ con quei nomi — e cinque sono nate dopo.
 > V145); la riga del dolore se ne va, e in palestra il 20% in meno continua finché l'infortunio non è guarito
 > (`docs/DECISIONI.md` 2026-10-06 (14)).
 >
+> **[v4.137] (2026-10-06)** I DOMS del check-up valgono per ogni disciplina: sulla home una riga sopra «In programma»
+> quando caricano una seduta di oggi o del giorno dopo il check-up, con «Proponimelo in chat»; in chat la proposta, il
+> 20% in meno con il perché, Sì e No, e «annulla» (`docs/DECISIONI.md` 2026-10-06 (15)).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

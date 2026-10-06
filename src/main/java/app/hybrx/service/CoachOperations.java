@@ -973,6 +973,38 @@ public class CoachOperations {
         return java.util.Optional.of(where);
     }
 
+    /** Due righe che il server scrive nella conversazione per un tocco sulla home: dell'atleta e del coach. */
+    public record HomeTurn(String said, String answered) {
+    }
+
+    /**
+     * I DOMS del check-up sulle altre discipline, dalla home (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
+     * per tutti gli sport»): la proposta di fare il 20% più leggere le sedute di oggi e del giorno dopo il check-up che
+     * caricano quei muscoli, da confermare in chat (L2) come una settimana riorganizzata, con «annulla». Vuoto quando
+     * non c'è niente da proporre.
+     */
+    @Transactional
+    public java.util.Optional<HomeTurn> proposeDoms(UUID userId, UUID conversationId) {
+        Locale locale = localeFor(userId);
+        WeekRearrangementService.DomsWeek week = rearrangements.forDoms(userId, clock.today(userId), Instant.now())
+                .orElse(null);
+        if (week == null || week.rows().isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        String areas = PainAdaptation.soreLabel(messages, week.sore(), locale);
+        String summary = message(locale, "pain.doms.head", dayLabel(week.sore().day(), locale), areas,
+                week.sore().level()) + rowsText(week.rows(), locale);
+        List<WeekRearrangementService.Step> steps = week.rows().stream().map(PainAdaptation.Row::reduce).toList();
+        try {
+            pending.propose(userId, conversationId, WEEK_REARRANGE,
+                    json.writeValueAsString(new RearrangePayload(false, steps)), summary, Instant.now());
+        } catch (JsonProcessingException impossible) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(new HomeTurn(message(locale, "pain.doms.said", areas),
+                message(locale, "chat.action.confirmation", summary)));
+    }
+
     /**
      * Al settimo giorno, «Segnalo fra gli infortuni» dalla home (lotto 3, 06/10): la proposta di segnare il dolore fra gli
      * infortuni, con la sua zona e il suo lato e il giorno in cui è cominciato, da confermare in chat con Sì e No (Luca:
@@ -1118,7 +1150,12 @@ public class CoachOperations {
 
     /** La proposta di un dolore: la testa, poi una riga per seduta, ognuna con il suo perché. */
     private String painSummary(String where, int rating, List<PainAdaptation.Row> rows, Locale locale) {
-        StringBuilder text = new StringBuilder(message(locale, "pain.summary.head", where, rating));
+        return message(locale, "pain.summary.head", where, rating) + rowsText(rows, locale);
+    }
+
+    /** Una riga per seduta, ognuna con quanto e il suo perché: per il dolore e per i DOMS. */
+    private String rowsText(List<PainAdaptation.Row> rows, Locale locale) {
+        StringBuilder text = new StringBuilder();
         for (PainAdaptation.Row row : rows) {
             PainAdaptation.Planned session = row.session();
             String what = sessionLabel(session, locale);

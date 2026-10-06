@@ -154,6 +154,11 @@ public class CoachActionTurns {
         return operations.proposeInjuryFromPain(userId, conversationId, area, side);
     }
 
+    /** I DOMS dalla home: la proposta e le due righe ({@link CoachOperations#proposeDoms}). */
+    public Optional<CoachOperations.HomeTurn> proposeDoms(UUID userId, UUID conversationId) {
+        return operations.proposeDoms(userId, conversationId);
+    }
+
     /** La riga dell'atleta per il bottone del settimo giorno: «Segnalo fra gli infortuni: ginocchio, lato destro.» */
     public String injuryWord(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
         return message(userId, "pain.home.injury",
