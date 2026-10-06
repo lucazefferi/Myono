@@ -551,11 +551,12 @@ class CoachOperationsTest {
         assertThat(proposed.get("summary").toString()).contains("Ginocchio destro");
         verify(history, never()).hurt(any(), any(), any(), any());
 
-        when(history.hurt(any(), any(), any(), any())).thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
+        when(history.hurt(any(), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
         Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
 
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "injury_created");
-        verify(history).hurt(athlete, "Ginocchio destro", since, "fa male in discesa");
+        verify(history).hurt(athlete, "Ginocchio destro", since, "fa male in discesa", null, null);
     }
 
     /**
@@ -593,11 +594,12 @@ class CoachOperationsTest {
         assertThat(proposed.get("summary").toString()).contains("Polpaccio sinistro").contains("Ginocchio destro");
 
         when(history.healed(athlete, calf.injury().getId(), TODAY)).thenReturn(HistoryAndRecordsService.Healing.DONE);
-        when(history.hurt(any(), any(), any(), any())).thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
+        when(history.hurt(any(), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
         assertThat(operations.confirmPendingChange(context("sì")))
                 .containsEntry("status", "applied").containsEntry("action", "injury_created");
         verify(history).healed(athlete, calf.injury().getId(), TODAY);
-        verify(history).hurt(athlete, "Ginocchio destro", TODAY, null);
+        verify(history).hurt(athlete, "Ginocchio destro", TODAY, null, null, null);
     }
 
     @Test
@@ -841,5 +843,50 @@ class CoachOperationsTest {
         assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT)).isEmpty();
         assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    /**
+     * Il settimo giorno (lotto 3, 06/10): «Segnalo fra gli infortuni» propone l'infortunio con la zona, il lato e il
+     * giorno del primo «mi fa male», e lo segna solo il Sì in chat (Luca: conferma in chat). Al Sì la riga del dolore
+     * se ne va, e il consiglio in palestra lo porta l'infortunio (L1).
+     */
+    @Test
+    @DisplayName("al settimo giorno: la proposta con zona, lato e giorno; il Sì la segna e il dolore se ne va")
+    void theSeventhDayProposesTheInjury() {
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY.minusDays(8),
+                java.time.Instant.now())));
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(true);
+        when(history.hurt(eq(athlete), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(UUID.randomUUID()));
+
+        String said = operations.proposeInjuryFromPain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
+
+        assertThat(said).contains("Aggiungere «Ginocchio, lato destro» ai tuoi infortuni, dal 18 agosto 2026.")
+                .contains("Il consiglio in palestra resta finché non lo segni guarito.").endsWith("Confermi?");
+        assertThat(conversation.getPendingActionType()).isEqualTo("INJURY_CREATE");
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        verify(history).hurt(athlete, "Ginocchio, lato destro", PAIN_DAY.minusDays(8), null,
+                app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
+        verify(pains).forget(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
+    }
+
+    @Test
+    @DisplayName("con dieci infortuni aperti non si propone, e la frase dice cosa fare; un dolore passato non dice niente")
+    void tenOpenInjuriesOrAPassedPain() {
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY.minusDays(8),
+                java.time.Instant.now())));
+        when(history.hasRoomForAnOpenInjury(athlete)).thenReturn(false);
+
+        assertThat(operations.proposeInjuryFromPain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT)).hasValueSatisfying(said -> assertThat(said)
+                        .startsWith("Hai già dieci infortuni aperti"));
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        assertThat(operations.proposeInjuryFromPain(athlete, conversationId, app.hybrx.model.BodyArea.WRIST,
+                app.hybrx.model.BodyArea.Side.LEFT)).as("nessun dolore al polso").isEmpty();
     }
 }

@@ -45,6 +45,19 @@ public class AthleteInjury {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /**
+     * La zona di un infortunio nato da un dolore (V145, lotto 3 del dolore, 06/10), o null: per uno scritto a parole
+     * Java non sa leggere una zona. Con la zona il consiglio in palestra continua finché non è guarito (Luca, L1).
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "body_area", length = 16)
+    private BodyArea bodyArea;
+
+    /** Il lato della stessa zona, o null con lei. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "body_side", length = 5)
+    private BodyArea.Side bodySide;
+
     protected AthleteInjury() {
         // JPA.
     }
@@ -56,6 +69,20 @@ public class AthleteInjury {
         this.startedOn = startedOn;
         this.note = note;
         this.createdAt = Instant.now();
+    }
+
+    /** Dove: la zona e il lato del dolore da cui è nato. Insieme, come vuole il CHECK di V145. */
+    public void locate(BodyArea area, BodyArea.Side side) {
+        this.bodyArea = area == null || side == null ? null : area;
+        this.bodySide = area == null || side == null ? null : side;
+    }
+
+    public BodyArea getBodyArea() {
+        return bodyArea;
+    }
+
+    public BodyArea.Side getBodySide() {
+        return bodySide;
     }
 
     /**

@@ -610,6 +610,23 @@ public class ChatService {
     }
 
     /**
+     * «Segnalo fra gli infortuni» dalla home, al settimo giorno di un dolore (lotto 3, 06/10). Si conferma in chat (Luca,
+     * 06/10): due righe - la richiesta dell'atleta e il riepilogo con «Confermi?» - e i bottoni Sì e No sotto, come ogni
+     * infortunio proposto. Con dieci infortuni aperti la seconda riga dice di segnarne uno guarito. Nessuna chiamata al
+     * modello; un dolore che non c'è più non scrive niente.
+     */
+    public ChatReply injuryFromHome(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<String> said = actionTurns.proposeInjuryFromPain(userId, conversation.getId(), area, side);
+        if (said.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        storeMessage(conversation, userId, ChatMessage.Role.USER, actionTurns.injuryWord(userId, area, side));
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, said.get());
+        return ChatReply.answered(conversation.getId());
+    }
+
+    /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
      * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a

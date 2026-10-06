@@ -710,6 +710,13 @@ dolori aperti ci sono:
 **`V144`, una colonna** (06/10): `workout_exercise_notes.pain_eased`, annullabile e senza default, quindi solo metadato
 anche sulla tabella delle serie: nessuna riga si riscrive. Niente da tenere d'occhio.
 
+**`V145`, due colonne** (06/10): `athlete_injuries.body_area` e `body_side`, la zona e il lato di un infortunio nato da
+un dolore (DECISIONI 2026-10-06 (14)). Annullabili e senza default; i tre `CHECK` guardano righe tutte nulle, su una
+tabella di al più dieci infortuni aperti per atleta. Provata su PostgreSQL 16 con righe dentro. Niente da tenere d'occhio.
+In sola lettura, quanti infortuni sono nati da un dolore:
+
+    SELECT count(*) FROM athlete_injuries WHERE body_area IS NOT NULL;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

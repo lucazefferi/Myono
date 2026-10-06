@@ -180,6 +180,17 @@
             <input type="hidden" name="side" th:value="${painAsk.side()}">
             <fieldset th:replace="~{fragments/pain-pills :: scale}"></fieldset>
         </form>
+        <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
+        <th:block th:if="${painAsk.injuryDue()}">
+            <p class="muted home-pain-ask-injury" th:text="#{home.painAsk.injury(${painAsk.since()})}">
+                It has hurt since Tuesday.</p>
+            <form th:action="@{/chat/pain/injury}" method="post">
+                <input type="hidden" name="area" th:value="${painAsk.area()}">
+                <input type="hidden" name="side" th:value="${painAsk.side()}">
+                <button type="submit" class="btn btn-primary btn-small home-pain-ask-wide"
+                        th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
+            </form>
+        </th:block>
     </section>
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>

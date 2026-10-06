@@ -328,6 +328,32 @@ public class ChatController {
     }
 
     /**
+     * Al settimo giorno, «Segnalo fra gli infortuni» sulla carta «Come va?» (lotto 3, 06/10): la proposta va in chat, da
+     * confermare con Sì e No (Luca, 06/10). Zona e lato da elenchi chiusi, e il dolore deve essere dell'atleta e
+     * ancora aperto ({@code CoachOperations.proposeInjuryFromPain}). Conta sul secchio dei messaggi del giorno.
+     */
+    @PostMapping("/chat/pain/injury")
+    public String injuryFromHome(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String side, RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        var where = app.hybrx.model.BodyArea.from(area);
+        var which = app.hybrx.model.BodyArea.Side.from(side);
+        if (where.isEmpty() || which.isEmpty()) {
+            return "redirect:/";
+        }
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            redirect.addFlashAttribute("errorKey", "chat.error.dailyLimit");
+            return "redirect:/chat#chat-errore";
+        }
+        ChatReply reply = chat.injuryFromHome(userId, where.get(), which.get());
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+            return "redirect:/chat#chat-errore";
+        }
+        return "redirect:/chat#chat-ultimo";
+    }
+
+    /**
      * What one post asks for, with every refusal that comes before the service as a reply of its own.
      *
      * <p>A photograph refused, the daily pace, the photo limit: they returned {@code "redirect:/chat"}

@@ -2278,7 +2278,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
-| Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries` |
+| Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va |
 | Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 169 esercizi di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
@@ -2968,6 +2968,11 @@ con quei nomi — e cinque sono nate dopo.
 > **[v4.135] (2026-10-06)** «Come va?» sulla home: due giorni dopo l'ultimo numero di un dolore aperto, sopra «In
 > programma», con le pillole della chat. Il tocco scrive in chat il numero e la risposta del server, con la proposta
 > se il numero cambia fascia; nessuna chiamata al modello (`docs/DECISIONI.md` 2026-10-06 (13)).
+>
+> **[v4.136] (2026-10-06)** Al settimo giorno, con l'ultimo numero da 3 in su, «Come va?» offre «Segnalo fra gli
+> infortuni»: la proposta va in chat e la segna il Sì, con la zona e il lato (`athlete_injuries.body_area`, `body_side`,
+> V145); la riga del dolore se ne va, e in palestra il 20% in meno continua finché l'infortunio non è guarito
+> (`docs/DECISIONI.md` 2026-10-06 (14)).
 >
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato

@@ -974,6 +974,37 @@ public class CoachOperations {
     }
 
     /**
+     * Al settimo giorno, «Segnalo fra gli infortuni» dalla home (lotto 3, 06/10): la proposta di segnare il dolore fra gli
+     * infortuni, con la sua zona e il suo lato e il giorno in cui è cominciato, da confermare in chat con Sì e No (Luca:
+     * conferma in chat). Con dieci infortuni aperti non si propone: la frase dice di segnarne uno guarito.
+     *
+     * @return quello che il coach scrive nella conversazione, o vuoto quando il dolore non c'è (più)
+     */
+    @Transactional
+    public java.util.Optional<String> proposeInjuryFromPain(UUID userId, UUID conversationId, BodyArea area,
+            BodyArea.Side side) {
+        PainReportRepository.PainReport pain = pains.openFor(userId).stream()
+                .filter(open -> open.area() == area && open.side() == side).findFirst().orElse(null);
+        if (pain == null) {
+            return java.util.Optional.empty();
+        }
+        Locale locale = localeFor(userId);
+        if (!history.hasRoomForAnOpenInjury(userId)) {
+            return java.util.Optional.of(message(locale, "pain.injury.tooMany"));
+        }
+        String name = capitalized(painLabel(area, side, locale), locale);
+        String summary = message(locale, "chat.action.summary.injuryCreate", name, fullDay(pain.startedOn(), locale))
+                + " " + message(locale, "pain.injury.keeps");
+        try {
+            pending.propose(userId, conversationId, INJURY_CREATE, json.writeValueAsString(new InjuryPayload(name,
+                    pain.startedOn().toString(), null, null, area.name(), side.name())), summary, Instant.now());
+        } catch (JsonProcessingException impossible) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(message(locale, "chat.action.confirmation", summary));
+    }
+
+    /**
      * Il numero toccato sotto la domanda: lo scrive, e se la zona c'entra con le sedute dei prossimi sette giorni
      * propone cosa cambiare, con il perché su ogni riga. Nessuna chiamata al modello: le frasi sono del pacchetto.
      *
@@ -1544,7 +1575,13 @@ public class CoachOperations {
     }
 
     /** L'infortunio proposto, e quello da segnare guarito quando ne aveva già dieci aperti. */
-    public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId) {
+    public record InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId, String area,
+            String side) {
+
+        /** Un infortunio proposto per nome, senza zona: il coach in chat. */
+        public InjuryPayload(String name, String isoStartedOn, String note, UUID healInjuryId) {
+            this(name, isoStartedOn, note, healInjuryId, null, null);
+        }
     }
 
     /**
@@ -1612,9 +1649,17 @@ public class CoachOperations {
         } else if (!history.hasRoomForAnOpenInjury(userId)) {
             return Map.of("status", "not_applied", "reason", "too_many_open_injuries");
         }
-        return history.hurt(userId, payload.name(), since, payload.note()).isPresent()
-                ? Map.of("status", "applied", "action", "injury_created")
-                : Map.of("status", "not_applied", "reason", "too_many_open_injuries");
+        // Un dolore di sette giorni (lotto 3, 06/10): l'infortunio prende la zona e il lato, e la riga del dolore se ne
+        // va - il consiglio in palestra lo porta l'infortunio da qui in poi (Luca, L1).
+        BodyArea area = payload.area() == null ? null : BodyArea.from(payload.area()).orElse(null);
+        BodyArea.Side side = payload.side() == null ? null : BodyArea.Side.from(payload.side()).orElse(null);
+        if (history.hurt(userId, payload.name(), since, payload.note(), area, side).isEmpty()) {
+            return Map.of("status", "not_applied", "reason", "too_many_open_injuries");
+        }
+        if (area != null && side != null) {
+            pains.forget(userId, area, side);
+        }
+        return Map.of("status", "applied", "action", "injury_created");
     }
 
     /** Scrive la data proposta, e solo quella: nessun campo arriva dal turno che conferma. */

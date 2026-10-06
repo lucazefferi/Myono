@@ -50,16 +50,20 @@ public class GymPain {
     private final MessageSource messages;
     /** Il check-up, per i DOMS: il repository e non il servizio, che sta sopra al client del modello (il cerchio). */
     private final app.hybrx.repository.DailyCheckInRepository checkIns;
+    /** Gli infortuni con una zona (V145): il consiglio continua finché non sono guariti (Luca, L1). */
+    private final app.hybrx.repository.AthleteInjuryRepository injuries;
 
     public GymPain(TrainingPlanExerciseRepository exercises, ExerciseCatalog catalog,
             ApplicationEventPublisher events, PainReportRepository pains, MessageSource messages,
-            app.hybrx.repository.DailyCheckInRepository checkIns) {
+            app.hybrx.repository.DailyCheckInRepository checkIns,
+            app.hybrx.repository.AthleteInjuryRepository injuries) {
         this.exercises = exercises;
         this.catalog = catalog;
         this.events = events;
         this.pains = pains;
         this.messages = messages;
         this.checkIns = checkIns;
+        this.injuries = injuries;
     }
 
     /**
@@ -126,11 +130,25 @@ public class GymPain {
     }
 
     /**
-     * Quello che decide per un esercizio, e quanto resta del carico: un dolore aperto ({@code pain}), o i DOMS di una
-     * zona del check-up ({@code sore}, con il suo livello). Uno dei due è nullo.
+     * Quello che decide per un esercizio, e quanto resta del carico: un dolore aperto ({@code pain}), un infortunio con
+     * la sua zona ({@code injury}), o i DOMS di una zona del check-up ({@code sore}, con il suo livello). Uno solo dei
+     * tre c'è.
      */
-    private record Worst(PainReport pain, app.hybrx.model.SorenessArea sore, int soreLevel, BigDecimal keeps,
-            boolean early) {
+    private record Worst(PainReport pain, app.hybrx.model.AthleteInjury injury, app.hybrx.model.SorenessArea sore,
+            int soreLevel, BigDecimal keeps, boolean early) {
+
+        /** Chi vince a parità di carico: un dolore detto adesso, poi un infortunio, poi i DOMS. */
+        int rank() {
+            return pain != null ? 0 : injury != null ? 1 : 2;
+        }
+    }
+
+    /** Tutto quello che può alleggerire un esercizio, letto una volta: i dolori, gli infortuni con una zona, i DOMS. */
+    private record Causes(List<PainReport> pains, List<app.hybrx.model.AthleteInjury> injuries, Optional<Sore> sore) {
+
+        boolean none() {
+            return pains.isEmpty() && injuries.isEmpty() && sore.isEmpty();
+        }
     }
 
     /**
@@ -144,10 +162,9 @@ public class GymPain {
     @Transactional(readOnly = true)
     public Map<UUID, Advice> forWorkout(UUID userId, List<WorkoutExerciseLogView> workout, Instant now,
             Locale locale) {
-        List<PainReport> open = openPains(userId);
-        Optional<Sore> sore = soreNow(userId, now);
+        Causes causes = causes(userId, now);
         Map<UUID, Advice> advice = new HashMap<>();
-        if (open.isEmpty() && sore.isEmpty()) {
+        if (causes.none()) {
             return advice;
         }
         List<WorkoutExerciseLogView> candidates = workout.stream()
@@ -157,7 +174,7 @@ public class GymPain {
             Optional<Set<BodyArea>> zones = exercise.catalogId() != null
                     ? zonesOfCatalogue(exercise.catalogId())
                     : Optional.ofNullable(unlinked.get(exercise.planExerciseId())).flatMap(this::zonesOf);
-            worst(open, sore, zones, now).ifPresent(worst -> advice.put(exercise.id(),
+            worst(causes, zones, now).ifPresent(worst -> advice.put(exercise.id(),
                     adviceFor(exercise, worst, locale)));
         }
         return advice;
@@ -172,7 +189,7 @@ public class GymPain {
         Optional<Set<BodyArea>> zones = catalogId != null ? zonesOfCatalogue(catalogId)
                 : planExerciseId == null ? Optional.empty()
                         : exercises.findOwned(userId, List.of(planExerciseId)).stream().findFirst().flatMap(this::zonesOf);
-        return worst(openPains(userId), soreNow(userId, now), zones, now).map(Worst::keeps);
+        return worst(causes(userId, now), zones, now).map(Worst::keeps);
     }
 
     /**
@@ -181,14 +198,13 @@ public class GymPain {
      */
     @Transactional(readOnly = true)
     public Set<UUID> linesUnderPain(UUID userId, Collection<TrainingPlanExercise> lines, Instant now) {
-        List<PainReport> open = openPains(userId);
-        Optional<Sore> sore = soreNow(userId, now);
-        if (open.isEmpty() && sore.isEmpty()) {
+        Causes causes = causes(userId, now);
+        if (causes.none()) {
             return Set.of();
         }
         Set<UUID> under = new java.util.HashSet<>();
         for (TrainingPlanExercise line : lines) {
-            if (worst(open, sore, zonesOf(line), now).isPresent()) {
+            if (worst(causes, zonesOf(line), now).isPresent()) {
                 under.add(line.getId());
             }
         }
@@ -245,6 +261,11 @@ public class GymPain {
                 .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD).toList();
     }
 
+    private Causes causes(UUID userId, Instant now) {
+        return new Causes(openPains(userId), injuries.findByUserIdAndResolvedOnIsNullAndBodyAreaIsNotNull(userId),
+                soreNow(userId, now));
+    }
+
     /** I DOMS del check-up più recente, se ha meno di 48 ore e dice 4 o 5 con almeno una zona. */
     private Optional<Sore> soreNow(UUID userId, Instant now) {
         return checkIns.findLatestByUserId(userId)
@@ -275,24 +296,27 @@ public class GymPain {
      * Il più prudente fra i dolori e i DOMS che l'esercizio carica: prima chi lascia meno carico, poi un dolore prima
      * dei DOMS (un dolore sulla stessa zona vince), poi il numero più alto.
      */
-    private static Optional<Worst> worst(List<PainReport> open, Optional<Sore> sore, Optional<Set<BodyArea>> zones,
-            Instant now) {
+    private static Optional<Worst> worst(Causes causes, Optional<Set<BodyArea>> zones, Instant now) {
         if (zones.isEmpty()) {
             return Optional.empty();
         }
-        java.util.stream.Stream<Worst> fromPains = open.stream().filter(pain -> zones.get().contains(pain.area()))
-                .map(pain -> {
+        java.util.stream.Stream<Worst> fromPains = causes.pains().stream()
+                .filter(pain -> zones.get().contains(pain.area())).map(pain -> {
                     boolean early = pain.ratedAt() != null && pain.ratedAt().isAfter(now.minus(
                             java.time.Duration.ofDays(PainAdaptation.SEVERE_DAYS)));
                     return PainAdaptation.keeps(pain.intensity(), early)
-                            .map(keeps -> new Worst(pain, null, 0, keeps, early));
+                            .map(keeps -> new Worst(pain, null, null, 0, keeps, early));
                 }).flatMap(Optional::stream);
-        java.util.stream.Stream<Worst> fromSoreness = sore.stream().flatMap(found -> found.areas().stream()
+        // Un infortunio segnato da un dolore (V145): il 20% in meno finché non è guarito (Luca, L1).
+        java.util.stream.Stream<Worst> fromInjuries = causes.injuries().stream()
+                .filter(injury -> zones.get().contains(injury.getBodyArea()))
+                .map(injury -> new Worst(null, injury, null, 0, PainAdaptation.MODERATE_KEEPS, false));
+        java.util.stream.Stream<Worst> fromSoreness = causes.sore().stream().flatMap(found -> found.areas().stream()
                 .filter(area -> area.parts().stream().anyMatch(zones.get()::contains))
-                .map(area -> new Worst(null, area, found.level(), PainAdaptation.MODERATE_KEEPS, false)));
-        return java.util.stream.Stream.concat(fromPains, fromSoreness).min(java.util.Comparator
-                .comparing(Worst::keeps).thenComparing(worst -> worst.pain() == null)
-                .thenComparing(worst -> worst.pain() != null ? -worst.pain().intensity() : -worst.soreLevel()));
+                .map(area -> new Worst(null, null, area, found.level(), PainAdaptation.MODERATE_KEEPS, false)));
+        return java.util.stream.Stream.of(fromPains, fromInjuries, fromSoreness).flatMap(stream -> stream)
+                .min(java.util.Comparator.comparing(Worst::keeps).thenComparingInt(Worst::rank)
+                        .thenComparing(worst -> worst.pain() != null ? -worst.pain().intensity() : -worst.soreLevel()));
     }
 
     /** La frase e i bottoni per lo stato dell'esercizio: da scegliere, tenuto, alleggerito, rimesso. */
@@ -302,11 +326,15 @@ public class GymPain {
                 ? text("pain.gym.cause.pain", locale,
                         PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale),
                         worst.pain().intensity())
-                : text("pain.gym.cause.doms", locale,
-                        messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale),
-                        worst.soreLevel());
+                : worst.injury() != null
+                        ? text("pain.gym.cause.injury", locale, PainAdaptation.label(messages,
+                                worst.injury().getBodyArea(), worst.injury().getBodySide(), locale))
+                        : text("pain.gym.cause.doms", locale,
+                                messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale),
+                                worst.soreLevel());
         String why = messages.getMessage(worst.pain() != null
-                ? PainAdaptation.gymWhy(worst.pain().intensity(), worst.early()) : "pain.why.doms", null, locale);
+                ? PainAdaptation.gymWhy(worst.pain().intensity(), worst.early())
+                : worst.injury() != null ? "pain.why.injury" : "pain.why.doms", null, locale);
         String percent = BigDecimal.ONE.subtract(worst.keeps()).movePointRight(2).stripTrailingZeros().toPlainString();
         List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
         List<BigDecimal> planned = toDo.stream().map(WorkoutSetLogView::plannedWeightKg)

@@ -39,8 +39,10 @@ class GymPainTest {
     private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
     private final app.hybrx.repository.DailyCheckInRepository checkIns =
             mock(app.hybrx.repository.DailyCheckInRepository.class);
+    private final app.hybrx.repository.AthleteInjuryRepository injuries =
+            mock(app.hybrx.repository.AthleteInjuryRepository.class);
     private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events, pains,
-            messages(), checkIns);
+            messages(), checkIns, injuries);
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
     private final TrainingPlan chest = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Petto");
@@ -300,5 +302,39 @@ class GymPainTest {
         }
         assertThat(app.hybrx.model.SorenessArea.LEGS.parts()).containsExactlyInAnyOrder(BodyArea.QUADS,
                 BodyArea.HAMSTRINGS);
+    }
+
+    // ---------- un infortunio con la sua zona (V145, lotto 3, 06/10) ----------
+
+    private void injured(BodyArea area, BodyArea.Side side) {
+        app.hybrx.model.AthleteInjury injury = new app.hybrx.model.AthleteInjury(ATHLETE, "Ginocchio",
+                java.time.LocalDate.of(2026, 9, 29), null);
+        injury.locate(area, side);
+        when(injuries.findByUserIdAndResolvedOnIsNullAndBodyAreaIsNotNull(ATHLETE)).thenReturn(List.of(injury));
+    }
+
+    /** Luca, 06/10, L1: «zona e lato passano all'infortunio, e il consiglio in palestra continua». */
+    @Test
+    @DisplayName("un infortunio al ginocchio segnato da un dolore: lo squat il 20% in meno finché non è guarito")
+    void anInjuryKeepsTheAdvice() {
+        injured(BodyArea.KNEE, BodyArea.Side.RIGHT);
+
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .isEqualTo("Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica un infortunio aperto"
+                        + " (ginocchio, lato destro), e con un infortunio aperto si carica il 20% in meno, finché non"
+                        + " lo segni guarito.");
+        assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
+    }
+
+    @Test
+    @DisplayName("sulla stessa zona: un dolore detto adesso vince sull'infortunio, l'infortunio sui DOMS")
+    void whoWinsOnTheSameZone() {
+        injured(BodyArea.KNEE, BodyArea.Side.RIGHT);
+        sore(4, 20, app.hybrx.model.SorenessArea.LEGS);
+        var squat = exercise("Barbell_Squat", null, set("62.5", "62.5", false));
+
+        assertThat(adviceFor(squat).text()).contains("un infortunio aperto").doesNotContain("DOMS");
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
+        assertThat(adviceFor(squat).text()).contains("una zona che ti fa male");
     }
 }

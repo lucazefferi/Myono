@@ -557,6 +557,15 @@ public class HistoryAndRecordsService {
     @Transactional
     public java.util.Optional<UUID> hurt(UUID userId, String name, LocalDate startedOn,
             String note) {
+        return hurt(userId, name, startedOn, note, null, null);
+    }
+
+    /**
+     * Lo stesso, con la zona e il lato del dolore da cui nasce (lotto 3, 06/10): un dolore di sette giorni segnato fra
+     * gli infortuni, e il consiglio in palestra che continua (V145).
+     */
+    public java.util.Optional<UUID> hurt(UUID userId, String name, LocalDate startedOn, String note,
+            app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
         if (name == null || name.isBlank() || startedOn == null || !hasRoomForAnOpenInjury(userId)) {
             return java.util.Optional.empty();
         }
@@ -565,6 +574,7 @@ public class HistoryAndRecordsService {
         AthleteInjury injury = new AthleteInjury(userId,
                 TextLimits.clip(name, TextLimits.INJURY_NAME), startedOn,
                 TextLimits.clip(note, TextLimits.INJURY_NOTE));
+        injury.locate(area, side);
         injuries.save(injury);
         return java.util.Optional.of(injury.getId());
     }

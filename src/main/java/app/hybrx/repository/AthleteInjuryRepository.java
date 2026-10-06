@@ -42,5 +42,11 @@ public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UU
      */
     List<AthleteInjury> findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(UUID userId);
 
+    /**
+     * Gli infortuni aperti con una zona (V145, lotto 3 del dolore, 06/10): il consiglio in palestra continua finché non
+     * sono guariti. Al più dieci, sull'indice dell'atleta.
+     */
+    List<AthleteInjury> findByUserIdAndResolvedOnIsNullAndBodyAreaIsNotNull(UUID userId);
+
     long deleteByIdAndUserId(UUID id, UUID userId);
 }

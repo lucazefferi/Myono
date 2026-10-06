@@ -709,6 +709,8 @@ l'elenco. Il resto lo fa il server, senza il modello:
 - (06/10) «Come va?» sulla home: il numero toccato lì entra nella conversazione come un tocco sulle pillole, con la
   risposta del server; il modello non lo vede passare, e lo legge nel blocco dei dolori alla domanda dopo
   (`docs/DECISIONI.md`, 2026-10-06 (13)).
+- (06/10) Al settimo giorno «Segnalo fra gli infortuni» propone l'infortunio in chat, con il riepilogo e Sì/No, senza
+  il modello; il modello lo legge poi fra gli infortuni aperti, come ogni altro (`docs/DECISIONI.md`, 2026-10-06 (14)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

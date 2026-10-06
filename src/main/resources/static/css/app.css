@@ -17122,6 +17122,8 @@ h2.home-heading {
    scale, che porta con sé le sue regole). Qui solo il titolo e la riga sotto, come nel mock approvato. */
 .home-pain-ask-title { margin: 4px 0 6px; font-size: 19px; }
 .home-pain-ask-lead { margin: 0 0 4px; }
+.home-pain-ask-injury { margin: 14px 0 8px; }
+.home-pain-ask-wide { width: 100%; }
 
 /* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
 

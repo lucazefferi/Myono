@@ -148,6 +148,18 @@ public class CoachActionTurns {
         return operations.askAgain(userId, conversationId, area, side);
     }
 
+    /** Al settimo giorno, dalla home: la proposta dell'infortunio ({@link CoachOperations#proposeInjuryFromPain}). */
+    public Optional<String> proposeInjuryFromPain(UUID userId, UUID conversationId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        return operations.proposeInjuryFromPain(userId, conversationId, area, side);
+    }
+
+    /** La riga dell'atleta per il bottone del settimo giorno: «Segnalo fra gli infortuni: ginocchio, lato destro.» */
+    public String injuryWord(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
+        return message(userId, "pain.home.injury",
+                PainAdaptation.label(messages, area, side, language.of(userId).toLocale()));
+    }
+
     /** La riga dell'atleta per un numero dato sulla home: «Ginocchio, lato destro: 6 su 10.», o «è passato». */
     public String painWord(UUID userId, String where, int rating) {
         return rating == 0 ? message(userId, "pain.home.passed", where)

@@ -291,6 +291,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (11) — Il dolore, lotto 2, ultimo passo: la home e la pagina della scheda dicono quali esercizi caricano dove fa male
 - 2026-10-06 (12) — Il dolore, lotto 3: i DOMS del check-up alleggeriscono in palestra l'esercizio che carica quei muscoli
 - 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
+- 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30642,3 +30643,28 @@ un dolore che non è dell'atleta, o già passato, non scrive niente (`askAgain` 
 messaggi del giorno, come un «Sì». Nessuna chiamata al modello.
 
 **Non ancora.** Al giorno 7 il bottone «Segnalo fra gli infortuni», con la conferma in chat (deciso da Luca il 06/10).
+
+
+## 2026-10-06 (14) — Il dolore, lotto 3: al settimo giorno «Segnalo fra gli infortuni», confermato in chat, e il consiglio in palestra continua
+
+Luca, 05/10: dopo sette giorni il coach propone di segnare il dolore come infortunio. Il 06/10, L1: *«zona e lato
+passano all'infortunio, e il consiglio in palestra continua»*; e la conferma, *«in chat»*.
+
+**Cosa si vede.** Sulla carta «Come va?», quando il primo «mi fa male» ha almeno sette giorni e l'ultimo numero è da 3 in
+su: «Fa male da martedì 29/09. Se non passa, segnalo fra i tuoi infortuni: il consiglio in palestra resta finché non
+lo segni guarito.» e il bottone «Segnalo fra gli infortuni». Il tocco porta in chat: «Segnalo fra gli infortuni:
+ginocchio, lato destro.», poi il riepilogo di sempre - «Aggiungere «Ginocchio, lato destro» ai tuoi infortuni, dal 29
+settembre 2026. Il consiglio in palestra resta finché non lo segni guarito. Confermi?» - con Sì e No.
+
+**Al Sì** l'infortunio si scrive con la zona e il lato (V145, due colonne annullabili su `athlete_injuries`) e il giorno
+del primo «mi fa male»; la riga del dolore se ne va. In palestra il consiglio continua dall'infortunio: il 20% in meno
+sopra ogni esercizio che carica la zona, finché non è segnato guarito («un infortunio aperto (ginocchio, lato destro), e
+con un infortunio aperto si carica il 20% in meno»). Sulla stessa zona vince un dolore detto adesso, poi l'infortunio,
+poi i DOMS.
+
+**Le regole.** La proposta passa dal flusso degli infortuni che c'era (`INJURY_CREATE`, con il tetto di dieci aperti e
+il ricontrollo al Sì); con dieci aperti non si propone, e la chat dice di segnarne uno guarito. Un infortunio scritto a
+mano o proposto dal coach per nome resta senza zona: Java non la sa leggere, e inventarla sarebbe peggio.
+
+**Non fatto, di proposito.** Gli infortuni con una zona non riducono le sedute della settimana come un dolore: lo fa la
+proposta del dolore, una volta, e «annulla» la rimette. Il consiglio continua dove si decide un carico, in palestra.

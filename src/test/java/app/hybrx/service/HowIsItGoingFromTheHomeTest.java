@@ -98,4 +98,23 @@ class HowIsItGoingFromTheHomeTest {
         verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
         verifyNoInteractions(coach);
     }
+
+    @Test
+    @DisplayName("«Segnalo fra gli infortuni»: la richiesta dell'atleta e il riepilogo con «Confermi?», in chat")
+    void theInjuryIsProposedInTheChat() {
+        when(operations.proposeInjuryFromPain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of("Riepilogo:\n\nAggiungere «Ginocchio, lato destro» ai tuoi infortuni.\n\nConfermi?"));
+
+        ChatReply reply = service.injuryFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT);
+
+        assertThat(reply.isAnswered()).isTrue();
+        ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
+                .contains("Segnalo fra gli infortuni: ginocchio, lato destro.");
+        verifyNoInteractions(coach);
+
+        when(operations.proposeInjuryFromPain(any(), any(), any(), any())).thenReturn(Optional.empty());
+        assertThat(service.injuryFromHome(athlete, BodyArea.WRIST, BodyArea.Side.LEFT).isAnswered()).isFalse();
+    }
 }

@@ -68,4 +68,27 @@ class HowIsItGoingOnTheHomeTest {
                 .isEqualTo("/");
         verify(other.chat, never()).painFromHome(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
     }
+
+    @Test
+    @DisplayName("al settimo giorno la carta offre «Segnalo fra gli infortuni», che va in chat; prima no")
+    void theSeventhDay() throws Exception {
+        HomePages home = new HomePages();
+        when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(new PainFollowUp.Ask(BodyArea.KNEE,
+                BodyArea.Side.RIGHT, "Ginocchio, lato destro", "Sabato 03/10", 5, true, "martedì 29/09")));
+
+        String card = TemplatePages.element(home.render(Map.of()), "<section class=\"card home-pain-ask\"");
+        assertThat(card).contains("Fa male da martedì 29/09. Se non passa, segnalo fra i tuoi infortuni")
+                .contains("action=\"/chat/pain/injury\"").contains(">Segnalo fra gli infortuni<");
+
+        when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(KNEE));
+        assertThat(home.render(Map.of())).doesNotContain("/chat/pain/injury");
+
+        CoachPages.Chat chat = new CoachPages.Chat();
+        when(chat.chat.injuryFromHome(any(), any(), any())).thenReturn(ChatReply.answered(UUID.randomUUID()));
+        assertThat(chat.post("/chat/pain/injury", "area", "KNEE", "side", "RIGHT").redirect())
+                .isEqualTo("/chat#chat-ultimo");
+        assertThat(chat.post("/chat/pain/injury", "area", "SPLEEN", "side", "RIGHT").redirect()).isEqualTo("/");
+        verify(chat.chat).injuryFromHome(any(), org.mockito.ArgumentMatchers.eq(BodyArea.KNEE),
+                org.mockito.ArgumentMatchers.eq(BodyArea.Side.RIGHT));
+    }
 }
