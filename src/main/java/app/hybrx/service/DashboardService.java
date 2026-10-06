@@ -238,13 +238,13 @@ public class DashboardService {
                 continue;
             }
             SportType sport = SportType.normalize(activity.sportType());
+            int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
+            double effort = minutes * WorkoutEnergyEstimate.metFor(sport).doubleValue();
             byDay.computeIfAbsent(day, key -> new ArrayList<>())
                     .add(new DashboardSummary.DayEntry(
                             sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport),
-                            colourOf.getOrDefault(sport.id(), 0)));
-            int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
-            effortByDay.merge(day,
-                    minutes * WorkoutEnergyEstimate.metFor(sport).doubleValue(), Double::sum);
+                            colourOf.getOrDefault(sport.id(), 0), effort));
+            effortByDay.merge(day, effort, Double::sum);
         }
 
         double hardest = effortByDay.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);

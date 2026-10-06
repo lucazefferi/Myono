@@ -497,6 +497,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
+- 2026-10-06 (17) — Le colonne dei sette giorni hanno il colore della disciplina, una fascia per sport
 
 ### Mobile e integrazioni
 
@@ -30727,3 +30728,25 @@ nuovo di `/diet`.
 **Il compromesso:** sulla home «Registra un pasto» scende di una riga: la tessera è alta 79 punti, con lo stacco 91, a 390 e
 a 360. Sotto le barre e non sotto i due comandi perché il comando scrive i numeri di quelle tessere, e l'avviso «i tuoi
 macronutrienti ne fanno…» sta sopra le barre: la correzione è a portata del numero che non torna.
+
+## 2026-10-06 (17) — Le colonne dei sette giorni hanno il colore della disciplina, una fascia per sport
+
+Luca, 06/10, con la cattura di «I tuoi ultimi sette giorni» sulla home: *«Le colonne devono prendere il colore della
+disciplina»*.
+
+**Prima.** I km sotto ogni colonna e la legenda erano nel colore della disciplina - rosa la corsa, azzurro la camminata, viola la
+palestra - e la colonna era l'accento per tutti: un «5,0 km» rosa sotto una colonna viola. Il commento del template diceva già
+«the seven-day columns are coloured by sport too», e non era vero.
+
+**Adesso.** La colonna di un giorno resta alta quanto il suo sforzo (minuti per MET, `DashboardService.lastSevenDays`), e dentro ha una
+fascia per disciplina, nel colore dei suoi km e della legenda, alta quanto la sua parte dello sforzo del giorno, dal fondo nell'ordine
+in cui sono state fatte (`DayPoint.bands`). Un giorno di sola corsa è tutto rosa; corsa e palestra sono rosa e viola, ognuna quanto
+è costata; due corse nello stesso giorno sono una fascia sola, perché il colore dice lo sport. Le parti sono classi `line-N` della
+colonna, come l'altezza (niente stili in linea per la CSP), e la fascia di sopra prende quello che l'arrotondamento a passi del 5%
+lascia. Chi ha una sola disciplina vede l'accento della sua tavolozza: `vol-accent` lo dichiara sulla fascia, perché il `--bar`
+di `:root` è il colore della barra in basso, quasi nero, e senza la colonna sarebbe uscita scura.
+
+`TheColumnWearsTheDisciplineTest` prova le fasce (una, due in proporzione, due corse in una, senza sforzo uguali, il riposo
+senza). Guardato in Chromium a 390 e 360, con più discipline e con una sola, su due tavolozze.
+
+*Non fatto, di proposito*: a 360 punti «16,6 km» tocca «RIPOSO» della colonna accanto; c'era già, e non è il colore.

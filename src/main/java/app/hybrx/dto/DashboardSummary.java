@@ -730,6 +730,42 @@ public record DashboardSummary(
         public String heightClass() {
             return lineClass(percentOfMax);
         }
+
+        /**
+         * The column in the colours of what was done, one band per discipline, from the bottom up in the order it was done.
+         *
+         * <p>Luca, 06/10, with the screenshot of the home: <i>«Le colonne devono prendere il colore della disciplina»</i>. The
+         * figures under each column and the legend were already in the discipline's colour, and the column was the accent
+         * for everybody: a pink 5,0 km under a violet bar. Each band is that discipline's share of the day's effort - the
+         * same minutes-times-MET the height is made of - so a run and a gym session read as two bands as tall as what they
+         * cost. Two runs on one day are one band: the colour is what says which sport.
+         *
+         * <p>The share is a {@code line-N} class of the column, for the reason {@link #heightClass} is one. The last band
+         * takes what the rounding leaves (the stylesheet), so the bands always fill the column. With no effort to share
+         * - a workout with no duration - the bands are equal.
+         */
+        public List<DayBand> bands() {
+            java.util.Map<String, Double> byColour = new java.util.LinkedHashMap<>();
+            for (DayEntry entry : entries) {
+                byColour.merge(entry.colourClass(), Math.max(0, entry.effort()), Double::sum);
+            }
+            double total = byColour.values().stream().mapToDouble(Double::doubleValue).sum();
+            List<DayBand> bands = new java.util.ArrayList<>();
+            for (var colour : byColour.entrySet()) {
+                double share = total > 0 ? colour.getValue() * 100.0 / total : 100.0 / byColour.size();
+                bands.add(new DayBand(colour.getKey(), lineClass(share)));
+            }
+            return List.copyOf(bands);
+        }
+    }
+
+    /**
+     * One discipline's band in a day's column.
+     *
+     * @param colourClass the class of the discipline's colour, the one its figure and its legend wear
+     * @param heightClass its share of the column, as a {@code line-N} class
+     */
+    public record DayBand(String colourClass, String heightClass) {
     }
 
     /**
@@ -739,8 +775,10 @@ public record DashboardSummary(
      * @param amount      "8,2 km" or "45 min", already formatted - a view places values, it does not
      *                    decide which unit a discipline is measured in
      * @param colourIndex the discipline's colour in this athlete's charts, or 0 for the accent
+     * @param effort      its minutes weighted by how hard they were, what the column's height is made of: its share of
+     *                    the day is its band in the column ({@link DayPoint#bands})
      */
-    public record DayEntry(String sportSuffix, String amount, int colourIndex) {
+    public record DayEntry(String sportSuffix, String amount, int colourIndex, double effort) {
 
         /**
          * The same colour this discipline has in the legend under the chart.

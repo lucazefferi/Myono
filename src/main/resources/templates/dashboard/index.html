@@ -315,8 +315,8 @@
 
         <!--/*
           What each column carries: the bar (how long that day was, against the longest day on
-          screen), the weekday and date, and then the workouts themselves in the discipline's own
-          colour. Sixty pixels a column is enough for "8,2 km" on its own line but not for the
+          screen, in bands of the disciplines' colours since 06/10), the weekday and date, and then the
+          workouts themselves in the discipline's own colour. Sixty pixels a column is enough for "8,2 km" on its own line but not for the
           sport's name, so the colour says which sport and the legend under the chart names it.
         */-->
         <!--/* data-when-seen: le colonne crescono dal basso quando il grafico e' circa a meta'
@@ -328,9 +328,13 @@
                 th:classappend="(${row.isRest()} ? 'day-rest ' : '')
                         + (${row.isToday(today)} ? 'day-today' : '')">
 
+                <!--/* Una fascia per disciplina, nel suo colore e alta quanto il suo sforzo del giorno (Luca, 06/10: «Le
+                     colonne devono prendere il colore della disciplina»): la colonna era dell'accento per tutti, sopra a
+                     un «5,0 km» rosa. */-->
                 <span class="day-bar">
                     <span class="day-fill" th:unless="${row.isRest()}"
-                          th:classappend="${row.heightClass()}"></span>
+                          th:classappend="${row.heightClass()}"><span th:each="band : ${row.bands()}" class="day-band"
+                          th:classappend="${band.colourClass()} + ' ' + ${band.heightClass()}"></span></span>
                 </span>
 
                 <span class="day-label">

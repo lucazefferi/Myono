@@ -136,7 +136,7 @@ class WalkColourTest {
     // ---------- fixtures ----------
 
     private static DayEntry entry(String sportSuffix, int colourIndex) {
-        return new DayEntry(sportSuffix, "1,7 km", colourIndex);
+        return new DayEntry(sportSuffix, "1,7 km", colourIndex, 20);
     }
 
     private static DashboardSummary.DayPoint day(DayEntry... entries) {

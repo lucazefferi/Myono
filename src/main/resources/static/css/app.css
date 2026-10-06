@@ -2184,9 +2184,23 @@ input[type="file"] {
   width: 100%;
   min-height: 3px;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, var(--accent),
-                              color-mix(in srgb, var(--accent) 35%, transparent));
+  /* Le fasce delle discipline, dal fondo in su nell'ordine in cui sono state fatte; l'angolo tondo lo fa la colonna. */
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
 }
+/* Una fascia per disciplina, nel colore che hanno i suoi km sotto e la legenda (Luca, 06/10: «Le colonne devono prendere il
+   colore della disciplina»): era l'accento per tutti, e sotto a una colonna viola c'era un «5,0 km» rosa. Il colore e' il
+   --bar della disciplina (vol-c1..., vol-walking), e l'accento per chi ne ha una sola: vol-accent lo dichiara qui, perche'
+   senza la fascia leggerebbe il --bar di :root, che e' il colore della barra in basso, quasi nero. La fascia di sopra prende
+   quello che l'arrotondamento a passi del 5% lascia, cosi' la colonna e' sempre piena. */
+.day-band {
+  flex: 0 0 auto;
+  min-height: 3px;
+  background: linear-gradient(180deg, var(--bar), color-mix(in srgb, var(--bar) 55%, transparent));
+}
+.day-band.vol-accent { --bar: var(--accent); }
+.day-band:last-child { flex: 1 1 auto; }
 /* A day with nothing on it keeps its column and loses its ground: the gap is the rest day. */
 .day-rest .day-bar { background: transparent; border-bottom: 1px dashed var(--line); }
 
