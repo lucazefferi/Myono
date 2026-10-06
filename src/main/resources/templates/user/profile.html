@@ -622,7 +622,12 @@
             th:with="apre=${openSheet == 'foto'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'foto' : null, aria-label=#{profile.photo.sheet}">
-        <form class="checkin-form" th:action="@{/profile/photo}" method="post" enctype="multipart/form-data">
+        <!--/* Con HTMX perché l'invio si veda (DA-FARE §35, 06/10): «Sto inviando la foto… 40%», poi «Sto salvando la
+             foto…», e se resta ferma «La foto non è arrivata» nel posto in cima al foglio, con il salva a riposo. */-->
+        <form class="checkin-form" th:action="@{/profile/photo}" method="post" enctype="multipart/form-data"
+              th:hx-post="@{/profile/photo}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#profile-photo-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{profile.section.account}">Account</p>
@@ -633,6 +638,7 @@
                 </a>
             </header>
             <div class="record-sheet-body">
+                <div id="foto-error" data-photo-lost-here></div>
                 <p class="alert alert-error" data-arrive-here th:if="${photoError}" th:text="#{${photoError}}">
                     That picture could not be used.
                 </p>
@@ -653,10 +659,13 @@
                 <p class="muted profile-sheet-note" th:text="#{profile.photo.hint}">
                     Stored small; deleted with your account.
                 </p>
+                <p class="magic-fill-status waiting-wrap htmx-indicator" id="profile-photo-wait">
+                    <span class="waiting-label" th:text="#{photo.saving}">Saving the photo…</span>
+                </p>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
-                        th:attr="data-saving-label=#{records.saving}">
+                        th:attr="data-saving-label=#{records.saving},data-idle-label=#{profile.photo.save}">
                     <span data-sheet-save-label th:text="#{profile.photo.save}">Upload</span>
                     <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                 </button>

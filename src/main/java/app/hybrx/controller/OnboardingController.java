@@ -424,7 +424,13 @@ public class OnboardingController {
      * step once, and a reload does not repost the file.
      */
     @PostMapping("/welcome/photo")
-    public String savePhoto(MultipartFile photo, RedirectAttributes redirect) {
+    public String savePhoto(MultipartFile photo, RedirectAttributes redirect, HttpServletRequest request,
+            HttpServletResponse response) {
+        // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
+        return HtmxRedirect.answer(photoSaved(photo, redirect), redirect, request, response);
+    }
+
+    private String photoSaved(MultipartFile photo, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
 
         if (photo == null || photo.isEmpty()) {

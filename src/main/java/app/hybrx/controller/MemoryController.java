@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.servlet.support.RequestContextUtils;
 
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.dto.TextLimits;
@@ -110,11 +109,10 @@ public class MemoryController {
      */
     @PostMapping("/memory/{id}")
     public String edit(@PathVariable UUID id, @RequestParam(required = false) String content,
-            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
             RedirectAttributes redirectAttributes, HttpServletRequest request, HttpServletResponse response) {
 
         CurrentUser user = currentUserProvider.get();
-        Reply reply = new Reply(htmxRequest, redirectAttributes, request, response);
+        Reply reply = new Reply(redirectAttributes, request, response);
         String errorKey = memory.editNote(user.id(), id, content);
         if (MemoryService.NO_SUCH_NOTE.equals(errorKey)) {
             return answer("/memory", reply);
@@ -145,7 +143,7 @@ public class MemoryController {
     }
 
     /** What a writing route needs to answer in the terms of whoever asked. */
-    private record Reply(String htmxRequest, RedirectAttributes redirectAttributes, HttpServletRequest request,
+    private record Reply(RedirectAttributes redirectAttributes, HttpServletRequest request,
             HttpServletResponse response) {
     }
 
@@ -156,20 +154,11 @@ public class MemoryController {
      * the release still does ({@code hx-post}, {@code hx-target="#memory-list"}): htmx follows a 302, and the
      * whole page landed inside the list - the symptom the (12) had closed, brought back by the redesign
      * (verifica delle prove, 6; the rule is in {@code src/main/resources/templates/CLAUDE.md}). To htmx
-     * the same place, and the flash with it: Spring saves the flash only for a {@code redirect:} view, so
-     * here it is saved by hand, for the path and the parameters htmx is about to ask for.
+     * the same place, and the flash with it ({@link HtmxRedirect}, shared with the photo forms since 06/10).
      */
     private static String answer(String target, Reply reply) {
-        if (reply.htmxRequest() == null) {
-            return "redirect:" + target;
-        }
-        String location = reply.request().getContextPath() + target;
-        RequestContextUtils.getOutputFlashMap(reply.request())
-                .putAll(reply.redirectAttributes().getFlashAttributes());
-        RequestContextUtils.saveOutputFlashMap(location, reply.request(), reply.response());
-        reply.response().setHeader("HX-Redirect", location);
-        reply.response().setStatus(HttpServletResponse.SC_NO_CONTENT);
-        return null;
+        return HtmxRedirect.answer("redirect:" + target, reply.redirectAttributes(), reply.request(),
+                reply.response());
     }
 
     /**

@@ -1,5 +1,7 @@
 package app.hybrx.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -84,7 +86,13 @@ public class ProfilePhotoController {
     private static final String BACK_TO_THE_SHEET = "redirect:/profile?foto=true#foto";
 
     @PostMapping("/profile/photo")
-    public String upload(MultipartFile photo, RedirectAttributes redirect) {
+    public String upload(MultipartFile photo, RedirectAttributes redirect, HttpServletRequest request,
+            HttpServletResponse response) {
+        // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
+        return HtmxRedirect.answer(saved(photo, redirect), redirect, request, response);
+    }
+
+    private String saved(MultipartFile photo, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
 
         if (photo == null || photo.isEmpty()) {

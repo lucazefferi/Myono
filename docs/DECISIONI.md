@@ -566,6 +566,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (5) — Giro 10 dello scan, lotto 1: l'accesso controlla la password prima dello stato, e il tempo non dice più chi si è iscritto
 - 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 - 2026-10-05 (21) — Una foto parte piccola dal telefono, e la pagina dice l'invio e quando la foto non arriva
+- 2026-10-06 (19) — Le altre foto come il pasto: la dieta, la scheda da importare, il profilo e l'ingresso dicono l'invio, e la frase se la foto non arriva
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 - 2026-10-06 (8) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
 
@@ -30018,7 +30019,7 @@ di nuovo nella casella. Toccato «Analizza foto» subito dopo la scelta, al serv
 - **Gli altri moduli con foto** (la dieta del nutrizionista, la scheda da importare, la foto del profilo e
   dell'ingresso) sono invii normali, non HTMX: hanno la foto piccola, non la percentuale né i 30 secondi. L'attesa
   la mostra il browser; portarli su HTMX è un altro lavoro, in lista (Luca: *«in da fare di allineare anche le
-  altre foto»*, `docs/lavoro/DA-FARE.md` §35).
+  altre foto»*, `docs/lavoro/DA-FARE.md` §35). **Fatto il 06/10: 2026-10-06 (19).**
 - **Un invio lento che avanza non si taglia**: mostra la percentuale. I 30 secondi contano solo l'invio fermo
   (`FERMA_MS` in `app.js`).
 - **La frase del WARN** («the multipart spool may be full») resta com'è: `OPERAZIONI.md` dice ora che la stessa riga,
@@ -30786,3 +30787,37 @@ prendevano il punto. I nomi stanno fra parentesi, come nella riga del dolore del
 «Come va?» e per la riga della scheda. Ora li legge `PainFollowUp.open` e la stessa lista serve a tutte e due
 (`TheHomeBannersAreLitTest` lo conta); la pagina della scheda li legge da sé. La soglia di `TheHomeCountsItsQueriesIT`
 resta 56: il suo fixture non ha una palestra oggi.
+
+## 2026-10-06 (19) — Le altre foto come il pasto: la dieta, la scheda da importare, il profilo e l'ingresso dicono l'invio, e la frase se la foto non arriva
+
+Luca, 06/10, alle domande per chiudere il dolore: *«§35 le altre foto»* come la prossima. Era in lista dal 05/10
+(*«in da fare di allineare anche le altre foto»*), quando il pasto e la chat avevano cominciato a dire l'invio
+(2026-10-05 (21)).
+
+**Cosa si vede.** La dieta del nutrizionista, la scheda da importare, la foto del profilo e quella dell'ingresso dicono
+«Sto inviando la foto… 40%» mentre la foto parte, poi la frase di sempre («Hybrx sta leggendo la tua scheda…», o
+«Sto salvando la foto…» per il profilo e l'ingresso, che un'attesa non l'avevano); il bottone resta spento finché la
+pagina dopo non arriva. Un invio fermo per 30 secondi si chiude con «La foto non è arrivata: la connessione è lenta o
+si è interrotta. Riprova, magari con il Wi-Fi.» sopra il bottone, che torna premibile; il «Carica» del profilo torna
+«Carica».
+
+**Come.** I quattro moduli partono con HTMX (`hx-post`, `hx-encoding`, `hx-indicator`, `hx-disabled-elt`) e sono
+segnati come il pasto: `data-photo-watch`, le due frasi, il posto `data-photo-lost-here` con un id che finisce in
+`-error`. Il server risponde come prima a un invio normale, e a HTMX `HX-Redirect` con un 204 e il flash salvato a
+mano: **un posto solo per farlo**, `HtmxRedirect.answer`, che era scritto dentro `MemoryController` e ora serve a tutti
+e cinque. Al `HX-Redirect` htmx 2 tiene l'attesa e il bottone spento fino alla pagina dopo (`keepIndicators`), quindi
+un secondo tocco su «Leggi la scheda» non paga una seconda lettura. `data-waiting` lascia le due letture: il suo
+bottone spento non tornava mai premibile dopo una foto persa; ne fa le veci l'`hx-indicator`, e `ASlowPressSaysSoTest`
+accetta l'uno o l'altro.
+
+`APhotoFormAnswersHtmxTest`: i quattro, con e senza HTMX, la stessa strada e lo stesso flash (rossa con
+`HtmxRedirect` che risponde sempre `redirect:`, insieme a `AnOldNotesPageGetsNoWholePageTest`). `ThePhotoLeavesSmallTest`
+ne conta almeno sei, ed è rossa con il profilo senza segno. **E aveva un punto cieco**: in `plan/new.html` un commento
+dice «un `<form>` dentro a un `<form>`», la ricerca lo prendeva per un modulo e ci metteva dentro quello vero, che le
+sfuggiva - ora toglie i commenti prima di cercare, e `theGuardSeesPastAComment` lo prova. Provato in Chromium a 390 punti con il banco del 05/10 (le
+quattro pagine rese dalle prove, CSS, `app.js` e htmx veri, la CSP di produzione): a 48 KB/s tutti e quattro dicono «Sto
+inviando la foto… 11%» con il bottone spento, e a invio finito arriva la pagina dopo; con il server fermo, dopo 30
+secondi la frase, il bottone di nuovo premibile.
+
+*Non fatto, di proposito*: il server lento dopo che la foto è arrivata (il modello che legge) non è una foto persa, e
+resta l'attesa con l'animazione, come per il pasto.

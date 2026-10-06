@@ -1,5 +1,6 @@
 package app.hybrx.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.PlanDraftView;
 import app.hybrx.dto.PlanSaveForm;
@@ -630,8 +631,12 @@ public class TrainingPlanController {
     @PostMapping("/plans/import")
     public String importPlan(
             @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
+        return HtmxRedirect.answer(imported(photos, redirect), redirect, request, response);
+    }
 
+    private String imported(List<MultipartFile> photos, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");

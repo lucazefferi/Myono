@@ -28,7 +28,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Il rimedio esisteva già — {@code data-waiting} su HTMX-meno-moduli, che {@code app.js} scopre
  * all'invio e che disabilita i submit — ed era applicato alle due letture di foto lunghe. Le due
- * attese della procedura guidata non ce l'avevano.
+ * attese della procedura guidata non ce l'avevano. Dal 06/10 le due letture di foto partono con HTMX,
+ * perché l'invio si veda (DA-FARE §35): la loro attesa è l'{@code hx-indicator}, che vale lo stesso.
  *
  * <p>È una scansione del sorgente, cioè lo strumento giusto per un fatto sul sorgente: quali
  * moduli portano l'attributo. Che l'elemento nominato esista è la metà che di solito manca — un
@@ -51,14 +52,14 @@ class ASlowPressSaysSoTest {
             "/diet/scan");       // legge la foto di un piano alimentare
 
     @Test
-    @DisplayName("ogni modulo che fa aspettare l'atleta porta data-waiting")
+    @DisplayName("ogni modulo che fa aspettare l'atleta porta data-waiting, o con HTMX il suo hx-indicator")
     void everySlowFormSaysItIsWorking() throws IOException {
         List<String> silent = new ArrayList<>();
         for (String action : SLOW) {
             String form = formPostingTo(action);
             if (form == null) {
                 silent.add(action + " (nessun modulo lo invia: la riga in SLOW è vecchia)");
-            } else if (!form.contains("data-waiting=")) {
+            } else if (!form.contains("data-waiting=") && !form.contains("hx-indicator=")) {
                 silent.add(action);
             }
         }

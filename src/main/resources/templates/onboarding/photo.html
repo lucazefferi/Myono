@@ -36,15 +36,24 @@
                 <span class="avatar avatar-lg avatar-initial" th:unless="${stepDone}" aria-hidden="true"
                       th:text="${#strings.substring(profile.displayName(), 0, 1)}">A</span>
 
+                <!--/* Con HTMX perché l'invio si veda (DA-FARE §35, 06/10), come il pasto: il server risponde HX-Redirect al
+                     passo dopo, o a questo con la frase; senza script è il post normale. */-->
                 <form th:action="@{/welcome/photo}" method="post" enctype="multipart/form-data"
-                      class="avatar-form" data-send-once>
+                      class="avatar-form" data-send-once
+                      th:hx-post="@{/welcome/photo}" hx-encoding="multipart/form-data" hx-swap="none"
+                      hx-indicator="#onboarding-photo-wait" hx-disabled-elt="find button[type='submit']"
+                      data-photo-watch th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
                     <label class="btn btn-secondary" for="onboarding-photo"
                            th:text="#{profile.photo.choose}">Choose a picture</label>
                     <input type="file" id="onboarding-photo" name="photo" accept="image/*"
                            class="avatar-input">
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                    <div id="onboarding-photo-error" data-photo-lost-here></div>
                     <button class="btn btn-primary" type="submit"
                             th:text="#{onboarding.next}">Continue</button>
+                    <p class="magic-fill-status waiting-wrap htmx-indicator" id="onboarding-photo-wait">
+                        <span class="waiting-label" th:text="#{photo.saving}">Saving the photo…</span>
+                    </p>
                 </form>
             </div>
 

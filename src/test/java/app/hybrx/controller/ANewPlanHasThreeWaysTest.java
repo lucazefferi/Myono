@@ -23,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.multipart.MultipartFile;
@@ -165,7 +166,8 @@ class ANewPlanHasThreeWaysTest {
                 .contains("data-plan-create-photo")
                 .contains("action=\"/plans/import\"")
                 .contains("enctype=\"multipart/form-data\"")
-                .contains("data-waiting=\"plan-import-wait\"")
+                .as("l'attesa della lettura, che HTMX scopre all'invio (DA-FARE §35, 06/10)")
+                .contains("hx-indicator=\"#plan-import-wait\"")
                 .contains("id=\"plan-import-wait\"")
                 .contains("name=\"photo\"");
         assertThat(page.indexOf("id=\"foto\""))
@@ -270,17 +272,19 @@ class ANewPlanHasThreeWaysTest {
         List<MultipartFile> photos = List.of(new MockMultipartFile("photo", "a.jpg", "image/jpeg",
                 new byte[] {1}));
 
+        // Un invio normale, senza HTMX: la vista di sempre (con HTMX, APhotoFormAnswersHtmxTest).
+        MockHttpServletRequest plain = new MockHttpServletRequest();
         GymPages.Server tooMany = new GymPages.Server();
         when(tooMany.photoLimit.blocks(GymPages.ATHLETE, photos)).thenReturn(true);
         RedirectAttributesModelMap first = new RedirectAttributesModelMap();
-        assertThat(tooMany.controller.importPlan(photos, first))
+        assertThat(tooMany.controller.importPlan(photos, first, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(first)).containsEntry("scanError", "photo.error.tooMany");
 
         GymPages.Server refused = new GymPages.Server();
         when(refused.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.type"));
         RedirectAttributesModelMap second = new RedirectAttributesModelMap();
-        assertThat(refused.controller.importPlan(photos, second))
+        assertThat(refused.controller.importPlan(photos, second, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(second)).containsEntry("scanError", "photo.error.type");
 
@@ -291,7 +295,7 @@ class ANewPlanHasThreeWaysTest {
                 new ScannedSchedule.ScannedExercise("Squat", List.of(), null))));
         when(notCreated.plans.createScanned(eq(GymPages.ATHLETE), any())).thenReturn(Optional.empty());
         RedirectAttributesModelMap third = new RedirectAttributesModelMap();
-        assertThat(notCreated.controller.importPlan(photos, third))
+        assertThat(notCreated.controller.importPlan(photos, third, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(third)).containsEntry("scanError", "plan.scan.error.couldNotCreate");
 

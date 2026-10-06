@@ -298,9 +298,15 @@
             th:with="apre=${openSheet == 'scheda'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'scheda' : null, aria-label=#{diet.scan.open}">
+        <!--/* Con HTMX perché l'invio si veda, come il pasto (DA-FARE §35, 06/10): «Sto inviando la foto… 40%» nell'attesa,
+             e se resta ferma «La foto non è arrivata» nel posto qui sotto. Il server risponde HX-Redirect, e la pagina
+             arriva come con l'invio normale; senza script è l'invio normale. */-->
         <form class="checkin-form" th:action="@{/diet/scan}" method="post"
-              enctype="multipart/form-data" data-waiting="scan-wait"
-              th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null">
+              enctype="multipart/form-data"
+              th:hx-post="@{/diet/scan}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#scan-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null,
+                       data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{diet.plan.section}">Your nutritionist's plan</p>
@@ -311,6 +317,7 @@
                 </a>
             </header>
             <div class="record-sheet-body">
+                <div id="scheda-error" data-photo-lost-here></div>
                 <th:block th:if="${dietScanError}">
                     <p class="alert alert-error" data-arrive-here th:text="#{${dietScanError}}">That did not work.</p>
                     <p class="alert alert-error" th:text="#{diet.scan.photoAgain}">The pages have to be chosen again.</p>
@@ -330,7 +337,7 @@
                 <input type="file" id="diet-photo" name="photo" accept="image/*" multiple hidden>
                 <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                 <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
-                <p class="magic-fill-status waiting-wrap" id="scan-wait" hidden>
+                <p class="magic-fill-status waiting-wrap htmx-indicator" id="scan-wait">
                     <th:block th:replace="~{fragments/waiting :: wait('wok', #{diet.scan.waiting})}"></th:block>
                 </p>
                 <p class="muted diet-scan-note" th:text="#{diet.scan.note}">

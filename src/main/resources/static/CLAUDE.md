@@ -266,7 +266,8 @@ da sole i colori della tavolozza. Una festa nuova si scrive con gli stessi pezzi
 nome e `accept` di immagini e' ridisegnato da `app.js` a 2048 punti prima dell'invio, senza scrivere niente: un campo
 nuovo e' coperto. Un modulo HTMX che manda foto porta `data-photo-watch`, le due frasi (`data-photo-sending`,
 `data-photo-lost`) e un posto `data-photo-lost-here` dentro di se', o torna a dire «Sto stimando…» su una foto che non
-parte (`ThePhotoLeavesSmallTest`). Il lato e' quello di `ImageShrink.MODEL_EDGE_PX`: chi cambia uno cambia l'altro.
+parte (`ThePhotoLeavesSmallTest`). Dal 06/10 ogni modulo con foto e' cosi', anche quelli che finiscono su un'altra
+pagina: il server risponde `HtmxRedirect.answer` (§35). Il lato e' quello di `ImageShrink.MODEL_EDGE_PX`: chi cambia uno cambia l'altro.
 
 **Un campo che sceglie un esercizio dal catalogo porta `data-catalog-field`, e accanto, nello stesso contenitore, un
 campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolta sul documento e non chiede altro;

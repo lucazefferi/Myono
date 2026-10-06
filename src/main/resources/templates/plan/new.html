@@ -386,16 +386,19 @@
         </p>
 
         <!--/*
-          data-waiting: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
+          L'ATTESA: LEGGERE UNA FOTO E' UNA CHIAMATA AL MODELLO, e dura dei secondi.
 
-          Il modulo e' un post normale che atterra su un redirect, e un post normale non ha niente -
-          la pagina resterebbe ferma per venti secondi e il bottone si premerebbe una seconda volta.
-          E' lo stesso meccanismo del piano alimentare, che e' l'altra lettura di foto lunga di questa
-          applicazione: l'attributo nomina l'elemento da scoprire, e app.js lo scopre al momento
-          dell'invio senza uno script nella pagina.
+          Senza un segno la pagina resterebbe ferma per venti secondi e il bottone si premerebbe una seconda
+          volta. Dal 06/10 il modulo parte con HTMX, come il pasto e il piano alimentare (DA-FARE §35):
+          l'attesa e' il suo hx-indicator, il bottone e' spento finche' la pagina nuova non arriva, l'invio
+          dice «Sto inviando la foto… 40%», e una foto ferma dice «La foto non e' arrivata» nel posto qui sotto.
+          Il server risponde HX-Redirect; senza script e' il post normale di prima.
         */-->
-        <form th:action="@{/plans/import}" method="post" data-waiting="plan-import-wait"
-              enctype="multipart/form-data" class="magic-fill-form">
+        <form th:action="@{/plans/import}" method="post"
+              enctype="multipart/form-data" class="magic-fill-form"
+              th:hx-post="@{/plans/import}" hx-encoding="multipart/form-data" hx-swap="none"
+              hx-indicator="#plan-import-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
+              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <label class="magic-fill-drop" for="plan-import-photo">
                 <input type="file" id="plan-import-photo" name="photo"
                        accept="image/*" multiple required>
@@ -405,9 +408,10 @@
             <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
                 Up to 10 images. They are read once and never saved.
             </p>
+            <div id="plan-import-error" data-photo-lost-here></div>
             <button class="btn btn-secondary" type="submit"
                     th:text="#{plan.scan.submit}">Analyse</button>
-            <p class="magic-fill-status waiting-wrap" id="plan-import-wait" hidden>
+            <p class="magic-fill-status waiting-wrap htmx-indicator" id="plan-import-wait">
                 <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>
             </p>
         </form>

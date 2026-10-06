@@ -55,7 +55,7 @@ class ThePhotoLeavesSmallTest {
         int watched = 0;
         try (Stream<Path> files = Files.walk(TEMPLATES)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".html")).toList()) {
-                Matcher form = FORM.matcher(Files.readString(file, StandardCharsets.UTF_8));
+                Matcher form = FORM.matcher(withoutHtmlComments(Files.readString(file, StandardCharsets.UTF_8)));
                 while (form.find()) {
                     if (!sendsAPhotoWithHtmx(form.group(1), form.group(2))) {
                         continue;
@@ -71,7 +71,9 @@ class ThePhotoLeavesSmallTest {
 
         assertThat(unwatched).as("moduli che mandano una foto con HTMX senza data-photo-watch, le due frasi"
                 + " e data-photo-lost-here").isEmpty();
-        assertThat(watched).as("il pasto e la chat, almeno").isGreaterThanOrEqualTo(2);
+        // Dal 06/10 anche la dieta, la scheda da importare, il profilo e l'ingresso (DA-FARE §35): un pavimento, che
+        // un modulo in più non fa diventare rosso.
+        assertThat(watched).as("il pasto, la chat e i quattro moduli delle foto, almeno").isGreaterThanOrEqualTo(6);
     }
 
     /** La guardia prova anche se stessa: il modulo del pasto di prima non era seguito. */
@@ -85,6 +87,29 @@ class ThePhotoLeavesSmallTest {
 
         assertThat(sendsAPhotoWithHtmx(tag, body)).isTrue();
         assertThat(isWatched(tag, body)).isFalse();
+    }
+
+    /**
+     * E un commento che nomina {@code <form>} non apre un modulo: in {@code plan/new.html} uno spiega perché i due moduli
+     * sono fratelli, e la ricerca lo prendeva per un modulo e ci metteva dentro quello vero, che le sfuggiva (06/10,
+     * con la scheda da importare appena passata a HTMX).
+     */
+    @Test
+    @DisplayName("la guardia vede un modulo anche dopo un commento che dice <form>")
+    void theGuardSeesPastAComment() {
+        String page = "<!--/* un <form> dentro a un <form> il browser lo butta */-->"
+                + "<form th:hx-post=\"@{/plans/import}\" hx-encoding=\"multipart/form-data\">"
+                + "<input type=\"file\" name=\"photo\" accept=\"image/*\"></form>";
+
+        Matcher form = FORM.matcher(withoutHtmlComments(page));
+
+        assertThat(form.find()).isTrue();
+        assertThat(sendsAPhotoWithHtmx(form.group(1), form.group(2))).isTrue();
+        assertThat(isWatched(form.group(1), form.group(2))).isFalse();
+    }
+
+    private static String withoutHtmlComments(String html) {
+        return html.replaceAll("(?s)<!--.*?-->", "");
     }
 
     private static boolean sendsAPhotoWithHtmx(String tag, String body) {

@@ -2656,10 +2656,11 @@ subito, se una superficie senza strumenti sbaglia in un modo che il ragionamento
 **Se non si fa.** Il modello resta a `none`: costa un quarto di gpt-4.1-mini, ma la qualità in più del ragionamento resta
 non usata dove servirebbe di più.
 
-## 35. Le altre foto come il pasto e la chat: l'invio che si vede, e la frase se non arriva — *in lista (05/10)*
+## 35. Le altre foto come il pasto e la chat: l'invio che si vede, e la frase se non arriva — *fatta (06/10)*
 
 **Stato:** messa in lista il 05/10 da Luca: *«in da fare di allineare anche le altre foto»*. Il pasto e la chat lo
-fanno dal 05/10 (`docs/DECISIONI.md`, 2026-10-05 (21)).
+fanno dal 05/10 (`docs/DECISIONI.md`, 2026-10-05 (21)). **Fatta il 06/10**, scelta da Luca come la prossima dopo il
+dolore: i quattro moduli partono con HTMX e il server risponde `HX-Redirect` (`docs/DECISIONI.md`, 2026-10-06 (19)).
 
 **Perché.** Tutte le foto partono già piccole dal telefono, ma solo il pasto e la chat dicono «Sto inviando la foto…
 40%» e chiudono un invio fermo da 30 secondi con «La foto non è arrivata». Gli altri quattro moduli con foto sono
@@ -2839,7 +2840,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. Restano le revisioni di Davide (le tabelle delle zone, i tagli in chili, gli esercizi senza peso) | Davide | fatta (06/10) |
-| **§35** | Le altre foto come il pasto e la chat | dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva; le foto partono già piccole | — | in lista (05/10) |
+| **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |

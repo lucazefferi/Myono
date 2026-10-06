@@ -171,6 +171,15 @@ public final class OnboardingPages {
         }
     }
 
+    /** Un invio costruito dalla prova - un file, un'intestazione - sullo stesso controller. */
+    public MvcResult perform(org.springframework.test.web.servlet.RequestBuilder request) {
+        try {
+            return mvc.perform(request).andReturn();
+        } catch (Exception broken) {
+            throw new IllegalStateException("l'invio non risponde", broken);
+        }
+    }
+
     /** La schermata di un passo aperta con un GET, con questo flash, resa intera. */
     public String page(OnboardingStep step, Map<String, ?> flash) {
         MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(

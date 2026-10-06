@@ -127,9 +127,9 @@ class WaitingAnimationTest {
         assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
                 .as("reading a photo is a model call and gets one")
                 .contains("waiting :: wait('runner'")
-                .as("e fuori da HTMX qualcuno deve pur scoprirla")
-                .contains("data-waiting=\"plan-import-wait\"")
-                .contains("id=\"plan-import-wait\" hidden");
+                .as("e qualcuno deve pur scoprirla: dal 06/10 il modulo parte con HTMX, ed e' il suo hx-indicator")
+                .contains("hx-indicator=\"#plan-import-wait\"")
+                .contains("waiting-wrap htmx-indicator\" id=\"plan-import-wait\"");
         assertThat(read(Path.of("src/main/resources/templates/fragments/plan-builder.html")))
                 .as("salvare una scheda e' un post e non aspetta nessun modello:"
                         + " niente animazione, e la conferma arriva dal server a cose fatte")

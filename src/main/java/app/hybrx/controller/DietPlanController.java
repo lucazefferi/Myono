@@ -1,5 +1,7 @@
 package app.hybrx.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -129,7 +131,12 @@ public class DietPlanController {
      */
     @PostMapping("/diet/scan")
     public String scan(@RequestParam(value = "photo", required = false) List<MultipartFile> photos,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
+        return HtmxRedirect.answer(scanned(photos, redirect), redirect, request, response);
+    }
+
+    private String scanned(List<MultipartFile> photos, RedirectAttributes redirect) {
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(currentUser.get().id(), photos)) {
