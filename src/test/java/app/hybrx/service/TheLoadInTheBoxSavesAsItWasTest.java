@@ -65,7 +65,7 @@ class TheLoadInTheBoxSavesAsItWasTest {
                 mock(IdGenerator.class), mock(GymCoachService.class), mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG);
+                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
     }
 
     /** La carta come la manda il server a HTMX. */

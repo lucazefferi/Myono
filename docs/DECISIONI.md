@@ -286,6 +286,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
 - 2026-10-06 (4) — «Annulla» non riapre un giorno passato
 - 2026-10-06 (5) — Il dolore, lotto 2: quale esercizio carica quale zona, e la proposta guarda dentro la scheda
+- 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30371,3 +30372,55 @@ volte, non passa; senza un modello per riscrivere, come prima.
 *Non fatto, di proposito*: dopo due riscritture che non passano il pasto resta non registrato, con l'avviso.
 Registrarlo con le parole dell'atleta o con un'etichetta fissa vorrebbe dire scrivere un pasto con una descrizione
 che nessun controllo ha visto passare; è raro (due riscritture di fila), e si decide se succede.
+## 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
+
+Luca, sui mock del 05/10: l'avviso *«sopra l'esercizio in questione»* e non in cima alla pagina, con *«applica la
+riduzione / non applicare la riduzione [...] trova tu dei nomi label migliori»*, senza «salta esercizio» (*«basta non
+spuntare la serie»*), e con il perché: *«nel avviso di ridurre il peso devi dire il perché»*. Il secondo e terzo passo
+del lotto 2 (DA-FARE §36), insieme perché l'avviso senza bottoni non si poteva mostrare.
+
+**Cosa vede l'atleta.** In cima alla carta di un esercizio che carica una zona con un dolore da 3 in su, sopra le serie:
+«Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona che ti fa male (quadricipite, lato
+destro, 5 su 10), e con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno.» Sotto, «Usa 50 kg» (pieno) e
+«Tieni 62,5 kg».
+- **Dopo «Usa»** la frase dice «Oggi 50 kg invece di 62,5», il bottone diventa «Rimetti 62,5 kg», e nella testa della
+  carta compare «Alleggerito» al posto di «modificato».
+- **Dopo «Tieni»** una riga sola («Hai tenuto 62,5 kg. Se durante una serie il dolore sale sopra 5, fermati.») e «Usa
+  50 kg» per cambiare idea.
+- **Serie con carichi diversi**: «Usa il 20% in meno». **Un esercizio senza carico** (un piegamento): la frase senza
+  bottoni.
+- **Con 6 o più nei tre giorni dall'ultimo numero**: metà carico, e la frase dice che si può saltare non spuntando le
+  serie.
+
+**Le regole**, in Java e con le costanti del lotto 1:
+- quanto: −20%, o metà nei tre giorni di un dolore forte, in giù al mezzo chilo (`WorkoutSetLog.easedLoad`, uno per il
+  tasto e per la frase);
+- dove: le zone di `PainAdaptation.loadedBy` (06/10 (5)); con più zone vince il consiglio più prudente, e le riduzioni
+  non si moltiplicano;
+- cosa: «Usa» cambia solo le serie non spuntate e non toccate; una serie fatta è successa, un carico scritto a mano è
+  una scelta dell'atleta. Dal browser arriva solo l'azione (`EASE`, `KEEP`, `RESTORE`): i chili li ricalcola il server
+  dal dolore aperto al momento del tocco, e un dolore passato nel frattempo non alleggerisce niente.
+
+**La scheda non cambia** (*«Sì cambia solo gli allenamenti, non la scheda»*). Una colonna nuova, `pain_eased` (V144),
+ricorda la scelta (null, tenuto, alleggerito), e un esercizio alleggerito **non conta per la scheda**
+(`WorkoutExerciseLog.countsForThePlan`):
+- a «Termina» i suoi pesi non si riscrivono nella scheda;
+- non fa salire il carico la volta dopo, e il consiglio di salire calcolato dalle sedute di prima si toglie;
+- non è «l'ultima volta» del coach né i chili proposti per una voce nuova (le due query lo saltano);
+- il grafico del trend lo tiene: il calo è successo.
+
+Alleggerito resta anche dopo «Rimetti», di proposito: una serie fatta leggera prima di rimettere il carico finirebbe
+nella scheda. Il costo è un allenamento che non conta per la progressione.
+
+**L'aumento del coach e il dolore.** All'inizio di un allenamento l'aumento suggerito non si applica a un esercizio
+che carica una zona che fa male, e sotto un avviso la domanda dell'aumento non compare: salire e scendere sullo stesso
+esercizio si contraddicono. Il coach della palestra legge «EASED ON PURPOSE»; ogni coach legge che i chili li propone
+il tracker, e che non deve calcolarli lui.
+
+**Costo e scala.** Nessuna chiamata al modello. Il tracker legge i dolori aperti una volta per pagina e per carta
+scambiata (al più 68 righe, sull'indice); le voci della scheda solo per gli esercizi non collegati al catalogo, una
+lettura per tutti.
+
+**Non fatto, di proposito.** Il lato non conta in palestra (un esercizio a un braccio o a una gamba non sa quale). La
+riga sulla home e sulla scheda è il passo dopo.
+

@@ -57,7 +57,7 @@ class RunningWorkoutTest {
                 mock(LoadProgression.class), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class),
                 mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
     }
 
     private static WorkoutSession startedAt(Instant when) {

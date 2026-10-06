@@ -61,7 +61,7 @@ class AnExerciseAddedAtTheGymTest {
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class),
                 mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
 
         plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

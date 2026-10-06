@@ -94,8 +94,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * della panca inclinata ha alle spalle le sedute della piana, e il coach le confrontava con oggi (05/10). Chi
      * legge tiene solo quelle dello stesso esercizio.
      *
-     * <p>Solo le serie <b>spuntate</b>, e non le alternative scelte per oggi. La finestra la mette il chiamante, e il
-     * più recente viene per primo.
+     * <p>Solo le serie <b>spuntate</b>, e non le alternative scelte per oggi né gli esercizi alleggeriti per un dolore
+     * (06/10): «l'ultima volta» di una voce è l'ultima volta che si è fatta per com'è. La finestra la mette il chiamante,
+     * e il più recente viene per primo.
      */
     @Query("""
             SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName,
@@ -108,6 +109,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND e.planExerciseId IS NOT NULL
               AND e.replacedFrom IS NULL
+              AND (e.painEased IS NULL OR e.painEased = false)
               AND l.completed = true
               AND l.weightKg IS NOT NULL
             GROUP BY e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName, s.startedAt
@@ -178,7 +180,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * I carichi delle serie spuntate di questi esercizi, dalla seduta più recente, serie per serie: i chili che la
      * scheda propone quando una riga diventa un esercizio fatto prima (05/10, Luca: «se dovessi inserire nuovamente
      * panca avrei già dei dati»). Lo stesso filtro di {@link #loadHistoryOfExercises}; senza gli zeri, che sono un
-     * corpo libero e non un carico da proporre.
+     * corpo libero e non un carico da proporre, e senza gli esercizi alleggeriti per un dolore (06/10): i chili di un
+     * giorno con il ginocchio dolorante non sono la scheda di nessuno.
      *
      * <p>L'ordine è completo - la seduta, poi l'id della seduta, la riga, la serie - perché chi legge prende le righe
      * della prima riga della prima seduta: due sedute con lo stesso inizio, senza l'id, si mescolerebbero.
@@ -192,6 +195,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg > 0
+              AND (e.painEased IS NULL OR e.painEased = false)
               AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
                    OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
                        AND lower(trim(e.exerciseName)) IN :names))

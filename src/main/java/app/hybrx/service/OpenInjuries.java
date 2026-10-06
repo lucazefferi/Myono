@@ -108,7 +108,8 @@ public class OpenInjuries {
             text.append(": ").append(pain.intensity()).append("/10, since ").append(pain.startedOn())
                     .append(" (").append(days).append(" day(s) ago)\n");
         });
-        text.append("- Advise around it. If they say it changed or passed, call reportPain again.\n");
+        text.append("- Advise around it. If they say it changed or passed, call reportPain again. In the gym the")
+                .append(" workout screen offers lighter loads on the exercises that load the area: never work out kilos.\n");
     }
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */

@@ -21,7 +21,7 @@ import java.util.Locale;
  * <p>La serie intera ("8 × 62,5 kg") sta qui perché la parte che conta è quando un pezzo manca, e
  * ogni vista che lo decideva da sé è il modo in cui una di loro finiva a stampare una "×" appesa.
  */
-final class SetDescription {
+public final class SetDescription {
 
     private SetDescription() {
     }
@@ -42,7 +42,7 @@ final class SetDescription {
      * <p>{@code toPlainString} e non {@code toString}: {@code stripTrailingZeros} su {@code 100.00} dà una scala
      * negativa, e {@code toString} di una scala negativa è «1E+2».
      */
-    static String kg(BigDecimal weightKg, Locale locale) {
+    public static String kg(BigDecimal weightKg, Locale locale) {
         return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString()
                 .replace('.', new DecimalFormatSymbols(locale).getDecimalSeparator());
     }

@@ -1088,9 +1088,7 @@ public class CoachOperations {
 
     /** «polpaccio, lato destro», «collo». */
     private String painLabel(BodyArea area, BodyArea.Side side, Locale locale) {
-        String name = message(locale, area.messageKey());
-        return side == BodyArea.Side.NONE ? name
-                : message(locale, "pain.side." + side.name().toLowerCase(Locale.ROOT), name);
+        return PainAdaptation.label(messages, area, side, locale);
     }
 
     /**

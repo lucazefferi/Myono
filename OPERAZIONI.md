@@ -707,6 +707,9 @@ dolori aperti ci sono:
 
     SELECT count(*), count(DISTINCT user_id) FROM pain_reports;
 
+**`V144`, una colonna** (06/10): `workout_exercise_notes.pain_eased`, annullabile e senza default, quindi solo metadato
+anche sulla tabella delle serie: nessuna riga si riscrive. Niente da tenere d'occhio.
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

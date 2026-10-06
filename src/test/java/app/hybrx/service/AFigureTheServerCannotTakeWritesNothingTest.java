@@ -61,7 +61,7 @@ class AFigureTheServerCannotTakeWritesNothingTest {
                 mock(IdGenerator.class), coach, mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG);
+                mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
     }
 
     /** Il modulo come lo manda il browser: le tre caselle di ogni serie, con un valore cambiato. */

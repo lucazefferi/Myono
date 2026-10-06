@@ -1,19 +1,30 @@
 package app.hybrx.service;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.SetDescription;
+import app.hybrx.dto.WorkoutExerciseLogView;
+import app.hybrx.dto.WorkoutSetLogView;
 import app.hybrx.event.UnreadExercisesSeen;
 import app.hybrx.model.BodyArea;
 import app.hybrx.model.TrainingPlanExercise;
+import app.hybrx.model.WorkoutSetLog;
+import app.hybrx.repository.PainReportRepository;
+import app.hybrx.repository.PainReportRepository.PainReport;
 import app.hybrx.repository.TrainingPlanExerciseRepository;
 
 /**
@@ -35,12 +46,16 @@ public class GymPain {
     private final TrainingPlanExerciseRepository exercises;
     private final ExerciseCatalog catalog;
     private final ApplicationEventPublisher events;
+    private final PainReportRepository pains;
+    private final MessageSource messages;
 
     public GymPain(TrainingPlanExerciseRepository exercises, ExerciseCatalog catalog,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, PainReportRepository pains, MessageSource messages) {
         this.exercises = exercises;
         this.catalog = catalog;
         this.events = events;
+        this.pains = pains;
+        this.messages = messages;
     }
 
     /**
@@ -79,4 +94,170 @@ public class GymPain {
         }
         return PainAdaptation.loadedBy(exercise.getMuscleLoad());
     }
+
+    // ---------- l'allenamento (lotto 2, 06/10) ----------
+
+    /** Le tre azioni dei bottoni sotto l'avviso, un elenco chiuso. */
+    public enum Choice {
+        EASE, KEEP, RESTORE
+    }
+
+    /**
+     * Un bottone sotto l'avviso: l'azione, la scritta, e se è quello pieno.
+     */
+    public record Button(Choice action, String label, boolean primary) {
+    }
+
+    /**
+     * L'avviso sopra un esercizio: la frase, con il perché, e i bottoni per lo stato in cui è. Nessun bottone quando
+     * non c'è un carico da cambiare (un esercizio a corpo libero).
+     */
+    public record Advice(String text, List<Button> buttons) {
+    }
+
+    /** Il dolore che decide per un esercizio, e quanto resta del carico. */
+    private record Worst(PainReport pain, BigDecimal keeps, boolean early) {
+    }
+
+    /**
+     * Per ogni esercizio dell'allenamento che carica una zona che fa male da 3 in su: l'avviso, per l'id della riga.
+     * Una lettura dei dolori, e quella degli esercizi della scheda solo per i nomi non collegati al catalogo.
+     *
+     * <p>Fuori un esercizio tolto o sostituito per oggi, uno già finito, uno aggiunto in palestra senza catalogo: non
+     * c'è niente da alleggerire, o non si sa cosa carica. Con più zone vince il consiglio più prudente: le riduzioni non
+     * si moltiplicano.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Advice> forWorkout(UUID userId, List<WorkoutExerciseLogView> workout, Instant now,
+            Locale locale) {
+        List<PainReport> open = openPains(userId);
+        Map<UUID, Advice> advice = new HashMap<>();
+        if (open.isEmpty()) {
+            return advice;
+        }
+        List<WorkoutExerciseLogView> candidates = workout.stream()
+                .filter(e -> !e.leftOut() && e.replacedFrom() == null && !e.allSetsDone()).toList();
+        Map<UUID, TrainingPlanExercise> unlinked = planLinesOf(userId, candidates);
+        for (WorkoutExerciseLogView exercise : candidates) {
+            Optional<Set<BodyArea>> zones = exercise.catalogId() != null
+                    ? zonesOfCatalogue(exercise.catalogId())
+                    : Optional.ofNullable(unlinked.get(exercise.planExerciseId())).flatMap(this::zonesOf);
+            worst(open, zones, now).ifPresent(worst -> advice.put(exercise.id(), adviceFor(exercise, worst, locale)));
+        }
+        return advice;
+    }
+
+    /**
+     * Quanto resta del carico di questo esercizio adesso, per il tasto «Usa»: ricalcolato al tocco dal dolore aperto,
+     * mai preso dal modulo. Vuoto quando il dolore è passato o non c'entra.
+     */
+    @Transactional(readOnly = true)
+    public Optional<BigDecimal> keepsNow(UUID userId, String catalogId, UUID planExerciseId, Instant now) {
+        Optional<Set<BodyArea>> zones = catalogId != null ? zonesOfCatalogue(catalogId)
+                : planExerciseId == null ? Optional.empty()
+                        : exercises.findOwned(userId, List.of(planExerciseId)).stream().findFirst().flatMap(this::zonesOf);
+        return worst(openPains(userId), zones, now).map(Worst::keeps);
+    }
+
+    /**
+     * Le voci di una scheda che caricano una zona che fa male da 3 in su: all'inizio di un allenamento l'aumento del
+     * coach non si applica a loro. Salire di carico su una zona che fa male contraddice l'avviso che la riga mostra.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> linesUnderPain(UUID userId, Collection<TrainingPlanExercise> lines, Instant now) {
+        List<PainReport> open = openPains(userId);
+        if (open.isEmpty()) {
+            return Set.of();
+        }
+        Set<UUID> under = new java.util.HashSet<>();
+        for (TrainingPlanExercise line : lines) {
+            if (worst(open, zonesOf(line), now).isPresent()) {
+                under.add(line.getId());
+            }
+        }
+        return under;
+    }
+
+    private List<PainReport> openPains(UUID userId) {
+        return pains.openFor(userId).stream()
+                .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD).toList();
+    }
+
+    private Optional<Set<BodyArea>> zonesOfCatalogue(String catalogId) {
+        return catalog.find(catalogId).flatMap(known -> PainAdaptation.loadedBy(known.pattern(), known.equipment()));
+    }
+
+    /** Le voci della scheda degli esercizi non collegati, lette una volta per tutto l'allenamento. */
+    private Map<UUID, TrainingPlanExercise> planLinesOf(UUID userId, List<WorkoutExerciseLogView> candidates) {
+        List<UUID> ids = candidates.stream().filter(e -> e.catalogId() == null && e.planExerciseId() != null)
+                .map(WorkoutExerciseLogView::planExerciseId).toList();
+        Map<UUID, TrainingPlanExercise> lines = new HashMap<>();
+        if (!ids.isEmpty()) {
+            exercises.findOwned(userId, ids).forEach(line -> lines.put(line.getId(), line));
+        }
+        return lines;
+    }
+
+    /** Il più prudente fra i dolori che l'esercizio carica: prima chi lascia meno carico, poi il numero più alto. */
+    private static Optional<Worst> worst(List<PainReport> open, Optional<Set<BodyArea>> zones, Instant now) {
+        if (zones.isEmpty()) {
+            return Optional.empty();
+        }
+        return open.stream().filter(pain -> zones.get().contains(pain.area())).map(pain -> {
+            boolean early = pain.ratedAt() != null && pain.ratedAt().isAfter(now.minus(
+                    java.time.Duration.ofDays(PainAdaptation.SEVERE_DAYS)));
+            return PainAdaptation.keeps(pain.intensity(), early).map(keeps -> new Worst(pain, keeps, early));
+        }).flatMap(Optional::stream).min(java.util.Comparator.comparing(Worst::keeps)
+                .thenComparing(worst -> -worst.pain().intensity()));
+    }
+
+    /** La frase e i bottoni per lo stato dell'esercizio: da scegliere, tenuto, alleggerito, rimesso. */
+    private Advice adviceFor(WorkoutExerciseLogView exercise, Worst worst, Locale locale) {
+        String zone = PainAdaptation.label(messages, worst.pain().area(), worst.pain().side(), locale);
+        String n = String.valueOf(worst.pain().intensity());
+        String why = messages.getMessage(PainAdaptation.gymWhy(worst.pain().intensity(), worst.early()), null, locale);
+        String percent = BigDecimal.ONE.subtract(worst.keeps()).movePointRight(2).stripTrailingZeros().toPlainString();
+        List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
+        List<BigDecimal> planned = toDo.stream().map(WorkoutSetLogView::plannedWeightKg)
+                .filter(java.util.Objects::nonNull).toList();
+        if (planned.isEmpty()) {
+            return new Advice(text("pain.gym.noWeight", locale, zone, n, why), List.of());
+        }
+        boolean same = planned.stream().allMatch(kg -> kg.compareTo(planned.get(0)) == 0);
+        String from = same ? SetDescription.kg(planned.get(0), locale) : null;
+        BigDecimal eased = same ? WorkoutSetLog.easedLoad(planned.get(0), worst.keeps()) : null;
+        String to = eased == null ? null : SetDescription.kg(eased, locale);
+        Button use = to != null ? new Button(Choice.EASE, text("pain.gym.use", locale, to), true)
+                : new Button(Choice.EASE, text("pain.gym.useLess", locale, percent), true);
+        Boolean state = exercise.painEased();
+        if (state == null) {
+            return to != null
+                    ? new Advice(text("pain.gym.advice", locale, to, from, zone, n, why), List.of(use,
+                            new Button(Choice.KEEP, text("pain.gym.keep", locale, from), false)))
+                    : new Advice(text("pain.gym.adviceLess", locale, percent, zone, n, why), List.of(use,
+                            new Button(Choice.KEEP, text("pain.gym.keepAll", locale), false)));
+        }
+        if (!state) {
+            return new Advice(to != null ? text("pain.gym.kept", locale, from) : text("pain.gym.keptAll", locale),
+                    List.of(new Button(use.action(), use.label(), false)));
+        }
+        boolean easedNow = toDo.stream().anyMatch(set -> set.plannedWeightKg() != null && set.weightKg() != null
+                && set.weightKg().compareTo(set.plannedWeightKg()) < 0);
+        if (easedNow) {
+            // «Le serie già spuntate restano come le hai fatte» solo quando ce n'è una: detto prima, non vuol dire niente.
+            String ticked = exercise.sets().stream().anyMatch(WorkoutSetLogView::completed)
+                    ? " " + text("pain.gym.ticked", locale) : "";
+            return to != null
+                    ? new Advice(text("pain.gym.eased", locale, to, from, zone, n) + ticked, List.of(
+                            new Button(Choice.RESTORE, text("pain.gym.restore", locale, from), false)))
+                    : new Advice(text("pain.gym.easedAll", locale, percent, zone, n) + ticked, List.of(
+                            new Button(Choice.RESTORE, text("pain.gym.restoreAll", locale), false)));
+        }
+        return new Advice(text("pain.gym.restored", locale), List.of(new Button(use.action(), use.label(), false)));
+    }
+
+    private String text(String key, Locale locale, Object... args) {
+        return messages.getMessage(key, args, locale);
+    }
 }
+

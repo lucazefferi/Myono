@@ -136,6 +136,8 @@ public class WorkoutSessionService {
      * non ha altro che quel repository e le sedici prove che costruiscono questo servizio a mano la avrebbero vuota.
      */
     private final ExerciseHistory exerciseHistory;
+    /** Il dolore in palestra (lotto 2, 06/10): l'aumento che non si applica, e quanto pesa «Usa» al tocco. */
+    private final GymPain gymPain;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -150,7 +152,9 @@ public class WorkoutSessionService {
             DailyCheckInService checkIns,
             HeavyLegs heavyLegs,
             ApplicationEventPublisher events,
-            CatalogLink links) {
+            CatalogLink links,
+            GymPain gymPain) {
+        this.gymPain = gymPain;
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -265,6 +269,8 @@ public class WorkoutSessionService {
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {
+        // Le voci che caricano una zona che fa male: niente aumento del coach, l'avviso propone di scendere (06/10).
+        java.util.Set<UUID> underPain = gymPain.linesUnderPain(session.getUserId(), plan.getExercises(), Instant.now());
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
@@ -275,7 +281,9 @@ public class WorkoutSessionService {
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
             // "Esegui" stays instant.
-            exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
+            if (!underPain.contains(exercise.getId())) {
+                exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
+            }
         });
     }
 
@@ -1135,7 +1143,12 @@ public class WorkoutSessionService {
                     // la stessa cosa che saperlo stanco, e trattenere per assenza vorrebbe dire
                     // non consigliare mai a chi il check-up non lo compila.
                     .orElse(false);
-            Map<UUID, BigDecimal> due = progression.suggestions(storia, trattenuto);
+            Map<UUID, BigDecimal> due = new java.util.HashMap<>(progression.suggestions(storia, trattenuto));
+            // Un esercizio alleggerito per un dolore in questa seduta non sale la volta dopo: il consiglio
+            // verrebbe dall'ultima seduta prima del dolore (lotto 2, 06/10).
+            finished.getExercises().stream().filter(e -> Boolean.TRUE.equals(e.getPainEased()))
+                    .map(WorkoutExerciseLog::getPlanExerciseId).filter(java.util.Objects::nonNull)
+                    .forEach(due::remove);
             // Every exercise gets the current verdict: a fresh step where one is due, and a cleared
             // step where the athlete has just caught up, so a stale "go heavier" never lingers.
             plan.getExercises().forEach(exercise ->
@@ -1375,6 +1388,35 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Gli avvisi del dolore sopra gli esercizi di un allenamento aperto, per id della riga (lotto 2, 06/10). Vuoto per
+     * uno finito: lo storico non consiglia niente, e il segno «Alleggerito» lo porta la riga.
+     */
+    public Map<UUID, GymPain.Advice> painAdvice(UUID userId, WorkoutSessionView workout, java.util.Locale locale) {
+        return workout.isFinished() ? Map.of()
+                : gymPain.forWorkout(userId, workout.exercises(), Instant.now(), locale);
+    }
+
+    /**
+     * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Usa» alleggerisce le serie non spuntate, «Tieni» lo
+     * ricorda, «Rimetti» torna al carico previsto. Solo su un allenamento aperto, e il carico di «Usa» si ricalcola qui
+     * dal dolore aperto: dal modulo arriva solo l'azione. Un dolore passato nel frattempo non alleggerisce niente.
+     */
+    @Transactional
+    public void painChoice(UUID userId, UUID sessionId, UUID exerciseId, GymPain.Choice choice) {
+        if (choice == null) {
+            return;
+        }
+        withOpenExercise(userId, sessionId, exerciseId, exercise -> {
+            switch (choice) {
+                case EASE -> gymPain.keepsNow(userId, exercise.getCatalogId(), exercise.getPlanExerciseId(),
+                        Instant.now()).ifPresent(exercise::easeForPain);
+                case KEEP -> exercise.keepForPain();
+                case RESTORE -> exercise.restoreForPain();
+            }
+        });
+    }
+
+    /**
      * Gli esercizi aggiunti in palestra con «Memorizza per prossime sedute» spuntata entrano nella
      * scheda, con le serie fatte come serie della scheda.
      *
@@ -1464,7 +1506,8 @@ public class WorkoutSessionService {
                 exercise.getSets().stream()
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
                 exercise.isLeftOut(), exercise.getReplacedFrom(),
-                exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId());
+                exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId(),
+                exercise.getPlanExerciseId(), exercise.getPainEased());
     }
 
     /**

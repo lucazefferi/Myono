@@ -807,6 +807,10 @@
                       th:text="#{session.exercise.leftOut}">Tolto per oggi</span>
                 <span class="badge-added" th:if="${exercise.replacedFrom() != null}"
                       th:text="#{session.heavyLegs.state.replaced(${exercise.replacedFrom()})}">Al posto di Squat</span>
+                <!--/* Alleggerito per un dolore (lotto 2, 06/10): come tolto e sostituito, prende il posto di
+                     «modificato», perche' il piano da cui si scosta l'ha scelto l'atleta di lasciarlo. */-->
+                <span class="badge-added" th:if="${exercise.painEased() == true}"
+                      th:text="#{session.exercise.painEased}">Alleggerito</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
                   al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
@@ -824,7 +828,8 @@
                      e' il suo: come "aggiunto", lo sostituisce invece di affiancarlo - due segni
                      sulla stessa riga escono dalla carta a 390. */-->
                 <span class="badge-deviated"
-                      th:unless="${exercise.addedDuringSession() or exercise.leftOut() or exercise.replacedFrom() != null}"
+                      th:unless="${exercise.addedDuringSession() or exercise.leftOut() or exercise.replacedFrom() != null
+                                   or exercise.painEased() == true}"
                       th:hidden="${!exercise.hasDeviation()}"
                       th:text="#{session.exercise.deviated}">Changed from plan</span>
             </span>
@@ -841,7 +846,35 @@
           previous load drops every set back by the step and clears the badge. Asked for: "chiedere
           sempre conferma nell'esecuzione".
         */-->
-        <div class="coach-raise-ask" th:if="${exercise.coachRaisePending()}">
+        <!--/*
+          ---------- il dolore: sopra l'esercizio, quanto alleggerire e perche' ----------
+
+          Lotto 2 del dolore (06/10). Luca, sul mock: l'avviso «sopra l'esercizio in questione», non in cima alla
+          pagina; «Usa 50 kg» / «Tieni 62,5 kg», e dopo averlo usato «Rimetti 62,5 kg»; nessun «salta esercizio»
+          (basta non spuntare le serie); e il perche', sempre. La frase e i bottoni li scrive GymPain per lo stato
+          dell'esercizio; qui si mostrano e basta. Ogni bottone e' un modulo vero (funziona senza script) che manda
+          solo l'azione: i chili li ricalcola il server dal dolore aperto.
+        */-->
+        <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
+        <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
+            <p class="coach-raise-ask-text" th:text="${painHere.text()}">
+                Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica una zona che ti fa male.
+            </p>
+            <div class="coach-raise-ask-buttons" th:unless="${painHere.buttons().isEmpty()}">
+                <form method="post" th:each="button : ${painHere.buttons()}"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="action" th:value="${button.action()}">
+                    <button th:class="${button.primary()} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'"
+                            type="submit" th:text="${button.label()}">Usa 50 kg</button>
+                </form>
+            </div>
+        </div>
+        </th:block>
+
+        <div class="coach-raise-ask"
+             th:if="${exercise.coachRaisePending() and (painAdvice == null or painAdvice.get(exercise.id()) == null)}">
             <p class="coach-raise-ask-text"
                th:text="#{session.raise.ask(${exercise.coachRaiseLabel(#locale)})}">
                 The coach raised the load by 2.5 kg. Keep it?

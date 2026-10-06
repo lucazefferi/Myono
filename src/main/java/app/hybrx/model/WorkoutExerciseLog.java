@@ -103,6 +103,14 @@ public class WorkoutExerciseLog {
     private String replacedFrom;
 
     /**
+     * La scelta davanti all'avviso del dolore (V144, 06/10): null non ha scelto, FALSE ha tenuto il carico, TRUE l'ha
+     * alleggerito almeno una volta in questo allenamento. TRUE resta anche dopo «Rimetti»: una serie fatta leggera prima
+     * finirebbe nella scheda a «Termina» ({@link #countsForThePlan}).
+     */
+    @Column(name = "pain_eased")
+    private Boolean painEased;
+
+    /**
      * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
      *
      * <p>Il campo per scriverla è stato tolto dalla schermata dell'allenamento — <i>"togli la
@@ -326,7 +334,35 @@ public class WorkoutExerciseLog {
      * non c'è stato. La riga resta nella seduta, con il suo nome, e il piano non la vede.
      */
     public boolean countsForThePlan() {
-        return planExerciseId != null && replacedFrom == null;
+        return planExerciseId != null && replacedFrom == null && !Boolean.TRUE.equals(painEased);
+    }
+
+    /**
+     * «Usa 50 kg» (lotto 2 del dolore): le serie non spuntate e non toccate dall'atleta passano al carico più leggero,
+     * arrotondato in giù al mezzo chilo. Una serie già fatta è successa, e un carico scritto a mano è una scelta sua.
+     *
+     * @param keeps quanto resta del carico previsto: 0,8 o 0,5, da {@code PainAdaptation}
+     */
+    public void easeForPain(BigDecimal keeps) {
+        sets.forEach(set -> set.easeTo(keeps));
+        this.painEased = Boolean.TRUE;
+    }
+
+    /** «Tieni 62,5 kg»: niente cambia, e l'avviso non chiede più. Non cancella un «Usa» di prima. */
+    public void keepForPain() {
+        if (painEased == null) {
+            this.painEased = Boolean.FALSE;
+        }
+    }
+
+    /** «Rimetti 62,5 kg»: le serie non spuntate tornano al carico previsto. L'esercizio resta alleggerito per la scheda. */
+    public void restoreForPain() {
+        sets.forEach(WorkoutSetLog::restorePlanned);
+    }
+
+    /** La scelta davanti all'avviso del dolore: null, FALSE (tenuto), TRUE (alleggerito). */
+    public Boolean getPainEased() {
+        return painEased;
     }
 
     public boolean isLeftOut() {

@@ -60,7 +60,7 @@ class AForgottenWorkoutClosesItselfTest {
                 mock(IdGenerator.class), coach, history, mock(AthleteClock.class),
                 new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 new LoadProgression(), selfReports, mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
         session = new WorkoutSession(sessionId, athlete, null, "Gambe");
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
     }

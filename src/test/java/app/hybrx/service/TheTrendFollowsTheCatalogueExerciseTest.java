@@ -50,7 +50,7 @@ class TheTrendFollowsTheCatalogueExerciseTest {
             mock(GymCoachService.class), mock(InAppWorkoutHistory.class), TestClocks.utc(),
             new TransactionTemplate(mock(PlatformTransactionManager.class)), new LoadProgression(),
             mock(SelfReportNotes.class), mock(DailyCheckInService.class), mock(HeavyLegs.class),
-            mock(ApplicationEventPublisher.class), NO_CATALOG);
+            mock(ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
 
     /** La scheda come la passa chi chiama: già letta, con l'atleta dentro la query. */
     private static app.hybrx.dto.TrainingPlanView viewOf(TrainingPlan plan) {

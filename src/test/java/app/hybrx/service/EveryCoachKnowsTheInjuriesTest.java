@@ -92,7 +92,7 @@ class EveryCoachKnowsTheInjuriesTest {
         HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
         app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
         var calf = new app.hybrx.repository.PainReportRepository.PainReport(app.hybrx.model.BodyArea.CALF,
-                app.hybrx.model.BodyArea.Side.RIGHT, 4, TODAY.minusDays(2));
+                app.hybrx.model.BodyArea.Side.RIGHT, 4, TODAY.minusDays(2), java.time.Instant.now());
         when(pains.openFor(athlete)).thenReturn(List.of(calf));
         OpenInjuries injuries = new OpenInjuries(history, pains);
 
@@ -105,10 +105,10 @@ class EveryCoachKnowsTheInjuriesTest {
 
         String four = injuries.fingerprint(athlete);
         when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
-                calf.area(), calf.side(), 5, calf.startedOn())));
+                calf.area(), calf.side(), 5, calf.startedOn(), calf.ratedAt())));
         assertThat(injuries.fingerprint(athlete)).as("da 4 a 5, la stessa fascia").isEqualTo(four);
         when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
-                calf.area(), calf.side(), 6, calf.startedOn())));
+                calf.area(), calf.side(), 6, calf.startedOn(), calf.ratedAt())));
         assertThat(injuries.fingerprint(athlete)).as("a 6 cambia fascia").isNotEqualTo(four);
     }
 

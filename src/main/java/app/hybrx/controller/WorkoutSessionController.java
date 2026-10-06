@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -190,6 +191,8 @@ public class WorkoutSessionController {
                     model.addAttribute("workout", workout);
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     addHeavyLegs(model, userId, sessionId);
+                    model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
+                            LocaleContextHolder.getLocale()));
                     return "session/index";
                 })
                 .orElse("redirect:/plans");
@@ -396,6 +399,29 @@ public class WorkoutSessionController {
 
     private static WorkoutSessionService.HeavyLegsAction actionOf(String raw) {
         for (var known : WorkoutSessionService.HeavyLegsAction.values()) {
+            if (known.name().equals(raw)) {
+                return known;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * La scelta davanti all'avviso del dolore sopra un esercizio (lotto 2, 06/10): «Usa», «Tieni», «Rimetti». Solo
+     * l'azione arriva dal browser, letta da un elenco chiuso; i chili li ricalcola il servizio dal dolore aperto. Torna
+     * la carta, come per l'aumento del coach.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/pain")
+    public String painChoice(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "action", required = false) String action,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        sessions.painChoice(currentUser.get().id(), sessionId, exerciseId, painChoiceOf(action));
+        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
+    private static app.hybrx.service.GymPain.Choice painChoiceOf(String raw) {
+        for (var known : app.hybrx.service.GymPain.Choice.values()) {
             if (known.name().equals(raw)) {
                 return known;
             }
@@ -721,6 +747,8 @@ public class WorkoutSessionController {
         // sparirebbe a meta' seduta senza che nessuno sappia perche'.
         model.addAttribute("trends", sessions.loadTrends(reader, workout.id()));
         addHeavyLegs(model, reader, workout.id());
+        // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
+        model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));
     }
 
     /**

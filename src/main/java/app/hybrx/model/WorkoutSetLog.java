@@ -156,6 +156,40 @@ public class WorkoutSetLog {
     }
 
     /**
+     * Il carico più leggero del dolore (lotto 2, 06/10), solo su una serie non spuntata il cui peso è ancora quello
+     * previsto: arrotondato in giù al mezzo chilo, il disco più piccolo. Una serie senza peso previsto resta com'è.
+     */
+    void easeTo(BigDecimal keeps) {
+        if (completed || plannedWeightKg == null || keeps == null || !equalWeight(weightKg, plannedWeightKg)) {
+            return;
+        }
+        BigDecimal eased = easedLoad(plannedWeightKg, keeps);
+        if (eased != null) {
+            this.weightKg = eased;
+        }
+    }
+
+    /**
+     * Il carico alleggerito: {@code keeps} del previsto, in giù al mezzo chilo. Null quando non resta niente. Uno solo,
+     * per il tasto «Usa» e per la frase che lo propone: due conti scritti due volte direbbero due numeri.
+     */
+    public static BigDecimal easedLoad(BigDecimal planned, BigDecimal keeps) {
+        if (planned == null || keeps == null) {
+            return null;
+        }
+        BigDecimal eased = planned.multiply(keeps).multiply(BigDecimal.TWO)
+                .setScale(0, java.math.RoundingMode.FLOOR).divide(BigDecimal.TWO, 1, java.math.RoundingMode.UNNECESSARY);
+        return eased.signum() > 0 ? eased : null;
+    }
+
+    /** «Rimetti»: una serie non spuntata torna al carico previsto. */
+    void restorePlanned() {
+        if (!completed && plannedWeightKg != null) {
+            this.weightKg = plannedWeightKg;
+        }
+    }
+
+    /**
      * Svuota il peso di una serie non ancora fatta, perché l'esercizio è stato sostituito: il peso
      * della scheda era per l'esercizio di prima. Una serie già spuntata resta com'è, è successa.
      */

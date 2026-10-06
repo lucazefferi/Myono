@@ -60,7 +60,7 @@ class WorkoutSessionServiceTest {
                 mock(TransactionTemplate.class), new LoadProgression(),
                 mock(SelfReportNotes.class), mock(DailyCheckInService.class),
                 mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

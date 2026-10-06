@@ -21,8 +21,12 @@ import app.hybrx.model.BodyArea;
 @Repository
 public class PainReportRepository {
 
-    /** Un dolore aperto: dove, quanto (da 1 a 10), e dal giorno in cui l'ha detto la prima volta. */
-    public record PainReport(BodyArea area, BodyArea.Side side, int intensity, LocalDate startedOn) {
+    /**
+     * Un dolore aperto: dove, quanto (da 1 a 10), dal giorno in cui l'ha detto la prima volta, e quando ha dato
+     * l'ultimo numero (i tre giorni di un dolore forte contano da lì).
+     */
+    public record PainReport(BodyArea area, BodyArea.Side side, int intensity, LocalDate startedOn,
+            java.time.Instant ratedAt) {
     }
 
     private final JdbcTemplate jdbc;
@@ -34,10 +38,11 @@ public class PainReportRepository {
     /** I dolori aperti di questo atleta, dal più recente: al più una riga per zona e lato. */
     public List<PainReport> openFor(UUID userId) {
         return jdbc.query("""
-                SELECT area, side, intensity, started_on FROM pain_reports
+                SELECT area, side, intensity, started_on, updated_at FROM pain_reports
                 WHERE user_id = ? ORDER BY updated_at DESC, area, side
                 """, (rs, n) -> new PainReport(BodyArea.valueOf(rs.getString(1)),
-                BodyArea.Side.valueOf(rs.getString(2)), rs.getInt(3), rs.getDate(4).toLocalDate()), userId);
+                BodyArea.Side.valueOf(rs.getString(2)), rs.getInt(3), rs.getDate(4).toLocalDate(),
+                rs.getTimestamp(5).toInstant()), userId);
     }
 
     /** Il numero di prima per questa zona e questo lato, o vuoto quando non c'era. */

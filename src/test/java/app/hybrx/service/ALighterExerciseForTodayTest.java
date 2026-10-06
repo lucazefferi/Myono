@@ -66,7 +66,7 @@ class ALighterExerciseForTodayTest {
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Gambe A");
         squat = plan.addExercise(UUID.randomUUID(), "Squat", null);

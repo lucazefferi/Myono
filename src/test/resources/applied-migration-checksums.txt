@@ -144,3 +144,4 @@ V140__a_known_name_takes_the_standard_one.sql -1645096306
 V141__hyrox_stations.sql 1797144714
 V142__a_record_for_every_discipline.sql 787838302
 V143__pain_reports.sql 1597354667
+V144__an_exercise_eased_for_a_pain.sql 1953059147

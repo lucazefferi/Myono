@@ -80,6 +80,11 @@ public class GymCoachPrompt {
                     .append(", to spare the legs for a hard run. Its loads are not comparable with"
                             + " the plan's.\n");
         }
+        // Alleggerito per un dolore (lotto 2, 06/10): i chili sotto la scheda sono una scelta, non un passo indietro.
+        if (Boolean.TRUE.equals(exercise.getPainEased())) {
+            context.append("EASED ON PURPOSE today for a pain the athlete reported: the loads are below the plan by"
+                    + " choice. Not a regression.\n");
+        }
         for (WorkoutSetLog set : exercise.getSets()) {
             context.append("- Set ").append(set.getPosition()).append(": planned ")
                     .append(describe(set.getPlannedReps(), set.getPlannedWeightKg(),

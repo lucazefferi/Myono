@@ -64,7 +64,7 @@ class FinishingKeepsTheSessionNoteTest {
         new WorkoutSessionService(sessions, mock(TrainingPlanRepository.class), ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), selfReports, mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG)
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class))
                 .finish(athlete, sessionId);
 
         assertThat(session.isFinished()).isTrue();

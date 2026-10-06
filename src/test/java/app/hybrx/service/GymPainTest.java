@@ -36,7 +36,8 @@ class GymPainTest {
 
     private final TrainingPlanExerciseRepository exercises = mock(TrainingPlanExerciseRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events);
+    private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
+    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events, pains, messages());
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
     private final TrainingPlan chest = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Petto");
@@ -82,4 +83,105 @@ class GymPainTest {
         assertThat(knee.get(chest.getId())).as("non si sa").isNull();
         verify(events, never()).publishEvent(any());
     }
+
+    // ---------- l'allenamento ----------
+
+    private static final java.time.Instant NOW = java.time.Instant.parse("2026-10-06T08:00:00Z");
+
+    private static org.springframework.context.support.ResourceBundleMessageSource messages() {
+        var messages = new org.springframework.context.support.ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        return messages;
+    }
+
+    private void hurts(BodyArea area, BodyArea.Side side, int intensity, int daysAgo) {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(area,
+                side, intensity, java.time.LocalDate.of(2026, 10, 5), NOW.minus(java.time.Duration.ofDays(daysAgo)))));
+    }
+
+    private static app.hybrx.dto.WorkoutSetLogView set(String planned, String now, boolean done) {
+        return new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "5", new java.math.BigDecimal(planned), (short) 120,
+                "5", new java.math.BigDecimal(now), (short) 120, done);
+    }
+
+    private static app.hybrx.dto.WorkoutExerciseLogView exercise(String catalogId, Boolean painEased,
+            app.hybrx.dto.WorkoutSetLogView... sets) {
+        return new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Esercizio", null, null, false, null, false,
+                List.of(sets), false, null, false, false, catalogId, null, painEased);
+    }
+
+    private GymPain.Advice adviceFor(app.hybrx.dto.WorkoutExerciseLogView exercise) {
+        return gymPain.forWorkout(ATHLETE, List.of(exercise), NOW, java.util.Locale.ITALIAN).get(exercise.id());
+    }
+
+    @Test
+    @DisplayName("ginocchio 4/10 e uno squat da 62,5: «Usa 50 kg» o «Tieni 62,5 kg», con il perché")
+    void aModeratePainOnASquat() {
+        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 4, 1);
+        GymPain.Advice advice = adviceFor(exercise("Barbell_Squat", null,
+                set("62.5", "62.5", false), set("62.5", "62.5", false)));
+
+        assertThat(advice.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica"
+                + " una zona che ti fa male (ginocchio, lato sinistro, 4 su 10), e con un dolore da 3 a 5 su 10 ci si"
+                + " allena, con il 20% in meno.");
+        assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg", "Tieni 62,5 kg");
+        assertThat(advice.buttons()).extracting(GymPain.Button::action)
+                .containsExactly(GymPain.Choice.EASE, GymPain.Choice.KEEP);
+    }
+
+    @Test
+    @DisplayName("7/10 detto ieri: metà carico, o saltarlo; detto cinque giorni fa: il 20% in meno")
+    void aSeverePainHalvesTheLoadForThreeDays() {
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
+        GymPain.Advice early = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+        assertThat(early.buttons().get(0).label()).isEqualTo("Usa 31 kg");
+        assertThat(early.text()).contains("puoi saltarlo non spuntando le serie, o farlo con metà carico");
+
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 5);
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).buttons().get(0).label())
+                .isEqualTo("Usa 50 kg");
+    }
+
+    @Test
+    @DisplayName("una panca non carica il ginocchio; un dolore da 1 a 2 non avvisa; un esercizio finito nemmeno")
+    void noAdviceWhereItDoesNotBelong() {
+        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 5, 1);
+        assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("60", "60", true)))).isNull();
+
+        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 2, 1);
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("60", "60", false)))).isNull();
+    }
+
+    @Test
+    @DisplayName("dopo «Usa»: «Oggi 50 kg invece di 62,5» e «Rimetti 62,5 kg»; dopo «Tieni», una riga e «Usa»")
+    void theStateDecidesTheButtons() {
+        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 4, 1);
+        GymPain.Advice eased = adviceFor(exercise("Barbell_Squat", true, set("62.5", "50", false)));
+        assertThat(eased.text()).startsWith("Oggi 50 kg invece di 62,5");
+        assertThat(eased.buttons()).extracting(GymPain.Button::label).containsExactly("Rimetti 62,5 kg");
+
+        GymPain.Advice kept = adviceFor(exercise("Barbell_Squat", false, set("62.5", "62.5", false)));
+        assertThat(kept.text()).startsWith("Hai tenuto 62,5 kg");
+        assertThat(kept.buttons()).extracting(GymPain.Button::label).containsExactly("Usa 50 kg");
+    }
+
+    @Test
+    @DisplayName("serie con carichi diversi: il 20% in meno; un piegamento senza carico: la frase senza bottoni")
+    void mixedLoadsAndNoLoad() {
+        hurts(BodyArea.WRIST, BodyArea.Side.NONE, 4, 1);
+        GymPain.Advice mixed = adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null,
+                set("60", "60", false), set("65", "65", false)));
+        assertThat(mixed.buttons()).extracting(GymPain.Button::label)
+                .containsExactly("Usa il 20% in meno", "Tieni i tuoi carichi");
+
+        var pushUps = new app.hybrx.dto.WorkoutExerciseLogView(UUID.randomUUID(), "Piegamenti", null, null, false, null,
+                false, List.of(new app.hybrx.dto.WorkoutSetLogView(UUID.randomUUID(), "15", null, (short) 60, "15",
+                        null, (short) 60, false)), false, null, false, false, "Pushups", null, null);
+        GymPain.Advice bodyweight = adviceFor(pushUps);
+        assertThat(bodyweight.buttons()).isEmpty();
+        assertThat(bodyweight.text()).startsWith("Questo esercizio carica una zona che ti fa male (polso, 4 su 10)");
+    }
 }
+

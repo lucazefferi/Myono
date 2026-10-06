@@ -52,6 +52,38 @@ final class PainAdaptation {
     /** Da qui in su il messaggio dice di farlo vedere: un dolore così non è uno da gestire con il calendario. */
     static final int SEE_SOMEONE_FROM = 7;
 
+    /**
+     * «polpaccio, lato destro», «collo»: la zona come la leggono la chat, il tracker e la home. Una sola, perché tre
+     * copie della stessa etichetta sono tre modi di scriverla.
+     */
+    static String label(org.springframework.context.MessageSource messages, BodyArea area, BodyArea.Side side,
+            java.util.Locale locale) {
+        String name = messages.getMessage(area.messageKey(), null, locale);
+        return side == BodyArea.Side.NONE ? name
+                : messages.getMessage("pain.side." + side.name().toLowerCase(java.util.Locale.ROOT),
+                        new Object[] {name}, locale);
+    }
+
+    /**
+     * Quanto resta del carico in palestra (lotto 2, 06/10), con le costanti delle sedute: metà nei tre giorni dopo un
+     * numero sopra 5, il 20% in meno altrimenti. Vuoto per un dolore da 1 a 2.
+     *
+     * @param early l'ultimo numero è di meno di tre giorni fa
+     */
+    static Optional<BigDecimal> keeps(int intensity, boolean early) {
+        return switch (Band.of(intensity)) {
+            case MILD -> Optional.empty();
+            case MODERATE -> Optional.of(MODERATE_KEEPS);
+            case SEVERE -> Optional.of(early ? SEVERE_KEEPS : MODERATE_KEEPS);
+        };
+    }
+
+    /** Il perché di quanto resta in palestra, con le stesse frasi delle sedute. */
+    static String gymWhy(int intensity, boolean early) {
+        return Band.of(intensity) == Band.SEVERE ? (early ? "pain.why.severeEarlyGym" : "pain.why.severeLater")
+                : "pain.why.moderate";
+    }
+
     /** Da 1 a 2, da 3 a 5, da 6 a 10. */
     enum Band {
         MILD, MODERATE, SEVERE;

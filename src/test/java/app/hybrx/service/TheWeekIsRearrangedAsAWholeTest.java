@@ -93,10 +93,14 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .thenReturn(new UserService.WeekPreferences(true, EnumSet.noneOf(java.time.DayOfWeek.class)));
         clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 new GymPain(planExercises, new ExerciseCatalog(new ObjectMapper()),
-                        mock(org.springframework.context.ApplicationEventPublisher.class)));
+                        mock(org.springframework.context.ApplicationEventPublisher.class),
+                        mock(app.hybrx.repository.PainReportRepository.class), messages));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -106,9 +110,6 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .thenReturn(java.util.Optional.of(conversation));
         AthleteLanguage language = mock(AthleteLanguage.class);
         when(language.of(ATHLETE)).thenReturn(SupportedLanguage.ITALIAN);
-        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
-        messages.setBasename("messages");
-        messages.setDefaultEncoding("UTF-8");
 
         operations = new CoachOperations(conversations, new CoachPendingActions(conversations), users,
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),

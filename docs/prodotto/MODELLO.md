@@ -702,6 +702,10 @@ l'elenco. Il resto lo fa il server, senza il modello:
   calcolata da `PainAdaptation`;
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No».
 
+In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
+il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un
+esercizio alleggerito, così non lo prende per un passo indietro.
+
 Un «sì» sotto la domanda del numero non la chiude: chiede il numero. Il modello non chiede il numero e non cambia le
 sedute per un dolore: il prompt lo dice, e lo strumento gli dice di non scrivere niente sulle sedute. Ogni coach
 legge i dolori aperti nello stesso blocco degli infortuni, detti come dolori e non come infortuni

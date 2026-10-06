@@ -2788,8 +2788,7 @@ bottoni, l'analista propone −20% delle ripetizioni); i DOMS solo in palestra o
 **L'ordine**: lotto 2 in quattro commit, poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si
 mostrano prima di `main`.
 1. ~~La proposta che guarda la scheda~~: fatto il 06/10 (DECISIONI 2026-10-06 (5)).
-2. L'avviso nel tracker.
-3. «Usa» con la colonna.
+2. ~~L'avviso nel tracker~~ e 3. ~~«Usa» con la colonna~~: fatti il 06/10 (DECISIONI 2026-10-06 (7)).
 4. La riga sulla home e sulla scheda.
 
 **Se non si fa.** Il lotto 1 regge da solo, ma la palestra resta fuori: chi ha un giorno di gambe con un

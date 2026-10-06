@@ -46,7 +46,7 @@ class AnAddedExerciseGrowsSetBySetTest {
                 sessions, mock(TrainingPlanRepository.class), ids, mock(GymCoachService.class),
                 mock(InAppWorkoutHistory.class), clock, mock(TransactionTemplate.class),
                 new LoadProgression(), mock(SelfReportNotes.class), mock(DailyCheckInService.class),
-                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG);
+                mock(HeavyLegs.class), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
         session = new WorkoutSession(sessionId, athlete, UUID.randomUUID(), "Push Day");
         when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
     }

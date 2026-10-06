@@ -23,7 +23,18 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
-        boolean offersToKeep, boolean keepInPlan, String catalogId) {
+        boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased) {
+
+    /**
+     * Senza la voce della scheda e la scelta del dolore (06/10): le viste costruite prima, nelle prove.
+     */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+            boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
+            List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom, boolean offersToKeep,
+            boolean keepInPlan, String catalogId) {
+        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
+                leftOut, replacedFrom, offersToKeep, keepInPlan, catalogId, null, null);
+    }
 
     /**
      * Senza la riga «Memorizza per prossime sedute»: le prove e le carte che non la chiedono. La

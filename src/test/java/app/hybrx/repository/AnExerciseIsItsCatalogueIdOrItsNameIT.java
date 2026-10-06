@@ -146,6 +146,28 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
                 .as("scritta a mano è un altro esercizio").isEmpty();
     }
 
+    /**
+     * Un esercizio alleggerito per un dolore (06/10) non è «l'ultima volta» di nessuno: né i chili che la scheda propone,
+     * né il confronto del coach. La seduta prima del dolore resta quella che conta.
+     */
+    @Test
+    @DisplayName("una seduta alleggerita per un dolore non è «l'ultima volta»: né i chili proposti, né il coach")
+    void anEasedSessionIsNotTheLastTime() {
+        UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-eased");
+        UUID card = plans.createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spinta", null,
+                List.of(new ScannedExercise("Panca piana con bilanciere", List.of(new ScannedSet("8", null, null)),
+                        null, BENCH))))).orElseThrow().ids().get(0);
+        UUID line = jdbc.queryForObject("SELECT id FROM training_plan_exercises WHERE plan_id = ?", UUID.class, card);
+        lift(athlete, card, line, BENCH, "Panca piana con bilanciere", null, "80", "2026-09-10T17:00:00Z");
+        UUID eased = lift(athlete, card, line, BENCH, "Panca piana con bilanciere", null, "64", "2026-09-17T17:00:00Z");
+        jdbc.update("UPDATE workout_exercise_notes SET pain_eased = true WHERE id = ?", eased);
+
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x")))
+                .extracting(kg -> kg.stripTrailingZeros().toPlainString()).containsExactly("80");
+        assertThat(sessions.loadTrendOfPlan(athlete, card, PageRequest.of(0, 50)))
+                .extracting(point -> point.kg().stripTrailingZeros().toPlainString()).containsExactly("80");
+    }
+
     private UUID lift(UUID athlete, UUID line, String catalogId, String name, String replacedFrom, String kg,
             String when) {
         return lift(athlete, null, line, catalogId, name, replacedFrom, kg, when);
