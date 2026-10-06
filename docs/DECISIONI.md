@@ -469,6 +469,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (43) — Una misura sola per la foto di tutte le carte, e i primi piani inquadrati dal viso
 - 2026-10-03 (44) — Gli stessi toni in tutte le foto: neri, mezzitoni e luci
 - 2026-10-03 (45) — Le foto si vedono: più luce e la sfumatura più lontana dal soggetto
+- 2026-10-06 (9) — La foto della palestra si capisce: dalla testa al manubrio, e CrossFit 3 con il viso
 - 2026-10-04 (5) — Le gare finite stanno nelle attività recenti della home, e «Allenamenti» diventa «Attività recenti»
 - 2026-10-04 (7) — La gara e la corsa dell'orologio dello stesso giorno sono collegate, in automatico e modificabili
 - 2026-10-04 (9) — Le note: «Cosa gli hai detto» confluisce nei riassunti, il testo gira attorno alle icone e si piega
@@ -30459,3 +30460,36 @@ copia nello scambio), vista fallire sullo script di prima.
 *Non fatto, di proposito*: un 403 di un invio HTMX non ricarica la pagina da solo. Con la testata giusta non deve più succedere
 per questo motivo, e una pagina che si ricarica sotto il dito su un rifiuto vero (un modulo da un altro sito, un permesso) nasconderebbe
 il motivo invece di dirlo.
+
+## 2026-10-06 (9) — La foto della palestra si capisce: dalla testa al manubrio, e CrossFit 3 con il viso
+
+Luca, 06/10, con la cattura della carta «In programma · oggi · Palestra»: *«Le foto nelle card sono mal inquadrate e non si
+capisce il soggetto della foto»*.
+
+**Cosa si vedeva.** Rese tutte e trenta nella carta chiusa di una seduta, con il foglio di stile vero, a 390 e 360 punti (la
+carta chiusa mostra la metà alta della foto):
+- **la palestra**: un viso enorme tagliato sulla fronte, e il manubrio - quello che dice che è palestra - fuori dalla carta. Era
+  l'unica foto mai passata dalla skill `foto-carta`: un ritaglio stretto del 28/09, con il viso in alto e il manubrio sotto;
+- **CrossFit 3** (l'alzata sopra la testa): il bilanciere in alto e il viso dell'atleta sul bordo di sotto;
+- **Trekking 2** (un escursionista di spalle con lo zaino) e **OCR 2** (una testa china vista dall'alto): il soggetto è debole
+  nello scatto stesso;
+- le altre ventisei reggono: si riconoscono la persona e lo sport.
+
+**Cosa cambia.**
+- **La palestra** è rifatta dalla versione più ampia dello stesso scatto che c'era nella storia del repository
+  (`schede-palestra.webp`, 360×380: la testa intera, il manubrio, il braccio), con un modo nuovo di `foto-carta`, `--fino-a
+  TESTA_Y FONDO_Y CENTRO_X`: la testa al 12% come in tutte, e quello che deve vedersi nella carta chiusa - qui il manubrio - al
+  48%. Con i modi di prima non si poteva: lo scatto è stretto e il viso è vicino al bordo destro, e la regola «mai vuoto a
+  destra» lo ingrandiva fino a far uscire di nuovo il manubrio. In questo modo lo sfondo si genera anche a destra, e sopra la
+  testa va il buio, che sfuma nelle prime righe dello scatto: riflessa come negli altri lati, una testa al bordo alto tornava
+  capovolta sopra se stessa, e con lei la lampada. File nuovo, `palestra-manubrio.webp` (le immagini restano in cache un anno);
+  il vecchio è tolto.
+- **CrossFit 3** scende nell'inquadratura (`--foto-y` 55% invece dell'8%): bilanciere, braccia e viso insieme. Il file non cambia.
+- **Le regole `#plan-card`** del foglio di stile, l'altro posto che nominava la foto vecchia, non avevano più un elemento: nessun
+  template, script o classe Java scrive quell'id (cercato anche come prefisso). Tolte.
+
+`TheRunCardHasItsPhotoTest` nomina il file nuovo. Viste nel browser le carte chiuse a 390 e 360 e quella aperta, prima e dopo.
+
+*Non fatto, di proposito*: Trekking 2 e OCR 2 restano. Spostarne l'inquadratura non le rende più chiare, e toglierle o
+sostituirle è una scelta di Luca, con una foto nuova o con due varianti in meno (`PhotoDeck` sa quante sono). La foto della tessera
+«Bruciate in allenamento» è un altro ritaglio dello stesso scatto, quasi quadrato, e mostra già viso e manubrio: non tocca.

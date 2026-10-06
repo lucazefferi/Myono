@@ -16341,35 +16341,6 @@ label.error-page-menu {
    quasi quadrata. Era uno scatto di corsa, come la tessera accanto. */
 .tile-burn::before { background-image: url('/img/home/condizione-bicipiti.webp'); }
 
-/* «SCHEDE PALESTRA» CON LA SUA FOTO, nella meta' destra della carta (Luca, 28/09: «nella metà dx della
-   card, neutralizza lo sfondo e falla sfumare dolcemente in nero assoluto verso sinistra»). Lo sfondo
-   della foto e la sfumatura nel nero sono gia' nel file (static/img/home/palestra-carta-luce.webp); qui la
-   maschera stacca solo il bordo sinistro del nero dalla carta, che nera non e', cosi' non si vede dove
-   la foto comincia. Sotto al contenuto (isolation), e il dito non la trova. */
-#plan-card { isolation: isolate; }
-#plan-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 80%;
-  /* Alta quanto la carta chiusa e non di piu': aperta la piega, la carta cresce di tutte le schede e
-     una foto «cover» si ingrandirebbe con lei. Si ferma in cima e sfuma anche in basso. La foto e'
-     orizzontale, della forma di questo posto (circa tre per due), cosi' «cover» non la taglia a caso:
-     «adatta meglio l'immagine in card». */
-  height: min(100%, 170px);
-  z-index: -1;
-  border-radius: 0 var(--r) 0 0;
-  background: url('/img/home/palestra-carta-luce.webp') right center / cover no-repeat;
-  /* La stessa ellisse delle carte della settimana (.week-plan[data-photo]::before), e la stessa sfumatura nel file: la
-     foto comincia nello stesso punto in tutte le carte (Luca, 03/10). */
-  -webkit-mask-image:
-    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
-  mask-image:
-    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
-  pointer-events: none;
-}
-
 /* «Cosa alleni?»: al posto di «tocca per modificare», la tessera con la penna (28/09), la stessa di
    «Modifica» sulle date - disegno e pittura sono nelle regole di .event-row-edit::before/::after. Qui
    solo il posto: 44 di bersaglio in coda al titolo, prima della freccia della piega. */
@@ -16644,7 +16615,7 @@ label.error-page-menu {
 .week-plan .next-planned-edit { display: inline-block; margin-top: 10px; }
 .week-plan > .next-planned-edit { margin-top: 8px; }
 
-/* LA FOTO: come #plan-card::before - a destra, il nero che entra nel colore della carta lungo quasi tutta la sua larghezza.
+/* LA FOTO: a destra, il nero che entra nel colore della carta lungo quasi tutta la sua larghezza.
    Sempre scura, in tutti e due i temi: e' il nero della foto che dice cos'e'.
    ALTA QUANTO LA CARTA CHIUSA, FISSA (Luca, 30/09: «le foto nelle card devono essere gia' allineate bene e quando espandi non
    devono spostarsi in basso, abbassale leggermente verticalmente (6/8px) e lasciale cosi' anche quando si espande»). Era
@@ -16700,7 +16671,10 @@ label.error-page-menu {
 /* Il trail running, disciplina a se' dal 03/10 (Luca: «SOLO per trail running»): la corsa fra le rocce e la salita. */
 .week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 8%; }
 .week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 8%; }
-.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-carta-luce.webp'); }
+/* La palestra rifatta il 06/10 (Luca, con la cattura della home: «Le foto nelle card sono mal inquadrate e non si capisce il
+   soggetto della foto»): la carta chiusa mostrava solo un viso tagliato sulla fronte, e il manubrio stava sotto. Inquadrata con
+   foto-carta --fino-a, dalla testa al manubrio nella meta' alta. */
+.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
@@ -16709,7 +16683,8 @@ label.error-page-menu {
 .week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 8%; }
+/* L'alzata sopra la testa (06/10): a 8% la carta chiusa tagliava l'atleta al viso, sul bordo di sotto; a 55% bilanciere e viso. */
+.week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 55%; }
 /* Le trazioni (Luca, 03/10): la 6 e' una donna, e la sceglie PhotoDeck per un'atleta (WITH_A_WOMAN). */
 .week-plan[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 8%; }
 .week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 8%; }
