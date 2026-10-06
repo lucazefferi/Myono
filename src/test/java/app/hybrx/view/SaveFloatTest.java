@@ -178,8 +178,9 @@ class SaveFloatTest {
                 .as("legge i campi con lo stesso lettore della settimana proposta")
                 .contains("planned.moveAll(currentUserProvider.get().id(), daysIn(fields))");
         assertThat(controller)
-                .as("lo spostamento singolo resta, ed e' la strada di chi non ha JavaScript")
-                .contains("@PostMapping(\"/planned/{sessionId}/move\")");
+                .as("lo spostamento singolo non c'e' piu' dal 06/10: senza JavaScript una seduta cambia giorno dal"
+                        + " foglio «Quando», che manda la seduta intera a «Modifica»")
+                .doesNotContain("@PostMapping(\"/planned/{sessionId}/move\")");
     }
 
     /**

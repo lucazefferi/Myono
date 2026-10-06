@@ -84,6 +84,10 @@ public class PlannedSessionController {
     /**
      * @param mese quanti mesi in la' - o indietro - si sta sfogliando il calendario. Zero, e non
      *     nullo, e' il mese che si sta vivendo.
+     * @param foglio quale foglio della seduta di {@code seduta} arriva aperto - {@code quando},
+     *     {@code allenamento} o {@code nota}, i fogli delle caselle del suo pannello (06/10). E' il
+     *     collegamento di una casella per chi non ha lo script, e il ritorno di un foglio respinto
+     *     ({@link #refuse}). Un altro valore, o senza la seduta, non apre niente.
      * @param abitudini presente (anche vuoto) quando la riga «Come organizzi la settimana» e' stata
      *     toccata senza script: la pagina arriva con il foglio delle abitudini gia' aperto. Il valore
      *     non si legge - decide solo se il foglio nasce aperto.
@@ -95,6 +99,7 @@ public class PlannedSessionController {
     public String agenda(@RequestParam(required = false) Integer mese,
             @RequestParam(required = false) Integer settimana,
             @RequestParam(required = false) UUID seduta,
+            @RequestParam(required = false) String foglio,
             @RequestParam(required = false) String abitudini,
             @RequestParam(required = false) Integer pagina, Model model) {
         CurrentUser user = currentUserProvider.get();
@@ -126,10 +131,14 @@ public class PlannedSessionController {
 
           E NON INSIEME AL PANNELLO DI UNA SEDUTA: con ?seduta e ?abitudini nello stesso indirizzo
           arrivavano aperti tutti e due, il foglio modale sopra al pannello chiesto (verifiche del
-          26/09). Vince la seduta, che e' la cosa per cui si arriva.
+          26/09). Vince la seduta, che e' la cosa per cui si arriva - e con ?foglio il foglio di una
+          sua casella (06/10), che ha lei per id: «quando-ID».
         */
-        model.addAttribute("openSheet",
-                abitudini != null && model.getAttribute("openSession") == null ? "week-habits" : null);
+        Object open = model.getAttribute("openSession");
+        // foglio != null prima: un Set.of(...) che si chiede di null lancia, non risponde falso.
+        model.addAttribute("openSheet", open != null && foglio != null && SESSION_SHEETS.contains(foglio)
+                ? foglio + "-" + open
+                : abitudini != null && open == null ? "week-habits" : null);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
 
@@ -418,7 +427,7 @@ public class PlannedSessionController {
     @GetMapping("/programmazione")
     public String weekly(@RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da, Model model) {
-        agenda(null, null, null, null, null, model);
+        agenda(null, null, null, null, null, null, model);
         if (FROM_AGENDA.equals(da)) {
             model.addAttribute("newSessionBack", FROM_AGENDA);
         }
@@ -666,9 +675,24 @@ public class PlannedSessionController {
     private static final java.util.Set<String> SECOND_STEP = java.util.Set.of(
             "planned.error.distance", "planned.error.duration", "planned.error.plan", "planned.error.stations");
 
+    /** I fogli delle caselle del pannello di una seduta (06/10): il loro id e' il nome, un trattino e la seduta. */
+    private static final java.util.Set<String> SESSION_SHEETS = java.util.Set.of("quando", "allenamento", "nota");
+
     /**
-     * Moves or re-describes one. Same parsing, same answers - except a refusal, which goes back into
-     * the session's own panel with what was written (see {@link #refuse}).
+     * Il foglio che un «Modifica» respinto riapre: quello del campo sbagliato, come {@link #SECOND_STEP} per «Nuova
+     * seduta». Il giorno e l'ora stanno in «Quando», la disciplina e i numeri in «Allenamento»; la nota non si
+     * rifiuta (il server la taglia). Un errore che non e' di un campo - la seduta sparita - torna nel solo pannello.
+     */
+    private static final java.util.Map<String, String> SHEET_OF_ERROR = java.util.Map.of(
+            "planned.error.day", "quando", "planned.error.dayRange", "quando", "planned.error.time", "quando",
+            "planned.error.sport", "allenamento", "planned.error.distance", "allenamento",
+            "planned.error.duration", "allenamento", "planned.error.plan", "allenamento",
+            "planned.error.stations", "allenamento");
+
+    /**
+     * Moves or re-describes one: the three sheets of the panel's cells, and «Modifica» of a session
+     * outside the week. Each sends the whole session. Same parsing, same answers - except a refusal,
+     * which goes back into the session's own panel and sheet with what was written (see {@link #refuse}).
      */
     @PostMapping("/planned/{sessionId}")
     public String edit(@PathVariable UUID sessionId,
@@ -687,8 +711,8 @@ public class PlannedSessionController {
                 new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
         String errorKey = planned.update(user.id(), sessionId, written);
         if (errorKey != null) {
-            // Quello che era stato scritto torna nella piega «Modifica», aperta: i campi tornavano ai
-            // valori del database, e il km 900 da correggere andava riscritto con tutto il resto.
+            // Quello che era stato scritto torna nel foglio, aperto: i campi tornavano ai valori del
+            // database, e il km 900 da correggere andava riscritto con tutto il resto.
             redirect.addFlashAttribute("sessionEdit", written);
             return refuse(sessionId, errorKey, redirect);
         }
@@ -697,7 +721,7 @@ public class PlannedSessionController {
 
     /**
      * Un gesto sul pannello di una seduta respinto: si torna all'agenda con QUEL pannello aperto e
-     * la frase dentro.
+     * la frase dentro - nel foglio del campo sbagliato, se l'errore e' di un campo ({@link #SHEET_OF_ERROR}).
      *
      * <p>Tornava con l'avviso in cima e il pannello chiuso, e la pagina che si rimette al pixel di
      * prima (app.js) lasciava l'avviso sopra lo schermo: km 900 nella piega «Modifica», e l'atleta
@@ -711,38 +735,18 @@ public class PlannedSessionController {
      * L'ancora porta al pannello chi non ha lo script: la frase non resta sotto la barra in basso.
      * Con lo script la porta in vista app.js, invece di rimettere la pagina al pixel di prima. Se il
      * pannello non c'e' comunque - la seduta non esiste piu' - la frase va in cima
-     * ({@link #whereTheOpenSessionIs}).
+     * ({@link #whereTheOpenSessionIs}). Una seduta fuori settimana non ha i fogli delle caselle: il
+     * {@code ?foglio} non trova niente da aprire, e il suo foglio dal basso si apre con la frase come prima.
      */
     private static String refuse(UUID sessionId, String errorKey, RedirectAttributes redirect) {
         redirect.addFlashAttribute("openSession", sessionId);
         redirect.addFlashAttribute("sessionError", errorKey);
         Integer month = remembered(AGENDA_MONTH);
+        String sheet = errorKey == null ? null : SHEET_OF_ERROR.get(errorKey);
         return "redirect:" + AGENDA + "?seduta=" + sessionId
+                + (sheet != null ? "&foglio=" + sheet : "")
                 + (month != null && month != 0 ? "&mese=" + month : "")
                 + "#seduta-" + sessionId;
-    }
-
-    /**
-     * Moves one session to another day.
-     *
-     * <p>Its own endpoint rather than the full edit, because this is what a drag produces: a session
-     * and a day. Posting it through the edit form would mean the drag script rebuilding every other
-     * field to send it back unchanged, and anything it got wrong would be silently lost.
-     *
-     * <p>A form post and a redirect, not a background call. Unlike the proposed week - where every
-     * drag is provisional until the athlete accepts the week - moving a booked session is a decision,
-     * and a decision that leaves no trace on the screen is one nobody trusts.
-     */
-    @PostMapping("/planned/{sessionId}/move")
-    public String move(@PathVariable UUID sessionId,
-            @RequestParam(name = "day", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
-            RedirectAttributes redirect) {
-        String errorKey = planned.moveTo(currentUserProvider.get().id(), sessionId, day);
-        if (errorKey != null) {
-            return refuse(sessionId, errorKey, redirect);
-        }
-        return "redirect:" + agendaWhereItWas();
     }
 
     /**

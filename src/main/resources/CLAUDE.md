@@ -304,7 +304,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini), `/programmazione` («Nuova seduta»),
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 06/10 anche i tre fogli delle caselle di una seduta,
+  `?seduta=ID&foglio=quando|allenamento|nota`, la cui X torna a `?seduta=ID`), `/programmazione` («Nuova seduta»),
   `/sessions` (`?inserisci`, «Inserisci attività manualmente»: il comando e' un collegamento, e sulla home
   resta il bottone, perche' il frammento lo decide da `manualBack`) e
   `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in

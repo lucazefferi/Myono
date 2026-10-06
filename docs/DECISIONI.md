@@ -299,6 +299,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (22) — Il dolore: la home propone le sedute aggiunte dopo l'ultimo numero
 - 2026-10-06 (23) — Il dolore: un tocco sulla home non conferma un'altra proposta aperta, e dopo un No la riga delle sedute aggiunte non torna
 - 2026-10-06 (24) — «Dolori e infortuni»: Hybrx dice che li segna lui, ogni sezione con il suo «+», e un dolore si aggiunge a mano
+- 2026-10-06 (26) — Il pannello di una seduta è fatto di caselle, e ognuna apre il suo foglio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -21204,6 +21205,8 @@ i comandi in linea. `/programmazione` aveva il modulo lungo «Programma manualme
   ed elimina sulla stessa riga»*), «Modifica» sotto a tutta larghezza, e **«Una seduta alla volta.»**:
   la frase chiesta resta, con un valore vero. **Subito sotto la griglia**, prima degli allenamenti
   registrati: sotto di loro, a 360 punti, si apriva fuori dallo schermo.
+  > **[06/10]** La tendina con «Sposta», la piega «Modifica», le tessere dei numeri e la frase «Una seduta alla
+  > volta.» sono state sostituite da sei caselle che aprono tre fogli, con il mock approvato da Luca: 2026-10-06 (26).
 - **Gli allenamenti registrati sono righe** come quelle della home, con **la X** (*«…non posso
   eliminarla»*: il mock la toglieva), la sagoma nell'accento del testo (anche quella generica, che per
   conto suo prendeva `--accent-2`), sotto il giorno, i minuti e «scritto a mano».
@@ -31074,3 +31077,74 @@ nella libreria delle schede e la sincronizzazione della salute: quelli che aveva
 (resta nell'accento), un secondario spento e il salva di un foglio. Per poterlo chiedere `Cascade` legge ora
 `:disabled` dall'attributo (`button.btn[disabled]`); prima era sempre falso, e una regola da spento non vinceva mai.
 Rossa sul foglio di prima, verde dopo; guardato in Chromium con i due fogli veri, prima e dopo, su due tavolozze.
+
+## 2026-10-06 (26) — Il pannello di una seduta è fatto di caselle, e ognuna apre il suo foglio
+
+Luca, 06/10, con lo screenshot del pannello aperto su «Gambe» e la piega «Modifica» cerchiata: *«Fai 3 IMG
+migliorativi di questa sezione»*. Tre mock (A ordinata, B i giorni a pastiglie, C righe come il profilo), poi
+*«Lavora sulla c per Panello più corto»* - sei caselle al posto di sei righe, lunga la metà - e *«Ok fai la prima
+a caselle»*.
+
+**Cosa non andava.** Il giorno si cambiava in due posti: la tendina con «Sposta» e il campo «Giorno» della piega
+«Modifica». I campi della piega avevano due aspetti diversi: data, ora e durata chiari, disciplina e scheda scuri.
+La data usciva tagliata («07/10/202»). La frase «Una seduta alla volta.» in fondo era tagliata dal binario della
+piega, e «Elimina» aveva lo stesso peso di «Salta». E aprendo una seduta di palestra non si leggeva niente, oltre
+al nome.
+
+**Com'è adesso** (`fragments/planned-actions :: panel`):
+- **Sei caselle in due colonne**: il giorno e l'ora, la disciplina e quello che chiede (i chilometri le discipline
+  a distanza, la scheda la palestra, le stazioni Hyrox, come il foglio «Nuova seduta»: `SportType.asks...`), la
+  durata e la nota. Quello che manca si scrive - «Da fissare», «Aggiungi» - nel colore dell'accento. **La nota
+  scritta è la casella larga, intera**: è «cosa è previsto», e mezza casella con i puntini non lo direbbe; la casella
+  che resta sola nella sua riga si allarga anche lei. Dentro alla carta hanno un filo e non una faccia, come le
+  righe d'elenco; alte 60.
+- **Ogni casella apre il suo foglio dal basso**, come le righe del profilo, che raggruppano i campi («Peso e
+  altezza»): **«Quando»** (il giorno, con le pastiglie dei giorni di questa settimana come in «Nuova seduta», e
+  l'ora), **«Allenamento»** (la disciplina e i suoi numeri), **«Nota»**. Ognuno manda **la seduta intera** a
+  `POST /planned/{id}`, l'indirizzo di «Modifica»: i campi che non mostra viaggiano nascosti, con i valori della
+  seduta, perché un campo che mancasse la cancellerebbe. Senza script la casella porta a
+  `/planned?seduta=ID&foglio=quando` e il foglio arriva aperto; la X torna alla seduta.
+- **Un foglio respinto si riapre** con la frase dentro e quello che era stato scritto. Quale foglio lo dice la
+  chiave dell'errore (`SHEET_OF_ERROR`, accanto a `SECOND_STEP` di «Nuova seduta»): il giorno e l'ora «Quando», la
+  disciplina e i numeri «Allenamento»; la nota non si rifiuta. Un errore che non è di un campo - la seduta sparita
+  - torna nel pannello. Non un parametro mandato dal modulo: `edit` lo leggerebbe anche dalla piega delle sedute
+  fuori settimana, che non ha fogli.
+- **Sotto, Salta (o Rimettila) ed Elimina**, ed Elimina nel colore del pericolo: anche nella piega delle carte
+  della home, che usa lo stesso frammento.
+- **Il trascinamento non cambia**: un'icona trascinata su un altro giorno aspetta «Salva modifiche», e riscrive
+  anche il giorno del suo foglio «Quando», così salvare l'ora non la riporta indietro. Le pastiglie dei giorni
+  dicono quale campo scrivono (`data-day-field`): lo script è uno, per «Nuova seduta» e per ogni seduta.
+
+**Cosa non c'è più**: la tendina dei giorni e «Sposta» nel pannello (*«sposta, salta ed elimina sulla stessa
+riga»*, Luca, 14/09), la piega «Modifica» nel pannello, le tessere dei numeri, la frase sopra la tendina e
+«Una seduta alla volta.»: erano nel mock approvato come cose che sparivano. La regola della seduta alla volta resta,
+ed è il gruppo di radio. E **`POST /planned/{id}/move`**: lo mandava solo «Sposta», senza script; ora senza script
+una seduta cambia giorno dal foglio «Quando». Una pagina aperta prima del rilascio, senza script, che premesse
+«Sposta» avrebbe la pagina d'errore: non vale una strada tenuta in vita per lei.
+
+**Due cose trovate facendolo.** Nel foglio «Allenamento» la tendina «Disciplina» era alta 45 e la casella
+«Chilometri» accanto 51, con lo stesso margine: una casella di testo prende la riga «normale» del Jost (23 su 16),
+una tendina quella del carattere di sistema. `.planned-field select` ha `line-height: 1.4375`, solo lì: le altre
+tendine dell'app non stanno in fila con una casella. E la guardia «nessuna casella di durata scritta a mano»
+(`EveryDurationFieldCarriesItsUnitInsideTest`) vedeva la durata nascosta dei fogli: un campo nascosto non è una
+casella in cui si scrive, e la guardia ora lo salta, con la prova che una casella vera la vede ancora.
+
+**Cosa resta com'era, apposta.** Le sedute fuori da questa settimana hanno ancora il loro foglio dal basso con i
+numeri e la piega «Modifica», e la carta della home ha ancora «Sposta», che porta all'agenda: i campi della
+disciplina sono un frammento solo (`workoutFields`), per la piega e per «Allenamento». **Il «~55 min» del mock non
+c'è**: la durata stimata di una scheda dalle serie e dai recuperi è un calcolo che oggi non esiste, e aspetta una
+decisione; la casella mostra la durata scritta nella seduta, o «Da fissare». Le icone su «Salta» ed «Elimina» del
+mock non ci sono: una sagoma nuova per «Salta» non c'era da ricalcare.
+
+Le prove: `TheSessionPanelIsTheSheetTest` (le caselle, il valore che manca, cosa chiede ogni disciplina, ogni
+casella col suo foglio e il suo indirizzo, la seduta intera da ogni foglio, le pastiglie, la seduta fatta che non
+apre niente, Elimina), `AFormSendsWhatItsHandlerReadsTest.theSessionFormsSendTheWholeSession` (i quattro moduli
+che correggono una seduta, resi: ogni parametro di `edit`, una volta, e niente che `edit` non legga),
+`ANewSessionComesBackWhereItWasWrittenTest` (il foglio dalla chiave dell'errore, `?foglio`),
+`TheSheetArrivesOpenWhereItWasAskedTest` (il foglio respinto si riapre, la frase una volta sola). Viste fallire
+togliendo, una alla volta, la nota nascosta, la condizione che non ripete la frase nel pannello, la nota larga, il
+foglio dell'ora, il `?foglio` del rifiuto e il divieto sulla seduta fatta. Guardata in Chromium sulla pagina resa
+dal server con i fogli di stile e lo script veri, a 390 e 360, rosa e tiffany: una palestra senza ora né durata, una
+corsa con la nota lunga, Hyrox con le stazioni, il foglio «Quando» e «Allenamento» respinto con i km 900; niente
+esce dallo schermo né resta tagliato. Col dito (CDP): la casella apre il foglio modale, la pastiglia scrive il
+giorno, la X chiude; e l'icona trascinata da mercoledì a giovedì riscrive anche il giorno del foglio.

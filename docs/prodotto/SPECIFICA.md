@@ -1371,6 +1371,13 @@ informativo senza vendor lock-in.
 > **[v4.125] (2026-10-05)** **«Sposta» nella carta della home apre l'agenda**: al posto della tendina del giorno (che partiva
 > dal giorno della seduta, e spostava sullo stesso giorno ricaricando la home) porta a `/planned?seduta=ID`, con la settimana
 > e il pannello della seduta aperti per trascinare l'icona o scegliere il giorno (`docs/DECISIONI.md`, 2026-10-05 (22)).
+> **[v4.146] (2026-10-06)** **Il pannello di una seduta è fatto di caselle**: sei, in due colonne - il giorno e l'ora, la
+> disciplina e quello che chiede (i km, la scheda, le stazioni), la durata e la nota, larga e intera quando c'è; quello che
+> manca dice «Da fissare» o «Aggiungi». Ogni casella apre il suo foglio dal basso - «Quando» (i giorni della settimana a
+> pastiglie e l'ora), «Allenamento», «Nota» - che salva la seduta intera; senza script `?seduta=ID&foglio=quando`. Un
+> foglio respinto si riapre con la frase dentro. Sotto, Salta (o Rimettila) ed Elimina, rosso. Al posto della tendina
+> con «Sposta», della piega «Modifica», dei numeri a tessere e di «Una seduta alla volta.»; le sedute fuori settimana
+> restano com'erano. Il trascinamento non cambia (`docs/DECISIONI.md`, 2026-10-06 (26)).
 > **[v4.126] (2026-10-05)** **La chat è una schermata ferma**: sotto la casella non c'è più il piè di pagina, e quando tutto
 > sta nello schermo la pagina non scorre; scorre solo il riquadro della conversazione (`docs/DECISIONI.md`, 2026-10-05 (23)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
@@ -3272,7 +3279,7 @@ modifica di dipendenza+config, non di codice.
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie. **[v4.145]** `?nuovo-dolore` apre il foglio «Aggiungi un dolore», che manda a `POST /chat/pain/new` (zona e lato da elenchi chiusi, il numero da 1 a 10) | USER (owner) |
-| **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana | USER |
+| **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana. **[v4.146]** La scheda è fatta di caselle; `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella, e ognuno manda la seduta intera a `POST /planned/{id}`; `POST /planned/{id}/move` non c'è più | USER |
 | **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
 | **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno) | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |

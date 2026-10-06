@@ -179,29 +179,20 @@ class TheWeekIsBlocksNotRowsTest {
     }
 
     /**
-     * La tendina dei giorni e' uscita dalla seduta insieme alla scheda, quindi lo script non puo'
-     * piu' trovarla salendo: la ritrova dall'id, che e' l'unica cosa che le due meta' hanno in
-     * comune. Senza, il campo nascosto e la tendina direbbero due giorni diversi e a vincere sarebbe
-     * quello che il server legge per ultimo.
+     * Il giorno del foglio «Quando» (06/10, al posto della tendina) sta fuori dalla seduta, quindi lo script non
+     * puo' trovarlo salendo: lo ritrova dall'id, che e' l'unica cosa che le due meta' hanno in comune. Senza, dopo
+     * un trascinamento non ancora salvato il foglio direbbe il giorno di prima, e salvando l'ora ce la riporterebbe.
      */
     @Test
-    @DisplayName("la tendina fuori dalla seduta resta legata a lei dall'id")
-    void thePickerOutsideTheSessionIsStillTiedToIt() throws IOException {
+    @DisplayName("il giorno del foglio «Quando» resta legato alla seduta dall'id, e il trascinamento lo riscrive")
+    void theSheetDayIsStillTiedToTheSession() throws IOException {
         String page = withoutMarkupComments(read(PAGE));
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
         assertThat(page).contains("th:attr=\"data-session=${booked.id()}\"");
-        // Dall'id e non piu' discendendo dal modulo: da quando i tre comandi stanno in fila la
-        // tendina e' uscita anche dal proprio modulo, agganciata per attributo form. L'id e' la sola
-        // cosa che le tre meta' - cerchio, tendina e modulo - hanno in comune. Dal taglio 3 la
-        // tendina sta nel frammento del pannello (fragments/planned-actions :: panel).
-        assertThat(js).contains("document.getElementById('to-' + item.dataset.session)");
-        // Che la tendina dichiari il suo modulo lo tiene la pagina resa
-        // (TheSessionPanelIsTheSheetTest.theThreeCommandsShareOneRow...): qui una seconda lettura
-        // dello stesso fatto sul sorgente era un doppione (verifica delle prove, 26/09).
-        assertThat(js)
-                .as("e l'invio della tendina si ascolta sul documento: partendo da sotto la griglia"
-                        + " non passa piu' per .agenda-week salendo")
-                .contains("document.addEventListener('submit', function (event) {");
+        String place = js.substring(js.indexOf("function place(item, day)"), js.indexOf("function retellRest(day)"));
+        assertThat(place).contains("document.getElementById('day-' + item.dataset.session)")
+                .as("la tendina non c'e' piu'").doesNotContain("'to-'");
+        assertThat(js).as("e nemmeno l'invio di «Sposta» che lo script tratteneva").doesNotContain("'.agenda-move'");
     }
 }

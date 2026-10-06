@@ -91,8 +91,9 @@ class ANewSessionIsASheetTest {
         assertThat(String.join("", pills))
                 .doesNotContain("value=\"" + LUNEDI + "\"")
                 .doesNotContain("value=\"" + LUNEDI.plusDays(1) + "\"");
-        assertThat(pills).as("le pastiglie non partono con il modulo")
-                .allSatisfy(pill -> assertThat(pill).contains("form=\"new-session-picks\""));
+        assertThat(pills).as("le pastiglie non partono con il modulo, e dicono quale campo data scrivono")
+                .allSatisfy(pill -> assertThat(pill).contains("form=\"new-session-picks\"")
+                        .contains("data-day-field=\"new-session-day\""));
         assertThat(pills.get(2)).as("venerdì, il giorno scelto").contains("checked");
         assertThat(pills.stream().filter(pill -> pill.matches("(?s).*\\schecked[\\s=>].*")))
                 .as("e solo lei: oggi non si accende da sé accanto al giorno scelto")
@@ -185,6 +186,9 @@ class ANewSessionIsASheetTest {
                 .containsPattern("history\\.replaceState\\([^;]*qui\\.search");
         String pills = js.substring(js.indexOf("function accendi(campo)"));
         assertThat(pills.substring(0, pills.indexOf("})();")))
+                .as("il campo lo dice la pastiglia (data-day-field): le pastiglie sono anche quelle del foglio «Quando»"
+                        + " di ogni seduta dell'agenda, dal 06/10")
+                .contains("getAttribute('data-day-field')").doesNotContain("'new-session-day'")
                 .contains("campo.value = scelta.value;")
                 .contains("pastiglia.checked = pastiglia.value === campo.value;");
         String steps = js.substring(js.indexOf("function quanti(form)"));

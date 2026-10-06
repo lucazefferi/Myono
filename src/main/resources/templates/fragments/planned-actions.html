@@ -24,19 +24,26 @@
 <!--/*
   ---------- il pannello di una seduta ----------
 
-  Disegnato come il foglio del mock 03b - la testata con il giorno e la X, i numeri come tessere, la
-  nota, i comandi - ma resta un pannello nel flusso della pagina, aperto da un radio, e non un foglio
-  modale (decisioni del 26/09): "la icona della seduta che sto modificando si deve evidenziare nella
-  settimana" e "sposta l'icona o scegli in che giorno spostarla" chiedono la settimana viva e
-  visibile mentre il pannello e' aperto, e sotto il velo di un foglio modale non lo e'.
+  Disegnato come il foglio del mock 03b - la testata con il giorno e la X, poi quello che la seduta e', poi i
+  comandi - ma resta un pannello nel flusso della pagina, aperto da un radio, e non un foglio modale (decisioni
+  del 26/09): "la icona della seduta che sto modificando si deve evidenziare nella settimana" chiede la
+  settimana viva e visibile mentre il pannello e' aperto, e sotto il velo di un foglio modale non lo e'.
 
   LA CASELLA E IL CORPO ATTACCATI: il foglio di stile apre il corpo con "casella:checked + corpo", e
   "+" vuole i due fratelli vicini. Per questo il frammento li porta tutti e due. La casella e' fuori
   schermo e non "hidden": hidden la toglierebbe dall'ordine di tabulazione, e con lei il solo modo di
   aprire la scheda da tastiera. Nasce scelta quando si arriva con questa seduta da aprire (openSession).
 
-  moveDays: i giorni in cui la tendina "sposta" puo' portarla, quelli della settimana in pagina. Le sedute
-  fuori settimana non usano questo pannello: hanno il loro foglio dal basso (sheet), senza «Sposta».
+  DAL 06/10 SONO SEI CASELLE (cells), e ognuna apre il suo foglio dal basso, dopo il corpo: il giorno e l'ora
+  «Quando», la disciplina e i numeri «Allenamento», la nota «Nota». Luca, sul mock: «fai la prima a caselle».
+  Prima c'erano la tendina dei giorni con «Sposta» e la piega «Modifica»: il giorno si sceglieva in due posti,
+  i campi avevano due aspetti diversi, e la frase in fondo - «Una seduta alla volta.» - era tagliata dal
+  binario della piega. I fogli stanno DOPO il corpo e non dentro: sono fogli della pagina, e le regole del
+  pannello (.agenda-sheet select, ...) non li devono raggiungere.
+
+  moveDays: i giorni che il foglio «Quando» offre come pastiglie, quelli della settimana in pagina (un altro
+  giorno si scrive nel campo data). Le sedute fuori settimana non usano questo pannello: hanno il loro foglio
+  dal basso (sheet), con la piega «Modifica».
 */-->
 <th:block th:fragment="panel(entry, moveDays)">
 <input type="radio" name="agenda-open" class="agenda-manage-toggle"
@@ -44,7 +51,8 @@
        th:checked="${openSession != null and openSession.equals(entry.id())}"
        th:attr="data-session=${entry.id()}">
 <div class="agenda-manage-body agenda-sheet" th:id="'seduta-' + ${entry.id()}"
-     th:with="aperta=${openSession != null and openSession.equals(entry.id())}">
+     th:with="aperta=${openSession != null and openSession.equals(entry.id())},
+              suoFoglio=${aperta and openSheet != null and openSheet.endsWith('-' + entry.id())}">
     <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta, una scheda senza
          intestazione e' quattro bottoni senza soggetto. Il giorno e l'ora nell'occhiello, il nome
          della scheda (o la disciplina) nel titolo, come il foglio del mock.
@@ -65,76 +73,249 @@
         </label>
     </header>
 
-    <!--/* Un «Modifica» o uno «Sposta» respinto torna qui, con il pannello aperto: in cima alla
-         pagina, con la pagina che torna al pixel di prima, l'avviso sarebbe fuori vista.
+    <!--/* Un gesto respinto - Salta, Elimina, la seduta sparita - torna qui, con il pannello aperto: in cima
+         alla pagina, con la pagina che torna al pixel di prima, l'avviso sarebbe fuori vista.
          data-arrive-here: all'arrivo lo script porta in vista questa frase invece di rimettere la
          pagina al pixel di prima, che la lasciava 600 punti sopra lo schermo (verifiche del 26/09);
-         senza script ci pensa l'ancora #seduta-ID dell'indirizzo (refuse() nel controller). */-->
-    <p class="alert alert-error" role="alert" data-arrive-here th:if="${aperta and sessionError != null}"
+         senza script ci pensa l'ancora #seduta-ID dell'indirizzo (refuse() nel controller). Un errore di
+         un campo sta nel suo foglio, che arriva aperto (suoFoglio): qui non si ripete. */-->
+    <p class="alert alert-error" role="alert" data-arrive-here
+       th:if="${aperta and sessionError != null and !suoFoglio}"
        th:text="#{${sessionError}}">Something was wrong.</p>
 
-    <th:block th:replace="~{fragments/planned-actions :: detail(${entry})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: cells(${entry})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
 
-    <!--/*
-      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno spostarla» sopra al
-      box per selezionare la data."
-
-      La frase dice le DUE strade: il trascinamento e' il gesto piu' veloce ma non ha niente che lo
-      annunci qui dentro, e la tendina e' l'unica visibile. Resta un <label> legato alla tendina.
-
-      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form: "sposta, salta ed
-      elimina sulla stessa riga", e i tre bottoni appartengono a tre moduli diversi, che si mettono in
-      fila solo se sono fratelli. Con la tendina dentro, il modulo dello sposta si porterebbe dietro
-      anche lei e la riga sarebbe alta due campi. E' la strada di chi non ha JavaScript: senza script
-      non c'e' trascinamento e non c'e' la barra del salva, quindi questo invio e' tutta la funzione.
-
-      Una seduta fatta non si sposta (scan, giro 3, S-168): niente tendina, niente «Sposta», e lo
-      script non la trascina. I giorni passati non si offrono: il server li rifiuta comunque.
-    */-->
-    <th:block th:if="${!entry.isDone()}">
-        <label class="field-label agenda-move-hint" th:for="'to-' + ${entry.id()}"
-               th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
-        <select th:id="'to-' + ${entry.id()}" name="day" th:attr="form='move-' + ${entry.id()}">
-            <option th:each="choice : ${moveDays}" th:unless="${choice.isPast(today)}"
-                    th:value="${choice.day()}"
-                    th:selected="${choice.day().equals(entry.plannedOn())}"
-                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">Thursday 14/08</option>
-        </select>
-    </th:block>
-
-    <!--/*
-      I tre comandi, in fila: "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09). Il mock
-      mette «Elimina» in fondo, in rosso, e «Modifica» nella fila: vince la richiesta. «Modifica» resta
-      fuori e sotto, perche' non e' un'azione ma un modulo che si apre - in fila con gli altri sarebbe
-      il quarto bottone che invece di fare qualcosa scopre sei campi. Il gruppo dei due moduli che
-      arriva dal frammento condiviso diventa parte della riga (display: contents in app.css).
-    */-->
+    <!--/* Salta (o Rimettila) ed Elimina, in fila sotto le caselle: "comandi salta, elimina e chiudi editor".
+         «Sposta» e «Modifica» non ci sono piu' dal 06/10: sono le caselle. */-->
     <div class="agenda-panel-controls">
-        <form class="agenda-move" method="post" th:if="${!entry.isDone()}"
-              th:id="'move-' + ${entry.id()}"
-              th:attr="data-session=${entry.id()}"
-              th:action="@{'/planned/' + ${entry.id()} + '/move'}">
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{planned.propose.move}">Move</button>
-        </form>
-        <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
+        <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
     </div>
-
-    <!--/* "Messaggio che dice che puoi modificare solo una seduta alla volta." La regola e' vera per
-         costruzione - un gruppo di radio - e la frase la dice, nel momento in cui serve: quando si sta
-         per toccare un secondo cerchio. */-->
-    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">One session at a time.</p>
 </div>
+<!--/* I fogli delle caselle. Una seduta fatta non si sposta e non si corregge (S-168): niente fogli, e le sue
+     caselle non aprono niente. */-->
+<th:block th:unless="${entry.isDone()}">
+    <th:block th:replace="~{fragments/planned-actions :: whenSheet(${entry}, ${moveDays})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${entry}, ${sports}, ${plans})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: noteSheet(${entry})}"></th:block>
+</th:block>
+</th:block>
+
+<!--/*
+  ---------- le caselle ----------
+
+  Sei, in due colonne: il giorno e l'ora, la disciplina e quello che la disciplina chiede (i chilometri, la
+  scheda, le stazioni: SportType.asks...), la durata e la nota. Quello che manca lo dice - «Da fissare»,
+  «Aggiungi» - nel colore dell'accento: una casella vuota accanto a una piena si legge come un difetto.
+
+  LA NOTA, QUANDO C'E', E' LARGA E INTERA: "quando apro un'attivita' deve dirmi cosa e' previsto
+  nell'allenamento" - «Ripetute · 6×1.000 m @ 4:45 · rec 90"» tagliata con i puntini in mezza casella non lo
+  direbbe. E la casella prima di lei, se resta sola nella sua riga, si allarga anche lei (has-note, app.css).
+
+  Ogni casella e' un collegamento al foglio: con lo script lo apre data-sheet-open, senza porta all'indirizzo
+  che lo manda aperto (?seduta=ID&foglio=...). Di una seduta fatta si leggono e basta.
+*/-->
+<th:block th:fragment="cells(entry)">
+<ul class="agenda-cells" th:classappend="${entry.hasNote()} ? 'has-note'"
+    th:with="sport=#{'sport.' + ${entry.sportSuffix()}},
+             unset=#{planned.cell.unset},
+             asksPlan=${entry.sport().asksSchedule() and !#lists.isEmpty(plans)}">
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.day},
+            ${entry.dayShort(#locale)} + ' ' + ${entry.dayLabel()}, false, false)}"></li>
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.time},
+            ${entry.hasTime()} ? ${entry.timeLabel()} : ${unset}, ${!entry.hasTime()}, false)}"></li>
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.sport},
+            ${sport}, false, false)}"></li>
+    <th:block th:if="${entry.sport().asksDistance()}">
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento',
+            ${entry.hasSplit()} ? #{planned.field.distanceTotal} : #{planned.field.distance},
+            ${entry.hasDistance()} ? ${entry.distanceLabel(#locale)} + ' km' : ${unset}, ${!entry.hasDistance()}, false)}"></li>
+    </th:block>
+    <th:block th:if="${asksPlan}">
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.plan},
+            ${entry.hasPlan()} ? ${entry.planName()} : #{planned.field.noPlan}, ${!entry.hasPlan()}, false)}"></li>
+    </th:block>
+    <th:block th:if="${entry.sport().asksStations()}">
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.stations},
+            ${entry.hasStations()} ? ${entry.stations()} + ' ' + #{planned.field.stationsOf} : #{planned.field.stationsAny},
+            ${!entry.hasStations()}, false)}"></li>
+    </th:block>
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.duration},
+            ${entry.hasDuration()} ? ${entry.durationMin()} + ' min' : ${unset}, ${!entry.hasDuration()}, false)}"></li>
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
+            ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>
+</ul>
+</th:block>
+
+<!--/* Una casella: l'etichetta piccola e il valore. Un collegamento al suo foglio, o un blocco da leggere
+     quando la seduta e' fatta. wide: la nota scritta, a tutta riga. */-->
+<li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
+    <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
+       th:href="@{/planned(seduta=${entry.id()}, foglio=${sheet})}"
+       th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}">
+        <span class="agenda-cell-label" th:text="${label}">Day</span>
+        <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
+    </a>
+    <div th:if="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'">
+        <span class="agenda-cell-label" th:text="${label}">Day</span>
+        <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
+    </div>
+</li>
+
+<!--/*
+  ---------- i tre fogli delle caselle ----------
+
+  Fogli dal basso della casa (le classi del check-up), uno per gruppo di campi, come le righe del profilo
+  («Peso e altezza» e' un foglio con due campi). OGNUNO MANDA LA SEDUTA INTERA a «Modifica» (POST
+  /planned/ID), come faceva la piega: un campo che mancasse la cancellerebbe. Quelli che il foglio non mostra
+  viaggiano nascosti con i valori della seduta (kept).
+
+  Senza script il server li manda aperti quando l'indirizzo lo chiede (?seduta=ID&foglio=quando): un
+  pannello sotto il pannello della seduta, con la X che e' un collegamento alla seduta senza ?foglio; lo
+  script lo apre modale e toglie ?foglio dall'indirizzo (data-sheet-autoopen-drop). RESPINTO, il controller
+  riapre il foglio del campo sbagliato (SHEET_OF_ERROR) con quello che era stato scritto (sessionEdit) e la
+  frase dentro.
+*/-->
+<dialog th:fragment="whenSheet(entry, moveDays)" class="checkin-dialog agenda-dialog" th:id="'quando-' + ${entry.id()}"
+        th:with="apre=${openSheet != null and openSheet.equals('quando-' + entry.id())},
+                 scritto=${apre and sessionEdit != null} ? ${sessionEdit} : null,
+                 giorno=${scritto != null} ? ${scritto.day()} : ${entry.plannedOn().toString()}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'foglio' : null, aria-label=#{planned.sheet.when}">
+    <form class="checkin-form" th:action="@{'/planned/' + ${entry.id()}}" method="post">
+        <th:block th:replace="~{fragments/planned-actions :: sheetHead(${entry}, #{planned.sheet.when})}"></th:block>
+        <div class="record-sheet-body">
+            <p class="alert alert-error" role="alert" data-arrive-here th:if="${apre and sessionError != null}"
+               th:text="#{${sessionError}}">Something was wrong.</p>
+            <!--/* Le pastiglie dei giorni di questa settimana, come in «Nuova seduta»: scrivono il campo data
+                 (data-day-field, app.js) e non partono (form= verso un modulo che non c'e'); il giorno e' uno
+                 solo, il campo. Senza script non si vedono, e il campo basta. */-->
+            <fieldset class="programme-days-off agenda-new-days">
+                <legend th:text="#{planned.field.day}">Day</legend>
+                <label class="programme-pill" th:each="d : ${moveDays}" th:unless="${d.isPast(today)}">
+                    <input type="radio" th:name="'dayPick-' + ${entry.id()}"
+                           th:attr="form='picks-' + ${entry.id()}, data-day-field='day-' + ${entry.id()}"
+                           th:value="${d.day()}"
+                           th:checked="${d.day().toString().equals(giorno)}">
+                    <i th:text="${d.isToday(today)} ? #{planned.today} : ${d.dayShort(#locale)}">lun</i>
+                    <b th:text="${d.dayNumber()}">21</b>
+                </label>
+            </fieldset>
+            <label th:for="'day-' + ${entry.id()}">
+                <span class="agenda-new-other" th:text="#{planned.new.otherDay}">Another day</span>
+                <span class="agenda-new-plain" th:text="#{planned.field.day}">Day</span>
+            </label>
+            <input type="date" th:id="'day-' + ${entry.id()}" name="day" required th:value="${giorno}">
+            <!--/* The time is optional for a reason that reaches all the way into the coach's mouth - with no
+                 time set, nothing anywhere is allowed to quote one, because nobody chose it. */-->
+            <label th:for="'time-' + ${entry.id()}" th:text="#{planned.field.time}">Time</label>
+            <input type="time" th:id="'time-' + ${entry.id()}" name="time"
+                   th:value="${scritto != null} ? ${scritto.time()} : ${entry.timeLabel()}">
+            <p class="muted profile-sheet-note" th:text="#{planned.sheet.timeOptional}">No time is fine.</p>
+            <th:block th:replace="~{fragments/planned-actions :: kept(${entry}, 'quando')}"></th:block>
+        </div>
+        <th:block th:replace="~{fragments/planned-actions :: sheetSave}"></th:block>
+    </form>
+</dialog>
+
+<dialog th:fragment="workoutSheet(entry, sports, plans)" class="checkin-dialog agenda-dialog"
+        th:id="'allenamento-' + ${entry.id()}"
+        th:with="apre=${openSheet != null and openSheet.equals('allenamento-' + entry.id())},
+                 scritto=${apre and sessionEdit != null} ? ${sessionEdit} : null"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'foglio' : null, aria-label=#{planned.sheet.workout}">
+    <form class="checkin-form" th:action="@{'/planned/' + ${entry.id()}}" method="post">
+        <th:block th:replace="~{fragments/planned-actions :: sheetHead(${entry}, #{planned.sheet.workout})}"></th:block>
+        <div class="record-sheet-body">
+            <p class="alert alert-error" role="alert" data-arrive-here th:if="${apre and sessionError != null}"
+               th:text="#{${sessionError}}">Something was wrong.</p>
+            <th:block th:replace="~{fragments/planned-actions :: workoutFields(${entry}, ${sports}, ${plans}, ${scritto})}"></th:block>
+            <!--/* Senza schede fra cui scegliere la tendina non c'e', e la scheda della seduta viaggia nascosta:
+                 il foglio manda la seduta intera. */-->
+            <input type="hidden" name="planId" th:if="${#lists.isEmpty(plans)}" th:value="${entry.planId()}">
+            <th:block th:replace="~{fragments/planned-actions :: kept(${entry}, 'allenamento')}"></th:block>
+        </div>
+        <th:block th:replace="~{fragments/planned-actions :: sheetSave}"></th:block>
+    </form>
+</dialog>
+
+<dialog th:fragment="noteSheet(entry)" class="checkin-dialog agenda-dialog" th:id="'nota-' + ${entry.id()}"
+        th:with="apre=${openSheet != null and openSheet.equals('nota-' + entry.id())},
+                 scritto=${apre and sessionEdit != null} ? ${sessionEdit} : null"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'foglio' : null, aria-label=#{planned.field.note}">
+    <form class="checkin-form" th:action="@{'/planned/' + ${entry.id()}}" method="post">
+        <th:block th:replace="~{fragments/planned-actions :: sheetHead(${entry}, #{planned.field.note})}"></th:block>
+        <div class="record-sheet-body">
+            <p class="alert alert-error" role="alert" data-arrive-here th:if="${apre and sessionError != null}"
+               th:text="#{${sessionError}}">Something was wrong.</p>
+            <label th:for="'note-' + ${entry.id()}" th:text="#{planned.field.note}">Note</label>
+            <input type="text" th:id="'note-' + ${entry.id()}" name="note"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_NOTE}"
+                   th:value="${scritto != null} ? ${scritto.note()} : ${entry.note()}">
+            <th:block th:replace="~{fragments/planned-actions :: kept(${entry}, 'nota')}"></th:block>
+        </div>
+        <th:block th:replace="~{fragments/planned-actions :: sheetSave}"></th:block>
+    </form>
+</dialog>
+
+<!--/* La testata di un foglio della seduta: il nome della seduta nell'occhiello, il foglio nel titolo, e la X.
+     La X e' un collegamento alla seduta senza ?foglio: senza script e' l'unico modo di chiuderlo, e torna al
+     pannello aperto da cui si era partiti. */-->
+<header th:fragment="sheetHead(entry, title)" class="checkin-dialog-head">
+    <div>
+        <p class="eyebrow" th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</p>
+        <h2 th:text="${title}">When</h2>
+    </div>
+    <a class="orb-x" data-sheet-close th:href="@{/planned(seduta=${entry.id()})} + '#seduta-' + ${entry.id()}"
+       th:attr="aria-label=#{planned.session.close}">
+        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+    </a>
+</header>
+
+<div th:fragment="sheetSave" class="checkin-save-row">
+    <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+            th:attr="data-saving-label=#{records.saving}">
+        <span data-sheet-save-label th:text="#{planned.save}">Save</span>
+        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+    </button>
+</div>
+
+<!--/* Quello che un foglio non mostra, nascosto e con i valori della seduta: «Modifica» riceve sempre la seduta
+     intera. Un foglio respinto torna con i suoi campi scritti e questi uguali, perche' erano questi. */-->
+<th:block th:fragment="kept(entry, sheet)">
+    <th:block th:unless="${sheet == 'quando'}">
+        <input type="hidden" name="day" th:value="${entry.plannedOn()}">
+        <input type="hidden" name="time" th:value="${entry.timeLabel()}">
+    </th:block>
+    <th:block th:unless="${sheet == 'allenamento'}">
+        <input type="hidden" name="sport" th:value="${entry.sport().id()}">
+        <input type="hidden" name="distanceKm" th:value="${entry.distanceLabel(#locale)}">
+        <input type="hidden" name="durationMin" th:value="${entry.durationMin()}">
+        <input type="hidden" name="stations" th:value="${entry.stations()}">
+        <input type="hidden" name="planId" th:value="${entry.planId()}">
+    </th:block>
+    <th:block th:unless="${sheet == 'nota'}">
+        <input type="hidden" name="note" th:value="${entry.note()}">
+    </th:block>
 </th:block>
 
 <!--/*
   ---------- cosa dice una seduta: lo stato, i numeri, cosa e' previsto ----------
 
-  Una volta sola, per i due posti dove una seduta si apre: il pannello sotto la settimana (panel) e il
-  foglio dal basso delle righe fuori settimana (sheet). Cambiare cosa si legge di una seduta e' un
-  punto solo.
+  Una volta sola, per i due posti dove una seduta si apre: il pannello sotto la settimana (panel: lo stato,
+  poi le caselle al posto dei numeri) e il foglio dal basso delle righe fuori settimana (sheet: detail).
+  Cambiare cosa si legge di una seduta e' un punto solo per pezzo.
 */-->
 <th:block th:fragment="detail(entry)">
+    <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: facts(${entry})}"></th:block>
+    <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
+</th:block>
+
+<!--/* Lo stato: fatta, non registrata, saltata. Nel pannello sopra le caselle, nel foglio sopra i numeri. */-->
+<th:block th:fragment="state(entry)">
     <!--/* Come e' finita, quando e' finita. Fatta la mette l'applicazione quando arriva un
          allenamento che la chiude, e accanto c'e' quello che e' stato registrato: "8 km" era
          l'intenzione, "7,2 km" e' quello che e' successo, e solo i due insieme dicono qualcosa. La
@@ -152,7 +333,10 @@
        th:text="#{planned.status.missed}">Not recorded</p>
     <p class="agenda-sheet-state agenda-state-skipped" th:if="${!entry.isOpen() and !entry.isDone()}"
        th:text="#{planned.status.skipped}">Skipped</p>
+</th:block>
 
+<!--/* I numeri e cosa e' previsto, nel foglio delle sedute fuori settimana: nel pannello sono le caselle. */-->
+<th:block th:fragment="facts(entry)">
     <!--/* I numeri come tessere, come il mock: quelli che la seduta ha, e nessuna tessera vuota. Il
          passo del mock (la durata sulla distanza) non c'e': e' una funzione nuova, e per la palestra
          non vuol dire niente. */-->
@@ -188,6 +372,10 @@
     */-->
     <p class="agenda-sheet-plan" th:if="${entry.hasNote()}"
        th:text="${entry.note()}">Ripetute · 6×1.000 m @ 4:45 · rec 90&quot;</p>
+</th:block>
+
+<!--/* Il riscaldamento e il defaticamento delle ripetute, piu' piccoli: sotto i numeri, o sotto le caselle. */-->
+<th:block th:fragment="split(entry)">
     <p class="muted agenda-sheet-split" th:if="${entry.hasSplit()}">
         <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
         <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
@@ -271,10 +459,88 @@
                 <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post"
                       th:attr="data-confirm=#{planned.deleteConfirm}">
                     <input type="hidden" name="back" th:if="${back != null}" th:value="${back}">
-                    <button class="btn btn-secondary" type="submit"
+                    <!--/* Nel colore del pericolo (06/10, con le caselle): accanto a «Salta», uguale a lui, era il
+                         bottone che si preme senza leggere. Il rosso sta nel bordo e nel testo (btn-danger). */-->
+                    <button class="btn btn-danger" type="submit"
                             th:text="#{planned.delete}">Delete</button>
                 </form>
             </div>
+</th:block>
+
+<!--/*
+  ---------- la disciplina e i suoi numeri ----------
+
+  Una volta sola, per il foglio «Allenamento» delle caselle (06/10) e per la piega «Modifica» delle sedute fuori
+  settimana: la disciplina, i chilometri, la durata, le stazioni e la scheda, ognuno per le discipline che lo
+  chiedono (data-asked-by, app.js «I campi della disciplina»). scritto: quello che era stato scritto, dopo un
+  rifiuto; altrimenti i valori della seduta.
+*/-->
+<th:block th:fragment="workoutFields(entry, sports, plans, scritto)">
+        <div class="planned-row">
+            <span class="planned-field">
+                <label th:for="'sport-' + ${entry.id()}"
+                       th:text="#{planned.field.sport}">Discipline</label>
+                <select th:id="'sport-' + ${entry.id()}" name="sport" required>
+                    <!--/*
+                      La disciplina che la seduta ha gia', quando non e' fra le tre che
+                      si possono scegliere oggi.
+
+                      Senza questa riga una pedalata - scritta prima che la lista si
+                      restringesse, oppure accettata da una settimana del coach - si
+                      aprirebbe su una tendina che non la contiene: il browser
+                      selezionerebbe la prima voce e spostarla di giorno la
+                      trasformerebbe in una corsa senza che nessuno lo abbia chiesto.
+                    */-->
+                    <option th:if="${!sports.contains(entry.sport())}"
+                            th:selected="${scritto == null or entry.sport().id().equals(scritto.sport())}"
+                            th:value="${entry.sport().id()}"
+                            th:text="#{'sport.' + ${entry.sport().name().toLowerCase()}}">Cycling</option>
+                    <option th:each="choice : ${sports}" th:value="${choice.id()}"
+                            th:selected="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${choice == entry.sport()}"
+                            th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
+                </select>
+            </span>
+            <span class="planned-field asked-field"
+                  th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
+                <label th:for="'km-' + ${entry.id()}"
+                       th:text="#{planned.field.distance}">Kilometres</label>
+                <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
+                       inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
+                       th:value="${scritto != null} ? ${scritto.distanceKm()} : ${entry.distanceLabel(#locale)}">
+            </span>
+            <span class="planned-field">
+                <label th:for="'min-' + ${entry.id()}"
+                       th:text="#{planned.field.duration}">Minutes</label>
+                <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
+                <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
+                                   minuti=${scritto != null} ? ${scritto.durationMin()} : ${entry.durationMin()}">
+                    <span th:replace="~{fragments/time-box :: textBox('durationMin', 'min-' + ${entry.id()},
+                            #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
+                </th:block>
+            </span>
+        </div>
+        <span class="planned-field asked-field"
+              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
+            <label th:for="'stations-' + ${entry.id()}"
+                   th:text="#{planned.field.stations}">Stations</label>
+            <select th:id="'stations-' + ${entry.id()}" name="stations"
+                    th:with="giaScritte=${scritto != null} ? ${scritto.stations()} : (${entry.stations()} != null ? '' + ${entry.stations()} : null)">
+                <option value="" th:text="#{planned.field.stationsAny}">Not set</option>
+                <option th:each="n : ${#numbers.sequence(1, 8)}" th:value="${n}" th:text="${n}"
+                        th:selected="${#strings.equals(giaScritte, '' + n)}">8</option>
+            </select>
+        </span>
+        <span class="planned-field asked-field" th:if="${!#lists.isEmpty(plans)}"
+              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('schedule')}" th:attr="data-asked-by=${askedBy}">
+            <label th:for="'plan-' + ${entry.id()}"
+                   th:text="#{planned.field.plan}">Gym schedule</label>
+            <select th:id="'plan-' + ${entry.id()}" name="planId">
+                <option value="" th:text="#{planned.field.noPlan}">None</option>
+                <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                        th:selected="${scritto != null} ? ${plan.id().toString().equals(scritto.planId())} : ${plan.id() == entry.planId()}"
+                        th:text="${plan.name()}">Push Day</option>
+            </select>
+        </span>
 </th:block>
 
 <th:block th:fragment="actions(entry, sports, plans)">
@@ -310,71 +576,7 @@
                                    th:value="${scritto != null} ? ${scritto.time()} : ${entry.timeLabel()}">
                         </span>
                     </div>
-                    <div class="planned-row">
-                        <span class="planned-field">
-                            <label th:for="'sport-' + ${entry.id()}"
-                                   th:text="#{planned.field.sport}">Discipline</label>
-                            <select th:id="'sport-' + ${entry.id()}" name="sport" required>
-                                <!--/*
-                                  La disciplina che la seduta ha gia', quando non e' fra le tre che
-                                  si possono scegliere oggi.
-
-                                  Senza questa riga una pedalata - scritta prima che la lista si
-                                  restringesse, oppure accettata da una settimana del coach - si
-                                  aprirebbe su una tendina che non la contiene: il browser
-                                  selezionerebbe la prima voce e spostarla di giorno la
-                                  trasformerebbe in una corsa senza che nessuno lo abbia chiesto.
-                                */-->
-                                <option th:if="${!sports.contains(entry.sport())}"
-                                        th:selected="${scritto == null or entry.sport().id().equals(scritto.sport())}"
-                                        th:value="${entry.sport().id()}"
-                                        th:text="#{'sport.' + ${entry.sport().name().toLowerCase()}}">Cycling</option>
-                                <option th:each="choice : ${sports}" th:value="${choice.id()}"
-                                        th:selected="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${choice == entry.sport()}"
-                                        th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
-                            </select>
-                        </span>
-                        <span class="planned-field asked-field"
-                              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('distance')}" th:attr="data-asked-by=${askedBy}">
-                            <label th:for="'km-' + ${entry.id()}"
-                                   th:text="#{planned.field.distance}">Kilometres</label>
-                            <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
-                                   inputmode="decimal" th:maxlength="${T(app.hybrx.dto.TextLimits).PLANNED_DISTANCE_KM}"
-                                   th:value="${scritto != null} ? ${scritto.distanceKm()} : ${entry.distanceLabel(#locale)}">
-                        </span>
-                        <span class="planned-field">
-                            <label th:for="'min-' + ${entry.id()}"
-                                   th:text="#{planned.field.duration}">Minutes</label>
-                            <!--/* Il tetto calcolato qui: T(...) negli argomenti di un frammento e' vietato. */-->
-                            <th:block th:with="durationMax=${T(app.hybrx.dto.TextLimits).PLANNED_DURATION_MIN},
-                                               minuti=${scritto != null} ? ${scritto.durationMin()} : ${entry.durationMin()}">
-                                <span th:replace="~{fragments/time-box :: textBox('durationMin', 'min-' + ${entry.id()},
-                                        #{unit.minutes}, ${minuti}, ${durationMax})}"></span>
-                            </th:block>
-                        </span>
-                    </div>
-                    <span class="planned-field asked-field"
-                          th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('stations')}" th:attr="data-asked-by=${askedBy}">
-                        <label th:for="'stations-' + ${entry.id()}"
-                               th:text="#{planned.field.stations}">Stations</label>
-                        <select th:id="'stations-' + ${entry.id()}" name="stations"
-                                th:with="giaScritte=${scritto != null} ? ${scritto.stations()} : (${entry.stations()} != null ? '' + ${entry.stations()} : null)">
-                            <option value="" th:text="#{planned.field.stationsAny}">Not set</option>
-                            <option th:each="n : ${#numbers.sequence(1, 8)}" th:value="${n}" th:text="${n}"
-                                    th:selected="${#strings.equals(giaScritte, '' + n)}">8</option>
-                        </select>
-                    </span>
-                    <span class="planned-field asked-field" th:if="${!#lists.isEmpty(plans)}"
-                          th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('schedule')}" th:attr="data-asked-by=${askedBy}">
-                        <label th:for="'plan-' + ${entry.id()}"
-                               th:text="#{planned.field.plan}">Gym schedule</label>
-                        <select th:id="'plan-' + ${entry.id()}" name="planId">
-                            <option value="" th:text="#{planned.field.noPlan}">None</option>
-                            <option th:each="plan : ${plans}" th:value="${plan.id()}"
-                                    th:selected="${scritto != null} ? ${plan.id().toString().equals(scritto.planId())} : ${plan.id() == entry.planId()}"
-                                    th:text="${plan.name()}">Push Day</option>
-                        </select>
-                    </span>
+                    <th:block th:replace="~{fragments/planned-actions :: workoutFields(${entry}, ${sports}, ${plans}, ${scritto})}"></th:block>
                     <span class="planned-field">
                         <label th:for="'note-' + ${entry.id()}"
                                th:text="#{planned.field.note}">Note</label>

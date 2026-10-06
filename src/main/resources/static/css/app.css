@@ -8794,6 +8794,11 @@ input, select, textarea { color-scheme: inherit; }
 .planned-row { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
 .planned-field { display: block; flex: 1 1 130px; min-width: 130px; }
 .planned-field input, .planned-field select { width: 100%; }
+/* La tendina alta come la casella accanto (06/10, «Disciplina» e «Chilometri» nel foglio «Allenamento»): una casella
+   di testo prende la riga «normale» del Jost, 23 punti su 16, una tendina quella del carattere di sistema, 19 - con lo
+   stesso margine erano 51 e 45, una accanto all'altra. Solo qui: le altre tendine dell'app non stanno in fila con
+   una casella. */
+.planned-field select { line-height: 1.4375; }
 
 /* Il giorno di oggi non ha piu' un bordo di colore sulla carta «In programma» (Luca, 29/09: «togli i bordini vari
    colorati»): la dice l'occhiello, «In programma · oggi», e la colonna accesa nella striscia. */
@@ -8942,16 +8947,6 @@ input, select, textarea { color-scheme: inherit; }
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.45;
-}
-
-/* La frase sopra la tendina dei giorni: e' un'etichetta e va a capo come una frase, non come
-   un'insegna - le etichette di questo foglio sono maiuscole condensate, e "SPOSTA L'ICONA O SCEGLI
-   IN CHE GIORNO SPOSTARLA" su due righe si legge una lettera per volta. */
-.agenda-move-hint {
-  text-transform: none;
-  letter-spacing: .2px;
-  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -10600,15 +10595,72 @@ body.is-dragging-session * {
 }
 .agenda-sheet-state > span + span { color: var(--mut2); }
 .agenda-sheet-state > span + span::before { content: "\00b7\00a0"; }
-.agenda-sheet .agenda-move-hint { margin-top: 14px; }
 
-/* I tre comandi in fila. "Sposta, salta ed elimina sulla stessa riga."
+/* ---------- le caselle del pannello di una seduta (06/10) ----------
 
-   Sono tre MODULI - tre azioni diverse sul server - e tre moduli si mettono in fila solo se sono
-   fratelli nella stessa riga. Da qui il display: contents sul gruppo che arriva dal frammento
-   condiviso: i suoi due moduli diventano figli di questa riga invece di restare chiusi in un blocco
-   loro. Larghi uguali, come le tre tessere del mock (flex 1 1 0); quando la seduta e' fatta resta il
-   solo «Elimina», a tutta riga.
+   Sei, in due colonne, al posto della tendina con «Sposta» e della piega «Modifica»: il giorno e l'ora, la
+   disciplina e quello che chiede, la durata e la nota. Luca, sul mock: «fai la prima a caselle». Ogni casella
+   apre il suo foglio. DENTRO A UNA CARTA, quindi un filo e non una faccia, come una riga di elenco: trenta
+   facce di metallo dentro alla stessa carta sarebbero una carta schiarita. Alte 60, il dito ci sta.
+
+   Il valore sta su una riga con i puntini - una casella e' mezza riga - TRANNE LA NOTA SCRITTA, che e' larga e
+   intera (is-wide): e' cosa e' previsto, «quando apro un'attivita' deve dirmi cosa e' previsto», e tagliata non
+   lo direbbe. Una casella che resta sola nella sua riga si allarga: l'ultima in posizione dispari, e con la
+   nota larga quella prima di lei (has-note la mette il server, che sa se c'e' la nota). */
+.agenda-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.agenda-cells > li { min-width: 0; margin: 0; }
+.agenda-cells > .is-wide,
+.agenda-cells > li:last-child:nth-child(odd),
+.agenda-cells.has-note > li:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+.agenda-cell {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: 60px;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.agenda-cell-label {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.agenda-cell-value {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
+/* La nota scritta: intera, a capo come una frase, nel peso di «cosa e' previsto» (.agenda-sheet-plan). */
+.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
+
+/* I comandi in fila: nel pannello dell'agenda Salta (o Rimettila) ed Elimina, sotto le caselle (06/10); nella piega
+   della carta della home «Sposta», che porta all'agenda, Salta ed Elimina; nel foglio di una seduta fuori settimana
+   Salta ed Elimina, con «Modifica» sotto. Era "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09): nel
+   pannello «Sposta» e' diventato la casella del giorno.
+
+   Sono MODULI - azioni diverse sul server - e i moduli si mettono in fila solo se sono fratelli nella stessa
+   riga. Da qui il display: contents sul gruppo che arriva dal frammento condiviso: i suoi due moduli diventano
+   figli di questa riga invece di restare chiusi in un blocco loro. Larghi uguali (flex 1 1 0); quando la seduta
+   e' fatta resta il solo «Elimina», a tutta riga.
 
    «Modifica» va a capo a tutta larghezza (flex-basis 100%): e' una piega con un modulo di sette
    campi, e in un terzo di riga sarebbe una colonna di parole. Il suo «Salva» sta dentro al corpo
@@ -10634,14 +10686,6 @@ body.is-dragging-session * {
    sopra al campo. */
 .agenda-panel-controls .planned-edit form > .btn { margin-top: 16px; }
 
-/* La regola, dove si legge nel momento in cui serve: quando si sta per toccare un secondo cerchio. */
-.agenda-panel-note {
-  margin: 12px 0 0;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--mut2);
-}
 /* Il fuoco da tastiera: il radio e' fuori schermo, quindi senza questa riga non si vedrebbe dove si
    e' arrivati tabulando. Sulla X, che e' l'etichetta che chiude. */
 .agenda-manage-toggle:focus-visible + .agenda-manage-body .agenda-sheet-head .orb-x {

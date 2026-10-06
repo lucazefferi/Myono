@@ -84,10 +84,8 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("training/plan-new.html", "id=\"plan-form\"", PlanBookController.class, "save"),
                 new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
                         PlanBookController.class, "link"),
-                // Taglio 3, dopo le verifiche del 26/09: «Modifica» di una seduta rimanda la seduta
-                // intera, e un campo che mancasse la cancellerebbe; il foglio «Nuova seduta».
-                new Pair("fragments/planned-actions.html", "th:action=\"@{'/planned/' + ${entry.id()}}\"",
-                        PlannedSessionController.class, "edit"),
+                // Taglio 3, dopo le verifiche del 26/09: il foglio «Nuova seduta». «Modifica» di una seduta
+                // e i fogli delle caselle (06/10) si guardano resi: theSessionFormsSendTheWholeSession.
                 new Pair("training/weekly.html", "id=\"new-session-form\"",
                         PlannedSessionController.class, "add"),
                 // Taglio 4a (26/09): il modulo della foto ha cambiato pagina - dalla piega della
@@ -178,6 +176,50 @@ class AFormSendsWhatItsHandlerReadsTest {
         assertThat(leaving.stream().filter("day"::equals).count()).as("un giorno solo").isEqualTo(1);
         assertThat(form).as("le pastiglie ci sono, fuori dall'invio")
                 .containsPattern("name=\"dayPick\" form=\"new-session-picks\"");
+    }
+
+    /**
+     * «Modifica» di una seduta rimanda la seduta intera, e un campo che mancasse la cancellerebbe (taglio 3, verifiche
+     * del 26/09). Dal 06/10 a mandarla sono quattro moduli - i fogli «Quando», «Allenamento» e «Nota» delle caselle
+     * del pannello, e la piega «Modifica» di una seduta fuori settimana - fatti di frammenti, quindi si leggono sulla
+     * pagina resa, come li manda il browser: un campo con {@code form=} verso un altro modulo (le pastiglie dei giorni)
+     * non parte, un campo spento nemmeno. Ognuno manda ogni parametro di {@code edit}, una volta, e niente che
+     * {@code edit} non legga.
+     */
+    @Test
+    @DisplayName("ogni modulo che corregge una seduta la manda intera, una volta, e solo campi che edit legge")
+    void theSessionFormsSendTheWholeSession() {
+        java.util.UUID gambe = java.util.UUID.randomUUID();
+        app.hybrx.dto.PlannedSessionView week = new app.hybrx.dto.PlannedSessionView(java.util.UUID.randomUUID(),
+                app.hybrx.model.SportType.STRENGTH, app.hybrx.view.AgendaPages.OGGI.plusDays(1), null, null, null,
+                gambe, "Gambe", null, app.hybrx.model.PlannedStatus.PLANNED, null, null);
+        app.hybrx.dto.PlannedSessionView far = app.hybrx.view.AgendaPages.corsa(app.hybrx.view.AgendaPages.OGGI.plusDays(20));
+        String page = app.hybrx.view.AgendaPages.planned(model -> {
+            model.put("agendaWeek", app.hybrx.view.AgendaPages.settimana(week));
+            model.put("planned", List.of(far));
+            model.put("plans", List.of(new app.hybrx.dto.TrainingPlanView(gambe, "Gambe", null, List.of(), 0)));
+        });
+        Set<String> read = readBy(PlannedSessionController.class, "edit");
+        Pattern edit = Pattern.compile("<form\\b[^>]*action=\"/planned/[0-9a-f-]{36}\"[^>]*>");
+        Matcher form = edit.matcher(page);
+        int forms = 0;
+        while (form.find()) {
+            String markup = app.hybrx.view.TemplatePages.whole(page, form.start());
+            List<String> sent = Pattern.compile("<(?:input|select|textarea)\\b[^>]*>").matcher(markup).results()
+                    .map(java.util.regex.MatchResult::group)
+                    .filter(tag -> !Pattern.compile("(?<![\\w:-])form=\"").matcher(tag).find())
+                    .filter(tag -> !tag.contains(" disabled"))
+                    .filter(tag -> !tag.matches("(?s)<input[^>]*type=\"(?:radio|checkbox)\".*") || tag.contains(" checked"))
+                    .flatMap(tag -> FIELD.matcher(tag).results().map(found -> found.group(1)))
+                    .filter(name -> !name.equals("_csrf"))
+                    .toList();
+            String where = markup.substring(0, markup.indexOf('>') + 1);
+            assertThat(read).as("%s: ogni parametro di edit e' un campo", where).isSubsetOf(Set.copyOf(sent));
+            assertThat(sent).as("%s: e ogni campo lo legge edit", where).allMatch(read::contains);
+            assertThat(sent).as("%s: una volta sola", where).doesNotHaveDuplicates();
+            forms++;
+        }
+        assertThat(forms).as("i tre fogli della seduta della settimana e la piega di quella fuori").isEqualTo(4);
     }
 
     private static Set<String> sentIn(String markup) {

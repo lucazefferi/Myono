@@ -466,6 +466,7 @@
                             <legend th:text="#{planned.field.day}">Day</legend>
                             <label class="programme-pill" th:each="d : ${agendaWeek}" th:unless="${d.isPast(today)}">
                                 <input type="radio" name="dayPick" form="new-session-picks"
+                                       data-day-field="new-session-day"
                                        th:value="${d.day()}"
                                        th:checked="${d.day().toString().equals(chosenDay)}">
                                 <i th:text="${d.isToday(today)} ? #{planned.today} : ${d.dayShort(#locale)}">lun</i>

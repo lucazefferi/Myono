@@ -27,8 +27,9 @@ import app.hybrx.dto.PlannedSessionView;
  * riapre; e chi non ha lo script lo chiude con un collegamento, perché una X-bottone senza script non
  * fa niente.
  *
- * <p>E un errore di «Modifica» o di «Sposta» torna <b>dentro</b> al pannello della sua seduta, non in
- * cima alla pagina: la pagina torna al pixel di prima, e un avviso in cima sarebbe fuori vista.
+ * <p>E un errore di un foglio della seduta torna <b>dentro</b> a quel foglio, e uno di Salta o Elimina dentro al
+ * pannello della seduta, non in cima alla pagina: la pagina torna al pixel di prima, e un avviso in cima sarebbe
+ * fuori vista.
  */
 class TheSheetArrivesOpenWhereItWasAskedTest {
 
@@ -166,62 +167,70 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
     }
 
     @Test
-    @DisplayName("un errore di «Modifica» torna nel pannello aperto della sua seduta, non in cima")
+    @DisplayName("un errore senza il suo foglio torna nel pannello aperto della sua seduta, non in cima")
     void aPanelErrorIsInsideThePanel() {
         String page = AgendaPages.planned(model -> {
             model.put("agendaWeek", AgendaPages.settimana(GIOVEDI, SABATO));
             model.put("openSession", GIOVEDI.id());
-            model.put("sessionError", "planned.error.distance");
+            model.put("sessionError", "planned.error.gone");
         });
 
         String panel = AgendaPages.element(page, "id=\"seduta-" + GIOVEDI.id() + "\"");
-        assertThat(panel).contains("I chilometri devono stare fra 0,1 e 500.");
+        assertThat(panel).contains("Quella seduta non c");
         assertThat(AgendaPages.element(page, "id=\"seduta-" + SABATO.id() + "\""))
-                .doesNotContain("I chilometri devono");
-        assertThat(page.indexOf("I chilometri devono")).isEqualTo(page.lastIndexOf("I chilometri devono"));
+                .doesNotContain("Quella seduta non c");
+        assertThat(page.indexOf("Quella seduta non c")).isEqualTo(page.lastIndexOf("Quella seduta non c"));
         assertThat(AgendaPages.element(panel, "role=\"alert\""))
                 .as("la frase si porta in vista all'arrivo: la pagina che torna al pixel di prima la"
                         + " lasciava 600 punti sopra lo schermo")
                 .contains("data-arrive-here");
     }
 
+    /**
+     * Dal 06/10 «Modifica» sono i tre fogli delle caselle: respinto, si riapre il foglio del campo sbagliato
+     * ({@code openSheet}, deciso dal controller dalla chiave dell'errore), con la frase dentro e i valori scritti; il
+     * pannello sotto non la ripete.
+     */
     @Test
-    @DisplayName("un «Modifica» respinto riapre la piega con i valori scritti, non con quelli del database")
+    @DisplayName("un foglio respinto si riapre con i valori scritti e la frase dentro, non con quelli del database")
     void aRefusedEditReopensWithWhatWasWritten() {
         String page = AgendaPages.planned(model -> {
             model.put("agendaWeek", AgendaPages.settimana(GIOVEDI, SABATO));
             model.put("openSession", GIOVEDI.id());
+            model.put("openSheet", "allenamento-" + GIOVEDI.id());
             model.put("sessionError", "planned.error.distance");
             model.put("sessionEdit", new app.hybrx.dto.PlannedSessionForm(
-                    LUNEDI.plusDays(4).toString(), "07:15", "WALKING", "900", "50", null, "lungo lento"));
+                    LUNEDI.plusDays(3).toString(), "", "WALKING", "900", "50", null, null));
         });
 
-        String edit = AgendaPages.element(AgendaPages.element(page, "id=\"seduta-" + GIOVEDI.id() + "\""),
-                "class=\"planned-edit\"");
-        assertThat(edit.substring(0, edit.indexOf('>'))).as("la piega rinasce aperta")
-                .containsPattern("\\sopen[\\s=>]");
-        assertThat(field(edit, "km-" + GIOVEDI.id())).contains("value=\"900\"");
-        assertThat(field(edit, "note-" + GIOVEDI.id())).contains("value=\"lungo lento\"");
-        assertThat(field(edit, "time-" + GIOVEDI.id())).contains("value=\"07:15\"");
-        assertThat(field(edit, "day-" + GIOVEDI.id())).contains("value=\"" + LUNEDI.plusDays(4) + "\"");
-        assertThat(field(edit, "min-" + GIOVEDI.id())).contains("value=\"50\"");
-        assertThat(edit).containsPattern("<option value=\"WALKING\"[^>]*selected")
+        String sheet = AgendaPages.element(page, "id=\"allenamento-" + GIOVEDI.id() + "\"");
+        assertThat(sheet.substring(0, sheet.indexOf('>'))).as("il foglio rinasce aperto, e lo script lo apre modale")
+                .containsPattern("\\sopen[\\s=>]").contains("data-sheet-autoopen=\"1\"")
+                .contains("data-sheet-autoopen-drop=\"foglio\"");
+        assertThat(AgendaPages.element(sheet, "role=\"alert\"")).contains("I chilometri devono stare fra 0,1 e 500.")
+                .contains("data-arrive-here");
+        assertThat(page.indexOf("I chilometri devono")).as("la frase una volta sola: il pannello non la ripete")
+                .isEqualTo(page.lastIndexOf("I chilometri devono"));
+        assertThat(field(sheet, "km-" + GIOVEDI.id())).contains("value=\"900\"");
+        assertThat(field(sheet, "min-" + GIOVEDI.id())).contains("value=\"50\"");
+        assertThat(sheet).containsPattern("<option value=\"WALKING\"[^>]*selected")
                 .doesNotContainPattern("<option value=\"RUNNING\"[^>]*selected");
 
-        String other = AgendaPages.element(AgendaPages.element(page, "id=\"seduta-" + SABATO.id() + "\""),
-                "class=\"planned-edit\"");
-        assertThat(other.substring(0, other.indexOf('>')))
-                .as("l'altra seduta resta chiusa, con i suoi valori")
-                .doesNotContainPattern("\\sopen[\\s=>]");
-        assertThat(field(other, "km-" + SABATO.id())).contains("value=\"8\"");
+        for (String closed : new String[] {"quando-" + GIOVEDI.id(), "nota-" + GIOVEDI.id(), "allenamento-" + SABATO.id()}) {
+            String other = AgendaPages.element(page, "id=\"" + closed + "\"");
+            assertThat(other.substring(0, other.indexOf('>'))).as("%s resta chiuso", closed)
+                    .doesNotContainPattern("\\sopen[\\s=>]").doesNotContain("data-sheet-autoopen");
+        }
+        assertThat(field(AgendaPages.element(page, "id=\"allenamento-" + SABATO.id() + "\""), "km-" + SABATO.id()))
+                .as("l'altra seduta ha i suoi valori").contains("value=\"8\"");
 
         String plain = AgendaPages.planned(model -> {
             model.put("agendaWeek", AgendaPages.settimana(GIOVEDI));
             model.put("openSession", GIOVEDI.id());
         });
-        String closed = AgendaPages.element(plain, "class=\"planned-edit\"");
-        assertThat(closed.substring(0, closed.indexOf('>')))
-                .as("arrivando dalla home la piega resta chiusa: si e' chiesto il pannello, non la modifica")
+        String quiet = AgendaPages.element(plain, "id=\"allenamento-" + GIOVEDI.id() + "\"");
+        assertThat(quiet.substring(0, quiet.indexOf('>')))
+                .as("arrivando dalla home il pannello è aperto e i fogli no: si è chiesta la seduta, non la modifica")
                 .doesNotContainPattern("\\sopen[\\s=>]");
     }
 

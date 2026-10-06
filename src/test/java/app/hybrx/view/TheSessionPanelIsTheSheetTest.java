@@ -6,38 +6,40 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SportType;
 
 /**
- * <b>La scheda di una seduta è il foglio del mock 03b, ma resta un pannello nella pagina.</b>
+ * <b>La scheda di una seduta è un pannello nella pagina, fatto di caselle</b> (06/10).
  *
- * <p>Il mock la apre come un foglio modale dal basso. Due richieste scritte non reggono sotto a un
- * velo: <i>«la icona della seduta che sto modificando si deve evidenziare nella settimana»</i> — sotto
- * il velo il cerchio acceso non si legge — e <i>«sposta l'icona o scegli in che giorno spostarla»</i>
- * — con un foglio modale aperto la settimana è inerte. E il cerchio che diventa un collegamento
- * portava tre rischi sul trascinamento, già costato tre giri. Quindi (decisioni del 26/09): il cerchio
- * resta l'etichetta di un radio, lo stesso gruppo, lo stesso trascinamento; il pannello sotto la
- * griglia si <b>ridisegna</b> come il foglio: la testata con il giorno e la X, i numeri come tessere,
- * la nota, i comandi.
+ * <p>Il pannello resta quello del 26/09: il cerchio è l'etichetta di un radio, la testata ha il giorno e la X, e
+ * sta sotto la settimana, che resta viva mentre è aperto - <i>«la icona della seduta che sto modificando si deve
+ * evidenziare nella settimana»</i>. Dentro, dal 06/10, non ci sono più la tendina dei giorni con «Sposta» e la piega
+ * «Modifica»: sei caselle - giorno, ora, disciplina, quello che la disciplina chiede, durata e nota - e ognuna apre
+ * il suo foglio dal basso (Luca, 06/10, sul mock: <i>«fai la prima a caselle»</i>). Il giorno si sceglieva in due
+ * posti, la tendina e il campo «Giorno» della piega, i campi avevano due aspetti diversi, e la frase in fondo era
+ * tagliata dal binario della piega.
  *
- * <p>Le richieste che il pannello tiene, con le loro parole:
+ * <p>Le richieste che il pannello tiene ancora, con le loro parole:
  * <ul>
- *   <li><i>«Sposta, salta ed elimina sulla stessa riga»</i> (Luca, 14/09), e «Modifica» fuori e sotto,
- *       perché non è un'azione ma un modulo che si apre;</li>
- *   <li><i>«comandi salta, elimina e chiudi editor»</i>: chiudere è la X della testata, fuori dalla
- *       fila dei comandi che agiscono;</li>
- *   <li><i>«quando apro un'attività deve dirmi cosa è previsto nell'allenamento»</i>: la nota subito
- *       sotto i numeri;</li>
- *   <li><i>«messaggio che dice che puoi modificare solo una seduta alla volta»</i>: la frase resta, con
- *       un valore vero;</li>
- *   <li>S-168: una seduta fatta non si sposta — niente tendina e niente «Sposta».</li>
+ *   <li><i>«comandi salta, elimina e chiudi editor»</i>: chiudere è la X della testata, fuori dalla fila dei
+ *       comandi che agiscono;</li>
+ *   <li><i>«quando apro un'attività deve dirmi cosa è previsto nell'allenamento»</i>: la nota è la casella larga,
+ *       intera, e non una casella tagliata con i puntini;</li>
+ *   <li>S-168: una seduta fatta non si sposta e non si modifica - le sue caselle si leggono e non aprono niente.</li>
  * </ul>
+ * <i>«Sposta, salta ed elimina sulla stessa riga»</i> (Luca, 14/09) e la frase <i>«una seduta alla volta»</i> sono
+ * state sostituite dalle caselle il 06/10, con il mock approvato (DECISIONI 2026-10-06 (26)).
  */
 class TheSessionPanelIsTheSheetTest {
 
@@ -45,19 +47,46 @@ class TheSessionPanelIsTheSheetTest {
             LUNEDI.plusDays(3), SportType.RUNNING, new BigDecimal("8.0"), (short) 45,
             "Ripetute 6x1000", PlannedStatus.PLANNED), LocalTime.of(18, 30));
     private static final PlannedSessionView OGGI_FATTA = new PlannedSessionView(
-            java.util.UUID.randomUUID(), SportType.RUNNING, OGGI, null, new BigDecimal("8.0"),
+            UUID.randomUUID(), SportType.RUNNING, OGGI, null, new BigDecimal("8.0"),
             (short) 45, null, null, null, PlannedStatus.DONE, new BigDecimal("7.2"), 52);
     private static final PlannedSessionView VENERDI_SALTATA = AgendaPages.seduta(
             LUNEDI.plusDays(4), SportType.STRENGTH, null, (short) 60, null, PlannedStatus.SKIPPED);
     private static final PlannedSessionView LUNEDI_PASSATA = AgendaPages.corsa(LUNEDI);
+    private static final UUID GAMBE = UUID.randomUUID();
+    private static final PlannedSessionView SABATO_GAMBE = new PlannedSessionView(UUID.randomUUID(),
+            SportType.STRENGTH, LUNEDI.plusDays(5), null, null, null, GAMBE, "Gambe", null,
+            PlannedStatus.PLANNED, null, null);
+    private static final PlannedSessionView DOMENICA_HYROX = new PlannedSessionView(UUID.randomUUID(),
+            SportType.HYROX, LUNEDI.plusDays(6), null, null, (short) 60, null, null, null,
+            PlannedStatus.PLANNED, null, null, null, null, (short) 4);
 
     private static String page() {
-        return AgendaPages.planned(model -> model.put("agendaWeek", AgendaPages.settimana(
-                GIOVEDI, OGGI_FATTA, VENERDI_SALTATA, LUNEDI_PASSATA)));
+        return AgendaPages.planned(model -> {
+            model.put("agendaWeek", AgendaPages.settimana(
+                    GIOVEDI, OGGI_FATTA, VENERDI_SALTATA, LUNEDI_PASSATA, SABATO_GAMBE, DOMENICA_HYROX));
+            model.put("plans", List.of(new TrainingPlanView(GAMBE, "Gambe", null, List.of(), 0)));
+        });
     }
 
     private static String panel(String page, PlannedSessionView session) {
         return AgendaPages.element(page, "id=\"seduta-" + session.id() + "\"");
+    }
+
+    private static String sheet(String page, String which, PlannedSessionView session) {
+        return AgendaPages.element(page, "id=\"" + which + "-" + session.id() + "\"");
+    }
+
+    /** Le caselle del pannello, ognuna come «ETICHETTA=valore». */
+    private static List<String> cells(String panel) {
+        return Pattern.compile("<span class=\"agenda-cell-label\">([^<]*)</span>\\s*"
+                        + "<span class=\"agenda-cell-value\">([^<]*)</span>")
+                .matcher(panel).results().map(found -> found.group(1) + "=" + found.group(2)).toList();
+    }
+
+    /** I tag di una casella: il collegamento o il blocco che la disegna, fino al primo {@code >}. */
+    private static List<String> cellTags(String panel) {
+        return Pattern.compile("<(?:a|div) class=\"agenda-cell\\b[^>]*>").matcher(panel).results()
+                .map(MatchResult::group).toList();
     }
 
     @Test
@@ -72,7 +101,7 @@ class TheSessionPanelIsTheSheetTest {
                         + "\\s+id=\"manage-" + GIOVEDI.id() + "\"");
         String panel = panel(page, GIOVEDI);
         assertThat(panel).as("il pannello di giovedì c'è").isNotEmpty().startsWith("<div");
-        assertThat(page).as("nessun <dialog> per una seduta: il velo coprirebbe il cerchio acceso")
+        assertThat(page).as("nessun <dialog> per il pannello: il velo coprirebbe il cerchio acceso")
                 .doesNotContainPattern("<dialog[^>]*id=\"seduta-");
         assertThat(page).as("i giorni passati non hanno cerchio né pannello")
                 .doesNotContain("id=\"seduta-" + LUNEDI_PASSATA.id() + "\"");
@@ -88,73 +117,152 @@ class TheSessionPanelIsTheSheetTest {
         assertThat(x).as("la X è l'etichetta del radio «nessuno»: chiude anche senza script")
                 .isPositive();
         assertThat(panel.substring(panel.lastIndexOf('<', x), x)).contains("orb-x");
-        assertThat(x).as("e sta in testata, fuori dalla fila dei comandi che agiscono")
+        assertThat(x).as("e sta in testata, prima delle caselle e dei comandi")
+                .isLessThan(panel.indexOf("agenda-cells"))
                 .isLessThan(panel.indexOf("agenda-panel-controls"));
         assertThat(panel.indexOf("for=\"agenda-open-none\"", x + 1))
                 .as("una sola: in mezzo ai comandi sarebbe quella che si preme credendo di chiudere")
                 .isNegative();
-        assertThat(AgendaPages.element(panel, "class=\"agenda-panel-controls\""))
-                .doesNotContain("agenda-open-none");
     }
 
     @Test
-    @DisplayName("i numeri come tessere, e subito sotto la nota: cosa è previsto")
-    void theFiguresAndThenWhatItIs() {
+    @DisplayName("sei caselle dicono la seduta, e la nota è la casella larga, intera")
+    void theCellsSayWhatItIs() {
         String panel = panel(page(), GIOVEDI);
 
-        int tiles = panel.indexOf("class=\"tiles agenda-sheet-facts\"");
-        assertThat(tiles).as("le tessere dei numeri").isPositive();
-        String facts = AgendaPages.whole(panel, panel.lastIndexOf('<', tiles));
-        assertThat(facts).containsPattern("<b>8</b>\\s*<em>km</em>")
-                .containsPattern("<b>45</b>\\s*<em>min</em>");
-        int note = panel.indexOf("Ripetute 6x1000");
-        assertThat(note).as("la nota viene dopo i numeri").isGreaterThan(tiles);
-        assertThat(note).as("e prima dei comandi").isLessThan(panel.indexOf("agenda-panel-controls"));
-        assertThat(panel.substring(panel.lastIndexOf('<', note), note)).contains("agenda-sheet-plan");
+        assertThat(cells(panel)).containsExactly("Giorno=gio 08/10", "Ora=18:30", "Disciplina=Corsa",
+                "Chilometri=8 km", "Durata=45 min", "Nota=Ripetute 6x1000");
+        assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf("Ripetute 6x1000")),
+                panel.indexOf("Ripetute 6x1000")))
+                .as("cosa è previsto si legge intero: la casella della nota è larga")
+                .containsPattern("<li class=\"[^\"]*\\bis-wide\\b");
+        assertThat(panel).as("niente più tendina, «Sposta» e piega «Modifica» nel pannello")
+                .doesNotContain("<select").doesNotContain(">Sposta<")
+                .doesNotContainPattern("class=\"[^\"]*\\bplanned-edit\\b")
+                .doesNotContain("Una seduta alla volta.");
     }
 
     @Test
-    @DisplayName("sposta, salta ed elimina sulla stessa riga; «Modifica» sotto; la tendina sopra, legata per id")
-    void theThreeCommandsShareOneRowAndChangeItSitsBelow() {
-        String panel = panel(page(), GIOVEDI);
+    @DisplayName("quello che manca lo dice, nel colore dell'accento: l'ora da fissare, la nota da aggiungere")
+    void whatIsMissingSaysSo() {
+        String panel = panel(page(), SABATO_GAMBE);
 
-        String row = AgendaPages.element(panel, "class=\"agenda-panel-controls\"");
-        assertThat(row).contains("class=\"agenda-move\"").contains(">Sposta<")
-                .contains("id=\"move-" + GIOVEDI.id() + "\"")
-                .contains("/skip").contains(">Salta<")
-                .contains("/delete").contains(">Elimina<");
-        assertThat(row.indexOf("class=\"planned-edit\""))
-                .as("«Modifica» viene dopo i tre comandi")
-                .isGreaterThan(row.indexOf("/delete"));
-        int select = panel.indexOf("<select id=\"to-" + GIOVEDI.id() + "\"");
-        assertThat(select).as("la tendina dei giorni").isPositive();
-        assertThat(panel.substring(select, panel.indexOf('>', select)))
-                .contains("form=\"move-" + GIOVEDI.id() + "\"");
-        assertThat(select).as("sopra alla fila, fuori dal modulo dello sposta")
-                .isLessThan(panel.indexOf("agenda-panel-controls"));
-        assertThat(panel).contains("Sposta l’icona o scegli in che giorno spostarla");
-        assertThat(panel).as("una seduta alla volta, detto con un valore vero")
-                .contains("Una seduta alla volta.");
+        assertThat(cells(panel)).contains("Ora=Da fissare", "Durata=Da fissare", "Nota=Aggiungi");
+        assertThat(cellTags(panel).stream().filter(tag -> tag.contains("is-missing")).count())
+                .as("ora, durata e nota").isEqualTo(3);
+        assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf(">Aggiungi<")),
+                panel.indexOf(">Aggiungi<")))
+                .as("una nota da aggiungere non ha niente da leggere: resta stretta")
+                .doesNotContainPattern("\\bis-wide\\b");
     }
 
     @Test
-    @DisplayName("una seduta fatta non si sposta, e dice cosa è stato registrato")
-    void aDoneSessionSaysWhatHappenedAndDoesNotMove() {
-        String panel = panel(page(), OGGI_FATTA);
+    @DisplayName("ogni disciplina mostra quello che chiede: i km la corsa, la scheda la palestra, le stazioni Hyrox")
+    void eachDisciplineShowsWhatItAsks() {
+        String page = page();
 
-        assertThat(panel).as("S-168: niente tendina e niente «Sposta»")
-                .doesNotContain("<select id=\"to-")
-                .as("il nome dentro all'attributo, con i confini: un'assenza sull'attributo intero"
-                        + " passa per sempre il giorno in cui il modulo prende una seconda classe")
-                .doesNotContainPattern("class=\"[^\"]*\\bagenda-move\\b").doesNotContain(">Sposta<");
+        assertThat(cells(panel(page, SABATO_GAMBE))).contains("Disciplina=Palestra", "Scheda=Gambe")
+                .noneMatch(cell -> cell.startsWith("Chilometri=") || cell.startsWith("Stazioni="));
+        assertThat(cells(panel(page, DOMENICA_HYROX))).contains("Disciplina=Hyrox", "Stazioni=4 di 8")
+                .noneMatch(cell -> cell.startsWith("Chilometri=") || cell.startsWith("Scheda="));
+        assertThat(cells(panel(page, GIOVEDI)))
+                .noneMatch(cell -> cell.startsWith("Scheda=") || cell.startsWith("Stazioni="));
+    }
+
+    @Test
+    @DisplayName("ogni casella apre il suo foglio: con lo script per id, senza dall'indirizzo")
+    void eachCellOpensItsSheet() {
+        String page = page();
+        String panel = panel(page, GIOVEDI);
+        String id = GIOVEDI.id().toString();
+
+        List<String> opened = cellTags(panel).stream().map(tag -> {
+            var found = Pattern.compile("data-sheet-open=\"([a-z]+)-" + id + "\"").matcher(tag);
+            assertThat(found.find()).as("la casella %s apre un foglio", tag).isTrue();
+            assertThat(tag).as("e senza script porta all'indirizzo che lo manda aperto")
+                    .contains("href=\"/planned?seduta=" + id + "&amp;foglio=" + found.group(1) + "\"");
+            return found.group(1);
+        }).toList();
+        assertThat(opened).containsExactly("quando", "quando", "allenamento", "allenamento", "allenamento", "nota");
+        for (String which : List.of("quando", "allenamento", "nota")) {
+            assertThat(sheet(page, which, GIOVEDI)).as("il foglio %s c'è, ed è un foglio dal basso", which)
+                    .startsWith("<dialog class=\"checkin-dialog");
+        }
+    }
+
+    /**
+     * Un foglio rimanda la seduta intera a {@code edit}, come faceva la piega «Modifica»: un campo che mancasse la
+     * cancellerebbe. Quelli che il foglio non mostra viaggiano nascosti, con i valori della seduta; e il giorno parte
+     * una volta sola - le pastiglie hanno {@code form=} verso un modulo che non c'è.
+     */
+    @Test
+    @DisplayName("ogni foglio manda la seduta intera, una volta, a «Modifica»")
+    void everySheetSendsTheWholeSession() {
+        String page = page();
+
+        for (String which : List.of("quando", "allenamento", "nota")) {
+            String form = AgendaPages.element(sheet(page, which, GIOVEDI), "<form");
+            assertThat(form).as(which).contains("action=\"/planned/" + GIOVEDI.id() + "\"");
+            List<String> sent = Pattern.compile("<(?:input|select|textarea)\\b[^>]*>").matcher(form).results()
+                    .map(MatchResult::group)
+                    .filter(tag -> !Pattern.compile("(?<![\\w:-])form=\"").matcher(tag).find())
+                    .flatMap(tag -> Pattern.compile("\\sname=\"([^\"]+)\"").matcher(tag).results()
+                            .map(found -> found.group(1)))
+                    .filter(name -> !name.equals("_csrf"))
+                    .sorted().toList();
+            assertThat(sent).as("%s: ogni campo di edit, una volta", which).containsExactly(
+                    "day", "distanceKm", "durationMin", "note", "planId", "sport", "stations", "time");
+        }
+        String nota = sheet(page, "nota", GIOVEDI);
+        assertThat(nota).as("nascosti, con i valori della seduta")
+                .containsPattern("<input type=\"hidden\" name=\"day\" value=\"" + GIOVEDI.plannedOn() + "\"")
+                .containsPattern("<input type=\"hidden\" name=\"time\" value=\"18:30\"")
+                .containsPattern("<input type=\"hidden\" name=\"distanceKm\" value=\"8\"");
+    }
+
+    @Test
+    @DisplayName("nel foglio «Quando» i giorni della settimana a pastiglie scrivono il campo data, che è quello che parte")
+    void theDayPillsWriteTheDate() {
+        String when = sheet(page(), "quando", GIOVEDI);
+        String field = "day-" + GIOVEDI.id();
+
+        assertThat(when).containsPattern("<input type=\"date\" id=\"" + field + "\" name=\"day\"[^>]*value=\""
+                + GIOVEDI.plannedOn() + "\"");
+        List<String> pills = Pattern.compile("<input type=\"radio\"[^>]*data-day-field=\"" + field + "\"[^>]*>")
+                .matcher(when).results().map(MatchResult::group).toList();
+        assertThat(pills).as("da oggi a domenica: i giorni passati non si offrono").hasSize(5);
+        assertThat(pills).allMatch(pill -> pill.contains("form=\"picks-" + GIOVEDI.id() + "\""));
+        assertThat(pills.stream().filter(pill -> pill.contains("checked")).toList())
+                .as("acceso il giorno della seduta").singleElement().asString()
+                .contains("value=\"" + GIOVEDI.plannedOn() + "\"");
+        assertThat(when).as("e oggi si chiama oggi").contains("<i>oggi</i>");
+    }
+
+    @Test
+    @DisplayName("una seduta fatta non si sposta e non si modifica: le caselle si leggono, e dice cosa è stato registrato")
+    void aDoneSessionIsReadNotEdited() {
+        String page = page();
+        String panel = panel(page, OGGI_FATTA);
+
+        assertThat(cells(panel)).contains("Giorno=mer 07/10", "Disciplina=Corsa");
+        assertThat(panel).as("S-168: nessuna casella apre un foglio")
+                .doesNotContain("data-sheet-open").doesNotContain("foglio=");
+        assertThat(page).as("e i suoi fogli non ci sono")
+                .doesNotContain("id=\"quando-" + OGGI_FATTA.id() + "\"")
+                .doesNotContain("id=\"allenamento-" + OGGI_FATTA.id() + "\"");
         assertThat(panel).contains("Fatta").contains("7,2 km").contains("52 min").contains("90%");
     }
 
     @Test
-    @DisplayName("una seduta saltata offre «Rimettila» al posto di «Salta»")
-    void aSkippedSessionOffersToPutItBack() {
-        String row = AgendaPages.element(panel(page(), VENERDI_SALTATA), "class=\"agenda-panel-controls\"");
+    @DisplayName("salta ed elimina in fila, sotto le caselle; una seduta saltata offre «Rimettila»")
+    void theCommandsAreSkipAndDelete() {
+        String page = page();
+        String row = AgendaPages.element(panel(page, GIOVEDI), "class=\"agenda-panel-controls\"");
+        assertThat(row).contains("/skip").contains(">Salta<").contains("/delete").contains(">Elimina<")
+                .doesNotContain(">Sposta<");
+        assertThat(row).as("Elimina nel colore del pericolo").containsPattern("class=\"btn btn-danger\"[^>]*>Elimina<");
 
-        assertThat(row).contains(">Rimettila<").doesNotContain(">Salta<").contains(">Elimina<");
+        String skipped = AgendaPages.element(panel(page, VENERDI_SALTATA), "class=\"agenda-panel-controls\"");
+        assertThat(skipped).contains(">Rimettila<").doesNotContain(">Salta<").contains(">Elimina<");
     }
 }

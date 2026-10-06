@@ -572,8 +572,8 @@
           ---------- le schede delle sedute, sotto la griglia ----------
 
           Una per seduta, chiusa, e si apre toccando il suo cerchio la' sopra. Dal 26/09 e' disegnata
-          come il foglio del mock 03b - la testata con il giorno e la X, i numeri come tessere, la
-          nota, i comandi - ma resta un pannello nel flusso della pagina, e non un foglio modale: la
+          come il foglio del mock 03b - la testata con il giorno e la X, dal 06/10 le caselle che aprono
+          i loro fogli, i comandi - ma resta un pannello nel flusso della pagina, e non un foglio modale: la
           settimana deve restare viva e visibile mentre il pannello e' aperto, per il cerchio acceso
           e per "sposta l'icona" (vedi il frammento, fragments/planned-actions :: panel).
 
@@ -610,8 +610,8 @@
 
             <!--/* Nessun pannello per i giorni passati: la loro colonna non ha il cerchio che lo apre
                  - mostra il consuntivo - e una scheda senza etichetta e' markup che nessuno puo'
-                 raggiungere. La tendina "sposta a" prende i giorni di QUESTA settimana: una seduta
-                 spostata su un giorno che non e' in pagina e' uno spostamento che il server rifiuta. */-->
+                 raggiungere. Le pastiglie del foglio «Quando» prendono i giorni di QUESTA settimana; un
+                 giorno che non e' in pagina si scrive nel campo data del foglio. */-->
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:unless="${slot.isPast(today)}">
             <th:block th:each="booked : ${slot.sessions()}">

@@ -36,7 +36,23 @@ class EveryDurationFieldCarriesItsUnitInsideTest {
 
     /** The names a duration box posts, in every form that has one. */
     private static final Pattern A_DURATION_INPUT = Pattern.compile(
-            "<input[^>]*name=\"(hours|minutes|seconds|expectedHours|expectedMinutes|durationH|durationMin|durationSec)\"");
+            "<input[^>]*name=\"(hours|minutes|seconds|expectedHours|expectedMinutes|durationH|durationMin|durationSec)\"[^>]*>");
+
+    /**
+     * Le caselle scritte a mano, con il nome che mandano. Un campo nascosto non e' una casella: non ci si scrive, porta
+     * il valore che c'e' gia' - i fogli delle caselle di una seduta (06/10) rimandano cosi' la durata della seduta
+     * quando non la mostrano.
+     */
+    static List<String> byHandIn(String page) {
+        List<String> boxes = new ArrayList<>();
+        Matcher input = A_DURATION_INPUT.matcher(page);
+        while (input.find()) {
+            if (!input.group().contains("type=\"hidden\"")) {
+                boxes.add(input.group(1));
+            }
+        }
+        return boxes;
+    }
 
     @Test
     @DisplayName("no page writes a duration box by hand: every one comes from the fragment")
@@ -48,13 +64,21 @@ class EveryDurationFieldCarriesItsUnitInsideTest {
                     continue;
                 }
                 String page = Files.readString(file, StandardCharsets.UTF_8);
-                Matcher input = A_DURATION_INPUT.matcher(page);
-                while (input.find()) {
-                    byHand.add(TEMPLATES.relativize(file) + ": " + input.group(1));
+                for (String name : byHandIn(page)) {
+                    byHand.add(TEMPLATES.relativize(file) + ": " + name);
                 }
             }
         }
         assertThat(byHand).as("duration boxes written by hand instead of fragments/time-box").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la guardia salta solo i campi nascosti: una casella vera la vede ancora")
+    void theGuardSkipsOnlyHiddenFields() {
+        assertThat(byHandIn("<input type=\"text\" name=\"durationMin\" value=\"45\">"
+                + "<input type=\"hidden\" name=\"durationMin\" value=\"45\">"
+                + "<input name=\"hours\" class=\"box\">"))
+                .containsExactly("durationMin", "hours");
     }
 
     @Test

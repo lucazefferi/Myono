@@ -62,12 +62,12 @@ class TheAgendaComesBackToTheSameWeekTest {
     }
 
     /**
-     * Il giro intero, con il controller vero: aprire la settimana 3 e il mese 1, spostare una seduta,
+     * Il giro intero, con il controller vero: aprire la settimana 3 e il mese 1, correggere una seduta,
      * e tornare lì. La prova qui sopra scrive a mano gli attributi di sessione, quindi togliere il
      * punto in cui la pagina li ricorda la lasciava verde (S-128).
      */
     @Test
-    @DisplayName("aperta la settimana 3, dopo uno spostamento si torna alla settimana 3")
+    @DisplayName("aperta la settimana 3, dopo una correzione si torna alla settimana 3")
     void theAgendaRemembersTheWeekItShowed() {
         aRequest();
         UUID athlete = UUID.randomUUID();
@@ -90,9 +90,9 @@ class TheAgendaComesBackToTheSameWeekTest {
                 mock(PlanProposalService.class), mock(TrainingPlanService.class), users,
                 mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current);
 
-        controller.agenda(1, 3, null, null, null, new ExtendedModelMap());
-        String back = controller.move(UUID.randomUUID(), monday.plusDays(1),
-                new RedirectAttributesModelMap());
+        controller.agenda(1, 3, null, null, null, null, new ExtendedModelMap());
+        String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
+                null, null, null, null, new RedirectAttributesModelMap());
 
         assertThat(back).isEqualTo("redirect:/planned?settimana=3&mese=1");
 

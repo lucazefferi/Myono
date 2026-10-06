@@ -83,12 +83,13 @@ class ADoneSessionStaysOnItsDayTest {
     }
 
     /**
-     * Resa, dal taglio 3 (26/09): la tendina e «Sposta» stanno nel frammento del pannello, e una
-     * lettura del sorgente di una pagina che non li contiene piu' restava verde per la ragione
-     * sbagliata.
+     * Resa, dal taglio 3 (26/09): i comandi stanno nel frammento del pannello, e una lettura del
+     * sorgente di una pagina che non li contiene piu' restava verde per la ragione sbagliata. Dal 06/10
+     * il giorno si cambia dalla casella «Giorno», che apre il foglio «Quando»: una seduta fatta non ha
+     * ne' l'uno ne' l'altro.
      */
     @Test
-    @DisplayName("e l'agenda non la offre: niente tendina, niente «Sposta», niente trascinamento")
+    @DisplayName("e l'agenda non la offre: nessun foglio «Quando», niente «Sposta», niente trascinamento")
     void theAgendaDoesNotOfferIt() throws IOException {
         app.hybrx.dto.PlannedSessionView fatta = new app.hybrx.dto.PlannedSessionView(
                 UUID.randomUUID(), SportType.RUNNING, app.hybrx.view.AgendaPages.OGGI, null,
@@ -99,9 +100,11 @@ class ADoneSessionStaysOnItsDayTest {
                 app.hybrx.view.AgendaPages.settimana(fatta, aperta)));
         String panel = app.hybrx.view.AgendaPages.element(page, "id=\"seduta-" + fatta.id() + "\"");
         assertThat(panel).isNotEmpty()
-                .doesNotContain("<select id=\"to-")
-                .doesNotContainPattern("class=\"[^\"]*\\bagenda-move\\b")
+                .doesNotContain("data-sheet-open=\"quando-" + fatta.id() + "\"")
                 .doesNotContain(">Sposta<");
+        assertThat(page).as("e il foglio non c'e'").doesNotContain("id=\"quando-" + fatta.id() + "\"");
+        assertThat(page).as("che per una seduta aperta c'e'")
+                .contains("data-sheet-open=\"quando-" + aperta.id() + "\"");
         assertThat(page).as("e nessun campo del giorno da riscrivere trascinando")
                 .doesNotContain("name=\"day-" + fatta.id() + "\"");
         assertThat(page)

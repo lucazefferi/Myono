@@ -61,8 +61,9 @@ class TheHomeRowsFollowThePaletteTest {
             ".agenda-week-name", ".agenda-week-now", ".agenda-list", ".agenda-row", ".agenda-sheet",
             ".agenda-state", ".agenda-new", ".agenda-panel", ".agenda-links",
             // Dopo le verifiche del 26/09: le frasi del foglio delle abitudini, la schermata vuota,
-            // la frase sopra la tendina e il corpo del pannello - nuove del taglio e fuori elenco.
-            ".agenda-habits", ".agenda-empty", ".agenda-move-hint", ".agenda-manage-body",
+            // il corpo del pannello - nuove del taglio e fuori elenco. Dal 06/10 le caselle del pannello al posto
+            // della frase sopra la tendina.
+            ".agenda-habits", ".agenda-empty", ".agenda-cell", ".agenda-manage-body",
             ".agenda-row-end",
             // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Hybrx, le
             // tre carte e il pannello della foto di /plans/new, l'occhiello della testata. (Il disco del

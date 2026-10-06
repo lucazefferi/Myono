@@ -3386,10 +3386,10 @@ window.hybrxPagina = (function () {
  * So a drop writes the day into the session's hidden field, moves the row, and
  * reveals the save bar. One post carries the lot.
  *
- * The day picker inside each session does the same when script is running, for
- * the reason it always did: it is the same move by another gesture, and having
- * one of the two save immediately would be a rule nobody could state. With no
- * script it posts on its own, which is the only way left to move anything.
+ * The day picker that used to sit inside each session's panel («Sposta», held back
+ * the same way) is gone since 06/10: the panel's «Giorno» cell opens the «Quando»
+ * sheet, which saves the session like «Modifica» always did. With no script that
+ * sheet is the way to move anything.
  *
  * Pointer Events for the same reason as the proposal: the native drag API does
  * not fire on touch at all, and this application is used on a phone.
@@ -3416,9 +3416,9 @@ window.hybrxPagina = (function () {
     /*
      * Puts a session on a day, on the page only.
      *
-     * Three things, and all three have to happen together: the row moves, the two day fields inside it
-     * are rewritten so the save and the no-script mover agree about where it is, and the day it left
-     * and the day it arrived on stop or start saying "riposo".
+     * Three things, and all three have to happen together: the row moves, the two day fields - its own
+     * and the one of its «Quando» sheet - are rewritten so the save and the sheet agree about where it is,
+     * and the day it left and the day it arrived on stop or start saying "riposo".
      */
     function place(item, day) {
       if (!day || day.dataset.past === 'true') {
@@ -3449,12 +3449,14 @@ window.hybrxPagina = (function () {
       if (field) {
         field.value = day.dataset.day;
       }
-      // La tendina non sta piu' dentro la seduta, e da quando i tre comandi stanno in fila non sta
-      // nemmeno piu' dentro il proprio modulo: e' agganciata per attributo form. Si ritrova dall'id,
-      // che e' l'unica cosa che le tre meta' hanno in comune.
-      var select = document.getElementById('to-' + item.dataset.session);
-      if (select) {
-        select.value = day.dataset.day;
+      // Il giorno del foglio «Quando» della seduta (06/10, al posto della tendina) sta fuori dalla seduta: si
+      // ritrova dall'id, che e' l'unica cosa che le due meta' hanno in comune. Senza, dopo un trascinamento non
+      // ancora salvato il foglio direbbe il giorno di prima, e salvando l'ora ce la riporterebbe. L'evento
+      // accende la pastiglia del giorno nuovo (le pastiglie dei giorni, piu' giu').
+      var quando = document.getElementById('day-' + item.dataset.session);
+      if (quando) {
+        quando.value = day.dataset.day;
+        quando.dispatchEvent(new Event('input', { bubbles: true }));
       }
       retellRest(from);
       retellRest(day);
@@ -3637,39 +3639,6 @@ window.hybrxPagina = (function () {
       reset();
     });
 
-    /*
-     * The day picker inside a session, held back the same way.
-     *
-     * Its button is a submit and stays one: this listener is what turns it into a move on the page,
-     * and with no script to run it there is no save bar to press either and the post is the whole
-     * feature.
-     */
-    // Sul documento e non sulla griglia: da quando le schede stanno sotto la settimana, un invio
-    // partito da li' non passa piu' per .agenda-week salendo, e un ascoltatore agganciato alla griglia
-    // non lo sentirebbe mai - la tendina tornerebbe a ricaricare la pagina a ogni spostamento.
-    pagina.ascolta(document, 'submit', function (event) {
-      var form = event.target.closest ? event.target.closest('.agenda-move') : null;
-      if (!form) {
-        return;
-      }
-      var item = week.querySelector(
-        '.agenda-item[data-session="' + form.dataset.session + '"]');
-      var select = document.getElementById('to-' + form.dataset.session);
-      if (!item || !select) {
-        return;
-      }
-      event.preventDefault();
-      var target = week.querySelector('.agenda-day[data-day="' + select.value + '"]');
-      if (place(item, target)) {
-        somethingToSave(item);
-      }
-      // Chiude la scheda da cui e' partito, cosi' la seduta si vede dov'e' atterrata invece che dietro
-      // ai comandi che ce l'hanno portata.
-      var open = document.getElementById('manage-' + form.dataset.session);
-      if (open) {
-        open.checked = false;
-      }
-    });
   }
   inizia(document, window.hybrxPagina);
   window.hybrxPagina.quando(inizia);
@@ -4652,12 +4621,13 @@ window.hybrxPagina = (function () {
 })();
 
 /*
-  I campi della disciplina: il foglio «Nuova seduta» e la piega «Modifica» dell'agenda.
+  I campi della disciplina: il foglio «Nuova seduta», il foglio «Allenamento» delle caselle e la piega «Modifica» dell'agenda.
 
   Luca, 05/10: «Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail trekking e nuoto distanza,
   palestra la scheda da fare, Hyrox numero di stazioni ecc)». Ogni gruppo di campi porta data-asked-by con le discipline
   che lo chiedono, scritte dal server (SportType.askedBy); qui si mostra e si accende solo quello della disciplina scelta
-  nel suo modulo - le pastiglie del foglio o la tendina della piega, che si chiamano tutte e due «sport».
+  nel suo modulo - le pastiglie di «Nuova seduta», o la tendina del foglio «Allenamento» di una seduta e della piega
+  «Modifica», che si chiamano tutte «sport».
 
   Come l'inserimento manuale qui sopra: senza script si vedono tutti, e il server butta quello che la disciplina non chiede;
   un campo nascosto si spegne, perche' un campo nascosto e acceso parte lo stesso. Un ascolto solo, sul documento: le pieghe
@@ -5193,7 +5163,8 @@ window.hybrxPagina = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * Il giorno del foglio «Nuova seduta»: le pastiglie scrivono il campo data.
+ * Le pastiglie dei giorni scrivono il campo data: il foglio «Nuova seduta», e dal 06/10 il
+ * foglio «Quando» di ogni seduta dell'agenda.
  *
  * Il giorno che il server legge e' uno solo, il campo data (name="day"), com'era nel
  * modulo di prima. Le pastiglie dei giorni non passati della settimana (mock 04) sono
@@ -5202,13 +5173,21 @@ window.hybrxPagina = (function () {
  * Non partono con il modulo (form= verso un modulo che non c'e'), quindi nessun
  * "day" doppio. Senza script non si vedono (app.css), e il campo basta.
  *
- * I giorni viaggiano sul markup (value delle pastiglie): nessun elenco qui.
+ * QUALE campo lo dice la pastiglia (data-day-field, l'id del campo): sull'agenda ci sono
+ * le pastiglie di ogni seduta, ognuna per il suo foglio. I giorni viaggiano sul markup
+ * (value delle pastiglie): nessun elenco qui.
  * ------------------------------------------------------------------------- */
 (function () {
   'use strict';
 
+  function pastiglieDi(campo) {
+    return campo && campo.id
+      ? document.querySelectorAll('input[data-day-field="' + campo.id + '"]')
+      : [];
+  }
+
   function accendi(campo) {
-    document.querySelectorAll('input[name="dayPick"]').forEach(function (pastiglia) {
+    pastiglieDi(campo).forEach(function (pastiglia) {
       pastiglia.checked = pastiglia.value === campo.value;
     });
   }
@@ -5216,18 +5195,18 @@ window.hybrxPagina = (function () {
   document.addEventListener('change', function (event) {
     var scelta = event.target;
     if (!scelta.matches) return;
-    if (scelta.matches('input[name="dayPick"]')) {
-      var campo = document.getElementById('new-session-day');
+    if (scelta.matches('input[data-day-field]')) {
+      var campo = document.getElementById(scelta.getAttribute('data-day-field'));
       if (!campo) return;
       campo.value = scelta.value;
       // Il campo e' cambiato: la frase d'errore sotto di lui, se c'era, non vale piu'.
       campo.dispatchEvent(new Event('input', { bubbles: true }));
-    } else if (scelta.id === 'new-session-day') {
+    } else if (pastiglieDi(scelta).length) {
       accendi(scelta);
     }
   });
   document.addEventListener('input', function (event) {
-    if (event.target.id === 'new-session-day') accendi(event.target);
+    if (pastiglieDi(event.target).length) accendi(event.target);
   });
 })();
 

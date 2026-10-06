@@ -32,8 +32,13 @@ import app.hybrx.dto.PlannedSessionView;
  *
  * <p>Dal 26/09 (taglio 3) il pannello è disegnato come il foglio del mock 03b, ma resta un radio:
  * le prove sul markup rendono la pagina, e quelle sullo script e sul foglio di stile ne leggono i
- * fatti. Il resto del pannello - la testata, i numeri, la fila dei comandi - lo tiene
+ * fatti. Il resto del pannello - la testata, le caselle, i comandi - lo tiene
  * {@link TheSessionPanelIsTheSheetTest}.
+ *
+ * <p><b>Il messaggio non c'è più dal 06/10</b>: la frase «Una seduta alla volta.» in fondo al pannello era
+ * tagliata dal binario della piega «Modifica», e il pannello a caselle approvato da Luca non la porta. La regola
+ * resta, ed è il gruppo di radio qui sotto: se ne apre una sola perché il browser non sa fare altrimenti
+ * (DECISIONI 2026-10-06 (26)).
  */
 class OneSessionAtATimeTest {
 
@@ -109,18 +114,6 @@ class OneSessionAtATimeTest {
         assertThat(AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + LONTANA.id() + "\""))
                 .as("e il foglio di una seduta fuori settimana si chiude con la sua X, che e' un collegamento")
                 .containsPattern("<a class=\"orb-x\" data-sheet-close\\s+href=\"[^\"]*#fuori\"");
-    }
-
-    /**
-     * Il messaggio sta dentro al pannello, dove si legge nel momento in cui serve: quando si sta per
-     * toccare un secondo cerchio. Con un valore vero: «aprendone un'altra questa si chiude» c'era
-     * scritto anche quando la domanda del piano era se il foglio sarebbe diventato modale.
-     */
-    @Test
-    @DisplayName("il pannello dice che se ne apre una alla volta")
-    void thePanelSaysItIsOneAtATime() {
-        assertThat(AgendaPages.element(page(), "id=\"seduta-" + GIOVEDI.id() + "\""))
-                .contains("Una seduta alla volta.");
     }
 
     /**
