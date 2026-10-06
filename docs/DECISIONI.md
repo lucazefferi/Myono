@@ -30369,6 +30369,10 @@ fra bean sarebbe quello di `a3a3f44`.
 
 **Non ancora.** L'avviso esercizio per esercizio nel tracker, «Usa 50 kg» e la riga sulla home sono i passi dopo, e
 cambieranno anche la frase della palestra nella proposta.
+> **[06/10]** Le revisioni che aspettavano Davide - la tabella esercizio → zone di qui, quella disciplina → zone, il
+> −20% e la metà portati ai chili, l'esercizio senza peso - sono chiuse alle domande per chiudere il giro: *«Soglie
+> ok»*. Le regole restano come sono: il nuoto non conta il ginocchio, un esercizio senza chili non ha «Usa» né
+> «Tieni», e le fasce (fino a 2, da 3 a 5, sopra 5) e i tre giorni dei DOMS non cambiano (DA-FARE §36).
 
 ## 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
 
@@ -30930,6 +30934,8 @@ verde: tolti i `CAST` e la frase.
 - **Una riga che non vale più** (la seduta cambiata a mano) resta finché resta la seduta: è piccola, e cancellarla
   vorrebbe dire scrivere a ogni modifica a mano.
 - **«Annulla» rimette solo l'ultima modifica**, come prima. La tabella non lo cambia.
+  > **[06/10]** Chiesto a Luca alle domande per chiudere il giro: *«Resta così»*. Le modifiche prima dell'ultima si
+  > correggono a mano, dal pannello a caselle della seduta.
 - **Le sedute aggiunte dopo un dolore** - la riga sulla home che le propone - sono il passo dopo, in un commit suo.
   > **[06/10]** Fatto: 2026-10-06 (22).
 
@@ -31144,6 +31150,8 @@ mock non ci sono: una sagoma nuova per «Salta» non c'era da ricalcare.
 > **[06/10]** La sera stessa, alle domande per chiudere il giro: la durata stimata *«Non serve»* - la casella resta
 > la durata della seduta - e le sedute fuori settimana *«Adesso»*: hanno le caselle anche loro, e la piega
 > «Modifica» non c'è più, 2026-10-06 (27). Il pannello è su `main`.
+> **[06/10]** Al giro di domande dopo: le icone su «Salta» ed «Elimina» *«Non serve»*. Restano due bottoni scritti,
+> Elimina nel colore del pericolo.
 
 Le prove: `TheSessionPanelIsTheSheetTest` (le caselle, il valore che manca, cosa chiede ogni disciplina, ogni
 casella col suo foglio e il suo indirizzo, la seduta intera da ogni foglio, le pastiglie, la seduta fatta che non

@@ -29,7 +29,7 @@ import app.hybrx.model.SportType;
  * riabilitazione dei tendini e del ginocchio): da 0 a 2 su 10 ci si allena, da 3 a 5 si continua riducendo il
  * carico, sopra 5 la zona non si carica. Il 20% in meno è il margine alto della riduzione da 10-20% dei protocolli
  * di ritorno alla corsa; i tre giorni sono le 72 ore in cui un dolore muscolare dopo uno sforzo tocca il massimo
- * (Cheung, Hume e Maxwell, 2003). I numeri li rivede Davide.
+ * (Cheung, Hume e Maxwell, 2003). I numeri sono confermati il 06/10 (<i>«Soglie ok»</i>, DA-FARE §36).
  *
  * <p><b>Fuori, di proposito</b>: la palestra (si riduce esercizio per esercizio, lotto 2: una scheda carica zone
  * diverse da un esercizio all'altro), una disciplina di cui non si sa cosa carica (un corso, «altro»: inventarlo
@@ -442,7 +442,7 @@ final class PainAdaptation {
      * un trasporto o una spinta a terra; il collo per le spinte sopra la testa, le scrollate, i trasporti e lo squat
      * con il bilanciere sulle spalle; la zona lombare per stacchi, esplosivi e trasporti, e per gli altri schemi in
      * piedi con un peso libero. Leg extension e leg curl hanno lo stesso schema, quindi caricano tutti e due i lati
-     * della coscia: è il lato prudente. La tabella la rivede Davide.
+     * della coscia: è il lato prudente. La tabella è confermata il 06/10 (<i>«Soglie ok»</i>, DA-FARE §36).
      */
     static Optional<Set<BodyArea>> loadedBy(CatalogExercise.Pattern pattern, CatalogExercise.Equipment equipment) {
         EnumSet<BodyArea> zones = switch (pattern) {
