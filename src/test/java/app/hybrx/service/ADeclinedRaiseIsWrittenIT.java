@@ -38,9 +38,11 @@ class ADeclinedRaiseIsWrittenIT extends DatabaseIntegrationTestBase {
     void theDeclineReachesThePlannedLoad() {
         UUID athlete = app.hybrx.ItUsers.insert(jdbc, "declined-raise");
         UUID card = plans.createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spinta", null,
-                List.of(new ScannedExercise("Panca piana",
-                        List.of(new ScannedSet("8", new BigDecimal("60"), null)), null)))))
+                List.of(new ScannedExercise("Panca piana", List.of(new ScannedSet("8", null, null)), null)))))
                 .orElseThrow().ids().get(0);
+        // Una scheda del coach nasce senza kg: i 60 e l'aumento che l'ultima seduta ha lasciato pronto si scrivono qui.
+        jdbc.update("UPDATE training_plan_sets SET weight_kg = 60 WHERE exercise_id IN"
+                + " (SELECT id FROM training_plan_exercises WHERE plan_id = ?)", card);
         jdbc.update("UPDATE training_plan_exercises SET coach_raise_step_kg = 2.5 WHERE plan_id = ?", card);
 
         UUID session = workouts.start(athlete, card).sessionId();
