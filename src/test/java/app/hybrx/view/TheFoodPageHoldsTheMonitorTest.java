@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * giorno non sta da nessuna parte. La testata della carta, le quattro barre, il netto, il confine delle
  * 04:00: <b>identici</b> (quattro richieste scritte sulla testata, Davide sulle barre). Sopra, il comando
  * pieno sotto il titolo (critica della pagina, E10: il gesto principale della pagina nel primo schermo);
- * sotto, il coach, i pasti di oggi, le righe dei sette giorni e degli obiettivi; poi il piano del
+ * sotto, gli obiettivi (dal 06/10 subito sotto le barre), il coach, i pasti di oggi, la riga dei sette giorni; poi il piano del
  * nutrizionista con il messaggio di Davide, «Oggi mangi» e la scheda. Un ordine solo (E11), quello del
  * mock per il cibo di oggi, con il piano sotto.
  *
@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 class TheFoodPageHoldsTheMonitorTest {
 
     @Test
-    @DisplayName("la testata, il comando, il monitor, il coach, i pasti, le righe, il piano: in quest'ordine")
+    @DisplayName("la testata, il comando, il monitor, gli obiettivi, il coach, i pasti, i sette giorni, il piano: in quest'ordine")
     void theOrder() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
@@ -42,10 +42,11 @@ class TheFoodPageHoldsTheMonitorTest {
                 "<a class=\"btn btn-primary meal-new\" href=\"/diet?pasto=true#pasto\" data-sheet-open=\"pasto\">",
                 "<div id=\"nutrition\" class=\"nutrition-page\"",
                 "class=\"nutrition-today\"",
+                "class=\"macro-list\"",
+                "Imposta i miei obiettivi",
                 "id=\"comment-nutrition\"",
                 "id=\"pasti\"",
                 "I 7 giorni precedenti",
-                "Imposta i miei obiettivi",
                 "Il piano del nutrizionista",
                 "class=\"card diet-professional\"",
                 "class=\"card diet-today\"",

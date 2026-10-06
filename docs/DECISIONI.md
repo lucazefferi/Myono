@@ -329,6 +329,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (12) — Le ore della griglia stanno sulle linee fra i blocchi
 - 2026-09-30 (13) — «Programmazione» nel menu, il bordo e il segno del tocco sulla griglia, e l'onda che il telefono teneva in cache
 - 2026-10-02 — Nessun commento del coach dopo un pasto registrato: costava a ogni pasto, e c'è già il bottone
+- 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 
 ### Interfaccia e marchio
 
@@ -30692,3 +30693,37 @@ lettura dei DOMS sta in un posto solo (`PainAdaptation.Sore.of`), per palestra, 
 una lista. La home dice quante sedute, la chat dice quali e di quanto.
 
 **Il lotto 3 è finito**: i DOMS (12 e questa), «Come va?» (13), l'infortunio al giorno 7 (14).
+
+## 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
+
+Luca, con la cattura di `/diet` e poi con quella del monitor della home: *«Rimetti comandi per impostare manualmente i cap
+dei macro»*, *«Anche in homepage»*, *«Anche in Homepage qua»*; e poco dopo: *«Imposta i miei obiettivi > dopo averlo aperto
+metti dentro un comando "obiettivo di peso" che rimandi alla sezione apposita»*.
+
+**Prima.** Il comando c'era, ma non si trovava. Sulla home la riga «Imposta i miei obiettivi» stava nella piega chiusa di
+«Dettagli alimentazione», con i pasti e i sette giorni (2026-09-30 (5), su richiesta di Luca); su `/diet` in fondo alla
+pagina, sotto i pasti e i sette giorni. Chi guardava le quattro tessere dei tetti non vedeva da nessuna parte come cambiarli.
+
+**Ora.** La stessa riga - la penna, «Imposta i miei obiettivi», sotto lo stato («I tuoi», «Calcolati da peso, altezza ed
+età», «Serve il peso nel profilo») - sta subito sotto le quattro barre, prima di «Registra un pasto» e «Come sto andando
+finora?», sulla home e su `/diet`, una volta per pagina: è uscita dalla piega e dal fondo, non è una copia. Apre il foglio di
+sempre (`#obiettivi`, `/nutrition/targets`); senza script il collegamento torna alla pagina con il foglio aperto
+(`?obiettivi`). È una tessera delle righe del cibo (`nutrition-more`, la faccia dei sette giorni), quindi nessuna regola nuova
+nel foglio di stile. Nella piega della home restano i pasti di oggi e i sette giorni.
+
+**E nel foglio, «Obiettivo di peso».** Sotto le quattro caselle e la frase «Lascia vuoto un campo…», una riga - il
+kettlebell, «Obiettivo di peso», sotto «Si imposta negli obiettivi», la freccia - che porta alla carta del peso della pagina
+degli obiettivi (`/goals#goals-weight`), la stessa ancora della riga «Peso obiettivo» di `/weight`. È un collegamento e non un
+bottone: sta nel modulo senza inviarlo, quindi i tetti scritti nelle caselle e non ancora salvati si perdono andando
+via. **Senza il peso a destra, apposta**: il peso target non sta nel modello del cibo, e leggerlo vorrebbe dire una
+lettura in più a ogni apertura della home e a ogni pasto registrato per una parola nella riga (la stessa scelta della riga
+degli obiettivi nel profilo, T9-D4); il numero si legge arrivando nella carta.
+
+Visto in Chromium a 390 e 360, home e `/diet`, e toccato col dito: la riga apre il foglio, e nel foglio «Obiettivo di peso»
+porta a `/goals#goals-weight`. `TheTargetsAreSetUnderTheBarsTest` (vista rossa sul template di prima, e senza la riga del
+peso); `TheFoodDetailsFoldOnTheHomeTest` chiede che nella piega non ci sia più, `TheFoodPageHoldsTheMonitorTest` l'ordine
+nuovo di `/diet`.
+
+**Il compromesso:** sulla home «Registra un pasto» scende di una riga: la tessera è alta 79 punti, con lo stacco 91, a 390 e
+a 360. Sotto le barre e non sotto i due comandi perché il comando scrive i numeri di quelle tessere, e l'avviso «i tuoi
+macronutrienti ne fanno…» sta sopra le barre: la correzione è a portata del numero che non torna.

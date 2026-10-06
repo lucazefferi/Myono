@@ -246,6 +246,35 @@
         </ul>
 
         <!--/*
+          ---------- the athlete's own targets: the row under the bars it sets ----------
+
+          Luca, 06/10, with /diet and then the home's monitor: «Rimetti comandi per impostare manualmente i cap dei macro»,
+          «Anche in Homepage qua». The row was there, but out of sight: on the home inside the closed «Dettagli
+          alimentazione» (30/09), on /diet at the foot of the page, under the meals. Now it sits under the four tiles whose
+          ceilings it writes, on both pages, once. A row of the food (`nutrition-more`, the same tile as the seven days), a
+          link to its parameter, so without a script the server sends the sheet open.
+
+          Three states under the name: the athlete's own, worked out from the profile, and nothing to work them out from
+          (no weight on the profile).
+        */-->
+        <div class="nutrition-more">
+            <ul class="record-list">
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
+                            <span class="record-sub"
+                                  th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
+                                           : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
+                                Worked out from weight, height and age</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!--/*
           ---------- log a meal, behind a "+": on the home ----------
 
           Back where it was before the taglio 6, at the foot of the card of the figures (Luca, 27/09:
@@ -308,11 +337,12 @@
           ---------- «Dettagli alimentazione», sulla home (Luca, 30/09) ----------
           «Queste informazioni chiudile dentro una card espandibile "dettagli alimentazione", [che] ha stesse logiche di quelle
           dell'allenamento previsto [con] questa immagine opportunamente filtrata in bianco e nero (stesse identiche impostazioni
-          del filtro sulle foto sportive) col nero che sfuma verso il gradiente della card». I pasti di oggi, i sette giorni e gli
-          obiettivi stanno nella piega di una carta fatta come «In programma · oggi» (`week-plan`, con la foto `food`, preparata
-          da foto-oggi.py come le altre): l'occhiello con i pasti di oggi, il nome, la V che apre. Solo sulla home: sulla pagina
+          del filtro sulle foto sportive) col nero che sfuma verso il gradiente della card». I pasti di oggi e i sette giorni
+          stanno nella piega di una carta fatta come «In programma · oggi» (`week-plan`, con la foto `food`, preparata da
+          foto-oggi.py come le altre): l'occhiello con i pasti di oggi, il nome, la V che apre. Solo sulla home: sulla pagina
           del cibo quelle righe sono la pagina, e restano aperte. I fogli che aprono stanno fuori, sotto: una piega chiusa non li
-          ferma.
+          ferma. Gli obiettivi erano nella piega anche loro, e dal 06/10 sono sotto le barre: chiusi qui non si trovavano
+          («Rimetti comandi per impostare manualmente i cap dei macro»).
         */-->
         <th:block th:unless="${foodPage == '/dashboard'}">
             <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
@@ -402,6 +432,24 @@
                 <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
                     Leave a box empty to have it worked out from your profile.
                 </p>
+                <!--/* «Obiettivo di peso» (Luca, 06/10: «dopo averlo aperto metti dentro un comando "obiettivo di peso" che
+                     rimandi alla sezione apposita»): una riga verso la carta del peso della pagina degli obiettivi,
+                     `/goals#goals-weight`, la stessa ancora della riga «Peso obiettivo» di /weight. Senza valore a destra: il
+                     peso target non sta nel modello del cibo, e una lettura in piu' a ogni pagina e a ogni scambio per una
+                     parola no (come la riga degli obiettivi nel profilo, T9-D4). Un collegamento e non un bottone: sta nel
+                     modulo senza inviarlo. */-->
+                <ul class="record-list">
+                    <li class="record-tile body-row">
+                        <a class="record-open" th:href="@{/goals} + '#goals-weight'">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('goal-kettlebell')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{nutrition.targets.weight}">Weight goal</span>
+                                <span class="record-sub" th:text="#{nutrition.targets.weight.sub}">Set on the goals page</span>
+                            </span>
+                            <span class="nutrition-row-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+                        </a>
+                    </li>
+                </ul>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
@@ -716,8 +764,8 @@
        th:text="#{nutrition.log.photoAgain}">The photo has to be chosen again.</p>
 </th:block>
 
-<!--/* I pasti di oggi e le due righe (i sette giorni, gli obiettivi): aperti su /diet, nella piega di «Dettagli alimentazione»
-     sulla home (sopra, in nutritionCard). */-->
+<!--/* I pasti di oggi e la riga dei sette giorni: aperti su /diet, nella piega di «Dettagli alimentazione» sulla home (sopra, in
+     nutritionCard). La riga degli obiettivi stava qui fino al 06/10: ora e' sotto le barre, fuori dalla piega. */-->
 <th:block th:fragment="mealsAndRows">
         <!--/*
           ---------- the meals of today ----------
@@ -769,15 +817,16 @@
         </div>
 
         <!--/*
-          ---------- the week before, and the athlete's own targets: two rows ----------
+          ---------- the week before: a row ----------
 
-          Each opens its sheet (a link to its parameter, so without a script the server sends it open). The
+          It opens its sheet (a link to its parameter, so without a script the server sends it open). The
           seven days were a fold opening inside the card, and a fold inside a row breaks the two rules of the
-          row - all rows the same height, nothing in a tile wraps (critica della pagina, E9).
+          row - all rows the same height, nothing in a tile wraps (critica della pagina, E9). The targets were
+          the row under it until 06/10: they are under the bars now (nutritionCard).
         */-->
-        <div class="nutrition-more">
+        <div class="nutrition-more" th:if="${nutritionHistory != null}">
             <ul class="record-list">
-                <li class="record-tile body-row" th:if="${nutritionHistory != null}"
+                <li class="record-tile body-row"
                     th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
                     <a class="record-open" th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
@@ -790,20 +839,6 @@
                         <span class="record-state nutrition-week-yesterday" th:if="${yesterday == null or yesterday.isEmpty()}"
                               th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
                         <span class="nutrition-row-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
-                    </a>
-                </li>
-                <!--/* Three states under the name: the athlete's own, worked out from the profile, and nothing
-                     to work them out from (no weight on the profile). */-->
-                <li class="record-tile body-row">
-                    <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
-                            <span class="record-sub"
-                                  th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
-                                           : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
-                                Worked out from weight, height and age</span>
-                        </span>
                     </a>
                 </li>
             </ul>

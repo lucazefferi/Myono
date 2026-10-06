@@ -11,22 +11,23 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * <b>Sulla home i pasti e le due righe stanno in «Dettagli alimentazione»</b> (Luca, 30/09: <i>«queste informazioni chiudile
+ * <b>Sulla home i pasti e i sette giorni stanno in «Dettagli alimentazione»</b> (Luca, 30/09: <i>«queste informazioni chiudile
  * dentro una card espandibile "dettagli alimentazione", [che] ha stesse logiche di quelle dell'allenamento previsto»</i>, con la
  * foto della padella filtrata come quelle degli sport). La carta e' fatta come «In programma · oggi»: l'occhiello, il nome, la V
  * che apre, la foto a destra. Sulla pagina del cibo quelle righe sono la pagina e restano aperte. Vista in Chromium a 390, chiusa
- * e aperta.
+ * e aperta. Gli obiettivi erano nella piega anche loro, fino al 06/10: ora stanno sotto le barre, in vista
+ * ({@code TheTargetsAreSetUnderTheBarsTest}).
  */
 class TheFoodDetailsFoldOnTheHomeTest {
 
     @Test
-    @DisplayName("sulla home: una carta chiusa con i pasti di oggi nella piega; su /diet, niente carta")
+    @DisplayName("sulla home: una carta chiusa con i pasti di oggi e i sette giorni nella piega; su /diet, niente carta")
     void onTheHomeOnly() throws Exception {
         String home = new HomePages().render(Map.of());
         String card = TemplatePages.element(home, "nutrition-details");
         assertThat(card).contains("data-photo=\"food\"").contains("Dettagli alimentazione").contains("2 pasti")
                 .contains("<details class=\"next-planned-more\">").contains("id=\"pasti\"")
-                .contains("data-sheet-open=\"settimana\"").contains("data-sheet-open=\"obiettivi\"");
+                .contains("data-sheet-open=\"settimana\"").doesNotContain("data-sheet-open=\"obiettivi\"");
         assertThat(card.substring(0, card.indexOf("<details"))).as("chiusa: i pasti stanno nella piega").doesNotContain("id=\"pasti\"");
 
         String diet = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());

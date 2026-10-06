@@ -16718,7 +16718,8 @@ label.error-page-menu {
    sinistra). `section.nutrition-today` non e' piu' una `.card`: e' il contenitore, e non disegna niente. */
 .nutrition-today { display: flex; flex-direction: column; gap: 12px; }
 .nutrition-today > .nutrition-head { padding: 16px; }
-/* Le due righe (i sette giorni, gli obiettivi) sono due tessere, non una tessera con due righe dentro. */
+/* Le due righe (i sette giorni, gli obiettivi) sono due tessere, non una tessera con due righe dentro. Dal 06/10 stanno in due
+   contenitori `.nutrition-more`: gli obiettivi subito sotto le barre, i sette giorni sotto i pasti. */
 .nutrition-today > .nutrition-more .record-list { display: flex; flex-direction: column; gap: 12px; }
 .nutrition-today > .nutrition-more .record-tile { margin: 0; padding: 6px; }
 /* Le due azioni affiancate: a sinistra «Registra un pasto» pieno nell'accento, a destra «Come sto andando finora?»; sotto,

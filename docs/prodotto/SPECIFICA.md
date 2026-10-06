@@ -792,6 +792,10 @@ informativo senza vendor lock-in.
   > resto va a carboidrati e grassi nella proporzione della stima, mai sotto 3 g/kg di carboidrati e
   > 0,8 g/kg di grassi - soglie che valgono anche sulla stima automatica, uguali per tutti; senza calorie scritte l'obiettivo di calorie segue i macro. Se calorie e macro
   > scritti a mano differiscono di oltre 100 kcal la carta lo dice, e il cibo si misura sulle calorie.
+  > **[v4.138] (2026-10-06)** **Il comando che li corregge, «Imposta i miei obiettivi», sta subito sotto le quattro
+  > barre**, sulla home e su `/diet`, e apre il foglio degli obiettivi. Dal 30/09 sulla home era nella piega chiusa di
+  > «Dettagli alimentazione», e su `/diet` in fondo alla pagina, sotto i pasti. **Nel foglio, «Obiettivo di peso»** porta
+  > alla carta del peso della pagina degli obiettivi, dove il peso target si scrive (`docs/DECISIONI.md`, 2026-10-06 (16)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.
