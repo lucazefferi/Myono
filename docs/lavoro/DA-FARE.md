@@ -2802,6 +2802,8 @@ mostrano prima di `main`.
 2. ~~L'avviso nel tracker~~ e 3. ~~«Usa» con la colonna~~: fatti il 06/10 (DECISIONI 2026-10-06 (7)).
 4. ~~La riga sulla home e sulla scheda~~: fatta il 06/10 (DECISIONI 2026-10-06 (11)); la frase della chat che rimanda
    all'allenamento il 06/10 (DECISIONI 2026-10-06 (9)). **Il lotto 2 è finito**; resta il lotto 3.
+5. Lotto 3: ~~i DOMS in palestra~~, fatti il 06/10 (DECISIONI 2026-10-06 (12)); poi i DOMS sulle altre discipline
+   (sulla home, confermati in chat), «Come va?», l'infortunio al giorno 7. Ognuno con il mock prima.
 
 **Se non si fa** (il lotto 3). I lotti 1 e 2 reggono da soli, ma nessuno richiede com'è andata: un dolore resta aperto,
 con il suo consiglio, finché l'atleta non dice «passato»; dopo sette giorni nessuno propone di segnarlo come

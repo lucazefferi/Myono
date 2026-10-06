@@ -102,7 +102,8 @@ class TheWeekIsRearrangedAsAWholeTest {
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 new GymPain(planExercises, new ExerciseCatalog(new ObjectMapper()),
                         mock(org.springframework.context.ApplicationEventPublisher.class),
-                        mock(app.hybrx.repository.PainReportRepository.class), messages), events);
+                        mock(app.hybrx.repository.PainReportRepository.class), messages,
+                        mock(app.hybrx.repository.DailyCheckInRepository.class)), events);
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");

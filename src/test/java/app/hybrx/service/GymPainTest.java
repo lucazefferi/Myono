@@ -37,7 +37,10 @@ class GymPainTest {
     private final TrainingPlanExerciseRepository exercises = mock(TrainingPlanExerciseRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
-    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events, pains, messages());
+    private final app.hybrx.repository.DailyCheckInRepository checkIns =
+            mock(app.hybrx.repository.DailyCheckInRepository.class);
+    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events, pains,
+            messages(), checkIns);
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
     private final TrainingPlan chest = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Petto");
@@ -235,5 +238,67 @@ class GymPainTest {
         assertThat(new GymPain.PlanUnderPain("ginocchio, 5 su 10", List.of("Squat", "Affondi", "Leg press", "Stacco"))
                 .fewNames()).isEqualTo("Squat, Affondi, Leg press…");
         assertThat(new GymPain.PlanUnderPain("ginocchio, 5 su 10", List.of("Squat")).fewNames()).isEqualTo("Squat");
+    }
+
+    // ---------- i DOMS del check-up (lotto 3, 06/10) ----------
+
+    private void sore(int level, int hoursAgo, app.hybrx.model.SorenessArea... areas) {
+        app.hybrx.model.DailyCheckIn checkIn = mock(app.hybrx.model.DailyCheckIn.class);
+        when(checkIn.getSorenessLevel()).thenReturn(level);
+        when(checkIn.getSorenessAreasMask()).thenReturn(app.hybrx.model.SorenessArea.maskOf(java.util.Set.of(areas)));
+        when(checkIn.getUpdatedAt()).thenReturn(NOW.minus(java.time.Duration.ofHours(hoursAgo)));
+        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+    }
+
+    /**
+     * Luca, 05/10: <i>«oltre agli infortuni deve essere considerato anche il doms»</i>, dal check-up e dalla chat; il
+     * 06/10 la finestra: 48 ore dal check-up. Nessuna riga in {@code pain_reports}: i DOMS passano da soli.
+     */
+    @Test
+    @DisplayName("gambe 4/5 nel check-up di ieri: lo squat il 20% in meno, con il perché; la panca niente")
+    void domsFromTheCheckUp() {
+        sore(4, 20, app.hybrx.model.SorenessArea.LEGS);
+        GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+
+        assertThat(squat.text()).isEqualTo("Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica"
+                + " muscoli indolenziti nel check-up (gambe, DOMS 4 su 5), e con i DOMS da 4 su 5 si carica il 20% in"
+                + " meno, per 48 ore dal check-up.");
+        assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
+        assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dai DOMS")
+                .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.8"));
+    }
+
+    @Test
+    @DisplayName("DOMS da 3, un check-up di tre giorni fa, o nessuna zona: niente avviso")
+    void domsBelowFourOrOlderSayNothing() {
+        var squat = exercise("Barbell_Squat", null, set("62.5", "62.5", false));
+        sore(3, 20, app.hybrx.model.SorenessArea.LEGS);
+        assertThat(adviceFor(squat)).isNull();
+        sore(5, 49, app.hybrx.model.SorenessArea.LEGS);
+        assertThat(adviceFor(squat)).as("oltre le 48 ore").isNull();
+        sore(5, 20);
+        assertThat(adviceFor(squat)).as("nessuna zona segnata").isNull();
+    }
+
+    @Test
+    @DisplayName("un dolore sulla stessa zona vince sui DOMS")
+    void aPainOnTheSameZoneWins() {
+        sore(5, 20, app.hybrx.model.SorenessArea.LEGS);
+        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
+
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .contains("una zona che ti fa male (ginocchio, lato destro, 4 su 10)").doesNotContain("DOMS");
+    }
+
+    @Test
+    @DisplayName("ogni zona del check-up copre solo muscoli: un indolenzimento non sta nell'articolazione")
+    void theCheckUpAreasAreMuscles() {
+        java.util.Set<BodyArea> joints = java.util.EnumSet.of(BodyArea.KNEE, BodyArea.ELBOW, BodyArea.WRIST,
+                BodyArea.HIP, BodyArea.ANKLE_FOOT);
+        for (app.hybrx.model.SorenessArea area : app.hybrx.model.SorenessArea.values()) {
+            assertThat(area.parts()).as(area.name()).isNotEmpty().doesNotContainAnyElementsOf(joints);
+        }
+        assertThat(app.hybrx.model.SorenessArea.LEGS.parts()).containsExactlyInAnyOrder(BodyArea.QUADS,
+                BodyArea.HAMSTRINGS);
     }
 }

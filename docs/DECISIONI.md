@@ -289,6 +289,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
 - 2026-10-06 (9) — Il dolore: quando a una seduta o a una gara mancano i dati, il coach lo dice, invece di dire che niente carica la zona
 - 2026-10-06 (11) — Il dolore, lotto 2, ultimo passo: la home e la pagina della scheda dicono quali esercizi caricano dove fa male
+- 2026-10-06 (12) — Il dolore, lotto 3: i DOMS del check-up alleggeriscono in palestra l'esercizio che carica quei muscoli
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30582,3 +30583,39 @@ solo, `TrainingPlanController.builderReads`. Letta in uno solo, la riga sarebbe 
 **Non fatto, di proposito.** Le carte degli esercizi della scheda non portano un segno loro: i nomi sono nella riga, e
 il consiglio con i chili è dell'allenamento. Una seduta già fatta non mostra la riga sulla home: «quando apri
 l'allenamento» sarebbe tardi.
+
+
+## 2026-10-06 (12) — Il dolore, lotto 3: i DOMS del check-up alleggeriscono in palestra l'esercizio che carica quei muscoli
+
+Luca, 05/10: *«oltre agli infortuni deve essere considerato anche il doms»*, dal check-up e dalla chat; il 06/10 la
+finestra, *«48 ore dal check-up»*, e *«tutta questa logica dei 3 lotti deve funzionare per tutti gli sport»*. Il
+primo passo del lotto 3 (DA-FARE §36): la palestra.
+
+**Cosa si vede.** Nel check-up di stamattina «Gambe», DOMS 4 su 5. Aprendo l'allenamento, sopra lo squat compare lo
+stesso avviso del dolore, con il suo perché: «Hybrx consiglia 50 kg invece di 62,5. Perché: questo esercizio carica
+muscoli indolenziti nel check-up (gambe, DOMS 4 su 5), e con i DOMS da 4 su 5 si carica il 20% in meno, per 48 ore dal
+check-up.» «Usa», «Tieni» e «Rimetti» come per il dolore; sopra la panca niente.
+
+**Le regole.**
+- I DOMS valgono dal check-up più recente, se ha meno di 48 ore (`DailyCheckInService.RECENT_WINDOW`, la stessa del
+  resto dell'app) e dice 4 o 5 con almeno una zona (`PainAdaptation.DOMS_FROM`). Si compila la mattina dopo: 48 ore da
+  lì sono circa le 72 della letteratura (Cheung 2003).
+- Le nove zone del check-up diventano zone del corpo con `SorenessArea.parts()`, uno `switch` completo e **solo
+  muscoli**: «Gambe» è quadricipite e femorale, non il ginocchio. Il codice delle zone (la maschera di bit) non cambia.
+- Sempre il 20% in meno: i DOMS non hanno i tre giorni di metà carico di un dolore forte.
+- **Un dolore sulla stessa zona vince**: a parità di carico rimasto si legge il dolore, e un dolore forte lascia
+  comunque meno carico.
+- Nessuna riga in `pain_reports`: i DOMS passano da soli con il check-up, e non c'è niente da chiudere.
+- Valgono anche per «Usa» (il carico si ricalcola dai DOMS al tocco) e per la domanda dell'aumento, che sotto un
+  avviso non compare.
+
+**Il testo** dell'avviso ora ha un pezzo per la causa (`pain.gym.cause.pain`, `pain.gym.cause.doms`): le frasi del
+dolore restano parola per parola quelle di prima.
+
+**Il cerchio fra bean.** `GymPain` legge il check-up dal repository, non da `DailyCheckInService`: il servizio sta
+sopra al client del modello, e `GymPain` sta sotto agli strumenti del coach (`a3a3f44`). `TheBeansHaveNoCycleTest` è
+verde.
+
+**Non ancora.** I DOMS sulle altre discipline (una corsa di oggi con le gambe indolenzite): dal check-up non c'è una
+chat, e la proposta va sulla home, confermata in chat (L2) - un'interfaccia nuova, che si mostra prima. E i DOMS detti
+in chat, che oggi passano dal dolore solo se il modello li prende per «mi fa male».

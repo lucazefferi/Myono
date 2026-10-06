@@ -187,7 +187,8 @@ accanto; uno strumento che fa dire il numero al modello, o un prompt che gli fa 
 questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `PainAdaptation.loadedBy` non dice cosa
 carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (schema e attrezzo del catalogo), e
 quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti. Non dipende
-dal lettore degli esercizi né dal check-up (il cerchio fra bean di `a3a3f44`). **E quello che non si sa misurare si dice**
+dal lettore degli esercizi né dal servizio del check-up (il cerchio fra bean di `a3a3f44`): i DOMS li legge dal
+repository, con la finestra di `DailyCheckInService.RECENT_WINDOW`. **E quello che non si sa misurare si dice**
 (06/10): una seduta o una gara senza i dati che servono va in `PainAdaptation.Missing`, mai saltata in silenzio - saltata,
 la risposta diceva «nessuna seduta carica questa zona» con un Hyrox senza durata in calendario.
 

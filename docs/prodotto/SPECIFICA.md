@@ -2961,6 +2961,10 @@ con quei nomi — e cinque sono nate dopo.
 > scheda una riga sotto «Esegui scheda», ogni giorno, con tutti i nomi. I chili restano dell'allenamento
 > (`docs/DECISIONI.md` 2026-10-06 (11)).
 >
+> **[v4.134] (2026-10-06)** I DOMS del check-up (4 o 5 su 5, con una zona, nelle 48 ore) alleggeriscono del 20%, in
+> palestra, l'esercizio che carica quei muscoli, con lo stesso avviso del dolore e il suo perché. Un dolore sulla
+> stessa zona vince. Nessuna riga in `pain_reports` (`docs/DECISIONI.md` 2026-10-06 (12)).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

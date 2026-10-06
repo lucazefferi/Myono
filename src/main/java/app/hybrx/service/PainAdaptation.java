@@ -51,6 +51,13 @@ final class PainAdaptation {
     /** Quanto resta di una seduta nei primi tre giorni di un dolore forte, se l'atleta sceglie di ridurla: metà. */
     static final BigDecimal SEVERE_KEEPS = new BigDecimal("0.5");
 
+    /**
+     * Da qui in su, su 5, i DOMS del check-up alleggeriscono un esercizio che carica quei muscoli (lotto 3, 06/10): il
+     * 20% in meno, per le 48 ore in cui vale il check-up - si compila la mattina dopo, quindi sono circa le 72 ore dalla
+     * seduta in cui un dolore muscolare tocca il massimo (Cheung 2003). Deciso da Luca il 06/10.
+     */
+    static final int DOMS_FROM = 4;
+
     /** Da qui in su il messaggio dice di farlo vedere: un dolore così non è uno da gestire con il calendario. */
     static final int SEE_SOMEONE_FROM = 7;
 

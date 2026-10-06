@@ -27,7 +27,8 @@ import app.hybrx.repository.DailyCheckInRepository;
 public class DailyCheckInService {
 
     private static final Logger log = LoggerFactory.getLogger(DailyCheckInService.class);
-    private static final Duration RECENT_WINDOW = Duration.ofHours(48);
+    /** Quanto vale un check-up: 48 ore. Anche per i DOMS che alleggeriscono un esercizio ({@link GymPain}). */
+    static final Duration RECENT_WINDOW = Duration.ofHours(48);
 
     private final DailyCheckInRepository checkIns;
     private final AthleteClock athleteClock;

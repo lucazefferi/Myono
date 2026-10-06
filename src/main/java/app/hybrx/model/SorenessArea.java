@@ -39,6 +39,25 @@ public enum SorenessArea {
         return messageKey;
     }
 
+    /**
+     * Le zone del corpo che questa zona dei DOMS copre (lotto 3 del dolore, 06/10), solo muscoli: un indolenzimento
+     * dopo uno sforzo sta nel muscolo, non nell'articolazione. Uno {@code switch} completo, così una zona nuova del
+     * check-up non compila finché qualcuno non dice cosa copre, e le due liste restano allineate dal compilatore.
+     */
+    public Set<BodyArea> parts() {
+        return switch (this) {
+            case NECK -> EnumSet.of(BodyArea.NECK);
+            case SHOULDERS -> EnumSet.of(BodyArea.SHOULDER);
+            case BACK -> EnumSet.of(BodyArea.UPPER_BACK, BodyArea.LOWER_BACK);
+            case CHEST -> EnumSet.of(BodyArea.CHEST);
+            case ARMS -> EnumSet.of(BodyArea.BICEPS, BodyArea.TRICEPS);
+            case CORE -> EnumSet.of(BodyArea.CORE);
+            case GLUTES -> EnumSet.of(BodyArea.GLUTES);
+            case LEGS -> EnumSet.of(BodyArea.QUADS, BodyArea.HAMSTRINGS);
+            case CALVES -> EnumSet.of(BodyArea.CALF);
+        };
+    }
+
     /** Encodes a typed, server-controlled set into the compact database representation. */
     public static int maskOf(Set<SorenessArea> areas) {
         if (areas == null || areas.isEmpty()) {
