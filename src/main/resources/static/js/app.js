@@ -6995,6 +6995,17 @@ document.addEventListener('toggle', function (event) {
     vecchio.dispatchEvent(new CustomEvent('htmx:beforeSwap', { bubbles: true, detail: { target: vecchio } }));
 
     document.title = doc.title;
+    // Il gettone dei moduli, dalla pagina nuova (06/10). HTMX lo manda nell'intestazione da queste due righe della
+    // testata, che lo scambio non toccava: dopo un rilascio, o una sessione scaduta, la pagina nuova arrivava con una
+    // sessione nuova (il «ricordami») e il suo gettone, e la testata mandava quello della sessione di prima. Spring
+    // legge l'intestazione prima del campo del modulo: ogni invio della chat era un 403, e il messaggio non partiva
+    // (Luca, 06/10: «appare per un istante "Hybrx sta scrivendo" ma poi il mio messaggio non viene inviato»). Il
+    // contenuto si cambia sul posto e non l'elemento, perche' la scelta del colore tiene l'elemento.
+    ['_csrf', '_csrf_header'].forEach(function (nome) {
+      var mio = document.querySelector('meta[name="' + nome + '"]');
+      var suo = doc.querySelector('meta[name="' + nome + '"]');
+      if (mio && suo) mio.setAttribute('content', suo.getAttribute('content') || '');
+    });
     var avvisi = document.querySelector('.setup-banners');
     var avvisiNuovi = doc.querySelector('.setup-banners');
     if (avvisi && avvisiNuovi) avvisi.replaceWith(document.importNode(avvisiNuovi, true));

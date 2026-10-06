@@ -556,6 +556,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (6) — Giro 10 dello scan, lotto 3: errori puliti e robustezza
 - 2026-10-05 (21) — Una foto parte piccola dal telefono, e la pagina dice l'invio e quando la foto non arriva
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
+- 2026-10-06 (7) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -25969,6 +25970,9 @@ pagine e l'ordine del registro.
 **Non fatto, apposta:** le altre pagine del menu si caricano ancora intere - per portarle qui ogni loro modulo va passato come questi;
 e l'atleta con la lettura della salute attiva sul telefono ricarica la home come prima.
 
+> **[06/10]** Lo scambio non portava il gettone dei moduli della pagina nuova, e dopo un rilascio la chat rifiutava ogni
+> invio: 2026-10-06 (7).
+
 ## 2026-10-01 (4) — «Questa settimana» conta il calendario, da qualunque sezione arrivi
 
 Luca, 01/10, con la home di Davide: 17% e «0 / 3 Camminata, e altre 1» in una settimana con la palestra di lunedì e le corse
@@ -30371,3 +30375,33 @@ volte, non passa; senza un modello per riscrivere, come prima.
 *Non fatto, di proposito*: dopo due riscritture che non passano il pasto resta non registrato, con l'avviso.
 Registrarlo con le parole dell'atleta o con un'etichetta fissa vorrebbe dire scrivere un pasto con una descrizione
 che nessun controllo ha visto passare; è raro (due riscritture di fila), e si decide se succede.
+
+## 2026-10-06 (7) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
+
+Luca, 06/10, alle 11:27: *«A chat non va più, dopo invio di un messaggio appare per un istante animazione e "Hybrx sta
+scrivendo" ma poi il mio messaggio non viene inviato»*.
+
+**Cosa succedeva.** Nel registro di Railway, dalle 09:26 UTC, diciassette `POST /chat/messages` dallo stesso iPhone, tutti
+**403** in quaranta millisecondi: rifiutati dalla sicurezza prima del controller e del modello, quindi niente nel registro
+dell'applicazione. Gli altri moduli della giornata passavano tutti. La chat funzionava fino alle 22:34 della sera prima.
+
+**Perché.** Fra Home, Calendario e Chat la pagina non si ricarica (2026-10-01 (3)): lo scambio chiede la pagina nuova intera e ne
+sostituisce il `<main>`, il titolo, gli avvisi e il cassetto - **non la testata**. HTMX manda il gettone dei moduli
+nell'intestazione, letto dalle due righe `meta` della testata, e Spring legge l'intestazione prima del campo del modulo. Il
+rilascio delle 09:01 ha riavviato il server, e le sessioni stanno in memoria: alle 09:26 Luca tocca «Chat» da una home aperta
+prima, la richiesta della chat apre una sessione nuova con il «ricordami», con un gettone nuovo, e la testata manda ancora
+quello della sessione caduta. Ogni invio da lì è un gettone sbagliato su una sessione viva: 403, senza una parola. Il
+difetto c'era dal 01/10; lo accende qualunque cambio di sessione con la pagina aperta - un rilascio, la sessione scaduta -, e
+stamattina di rilasci ce ne sono stati sei.
+
+**La correzione.** Lo scambio copia nella testata il gettone della pagina nuova, sul posto (`app.js`, «Le tre pagine della
+barra»): l'elemento resta, perché la scelta del colore lo tiene da quando la pagina si è caricata. Provato in Chromium con lo
+script vero e una home e una chat servite con due gettoni diversi: dopo il passaggio l'invio partiva con quello della home, ora con
+quello della chat. `TheBarPagesArriveWithoutReloadingTest.theFormTokenComesWithTheNewPage` tiene i due lati (le righe del guscio, la
+copia nello scambio), vista fallire sullo script di prima.
+
+**Per chi l'ha visto prima della correzione**: ricaricare la pagina, o chiudere e riaprire l'app, rimette tutto a posto.
+
+*Non fatto, di proposito*: un 403 di un invio HTMX non ricarica la pagina da solo. Con la testata giusta non deve più succedere
+per questo motivo, e una pagina che si ricarica sotto il dito su un rifiuto vero (un modulo da un altro sito, un permesso) nasconderebbe
+il motivo invece di dirlo.
