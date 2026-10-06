@@ -627,6 +627,24 @@ public class ChatService {
     }
 
     /**
+     * «Proponimelo in chat» sotto la riga delle sedute aggiunte dopo un dolore (06/10): la richiesta dell'atleta e la
+     * proposta per quelle sole, con Sì e No (o «Toglile» e «Riducile») sotto. Nessuna chiamata al modello; con niente
+     * da proporre non scrive niente.
+     */
+    public ChatReply addedSessionsFromHome(UUID userId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<CoachOperations.HomeTurn> turn = actionTurns.proposeAddedSessions(userId, conversation.getId(), area,
+                side);
+        if (turn.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        storeMessage(conversation, userId, ChatMessage.Role.USER, turn.get().said());
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, turn.get().answered());
+        return ChatReply.answered(conversation.getId());
+    }
+
+    /**
      * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10). Si conferma in chat (L2): la richiesta
      * dell'atleta e il riepilogo con «Confermi?», con Sì e No sotto e «annulla» dopo, come ogni settimana
      * riorganizzata. Nessuna chiamata al modello; niente da proporre non scrive niente.

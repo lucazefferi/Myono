@@ -296,6 +296,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (18) — Il dolore, la chiusura: «Tieni il precedente» scrive anche il previsto, la seduta troppo corta si dice, i dolori si leggono una volta
 - 2026-10-06 (20) — «Dolori e infortuni»: i dolori aperti sopra gli infortuni, con la X, e la barra a gradini al posto delle pillole
 - 2026-10-06 (21) — Il dolore: una seduta ricorda com'era prima del primo alleggerimento, e non si alleggerisce due volte
+- 2026-10-06 (22) — Il dolore: la home propone le sedute aggiunte dopo l'ultimo numero
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30922,3 +30923,54 @@ verde: tolti i `CAST` e la frase.
   vorrebbe dire scrivere a ogni modifica a mano.
 - **«Annulla» rimette solo l'ultima modifica**, come prima. La tabella non lo cambia.
 - **Le sedute aggiunte dopo un dolore** - la riga sulla home che le propone - sono il passo dopo, in un commit suo.
+  > **[06/10]** Fatto: 2026-10-06 (22).
+
+## 2026-10-06 (22) — Il dolore: la home propone le sedute aggiunte dopo l'ultimo numero
+
+La seconda metà della scelta di Luca (*«Con la tabella»*, la strada descritta come «… e la home propone le sedute
+nuove»), dalla sua domanda iniziale: *«questa logica si attiva solo se ho sedute programmate nella settimana […]? Se
+[…] non avessi nessuna scheda […] in programma, se poi iniziassi un allenamento […] l'allert comparirebbe lo
+stesso?»*. In palestra sì: l'avviso sull'esercizio legge il dolore quando si apre l'allenamento. Fuori dalla palestra
+no: il dolore guardava le sedute solo nel momento del numero, e una corsa aggiunta il giorno dopo restava intera fino
+alla domanda successiva, due giorni dopo, o mai.
+
+**Cosa si vede.** Sulla home, sopra «In programma» come la riga dei DOMS: *«Ginocchio, lato destro, 5 su 10: da
+quando l'hai segnato hai aggiunto una seduta che carica la zona. Con questo dolore si fa più leggera.»*, con
+«Proponimelo in chat». Il tocco scrive in chat la richiesta e la proposta per quelle sedute sole, con il perché su
+ogni riga, Sì e No (o «Toglile» e «Riducile» per un dolore forte nei primi tre giorni) e «annulla», come la risposta
+al numero. Nessuna chiamata al modello.
+
+**Quando c'è.** Un dolore aperto da 3 in su, una seduta dei prossimi sette giorni nata dopo il suo ultimo numero e
+che quel dolore alleggerirebbe (non già alleggerita: 2026-10-06 (21)). Uno solo, il più forte. **Non nei giorni di
+«Come va?»** (due giorni dopo l'ultimo numero): lì il numero nuovo propone già tutte le sedute, anche le aggiunte, e
+due domande sullo stesso dolore sarebbero una di troppo.
+
+**Come.** `WeekRearrangementService.addedAfter` conta, per ogni dolore, le sedute nate dopo il suo ultimo numero
+(`PlannedSession.createdAt`, ora con il suo getter) che `PainAdaptation.rows` alleggerirebbe: una lettura delle sedute
+e una delle loro righe di V146, per tutti i dolori, e nessuna senza un dolore da 3 in su o senza sedute nuove.
+`forPainSince` è la settimana del dolore con quelle sole, senza le gare (le ha già dette la risposta al numero), e
+`CoachOperations.proposeAddedSessions` scrive la proposta. La costruzione della proposta - la scelta fra togliere e
+ridurre, o Sì e No - era dentro `ratePain`: ora è un metodo solo, `painProposal`, per tutti e due.
+
+**Una proposta aperta non si sostituisce.** La conversazione di un tocco dalla home è l'ultima dell'atleta, e
+`CoachPendingActions` non sostituisce una proposta viva. Se ce n'è una, la risposta la ripete e chiede di chiuderla
+prima (*«Prima c'è da chiudere la proposta ancora aperta: …»*), invece di scrivere «Confermi?» sopra i bottoni di
+un'altra.
+
+`TheWeekIsRearrangedAsAWholeTest`: il lento di sabato aggiunto dopo il ginocchio è la proposta, il lungo di domenica
+che c'era già no; un polpaccio segnato dopo il sabato non lo conta; con la domanda del numero aperta la risposta chiede
+di chiuderla. `PainFollowUpTest`: da 3 in su, non nei giorni di «Come va?», il più forte, una e due sedute.
+`HowIsItGoingOnTheHomeTest`: la riga, il modulo, una zona scritta a mano che non arriva al servizio. Cinque mutazioni,
+tutte rosse; una era verde con un dolore solo, e la prova ne ha ora due. Guardato in Chromium a 390 e 360, su tre
+tavolozze: niente scorrimento laterale, bottone alto 44. `TheHomeCountsItsQueriesIT` resta a 56 sul banco: il suo
+fixture non ha dolori, e con un dolore da 3 le letture sono due in più per pagina, non una per seduta.
+
+*Non fatto, di proposito*:
+- **Dopo un No la riga resta** finché il dolore non torna nei giorni di «Come va?», al più due giorni: come quella dei
+  DOMS nelle sue 48 ore. Ricordare il No vorrebbe una colonna, per una riga che scade da sola.
+- **La palestra** non entra nella riga: le sedute di palestra le guarda l'allenamento, esercizio per esercizio.
+
+*Trovato, e non corretto*: la proposta dei DOMS dalla home (`proposeDoms`) e «Segnalo fra gli infortuni»
+(`proposeInjuryFromPain`) non guardano se la proposta è stata salvata. Con un'altra proposta ancora aperta nella
+conversazione scrivono «Confermi?» sotto il loro riepilogo, e i bottoni (e il «sì») confermano l'altra. La correzione
+è la stessa di qui; è fuori da questo giro, ed è una domanda per Luca.

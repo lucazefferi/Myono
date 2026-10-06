@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,7 @@ import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SkipReason;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.PainReportRepository;
 import app.hybrx.repository.PlannedSessionEaseRepository;
 import app.hybrx.repository.PlannedSessionEaseRepository.Ease;
 import app.hybrx.repository.PlannedSessionRepository;
@@ -220,16 +222,76 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     PainAdaptation.Week forPain(UUID userId, app.hybrx.model.BodyArea area, int intensity, LocalDate today) {
+        return painWeek(userId, area, intensity, today, null);
+    }
+
+    /**
+     * La stessa settimana, ma solo con le sedute nate dopo {@code after}, l'ultimo numero del dolore (06/10): la
+     * proposta di «Proponimelo in chat» sotto la riga della home. Le gare restano fuori: le ha già dette la risposta al
+     * numero, e non sono sedute aggiunte.
+     */
+    @Transactional(readOnly = true)
+    PainAdaptation.Week forPainSince(UUID userId, app.hybrx.model.BodyArea area, int intensity, LocalDate today,
+            Instant after) {
+        return painWeek(userId, area, intensity, today, after);
+    }
+
+    /**
+     * Per ogni dolore, quante sedute dei prossimi sette giorni nate dopo il suo ultimo numero si possono alleggerire
+     * (06/10): la riga della home, che le propone. Prima nessuno le guardava: il dolore si leggeva solo quando si
+     * diceva il numero, e una corsa aggiunta il giorno dopo restava intera fino alla domanda successiva.
+     *
+     * <p>Una lettura delle sedute e una delle loro righe di alleggerimento per tutti i dolori, e nessuna quando non ci
+     * sono dolori o sedute nuove: la home le paga a ogni visita.
+     */
+    @Transactional(readOnly = true)
+    List<Added> addedAfter(UUID userId, List<PainReportRepository.PainReport> pains, LocalDate today) {
+        if (pains.isEmpty()) {
+            return List.of();
+        }
+        Instant oldest = pains.stream().map(PainReportRepository.PainReport::ratedAt).min(Instant::compareTo)
+                .orElseThrow();
+        List<PlannedSession> fresh = sessions.between(userId, today, today.plusDays(PainAdaptation.DAYS_AHEAD - 1))
+                .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED && s.getCreatedAt().isAfter(oldest))
+                .toList();
+        if (fresh.isEmpty()) {
+            return List.of();
+        }
+        List<PainAdaptation.Planned> planned = plannedFrom(userId, fresh);
+        List<Added> added = new ArrayList<>();
+        for (PainReportRepository.PainReport pain : pains) {
+            List<PainAdaptation.Planned> after = new ArrayList<>();
+            for (int i = 0; i < fresh.size(); i++) {
+                if (fresh.get(i).getCreatedAt().isAfter(pain.ratedAt())) {
+                    after.add(planned.get(i));
+                }
+            }
+            int rows = PainAdaptation.rows(pain.area(), pain.intensity(), today, after).size();
+            if (rows > 0) {
+                added.add(new Added(pain, rows));
+            }
+        }
+        return added;
+    }
+
+    /** Un dolore, e quante sedute nate dopo il suo ultimo numero si possono alleggerire. */
+    record Added(PainReportRepository.PainReport pain, int sessions) {
+    }
+
+    /** La settimana di un dolore: tutte le sedute da fare, o solo quelle nate dopo {@code after}, senza le gare. */
+    private PainAdaptation.Week painWeek(UUID userId, app.hybrx.model.BodyArea area, int intensity, LocalDate today,
+            Instant after) {
         LocalDate lastDay = today.plusDays(PainAdaptation.DAYS_AHEAD - 1);
         List<PlannedSession> rows = sessions.between(userId, today, lastDay)
-                .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
+                .stream().filter(s -> s.getStatus() == PlannedStatus.PLANNED)
+                .filter(s -> after == null || s.getCreatedAt().isAfter(after)).toList();
         List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
         // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
         Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
                 .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
                 .filter(Objects::nonNull).collect(Collectors.toSet()), area);
-        List<PainAdaptation.Race> races = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay)
-                .stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE
+        List<PainAdaptation.Race> races = after != null ? List.of()
+                : events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today, lastDay).stream().filter(event -> event.getKind() == app.hybrx.model.EventKind.RACE
                         || event.getKind() == app.hybrx.model.EventKind.TEST)
                 .map(event -> new PainAdaptation.Race(event.getEventOn(), event.getTitle(), event.getSport()))
                 .toList();

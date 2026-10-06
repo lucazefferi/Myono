@@ -121,4 +121,37 @@ class PainFollowUpTest {
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
     }
+
+    /**
+     * Le sedute aggiunte dopo un dolore (06/10): la home guarda i dolori da 3 in su che non sono nei giorni di «Come
+     * va?» - lì il numero nuovo le propone già tutte - e ne nomina uno, il più forte.
+     */
+    @Test
+    @DisplayName("sedute aggiunte: un dolore da 3, non dovuto; fra due, il più forte; «una seduta», «2 sedute»")
+    void theAddedLine() {
+        PainReport knee = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 3),
+                LocalDate.of(2026, 10, 5));
+        PainReport calf = pain(BodyArea.CALF, BodyArea.Side.LEFT, 2, LocalDate.of(2026, 10, 4),
+                LocalDate.of(2026, 10, 5));
+        PainReport shoulder = pain(BodyArea.SHOULDER, BodyArea.Side.NONE, 6, LocalDate.of(2026, 9, 30),
+                LocalDate.of(2026, 10, 3));
+        PainReport back = pain(BodyArea.LOWER_BACK, BodyArea.Side.NONE, 7, LocalDate.of(2026, 10, 5),
+                LocalDate.of(2026, 10, 5));
+        org.mockito.Mockito.when(rearrangements.addedAfter(ATHLETE, List.of(knee), NOW.today()))
+                .thenReturn(List.of(new WeekRearrangementService.Added(knee, 2)));
+
+        PainFollowUp.Added added = followUp.addedFor(ATHLETE, List.of(knee, calf, shoulder), NOW, Locale.ITALIAN)
+                .orElseThrow();
+        assertThat(added.area()).isEqualTo(BodyArea.KNEE);
+        assertThat(added.side()).isEqualTo(BodyArea.Side.RIGHT);
+        assertThat(added.line()).isEqualTo("Ginocchio, lato destro, 5 su 10: da quando l'hai segnato hai aggiunto 2"
+                + " sedute che caricano la zona. Con questo dolore si fanno più leggere.");
+
+        org.mockito.Mockito.when(rearrangements.addedAfter(ATHLETE, List.of(knee, back), NOW.today()))
+                .thenReturn(List.of(new WeekRearrangementService.Added(knee, 2),
+                        new WeekRearrangementService.Added(back, 1)));
+        assertThat(followUp.addedFor(ATHLETE, List.of(knee, back), NOW, Locale.ITALIAN)).get()
+                .extracting(PainFollowUp.Added::line).isEqualTo("Zona lombare, 7 su 10: da quando l'hai segnato hai"
+                        + " aggiunto una seduta che carica la zona. Con questo dolore si fa più leggera.");
+    }
 }

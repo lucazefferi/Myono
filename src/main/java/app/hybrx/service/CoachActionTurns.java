@@ -154,6 +154,15 @@ public class CoachActionTurns {
         return operations.proposeInjuryFromPain(userId, conversationId, area, side);
     }
 
+    /**
+     * Le sedute aggiunte dopo un dolore, dalla home: la proposta e le due righe
+     * ({@link CoachOperations#proposeAddedSessions}).
+     */
+    public Optional<CoachOperations.HomeTurn> proposeAddedSessions(UUID userId, UUID conversationId,
+            app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
+        return operations.proposeAddedSessions(userId, conversationId, area, side);
+    }
+
     /** I DOMS dalla home: la proposta e le due righe ({@link CoachOperations#proposeDoms}). */
     public Optional<CoachOperations.HomeTurn> proposeDoms(UUID userId, UUID conversationId) {
         return operations.proposeDoms(userId, conversationId);

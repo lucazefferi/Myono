@@ -111,4 +111,33 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(chat.post("/chat/doms").redirect()).isEqualTo("/chat#chat-ultimo");
         verify(chat.chat).domsFromHome(any());
     }
+
+    @Test
+    @DisplayName("le sedute aggiunte dopo un dolore: la riga sopra «In programma», con «Proponimelo in chat» verso"
+            + " /chat/pain/added; una zona scritta a mano non arriva al servizio")
+    void theAddedLine() throws Exception {
+        HomePages home = new HomePages();
+        when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.of(new PainFollowUp.Added(
+                BodyArea.KNEE, BodyArea.Side.RIGHT, "Ginocchio, lato destro, 5 su 10: da quando l'hai segnato hai"
+                        + " aggiunto una seduta che carica la zona. Con questo dolore si fa più leggera.")));
+
+        String page = home.render(Map.of());
+        String line = TemplatePages.element(page, "<div class=\"alert alert-notice home-pain home-pain-added\"");
+        assertThat(line).contains("hai aggiunto una seduta che carica la zona").contains("action=\"/chat/pain/added\"")
+                .contains("name=\"area\" value=\"KNEE\"").contains("name=\"side\" value=\"RIGHT\"")
+                .contains(">Proponimelo in chat<");
+        assertThat(page.indexOf("home-pain-added")).isLessThan(page.indexOf(">In programma</h2>"));
+        when(home.painFollowUp.addedFor(any(), any(), any(), any())).thenReturn(Optional.empty());
+        assertThat(home.render(Map.of())).doesNotContain("home-pain-added");
+
+        CoachPages.Chat chat = new CoachPages.Chat();
+        when(chat.chat.addedSessionsFromHome(any(), any(), any())).thenReturn(ChatReply.answered(UUID.randomUUID()));
+        assertThat(chat.post("/chat/pain/added", "area", "KNEE", "side", "RIGHT").redirect())
+                .isEqualTo("/chat#chat-ultimo");
+        verify(chat.chat).addedSessionsFromHome(any(), org.mockito.ArgumentMatchers.eq(BodyArea.KNEE),
+                org.mockito.ArgumentMatchers.eq(BodyArea.Side.RIGHT));
+        CoachPages.Chat other = new CoachPages.Chat();
+        assertThat(other.post("/chat/pain/added", "area", "SPLEEN", "side", "RIGHT").redirect()).isEqualTo("/");
+        verify(other.chat, never()).addedSessionsFromHome(any(), any(), any());
+    }
 }

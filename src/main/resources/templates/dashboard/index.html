@@ -202,6 +202,19 @@
                 chat</button>
         </form>
     </div>
+    <!--/* Le sedute aggiunte dopo l'ultimo numero di un dolore (06/10, Luca: «la home propone le sedute nuove»): la riga
+         come quella dei DOMS, e la proposta per quelle sole in chat, con Sì e No. Nei giorni di «Come va?» non c'è: il
+         numero nuovo le propone già tutte. */-->
+    <div class="alert alert-notice home-pain home-pain-added" role="status" th:if="${painAdded != null}">
+        <p class="home-pain-added-text" th:text="${painAdded.line()}">Knee, right side, 5 out of 10: since you rated it
+            you added a session that loads the area.</p>
+        <form th:action="@{/chat/pain/added}" method="post">
+            <input type="hidden" name="area" th:value="${painAdded.area()}">
+            <input type="hidden" name="side" th:value="${painAdded.side()}">
+            <button type="submit" class="btn btn-secondary btn-small" th:text="#{home.painAdded.button}">Suggest it in
+                the chat</button>
+        </form>
+    </div>
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

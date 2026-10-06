@@ -3004,6 +3004,12 @@ con quei nomi — e cinque sono nate dopo.
 > ([v4.129]): non fermava un dolore sceso e risalito, né i DOMS proposti due volte, e bloccava la proposta dopo un No
 > (`docs/DECISIONI.md` 2026-10-06 (21)).
 >
+> **[v4.143] (2026-10-06)** Le sedute aggiunte dopo l'ultimo numero di un dolore aperto da 3 in su, e che quel dolore
+> alleggerirebbe, hanno una riga sulla home sopra «In programma», con «Proponimelo in chat» (`POST /chat/pain/added`,
+> zona e lato da elenchi chiusi): la proposta in chat è per quelle sole, come la risposta al numero, senza il modello.
+> Non nei giorni di «Come va?», che le propone già tutte. Con un'altra proposta aperta nella conversazione la risposta
+> chiede di chiuderla prima (`docs/DECISIONI.md` 2026-10-06 (22)).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

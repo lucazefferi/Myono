@@ -31,6 +31,7 @@ import app.hybrx.model.SkipReason;
 import app.hybrx.model.SportType;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.repository.ChatRepository;
+import app.hybrx.repository.PainReportRepository;
 import app.hybrx.repository.PlannedSessionRepository;
 
 /**
@@ -67,6 +68,8 @@ class TheWeekIsRearrangedAsAWholeTest {
     /** Com'era una seduta prima del primo alleggerimento (V146): vuota finché una prova non la riempie. */
     private final app.hybrx.repository.PlannedSessionEaseRepository eases =
             mock(app.hybrx.repository.PlannedSessionEaseRepository.class);
+    private final app.hybrx.repository.PainReportRepository pains = mock(app.hybrx.repository.PainReportRepository.class);
+    private WeekRearrangementService rearrangements;
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -103,7 +106,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");
         messages.setDefaultEncoding("UTF-8");
-        WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
+        rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 new GymPain(planExercises, new ExerciseCatalog(new ObjectMapper()),
                         mock(org.springframework.context.ApplicationEventPublisher.class),
@@ -125,7 +128,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class));
+                mock(MemoryService.class), pains);
     }
 
     private static ToolContext context(String message) {
@@ -250,6 +253,67 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(hyrox.getDurationMin()).isEqualTo((short) 60);
         // Tornata com'era prima: la riga se ne va.
         org.mockito.Mockito.verify(eases).forget(ATHLETE, hyrox.getId());
+    }
+
+    /**
+     * Le sedute aggiunte dopo un dolore (06/10, Luca: «la home propone le sedute nuove»): il ginocchio è a 5 da prima, e
+     * dopo l'atleta aggiunge un lento di sabato. La home conta quello solo, e «Proponimelo in chat» propone quello solo:
+     * le corse che c'erano già le ha guardate la risposta al numero, e un No lì resta un No.
+     */
+    @Test
+    @DisplayName("ginocchio a 5, poi un lento di sabato aggiunto: la proposta è il sabato, e il lungo resta com'è")
+    void aSessionAddedAfterThePainIsProposedAlone() {
+        java.time.Instant rated = java.time.Instant.now().plusSeconds(1);
+        PainReportRepository.PainReport knee = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 5, MON, rated);
+        PlannedSession added = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(5), "10", null);
+        org.springframework.test.util.ReflectionTestUtils.setField(added, "createdAt", rated.plusSeconds(3600));
+        List<PlannedSession> week = new java.util.ArrayList<>(rows);
+        week.add(added);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenAnswer(ask -> {
+            java.util.Collection<UUID> ids = ask.getArgument(1);
+            return week.stream().filter(r -> ids.contains(r.getId())).toList();
+        });
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(knee));
+
+        // Il polpaccio è stato segnato dopo il sabato: per lui il sabato non è una seduta aggiunta.
+        PainReportRepository.PainReport calf = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.CALF,
+                app.hybrx.model.BodyArea.Side.RIGHT, 5, MON, rated.plusSeconds(7200));
+        assertThat(rearrangements.addedAfter(ATHLETE, List.of(knee, calf), WED))
+                .containsExactly(new WeekRearrangementService.Added(knee, 1));
+        String answered = operations.proposeAddedSessions(ATHLETE, CONVERSATION, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow().answered();
+        assertThat(answered).contains("Queste sedute le hai aggiunte da quando l'hai segnato")
+                .contains("sabato 26/09: 8 km").doesNotContain("domenica 27/09").doesNotContain("venerdì 25/09");
+
+        assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
+        assertThat(added.getDistanceKm()).isEqualByComparingTo("8");
+        assertThat(rows.get(5).getDistanceKm()).as("il lungo c'era già").isEqualByComparingTo("14");
+    }
+
+    /**
+     * Una proposta ancora aperta non si sostituisce ({@link CoachPendingActions}): la risposta la ripete e chiede di
+     * chiuderla, invece di scrivere «Confermi?» sopra i bottoni di un'altra.
+     */
+    @Test
+    @DisplayName("con la domanda del numero ancora aperta, «Proponimelo in chat» chiede di chiuderla prima")
+    void anOpenProposalIsNotReplaced() {
+        java.time.Instant rated = java.time.Instant.now().plusSeconds(1);
+        PainReportRepository.PainReport knee = new PainReportRepository.PainReport(app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 5, MON, rated);
+        PlannedSession added = row(SportType.RUNNING, SessionKind.EASY_RUN, MON.plusDays(5), "10", null);
+        org.springframework.test.util.ReflectionTestUtils.setField(added, "createdAt", rated.plusSeconds(3600));
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(added));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(knee));
+        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+
+        String answered = operations.proposeAddedSessions(ATHLETE, CONVERSATION, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow().answered();
+
+        assertThat(answered).startsWith("Prima c'è da chiudere la proposta ancora aperta")
+                .contains("Spalla, lato sinistro");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
     }
 
     /**

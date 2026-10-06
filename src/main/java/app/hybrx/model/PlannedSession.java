@@ -384,6 +384,11 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return doneActivityId;
     }
 
+    /** Quando è nata: una seduta aggiunta dopo l'ultimo numero di un dolore la home la propone (06/10). */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public Instant getUpdatedAt() {
         return updatedAt;
     }

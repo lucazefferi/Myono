@@ -23,7 +23,8 @@ import app.hybrx.repository.PainReportRepository.PainReport;
  * richiede dopo due giorni, e al settimo il coach propone di segnarlo come infortunio.
  *
  * <p>Il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di sempre. Qui anche i
- * dolori aperti come li mostra la pagina «Dolori e infortuni», e la loro X (06/10).
+ * dolori aperti come li mostra la pagina «Dolori e infortuni», e la loro X, e la riga della home per le sedute
+ * aggiunte dopo un dolore (06/10).
  */
 @Service
 public class PainFollowUp {
@@ -96,6 +97,32 @@ public class PainFollowUp {
                         ChronoUnit.DAYS.between(pain.startedOn(), today) >= INJURY_AFTER_DAYS
                                 && pain.intensity() >= INJURY_FROM,
                         CoachOperations.dayLabel(pain.startedOn(), locale)));
+    }
+
+    /** La riga della home per le sedute aggiunte dopo un dolore: zona e lato per il modulo, e la frase. */
+    public record Added(BodyArea area, BodyArea.Side side, String line) {
+    }
+
+    /**
+     * Le sedute aggiunte dopo l'ultimo numero di un dolore, che si possono alleggerire (06/10, Luca: «la home propone
+     * le sedute nuove»): la riga della home, o vuoto. Un dolore da 3 in su, e non nei giorni di «Come va?»: lì il
+     * numero nuovo propone già tutte le sedute, anche quelle aggiunte. Uno solo, il più forte; a parità, l'ultimo
+     * numero più recente.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Added> addedFor(UUID userId, List<PainReport> open, AthleteNow now, Locale locale) {
+        LocalDate today = now.today();
+        List<PainReport> strong = open.stream()
+                .filter(pain -> PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD)
+                .filter(pain -> lastDay(pain, now).isAfter(today.minusDays(ASK_AFTER_DAYS)))
+                .toList();
+        return rearrangements.addedAfter(userId, strong, today).stream()
+                .max(Comparator.comparingInt((WeekRearrangementService.Added added) -> added.pain().intensity())
+                        .thenComparing(added -> added.pain().ratedAt()))
+                .map(added -> new Added(added.pain().area(), added.pain().side(), messages.getMessage("home.painAdded",
+                        new Object[] {CoachOperations.capitalized(PainAdaptation.label(messages, added.pain().area(),
+                                added.pain().side(), locale), locale), added.pain().intensity(), added.sessions()},
+                        locale)));
     }
 
     /**

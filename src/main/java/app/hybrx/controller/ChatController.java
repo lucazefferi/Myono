@@ -354,6 +354,32 @@ public class ChatController {
     }
 
     /**
+     * «Proponimelo in chat» sotto la riga delle sedute aggiunte dopo un dolore (06/10): la proposta va in chat. Zona e
+     * lato da elenchi chiusi, e il dolore deve essere dell'atleta e ancora aperto
+     * ({@code CoachOperations.proposeAddedSessions}). Conta sul secchio dei messaggi del giorno.
+     */
+    @PostMapping("/chat/pain/added")
+    public String addedSessionsFromHome(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String side, RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        var where = app.hybrx.model.BodyArea.from(area);
+        var which = app.hybrx.model.BodyArea.Side.from(side);
+        if (where.isEmpty() || which.isEmpty()) {
+            return "redirect:/";
+        }
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            redirect.addFlashAttribute("errorKey", "chat.error.dailyLimit");
+            return "redirect:/chat#chat-errore";
+        }
+        ChatReply reply = chat.addedSessionsFromHome(userId, where.get(), which.get());
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+            return "redirect:/chat#chat-errore";
+        }
+        return "redirect:/chat#chat-ultimo";
+    }
+
+    /**
      * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10): la proposta va in chat, da confermare con Sì e
      * No (L2). Niente dal modulo: i DOMS e le sedute li legge il server. Conta sul secchio dei messaggi del giorno.
      */

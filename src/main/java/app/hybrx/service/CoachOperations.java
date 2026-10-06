@@ -1007,6 +1007,47 @@ public class CoachOperations {
     }
 
     /**
+     * Le sedute aggiunte dopo l'ultimo numero di un dolore, dalla home (06/10, Luca: «la home propone le sedute
+     * nuove»): la proposta per quelle sole, con le regole e le parole della risposta al numero, da confermare in chat.
+     * Vuoto quando il dolore non c'è più, è sceso sotto 3, o le sedute non si possono più alleggerire.
+     *
+     * <p>Una proposta ancora aperta nella conversazione non si sostituisce ({@link CoachPendingActions}): la risposta la
+     * ripete e chiede di chiuderla prima, perché un «Confermi?» con sotto i bottoni di un'altra proposta farebbe
+     * confermare la cosa sbagliata.
+     */
+    @Transactional
+    public java.util.Optional<HomeTurn> proposeAddedSessions(UUID userId, UUID conversationId, BodyArea area,
+            BodyArea.Side side) {
+        PainReportRepository.PainReport pain = pains.openFor(userId).stream()
+                .filter(open -> open.area() == area && open.side() == side).findFirst().orElse(null);
+        if (pain == null || PainAdaptation.Band.of(pain.intensity()) == PainAdaptation.Band.MILD) {
+            return java.util.Optional.empty();
+        }
+        PainAdaptation.Week week = rearrangements.forPainSince(userId, area, pain.intensity(), clock.today(userId),
+                pain.ratedAt());
+        if (week.rows().isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        Locale locale = localeFor(userId);
+        String where = painLabel(area, side, locale);
+        String doctor = PainAdaptation.seeSomeone(pain.intensity(), false) ? "\n\n" + message(locale, "pain.seeSomeone")
+                : "";
+        String summary = message(locale, "pain.added.head", where, pain.intensity()) + rowsText(week.rows(), locale)
+                + aroundThePain(week, locale) + doctor;
+        PainProposal proposal;
+        try {
+            proposal = painProposal(week.rows(), summary, locale);
+        } catch (JsonProcessingException impossible) {
+            return java.util.Optional.empty();
+        }
+        CoachPendingActions.Proposed proposed = pending.propose(userId, conversationId, proposal.type(),
+                proposal.payload(), summary, Instant.now());
+        String said = message(locale, "pain.added.said", capitalized(where, locale));
+        return java.util.Optional.of(new HomeTurn(said, proposed.stored() ? proposal.question()
+                : message(locale, "pain.added.pendingFirst", proposed.pending().summary())));
+    }
+
+    /**
      * Al settimo giorno, «Segnalo fra gli infortuni» dalla home (lotto 3, 06/10): la proposta di segnare il dolore fra gli
      * infortuni, con la sua zona e il suo lato e il giorno in cui è cominciato, da confermare in chat con Sì e No (Luca:
      * conferma in chat). Con dieci infortuni aperti non si propone: la frase dice di segnarne uno guarito.
@@ -1095,22 +1136,35 @@ public class CoachOperations {
         }
 
         String summary = painSummary(where, rating, rows, locale) + around + doctor;
+        try {
+            PainProposal proposal = painProposal(rows, summary, locale);
+            conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
+            return rated(proposal.question());
+        } catch (JsonProcessingException impossible) {
+            return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
+        }
+    }
+
+    /** La proposta per le sedute di un dolore: il tipo, il contenuto e la domanda sotto il riepilogo. */
+    private record PainProposal(String type, String payload, String question) {
+    }
+
+    /**
+     * «Toglile» o «Riducile» quando un dolore forte ha sedute nei primi tre giorni, se no Sì e No: per la risposta al
+     * numero e per le sedute aggiunte dopo, dalla home (06/10).
+     */
+    private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, Locale locale)
+            throws JsonProcessingException {
         List<WeekRearrangementService.Step> dropWay = rows.stream()
                 .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
         List<WeekRearrangementService.Step> reduceWay = rows.stream()
                 .map(PainAdaptation.Row::reduce).filter(Objects::nonNull).toList();
-        try {
-            if (!reduceWay.isEmpty() && !dropWay.equals(reduceWay)) {
-                conversation.proposeAction(PAIN_CHOICE, json.writeValueAsString(
-                        new PainChoicePayload(dropWay, reduceWay)), summary, now);
-                return rated(message(locale, "pain.choice.question", summary));
-            }
-            conversation.proposeAction(WEEK_REARRANGE, json.writeValueAsString(
-                    new RearrangePayload(false, dropWay)), summary, now);
-        } catch (JsonProcessingException impossible) {
-            return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
+        if (!reduceWay.isEmpty() && !dropWay.equals(reduceWay)) {
+            return new PainProposal(PAIN_CHOICE, json.writeValueAsString(new PainChoicePayload(dropWay, reduceWay)),
+                    message(locale, "pain.choice.question", summary));
         }
-        return rated(message(locale, "chat.action.confirmation", summary));
+        return new PainProposal(WEEK_REARRANGE, json.writeValueAsString(new RearrangePayload(false, dropWay)),
+                message(locale, "chat.action.confirmation", summary));
     }
 
     /**
