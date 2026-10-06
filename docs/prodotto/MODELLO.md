@@ -706,6 +706,9 @@ l'elenco. Il resto lo fa il server, senza il modello:
   scheda, una gara senza disciplina - con il consiglio di stare attenti e di scrivere in chat cosa si fa e quanto
   dura. Quando l'atleta lo scrive, il coach risponde a parole: il blocco dei dolori glielo dice («say in words how to
   keep it lighter on the area»), e non calcola chili (`docs/DECISIONI.md`, 2026-10-06 (9)).
+- (06/10) «Come va?» sulla home: il numero toccato lì entra nella conversazione come un tocco sulle pillole, con la
+  risposta del server; il modello non lo vede passare, e lo legge nel blocco dei dolori alla domanda dopo
+  (`docs/DECISIONI.md`, 2026-10-06 (13)).
 
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server, con «Usa 50 kg» / «Tieni 62,5 kg» e il perché. Il coach della palestra legge «EASED ON PURPOSE» su un

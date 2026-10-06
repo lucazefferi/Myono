@@ -2965,6 +2965,10 @@ con quei nomi — e cinque sono nate dopo.
 > palestra, l'esercizio che carica quei muscoli, con lo stesso avviso del dolore e il suo perché. Un dolore sulla
 > stessa zona vince. Nessuna riga in `pain_reports` (`docs/DECISIONI.md` 2026-10-06 (12)).
 >
+> **[v4.135] (2026-10-06)** «Come va?» sulla home: due giorni dopo l'ultimo numero di un dolore aperto, sopra «In
+> programma», con le pillole della chat. Il tocco scrive in chat il numero e la risposta del server, con la proposta
+> se il numero cambia fascia; nessuna chiamata al modello (`docs/DECISIONI.md` 2026-10-06 (13)).
+>
 > **[v4.97] (2026-10-04)** Il coach sa com'è andata una gara già corsa. Nelle date segnate del prompt (chat, carte
 > della home, piani) una gara o un test passati - o di oggi, con il risultato scritto - portano il risultato
 > dell'atleta e la corsa dell'orologio collegata con tutte le sue cifre, o dicono che non c'è nessuno dei due; e

@@ -586,6 +586,30 @@ public class ChatService {
     }
 
     /**
+     * Il numero di «Come va?» toccato sulla home (lotto 3, 06/10). Si conferma in chat (Luca, L2): due righe nella
+     * conversazione, come un tocco sulle pillole - «Ginocchio, lato destro: 6 su 10.» e la risposta del server, con la
+     * proposta e i suoi bottoni quando ce n'è una. Nessuna chiamata al modello. Un dolore che non è più aperto non
+     * scrive niente.
+     *
+     * @param rating da 0 («è passato») a 10
+     */
+    public ChatReply painFromHome(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
+            int rating) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<String> where = actionTurns.askPainAgain(userId, conversation.getId(), area, side);
+        if (where.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        Optional<CoachActionTurns.ResolvedAction> action =
+                actionTurns.decide(userId, conversation.getId(), String.valueOf(rating));
+        if (action.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        return storeResolvedAction(userId, conversation, actionTurns.painWord(userId, where.get(), rating),
+                action.get());
+    }
+
+    /**
      * A turn the server answers by itself, with words no model wrote: the topic refusal, the reply
      * to a diet request, the introduction of Hybrx. Stored as an ordinary pair - an assistant bubble
      * rather than a transient form error - so the athlete sees what happened and can go on with a

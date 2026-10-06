@@ -216,15 +216,9 @@
           hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
           th:action="@{/chat/messages}" method="post">
         <input type="hidden" name="conversationId" th:value="${conversationId}">
-        <fieldset th:if="${pendingAsksARating}" class="pain-rating" th:attr="aria-label=#{pain.rate.choice}">
-            <div class="pain-scale">
-                <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
-                        class="btn btn-secondary btn-small" th:text="${n}">1</button>
-            </div>
-            <button type="submit" name="decision" value="0" class="btn btn-secondary btn-small pain-gone"
-                    th:text="#{pain.rate.gone}">It's gone</button>
-            <p class="muted pain-scale-legend" th:text="#{pain.rate.legend}">1-2 a niggle</p>
-        </fieldset>
+        <!--/* Le pillole: lo stesso frammento della home («Come va?»). Su un blocco esterno, perché th:replace sullo
+             stesso tag vale più della condizione. */-->
+        <th:block th:if="${pendingAsksARating}"><fieldset th:replace="~{fragments/pain-pills :: scale}"></fieldset></th:block>
         <fieldset th:if="${pendingOffersTwoWays}" th:attr="aria-label=#{pain.choice.choice}">
             <button type="submit" name="decision" value="drop" class="btn btn-primary btn-small"
                     th:text="#{chat.action.painDrop}">Take them off</button>

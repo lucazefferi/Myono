@@ -118,6 +118,15 @@ public final class CoachPages {
             return BodyPages.perform(mvc, post);
         }
 
+        /** Un modulo qualunque della chat, senza script: {@code /chat/pain} dalla home (lotto 3, 06/10). */
+        public BodyPages.Answer post(String path, String... fields) {
+            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            for (int i = 0; i + 1 < fields.length; i += 2) {
+                post.param(fields[i], fields[i + 1]);
+            }
+            return BodyPages.perform(mvc, post);
+        }
+
         /** Lo stesso con una foto allegata. */
         public BodyPages.Answer sendWithPhoto(boolean htmx, String message) {
             MockMultipartHttpServletRequestBuilder post = MockMvcRequestBuilders.multipart("/chat/messages");

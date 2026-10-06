@@ -68,6 +68,7 @@ final class HomePages {
     final WeightLogService weights = mock(WeightLogService.class);
     final DashboardCommentService comments = mock(DashboardCommentService.class);
     final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
+    final app.hybrx.service.PainFollowUp painFollowUp = mock(app.hybrx.service.PainFollowUp.class);
     final DashboardController controller;
 
     HomePages() {
@@ -103,7 +104,7 @@ final class HomePages {
                 comments, weights, users, mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null), currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
-                mock(HeavyLegs.class));
+                mock(HeavyLegs.class), painFollowUp);
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

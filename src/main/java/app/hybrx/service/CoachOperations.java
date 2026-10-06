@@ -949,6 +949,31 @@ public class CoachOperations {
     }
 
     /**
+     * «Come va?» dalla home (lotto 3, 06/10): rimette in attesa sulla conversazione la stessa domanda che la chat fa
+     * dopo {@link #reportPain}, per un dolore che l'atleta ha ancora aperto, così il numero toccato sulla home passa da
+     * {@link #ratePain} come un tocco sulle pillole. Vuoto quando quel dolore non c'è più, o non è suo: niente da
+     * chiedere, e niente da scrivere.
+     *
+     * @return la zona come la legge l'atleta («Ginocchio, lato destro»), per la sua riga nella conversazione
+     */
+    @Transactional
+    public java.util.Optional<String> askAgain(UUID userId, UUID conversationId, BodyArea area, BodyArea.Side side) {
+        if (pains.intensityOf(userId, area, side).isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        Locale locale = localeFor(userId);
+        String where = capitalized(painLabel(area, side, locale), locale);
+        try {
+            pending.propose(userId, conversationId, PAIN_RATE, json.writeValueAsString(
+                    new PainRatePayload(area.name(), side.name(), false)), message(locale, "pain.rate.ask", where),
+                    Instant.now());
+        } catch (JsonProcessingException impossible) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(where);
+    }
+
+    /**
      * Il numero toccato sotto la domanda: lo scrive, e se la zona c'entra con le sedute dei prossimi sette giorni
      * propone cosa cambiare, con il perché su ogni riga. Nessuna chiamata al modello: le frasi sono del pacchetto.
      *
@@ -1114,7 +1139,7 @@ public class CoachOperations {
     }
 
     /** «Polpaccio, lato destro» in testa a una frase. */
-    private static String capitalized(String text, Locale locale) {
+    static String capitalized(String text, Locale locale) {
         return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(locale) + text.substring(1);
     }
 
@@ -1711,7 +1736,7 @@ public class CoachOperations {
      * «mercoledì 07/10»: un giorno della settimana con la sua data, come la regola dei giorni chiede anche al
      * modello (05/10, DECISIONI 2026-10-05 (26)). In una proposta che tocca due settimane «mercoledì» non diceva quale.
      */
-    private static String dayLabel(LocalDate day, Locale locale) {
+    static String dayLabel(LocalDate day, Locale locale) {
         return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale) + " "
                 + day.format(DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT));
     }

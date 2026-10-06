@@ -1,0 +1,79 @@
+package app.hybrx.service;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.model.BodyArea;
+import app.hybrx.repository.PainReportRepository;
+import app.hybrx.repository.PainReportRepository.PainReport;
+
+/**
+ * «Come va?» sulla home (lotto 3 del dolore, 06/10): quale dolore aperto richiedere, e se è il giorno di proporre di
+ * segnarlo fra gli infortuni. Le decisioni di Luca del 05/10: un dolore dura finché non è «passato», la home lo
+ * richiede dopo due giorni, e al settimo il coach propone di segnarlo come infortunio.
+ *
+ * <p>Solo la lettura: il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di
+ * sempre.
+ */
+@Service
+public class PainFollowUp {
+
+    /** Quanti giorni dall'ultimo numero prima che la home lo richieda. */
+    static final int ASK_AFTER_DAYS = 2;
+
+    /** Da quanti giorni dal primo «mi fa male» si propone di segnarlo fra gli infortuni, se fa ancora male da 3. */
+    static final int INJURY_AFTER_DAYS = 7;
+
+    /** Da qui in su, su 10, al settimo giorno si propone l'infortunio: un fastidio da 1 o 2 non lo è. */
+    static final int INJURY_FROM = 3;
+
+    /**
+     * La domanda della home: il dolore (zona e lato, per il modulo), come si legge, quando e quanto era l'ultima volta,
+     * e se è il giorno dell'infortunio, con il giorno in cui è cominciato.
+     */
+    public record Ask(BodyArea area, BodyArea.Side side, String where, String lastTime, int intensity,
+            boolean injuryDue, String since) {
+    }
+
+    private final PainReportRepository pains;
+    private final MessageSource messages;
+
+    public PainFollowUp(PainReportRepository pains, MessageSource messages) {
+        this.pains = pains;
+        this.messages = messages;
+    }
+
+    /**
+     * Il dolore da richiedere oggi, o vuoto: il più vecchio fra quelli il cui ultimo numero ha almeno due giorni. Uno
+     * alla volta, perché tre carte di domande sono un modulo, e un modulo si chiude senza leggerlo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Ask> dueFor(UUID userId, AthleteNow now, Locale locale) {
+        LocalDate today = now.today();
+        return pains.openFor(userId).stream()
+                .filter(pain -> !lastDay(pain, now).isAfter(today.minusDays(ASK_AFTER_DAYS)))
+                .min(Comparator.comparing(PainReport::ratedAt))
+                .map(pain -> new Ask(pain.area(), pain.side(),
+                        CoachOperations.capitalized(PainAdaptation.label(messages, pain.area(), pain.side(), locale),
+                                locale),
+                        CoachOperations.capitalized(CoachOperations.dayLabel(lastDay(pain, now), locale), locale),
+                        pain.intensity(),
+                        ChronoUnit.DAYS.between(pain.startedOn(), today) >= INJURY_AFTER_DAYS
+                                && pain.intensity() >= INJURY_FROM,
+                        CoachOperations.dayLabel(pain.startedOn(), locale)));
+    }
+
+    /** Il giorno dell'ultimo numero, nel fuso dell'atleta. */
+    private static LocalDate lastDay(PainReport pain, AthleteNow now) {
+        return pain.ratedAt().atZone(now.zone()).toLocalDate();
+    }
+}

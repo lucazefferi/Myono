@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--
+  Le pillole di «quanto fa male?» (05/10): da 1 a 10, cinque per riga e tutte uguali (Luca, sul mock: «le pillole da 1
+  a 10 [...] devono essere tutte uguali»), e «È passato», che è lo 0. Un frammento solo per la chat, sotto la domanda,
+  e per la home, sotto «Come va?» (lotto 3, 06/10): due copie dello stesso bottone sono due bottoni che si
+  allontanano. Il valore va in `decision`, come ogni tocco sotto una proposta (CoachActionTurns.tapOf).
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<fieldset th:fragment="scale" class="pain-rating" th:attr="aria-label=#{pain.rate.choice}">
+    <div class="pain-scale">
+        <button th:each="n : ${#numbers.sequence(1, 10)}" type="submit" name="decision" th:value="${n}"
+                class="btn btn-secondary btn-small" th:text="${n}">1</button>
+    </div>
+    <button type="submit" name="decision" value="0" class="btn btn-secondary btn-small pain-gone"
+            th:text="#{pain.rate.gone}">It's gone</button>
+    <p class="muted pain-scale-legend" th:text="#{pain.rate.legend}">1-2 a niggle</p>
+</fieldset>
+</body>
+</html>

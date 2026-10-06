@@ -85,6 +85,7 @@ public class DashboardController {
     private final AthleteEventService athleteEvents;
     private final MacroCycleService cycles;
     private final app.hybrx.service.HeavyLegs heavyLegs;
+    private final app.hybrx.service.PainFollowUp painFollowUp;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -129,7 +130,8 @@ public class DashboardController {
             app.hybrx.service.RacesWaitingForAResult racesWaiting,
             AthleteEventService athleteEvents,
             MacroCycleService cycles,
-            app.hybrx.service.HeavyLegs heavyLegs) {
+            app.hybrx.service.HeavyLegs heavyLegs,
+            app.hybrx.service.PainFollowUp painFollowUp) {
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -153,6 +155,7 @@ public class DashboardController {
         this.racesWaiting = racesWaiting;
         this.athleteEvents = athleteEvents;
         this.heavyLegs = heavyLegs;
+        this.painFollowUp = painFollowUp;
     }
 
     /**
@@ -463,6 +466,10 @@ public class DashboardController {
         // fare. Senza un dolore aperto è la lettura dei dolori e basta. Lo disegna la home sopra il titolo «In
         // programma», non fra gli avvisi in cima: Luca, sulle catture, «non mi piacciono molto gli avvisi lì in alto».
         // Il nome della scheda lo porta gymToday.
+        // «Come va?» (lotto 3, 06/10): il dolore aperto il cui ultimo numero ha due giorni, sopra «In programma» come
+        // la riga qui sotto. Una lettura sola, sull'indice dei dolori.
+        model.addAttribute("painAsk", painFollowUp.dueFor(user.id(), athlete.now(),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
         model.addAttribute("painGymToday", gymToday == null || gymToday.planId() == null
                 || gymToday.status() != app.hybrx.model.PlannedStatus.PLANNED ? null
                 : workouts.painOfPlan(user.id(), gymToday.planId(),

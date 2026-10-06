@@ -165,6 +165,22 @@
        th:text="#{home.pain(${gymToday.planName()}, ${painGymToday.where()}, ${painGymToday.fewNames()})}">
         Today's plan loads where it hurts.
     </p>
+    <!--/* «Come va?» (lotto 3, 06/10): un dolore aperto il cui ultimo numero ha due giorni (PainFollowUp), con le
+         stesse pillole della chat. Il numero si conferma in chat (Luca, L2): il modulo porta a /chat/pain, che scrive
+         la risposta nella conversazione e ci arriva. Sopra «In programma», come la riga del dolore in palestra; nel
+         mock approvato da Luca il 06/10. */-->
+    <section class="card home-pain-ask" th:if="${painAsk != null}" aria-labelledby="come-va-titolo">
+        <p class="card-eyebrow" th:text="#{home.painAsk.eyebrow}">Pain</p>
+        <h3 class="home-pain-ask-title" id="come-va-titolo"
+            th:text="#{home.painAsk.title(${painAsk.where()})}">Knee: how is it?</h3>
+        <p class="muted home-pain-ask-lead"
+           th:text="#{home.painAsk.lead(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10.</p>
+        <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post">
+            <input type="hidden" name="area" th:value="${painAsk.area()}">
+            <input type="hidden" name="side" th:value="${painAsk.side()}">
+            <fieldset th:replace="~{fragments/pain-pills :: scale}"></fieldset>
+        </form>
+    </section>
     <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>

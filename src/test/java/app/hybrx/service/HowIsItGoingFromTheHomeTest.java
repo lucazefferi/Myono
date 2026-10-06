@@ -1,0 +1,101 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.ChatReply;
+import app.hybrx.model.BodyArea;
+import app.hybrx.model.ChatConversation;
+import app.hybrx.model.ChatMessage;
+import app.hybrx.repository.ChatMessageRepository;
+import app.hybrx.repository.ChatRepository;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * «Come va?» dalla home (lotto 3, 06/10): il numero si conferma in chat (Luca, L2). Due righe nella conversazione, come
+ * un tocco sulle pillole della chat - «Ginocchio, lato destro: 6 su 10.» e la risposta del server - e nessuna chiamata
+ * al modello. Un dolore che non è più aperto non scrive niente.
+ */
+class HowIsItGoingFromTheHomeTest {
+
+    private final UUID athlete = UUID.randomUUID();
+    private final UUID conversationId = UUID.randomUUID();
+    private final ChatConversation conversation = new ChatConversation(conversationId, athlete, null);
+
+    private final CoachClient coach = mock(CoachClient.class);
+    private final ChatRepository conversations = mock(ChatRepository.class);
+    private final ChatMessageRepository messages = mock(ChatMessageRepository.class);
+    private final CoachPendingActions pending = mock(CoachPendingActions.class);
+    private final CoachOperations operations = mock(CoachOperations.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
+    private final CoachActionTurns turns = new CoachActionTurns(pending, operations, language,
+            AStaleYesNeverReachesTheModelTest.bundle());
+    private final ChatService service = service();
+
+    private ChatService service() {
+        when(language.of(athlete)).thenReturn(app.hybrx.model.SupportedLanguage.ITALIAN);
+        when(conversations.findMostRecent(athlete)).thenReturn(Optional.of(conversation));
+        when(messages.save(any(ChatMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        IdGenerator ids = mock(IdGenerator.class);
+        when(ids.newId()).thenAnswer(invocation -> UUID.randomUUID());
+        return new ChatService(coach, conversations, messages, mock(MemoryService.class), mock(CoachPrompt.class),
+                mock(CoachReplyRenderer.class), mock(AiBudgetGuard.class), mock(UserService.class),
+                mock(NutritionService.class), mock(DashboardService.class), mock(BodyComposition.class), ids, language,
+                mock(CoachTopicPolicy.class), mock(DailyEnergyService.class), mock(AthleteClock.class),
+                mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
+                mock(DailyCheckInService.class), turns, mock(SelfReportNotes.class), mock(AthleteEventService.class),
+                mock(PlannedSessionService.class),
+                new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),
+                new OpenInjuries(mock(HistoryAndRecordsService.class),
+                        mock(app.hybrx.repository.PainReportRepository.class)),
+                SecondChecks.off(), SecondChecks.noRewrite(), mock(LifestyleHours.class), mock(SixMonths.class),
+                mock(LookedAt.class), ChatTurnContexts.off());
+    }
+
+    @Test
+    @DisplayName("6 toccato sulla home: «Ginocchio, lato destro: 6 su 10.» e la risposta del server, in chat")
+    void theNumberIsWrittenIntoTheChat() {
+        when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of("Ginocchio, lato destro"));
+        when(pending.current(eq(athlete), eq(conversationId), any()))
+                .thenReturn(Optional.of(new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now())));
+        when(operations.ratePain(athlete, conversationId, 6))
+                .thenReturn(Map.of("status", "rated", "reply", "Dolore 6/10, ginocchio, lato destro."));
+        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+
+        assertThat(reply.isAnswered()).isTrue();
+        ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
+                .contains("Ginocchio, lato destro: 6 su 10.", "Dolore 6/10, ginocchio, lato destro.");
+        verifyNoInteractions(coach);
+    }
+
+    @Test
+    @DisplayName("un dolore già passato, o non suo: niente in chat")
+    void aClosedPainWritesNothing() {
+        when(operations.askAgain(any(), any(), any(), any())).thenReturn(Optional.empty());
+
+        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+
+        assertThat(reply.isAnswered()).isFalse();
+        verify(messages, never()).save(any());
+        verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+        verifyNoInteractions(coach);
+    }
+}

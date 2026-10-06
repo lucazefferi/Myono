@@ -812,4 +812,34 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionSummary()).contains("non ha una scheda da cui capire cosa carica");
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
     }
+
+    /**
+     * «Come va?» dalla home (lotto 3, 06/10): la domanda torna in attesa sulla conversazione come dopo reportPain, e il
+     * numero passa da ratePain con le regole di sempre - qui 3 dopo 5, la stessa fascia, che non propone di nuovo.
+     */
+    @Test
+    @DisplayName("«Come va?» dalla home: la domanda torna in attesa per un dolore aperto, e il numero passa da ratePain")
+    void theHomeAsksAgain() {
+        when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
+                .thenReturn(java.util.Optional.of(5));
+
+        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT)).contains("Ginocchio, lato destro");
+        assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");
+
+        Map<String, Object> rated = operations.ratePain(athlete, conversationId, 3);
+        assertThat(rated).containsEntry("status", "rated");
+        assertThat(rated.get("reply").toString()).contains("le abbiamo già guardate");
+        verify(pains).save(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 3, PAIN_DAY);
+    }
+
+    @Test
+    @DisplayName("un dolore che non c'è più non si richiede: niente in attesa")
+    void aClosedPainIsNotAskedAgain() {
+        when(pains.intensityOf(any(), any(), any())).thenReturn(java.util.Optional.empty());
+
+        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT)).isEmpty();
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
 }

@@ -148,7 +148,7 @@ class TheHomeRendersWholeTest {
                 mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
-                mock(HeavyLegs.class));
+                mock(HeavyLegs.class), mock(app.hybrx.service.PainFollowUp.class));
     }
 
     @Test

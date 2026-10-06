@@ -290,6 +290,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (9) — Il dolore: quando a una seduta o a una gara mancano i dati, il coach lo dice, invece di dire che niente carica la zona
 - 2026-10-06 (11) — Il dolore, lotto 2, ultimo passo: la home e la pagina della scheda dicono quali esercizi caricano dove fa male
 - 2026-10-06 (12) — Il dolore, lotto 3: i DOMS del check-up alleggeriscono in palestra l'esercizio che carica quei muscoli
+- 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30619,3 +30620,25 @@ verde.
 **Non ancora.** I DOMS sulle altre discipline (una corsa di oggi con le gambe indolenzite): dal check-up non c'è una
 chat, e la proposta va sulla home, confermata in chat (L2) - un'interfaccia nuova, che si mostra prima. E i DOMS detti
 in chat, che oggi passano dal dolore solo se il modello li prende per «mi fa male».
+
+
+## 2026-10-06 (13) — Il dolore, lotto 3: «Come va?» sulla home due giorni dopo l'ultimo numero, e la risposta va in chat
+
+Le decisioni di Luca del 05/10: un dolore dura finché l'atleta non dice «passato», e la home lo richiede dopo 2-3
+giorni (*«sulla home»*); il 06/10 L2, *«le proposte nate sulla home si confermano in chat»*, e il mock approvato.
+
+**Cosa si vede.** Sopra «In programma», due giorni dopo l'ultimo numero: «DOLORE · Ginocchio, lato destro: come va? ·
+Sabato 03/10 era 5 su 10. Tocca il numero di adesso: la risposta va in chat.», con le pillole della chat (1-10 e «È
+passato»). Il tocco porta in chat, dove ci sono due righe nuove - «Ginocchio, lato destro: 6 su 10.» e la risposta del
+server - e, se il numero cambia fascia, la proposta con i suoi bottoni. Un dolore alla volta: il più vecchio.
+
+**Come.** Lo stesso percorso della chat, senza copiarlo: `CoachOperations.askAgain` rimette in attesa la domanda di
+`reportPain` per quel dolore, e il numero passa da `ratePain` come un tocco sulle pillole (`ChatService.painFromHome`).
+Le pillole sono un frammento solo per chat e home (`fragments/pain-pills :: scale`). Quale dolore richiedere lo dice
+`PainFollowUp`: l'ultimo numero di almeno due giorni fa, nel fuso dell'atleta.
+
+**Cosa apre.** `/chat/pain` prende zona e lato da elenchi chiusi e un numero da 0 a 10 (`CoachActionTurns.tapOf`);
+un dolore che non è dell'atleta, o già passato, non scrive niente (`askAgain` guarda la sua riga). Conta sul secchio dei
+messaggi del giorno, come un «Sì». Nessuna chiamata al modello.
+
+**Non ancora.** Al giorno 7 il bottone «Segnalo fra gli infortuni», con la conferma in chat (deciso da Luca il 06/10).

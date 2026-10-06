@@ -298,6 +298,36 @@ public class ChatController {
     }
 
     /**
+     * «Come va?» dalla home (lotto 3, 06/10): il numero di un dolore aperto, toccato sulla carta della home. Si
+     * conferma in chat (Luca, L2): la risposta e una proposta, se ce n'è una, si scrivono nella conversazione, e la
+     * pagina ci arriva. Zona e lato sono elenchi chiusi, il numero va da 0 a 10, e il dolore deve essere dell'atleta
+     * e ancora aperto ({@code CoachOperations.askAgain}): un modulo scritto a mano non scrive niente. Conta come un
+     * messaggio sul secchio del giorno, come un tocco sotto una proposta.
+     */
+    @PostMapping("/chat/pain")
+    public String painFromHome(@RequestParam(required = false) String area,
+            @RequestParam(required = false) String side, @RequestParam(required = false) String decision,
+            RedirectAttributes redirect) {
+        UUID userId = currentUserProvider.get().id();
+        var where = app.hybrx.model.BodyArea.from(area);
+        var which = app.hybrx.model.BodyArea.Side.from(side);
+        String tap = CoachActionTurns.tapOf(decision);
+        if (where.isEmpty() || which.isEmpty() || tap == null || !tap.chars().allMatch(Character::isDigit)) {
+            return "redirect:/";
+        }
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            redirect.addFlashAttribute("errorKey", "chat.error.dailyLimit");
+            return "redirect:/chat#chat-errore";
+        }
+        ChatReply reply = chat.painFromHome(userId, where.get(), which.get(), Integer.parseInt(tap));
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+            return "redirect:/chat#chat-errore";
+        }
+        return "redirect:/chat#chat-ultimo";
+    }
+
+    /**
      * What one post asks for, with every refusal that comes before the service as a reply of its own.
      *
      * <p>A photograph refused, the daily pace, the photo limit: they returned {@code "redirect:/chat"}

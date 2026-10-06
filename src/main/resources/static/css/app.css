@@ -17118,6 +17118,10 @@ h2.home-heading {
   text-transform: none;
   color: var(--ink);
 }
+/* «Come va?» (lotto 3 del dolore, 06/10): la carta sopra «In programma», con le pillole della chat (pain-pills ::
+   scale, che porta con sé le sue regole). Qui solo il titolo e la riga sotto, come nel mock approvato. */
+.home-pain-ask-title { margin: 4px 0 6px; font-size: 19px; }
+.home-pain-ask-lead { margin: 0 0 4px; }
 
 /* ---------- «Stile di vita e orari» (30/09, docs/lavoro/DA-FARE.md §26) ----------
 

@@ -142,6 +142,18 @@ public class CoachActionTurns {
         return Optional.of(replyFor(userId, result));
     }
 
+    /** «Come va?» dalla home: la domanda del dolore rimessa in attesa ({@link CoachOperations#askAgain}). */
+    public Optional<String> askPainAgain(UUID userId, UUID conversationId, app.hybrx.model.BodyArea area,
+            app.hybrx.model.BodyArea.Side side) {
+        return operations.askAgain(userId, conversationId, area, side);
+    }
+
+    /** La riga dell'atleta per un numero dato sulla home: «Ginocchio, lato destro: 6 su 10.», o «è passato». */
+    public String painWord(UUID userId, String where, int rating) {
+        return rating == 0 ? message(userId, "pain.home.passed", where)
+                : message(userId, "pain.home.rated", where, rating);
+    }
+
     /** Una domanda a cui si risponde con un numero o con una delle due strade, non con un «sì». */
     private static boolean answeredWithButtons(CoachPendingActions.Pending live) {
         return live.asksARating() || live.offersTwoWays();
