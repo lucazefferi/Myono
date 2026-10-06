@@ -2782,21 +2782,19 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
   - **Per tutti gli sport** (06/10), non solo in palestra: il −20% anche sulle sedute di corsa, bici, nuoto e Hyrox che
     caricano la zona indolenzita. Dal check-up non c'è una chat: la proposta va sulla home, da mostrare sul mock.
 
-**Deciso da Luca il 06/10** (le tre risposte consigliate):
+**Deciso da Luca il 06/10** (le risposte consigliate):
 - L1: **zona e lato passano all'infortunio, e il consiglio in palestra continua** finché non è guarito (la colonna
   nuova, V145). Altrimenti segnarlo spegnerebbe l'aiuto.
 - L2: **le proposte nate sulla home si confermano in chat**: il tocco sulla home scrive nella conversazione, e Sì/No e
   «annulla» sono quelli che ci sono già.
 - DOMS: **48 ore dal check-up**, circa le 72 ore dalla seduta.
-
-**Da decidere (Luca):**
-- L3: il «Togli per oggi» del riquadro «Gambe pesanti», bocciato nel mock: lasciarlo finché non si tocca quel
-  riquadro (consigliato).
+- L3: **il «Togli per oggi» del riquadro «Gambe pesanti» resta com'è**: è delle gambe pesanti, non del dolore, e si
+  rivede quando si tocca quel riquadro.
+- Il **metcon dei programmi Hyrox conta come un Hyrox**, tutto il corpo (fatto il 06/10, DECISIONI 2026-10-06 (9)).
 
 **Da rivedere (Davide):** la tabella schema → zone, e quella disciplina → zone (il nuoto oggi non conta il ginocchio, e
 la rana lo carica); −20% e metà portati ai kg; un esercizio senza kg (oggi senza bottoni, l'analista propone −20% delle
-ripetizioni); il metcon dei programmi Hyrox, che è «altro allenamento» e quindi «non so cosa carica»: contarlo come un
-Hyrox, tutto il corpo?
+ripetizioni). Il metcon dei programmi lo ha deciso Luca il 06/10: come un Hyrox.
 
 **L'ordine**: lotto 2 in quattro commit, poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si
 mostrano prima di `main`.

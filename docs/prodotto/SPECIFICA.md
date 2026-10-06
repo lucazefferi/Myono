@@ -2952,8 +2952,9 @@ con quei nomi — e cinque sono nate dopo.
 > «altro allenamento» e «altro», una palestra senza scheda o con una scheda che non si sa, una gara o un test senza
 > disciplina. La risposta elenca cosa manca a ognuna, consiglia di stare attenti e chiede di scrivere in chat cosa si
 > fa e quanto dura. Una gara o un test che caricano la zona si nominano («una gara non la cambio io»). Prima si
-> tacevano, e la risposta diceva «nessuna seduta in programma carica questa zona» anche quando non era vero.
-> `docs/DECISIONI.md` 2026-10-06 (9).
+> tacevano, e la risposta diceva «nessuna seduta in programma carica questa zona» anche quando non era vero. Il metcon
+> scritto da un programma (tipo `METCON` salvato) carica tutto il corpo, come un Hyrox; un «altro allenamento» scritto a
+> mano resta «non so cosa carica». `docs/DECISIONI.md` 2026-10-06 (9).
 >
 > **[v4.133] (2026-10-06)** La home e la pagina della scheda dicono quali esercizi caricano dove fa male: sulla home una
 > riga sopra il titolo «In programma», nel giorno di palestra e finché la seduta è da fare (i primi tre nomi); sulla

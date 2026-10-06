@@ -30504,10 +30504,15 @@ più; da 1 a 2 non si dice niente, come prima.
 cambio io, alleggerisci»: va fra quelle di cui mancano i dati. Il giorno di palestra si nomina solo se la scheda carica
 davvero la zona.
 
-**Non fatto, di proposito.** Le sedute di metcon dei programmi Hyrox sono «altro allenamento» (`PlanCalendar`), quindi
-oggi rientrano in «non so cosa carica»: farle contare come un Hyrox (tutto il corpo) è una regola di allenamento, ed è
-nella lista per Davide (DA-FARE §36). Una seduta di cui l'atleta scrive la durata dopo non rifà la proposta da sola:
-risponde il coach, in chat.
+**Il metcon dei programmi conta come un Hyrox** (deciso da Luca lo stesso giorno: *«sì, come un Hyrox»*). I programmi
+Hyrox lo scrivono come «altro allenamento» con il tipo `METCON` salvato sulla seduta (`PlanCalendar`), e con un dolore
+cadeva fra quelli di cui «non so cosa carica». Ora carica tutto il corpo e si accorcia del 20% dei minuti
+(`PainAdaptation.loadedBy(Planned)`). Conta il tipo **salvato**: il pianificatore deduce `METCON` per ogni «altro
+allenamento», e un corso scritto a mano sarebbe diventato tutto il corpo - e nella risposta si chiamava «Metcon». Senza
+il tipo salvato resta «Altro allenamento, venerdì 09/10: non so cosa carica».
+
+**Non fatto, di proposito.** Una seduta di cui l'atleta scrive la durata dopo non rifà la proposta da sola: risponde il
+coach, in chat.
 
 ## 2026-10-06 (10) — La foto della palestra si capisce: dalla testa al manubrio, e CrossFit 3 con il viso
 

@@ -219,6 +219,22 @@ class PainAdaptationTest {
         assertThat(seen.unclear().get(2).session()).isEqualTo(bareHyrox);
     }
 
+    /** Luca, 06/10: il metcon dei programmi Hyrox si conta «come un Hyrox, cioè tutto il corpo». */
+    @Test
+    @DisplayName("ginocchio 4/10: il metcon di un programma si accorcia come un Hyrox; un altro allenamento senza tipo non si sa")
+    void aProgrammeMetconLoadsTheWholeBody() {
+        PainAdaptation.Planned metcon = new PainAdaptation.Planned(UUID.randomUUID(), SportType.TRAINING,
+                SessionKind.METCON, MON.plusDays(2), null, (short) 45, null);
+        PainAdaptation.Planned course = other(SportType.TRAINING, MON.plusDays(3), null, 50);
+
+        PainAdaptation.Week seen = PainAdaptation.week(BodyArea.KNEE, 4, MON, List.of(metcon, course),
+                java.util.Map.of(), List.of());
+
+        assertThat(seen.rows()).extracting(row -> row.session().id()).containsExactly(metcon.id());
+        assertThat(seen.rows().get(0).reduce().min()).as("45 x 0,8 = 36, in giù ai cinque").isEqualTo(35);
+        assertThat(seen.unclear()).extracting(PainAdaptation.Unclear::session).containsExactly(course);
+    }
+
     @Test
     @DisplayName("una seduta senza misura nei primi tre giorni di un dolore forte si può togliere: è una riga, non un dato che manca")
     void aBareSessionThatCanBeDroppedIsARow() {

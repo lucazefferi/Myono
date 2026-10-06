@@ -185,6 +185,14 @@ final class PainAdaptation {
     }
 
     /**
+     * Le zone che una seduta carica: quelle della sua disciplina, e tutto il corpo per un metcon, come un Hyrox (Luca,
+     * 06/10: il metcon dei programmi Hyrox era «altro allenamento», e con un dolore «non so cosa carica»).
+     */
+    static Set<BodyArea> loadedBy(Planned session) {
+        return session.kind() == SessionKind.METCON ? EnumSet.allOf(BodyArea.class) : loadedBy(session.sport());
+    }
+
+    /**
      * Le sedute dei prossimi sette giorni che caricano la zona, ognuna con cosa proporre. Vuoto per un dolore da 1
      * a 2, che non cambia niente.
      *
@@ -197,7 +205,7 @@ final class PainAdaptation {
             return rows;
         }
         for (Planned session : planned) {
-            if (!ahead(today, session) || !loadedBy(session.sport()).contains(area)) {
+            if (!ahead(today, session) || !loadedBy(session).contains(area)) {
                 continue;
             }
             boolean early = band == Band.SEVERE && ChronoUnit.DAYS.between(today, session.day()) < SEVERE_DAYS;
@@ -269,12 +277,12 @@ final class PainAdaptation {
             }
             return loads.get(session.planId()) == null ? Missing.LOAD : null;
         }
-        if (loadedBy(session.sport()).isEmpty()) {
+        if (loadedBy(session).isEmpty()) {
             return Missing.LOAD;
         }
         // Carica la zona e non ha una riga: niente km né minuti da ridurre, e non è da togliere.
         boolean hasARow = rows.stream().anyMatch(row -> row.session().equals(session));
-        return loadedBy(session.sport()).contains(area) && !hasARow ? Missing.MEASURE : null;
+        return loadedBy(session).contains(area) && !hasARow ? Missing.MEASURE : null;
     }
 
     /**

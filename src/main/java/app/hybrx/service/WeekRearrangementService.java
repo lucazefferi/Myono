@@ -217,7 +217,11 @@ public class WeekRearrangementService {
         List<PainAdaptation.Planned> planned = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             WeekRearranger.Session session = read.get(i);
-            planned.add(new PainAdaptation.Planned(session.id(), session.sport(), session.kind(), session.day(),
+            // «Altro allenamento» è un metcon solo quando l'ha scritto un programma (il tipo salvato): il pianificatore
+            // lo deduce per tutti, e per il dolore un corso scritto a mano sarebbe diventato tutto il corpo, e «Metcon».
+            app.hybrx.model.SessionKind kind = session.sport() == SportType.TRAINING ? rows.get(i).getSessionKind()
+                    : session.kind();
+            planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
                     session.km(), rows.get(i).getDurationMin(), rows.get(i).getPlanId()));
         }
         // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.

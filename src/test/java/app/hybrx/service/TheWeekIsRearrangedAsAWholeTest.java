@@ -295,11 +295,14 @@ class TheWeekIsRearrangedAsAWholeTest {
      * dal calendario, un «altro allenamento» è detto, e un rientro, che non è una gara, no.
      */
     @Test
-    @DisplayName("ginocchio 4/10: la gara di sabato è nominata, l'allenamento di venerdì è fra quelli senza dati, il rientro no")
+    @DisplayName("ginocchio 4/10: la gara di sabato è nominata, il metcon del programma si accorcia, l'altro allenamento di venerdì è fra quelli senza dati, il rientro no")
     void theRacesAndTheUnknownAreReadFromTheCalendar() {
         PlannedSession course = new PlannedSession(ATHLETE);
         course.describe(SportType.TRAINING, MON.plusDays(4), null, null, (short) 50, null, null);
-        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(course));
+        // Il metcon di un programma: lo stesso «altro allenamento», ma con il tipo salvato (Luca, 06/10: «come un Hyrox»).
+        PlannedSession metcon = row(SportType.TRAINING, SessionKind.METCON, THU, null, null);
+        metcon.describe(SportType.TRAINING, THU, null, null, (short) 45, null, null);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(course, metcon));
         app.hybrx.model.AthleteEvent race = new app.hybrx.model.AthleteEvent(ATHLETE, MON.plusDays(5),
                 app.hybrx.model.EventKind.RACE, "10 km del parco", null, SportType.RUNNING);
         app.hybrx.model.AthleteEvent comeback = new app.hybrx.model.AthleteEvent(ATHLETE, MON.plusDays(6),
@@ -311,7 +314,9 @@ class TheWeekIsRearrangedAsAWholeTest {
         String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
 
         assertThat(reply).contains("10 km del parco, sabato 26/09: carica questa zona")
-                .contains("- Metcon, venerdì 25/09: non so cosa carica.")
+                .contains("Metcon, giovedì 24/09: 35 minuti")
+                .as("scritto a mano, con il suo nome: non è un metcon")
+                .contains("- Altro allenamento, venerdì 25/09: non so cosa carica.")
                 .doesNotContain("Rientro").doesNotContain("nessuna seduta in programma carica questa zona");
     }
 }
