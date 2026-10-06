@@ -193,13 +193,9 @@ class TheHomeHoldsTheMonitorTest {
                 .isEqualTo(flat(withoutBlankLines(diet.replace(sheet, ""))));
     }
 
-    /**
-     * Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. E senza l'id
-     * della maschera del foglio d'attesa, che ogni resa sceglie a caso perche' due fogli nella stessa
-     * pagina non si prendano la maschera a vicenda (fragments/waiting.html, 05/10).
-     */
+    /** Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. */
     private static String flat(String markup) {
-        return markup.replaceAll("(?m)^[ \\t]+", "").replaceAll("foglio-[A-Za-z0-9]{8}", "foglio-x");
+        return markup.replaceAll("(?m)^[ \\t]+", "");
     }
 
     /** Le righe vuote che un {@code th:if} o un {@code th:block} lascia al posto di quello che non rende. */

@@ -69,6 +69,22 @@ class ChatScrollTest {
     }
 
     /**
+     * Partita la domanda, il riquadro scende due volte: subito, e al fotogramma dopo, quando HTMX ha acceso
+     * «Hybrx sta scrivendo…» (lo fa dopo htmx:beforeRequest). Con la sola prima volta il riquadro si
+     * fermava sopra l'attesa, e del foglio si vedeva la punta della matita (Luca, 06/10: «rimane solo una
+     * macchietta che scorre da sx verso dx»).
+     */
+    @Test
+    @DisplayName("partita la domanda, il riquadro scende fino all'attesa accesa")
+    void theWaitIsInView() throws IOException {
+        String js = read(JS);
+        int sent = js.indexOf("thread.appendChild(pendingBubble(text, thread));");
+        assertThat(sent).isPositive();
+        assertThat(js.substring(sent, js.indexOf("if (input && input.value)", sent)))
+                .containsPattern("requestAnimationFrame\\(function \\(\\) \\{\\s*riquadro\\.scrollTo\\(\\{ top: riquadro\\.scrollHeight");
+    }
+
+    /**
      * E l'arrivo alla fine resta, dentro al riquadro: al caricamento, dopo una risposta, e non dopo il
      * bottone che chiede i messaggi piu' vecchi, che vuole il contrario.
      */

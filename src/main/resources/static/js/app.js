@@ -574,6 +574,13 @@ window.hybrxPagina = (function () {
       var riquadro = document.getElementById("chat-scroll");
       if (riquadro) {
         riquadro.scrollTo({ top: riquadro.scrollHeight, behavior: "instant" });
+        // E di nuovo al fotogramma dopo, quando HTMX ha acceso «Hybrx sta scrivendo…»: lo fa dopo questo
+        // evento, e il riquadro si fermava sopra l'attesa. Della matita si vedeva solo la punta, una
+        // macchietta che scorreva sul bordo (Luca, 06/10: «rimane solo una macchietta che scorre da sx
+        // verso dx»); con le scarpe, alte la meta', se ne vedeva un pezzo.
+        requestAnimationFrame(function () {
+          riquadro.scrollTo({ top: riquadro.scrollHeight, behavior: "instant" });
+        });
       } else {
         form.scrollIntoView({ block: "end" });
       }

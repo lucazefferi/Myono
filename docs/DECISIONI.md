@@ -480,6 +480,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
+- 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 
 ### Mobile e integrazioni
 
@@ -30080,4 +30081,37 @@ comunque il foglio con la matita che si muove.
 
 Non fatto: «Caricamento…» dell'import dei `.FIT` resta la scritta nel bottone. È il caricamento del file, non
 un'attesa del modello, e l'animazione è per le attese di secondi. Se va messo l'omino anche lì, è una riga.
+
+## 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
+
+Il giorno dopo il rilascio delle tre attese (2026-10-05 (25)), Luca dall'iPhone: *«Sto scrivendo non funziona rimane solo
+una macchietta che scorre da sx verso dx. La stima funziona»*, e *«Caricamento l'omino rimane fermo, non è animato»*.
+Erano due difetti diversi.
+
+**La chat si fermava sopra l'attesa.** Partita la domanda, app.js porta in fondo il riquadro della conversazione; ma lo
+fa in `htmx:beforeRequest`, e HTMX accende «Hybrx sta scrivendo…» subito dopo. Il riquadro si fermava dove l'attesa
+non c'era ancora, e restava a vista solo la punta della matita, che sporge sopra al foglio: la macchietta. Con le scarpe,
+alte 26 punti, se ne vedeva almeno un pezzo, ed era passato inosservato. Ora il riquadro scende due volte, subito e al
+fotogramma dopo (`ChatScrollTest.theWaitIsInView`).
+
+**L'omino era fermo perché la pagina stava cambiando.** Le attese con l'omino (gli obiettivi dell'avvio, la foto di una
+scheda), la dieta letta e la scheda e la settimana dell'avvio partono da un modulo normale: il browser aspetta la pagina
+nuova. Su iPhone, in quell'attesa, Safari non ridisegna più quella vecchia. Continua solo quello che il telefono muove da
+sé, un elemento intero spostato o girato; un pezzo dentro a un disegno (un `<g>`, un `<path>`) resta al primo fotogramma.
+La padella nella home funzionava perché parte con HTMX, e la pagina resta quella.
+
+Quindi i tre disegni sono a livelli: ogni pezzo che si muove è un `<svg>` intero sovrapposto agli altri (le tre righe
+della velocità, la gamba, il braccio, i pezzi di cibo, la padella, le righe del foglio, la matita), e il corpo dell'omino
+è un `<span>` che sobbalza portandosi dietro braccio e gamba. Le misure del movimento sono in percentuale della scatola,
+perché ogni pezzo è grande quanto lei. Le ha calcolate uno script dal disegno, i perni compresi.
+`WaitingAnimationTest.everyMovingPartIsAWholeElement` tiene la regola: ogni classe animata dal foglio di stile sta su un
+`<svg>` o sul corpo, mai su un pezzo dentro.
+
+**Il foglio non ha più la maschera.** Una maschera è dentro al disegno, quindi si sarebbe fermata anche lei. Le righe e il
+bordo della matita sono del colore dello sfondo della pagina (`--wait-cut`, che vale `--bg`) e sembrano ritagliati, come
+nell'artifact. Su una carta molto più chiara dello sfondo si vedrebbero come righe scure: oggi le carte sono tutte scure.
+
+Non verificato qui: il comportamento di Safari. In questo ambiente c'è solo Chromium, e il blocco del ridisegno non si
+riproduce. La diagnosi viene da come WebKit tratta le animazioni durante il caricamento di una pagina e da quello che si
+vedeva (la padella via HTMX si muoveva, l'omino via modulo no). Va riprovato sull'iPhone.
 
