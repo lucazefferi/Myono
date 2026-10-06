@@ -95,19 +95,20 @@ class AnEmptyStateSaysWhatToDoTest {
     }
 
     /**
-     * Le due schermate vuote che nominano qualcosa che non e' sullo stesso schermo.
+     * Le schermate vuote che nominano qualcosa che non e' sullo stesso schermo.
      *
      * <p>Dire l'azione non basta quando l'azione sta due pagine piu' in la': la dashboard vuota
-     * manda alle schede, all'importazione e ai collegamenti, e la carta delle schede sulla home
-     * manda a crearne una. Il resto delle schermate vuote nomina un comando che si vede da li',
-     * quindi non ha bisogno di un collegamento e non ne ha uno.
+     * manda alle schede, all'importazione e ai collegamenti. La carta delle schede sulla home mandava a
+     * crearne una, con una frase sua; dal 06/10 ha sempre la tessera che porta alla libreria, dove la
+     * schermata vuota dice cosa fare e ha il comando. Il resto delle schermate vuote nomina un comando che
+     * si vede da li', quindi non ha bisogno di un collegamento e non ne ha uno.
      *
      * <p>Ritagliato sull'elemento di cui si parla, non sul file: un {@code contains} su tutta la
      * pagina della dashboard troverebbe {@code @{/import}} nel menu e sarebbe verde il giorno in
      * cui il collegamento sparisce da qui.
      */
     @Test
-    @DisplayName("the two empty states whose way out is elsewhere carry it as a link")
+    @DisplayName("the empty states whose way out is elsewhere carry it as a link")
     void thewayOutIsReachable() throws IOException {
         String emptyDashboard = region(
                 Path.of("src/main/resources/templates/dashboard/index.html"),
@@ -117,14 +118,13 @@ class AnEmptyStateSaysWhatToDoTest {
                 .as("la dashboard vuota porta alle tre vie d'ingresso invece di nominarne una")
                 .contains("@{/plans}", "@{/import}", "@{/connections}");
 
-        List<String> whenThereAreNoPlans = regions(
+        String planDoors = region(
                 Path.of("src/main/resources/templates/fragments/plan-card.html"),
-                "<p\\b[^>]*th:if=\"\\$\\{#lists\\.isEmpty\\(plans\\)\\}\"[^>]*>.*?</p>");
+                "<div class=\"next-commands plan-doors\">.*?</div>");
 
-        assertThat(whenThereAreNoPlans)
-                .as("la carta delle schede sulla home, senza schede, dice di crearne una")
-                .anyMatch(paragraph -> paragraph.contains("#{plan.empty.home}"))
-                .anyMatch(paragraph -> paragraph.contains("@{/plans/new}"));
+        assertThat(planDoors)
+                .as("la palestra di oggi porta sempre alla libreria, che senza schede dice di crearne una")
+                .contains("th:href=\"@{/plans}\"").doesNotContain("th:if");
     }
 
     private static boolean isEmptyState(String key) {

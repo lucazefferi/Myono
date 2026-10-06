@@ -117,6 +117,10 @@
   che lo manda aperto (?seduta=ID&foglio=...), con la settimana, il mese e la pagina scritti - senza, la pagina
   salterebbe alla settimana della seduta, e una seduta fuori settimana diventerebbe un'altra. Di una seduta fatta
   si leggono e basta.
+
+  SULLA HOME (06/10, sheetsOnTheHome) le stesse caselle stanno nella piega di una carta del giorno, e l'indirizzo e'
+  quello della home (/dashboard?seduta=ID&foglio=...): i fogli li' si rendono una volta per seduta
+  (week-strip :: sessionSheets), la X torna alla home e il modulo lo dice (back), cosi' salvando si resta li'.
 */-->
 <th:block th:fragment="cells(entry)">
 <ul class="agenda-cells" th:classappend="${entry.hasNote()} ? 'has-note'"
@@ -154,8 +158,10 @@
      quando la seduta e' fatta. wide: la nota scritta, a tutta riga. */-->
 <li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
     <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
-       th:href="@{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
-                          seduta=${entry.id()}, foglio=${sheet})}"
+       th:href="${sheetsOnTheHome == true}
+                ? @{/dashboard(seduta=${entry.id()}, foglio=${sheet})} + '#' + ${sheet} + '-' + ${entry.id()}
+                : @{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
+                             seduta=${entry.id()}, foglio=${sheet})}"
        th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}">
         <span class="agenda-cell-label" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
@@ -268,15 +274,16 @@
 
 <!--/* La testata di un foglio della seduta: il nome della seduta nell'occhiello, il foglio nel titolo, e la X.
      La X e' un collegamento alla seduta senza ?foglio: senza script e' l'unico modo di chiuderlo, e torna al
-     pannello aperto da cui si era partiti. */-->
+     pannello aperto da cui si era partiti. Sulla home torna alla settimana della home. */-->
 <header th:fragment="sheetHead(entry, title)" class="checkin-dialog-head">
     <div>
         <p class="eyebrow" th:text="${entry.hasPlan()} ? ${entry.planName()} : #{'sport.' + ${entry.sportSuffix()}}">Corsa</p>
         <h2 th:text="${title}">When</h2>
     </div>
     <a class="orb-x" data-sheet-close
-       th:href="@{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
-                          seduta=${entry.id()})} + '#seduta-' + ${entry.id()}"
+       th:href="${sheetsOnTheHome == true} ? @{/dashboard} + '#sezione-programma'
+                : @{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
+                             seduta=${entry.id()})} + '#seduta-' + ${entry.id()}"
        th:attr="aria-label=#{planned.session.close}">
         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
     </a>
@@ -291,8 +298,10 @@
 </div>
 
 <!--/* Quello che un foglio non mostra, nascosto e con i valori della seduta: «Modifica» riceve sempre la seduta
-     intera. Un foglio respinto torna con i suoi campi scritti e questi uguali, perche' erano questi. */-->
+     intera. Un foglio respinto torna con i suoi campi scritti e questi uguali, perche' erano questi. E sulla home
+     da dove parte (back), perche' salvando o respinto si torni li'. */-->
 <th:block th:fragment="kept(entry, sheet)">
+    <input type="hidden" name="back" value="dashboard" th:if="${sheetsOnTheHome == true}">
     <th:block th:unless="${sheet == 'quando'}">
         <input type="hidden" name="day" th:value="${entry.plannedOn()}">
         <input type="hidden" name="time" th:value="${entry.timeLabel()}">
@@ -310,19 +319,13 @@
 </th:block>
 
 <!--/*
-  ---------- cosa dice una seduta: lo stato, i numeri, cosa e' previsto ----------
+  ---------- cosa dice una seduta: lo stato e il riscaldamento ----------
 
-  Una volta sola, per i due posti dove una seduta si apre: il pannello sotto la settimana (panel: lo stato,
-  poi le caselle al posto dei numeri) e il foglio dal basso delle righe fuori settimana (sheet: detail).
-  Cambiare cosa si legge di una seduta e' un punto solo per pezzo.
+  Una volta sola, per i tre posti dove una seduta si apre: il pannello sotto la settimana, il foglio dal basso delle
+  righe fuori settimana e, dal 06/10, la piega di una carta del giorno sulla home. Tutti e tre hanno le caselle; i
+  numeri a tessere (facts) e cosa e' previsto in grassetto non ci sono piu' - la nota e' la casella larga.
 */-->
-<th:block th:fragment="detail(entry)">
-    <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
-    <th:block th:replace="~{fragments/planned-actions :: facts(${entry})}"></th:block>
-    <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
-</th:block>
-
-<!--/* Lo stato: fatta, non registrata, saltata. Nel pannello sopra le caselle, nel foglio sopra i numeri. */-->
+<!--/* Lo stato: fatta, non registrata, saltata. Sopra le caselle. */-->
 <th:block th:fragment="state(entry)">
     <!--/* Come e' finita, quando e' finita. Fatta la mette l'applicazione quando arriva un
          allenamento che la chiude, e accanto c'e' quello che e' stato registrato: "8 km" era
@@ -343,46 +346,7 @@
        th:text="#{planned.status.skipped}">Skipped</p>
 </th:block>
 
-<!--/* I numeri e cosa e' previsto, nel foglio delle sedute fuori settimana: nel pannello sono le caselle. */-->
-<th:block th:fragment="facts(entry)">
-    <!--/* I numeri come tessere, come il mock: quelli che la seduta ha, e nessuna tessera vuota. Il
-         passo del mock (la durata sulla distanza) non c'e': e' una funzione nuova, e per la palestra
-         non vuol dire niente. */-->
-    <div class="tiles agenda-sheet-facts" th:if="${entry.hasDistance() or entry.hasDuration() or entry.hasStations()}">
-        <div class="tile" th:if="${entry.hasDistance()}">
-            <span class="tile-label"
-                  th:text="${entry.hasSplit()} ? #{planned.field.distanceTotal} : #{planned.field.distance}">Kilometres</span>
-            <span class="tile-value"><b th:text="${entry.distanceLabel(#locale)}">8</b><em>km</em></span>
-            <span class="tile-foot"></span>
-        </div>
-        <div class="tile" th:if="${entry.hasDuration()}">
-            <span class="tile-label" th:text="#{planned.field.duration}">Duration</span>
-            <span class="tile-value"><b th:text="${entry.durationMin()}">45</b><em>min</em></span>
-            <span class="tile-foot"></span>
-        </div>
-        <div class="tile" th:if="${entry.hasStations()}">
-            <span class="tile-label" th:text="#{planned.field.stations}">Stations</span>
-            <span class="tile-value"><b th:text="${entry.stations()}">8</b><em th:text="#{planned.field.stationsOf}">of 8</em></span>
-            <span class="tile-foot"></span>
-        </div>
-    </div>
-
-    <!--/*
-      ---------- cosa e' previsto ----------
-
-      "Quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento (ripetute, lungo, lento
-      ecc), come nell'altra foto, stesso formato."
-
-      E' la nota della seduta - "Ripetute - 6x1.000 m @ 4:45 - rec 90"" - ed e' quello che il
-      generatore ci scrive dentro quando porta il programma sul calendario. Subito sotto i numeri e
-      in grassetto: e' la cosa che l'atleta e' venuto a leggere. Il riscaldamento e il defaticamento
-      delle ripetute sotto, piu' piccoli.
-    */-->
-    <p class="agenda-sheet-plan" th:if="${entry.hasNote()}"
-       th:text="${entry.note()}">Ripetute · 6×1.000 m @ 4:45 · rec 90&quot;</p>
-</th:block>
-
-<!--/* Il riscaldamento e il defaticamento delle ripetute, piu' piccoli: sotto i numeri, o sotto le caselle. */-->
+<!--/* Il riscaldamento e il defaticamento delle ripetute, piu' piccoli, sotto le caselle. */-->
 <th:block th:fragment="split(entry)">
     <p class="muted agenda-sheet-split" th:if="${entry.hasSplit()}">
         <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
@@ -460,9 +424,9 @@
 <!--/*
   ---------- salta o rimetti, elimina ----------
 
-  Le due azioni che non chiedono campi, nel pannello e nel foglio di una seduta fuori settimana sotto le caselle, e nella
-  piega di una carta del giorno sulla home (04/10), dove «Modifica» e' un collegamento al pannello dell'agenda, che ha le
-  discipline e tutte le schede (sulla home sarebbero due letture in piu' a ogni apertura).
+  Le due azioni che non chiedono campi, sotto le caselle: nel pannello, nel foglio di una seduta fuori settimana e nella
+  piega di una carta del giorno sulla home (04/10; dal 06/10 anche li' sotto le caselle, come nel calendario - Luca:
+  «Salta ed Elimina devono essere come quando sei in visualizzazione nel calendario»).
   back: "dashboard" dalla home, perche' il gesto ci riporti; null sull'agenda, che torna dov'era.
 */-->
 <th:block th:fragment="buttons(entry, back)">

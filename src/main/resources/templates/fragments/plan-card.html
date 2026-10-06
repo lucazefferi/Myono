@@ -1,125 +1,42 @@
 <!DOCTYPE html>
 <!--
-  The three most recently touched schedules, on the dashboard, read-only except for one action.
-  Since 29/09 they live inside the fold of today's «In programma · Palestra» card, not in a card of
-  their own (see the fragment below): the file keeps its name, the card is gone.
+  Le schede e lo storico, dentro la piega della carta «In programma · Palestra» del giorno: il file tiene il nome della
+  carta che era (fino al 29/09 una carta sua, «Schede palestra», sotto quella della seduta di oggi).
 
-  Editing lives on /plans: a card that scrolls past four others is a poor place for a dozen forms,
-  and the athlete looking at their dashboard mid-week wants to see where they are, not rearrange
-  it. "Esegui" is the one exception - starting today's workout is exactly a dashboard action.
-
-  Shown on the home page only on a day the athlete planned to lift. Every other day the schedules
-  live behind the fourth icon of the bottom bar, which is on every screen - see
-  PlannedSessionService.gymToday for why the condition is a planned session and not a preference.
-
-  DA FARE, quando i limiti dell'AI si sbloccano: il coach deve leggere le schede che l'atleta crea o
-  fotografa, riconoscerne gli esercizi e capire il focus di ognuna (spinta, tirata, gambe, full
-  body), e da li' distribuire le schede sui giorni della settimana. Fatto questo, questa riga non
-  dira' piu' soltanto "schede palestra": dira' "scheda prevista oggi: Push Day" e portera' dritta
-  alla scheda programmata, invece di lasciare all'atleta la scelta fra tutte quelle che ha.
-  Il pezzo che gia' funziona e' l'ultimo: quando la seduta di oggi punta a una scheda, il nome e'
-  qui sotto ed e' un link. Quello che manca e' chi collega la scheda al giorno - oggi lo fa a mano
-  l'atleta, domani lo fara' il coach.
+  Solo nel giorno in cui l'atleta ha la palestra in programma (showPlan): gli altri giorni le schede stanno dietro la
+  quarta icona della barra in basso, che c'e' su ogni schermata - vedi PlannedSessionService.gymToday per perche' la
+  condizione e' una seduta programmata e non una preferenza.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
 <!--/*
-  ---------- dentro la carta «In programma · Palestra», non in una carta sua ----------
+  ---------- due tessere e il parere del coach ----------
 
-  «Quando ho programmato un allenamento di palestra [...] non deve essere così con due schede duplicate una
-  sopra l'altra: bisogna lasciare solo la card "In programma · oggi · Palestra", e quando la espando deve
-  esserci il collegamento alle tue schede» (Luca, 29/09). Era una carta a se' - «Piano di allenamento ·
-  Schede palestra», con la sua piega - sotto a quella della seduta di oggi, e compariva solo nei giorni con
-  la palestra in programma: cioe' sempre accanto a lei, a dire la stessa cosa due volte. Adesso e' il corpo
-  della piega di quella carta (week-strip :: plans), senza cornice e senza piega sua: la piega e' gia' la
-  carta della seduta.
+  Luca, 06/10, con la piega aperta in mano: «voglio vedere che scheda ho oggi, al massimo un collegamento per andare
+  alle altre schede e un bottone per raggiungere lo storico». La scheda di oggi e' sotto il titolo della carta, con il
+  suo conto (week-strip :: dayCards), ed «Esegui scheda» apre la piega; qui restano due tessere come quelle sotto la
+  settimana - «Le altre schede» porta alla libreria, «Storico» agli allenamenti fatti, l'unico posto da cui si rientra
+  in un allenamento chiuso - e il parere del coach su questa sezione.
+
+  Prima c'erano la testata «Schede palestra» con «Tutte», il riquadro «Scheda prevista oggi», «Storico allenamenti (N)»
+  e l'elenco delle altre schede recenti, con l'ultima eseguita segnata: quattro letture a ogni apertura, e la scheda di
+  oggi nominata in mezzo a quelle che oggi non c'entrano.
 */-->
 <div th:fragment="planLinks" class="plan-links">
-    <p class="plan-links-head">
-        <span class="plan-links-title" th:text="#{plan.heading}">Gym schedules</span>
-        <a class="link-more" th:href="@{/plans}" th:text="#{plan.seeAll}">All</a>
-    </p>
-    <!--/*
-      Quale scheda e' prevista oggi, quando la seduta di oggi ne indica una.
-
-      Solo quando la indica: l'atleta puo' collegare una scheda alla seduta pianificata e in quel caso
-      questa riga e' la risposta alla domanda per cui la carta e' comparsa. Quando non c'e' nessun
-      collegamento la carta resta quello che era - la libreria, nel giorno giusto - e non inventa una
-      scheda che nessuno ha scelto. E' anche la riga che il coach riempira' da solo quando sapra'
-      leggere le schede: vedi il commento in cima.
-    */-->
-    <a class="plan-today" th:if="${gymToday != null and gymToday.hasPlan()}"
-       th:href="@{/plans/{id}(id=${gymToday.planId()})}">
-        <span class="plan-today-text">
-            <span class="plan-today-eyebrow" th:text="#{plan.today.eyebrow}">Planned today</span>
-            <span class="plan-today-name" th:text="${gymToday.planName()}">Push Day</span>
-        </span>
-        <!--/* Il conteggio sta qui e non piu' su una riga sotto: la scheda di oggi era nominata due
-             volte di fila, una nel riquadro e una nella lista, e la seconda portava solo il numero.
-             Assente quando la scheda di oggi non e' fra le tre recenti - allora non lo sappiamo, e
-             un numero inventato sarebbe peggio di nessun numero. */-->
-        <span class="plan-entry-count" th:if="${gymTodayExercises != null}"
-              th:text="#{plan.exerciseCount(${gymTodayExercises})}">8 exercises</span>
-    </a>
-
-    <!--/* The way back into a finished workout. Without it the notes and the coach's analysis are
-         written, stored, and never seen again - nothing else on any page links to /sessions. */-->
-    <p class="plan-more" th:if="${workoutCount != null and workoutCount > 0}">
-        <a th:href="@{/sessions}" th:text="#{history.link(${workoutCount})}">Workout history (12)</a>
-    </p>
-
-    <!--/*
-      La chiave e' plan.empty.home e non plan.empty perche' qui NON c'e' un "qui sopra": sulla
-      pagina delle schede il vuoto sta sotto al bottone che le crea, sulla home sta dentro a una
-      carta che, senza schede, non ha nessun collegamento - "Vedi tutte" compare solo quando ce ne
-      sono piu' di tre. Era una carta che diceva "Nessuna scheda." e finiva li'.
-    */-->
-    <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty.home}">
-        No schedules yet.
-    </p>
-    <p class="plan-more" th:if="${#lists.isEmpty(plans)}">
-        <a th:href="@{/plans/new}" th:text="#{plan.createNew}">Create a new schedule</a>
-    </p>
-
-    <!--/*
-      ---------- the library, as a list of links ----------
-
-      Un nome e un conteggio, e il resto sta nella scheda. Qui dentro c'era la scheda intera aperta
-      a fisarmonica - tutti gli esercizi con serie e recuperi, "Esegui scheda" e "Modifica scheda" -
-      e chiuso valeva una riga, aperto valeva mezza pagina in mezzo alla home: sotto c'erano ancora
-      la settimana, il cibo, il peso e il coach. Chiesto di toglierla e di lasciare solo il
-      collegamento.
-
-      Non si perde niente: la riga porta alla scheda, e li' ci sono gli esercizi, "Esegui" e le
-      modifiche, sulla pagina fatta per quello. La home torna a dire quali schede esistono e quale
-      tocca oggi - che e' la domanda per cui la carta e' comparsa.
-    */-->
-    <!--/* Senza la scheda di oggi, che e' gia' qui sopra con il suo conteggio. th:unless sul <li>
-         e non un filtro nella lista, cosi' resta una riga sola a decidere e si legge dove si
-         ripete. */-->
-    <ul class="plan-list" th:unless="${#lists.isEmpty(plans)}">
-        <li th:each="plan : ${plans}" class="plan-entry-row"
-            th:unless="${gymToday != null and gymToday.hasPlan() and gymToday.planId().equals(plan.id())}">
-            <a class="plan-entry-link" th:href="@{'/plans/' + ${plan.id()}}">
-                <span class="plan-entry-main">
-                    <span class="plan-entry-name" th:text="${plan.name()}">Hypertrophy</span>
-                    <!--/* Not a colour alone: the word is the marker, the accent only emphasises
-                         it, so it still reads for somebody who cannot tell the two apart. */-->
-                    <span class="plan-entry-last"
-                          th:if="${lastRunPlanId != null and lastRunPlanId.equals(plan.id())}"
-                          th:text="#{plan.lastRun}">last done</span>
-                </span>
-                <span class="plan-entry-count"
-                      th:text="#{plan.exerciseCount(${plan.exercises().size()})}">10 exercises</span>
-            </a>
-        </li>
-    </ul>
-
-    <!--/* Only when the list holds more than the three shown; otherwise the button promises nothing. */-->
-    <p class="plan-more" th:if="${planCount != null and planCount > plans.size()}">
-        <a th:href="@{/plans}" th:text="#{plan.seeAllCount(${planCount})}">See all 7</a>
-    </p>
+    <div class="next-commands plan-doors">
+        <a class="manual-entry manual-entry-open" th:href="@{/plans}">
+            <span class="manual-entry-plus manual-entry-flag" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+            <span class="manual-entry-what"
+                  th:text="${gymToday != null and gymToday.hasPlan()} ? #{plan.others} : #{plan.yours}">Your other plans</span>
+        </a>
+        <a class="manual-entry manual-entry-open" th:href="@{/sessions}">
+            <span class="manual-entry-plus manual-entry-flag" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon('clock')}"></span></span>
+            <span class="manual-entry-what" th:text="#{plan.history}">History</span>
+        </a>
+    </div>
 
     <!--/* The coach on this section, on request and stored. Never generated by a page load.
          The locals go on a wrapping block: th:replace outranks th:with on the same tag. */-->

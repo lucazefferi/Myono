@@ -690,8 +690,11 @@ public class PlannedSessionController {
     private static final java.util.Set<String> SECOND_STEP = java.util.Set.of(
             "planned.error.distance", "planned.error.duration", "planned.error.plan", "planned.error.stations");
 
-    /** I fogli delle caselle del pannello di una seduta (06/10): il loro id e' il nome, un trattino e la seduta. */
-    private static final java.util.Set<String> SESSION_SHEETS = java.util.Set.of("quando", "allenamento", "nota");
+    /**
+     * I fogli delle caselle di una seduta (06/10): il loro id e' il nome, un trattino e la seduta. Li apre anche la home,
+     * dalle caselle della piega di una carta ({@code DashboardController.sessionSheet}).
+     */
+    static final java.util.Set<String> SESSION_SHEETS = java.util.Set.of("quando", "allenamento", "nota");
 
     /**
      * Il foglio che un «Modifica» respinto riapre: quello del campo sbagliato, come {@link #SECOND_STEP} per «Nuova
@@ -705,10 +708,13 @@ public class PlannedSessionController {
             "planned.error.stations", "allenamento");
 
     /**
-     * Moves or re-describes one: the three sheets of the cells, in the panel of a session of the week
-     * and in the sheet of one outside it. Each sends the whole session. Same parsing, same answers -
-     * except a refusal, which goes back into the session's own sheet with what was written (see
-     * {@link #refuse}).
+     * Moves or re-describes one: the three sheets of the cells, in the panel of a session of the week,
+     * in the sheet of one outside it and, since 06/10, in the fold of a card on the home. Each sends the
+     * whole session. Same parsing, same answers - except a refusal, which goes back into the session's
+     * own sheet with what was written (see {@link #refuse}, and {@link #refuseAtHome} from the home).
+     *
+     * @param back {@code dashboard} when the sheet was opened on the home: saved or refused, the athlete
+     *     lands back there. Any other value is ignored; the address never comes from the request.
      */
     @PostMapping("/planned/{sessionId}")
     public String edit(@PathVariable UUID sessionId,
@@ -720,6 +726,7 @@ public class PlannedSessionController {
             @RequestParam(required = false) String planId,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String stations,
+            @RequestParam(required = false) String back,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
@@ -730,9 +737,22 @@ public class PlannedSessionController {
             // Quello che era stato scritto torna nel foglio, aperto: i campi tornavano ai valori del
             // database, e il km 900 da correggere andava riscritto con tutto il resto.
             redirect.addFlashAttribute("sessionEdit", written);
-            return refuse(sessionId, errorKey, redirect);
+            String sheet = SHEET_OF_ERROR.get(errorKey);
+            return fromTheHome(back) && sheet != null ? refuseAtHome(sessionId, sheet, errorKey, redirect)
+                    : refuse(sessionId, errorKey, redirect);
         }
-        return answer(null, "planned.saved", redirect);
+        return answer(null, "planned.saved", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+    }
+
+    /**
+     * Un foglio di una casella aperto dalla home e respinto (06/10): torna sulla home, con lo stesso foglio aperto, quello
+     * che era stato scritto e la frase dentro - come sull'agenda ({@link #refuse}), ma senza mandare l'atleta su
+     * un'altra pagina. L'indirizzo chiede il foglio ({@code DashboardController.sessionSheet}), l'ancora lo porta in
+     * vista senza script. Un errore che non e' di un campo - la seduta sparita - va all'agenda, che lo dice in cima.
+     */
+    private static String refuseAtHome(UUID sessionId, String sheet, String errorKey, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("sessionError", errorKey);
+        return "redirect:/dashboard?seduta=" + sessionId + "&foglio=" + sheet + "#" + sheet + "-" + sessionId;
     }
 
     /**
@@ -878,10 +898,11 @@ public class PlannedSessionController {
 
     /**
      * Dove torna un gesto fatto dalla piega di una carta della home (Luca, 04/10: i comandi dell'agenda dentro la carta
-     * del giorno): alla settimana della home, non all'agenda - Salta, Rimetti ed Elimina; Sposta porta all'agenda (05/10).
-     * L'indirizzo e' una costante, e il parametro dice solo
-     * da dove si e' partiti - nessun indirizzo arriva dal modulo, quindi non c'e' un rinvio aperto da costruire. Un
-     * rifiuto torna comunque al pannello dell'agenda ({@link #refuse}), che ha la frase e la piega «Modifica».
+     * del giorno): alla settimana della home, non all'agenda - Salta, Rimetti, Elimina e, dal 06/10, i fogli delle
+     * caselle ({@link #edit}). L'indirizzo e' una costante, e il parametro dice solo da dove si e' partiti - nessun
+     * indirizzo arriva dal modulo, quindi non c'e' un rinvio aperto da costruire. Un foglio respinto torna sulla home
+     * con il foglio aperto ({@link #refuseAtHome}); un gesto respinto che non e' di un campo, all'agenda
+     * ({@link #refuse}), che ha la frase.
      */
     static final String HOME_WEEK = "/dashboard#sezione-programma";
 

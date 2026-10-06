@@ -366,10 +366,11 @@ public class DashboardController {
         var byDay = planned.plannedBetween(user.id(), windowFrom, windowTo).stream()
                 .collect(java.util.stream.Collectors.groupingBy(
                         app.hybrx.dto.PlannedSessionView::plannedOn));
-        model.addAttribute("weekPlans", windowDays.stream()
+        List<app.hybrx.dto.DayPlan> weekPlans = windowDays.stream()
                 .map(column -> new app.hybrx.dto.DayPlan(column.day(),
                         byDay.getOrDefault(column.day(), List.of())))
-                .toList());
+                .toList();
+        model.addAttribute("weekPlans", weekPlans);
         trace.mark("planned");
         // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
@@ -505,33 +506,28 @@ public class DashboardController {
         model.addAttribute("photoDeck", new app.hybrx.dto.PhotoDeck(user.id(), athlete.now().today(),
                 athlete.profile().map(app.hybrx.dto.AthleteProfile::sex).orElse(null)));
 
-        // Everything the schedules card reads, and only on the day it is drawn. These four are read
-        // by that card and by nothing else on this page, so on the five days a week it is not a gym
-        // day they were four queries for markup nobody renders.
-        if (showPlan) {
-            var recent = plans.recent(user.id());
-            model.addAttribute("plans", recent);
-            // Quanti esercizi ha la scheda di oggi, presa dalla lista che c'e' gia': la riga di
-            // oggi porta il conteggio, e la lista sotto non ripete la stessa scheda due volte -
-            // il nome compariva due volte di fila, una nel riquadro e una subito sotto.
-            //
-            // Null quando la scheda di oggi non e' fra le tre recenti: allora il riquadro non dice
-            // il numero e la lista non toglie niente, che e' meglio di un numero inventato.
-            model.addAttribute("gymTodayExercises", gymToday == null || gymToday.planId() == null
-                    ? null
-                    : recent.stream()
-                            .filter(plan -> plan.id().equals(gymToday.planId()))
-                            .map(plan -> plan.exercises().size())
-                            .findFirst().orElse(null));
-            // Which one they did last, so the list can mark it. On a three-day split nobody remembers
-            // whether Tuesday was Push or Pull, and that is the one thing the list can say that
-            // decides what comes next.
-            model.addAttribute("lastRunPlanId", nextWorkout.mostRecentlyRunPlan(user.id()));
-            model.addAttribute("planCount", plans.count(user.id()));
-            // How many workouts have actually been logged, so the card can offer the history -
-            // the only route to the notes an athlete writes mid-workout and the coach's analysis.
-            model.addAttribute("workoutCount", workouts.count(user.id()));
+        /*
+          LE CASELLE DI UNA SEDUTA, ANCHE QUI (06/10). La piega di una carta del giorno ha le sei caselle del pannello
+          dell'agenda (Luca, sul mock: «usa bento box come per quando stai visualizzando una seduta»), e ognuna apre il suo
+          foglio sulla home: i fogli si rendono una volta per seduta (week-strip :: sessionSheets) e vogliono quello che
+          vogliono sull'agenda - le discipline e TUTTE le schede, o la tendina della scheda perderebbe quella della seduta
+          e salvare la cambierebbe. Tre letture (@BatchSize, non una per scheda), e solo se nelle tre settimane c'e' una
+          seduta da toccare: senza, nessuna casella apre un foglio. Le tre letture di prima per l'elenco della carta
+          palestra (le tre recenti, l'ultima eseguita, quante in tutto) e il conto degli allenamenti non ci sono piu':
+          l'elenco e' diventato «Le altre schede», un collegamento.
+
+          planSizes: quanti esercizi ha ogni scheda, per la riga «Scheda Gambe · 6 esercizi» sotto il titolo della carta.
+        */
+        boolean sessionsToTouch = weekPlans.stream().flatMap(day -> day.sessions().stream())
+                .anyMatch(session -> !session.isDone());
+        if (sessionsToTouch || showPlan) {
+            var all = plans.all(user.id());
+            model.addAttribute("plans", all);
+            model.addAttribute("planSizes", all.stream().collect(Collectors.toMap(
+                    app.hybrx.dto.TrainingPlanView::id, plan -> plan.exercises().size())));
         }
+        model.addAttribute("sports", app.hybrx.model.SportType.plannable());
+        model.addAttribute("sheetsOnTheHome", true);
 
         // The food of the day: the monitor of /diet, whole and open (Luca, 27/09: «E rimetti il monitor
         // nutrizionale esteso in homepage»; from 26/09 it had been a door here). The same filler as that
@@ -544,7 +540,8 @@ public class DashboardController {
         cardModel.putOnTheHome(model, user.id(), energy.trainedKcal());
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
-        model.addAttribute("openSheet", NutritionCardModel.sheetToOpen(model, address));
+        String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);
+        model.addAttribute("openSheet", nutritionSheet != null ? nutritionSheet : sessionSheet(address));
         trace.mark("nutrition");
 
         // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last
@@ -614,10 +611,21 @@ public class DashboardController {
     }
 
     /**
-     * Which zone the session's average heart rate sat in, or null when it cannot be said.
-     *
-     * <p>Needs the athlete's maximum, which is either stored or estimated from their date of birth.
-     * With neither, there is no honest answer and the card shows the bpm without a zone rather than
-     * a zone computed from a guess.
+     * Il foglio di una casella di una seduta chiesto dall'indirizzo ({@code ?seduta=ID&foglio=quando}), o null: senza
+     * script la casella porta qui, e un foglio respinto torna qui ({@code PlannedSessionController.refuseAtHome}). Il
+     * foglio e' uno dei tre e la seduta un id: il foglio che si apre e' quello di una seduta che la pagina ha reso, cioe'
+     * dell'atleta - con l'id di un'altra non si apre niente. Il foglio del cibo, quando c'e', vince: uno per volta.
      */
+    static String sessionSheet(java.util.Map<String, String> asked) {
+        String sheet = asked.get("foglio");
+        String session = asked.get("seduta");
+        if (sheet == null || session == null || !PlannedSessionController.SESSION_SHEETS.contains(sheet)) {
+            return null;
+        }
+        try {
+            return sheet + "-" + java.util.UUID.fromString(session.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
+    }
 }

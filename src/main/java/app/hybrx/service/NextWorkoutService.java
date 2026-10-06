@@ -103,16 +103,6 @@ public class NextWorkoutService {
         return new NextWorkout(gaps, hasTargets, idlePlan(userId), restAdvised);
     }
 
-    /**
-     * The schedule executed most recently, for the library card to mark.
-     *
-     * <p>Here rather than in a controller reaching into a repository: the layering rule is that a
-     * controller talks to services, and this is the service that already owns "which schedule is
-     * where" for this athlete.
-     */
-    public UUID mostRecentlyRunPlan(UUID userId) {
-        return week.mostRecentlyRunPlan(userId);
-    }
 
     /**
      * The shortfall for one discipline, or empty when the week is already met.

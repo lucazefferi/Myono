@@ -142,6 +142,31 @@ class ANewSessionComesBackWhereItWasWrittenTest {
      * si torna alla settimana della home, respinta si resta nel foglio con il ritorno, e la X riporta da dove si è
      * venuti invece di lasciare l'atleta su /programmazione.
      */
+    /**
+     * Dal 06/10 i fogli delle caselle si aprono anche sulla home, nella piega di una carta del giorno, e il modulo lo dice
+     * ({@code back=dashboard}): salvato si torna alla settimana della home; respinto, la home riapre lo stesso foglio con
+     * la frase e quello che era stato scritto. Un errore che non e' di un campo va all'agenda, che lo dice in cima.
+     */
+    @Test
+    @DisplayName("un foglio di una casella aperto dalla home torna alla home, salvato o respinto")
+    void aSheetOfTheHomeComesBackToTheHome() {
+        UUID session = UUID.randomUUID();
+        when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(null);
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard",
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard#sezione-programma");
+
+        when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, null, "dashboard",
+                refused)).isEqualTo("redirect:/dashboard?seduta=" + session + "&foglio=allenamento#allenamento-" + session);
+        assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
+                .containsEntry("sessionError", "planned.error.distance").containsKey("sessionEdit");
+
+        when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.notFound");
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, "dashboard",
+                new RedirectAttributesModelMap())).startsWith("redirect:/planned?seduta=" + session);
+    }
+
     @Test
     @DisplayName("aperta dalla home, una seduta salvata torna alla home; la X riporta dove si era")
     void aSessionOpenedFromTheHomeGoesBackThere() {
@@ -236,7 +261,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
 
         String to = controller.edit(session, "2026-10-08", "07:15", "WALKING", "900", "50", null,
-                "lungo lento", null, redirect);
+                "lungo lento", null, null, redirect);
 
         assertThat(to)
                 .as("alla settimana della seduta (?seduta=, che weekOffsetOf cerca fra le sue), e senza"
@@ -327,7 +352,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         sheets.forEach((key, sheet) -> {
             when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(key);
             RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-            assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, refused))
+            assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, refused))
                     .as(key).isEqualTo("redirect:/planned?seduta=" + session + sheet + "#seduta-" + session);
             assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                     .containsEntry("openSession", session).containsEntry("sessionError", key)
@@ -365,7 +390,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.gone");
 
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", null, null, null, null, null, redirect))
+        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", null, null, null, null, null, null, redirect))
                 .isEqualTo("redirect:/planned?seduta=" + session + "&mese=2#seduta-" + session);
     }
 

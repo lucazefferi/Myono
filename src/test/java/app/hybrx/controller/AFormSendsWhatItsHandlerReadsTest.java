@@ -184,7 +184,8 @@ class AFormSendsWhatItsHandlerReadsTest {
      * una seduta della settimana e del foglio di una fuori - fatti di frammenti, quindi si leggono sulla
      * pagina resa, come li manda il browser: un campo con {@code form=} verso un altro modulo (le pastiglie dei giorni)
      * non parte, un campo spento nemmeno. Ognuno manda ogni parametro di {@code edit}, una volta, e niente che
-     * {@code edit} non legga.
+     * {@code edit} non legga - tranne {@code back}, che mandano solo i fogli aperti sulla home (06/10,
+     * {@code TheDayCardIsTheSessionPanelTest}): sull'agenda il ritorno e' l'agenda.
      */
     @Test
     @DisplayName("ogni modulo che corregge una seduta la manda intera, una volta, e solo campi che edit legge")
@@ -200,6 +201,8 @@ class AFormSendsWhatItsHandlerReadsTest {
             model.put("plans", List.of(new app.hybrx.dto.TrainingPlanView(gambe, "Gambe", null, List.of(), 0)));
         });
         Set<String> read = readBy(PlannedSessionController.class, "edit");
+        assertThat(read).as("il ritorno alla home").contains("back");
+        Set<String> onTheAgenda = read.stream().filter(name -> !name.equals("back")).collect(Collectors.toSet());
         Pattern edit = Pattern.compile("<form\\b[^>]*action=\"/planned/[0-9a-f-]{36}\"[^>]*>");
         Matcher form = edit.matcher(page);
         int forms = 0;
@@ -214,8 +217,8 @@ class AFormSendsWhatItsHandlerReadsTest {
                     .filter(name -> !name.equals("_csrf"))
                     .toList();
             String where = markup.substring(0, markup.indexOf('>') + 1);
-            assertThat(read).as("%s: ogni parametro di edit e' un campo", where).isSubsetOf(Set.copyOf(sent));
-            assertThat(sent).as("%s: e ogni campo lo legge edit", where).allMatch(read::contains);
+            assertThat(onTheAgenda).as("%s: ogni parametro di edit e' un campo", where).isSubsetOf(Set.copyOf(sent));
+            assertThat(sent).as("%s: e ogni campo lo legge edit", where).allMatch(onTheAgenda::contains);
             assertThat(sent).as("%s: una volta sola", where).doesNotHaveDuplicates();
             forms++;
         }

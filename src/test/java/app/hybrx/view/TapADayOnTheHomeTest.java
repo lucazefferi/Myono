@@ -189,11 +189,11 @@ class TapADayOnTheHomeTest {
                 .contains("<a class=\"next-planned-edit\"")
                 .contains("th:text=\"#{next.planned.edit}\"");
         // E porta la seduta con se': "deve aprirmi «la tua settimana» con l'attivita' di corsa
-        // giovedi' aperta e modificabile". La prima del giorno, perche' quello che si tocca sulla
-        // home e' la colonna - il riquadro parla della giornata.
+        // giovedi' aperta e modificabile". Dal 06/10 non c'e' bisogno di andare all'agenda: la carta ha le caselle
+        // della SUA seduta, e ognuna apre il suo foglio sulla home (TheDayCardIsTheSessionPanelTest).
         assertThat(page)
-                .as("ogni carta porta alla SUA seduta; un giorno vuoto non ne ha e va all'agenda")
-                .contains("@{/planned(seduta=${booked.id()})} + '#settimana'")
+                .as("ogni carta ha le caselle della SUA seduta; un giorno vuoto non ne ha e va all'agenda")
+                .contains("~{fragments/planned-actions :: cells(${booked})}")
                 .contains("@{/planned} + '#settimana'");
         assertThat(read(Path.of("src/main/resources/messages_it.properties")))
                 .contains("next.planned.edit=Modifica, elimina o sposta attività");

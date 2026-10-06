@@ -102,10 +102,10 @@ class TheAgendaTakesAFingerTest {
     }
 
     /**
-     * I comandi in fila - Salta ed Elimina nel pannello, con «Sposta» nella carta della home - sono una proprietà
-     * del disegno, e la misura vera è nel browser (lo stesso {@code offsetTop}). Qui la lista delle regole che
-     * toccano la fila, scritta per intero: una regola nuova che manda «Elimina» a capo è una regola in più. Dal 06/10
-     * senza le tre della piega «Modifica», che non c'è più.
+     * I comandi in fila - Salta ed Elimina nel pannello e nella carta della home - sono una proprietà del disegno, e
+     * la misura vera è nel browser (lo stesso {@code offsetTop}). Qui la lista delle regole che toccano la fila,
+     * scritta per intero: una regola nuova che manda «Elimina» a capo è una regola in più. Dal 06/10 senza le tre della
+     * piega «Modifica», che non c'è più, e senza quella di «Sposta» nella carta della home, che è la casella Giorno.
      */
     @Test
     @DisplayName("la fila dei comandi ha le sue regole, e nessun'altra")
@@ -120,7 +120,7 @@ class TheAgendaTakesAFingerTest {
         assertThat(selectors).containsExactlyInAnyOrder(
                 ".agenda-panel-controls",
                 ".agenda-panel-controls > .planned-actions",
-                ".agenda-panel-controls > form, .agenda-panel-controls > a.btn, .agenda-panel-controls > .planned-actions > form",
+                ".agenda-panel-controls > form, .agenda-panel-controls > .planned-actions > form",
                 ".agenda-panel-controls .btn");
     }
 

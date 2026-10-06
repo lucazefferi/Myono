@@ -92,7 +92,7 @@ class TheAgendaComesBackToTheSameWeekTest {
 
         controller.agenda(1, 3, null, null, null, null, new ExtendedModelMap());
         String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
-                null, null, null, null, new RedirectAttributesModelMap());
+                null, null, null, null, null, new RedirectAttributesModelMap());
 
         assertThat(back).isEqualTo("redirect:/planned?settimana=3&mese=1");
 

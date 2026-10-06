@@ -160,6 +160,7 @@
 
 <!--/* Il giorno toccato, subito sotto le sette colonne (Luca, 04/10). Vedi `today` e `plans` qui sotto. */-->
 <th:block th:replace="~{fragments/week-strip :: plans}"></th:block>
+<th:block th:replace="~{fragments/week-strip :: sessionSheets}"></th:block>
 
 
 <!--/*
@@ -313,6 +314,28 @@
 </div>
 </th:block>
 
+<!--/*
+  ---------- i fogli delle caselle, una volta per seduta ----------
+
+  Le caselle della piega di una carta (06/10) aprono i fogli «Quando», «Allenamento» e «Nota» della seduta, gli stessi
+  dell'agenda. La stessa seduta ha DUE carte - in alto in «In programma» (today) e sotto la settimana (plans) - quindi
+  i fogli non stanno nella carta: due fogli con lo stesso id sono un id che apre il primo e lascia l'altro morto. Qui,
+  uno per seduta da fare delle tre settimane, e le caselle di tutte e due le carte aprono lo stesso.
+
+  «Quando» senza le pastiglie dei giorni: sulla home le sedute sono di tre settimane, e c'e' il campo data (come le
+  sedute fuori settimana dell'agenda). Senza script il server ne manda aperto uno, chiesto da ?seduta=ID&foglio=...
+  (DashboardController.sessionSheet): un pannello qui, sotto la settimana.
+*/-->
+<th:block th:fragment="sessionSheets">
+<th:block th:each="plan : ${weekPlans}">
+    <th:block th:each="booked : ${plan.sessions()}" th:unless="${booked.isDone()}">
+        <th:block th:replace="~{fragments/planned-actions :: whenSheet(${booked}, null)}"></th:block>
+        <th:block th:replace="~{fragments/planned-actions :: workoutSheet(${booked}, ${sports}, ${plans})}"></th:block>
+        <th:block th:replace="~{fragments/planned-actions :: noteSheet(${booked})}"></th:block>
+    </th:block>
+</th:block>
+</th:block>
+
 <th:block th:fragment="plans">
 <div class="week-plans" th:if="${weekPlans != null}">
     <th:block th:each="plan : ${weekPlans}">
@@ -376,6 +399,16 @@
                 <h3 class="next-planned-title"><span
                     th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
                     th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
+                <!--/* LA SCHEDA, SOTTO IL TITOLO E FUORI DALLA PIEGA (Luca, 06/10, sul mock: «voglio vedere che scheda ho
+                     oggi»): si legge a carta chiusa e porta alla scheda. Il conto degli esercizi quando la home ha letto le
+                     schede (planSizes); fuori dal summary, che apre la piega e non porta da nessuna parte. */-->
+                <a class="next-planned-schedule" th:if="${booked.hasPlan()}"
+                   th:href="@{/plans/{id}(id=${booked.planId()})}">
+                    <span th:text="#{next.planned.plan}">Plan</span>
+                    <b th:text="${booked.planName()}">Legs</b>
+                    <span class="plan-entry-count" th:if="${planSizes != null and planSizes.get(booked.planId()) != null}"
+                          th:text="#{plan.exerciseCount(${planSizes.get(booked.planId())})}">6 exercises</span>
+                </a>
             </div>
 
             <details class="next-planned-more">
@@ -385,35 +418,36 @@
                         viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3"
                         stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                 </summary>
-                <!--/* I DETTAGLI E I COMANDI DELL'AGENDA (Luca, 04/10, con il pannello di /programmazione: «Espandendo la
-                     card subito sotto deve mostrarmi i dettagli così, espandendo e spostando ancora più sotto le altre
-                     schede»): i numeri come tessere, cosa e' previsto, Sposta, Salta ed Elimina - gli stessi frammenti del
-                     pannello (planned-actions :: detail, buttons) - e «Modifica». Salta ed Elimina tornano alla home
-                     (back=dashboard); Sposta e Modifica portano al pannello della seduta nell'agenda. */-->
+                <!--/* LE CASELLE DELLA SEDUTA, COME NEL CALENDARIO (Luca, 06/10, sul mock: «Non mi piace molto le pillole sposta
+                     salta elimina usa bento box come per quando stai visualizzando una seduta», e «Salta ed Elimina devono
+                     essere come quando sei in visualizzazione nel calendario»). Prima, dal 04/10, i numeri a tessere, Sposta,
+                     Salta, Elimina e «Modifica», con Sposta e Modifica che portavano all'agenda: ora il giorno e' la casella
+                     Giorno, e ogni casella apre il suo foglio qui, sulla home (i fogli: sessionSheets, una volta per seduta).
+                     Salta ed Elimina tornano alla home (back=dashboard), come i fogli.
+
+                     «ESEGUI SCHEDA» PRIMA DI TUTTO, sulla seduta di oggi con una scheda e ancora da fare: e' la cosa che si fa
+                     aprendo la palestra di oggi. Lo stesso modulo della libreria; un altro giorno no, quella scheda tocca a
+                     quel giorno. */-->
                 <div class="agenda-sheet next-planned-sheet">
-                    <!--/* L'ora, che il pannello dell'agenda scrive nell'occhiello e la carta no. */-->
-                    <p class="muted agenda-sheet-split" th:if="${booked.hasTime()}"
-                       th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</p>
-                    <th:block th:replace="~{fragments/planned-actions :: detail(${booked})}"></th:block>
-                    <!--/* «SPOSTA» APRE L'AGENDA SULLA SEDUTA (Luca, 05/10: «Se clicco sposta su un attività mi ricarica la home
-                         anziché aprirmi l'apposita sezione per spostare attività»). Era un modulo con la tendina del giorno,
-                         ferma sul giorno della seduta: premuto senza cambiarla spostava la seduta dove gia' stava e tornava
-                         alla home, che sembrava ricaricarsi. Ora porta al pannello della seduta nell'agenda, con la
-                         settimana viva sopra: li' si trascina l'icona o si sceglie il giorno. */-->
+                    <form class="next-planned-run" th:if="${booked.hasPlan() and booked.isOpen() and today != null
+                                                            and today.equals(plan.day())}"
+                          th:action="@{'/plans/' + ${booked.planId()} + '/execute'}" method="post">
+                        <button class="btn btn-primary" type="submit">
+                            <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                            <span th:text="#{plan.execute}">Run plan</span>
+                        </button>
+                    </form>
+                    <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>
+                    <th:block th:replace="~{fragments/planned-actions :: cells(${booked})}"></th:block>
+                    <th:block th:replace="~{fragments/planned-actions :: split(${booked})}"></th:block>
                     <div class="agenda-panel-controls">
-                        <a class="btn btn-secondary agenda-move" th:if="${!booked.isDone()}"
-                           th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
-                           th:text="#{planned.propose.move}">Move</a>
                         <th:block th:replace="~{fragments/planned-actions :: buttons(${booked}, 'dashboard')}"></th:block>
                     </div>
-                    <a class="next-planned-edit"
-                       th:href="@{/planned(seduta=${booked.id()})} + '#settimana'"
-                       th:text="#{planned.editIt}">Change it</a>
                 </div>
-                <!--/* Le tue schede, dentro la palestra di oggi (Luca, 29/09: una carta sola, e aperta porta alle
-                     schede). Solo sulla seduta di palestra di OGGI e solo dove la home le ha lette (showPlan): e'
-                     il giorno in cui la carta «Schede palestra» compariva da sola, sotto a questa. Su un blocco
-                     esterno, perche' th:replace sullo stesso tag vale piu' della condizione. */-->
+                <!--/* Le tue schede e lo storico, dentro la palestra di oggi (Luca, 29/09: una carta sola, e aperta porta alle
+                     schede; dal 06/10 due tessere, «Le altre schede» e «Storico», e il parere del coach). Solo sulla seduta
+                     di palestra di OGGI (showPlan). Su un blocco esterno, perche' th:replace sullo stesso tag vale piu' della
+                     condizione. */-->
                 <th:block th:if="${showPlan == true and booked.sport() != null and booked.sport().name() == 'STRENGTH'
                                    and today != null and today.equals(plan.day())}">
                     <div th:replace="~{fragments/plan-card :: planLinks}"></div>

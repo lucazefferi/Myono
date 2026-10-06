@@ -70,10 +70,8 @@ class WorkoutSessionServiceTest {
 
     /** Scan S-039: two years and more of training is history, not something to make room from. */
     @Test
-    @DisplayName("a thousand stored workouts: the new one starts, and nothing is deleted")
+    @DisplayName("a new workout starts, and nothing stored is deleted to make room for it")
     void nothingIsDeletedToMakeRoom() {
-        when(sessions.countByUserId(athlete)).thenReturn(1_000L);
-
         assertThat(service.start(athlete, planId).started()).isTrue();
 
         verify(sessions, never()).deleteAll(any());
@@ -133,8 +131,6 @@ class WorkoutSessionServiceTest {
 
         verify(sessions, never()).save(any());
         verify(sessions, never()).deleteAll(any());
-        // The ceiling is never even consulted: there is nothing to make room for.
-        verify(sessions, never()).countByUserId(any());
     }
 
     /**

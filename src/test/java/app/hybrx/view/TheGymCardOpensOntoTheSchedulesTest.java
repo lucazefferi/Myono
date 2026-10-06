@@ -41,7 +41,6 @@ class TheGymCardOpensOntoTheSchedulesTest {
         model.put("openDay", day);
         model.put("showPlan", showPlan);
         model.put("plans", List.of(new TrainingPlanView(UUID.randomUUID(), "Spinta", null, List.of(), 0)));
-        model.put("planCount", 1);
         return TemplatePages.view("fragments/week-strip :: plans", model);
     }
 
@@ -51,7 +50,9 @@ class TheGymCardOpensOntoTheSchedulesTest {
         String html = plans(OGGI, true, session(SportType.STRENGTH, OGGI));
         String fold = TemplatePages.element(html, "<details class=\"next-planned-more\"");
 
-        assertThat(fold).contains("class=\"plan-links\"").contains(">Spinta<").contains("href=\"/plans\"");
+        // Dal 06/10 una tessera, «Le tue schede» (oggi la seduta non ne ha una), e non l'elenco: TheDayCardIsTheSessionPanelTest.
+        assertThat(fold).contains("class=\"plan-links\"").contains(">Le tue schede<").contains("href=\"/plans\"")
+                .doesNotContain(">Spinta<");
     }
 
     @Test

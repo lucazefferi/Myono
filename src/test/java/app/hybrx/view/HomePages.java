@@ -69,6 +69,7 @@ final class HomePages {
     final DashboardCommentService comments = mock(DashboardCommentService.class);
     final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
     final app.hybrx.service.PainFollowUp painFollowUp = mock(app.hybrx.service.PainFollowUp.class);
+    final TrainingPlanService plans = mock(TrainingPlanService.class);
     final DashboardController controller;
 
     HomePages() {
@@ -101,7 +102,7 @@ final class HomePages {
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
-                comments, weights, users, mock(TrainingPlanService.class), workouts,
+                comments, weights, users, plans, workouts,
                 new StravaProperties(null, null, null, null, null), currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class), painFollowUp);

@@ -302,6 +302,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (26) — Il pannello di una seduta è fatto di caselle, e ognuna apre il suo foglio
 - 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
 - 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
+- 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31189,6 +31190,8 @@ campo si riapre come per tutte.
 **Cosa non c'è più**: la piega «Modifica» (il frammento `actions` e le sue regole: `.planned-edit`, il suo binario,
 il suo «Salva» staccato dalla nota) e i numeri a tessere nel foglio delle sedute lontane. I numeri a tessere restano
 nella piega di una carta della home (`detail`), che non ha caselle.
+> **[06/10]** Non più: dalla sera stessa anche la carta della home ha le caselle, e `detail` e `facts` non ci sono più,
+> 2026-10-06 (29).
 
 Le prove: `TheAgendaRowsTest` (il foglio della riga con le caselle e i loro indirizzi, «Quando» senza pastiglie, il
 foglio della casella che si apre al posto di quello della riga), `AFormSendsWhatItsHandlerReadsTest` (sei moduli
@@ -31236,3 +31239,57 @@ ritorno del salvataggio nomina la sezione che ha il riquadro, sui due lati),
 `TheHomeHasHeadingsBetweenItsCardsTest` (quattro titoli, con «Attività recenti» anche senza storico) e
 `TheDatesTheyMarkedTest` («Fissa una gara o un evento» dopo «Aggiungi attività»). Viste fallire con la tessera
 ancora sul foglio a mano, con il ritorno a `/programmazione` e con il ritorno in cima alla home.
+
+## 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
+
+Luca, 06/10, con la piega della palestra di oggi aperta sulla home: *«Fammi 3 mock up di questa sezione, voglio vedere
+che scheda ho oggi al massimo un collegamenti per andare alle altre schede e un bottone per raggiungere lo storico»*.
+Sui mock: *«Fai un mix del 3 e due usa bento box del tre e esegui del due»*, poi *«Non mi piace molto le pillole sposta
+salta elimina usa bento box come per quando stai visualizzando una seduta»*, *«Salta ed Elimina devono essere come
+quando sei in visualizzazione nel calendario»*, e *«Perfetto procedi»*.
+
+**Com'era.** Aperta, la carta di una seduta sulla home aveva i numeri a tessere, Sposta, Salta, Elimina a pillole e
+«Modifica» (Sposta e Modifica portavano all'agenda); la palestra di oggi, sotto, «Schede palestra» con «Tutte», il
+riquadro «Scheda prevista oggi», «Storico allenamenti (N)» e l'elenco delle altre schede recenti. La scheda di oggi si
+vedeva solo aprendo, in mezzo a quelle che oggi non c'entrano.
+
+**Com'è adesso.**
+- **La scheda sotto il titolo, fuori dalla piega**: «Scheda **Gambe** · 6 esercizi ›», si legge a carta chiusa e porta
+  alla scheda. Il conto c'è quando la home ha letto le schede (`planSizes`). La riga è alta 26 e prende 44 punti di dito
+  (uno pseudo-elemento, il disegno non cambia): misurato con `elementFromPoint` a 360 e 390, e con un tocco vero.
+- **«Esegui scheda» per primo nella piega**, pieno nell'accento: il modulo della libreria (`/plans/{id}/execute`), solo
+  sulla seduta di oggi, ancora da fare e con una scheda. Un altro giorno no: quella scheda tocca a quel giorno.
+- **Le sei caselle dell'agenda** (Giorno e Ora, Disciplina e quello che chiede, Durata e Nota), su ogni carta del giorno
+  e non solo sulla palestra: una seduta si modifica in un modo solo, ovunque (2026-10-06 (27)). Ogni casella apre il
+  suo foglio **sulla home**; il giorno è la casella Giorno, cioè «Sposta».
+- **Salta ed Elimina sotto le caselle, come nel calendario**: lo stesso frammento, che torna alla home.
+- **La palestra di oggi ha due tessere**, come quelle sotto la settimana: «Le altre schede» (o «Le tue schede», se oggi
+  non ce n'è una) e «Storico»; sotto, il parere del coach di quella sezione.
+
+**I fogli, una volta per seduta.** La stessa seduta ha due carte - in alto in «In programma» e sotto la settimana - e due
+fogli con lo stesso id sono un id che ne apre uno e lascia l'altro morto: i fogli si rendono una volta, dopo i riquadri
+dei giorni (`week-strip :: sessionSheets`), per ogni seduta da fare delle tre settimane, e le caselle delle due carte
+aprono lo stesso. **Il modulo dice da dove parte** (`back=dashboard`, nel frammento `kept`): salvato si torna alla
+settimana della home; respinto, la home riapre lo stesso foglio con la frase e quello che era stato scritto
+(`PlannedSessionController.refuseAtHome`, `?seduta=ID&foglio=...`, letto da `DashboardController.sessionSheet`, che
+vale anche senza script). Un errore che non è di un campo - la seduta sparita - va all'agenda, che lo dice in cima.
+
+**Cosa legge la home.** La tendina della scheda nel foglio «Allenamento» vuole **tutte** le schede, come sull'agenda: con
+le sole tre recenti, una scheda fuori da quelle sarebbe sparita dalla tendina e salvare l'avrebbe tolta alla seduta.
+Quindi `plans.all` (tre letture con `@BatchSize`, non una per scheda), solo se nelle tre settimane c'è una seduta da
+toccare. Non si leggono più le tre schede recenti, l'ultima eseguita e quante sono, né il conto degli allenamenti:
+servivano all'elenco, che non c'è più (`NextWorkoutService.mostRecentlyRunPlan`, la sua query,
+`WorkoutSessionService.count` e il suo `countByUserId` tolti con lui).
+
+**Cosa non si fa, di proposito.**
+- **«Quando» sulla home non ha le pastiglie dei giorni**: le sedute della home sono di tre settimane, e c'è il campo data,
+  come per le sedute fuori settimana dell'agenda.
+- **Aperto dall'indirizzo, il foglio toglie `?foglio` e lascia `?seduta`**: lo script ne toglie uno solo
+  (`data-sheet-autoopen-drop`), e `?seduta` da solo sulla home non apre niente.
+- **Le carte delle sedute fatte** hanno le caselle da leggere e nessun foglio, come nell'agenda.
+
+Le prove: `TheDayCardIsTheSessionPanelTest` (la scheda sotto il titolo, «Esegui scheda» per primo e solo oggi, le
+caselle con l'indirizzo della home, Salta ed Elimina che tornano alla home, niente Sposta né «Modifica»; i fogli uno per
+seduta, con tutte le schede e la X verso la home; le due tessere al posto dell'elenco; l'indirizzo che apre un foglio, e
+un rifiuto che ci torna con la frase), `ANewSessionComesBackWhereItWasWrittenTest` (un foglio aperto dalla home torna
+alla home, salvato o respinto).

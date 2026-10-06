@@ -185,26 +185,6 @@ public class WeekProgressRepository {
         return rows;
     }
 
-    /**
-     * The schedule the athlete ran most recently, or null when none has been run.
-     *
-     * <p>For the library card, which marks it. Somebody with three schedules on a split does not
-     * remember which one they did on Tuesday, and that is the single most useful thing the list can
-     * tell them - it is what decides which one is next.
-     *
-     * <p>Its own query rather than a scan of {@link #idlePlans}: that one is ordered the other way
-     * and capped, so the newest is exactly the row it does not return.
-     */
-    public UUID mostRecentlyRunPlan(UUID userId) {
-        List<UUID> found = jdbc.query("""
-                SELECT plan_id FROM workout_sessions
-                WHERE user_id = ? AND plan_id IS NOT NULL
-                ORDER BY started_at DESC
-                LIMIT 1
-                """,
-                (rs, row) -> rs.getObject("plan_id", UUID.class), userId);
-        return found.isEmpty() ? null : found.get(0);
-    }
 
     /** One schedule and when it was last executed; {@code lastRun} null when it never was. */
     public record IdlePlan(String name, Instant lastRun) {

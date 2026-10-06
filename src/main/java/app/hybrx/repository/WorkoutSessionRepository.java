@@ -62,8 +62,6 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     List<WorkoutSession> findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
             UUID userId, Pageable pageable);
 
-    long countByUserId(UUID userId);
-
     /**
      * Open workouts with no set ticked since {@code idleSince}, of every athlete, oldest first.
      *

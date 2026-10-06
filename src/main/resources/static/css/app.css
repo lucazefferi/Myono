@@ -2439,7 +2439,6 @@ input[type="file"] {
   margin-top: 16px;
   font-size: 13px;
 }
-.plan-more { margin-top: 14px; font-size: 13px; }
 
 /* Le vie d'ingresso sotto alla dashboard vuota: una per riga, perche' sono alternative e non una
    frase sola - tre collegamenti in fila si leggono come un elenco di navigazione, e qui sono tre
@@ -8695,45 +8694,9 @@ input, select, textarea { color-scheme: inherit; }
    rimaste qui, insieme alle quattro chiavi che le davano le parole. Nessuna delle due meta' serviva
    piu' all'altra. */
 
-/* ---------- the schedule library, as a list of titles ---------- */
-/*
-  Names and a count, and the detail behind a tap. The card used to print the
-  first four exercises of every schedule with their reps and rests, which on
-  three schedules was thirty lines of a dashboard that already has six other
-  cards - the athlete scrolled past their whole training week to reach what
-  they had eaten.
-*/
-.plan-list { list-style: none; margin: 12px 0 0; padding: 0; }
-.plan-entry-row + .plan-entry-row { border-top: 1px solid var(--line-soft); }
-/* La riga e' un collegamento alla scheda: dentro alla carta c'era la scheda intera aperta a
-   fisarmonica, e mezza home era quella. Il colore lo mettono i figli (--ink il nome, --mut2 il
-   conteggio), quindi qui serve solo spegnere quello dei link; e la sottolineatura al passaggio va
-   tolta con un peso maggiore di `a:hover`, altrimenti si sottolinea tutta la riga. */
-.plan-entry-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 12px 0;
-  color: inherit;
-}
-.plan-entry-link:hover { text-decoration: none; }
-.plan-entry-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
-.plan-entry-name { font-size: 16.5px; font-weight: 700; color: var(--ink); }
-/* The word carries the meaning and the accent only emphasises it, so this still
-   reads for somebody who cannot tell the two colours apart. */
-.plan-entry-last {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  padding: 1px 8px;
-  white-space: nowrap;
-}
+/* Il conto degli esercizi di una scheda («6 esercizi»), in maiuscoletto: sotto il titolo della carta del giorno sulla
+   home, dopo il nome della scheda (06/10). Era la colonna di destra dell'elenco delle schede di quella carta, che non
+   c'e' piu'. */
 .plan-entry-count {
   flex: 0 0 auto;
   font-family: var(--cond);
@@ -8743,11 +8706,8 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
   white-space: nowrap;
 }
-/* Un segno che dice "si va di la'". Girava, quando la riga si apriva sul posto; adesso non gira
-   piu' perche' non c'e' niente da aprire, e le regole della rotazione se ne sono andate con la
-   fisarmonica. */
-.plan-entry-link .plan-entry-count::after,
-.plan-today .plan-entry-count::after {
+/* Un segno che dice "si va di la'": la riga porta alla scheda. */
+.next-planned-schedule .plan-entry-count::after {
   content: " \203A";
   display: inline-block;
   color: var(--accent-text);
@@ -8938,47 +8898,6 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
-}
-
-/*
-  La scheda prevista oggi, in cima alla carta delle schede.
-
-  Stessa forma della seduta pianificata qui sopra - bordo e fondo nell'accento, occhiello piccolo e
-  nome grosso - perche' e' la stessa cosa detta nella carta accanto: e' il collegamento fra il giorno
-  e quello che c'e' da fare. Un'altra forma per la stessa idea sarebbe solo un'altra cosa da imparare.
-*/
-/* Il riquadro porta anche il conteggio della scheda di oggi, a destra: prima la stessa scheda era
-   nominata due volte di fila, qui e nella prima riga della lista, e quella riga non aggiungeva
-   altro che il numero. Allineati sulla linea di base invece che al centro, perche' a destra c'e'
-   una maiuscoletta di dodici punti e a sinistra due righe: centrandoli, il numero galleggia. */
-.plan-today {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  text-decoration: none;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-.plan-today:hover { text-decoration: none; }
-.plan-today-text { min-width: 0; }
-.plan-today-eyebrow {
-  display: block;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.plan-today-name {
-  display: block;
-  margin-top: 2px;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--ink);
 }
 
 /*
@@ -10554,24 +10473,6 @@ body.is-dragging-session * {
 /* Un antenato in piu': `.card h3` (una classe e un elemento) vincerebbe su una classe sola. */
 .agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--ink); }
 .agenda-sheet select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
-/* I numeri come tessere, DUE COLONNE anche a 360 punti: con il minimo da 130 della home, dentro al
-   pannello (244 punti) le due tessere andavano una sotto l'altra, alte il doppio. Piu' strette e
-   piu' basse di quelle della home: sono due numeri, non il cruscotto. */
-.agenda-sheet .agenda-sheet-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 0 0; gap: 10px; }
-.agenda-sheet-facts .tile { padding: 10px 12px; }
-.agenda-sheet-facts .tile-value b { font-size: 22px; }
-/* Cosa e' previsto: la nota della seduta, subito sotto i numeri.
-
-   In grassetto e nell'inchiostro della pagina invece che in quello smorzato: e' la cosa che
-   l'atleta e' venuto a leggere aprendo il pannello - "quando apro un'attivita' deve dirmi cosa e'
-   previsto nell'allenamento". */
-.agenda-sheet-plan {
-  margin: 12px 0 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink);
-}
 .agenda-sheet-split { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 0; font-size: 13px; }
 /* Come e' finita: lo stato nel suo colore, e dopo quello che e' stato registrato, piu' quieto. Il
    punto fra i pezzi lo scrive il foglio di stile sul pezzo che separa. */
@@ -10639,13 +10540,14 @@ body.is-dragging-session * {
   text-overflow: ellipsis;
 }
 .agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
-/* La nota scritta: intera, a capo come una frase, nel peso di «cosa e' previsto» (.agenda-sheet-plan). */
+/* La nota scritta: intera, a capo come una frase, in grassetto - e' «cosa e' previsto», quello che l'atleta e' venuto a
+   leggere aprendo la seduta («quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento»). */
 .agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
 
 /* I comandi in fila: Salta (o Rimettila) ed Elimina sotto le caselle, nel pannello dell'agenda e nel foglio di una
-   seduta fuori settimana (06/10); nella piega della carta della home «Sposta», che porta all'agenda, Salta ed Elimina.
-   Era "Sposta, salta ed elimina sulla stessa riga" (Luca, 14/09), con «Modifica» sotto: nel pannello «Sposta» e'
-   diventato la casella del giorno, e «Modifica» le caselle.
+   seduta fuori settimana e, dal 06/10, nella piega della carta della home, sotto le caselle anche li'. Era "Sposta,
+   salta ed elimina sulla stessa riga" (Luca, 14/09), con «Modifica» sotto: «Sposta» e' diventato la casella del giorno,
+   e «Modifica» le caselle.
 
    Sono MODULI - azioni diverse sul server - e i moduli si mettono in fila solo se sono fratelli nella stessa
    riga. Da qui il display: contents sul gruppo che arriva dal frammento condiviso: i suoi due moduli diventano
@@ -10658,9 +10560,7 @@ body.is-dragging-session * {
   margin-top: 12px;
 }
 .agenda-panel-controls > .planned-actions { display: contents; }
-/* «Sposta» nella carta della home e' un collegamento all'agenda (05/10), in fila con i moduli: largo come loro. */
 .agenda-panel-controls > form,
-.agenda-panel-controls > a.btn,
 .agenda-panel-controls > .planned-actions > form { flex: 1 1 0; min-width: 0; margin: 0; }
 .agenda-panel-controls .btn { width: 100%; min-height: 48px; margin: 0; padding-inline: 6px; }
 
@@ -16747,11 +16647,42 @@ label.error-page-menu {
 .next-planned-done-mark svg { display: block; }
 /* Dentro la piega: le righe di quello che e' previsto, neutre. Una riga per pezzo, senza barra di colore. */
 .week-plan .next-planned-more { margin-top: 12px; }
-/* Le tue schede, dentro la piega della palestra di oggi (29/09): un filo sopra le separa dalla seduta, il titolo a sinistra e
-   «Tutte» a destra sulla stessa riga, e sotto le righe della libreria come erano nella carta. */
+/* Le schede e lo storico, dentro la piega della palestra di oggi (dal 06/10 due tessere, «Le altre schede» e «Storico»):
+   un filo sopra le separa dalla seduta. La sagoma nell'accento del testo, come la bandiera della tessera accanto sotto la
+   settimana: per conto suo il manubrio (.ico-training) e' il secondo accento. */
 .week-plan .plan-links { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.plan-links-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
-.plan-links-title { font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+.plan-doors .manual-entry-flag .ico { color: var(--accent-text); }
+/* LA SCHEDA DELLA SEDUTA, SOTTO IL TITOLO (06/10, Luca: «voglio vedere che scheda ho oggi»): «Scheda», il nome
+   nell'accento e il conto, una riga che porta alla scheda e si legge a carta chiusa. Sopra la foto, che a destra sfuma:
+   il nome lungo si taglia con i puntini prima del conto, che resta intero. */
+.week-plan .next-planned-schedule {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.week-plan .next-planned-schedule b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  color: var(--accent-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.week-plan .next-planned-schedule .plan-entry-count { font-size: 12px; }
+/* Il bersaglio a 44 punti, il disegno resta di una riga: la riga e' alta 26, e un comando piccolo prende 44 (lo
+   pseudo-elemento trasparente, come i comandi delle righe). */
+.week-plan .next-planned-schedule { position: relative; }
+.week-plan .next-planned-schedule::after { content: ""; position: absolute; inset: -9px 0; }
+/* «Esegui scheda», il primo della piega: pieno nell'accento e a tutta riga, la cosa che si fa aprendo la palestra di
+   oggi (Luca, sul mock: «esegui del due»). */
+.next-planned-run { margin: 0 0 12px; }
+.next-planned-run .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; }
+.next-planned-run .btn .ico { width: 16px; height: 16px; }
 .week-plan .next-planned-plan {
   margin-top: 6px;
   padding: 8px 12px;

@@ -242,8 +242,8 @@ class ThePageComesBackWhereItWasTest {
                 .doesNotContain("@{/dashboard(week=${weekOffset + 1})} + '#settimana'");
         assertThat(striscia)
                 .as("mentre il collegamento che porta ALTROVE l'ancora la tiene: li' il ripristino"
-                        + " non entra in gioco, ed e' l'unica cosa che posiziona chi arriva")
-                .contains("@{/planned(seduta=${booked.id()})} + '#settimana'")
+                        + " non entra in gioco, ed e' l'unica cosa che posiziona chi arriva (il giorno vuoto;"
+                        + " le sedute, dal 06/10, hanno le caselle con i loro fogli sulla home)")
                 .contains("@{/planned} + '#settimana'");
 
         assertThat(Files.readString(Path.of(

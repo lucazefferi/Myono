@@ -1,0 +1,164 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+
+/**
+ * <b>La carta del giorno sulla home e' il pannello della seduta</b> (06/10).
+ *
+ * <p>Luca, con la piega della palestra di oggi aperta: <i>«voglio vedere che scheda ho oggi al massimo un collegamenti per
+ * andare alle altre schede e un bottone per raggiungere lo storico»</i>; sui mock, <i>«Fai un mix del 3 e due usa bento box
+ * del tre e esegui del due»</i>, <i>«Non mi piace molto le pillole sposta salta elimina usa bento box come per quando stai
+ * visualizzando una seduta»</i>, <i>«Salta ed Elimina devono essere come quando sei in visualizzazione nel calendario»</i>, e
+ * <i>«Perfetto procedi»</i>.
+ *
+ * <p>Quindi: la scheda sotto il titolo, fuori dalla piega; «Esegui scheda» per primo, solo oggi; le sei caselle dell'agenda,
+ * che aprono i loro fogli qui (resi una volta per seduta: la stessa seduta ha due carte, in alto e sotto la settimana);
+ * Salta ed Elimina come nel calendario; le due tessere «Le altre schede» e «Storico». Niente piu' Sposta, «Modifica», i
+ * numeri a tessere e l'elenco delle schede. La home vera, resa con il controller vero ({@link HomePages}).
+ */
+class TheDayCardIsTheSessionPanelTest {
+
+    private final HomePages pages = new HomePages();
+    private final LocalDate today = BodyPages.NOW.today();
+    private final UUID legs = UUID.randomUUID();
+    private final PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null,
+            null, (short) 75, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
+    /** Domani, con la stessa scheda: «Esegui» non c'e', quella scheda tocca a domani. */
+    private final PlannedSessionView gymTomorrow = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
+            today.plusDays(1), null, null, null, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
+
+    private static TrainingPlanView plan(UUID id, String name, int exercises) {
+        return new TrainingPlanView(id, name, null,
+                java.util.stream.IntStream.range(0, exercises)
+                        .mapToObj(i -> new app.hybrx.dto.PlanExerciseView(
+                                UUID.randomUUID(), "Esercizio " + i, null, List.of(), null))
+                        .map(view -> (app.hybrx.dto.PlanExerciseView) view)
+                        .toList(),
+                exercises);
+    }
+
+    private String home(Map<String, Object> flash, String... params) throws Exception {
+        when(pages.planned.next(any())).thenReturn(List.of(gym, gymTomorrow));
+        when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(gym, gymTomorrow));
+        when(pages.planned.gymToday(any())).thenReturn(Optional.of(gym));
+        when(pages.plans.all(any())).thenReturn(List.of(plan(legs, "Gambe", 6), plan(UUID.randomUUID(), "Trazione", 5)));
+        return pages.render(flash, params);
+    }
+
+    private static int count(String text, String what) {
+        return text.split(java.util.regex.Pattern.quote(what), -1).length - 1;
+    }
+
+    @Test
+    @DisplayName("la scheda sotto il titolo, «Esegui scheda» per primo, le caselle, Salta ed Elimina; niente Sposta e Modifica")
+    void theCardOfTodayIsThePanel() throws Exception {
+        String main = home(Map.of());
+        String card = TemplatePages.element(TemplatePages.element(main, "class=\"week-today\""), "data-photo=\"gym\"");
+
+        String head = card.substring(0, card.indexOf("<details"));
+        assertThat(TemplatePages.element(head, "class=\"next-planned-schedule\""))
+                .as("la scheda si legge a carta chiusa, e porta alla scheda")
+                .contains("href=\"/plans/" + legs + "\"").contains(">Gambe<").contains("6 esercizi");
+
+        String fold = TemplatePages.element(card, "class=\"agenda-sheet next-planned-sheet\"");
+        int run = fold.indexOf("action=\"/plans/" + legs + "/execute\"");
+        assertThat(run).as("«Esegui scheda», il modulo della libreria").isPositive();
+        assertThat(run).as("per primo").isLessThan(fold.indexOf("agenda-cells"));
+        assertThat(fold).contains("href=\"/dashboard?seduta=" + gym.id() + "&amp;foglio=quando#quando-" + gym.id() + "\"")
+                .contains("data-sheet-open=\"allenamento-" + gym.id() + "\"")
+                .contains("data-sheet-open=\"nota-" + gym.id() + "\"");
+        String controls = TemplatePages.element(fold, "class=\"agenda-panel-controls\"");
+        assertThat(controls).contains(">Salta<").contains("class=\"btn btn-danger\"")
+                .as("Salta ed Elimina tornano alla home").contains("name=\"back\" value=\"dashboard\"");
+        assertThat(fold).as("Sposta e «Modifica» sono le caselle").doesNotContain(">Sposta<")
+                .doesNotContain("next-planned-edit").doesNotContain("agenda-sheet-facts");
+
+        assertThat(count(main, "action=\"/plans/" + legs + "/execute\""))
+                .as("due carte di oggi (in alto e sotto la settimana), nessuna per la seduta di domani").isEqualTo(2);
+    }
+
+    /**
+     * Il conto degli esercizi e' quello della scheda letta, o niente: una scheda che la home non ha fra le sue (sparita
+     * fra la lettura delle sedute e quella delle schede) ha il nome e nessun numero inventato. Era la garanzia del
+     * riquadro «Scheda prevista oggi» (TodaysPlanIsNamedOnceTest, tolta con lui il 06/10).
+     */
+    @Test
+    @DisplayName("la scheda sotto il titolo dice il conto che sa, e nessuno che non sa")
+    void theCountIsKnownOrAbsent() throws Exception {
+        String main = home(Map.of());
+        when(pages.plans.all(any())).thenReturn(List.of(plan(UUID.randomUUID(), "Trazione", 5)));
+        String unknown = pages.render(Map.of());
+
+        assertThat(TemplatePages.element(main, "class=\"next-planned-schedule\"")).contains("6 esercizi");
+        assertThat(TemplatePages.element(unknown, "class=\"next-planned-schedule\""))
+                .contains(">Gambe<").doesNotContain("esercizi");
+    }
+
+    @Test
+    @DisplayName("i fogli delle caselle una volta per seduta, con tutte le schede, e tornano alla home")
+    void theSheetsAreOncePerSession() throws Exception {
+        String main = home(Map.of());
+
+        for (PlannedSessionView session : List.of(gym, gymTomorrow)) {
+            for (String sheet : List.of("quando", "allenamento", "nota")) {
+                assertThat(count(main, "id=\"" + sheet + "-" + session.id() + "\""))
+                        .as("%s di %s: uno solo, anche se la seduta ha due carte", sheet, session.plannedOn())
+                        .isEqualTo(1);
+            }
+        }
+        String workout = TemplatePages.element(main, "id=\"allenamento-" + gym.id() + "\"");
+        assertThat(workout).as("tutte le schede, o salvare cambierebbe quella della seduta")
+                .contains(">Trazione<").containsPattern("value=\"" + legs + "\"\\s+selected");
+        for (String sheet : List.of("quando", "allenamento", "nota")) {
+            assertThat(TemplatePages.element(main, "id=\"" + sheet + "-" + gym.id() + "\""))
+                    .as("%s torna alla home: il modulo lo dice", sheet).contains("name=\"back\" value=\"dashboard\"");
+        }
+        assertThat(TemplatePages.element(main, "id=\"quando-" + gym.id() + "\""))
+                .as("la X torna alla settimana della home").contains("href=\"/dashboard#sezione-programma\"");
+    }
+
+    @Test
+    @DisplayName("dentro la palestra di oggi due tessere, «Le altre schede» e «Storico», e non l'elenco")
+    void theGymOfTodayHasTwoTiles() throws Exception {
+        String top = TemplatePages.element(home(Map.of()), "class=\"week-today\"");
+
+        String tiles = TemplatePages.element(top, "class=\"next-commands plan-doors\"");
+        assertThat(tiles).contains("href=\"/plans\"").contains(">Le altre schede<")
+                .contains("href=\"/sessions\"").contains(">Storico<");
+        assertThat(top).doesNotContain("plan-today").doesNotContain("plan-list").doesNotContain("Schede palestra");
+    }
+
+    @Test
+    @DisplayName("senza script l'indirizzo apre il foglio di una casella, e un rifiuto ci torna con la frase")
+    void theAddressOpensASheet() throws Exception {
+        String main = home(Map.of("sessionError", "planned.error.duration"),
+                "seduta", gym.id().toString(), "foglio", "allenamento");
+
+        String workout = TemplatePages.element(main, "id=\"allenamento-" + gym.id() + "\"");
+        assertThat(workout).contains("open=\"open\"").contains("data-sheet-autoopen")
+                .contains("I minuti devono stare fra 5 e 600.");
+        assertThat(TemplatePages.element(main, "id=\"quando-" + gym.id() + "\"")).doesNotContain("open=\"open\"");
+
+        for (String[] wrong : List.of(new String[] {"seduta", "non-un-id", "foglio", "quando"},
+                new String[] {"seduta", gym.id().toString(), "foglio", "altro"})) {
+            assertThat(home(Map.of(), wrong)).as("%s: nessun foglio", String.join("=", wrong))
+                    .doesNotContainPattern("<dialog[^>]*id=\"(quando|allenamento|nota)-[^\"]*\"[^>]*open=\"open\"");
+        }
+    }
+}

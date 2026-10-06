@@ -338,12 +338,6 @@ public class WorkoutSessionService {
                 .stream().map(WorkoutSessionService::toSummary).toList();
     }
 
-    /** How many there are in total, so the history knows whether there is another page. */
-    @Transactional(readOnly = true)
-    public long count(UUID userId) {
-        return sessions.countByUserId(userId);
-    }
-
     /**
      * Deletes one logged workout, and everything logged under it.
      *
