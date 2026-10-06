@@ -190,7 +190,7 @@ public class HeavyLegs {
     }
 
     /** Da leggere, e non un segnaposto: una carta appena creata non è ancora un esercizio. */
-    private static boolean unread(TrainingPlanExercise exercise) {
+    static boolean unread(TrainingPlanExercise exercise) {
         return exercise.needsReading()
                 && !TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName());
     }

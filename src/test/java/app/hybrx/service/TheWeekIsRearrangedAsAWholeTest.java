@@ -58,6 +58,8 @@ class TheWeekIsRearrangedAsAWholeTest {
     private PlannedSession gymThu;
     private List<PlannedSession> rows;
     private AthleteClock clock;
+    private final app.hybrx.repository.TrainingPlanExerciseRepository planExercises =
+            mock(app.hybrx.repository.TrainingPlanExerciseRepository.class);
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
@@ -92,7 +94,9 @@ class TheWeekIsRearrangedAsAWholeTest {
         clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
-                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class));
+                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
+                new GymPain(planExercises, new ExerciseCatalog(new ObjectMapper()),
+                        mock(org.springframework.context.ApplicationEventPublisher.class)));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "oggi non riesco");
@@ -249,4 +253,34 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(rows.get(3).getStatus()).isEqualTo(PlannedStatus.PLANNED);
         assertThat(rows.get(5).getDistanceKm()).isEqualByComparingTo("14");
     }
+
+    /**
+     * Lotto 2, primo passo (06/10): la proposta guarda dentro la scheda. Un ginocchio e un giorno di petto non nominano
+     * più la palestra; prima diceva «Palestra di giovedì: non la cambio io» per ogni giorno di palestra.
+     */
+    @Test
+    @DisplayName("ginocchio 4/10 e un giorno di panca: la palestra non è nominata; con lo squat sì")
+    void theProposalLooksInsideThePlan() {
+        app.hybrx.model.TrainingPlan chest = new app.hybrx.model.TrainingPlan(UUID.randomUUID(), ATHLETE, "Petto");
+        chest.addExercise(UUID.randomUUID(), "Panca piana", null)
+                .linkToCatalog("Barbell_Bench_Press_-_Medium_Grip", app.hybrx.model.CatalogLinkedBy.CHOICE);
+        PlannedSession chestDay = new PlannedSession(ATHLETE);
+        chestDay.describe(SportType.STRENGTH, THU, null, null, null, chest.getId(), null);
+        List<PlannedSession> week = List.of(chestDay);
+        when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
+        when(planExercises.inPlans(eq(ATHLETE), anyCollection())).thenAnswer(ask -> chest.getExercises());
+
+        operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
+        String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
+
+        assertThat(reply).doesNotContain("Palestra").contains("nessuna seduta in programma carica questa zona");
+
+        chest.addExercise(UUID.randomUUID(), "Squat", null)
+                .linkToCatalog("Barbell_Squat", app.hybrx.model.CatalogLinkedBy.CHOICE);
+        conversation.clearPendingAction();
+        operations.reportPain("KNEE", "RIGHT", false, context("anche l'altro ginocchio"));
+        assertThat(operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString())
+                .contains("Palestra di giovedì 24/09");
+    }
 }
+

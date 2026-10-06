@@ -2785,9 +2785,12 @@ Qui le decisioni che valgono per i due lotti dopo, prese il 05/10 e da non rifar
 **Da rivedere (Davide):** la tabella schema → zone; −20% e metà portati ai kg; un esercizio senza kg (oggi senza
 bottoni, l'analista propone −20% delle ripetizioni); i DOMS solo in palestra o anche una riga per la corsa del giorno.
 
-**L'ordine**: lotto 2 in quattro commit (la proposta che guarda la scheda; l'avviso nel tracker; «Usa» con la colonna;
-la riga sulla home e sulla scheda), poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si mostrano
-prima di `main`.
+**L'ordine**: lotto 2 in quattro commit, poi lotto 3 (DOMS, «Come va?», l'infortunio). Le interfacce nuove si
+mostrano prima di `main`.
+1. ~~La proposta che guarda la scheda~~: fatto il 06/10 (DECISIONI 2026-10-06 (5)).
+2. L'avviso nel tracker.
+3. «Usa» con la colonna.
+4. La riga sulla home e sulla scheda.
 
 **Se non si fa.** Il lotto 1 regge da solo, ma la palestra resta fuori: chi ha un giorno di gambe con un
 quadricipite dolorante riceve la riga che dice di alleggerire da sé, senza i kg.

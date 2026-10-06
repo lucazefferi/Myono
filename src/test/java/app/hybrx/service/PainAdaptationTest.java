@@ -25,12 +25,13 @@ class PainAdaptationTest {
     private static final LocalDate MON = LocalDate.of(2026, 10, 5);
 
     private static PainAdaptation.Planned run(LocalDate day, SessionKind kind, String km) {
-        return new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING, kind, day, new BigDecimal(km), null);
+        return new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING, kind, day, new BigDecimal(km), null,
+                null);
     }
 
     private static PainAdaptation.Planned other(SportType sport, LocalDate day, String km, Integer minutes) {
         return new PainAdaptation.Planned(UUID.randomUUID(), sport, null, day, km == null ? null : new BigDecimal(km),
-                minutes == null ? null : minutes.shortValue());
+                minutes == null ? null : minutes.shortValue(), null);
     }
 
     @Test
@@ -147,6 +148,72 @@ class PainAdaptationTest {
                 other(SportType.STRENGTH, MON.plusDays(1), null, 30), run(MON.plusDays(2), SessionKind.EASY_RUN, "8"),
                 other(SportType.STRENGTH, MON.plusDays(7), null, 60));
 
-        assertThat(PainAdaptation.gymDays(MON, week)).containsExactly(MON.plusDays(1));
+        assertThat(PainAdaptation.gymDays(MON, week, java.util.Map.of())).containsExactly(MON.plusDays(1));
+    }
+
+    @Test
+    @DisplayName("una scheda che non carica la zona non nomina il suo giorno; una che non si sa, sì")
+    void aGymDayIsNamedOnlyWhenItsPlanMayLoadTheArea() {
+        UUID chest = UUID.randomUUID();
+        UUID unknown = UUID.randomUUID();
+        List<PainAdaptation.Planned> week = List.of(
+                new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null, MON.plusDays(1), null, null, chest),
+                new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null, MON.plusDays(3), null, null,
+                        unknown));
+        java.util.Map<UUID, Boolean> loads = new java.util.HashMap<>();
+        loads.put(chest, Boolean.FALSE);
+        loads.put(unknown, null);
+
+        assertThat(PainAdaptation.gymDays(MON, week, loads)).containsExactly(MON.plusDays(3));
+    }
+
+    @Test
+    @DisplayName("ogni schema del catalogo dice le sue zone; il condizionamento non si sa")
+    void everyPatternSaysItsZones() {
+        for (app.hybrx.dto.CatalogExercise.Pattern pattern : app.hybrx.dto.CatalogExercise.Pattern.values()) {
+            var zones = PainAdaptation.loadedBy(pattern, app.hybrx.dto.CatalogExercise.Equipment.MACHINE);
+            if (pattern == app.hybrx.dto.CatalogExercise.Pattern.CONDITIONING) {
+                assertThat(zones).as(pattern.name()).isEmpty();
+            } else {
+                assertThat(zones).as(pattern.name()).hasValueSatisfying(set -> assertThat(set).isNotEmpty());
+            }
+        }
+        var bench = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.HORIZONTAL_PUSH,
+                app.hybrx.dto.CatalogExercise.Equipment.BARBELL).orElseThrow();
+        assertThat(bench).contains(BodyArea.CHEST, BodyArea.SHOULDER, BodyArea.TRICEPS, BodyArea.WRIST)
+                .doesNotContain(BodyArea.KNEE, BodyArea.QUADS, BodyArea.CALF);
+    }
+
+    @Test
+    @DisplayName("l'attrezzo aggiunge il polso, il collo e la zona lombare dove lo schema non li dice")
+    void theEquipmentAddsWhatThePatternDoesNotSay() {
+        var barbellSquat = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.SQUAT,
+                app.hybrx.dto.CatalogExercise.Equipment.BARBELL).orElseThrow();
+        var legPress = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.SQUAT,
+                app.hybrx.dto.CatalogExercise.Equipment.MACHINE).orElseThrow();
+        var pushUp = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.HORIZONTAL_PUSH,
+                app.hybrx.dto.CatalogExercise.Equipment.BODY_ONLY).orElseThrow();
+        var machinePress = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.HORIZONTAL_PUSH,
+                app.hybrx.dto.CatalogExercise.Equipment.MACHINE).orElseThrow();
+        var deadlift = PainAdaptation.loadedBy(app.hybrx.dto.CatalogExercise.Pattern.HINGE,
+                app.hybrx.dto.CatalogExercise.Equipment.BARBELL).orElseThrow();
+
+        assertThat(barbellSquat).contains(BodyArea.NECK, BodyArea.LOWER_BACK, BodyArea.WRIST, BodyArea.QUADS);
+        assertThat(legPress).as("la pressa: niente collo, niente schiena, niente polso")
+                .doesNotContain(BodyArea.NECK, BodyArea.LOWER_BACK, BodyArea.WRIST);
+        assertThat(pushUp).contains(BodyArea.WRIST);
+        assertThat(machinePress).doesNotContain(BodyArea.WRIST);
+        assertThat(deadlift).contains(BodyArea.HAMSTRINGS, BodyArea.LOWER_BACK, BodyArea.WRIST);
+    }
+
+    @Test
+    @DisplayName("un esercizio non collegato: «gambe pesanti» e «core» dicono una zona, il resto non si sa")
+    void anUnlinkedExerciseSaysOnlyWhatItsReadingKnows() {
+        assertThat(PainAdaptation.loadedBy(app.hybrx.model.ExerciseLoad.HEAVY_LEGS)).hasValueSatisfying(
+                zones -> assertThat(zones).contains(BodyArea.KNEE, BodyArea.QUADS).doesNotContain(BodyArea.CHEST));
+        assertThat(PainAdaptation.loadedBy(app.hybrx.model.ExerciseLoad.CORE)).contains(java.util.EnumSet.of(BodyArea.CORE));
+        assertThat(PainAdaptation.loadedBy(app.hybrx.model.ExerciseLoad.UPPER)).isEmpty();
+        assertThat(PainAdaptation.loadedBy(app.hybrx.model.ExerciseLoad.LIGHT_LEGS)).isEmpty();
+        assertThat(PainAdaptation.loadedBy((app.hybrx.model.ExerciseLoad) null)).isEmpty();
     }
 }

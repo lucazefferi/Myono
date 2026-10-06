@@ -7,10 +7,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.BodyArea;
+import app.hybrx.model.ExerciseLoad;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 
@@ -58,8 +61,13 @@ final class PainAdaptation {
         }
     }
 
-    /** Una seduta ancora da fare, con quello che serve per dire se carica la zona e quanto toglierle. */
-    record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes) {
+    /**
+     * Una seduta ancora da fare, con quello che serve per dire se carica la zona e quanto toglierle.
+     *
+     * @param planId la scheda di una seduta di palestra, o null: per chiedere se la scheda carica la zona
+     */
+    record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes,
+            UUID planId) {
     }
 
     /**
@@ -147,11 +155,100 @@ final class PainAdaptation {
         return rows;
     }
 
-    /** I giorni di palestra dei prossimi sette, ancora da fare: la palestra si guarda esercizio per esercizio (lotto 2). */
-    static List<LocalDate> gymDays(LocalDate today, List<Planned> planned) {
+    /**
+     * I giorni di palestra dei prossimi sette, ancora da fare, la cui scheda carica la zona o non si sa (06/10): un
+     * ginocchio e un giorno di petto non nominano la palestra. Una palestra senza scheda non si sa.
+     *
+     * @param loads per scheda, da {@code GymPain.plansLoading}: TRUE, FALSE, o null quando non si sa
+     */
+    static List<LocalDate> gymDays(LocalDate today, List<Planned> planned, java.util.Map<UUID, Boolean> loads) {
         return planned.stream().filter(session -> session.sport() == SportType.STRENGTH)
+                .filter(session -> session.planId() == null || !Boolean.FALSE.equals(loads.get(session.planId())))
                 .map(Planned::day).filter(day -> !day.isBefore(today) && day.isBefore(today.plusDays(DAYS_AHEAD)))
                 .distinct().sorted().toList();
+    }
+
+    /** Le zone del bacino e delle gambe, per gli esercizi esplosivi (girate, salti, slanci). */
+    private static final Set<BodyArea> LOWER_BODY = EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS,
+            BodyArea.HAMSTRINGS, BodyArea.KNEE, BodyArea.CALF, BodyArea.ANKLE_FOOT);
+
+    /** I pesi liberi in mano: caricano il polso, e con il busto inclinato o in piedi la zona lombare. */
+    private static final Set<CatalogExercise.Equipment> FREE_WEIGHTS = EnumSet.of(CatalogExercise.Equipment.BARBELL,
+            CatalogExercise.Equipment.DUMBBELL, CatalogExercise.Equipment.KETTLEBELL, CatalogExercise.Equipment.EZ_BAR);
+
+    /**
+     * Le zone che un esercizio del catalogo carica (lotto 2, 06/10), o vuoto quando non si sa: il condizionamento è
+     * troppo vario, come «altro» per le discipline.
+     *
+     * <p>Lo schema di movimento dice i muscoli e le articolazioni che lavorano; l'attrezzo aggiunge quello che lo
+     * schema non dice, perché la presa e la tenuta non sono schemi: il polso per un peso libero in mano, una trazione,
+     * un trasporto o una spinta a terra; il collo per le spinte sopra la testa, le scrollate, i trasporti e lo squat
+     * con il bilanciere sulle spalle; la zona lombare per stacchi, esplosivi e trasporti, e per gli altri schemi in
+     * piedi con un peso libero. Leg extension e leg curl hanno lo stesso schema, quindi caricano tutti e due i lati
+     * della coscia: è il lato prudente. La tabella la rivede Davide.
+     */
+    static Optional<Set<BodyArea>> loadedBy(CatalogExercise.Pattern pattern, CatalogExercise.Equipment equipment) {
+        EnumSet<BodyArea> zones = switch (pattern) {
+            case SQUAT -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.KNEE);
+            case HINGE -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.HAMSTRINGS, BodyArea.LOWER_BACK);
+            case SINGLE_LEG -> EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.KNEE,
+                    BodyArea.ANKLE_FOOT);
+            case KNEE_ISOLATION -> EnumSet.of(BodyArea.KNEE, BodyArea.QUADS, BodyArea.HAMSTRINGS);
+            case CALVES -> EnumSet.of(BodyArea.CALF, BodyArea.ANKLE_FOOT);
+            case HORIZONTAL_PUSH -> EnumSet.of(BodyArea.CHEST, BodyArea.SHOULDER, BodyArea.TRICEPS, BodyArea.ELBOW);
+            case CHEST_ISOLATION -> EnumSet.of(BodyArea.CHEST, BodyArea.SHOULDER);
+            case VERTICAL_PUSH -> EnumSet.of(BodyArea.SHOULDER, BodyArea.TRICEPS, BodyArea.ELBOW, BodyArea.UPPER_BACK);
+            case SHOULDER_ISOLATION -> EnumSet.of(BodyArea.SHOULDER, BodyArea.UPPER_BACK);
+            case HORIZONTAL_PULL, VERTICAL_PULL -> EnumSet.of(BodyArea.UPPER_BACK, BodyArea.SHOULDER,
+                    BodyArea.BICEPS, BodyArea.ELBOW);
+            case BICEPS -> EnumSet.of(BodyArea.BICEPS, BodyArea.ELBOW);
+            case TRICEPS -> EnumSet.of(BodyArea.TRICEPS, BodyArea.ELBOW);
+            case CORE -> EnumSet.of(BodyArea.CORE);
+            case CARRY -> EnumSet.of(BodyArea.SHOULDER, BodyArea.UPPER_BACK, BodyArea.CORE);
+            case POWER -> {
+                EnumSet<BodyArea> power = EnumSet.copyOf(LOWER_BODY);
+                power.add(BodyArea.SHOULDER);
+                yield power;
+            }
+            case CONDITIONING -> null;
+        };
+        if (zones == null) {
+            return Optional.empty();
+        }
+        boolean free = equipment != null && FREE_WEIGHTS.contains(equipment);
+        if (free || pattern == CatalogExercise.Pattern.HORIZONTAL_PULL || pattern == CatalogExercise.Pattern.VERTICAL_PULL
+                || pattern == CatalogExercise.Pattern.CARRY || (pattern == CatalogExercise.Pattern.HORIZONTAL_PUSH
+                        && equipment == CatalogExercise.Equipment.BODY_ONLY)) {
+            zones.add(BodyArea.WRIST);
+        }
+        if (pattern == CatalogExercise.Pattern.VERTICAL_PUSH || pattern == CatalogExercise.Pattern.SHOULDER_ISOLATION
+                || pattern == CatalogExercise.Pattern.CARRY
+                || (pattern == CatalogExercise.Pattern.SQUAT && equipment == CatalogExercise.Equipment.BARBELL)) {
+            zones.add(BodyArea.NECK);
+        }
+        if (pattern == CatalogExercise.Pattern.POWER || pattern == CatalogExercise.Pattern.CARRY
+                || (free && EnumSet.of(CatalogExercise.Pattern.SQUAT, CatalogExercise.Pattern.SINGLE_LEG,
+                        CatalogExercise.Pattern.HORIZONTAL_PULL, CatalogExercise.Pattern.VERTICAL_PUSH)
+                        .contains(pattern))) {
+            zones.add(BodyArea.LOWER_BACK);
+        }
+        return Optional.of(zones);
+    }
+
+    /**
+     * Le zone di un esercizio non collegato al catalogo, dalla lettura grossa di cosa carica ({@link ExerciseLoad}),
+     * o vuoto quando non basta: solo «gambe pesanti» e «core» dicono una zona con certezza. «Busto» non distingue una
+     * panca da un curl, «gambe leggere» un polpaccio da un ponte: non si sa, e senza sapere non si avvisa.
+     */
+    static Optional<Set<BodyArea>> loadedBy(ExerciseLoad load) {
+        if (load == null) {
+            return Optional.empty();
+        }
+        return switch (load) {
+            case HEAVY_LEGS -> Optional.of(EnumSet.of(BodyArea.HIP, BodyArea.GLUTES, BodyArea.QUADS, BodyArea.KNEE));
+            case CORE -> Optional.of(EnumSet.of(BodyArea.CORE));
+            case LIGHT_LEGS, UPPER, CONDITIONING, OTHER -> Optional.empty();
+        };
     }
 
     /**

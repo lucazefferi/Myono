@@ -98,7 +98,8 @@ class TheSundayEveningReachesNextWeekTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(SUN);
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
-                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class));
+                clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
+                mock(GymPain.class));
 
         ChatRepository conversations = mock(ChatRepository.class);
         conversation = new ChatConversation(CONVERSATION, ATHLETE, "scambia le ripetute");

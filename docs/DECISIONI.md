@@ -284,6 +284,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (17) — Lo storico segue l'esercizio, non la riga della scheda: «Sostituisci» non porta con sé le sedute di prima
 - 2026-10-05 (27) — Un dolore detto alla chat adatta le sedute dei sette giorni dove la zona c'entra, con il perché su ogni riga
 - 2026-10-06 (4) — «Annulla» non riapre un giorno passato
+- 2026-10-06 (5) — Il dolore, lotto 2: quale esercizio carica quale zona, e la proposta guarda dentro la scheda
 
 ### Nutrizione, peso, check-up e salute
 
@@ -30304,4 +30305,36 @@ quella della proposta, e il «tutto o niente» fermava tutto.
 Ora l'annulla tocca solo da oggi in avanti (`WeekRearrangementService.fromToday`): alla proposta, che quindi dice il
 vero, e alla conferma, se arriva il giorno dopo. Se tutti i giorni cambiati sono passati, non c'è niente da annullare,
 e il coach lo dice. Un giorno passato è storia: una seduta tolta resta tolta.
+
+## 2026-10-06 (5) — Il dolore, lotto 2: quale esercizio carica quale zona, e la proposta guarda dentro la scheda
+
+Primo passo del lotto 2 (DA-FARE §36, piano fatto con un architetto e un analista funzionale). Fino a qui la proposta
+del lotto 1 nominava ogni giorno di palestra dei sette: «Palestra di giovedì 08/10: non la cambio io…», anche per un
+ginocchio e un giorno di petto. Adesso guarda dentro la scheda: la nomina se un esercizio carica la zona, o se non si
+sa, e la tace se di tutti gli esercizi si sa che non la caricano.
+
+**Quale esercizio carica quale zona** (`PainAdaptation.loadedBy`, la tabella la rivede Davide):
+- **Lo schema di movimento del catalogo** dice i muscoli e le articolazioni: uno squat anca, gluteo, quadricipite e
+  ginocchio; una panca petto, spalla, tricipite e gomito.
+- **L'attrezzo aggiunge** quello che lo schema non dice, perché la presa e la tenuta non sono schemi:
+  - il polso, per un peso libero in mano, una trazione, un trasporto o un piegamento;
+  - il collo, per le spinte sopra la testa, le scrollate, i trasporti e lo squat con il bilanciere;
+  - la zona lombare, per stacchi, esplosivi e trasporti, e per gli altri schemi in piedi con un peso libero.
+- **Leg extension e leg curl** hanno lo stesso schema, quindi caricano tutti e due i lati della coscia: è il lato
+  prudente.
+- **Il condizionamento** è troppo vario: non si sa, come «altro» per le discipline.
+- **Un esercizio non collegato al catalogo** conta solo se la lettura dice «gambe pesanti» o «core». «Busto» non
+  distingue una panca da un curl, e senza sapere non si avvisa e non si esclude.
+- **Uno mai letto si fa leggere**, con l'evento di `HeavyLegs`.
+
+**Una classe nuova, `GymPain`**, e non un metodo di `HeavyLegs`, che risponde a un'altra domanda («pesante per la
+corsa di domani», non «carica la zona»). Ne copia la forma: una lettura per tutte le schede, vero/falso/non si sa.
+Non dipende dal lettore degli esercizi né dal check-up: chi la chiama sta sotto gli strumenti del coach, e il cerchio
+fra bean sarebbe quello di `a3a3f44`.
+
+**Costo e scala.** Nessuna chiamata al modello e nessuna query nuova: è la lettura degli esercizi delle schede che
+`HeavyLegs` fa già, una volta per proposta, solo quando c'è palestra nei sette giorni.
+
+**Non ancora.** L'avviso esercizio per esercizio nel tracker, «Usa 50 kg» e la riga sulla home sono i passi dopo, e
+cambieranno anche la frase della palestra nella proposta.
 

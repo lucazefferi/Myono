@@ -637,7 +637,7 @@ class CoachOperationsTest {
 
     private static PainAdaptation.Planned easyRun(LocalDate day, String km) {
         return new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING, app.hybrx.model.SessionKind.EASY_RUN,
-                day, new BigDecimal(km), null);
+                day, new BigDecimal(km), null, null);
     }
 
     @Test

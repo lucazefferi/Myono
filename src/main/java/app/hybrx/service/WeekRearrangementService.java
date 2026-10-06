@@ -54,9 +54,12 @@ public class WeekRearrangementService {
     private final PlannedSessionService planned;
     private final HeavyLegs heavyLegs;
     private final MemoryService memory;
+    private final GymPain gymPain;
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
-            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory) {
+            AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
+            GymPain gymPain) {
+        this.gymPain = gymPain;
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
@@ -211,10 +214,14 @@ public class WeekRearrangementService {
         for (int i = 0; i < rows.size(); i++) {
             WeekRearranger.Session session = read.get(i);
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), session.kind(), session.day(),
-                    session.km(), rows.get(i).getDurationMin()));
+                    session.km(), rows.get(i).getDurationMin(), rows.get(i).getPlanId()));
         }
+        // Le schede della palestra di questi giorni, lette una volta: un giorno di petto non c'entra con il ginocchio.
+        Map<UUID, Boolean> loads = gymPain.plansLoading(userId, rows.stream()
+                .filter(s -> s.getSport() == SportType.STRENGTH).map(PlannedSession::getPlanId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()), area);
         return new PainAdaptation.Week(PainAdaptation.rows(area, intensity, today, planned),
-                PainAdaptation.gymDays(today, planned));
+                PainAdaptation.gymDays(today, planned, loads));
     }
 
     /**

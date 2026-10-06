@@ -184,7 +184,9 @@ dove (zona e lato, elenchi chiusi); il numero da 1 a 10 lo chiede il server con 
 `PainAdaptation` sui passi della settimana riorganizzata. Una regola nuova sul dolore è una costante lì, con la fonte
 accanto; uno strumento che fa dire il numero al modello, o un prompt che gli fa cambiare le sedute, è la strada che
 questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `PainAdaptation.loadedBy` non dice cosa
-carica.
+carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (schema e attrezzo del catalogo), e
+quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti. Non dipende
+dal lettore degli esercizi né dal check-up (il cerchio fra bean di `a3a3f44`).
 
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
 scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
