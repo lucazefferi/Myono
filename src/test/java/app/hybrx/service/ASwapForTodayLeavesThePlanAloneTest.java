@@ -1,7 +1,5 @@
 package app.hybrx.service;
 
-import static app.hybrx.service.CatalogLinks.NO_CATALOG;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -70,7 +68,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG,
+                mock(org.springframework.context.ApplicationEventPublisher.class), CatalogLinks.on(CATALOG),
                 mock(GymPain.class), CANDIDATES);
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Gambe A");
@@ -155,6 +153,47 @@ class ASwapForTodayLeavesThePlanAloneTest {
         assertThat(service.todaySwapsFor(someoneElse, sessionId, todaySquat.getId())).isEmpty();
         assertThat(service.swapToday(someoneElse, sessionId, todaySquat.getId(), CANDIDATES.similarTo(SQUAT).get(0).id(),
                 "it")).isFalse();
+    }
+
+    @Test
+    @DisplayName("un esercizio scritto a mano, fuori dal catalogo: resta com'è scritto, i carichi no, e si rimette quello di prima")
+    void aFreeNameTakesThePlaceToo() {
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "  la mia   macchina  hammer ", null))
+                .isTrue();
+
+        assertThat(todaySquat.getExerciseName()).as("un nome libero, un esercizio a sé: la prima lettera grande")
+                .isEqualTo("La mia macchina hammer");
+        assertThat(todaySquat.getReplacedFrom()).isEqualTo("Squat con bilanciere");
+        assertThat(todaySquat.getSets().get(0).getWeightKg()).isNull();
+        assertThat(todaySquat.getSets().get(0).getReps()).isEqualTo("5");
+        assertThat(todaySquat.countsForThePlan()).isFalse();
+        assertThat(planSquat.getName()).isEqualTo("Squat con bilanciere");
+
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it")).isTrue();
+        assertThat(todaySquat.getExerciseName()).isEqualTo("Squat con bilanciere");
+        assertThat(todaySquat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
+    }
+
+    @Test
+    @DisplayName("un nome che il catalogo conosce si salva con il nome standard; vuoto, uguale o di un altro non scrive")
+    void aKnownNameIsStandardisedAndNothingElseWrites() {
+        CatalogExercise goblet = CANDIDATES.similarTo(SQUAT).stream()
+                .filter(option -> option.nameIt().equals("Goblet squat")).findFirst().orElseThrow();
+
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet SQUAT", null)).isTrue();
+        assertThat(todaySquat.getExerciseName()).isEqualTo(goblet.nameIt());
+
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet squat", null))
+                .as("uguale a quello che c'è").isFalse();
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "   ", null)).as("vuoto").isFalse();
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), null, null)).isFalse();
+        assertThat(service.swapTodayToName(UUID.randomUUID(), sessionId, todaySquat.getId(), "Altro", null))
+                .as("la seduta di un altro").isFalse();
+        assertThat(todaySquat.getExerciseName()).isEqualTo(goblet.nameIt());
+
+        service.finish(athlete, sessionId);
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Altro", null))
+                .as("seduta finita").isFalse();
     }
 
     @Test

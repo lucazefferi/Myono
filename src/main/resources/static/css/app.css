@@ -12659,6 +12659,12 @@ h3.session-exercise-name {
 
 /* «Sostituisci per oggi» (08/10): rimettere l'esercizio della scheda, sotto le alternative, con lo stesso lato del corpo. */
 .replace-dialog .replace-undo { margin: 0 16px 16px; }
+/* Il nome scritto a mano (08/10): sotto le alternative, con una riga a staccarlo e lo stesso lato del corpo. */
+.replace-dialog .replace-custom { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.replace-dialog .replace-custom .replace-copy { margin-top: 0; }
+.replace-dialog .replace-custom-field { display: block; margin: 0 16px 12px; }
+.replace-dialog .replace-custom-field .plan-field-label { display: block; margin-bottom: 8px; }
+.replace-dialog .replace-custom .checkin-save-row { margin-bottom: 16px; }
 .replace-dialog .replace-undo .btn { width: 100%; }
 
 /* «Sostituisci per oggi con un altro esercizio» e il suo «?», sotto il titolo di ogni esercizio in esecuzione (08/10): una

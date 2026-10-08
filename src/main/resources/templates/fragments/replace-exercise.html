@@ -115,6 +115,32 @@
         </div>
     </form>
 
+    <!--/*
+      Un esercizio che non c'è nell'elenco (Luca, 08/10: «qualsiasi momento devo poter inserire esercizi che non hai in
+      archivio, inserendo il nome con box di testo»): c'è SEMPRE, anche quando le alternative non ci sono, perche' un foglio
+      che finisce con «non conosco» e' un vicolo cieco. Un modulo suo, perche' il radio sopra e' obbligatorio. Il menu a
+      tendina del catalogo (data-catalog-field) offre il nome standard se c'e'; scritto a mano resta un esercizio a se'
+      (CatalogLink). Serie, ripetizioni e recuperi restano sulla carta, dove si cambiano - e «Aggiungi serie» e' li'.
+    */-->
+    <form class="plan-edit-sheet checkin-form replace-custom" method="post" data-sheet-closes-after
+          th:action="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-post="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-target="'#session-exercise-' + ${todaySwap.exerciseId()}" hx-swap="outerHTML">
+        <p class="muted replace-copy" th:text="#{session.swap.custom.copy}">Non e' nell'elenco? Scrivilo.</p>
+        <label class="replace-custom-field">
+            <span class="plan-field-label" th:text="#{session.swap.custom.label}">Il tuo esercizio</span>
+            <input type="text" name="name" required autocomplete="off"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-catalog-field
+                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                            data-catalog-suggest=#{exercise.catalog.suggest}">
+            <input type="hidden" name="pickedId" data-catalog-id value="">
+        </label>
+        <div class="checkin-save-row">
+            <button class="btn btn-secondary checkin-submit" type="submit"
+                    th:text="#{session.swap.custom.submit}">Usa questo esercizio</button>
+        </div>
+    </form>
+
     <!--/* Rimettere quello della scheda: un modulo suo, perché il radio sopra è obbligatorio e questo no. */-->
     <form class="checkin-form replace-undo" method="post" data-sheet-closes-after
           th:if="${todaySwap.swap().replacedFrom() != null}"

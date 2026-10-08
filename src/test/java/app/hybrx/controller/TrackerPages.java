@@ -176,6 +176,12 @@ final class TrackerPages {
     /** «Sostituisci per oggi»: l'invio del foglio, con l'esercizio scelto o con {@code undo}. */
     Answer controllerSwap(UUID sessionId, UUID exerciseId, String catalogId, String undo, boolean htmx) {
         return answer((model, flash, response) -> controller.swapToday(sessionId, exerciseId, catalogId, undo,
+                null, null, htmx ? "true" : null, model, flash, response));
+    }
+
+    /** «Sostituisci per oggi» con un nome scritto a mano (e l'id che il menu a tendina ha messo, se l'ha messo). */
+    Answer controllerSwapNamed(UUID sessionId, UUID exerciseId, String name, String pickedId, boolean htmx) {
+        return answer((model, flash, response) -> controller.swapToday(sessionId, exerciseId, null, null, name, pickedId,
                 htmx ? "true" : null, model, flash, response));
     }
 

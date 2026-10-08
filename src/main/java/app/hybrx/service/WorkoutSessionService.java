@@ -1424,6 +1424,35 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Mette per oggi un esercizio scritto dall'atleta, che nel catalogo può non esserci (Luca, 08/10: <i>«qualsiasi momento
+     * devo poter inserire esercizi che non hai in archivio, inserendo il nome con box di testo»</i>).
+     *
+     * <p>Come ogni nome scritto qui: se il catalogo lo riconosce (un nome, un sinonimo, o l'id scelto dal menu a tendina)
+     * si salva con il nome standard nella lingua dell'atleta; altrimenti resta com'è scritto, un esercizio a sé
+     * ({@link CatalogLink}). Il resto è come per un'alternativa del catalogo: serie, ripetizioni e recuperi restano, i
+     * carichi no, la riga non si riscrive sulla scheda, e «Rimetti» torna all'esercizio di prima. Un nome vuoto, o uguale a
+     * quello che c'è già, non scrive niente.
+     *
+     * @param pickedId l'id scelto dal menu a tendina, o null: lo controlla {@link CatalogLink}
+     * @return false quando non c'era niente da cambiare
+     */
+    @Transactional
+    public boolean swapTodayToName(UUID userId, UUID sessionId, UUID exerciseLogId, String name, String pickedId) {
+        WorkoutExerciseLog exercise = openExercise(userId, sessionId, exerciseLogId).orElse(null);
+        if (exercise == null || name == null || name.isBlank()) {
+            return false;
+        }
+        String written = TrainingPlanService.exerciseName(name);
+        CatalogLink.Link link = links.of(written, pickedId);
+        String standard = links.standardName(written, link, userId);
+        if (standard.equalsIgnoreCase(exercise.getExerciseName())) {
+            return false;
+        }
+        exercise.replaceWith(standard);
+        return true;
+    }
+
+    /**
      * Quello che il foglio «Sostituisci per oggi» mostra.
      *
      * @param exerciseName il nome com'è oggi sulla riga

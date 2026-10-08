@@ -421,19 +421,25 @@ public class WorkoutSessionController {
     }
 
     /**
-     * Mette per oggi l'alternativa scelta nel foglio, o con {@code undo} rimette l'esercizio della scheda. Solo
-     * questa seduta: la scheda non cambia. L'id lo controlla il servizio contro le stesse alternative; un id che non lo
+     * Mette per oggi l'alternativa scelta nel foglio, il nome che l'atleta ha scritto (anche fuori dal catalogo), o con
+     * {@code undo} rimette l'esercizio della scheda. Solo questa seduta: la scheda non cambia. L'id lo controlla il servizio contro le stesse alternative; un id che non lo
      * è non scrive niente. Torna la carta, come per il dolore.
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/swap")
     public String swapToday(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "catalogId", required = false) String catalogId,
             @RequestParam(name = "undo", required = false) String undo,
+            @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "pickedId", required = false) String pickedId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
-        if (undo != null || catalogId != null) {
-            sessions.swapToday(currentUser.get().id(), sessionId, exerciseId, undo != null ? null : catalogId,
-                    language());
+        UUID reader = currentUser.get().id();
+        if (undo != null) {
+            sessions.swapToday(reader, sessionId, exerciseId, null, language());
+        } else if (name != null) {
+            sessions.swapTodayToName(reader, sessionId, exerciseId, name, pickedId);
+        } else if (catalogId != null) {
+            sessions.swapToday(reader, sessionId, exerciseId, catalogId, language());
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
     }

@@ -511,6 +511,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (5) — Toccare un campo di numeri lo seleziona tutto, a ogni tocco
 - 2026-10-08 (6) — «Sostituisci per oggi con un altro esercizio» sotto ogni esercizio in esecuzione
 - 2026-10-08 (7) — La carta chiusa dice a che punto è l'esercizio: una spunta, o «2/3»
+- 2026-10-08 (8) — Un esercizio scritto a mano si può mettere sempre, anche al posto di uno della seduta
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31522,3 +31523,30 @@ di ogni riga e spingeva il nome; questa sta dall'altra parte, con la freccia, e 
 manca. La testata dell'esercizio fatto resta tenue.
 
 `AClosedCardSaysHowFarItIsTest`, vista fallire togliendo la riga; la carta guardata in Chromium a 390 e 360.
+
+## 2026-10-08 (8) — Un esercizio scritto a mano si può mettere sempre, anche al posto di uno della seduta
+
+Luca, 08/10, con la cattura del foglio «Sostituisci per oggi» su «Distensioni - presa stretta», che diceva *«non conosco
+un'alternativa…»* e finiva lì: *«qualsiasi momento devo poter inserire esercizi che non hai in archivio, inserendo il nome con
+box di testo, carichi, rep, rest ecc., ovunque, anche in fase di creazione di una scheda»*.
+
+**Prima.** Un nome libero (fuori dal catalogo) si poteva scrivere nella creazione di una scheda, nella scheda che si modifica e
+con «Aggiungi un esercizio» in palestra, ma non al posto di un esercizio della seduta: il foglio di (6) proponeva solo il
+catalogo, e per un esercizio senza alternative era un vicolo cieco.
+
+**Ora.** Il foglio «Sostituisci per oggi» ha **sempre** un secondo modulo: «Il tuo esercizio», un campo di testo con il menu a
+tendina del catalogo come negli altri posti. Se il catalogo riconosce il nome (o l'atleta lo sceglie dalla lista) si salva con il
+nome standard nella lingua dell'atleta; altrimenti resta com'è scritto, un esercizio a sé (`CatalogLink`, la stessa regola di
+ovunque). Il resto è come per un'alternativa: solo per oggi, serie, ripetizioni e recuperi restano, i chili si inseriscono da
+capo, la riga non si riscrive sulla scheda, «Rimetti …» torna a prima. Un nome vuoto o uguale a quello che c'è non scrive.
+
+**Carichi, ripetizioni e recuperi.** Si scrivono sulla carta, nelle caselle di sempre (e «Aggiungi serie» è lì): il foglio non li
+duplica. È una scelta, non una dimenticanza; se serve metterli nel foglio stesso, è una modifica piccola.
+
+**Dove si può scrivere un nome libero, con serie, ripetizioni e recuperi** (controllato): creazione di una scheda a mano, scheda
+che si modifica, «Aggiungi un esercizio» nella seduta, e da oggi il foglio «Sostituisci per oggi». *Non fatto*: nel foglio
+«Sostituisci» della **scheda** (la sostituzione per sempre) il nome libero non c'è: lì si riscrive il nome sulla riga, che è già
+un campo di testo.
+
+`ASwapForTodayLeavesThePlanAloneTest` e `ASwapForTodayIsOfferedUnderEveryExerciseTest`, viste fallire; in Chromium a 390: un
+nome libero, e il menu a tendina aperto dentro il foglio.

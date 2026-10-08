@@ -103,6 +103,9 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
                 .doesNotContain("/plans/")
                 .doesNotContain("name=\"undo\"");
         assertThat(sheet.split("name=\"catalogId\"", -1)).hasSize(CANDIDATES.similarTo(SQUAT).size() + 1);
+        assertThat(sheet).as("e sempre il nome scritto a mano, anche con le alternative")
+                .contains("name=\"name\"").contains("data-catalog-field").contains("name=\"pickedId\"")
+                .contains("Usa questo esercizio");
     }
 
     @Test
@@ -135,7 +138,9 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
                 new HashMap<>(model));
 
         assertThat(sheet).contains("Per questo esercizio non conosco")
-                .doesNotContain("name=\"catalogId\"").doesNotContain("checkin-submit");
+                .doesNotContain("name=\"catalogId\"").doesNotContain("Sostituisci per oggi</button>");
+        assertThat(sheet).as("ma non è un vicolo cieco: il nome si scrive").contains("name=\"name\"")
+                .contains("Usa questo esercizio");
 
         UUID closed = UUID.randomUUID();
         when(pages.sessions.todaySwapsFor(TrackerPages.ATHLETE, closed, exercise)).thenReturn(Optional.empty());
@@ -158,6 +163,10 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         pages.controllerSwap(workout.id(), exercise, null, "1", true);
         verify(pages.sessions).swapToday(eq(TrackerPages.ATHLETE), eq(workout.id()), eq(exercise), isNull(),
                 anyString());
+
+        pages.controllerSwapNamed(workout.id(), exercise, "La mia macchina", "Barbell_Squat", true);
+        verify(pages.sessions).swapTodayToName(TrackerPages.ATHLETE, workout.id(), exercise, "La mia macchina",
+                "Barbell_Squat");
 
         TrackerPages nothing = new TrackerPages().with(workout);
         nothing.controllerSwap(workout.id(), exercise, null, null, true);
