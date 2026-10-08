@@ -742,6 +742,16 @@ sostituite ci sono:
 
     SELECT count(*) FROM workout_exercise_notes WHERE replaced_from IS NOT NULL;
 
+**`V149`, una colonna, due vincoli e una tabella nuova** (08/10): le schede per ogni sport (DECISIONI 2026-10-08 (19),
+DA-FARE §37 L1). `training_plans.sport` nasce `STRENGTH` per tutte le schede che ci sono (il default è una costante: la
+tabella non si riscrive), con il `CHECK` delle discipline programmabili; `UNIQUE (user_id, id)` su `training_plans` costruisce
+un indice su una tabella di al più 50 righe per atleta, un attimo sotto il lucchetto (5 secondi di `lock_timeout`). La tabella
+`training_plan_blocks` nasce vuota: i blocchi di una scheda non di palestra, al più venti per scheda, che se ne vanno con la
+scheda (cascata: la scheda cancellata, il reset, l'account); nessun lavoro notturno. È nell'export di un atleta e nel reset.
+Provata in avanti sul banco locale. Niente da tenere d'occhio. In sola lettura, quante schede per sport:
+
+    SELECT sport, count(*) FROM training_plans GROUP BY sport;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

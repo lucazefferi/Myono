@@ -304,6 +304,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
 - 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
 - 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
+- 2026-10-08 (19) — Le schede per ogni sport, passo 1: lo sport della scheda e i blocchi nel database
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31850,3 +31851,35 @@ di lavoro del `CLAUDE.md` in radice, riscritto senza righe in più (il tetto di 
 **Cosa non si fa.** Il rebase riscrive il ramo: si ripubblica con `--force-with-lease`, e **solo sui rami nostri**, mai
 su un ramo di qualcun altro, dove la regola resta il merge. Nessun merge che crea un commit di unione su `main`: se
 `--ff-only` rifiuta, `main` è andato avanti nel frattempo e si rifà il rebase.
+
+## 2026-10-08 (19) — Le schede per ogni sport, passo 1: lo sport della scheda e i blocchi nel database
+
+Luca, 08/10: *«vorrei estendere il concetto di scheda a tutti gli sport, quindi devo poter creare una scheda i vari
+sport»*; le tredici decisioni e i lotti sono in `docs/lavoro/DA-FARE.md` §37. Questo è il primo passo di L1, e non si vede:
+il database e le entità, perché i passi dopo (l'editor, la libreria con il filtro, la seduta legata, «Fatta» a mano) si
+possano rilasciare uno alla volta.
+
+**Com'era.** Una scheda (`training_plans`, `TrainingPlan`) era solo di palestra: esercizi e serie. Una corsa era una
+seduta con i chilometri e una nota.
+
+**Com'è adesso** (V149). Una scheda ha uno sport (`training_plans.sport`): le schede che c'erano sono tutte `STRENGTH`, ed è
+quello che erano; il `CHECK` sono le discipline programmabili, senza la bici (decisione 10: un lotto suo). Una scheda che
+non è di palestra è fatta di **blocchi** (`training_plan_blocks`, `TrainingPlanBlock`): il tipo (riscaldamento, lavoro,
+recupero, defaticamento), le ripetizioni, una distanza **o** un tempo (non tutti e due: il ritmo è il bersaglio, testo
+corto), il recupero fra le ripetizioni e, per Hyrox, la stazione (`HyroxStation`, le otto che c'erano già). Un livello
+solo, al più venti per scheda (`TrainingPlan.MOST_BLOCKS`, e il `CHECK`).
+
+- **Il blocco porta l'atleta, e la chiave esterna è composta** `(user_id, plan_id)` verso `UNIQUE (user_id, id)` di
+  `training_plans`, come i lap con le attività: il database rifiuta un blocco con un atleta diverso da quello della
+  scheda (`ABlockScheduleIsKeptIT`, vista fallire senza la chiave composta). Lo stesso vincolo servirà al legame
+  piano→scheda di L2.
+- **I blocchi sono pigri, gli esercizi no.** La home legge le schede per il nome e il conto degli esercizi, ed è a una
+  query dal suo tetto (`TheHomeCountsItsQueriesIT`): una collezione in più caricata subito era una query in più su ogni
+  home. Li legge solo chi apre una scheda a blocchi, a gruppi.
+- **Niente repository per i blocchi**: si raggiungono dalla scheda, che si carica per `(id, user_id)`, come gli esercizi.
+- Nel reset e nell'export dell'atleta; la frase del reset e quella della cancellazione dell'account dicono ora «schede di
+  allenamento» e non «schede palestra», nei due pacchetti.
+
+**Cosa non si fa, qui.** Nessuna pagina cambia: le schede si creano ancora solo di palestra finché non c'è l'editor a
+blocchi (passo 3, con le catture prima di `main`). Il cambio di sport di una scheda che ha già esercizi o blocchi non è
+deciso: oggi non esiste.

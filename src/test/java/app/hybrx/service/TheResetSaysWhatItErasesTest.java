@@ -49,7 +49,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("activity_sources", List.of("allenamenti", "workouts"));
         GOES.put("activities", List.of("allenamenti", "workouts"));
         GOES.put("workout_sessions", List.of("sedute", "sessions"));
-        GOES.put("training_plans", List.of("schede palestra", "gym schedules"));
+        GOES.put("training_plans", List.of("schede di allenamento", "training schedules"));
+        GOES.put("training_plan_blocks", List.of("schede di allenamento", "training schedules"));
         GOES.put("diet_plans", List.of("scheda alimentare", "eating plan"));
         GOES.put("nutrition_entries", List.of("pasti", "meals"));
         GOES.put("weight_entries", List.of("pesate", "weigh-ins"));

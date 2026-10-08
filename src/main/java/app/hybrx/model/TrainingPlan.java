@@ -82,6 +82,15 @@ public class TrainingPlan {
     private short position;
 
     /**
+     * Lo sport della scheda (V149, 08/10: <i>«vorrei estendere il concetto di scheda a tutti gli sport»</i>). La
+     * palestra ha esercizi e serie ({@link #exercises}); ogni altro sport ha blocchi ({@link #blocks}). Le schede che
+     * c'erano sono tutte palestra, ed e' quello che erano.
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "sport", nullable = false, length = 10)
+    private SportType sport = SportType.STRENGTH;
+
+    /**
      * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
      * statement anyone could forget. Eager because a plan is never useful without its exercises and
      * is always rendered whole — a lazy list here would only produce a lazy-loading error the
@@ -107,14 +116,35 @@ public class TrainingPlan {
     @BatchSize(size = 50)
     private List<TrainingPlanExercise> exercises = new ArrayList<>();
 
+    /**
+     * I blocchi di una scheda che non e' di palestra, in ordine (V149).
+     *
+     * <p><b>Pigri, al contrario degli esercizi</b>: la home e l'elenco delle sedute leggono le schede per il nome e per
+     * il conto degli esercizi, e la home sta a una query dal suo tetto ({@code TheHomeCountsItsQueriesIT}). Li legge
+     * solo chi apre una scheda a blocchi, in una transazione, a gruppi come gli esercizi.
+     */
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @BatchSize(size = 50)
+    private List<TrainingPlanBlock> blocks = new ArrayList<>();
+
+    /** Al piu' venti blocchi in una scheda (decisione 3 dell'08/10, e il {@code CHECK} di V149). */
+    public static final int MOST_BLOCKS = 20;
+
     protected TrainingPlan() {
         // for JPA
     }
 
     public TrainingPlan(UUID id, UUID userId, String name) {
+        this(id, userId, name, SportType.STRENGTH);
+    }
+
+    /** Una scheda di uno sport: chi la crea ha gia' controllato che sia programmabile ({@link SportType#plannable()}). */
+    public TrainingPlan(UUID id, UUID userId, String name, SportType sport) {
         this.id = id;
         this.userId = userId;
         this.name = name;
+        this.sport = sport;
     }
 
     /** Appends an exercise, numbering it so the order never depends on the database. */
@@ -123,6 +153,22 @@ public class TrainingPlan {
         exercises.add(exercise);
         touch();
         return exercise;
+    }
+
+    /**
+     * Aggiunge un blocco in fondo, con l'atleta della scheda: la chiave esterna composta lo pretende uguale.
+     *
+     * @throws IllegalStateException oltre {@link #MOST_BLOCKS}: il servizio rifiuta prima, con la frase
+     */
+    public TrainingPlanBlock addBlock(UUID id, TrainingPlanBlock.Kind kind) {
+        if (blocks.size() >= MOST_BLOCKS) {
+            throw new IllegalStateException("a schedule holds at most " + MOST_BLOCKS + " blocks");
+        }
+        short next = (short) (blocks.stream().mapToInt(TrainingPlanBlock::getPosition).max().orElse(0) + 1);
+        TrainingPlanBlock block = new TrainingPlanBlock(id, userId, this, next, kind);
+        blocks.add(block);
+        touch();
+        return block;
     }
 
     /**
@@ -228,5 +274,13 @@ public class TrainingPlan {
 
     public List<TrainingPlanExercise> getExercises() {
         return exercises;
+    }
+
+    public SportType getSport() {
+        return sport;
+    }
+
+    public List<TrainingPlanBlock> getBlocks() {
+        return blocks;
     }
 }

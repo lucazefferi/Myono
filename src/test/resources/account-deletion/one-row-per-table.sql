@@ -48,6 +48,7 @@ INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, plann
 INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', '{MARK} scheda', '{MARK}');
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');
+INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, distance_m, target) VALUES (gen_random_uuid(), '{A}', '{ID0}', 1, 'WORK', 1000, '{MARK}');
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
  ('{ID19}', '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
 INSERT INTO planned_session_eases (session_id, km_before, km_after) VALUES ('{ID19}', 10, 8);
@@ -70,6 +71,7 @@ INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_
 INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID12}', '{B}', 'spettatore scheda', 'spettatore');
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID13}', 1, 'spettatore squat', 'spettatore', '{ID12}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID13}', 1, '5');
+INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, distance_m, target) VALUES (gen_random_uuid(), '{B}', '{ID12}', 1, 'WORK', 1000, 'spettatore');
 INSERT INTO workout_sessions (id, user_id, plan_id, plan_name, notes, ai_summary) VALUES ('{ID14}', '{B}', '{ID12}', 'spettatore scheda', 'spettatore', 'spettatore');
 INSERT INTO workout_exercise_notes (id, session_id, plan_exercise_id, position, exercise_name, note) VALUES ('{ID15}', '{ID14}', '{ID13}', 1, 'spettatore squat', 'spettatore');
 INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_random_uuid(), '{ID15}', 1, '5');

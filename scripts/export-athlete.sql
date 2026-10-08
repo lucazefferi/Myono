@@ -99,6 +99,8 @@ SELECT jsonb_build_object('table', 'planned_sessions', 'row', to_jsonb(t))::text
 UNION ALL
 SELECT jsonb_build_object('table', 'telemetry_samples', 'row', to_jsonb(t))::text FROM telemetry_samples t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'training_plan_blocks', 'row', to_jsonb(t))::text FROM training_plan_blocks t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'training_plans', 'row', to_jsonb(t))::text FROM training_plans t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'user_disciplines', 'row', to_jsonb(t))::text FROM user_disciplines t JOIN me ON t.user_id = me.id

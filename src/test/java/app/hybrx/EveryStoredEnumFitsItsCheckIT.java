@@ -61,13 +61,20 @@ import app.hybrx.service.LifestyleService;
 @RequiresDocker
 class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
 
+    /** V149: una scheda e' di una disciplina programmabile, e chi la crea lo controlla con SportType.plannable(). */
+    private static final String SCHEDULES_ARE_PLANNABLE =
+            "una scheda e' di una disciplina programmabile: TrainingPlanService rifiuta le altre";
+
     /**
      * Valori che il {@code CHECK} non ammette apposta, con il perché: non si salvano mai, e il
      * modello lo fa rispettare prima del database.
      */
     private static final Map<String, String> NEVER_STORED = Map.of(
             "planned_sessions.skip_reason=MOVED",
-            "una seduta spostata non e' saltata: PlannedSession.skip lo rifiuta");
+            "una seduta spostata non e' saltata: PlannedSession.skip lo rifiuta",
+            "training_plans.sport=CYCLING", SCHEDULES_ARE_PLANNABLE,
+            "training_plans.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
+            "training_plans.sport=OTHER", SCHEDULES_ARE_PLANNABLE);
 
     /**
      * Le colonne {@code String} scritte da un enum che l'entità non annota: i valori che il codice
