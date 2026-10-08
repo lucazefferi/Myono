@@ -205,9 +205,11 @@ class TheSessionPanelIsTheSheetTest {
     void whatIsMissingSaysSo() {
         String panel = panel(page(), SABATO_GAMBE);
 
-        assertThat(cells(panel)).contains("Ora=Da fissare", "Durata=Da fissare", "Nota=Aggiungi");
+        assertThat(cells(panel)).contains("Ora=Da fissare", "Nota=Aggiungi")
+                .as("la durata che manca non ha una casella (Luca, 08/10: «togli durata»); si scrive dal foglio «Allenamento»")
+                .noneMatch(cell -> cell.startsWith("Durata="));
         assertThat(cellTags(panel).stream().filter(tag -> tag.contains("is-missing")).count())
-                .as("ora, durata e nota").isEqualTo(3);
+                .as("ora e nota").isEqualTo(2);
         assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf(">Aggiungi<")),
                 panel.indexOf(">Aggiungi<")))
                 .as("una nota da aggiungere non ha niente da leggere: resta stretta")

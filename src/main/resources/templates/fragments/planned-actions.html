@@ -108,6 +108,10 @@
   scheda, le stazioni: SportType.asks...), la durata e la nota. Quello che manca lo dice - «Da fissare»,
   «Aggiungi» - nel colore dell'accento: una casella vuota accanto a una piena si legge come un difetto.
 
+  LA DURATA NON C'E' SE NON C'E' (Luca, 08/10, con «Durata · Da fissare» larga e sola in fondo: «togli durata»): una casella che dice
+  solo «Da fissare» occupava una riga intera. Quando c'e', resta; quando manca si scrive dal foglio «Allenamento» (la casella della
+  disciplina), che ha il campo della durata come prima.
+
   LA NOTA, QUANDO C'E', E' LARGA, INTERA, E PER PRIMA: "quando apro un'attivita' deve dirmi cosa e' previsto
   nell'allenamento" - «Ripetute · 6×1.000 m @ 4:45 · rec 90"» tagliata con i puntini in mezza casella non lo
   direbbe. E dall'08/10 sta sopra le altre (Luca, cerchiandola in fondo alla carta aperta: «il tipo di allenamento e' un'informazione
@@ -152,8 +156,10 @@
             ${entry.hasStations()} ? ${entry.stations()} + ' ' + #{planned.field.stationsOf} : #{planned.field.stationsAny},
             ${!entry.hasStations()}, false)}"></li>
     </th:block>
+    <th:block th:if="${entry.hasDuration()}">
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.duration},
-            ${entry.hasDuration()} ? ${entry.durationMin()} + ' min' : ${unset}, ${!entry.hasDuration()}, false)}"></li>
+            ${entry.durationMin()} + ' min', false, false)}"></li>
+    </th:block>
     <th:block th:unless="${entry.hasNote()}">
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
             ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>

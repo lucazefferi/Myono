@@ -31797,6 +31797,11 @@ nota, nella sua casella (`agenda-cell-split`), e la nota e quella riga pesano 70
 meno importante). La riga c'è solo con le ripetute in una corsa con più chilometri delle ripetute (`PlannedSessionView.hasSplit`). Nel
 foglio, nel pannello e sulla home: il frammento è uno solo. Tolti il frammento `split` e la sua regola.
 
+**La durata che manca non ha una casella** (Luca, con «Durata · Da fissare» larga e sola in fondo alla carta aperta: *«togli durata»*).
+L'ho letto come «togli la casella quando non dice niente»: se la durata c'è («45 min») resta, e se manca la casella non si disegna - una riga
+intera per due parole accese nell'accento. Si scrive come prima dal foglio «Allenamento» (la casella della disciplina), che ha il campo
+della durata. Se voleva toglierla sempre, anche scritta, è una riga in meno nel frammento. «Da fissare» resta per l'ora e «Aggiungi» per la nota.
+
 `TheSessionPanelIsTheSheetTest` ha l'ordine nuovo, **per tutte le discipline** (`SportType.plannable()`), e chiede che la casella della nota
 sia scritta in un posto solo (due righe dentro `cells`) e che gli altri luoghi usino `cells`; visto rosso con l'ordine di prima.
 
