@@ -63,10 +63,10 @@ class TheLibraryRowsTest {
     void theHeadAndTheCommand() {
         String page = page(new GymPages.Server(), GymPages.forzaA());
         String head = TemplatePages.element(page, "class=\"page-top\"");
-        assertThat(head).contains("<h1").contains(">Schede<")
-                .contains("Quello che hai in programma, una scheda per seduta.");
+        assertThat(head).contains("Allenamento").contains("<h1").contains(">Le tue schede<")
+                .contains("Una scheda è una seduta che ripeti: in palestra, in pista, in vasca.");
         assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);
-        assertThat(page).containsPattern("<a[^>]*class=\"plan-new plan-new-link\"[^>]*href=\"/plans/new\"");
+        assertThat(page).containsPattern("<a[^>]*class=\"btn btn-primary plan-new-bottom\"[^>]*href=\"/plans/new\"");
         assertThat(page).as("la foto non sta più qui: è la terza strada di /plans/new")
                 .doesNotContain("/plans/import")
                 .doesNotContain("plan-import");
@@ -129,8 +129,8 @@ class TheLibraryRowsTest {
                     .as("una tessera di elenco, e il gancio del trascinamento")
                     .containsPattern("\\brecord-tile\\b").containsPattern("\\bplan-card-row\\b");
             String inside = row.substring(row.indexOf('>') + 1).strip();
-            assertThat(inside).as("la presa per prima, a sinistra")
-                    .startsWith("<span class=\"plan-grip\"");
+            assertThat(inside).as("la presa per prima, a sinistra: dal 09/10 e' la sagoma dello sport (mock A)")
+                    .startsWith("<span class=\"record-ico plan-sport-ico plan-grip\"");
 
             Matcher opens = Pattern.compile("<a class=\"[^\"]*\\brecord-open\\b[^\"]*\"").matcher(row);
             assertThat(opens.find()).as("il collegamento della riga").isTrue();
@@ -154,7 +154,7 @@ class TheLibraryRowsTest {
                     .contains("aria-label=\"Esegui " + plan.name() + "\"");
             assertThat(row).as("dove finirà salvando").contains("class=\"plan-place-field\"");
         }
-        assertThat(TemplatePages.element(rows.get(0), "record-sub")).contains("5 esercizi · 15 serie");
+        assertThat(TemplatePages.element(rows.get(0), "record-sub")).contains("Palestra · 5 esercizi");
         String empty = rows.get(2);
         assertThat(TemplatePages.element(empty, "/execute")).containsPattern("<button[^>]*\\bdisabled\\b");
         assertThat(TemplatePages.element(empty, "record-sub"))
@@ -166,7 +166,7 @@ class TheLibraryRowsTest {
     @DisplayName("le frecce di chi non ha lo script solo da due schede in su")
     void theArrowsOnlyWithTwo() {
         assertThat(page(new GymPages.Server(), GymPages.forzaA()))
-                .contains("class=\"plan-grip\"")
+                .contains("plan-sport-ico plan-grip")
                 .doesNotContain("class=\"plan-move\"");
         String two = page(new GymPages.Server(), GymPages.forzaA(), GymPages.lunga());
         assertThat(two).contains("class=\"plan-move\"").contains("id=\"plan-order\"");

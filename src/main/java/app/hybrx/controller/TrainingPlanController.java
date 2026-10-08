@@ -240,9 +240,10 @@ public class TrainingPlanController {
     }
 
     /**
-     * «Nuova scheda» di uno sport (V149, DA-FARE §37 L1): in cima le pastiglie degli sport, che sono collegamenti; la
-     * palestra e' la creazione guidata di sempre, ogni altro sport una pagina corta - il nome, e la scheda nasce con un
-     * blocco di lavoro da riempire. Uno sport che non e' di una scheda, o nessuno, e' la palestra.
+     * «Nuova scheda» di uno sport (V149, DA-FARE §37 L1, mock B dell'08/10): la palestra e' la creazione guidata di
+     * sempre, con le tessere degli sport in cima; ogni altro sport e' la pagina della scheda a blocchi ancora senza id -
+     * lo sport, il nome e un blocco da riempire - che nasce al primo invio ({@link #createBlocks}). Uno sport che non e'
+     * di una scheda, o nessuno, e' la palestra.
      *
      * @param sport l'id di {@link SportType} ({@code RUNNING}), dalla pastiglia
      */
@@ -251,9 +252,8 @@ public class TrainingPlanController {
         SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
                 .findFirst().orElse(SportType.STRENGTH);
         if (chosen.usesBlocks()) {
-            model.addAttribute("scheduleSports", SportType.forSchedules());
-            model.addAttribute("scheduleSport", chosen);
-            return "plan/new-blocks";
+            // La scheda nuova e' la pagina della scheda, ancora senza id: lo sport, il nome e un blocco da riempire (mock B).
+            return blocksPage(new app.hybrx.dto.TrainingPlanView(null, "", null, List.of(), 0, chosen, List.of()), model);
         }
         UUID userId = currentUser.get().id();
         model.addAttribute("draft", PlanDraftView.blank());
@@ -463,16 +463,9 @@ public class TrainingPlanController {
                 .orElse("redirect:/plans");
     }
 
-    /**
-     * Una scheda nuova, vuota: della palestra dall'ingresso, di uno sport da «Nuova scheda» (V149). Lo sport arriva come
-     * l'id della pastiglia ({@link SportType#id}); nessuno o uno che non e' di una scheda e' la palestra ({@link TrainingPlanService#create}).
-     */
     @PostMapping("/plans")
-    public String create(@RequestParam(required = false) String name,
-            @RequestParam(required = false) String sport) {
-        SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
-                .findFirst().orElse(SportType.STRENGTH);
-        return plans.create(currentUser.get().id(), name, chosen)
+    public String create(@RequestParam(required = false) String name) {
+        return plans.create(currentUser.get().id(), name, SportType.STRENGTH)
                 .map(id -> "redirect:/plans/" + id)
                 .orElse("redirect:/plans");
     }
@@ -500,13 +493,45 @@ public class TrainingPlanController {
     }
 
     /**
-     * La pagina di una scheda a blocchi: le righe da scrivere sono quelle del rifiuto, se torna da un rifiuto, o i
-     * blocchi salvati scritti come si leggono ({@code PlanBlockView}).
+     * «Nuova scheda» di uno sport a blocchi, al primo invio: la scheda nasce con i blocchi scritti, e il comando premuto
+     * («+ Aggiungi un blocco») si applica dopo. Un rifiuto torna alla pagina com'era scritta, e niente e' creato.
+     */
+    @PostMapping("/plans/new/blocks")
+    public String createBlocks(@ModelAttribute app.hybrx.dto.PlanBlocksForm form,
+            @RequestParam(name = "command", required = false) String command, RedirectAttributes redirect) {
+        TrainingPlanService.BlocksCreated created = plans.createBlocks(currentUser.get().id(), form, command);
+        if (created.refusal() != null) {
+            redirect.addFlashAttribute("blocksTyped", form);
+            redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
+            return "redirect:/plans/new?sport=" + (form.getSport() == null ? "" : form.getSport()) + "#blocchi";
+        }
+        if (created.planId() == null) {
+            return "redirect:/plans";
+        }
+        if (command == null || command.isBlank()) {
+            redirect.addFlashAttribute("blocksSaved", true);
+        }
+        return "redirect:/plans/" + created.planId() + "#blocchi";
+    }
+
+    /**
+     * La pagina di una scheda a blocchi, salvata o nuova (id nullo): le righe da scrivere sono quelle del rifiuto, se
+     * torna da un rifiuto, o i blocchi salvati scritti come si leggono ({@code PlanBlockView}); la scheda nuova ha un
+     * blocco di lavoro vuoto. I minuti di ogni blocco li calcola Java ({@link app.hybrx.dto.BlockSummary}).
      */
     private String blocksPage(app.hybrx.dto.TrainingPlanView plan, Model model) {
+        model.addAttribute("plan", plan);
         if (!model.containsAttribute("blocksTyped")) {
             app.hybrx.dto.PlanBlocksForm typed = new app.hybrx.dto.PlanBlocksForm();
             typed.setName(plan.name());
+            typed.setSport(plan.sport().id());
+            if (plan.blocks().isEmpty()) {
+                app.hybrx.dto.PlanBlocksForm.BlockRow blank = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+                blank.setKind(app.hybrx.model.TrainingPlanBlock.Kind.WORK.name());
+                blank.setRepeats("1");
+                blank.setUnit("km");
+                typed.getBlocks().add(blank);
+            }
             for (app.hybrx.dto.PlanBlockView block : plan.blocks()) {
                 app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
                 row.setId(block.id());
@@ -522,6 +547,15 @@ public class TrainingPlanController {
             }
             model.addAttribute("blocksTyped", typed);
         }
+        java.util.Map<UUID, Integer> minutes = new java.util.HashMap<>();
+        for (app.hybrx.dto.PlanBlockView block : plan.blocks()) {
+            Integer one = app.hybrx.dto.BlockSummary.of(List.of(block)).minutes();
+            if (one != null) {
+                minutes.put(block.id(), one);
+            }
+        }
+        model.addAttribute("blockMinutes", minutes);
+        model.addAttribute("blockSports", SportType.forSchedules().stream().filter(SportType::usesBlocks).toList());
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);

@@ -103,6 +103,11 @@ public class TrainingPlanBlock {
         this.station = station;
     }
 
+    /** La scheda non e' piu' di Hyrox: la stazione non vuol dire piu' niente. */
+    void forgetStation() {
+        this.station = null;
+    }
+
     void moveTo(short position) {
         this.position = position;
     }

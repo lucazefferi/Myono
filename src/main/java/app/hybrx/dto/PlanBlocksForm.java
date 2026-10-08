@@ -18,7 +18,17 @@ import java.util.UUID;
 public class PlanBlocksForm {
 
     private String name;
+    private String sport;
     private List<BlockRow> blocks = new ArrayList<>();
+
+    /** L'id dello sport scelto fra le pastiglie in cima ({@code RUNNING}); null quando la pagina non lo manda. */
+    public String getSport() {
+        return sport;
+    }
+
+    public void setSport(String sport) {
+        this.sport = sport;
+    }
 
     public String getName() {
         return name;

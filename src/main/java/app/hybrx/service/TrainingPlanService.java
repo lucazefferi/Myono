@@ -286,7 +286,53 @@ public class TrainingPlanService {
     }
 
     /**
-     * Il salvataggio di una scheda a blocchi: il nome e tutti i blocchi, poi il comando premuto (V149).
+     * Una scheda a blocchi nuova, con i blocchi scritti sulla pagina «Nuova scheda» (mock B dell'08/10: lo sport, il nome
+     * e la seduta a blocchi in una pagina sola). Le stesse regole del salvataggio ({@link #saveBlocks}): tutto o niente,
+     * e un rifiuto non crea niente. Il comando premuto («+ Aggiungi un blocco») si applica dopo la nascita.
+     *
+     * @return l'id della scheda nata, o la frase del rifiuto; vuoto tutti e due quando l'atleta e' al tetto delle schede
+     */
+    @Transactional
+    public BlocksCreated createBlocks(UUID userId, PlanBlocksForm form, String command) {
+        SportType sport = blockSportOf(form.getSport());
+        if (sport == null) {
+            return new BlocksCreated(null, "plan.blocks.error.sport");
+        }
+        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+            log.warn("User {} is at the schedule limit; not creating another", userId);
+            return new BlocksCreated(null, null);
+        }
+        if (form.getName() != null && form.getName().strip().length() > TextLimits.PLAN_NAME) {
+            return new BlocksCreated(null, "plan.refused.tooLong");
+        }
+        List<ParsedBlock> parsed = new ArrayList<>();
+        try {
+            for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
+                if (parsed.size() < TrainingPlan.MOST_BLOCKS) {
+                    parsed.add(parse(row, sport));
+                }
+            }
+        } catch (BlockFields.Unreadable unreadable) {
+            return new BlocksCreated(null, unreadable.messageKey());
+        }
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME),
+                sport);
+        for (ParsedBlock block : parsed) {
+            block.writeOn(plan.addBlock(ids.newId(), block.kind()));
+        }
+        if (parsed.isEmpty() || "addBlock".equals(command)) {
+            applyBlockCommand(plan, "addBlock", null);
+        }
+        plans.save(plan);
+        return new BlocksCreated(plan.getId(), null);
+    }
+
+    /** L'esito di {@link #createBlocks}: la scheda nata, o la chiave della frase del rifiuto. */
+    public record BlocksCreated(UUID planId, String refusal) {
+    }
+
+    /**
+     * Il salvataggio di una scheda a blocchi: lo sport, il nome e tutti i blocchi, poi il comando premuto (V149).
      *
      * <p><b>Tutto o niente</b>, come la carta della palestra ({@link #refusalOf}): un numero che il server non legge, un
      * bersaglio piu' lungo del suo campo, una distanza e un tempo insieme rifiutano il salvataggio intero, e niente e'
@@ -297,6 +343,9 @@ public class TrainingPlanService {
      * {@code removeBlock:<id>}, {@code up:<id>}, {@code down:<id>}; la riga di un blocco che si toglie non si legge
      * nemmeno, cosi' un numero sbagliato proprio li' non ferma la X.
      *
+     * <p><b>Lo sport si cambia fra gli sport a blocchi</b> (le pastiglie in cima alla scheda, mock B): una corsa diventa un
+     * nuoto, mai una palestra, che ha esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono.
+     *
      * @return la chiave della frase del rifiuto, o vuoto se e' scritto (o se la scheda non e' dell'atleta)
      */
     @Transactional
@@ -306,6 +355,10 @@ public class TrainingPlanService {
             return Optional.empty();
         }
         TrainingPlan plan = found.get();
+        SportType sport = form.getSport() == null ? plan.getSport() : blockSportOf(form.getSport());
+        if (sport == null) {
+            return Optional.of("plan.blocks.error.sport");
+        }
         UUID removing = commandTarget(command, "removeBlock:");
         String name = form.getName();
         if (name != null && name.isBlank()) {
@@ -314,10 +367,9 @@ public class TrainingPlanService {
         if (name != null && name.strip().length() > TextLimits.PLAN_NAME) {
             return Optional.of("plan.refused.tooLong");
         }
-        List<Runnable> writes = new java.util.ArrayList<>();
-        for (PlanBlocksForm.BlockRow row : form.getBlocks() == null ? List.<PlanBlocksForm.BlockRow>of()
-                : form.getBlocks()) {
-            if (row == null || row.getId() == null || row.getId().equals(removing)) {
+        java.util.Map<TrainingPlanBlock, ParsedBlock> writes = new java.util.LinkedHashMap<>();
+        for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
+            if (row.getId() == null || row.getId().equals(removing)) {
                 continue;
             }
             Optional<TrainingPlanBlock> block = plan.block(row.getId());
@@ -325,7 +377,7 @@ public class TrainingPlanService {
                 continue;
             }
             try {
-                writes.add(blockWrite(block.get(), row, plan.getSport()));
+                writes.put(block.get(), parse(row, sport));
             } catch (BlockFields.Unreadable unreadable) {
                 return Optional.of(unreadable.messageKey());
             }
@@ -333,13 +385,33 @@ public class TrainingPlanService {
         if (name != null) {
             plan.rename(name.strip());
         }
-        writes.forEach(Runnable::run);
+        plan.changeSport(sport);
+        writes.forEach((block, parsed) -> parsed.writeOn(block));
         applyBlockCommand(plan, command, removing);
         return Optional.empty();
     }
 
-    /** Legge e controlla una riga; la scrittura si fa dopo, quando tutte le righe sono state lette. */
-    private static Runnable blockWrite(TrainingPlanBlock block, PlanBlocksForm.BlockRow row, SportType sport) {
+    /** Uno sport a blocchi fra quelli di una scheda, dall'id della pastiglia; null per ogni altro valore. */
+    private static SportType blockSportOf(String id) {
+        return SportType.forSchedules().stream().filter(sport -> sport.usesBlocks() && sport.id().equals(id))
+                .findFirst().orElse(null);
+    }
+
+    private static List<PlanBlocksForm.BlockRow> rowsOf(PlanBlocksForm form) {
+        return form.getBlocks() == null ? List.of()
+                : form.getBlocks().stream().filter(java.util.Objects::nonNull).toList();
+    }
+
+    /** Un blocco letto e controllato; si scrive dopo, quando tutte le righe sono state lette. */
+    private record ParsedBlock(TrainingPlanBlock.Kind kind, short repeats, Integer metres, Integer seconds,
+            String target, Integer recovery, HyroxStation station) {
+
+        void writeOn(TrainingPlanBlock block) {
+            block.update(kind, repeats, metres, seconds, target, recovery, station);
+        }
+    }
+
+    private static ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport) {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         short repeats = BlockFields.repeats(row.getRepeats());
         Integer metres = BlockFields.metres(row.getDistance(), row.getUnit());
@@ -351,10 +423,10 @@ public class TrainingPlanService {
         if (longerThan(row.getTarget(), TextLimits.BLOCK_TARGET)) {
             throw new BlockFields.Unreadable("plan.refused.tooLong");
         }
-        String target = clean(row.getTarget(), null, TextLimits.BLOCK_TARGET);
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        return () -> block.update(kind, repeats, metres, seconds, target, recovery, station);
+        return new ParsedBlock(kind, repeats, metres, seconds, clean(row.getTarget(), null, TextLimits.BLOCK_TARGET),
+                recovery, station);
     }
 
     private static TrainingPlanBlock.Kind kindOf(String value) {

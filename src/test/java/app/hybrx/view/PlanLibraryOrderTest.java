@@ -143,7 +143,8 @@ class PlanLibraryOrderTest {
                 .as("una regola sola per le due prese")
                 .contains(".proposal-grip,\n.plan-grip {")
                 .contains(".proposal-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
-        assertThat(read(LIST)).contains("class=\"plan-grip\"");
+        assertThat(read(LIST)).as("la presa e' la sagoma dello sport (mock A dell'08/10)")
+                .contains("th:classappend=\"${sportFilter == null} ? 'plan-grip'\"");
 
         assertThat(js).contains("event.target.closest('.plan-grip')");
         assertThat(js)
@@ -208,7 +209,7 @@ class PlanLibraryOrderTest {
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
         assertThat(list)
-                .contains("class=\"plan-grip\"")
+                .contains("th:classappend=\"${sportFilter == null} ? 'plan-grip'\"")
                 .contains("class=\"plan-place-field\" form=\"plan-order\"");
         assertThat(js)
                 .contains("event.target.closest('.plan-grip')")

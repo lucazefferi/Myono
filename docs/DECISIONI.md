@@ -31880,31 +31880,43 @@ solo, al più venti per scheda (`TrainingPlan.MOST_BLOCKS`, e il `CHECK`).
 - Nel reset e nell'export dell'atleta; la frase del reset e quella della cancellazione dell'account dicono ora «schede di
   allenamento» e non «schede palestra», nei due pacchetti.
 
-**Le pagine (passo 2, con le catture mostrate a Luca prima di `main`).** Sui quattro mock dell'08/10:
+**Le pagine (passo 2), sui mock dell'08/10 e rifatte il 09/10 per seguirli.** La prima versione prendeva dal mock i
+contenuti e non il disegno - il comando in cima, niente sagoma sulle righe, «Esegui» solo sulla palestra, lo sport in una
+pagina a parte - e Luca, con il mock accanto: *«Il mock che mi hai fatto e' diverso perche'? devi seguire questo
+allegato»*. La regola e' ora nel `CLAUDE.md` dell'interfaccia. Come sono adesso:
 
-- **«Nuova scheda» comincia dallo sport**: le pastiglie con la sagoma, come «Nuova seduta», e sono collegamenti
-  (`/plans/new?sport=`). La palestra è la creazione guidata di sempre; ogni altro sport una pagina corta, il nome, e la
-  scheda nasce con un blocco di lavoro da riempire. Uno sport che non è di una scheda - la bici, uno inventato - è la palestra.
-- **La scheda a blocchi è un modulo solo**, con il salva in fondo: i blocchi sono pochi e corti, e si leggono insieme. Ogni
-  blocco è una piega (mock B): chiusa si legge - «Lavoro · 6 × 1 km · 4:38/km · rec 1:30» - aperta ha i campi; nasce aperta
-  quando è vuota e dopo un rifiuto. «+ Aggiungi un blocco», le frecce e la X sono bottoni dello stesso modulo
-  (`name=command`, come «+ Aggiungi serie»), così quello che si era scritto non si perde; il primo bottone d'invio è un salva
-  nascosto, o l'Invio sposterebbe il primo blocco. **Tutto o niente**: un numero illeggibile, una distanza e un tempo
-  insieme, un testo troppo lungo rifiutano il salvataggio intero e tornano come erano scritti, con la frase
-  (`ABlockScheduleIsSavedWholeTest`, vista rossa scrivendo riga per riga). Per id, mai per posizione.
-- **I numeri si scrivono come si leggono** (`BlockFields`): la distanza con l'unità (km o m, la virgola resta), il tempo
-  «45» o «45:00», il recupero «90» o «1:30»; la pagina li riscrive nella stessa forma, quindi salvare senza toccare non
-  cambia niente.
-- **I conti li fa Java** (`BlockSummary`): i km sempre, i minuti solo se ogni blocco ha un tempo o un passo
-  («4:38/km», «1:45/100m») - un totale fatto di quello che si sa sembrerebbe la seduta intera.
-- **La libreria** si chiama «Schede», filtra per sport quando ne ha almeno due (collegamenti `?sport=`; con un filtro
-  acceso non si riordina, perché le posizioni sono di tutta la libreria) e per una scheda a blocchi dice lo sport, i km e i
-  minuti - senza il numero dei blocchi, che a 360 mandava i minuti nei puntini. **«Esegui» solo sulla palestra**: il
-  tracker è della palestra, e una scheda di corsa la chiude l'orologio (decisione 4); `/execute` su una scheda a blocchi torna
-  alla scheda (`AScheduleOfEverySportTest`, vista rossa con «Esegui» su ogni riga).
+- **«Le tue schede»** (mock A): occhiello «Allenamento», il titolo e una riga; il filtro degli sport in pastiglie, quella
+  accesa piena nell'accento (collegamenti `?sport=`, quando la libreria ha almeno due sport; con un filtro acceso non si
+  riordina, perche' le posizioni sono di tutta la libreria); ogni riga con la sagoma dello sport a sinistra - che con lo
+  script e' anche la presa del trascinamento - il nome, «PALESTRA · 6 ESERCIZI» o «CORSA · 10 KM · ~55 MIN», e
+  **«Esegui» su ogni riga**: sulla palestra il tracker, su una scheda a blocchi apre la scheda da leggere (il tracker e'
+  della palestra, e una corsa la chiude l'orologio, decisione 4). **«+ Nuova scheda» in fondo**, pieno, alto 54.
+- **Una scheda a blocchi, nuova o salvata, e' una pagina sola** (mock B): l'occhiello («Nuova scheda» o «Scheda»), il
+  nome come titolo, **«Lo sport»** in tessere da tre per riga (radio; sulla scheda nuova la palestra e' un collegamento
+  alla sua creazione guidata), **«La seduta, a blocchi»**, «+ Aggiungi un blocco» tratteggiato, il totale, «Salva la
+  scheda». La scheda nuova nasce al primo invio (`POST /plans/new/blocks`, `TrainingPlanService.createBlocks`), con quello
+  che c'e' scritto; un rifiuto non crea niente. Lo sport si cambia fra gli sport a blocchi, mai verso la palestra;
+  lasciando Hyrox le stazioni si tolgono.
+- **Ogni blocco si legge come nel mock**: il tipo e i minuti del blocco in alto, «6 × 1 km» grande, il ritmo e il recupero
+  in pastiglie; toccandolo si apre con i campi (una piega, aperta quando e' vuota e dopo un rifiuto). I comandi sono
+  bottoni dello stesso modulo (`name=command`), e il primo bottone d'invio e' un salva nascosto, o l'Invio sposterebbe il
+  primo blocco. **Tutto o niente**: un numero illeggibile, una distanza e un tempo insieme, un testo troppo lungo rifiutano
+  il salvataggio intero e tornano come erano scritti, con la frase (`ABlockScheduleIsSavedWholeTest`, vista rossa
+  scrivendo riga per riga). Per id, mai per posizione.
+- **I numeri si scrivono come si leggono** (`BlockFields`, la distanza da `Decimals.parse`): la distanza con l'unita'
+  (km o m, la virgola resta), il tempo «45» o «45:00», il recupero «90» o «1:30»; la pagina li riscrive nella stessa forma.
+- **I conti li fa Java** (`BlockSummary`): i km sempre, i minuti solo se ogni blocco ha un tempo o un passo («4:38/km»,
+  «1:45/100m») - un totale fatto di quello che si sa sembrerebbe la seduta intera.
 - **Chi legge le schede per esercizi e carichi legge solo la palestra** (`TrainingPlanService.gym`): il ritratto nel
   prompt, la storia di un esercizio, lo strumento del coach, il builder, e la tendina «Scheda» dei fogli delle sedute.
   `docs/prodotto/MODELLO.md` lo dice.
+
+**Dove le pagine non sono il mock, e perche'.** Le tessere dello sport sono le discipline programmabili (nove, otto su una
+scheda salvata) e non le sei del mock: la bici e' un lotto suo (decisione 10), e «Altro» del mock sono cinque discipline
+vere dell'app (trail, camminata, trekking, OCR, CrossFit). La riga piccola della palestra non ha «· 24 SERIE»: a 360,
+con la sagoma e «Esegui», i puntini se la mangiavano (la regola della riga piccola). «+ Aggiungi un blocco» elenca i tipi
+che ci sono (riscaldamento, lavoro, recupero) e non «continuo, ripetute, progressivo», che non sono tipi di blocco. Il
+pannello 3 e il 4 del mock (il piano) sono il lotto L2.
 
 **Cosa non si fa, qui.** Una seduta di corsa non si lega ancora a una scheda di corsa, e «Fatta» a mano non c'è: è il passo
 3 di L1. Le schede a blocchi non arrivano al modello (L5). Il cambio di sport di una scheda che ha già esercizi o blocchi

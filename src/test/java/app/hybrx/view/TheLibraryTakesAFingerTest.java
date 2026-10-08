@@ -57,16 +57,16 @@ class TheLibraryTakesAFingerTest {
     }
 
     /**
-     * <b>«Crea una nuova scheda» è una tessera, alta 54</b> (verifiche del taglio 4a, 26/09): la
-     * richiesta era <i>«rendi più evidente il comando per creare una nuova scheda e
-     * ingrandiscilo»</i>, e il ridisegno lo aveva lasciato piatto e sceso a 51. Con lui era uscita
-     * l'unica garanzia sulla sua altezza ({@code importerAndCreateHaveTheSameClosedHeight}).
+     * <b>«+ Nuova scheda» è un bottone pieno, alto 54</b> (verifiche del taglio 4a, 26/09): la richiesta era <i>«rendi più
+     * evidente il comando per creare una nuova scheda e ingrandiscilo»</i>, e il ridisegno lo aveva lasciato piatto e
+     * sceso a 51. Dal 09/10 sta in fondo all'elenco (mock A dell'08/10) ed è un {@code .btn.btn-primary}: la faccia e il
+     * pieno sono quelli di tutti i bottoni, e qui si guarda l'altezza.
      */
     @Test
-    @DisplayName("«Crea una nuova scheda» è una tessera piena, alta almeno 54, e nessun'altra regola la abbassa")
+    @DisplayName("«+ Nuova scheda» è alto almeno 54, e nessun'altra regola lo abbassa")
     void theCreateCommandIsATileOf54() throws IOException {
         String css = read();
-        String link = body(css, ".plan-new-link");
+        String link = body(css, ".plan-new-bottom");
         Matcher min = Pattern.compile("(?<![-\\w])min-height:\\s*(\\d+)px").matcher(link);
         assertThat(min.find()).isTrue();
         assertThat(Integer.parseInt(min.group(1))).isGreaterThanOrEqualTo(54);
@@ -75,18 +75,14 @@ class TheLibraryTakesAFingerTest {
         while (rule.find()) {
             for (String one : rule.group(1).split(",")) {
                 String part = one.strip();
-                if ((part.matches(".*\\.plan-new-link(?:[.:][\\w-]+)*$") || part.contains("#nuova"))
-                        && !part.equals(".plan-new-link")
+                if ((part.matches(".*\\.plan-new-bottom(?:[.:][\\w-]+)*$") || part.contains("#nuova"))
+                        && !part.equals(".plan-new-bottom")
                         && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:height|min-height|max-height)\\s*:.*")) {
                     others.add(part);
                 }
             }
         }
         assertThat(others).as("regole che rimettono l'altezza del comando").isEmpty();
-        assertThat(selectorsOf(css, "background: var(--button-face);")).as("la faccia bombata di ogni bottone")
-                .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");
-        assertThat(selectorsOf(css, "--solid: var(--accent);")).as("piena nell'accento, come button.plan-new")
-                .containsPattern("(?m)(?:^|,\\s*)a\\.plan-new(?![\\w-])");
     }
 
     @Test

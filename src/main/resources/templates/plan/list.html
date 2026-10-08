@@ -18,7 +18,8 @@
       che c'e' sempre (la lezione di #oggi sulla home).
     */-->
     <header class="page-top" id="schede">
-        <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
+        <p class="eyebrow" th:text="#{plan.list.eyebrow}">Training</p>
+        <h1 class="page-title" th:text="#{plan.heading}">Your schedules</h1>
         <p class="muted" th:text="#{plan.intro}">What you have planned, one schedule per session.</p>
     </header>
 
@@ -42,19 +43,6 @@
         <span class="running-blocked-go" th:text="#{session.alreadyRunning.go}">Open it</span>
     </a>
 
-    <!--/*
-      Il comando, nel flusso sotto al titolo: il default del piano del mock («il bottone principale
-      nel flusso, sotto il titolo»), e pieno nell'accento - "Rendi piu' evidente il comando per creare
-      una nuova scheda e ingrandiscilo". Porta alla creazione guidata, dove si sceglie come farla: a
-      mano, da Hybrx o da una foto.
-
-      #nuova e' l'altra ancora del menu («Crea una scheda» porta a /plans#nuova): due voci che
-      atterrano nello stesso punto sembrerebbero un errore, e questa atterra sul comando.
-    */-->
-    <a class="plan-new plan-new-link" id="nuova" th:href="@{/plans/new}">
-        <span class="plan-new-plus" aria-hidden="true">+</span>
-        <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
-    </a>
 
     <!--/*
       Il filtro degli sport (V149, mock A dell'08/10): «Tutte» e una pastiglia per ogni sport che la libreria ha, quando
@@ -85,7 +73,7 @@
       script e' cambiata. Nessuna classe senza una regola o uno script che la legga: .plan-library
       sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
     */-->
-    <div class="card" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
+    <div class="card plan-library" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
         <ul class="record-list plan-cards">
             <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
@@ -100,7 +88,12 @@
                   riga che cambia forma da sola quando ne nasce una seconda si nota. Manca solo con il filtro di
                   uno sport acceso (V149), dove le schede non si riordinano (vedi la nav del filtro).
                 */-->
-                <span class="plan-grip" aria-hidden="true" th:if="${sportFilter == null}"></span>
+                <!--/* La sagoma dello sport (mock A dell'08/10) e' anche la presa: con lo script si trascina da qui, e la
+                     riga non ha un secondo segno a sinistra. Con il filtro acceso non si riordina, e resta la sagoma. */-->
+                <span class="record-ico plan-sport-ico" aria-hidden="true"
+                      th:classappend="${sportFilter == null} ? 'plan-grip'"
+                      th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}"><span
+                      th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
                 <!--/*
                   Il collegamento e' la riga: apre la scheda in lettura. Niente aria-label - il nome
                   e' gia' qui dentro, e un'etichetta sostituirebbe anche la riga piccola; «Modifica
@@ -118,15 +111,16 @@
                 <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${plan.name()}">Push Day</span>
-                        <span class="record-sub" th:unless="${plan.isEmpty() or plan.usesBlocks()}"
-                              th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
-                        <!--/* Una scheda a blocchi dice lo sport e i suoi conti (BlockSummary), in pezzi che non cedono. */-->
-                        <span class="record-sub" th:if="${plan.usesBlocks()}" th:with="sum=${plan.blockSummary()}"><th:block
-                              th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}}">Corsa</th:block><th:block
-                              th:if="${sum.km() != null or sum.minutes() != null}"> · </th:block><th:block
-                              th:replace="~{fragments/plan-blocks :: summary(${sum}, false)}">10 km</th:block></span>
-                        <span class="record-sub" th:if="${plan.isEmpty() and !plan.usesBlocks()}"
-                              th:text="#{plan.card.emptyHint}">Add exercises</span>
+                        <!--/* Lo sport per primo, poi i conti (mock A): «PALESTRA · 6 ESERCIZI», «CORSA · 10 KM · ~55 MIN».
+                             Quelli di una scheda a blocchi li fa Java (BlockSummary). Le serie del mock («· 24 SERIE») non
+                             ci stavano a 360 accanto alla sagoma e a «Esegui», e i puntini se le mangiavano: si leggono
+                             aprendo la scheda (09/10). */-->
+                        <span class="record-sub"><th:block
+                              th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}} + ' · '">Corsa · </th:block><th:block
+                              th:if="${plan.usesBlocks()}"><th:block th:replace="~{fragments/plan-blocks :: line(${plan.blockSummary()})}">10 km</th:block></th:block><th:block
+                              th:if="${!plan.usesBlocks() and !plan.isEmpty()}"
+                              th:text="#{plan.exerciseCount(${plan.exercises().size()})}">3 esercizi</th:block><th:block
+                              th:if="${!plan.usesBlocks() and plan.isEmpty()}" th:text="#{plan.card.emptyHint}">Add exercises</th:block></span>
                     </span>
                 </a>
                 <!--/*
@@ -168,8 +162,12 @@
                   non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
                   prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
                 */-->
-                <!--/* Solo la palestra: il tracker e' della palestra, e una scheda a blocchi si legge aprendola - la chiude
-                     l'orologio (DA-FARE §37, decisione 4). */-->
+                <!--/* Su una scheda a blocchi «Esegui» apre la scheda da leggere: il tracker e' della palestra, e una corsa la
+                     chiude l'orologio (DA-FARE §37, decisione 4). Lo stesso posto e la stessa parola su ogni riga (mock A). */-->
+                <span class="plan-row-run" th:if="${plan.usesBlocks()}">
+                    <a class="btn btn-primary plan-row-go" th:href="@{'/plans/' + ${plan.id()}}"
+                       th:attr="aria-label=#{plan.run.named(${plan.name()})}" th:text="#{plan.run.short}">Run</a>
+                </span>
                 <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"
                       th:unless="${plan.usesBlocks()}">
                     <button class="btn btn-primary plan-row-go" type="submit"
@@ -196,6 +194,12 @@
             <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
         </th:block>
     </div>
+
+    <!--/*
+      «+ Nuova scheda», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). #nuova e'
+      l'ancora del menu («Crea una scheda» porta a /plans#nuova): atterra sul comando.
+    */-->
+    <a class="btn btn-primary plan-new-bottom" id="nuova" th:href="@{/plans/new}" th:text="#{plan.new}">+ New schedule</a>
 
     <!--/*
       «Me la scrive Hybrx»: la riga del mock 06, che porta dritto alla sua strada della creazione

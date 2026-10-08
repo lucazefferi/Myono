@@ -2577,11 +2577,9 @@ input[type="file"] {
    per creare una nuova scheda e ingrandiscilo" - quindi pieno, largo quanto la pagina e sotto il
    titolo invece che accanto, cioe' l'ultima cosa che si legge prima della lista.
 
-   .plan-new e' il disegno, alto quanto il suo margine e la sua riga (51); i 54 sono del solo
-   comando della libreria (.plan-new-link, qui sotto), dove la richiesta li chiedeva. Li dava un
-   gettone dichiarato sulla carta della libreria, che il 26/09 se n'e' andata: per un giro il
-   comando e' sceso a 51, cioe' si e' rimpicciolito proprio dove andava ingrandito (verifiche del
-   taglio 4a). */
+   .plan-new e' il disegno dei bottoni «+» delle carte, alto quanto il suo margine e la sua riga (51). Il
+   comando della libreria, dal 09/10, e' un .btn pieno in fondo all'elenco (.plan-new-bottom, in fondo al
+   foglio), e tiene i 54 che la richiesta chiedeva. */
 .plan-new {
   display: flex;
   width: 100%;
@@ -2605,9 +2603,6 @@ input[type="file"] {
   cursor: pointer;
 }
 .plan-new:hover { filter: brightness(1.06); }
-/* Il comando della libreria e' un collegamento: niente sottolineatura, e i 54 punti chiesti. */
-.plan-new-link { min-height: 54px; text-decoration: none; }
-.plan-new-link:hover { text-decoration: none; }
 /* Il cerchio non e' piu' l'accento su fondo trasparente ma un buco nell'accento: sopra il pieno
    un secondo pieno dello stesso colore sarebbe invisibile. */
 /* Il segno e basta, senza niente dietro: "icone + X e penna sempre senza sfondo di nessun tipo". */
@@ -13708,9 +13703,8 @@ h3.session-exercise-name {
 
   button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
   anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
-  copre inoltre link e label che nel markup fanno il mestiere di un bottone, a.plan-new il
-  collegamento pieno «Crea una nuova scheda» (26/09: era rimasto piatto, sopra a righe con «Esegui»
-  che la tessera ce l'hanno). «Vedi dettagli attivita'» (a.last-session-open), che stava qui, e' uscito
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone (dal 09/10 anche «+ Nuova
+  scheda» della libreria, che era a.plan-new). «Vedi dettagli attivita'» (a.last-session-open), che stava qui, e' uscito
   con la carta dell'ultima sessione del mock A (27/09): la sua porta e' l'icona dei grafici sulla riga.
   label.meal-photo e' la macchina fotografica del pasto, un <label> su un campo nascosto che fa il
   mestiere di un bottone (27/09, con «Registra un pasto» tornato nel monitor della home: era rimasta un
@@ -13728,7 +13722,6 @@ h3.session-exercise-name {
 button[class],
 button:not([class]),
 .btn,
-a.plan-new,
 a.running-workout,
 details.plan-create-exercise-card,
 label.meal-photo,
@@ -13747,7 +13740,6 @@ label.meal-photo,
 button.btn-primary,
 .btn.btn-primary,
 button.plan-new,
-a.plan-new,
 button.chat-send,
 button.meal-send {
   --solid: var(--accent);
@@ -17762,43 +17754,106 @@ h2.home-heading {
 .plan-create-exercise-body > .catalog-hint,
 .plan-create-exercise-body > .catalog-suggest { margin-top: -10px; }
 
-/* ---------- le schede per ogni sport (V149, DA-FARE §37 L1, mock dell'08/10) ----------
+/* ---------- le schede per ogni sport (V149, DA-FARE §37 L1, mock A e B dell'08/10) ----------
 
-   Il filtro della libreria e le pastiglie dello sport di «Nuova scheda» sono collegamenti, non radio: quella accesa
-   porta aria-current, e si accende come una pastiglia scelta. La scheda a blocchi e' una carta per blocco, con il tipo in
-   cima e i comandi a destra, e i campi in due colonne: il bersaglio (e la stazione) a tutta riga, perche' «4:38/km» o
-   «Burpee broad jump» non stanno in mezza riga a 360. */
+   Seguono i mock, che Luca ha chiesto di seguire alla lettera (09/10: «devi seguire questo allegato»).
+   La libreria: il filtro in pastiglie corte, quella accesa piena nell'accento; ogni riga con la sagoma dello sport a
+   sinistra (che con lo script e' anche la presa del trascinamento), il nome, la riga piccola con lo sport per primo, e
+   «Esegui» in coda su ogni riga; «+ Nuova scheda» in fondo. La scheda a blocchi: lo sport in tessere da tre per riga,
+   le etichette delle sezioni piccole e maiuscole, i blocchi che si leggono, «+ Aggiungi un blocco» tratteggiato, il
+   totale e «Salva la scheda». */
 .plan-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
-.plan-filter .programme-pill,
-.plan-new-sports .programme-pill { color: var(--mut); text-decoration: none; }
-.plan-filter .programme-pill[aria-current="page"],
-.plan-new-sports .programme-pill[aria-current="page"] { border-color: var(--accent-line); color: var(--accent-text); }
-.plan-new-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.plan-new-blocks { margin-top: 16px; }
+.plan-filter .programme-pill { min-height: 44px; padding: 8px 16px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.plan-filter .programme-pill[aria-current="page"] {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.plan-row > .plan-sport-ico { align-self: center; margin-left: 10px; }
+.plan-row > .plan-sport-ico.plan-grip { min-height: 40px; }
+.plan-row > .plan-sport-ico.plan-grip::before { content: none; }
+.plan-row > .plan-row-run > a.plan-row-go { display: inline-flex; align-items: center; text-decoration: none; }
+.plan-new-bottom { min-height: 54px; margin-top: 16px; }
+
+.plan-blocks-label {
+  margin: 18px 0 10px;
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.plan-sport-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-sport-tiles .programme-pill { min-height: 76px; text-align: center; font-weight: 700; color: var(--ink); }
+.plan-sport-tiles .programme-pill[aria-current="page"],
+.plan-sport-tiles .programme-pill:has(input:checked) { background: var(--accent-soft); border-color: var(--accent-line); }
+.plan-sport-tiles .programme-pill .ico { color: var(--accent-text); }
+
 .plan-blocks-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.plan-block { padding: 12px; }
+.plan-block { padding: 14px 16px; }
+.plan-block > summary { display: grid; gap: 6px; list-style: none; cursor: pointer; }
+.plan-block > summary::-webkit-details-marker { display: none; }
+.plan-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.plan-block-name { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
+.plan-block-min { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; color: var(--mut); }
+.plan-block-what { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.plan-block-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-block-chips:empty { display: none; }
+.plan-block-chips > span { padding: 4px 10px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink); font-size: 13px; }
+.plan-block[open] > summary { margin-bottom: 12px; }
 .plan-block-top { display: flex; align-items: center; gap: 6px; }
 .plan-block-kind { flex: 1 1 auto; min-width: 0; font-weight: 700; }
 .plan-block-commands { display: flex; flex: none; }
 .plan-block-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
 .plan-block-fields .planned-field { min-width: 0; }
 .plan-block-target { grid-column: 1 / -1; }
+.plan-block-help { grid-column: 1 / -1; margin: 0; font-size: 13px; }
 .plan-block-with-unit { display: flex; gap: 6px; }
 .plan-block-with-unit input { flex: 1 1 auto; width: auto; min-width: 0; }
 .plan-block-with-unit select { flex: 0 0 66px; width: 66px; }
-.plan-blocks-add { width: 100%; margin-top: 12px; }
-.plan-blocks-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 2px 0; }
-.plan-blocks-delete { margin-top: 24px; }
-/* Il blocco chiuso si legge come nel mock B: il tipo piccolo in maiuscolo, la cosa da fare grande, i bersagli in
-   pastiglie quiete. Il triangolo delle pieghe di casa non c'e': la carta intera e' il bersaglio. */
-.plan-block > summary { display: grid; gap: 4px; list-style: none; cursor: pointer; }
-.plan-block > summary::-webkit-details-marker { display: none; }
-.plan-block-name { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
-.plan-block-what { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.plan-block-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.plan-block-chips:empty { display: none; }
-.plan-block-chips > span { padding: 3px 10px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--mut); font-size: 13px; }
-.plan-block[open] > summary { margin-bottom: 12px; }
+/* La stazione e' solo di Hyrox: la mostra il foglio di stile quando Hyrox e' scelto, anche senza script, e il server
+   la butta su ogni altro sport. Un :has() in mezzo al selettore, su una pagina che non si anima. */
+.plan-block-station { display: none; }
+.plan-blocks:has(.plan-sport-tiles input[value="HYROX"]:checked) .plan-block-station { display: block; }
+/* «+ Aggiungi un blocco» tratteggiato come nel mock: un invito, non il comando della pagina. Un antenato nel selettore
+   perche' button[class] (la faccia dei bottoni) pesa quanto una classe e un elemento, anche alla pressione. */
+.plan-blocks .plan-blocks-add,
+.plan-blocks .plan-blocks-add:active {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+}
+.plan-blocks-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 2px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--mut);
+}
+.plan-blocks-sum { color: var(--mut); }
+.plan-blocks-sum b { color: var(--ink); }
 .plan-blocks-save { width: 100%; margin-top: 14px; }
-.record-sub .plan-blocks-sum { font-weight: inherit; }
-.plan-new-sports .programme-pill { text-align: center; }
+.plan-blocks-delete { margin-top: 24px; }
+.plan-create-sport .plan-sport-tiles { margin-top: 10px; }
+/* Le tessere dello sport sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate,
+   e nel mock B sono parole normali in grassetto, come la tessera della palestra che e' un collegamento. */
+.plan-sport-tiles label.programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 15px; }
+.plan-sport-tiles .programme-pill { font-size: 15px; }
+/* Le righe della libreria a sei punti dalla carta, come le carte di righe di /diet: con la sagoma a sinistra e «Esegui»
+   in coda, a 390 «PALESTRA · 5 ESERCIZI · 15 SERIE» finiva nei puntini (09/10). */
+.card.plan-library { padding: 6px; }

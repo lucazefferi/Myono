@@ -45,7 +45,7 @@ class PlanCreateWizardTest {
     @DisplayName("crea una nuova scheda apre il wizard")
     void libraryStartsTheWizard() throws IOException {
         assertThat(read(LIST))
-                .contains("class=\"plan-new plan-new-link\"")
+                .contains("class=\"btn btn-primary plan-new-bottom\"")
                 .contains("th:href=\"@{/plans/new}\"");
     }
 

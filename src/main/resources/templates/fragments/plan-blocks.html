@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <!--
-  I pezzi delle schede di ogni sport (V149, DA-FARE §37 L1) che piu' pagine leggono: la riga dei conti di una scheda a
-  blocchi (la pagina della scheda e la libreria) e le pastiglie degli sport di «Nuova scheda» (la creazione guidata
-  della palestra e quella a blocchi).
+  I pezzi delle schede di ogni sport (V149, DA-FARE §37 L1) che piu' pagine leggono: i conti di una scheda a blocchi (la
+  pagina della scheda e la libreria) e le pastiglie degli sport in cima alla creazione guidata della palestra.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!--/* «3 blocchi · 10,4 km · ~55 min»: i conti li fa Java (BlockSummary), e quello che non sa non lo dice. Nella
-     riga della libreria senza il numero dei blocchi (withCount false): a 360 «NUOTO · 1 BLOCCO · 1 KM · ~21 MIN» finiva
-     nei puntini proprio sui minuti, e i blocchi si contano aprendo la scheda. */-->
-<th:block th:fragment="summary(sum, withCount)"><b class="plan-blocks-sum"><th:block
-        th:if="${withCount}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</th:block><th:block
-        th:if="${sum.km() != null}"
-        th:text="(${withCount} ? ' · ' : '') + #{plan.blocks.km(${#numbers.formatDecimal(sum.km(), 1, 'DEFAULT', sum.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}"> · 10,0 km</th:block><th:block
-        th:if="${sum.minutes() != null}" th:text="(${withCount or sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block></b></th:block>
+<!--/* «10 km · ~55 min», nella riga piccola della libreria: i conti li fa Java (BlockSummary), e quello che non sa non lo
+     dice. Senza km e senza minuti, i blocchi: «3 blocchi». */-->
+<th:block th:fragment="line(sum)"><th:block
+        th:if="${sum.km() != null}" th:text="#{plan.blocks.km(${#numbers.formatDecimal(sum.km(), 1, 'DEFAULT', sum.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}">10 km</th:block><th:block
+        th:if="${sum.minutes() != null}" th:text="(${sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block><th:block
+        th:if="${sum.km() == null and sum.minutes() == null}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</th:block></th:block>
+
+<!--/* Il totale in fondo alla scheda, come nel mock B: i km in grassetto, i minuti accanto. Una scheda nuova, che non ha
+     ancora niente di salvato, non dice niente: «nessun blocco» sopra a un blocco da riempire mentiva. */-->
+<span th:fragment="total(sum)" class="plan-blocks-sum"><b th:if="${sum.km() != null}"
+        th:text="#{plan.blocks.km(${#numbers.formatDecimal(sum.km(), 1, 'DEFAULT', sum.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}">10 km</b><th:block
+        th:if="${sum.minutes() != null}" th:text="(${sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block><b
+        th:if="${sum.km() == null and sum.minutes() == null and sum.blocks() > 0}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</b></span>
 
 <!--/*
-  Lo sport della scheda nuova, in cima a «Nuova scheda» (mock B dell'08/10): una pastiglia per sport con la sua sagoma,
-  come «Nuova seduta». Sono COLLEGAMENTI e non radio: la palestra e' la creazione guidata (tre strade, il builder di
-  Hybrx), ogni altro sport una pagina corta, e cambiare sport e' cambiare pagina - senza script come con lo script.
-  Quella accesa porta aria-current.
+  Lo sport della scheda nuova, in cima alla creazione guidata della palestra (mock B dell'08/10): una tessera per sport
+  con la sua sagoma, come «Nuova seduta». Collegamenti e non radio: la palestra e' questa pagina, ogni altro sport la
+  pagina della scheda a blocchi (plan/blocks). Quella accesa porta aria-current.
 */-->
-<nav th:fragment="sportPills(sports, chosen)" class="programme-kinds agenda-new-sports plan-new-sports"
+<nav th:fragment="sportPills(sports, chosen)" class="programme-kinds agenda-new-sports plan-sport-tiles"
      th:attr="aria-label=#{plan.new.sport}">
     <a class="programme-pill" th:each="choice : ${sports}"
        th:href="@{/plans/new(sport=${choice.id()})}"

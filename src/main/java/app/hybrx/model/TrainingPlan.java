@@ -171,6 +171,26 @@ public class TrainingPlan {
         return block;
     }
 
+    /**
+     * Un altro sport a blocchi (una corsa che diventa un nuoto): fra gli sport a blocchi soltanto, perche' la palestra ha
+     * esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono, che sono solo sue.
+     *
+     * @throws IllegalArgumentException fra la palestra e un altro sport: il servizio lo impedisce prima
+     */
+    public void changeSport(SportType next) {
+        if (next == sport) {
+            return;
+        }
+        if (!sport.usesBlocks() || !next.usesBlocks()) {
+            throw new IllegalArgumentException("a schedule changes sport only among the block sports");
+        }
+        if (sport == SportType.HYROX) {
+            blocks.forEach(TrainingPlanBlock::forgetStation);
+        }
+        sport = next;
+        touch();
+    }
+
     /** Il blocco con questo id, o vuoto quando non e' di questa scheda: il controllo dell'atleta, come per gli esercizi. */
     public java.util.Optional<TrainingPlanBlock> block(UUID blockId) {
         return blocks.stream().filter(block -> block.getId().equals(blockId)).findFirst();

@@ -56,8 +56,12 @@ class AScheduleOfEverySportTest {
                 .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
                 .doesNotContain("value=\"up:" + plan.blocks().get(0).id() + "\"")
                 .contains("value=\"addBlock\"");
-        assertThat(form).as("la stazione e' solo di Hyrox").doesNotContain("].station\"");
-        assertThat(page).as("il totale lo fa Java").contains("3 blocchi · 8 km · ~").contains("Scheda · Corsa");
+        assertThat(form).as("lo sport scelto, fra gli sport a blocchi; una scheda salvata non diventa una palestra")
+                .containsPattern("name=\"sport\" value=\"RUNNING\"\\s+checked")
+                .doesNotContain("value=\"STRENGTH\"").doesNotContain("sport=STRENGTH");
+        assertThat(page).as("il totale lo fa Java, come nel mock").contains("<b>8 km</b> · ~57 min");
+        assertThat(TemplatePages.element(form, "id=\"blocco-1\"")).as("ogni blocco dice i suoi minuti")
+                .contains("~35 min").contains("6 × 1 km").contains("rec 1:30");
         assertThat(page).as("niente «Esegui»: il tracker e' della palestra").doesNotContain("/execute");
     }
 
@@ -105,10 +109,12 @@ class AScheduleOfEverySportTest {
         String filter = TemplatePages.element(all, "class=\"plan-filter\"");
         assertThat(filter).contains(">Tutte<").contains(">Palestra<").contains(">Corsa<").doesNotContain(">Nuoto<")
                 .contains("href=\"/plans?sport=RUNNING\"");
-        assertThat(all).contains("Corsa · <b class=\"plan-blocks-sum\">8 km · ~");
+        assertThat(all).contains("Corsa · 8 km · ~57 min").contains("Palestra · 5 esercizi");
         assertThat(all).contains("/plans/" + gym.id() + "/execute")
-                .doesNotContain("/plans/" + RUN + "/execute");
-        assertThat(all).contains("plan-grip");
+                .doesNotContain("/plans/" + RUN + "/execute")
+                .as("«Esegui» su ogni riga: su una scheda a blocchi apre la scheda")
+                .containsPattern("class=\"btn btn-primary plan-row-go\" href=\"/plans/" + RUN + "\"");
+        assertThat(all).contains("record-ico plan-sport-ico plan-grip");
 
         String running = TemplatePages.main("plan/list", server.list(library, "RUNNING"));
         assertThat(running).contains("Ripetute 6×1000").doesNotContain(gym.name());
@@ -124,14 +130,19 @@ class AScheduleOfEverySportTest {
         Map<String, Object> gymModel = new HashMap<>();
         assertThat(server.newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
         String gym = TemplatePages.main("plan/new", gymModel);
-        assertThat(TemplatePages.element(gym, "class=\"programme-kinds agenda-new-sports plan-new-sports\""))
+        assertThat(TemplatePages.element(gym, "class=\"programme-kinds agenda-new-sports plan-sport-tiles\""))
                 .containsPattern("aria-current=\"page\"[^>]*>|href=\"/plans/new\\?sport=STRENGTH\"[^>]*aria-current")
                 .contains("href=\"/plans/new?sport=RUNNING\"").doesNotContain("CYCLING");
 
         Map<String, Object> runModel = new HashMap<>();
-        assertThat(server.newPlan("RUNNING", runModel)).isEqualTo("plan/new-blocks");
-        String run = TemplatePages.main("plan/new-blocks", runModel);
-        assertThat(run).contains("action=\"/plans\"").contains("name=\"sport\" value=\"RUNNING\"");
+        assertThat(server.newPlan("RUNNING", runModel)).as("la scheda nuova e' la pagina della scheda, senza id")
+                .isEqualTo("plan/blocks");
+        String run = TemplatePages.main("plan/blocks", runModel);
+        assertThat(run).contains("action=\"/plans/new/blocks\"").contains("Nuova scheda")
+                .containsPattern("name=\"sport\" value=\"RUNNING\"\\s+checked")
+                .contains("href=\"/plans/new?sport=STRENGTH\"")
+                .as("un blocco da riempire, aperto, senza id").contains("blocks[0].kind").doesNotContain("blocks[0].id")
+                .doesNotContain("/delete");
         assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
                 .isEqualTo("plan/new");
     }

@@ -6231,7 +6231,7 @@ window.hybrxPagina = (function () {
   "use strict";
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
-      + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.plan-new, a.running-workout, '
+      + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.running-workout, '
       + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace';
   var NEVER_MOVES = '.menu-panel';
   var CLASSES = ['is-tapped', 'is-tapped-icon'];

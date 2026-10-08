@@ -52,7 +52,6 @@ class ButtonDominoStyleTest {
             Cascade.chain("html", "body", "main.app-shell", "section.card", "a.btn.btn-secondary"),
             Cascade.chain("html", "body", "main.app-shell", "section.card", "form", "button.btn.btn-secondary.btn-small"),
             Cascade.chain("html", "body", "main.app-shell", "section.card", "form", "button.btn.btn-danger"),
-            Cascade.chain("html", "body", "main.app-shell", "a.plan-new"),
             Cascade.chain("html", "body", "nav.bottom-bar", "a#mic-button.mic-fab"),
             Cascade.chain("html", "body", "main.app-shell", "form", "button.chat-send"),
             ALLENAMENTO,

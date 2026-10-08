@@ -151,5 +151,21 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
         assertThat(service.gym(athlete)).as("una scheda di nuoto non e' di palestra").isEmpty();
         assertThat(jdbc.queryForObject("SELECT target FROM training_plan_blocks WHERE id = ?", String.class, first))
                 .isEqualTo("1:45/100m");
+
+        // «Nuova scheda» di corsa: nasce al primo invio, con il blocco scritto e quello aggiunto dal comando.
+        app.hybrx.dto.PlanBlocksForm fresh = new app.hybrx.dto.PlanBlocksForm();
+        fresh.setName("Ripetute");
+        fresh.setSport("RUNNING");
+        app.hybrx.dto.PlanBlocksForm.BlockRow work = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        work.setKind("WORK");
+        work.setRepeats("6");
+        work.setDistance("1");
+        work.setUnit("km");
+        fresh.getBlocks().add(work);
+        UUID born = service.createBlocks(athlete, fresh, "addBlock").planId();
+        assertThat(jdbc.queryForObject("SELECT sport FROM training_plans WHERE id = ?", String.class, born))
+                .isEqualTo("RUNNING");
+        assertThat(jdbc.queryForList("SELECT distance_m FROM training_plan_blocks WHERE plan_id = ? ORDER BY position",
+                Integer.class, born)).containsExactly(1000, null);
     }
 }

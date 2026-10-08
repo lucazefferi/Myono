@@ -3,6 +3,14 @@
 Si carica quando Claude Code lavora in `src/main/resources/` (template, fogli di stile, script, messaggi, migrazioni); le regole di Thymeleaf e di CSS e JavaScript sono nelle due cartelle sotto. Le regole che valgono ovunque sono nel
 `CLAUDE.md` in radice, che ha anche la mappa di tutti gli altri.
 
+**Un mock approvato si segue com'e' disegnato** (Luca, 09/10, con il mock delle schede accanto alla pagina fatta: *«Il
+mock che mi hai fatto e' diverso perche'? devi seguire questo allegato»*). La prima versione delle schede per ogni sport
+aveva preso dal mock i contenuti e non il disegno: il comando in cima invece che in fondo, niente sagoma sulle righe,
+«Esegui» solo sulla palestra, lo sport in una pagina a parte. Quindi: l'ordine, le etichette, i comandi e dove stanno
+sono quelli del mock; quello che non si puo' fare uguale - una regola della casa, una decisione presa, una riga che a
+360 non ci sta - si dice **prima** di mostrare le catture, una voce per scostamento, e le catture si mettono accanto al
+mock.
+
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
 bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,

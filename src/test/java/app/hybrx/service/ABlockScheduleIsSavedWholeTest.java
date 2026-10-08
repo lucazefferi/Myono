@@ -148,4 +148,48 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(saved.getAllValues().get(0).getBlocks()).hasSize(1);
         assertThat(saved.getAllValues().get(1).getBlocks()).isEmpty();
     }
+
+    @Test
+    @DisplayName("una scheda nuova nasce con i blocchi scritti, o non nasce")
+    void aNewScheduleIsBornWithItsBlocks() {
+        PlanBlocksForm bad = form("Ripetute", row(null, "WORK", "6", "1", "km", "4:00", "", "", null));
+        bad.setSport("RUNNING");
+        assertThat(service.createBlocks(ATHLETE, bad, null).refusal()).isEqualTo("plan.blocks.error.oneMeasure");
+        Mockito.verify(repository, Mockito.never()).save(Mockito.any());
+
+        PlanBlocksForm gym = form("Spinta", row(null, "WORK", "", "", "km", "", "", "", null));
+        gym.setSport("STRENGTH");
+        assertThat(service.createBlocks(ATHLETE, gym, null).refusal()).as("la palestra non ha blocchi")
+                .isEqualTo("plan.blocks.error.sport");
+
+        PlanBlocksForm good = form("Ripetute", row(null, "WORK", "6", "1", "km", "", "4:38/km", "90", "SLED_PUSH"));
+        good.setSport("RUNNING");
+        assertThat(service.createBlocks(ATHLETE, good, "addBlock").planId()).isNotNull();
+        org.mockito.ArgumentCaptor<TrainingPlan> saved = org.mockito.ArgumentCaptor.forClass(TrainingPlan.class);
+        Mockito.verify(repository).save(saved.capture());
+        assertThat(saved.getValue().getSport()).isEqualTo(SportType.RUNNING);
+        assertThat(saved.getValue().getBlocks()).hasSize(2);
+        assertThat(saved.getValue().getBlocks().get(0).getDistanceM()).isEqualTo(1000);
+        assertThat(saved.getValue().getBlocks().get(0).getStation()).isNull();
+    }
+
+    @Test
+    @DisplayName("lo sport si cambia fra gli sport a blocchi; lasciando Hyrox le stazioni si tolgono")
+    void theSportChangesAmongBlockSports() {
+        TrainingPlan hyrox = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Stazioni", SportType.HYROX);
+        TrainingPlanBlock sled = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        sled.update(TrainingPlanBlock.Kind.WORK, (short) 2, 50, null, null, 60, HyroxStation.SLED_PUSH);
+        when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
+
+        PlanBlocksForm toGym = form(null);
+        toGym.setSport("STRENGTH");
+        assertThat(service.saveBlocks(ATHLETE, hyrox.getId(), toGym, null)).contains("plan.blocks.error.sport");
+        assertThat(hyrox.getSport()).isEqualTo(SportType.HYROX);
+
+        PlanBlocksForm toRun = form(null);
+        toRun.setSport("RUNNING");
+        assertThat(service.saveBlocks(ATHLETE, hyrox.getId(), toRun, null)).isEmpty();
+        assertThat(hyrox.getSport()).isEqualTo(SportType.RUNNING);
+        assertThat(sled.getStation()).isNull();
+    }
 }
