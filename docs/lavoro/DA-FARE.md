@@ -2911,6 +2911,35 @@ dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un 
 qualcosa che solo Hybrx sa scrivere: l'atleta che ha già la sua settimana non la può mettere in Hybrx se non seduta per
 seduta.
 
+## 38. Le analisi: caricarle, tenerle a storico, vederne l'andamento — *in lista (09/10)*
+
+**Stato:** proposta di Davide, il 09/10, messa in lista da Luca (*«Metti in da fare»*). Le sue parole: *«Potremmo mettere
+anche una sezione in cui caricare e mettere a storico le analisi»*, *«Carichi file o foto»*, *«Registra tutto come i dati
+allenamenti»*, *«E poi uno storico con grafici di andamento»*, *«Vedi come sono evoluti i valori»*. Niente è deciso oltre
+a questo: la sezione, il caricamento da file o da foto, i valori a storico, i grafici.
+
+**Cosa sarebbe.** Una pagina «Analisi» (esami del sangue e simili): si carica il referto, in PDF o in foto, e ne
+escono i valori, con la data del prelievo, l'unità e l'intervallo di riferimento scritto sul referto. Ogni valore ha il
+suo storico, come i pesi: un grafico per valore (la ferritina, la vitamina D, l'emoglobina…) e l'elenco dei referti.
+
+**Già deciso dal repo, e cambia il disegno.**
+- **Le foto si leggono e si buttano** (regola del `CLAUDE.md` in radice), e così il PDF: restano i valori, non il file.
+  Tenere il referto è una decisione nuova di Luca, con conservazione, informativa e volume (come §13.2 per il GPS).
+- **Sono dati sulla salute, la categoria più protetta**: serve un consenso esplicito suo, come quello per i dati del
+  telefono (`health_consents`), l'informativa aggiornata, e l'export e il reset che li portano via.
+- **Niente diagnosi, mai** (`SecureCoachPrompt.HEALTH_BOUNDARY`): l'app mostra i valori e l'intervallo che dice il
+  referto, e non li giudica; il coach non li interpreta e non consiglia integratori o farmaci. Se il coach li legge
+  per l'allenamento (una ferritina bassa e la fatica) è una decisione a sé, con Davide e con il controllo del server.
+- **La lettura del referto costa una chiamata al modello**: passa da `AiBudgetGuard`, con un tetto suo al giorno; i
+  valori letti si confermano a mano prima di salvarli, come i pasti dalla foto.
+
+**Da decidere.** Il file si tiene o no; quali valori riconosciamo (un elenco chiuso con le unità, o qualunque riga del
+referto); l'inserimento a mano oltre al caricamento; se il coach li vede; dove sta la pagina (sotto «Salute», accanto a
+peso e check-up). **Per Davide:** quali valori contano per un atleta e ogni quanto si rifanno.
+
+**Se non si fa.** Le analisi restano fuori dall'app, in una cartella o nelle foto del telefono, e l'andamento di un
+valore si ricostruisce a mano confrontando i referti.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2940,6 +2969,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | L1 in corso (08/10): lo sport, i blocchi, la libreria e «Nuova scheda» fatti; restano la seduta legata e «Fatta» |
+| **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
