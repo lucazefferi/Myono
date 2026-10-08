@@ -97,6 +97,16 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
         return !sets.isEmpty() && sets.stream().allMatch(WorkoutSetLogView::completed);
     }
 
+    /** Quante serie sono spuntate: il «2» di «2/3» sulla carta chiusa. */
+    public int doneCount() {
+        return (int) sets.stream().filter(WorkoutSetLogView::completed).count();
+    }
+
+    /** Quante serie ha l'esercizio: il «3» di «2/3» sulla carta chiusa. */
+    public int setCount() {
+        return sets.size();
+    }
+
     /** Whether anything at all was done here, so the recap can leave a skipped exercise out. */
     public boolean wasTrained() {
         return sets.stream().anyMatch(WorkoutSetLogView::completed);

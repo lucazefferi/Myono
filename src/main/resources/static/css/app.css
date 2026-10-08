@@ -10222,6 +10222,32 @@ body.is-dragging-session * {
   disabilitata, e quelle righe restano modificabili fino alla fine della seduta.
 */
 .session-exercise.is-done > .session-exercise-head { opacity: .6; }
+/* Lo stato sulla carta chiusa (08/10): «2/3» o una spunta, a sinistra della freccia (la colonna prima, nella griglia della testata), nell'accento. Aperta la carta ha le sue
+   serie, e lo stato sparisce. Il numero e' piccolo, a cifre di larghezza
+   fissa perche' non balli a ogni serie spuntata. La testata si spegne al 60% quando e' fatta: lo stato si spegne con lei. */
+.session-exercise-head > .session-progress {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+/* La spunta, disegnata con due bordi come la freccia (.session-detail-mark) e non con un <svg>: la testata non ne porta, a nessun
+   costo per il nome (TheLoadTrendOpensFromTheCardTest). */
+.session-exercise-head > .session-progress > .session-progress-done {
+  display: block;
+  width: 7px;
+  height: 13px;
+  margin: -3px 3px 0 0;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.session-exercise[open] .session-exercise-head > .session-progress { display: none; }
+
 .session-exercise.is-done::after {
   content: '';
   position: absolute;
@@ -12411,11 +12437,11 @@ h3.session-exercise-name {
      il segno in fondo a destra - e i segni dell'esercizio vanno sotto, a tutta larghezza. In fila,
      "MODIFICATO RISPETTO AL PIANO" mandava a capo tutto quello che aveva dopo, segno compreso. */
   display: grid;
-  /* Tre colonne: il disco con il numero (40, come la scheda in lettura), il nome, e il segno della
+  /* Quattro colonne: il disco con il numero (40, come la scheda in lettura), il nome, lo stato (2/3 o la spunta) e il segno della
      piega. Il nome e' l'unico che si stringe - minmax(0, 1fr) e non 1fr, perche' 1fr non scende
      sotto la parola piu' lunga e "Distensioni sopra la testa con manubri" spingerebbe fuori carta
      tutto il resto: va a capo, e la carta non ha un foglio che lo mostri intero. */
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px 10px;
   list-style: none;
@@ -12439,8 +12465,9 @@ h3.session-exercise-name {
    capita. */
 .session-exercise > summary > .session-exercise-n { grid-column: 1; grid-row: 1; align-self: center; }
 .session-exercise > summary > h3 { grid-column: 2; grid-row: 1; }
+.session-exercise > summary > .session-progress { grid-column: 3; grid-row: 1; justify-self: end; }
 .session-exercise > summary > .session-detail-mark {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
   justify-self: end;
 }

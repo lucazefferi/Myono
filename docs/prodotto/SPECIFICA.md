@@ -1102,6 +1102,10 @@ informativo senza vendor lock-in.
     > con fino a quattro alternative dello stesso movimento; scelta una, la carta mostra «Al posto di …» e i chili si
     > inseriscono da capo. La scheda non cambia; «Rimetti» torna all'esercizio della scheda. Un esercizio scritto a mano, senza
     > movimento noto, ha il foglio con la frase che lo dice (`docs/DECISIONI.md`, 2026-10-08 (6)).
+  - **La carta chiusa dice a che punto è l'esercizio.**
+    > **[v4.155]** (2026-10-08) A destra, accanto alla freccia: una spunta a serie tutte fatte, «2/3» (fatte/totali) a metà,
+    > niente se l'esercizio non è cominciato o è tolto per oggi. A carta aperta non si vede. Non è la spunta accanto al nome del
+    > 24/09, che resta tolta (`docs/DECISIONI.md`, 2026-10-08 (7)).
   - **La data e la durata respinte** si leggono nella piega di «Quando si è svolto», aperta, con il valore
     com'era scritto, anche senza script.
   - **Il rifiuto di «Chiedi al coach»** si legge nella carta dell'esercizio, sopra al bottone.
@@ -1211,6 +1215,8 @@ informativo senza vendor lock-in.
 > **[v4.154]** (2026-10-08) **«Sostituisci per oggi con un altro esercizio»** sotto il titolo di ogni esercizio in esecuzione, con il
 > «?» che spiega: solo per questa volta, un'altra macchina o un altro esercizio con carichi e profili di resistenza diversi ma lo
 > stesso bersaglio muscolare. La scheda non cambia (`docs/DECISIONI.md`, 2026-10-08 (6)).
+> **[v4.155]** (2026-10-08) **La carta chiusa di un esercizio in esecuzione dice a che punto è**: una spunta a serie tutte fatte,
+> «2/3» a metà, niente se non è cominciato (`docs/DECISIONI.md`, 2026-10-08 (7)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

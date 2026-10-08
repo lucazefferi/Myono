@@ -510,6 +510,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
 - 2026-10-08 (5) — Toccare un campo di numeri lo seleziona tutto, a ogni tocco
 - 2026-10-08 (6) — «Sostituisci per oggi con un altro esercizio» sotto ogni esercizio in esecuzione
+- 2026-10-08 (7) — La carta chiusa dice a che punto è l'esercizio: una spunta, o «2/3»
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31501,3 +31502,23 @@ non dentro la carta che si ridisegna.
 `ASwapForTodayLeavesThePlanAloneTest` (servizio) e `ASwapForTodayIsOfferedUnderEveryExerciseTest` (la carta, il «?», il foglio e
 l'invio), viste fallire togliendo la riga e il controllo dell'id. Il foglio in Chromium a 390: scelta, chiusura, «Rimetti» e
 l'esercizio senza catalogo.
+
+## 2026-10-08 (7) — La carta chiusa dice a che punto è l'esercizio: una spunta, o «2/3»
+
+Luca, 08/10, sulla cattura della seduta «Metabolico» (con una spunta disegnata accanto alla freccia del primo esercizio e un
+«2/3» accanto a «Abduzioni»): *«se comprimiamo un esercizio completato deve apparire una spunta, se completato solo
+parzialmente il numero delle serie fatte / serie da fare in totale»*.
+
+**Prima.** Una carta chiusa mostrava il nome e basta; l'esercizio finito si distingueva solo perché la testata era più tenue e
+aveva il filo d'accento sul fianco. Uno a due serie su tre si leggeva come uno intatto, e per saperlo bisognava aprirlo.
+
+**Ora.** A destra, a sinistra della freccia: una spunta quando tutte le serie sono spuntate, «2/3» quando ce n'è qualcuna,
+niente quando non è cominciato o l'esercizio è tolto per oggi. Si aggiorna a ogni spunta, perché la carta si ridisegna; a carta
+aperta sparisce, perché le serie sono lì sotto. A chi non vede, «Serie fatte: 2 su 3» (e «Esercizio completato» c'era già).
+Nella testata, che è una griglia, c'è una colonna in più; il nome perde dieci punti di larghezza (il vuoto fra le colonne).
+
+**Non contraddice il 24/09.** Allora la spunta *accanto al nome* era stata tolta (*«non mi piace tanto»*), perché ripeteva quella
+di ogni riga e spingeva il nome; questa sta dall'altra parte, con la freccia, e dice una cosa che prima non si vedeva: quanto
+manca. La testata dell'esercizio fatto resta tenue.
+
+`AClosedCardSaysHowFarItIsTest`, vista fallire togliendo la riga; la carta guardata in Chromium a 390 e 360.

@@ -777,6 +777,21 @@
                  essere paralleli al nome esercizio" - e non in fondo ai segni: con "MODIFICATO
                  RISPETTO AL PIANO" accanto, i segni vanno a capo e se lo portavano dietro, tre
                  righe piu' giu' e in mezzo alla carta. */-->
+            <!--/* Come sta l'esercizio, sulla carta chiusa (Luca, 08/10: «se comprimiamo un esercizio completato deve
+                 apparire una spunta, se completato solo parzialmente il numero delle serie fatte / serie da fare in
+                 totale»): una spunta a serie tutte fatte, «2/3» a meta', niente se non e' cominciato. A destra, accanto
+                 alla freccia, dove l'occhio cerca lo stato di una riga che si scorre. Aperta sparisce: le serie sono li'
+                 sotto, una per una. La spunta accanto al NOME no (24/09, «non mi piace tanto»): questa sta a fianco
+                 della freccia e si legge solo a carta chiusa. */-->
+            <span class="session-progress" th:if="${exercise.doneCount() > 0 and !exercise.leftOut()}"
+                  th:classappend="${exercise.allSetsDone()} ? 'is-complete'">
+                <span class="session-progress-done" aria-hidden="true" th:if="${exercise.allSetsDone()}"></span>
+                <th:block th:unless="${exercise.allSetsDone()}">
+                    <span aria-hidden="true" th:text="${exercise.doneCount() + '/' + exercise.setCount()}">2/3</span>
+                    <span class="sr-only"
+                          th:text="#{session.exercise.progress(${exercise.doneCount()}, ${exercise.setCount()})}">Serie fatte: 2 su 3</span>
+                </th:block>
+            </span>
             <span class="session-detail-mark" aria-hidden="true"></span>
             <!--/*
               ---------- NIENTE TREND SULLA RIGA DEL NOME ----------
