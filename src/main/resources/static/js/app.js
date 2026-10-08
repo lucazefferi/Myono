@@ -148,6 +148,10 @@ window.hybrxPagina = (function () {
       var foglio = document.getElementById(apre.getAttribute('data-sheet-open'));
       if (!foglio) return;
       event.preventDefault();
+      // Un passo di scelta (data-sheet-replaces) chiude il suo foglio prima di aprire quello scelto: impilati, la X
+      // dell'ultimo riporterebbe sulla scelta.
+      var cheCede = apre.hasAttribute('data-sheet-replaces') ? apre.closest('dialog') : null;
+      if (cheCede && cheCede !== foglio && typeof cheCede.close === 'function') cheCede.close();
       if (typeof foglio.showModal === 'function') {
         if (!foglio.open) foglio.showModal();
       } else {
@@ -6168,6 +6172,37 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Questa settimana» aperta non allunga la tessera accanto (Luca, 08/10: «il box delle calorie non deve allungarsi anche lui»).
+ *
+ * Le due tessere della home stanno in due righe da una frazione ciascuna: aprire la «V» della settimana dava anche a quella del
+ * cibo l'altezza di quella aperta. Toccando la «V» si ricorda l'altezza che la tessera delle calorie ha da chiusa (--burn-h sul
+ * riquadro) e si mette la classe che libera le righe (is-week-open, nel foglio di stile); richiusa, tutto torna com'era.
+ * Un ascolto solo sul documento, in cattura e PRIMA dell'apertura: dopo, l'altezza di prima non c'e' piu'. Senza script la «V» e'
+ * una piega come le altre, e la tessera accanto segue.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  document.addEventListener('click', function (event) {
+    var segno = event.target.closest && event.target.closest('.tile-week .week-more > summary');
+    if (!segno) return;
+    var riquadro = segno.closest('.tiles');
+    var calorie = riquadro && riquadro.querySelector('.tile-burn');
+    if (!riquadro || !calorie) return;
+    var piega = segno.parentElement;
+    if (piega.open) {
+      // Sta per chiudersi: le righe tornano a una frazione ciascuna.
+      riquadro.classList.remove('is-week-open');
+      riquadro.style.removeProperty('--burn-h');
+    } else {
+      riquadro.style.setProperty('--burn-h', calorie.getBoundingClientRect().height + 'px');
+      riquadro.classList.add('is-week-open');
+    }
+  }, true);
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Il tocco si sente e si vede: un piccolo battito, e una vibrazione leggerissima.
  *
  * Luca, 29/09: prima una rotazione, poi «sostituisci la rotazione degli
@@ -7666,3 +7701,4 @@ document.addEventListener('toggle', function (event) {
     }, true);
   });
 })();
+

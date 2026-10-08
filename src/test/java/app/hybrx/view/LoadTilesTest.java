@@ -43,48 +43,58 @@ class LoadTilesTest {
     }
 
     /**
-     * One row on show, the rest counted.
-     *
-     * <p>The first in the athlete's own order, not the one furthest behind: a line that changes
-     * which discipline it names from one day to the next is a line nobody can read at a glance.
+     * <b>Le attività stanno dietro una «V»</b> (Luca, 08/10: «togli queste scritte, lascia solo una V in basso che espande e mostra
+     * le attività del programma»). Prima la tessera ne mostrava una riga e contava le altre («e altre 2»); ora non mostra
+     * nessuna parola, e la piega le porta tutte - quelle del programma e, dopo, quelle in più.
      */
     @Test
-    @DisplayName("the tile leads with one counter and hands the others to the fold")
-    void oneCounterLeadsAndTheRestAreCounted() {
+    @DisplayName("the tile shows no activity line: one «V» opens all of them")
+    void allTheCountersAreBehindTheV() throws IOException {
         var week = new DashboardSummary.PlannedWeek(List.of(
                 row(SportType.RUNNING), row(SportType.WALKING), row(SportType.STRENGTH)));
-
         assertThat(week.counters()).hasSize(3);
-        assertThat(week.leadCounter().sport()).isEqualTo(SportType.RUNNING);
-        assertThat(week.otherCounters()).hasSize(2);
-        assertThat(week.otherCounters().get(0).sport()).isEqualTo(SportType.WALKING);
+
+        String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
+        String tile = hero.substring(hero.indexOf("tile tile-wide tile-photo tile-week"), hero.indexOf("tile tile-wide tile-photo tile-burn"));
+        assertThat(tile).contains("plannedWeek().counters()").contains("class=\"week-more\"")
+                .contains("dashboard.load.week.open")
+                .as("the old lead line and the «e altre N» are gone")
+                .doesNotContain("leadCounter").doesNotContain("otherCounters").doesNotContain("dashboard.load.counter.more");
+        int fold = tile.indexOf("class=\"week-more\"");
+        assertThat(tile.substring(tile.indexOf("<summary", fold), tile.indexOf("</summary>", fold)))
+                .as("the summary is the arrow and nothing else: no words to read")
+                .doesNotContain("th:text");
+        assertThat(hero).as("one counter row, written once").contains("th:fragment=\"counterRow(row)\"");
     }
 
-    /** A single discipline has nothing to hide, so it gets no control at all. */
+    /**
+     * <b>Due cifre, una sotto l'altra</b> (Luca, 08/10): il programma e il carico totale, ognuno con la sua barra, e il colore di
+     * dettaglio per il secondo.
+     */
     @Test
-    @DisplayName("one discipline leaves the fold empty")
-    void aSingleDisciplineNeedsNoFold() {
-        var week = new DashboardSummary.PlannedWeek(List.of(row(SportType.RUNNING)));
-
-        assertThat(week.leadCounter()).isNotNull();
-        assertThat(week.otherCounters()).isEmpty();
-        assertThat(DashboardSummary.PlannedWeek.none().leadCounter()).isNull();
+    @DisplayName("the tile says the plan and the total load, each with its bar")
+    void thePlanAndTheTotalLoad() throws IOException {
+        String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
+        String tile = hero.substring(hero.indexOf("tile tile-wide tile-photo tile-week"), hero.indexOf("tile tile-wide tile-photo tile-burn"));
+        assertThat(tile).contains("summary.weekProgrammePercent()").contains("summary.weekTotalPercent()")
+                .contains("dashboard.load.week.programme").contains("dashboard.load.week.total")
+                .contains("summary.weekProgrammeBar().fill()").contains("summary.weekTotalBar().fill()");
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css).contains(".week-row.is-total .tile-bar .macro-fill { background: var(--accent-2); }");
     }
 
-    /** And the markup asks for exactly that: the lead, then a counted fold. */
+    /**
+     * <b>Aperta, la tessera del cibo non si allunga</b> (Luca, 08/10): le righe della griglia seguono il contenuto e la tessera delle
+     * calorie tiene l'altezza di prima, che app.js scrive quando si tocca la «V».
+     */
     @Test
-    @DisplayName("the hidden rows are behind \"e altre N\"")
-    void theRestAreBehindACount() throws IOException {
-        String hero = read(HERO);
-
-        assertThat(hero).contains("plannedWeek().leadCounter()");
-        assertThat(hero).contains("dashboard.load.counter.more(${#lists.size(rest)})");
-        assertThat(hero)
-                .as("two labels, so an open fold stops offering to open itself")
-                .contains("dashboard.load.counter.less");
-        assertThat(hero)
-                .as("one counter row, written once and used for both the lead and the hidden ones")
-                .contains("th:fragment=\"counterRow(row)\"");
+    @DisplayName("an open week does not stretch the burned tile")
+    void anOpenWeekDoesNotStretchTheBurnedTile() throws IOException {
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
+        String js = read(Path.of("src/main/resources/static/js/app.js"));
+        assertThat(css).contains(".tiles-twin.is-week-open { grid-template-rows: auto auto; }")
+                .contains(".tiles-twin.is-week-open > .tile-burn { align-self: start; height: var(--burn-h); }");
+        assertThat(js).contains("'.tile-week .week-more > summary'").contains("--burn-h").contains("is-week-open");
     }
 
     /**

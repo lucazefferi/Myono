@@ -541,7 +541,7 @@ informativo senza vendor lock-in.
 > dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,
 > con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
 > campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
-> allenamento, passi, sonno); «Oggi» (il check-up da fare, «Com'è andata?» per la gara appena corsa);
+> allenamento, passi, sonno); «Oggi» («Com'è andata?» per la gara appena corsa; il check-up da fare è una carta di «In programma» [v4.162]);
 > la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
 > prima, «Perché hai
 > saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
@@ -1454,6 +1454,16 @@ informativo senza vendor lock-in.
 > calendario, o più sedute del previsto) alza la settimana oltre il 100% solo quando tutto il programma è fatto; finché manca
 > una seduta programmata la percentuale è la media delle programmate, ognuna al più il suo 100%. Corregge il [v4.150]: 1/2 corse,
 > 2/2 palestra e due camminate erano 125%, ora 75% (`docs/DECISIONI.md`, 2026-10-08 (12)).
+> **[v4.161] (2026-10-08)** **«Questa settimana» in due righe** quando c'è un calendario: «programma» (accento) e «carico totale»
+> (colore del dettaglio), ognuna con la sua barra; una «V» senza scritte apre i contatori per sport; aprendoli la tessera delle
+> calorie non si allunga. Senza calendario il numero resta uno. Sostituisce il numero unico del [v4.150] e del [v4.160]
+> (`docs/DECISIONI.md`, 2026-10-08 (13)).
+> **[v4.162] (2026-10-08)** **Il check-up è «da fare» e ha la sua carta**: la pastiglia dice «Check-up da fare», e la prima carta di
+> «In programma» è il check-up giornaliero («5 tocchi · 20 s»), che apre il foglio; «Oggi» non ha più il check-up, solo il risultato di
+> una gara da dare. La foto della carta non c'è ancora (`docs/DECISIONI.md`, 2026-10-08 (14)).
+> **[v4.163] (2026-10-08)** **«Aggiungi attività» chiede prima cosa**: un foglio con «Programma un'attività» («Nuova seduta») e
+> «Registra un'attività» («Registra un allenamento»), arriva aperto da `/dashboard?aggiungi`. Precisa il [v4.148]: il tocco non porta
+> più dritto a «Nuova seduta» (`docs/DECISIONI.md`, 2026-10-08 (15)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;

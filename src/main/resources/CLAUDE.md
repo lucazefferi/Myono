@@ -306,9 +306,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
   dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 06/10 anche i tre fogli delle caselle di una seduta,
   `?seduta=ID&foglio=quando|allenamento|nota`, la cui X torna a `?seduta=ID`; e sulla home `/dashboard?seduta=ID&foglio=...`,
-  la cui X torna alla settimana della home), `/programmazione` («Nuova seduta»),
-  `/sessions` (`?inserisci`, «Registra un allenamento», era «Inserisci attività manualmente»: il comando e' un collegamento, e sulla home
-  resta il bottone, perche' il frammento lo decide da `manualBack`) e
+  la cui X torna alla settimana della home; e dall'08/10 la scelta dopo «Aggiungi attività», `/dashboard?aggiungi`, e `?inserisci`, il foglio «Registra un allenamento» sulla home), `/programmazione` («Nuova seduta»),
+  `/sessions` (`?inserisci`, «Registra un allenamento», era «Inserisci attività manualmente»: il comando e' un collegamento, e dall'08/10 lo e' anche sulla home:
+  il frammento lo decide da `manualBack`, che la home ora dice come lo storico) e
   `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in
   `#trend-slot` come il trend; il foglio della scheda con `?modifica` non c'e' piu': la scheda si modifica
   dove si legge); i

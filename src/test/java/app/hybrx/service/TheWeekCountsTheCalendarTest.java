@@ -216,6 +216,9 @@ class TheWeekCountsTheCalendarTest {
         DashboardSummary.PlannedWeek week = settimana();
 
         assertThat(Math.round(week.ratio() * 100)).as("otto camminate non valgono una corsa").isEqualTo(75);
+        // La tessera sdoppiata (Luca, 08/10): il programma al 75%, il carico totale con tutto quello che si è fatto in più.
+        assertThat(Math.round(week.programmeRatio() * 100)).as("il programma").isEqualTo(75);
+        assertThat(Math.round(week.totalRatio() * 100)).as("il carico totale: 75% + 8 camminate su 4 sedute").isEqualTo(275);
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
                 .as("e si vedono lo stesso, sotto").contains("WALKING 8/0");
     }
@@ -238,6 +241,8 @@ class TheWeekCountsTheCalendarTest {
                 SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(3, 0)));
 
         assertThat(Math.round(settimana().ratio() * 100)).as("fatte tutte e quattro, la quinta è in più: 1 + 1/4").isEqualTo(125);
+        assertThat(Math.round(settimana().programmeRatio() * 100)).as("il programma si ferma al 100").isEqualTo(100);
+        assertThat(Math.round(settimana().totalRatio() * 100)).as("il carico totale no").isEqualTo(125);
     }
 
     @Test

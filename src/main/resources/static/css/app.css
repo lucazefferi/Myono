@@ -16695,6 +16695,31 @@ label.error-page-menu {
 .condition-numbers .tiles-twin { grid-template-rows: 1fr 1fr; }
 .condition-numbers .tiles-twin > .tile-wide { align-self: stretch; }
 
+/* «QUESTA SETTIMANA» SDOPPIATA (Luca, 08/10): il programma sopra nell'accento, il carico totale sotto nel colore di dettaglio, ognuno con la
+   sua barra, e una «V» in basso a destra che apre le attivita'. La misura della tessera e' quella di prima: i caratteri scendono (22 e 15)
+   e le due righe di attivita' di prima, tolte, lasciano lo spazio. Le etichette sono corte e strette (8,5 punti): «CARICO TOTALE» accanto a «200%» deve stare nei 118 punti di una tessera a 360. Specificita' piena, perche' .tile-value, .tile-bar e .week-more hanno
+   le loro regole piu' su, per la forma di prima. */
+.condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 4px; margin-top: 2px; }
+.condition-numbers .tile-week .week-row { display: block; }
+.condition-numbers .tile-week .week-line { display: flex; align-items: baseline; gap: 6px; line-height: 1; white-space: nowrap; }
+.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+.condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
+.condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
+.condition-numbers .tile-week .tile-value.week-split .week-row.is-total b { font-size: 15px; color: var(--accent-2-text, var(--accent-2)); }
+.condition-numbers .tile-week .week-row .tile-bar { display: block; width: 100%; height: 3px; margin: 3px 0 0; }
+.condition-numbers .tile-week .week-row.is-total .tile-bar .macro-fill { background: var(--accent-2); }
+.condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
+.condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
+.condition-numbers .tile-week .week-more { display: block; width: 100%; }
+.condition-numbers .tile-week .week-more > summary { display: flex; width: 100%; justify-content: flex-end; align-items: center; }
+.condition-numbers .tile-week .week-more > .week-counter { padding: 1px 0; }
+/* APERTA, LA TESSERA DEL CIBO NON SI ALLUNGA CON LEI (Luca, 08/10): le due righe della griglia, da una frazione ciascuna, davano alla tessera
+   accanto l'altezza di quella aperta. Aperta, le righe seguono il contenuto, e la tessera delle calorie tiene l'altezza che aveva da chiusa
+   (--burn-h, che app.js scrive sul riquadro quando si tocca la «V»: da chiusa non si puo' sapere in CSS). La tessera grande a sinistra
+   si allunga, perche' e' lei che tiene insieme le due. */
+.condition-numbers .tiles-twin.is-week-open { grid-template-rows: auto auto; }
+.condition-numbers .tiles-twin.is-week-open > .tile-burn { align-self: start; height: var(--burn-h); }
+
 /* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
    «NO, la card che abbiamo per palestra e' piu' sicura e concentrata: mettici solo "in programma oggi", "Corsa -
    ripetute" e il tasto "dettagli" con la freccia bassa accentata che apre le informazioni piu' dettagliate
@@ -16794,6 +16819,12 @@ label.error-page-menu {
   color: var(--mut);
 }
 .race-card-facts > span + span::before { content: "\00a0\00b7\00a0"; }
+/* LA CARTA DEL CHECK-UP (08/10): quella di una seduta, ma un collegamento intero - niente piega, niente V. Il colore del testo e'
+   quello della carta (un `a` prende l'accento), e «Da fare» nell'accento accanto all'occhiello, come lo stato di una riga: e' la cosa
+   che la carta dice. Il nome non lascia il posto alla V, che non c'e'. */
+a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
+.week-plan.checkup-card .next-planned-when { color: var(--accent-text); }
+.week-plan.checkup-card .next-planned-title { padding-right: 0; }
 
 /* LA SEDUTA FATTA (Luca, 02/10, mock C: «"in programma oggi" deve far capire quella attivita' era in programma ed e' stata
    fatta»). L'occhiello dice «Fatta», occhiello, giorno e bordo prendono il colore del dettaglio - quello del check-up fatto - e

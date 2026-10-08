@@ -171,10 +171,11 @@ class TheDatesTheyMarkedTest {
     void theHomeLinksToTheDedicatedSection() throws IOException {
         String page = read(WEEK_CARD);
 
-        int adding = page.indexOf("@{/programmazione(nuova='',da='dashboard')}");
+        int adding = page.indexOf("@{/dashboard(aggiungi='')}");
         int events = page.indexOf("@{/programma(aggiungi=true)}");
 
-        assertThat(adding).as("«Aggiungi attività» c'è, e programma").isGreaterThan(-1);
+        assertThat(adding).as("«Aggiungi attività» c'è, e apre la scelta fra programmare e registrare (08/10)").isGreaterThan(-1);
+        assertThat(page).as("e la scelta porta a «Nuova seduta»").contains("@{/programmazione(nuova='',da='dashboard')}");
         assertThat(events).as("e il collegamento alle date anche").isGreaterThan(-1);
         assertThat(events).as("dopo, non prima").isGreaterThan(adding);
         assertThat(page)

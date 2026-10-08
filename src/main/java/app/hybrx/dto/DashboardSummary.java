@@ -325,13 +325,31 @@ public record DashboardSummary(
          * palestre su 1) è un di più come un altro: la settimana resta allo 0%, e la camminata si legge sotto, «1 Camminata in più».
          */
         public double ratio() {
+            double programme = programmeRatio();
+            return programme < 1 - 1e-9 ? programme : totalRatio();
+        }
+
+        /**
+         * Quanto del programma è fatto, e solo del programma: la media degli sport in calendario, ognuno al più il suo 100%
+         * (Luca, 08/10, la tessera sdoppiata: «una percentuale del programma»). Quello che si fa in più non c'entra.
+         */
+        public double programmeRatio() {
             var counted = disciplines.stream().filter(row -> row.planned() > 0).toList();
             if (counted.isEmpty()) {
                 return 0;
             }
-            double programme = counted.stream().mapToDouble(row -> Math.min(1.0, row.ratio())).sum() / counted.size();
-            if (programme < 1 - 1e-9) {
-                return programme;
+            return counted.stream().mapToDouble(row -> Math.min(1.0, row.ratio())).sum() / counted.size();
+        }
+
+        /**
+         * Il carico totale: il programma più tutto quello che si è fatto in più - uno sport fuori calendario, o più sedute del
+         * previsto - sulle sedute programmate (Luca, 08/10: «carico totale»). Mai sotto il programma. Per gli obiettivi, che
+         * non sommano (sedute e chilometri), la media senza tetto.
+         */
+        public double totalRatio() {
+            var counted = disciplines.stream().filter(row -> row.planned() > 0).toList();
+            if (counted.isEmpty()) {
+                return 0;
             }
             if (!pooled) {
                 return counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
@@ -340,36 +358,12 @@ public record DashboardSummary(
             double outOfTheCalendar = disciplines.stream().filter(DisciplineProgress::isExtra)
                     .mapToDouble(DisciplineProgress::done).sum();
             double overThePlan = counted.stream().mapToDouble(row -> Math.max(0, row.done() - row.planned())).sum();
-            return 1 + (outOfTheCalendar + overThePlan) / planned;
+            return programmeRatio() + (outOfTheCalendar + overThePlan) / planned;
         }
+
         /** The rows to draw, targets only: a discipline with no number has nothing to show. */
         public List<DisciplineProgress> counters() {
             return disciplines.stream().filter(DisciplineProgress::exists).toList();
-        }
-
-        /**
-         * The one row the tile shows before the athlete opens anything.
-         *
-         * <p>Five rows under a percentage made the left tile three times taller than the one beside
-         * it, which is what the athlete circled in red: two boxes side by side, one of them a
-         * paragraph. So the tile shows the first row and counts the others.
-         *
-         * <p>The first, not the one furthest behind. Picking "the worst" would move the line from
-         * one day to the next, and a figure that changes which thing it measures is a figure nobody
-         * can read at a glance. This is the order the athlete themselves gave their disciplines on
-         * the goals page: their main sport leads.
-         *
-         * @return null when there is nothing to show at all
-         */
-        public DisciplineProgress leadCounter() {
-            var rows = counters();
-            return rows.isEmpty() ? null : rows.get(0);
-        }
-
-        /** Everything {@link #leadCounter()} left out, in the same order. */
-        public List<DisciplineProgress> otherCounters() {
-            var rows = counters();
-            return rows.size() <= 1 ? List.of() : rows.subList(1, rows.size());
         }
 
         /** No plan on file, which sends every figure back to the historical basis. */
@@ -585,6 +579,31 @@ public record DashboardSummary(
      */
     public NutritionDay.Bar weekBar() {
         Integer percent = weekPercent();
+        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
+    }
+
+    /**
+     * Il programma della settimana in percentuale, la prima delle due cifre della tessera sdoppiata (Luca, 08/10): quanto
+     * del calendario è fatto, al più 100. Null quando la settimana non si misura sul calendario: lì c'è la cifra sola.
+     */
+    public Integer weekProgrammePercent() {
+        return isAgainstPlan() ? (int) Math.round(plannedWeek.programmeRatio() * 100) : null;
+    }
+
+    /** Il carico totale, la seconda cifra: il programma più quello fatto in più, anche oltre il 100. */
+    public Integer weekTotalPercent() {
+        return isAgainstPlan() ? (int) Math.round(plannedWeek.totalRatio() * 100) : null;
+    }
+
+    /** La barra del programma, come {@link #weekBar()}. */
+    public NutritionDay.Bar weekProgrammeBar() {
+        Integer percent = weekProgrammePercent();
+        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
+    }
+
+    /** La barra del carico totale, piena da 100 in su. */
+    public NutritionDay.Bar weekTotalBar() {
+        Integer percent = weekTotalPercent();
         return percent == null ? null : NutritionDay.Bar.of(percent, 100);
     }
 

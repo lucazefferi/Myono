@@ -541,7 +541,14 @@ public class DashboardController {
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
         String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);
-        model.addAttribute("openSheet", nutritionSheet != null ? nutritionSheet : sessionSheet(address));
+        String sheet = nutritionSheet != null ? nutritionSheet : sessionSheet(address);
+        // IL PASSO DI SCELTA DOPO «AGGIUNGI ATTIVITA'» (08/10): ?aggiungi lo manda aperto, e ?inserisci manda aperto
+        // «Registra un'attivita'» - la seconda riga della scelta e' un collegamento, come il «+» dello storico. Qualunque
+        // valore apre, e il foglio del cibo o della seduta, quando c'e', vince: uno per volta.
+        model.addAttribute("openSheet", sheet != null ? sheet : address.containsKey("aggiungi") ? "add-activity" : null);
+        // Dice da dove parte il foglio del manuale (come sullo storico): il salvataggio torna sulla home, «Attivita' recenti».
+        model.addAttribute("manualBack", "/dashboard");
+        model.addAttribute("manualOpen", address.containsKey("inserisci") && sheet == null);
         trace.mark("nutrition");
 
         // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last

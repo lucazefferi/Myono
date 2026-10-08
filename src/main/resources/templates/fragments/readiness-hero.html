@@ -419,56 +419,59 @@
                      avere un contatore come quello che ha il cerchio". Il segno di percentuale resta
                      attaccato mentre il numero sale - lo script conta la cifra e rimette quello che
                      le sta intorno. */-->
-                <span class="tile-value">
+                <!--/*
+                  SDOPPIATA (Luca, 08/10): sul calendario la tessera dice due cose, una sotto l'altra, e la misura e' quella di
+                  prima. Sopra il PROGRAMMA nell'accento - quanto del calendario e' fatto, al piu' 100 - e sotto il CARICO
+                  TOTALE nel colore di dettaglio: il programma piu' quello fatto in piu', anche oltre il 100. Ognuno con la sua
+                  barra. Le attivita' non stanno piu' sotto in due righe: una «V» in basso a destra le apre (e le tiene tutte,
+                  anche «2 Camminata in piu'»). Senza calendario resta la cifra sola, della settimana tipo.
+                */-->
+                <th:block th:if="${summary.isAgainstPlan()}">
+                    <span class="tile-value week-split">
+                        <span class="week-row is-programme">
+                            <span class="week-line">
+                                <b data-countup th:text="${summary.weekProgrammePercent()} + '%'">75%</b>
+                                <em th:text="#{dashboard.load.week.programme}">programma</em>
+                            </span>
+                            <span class="macro-track tile-bar" aria-hidden="true">
+                                <span class="macro-fill" th:classappend="'fill-' + ${summary.weekProgrammeBar().fill()}"></span>
+                            </span>
+                        </span>
+                        <span class="week-row is-total">
+                            <span class="week-line">
+                                <b data-countup th:text="${summary.weekTotalPercent()} + '%'">125%</b>
+                                <em th:text="#{dashboard.load.week.total}">carico totale</em>
+                            </span>
+                            <span class="macro-track tile-bar" aria-hidden="true">
+                                <span class="macro-fill" th:classappend="'fill-' + ${summary.weekTotalBar().fill()}"></span>
+                            </span>
+                        </span>
+                    </span>
+                </th:block>
+                <span class="tile-value" th:unless="${summary.isAgainstPlan()}">
                     <b data-countup th:text="${summary.weekPercent()} + '%'">88%</b>
                 </span>
                 <span class="tile-foot">
-                    <!--/* La barra, come quelle delle macro: la larghezza e' una classe fill-N
-                         (DashboardSummary.weekBar), piena da 100 in su. Nel piede e non accanto,
-                         perche' la casella ha tre righe e le tiene. */-->
-                    <span class="macro-track tile-bar" aria-hidden="true">
-                        <span class="macro-fill" th:classappend="'fill-' + ${summary.weekBar().fill()}"></span>
-                    </span>
-                    <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile
-                         is a fraction and it has to name its own denominator. */-->
-                    <span class="tile-hint" th:unless="${summary.isAgainstPlan()}"
-                          th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
-                    <!--/*
-                      One line per discipline, in the unit its target was written in. A single
-                      percentage cannot say "one of three gym sessions and 7,5 of twelve
-                      kilometres", and that is the sentence the athlete asked for: the percentage
-                      says how the week is going, these say which half is behind.
-
-                      One line, and the rest behind a count. Five of them under the percentage made
-                      this tile three times taller than the one beside it - circled in red, with
-                      the instruction to show one figure and "e altre x" with a control to open
-                      them, "in modo da non creare disomogeneita' con l'altro box". The same
-                      control as the meals list, and for the same reason.
-                    */-->
-                    <span class="week-counters" th:if="${summary.isAgainstPlan()}"
-                          th:with="lead=${summary.plannedWeek().leadCounter()},
-                                   rest=${summary.plannedWeek().otherCounters()}">
-                        <!--/* th:if e th:each stanno su un elemento, th:replace su quello dentro,
-                             e non e' pignoleria: l'inclusione di un frammento ha precedenza 100 e
-                             il ciclo 200, quindi sullo stesso tag il frammento viene incluso prima
-                             che la variabile del ciclo esista - e arriva null. Costa una pagina
-                             bianca, verificata. */-->
-                        <th:block th:if="${lead != null}">
-                            <th:block th:replace="~{fragments/readiness-hero :: counterRow(${lead})}"></th:block>
-                        </th:block>
-                        <details class="week-more" th:if="${!#lists.isEmpty(rest)}">
-                            <summary>
-                                <span class="week-more-open"
-                                      th:text="#{dashboard.load.counter.more(${#lists.size(rest)})}">and 4 more</span>
-                                <span class="week-more-close"
-                                      th:text="#{dashboard.load.counter.less}">Show less</span>
-                                <span class="session-detail-mark" aria-hidden="true"></span>
-                            </summary>
-                            <th:block th:each="row : ${rest}">
-                                <th:block th:replace="~{fragments/readiness-hero :: counterRow(${row})}"></th:block>
-                            </th:block>
-                        </details>
-                    </span>
+                    <th:block th:if="${summary.isAgainstPlan()}">
+                        <span class="week-counters" th:with="rows=${summary.plannedWeek().counters()}">
+                            <details class="week-more" th:if="${!#lists.isEmpty(rows)}">
+                                <summary th:attr="aria-label=#{dashboard.load.week.open}">
+                                    <span class="session-detail-mark" aria-hidden="true"></span>
+                                </summary>
+                                <th:block th:each="row : ${rows}">
+                                    <th:block th:replace="~{fragments/readiness-hero :: counterRow(${row})}"></th:block>
+                                </th:block>
+                            </details>
+                        </span>
+                    </th:block>
+                    <th:block th:unless="${summary.isAgainstPlan()}">
+                        <span class="macro-track tile-bar" aria-hidden="true">
+                            <span class="macro-fill" th:classappend="'fill-' + ${summary.weekBar().fill()}"></span>
+                        </span>
+                        <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile
+                             is a fraction and it has to name its own denominator. */-->
+                        <span class="tile-hint" th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
+                    </th:block>
                 </span>
             </div>
 

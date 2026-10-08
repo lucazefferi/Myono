@@ -33,17 +33,17 @@ import app.hybrx.model.MemorySource;
 class TheHomeKeepsItsCheckUpDoorsTest {
 
     @Test
-    @DisplayName("la pastiglia e la riga di «Oggi»: collegamenti veri a ?compila, con la porta per lo script")
+    @DisplayName("la pastiglia e la carta di «In programma»: collegamenti veri a ?compila, con la porta per lo script")
     void theTwoDoors() {
         String door = TemplatePages.view("fragments/daily-check-in :: door", home());
         assertThat(door.strip()).startsWith("<div class=\"checkin-door\"");
         assertThat(TemplatePages.element(door, "class=\"checkin-state\"")).startsWith("<a")
                 .contains("href=\"/check-up?compila=true\"").contains("data-checkin-open");
 
-        String row = TemplatePages.view("fragments/daily-check-in :: row", home());
-        assertThat(row).startsWith("<li class=\"record-tile\"");
-        assertThat(TemplatePages.element(row, "class=\"record-open\"")).contains("href=\"/check-up?compila=true\"")
-                .contains("data-checkin-open");
+        String card = TemplatePages.view("fragments/daily-check-in :: programCard", home());
+        assertThat(card.strip()).startsWith("<a class=\"card next-planned week-plan checkup-card\"")
+                .contains("href=\"/check-up?compila=true\"").contains("data-checkin-open").contains("data-photo=\"checkup\"")
+                .contains("Check-up giornaliero").contains("Da fare");
     }
 
     @Test
@@ -63,7 +63,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
     void everyClassOfTheDoorsIsStillStyled() throws IOException {
         String css = (read("app.css") + read("checkin.css")).replaceAll("(?s)/\\*.*?\\*/", "");
         Set<String> classes = new LinkedHashSet<>();
-        for (String fragment : new String[] {"door", "row"}) {
+        for (String fragment : new String[] {"door", "programCard"}) {
             String html = TemplatePages.view("fragments/daily-check-in :: " + fragment, home());
             Matcher attribute = Pattern.compile("class=\"([^\"]+)\"").matcher(html);
             while (attribute.find()) {
@@ -74,7 +74,7 @@ class TheHomeKeepsItsCheckUpDoorsTest {
                 }
             }
         }
-        assertThat(classes).contains("checkin-state", "checkin-state-dot", "checkin-dialog", "record-open");
+        assertThat(classes).contains("checkin-state", "checkin-state-dot", "checkin-dialog");
         classes.removeAll(NAMES_ONLY);
         for (String name : classes) {
             assertThat(Pattern.compile("\\." + Pattern.quote(name) + "(?![-\\w])").matcher(css).find())

@@ -44,15 +44,17 @@ class TheHomeTellsPlanningFromRecordingTest {
     }
 
     @Test
-    @DisplayName("sotto la settimana «Aggiungi attività» porta a «Nuova seduta», e il foglio dell'allenamento fatto non c'è")
-    void addingUnderTheWeekPlansASession() throws Exception {
+    @DisplayName("sotto la settimana «Aggiungi attività» apre il passo di scelta, e il foglio dell'allenamento fatto non c'è")
+    void addingUnderTheWeekAsksFirst() throws Exception {
         String plan = TemplatePages.element(home(), "id=\"sezione-programma\"");
         String commands = TemplatePages.element(plan, "class=\"next-commands\"");
 
-        assertThat(commands).contains("href=\"/programmazione?nuova=&amp;da=dashboard#nuova-seduta\"")
-                .contains(">Aggiungi attività<")
-                .as("il foglio dell'allenamento fatto non sta più sotto la settimana")
-                .doesNotContain("manual-sheet").doesNotContain("Registra un allenamento");
+        assertThat(commands).contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
+                .contains("data-sheet-open=\"add-activity\"").contains(">Aggiungi attività<")
+                .as("non porta più dritto a «Nuova seduta»: prima si sceglie")
+                .doesNotContain("/programmazione");
+        assertThat(plan).as("il foglio dell'allenamento fatto non sta più sotto la settimana")
+                .doesNotContain("id=\"manual-sheet\"");
     }
 
     @Test

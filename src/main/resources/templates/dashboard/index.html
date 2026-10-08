@@ -215,8 +215,10 @@
                 the chat</button>
         </form>
     </div>
-    <h2 class="home-heading" th:if="${raceCard != null or weekPlans != null}"
+    <h2 class="home-heading" th:if="${dailyCheckIn == null or raceCard != null or weekPlans != null}"
         th:text="#{home.heading.planned}">In programma</h2>
+    <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
+    <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
     <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la

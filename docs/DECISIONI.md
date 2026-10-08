@@ -516,6 +516,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (10) — I numeri di oggi di un esercizio sostituito: serie, ripetizioni, carico, recupero
 - 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
 - 2026-10-08 (12) — «Questa settimana»: il programma ha la precedenza, il di più non copre una seduta che manca
+- 2026-10-08 (13) — «Questa settimana» in due righe: «programma» e «carico totale», e la tessera delle calorie resta ferma
+- 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma»; la riga in «Oggi» non c'è più
+- 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31663,3 +31666,80 @@ la regola nuova. Gli obiettivi (calendario vuoto) restano la media, con lo stess
 
 `TheWeekCountsTheCalendarTest`: il caso della cattura (75%), il caso della terza palestra con una corsa su due (75%), il caso a
 programma fatto (125%), e il 33% di prima che ora è 0%; viste rosse con la formula vecchia.
+
+## 2026-10-08 (13) — «Questa settimana» in due righe: «programma» e «carico totale», e la tessera delle calorie resta ferma
+
+Luca, 08/10, sul mock che aveva chiesto per spiegare la regola di (12): *«Fai un mock-up sdoppiando le informazioni in quella scheda ma
+mantenendone le dimensioni [...] sopra una percentuale color accento, a fianco "del programma"; sotto una percentuale color dettaglio,
+entrambe con la barra colorata, e a fianco ... totale»*; poi, sul mock: *«Togli queste scritte, lascia solo una V in basso che espande e
+mostra le attività del programma»*, e dopo averlo visto: *«Il box delle calorie non deve allungarsi anche lui, e anziché totale metti
+"carico totale"»*.
+
+**Ora** la tessera, quando la settimana è contro un calendario, ha due righe nella stessa misura di prima (141 × 138 a 390):
+- **«PROGRAMMA»**, nell'accento, con la sua barra: la media degli sport in calendario, ognuno al più il suo 100% - la regola di (12);
+- **«CARICO TOTALE»**, nel colore del dettaglio, con la sua barra: il programma più il di più (uno sport fuori calendario, o sedute
+  oltre il previsto) diviso le sedute programmate. È il numero che prima era l'unico, e che con una corsa che manca saliva comunque
+  oltre il programma; ora sta accanto, con il suo nome, e non lo copre. Senza un calendario la tessera è quella di prima, un numero solo.
+
+**Il resto è una «V» in basso a destra**, senza scritte: apre i contatori per sport (fatte su programmate, «in più»). Prima c'erano
+due parole («Mostra tutto», «Meno») e il numero principale; Luca ha tolto le parole.
+
+**La tessera delle calorie accanto non si allunga quando i contatori si aprono.** La griglia è di due righe uguali e la tessera della
+condizione a sinistra ne decide l'altezza: aprendo i contatori la riga cresceva, e con lei la tessera delle calorie, che non c'entra.
+Aprendo, la tessera della settimana prende le righe che le servono (`is-week-open`) e quella delle calorie tiene la sua altezza di
+prima (`--burn-h`, misurata da `app.js` all'apertura). Chiudendo, tutto torna com'era.
+
+**`weekPercent()` non cambia**: continua a guidare la festa del 100% e i prompt. Cambia quello che si legge, non quello che il server
+considera «settimana completata». Il «carico totale» della settimana senza programma è la media non limitata di prima.
+
+`TheWeekCountsTheCalendarTest` (le due percentuali per i casi di (1) e (12)) e `LoadTilesTest` (le due righe, la «V» senza scritte,
+l'assenza delle righe vecchie) visti rossi con la tessera di prima; la misura delle tessere a 360 e 390 è stata presa nel browser.
+
+## 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma»; la riga in «Oggi» non c'è più
+
+Luca, 08/10: *«il check-up deve essere indicato che è da fare e crea anche una scheda come quelle delle attività programmate apposta
+per il check-up (genera una foto sempre bianco e nero uguale alle altre da inserire; se non ne sei in grado dimmelo e la genero io)»*.
+
+**Prima**: la pastiglia accanto all'anello diceva «Check-up», senza dire che c'era da fare, e il check-up giornaliero era una riga dentro
+«Oggi», insieme al «Com'è andata?» di una gara. Chi apriva la home non vedeva una cosa «da fare» fra le cose in programma.
+
+**Ora**:
+- la pastiglia dice **«Check-up da fare»** (e «Check-up fatto» quando c'è), `checkin.door`;
+- **una carta come quelle delle sedute programmate**, la prima di «In programma» (`daily-check-in :: programCard`): «Check-up · da fare»,
+  «Check-up giornaliero», «5 tocchi · 20 s», e al tocco apre il foglio del check-up (collegamento a `/check-up?compila=true` per chi
+  non ha lo script, come la pastiglia). Una volta fatto, la carta non c'è: lo dice la pastiglia;
+- **«Oggi» non ha più il check-up**: c'è solo per un risultato di gara da dare. Il check-up non sta in due posti.
+
+**La foto non c'è ancora, e non la genero io**: non so produrre un'immagine in bianco e nero nel registro delle altre (`foto-carta`
+parte da una fotografia vera). La carta ha già l'attributo `data-photo="checkup"` e senza foto è la carta nuda, che si legge bene.
+Quando Luca la manda (o la genera), la skill `foto-carta` la mette in `static/img/home/` con un nome nuovo e aggancia
+`.week-plan[data-photo="checkup"]::before`.
+
+`TheHomeKeepsItsCheckUpDoorsTest` (la carta è un collegamento vero con la porta per lo script), `HomeTodayTest` («Oggi» senza il
+check-up, e senza gare non c'è) e `DailyCheckInComponentTest` visti rossi con la riga di prima.
+
+## 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
+
+Luca, 08/10: *«Aggiungo un passo in più dopo aver cliccato "aggiungi attività" che serve a scegliere se vuoi programmare un'attività o
+se vuoi registrare un'attività già eseguita»*. È l'altra metà di (06/10): lì «Aggiungi attività» è diventata «programma» perché
+sotto un calendario si leggeva come «da fare», e «Registra un allenamento» è finito in «Attività recenti». Il dubbio di allora - chi
+tocca «Aggiungi attività» pensa a una cosa o all'altra - lo scioglie chi tocca, non il server.
+
+**Ora** il tocco apre un foglio di scelta, «Che attività aggiungi?», con due righe:
+- **«Programma un'attività»** (calendario): porta a «Nuova seduta» come prima (`da=dashboard`: salvando si torna sulla home);
+- **«Registra un'attività»** (spunta): apre il foglio «Registra un allenamento» sulla home.
+«Registra un allenamento» in «Attività recenti» resta dov'è, e apre lo stesso foglio.
+
+**Un foglio solo di scelta, non un passo dentro «Nuova seduta».** I passi di «Nuova seduta» sono la stessa seduta in due tempi, e un
+primo passo che lascia quel modulo per un altro foglio avrebbe messo due moduli in un solo foglio. La scelta è un foglio suo, come la
+home ne ha già altri, e segue le stesse regole: arriva aperto da `?aggiungi` (senza script sono due collegamenti, la X un collegamento
+alla home), e uno per volta - il foglio del cibo o di una seduta, quando c'è, vince. Con lo script la seconda riga **chiude la scelta e
+apre l'altro foglio** (`data-sheet-replaces`), invece di impilarli: la X di «Registra» non deve riportare sulla scelta.
+
+**Cosa cambia per «Registra»**: sulla home il suo comando e la sua X sono ora collegamenti, come sullo storico (`manualBack`
+`/dashboard`, `?inserisci` lo manda aperto); salvando si torna a «Attività recenti» come prima.
+
+`TheAddActivityAsksFirstTest`: le due righe, il foglio chiuso e aperto da `?aggiungi`, `?inserisci` che apre il foglio manuale e
+non la scelta, e uno solo aperto con più parametri; vista rossa senza `?aggiungi`. Verificato nel browser a 390 e 360, con lo script
+(la scelta si apre, «Registra» chiude la scelta e apre il foglio, «Programma» apre «Nuova seduta» sulla home) e senza.
+
