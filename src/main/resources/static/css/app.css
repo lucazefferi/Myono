@@ -10536,7 +10536,6 @@ body.is-dragging-session * {
 /* Un antenato in piu': `.card h3` (una classe e un elemento) vincerebbe su una classe sola. */
 .agenda-sheet .agenda-sheet-title { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--ink); }
 .agenda-sheet select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
-.agenda-sheet-split { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 0; font-size: 13px; }
 /* Come e' finita: lo stato nel suo colore, e dopo quello che e' stato registrato, piu' quieto. Il
    punto fra i pezzi lo scrive il foglio di stile sul pezzo che separa. */
 .agenda-sheet-state {
@@ -10606,7 +10605,10 @@ body.is-dragging-session * {
 .agenda-cell.is-missing .agenda-cell-value { color: var(--accent-text); }
 /* La nota scritta: intera, a capo come una frase, in grassetto - e' «cosa e' previsto», quello che l'atleta e' venuto a
    leggere aprendo la seduta («quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento»). */
-.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: normal; }
+.agenda-cells > .is-wide .agenda-cell-value { overflow: visible; font-size: 14.5px; font-weight: 700; line-height: 1.45; white-space: normal; }
+/* Il riscaldamento e il defaticamento stanno DENTRO alla nota, sotto la sua frase, in grassetto come lei (Luca, 08/10: «nota e informazioni
+   sull'allenamento in grassetto»): erano una riga sciolta e quieta sotto le caselle, e dicevano la stessa seduta in un altro posto. */
+.agenda-cell-split { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--mut); }
 
 /* I comandi in fila: Salta (o Rimettila) ed Elimina sotto le caselle, nel pannello dell'agenda e nel foglio di una
    seduta fuori settimana e, dal 06/10, nella piega della carta della home, sotto le caselle anche li'. Era "Sposta,

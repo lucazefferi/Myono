@@ -85,7 +85,6 @@
 
     <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
     <th:block th:replace="~{fragments/planned-actions :: cells(${entry})}"></th:block>
-    <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
 
     <!--/* Salta (o Rimettila) ed Elimina, in fila sotto le caselle: "comandi salta, elimina e chiudi editor".
          «Sposta» e «Modifica» non ci sono piu' dal 06/10: sono le caselle. */-->
@@ -163,7 +162,8 @@
 </th:block>
 
 <!--/* Una casella: l'etichetta piccola e il valore. Un collegamento al suo foglio, o un blocco da leggere
-     quando la seduta e' fatta. wide: la nota scritta, a tutta riga. */-->
+     quando la seduta e' fatta. wide: la nota scritta, a tutta riga; con le ripetute porta dentro anche il riscaldamento e il
+     defaticamento (08/10: prima erano una riga sciolta sotto le caselle). */-->
 <li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
     <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
        th:href="${sheetsOnTheHome == true}
@@ -173,10 +173,18 @@
        th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}">
         <span class="agenda-cell-label" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
+        <span class="agenda-cell-split" th:if="${wide and entry.hasSplit()}">
+            <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
+            <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
+        </span>
     </a>
     <div th:if="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'">
         <span class="agenda-cell-label" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
+        <span class="agenda-cell-split" th:if="${wide and entry.hasSplit()}">
+            <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
+            <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
+        </span>
     </div>
 </li>
 
@@ -354,14 +362,6 @@
        th:text="#{planned.status.skipped}">Skipped</p>
 </th:block>
 
-<!--/* Il riscaldamento e il defaticamento delle ripetute, piu' piccoli, sotto le caselle. */-->
-<th:block th:fragment="split(entry)">
-    <p class="muted agenda-sheet-split" th:if="${entry.hasSplit()}">
-        <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
-        <span th:text="#{planned.coolDown(${entry.warmUpKmLabel(#locale)})}">2 km cool-down</span>
-    </p>
-</th:block>
-
 <!--/*
   ---------- il foglio di una seduta fuori settimana ----------
 
@@ -413,8 +413,7 @@
                th:text="#{${sessionError}}">Something was wrong.</p>
             <th:block th:replace="~{fragments/planned-actions :: state(${entry})}"></th:block>
             <th:block th:replace="~{fragments/planned-actions :: cells(${entry})}"></th:block>
-            <th:block th:replace="~{fragments/planned-actions :: split(${entry})}"></th:block>
-            <div class="agenda-panel-controls">
+                    <div class="agenda-panel-controls">
                 <th:block th:replace="~{fragments/planned-actions :: buttons(${entry}, null)}"></th:block>
             </div>
         </div>

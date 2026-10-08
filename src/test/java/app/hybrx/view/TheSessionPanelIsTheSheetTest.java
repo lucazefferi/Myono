@@ -170,6 +170,36 @@ class TheSessionPanelIsTheSheetTest {
         }
     }
 
+    /**
+     * <b>Il riscaldamento e il defaticamento stanno dentro la nota, in grassetto</b> (Luca, 08/10, sulla carta aperta di «Corsa» con
+     * le ripetute: «nota e informazioni sull'allenamento in grassetto»). Erano una riga sciolta e quieta sotto le caselle; ora sono sotto
+     * la frase della nota, nella sua casella, e la nota e quella riga pesano 700.
+     */
+    @Test
+    @DisplayName("warm-up and cool-down sit inside the note cell, and the note is bold")
+    void theSplitIsPartOfTheNote() throws Exception {
+        PlannedSessionView intervals = AgendaPages.seduta(LUNEDI.plusDays(3), SportType.RUNNING, new BigDecimal("8.0"),
+                (short) 45, "Ripetute · 4×1.000 m @ 4:38 · rec 90\"", PlannedStatus.PLANNED);
+        String panel = panel(AgendaPages.planned(model -> model.put("agendaWeek", AgendaPages.settimana(intervals))), intervals);
+
+        int noteCell = panel.indexOf("<li class=\"is-wide\"");
+        int split = panel.indexOf("agenda-cell-split");
+        assertThat(noteCell).isGreaterThanOrEqualTo(0);
+        assertThat(split).as("la riga del riscaldamento c'e', ed e' dopo l'inizio della casella della nota")
+                .isGreaterThan(noteCell);
+        assertThat(panel.indexOf("</li>", noteCell)).as("e prima della sua fine: dentro, non sciolta sotto le caselle")
+                .isGreaterThan(split);
+        assertThat(panel).contains("2 km di riscaldamento").doesNotContain("agenda-sheet-split");
+
+        Cascade css = Cascade.app();
+        var note = Cascade.chain("html", "body", "main.app-shell", "div", "ul.agenda-cells", "li.is-wide", "a.agenda-cell",
+                "span.agenda-cell-value");
+        var line = Cascade.chain("html", "body", "main.app-shell", "div", "ul.agenda-cells", "li.is-wide", "a.agenda-cell",
+                "span.agenda-cell-split");
+        assertThat(css.winner(note, "font-weight", Cascade.Context.PHONE).value()).as("la nota in grassetto").isEqualTo("700");
+        assertThat(css.winner(line, "font-weight", Cascade.Context.PHONE).value()).as("e il riscaldamento").isEqualTo("700");
+    }
+
     @Test
     @DisplayName("quello che manca lo dice, nel colore dell'accento: l'ora da fissare, la nota da aggiungere")
     void whatIsMissingSaysSo() {

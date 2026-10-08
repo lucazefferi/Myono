@@ -31790,6 +31790,13 @@ Senza nota, «Nota · Aggiungi» resta in fondo, stretta: non è un'informazione
 **Ovunque e per ogni disciplina** perché le caselle le scrive un frammento solo (`planned-actions :: cells`): il pannello del giorno
 nell'agenda, la carta del giorno sulla home, il foglio di una seduta fuori settimana. L'ordine non dipende dalla disciplina (corsa, palestra,
 Hyrox, nuoto...: cambiano le caselle che la disciplina chiede, non il posto della nota). Verificato nel browser a 390 e 360, con la nota e senza.
+**Il riscaldamento e il defaticamento stanno dentro la nota, e la nota è in grassetto** (Luca, sulla carta aperta di «Corsa» con le ripetute:
+*«nota e informazioni sull'allenamento in grassetto»*; l'ho letta così, e se intendeva altro si rimette). «2 km di riscaldamento · 2 km di
+defaticamento» era una riga sciolta e quieta sotto le caselle, che diceva la stessa seduta in un altro posto: ora è sotto la frase della
+nota, nella sua casella (`agenda-cell-split`), e la nota e quella riga pesano 700 (la nota era a 600, le altre caselle a 700: sembrava la
+meno importante). La riga c'è solo con le ripetute in una corsa con più chilometri delle ripetute (`PlannedSessionView.hasSplit`). Nel
+foglio, nel pannello e sulla home: il frammento è uno solo. Tolti il frammento `split` e la sua regola.
+
 `TheSessionPanelIsTheSheetTest` ha l'ordine nuovo, **per tutte le discipline** (`SportType.plannable()`), e chiede che la casella della nota
 sia scritta in un posto solo (due righe dentro `cells`) e che gli altri luoghi usino `cells`; visto rosso con l'ordine di prima.
 
