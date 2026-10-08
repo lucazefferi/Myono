@@ -105,14 +105,27 @@
 </div>
 </th:block>
 
+<li class="record-tile" th:fragment="row" th:if="${dailyCheckIn == null}">
+    <a class="record-open" th:href="@{/check-up(compila=true)}" data-checkin-open>
+        <span class="record-ico" aria-hidden="true">
+            <span th:replace="~{fragments/icons :: icon('heart')}"></span>
+        </span>
+        <span class="record-head">
+            <span class="record-what" th:text="#{checkin.title}">Daily check-up</span>
+            <span class="record-sub" th:text="#{checkin.row}">Five taps, twenty seconds</span>
+        </span>
+        <span class="record-state" th:text="#{checkin.pending}">Pending</span>
+    </a>
+</li>
+
 <!--/*
   ---------- la carta del check-up, in «In programma» (Luca, 08/10) ----------
 
   «Il check-up deve essere indicato che e' da fare, e crea anche una scheda come quelle delle attivita' programmate apposta per il
   check-up.» E' una carta come quella di una seduta (`card next-planned week-plan`: l'occhiello grigio, il nome grosso, la riga
   condensata sotto) in cima a «In programma», finche' il check-up di oggi non e' fatto - poi sparisce, e resta la pastiglia
-  sotto l'anello, «Check-up fatto». Prende il posto della riga che stava in «Oggi»: due porte alla stessa cosa, una sopra l'altra,
-  erano una di troppo, e «Oggi» resta per «Com'e' andata?» della gara.
+  sotto l'anello, «Check-up fatto». Sta accanto alla riga di «Oggi», che Luca ha voluto
+  tenere (08/10: «Check up rimetti in oggi»): tre porte alla stessa cosa - la pastiglia, la carta, la riga - e un foglio solo.
 
   UN COLLEGAMENTO, non una piega: non ha niente da aprire, ha da fare. Porta a /check-up?compila=true come la pastiglia, e con lo
   script data-checkin-open apre il foglio (checkin.js). La foto e' quella della carta (`data-photo="checkup"`, bianco e nero come

@@ -7,8 +7,8 @@
   check-up che include. Nessun parametro: un frammento senza parametri dentro al <main> di una
   pagina e' innocuo.
 
-  DENTRO C'E' UNA COSA SOLA, dal 08/10: «Com'e' andata?» per la gara appena corsa. Il check-up era la prima e ora e' una carta in
-  «In programma». Il mock mette in «Oggi» anche la seduta del giorno e la prossima data. La seduta no: la
+  DENTRO CI SONO DUE COSE: il check-up finche' non e' fatto, e «Com'e' andata?» per la gara appena
+  corsa. Il mock mette in «Oggi» anche la seduta del giorno e la prossima data. La seduta no: la
   dice gia' il riquadro del giorno sotto la settimana, aperto su oggi, con la nota, il riscaldamento
   e il defaticamento - "continua a parlare di 8 km di corsa oggi ma in realta' ho previsto 4 km di
   ripetute" - e una riga che la ripetesse qui sopra sarebbe la stessa seduta detta due volte. La
@@ -21,14 +21,14 @@
 <body>
 
 <!--/*
-  La carta non si disegna quando non ha niente da dire - nessuna gara da raccontare -
+  La carta non si disegna quando non ha niente da dire - check-up fatto, nessuna gara da raccontare -
   che e' quasi ogni sera. Una carta che c'e' ogni giorno per dire "niente" e' una carta che si impara
   a saltare. L'id e' quello con cui le prove trovano la carta nella pagina resa.
 */-->
 <th:block th:fragment="today"
           th:with="hasRaces=${racesWaiting != null and !#lists.isEmpty(racesWaiting)}">
 <section class="card home-today" id="oggi"
-         th:if="${hasRaces}">
+         th:if="${dailyCheckIn == null or hasRaces}">
     <div class="card-head">
         <div class="card-title-row">
             <h3 th:text="#{home.today.heading}">Today</h3>
@@ -36,7 +36,9 @@
     </div>
 
     <ul class="record-list">
-        <!--/* Il check-up non e' piu' qui (08/10): e' una carta in cima a «In programma» (daily-check-in :: programCard). */-->
+        <!--/* 1. Il check-up, finche' non e' fatto: la seconda porta, la stessa della pastiglia sotto
+             l'anello. Porta la sua condizione dentro al frammento. */-->
+        <th:block th:replace="~{fragments/daily-check-in :: row}"></th:block>
 
         <!--/*
           2. «Com'e' andata?» - la gara e' passata e il suo risultato non c'e' ancora.

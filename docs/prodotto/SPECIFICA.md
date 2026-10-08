@@ -541,7 +541,7 @@ informativo senza vendor lock-in.
 > dicono altro. Dall'alto: la data e il saluto come testata; l'anello della condizione in una carta,
 > con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
 > campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
-> allenamento, passi, sonno); «Oggi» («Com'è andata?» per la gara appena corsa; il check-up da fare è una carta di «In programma» [v4.162]);
+> allenamento, passi, sonno); «Oggi» (il check-up da fare, «Com'è andata?» per la gara appena corsa; il check-up è anche una carta di «In programma» [v4.162]);
 > la settimana, con sotto la prossima data segnata e «+ altre N», e il giorno aperto; e poi, come
 > prima, «Perché hai
 > saltato?», le schede nei giorni di palestra, l'ultima seduta, la nutrizione, i sette giorni, il
@@ -1459,8 +1459,8 @@ informativo senza vendor lock-in.
 > calorie non si allunga. Senza calendario il numero resta uno. Sostituisce il numero unico del [v4.150] e del [v4.160]
 > (`docs/DECISIONI.md`, 2026-10-08 (13)).
 > **[v4.162] (2026-10-08)** **Il check-up è «da fare» e ha la sua carta**: la pastiglia dice «Check-up da fare», e la prima carta di
-> «In programma» è il check-up giornaliero («5 tocchi · 20 s»), che apre il foglio; «Oggi» non ha più il check-up, solo il risultato di
-> una gara da dare. La foto della carta non c'è ancora (`docs/DECISIONI.md`, 2026-10-08 (14)).
+> «In programma» è il check-up giornaliero («5 tocchi · 20 s»), che apre il foglio; la riga in «Oggi» resta (sono tre porte,
+> un foglio solo). La foto della carta non c'è ancora (`docs/DECISIONI.md`, 2026-10-08 (14)).
 > **[v4.163] (2026-10-08)** **«Aggiungi attività» chiede prima cosa**: un foglio con «Programma un'attività» («Nuova seduta») e
 > «Registra un'attività» («Registra un allenamento»), arriva aperto da `/dashboard?aggiungi`. Precisa il [v4.148]: il tocco non porta
 > più dritto a «Nuova seduta» (`docs/DECISIONI.md`, 2026-10-08 (15)).

@@ -517,7 +517,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
 - 2026-10-08 (12) — «Questa settimana»: il programma ha la precedenza, il di più non copre una seduta che manca
 - 2026-10-08 (13) — «Questa settimana» in due righe: «programma» e «carico totale», e la tessera delle calorie resta ferma
-- 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma»; la riga in «Oggi» non c'è più
+- 2026-10-08 (14) — Il check-up è «da fare», ha la sua carta in «In programma», e la riga in «Oggi» resta
 - 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
@@ -31700,7 +31700,7 @@ considera «settimana completata». Il «carico totale» della settimana senza p
 `TheWeekCountsTheCalendarTest` (le due percentuali per i casi di (1) e (12)) e `LoadTilesTest` (le due righe, la «V» senza scritte,
 l'assenza delle righe vecchie) visti rossi con la tessera di prima; la misura delle tessere a 360 e 390 è stata presa nel browser.
 
-## 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma»; la riga in «Oggi» non c'è più
+## 2026-10-08 (14) — Il check-up è «da fare», ha la sua carta in «In programma», e la riga in «Oggi» resta
 
 Luca, 08/10: *«il check-up deve essere indicato che è da fare e crea anche una scheda come quelle delle attività programmate apposta
 per il check-up (genera una foto sempre bianco e nero uguale alle altre da inserire; se non ne sei in grado dimmelo e la genero io)»*.
@@ -31713,7 +31713,9 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
 - **una carta come quelle delle sedute programmate**, la prima di «In programma» (`daily-check-in :: programCard`): «Check-up · da fare»,
   «Check-up giornaliero», «5 tocchi · 20 s», e al tocco apre il foglio del check-up (collegamento a `/check-up?compila=true` per chi
   non ha lo script, come la pastiglia). Una volta fatto, la carta non c'è: lo dice la pastiglia;
-- **«Oggi» non ha più il check-up**: c'è solo per un risultato di gara da dare. Il check-up non sta in due posti.
+- **La riga in «Oggi» resta**. L'avevo tolta perché le porte alla stessa cosa erano già due, la pastiglia e la carta; Luca, lo stesso
+  giorno: *«Check up rimetti in oggi»*. Sono tre porte e un foglio solo (`dialog` una volta), e tutte e tre spariscono a check-up fatto;
+  «Oggi» torna a disegnarsi anche senza gare, finché il check-up è da fare.
 
 **La foto non c'è ancora, e non la genero io**: non so produrre un'immagine in bianco e nero nel registro delle altre (`foto-carta`
 parte da una fotografia vera). La carta ha già l'attributo `data-photo="checkup"` e senza foto è la carta nuda, che si legge bene.
