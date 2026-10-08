@@ -505,6 +505,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
 - 2026-10-08 (1) — «Questa settimana» passa il 100%: quello fatto fuori calendario alza la media
+- 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31327,4 +31328,45 @@ done that were not in the plan (extra)». La spiegazione nella «?» della tesse
 `TheWeekCountsTheCalendarTest` ha il caso della frase (`moreThanPlannedPassesTheHundred`) e i due del 05/10 aggiornati,
 visti fallire con la riga «fatte su fatte». La settimana degli obiettivi (calendario vuoto) non cambia: lì le righe sono
 sedute e chilometri, e resta la media.
+
+## 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
+
+Luca, 08/10, con una cattura del carattere Delight: *«Applica [questo] font alle maschere con stile pulito (logo rimane
+uguale) e aumenta la vignettatura. Aggiungi logica come storie Ig dove posso ridimensionare singolarmente i numeri e il
+titolo scelto per l'attività. Aggiungi un piccolo cestino nel quale spostando l'informazione questa si cancella e comandi
+sotto per rigenerarla nel caso di eliminazione erronea. Numeri grandi come il titolo di default. Manda mockup e rendi tutto
+fluido (ora il movimento delle informazioni è poco fluido e molto grezzo)»*. Sul mockup («La cartolina a mano libera»):
+*«Movimento in cartolina ok, font ok, ma i numeri devono essere considerati un blocco unico non spostabili singolarmente
+altrimenti si perde allineamento, ottimo il meccanismo di centratura»*.
+
+**Perché scattava.** Ogni movimento del dito ridisegnava tutta la cartolina - la foto a 1080×1920, i veli, gli aloni, il
+marchio, le scritte - e su un telefono non stava in un fotogramma.
+
+**Cosa cambia** (`story.js`, `fragments/story.html`):
+- **Due pezzi, ognuno su una tela sua** sopra alla cartolina: il titolo (con la coppa del record) e il blocco dei numeri,
+  le cifre sempre allineate fra loro. Il dito sposta e ingrandisce la tela con un transform, una volta per fotogramma; la
+  cartolina sotto si ridisegna solo quando cambia una scelta, la foto o il nome. Quando le dita si staccano la tela si
+  riscrive alla misura nuova, perché ingrandita e basta aveva le lettere morbide.
+- **Un dito sposta, due ingrandiscono o stringono**, da metà a tre volte; sul computer la rotella. Il centro del pezzo
+  si aggancia alla mezzeria con una riga azzurra e una vibrazione dove il telefono la sa fare.
+- **Il cestino**: compare in fondo solo mentre si trascina, si accende quando il dito gli arriva vicino (il pezzo si
+  rimpicciolisce), e un pezzo lasciato lì ci scivola dentro e sparisce. Sotto alla cartolina compare il suo «Rimetti», e
+  «Rimetti tutto com'era» riporta posizioni, misure e pezzi tolti. Un pezzo nel cestino non finisce nell'immagine.
+- **L'immagine salvata** compone la cartolina e i pezzi riscritti dove e grandi come li ha lasciati il dito, nitidi a
+  qualunque misura (`composta`).
+- **Le cifre grandi come il titolo**: 80 su 1080 (erano 60), le etichette 24, l'unità 40.
+- **Inter Tight** per cifre, etichette e titolo del carattere pulito: è il più vicino a Delight fra i caratteri liberi
+  (Delight è a pagamento), licenza OFL, dal pacchetto `@fontsource/inter-tight` 5.1.0, due pesi in `/fonts`. Il claim e il
+  piede restano Poppins, la voce del marchio; Poppins 700 non lo usava più nessuno ed è tolto.
+- **Più vignettatura** sulla maschera senza veli: il buio parte dal 28% del raggio (era 42%) e arriva all'85% negli angoli
+  (era 55%).
+- La frase «tocca per cambiare maschera / trascina le scritte, due dita per ingrandirle» se ne va al primo tocco: restava
+  sopra alle scritte spostate.
+
+Guardata in Chromium a 360 punti col dito vero (CDP): numeri sul cestino, «Rimetti», il titolo allargato con due dita,
+l'immagine salvata a 1080×1920 con il titolo nitido, la maschera senza veli e il pennello. `TheStoryPiecesMoveOnTheirOwnLayersTest`
+tiene i due pezzi, il movimento che non ridisegna la cartolina e l'immagine composta, vista fallire con lo script di prima.
+
+*Non fatto, di proposito*: il pizzico non gira i pezzi (le storie lo fanno, la richiesta era la misura), e la misura e il
+posto non restano fra un'apertura e l'altra, come la foto: ripartono da capo a ogni foglio.
 

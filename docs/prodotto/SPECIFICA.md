@@ -1186,6 +1186,13 @@ informativo senza vendor lock-in.
   > cima. Un campo sotto alla cartolina dà un
   > nome all'allenamento, scritto centrato sotto alle cifre e mai mandato al server; il record è una
   > coppa sotto al nome, e la frequenza media non c'è più. `docs/DECISIONI.md`, 2026-10-01.
+  > **[v4.151]** (2026-10-08) **La cartolina a mano libera**: il titolo e il blocco dei numeri (un pezzo solo, sempre
+  > allineati fra loro) si spostano con un dito e si ingrandiscono o si stringono con due, da metà a tre volte, e si
+  > agganciano alla mezzeria con una riga azzurra. Mentre si trascina compare un cestino in fondo: un pezzo lasciato lì
+  > sparisce, e sotto alla cartolina compaiono «Rimetti «Numeri»» o «Rimetti «Titolo»» e «Rimetti tutto com'era». Le
+  > cifre sono grandi come il titolo (80 su 1080), cifre, etichette e titolo del carattere pulito sono in Inter Tight (il
+  > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%).
+  > `docs/DECISIONI.md`, 2026-10-08 (2).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

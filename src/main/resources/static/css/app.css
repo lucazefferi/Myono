@@ -67,13 +67,15 @@
 }
 
 /*
-  Poppins: sta soltanto sulla cartolina da condividere.
+  Poppins: sta soltanto sulla cartolina da condividere, e dall'08/10 solo nella voce del marchio - il claim
+  sotto al logo e il piede.
 
   Non e' un carattere in piu' per l'interfaccia - l'interfaccia ha Manrope, Jost e Barlow. E' il
   carattere del disegno che e' stato approvato, e una cartolina che finisce in una storia di
-  qualcun altro e' l'unico posto dove le proporzioni di quel disegno contano al pixel. Quattro
-  pesi, sottoinsieme del latino: 28 KB in tutto, e il browser li scarica solo quando una regola
-  che li nomina viene davvero disegnata, cioe' quando il foglio della condivisione si apre.
+  qualcun altro e' l'unico posto dove le proporzioni di quel disegno contano al pixel. Tre pesi,
+  sottoinsieme del latino; il browser li scarica solo quando una regola che li nomina viene
+  davvero disegnata, cioe' quando il foglio della condivisione si apre. Il 700 era delle cifre e del
+  titolo, che dall'08/10 sono in Inter Tight (sotto).
 */
 @font-face {
   font-family: 'Poppins';
@@ -93,10 +95,23 @@
   font-weight: 600;
   font-display: swap;
 }
+
+/*
+  Inter Tight: le cifre, le etichette e il titolo della cartolina nel carattere «pulito» (Luca, 08/10, dal mockup «La
+  cartolina a mano libera»: «font ok»). E' il piu' vicino a Delight, il carattere della cattura che aveva mandato, fra
+  quelli liberi: bastone pesante, lettere strette, la «g» a un occhio; Delight e' a pagamento. Due pesi, sottoinsieme del
+  latino, licenza SIL OFL come gli altri (dal pacchetto @fontsource/inter-tight 5.1.0). Solo sulla cartolina.
+*/
 @font-face {
-  font-family: 'Poppins';
-  src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
   font-display: swap;
 }
 
@@ -14426,7 +14441,7 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 700; }
 
-.story-frame { position: relative; margin: 12px 0; cursor: pointer; }
+.story-frame { position: relative; margin: 12px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
    «+» del vuoto e non alla sua altezza, o la frase gli finisce sopra. Non prende il dito: il tocco lo ascolta la cornice
    intera (story.js, tocco). Un'ombra sotto, perche' una foto chiara lo spegnerebbe. */
@@ -14443,6 +14458,7 @@ button.plan-create-remove-exercise.badge-delete {
   color: #fff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .75);
   pointer-events: none;
+  transition: opacity var(--motion-in) ease;
 }
 .story-hint-hand svg { display: block; width: 30px; height: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); }
 .story-hint-prev svg { scale: -1 1; }
@@ -14468,6 +14484,70 @@ button.plan-create-remove-exercise.badge-delete {
   height: auto;
   border-radius: 14px;
   background: var(--surface-2);
+}
+/*
+  Le due scritte sopra alla cartolina, ognuna su una tela sua (08/10, «rendi tutto fluido»): il dito le sposta e le ingrandisce
+  con un transform che scrive story.js, e il telefono le muove da se' senza ridisegnare niente. Non prendono il dito: lo
+  ascolta la cornice (story.js, trascina). La cornice taglia quello che esce, come una storia; la mezzeria e il cestino
+  compaiono solo mentre si trascina, e nessuno dei due finisce nell'immagine.
+
+  Alzata e cestino con la proprieta' `scale` e non con `transform`, che e' gia' la posizione: le due si compongono. Le durate
+  e le curve sono quelle del vocabolario del movimento. La cornice taglia (overflow, nella sua regola sopra).
+*/
+.story-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+  transition: scale var(--motion-tap) var(--ease-snap), opacity var(--motion-tap) ease;
+}
+.story-layer.is-held { scale: 1.04; }
+.story-layer.is-over-trash { scale: .55; opacity: .55; }
+.story-layer.is-settling { transition: transform var(--motion-big) var(--ease-snap), scale var(--motion-tap) var(--ease-snap); }
+.story-layer.is-trashing { transition: transform var(--motion-in) var(--ease-exit), opacity var(--motion-in) ease; opacity: 0; }
+.story-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #22d3ee;
+  opacity: 0;
+  transition: opacity var(--motion-tap) ease;
+  pointer-events: none;
+}
+.story-guide.is-on { opacity: .85; }
+.story-trash {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, .45);
+  border: 1.5px solid rgba(255, 255, 255, .55);
+  opacity: 0;
+  translate: 0 18px;
+  scale: .8;
+  pointer-events: none;
+  transition: opacity var(--motion-in) ease, translate var(--motion-in) var(--ease-snap), scale var(--motion-in) var(--ease-snap),
+    background var(--motion-tap) ease, border-color var(--motion-tap) ease;
+}
+.story-trash .ico { display: block; width: 20px; height: 20px; }
+.story-frame.is-dragging .story-trash { opacity: 1; translate: 0 0; scale: 1; }
+.story-trash.is-hot { background: var(--danger); border-color: var(--danger); scale: 1.28; }
+.story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint { opacity: 0; }
+/* I «Rimetti» sotto alla cartolina: una riga che va a capo, sotto al campo del nome. */
+.story-trashed { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; }
+.story-trashed .btn { width: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .story-layer, .story-trash, .story-guide { transition: none; }
 }
 
 /* ---------- il riquadro che dice cosa manca ----------
@@ -14569,7 +14649,7 @@ button.plan-create-remove-exercise.badge-delete {
    bottoni sotto. */
 .story-masks + .story-masks { margin-top: 12px; }
 /* Il nome del carattere scritto nel carattere: il campione e' la risposta. */
-.story-font-pulito { font-family: 'Poppins', var(--sans); font-weight: 600; }
+.story-font-pulito { font-family: 'Inter Tight', var(--sans); font-weight: 800; letter-spacing: -.02em; }
 .story-font-pennello { font-family: 'Knewave', var(--sans); font-size: 15px; letter-spacing: .3px; }
 /* Il campione di colore: un pallino pieno, e il bianco con il suo filo, o su fondo chiaro sparisce. */
 .story-ink-swatch {

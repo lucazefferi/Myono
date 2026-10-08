@@ -59,6 +59,16 @@
     <div class="story-frame">
         <canvas class="story-canvas" width="1080" height="1920"
                 data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
+        <!--/* Le due scritte, ognuna su una tela sua sopra alla cartolina (08/10): il dito sposta e ingrandisce queste, con un
+             transform, e non ridisegna la cartolina a ogni movimento. Grandi quanto la cartolina e trasparenti: all'uscita
+             story.js le compone sopra (composta). Le cifre sono un pezzo solo («i numeri devono essere considerati un blocco
+             unico»). La riga della mezzeria e il cestino stanno sopra alle tele e non finiscono nell'immagine. */-->
+        <canvas class="story-layer" width="1080" height="1920" data-story-layer="info" aria-hidden="true"></canvas>
+        <canvas class="story-layer" width="1080" height="1920" data-story-layer="titolo" aria-hidden="true"></canvas>
+        <span class="story-guide" data-story-guide aria-hidden="true"></span>
+        <span class="story-trash" data-story-trash aria-hidden="true">
+            <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+        </span>
         <!--/* Il segno del tocco, sopra alla tela e non dentro: quello che sta sulla tela finisce nell'immagine salvata, e cosi' il
              bordo tratteggiato del vuoto. Una mano per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo
              (Luca, 01/10, al posto dello strisciare). Il tocco lo ascolta la cornice intera (story.js, tocco): le mani non sono
@@ -100,6 +110,19 @@
     */-->
     <!--/* Il nome dell'allenamento, sotto alla cartolina (Luca, 01/10): lo scrive l'atleta, e si disegna centrato sotto alle cifre.
          Non lascia il telefono, come la foto: non ha un nome di campo e non sta in un modulo. */-->
+    <!--/* Il cestino ha il suo ritorno (Luca, 08/10: «comandi sotto per rigenerarla nel caso di eliminazione erronea»): un
+         «Rimetti» per ogni pezzo tolto, e «Rimetti tutto com'era» per le posizioni e le misure. La riga compare quando c'e'
+         qualcosa da rimettere. */-->
+    <div class="story-trashed" data-story-trashed hidden>
+        <th:block th:each="pezzo : ${ {'info', 'titolo'} }">
+            <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
+                    th:attr="data-story-restore=${pezzo}"
+                    th:with="nome=#{'story.piece.' + ${pezzo}}"
+                    th:text="#{story.restore(${nome})}">Put back</button>
+        </th:block>
+        <button type="button" class="btn btn-secondary btn-sm story-reset" data-story-reset
+                th:text="#{story.reset}">Put everything back</button>
+    </div>
     <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
            th:maxlength="${T(app.hybrx.dto.TextLimits).STORY_NAME}"
            th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">

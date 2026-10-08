@@ -64,13 +64,16 @@
     // loro, coppa sotto al nome - e' in fondo, appoggiato sopra al piede (Luca: «sposta tutto il blocco piu' in basso»), e si
     // costruisce dal basso (quote()): le altezze delle cifre qui sono quelle senza nome ne' coppa. Per qualche ora il nome e'
     // stato sopra alle cifre, e Luca l'ha rimesso sotto: «rimetti titolo sotto e info sopra».
-    LABEL_BASE: 1759,
-    LABEL_SIZE: 20,
+    // Dall'08/10 le cifre sono grandi come il titolo (Luca: «numeri grandi come il titolo di default»): 80 invece di 60, le
+    // etichette 24 invece di 20, l'unita' meta' delle cifre come prima, e l'etichetta 82 sopra alla riga delle cifre perche'
+    // le cifre piu' alte non la tocchino (66 a 60 pixel).
+    LABEL_BASE: 1743,
+    LABEL_SIZE: 24,
     LABEL_TRACK: 6,
     VALUE_BASE: 1825,
-    VALUE_SIZE: 60,
+    VALUE_SIZE: 80,
     // L'unita' dopo le cifre, «kg» e «km»: piu' piccola, come sul riferimento (DA-FARE §10).
-    UNIT_SIZE: 30,
+    UNIT_SIZE: 40,
     // I tre centri cadono a 213/471/746 su 941: non sono terzi uguali, e' una riga centrata con
     // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
     COL_GAP: 104,
@@ -78,9 +81,8 @@
     // Il nome dell'allenamento, scritto dall'atleta (Luca, 01/10: «Ripetute, Easy Run, Spalle»), centrato sotto alle cifre,
     // dove stava la frequenza media. Una riga sola: il campo ha un tetto di caratteri, e se la riga
     // non ci sta comunque si stringe, come quella delle cifre.
-    // Piu' grande delle cifre, sempre (Luca, 01/10: «il titolo deve essere piu' grande delle info come misura font»): 80
-    // contro 60, e col pennello tutti e due un quinto in piu' (PENNELLO_SCALA), 96 contro 72. Era 46, poi 69 - che col pennello
-    // restava sotto alle cifre.
+    // Era piu' grande delle cifre (Luca, 01/10: «il titolo deve essere piu' grande delle info come misura font»): 80 contro
+    // 60. Dall'08/10 sono grandi uguale, 80 (col pennello 96), e ognuno si ingrandisce o si stringe col dito (trascina).
     NAME_SIZE: 80,
     // La coppa del record, piccola, sotto al nome (o al suo posto, se il nome non c'e'): era una pastiglia con la frase.
     // PB_GAP e' dalla riga di base del nome alla cima della coppa.
@@ -171,10 +173,23 @@
   /*
    * Le informazioni e il titolo si spostano col dito (Luca, 01/10: «e' possibile rendere informazioni e titolo spostabili […]
    * come con i testi nelle storie IG?», e poi «basta spostarle toccando normalmente»). Due pezzi, ognuno col suo scarto dal
-   * posto in cui il blocco lo mette, in pixel della tela: le cifre, e il nome con la coppa sotto. Ripartono da zero a ogni
-   * foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
+   * posto in cui il blocco lo mette, in pixel della tela, e dall'08/10 la sua misura (s) e se e' nel cestino (via): le cifre,
+   * tutte insieme, e il nome con la coppa sotto. Le cifre sono un pezzo solo e non tre (Luca, 08/10, sul mockup: «i numeri
+   * devono essere considerati un blocco unico non spostabili singolarmente altrimenti si perde allineamento»). Ripartono da
+   * zero a ogni foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
    */
-  var spostamenti = { info: { x: 0, y: 0 }, titolo: { x: 0, y: 0 } };
+  var PEZZI = ["info", "titolo"];
+  var spostamenti = nuoviSpostamenti();
+  /*
+   * Ogni pezzo e' una tela sua sopra alla cartolina, e il dito muove la tela, non il disegno (08/10: «ora il movimento delle
+   * informazioni e' poco fluido e molto grezzo»). Fino ad allora ogni movimento del dito ridisegnava tutta la cartolina -
+   * foto, veli, marchio, scritte - e su un telefono non stava in un fotogramma. Ora la cartolina sotto e le due scritte si
+   * disegnano quando cambia qualcosa che le riguarda (la foto, una scelta, il nome), e il dito sposta e ingrandisce le due
+   * tele con un transform, che il telefono muove da se'. All'uscita le tre si compongono in un'immagine sola (composta).
+   */
+  var strati = {};
+  /* A che misura e' disegnata ogni tela: il dito la ingrandisce col transform, e quando si stacca la tela si riscrive. */
+  var disegnata = {};
   /* Dove sta ogni pezzo, senza scarto: lo scrivono numeri() e titoloECoppa() a ogni disegno, e lo legge il dito. */
   var scatole = { info: null, titolo: null };
   /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
@@ -277,7 +292,24 @@
       });
     });
     maschera = "aloni";
-    spostamenti = { info: { x: 0, y: 0 }, titolo: { x: 0, y: 0 } };
+    spostamenti = nuoviSpostamenti();
+    strati = {};
+    disegnata = {};
+    sheet.querySelectorAll("[data-story-layer]").forEach(function (tela) {
+      strati[tela.dataset.storyLayer] = tela;
+    });
+    sheet.querySelectorAll("[data-story-restore]").forEach(function (bottone) {
+      bottone.addEventListener("click", function () { rimetti(bottone.dataset.storyRestore); });
+    });
+    var daCapo = sheet.querySelector("[data-story-reset]");
+    if (daCapo) {
+      daCapo.addEventListener("click", function () {
+        PEZZI.forEach(function (nome) { spostamenti[nome] = { x: 0, y: 0, s: 1, via: false }; });
+        PEZZI.forEach(disegnaPezzo);
+        assesta();
+        cestinati();
+      });
+    }
     var nome = sheet.querySelector("[data-story-name]");
     if (nome) {
       nome.addEventListener("input", disegna);
@@ -325,7 +357,8 @@
     // Anche i due del pennello, sempre e non solo quando sono scelti: si cambia carattere dopo
     // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
     // quello di sistema senza dirlo.
-    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins", "700 60px Poppins",
+    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
+                     "600 24px 'Inter Tight'", "800 80px 'Inter Tight'",
                      "400 60px Knewave", "italic 700 20px Kanit"];
     var attese = caratteri.map(function (f) {
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
@@ -494,17 +527,164 @@
   }
 
   /*
-   * Trascinare un pezzo: si tocca dentro alle informazioni o al titolo e si sposta, senza aspettare. Sotto i sei punti di
-   * movimento non e' un trascinamento, e' un tocco, che resta quello dei fianchi (tocco). Il pezzo resta dentro la cartolina e
-   * si aggancia al centro quando ci passa vicino, come nelle storie. Col dito il gesto si prende con i touch e non con i
-   * pointer: e' l'unico modo di fermare lo scorrimento della pagina SOLO quando il dito e' partito su un pezzo (preventDefault
-   * sul primo touchmove); un touch-action sulla cornice lo fermerebbe ovunque, anche per chi vuole solo scorrere il foglio.
+   * Una scritta sulla sua tela, alla misura che ha. Le funzioni che la disegnano scrivono su ctx, quindi ctx diventa per un
+   * momento la tela del pezzo, e poi torna quella della cartolina. Ingrandita, si scrive due volte: la prima dice dov'e' il
+   * suo centro (scatole), la seconda la scrive grande attorno a quel centro - una tela ingrandita col transform e basta,
+   * a tre volte, ha le lettere morbide.
+   */
+  function disegnaPezzo(nome) {
+    var tela = strati[nome];
+    // Anche un pezzo da solo («Rimetti», il pizzico) non si dipinge su una cartolina senza marchio: si ferma come disegna.
+    if (senzaMarchio) {
+      return;
+    }
+    if (!tela) {
+      return;
+    }
+    var cartolina = ctx;
+    var o = spostamenti[nome];
+    ctx = tela.getContext("2d");
+    ctx.clearRect(0, 0, G.W, G.H);
+    scriviPezzo(nome);
+    var c = centro(nome);
+    if (c && o.s !== 1) {
+      ctx.clearRect(0, 0, G.W, G.H);
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(o.s, o.s);
+      ctx.translate(-c.x, -c.y);
+      scriviPezzo(nome);
+      ctx.restore();
+    }
+    disegnata[nome] = o.s;
+    ctx = cartolina;
+  }
+
+  function scriviPezzo(nome) {
+    if (nome === "info") {
+      numeri();
+    } else {
+      titoloECoppa();
+    }
+  }
+
+  function nuoviSpostamenti() {
+    return { info: { x: 0, y: 0, s: 1, via: false }, titolo: { x: 0, y: 0, s: 1, via: false } };
+  }
+
+  /* Il centro di un pezzo al suo posto, senza scarto, in pixel della tela. */
+  function centro(nome) {
+    var s = scatole[nome];
+    return s ? { x: s.x + s.w / 2, y: s.y + s.h / 2 } : null;
+  }
+
+  /*
+   * Ogni tela di un pezzo al suo posto: spostata del suo scarto e ingrandita attorno al proprio centro. In percentuale della
+   * tela, che e' grande quanto la cartolina: cosi' non serve sapere quanto e' grande sullo schermo.
+   */
+  function posa(nome) {
+    (nome ? [nome] : PEZZI).forEach(function (n) {
+      var tela = strati[n];
+      var c = centro(n);
+      if (!tela) {
+        return;
+      }
+      var o = spostamenti[n];
+      tela.hidden = o.via || !c;
+      if (!c) {
+        return;
+      }
+      tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
+      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) scale("
+        + (o.s / (disegnata[n] || 1)) + ")";
+    });
+  }
+
+  /* Un pezzo che torna al suo posto, o che riappare, ci arriva con un piccolo rimbalzo invece di saltarci. */
+  function assesta() {
+    PEZZI.forEach(function (n) {
+      var tela = strati[n];
+      if (!tela) {
+        return;
+      }
+      tela.classList.add("is-settling");
+      setTimeout(function () { tela.classList.remove("is-settling"); }, 400);
+    });
+    posa();
+  }
+
+  /*
+   * Il cestino (Luca, 08/10: «un piccolo cestino nel quale spostando l'informazione questa si cancella e comandi sotto per
+   * rigenerarla nel caso di eliminazione erronea»). Il pezzo lasciato sul cestino ci scivola dentro e sparisce; sotto alla
+   * cartolina compare il suo «Rimetti», e «Rimetti tutto com'era» riporta posizioni, misure e pezzi tolti. Un pezzo nel
+   * cestino non finisce nell'immagine (composta).
+   */
+  function cestina(nome, verso) {
+    var tela = strati[nome];
+    var o = spostamenti[nome];
+    var c = centro(nome);
+    o.via = true;
+    if (tela && c && verso) {
+      tela.classList.add("is-trashing");
+      tela.style.transform = "translate(" + ((verso.x - c.x) / G.W * 100) + "%, " + ((verso.y - c.y) / G.H * 100)
+        + "%) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
+      setTimeout(function () {
+        tela.classList.remove("is-trashing");
+        o.x = 0;
+        o.y = 0;
+        o.s = 1;
+        disegnaPezzo(nome);
+        posa(nome);
+      }, 260);
+    } else {
+      posa(nome);
+    }
+    cestinati();
+  }
+
+  function rimetti(nome) {
+    spostamenti[nome] = { x: 0, y: 0, s: 1, via: false };
+    disegnaPezzo(nome);
+    assesta();
+    cestinati();
+  }
+
+  /* I «Rimetti» sotto alla cartolina: uno per pezzo nel cestino, e la riga sparisce quando il cestino e' vuoto. */
+  function cestinati() {
+    var riga = sheet.querySelector("[data-story-trashed]");
+    var qualcuno = false;
+    sheet.querySelectorAll("[data-story-restore]").forEach(function (bottone) {
+      var via = spostamenti[bottone.dataset.storyRestore].via;
+      bottone.hidden = !via;
+      qualcuno = qualcuno || via;
+    });
+    if (riga) {
+      riga.hidden = !qualcuno && !PEZZI.some(function (n) {
+        var o = spostamenti[n];
+        return o.x || o.y || o.s !== 1;
+      });
+    }
+  }
+
+  /*
+   * Trascinare un pezzo, come nelle storie: un dito lo sposta, due lo ingrandiscono o lo stringono (dal 08/10), da meta' a tre
+   * volte. Sotto i sei punti di movimento non e' un trascinamento, e' un tocco, che resta quello dei fianchi (tocco). Il
+   * centro del pezzo resta dentro la cartolina e si aggancia alla mezzeria quando ci passa vicino, con la riga che lo dice
+   * (Luca, 08/10: «ottimo il meccanismo di centratura»); mentre si trascina compare il cestino in fondo. Col dito il gesto si
+   * prende con i touch e non con i pointer: e' l'unico modo di fermare lo scorrimento della pagina SOLO quando il dito e'
+   * partito su un pezzo (preventDefault sul primo touchmove); un touch-action sulla cornice lo fermerebbe ovunque, anche per
+   * chi vuole solo scorrere il foglio. Il movimento si scrive una volta per fotogramma (requestAnimationFrame), e sposta solo
+   * la tela del pezzo.
    */
   function trascina(cornice) {
     if (!cornice) {
       return;
     }
     var preso = null;
+    var fotogramma = 0;
+    var rotella = 0;
+    var guida = cornice.querySelector("[data-story-guide]");
+    var cestino = cornice.querySelector("[data-story-trash]");
 
     function punto(clientX, clientY) {
       var r = canvas.getBoundingClientRect();
@@ -513,58 +693,176 @@
     }
 
     function pezzoSotto(p) {
-      var nomi = ["titolo", "info"];
-      for (var i = 0; i < nomi.length; i++) {
-        var s = scatole[nomi[i]];
-        var o = spostamenti[nomi[i]];
+      for (var i = PEZZI.length - 1; i >= 0; i--) {
+        var nome = PEZZI[i];
+        var s = scatole[nome];
+        var o = spostamenti[nome];
+        if (!s || o.via) {
+          continue;
+        }
+        var c = centro(nome);
         var aria = 24;
-        if (s && p.x >= s.x + o.x - aria && p.x <= s.x + s.w + o.x + aria
-            && p.y >= s.y + o.y - aria && p.y <= s.y + s.h + o.y + aria) {
-          return nomi[i];
+        var mezzoW = s.w / 2 * o.s + aria;
+        var mezzoH = s.h / 2 * o.s + aria;
+        if (Math.abs(p.x - (c.x + o.x)) <= mezzoW && Math.abs(p.y - (c.y + o.y)) <= mezzoH) {
+          return nome;
         }
       }
       return null;
     }
 
     function inizia(clientX, clientY) {
+      // Al primo tocco la frase «tocca… trascina…» se ne va: ha detto la sua, e restava sopra alle scritte spostate.
+      cornice.classList.add("has-touched");
       var p = punto(clientX, clientY);
       var nome = pezzoSotto(p);
       if (!nome) {
         return false;
       }
-      preso = { nome: nome, da: p, o: { x: spostamenti[nome].x, y: spostamenti[nome].y }, mosso: false };
+      var o = spostamenti[nome];
+      preso = { nome: nome, da: p, o: { x: o.x, y: o.y, s: o.s }, mosso: false, dito: p, pizzico: null,
+                agganciato: false, sopraCestino: false };
       return true;
     }
 
-    function muovi(clientX, clientY) {
+    function pizzica(a, b) {
+      if (!preso) {
+        return;
+      }
+      var pa = punto(a.clientX, a.clientY);
+      var pb = punto(b.clientX, b.clientY);
+      var o = spostamenti[preso.nome];
+      preso.pizzico = { d0: Math.hypot(pa.x - pb.x, pa.y - pb.y) || 1, s0: o.s,
+                        m0: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }, o0: { x: o.x, y: o.y } };
+      preso.mosso = true;
+      tieni();
+    }
+
+    /* Il pezzo preso si alza un poco, e compare il cestino. */
+    function tieni() {
+      cornice.classList.add("is-dragging");
+      if (strati[preso.nome]) {
+        strati[preso.nome].classList.add("is-held");
+      }
+    }
+
+    function muovi(clientX, clientY, secondo) {
       if (!preso) {
         return false;
       }
       var p = punto(clientX, clientY);
-      var dx = p.x - preso.da.x;
-      var dy = p.y - preso.da.y;
-      if (!preso.mosso && Math.hypot(dx, dy) < 6 * p.scala) {
-        return false;
+      preso.dito = p;
+      var o = spostamenti[preso.nome];
+      if (preso.pizzico && secondo) {
+        var q2 = punto(secondo.clientX, secondo.clientY);
+        var m = { x: (p.x + q2.x) / 2, y: (p.y + q2.y) / 2 };
+        o.s = Math.max(0.5, Math.min(3, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y) / preso.pizzico.d0));
+        o.x = preso.pizzico.o0.x + m.x - preso.pizzico.m0.x;
+        o.y = preso.pizzico.o0.y + m.y - preso.pizzico.m0.y;
+      } else {
+        var dx = p.x - preso.da.x;
+        var dy = p.y - preso.da.y;
+        if (!preso.mosso && Math.hypot(dx, dy) < 6 * p.scala) {
+          return false;
+        }
+        if (!preso.mosso) {
+          preso.mosso = true;
+          tieni();
+        }
+        o.x = preso.o.x + dx;
+        o.y = preso.o.y + dy;
       }
-      preso.mosso = true;
-      var s = scatole[preso.nome];
+      // Il centro del pezzo resta dentro la cartolina.
+      var c = centro(preso.nome);
       var bordo = 24;
-      var x = Math.max(bordo - s.x, Math.min(G.W - bordo - s.x - s.w, preso.o.x + dx));
-      var y = Math.max(bordo - s.y, Math.min(G.H - bordo - s.y - s.h, preso.o.y + dy));
-      // Il centro attira: a meno di venti pixel dalla mezzeria il pezzo ci si mette sopra.
-      if (Math.abs(s.x + s.w / 2 + x - G.W / 2) < 20) {
-        x = G.W / 2 - s.x - s.w / 2;
+      o.x = Math.max(bordo - c.x, Math.min(G.W - bordo - c.x, o.x));
+      o.y = Math.max(bordo - c.y, Math.min(G.H - bordo - c.y, o.y));
+      // Il centro attira: a meno di venti pixel dalla mezzeria il pezzo ci si mette sopra, e la riga lo dice.
+      var agganciato = Math.abs(c.x + o.x - G.W / 2) < 20;
+      if (agganciato) {
+        o.x = G.W / 2 - c.x;
       }
-      spostamenti[preso.nome] = { x: x, y: y };
-      disegna();
+      if (agganciato !== preso.agganciato) {
+        preso.agganciato = agganciato;
+        if (guida) {
+          guida.classList.toggle("is-on", agganciato);
+        }
+        if (agganciato) {
+          vibra();
+        }
+      }
+      // Il cestino si accende quando il dito gli arriva vicino; con due dita no, si sta ridimensionando.
+      var sopra = !preso.pizzico && vicinoAlCestino(preso.dito);
+      if (sopra !== preso.sopraCestino) {
+        preso.sopraCestino = sopra;
+        if (cestino) {
+          cestino.classList.toggle("is-hot", sopra);
+        }
+        if (strati[preso.nome]) {
+          strati[preso.nome].classList.toggle("is-over-trash", sopra);
+        }
+        if (sopra) {
+          vibra();
+        }
+      }
+      if (!fotogramma) {
+        fotogramma = requestAnimationFrame(function () {
+          fotogramma = 0;
+          if (preso) {
+            posa(preso.nome);
+          }
+        });
+      }
       return true;
     }
 
+    function centroDelCestino() {
+      if (!cestino) {
+        return null;
+      }
+      var r = cestino.getBoundingClientRect();
+      return punto(r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    function vicinoAlCestino(p) {
+      var c = centroDelCestino();
+      return !!c && Math.hypot(p.x - c.x, p.y - c.y) < 56 * p.scala;
+    }
+
+    function vibra() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(8); } catch (e) { /* un telefono che non vibra non ha niente da dire */ }
+      }
+    }
+
     function lascia() {
-      if (preso && preso.mosso) {
+      if (!preso) {
+        return;
+      }
+      var nome = preso.nome;
+      cornice.classList.remove("is-dragging");
+      if (guida) {
+        guida.classList.remove("is-on");
+      }
+      if (cestino) {
+        cestino.classList.remove("is-hot");
+      }
+      if (strati[nome]) {
+        strati[nome].classList.remove("is-held", "is-over-trash");
+      }
+      if (preso.mosso) {
         appenaTrascinato = true;
         // Se il clic non arriva (il dito e' uscito dalla cornice), il segno non deve mangiarsi il tocco dopo.
         setTimeout(function () { appenaTrascinato = false; }, 400);
+        if (preso.sopraCestino) {
+          cestina(nome, centroDelCestino());
+        } else {
+          if (spostamenti[nome].s !== disegnata[nome]) {
+            disegnaPezzo(nome);
+          }
+          posa(nome);
+          cestinati();
+        }
       }
       preso = null;
     }
@@ -572,19 +870,38 @@
     cornice.addEventListener("touchstart", function (e) {
       if (e.touches.length === 1) {
         inizia(e.touches[0].clientX, e.touches[0].clientY);
+      } else if (e.touches.length === 2 && preso) {
+        pizzica(e.touches[0], e.touches[1]);
       }
     }, { passive: true });
     cornice.addEventListener("touchmove", function (e) {
-      if (preso && e.touches.length === 1) {
+      if (preso) {
         // Partito su un pezzo: la pagina non scorre, anche sotto la soglia, o il primo movimento se lo prende lei.
         if (e.cancelable) {
           e.preventDefault();
         }
-        muovi(e.touches[0].clientX, e.touches[0].clientY);
+        muovi(e.touches[0].clientX, e.touches[0].clientY, e.touches.length > 1 ? e.touches[1] : null);
       }
     }, { passive: false });
-    cornice.addEventListener("touchend", lascia);
-    cornice.addEventListener("touchcancel", function () { preso = null; });
+    cornice.addEventListener("touchend", function (e) {
+      if (preso && preso.pizzico && e.touches.length === 1) {
+        // Dal pizzico a un dito senza salti: il dito rimasto riparte da dove sta.
+        var o = spostamenti[preso.nome];
+        preso.pizzico = null;
+        preso.da = punto(e.touches[0].clientX, e.touches[0].clientY);
+        preso.o = { x: o.x, y: o.y, s: o.s };
+        return;
+      }
+      if (e.touches.length === 0) {
+        lascia();
+      }
+    });
+    cornice.addEventListener("touchcancel", function () {
+      if (preso) {
+        preso.sopraCestino = false;
+        lascia();
+      }
+    });
 
     cornice.addEventListener("mousedown", function (e) {
       if (e.button === 0 && inizia(e.clientX, e.clientY)) {
@@ -593,10 +910,25 @@
     });
     window.addEventListener("mousemove", function (e) {
       if (preso) {
-        muovi(e.clientX, e.clientY);
+        muovi(e.clientX, e.clientY, null);
       }
     });
     window.addEventListener("mouseup", lascia);
+    // Sul computer la rotella sopra a un pezzo lo ingrandisce o lo stringe: le due dita del mouse.
+    cornice.addEventListener("wheel", function (e) {
+      var nome = pezzoSotto(punto(e.clientX, e.clientY));
+      if (!nome) {
+        return;
+      }
+      e.preventDefault();
+      var o = spostamenti[nome];
+      o.s = Math.max(0.5, Math.min(3, o.s * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
+      posa(nome);
+      cestinati();
+      // Quando la rotella si ferma la tela si riscrive alla misura nuova.
+      clearTimeout(rotella);
+      rotella = setTimeout(function () { disegnaPezzo(nome); posa(nome); }, 160);
+    }, { passive: false });
   }
 
   /*
@@ -641,15 +973,9 @@
     }
     marchio();
     q = quote();
-    ctx.save();
-    ctx.translate(spostamenti.info.x, spostamenti.info.y);
-    numeri();
-    ctx.restore();
-    ctx.save();
-    ctx.translate(spostamenti.titolo.x, spostamenti.titolo.y);
-    titoloECoppa();
-    ctx.restore();
     piede();
+    PEZZI.forEach(disegnaPezzo);
+    posa();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
     // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
     // li'. Il nome nuovo arriva dal markup: qui dentro non c'e' nessuna parola in nessuna lingua.
@@ -980,15 +1306,17 @@
 
   /*
    * La vignettatura della maschera senza veli (Luca, 01/10: «un po' di vignettatura scura, circa il 50% dell'editor iOS»):
-   * il centro resta la foto com'e', gli angoli scuriscono fino a poco piu' di meta'. Tiene leggibili il marchio in alto e il
-   * blocco in basso senza i veli, che sono l'altra maschera.
+   * il centro resta la foto com'e', gli angoli scuriscono. Tiene leggibili il marchio in alto e il blocco in basso senza i
+   * veli, che sono l'altra maschera. Piu' scura dall'08/10 (Luca: «aumenta la vignettatura», visto nel mockup): il buio
+   * parte dal 28% del raggio invece che dal 42%, e negli angoli arriva all'85% invece del 55%.
    */
   function vignetta() {
     var raggio = Math.hypot(G.W / 2, G.H / 2);
-    var buio = ctx.createRadialGradient(G.W / 2, G.H / 2, raggio * 0.42, G.W / 2, G.H / 2, raggio);
+    var buio = ctx.createRadialGradient(G.W / 2, G.H / 2, raggio * 0.28, G.W / 2, G.H / 2, raggio);
     buio.addColorStop(0, "rgba(0,0,0,0)");
-    buio.addColorStop(0.5, "rgba(0,0,0,.2)");
-    buio.addColorStop(1, "rgba(0,0,0,.55)");
+    buio.addColorStop(0.42, "rgba(0,0,0,.3)");
+    buio.addColorStop(0.72, "rgba(0,0,0,.62)");
+    buio.addColorStop(1, "rgba(0,0,0,.85)");
     ctx.fillStyle = buio;
     ctx.fillRect(0, 0, G.W, G.H);
   }
@@ -1141,6 +1469,14 @@
     if (carattereScelto === "pennello" && ruolo === "etichetta") {
       return "italic 700 " + size + "px Kanit, Poppins, sans-serif";
     }
+    // Il pulito: cifre, etichette e titolo in Inter Tight (Luca, 08/10, dal mockup: «font ok»); il claim e il piede restano
+    // Poppins, la voce del marchio, che non cambia.
+    if (ruolo === "numero" || ruolo === "titolo") {
+      return "800 " + size + "px 'Inter Tight', Poppins, sans-serif";
+    }
+    if (ruolo === "etichetta") {
+      return "600 " + size + "px 'Inter Tight', Poppins, sans-serif";
+    }
     return weight + " " + size + "px Poppins, sans-serif";
   }
 
@@ -1278,9 +1614,44 @@
     return new File([blob], "hybrx.jpg", { type: "image/jpeg" });
   }
 
+  /*
+   * L'immagine che esce: la cartolina, e sopra le due scritte dove e grandi come le ha lasciate il dito. Un pezzo nel
+   * cestino non c'e'.
+   */
+  function composta() {
+    var tela = document.createElement("canvas");
+    tela.width = G.W;
+    tela.height = G.H;
+    var c = tela.getContext("2d");
+    c.drawImage(canvas, 0, 0);
+    PEZZI.forEach(function (nome) {
+      var o = spostamenti[nome];
+      var centroPezzo = centro(nome);
+      if (!strati[nome] || o.via || !centroPezzo) {
+        return;
+      }
+      // Riscritto alla sua misura, non ingrandito: la tela del pezzo e' grande quanto la cartolina, e ingrandita tre volte
+      // le lettere uscivano sfocate. Le funzioni che disegnano scrivono su ctx, come in disegna().
+      c.save();
+      c.translate(centroPezzo.x + o.x, centroPezzo.y + o.y);
+      c.scale(o.s, o.s);
+      c.translate(-centroPezzo.x, -centroPezzo.y);
+      var cartolina = ctx;
+      ctx = c;
+      if (nome === "info") {
+        numeri();
+      } else {
+        titoloECoppa();
+      }
+      ctx = cartolina;
+      c.restore();
+    });
+    return tela;
+  }
+
   function immagine() {
     return new Promise(function (risolvi) {
-      canvas.toBlob(risolvi, "image/jpeg", 0.92);
+      composta().toBlob(risolvi, "image/jpeg", 0.92);
     });
   }
 
