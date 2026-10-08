@@ -520,6 +520,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma», con la foto; la riga in «Oggi» non c'è più
 - 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
 - 2026-10-08 (16) — Nel pannello di una seduta la nota (cosa si fa) è la prima casella, ovunque e per ogni disciplina
+- 2026-10-08 (17) — Le foto di «Palestra» e «Corsa» salgono: la testa in cima alla carta chiusa
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31791,3 +31792,19 @@ nell'agenda, la carta del giorno sulla home, il foglio di una seduta fuori setti
 Hyrox, nuoto...: cambiano le caselle che la disciplina chiede, non il posto della nota). Verificato nel browser a 390 e 360, con la nota e senza.
 `TheSessionPanelIsTheSheetTest` ha l'ordine nuovo, **per tutte le discipline** (`SportType.plannable()`), e chiede che la casella della nota
 sia scritta in un posto solo (due righe dentro `cells`) e che gli altri luoghi usino `cells`; visto rosso con l'ordine di prima.
+
+## 2026-10-08 (17) — Le foto di «Palestra» e «Corsa» salgono: la testa in cima alla carta chiusa
+
+Luca, 08/10, con due ritagli di come le voleva (la carta di «Palestra» e quella di «Corsa» chiuse): *«palestra e corsa dovrebbero essere più o meno
+tagliate così»*: la testa quasi sul bordo alto, il busto e il manubrio sotto, il taglio in basso a metà del busto.
+
+**Prima**: ogni foto di persona è preparata con la cima della testa al 12% dell'altezza (`foto-carta`), e nella carta chiusa - che mostra la
+parte alta della foto, 91 punti su 125 - restavano 17-21 punti di vuoto sopra la testa e il busto tagliato troppo presto. Il 30/09 le foto erano
+state abbassate di 7 punti (*«abbassale leggermente»*) per la ragione opposta; questo è l'ultimo dei due ritocchi, ed è quello che vale.
+
+**Ora**: per la palestra e le tre foto di corsa l'inquadratura (`--foto-y`) sale al 31%: la foto scorre in su di 16 punti dentro la sua
+casella, la testa sta a 5 punti dal bordo alto, e la carta chiusa mostra più busto. Nessun file cambia: è la posizione della foto nella
+casella, la stessa in tutte e due le carte (chiusa e aperta). Guardato a 390 e 360, con le tre foto di corsa. **Le altre discipline** (nuoto,
+camminata, trekking, trail, Hyrox, OCR, CrossFit) **non cambiano**: Luca ha detto palestra e corsa. Il 03/10 aveva chiesto che «le card messe
+una sopra l'altra non risultino diverse per inquadratura»: se le vuole tutte così, è la stessa riga per ognuna.
+

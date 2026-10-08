@@ -16970,10 +16970,10 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
     radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   pointer-events: none;
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
-.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-porto-centro-luce.webp'); --foto-y: 31%; }
+.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 31%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
 .week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 8%; }
@@ -16990,7 +16990,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La palestra rifatta il 06/10 (Luca, con la cattura della home: «Le foto nelle card sono mal inquadrate e non si capisce il
    soggetto della foto»): la carta chiusa mostrava solo un viso tagliato sulla fronte, e il manubrio stava sotto. Inquadrata con
    foto-carta --fino-a, dalla testa al manubrio nella meta' alta. */
-.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); }
+.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
 .week-plan[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
