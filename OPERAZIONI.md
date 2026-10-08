@@ -733,6 +733,15 @@ riga dentro. Niente da tenere d'occhio. In sola lettura, quanti dolori hanno avu
 
     SELECT count(*) FROM pain_reports WHERE added_proposed_at IS NOT NULL;
 
+**`V148`, un `UPDATE`** (08/10): azzera `workout_exercise_notes.catalog_id` sulle righe con `replaced_from`, cioè gli
+alleggerimenti delle gambe pesanti di prima di «Sostituisci per oggi» (DECISIONI 2026-10-08 (9)). Da questo rilascio una riga
+sostituita porta l'id del *sostituto*, non quello dell'esercizio di prima; le vecchie, con l'id di prima, finirebbero nello storico di
+quello che hanno sostituito. Tocca solo quelle righe (poche, una per esercizio alleggerito), niente lucchetti lunghi, e non si perde
+niente: il nome resta. Provata in avanti su una copia del database locale. Niente da tenere d'occhio. In sola lettura, quante righe
+sostituite ci sono:
+
+    SELECT count(*) FROM workout_exercise_notes WHERE replaced_from IS NOT NULL;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

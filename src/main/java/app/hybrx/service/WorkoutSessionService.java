@@ -666,8 +666,7 @@ public class WorkoutSessionService {
 
     /** Quale esercizio è una riga di seduta: un'alternativa scelta per oggi è il suo nome. */
     private static app.hybrx.dto.ExerciseKey keyOf(WorkoutExerciseLog exercise) {
-        return app.hybrx.dto.ExerciseKey.of(exercise.getCatalogId(), exercise.getExerciseName(),
-                exercise.getReplacedFrom() != null);
+        return app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
     }
 
     /** I punti di un esercizio, uno per seduta: due righe della stessa seduta sono un punto, il più alto. */
@@ -1321,23 +1320,65 @@ public class WorkoutSessionService {
                         .ifPresent(exercise -> {
                             switch (action) {
                                 case LEAVE_OUT -> {
-                                    exercise.undoReplace();
+                                    undoSwap(userId, exercise);
                                     exercise.leaveOut();
                                 }
                                 case PUT_BACK -> exercise.putBack();
-                                case UNDO_LIGHTEN -> exercise.undoReplace();
+                                case UNDO_LIGHTEN -> undoSwap(userId, exercise);
                                 case LIGHTEN -> planExercise(userId, session, exercise)
                                         .map(app.hybrx.model.TrainingPlanExercise::getLighterAlternative)
-                                        .ifPresent(exercise::replaceWith);
+                                        .ifPresent(lighter -> putInPlace(exercise, lighter,
+                                                links.of(lighter, null).catalogId()));
                                 case NOT_HEAVY -> {
                                     planExercise(userId, session, exercise)
                                             .ifPresent(app.hybrx.model.TrainingPlanExercise::notHeavyLegs);
                                     // Se non carica le gambe, non c'era motivo di toglierlo.
-                                    exercise.undoReplace();
+                                    undoSwap(userId, exercise);
                                     exercise.putBack();
                                 }
                             }
                         }));
+    }
+
+    /**
+     * Mette un esercizio al posto di quello della riga, <b>con la sua identità</b>: il suo id del catalogo, o nessuno se è
+     * scritto a mano (08/10). La riga diventa quell'esercizio, e il suo storico - trend, chili dell'ultima volta, record - è
+     * quello dell'esercizio che ha preso il posto, ritrovato quando l'atleta lo rifà; mai quello dell'esercizio sostituito,
+     * di cui non porta più né l'id né il nome. Non entra nella scheda ({@link WorkoutExerciseLog#countsForThePlan}).
+     */
+    private static void putInPlace(WorkoutExerciseLog exercise, String name, String catalogId) {
+        exercise.replaceWith(name);
+        exercise.linkToCatalog(catalogId);
+    }
+
+    /**
+     * Rimette l'esercizio della scheda, con il suo nome e il suo id del catalogo: quello della voce della scheda, o per
+     * un esercizio aggiunto in palestra quello che il suo nome di prima dice.
+     */
+    private void undoSwap(UUID userId, WorkoutExerciseLog exercise) {
+        if (exercise.getReplacedFrom() == null) {
+            return;
+        }
+        String original = originalCatalogId(userId, exercise);
+        exercise.undoReplace();
+        exercise.linkToCatalog(original);
+    }
+
+    /** L'id del catalogo dell'esercizio di prima di una riga sostituita, o null se era scritto a mano. */
+    private String originalCatalogId(UUID userId, WorkoutExerciseLog exercise) {
+        if (exercise.getReplacedFrom() == null) {
+            return exercise.getCatalogId();
+        }
+        WorkoutSession session = exercise.getSession();
+        if (exercise.getPlanExerciseId() != null && session.getPlanId() != null) {
+            Optional<String> fromPlan = plans.findByIdAndUserId(session.getPlanId(), userId)
+                    .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                    .map(app.hybrx.model.TrainingPlanExercise::getCatalogId);
+            if (fromPlan.isPresent()) {
+                return fromPlan.get();
+            }
+        }
+        return links.of(exercise.getReplacedFrom(), null).catalogId();
     }
 
     private Optional<app.hybrx.model.TrainingPlanExercise> planExercise(UUID userId,
@@ -1371,9 +1412,8 @@ public class WorkoutSessionService {
      * ({@link GymCandidates#similarTo}), senza modello. Luca, 08/10: <i>«sostituisci per oggi con un altro esercizio»</i>,
      * una macchina o un esercizio con carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare.
      *
-     * <p>Si parte dall'esercizio <b>della scheda</b>, anche quando oggi ne porta già un altro: la riga sostituita tiene il
-     * collegamento al catalogo di quello di prima ({@code ExerciseKey}), quindi le alternative restano quelle e se ne può
-     * scegliere un'altra; quella che c'è già in questo momento non si propone. Senza alternative per una riga senza
+     * <p>Si parte dall'esercizio <b>della scheda</b>, anche quando oggi ne porta già un altro ({@link #originalCatalogId}):
+     * le alternative restano quelle e se ne può scegliere un'altra; quella che c'è già in questo momento non si propone. Senza alternative per una riga senza
      * collegamento (un esercizio scritto a mano non ha un movimento noto: il foglio lo dice), e niente del tutto per una
      * seduta finita o non dell'atleta: la proprietà sta nella query, come ovunque.
      */
@@ -1381,8 +1421,13 @@ public class WorkoutSessionService {
     public Optional<TodaySwap> todaySwapsFor(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return openExercise(userId, sessionId, exerciseLogId)
                 .map(exercise -> new TodaySwap(exercise.getExerciseName(), exercise.getReplacedFrom(),
-                        exercise.getCatalogId() == null ? List.of()
-                                : candidates.similarTo(exercise.getCatalogId()).stream()
+                        exercise.getSets().size(),
+                        exercise.getSets().stream().map(WorkoutSetLog::getReps).filter(java.util.Objects::nonNull)
+                                .findFirst().orElse(null),
+                        exercise.getSets().stream().map(WorkoutSetLog::getRestSeconds)
+                                .filter(java.util.Objects::nonNull).findFirst().orElse(null),
+                        originalCatalogId(userId, exercise) == null ? List.of()
+                                : candidates.similarTo(originalCatalogId(userId, exercise)).stream()
                                         .filter(option -> !option.name("it").equalsIgnoreCase(exercise.getExerciseName())
                                                 && !option.name("en").equalsIgnoreCase(exercise.getExerciseName()))
                                         .toList()));
@@ -1394,32 +1439,36 @@ public class WorkoutSessionService {
      * <p>Solo questa seduta: la scheda non cambia, e i carichi li scrive l'atleta (quelli di prima erano di un'altra
      * macchina - {@link WorkoutExerciseLog#replaceWith}). L'id non lo crede nessuno: deve essere fra le alternative che
      * {@link #todaySwapsFor} propone, o non si scrive niente. Con {@code catalogId} nullo si torna all'esercizio di
-     * prima.
+     * prima. I numeri di oggi ({@code figures}) valgono per questa seduta e basta: la riga sostituita non entra nei trend,
+     * nelle prossime sedute né nella scheda.
      *
      * @param language «it» o «en», la lingua della pagina: il nome si scrive in quella
      * @return false quando non c'era niente da cambiare
      */
     @Transactional
-    public boolean swapToday(UUID userId, UUID sessionId, UUID exerciseLogId, String catalogId, String language) {
+    public boolean swapToday(UUID userId, UUID sessionId, UUID exerciseLogId, String catalogId, String language,
+            TodayFigures figures) {
         WorkoutExerciseLog exercise = openExercise(userId, sessionId, exerciseLogId).orElse(null);
-        if (exercise == null) {
+        if (exercise == null || (figures != null && figures.unreadable())) {
             return false;
         }
         if (catalogId == null) {
             boolean was = exercise.getReplacedFrom() != null;
-            exercise.undoReplace();
+            undoSwap(userId, exercise);
             return was;
         }
-        if (exercise.getCatalogId() == null) {
+        String original = originalCatalogId(userId, exercise);
+        if (original == null) {
             return false;
         }
-        app.hybrx.dto.CatalogExercise chosen = candidates.similarTo(exercise.getCatalogId()).stream()
+        app.hybrx.dto.CatalogExercise chosen = candidates.similarTo(original).stream()
                 .filter(option -> option.id().equals(catalogId))
                 .findFirst().orElse(null);
         if (chosen == null) {
             return false;
         }
-        exercise.replaceWith(chosen.name(language));
+        putInPlace(exercise, chosen.name(language), chosen.id());
+        shape(exercise, figures);
         return true;
     }
 
@@ -1434,12 +1483,14 @@ public class WorkoutSessionService {
      * quello che c'è già, non scrive niente.
      *
      * @param pickedId l'id scelto dal menu a tendina, o null: lo controlla {@link CatalogLink}
+     * @param figures  serie, ripetizioni, carico e recupero di oggi ({@link TodayFigures}); illeggibili, non si scrive niente
      * @return false quando non c'era niente da cambiare
      */
     @Transactional
-    public boolean swapTodayToName(UUID userId, UUID sessionId, UUID exerciseLogId, String name, String pickedId) {
+    public boolean swapTodayToName(UUID userId, UUID sessionId, UUID exerciseLogId, String name, String pickedId,
+            TodayFigures figures) {
         WorkoutExerciseLog exercise = openExercise(userId, sessionId, exerciseLogId).orElse(null);
-        if (exercise == null || name == null || name.isBlank()) {
+        if (exercise == null || name == null || name.isBlank() || (figures != null && figures.unreadable())) {
             return false;
         }
         String written = TrainingPlanService.exerciseName(name);
@@ -1448,7 +1499,8 @@ public class WorkoutSessionService {
         if (standard.equalsIgnoreCase(exercise.getExerciseName())) {
             return false;
         }
-        exercise.replaceWith(standard);
+        putInPlace(exercise, standard, link.catalogId());
+        shape(exercise, figures);
         return true;
     }
 
@@ -1459,7 +1511,48 @@ public class WorkoutSessionService {
      * @param replacedFrom l'esercizio della scheda quando oggi ne porta già un altro, altrimenti null
      * @param options      le alternative, la più adatta prima
      */
-    public record TodaySwap(String exerciseName, String replacedFrom, List<app.hybrx.dto.CatalogExercise> options) {
+    public record TodaySwap(String exerciseName, String replacedFrom, int sets, String reps, Short restSeconds,
+            List<app.hybrx.dto.CatalogExercise> options) {
+    }
+
+    /**
+     * I numeri di oggi per l'esercizio messo al posto di un altro, come arrivano dal modulo: serie, ripetizioni, carico,
+     * recupero. Il browser li manda come testo e il server li legge con le regole di sempre ({@link SetFields}); un campo
+     * vuoto non cambia quello che c'era (il carico no: lo svuota). {@link #NONE} lascia le serie com'erano.
+     */
+    public record TodayFigures(String sets, String reps, String kg, String rest) {
+
+        public static final TodayFigures NONE = new TodayFigures(null, null, null, null);
+
+        /** Qualcosa è scritto e il server non lo prende: un carico fuori misura, un recupero che non sono secondi, serie non da 1 a 20. */
+        boolean unreadable() {
+            return SetFields.unreadableWeight(kg) || SetFields.unreadableRest(rest)
+                    || (sets != null && !sets.isBlank() && count() == null);
+        }
+
+        /** Quante serie, da 1 al tetto, o null se vuoto o illeggibile. */
+        Integer count() {
+            if (sets == null || sets.isBlank() || !sets.strip().matches("[0-9]{1," + TextLimits.SET_COUNT + "}")) {
+                return null;
+            }
+            int parsed = Integer.parseInt(sets.strip());
+            return parsed >= 1 && parsed <= MAX_SETS_PER_EXERCISE ? parsed : null;
+        }
+
+        String repsText() {
+            if (reps == null || reps.isBlank()) {
+                return null;
+            }
+            String trimmed = reps.strip();
+            return trimmed.length() <= TextLimits.SET_REPS ? trimmed : trimmed.substring(0, TextLimits.SET_REPS);
+        }
+    }
+
+    private void shape(WorkoutExerciseLog exercise, TodayFigures figures) {
+        if (figures != null && figures != TodayFigures.NONE) {
+            exercise.shapeSets(ids::newId, figures.count(), figures.repsText(), SetFields.weightKg(figures.kg()),
+                    SetFields.restSeconds(figures.rest()));
+        }
     }
 
     /**
@@ -1547,7 +1640,7 @@ public class WorkoutSessionService {
         int added = 0;
         for (WorkoutExerciseLog exercise : session.getExercises()) {
             if (exercise.getPlanExerciseId() != null || !exercise.isAddedDuringSession()
-                    || !exercise.isKeptInPlan()
+                    || exercise.getReplacedFrom() != null || !exercise.isKeptInPlan()
                     || exercise.getSets().stream().noneMatch(WorkoutSetLog::isCompleted)) {
                 continue;
             }

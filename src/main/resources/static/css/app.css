@@ -12664,6 +12664,12 @@ h3.session-exercise-name {
 .replace-dialog .replace-custom .replace-copy { margin-top: 0; }
 .replace-dialog .replace-custom-field { display: block; margin: 0 16px 12px; }
 .replace-dialog .replace-custom-field .plan-field-label { display: block; margin-bottom: 8px; }
+/* I numeri di oggi (08/10): quattro caselle sulla stessa riga, come le colonne della carta, e la frase che dice che non si ricordano. */
+.replace-dialog .replace-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 16px 14px; }
+.replace-dialog .replace-figure { display: block; min-width: 0; }
+.replace-dialog .replace-figure .plan-field-label { display: block; margin-bottom: 6px; text-align: center; }
+.replace-dialog .replace-figure input { width: 100%; text-align: center; }
+.replace-dialog .replace-figures-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; line-height: 1.45; }
 .replace-dialog .replace-custom .checkin-save-row { margin-bottom: 16px; }
 .replace-dialog .replace-undo .btn { width: 100%; }
 
@@ -12675,6 +12681,8 @@ h3.session-exercise-name {
 .session-exercise > .session-swap {
   display: flex;
   align-items: center;
+  /* Al centro della carta (Luca, 08/10, sulla cattura: «centrato»): scritta e «?» insieme. */
+  justify-content: center;
   gap: 8px;
   margin: 2px 0 0;
 }
@@ -12693,7 +12701,7 @@ h3.session-exercise-name {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 .session-exercise > .session-swap > .explain { flex: 0 0 auto; }

@@ -25,6 +25,7 @@ import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.repository.TrainingPlanRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
+import app.hybrx.service.WorkoutSessionService.TodayFigures;
 import app.hybrx.util.IdGenerator;
 
 /**
@@ -40,6 +41,8 @@ class ASwapForTodayLeavesThePlanAloneTest {
     private static final String SQUAT = "Barbell_Squat";
     private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
     private static final GymCandidates CANDIDATES = new GymCandidates(CATALOG);
+
+    private static final TodayFigures NONE = TodayFigures.NONE;
 
     private final UUID athlete = UUID.randomUUID();
     private final UUID planId = UUID.randomUUID();
@@ -73,6 +76,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Gambe A");
         planSquat = plan.addExercise(UUID.randomUUID(), "Squat con bilanciere", null);
+        planSquat.linkToCatalog(SQUAT, app.hybrx.model.CatalogLinkedBy.CHOICE);
         planSquat.addSet(UUID.randomUUID(), "5", new BigDecimal("100"), (short) 120);
 
         session = new WorkoutSession(sessionId, athlete, planId, "Gambe A");
@@ -94,7 +98,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
         assertThat(first.options()).extracting(CatalogExercise::id)
                 .containsExactlyElementsOf(CANDIDATES.similarTo(SQUAT).stream().map(CatalogExercise::id).toList());
 
-        service.swapToday(athlete, sessionId, todaySquat.getId(), first.options().get(0).id(), "it");
+        service.swapToday(athlete, sessionId, todaySquat.getId(), first.options().get(0).id(), "it", NONE);
         TodaySwapOf second = new TodaySwapOf(service.todaySwapsFor(athlete, sessionId, todaySquat.getId()));
 
         assertThat(second.swap().replacedFrom()).isEqualTo("Squat con bilanciere");
@@ -108,7 +112,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
     void theSwapIsForTodayOnly() {
         CatalogExercise chosen = CANDIDATES.similarTo(SQUAT).get(1);
 
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), chosen.id(), "en")).isTrue();
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), chosen.id(), "en", NONE)).isTrue();
 
         assertThat(todaySquat.getExerciseName()).isEqualTo(chosen.nameEn());
         assertThat(todaySquat.getReplacedFrom()).isEqualTo("Squat con bilanciere");
@@ -120,11 +124,11 @@ class ASwapForTodayLeavesThePlanAloneTest {
 
         // Una seconda scelta parte sempre dall'esercizio della scheda, e «rimetti» torna a lui con i suoi carichi.
         CatalogExercise another = CANDIDATES.similarTo(SQUAT).get(2);
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), another.id(), "it")).isTrue();
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), another.id(), "it", NONE)).isTrue();
         assertThat(todaySquat.getExerciseName()).isEqualTo(another.nameIt());
         assertThat(todaySquat.getReplacedFrom()).isEqualTo("Squat con bilanciere");
 
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it")).isTrue();
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE)).isTrue();
         assertThat(todaySquat.getExerciseName()).isEqualTo("Squat con bilanciere");
         assertThat(todaySquat.getReplacedFrom()).isNull();
         assertThat(todaySquat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
@@ -133,18 +137,18 @@ class ASwapForTodayLeavesThePlanAloneTest {
     @Test
     @DisplayName("un id che non è fra le alternative, un esercizio senza catalogo, o la seduta di un altro non scrivono niente")
     void anythingElseWritesNothing() {
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), "Barbell_Bench_Press_-_Medium_Grip", "it"))
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), "Barbell_Bench_Press_-_Medium_Grip", "it", NONE))
                 .as("un radio cambiato a mano").isFalse();
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), SQUAT, "it"))
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), SQUAT, "it", NONE))
                 .as("lui stesso non è un'alternativa").isFalse();
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it"))
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE))
                 .as("niente da rimettere").isFalse();
         assertThat(todaySquat.getExerciseName()).isEqualTo("Squat con bilanciere");
         assertThat(todaySquat.getReplacedFrom()).isNull();
 
         WorkoutExerciseLog mine = session.addExercise(UUID.randomUUID(), null, "Il mio circuito");
         mine.addSet(UUID.randomUUID(), "10", null, (short) 60);
-        assertThat(service.swapToday(athlete, sessionId, mine.getId(), CANDIDATES.similarTo(SQUAT).get(0).id(), "it"))
+        assertThat(service.swapToday(athlete, sessionId, mine.getId(), CANDIDATES.similarTo(SQUAT).get(0).id(), "it", NONE))
                 .as("un nome scritto a mano non ha un movimento noto").isFalse();
         assertThat(service.todaySwapsFor(athlete, sessionId, mine.getId())).get()
                 .satisfies(swap -> assertThat(swap.options()).isEmpty());
@@ -152,13 +156,13 @@ class ASwapForTodayLeavesThePlanAloneTest {
         UUID someoneElse = UUID.randomUUID();
         assertThat(service.todaySwapsFor(someoneElse, sessionId, todaySquat.getId())).isEmpty();
         assertThat(service.swapToday(someoneElse, sessionId, todaySquat.getId(), CANDIDATES.similarTo(SQUAT).get(0).id(),
-                "it")).isFalse();
+                "it", NONE)).isFalse();
     }
 
     @Test
     @DisplayName("un esercizio scritto a mano, fuori dal catalogo: resta com'è scritto, i carichi no, e si rimette quello di prima")
     void aFreeNameTakesThePlaceToo() {
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "  la mia   macchina  hammer ", null))
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "  la mia   macchina  hammer ", null, NONE))
                 .isTrue();
 
         assertThat(todaySquat.getExerciseName()).as("un nome libero, un esercizio a sé: la prima lettera grande")
@@ -169,7 +173,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
         assertThat(todaySquat.countsForThePlan()).isFalse();
         assertThat(planSquat.getName()).isEqualTo("Squat con bilanciere");
 
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it")).isTrue();
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE)).isTrue();
         assertThat(todaySquat.getExerciseName()).isEqualTo("Squat con bilanciere");
         assertThat(todaySquat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
     }
@@ -180,20 +184,110 @@ class ASwapForTodayLeavesThePlanAloneTest {
         CatalogExercise goblet = CANDIDATES.similarTo(SQUAT).stream()
                 .filter(option -> option.nameIt().equals("Goblet squat")).findFirst().orElseThrow();
 
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet SQUAT", null)).isTrue();
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet SQUAT", null, NONE)).isTrue();
         assertThat(todaySquat.getExerciseName()).isEqualTo(goblet.nameIt());
 
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet squat", null))
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "goblet squat", null, NONE))
                 .as("uguale a quello che c'è").isFalse();
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "   ", null)).as("vuoto").isFalse();
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), null, null)).isFalse();
-        assertThat(service.swapTodayToName(UUID.randomUUID(), sessionId, todaySquat.getId(), "Altro", null))
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "   ", null, NONE)).as("vuoto").isFalse();
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), null, null, NONE)).isFalse();
+        assertThat(service.swapTodayToName(UUID.randomUUID(), sessionId, todaySquat.getId(), "Altro", null, NONE))
                 .as("la seduta di un altro").isFalse();
         assertThat(todaySquat.getExerciseName()).isEqualTo(goblet.nameIt());
 
         service.finish(athlete, sessionId);
-        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Altro", null))
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Altro", null, NONE))
                 .as("seduta finita").isFalse();
+    }
+
+    @Test
+    @DisplayName("i numeri di oggi: quante serie, rip, carico, recupero; non si ricordano né per il trend né per la prossima volta né per la scheda")
+    void todaysFiguresAreNotRemembered() {
+        assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null,
+                new TodayFigures("3", "12", "42,5", "75"))).isTrue();
+
+        assertThat(todaySquat.getSets()).as("tre serie, come scritto").hasSize(3).allSatisfy(set -> {
+            assertThat(set.getReps()).isEqualTo("12");
+            assertThat(set.getWeightKg()).isEqualByComparingTo("42.5");
+            assertThat(set.getRestSeconds()).isEqualTo((short) 75);
+        });
+        assertThat(todaySquat.getReplacedFrom()).as("la riga è sostituita: fuori dai trend e dalle prossime volte (query)")
+                .isEqualTo("Squat con bilanciere");
+        assertThat(todaySquat.countsForThePlan()).isFalse();
+        assertThat(todaySquat.offersToKeep()).as("e non offre «Memorizza per prossime sedute»").isFalse();
+
+        // Spuntate e chiusa la seduta: la scheda tiene lo squat com'era, una serie da 5 a 100.
+        todaySquat.getSets().forEach(set -> set.toggle());
+        service.finish(athlete, sessionId);
+        assertThat(planSquat.getName()).isEqualTo("Squat con bilanciere");
+        assertThat(planSquat.getSets()).hasSize(1);
+        assertThat(planSquat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
+        assertThat(planSquat.getSets().get(0).getReps()).isEqualTo("5");
+    }
+
+    @Test
+    @DisplayName("rimettere l'esercizio della scheda cancella i numeri scritti per oggi: le serie in più se ne vanno, le altre tornano al piano")
+    void undoingDropsTodaysFigures() {
+        service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null,
+                new TodayFigures("4", "12", "42,5", "75"));
+        assertThat(todaySquat.getSets()).hasSize(4);
+
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE)).isTrue();
+
+        assertThat(todaySquat.getSets()).as("le serie scritte per l'altro esercizio se ne vanno").hasSize(1);
+        assertThat(todaySquat.getSets().get(0).getReps()).isEqualTo("5");
+        assertThat(todaySquat.getSets().get(0).getWeightKg()).isEqualByComparingTo("100");
+        assertThat(todaySquat.getSets().get(0).getRestSeconds()).isEqualTo((short) 120);
+    }
+
+    @Test
+    @DisplayName("un numero che il server non prende non scrive niente; le serie già fatte non si toccano")
+    void anUnreadableFigureWritesNothing() {
+        for (TodayFigures bad : List.of(new TodayFigures("3", "10", "abc", "60"), new TodayFigures("3", "10", "40", "un minuto"),
+                new TodayFigures("99", "10", "40", "60"), new TodayFigures("3", "10", "5000", "60"))) {
+            assertThat(service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null, bad))
+                    .as(bad.toString()).isFalse();
+        }
+        assertThat(todaySquat.getExerciseName()).isEqualTo("Squat con bilanciere");
+        assertThat(todaySquat.getSets()).hasSize(1);
+
+        todaySquat.getSets().get(0).toggle();
+        service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null,
+                new TodayFigures("2", "12", "40", "60"));
+        assertThat(todaySquat.getSets()).hasSize(2);
+        assertThat(todaySquat.getSets().get(0).getReps()).as("la serie già fatta resta com'era").isEqualTo("5");
+        assertThat(todaySquat.getSets().get(0).isCompleted()).isTrue();
+        assertThat(todaySquat.getSets().get(1).getReps()).isEqualTo("12");
+    }
+
+    @Test
+    @DisplayName("il sostituto è un esercizio con la sua identità: va a storico come lui e non come quello che ha sostituito")
+    void theSubstituteHasItsOwnIdentity() {
+        CatalogExercise chosen = CANDIDATES.similarTo(SQUAT).get(1);
+        app.hybrx.dto.ExerciseKey squat = app.hybrx.dto.ExerciseKey.ofLine(SQUAT, "Squat con bilanciere");
+
+        service.swapToday(athlete, sessionId, todaySquat.getId(), chosen.id(), "it", NONE);
+
+        // Luca, 08/10: «deve metterlo a storico e tenerlo a memoria se in futuro l'utente lo rifacesse, ma non deve
+        // considerarlo nello storico e nel trend dell'esercizio sostituito».
+        assertThat(todaySquat.getCatalogId()).as("la riga è il sostituto del catalogo").isEqualTo(chosen.id());
+        assertThat(app.hybrx.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
+                .isEqualTo(app.hybrx.dto.ExerciseKey.ofLine(chosen.id(), "qualunque nome"))
+                .isNotEqualTo(squat);
+
+        // Un secondo cambio parte ancora dallo squat, e il sostituto scritto a mano porta il suo nome e nessun id.
+        service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null, NONE);
+        assertThat(todaySquat.getCatalogId()).isNull();
+        assertThat(app.hybrx.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
+                .isEqualTo(app.hybrx.dto.ExerciseKey.ofLine(null, "hammer strength")).isNotEqualTo(squat);
+        assertThat(service.todaySwapsFor(athlete, sessionId, todaySquat.getId()).orElseThrow().options())
+                .as("le alternative sono quelle dello squat, anche se la riga non ne porta più l'id").isNotEmpty();
+
+        // Rimesso lo squat, la riga è di nuovo lui, con il suo id.
+        service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE);
+        assertThat(todaySquat.getCatalogId()).isEqualTo(SQUAT);
+        assertThat(app.hybrx.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
+                .isEqualTo(squat);
     }
 
     @Test
@@ -203,7 +297,7 @@ class ASwapForTodayLeavesThePlanAloneTest {
 
         assertThat(service.todaySwapsFor(athlete, sessionId, todaySquat.getId())).isEmpty();
         assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), CANDIDATES.similarTo(SQUAT).get(0).id(),
-                "it")).isFalse();
+                "it", NONE)).isFalse();
         assertThat(todaySquat.getReplacedFrom()).isNull();
     }
 

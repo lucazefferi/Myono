@@ -13,16 +13,15 @@ import java.util.UUID;
  *
  * @param planExerciseId la voce della scheda da cui la riga è nata, o null per un esercizio aggiunto in palestra
  * @param catalogId      l'esercizio del catalogo della riga, o null
- * @param replacedFrom   il nome di prima, se la riga è un'alternativa scelta per oggi; altrimenti null
  * @param exerciseName   il nome della riga quel giorno
  * @param when           quando è cominciata la seduta
  * @param kg             il carico più alto fra le serie spuntate
  */
-public record ExerciseLoadPoint(UUID planExerciseId, String catalogId, String replacedFrom, String exerciseName,
-        Instant when, BigDecimal kg) {
+public record ExerciseLoadPoint(UUID planExerciseId, String catalogId, String exerciseName, Instant when,
+        BigDecimal kg) {
 
     /** Quale esercizio era: la chiave dei record ({@link ExerciseKey}). */
     public ExerciseKey key() {
-        return ExerciseKey.of(catalogId, exerciseName, replacedFrom != null);
+        return ExerciseKey.ofLine(catalogId, exerciseName);
     }
 }

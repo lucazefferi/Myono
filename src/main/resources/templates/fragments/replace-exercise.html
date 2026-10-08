@@ -73,6 +73,39 @@
 </div>
 
 <!--/*
+  I numeri di oggi per l'esercizio messo al posto di un altro (Luca, 08/10: «inserisce i nuovi rep, carichi e rest»): quante
+  serie, le ripetizioni, il carico, il recupero. Partono da quello che la carta ha adesso (il carico vuoto: quello di prima era
+  di un'altra macchina). Valgono per questa seduta e basta - la riga sostituita non entra nei trend, nelle prossime sedute, né
+  nella scheda - ed e' scritto sotto i campi, perche' e' la domanda che ci si fa scrivendoli. Le stesse regole dei campi del
+  tracker: il carico con la virgola o il punto (WEIGHT_PATTERN), il recupero in secondi (REST_PATTERN).
+*/-->
+<div th:fragment="figures(swap)" class="replace-figures">
+    <label class="replace-figure">
+        <span class="plan-field-label" th:text="#{session.swap.sets}">Serie</span>
+        <input type="text" name="sets" inputmode="numeric" autocomplete="off" pattern="[0-9]{1,2}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_COUNT}" th:value="${swap.sets() > 0} ? ${swap.sets()} : ''">
+    </label>
+    <label class="replace-figure">
+        <span class="plan-field-label" th:text="#{session.swap.reps}">Rip</span>
+        <input type="text" name="reps" autocomplete="off"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" th:value="${swap.reps()}">
+    </label>
+    <label class="replace-figure">
+        <span class="plan-field-label" th:text="#{session.swap.kg}">Kg</span>
+        <input type="text" name="kg" inputmode="decimal" autocomplete="off"
+               th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}">
+    </label>
+    <label class="replace-figure">
+        <span class="plan-field-label" th:text="#{session.swap.rest}">Sec</span>
+        <input type="text" name="rest" inputmode="numeric" autocomplete="off"
+               th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}" th:value="${swap.restSeconds()}">
+    </label>
+    <p class="muted replace-figures-note" th:text="#{session.swap.figuresNote}">Solo per oggi.</p>
+</div>
+
+<!--/*
   ---------- il foglio «Sostituisci per oggi» (08/10) ----------
 
   Luca: «sostituisci per oggi con un altro esercizio»: una macchina o un esercizio con carichi e profili di
@@ -108,6 +141,9 @@
            th:text="#{session.swap.none}">Nessuna alternativa.</p>
 
         <div th:replace="~{fragments/replace-exercise :: options(${todaySwap.swap().options()}, ${todaySwap.language()})}"></div>
+        <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+            <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
+        </th:block>
 
         <div class="checkin-save-row" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <button class="btn btn-primary checkin-submit" type="submit"
@@ -135,6 +171,7 @@
                             data-catalog-suggest=#{exercise.catalog.suggest}">
             <input type="hidden" name="pickedId" data-catalog-id value="">
         </label>
+        <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
         <div class="checkin-save-row">
             <button class="btn btn-secondary checkin-submit" type="submit"
                     th:text="#{session.swap.custom.submit}">Usa questo esercizio</button>

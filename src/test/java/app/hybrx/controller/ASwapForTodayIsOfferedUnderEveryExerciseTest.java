@@ -89,7 +89,7 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         UUID exercise = UUID.randomUUID();
         TrackerPages pages = new TrackerPages();
         when(pages.sessions.todaySwapsFor(TrackerPages.ATHLETE, session, exercise)).thenReturn(Optional.of(
-                new TodaySwap("Squat con bilanciere", null, CANDIDATES.similarTo(SQUAT))));
+                new TodaySwap("Squat con bilanciere", null, 3, "8", (short) 90, CANDIDATES.similarTo(SQUAT))));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = pages.controller.similarToday(session, exercise, model);
@@ -99,13 +99,17 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         assertThat(sheet).contains("data-trend-sheet").contains("data-trend-close")
                 .contains("action=\"/sessions/" + session + "/exercises/" + exercise + "/swap\"")
                 .contains("data-sheet-closes-after")
-                .contains("Solo per questa seduta")
+                .contains("Solo per oggi: la scheda non cambia")
                 .doesNotContain("/plans/")
                 .doesNotContain("name=\"undo\"");
         assertThat(sheet.split("name=\"catalogId\"", -1)).hasSize(CANDIDATES.similarTo(SQUAT).size() + 1);
         assertThat(sheet).as("e sempre il nome scritto a mano, anche con le alternative")
                 .contains("name=\"name\"").contains("data-catalog-field").contains("name=\"pickedId\"")
                 .contains("Usa questo esercizio");
+        assertThat(sheet).as("con i numeri di oggi, già scritti come sono sulla carta, e la frase che dice dove restano")
+                .contains("name=\"sets\"").contains("name=\"reps\"").contains("name=\"kg\"").contains("name=\"rest\"")
+                .contains("value=\"3\"").contains("value=\"8\"").contains("value=\"90\"")
+                .contains("restano nello storico di questo esercizio");
     }
 
     @Test
@@ -115,7 +119,7 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         UUID exercise = UUID.randomUUID();
         TrackerPages pages = new TrackerPages();
         when(pages.sessions.todaySwapsFor(TrackerPages.ATHLETE, session, exercise)).thenReturn(Optional.of(
-                new TodaySwap("Squat bulgaro", "Squat con bilanciere", CANDIDATES.similarTo(SQUAT))));
+                new TodaySwap("Squat bulgaro", "Squat con bilanciere", 3, "8", (short) 90, CANDIDATES.similarTo(SQUAT))));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String sheet = TemplatePages.view(pages.controller.similarToday(session, exercise, model),
@@ -131,7 +135,7 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         UUID exercise = UUID.randomUUID();
         TrackerPages pages = new TrackerPages();
         when(pages.sessions.todaySwapsFor(TrackerPages.ATHLETE, session, exercise))
-                .thenReturn(Optional.of(new TodaySwap("Il mio circuito", null, List.of())));
+                .thenReturn(Optional.of(new TodaySwap("Il mio circuito", null, 1, "10", (short) 60, List.of())));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String sheet = TemplatePages.view(pages.controller.similarToday(session, exercise, model),
@@ -158,18 +162,18 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         var chosen = pages.controllerSwap(workout.id(), exercise, SQUAT, null, true);
         assertThat(chosen.view()).as("torna la carta").isEqualTo("fragments/workout-tracker :: exerciseCard");
         verify(pages.sessions).swapToday(eq(TrackerPages.ATHLETE), eq(workout.id()), eq(exercise), eq(SQUAT),
-                anyString());
+                anyString(), any());
 
         pages.controllerSwap(workout.id(), exercise, null, "1", true);
         verify(pages.sessions).swapToday(eq(TrackerPages.ATHLETE), eq(workout.id()), eq(exercise), isNull(),
-                anyString());
+                anyString(), any());
 
         pages.controllerSwapNamed(workout.id(), exercise, "La mia macchina", "Barbell_Squat", true);
         verify(pages.sessions).swapTodayToName(TrackerPages.ATHLETE, workout.id(), exercise, "La mia macchina",
-                "Barbell_Squat");
+                "Barbell_Squat", new app.hybrx.service.WorkoutSessionService.TodayFigures("4", "10", "40", "60"));
 
         TrackerPages nothing = new TrackerPages().with(workout);
         nothing.controllerSwap(workout.id(), exercise, null, null, true);
-        verify(nothing.sessions, never()).swapToday(any(), any(), any(), any(), any());
+        verify(nothing.sessions, never()).swapToday(any(), any(), any(), any(), any(), any());
     }
 }

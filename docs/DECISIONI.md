@@ -512,6 +512,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (6) — «Sostituisci per oggi con un altro esercizio» sotto ogni esercizio in esecuzione
 - 2026-10-08 (7) — La carta chiusa dice a che punto è l'esercizio: una spunta, o «2/3»
 - 2026-10-08 (8) — Un esercizio scritto a mano si può mettere sempre, anche al posto di uno della seduta
+- 2026-10-08 (9) — Un esercizio messo al posto di un altro ha il suo storico, e non sporca quello che sostituisce
+- 2026-10-08 (10) — I numeri di oggi di un esercizio sostituito: serie, ripetizioni, carico, recupero
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31540,8 +31542,9 @@ nome standard nella lingua dell'atleta; altrimenti resta com'è scritto, un eser
 ovunque). Il resto è come per un'alternativa: solo per oggi, serie, ripetizioni e recuperi restano, i chili si inseriscono da
 capo, la riga non si riscrive sulla scheda, «Rimetti …» torna a prima. Un nome vuoto o uguale a quello che c'è non scrive.
 
-**Carichi, ripetizioni e recuperi.** Si scrivono sulla carta, nelle caselle di sempre (e «Aggiungi serie» è lì): il foglio non li
-duplica. È una scelta, non una dimenticanza; se serve metterli nel foglio stesso, è una modifica piccola.
+**Carichi, ripetizioni e recuperi.** ~~Si scrivono sulla carta, il foglio non li duplica.~~ **Corretto lo stesso giorno, (10):** la frase
+dei «serie, ripetizioni e recuperi restano, li cambi sulla carta» non voleva dire niente a chi la leggeva; i numeri di oggi si
+scrivono nel foglio stesso.
 
 **Dove si può scrivere un nome libero, con serie, ripetizioni e recuperi** (controllato): creazione di una scheda a mano, scheda
 che si modifica, «Aggiungi un esercizio» nella seduta, e da oggi il foglio «Sostituisci per oggi». *Non fatto*: nel foglio
@@ -31550,3 +31553,60 @@ un campo di testo.
 
 `ASwapForTodayLeavesThePlanAloneTest` e `ASwapForTodayIsOfferedUnderEveryExerciseTest`, viste fallire; in Chromium a 390: un
 nome libero, e il menu a tendina aperto dentro il foglio.
+
+## 2026-10-08 (9) — Un esercizio messo al posto di un altro ha il suo storico, e non sporca quello che sostituisce
+
+Luca, 08/10, due messaggi di fila. Il primo: *«l'esercizio sostitutivo NON DEVE MAI entrare in storico per i trend dei carichi»*. Il
+secondo, mezz'ora dopo: *«anzi deve metterlo a storico l'esercizio sostitutivo e tenerlo a memoria se in futuro l'utente lo
+rifacesse, ma non deve considerarlo nello storico e nel trend dell'esercizio sostituito, chiaro?»*. **Vale il secondo**, e la prima
+versione di questa sezione (che escludeva il sostituto da ogni trend) era una lettura sbagliata del primo messaggio.
+
+**Prima.** Una riga sostituita per oggi (`replaced_from`) teneva l'id del catalogo dell'esercizio di **prima** e contava per il suo
+nome. Un sostituto scritto a mano si ritrovava per nome; uno scelto dal catalogo, rifatto un'altra volta con il suo id, no: il
+goblet squat fatto al posto dello squat non compariva fra i goblet squat.
+
+**Ora.** La riga **è** l'esercizio che ha preso il posto: porta il suo id del catalogo (scelto dall'elenco, o riconosciuto dal nome
+scritto), o nessun id e il suo nome (scritto a mano). Il suo storico - trend, dettaglio del foglio, chili che la scheda propone
+quando lo si rifà, record - è quello di quell'esercizio, e si ritrova la volta dopo. **Non è mai nello storico né nel trend
+dell'esercizio che ha sostituito**, perché non ne porta più né l'id né il nome. Le query dello storico non guardano più
+`replaced_from`; resta per il segno «Al posto di …», per «Rimetti», e per tenere la riga fuori dalla scheda e dal consiglio di salire
+(`countsForThePlan`). «Rimetti» riscrive sulla riga l'id e il nome dell'esercizio della scheda.
+
+**Le righe già scritte** (solo gli alleggerimenti delle gambe pesanti, 06/10): una migrazione azzera l'id del catalogo di quelle con
+`replaced_from` (V148), e contano per il loro nome come prima, senza finire nello storico di quello che hanno sostituito. Provata in
+avanti su una copia del database locale.
+
+**Il «Goblet squat» di prima e quello di dopo**: se oggi lo scrivi a mano e fra una settimana lo scegli dal catalogo, sono due storici
+(un nome libero e un id), come per ogni nome libero. Il catalogo riconosce il nome se coincide con quello standard, e allora l'id c'è
+da subito.
+
+`AnExerciseIsItsCatalogueIdOrItsNameIT` (su PostgreSQL, eseguita con il banco di prova di questo container: un sostituto scritto a mano
+e uno del catalogo si ritrovano, nessuno dei due è nella panca piana; vista rossa rimettendo il filtro su `replaced_from`),
+`OneCatalogueExerciseIsOneRecordIT`, `TheExerciseKeyIsOneRuleTest` e `ASwapForTodayLeavesThePlanAloneTest.theSubstituteHasItsOwnIdentity`.
+
+## 2026-10-08 (10) — I numeri di oggi di un esercizio sostituito: serie, ripetizioni, carico, recupero
+
+Luca, 08/10, sulla cattura della frase *«Non è nell'elenco? Scrivi il nome: serie, ripetizioni e recuperi restano, e carichi e
+ripetizioni li cambi sulla carta»*: *«Eh cazzo vuol dire? Inserisce i nuovi rep, carichi e rest, e non devono però essere
+memorizzati per trend o prossime esecuzioni»*.
+
+**Prima.** Il foglio chiedeva solo il nome e rimandava ai campi della carta con una frase che si contraddiceva («restano» e «li cambi»).
+Chi sostituiva un esercizio doveva indovinare che i numeri si scrivevano dopo, altrove.
+
+**Ora.** Sotto l'esercizio scelto - un'alternativa o un nome scritto a mano - quattro caselle: **Serie, Rip, Kg, Sec**, già riempite con
+quello che la carta ha adesso (il carico vuoto: era di un'altra macchina). Si scrivono lì e si applicano a tutte le serie non ancora
+fatte; più serie del dovuto si aggiungono, meno si tolgono dalla fine. Una serie già spuntata non si tocca. Le regole sono quelle dei
+campi del tracker (il carico con virgola o punto, il recupero in secondi); un numero che il server non prende non scrive niente.
+Sotto le caselle: *«Questi numeri valgono per oggi: restano nello storico di questo esercizio, ma non toccano la scheda né l'esercizio che sostituisci.»*
+
+**Dove restano e dove no** (Luca, dopo un ripensamento: *«deve metterlo a storico e tenerlo a memoria se in futuro l'utente lo
+rifacesse»*, vedi (9)):
+- **nello storico dell'esercizio che ha preso il posto**: trend, dettaglio, chili proposti la volta dopo, record;
+- **non nella scheda**: la riga sostituita non riscrive la voce a fine seduta (`countsForThePlan`), non offre «Memorizza per prossime
+  sedute» (`offersToKeep`), e un esercizio aggiunto e poi sostituito non entra nella scheda anche con la spunta già messa;
+- **non nell'esercizio che ha sostituito**: né nel suo trend né nei suoi chili proposti;
+- **tornare indietro**: «Rimetti …» toglie le serie scritte per oggi e rimette ripetizioni, carico e recupero previsti alle altre.
+
+`ASwapForTodayLeavesThePlanAloneTest` (le serie, la scheda, «Memorizza», il «Rimetti», i numeri illeggibili, le serie già fatte) e
+`ASwapForTodayIsOfferedUnderEveryExerciseTest` (le caselle e la frase), viste fallire; in Chromium a 390: nome libero, 4 serie da
+10 × 42,5 a 75 s sulla carta, nessun «Memorizza».

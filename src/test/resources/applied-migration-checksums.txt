@@ -148,3 +148,4 @@ V144__an_exercise_eased_for_a_pain.sql 1953059147
 V145__an_injury_has_its_area.sql 1682394608
 V146__a_session_remembers_what_it_was.sql -50760198
 V147__a_pain_remembers_what_the_home_proposed.sql -42938019
+V148__a_swap_is_the_exercise_that_took_the_place.sql 1990950639

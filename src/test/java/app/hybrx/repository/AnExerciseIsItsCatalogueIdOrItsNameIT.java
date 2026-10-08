@@ -28,7 +28,7 @@ import app.hybrx.service.TrainingPlanService;
 /**
  * <b>Un esercizio è il suo id del catalogo, o il suo nome</b> (05/10), e le query dello storico lo trovano così su
  * PostgreSQL: la panca della scheda A e quella della scheda B sono una, un nome scritto a mano si ritrova con le
- * maiuscole e gli spazi che vuole, un'alternativa scelta per oggi conta per il suo nome, e niente di un altro atleta.
+ * maiuscole e gli spazi che vuole, un'alternativa scelta per oggi è del sostituto (id o nome) e mai dell'esercizio che ha sostituito, e niente di un altro atleta.
  * E la riga della stessa voce scritta a mano quando la voce era un'altra cosa resta di quel nome: fino al 05/10 (lotto 6)
  * entrava nel trend della panca, ed era la stessa forma per cui, dopo «Sostituisci», la panca inclinata leggeva le
  * sedute della piana. I record raggruppano con la stessa regola ({@link ExerciseKey}).
@@ -37,6 +37,7 @@ import app.hybrx.service.TrainingPlanService;
 @RequiresDocker
 class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase {
 
+    private static final String INCLINE = "Barbell_Incline_Bench_Press_-_Medium_Grip";
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
     private static final List<String> NOTHING = List.of("");
 
@@ -70,15 +71,18 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
     }
 
     @Test
-    @DisplayName("un nome scritto a mano si ritrova senza maiuscole e spazi; un'alternativa di oggi è il suo nome")
+    @DisplayName("un nome scritto a mano si ritrova senza maiuscole e spazi; un'alternativa di oggi è del sostituto, mai dell'esercizio sostituito")
     void aFreeNameAndAReplacedRow() {
         UUID athlete = app.hybrx.ItUsers.insert(jdbc, "key-names");
 
         lift(athlete, null, null, "Panca Mia", null, "40", "2026-09-01T17:00:00Z");
         lift(athlete, null, null, " panca MIA ", null, "42.5", "2026-09-08T17:00:00Z");
         lift(athlete, null, null, "Èrcole press", null, "30", "2026-09-09T17:00:00Z");
-        lift(athlete, null, BENCH, "Panca con manubri", "Panca piana con bilanciere", "24",
-                "2026-09-15T17:00:00Z");
+        // Un sostituto per oggi è l'esercizio che ha preso il posto: qui scritto a mano, quindi il suo nome.
+        lift(athlete, null, null, "Panca con manubri", "Panca piana con bilanciere", "24", "2026-09-15T17:00:00Z");
+        // E uno scelto dall'elenco porta il suo id: lo storico di «Panca inclinata» lo ritrova, quello della piana no.
+        lift(athlete, null, INCLINE, "Panca inclinata con bilanciere", "Panca piana con bilanciere", "50",
+                "2026-09-16T17:00:00Z");
         lift(athlete, null, null, TrainingPlanService.NEW_EXERCISE_NAME, null, "99", "2026-09-16T17:00:00Z");
 
         assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING,
@@ -88,12 +92,23 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
                 List.of(ExerciseKey.ofLine(null, "ÈRCOLE PRESS").name()), PageRequest.of(0, 50)))
                 .as("una maiuscola accentata: lower() del database e quello di Java dicono lo stesso")
                 .hasSize(1);
-        assertThat(sessions.loadTrendOfExercises(athlete, NOTHING,
-                List.of(ExerciseKey.ofLine(null, "Panca con manubri").name()), PageRequest.of(0, 50)))
+        // Luca, 08/10: il sostituto va a storico e si ritrova se l'atleta lo rifà, ma non è mai nello storico di quello che
+        // ha sostituito.
+        List<String> manubri = List.of(ExerciseKey.ofLine(null, "Panca con manubri").name());
+        assertThat(sessions.loadTrendOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
                 .singleElement().satisfies(point ->
                         assertThat(point.key()).isEqualTo(ExerciseKey.ofLine(null, "panca con manubri")));
+        assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
+                .extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("24");
+        assertThat(sessions.lastLoadsOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
+                .extracting(kg -> kg.kg().stripTrailingZeros().toPlainString()).containsExactly("24");
+        assertThat(sessions.loadHistoryOfExercises(athlete, List.of(INCLINE), NOTHING, PageRequest.of(0, 50)))
+                .as("il sostituto del catalogo si ritrova con il suo id")
+                .extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("50");
         assertThat(sessions.loadTrendOfExercises(athlete, List.of(BENCH), NOTHING, PageRequest.of(0, 50)))
-                .as("l'alternativa di oggi non è la panca della scheda, anche se ne tiene l'id").isEmpty();
+                .as("e nessuno dei due è nello storico della panca piana che hanno sostituito").isEmpty();
+        assertThat(sessions.loadHistoryOfExercises(athlete, List.of(BENCH), NOTHING, PageRequest.of(0, 50)))
+                .isEmpty();
     }
 
     @Test

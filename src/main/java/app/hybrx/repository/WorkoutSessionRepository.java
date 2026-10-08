@@ -97,7 +97,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * e il più recente viene per primo.
      */
     @Query("""
-            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName,
+            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName,
                    s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
@@ -110,7 +110,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND (e.painEased IS NULL OR e.painEased = false)
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-            GROUP BY e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName, s.startedAt
+            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, s.startedAt
             ORDER BY s.startedAt DESC
             """)
     List<app.hybrx.dto.ExerciseLoadPoint> loadTrendOfPlan(@Param("userId") UUID userId,
@@ -123,7 +123,10 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * la serie più pesante <i>con le sue ripetizioni</i>, e quale sia lo decide il servizio su queste righe.
      *
      * <p>Un esercizio è il suo id del catalogo, o il suo nome senza maiuscole e senza spazi ai bordi se è scritto a
-     * mano o è un'alternativa scelta per oggi: la regola dei record ({@link app.hybrx.dto.ExerciseKey}). Fino al 05/10
+     * mano ({@link app.hybrx.dto.ExerciseKey}). Un'alternativa scelta per oggi ({@code replaced_from}) è l'esercizio che ha
+     * preso il posto, con il suo id o il suo nome: entra nel suo storico (Luca, 08/10: <i>«deve metterlo a storico e tenerlo a
+     * memoria se in futuro l'utente lo rifacesse»</i>) e mai in quello dell'esercizio che ha sostituito, di cui non porta più né
+     * l'id né il nome. Fino al 05/10
      * un esercizio libero si cercava per voce di scheda, e dopo «Sostituisci» la panca inclinata leggeva le sedute
      * della piana. Elenchi mai vuoti: chi chiama mette {@code [""]} ({@code ExerciseHistory}).
      */
@@ -136,9 +139,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
-                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
-                       AND lower(trim(e.exerciseName)) IN :names))
+              AND (e.catalogId IN :catalogIds
+                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
             ORDER BY s.startedAt DESC
             """)
     List<app.hybrx.dto.LoadSet> loadHistoryOfExercises(@Param("userId") UUID userId,
@@ -155,7 +157,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * {@link app.hybrx.dto.ExerciseLoadPoint#key()}, e due righe della stessa seduta diventano un punto nel servizio.
      */
     @Query("""
-            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName,
+            SELECT new app.hybrx.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName,
                    s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
@@ -164,10 +166,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
-                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
-                       AND lower(trim(e.exerciseName)) IN :names))
-            GROUP BY e.planExerciseId, e.catalogId, e.replacedFrom, e.exerciseName, s.startedAt
+              AND (e.catalogId IN :catalogIds
+                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
+            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, s.startedAt
             ORDER BY s.startedAt DESC
             """)
     List<app.hybrx.dto.ExerciseLoadPoint> loadTrendOfExercises(@Param("userId") UUID userId,
@@ -179,7 +180,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * scheda propone quando una riga diventa un esercizio fatto prima (05/10, Luca: «se dovessi inserire nuovamente
      * panca avrei già dei dati»). Lo stesso filtro di {@link #loadHistoryOfExercises}; senza gli zeri, che sono un
      * corpo libero e non un carico da proporre, e senza gli esercizi alleggeriti per un dolore (06/10): i chili di un
-     * giorno con il ginocchio dolorante non sono la scheda di nessuno.
+     * giorno con il ginocchio dolorante non sono la scheda di nessuno. Un'alternativa scelta per oggi invece conta, per il suo esercizio.
      *
      * <p>L'ordine è completo - la seduta, poi l'id della seduta, la riga, la serie - perché chi legge prende le righe
      * della prima riga della prima seduta: due sedute con lo stesso inizio, senza l'id, si mescolerebbero.
@@ -194,9 +195,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND l.completed = true
               AND l.weightKg > 0
               AND (e.painEased IS NULL OR e.painEased = false)
-              AND ((e.catalogId IN :catalogIds AND e.replacedFrom IS NULL)
-                   OR ((e.catalogId IS NULL OR e.replacedFrom IS NOT NULL)
-                       AND lower(trim(e.exerciseName)) IN :names))
+              AND (e.catalogId IN :catalogIds
+                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
             ORDER BY s.startedAt DESC, s.id, e.position, e.id, l.position
             """)
     List<app.hybrx.dto.LoggedLoad> lastLoadsOfExercises(@Param("userId") UUID userId,

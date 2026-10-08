@@ -12,11 +12,14 @@ import java.util.Locale;
  * Fino a quel giorno il trend e il consiglio leggevano per <b>riga di scheda</b>, qualunque esercizio la riga fosse
  * stata: dopo «Sostituisci» la riga dell'inclinata mostrava la piana e ne imparava i salti.
  *
- * <p>Una riga di seduta sostituita «per oggi» con un'alternativa più leggera ({@code replaced_from}) tiene l'id del
- * catalogo dell'esercizio di prima, ma non è lui: conta per il suo nome. È la regola che i record avevano già
- * ({@code GymRecordRepository.bestLifts}), che la scrivono in SQL con {@code lower} e {@code btrim}
- * ({@code TheExerciseKeyIsOneRuleTest} tiene le due allineate). Le query del trend filtrano con {@code lower(trim(...))}
- * e lasciano la chiave a Java ({@link ExerciseLoadPoint#key()}).
+ * <p>Una riga di seduta sostituita «per oggi» ({@code replaced_from}) <b>è l'esercizio che ha preso il posto</b>: porta il
+ * suo id del catalogo, o il suo nome se è scritto a mano, e il suo storico è quello di quell'esercizio - ritrovato la volta
+ * che l'atleta lo rifà (Luca, 08/10: <i>«deve metterlo a storico e tenerlo a memoria se in futuro l'utente lo rifacesse»</i>).
+ * Non è mai nello storico né nel trend dell'esercizio che ha sostituito, perché non ne porta più l'id né il nome. Fino al 08/10
+ * una riga così teneva l'id dell'esercizio di prima e contava per il suo nome: un sostituto del catalogo, poi rifatto con il suo
+ * id, non ritrovava niente. Le query del trend filtrano con {@code lower(trim(...))} e lasciano la chiave a Java
+ * ({@link ExerciseLoadPoint#key()}); i record scrivono la stessa regola in SQL ({@code GymRecordRepository.bestLifts},
+ * {@code TheExerciseKeyIsOneRuleTest} le tiene allineate).
  *
  * <p>Il confronto senza maiuscole nel database lo fa {@code lower()}, che segue il locale del database: con
  * {@code C.UTF-8} o {@code en_US.UTF-8} abbassa le lettere accentate come Java, con il {@code C} puro no.
@@ -29,21 +32,12 @@ public record ExerciseKey(String value) {
     private static final String CATALOGUE = "c:";
     private static final String NAME = "n:";
 
-    /**
-     * La chiave di una riga di seduta.
-     *
-     * @param replacedForToday la riga è un'alternativa scelta per oggi ({@code replaced_from} non nullo)
-     */
-    public static ExerciseKey of(String catalogId, String name, boolean replacedForToday) {
-        if (catalogId != null && !replacedForToday) {
+    /** La chiave di una riga di scheda o di seduta: il suo esercizio del catalogo, o il nome che porta. */
+    public static ExerciseKey ofLine(String catalogId, String name) {
+        if (catalogId != null) {
             return new ExerciseKey(CATALOGUE + catalogId);
         }
         return new ExerciseKey(NAME + nameKey(name));
-    }
-
-    /** La chiave di una riga di scheda: il suo esercizio del catalogo, o il nome che porta. */
-    public static ExerciseKey ofLine(String catalogId, String name) {
-        return of(catalogId, name, false);
     }
 
     /** Il nome come lo confronta lo storico: senza spazi ai bordi e senza maiuscole, come {@code lower(trim(...))}. */

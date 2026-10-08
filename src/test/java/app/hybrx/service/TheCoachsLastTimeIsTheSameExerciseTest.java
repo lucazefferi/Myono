@@ -54,7 +54,7 @@ class TheCoachsLastTimeIsTheSameExerciseTest {
     }
 
     private static ExerciseLoadPoint point(UUID line, String catalogId, String name, String day, String kg) {
-        return new ExerciseLoadPoint(line, catalogId, null, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
+        return new ExerciseLoadPoint(line, catalogId, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
     }
 
     @Test

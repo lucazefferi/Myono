@@ -51,8 +51,8 @@ public class GymRecordRepository {
      *
      * <p><b>E dal 04/10 un esercizio collegato al catalogo è uno solo</b>, comunque si chiamasse
      * ({@code catalog_id}, V139): «Panca piana» in una scheda e «Bench press» in un'altra sono un
-     * record, con il nome dell'ultima seduta. Non un esercizio sostituito con uno più leggero, che
-     * tiene l'id della scheda ma non è lui ({@code replaced_from}): quello resta per il suo nome.
+     * record, con il nome dell'ultima seduta. Un esercizio sostituito per oggi ({@code replaced_from}) porta l'id del
+     * sostituto, o il suo nome: è un esercizio come gli altri, e non conta per quello che ha sostituito (08/10).
      *
      * <p>Il giorno è quello dell'atleta, non quello UTC (scan S-045): una seduta finita dopo
      * mezzanotte a Roma era un record del giorno prima.
@@ -63,7 +63,7 @@ public class GymRecordRepository {
     public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone, String placeholder) {
         return jdbc.query("""
                 WITH lifted AS (
-                    SELECT CASE WHEN n.catalog_id IS NOT NULL AND n.replaced_from IS NULL
+                    SELECT CASE WHEN n.catalog_id IS NOT NULL
                                 THEN 'c:' || n.catalog_id
                                 ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key,
                            (array_agg(n.exercise_name ORDER BY s.started_at DESC))[1] AS latest_name,

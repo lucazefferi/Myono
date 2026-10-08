@@ -22,21 +22,13 @@ class TheExerciseKeyIsOneRuleTest {
     @Test
     @DisplayName("del catalogo e' il suo id, comunque si chiami; scritto a mano e' il nome, senza maiuscole e spazi")
     void catalogueByIdFreeByName() {
-        assertThat(ExerciseKey.of(BENCH, "Panca piana con bilanciere", false))
-                .isEqualTo(ExerciseKey.of(BENCH, "Bench press", false))
-                .isNotEqualTo(ExerciseKey.of(null, "Panca piana con bilanciere", false));
+        assertThat(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere"))
+                .isEqualTo(ExerciseKey.ofLine(BENCH, "Bench press"))
+                .isNotEqualTo(ExerciseKey.ofLine(null, "Panca piana con bilanciere"));
         assertThat(ExerciseKey.ofLine(null, "  Panca PERSONAL ")).isEqualTo(ExerciseKey.ofLine(null, "panca personal"))
                 .isNotEqualTo(ExerciseKey.ofLine(null, "Panca personale"));
         assertThat(ExerciseKey.ofLine(BENCH, "x").catalogId()).isEqualTo(BENCH);
         assertThat(ExerciseKey.ofLine(null, "Èrcole").name()).isEqualTo("èrcole");
-    }
-
-    @Test
-    @DisplayName("una riga sostituita per oggi conta per il suo nome, non per l'esercizio di prima")
-    void aRowReplacedForTodayIsItsName() {
-        assertThat(ExerciseKey.of(BENCH, "Panca con manubri", true))
-                .isEqualTo(ExerciseKey.ofLine(null, "panca con manubri"))
-                .isNotEqualTo(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere"));
     }
 
     @Test
@@ -45,7 +37,8 @@ class TheExerciseKeyIsOneRuleTest {
         String records = Files.readString(Path.of("src/main/java/app/hybrx/repository/GymRecordRepository.java"),
                 StandardCharsets.UTF_8);
         assertThat(records)
-                .contains("CASE WHEN n.catalog_id IS NOT NULL AND n.replaced_from IS NULL")
+                .contains("CASE WHEN n.catalog_id IS NOT NULL")
+                .doesNotContain("n.replaced_from")
                 .contains("THEN 'c:' || n.catalog_id")
                 .contains("ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key");
     }

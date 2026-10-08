@@ -212,6 +212,18 @@ public class WorkoutSetLog {
         }
     }
 
+    /**
+     * Tornando all'esercizio della scheda: una serie non ancora fatta riprende ripetizioni, carico e recupero previsti,
+     * cancellando quelli scritti per l'esercizio di oggi (08/10). Una serie spuntata è successa e resta com'è.
+     */
+    void restorePlannedFigures() {
+        if (!completed) {
+            this.reps = plannedReps;
+            this.weightKg = plannedWeightKg;
+            this.restSeconds = plannedRestSeconds;
+        }
+    }
+
     /** Whether what actually happened differs from what the template said it would be. */
     public boolean isDeviated() {
         return !Objects.equals(reps, plannedReps)

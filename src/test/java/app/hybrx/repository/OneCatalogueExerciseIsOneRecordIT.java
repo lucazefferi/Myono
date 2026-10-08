@@ -30,6 +30,7 @@ class OneCatalogueExerciseIsOneRecordIT extends DatabaseIntegrationTestBase {
 
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
+    private static final String INCLINE = "Barbell_Incline_Bench_Press_-_Medium_Grip";
     private static final String SQUAT = "Barbell_Squat";
 
     @Autowired private JdbcTemplate jdbc;
@@ -43,25 +44,29 @@ class OneCatalogueExerciseIsOneRecordIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«Panca piana» e «Bench press» collegate sono un record; il goblet al posto dello squat no")
+    @DisplayName("«Panca piana» e «Bench press» collegate sono un record; un sostituto per oggi è il suo esercizio, non quello che ha sostituito")
     void oneCatalogueExerciseIsOneRecord() {
         UUID september = session(Instant.parse("2026-09-10T17:00:00Z"));
         lift(september, "Panca piana", BENCH, null, "80");
         UUID october = session(Instant.parse("2026-10-01T17:00:00Z"));
         lift(october, "Bench press", BENCH, null, "75");
         lift(october, "Squat", SQUAT, null, "100");
-        lift(october, "Goblet squat", SQUAT, "Squat", "20");
+        // I sostituti per oggi (08/10) portano il loro id o il loro nome, mai quelli dell'esercizio di prima: un goblet
+        // scritto a mano è un nome, un'inclinata scelta dall'elenco è la sua.
+        lift(october, "Goblet squat", null, "Squat", "20");
+        lift(october, "Panca inclinata con bilanciere", INCLINE, "Panca piana", "60");
 
         assertThat(lifts.bestLifts(athlete, ROME, "Nuovo esercizio"))
                 .extracting(GymRecord::exercise, record -> record.weightKg().stripTrailingZeros().toPlainString())
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("Squat", "100"),
                         org.assertj.core.groups.Tuple.tuple("Bench press", "80"),
+                        org.assertj.core.groups.Tuple.tuple("Panca inclinata con bilanciere", "60"),
                         org.assertj.core.groups.Tuple.tuple("Goblet squat", "20"));
         // E dice di quale esercizio del catalogo è il record, perché quello scritto a mano ci si accoppi (lotto 6):
-        // il goblet al posto dello squat no, è un nome.
+        // il goblet scritto a mano è un nome.
         assertThat(lifts.bestLifts(athlete, ROME, "Nuovo esercizio")).extracting(GymRecord::catalogId)
-                .containsExactly(SQUAT, BENCH, null);
+                .containsExactly(SQUAT, BENCH, INCLINE, null);
     }
 
     private UUID session(Instant started) {

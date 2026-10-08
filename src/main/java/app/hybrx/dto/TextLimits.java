@@ -111,6 +111,11 @@ public final class TextLimits {
      */
     public static final int SET_REST = 4;
     /**
+     * Quante serie di un esercizio, come si scrive nel foglio «Sostituisci per oggi»: due cifre, da 1 a 20
+     * ({@code WorkoutSessionService.MAX_SETS_PER_EXERCISE}).
+     */
+    public static final int SET_COUNT = 2;
+    /**
      * Una casella del tempo effettivo (ore, minuti o secondi), come si scrive: due cifre al massimo.
      * Un campo di testo dal 26/09, come il recupero: in un campo numerico «5.0» passava il browser e
      * non il server, e la pagina rispondeva 404 ({@code EffectiveTimeForm}).

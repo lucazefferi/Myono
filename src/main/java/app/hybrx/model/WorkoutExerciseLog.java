@@ -246,7 +246,9 @@ public class WorkoutExerciseLog {
      * serie in piu' non c'e' niente di nuovo, e la riga «Memorizza» non compare.
      */
     public boolean offersToKeep() {
-        return addedDuringSession || sets.stream().anyMatch(WorkoutSetLog::isAddedDuringSession);
+        // Un esercizio sostituito per oggi non si tiene: i suoi numeri sono di un giorno solo (Luca, 08/10).
+        return replacedFrom == null
+                && (addedDuringSession || sets.stream().anyMatch(WorkoutSetLog::isAddedDuringSession));
     }
 
     /** La spunta «Memorizza per prossime sedute», messa o tolta. */
@@ -317,12 +319,46 @@ public class WorkoutExerciseLog {
         sets.forEach(WorkoutSetLog::forgetWeight);
     }
 
+    /**
+     * Le serie di oggi per un esercizio messo al posto di un altro (Luca, 08/10: <i>«inserisce i nuovi rep, carichi e rest»</i>):
+     * quante, e le ripetizioni, il carico e il recupero di quelle ancora da fare.
+     *
+     * <p>Le serie già spuntate non si toccano, né si tolgono: sono state fatte. Quelle in più si aggiungono vuote e segnate come
+     * aggiunte in seduta (nessuna scheda le ha chieste); quelle in meno si tolgono dalla fine, solo se non spuntate. Ripetizioni
+     * e recupero nulli lasciano quello che c'era; il carico nullo lo svuota, perché quello di prima era di un altro esercizio.
+     * Nulla di tutto questo entra nella scheda né nei trend: la riga è sostituita ({@link #countsForThePlan}).
+     *
+     * @param count quante serie in tutto, o null per lasciare quante sono
+     */
+    public void shapeSets(java.util.function.Supplier<UUID> newId, Integer count, String reps, BigDecimal weightKg,
+            Short restSeconds) {
+        int target = count == null ? sets.size() : count;
+        while (sets.size() < target) {
+            addEmptySet(newId.get());
+        }
+        while (sets.size() > target && !sets.get(sets.size() - 1).isCompleted()) {
+            sets.remove(sets.size() - 1);
+        }
+        for (WorkoutSetLog set : sets) {
+            if (!set.isCompleted()) {
+                set.update(reps != null ? reps : set.getReps(), weightKg,
+                        restSeconds != null ? restSeconds : set.getRestSeconds());
+            }
+        }
+    }
+
     /** Torna all'esercizio della scheda, con i pesi della scheda sulle serie non ancora fatte. */
     public void undoReplace() {
         if (replacedFrom != null) {
             this.exerciseName = replacedFrom;
             this.replacedFrom = null;
-            sets.forEach(WorkoutSetLog::restorePlannedWeight);
+            if (planExerciseId != null) {
+                // Le serie scritte per l'esercizio di oggi se ne vanno, e quelle della scheda tornano com'erano.
+                sets.removeIf(set -> set.isAddedDuringSession() && !set.isCompleted());
+                sets.forEach(WorkoutSetLog::restorePlannedFigures);
+            } else {
+                sets.forEach(WorkoutSetLog::restorePlannedWeight);
+            }
         }
     }
 

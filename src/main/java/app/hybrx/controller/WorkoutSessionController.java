@@ -431,15 +431,20 @@ public class WorkoutSessionController {
             @RequestParam(name = "undo", required = false) String undo,
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "pickedId", required = false) String pickedId,
+            @RequestParam(name = "sets", required = false) String sets,
+            @RequestParam(name = "reps", required = false) String reps,
+            @RequestParam(name = "kg", required = false) String kg,
+            @RequestParam(name = "rest", required = false) String rest,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         UUID reader = currentUser.get().id();
+        WorkoutSessionService.TodayFigures figures = new WorkoutSessionService.TodayFigures(sets, reps, kg, rest);
         if (undo != null) {
-            sessions.swapToday(reader, sessionId, exerciseId, null, language());
+            sessions.swapToday(reader, sessionId, exerciseId, null, language(), WorkoutSessionService.TodayFigures.NONE);
         } else if (name != null) {
-            sessions.swapTodayToName(reader, sessionId, exerciseId, name, pickedId);
+            sessions.swapTodayToName(reader, sessionId, exerciseId, name, pickedId, figures);
         } else if (catalogId != null) {
-            sessions.swapToday(reader, sessionId, exerciseId, catalogId, language());
+            sessions.swapToday(reader, sessionId, exerciseId, catalogId, language(), figures);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
     }

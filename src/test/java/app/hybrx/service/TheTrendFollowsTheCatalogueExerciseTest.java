@@ -61,7 +61,7 @@ class TheTrendFollowsTheCatalogueExerciseTest {
     }
 
     private static ExerciseLoadPoint point(UUID line, String catalogId, String name, String day, String kg) {
-        return new ExerciseLoadPoint(line, catalogId, null, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
+        return new ExerciseLoadPoint(line, catalogId, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
     }
 
     @Test
@@ -112,18 +112,18 @@ class TheTrendFollowsTheCatalogueExerciseTest {
     }
 
     /**
-     * Un'alternativa scelta per oggi tiene l'id del catalogo dell'esercizio di prima, ma non è lui: conta per il suo
-     * nome, come nei record.
+     * Un'alternativa scelta per oggi è l'esercizio che ha preso il posto: porta il suo id o il suo nome (qui scritto a mano),
+     * non quelli dell'esercizio di prima. Entra nello storico del goblet squat e mai in quello dello squat.
      */
     @Test
-    @DisplayName("una riga sostituita per oggi è il suo nome, non l'esercizio della scheda")
+    @DisplayName("una riga sostituita per oggi è del sostituto, non dell'esercizio della scheda")
     void aRowReplacedForTodayIsItsName() {
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
         TrainingPlanExercise squat = plan.addExercise(UUID.randomUUID(), "Squat con bilanciere", null);
         squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
         TrainingPlanExercise goblet = plan.addExercise(UUID.randomUUID(), "Goblet squat", null);
         when(sessions.loadTrendOfExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
-                new ExerciseLoadPoint(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "Goblet squat",
+                new ExerciseLoadPoint(squat.getId(), null, "Goblet squat",
                         Instant.parse("2026-09-10T17:00:00Z"), new BigDecimal("16")),
                 point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-03", "100"),
                 point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-17", "105"),
