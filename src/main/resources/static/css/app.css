@@ -16698,8 +16698,10 @@ label.error-page-menu {
 /* «QUESTA SETTIMANA» SDOPPIATA (Luca, 08/10): il programma sopra nell'accento, il carico totale sotto nel colore di dettaglio, ognuno con la
    sua barra, e una «V» in basso a destra che apre le attivita'. La misura della tessera e' quella di prima: i caratteri scendono (22 e 15)
    e le due righe di attivita' di prima, tolte, lasciano lo spazio. Le etichette sono corte e strette (8,5 punti): «CARICO TOTALE» accanto a «200%» deve stare nei 118 punti di una tessera a 360. Specificita' piena, perche' .tile-value, .tile-bar e .week-more hanno
-   le loro regole piu' su, per la forma di prima. */
-.condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 4px; margin-top: 2px; }
+   le loro regole piu' su, per la forma di prima.
+   IL PROGRAMMA E' A META' fra il titolo e il carico totale (Luca, 08/10): il blocco cifra + barra ha tanta aria sopra, fino al titolo, quanta
+   sotto, fino alla cifra del carico totale - misurato sulle cifre e non sulle righe, che hanno mezzo carattere di vuoto ciascuna. */
+.condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 11px; margin-top: -5px; }
 .condition-numbers .tile-week .week-row { display: block; }
 .condition-numbers .tile-week .week-line { display: flex; align-items: baseline; gap: 6px; line-height: 1; white-space: nowrap; }
 .condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 800; letter-spacing: -.01em; line-height: 1; }

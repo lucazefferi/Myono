@@ -31689,6 +31689,11 @@ condizione a sinistra ne decide l'altezza: aprendo i contatori la riga cresceva,
 Aprendo, la tessera della settimana prende le righe che le servono (`is-week-open`) e quella delle calorie tiene la sua altezza di
 prima (`--burn-h`, misurata da `app.js` all'apertura). Chiudendo, tutto torna com'era.
 
+**Il programma sta a metà fra il titolo e il carico totale** (Luca, sulla cattura: *«Percentuale programma mettila equidistante tra carico
+totale e titolo card»*). Prima il blocco cifra + barra aveva 18 punti d'aria sopra, fino al titolo, e 6 sotto, fino alla cifra del
+carico totale: la barra lo faceva sembrare attaccato a quella di sotto. Ora sono 14 e 13,5, misurati sulle cifre e non sulle righe
+(che hanno mezzo carattere di vuoto ciascuna); la tessera non cambia misura e il carico totale e la «V» restano dove erano.
+
 **`weekPercent()` non cambia**: continua a guidare la festa del 100% e i prompt. Cambia quello che si legge, non quello che il server
 considera «settimana completata». Il «carico totale» della settimana senza programma è la media non limitata di prima.
 
