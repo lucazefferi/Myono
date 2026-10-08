@@ -515,6 +515,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (9) — Un esercizio messo al posto di un altro ha il suo storico, e non sporca quello che sostituisce
 - 2026-10-08 (10) — I numeri di oggi di un esercizio sostituito: serie, ripetizioni, carico, recupero
 - 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
+- 2026-10-08 (12) — «Questa settimana»: il programma ha la precedenza, il di più non copre una seduta che manca
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31633,3 +31634,32 @@ fatto sopra, e rimetterla è un tocco su «+ Aggiungi serie». Una serie già sc
 
 `AnAddedSetByMistakeCanBeRemovedTest` (la pagina, il comando e il modello), vista fallire togliendo la «×» e il controllo sulla
 serie aggiunta; in Chromium a 390: «+» porta il totale da 5 a 6, la «×» a 5.
+
+## 2026-10-08 (12) — «Questa settimana»: il programma ha la precedenza, il di più non copre una seduta che manca
+
+Luca, 08/10, con la cattura della home: «1 / 2 Corsa», «2 Camminata in più», «2 / 2 Palestra», **125%**: *«Mi segnava già 100% con una
+corsa su due, no! Solo le attività programmate rientrano nella percentuale, se faccio otto camminate comunque non posso essere al 125%
+se manca una corsa, il programma ha precedenza su tutto»*.
+
+**Prima** ((1) di stamattina, sua stessa richiesta: *«il fatto conta sempre e alza la media, se faccio più del previsto supero il
+100%»*): la percentuale era la media degli sport in calendario **più** le sedute in più divise per le programmate. Con una corsa
+su due (50%) e la palestra due su due (100%) la media era 75%, le due camminate aggiungevano 2/4: 125%, con una corsa ancora da fare.
+
+**Ora.** Due livelli, e il primo vince:
+1. **Il programma**: la media degli sport in calendario, ognuno al più il suo 100% (una terza palestra su due programmate non vale la
+   seconda corsa). Finché una seduta programmata manca, **la settimana è questa media**: 75% nel caso della cattura, qualunque cosa
+   si sia fatta in più.
+2. **Il di più** (uno sport fuori calendario, o più sedute del previsto in uno sport) **alza la settimana oltre il 100% solo quando
+   tutto il programma è fatto**: 2 corse su 2, 2 palestre su 2 e una nuotata fanno 100% + 1/4 = 125%. Quello che chiedevi del 100%
+   passato resta vero, a programma fatto.
+
+**Conseguenza da sapere**: il caso del 05/10 (0 corse su 2, 0 palestre su 1, una camminata fatta e poi tolta dal calendario) che
+valeva 33% torna a **0%**. La camminata resta visibile, «1 Camminata in più», ma non copre quello che manca; è la stessa regola, e il
+33% era proprio il genere di cosa che hai detto di non volere. Se preferisci che la camminata cancellata dal calendario conti come
+programmata, è una scelta diversa e la dici tu.
+
+La «?» della tessera, e i prompt dei commenti della home e del coach («extra: alzano la percentuale solo a programma fatto»), dicono
+la regola nuova. Gli obiettivi (calendario vuoto) restano la media, con lo stesso tetto per sport finché manca qualcosa.
+
+`TheWeekCountsTheCalendarTest`: il caso della cattura (75%), il caso della terza palestra con una corsa su due (75%), il caso a
+programma fatto (125%), e il 33% di prima che ora è 0%; viste rosse con la formula vecchia.

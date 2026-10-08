@@ -160,7 +160,7 @@ class TheWeekCountsTheCalendarTest {
      * programmata non deve rendere invisibili le altre»*. La camminata fatta resta, 1 su 1.
      */
     @Test
-    @DisplayName("cancellare la seduta di una camminata fatta non toglie la camminata dalla settimana")
+    @DisplayName("cancellare la seduta di una camminata fatta non toglie la camminata dalla settimana, ma non copre quello che manca")
     void deletingThePlannedWalkKeepsTheWalk() {
         LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
         when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
@@ -173,7 +173,9 @@ class TheWeekCountsTheCalendarTest {
 
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
                 .contains("WALKING 1/0");
-        assertThat(Math.round(week.ratio() * 100)).as("1 fatta su 3 programmate").isEqualTo(33);
+        assertThat(Math.round(week.ratio() * 100))
+                .as("0 programmate su 3: la camminata fuori calendario non copre le corse e la palestra che mancano (08/10)")
+                .isEqualTo(0);
     }
 
     /**
@@ -191,6 +193,51 @@ class TheWeekCountsTheCalendarTest {
                 SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 0)));
 
         assertThat(Math.round(settimana().ratio() * 100)).isEqualTo(133);
+    }
+
+    /**
+     * <b>Il programma ha la precedenza su tutto</b> (Luca, 08/10, con la cattura: «1 / 2 Corsa», «2 Camminata in più», «2 / 2
+     * Palestra» e 125%): <i>«mi segnava già 100% con una corsa su due, no! Solo le attività programmate rientrano nella percentuale,
+     * se faccio otto camminate comunque non posso essere al 125% se manca una corsa»</i>. La media delle programmate è 75%, e le
+     * camminate in più non la alzano finché una corsa manca.
+     */
+    @Test
+    @DisplayName("quello che si fa in più non copre una seduta che manca: 1/2 corsa, 2/2 palestra e due camminate fanno 75%, non 125%")
+    void theExtrasDoNotCoverAMissingSession() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 2, 1),
+                new PlannedWeekCount(SportType.STRENGTH, 2, 2)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 7000),
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(2, 0),
+                SportType.WALKING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(8, 40000)));
+
+        DashboardSummary.PlannedWeek week = settimana();
+
+        assertThat(Math.round(week.ratio() * 100)).as("otto camminate non valgono una corsa").isEqualTo(75);
+        assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .as("e si vedono lo stesso, sotto").contains("WALKING 8/0");
+    }
+
+    @Test
+    @DisplayName("nemmeno più sedute del previsto in uno sport coprono un altro sport che manca; a programma fatto sì")
+    void moreOfOneSportDoesNotCoverAnotherOne() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 2, 1),
+                new PlannedWeekCount(SportType.STRENGTH, 2, 3)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 7000),
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(3, 0)));
+
+        assertThat(Math.round(settimana().ratio() * 100)).as("la terza palestra non vale la seconda corsa").isEqualTo(75);
+
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(2, 14000),
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(3, 0)));
+
+        assertThat(Math.round(settimana().ratio() * 100)).as("fatte tutte e quattro, la quinta è in più: 1 + 1/4").isEqualTo(125);
     }
 
     @Test

@@ -1041,7 +1041,7 @@ public class DashboardCommentService {
                         if (row.isExtra()) {
                             text.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
                                     .append(": ").append(String.format(Locale.ROOT, "%.0f", row.done()))
-                                    .append(" sessions done that were not in the plan (extra, they raise the percentage)\n");
+                                    .append(" sessions done that were not in the plan (extra: they raise the percentage only once the whole plan is done)\n");
                             continue;
                         }
                         text.append("  - ")

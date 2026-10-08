@@ -573,7 +573,7 @@ public class CoachPrompt {
                 if (row.isExtra()) {
                     block.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
                             .append(": ").append(round1(row.done()))
-                            .append(" sessions done that were not in the plan (extra, counted in the percentage)\n");
+                            .append(" sessions done that were not in the plan (extra: they raise the percentage only once the whole plan is done)\n");
                     continue;
                 }
                 block.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))

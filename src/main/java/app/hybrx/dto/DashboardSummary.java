@@ -311,28 +311,36 @@ public record DashboardSummary(
          * of my week have I done" means when the week is made of two different kinds of thing, and it is
          * explainable in one sentence - which a weighted contrivance would not be.
          *
-         * <p>For the calendar ({@code pooled}), the same mean over the sports in the calendar, raised by
-         * what was done out of it: the extra sessions over the sessions planned (Luca, 08/10: «Il fatto conta
-         * sempre e alza la media, se faccio più del previsto supero il 100%»). Two runs done of two and a swim
-         * nobody planned are 100% + 1/2 = 150%; a walk done after its planned session was deleted, with 0 of 2
-         * runs and 0 of 1 gym, is 0% + 1/3 = 33%, the figure of 05/10. A sum of everything over everything
-         * would have said the same about the extras and changed the weeks with none: 0/1, 1/2 and 2/3 are 39%
-         * as a mean and would have been 50%. From 05/10 to 08/10 an extra sport was a row at 100% inside the
-         * mean, and the week could never pass 100%.
+         * <p><b>Il programma ha la precedenza su tutto</b> (Luca, 08/10, con «1 / 2 Corsa» e due camminate in più al 125%: <i>«solo le
+         * attività programmate rientrano nella percentuale: se faccio otto camminate non posso essere al 125% se manca una corsa»</i>).
+         * Ogni sport in programma pesa al più il suo 100% nella media, e quello che si fa in più - uno sport che il calendario non ha,
+         * o più sedute del previsto - <b>non copre un buco di un altro sport</b>. Il «di più» alza la settimana solo quando tutto il
+         * programma è fatto: due corse su due, due palestre su due e una nuotata fanno 100% + 1/4 = 125%; con una corsa su due, le
+         * stesse due palestre e due camminate la settimana è al 75%, la media delle sedute programmate (50% e 100%). Prima di questo
+         * giro il «di più» si sommava alla media comunque, e il 75% diventava 125%.
+         *
+         * <p>Per il calendario ({@code pooled}) il «di più» è sulle sedute programmate: quelle fatte fuori calendario e quelle oltre
+         * il numero previsto in uno sport, divise per tutte le programmate. Per gli obiettivi, che non sommano (sedute e chilometri), a
+         * obiettivi raggiunti vale la media senza tetto. Una camminata fatta e poi tolta dal calendario (05/10: 0 corse su 2 e 0
+         * palestre su 1) è un di più come un altro: la settimana resta allo 0%, e la camminata si legge sotto, «1 Camminata in più».
          */
         public double ratio() {
             var counted = disciplines.stream().filter(row -> row.planned() > 0).toList();
             if (counted.isEmpty()) {
                 return 0;
             }
-            double mean = counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
+            double programme = counted.stream().mapToDouble(row -> Math.min(1.0, row.ratio())).sum() / counted.size();
+            if (programme < 1 - 1e-9) {
+                return programme;
+            }
             if (!pooled) {
-                return mean;
+                return counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
             }
             double planned = counted.stream().mapToDouble(DisciplineProgress::planned).sum();
-            double extra = disciplines.stream().filter(DisciplineProgress::isExtra)
+            double outOfTheCalendar = disciplines.stream().filter(DisciplineProgress::isExtra)
                     .mapToDouble(DisciplineProgress::done).sum();
-            return mean + extra / planned;
+            double overThePlan = counted.stream().mapToDouble(row -> Math.max(0, row.done() - row.planned())).sum();
+            return 1 + (outOfTheCalendar + overThePlan) / planned;
         }
         /** The rows to draw, targets only: a discipline with no number has nothing to show. */
         public List<DisciplineProgress> counters() {

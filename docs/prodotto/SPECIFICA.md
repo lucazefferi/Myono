@@ -1450,6 +1450,10 @@ informativo senza vendor lock-in.
 > **[v4.150] (2026-10-08)** **La settimana passa il 100% anche con uno sport fuori calendario**: la percentuale è la
 > media degli sport in calendario più le sedute in più divise per le programmate (due corse su due e una nuotata:
 > 150%) (`docs/DECISIONI.md`, 2026-10-08 (1)).
+> **[v4.160] (2026-10-08)** **Il programma ha la precedenza su tutto, nella percentuale della settimana**: il «di più» (uno sport fuori
+> calendario, o più sedute del previsto) alza la settimana oltre il 100% solo quando tutto il programma è fatto; finché manca
+> una seduta programmata la percentuale è la media delle programmate, ognuna al più il suo 100%. Corregge il [v4.150]: 1/2 corse,
+> 2/2 palestra e due camminate erano 125%, ora 75% (`docs/DECISIONI.md`, 2026-10-08 (12)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;
