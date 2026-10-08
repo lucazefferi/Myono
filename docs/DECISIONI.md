@@ -31727,8 +31727,7 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
   lasciala solo in programma»*. Restano la pastiglia e la carta, un foglio solo. «Oggi» si disegna solo per un risultato di gara da dare.
 - **La carta è alta come le carte delle attività** (*«deve essere alta come le card delle attività»*, sottolineata sulla cattura: era più
   alta di «Palestra»): occhiello e nome, 91 punti come tutte; la riga «5 tocchi · 20 s» non c'è più, e con lei la chiave `checkin.row`.
-- **La foto**: la fotografia dei fogli con i grafici e la penna che Luca ha mandato, in bianco e nero come le altre. Specchiata, perché la
-  penna stia a destra dove la carta chiusa la mostra, e ritagliata alta (la carta chiusa mostra la metà alta): `check-up-fogli.webp`,
+- **La foto**: la fotografia dei fogli con i grafici e la penna che Luca ha mandato, in bianco e nero come le altre. Nel verso dello scatto (prima l'avevo specchiata; Luca, 08/10: *«ribalta orizzontalmente»*), ritagliata alta (la carta chiusa mostra la metà alta): `check-up-fogli.webp`,
   con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare). `data-photo="checkup"`.
 
 **La foto non c'è ancora, e non la genero io**: non so produrre un'immagine in bianco e nero nel registro delle altre (`foto-carta`
