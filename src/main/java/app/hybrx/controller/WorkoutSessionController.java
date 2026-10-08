@@ -234,7 +234,8 @@ public class WorkoutSessionController {
      * non spuntata non arriva affatto, e senza il segno un modulo che non la ha - un esercizio della
      * scheda senza serie in piu' - la toglierebbe a ogni campo lasciato.
      *
-     * @param addSet present when «+ Aggiungi serie» was pressed
+     * @param addSet present when «+ Aggiungi serie» was pressed; {@code removeSet} in {@code fields} (the «×» in place of the
+     *               number of a set added by mistake, 08/10) carries the set's id
      * @param finish present when «Termina esercizio» was pressed
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
@@ -279,6 +280,11 @@ public class WorkoutSessionController {
             sessions.addSet(userId, sessionId, exerciseId);
             return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
         }
+        UUID removeSet = idOf(fields.get("removeSet"));
+        if (removeSet != null) {
+            sessions.removeSet(userId, sessionId, exerciseId, removeSet);
+            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+        }
         if (finish != null) {
             sessions.finishAddedExercise(userId, sessionId, exerciseId);
             // Chiusa, con e senza script: la carta finita si piega, come quella che si chiude a mano.
@@ -290,6 +296,18 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
+    /** Un id scritto nel modulo, o null: viene dal browser, e un valore che non è un id non è un errore. */
+    private static UUID idOf(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
     }
 
     /**

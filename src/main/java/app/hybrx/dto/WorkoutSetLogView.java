@@ -9,10 +9,26 @@ import java.util.UUID;
  *
  * @param plannedReps the reps snapshotted from the template when the workout started
  * @param reps        what the athlete actually did, editable in real time on the tracker
+ * @param added       la serie è stata aggiunta in seduta, non viene dalla scheda
  */
 public record WorkoutSetLogView(UUID id,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
-        String reps, BigDecimal weightKg, Short restSeconds, boolean completed) {
+        String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added) {
+
+    /** Una serie della scheda, non aggiunta in seduta: le viste costruite prima, nelle prove. */
+    public WorkoutSetLogView(UUID id, String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
+            String reps, BigDecimal weightKg, Short restSeconds, boolean completed) {
+        this(id, plannedReps, plannedWeightKg, plannedRestSeconds, reps, weightKg, restSeconds, completed, false);
+    }
+
+    /**
+     * Se la serie si può togliere: l'ha aggiunta l'atleta in seduta (o nel foglio «Sostituisci per oggi») e non è ancora
+     * spuntata (Luca, 08/10: <i>«ho aggiunto una serie ma non devo farla, però ora non posso cancellarla e rimane a conteggio
+     * nel totale delle serie»</i>). Una serie della scheda non si toglie da qui, e una spuntata è successa.
+     */
+    public boolean canBeRemoved() {
+        return added && !completed;
+    }
 
     /** "8 × 62,5 kg" for what was actually logged, with the language's decimal separator. */
     public String describeActual(java.util.Locale locale) {

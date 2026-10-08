@@ -1102,6 +1102,10 @@ informativo senza vendor lock-in.
     > con fino a quattro alternative dello stesso movimento; scelta una, la carta mostra «Al posto di …» e i chili si
     > inseriscono da capo. La scheda non cambia; «Rimetti» torna all'esercizio della scheda. Un esercizio scritto a mano, senza
     > movimento noto, ha il foglio con la frase che lo dice (`docs/DECISIONI.md`, 2026-10-08 (6)).
+  - **Una serie aggiunta per sbaglio si toglie.**
+    > **[v4.159]** (2026-10-08) Al posto del suo numero, una «×» rossa che la toglie (e il totale delle serie scende), finché la serie
+    > non è spuntata: poi torna il numero. Solo per le serie aggiunte in seduta, non per quelle della scheda, e mai per l'ultima
+    > rimasta di un esercizio (`docs/DECISIONI.md`, 2026-10-08 (11)).
   - **I numeri di oggi di un esercizio sostituito.**
     > **[v4.158]** (2026-10-08) Il foglio «Sostituisci per oggi» ha **Serie, Rip, Kg, Sec** (sia per un'alternativa sia per un nome
     > scritto a mano), già riempiti con quelli della carta; si applicano alle serie non fatte, ne aggiungono o ne tolgono dalla fine.
@@ -1237,6 +1241,8 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-10-08 (9)).
 > **[v4.158]** (2026-10-08) **Serie, ripetizioni, carico e recupero di oggi nel foglio «Sostituisci per oggi»**
 > (`docs/DECISIONI.md`, 2026-10-08 (10)).
+> **[v4.159]** (2026-10-08) **Una serie aggiunta per sbaglio si toglie con la «×» al posto del numero**, finché non è spuntata
+> (`docs/DECISIONI.md`, 2026-10-08 (11)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

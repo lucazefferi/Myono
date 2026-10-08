@@ -523,6 +523,20 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Toglie una serie aggiunta per sbaglio (Luca, 08/10: <i>«ho aggiunto una serie ma non devo farla, però ora non posso
+     * cancellarla e rimane a conteggio nel totale delle serie»</i>): solo una serie aggiunta in seduta e non ancora spuntata, e
+     * mai l'ultima rimasta - una carta senza serie non si potrebbe più compilare. Sulla seduta aperta dell'atleta.
+     *
+     * @return whether a set was taken away
+     */
+    @Transactional
+    public boolean removeSet(UUID userId, UUID sessionId, UUID exerciseLogId, UUID setId) {
+        return openExercise(userId, sessionId, exerciseLogId)
+                .map(exercise -> exercise.removeAddedSet(setId))
+                .orElse(false);
+    }
+
+    /**
      * «Memorizza per prossime sedute», messa o tolta.
      *
      * <p><i>«Se spuntata memorizza la serie o l'esercizio (come con gli incrementi di carico) e
@@ -1724,6 +1738,6 @@ public class WorkoutSessionService {
     private static WorkoutSetLogView toView(WorkoutSetLog set, boolean replaced) {
         return new WorkoutSetLogView(set.getId(),
                 set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
-                set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted());
+                set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted(), set.isAddedDuringSession());
     }
 }

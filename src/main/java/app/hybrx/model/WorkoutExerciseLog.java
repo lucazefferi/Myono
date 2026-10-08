@@ -221,6 +221,19 @@ public class WorkoutExerciseLog {
     }
 
     /**
+     * Toglie una serie aggiunta in seduta e non ancora spuntata, e non l'ultima rimasta. Le serie che restano tengono la loro
+     * posizione: il numero che si legge è il posto nell'elenco, e la serie nuova prende il massimo più uno.
+     *
+     * @return whether the set was taken away
+     */
+    public boolean removeAddedSet(UUID setId) {
+        if (sets.size() <= 1) {
+            return false;
+        }
+        return sets.removeIf(set -> set.getId().equals(setId) && set.isAddedDuringSession() && !set.isCompleted());
+    }
+
+    /**
      * «Termina esercizio»: le serie scritte diventano fatte, quelle rimaste vuote se ne vanno.
      *
      * <p>Una serie con le ripetizioni o il carico scritti e non spuntata si spunta: chi preme

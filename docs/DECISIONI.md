@@ -514,6 +514,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (8) — Un esercizio scritto a mano si può mettere sempre, anche al posto di uno della seduta
 - 2026-10-08 (9) — Un esercizio messo al posto di un altro ha il suo storico, e non sporca quello che sostituisce
 - 2026-10-08 (10) — I numeri di oggi di un esercizio sostituito: serie, ripetizioni, carico, recupero
+- 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31610,3 +31611,25 @@ rifacesse»*, vedi (9)):
 `ASwapForTodayLeavesThePlanAloneTest` (le serie, la scheda, «Memorizza», il «Rimetti», i numeri illeggibili, le serie già fatte) e
 `ASwapForTodayIsOfferedUnderEveryExerciseTest` (le caselle e la frase), viste fallire; in Chromium a 390: nome libero, 4 serie da
 10 × 42,5 a 75 s sulla carta, nessun «Memorizza».
+
+## 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
+
+Luca, 08/10, su «Tirate al viso» (21 serie su 29 fatte, una serie vuota in più): *«ho aggiunto una serie ma non devo farla, però
+ora non posso cancellarla e rimane a conteggio nel totale delle serie. Sotto usa il numero della serie aggiunta con una x per
+cancellarla, e solo dopo averla spuntata come fatta la x diventa il numero della serie»*.
+
+**Prima.** «+ Aggiungi serie» (29/09) aggiungeva una riga e nessun comando la toglieva: restava nel totale «21 / 29» fino a
+«Termina esercizio» o alla fine della seduta, che le serie vuote le butta via.
+
+**Ora.** Nella colonna del numero, al posto del numero, una **«×» rossa** che toglie la riga: è un invio dello stesso modulo, come
+«+ Aggiungi serie», quindi quello che era scritto nelle altre caselle e non ancora salvato si salva prima. Il totale scende subito.
+Appena la serie è spuntata la «×» torna il numero, e la serie resta. **Solo** per una serie aggiunta in seduta (anche dal foglio
+«Sostituisci per oggi») e non spuntata: una serie della scheda non si toglie da qui - si modifica dove si modifica la scheda - e una
+spuntata è successa. **Mai l'ultima rimasta**: una carta senza serie non si potrebbe più compilare (la regola di «Termina esercizio»).
+Il server controlla tutto, non solo il bottone: seduta aperta e dell'atleta, serie sua, aggiunta, non spuntata, non l'ultima.
+
+*Non fatto, di proposito*: nessuna conferma prima di toglierla - è una riga che l'atleta ha appena aggiunto, senza ancora niente di
+fatto sopra, e rimetterla è un tocco su «+ Aggiungi serie». Una serie già scritta (ripetizioni e carico messi) si toglie lo stesso.
+
+`AnAddedSetByMistakeCanBeRemovedTest` (la pagina, il comando e il modello), vista fallire togliendo la «×» e il controllo sulla
+serie aggiunta; in Chromium a 390: «+» porta il totale da 5 a 6, la «×» a 5.

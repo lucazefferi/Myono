@@ -2726,6 +2726,28 @@ input[type="file"] {
   text-align: center;
 }
 .session-row-n.is-done { color: var(--accent-text); }
+/* La «×» al posto del numero di una serie aggiunta per sbaglio (08/10): senza faccia di bottone - l'antenato e :active nel selettore,
+   perche' button[class] da' a ogni bottone con una classe la faccia metallica e vale quanto button.session-row-x - nel rosso di
+   «attenzione» e grande quanto il numero. Alta quanto la riga, perche' il dito la trovi: e' il bersaglio, e il numero che sostituisce no. */
+.session-grid > button.session-row-x,
+.session-grid > button.session-row-x:active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--danger);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
 
 /* La scatola: il numero del piano appoggiato in alto, dentro, e il campo che lo riempie tutto.
    Posizionato e non impilato, cosi' la scatola resta UNA e il tocco la prende tutta - una riga di

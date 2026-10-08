@@ -1079,7 +1079,18 @@
                 <th:block th:each="set, setStat : ${exercise.sets()}">
                     <!--/* Il numero della serie e' il suo posto nell'elenco, 1..n: e' quello che si
                          vede, e la pillola del recupero scrive "Serie 2" leggendo data-set-n. */-->
+                    <!--/* UNA SERIE AGGIUNTA PER SBAGLIO SI TOGLIE (Luca, 08/10: «sotto usa il numero della serie aggiunta con una x
+                         per cancellarla, e solo dopo averla spuntata come fatta la x diventa il numero della serie»). Al posto del
+                         numero, una «×» che e' un invio dello stesso modulo, come «+ Aggiungi serie»: quello che era scritto parte
+                         con lei e si salva prima. Solo per una serie aggiunta in seduta e non spuntata, e mai per l'ultima rimasta
+                         (una carta senza serie non si compila piu'). Spuntata, torna il numero. */-->
+                    <button class="session-row-x" type="submit" name="removeSet" th:value="${set.id()}"
+                            th:if="${set.canBeRemoved() and exercise.sets().size() > 1}"
+                            th:attr="aria-label=#{session.set.remove(${setStat.count})}">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                     <span class="session-row-n"
+                          th:unless="${set.canBeRemoved() and exercise.sets().size() > 1}"
                           th:classappend="${set.completed()} ? 'is-done' : ''"
                           th:text="${setStat.count}">1</span>
 
