@@ -31694,6 +31694,14 @@ totale e titolo card»*). Prima il blocco cifra + barra aveva 18 punti d'aria so
 carico totale: la barra lo faceva sembrare attaccato a quella di sotto. Ora sono 14 e 13,5, misurati sulle cifre e non sulle righe
 (che hanno mezzo carattere di vuoto ciascuna); la tessera non cambia misura e il carico totale e la «V» restano dove erano.
 
+**Il comando di chiusura sta sempre sul bordo basso della tessera** (Luca, con i contatori aperti: la freccia era salita sotto la barra, in
+mezzo alla tessera, con i contatori sotto di lei: *«comando chiusura sempre ancorato al bordo inferiore del box»*). Prima la piega dei
+contatori era in fila: il summary - la «V» - veniva per primo e i contatori dopo, quindi aperta la freccia restava dov'era e il resto le
+finiva sotto, e a tessera cresciuta non era più in basso. Ora la «V» è assoluta nell'angolo in basso a destra (a 12 punti dal fondo, 7 con
+passi e sonno, 9 dal lato: il margine interno della tessera), la piega tiene riservato il suo posto da chiusa (`min-height`), e aperta i
+contatori scendono nel flusso lasciandole il posto a destra. Aperta o chiusa è nello stesso punto, in tutti e due i modi della tessera,
+a 390 e 360 (misurato). `LoadTilesTest` chiede alla cascata `position: absolute` e i tre margini; visto rosso con la «V» in fila.
+
 **Con passi e sonno le informazioni non escono dalle tessere** (Luca, sul telefono: *«con anche passi e sonno le info nei box escono,
 risolvi, piuttosto abbassa i margini verticali o diminuisci font»*). Le due tessere con la foto sono alte 96 punti (sotto ci sono passi e
 sonno), e le due righe del programma più la «V» non ci stavano: la «V» e la riga delle calorie («nostra stima») uscivano dal bordo. La

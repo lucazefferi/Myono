@@ -16712,8 +16712,15 @@ label.error-page-menu {
 .condition-numbers .tile-week .week-row.is-total .tile-bar .macro-fill { background: var(--accent-2); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
-.condition-numbers .tile-week .week-more { display: block; width: 100%; }
-.condition-numbers .tile-week .week-more > summary { display: flex; width: 100%; justify-content: flex-end; align-items: center; }
+/* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
+   la barra, in mezzo alla tessera, e i contatori le stavano sotto: «comando chiusura sempre ancorato al bordo inferiore del box»).
+   La «V» e' assoluta nell'angolo in basso a destra, dove sta da chiusa, e il suo posto in fila resta riservato dalla piega (min-height):
+   aperta, i contatori scendono nel flusso e la freccia non si muove. I contatori lasciano il posto della freccia a destra. */
+.condition-numbers .tile-week { position: relative; }
+.condition-numbers .tile-week .week-more { display: block; width: 100%; min-height: 22px; }
+.condition-numbers .tile-week .week-more > summary { position: absolute; right: 9px; bottom: 12px; display: flex; width: auto; justify-content: flex-end; align-items: center; }
+.condition-numbers .tile-week .week-more[open] { padding-top: 4px; }
+.condition-numbers .tile-week .week-more[open] > .week-counter { padding-right: 26px; }
 .condition-numbers .tile-week .week-more > .week-counter { padding: 1px 0; }
 /* APERTA, LA TESSERA DEL CIBO NON SI ALLUNGA CON LEI (Luca, 08/10): le due righe della griglia, da una frazione ciascuna, davano alla tessera
    accanto l'altezza di quella aperta. Aperta, le righe seguono il contenuto, e la tessera delle calorie tiene l'altezza che aveva da chiusa
@@ -16735,7 +16742,8 @@ label.error-page-menu {
 .condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-total b { font-size: 13px; }
 .condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-line em { font-size: 8px; }
 .condition-numbers .tiles-with-pair .tile-week .week-row .tile-bar { margin: 2px 0 0; }
-.condition-numbers .tiles-with-pair .tile-week .week-more > summary { min-height: 14px; }
+.condition-numbers .tiles-with-pair .tile-week .week-more { min-height: 14px; }
+.condition-numbers .tiles-with-pair .tile-week .week-more > summary { min-height: 14px; bottom: 7px; }
 .condition-numbers .tiles-with-pair .tile-week .week-more > summary::after { inset: -15px 0; }
 
 /* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
@@ -17381,6 +17389,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .condition-numbers .tile-wide > .tile-explain { flex: none; }
 .condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }
 .readiness-roomy .condition-numbers .week-counter { line-height: 1.25; }
+.readiness-roomy .condition-numbers .tile-week .week-more { min-height: 18px; }
 .readiness-roomy .condition-numbers .week-more > summary { min-height: 18px; }
 .readiness-roomy .condition-numbers .week-more > summary::after { inset: -13px 0; }
 .condition-numbers .tile-wide { padding-bottom: 12px; }

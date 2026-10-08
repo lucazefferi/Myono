@@ -1456,7 +1456,7 @@ informativo senza vendor lock-in.
 > 2/2 palestra e due camminate erano 125%, ora 75% (`docs/DECISIONI.md`, 2026-10-08 (12)).
 > **[v4.161] (2026-10-08)** **«Questa settimana» in due righe** quando c'è un calendario: «programma» (accento) e «carico totale»
 > (colore del dettaglio), ognuna con la sua barra; una «V» senza scritte apre i contatori per sport; aprendoli la tessera delle
-> calorie non si allunga; con passi e sonno la testata e le cifre si stringono e niente esce dalla tessera. Senza calendario il numero resta uno. Sostituisce il numero unico del [v4.150] e del [v4.160]
+> calorie non si allunga e la freccia di chiusura resta sul bordo basso, aperta o chiusa; con passi e sonno la testata e le cifre si stringono e niente esce dalla tessera. Senza calendario il numero resta uno. Sostituisce il numero unico del [v4.150] e del [v4.160]
 > (`docs/DECISIONI.md`, 2026-10-08 (13)).
 > **[v4.162] (2026-10-08)** **Il check-up è «da fare» e ha la sua carta**: la pastiglia dice «Check-up da fare», e la prima carta di
 > «In programma» è il check-up giornaliero, alta come le carte delle attività, con la foto dei fogli e della penna in bianco e nero; apre

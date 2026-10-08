@@ -149,4 +149,25 @@ class LoadTilesTest {
         assertThat(css.winner(tight, "position", Cascade.Context.PHONE).value())
                 .as("il bersaglio del dito e' uno pseudo-elemento: la testata e' il suo riferimento").isEqualTo("relative");
     }
+
+    /**
+     * <b>Il comando di chiusura sta sempre sul bordo basso della tessera</b> (Luca, 08/10, con i contatori aperti: la freccia saliva
+     * sotto la barra, in mezzo alla tessera: «comando chiusura sempre ancorato al bordo inferiore del box»). La «V» e' assoluta,
+     * nell'angolo in basso a destra: aperta o chiusa e' nello stesso punto, e i contatori scendono nel flusso. Si chiede alla cascata,
+     * con e senza passi e sonno (il bordo basso e' 12 e 7: il margine interno della tessera).
+     */
+    @Test
+    @DisplayName("the «V» is absolutely placed at the tile's bottom-right, open or closed, with and without steps and sleep")
+    void theCloseControlStaysOnTheBottomEdge() throws IOException {
+        Cascade css = Cascade.app();
+        for (String tiles : new String[] {"div.tiles", "div.tiles.tiles-with-pair"}) {
+            var v = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", tiles,
+                    "div.tile.tile-wide.tile-week", "span.tile-foot", "span.week-counters", "details.week-more", "summary");
+            assertThat(css.winner(v, "position", Cascade.Context.PHONE).value()).as(tiles + ": ancorata, non nel flusso")
+                    .isEqualTo("absolute");
+            assertThat(Cascade.px(css.winner(v, "bottom", Cascade.Context.PHONE))).as(tiles + ": sul margine interno in basso")
+                    .isEqualTo(tiles.contains("pair") ? 7 : 12);
+            assertThat(Cascade.px(css.winner(v, "right", Cascade.Context.PHONE))).as(tiles + ": e a destra").isEqualTo(9);
+        }
+    }
 }
