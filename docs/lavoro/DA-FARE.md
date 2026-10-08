@@ -2825,6 +2825,11 @@ blocchi, «Nuovo piano» con le schede nei giorni, la pagina del piano in corso)
 analista funzionale (sola lettura sul codice) e dodici risposte di Luca, tutte sulla raccomandazione; la tredicesima decisione è sua, lo stesso giorno. È anche la §3.1
 («la seduta strutturata»), che finora non era partita.
 
+**Il disegno.** I quattro mock dell'08/10 sono la direzione dell'interfaccia (Luca: *«il mock che avevi fatto era molto
+bello»*): la libreria con il filtro degli sport e «Esegui» in coda, la scheda a blocchi con il totale in fondo, «Nuovo
+piano» con le schede nei giorni, la durata a quattro scelte e l'obiettivo, la pagina del piano con «Settimana N di M» e lo
+stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `main`.
+
 **Le decisioni (08/10).**
 1. **I piani convivono.** «Nuovo piano» chiede «Lo compongo con le mie schede» o «Me lo scrive Hybrx» (il generatore di
    oggi, che resta com'è). Stessa lista e stessa tabella (`macro_cycles` con un tipo in più); il generatore che scrive
