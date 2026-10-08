@@ -31,6 +31,10 @@ Chiesto da Luca il 03/10: *«Adatta sempre soggetti e inquadratura per farle sta
    `TheRunCardHasItsPhotoTest`, `TheRunPhotoChangesTest`.
 5. **Guardarla nelle due carte**, quella di una seduta (si vede il 62% alto della foto) e quella della gara
    (l'87%), a 360 e 390 (skill `controllo-ui`). La testa intera, il soggetto fra la fine del nome e la freccia.
+   **E la testa in cima alla carta chiusa** (Luca, 08/10, con i ritagli di palestra e corsa): la cima della testa a circa 5 punti dal
+   bordo alto, intera. Si regola con `--foto-y` nella regola della foto (quanto la foto scorre in su nella sua casella: 0% ferma, 100%
+   52 punti a 390), una per foto, perché le teste non stanno tutte alla stessa altezza; dove sopra la testa c'è il gesto (la palla, il
+   bilanciere) conta il gesto. `docs/DECISIONI.md` 2026-10-08 (17).
 
 **Un primo piano si inquadra dal viso** (03/10, «le foto sono tagliate male»): `foto-carta.py ORIGINALE --viso TESTA_Y
 MENTO_Y CENTRO_X NOME`. Il viso esce alto il 16% della foto, con la testa al 12% come nelle altre: nella seduta chiusa si

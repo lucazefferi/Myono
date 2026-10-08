@@ -16978,17 +16978,17 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-sole-luce.webp'); --foto-y: 31%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
-.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 8%; }
-.week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 8%; }
-.week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 8%; }
-.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 8%; }
+.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
+.week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 33%; }
+.week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 42%; }
+.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 15%; }
 /* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. Il trail running ha le sue due (sotto). */
-.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 45%; }
+.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato-luce.webp'); --foto-y: 63%; }
+.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero-luce.webp'); --foto-y: 65%; }
 /* Il trail running, disciplina a se' dal 03/10 (Luca: «SOLO per trail running»): la corsa fra le rocce e la salita. */
-.week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 8%; }
-.week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 8%; }
+.week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 46%; }
+.week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 52%; }
 /* La palestra rifatta il 06/10 (Luca, con la cattura della home: «Le foto nelle card sono mal inquadrate e non si capisce il
    soggetto della foto»): la carta chiusa mostrava solo un viso tagliato sulla fronte, e il manubrio stava sotto. Inquadrata con
    foto-carta --fino-a, dalla testa al manubrio nella meta' alta. */
@@ -16997,25 +16997,25 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .week-plan[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
-.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }
 .week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 8%; }
+.week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 48%; }
+.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 50%; }
+.week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 52%; }
 /* L'alzata sopra la testa (06/10): a 8% la carta chiusa tagliava l'atleta al viso, sul bordo di sotto; a 55% bilanciere e viso. */
 .week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 55%; }
 /* Le trazioni (Luca, 03/10): la 6 e' una donna, e la sceglie PhotoDeck per un'atleta (WITH_A_WOMAN). */
-.week-plan[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 8%; }
-.week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 8%; }
+.week-plan[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 46%; }
+.week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 46%; }
+.week-plan[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 33%; }
+.week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 30%; }
 /* L'OCR, cinque foto (Luca, 03/10). Il muro e' uscito: il viso era sul bordo destro dello scatto, e messo dove sta nelle
    altre carte sarebbe uscito per meta' («i gradienti di tutte le card devono essere allineati e identici»). */
-.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 8%; }
-.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 8%; }
+.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 48%; }
+.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala-luce.webp'); --foto-y: 35%; }
+.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 36%; }
+.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 42%; }
+.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 56%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
 .week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
 /* Dentro la piega i pasti e le due righe stanno sul filo della carta: la carta ha gia' il suo margine, e con quello dei pasti
