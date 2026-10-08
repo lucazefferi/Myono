@@ -57,6 +57,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-24 (14) — Giro 3 dello scan, lotto 8: le prove su PostgreSQL eseguite qui, e un record che non era una corsa
 - 2026-09-24 (15) — Giro 3 dello scan, lotto 10: i moduli che cancellavano quello che non mandavano
 - 2026-10-03 (9) — Giro 10 dello scan, la potatura: il grafico dei volumi, il tema chiaro, il CSS senza markup, il Java senza chiamanti e una colonna
+- 2026-10-08 (18) — Un ramo nuovo per ogni sviluppo nuovo, e il rebase su main prima del merge
 
 ### Il coach e il modello
 
@@ -31829,3 +31830,23 @@ chiusa finché la cima della testa sta a circa 5 punti dal bordo alto: dal 15% d
 in cui sopra la testa c'è il gesto (Hyrox 1 e 3, la palla; CrossFit 3, il bilanciere sopra la testa, al 55% dal 06/10). Una foto nuova si mette
 alla stessa altezza: è il passo 5 di `foto-carta` (guardarla nelle due carte), con questo numero da scegliere.
 
+## 2026-10-08 (18) — Un ramo nuovo per ogni sviluppo nuovo, e il rebase su main prima del merge
+
+Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di fare merge fare rebase partendo da
+main, risolvere conflitti in locale e poi merge in main, se sei già su un branch dove la modifica richiesta successiva è
+semplice o è collegata alle modifiche precedenti rimani sullo stesso branch, se è uno sviluppo nuovo fai nuovo branch»*.
+
+**Com'era.** Le sessioni lavoravano su un ramo solo, assegnato all'inizio, e ci accumulavano sviluppi diversi (le caselle
+del calendario, la carta della home, la conferma di «Salta», il piano delle schede); su `main` si portava con un
+avanzamento, quando Luca dava il via. Con più sessioni che scrivono su `main` nello stesso giorno, un ramo lungo e misto
+arriva al merge lontano da `main`, e i suoi commit non si possono portare uno per volta.
+
+**Com'è adesso.** Uno sviluppo nuovo nasce su un ramo nuovo da `main` aggiornato; una richiesta semplice o legata alle
+modifiche del ramo in corso resta lì. Prima del merge il ramo si riporta su `main` con un rebase, i conflitti si
+risolvono in locale e la suite si rilancia da pulito; poi il merge è un avanzamento di `main` (`--ff-only`). Su `main`
+resta solo quando lo dice Luca. La procedura è il passo 4 della skill `rilascio`; la regola sta nel punto 6 del flusso
+di lavoro del `CLAUDE.md` in radice, riscritto senza righe in più (il tetto di 250 di `TheRootRulesStayShortTest`).
+
+**Cosa non si fa.** Il rebase riscrive il ramo: si ripubblica con `--force-with-lease`, e **solo sui rami nostri**, mai
+su un ramo di qualcun altro, dove la regola resta il merge. Nessun merge che crea un commit di unione su `main`: se
+`--ff-only` rifiuta, `main` è andato avanti nel frattempo e si rifà il rebase.

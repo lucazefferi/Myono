@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Portare un cambiamento di Hybrx dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit e push su main, CI verde su GitHub, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
+description: Portare un cambiamento di Hybrx dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit su un ramo, rebase e merge su main, CI verde su GitHub, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
 ---
 
 # Il rilascio
@@ -12,8 +12,19 @@ description: Portare un cambiamento di Hybrx dal codice alla produzione - suite 
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto
    il perché e come è stato provato. In fondo le righe di attribuzione che l'ambiente indica. Niente
    dati personali, segreti o nomi di modelli.
-4. **Il push**: `git push -u origin main`. Se la rete cade, si riprova con attese crescenti (2, 4, 8,
-   16 secondi).
+4. **Il ramo, il rebase e il merge** (Luca, 08/10: *«ogni nuovo sviluppo deve essere fatto su un branch nuovo, prima di
+   fare merge fare rebase partendo da main, risolvere conflitti in locale e poi merge in main»*).
+   - **Uno sviluppo nuovo nasce su un ramo nuovo da `main` aggiornato**: `git fetch origin main` e
+     `git checkout -b <ramo> origin/main`. Una richiesta semplice, o legata alle modifiche del ramo in corso, resta su
+     quel ramo.
+   - **Il lavoro va sul ramo**: `git push -u origin <ramo>`. Su `main` solo quando Luca lo dice.
+   - **Prima del merge, il rebase**: `git fetch origin main` e `git rebase origin/main`. I conflitti si risolvono in
+     locale, e dopo il rebase la suite si rilancia da pulito (passo 1): un rebase senza conflitti può comunque rompere.
+     Il ramo riscritto si ripubblica con `git push --force-with-lease`, e solo su un ramo nostro.
+   - **Il merge**: `git checkout main`, `git merge --ff-only origin/main` e `git merge --ff-only <ramo>`, poi
+     `git push origin main`. Dopo il rebase il merge è un avanzamento: se `--ff-only` rifiuta, `main` è andato avanti
+     intanto, e si rifà il rebase.
+   - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI**: il workflow `CI` di GitHub Actions sul commit, con le prove unitarie e quelle
    d'integrazione su PostgreSQL vero. Un push nuovo annulla la CI di quello prima (`concurrency`):
    conta l'ultimo commit. Rossa vuol dire correggere subito: un `main` rosso non aspetta.
