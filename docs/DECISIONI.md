@@ -507,6 +507,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (1) — «Questa settimana» passa il 100%: quello fatto fuori calendario alza la media
 - 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
 - 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
+- 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31391,4 +31392,37 @@ correzione.
 
 La «pagina strana» è con ogni probabilità la chat stessa, dove il numero va a finire: da riprovare sul telefono dopo il
 rilascio.
+
+## 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
+
+Luca, 08/10, aprendo «Dettagli alimentazione» sulla home: *«Quando è espansa qualsiasi box la schermata deve scorrere in
+modo da inquadrarla tutta. Ora si espande la box ma rimane falciata di sotto, costringendomi a una seconda azione per
+scorrere. Quella seconda azione va annullata e scorrere già automaticamente la schermata per visualizzare i contenuti
+della box, allineata al limite inferiore (sopra la barra). Se il contenuto è molto lungo, allineare la box al limite
+superiore»*.
+
+**Prima.** La piega si apriva dove stava, verso il basso, e finiva sotto la barra: nella cattura la carta arriva a 830 punti
+con la barra a 764. Per leggerla bisognava scorrere a mano.
+
+**Ora** (`app.js`, in fondo): un ascolto solo per ogni `<details>`, che misura la scatola - la carta che lo contiene, o la
+piega stessa - fra la testata e la barra in basso, con dodici punti d'aria:
+- ci sta già: la pagina non si muove;
+- esce da sotto ma ci sta: scorre finché il fondo è sopra la barra;
+- è più alta dello spazio fra le due: scorre finché la cima è sotto la testata.
+
+Misurato in Chromium col dito vero: la carta del cibo si ferma a 752 con la barra a 764 (a 360×640, 548 su 560); una piega
+alta 674 punti, che non ci sta, a 81 con la testata a 69. Lo scorrimento è morbido, senza animazione con «riduci movimento».
+
+**Solo dopo un tocco dentro alla piega**, di non più di 700 ms prima. Una piega si apre anche da sola - `data-remember` al
+caricamento, i fogli che il server manda aperti, e una piega ricordata che si riapre quando arriva la home dalla barra -
+e lì la pagina non si deve muovere. «Registra un pasto» è la riga di una piega, quindi conta.
+
+**Fuori**: i fumetti del «?», il menu laterale, le conversazioni (scorrono nel loro riquadro) e le pieghe dentro un foglio
+modale (ha il suo scorrimento). La misura si prende un fotogramma dopo l'apertura, perché altri ascolti (l'esercizio che
+chiude gli altri nel costruttore delle schede) cambiano la pagina nello stesso istante, e si riprende dopo 350 ms se la
+scatola ha cambiato altezza.
+
+*Non fatto, di proposito*: i riquadri che si aprono con un radio e non con un `<details>` (le colonne dei giorni, che
+aprono il loro pannello) non sono coperti: sono un altro meccanismo. `AnOpenedFoldShowsItselfWholeTest` tiene le forme,
+vista fallire senza il modulo.
 

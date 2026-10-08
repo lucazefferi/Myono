@@ -7463,3 +7463,106 @@ document.addEventListener('toggle', function (event) {
     }
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Una piega che si apre si fa vedere tutta.
+ *
+ * Luca, 08/10, aprendo «Dettagli alimentazione» sulla home: «quando e' espansa qualsiasi box la schermata deve
+ * scorrere in modo da inquadrarla tutta. Ora si espande la box ma rimane falciata di sotto, costringendomi a una
+ * seconda azione per scorrere. [...] Scorrere gia' automaticamente la schermata per visualizzare i contenuti della
+ * box allineata al limite inferiore (sopra la barra). Se il contenuto e' molto lungo, allineare la box al limite
+ * superiore».
+ *
+ * La regola, in un posto solo e per ogni <details> (la scatola e' la carta che lo contiene, o la piega stessa):
+ *  - sta tutta fra la testata e la barra in basso: non si muove niente;
+ *  - esce da sotto ma ci sta: la pagina scorre finche' il fondo della scatola e' sopra la barra;
+ *  - e' piu' alta dello spazio fra le due: la pagina scorre finche' la cima della scatola e' sotto la testata.
+ *
+ * SOLO DOPO UN GESTO SULLA PIEGA. Una piega si apre anche da sola - al caricamento, per `data-remember` e per i fogli che il
+ * server manda aperti, e anche arrivando da un'altra pagina della barra - e li' la pagina non deve muoversi. Il gesto e'
+ * l'ultimo clic o tasto, dentro alla piega, di non piu' di 700 ms prima: anche «Registra un pasto» e' la riga di una piega.
+ *
+ * SOTTO, DOPO UN FOTOGRAMMA: gli altri ascolti di `toggle` (l'esercizio che chiude gli altri, `data-remember`)
+ * cambiano la pagina nello stesso istante, e la misura giusta e' quella dopo. Se la scatola cambia ancora altezza
+ * (un contenuto che si assesta), una seconda misura la riprende. `toggle` non risale: si ascolta in cattura.
+ *
+ * Fuori: i fumetti del «?», il menu laterale, le conversazioni (scorrono nel loro riquadro) e quello che sta dentro un
+ * foglio modale, che ha il suo scorrimento. «Riduci movimento»: senza animazione.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var GESTO_MS = 700;
+  var ARIA = 12;
+  var ultimoGesto = -Infinity;
+  var dove = null;
+
+  function gesto(event) {
+    ultimoGesto = performance.now();
+    dove = event.target;
+  }
+  document.addEventListener('click', gesto, true);
+  document.addEventListener('keydown', gesto, true);
+
+  function esclusa(piega) {
+    return !!piega.closest('dialog, .explain, .menu-group, .bubble, #chat-scroll');
+  }
+
+  function limiti() {
+    var testata = document.querySelector('nav.top');
+    var barra = document.querySelector('.bottom-bar');
+    var sopra = testata ? testata.getBoundingClientRect().bottom : 0;
+    var sotto = barra ? barra.getBoundingClientRect().top : window.innerHeight;
+    return { sopra: sopra + ARIA, sotto: sotto - ARIA };
+  }
+
+  /* Di quanto deve scorrere la pagina (positivo: verso il basso) perche' la scatola sia dove deve stare. */
+  function scarto(scatola) {
+    var r = scatola.getBoundingClientRect();
+    var l = limiti();
+    if (r.height > l.sotto - l.sopra) {
+      return r.top - l.sopra;
+    }
+    if (r.bottom > l.sotto) {
+      return r.bottom - l.sotto;
+    }
+    if (r.top < l.sopra) {
+      return r.top - l.sopra;
+    }
+    return 0;
+  }
+
+  function inquadra(scatola) {
+    var d = Math.round(scarto(scatola));
+    if (d) {
+      var ridotto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({ top: d, behavior: ridotto ? 'instant' : 'smooth' });
+    }
+    return d;
+  }
+
+  document.addEventListener('toggle', function (event) {
+    var piega = event.target;
+    if (!piega || piega.tagName !== 'DETAILS' || !piega.open || esclusa(piega)) {
+      return;
+    }
+    // Un tocco dentro alla piega, di poco prima: un tocco altrove - la barra che porta alla home, dove una piega ricordata si
+    // riapre da sola - non e' il gesto di questa piega.
+    if (performance.now() - ultimoGesto > GESTO_MS || !dove || !piega.contains(dove)) {
+      return;
+    }
+    var scatola = piega.closest('.card') || piega;
+    window.requestAnimationFrame(function () {
+      if (!piega.open) {
+        return;
+      }
+      var altezza = scatola.getBoundingClientRect().height;
+      inquadra(scatola);
+      window.setTimeout(function () {
+        if (piega.open && Math.abs(scatola.getBoundingClientRect().height - altezza) > 2) {
+          inquadra(scatola);
+        }
+      }, 350);
+    });
+  }, true);
+})();

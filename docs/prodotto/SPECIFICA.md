@@ -1193,6 +1193,10 @@ informativo senza vendor lock-in.
   > cifre sono grandi come il titolo (80 su 1080), cifre, etichette e titolo del carattere pulito sono in Inter Tight (il
   > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%).
   > `docs/DECISIONI.md`, 2026-10-08 (2).
+> **[v4.152]** (2026-10-08) **Una piega che si apre si fa vedere tutta**, in tutta l'applicazione: toccata la riga di una piega, la
+> pagina scorre da sola finché la scatola sta fra la testata e la barra in basso, allineata sopra la barra; se è più alta
+> dello spazio, la cima va sotto la testata. Non si muove al caricamento né per le pieghe ricordate (`docs/DECISIONI.md`,
+> 2026-10-08 (4)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
