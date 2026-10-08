@@ -31885,10 +31885,11 @@ contenuti e non il disegno - il comando in cima, niente sagoma sulle righe, «Es
 pagina a parte - e Luca, con il mock accanto: *«Il mock che mi hai fatto e' diverso perche'? devi seguire questo
 allegato»*. La regola e' ora nel `CLAUDE.md` dell'interfaccia. Come sono adesso:
 
-- **«Le tue schede»** (mock A): occhiello «Allenamento», il titolo e una riga; il filtro degli sport in pastiglie, quella
+- **«Le tue schede»** (mock A): occhiello «Allenamento», il titolo e una riga; le righe sono tessere sole, senza una carta
+  intorno (dentro a una carta la riga piccola della palestra finiva nei puntini a 390); il filtro degli sport in pastiglie, quella
   accesa piena nell'accento (collegamenti `?sport=`, quando la libreria ha almeno due sport; con un filtro acceso non si
   riordina, perche' le posizioni sono di tutta la libreria); ogni riga con la sagoma dello sport a sinistra - che con lo
-  script e' anche la presa del trascinamento - il nome, «PALESTRA · 6 ESERCIZI» o «CORSA · 10 KM · ~55 MIN», e
+  script e' anche la presa del trascinamento - il nome, «PALESTRA · 6 ESERCIZI · 24 SERIE» o «CORSA · 10 KM · ~55 MIN», e
   **«Esegui» su ogni riga**: sulla palestra il tracker, su una scheda a blocchi apre la scheda da leggere (il tracker e'
   della palestra, e una corsa la chiude l'orologio, decisione 4). **«+ Nuova scheda» in fondo**, pieno, alto 54.
 - **Una scheda a blocchi, nuova o salvata, e' una pagina sola** (mock B): l'occhiello («Nuova scheda» o «Scheda»), il
@@ -31897,7 +31898,7 @@ allegato»*. La regola e' ora nel `CLAUDE.md` dell'interfaccia. Come sono adesso
   scheda». La scheda nuova nasce al primo invio (`POST /plans/new/blocks`, `TrainingPlanService.createBlocks`), con quello
   che c'e' scritto; un rifiuto non crea niente. Lo sport si cambia fra gli sport a blocchi, mai verso la palestra;
   lasciando Hyrox le stazioni si tolgono.
-- **Ogni blocco si legge come nel mock**: il tipo e i minuti del blocco in alto, «6 × 1 km» grande, il ritmo e il recupero
+- **Ogni blocco si legge come nel mock**: il tipo («Ripetute» per un lavoro con piu' ripetizioni) e i minuti del blocco in alto, «6 × 1 km» grande, il ritmo e il recupero
   in pastiglie; toccandolo si apre con i campi (una piega, aperta quando e' vuota e dopo un rifiuto). I comandi sono
   bottoni dello stesso modulo (`name=command`), e il primo bottone d'invio e' un salva nascosto, o l'Invio sposterebbe il
   primo blocco. **Tutto o niente**: un numero illeggibile, una distanza e un tempo insieme, un testo troppo lungo rifiutano
@@ -31913,8 +31914,7 @@ allegato»*. La regola e' ora nel `CLAUDE.md` dell'interfaccia. Come sono adesso
 
 **Dove le pagine non sono il mock, e perche'.** Le tessere dello sport sono le discipline programmabili (nove, otto su una
 scheda salvata) e non le sei del mock: la bici e' un lotto suo (decisione 10), e «Altro» del mock sono cinque discipline
-vere dell'app (trail, camminata, trekking, OCR, CrossFit). La riga piccola della palestra non ha «· 24 SERIE»: a 360,
-con la sagoma e «Esegui», i puntini se la mangiavano (la regola della riga piccola). «+ Aggiungi un blocco» elenca i tipi
+vere dell'app (trail, camminata, trekking, OCR, CrossFit). «+ Aggiungi un blocco» elenca i tipi
 che ci sono (riscaldamento, lavoro, recupero) e non «continuo, ripetute, progressivo», che non sono tipi di blocco. Il
 pannello 3 e il 4 del mock (il piano) sono il lotto L2.
 

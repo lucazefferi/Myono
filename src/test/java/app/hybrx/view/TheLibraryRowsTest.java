@@ -154,7 +154,7 @@ class TheLibraryRowsTest {
                     .contains("aria-label=\"Esegui " + plan.name() + "\"");
             assertThat(row).as("dove finirà salvando").contains("class=\"plan-place-field\"");
         }
-        assertThat(TemplatePages.element(rows.get(0), "record-sub")).contains("Palestra · 5 esercizi");
+        assertThat(TemplatePages.element(rows.get(0), "record-sub")).contains("Palestra · 5 esercizi · 15 serie");
         String empty = rows.get(2);
         assertThat(TemplatePages.element(empty, "/execute")).containsPattern("<button[^>]*\\bdisabled\\b");
         assertThat(TemplatePages.element(empty, "record-sub"))

@@ -73,7 +73,8 @@
       script e' cambiata. Nessuna classe senza una regola o uno script che la legga: .plan-library
       sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
     */-->
-    <div class="card plan-library" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
+    <!--/* Le righe sono tessere sole, una sotto l'altra, senza una carta intorno (mock A dell'08/10). */-->
+    <div class="plan-library" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
         <ul class="record-list plan-cards">
             <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
@@ -111,15 +112,14 @@
                 <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${plan.name()}">Push Day</span>
-                        <!--/* Lo sport per primo, poi i conti (mock A): «PALESTRA · 6 ESERCIZI», «CORSA · 10 KM · ~55 MIN».
-                             Quelli di una scheda a blocchi li fa Java (BlockSummary). Le serie del mock («· 24 SERIE») non
-                             ci stavano a 360 accanto alla sagoma e a «Esegui», e i puntini se le mangiavano: si leggono
-                             aprendo la scheda (09/10). */-->
+                        <!--/* Lo sport per primo, poi i conti (mock A): «PALESTRA · 6 ESERCIZI · 24 SERIE», «CORSA · 10 KM ·
+                             ~55 MIN». Quelli di una scheda a blocchi li fa Java (BlockSummary). Ci stanno a 360 perche' le
+                             righe sono tessere sole, senza la carta intorno (misurato il 09/10). */-->
                         <span class="record-sub"><th:block
                               th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}} + ' · '">Corsa · </th:block><th:block
                               th:if="${plan.usesBlocks()}"><th:block th:replace="~{fragments/plan-blocks :: line(${plan.blockSummary()})}">10 km</th:block></th:block><th:block
                               th:if="${!plan.usesBlocks() and !plan.isEmpty()}"
-                              th:text="#{plan.exerciseCount(${plan.exercises().size()})}">3 esercizi</th:block><th:block
+                              th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</th:block><th:block
                               th:if="${!plan.usesBlocks() and plan.isEmpty()}" th:text="#{plan.card.emptyHint}">Add exercises</th:block></span>
                     </span>
                 </a>

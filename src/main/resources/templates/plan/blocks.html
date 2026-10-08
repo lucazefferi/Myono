@@ -78,7 +78,8 @@
                        th:attr="open=${empty or builderError != null} ? 'open' : null">
                 <summary class="plan-block-read">
                     <span class="plan-block-head">
-                        <span class="plan-block-name" th:text="#{'plan.blocks.kind.' + ${row.kind}}">Lavoro</span>
+                        <span class="plan-block-name"
+                              th:text="${row.kind == 'WORK' and !#strings.isEmpty(row.repeats) and row.repeats != '1'} ? #{plan.blocks.kind.repeats} : #{'plan.blocks.kind.' + ${row.kind}}">Ripetute</span>
                         <span class="plan-block-min" th:if="${row.id != null and blockMinutes.get(row.id) != null}"
                               th:text="#{plan.blocks.minutes(${blockMinutes.get(row.id)})}">~33 min</span>
                     </span>

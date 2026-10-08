@@ -17798,7 +17798,7 @@ h2.home-heading {
 .plan-block > summary::-webkit-details-marker { display: none; }
 .plan-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .plan-block-name { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
-.plan-block-min { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; color: var(--mut); }
+.plan-block-min { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
 .plan-block-what { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .plan-block-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .plan-block-chips:empty { display: none; }
@@ -17854,6 +17854,14 @@ h2.home-heading {
    e nel mock B sono parole normali in grassetto, come la tessera della palestra che e' un collegamento. */
 .plan-sport-tiles label.programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 15px; }
 .plan-sport-tiles .programme-pill { font-size: 15px; }
-/* Le righe della libreria a sei punti dalla carta, come le carte di righe di /diet: con la sagoma a sinistra e «Esegui»
-   in coda, a 390 «PALESTRA · 5 ESERCIZI · 15 SERIE» finiva nei puntini (09/10). */
-.card.plan-library { padding: 6px; }
+/* Le righe della libreria sono tessere sole, senza una carta intorno (mock A): ognuna ha la faccia di metallo di un
+   riquadro, e dieci punti fra l'una e l'altra. Dentro a una carta «PALESTRA · 5 ESERCIZI · 15 SERIE» finiva nei puntini
+   a 390; da sole ci sta anche a 360 (misurato il 09/10). */
+.plan-library > .plan-cards { display: grid; gap: 10px; }
+.plan-library > .plan-cards > .plan-row {
+  --solid: var(--surface-2);
+  border: 0;
+  border-radius: 16px;
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
