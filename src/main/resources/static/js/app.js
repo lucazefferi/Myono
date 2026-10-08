@@ -7566,3 +7566,73 @@ document.addEventListener('toggle', function (event) {
     });
   }, true);
 })();
+
+/* ---------------------------------------------------------------------------
+ * Toccare una casella dei numeri la seleziona tutta.
+ *
+ * Luca, 08/10, cambiando un carico a meta' allenamento: «cliccando il box le cifre dentro devono essere automaticamente
+ * selezionate tutte, in modo che l'utente debba solo cliccare e scrivere il nuovo valore, senza impazzire a selezionare
+ * o meno le cifre da modificare». Prima il tocco metteva il cursore in fondo («75|») e per cambiare il numero bisognava
+ * tenere premuto, trascinare le due maniglie e scegliere «Taglia».
+ *
+ * Vale per ogni `input.session-box`: ripetizioni, chili e recupero, nel tracker, nella scheda che si modifica dove si legge e
+ * nella creazione guidata. Un ascolto solo sul documento, in cattura (`focusin` risale, `focus` no): le serie aggiunte dopo,
+ * e le carte che arrivano con uno scambio HTMX, lo hanno gia'.
+ *
+ * TRE VOLTE, e non una: il browser decide dove mettere il cursore DOPO il fuoco, al rilascio del dito o del mouse, e
+ * sull'iPhone la selezione fatta durante il fuoco si perde. Si seleziona subito, al fotogramma dopo, e al rilascio - solo
+ * per mezzo secondo da quando la casella ha preso il fuoco. Un secondo tocco sulla casella gia' attiva mette il cursore dove
+ * si tocca, come sempre: chi vuole cambiare una cifra sola puo'.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var FINESTRA_MS = 600;
+  var ultima = null;
+  var daQuando = 0;
+
+  function eUnaCasella(el) {
+    return !!(el && el.matches && el.matches('input.session-box'));
+  }
+
+  function tutto(casella) {
+    if (document.activeElement !== casella || !casella.value) {
+      return;
+    }
+    try {
+      casella.setSelectionRange(0, casella.value.length);
+    } catch (e) {
+      casella.select();
+    }
+  }
+
+  function appenaPresa(casella) {
+    return casella === ultima && performance.now() - daQuando < FINESTRA_MS;
+  }
+
+  document.addEventListener('focusin', function (event) {
+    var casella = event.target;
+    if (!eUnaCasella(casella)) {
+      return;
+    }
+    ultima = casella;
+    daQuando = performance.now();
+    tutto(casella);
+    window.requestAnimationFrame(function () { tutto(casella); });
+    window.setTimeout(function () { if (appenaPresa(casella)) { tutto(casella); } }, 60);
+  }, true);
+
+  ['mouseup', 'pointerup', 'touchend'].forEach(function (nome) {
+    document.addEventListener(nome, function (event) {
+      if (!appenaPresa(event.target)) {
+        return;
+      }
+      // Il mouse di Safari mette il cursore al rilascio, e il rilascio non serve a nient'altro in una casella.
+      if (nome === 'mouseup' && event.cancelable) {
+        event.preventDefault();
+      }
+      tutto(event.target);
+      window.requestAnimationFrame(function () { tutto(event.target); });
+    }, true);
+  });
+})();

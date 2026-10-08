@@ -508,6 +508,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
 - 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
 - 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
+- 2026-10-08 (5) — Toccare una casella dei numeri la seleziona tutta
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31425,4 +31426,28 @@ scatola ha cambiato altezza.
 *Non fatto, di proposito*: i riquadri che si aprono con un radio e non con un `<details>` (le colonne dei giorni, che
 aprono il loro pannello) non sono coperti: sono un altro meccanismo. `AnOpenedFoldShowsItselfWholeTest` tiene le forme,
 vista fallire senza il modulo.
+
+## 2026-10-08 (5) — Toccare una casella dei numeri la seleziona tutta
+
+Luca, 08/10, cambiando un carico durante una scheda (cattura: «75» con le maniglie di selezione e «Taglia / Copia /
+Incolla» aperti): *«Quando provo a modificare un carico durante l'esecuzione di una scheda, cliccando il box le cifre dentro
+devono essere automaticamente selezionate tutte, in modo che l'utente debba solo cliccare e scrivere il nuovo valore,
+senza impazzire a selezionare o meno le cifre da modificare»*.
+
+**Prima.** Il tocco metteva il cursore in fondo («75|»). Per cambiare il numero bisognava tenere premuto, trascinare le due
+maniglie e scegliere «Taglia»; scrivere subito dava «7580». Riprodotto in Chromium col dito vero.
+
+**Ora** (`app.js`, in fondo): ogni `input.session-box` - ripetizioni, chili e recupero - si seleziona tutta quando prende il
+fuoco. Vale per il tracker, per la scheda che si modifica dove si legge e per la creazione guidata, che usano la stessa
+casella; un ascolto solo sul documento, quindi anche le serie aggiunte dopo e le carte che arrivano con uno scambio HTMX.
+Con il dito vero: toccata, la casella è selezionata da 0 a 2 e scrivere «80» sopra «75» dà «80»; con Tab lo stesso.
+
+**Tre volte e non una**: subito, al fotogramma dopo e al rilascio del dito o del mouse, e solo per 600 ms da quando la
+casella ha preso il fuoco. Il browser decide dove mettere il cursore dopo il fuoco, e sull'iPhone la selezione fatta durante
+il fuoco si perde: è il motivo delle ripetizioni, e **non l'ho potuto provare su un iPhone**, dove va guardato per primo.
+Un secondo tocco sulla casella già attiva, passato mezzo secondo, mette il cursore dove si tocca: chi vuole cambiare una
+cifra sola può farlo.
+
+*Non fatto, di proposito*: le altre caselle di testo dell'app (nomi, note) restano come sono, perché lì un tocco serve a
+mettere il cursore. `ATouchedNumberBoxSelectsItselfTest` tiene le forme, vista fallire senza il modulo.
 
