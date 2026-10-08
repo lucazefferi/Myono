@@ -31802,6 +31802,10 @@ L'ho letto come «togli la casella quando non dice niente»: se la durata c'è (
 intera per due parole accese nell'accento. Si scrive come prima dal foglio «Allenamento» (la casella della disciplina), che ha il campo
 della durata. Se voleva toglierla sempre, anche scritta, è una riga in meno nel frammento. «Da fissare» resta per l'ora e «Aggiungi» per la nota.
 
+**La casella della nota non ha l'etichetta «NOTA»** (Luca: *«togli la scritta NOTA»*): è il testo che dice cosa si fa, non un campo da
+leggere con il suo nome, e in cima alla carta l'etichetta era una riga in più sopra alla frase. Il nome per chi legge con lo schermo resta
+(`aria-label`: «Nota: Ripetute…»), e la casella di una nota che manca tiene «Nota · Aggiungi», perché lì l'etichetta dice cos'è da aggiungere.
+
 `TheSessionPanelIsTheSheetTest` ha l'ordine nuovo, **per tutte le discipline** (`SportType.plannable()`), e chiede che la casella della nota
 sia scritta in un posto solo (due righe dentro `cells`) e che gli altri luoghi usino `cells`; visto rosso con l'ordine di prima.
 

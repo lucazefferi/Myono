@@ -1468,6 +1468,7 @@ informativo senza vendor lock-in.
 > casella** (cosa si fa, larga e intera), poi giorno, ora, disciplina, chilometri o scheda e durata; senza nota «Aggiungi» resta in fondo.
 > Nota e riscaldamento/defaticamento delle ripetute sono nella stessa casella, in grassetto.
 > La durata ha la sua casella solo se c'è; se manca si scrive dal foglio «Allenamento».
+> La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando

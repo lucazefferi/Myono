@@ -76,11 +76,12 @@ class TheSessionPanelIsTheSheetTest {
         return AgendaPages.element(page, "id=\"" + which + "-" + session.id() + "\"");
     }
 
-    /** Le caselle del pannello, ognuna come «ETICHETTA=valore». */
+    /** Le caselle del pannello, ognuna come «ETICHETTA=valore»; la nota scritta non ha etichetta (08/10) e si legge «Nota=...». */
     private static List<String> cells(String panel) {
-        return Pattern.compile("<span class=\"agenda-cell-label\">([^<]*)</span>\\s*"
+        return Pattern.compile("(?:<span class=\"agenda-cell-label\">([^<]*)</span>\\s*)?"
                         + "<span class=\"agenda-cell-value\">([^<]*)</span>")
-                .matcher(panel).results().map(found -> found.group(1) + "=" + found.group(2)).toList();
+                .matcher(panel).results()
+                .map(found -> (found.group(1) == null ? "Nota" : found.group(1)) + "=" + found.group(2)).toList();
     }
 
     /** I tag di una casella: il collegamento o il blocco che la disegna, fino al primo {@code >}. */
@@ -137,6 +138,8 @@ class TheSessionPanelIsTheSheetTest {
                 panel.indexOf("Ripetute 6x1000")))
                 .as("cosa è previsto si legge intero: la casella della nota è larga")
                 .containsPattern("<li class=\"[^\"]*\\bis-wide\\b");
+        assertThat(panel.substring(panel.indexOf("<li class=\"is-wide\""), panel.indexOf("Ripetute 6x1000")))
+                .as("la nota scritta non ha l'etichetta «Nota» (Luca, 08/10)").doesNotContain("agenda-cell-label");
         assertThat(panel).as("niente più tendina, «Sposta» e piega «Modifica» nel pannello")
                 .doesNotContain("<select").doesNotContain(">Sposta<")
                 .doesNotContainPattern("class=\"[^\"]*\\bplanned-edit\\b")

@@ -168,7 +168,8 @@
 </th:block>
 
 <!--/* Una casella: l'etichetta piccola e il valore. Un collegamento al suo foglio, o un blocco da leggere
-     quando la seduta e' fatta. wide: la nota scritta, a tutta riga; con le ripetute porta dentro anche il riscaldamento e il
+     quando la seduta e' fatta. wide: la nota scritta, a tutta riga e SENZA etichetta (Luca, 08/10: «togli la scritta NOTA»: e' il testo
+     che dice cosa si fa, non un campo; il nome per chi legge con lo schermo e' l'aria-label); con le ripetute porta dentro anche il riscaldamento e il
      defaticamento (08/10: prima erano una riga sciolta sotto le caselle). */-->
 <li th:fragment="cell(entry, sheet, label, value, missing, wide)" th:class="${wide} ? 'is-wide'">
     <a th:unless="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'"
@@ -176,8 +177,8 @@
                 ? @{/dashboard(seduta=${entry.id()}, foglio=${sheet})} + '#' + ${sheet} + '-' + ${entry.id()}
                 : @{/planned(settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage},
                              seduta=${entry.id()}, foglio=${sheet})}"
-       th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}">
-        <span class="agenda-cell-label" th:text="${label}">Day</span>
+       th:attr="data-sheet-open=${sheet} + '-' + ${entry.id()}, aria-label=${wide} ? ${label} + ': ' + ${value} : null">
+        <span class="agenda-cell-label" th:unless="${wide}" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
         <span class="agenda-cell-split" th:if="${wide and entry.hasSplit()}">
             <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
@@ -185,7 +186,7 @@
         </span>
     </a>
     <div th:if="${entry.isDone()}" class="agenda-cell" th:classappend="${missing} ? 'is-missing'">
-        <span class="agenda-cell-label" th:text="${label}">Day</span>
+        <span class="agenda-cell-label" th:unless="${wide}" th:text="${label}">Day</span>
         <span class="agenda-cell-value" th:text="${value}">wed 07/10</span>
         <span class="agenda-cell-split" th:if="${wide and entry.hasSplit()}">
             <span th:text="#{planned.warmUp(${entry.warmUpKmLabel(#locale)})}">2 km warm-up</span>
