@@ -166,7 +166,7 @@ class TheHomeRendersWholeTest {
                 "class=\"page-top page-top-hero\"",      // la data e il saluto
                 "id=\"load\"",             // l'anello, con il check-up e il coach
                 "dashboard-empty",         // le tre vie per cominciare
-                "id=\"oggi\"",             // quello che c'e' da fare oggi
+                // «Oggi» non c'e' per chi non ha una gara da chiudere: il check-up e' una carta di «In programma» (08/10)
                 "id=\"next\"",             // la settimana
                 "id=\"date-segnate\"",     // e sotto le sue colonne le date segnate
                 "id=\"sync\"");            // e in fondo le righe dei collegamenti
@@ -190,14 +190,13 @@ class TheHomeRendersWholeTest {
                 .as("il foglio e' uno, anche se le porte sono due")
                 .isEqualTo(1);
         assertThat(count(main, "data-checkin-open"))
-                .as("la pastiglia sotto lo stato, la riga in «Oggi» e la carta di «In programma» (08/10)")
-                .isEqualTo(3);
+                .as("la pastiglia sotto lo stato e la carta di «In programma» (08/10: era una riga in «Oggi»)")
+                .isEqualTo(2);
         assertThat(count(main, "<a class=\"checkin-state\" href=\"/check-up?compila=true\" data-checkin-open")
-                + count(main, "<a class=\"record-open\" href=\"/check-up?compila=true\" data-checkin-open")
                 + count(main, "<a class=\"card next-planned week-plan checkup-card\" href=\"/check-up?compila=true\" data-checkin-open"))
                 .as("e tutte e due sono collegamenti veri alla pagina con il foglio aperto: senza script "
                         + "un bottone che apre un <dialog> non apre niente")
-                .isEqualTo(3);
+                .isEqualTo(2);
         assertThat(count(main, "id=\"daily-check-in\"")).isEqualTo(1);
     }
 

@@ -517,7 +517,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (11) — Una serie aggiunta per sbaglio si toglie: la «×» al posto del numero, finché non è spuntata
 - 2026-10-08 (12) — «Questa settimana»: il programma ha la precedenza, il di più non copre una seduta che manca
 - 2026-10-08 (13) — «Questa settimana» in due righe: «programma» e «carico totale», e la tessera delle calorie resta ferma
-- 2026-10-08 (14) — Il check-up è «da fare», ha la sua carta in «In programma», e la riga in «Oggi» resta
+- 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma», con la foto; la riga in «Oggi» non c'è più
 - 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
@@ -31694,13 +31694,22 @@ totale e titolo card»*). Prima il blocco cifra + barra aveva 18 punti d'aria so
 carico totale: la barra lo faceva sembrare attaccato a quella di sotto. Ora sono 14 e 13,5, misurati sulle cifre e non sulle righe
 (che hanno mezzo carattere di vuoto ciascuna); la tessera non cambia misura e il carico totale e la «V» restano dove erano.
 
+**Con passi e sonno le informazioni non escono dalle tessere** (Luca, sul telefono: *«con anche passi e sonno le info nei box escono,
+risolvi, piuttosto abbassa i margini verticali o diminuisci font»*). Le due tessere con la foto sono alte 96 punti (sotto ci sono passi e
+sonno), e le due righe del programma più la «V» non ci stavano: la «V» e la riga delle calorie («nostra stima») uscivano dal bordo. La
+causa non erano le cifre: la testata di una tessera prendeva 44 punti, il dito (`.explain > summary`), con la scritta di 12 al centro -
+32 punti d'aria. Ora, solo con passi e sonno, la testata è alta quanto la scritta e il bersaglio da 44 è uno pseudo-elemento, come per
+«e altre N»; le cifre scendono (19 e 13) e la «V» è alta 14. Misurato a 390 e 360: nessun figlio oltre il bordo, il programma ancora
+a metà fra il titolo e il carico totale. In più, «CHECK-UP DA FARE» sotto l'anello a 360 usciva dal riquadro (più lungo di «Check-up»):
+sotto i 380 punti la pastiglia è un punto più stretta. `LoadTilesTest` chiede la testata alla cascata, vista rossa con i 44 rimessi.
+
 **`weekPercent()` non cambia**: continua a guidare la festa del 100% e i prompt. Cambia quello che si legge, non quello che il server
 considera «settimana completata». Il «carico totale» della settimana senza programma è la media non limitata di prima.
 
 `TheWeekCountsTheCalendarTest` (le due percentuali per i casi di (1) e (12)) e `LoadTilesTest` (le due righe, la «V» senza scritte,
 l'assenza delle righe vecchie) visti rossi con la tessera di prima; la misura delle tessere a 360 e 390 è stata presa nel browser.
 
-## 2026-10-08 (14) — Il check-up è «da fare», ha la sua carta in «In programma», e la riga in «Oggi» resta
+## 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma», con la foto; la riga in «Oggi» non c'è più
 
 Luca, 08/10: *«il check-up deve essere indicato che è da fare e crea anche una scheda come quelle delle attività programmate apposta
 per il check-up (genera una foto sempre bianco e nero uguale alle altre da inserire; se non ne sei in grado dimmelo e la genero io)»*.
@@ -31713,9 +31722,14 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
 - **una carta come quelle delle sedute programmate**, la prima di «In programma» (`daily-check-in :: programCard`): «Check-up · da fare»,
   «Check-up giornaliero», «5 tocchi · 20 s», e al tocco apre il foglio del check-up (collegamento a `/check-up?compila=true` per chi
   non ha lo script, come la pastiglia). Una volta fatto, la carta non c'è: lo dice la pastiglia;
-- **La riga in «Oggi» resta**. L'avevo tolta perché le porte alla stessa cosa erano già due, la pastiglia e la carta; Luca, lo stesso
-  giorno: *«Check up rimetti in oggi»*. Sono tre porte e un foglio solo (`dialog` una volta), e tutte e tre spariscono a check-up fatto;
-  «Oggi» torna a disegnarsi anche senza gare, finché il check-up è da fare.
+- **«Oggi» non ha più il check-up**, per la seconda volta. L'avevo tolta (due porte alla stessa cosa, una sopra l'altra); Luca l'ha fatta
+  rimettere (*«Check up rimetti in oggi»*) e, vista la home sul telefono con la carta e la riga una sopra l'altra: *«toglila da Oggi e
+  lasciala solo in programma»*. Restano la pastiglia e la carta, un foglio solo. «Oggi» si disegna solo per un risultato di gara da dare.
+- **La carta è alta come le carte delle attività** (*«deve essere alta come le card delle attività»*, sottolineata sulla cattura: era più
+  alta di «Palestra»): occhiello e nome, 91 punti come tutte; la riga «5 tocchi · 20 s» non c'è più, e con lei la chiave `checkin.row`.
+- **La foto**: la fotografia dei fogli con i grafici e la penna che Luca ha mandato, in bianco e nero come le altre. Specchiata, perché la
+  penna stia a destra dove la carta chiusa la mostra, e ritagliata alta (la carta chiusa mostra la metà alta): `check-up-fogli.webp`,
+  con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare). `data-photo="checkup"`.
 
 **La foto non c'è ancora, e non la genero io**: non so produrre un'immagine in bianco e nero nel registro delle altre (`foto-carta`
 parte da una fotografia vera). La carta ha già l'attributo `data-photo="checkup"` e senza foto è la carta nuda, che si legge bene.

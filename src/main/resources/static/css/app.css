@@ -16722,6 +16722,22 @@ label.error-page-menu {
 .condition-numbers .tiles-twin.is-week-open { grid-template-rows: auto auto; }
 .condition-numbers .tiles-twin.is-week-open > .tile-burn { align-self: start; height: var(--burn-h); }
 
+/* CON PASSI E SONNO LE DUE TESSERE ALTE SI STRINGONO E LE INFORMAZIONI NON ESCONO (Luca, 08/10, sul telefono: «con anche passi e sonno le info nei box
+   escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). Le due tessere con la foto sono alte 96 punti (la riga
+   dell'anello ne da' di piu' ai passi e al sonno sotto), e la testata di una tessera ne prendeva 44 - il dito, `.explain > summary` - con la
+   scritta di 12 al centro: 32 punti d'aria che le righe non avevano piu'. Qui la testata e' alta quanto la scritta, il bersaglio da 44
+   e' uno pseudo-elemento che non sposta niente (come «e altre N»), le cifre scendono (19 e 13) e le righe si stringono; la «V» e' alta 14.
+   Misurato a 390 e 360: nessun figlio oltre il bordo della tessera, e il programma a meta' fra il titolo e il carico totale. */
+.condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary { min-height: 0; align-items: flex-start; position: relative; }
+.condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary::after { content: ""; position: absolute; inset: -16px -4px -16px -4px; }
+.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split { gap: 4px; margin-top: 0; }
+.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 19px; }
+.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-total b { font-size: 13px; }
+.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-line em { font-size: 8px; }
+.condition-numbers .tiles-with-pair .tile-week .week-row .tile-bar { margin: 2px 0 0; }
+.condition-numbers .tiles-with-pair .tile-week .week-more > summary { min-height: 14px; }
+.condition-numbers .tiles-with-pair .tile-week .week-more > summary::after { inset: -15px 0; }
+
 /* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
    «NO, la card che abbiamo per palestra e' piu' sicura e concentrata: mettici solo "in programma oggi", "Corsa -
    ripetute" e il tasto "dettagli" con la freccia bassa accentata che apre le informazioni piu' dettagliate
@@ -16967,6 +16983,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    foto-carta --fino-a, dalla testa al manubrio nella meta' alta. */
 .week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); }
 .week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
+.week-plan[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
 .week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 8%; }

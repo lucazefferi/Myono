@@ -55,39 +55,27 @@ class HomeTodayTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 26);
 
     @Test
-    @DisplayName("il check-up da fare è una riga, e senza script porta alla pagina che lo apre")
-    void thePendingCheckUpIsARow() {
+    @DisplayName("il check-up non è più in «Oggi»: è una carta in «In programma», e «Oggi» non si disegna senza gare da raccontare")
+    void theCheckUpIsNotInToday() {
         String html = render(context -> context.setVariable("dailyCheckIn", null));
 
-        assertThat(html)
-                .as("la carta c'è, con il suo titolo")
-                .contains("id=\"oggi\"")
-                .contains("<h3>Oggi</h3>");
-        assertThat(html)
-                .as("la riga apre il foglio con lo script, e senza porta a /check-up già aperto")
-                .contains("data-checkin-open")
-                .contains("href=\"/check-up?compila=true\"")
-                .contains("Check-up giornaliero")
-                .contains("Da fare");
-        assertThat(html)
-                .as("il foglio non sta qui: lo porta la porta sotto l'anello, una volta sola")
-                .doesNotContain("data-checkin-dialog");
-        assertThat(html).doesNotContain("??").contains("</section>");
+        assertThat(html).as("senza gare da raccontare la carta non c'è, anche con il check-up da fare")
+                .doesNotContain("id=\"oggi\"").doesNotContain("data-checkin-open").doesNotContain("Check-up giornaliero");
     }
 
     /**
      * <b>La carta del check-up</b> (Luca, 08/10: «il check-up deve essere indicato che è da fare e crea anche una scheda come quelle
-     * delle attività programmate apposta per il check-up»): resa, con il suo titolo, «Da fare» e la riga «5 tocchi · 20 s»; senza
-     * script porta a /check-up già aperto. La riga di «Oggi» resta (Luca, 08/10: «Check up rimetti in oggi»).
+     * delle attività programmate apposta per il check-up»): resa, con il suo titolo e «Da fare», alta come una carta di attività (nessuna terza riga); senza
+     * script porta a /check-up già aperto.
      */
     @Test
-    @DisplayName("il check-up da fare è anche una carta come quelle delle sedute, e a check-up fatto non c'è")
+    @DisplayName("il check-up da fare è una carta come quelle delle sedute, e a check-up fatto non c'è")
     void thePendingCheckUpIsACard() {
         String html = render("fragments/daily-check-in", "programCard", context -> context.setVariable("dailyCheckIn", null));
 
         assertThat(html).contains("class=\"card next-planned week-plan checkup-card\"")
                 .contains("href=\"/check-up?compila=true\"").contains("data-checkin-open")
-                .contains("Check-up giornaliero").contains("Da fare").contains("5 tocchi · 20 s")
+                .contains("Check-up giornaliero").contains("Da fare").doesNotContain("race-card-facts")
                 .doesNotContain("??");
         assertThat(html).as("il foglio non sta qui: lo porta la pastiglia sotto l'anello, una volta sola")
                 .doesNotContain("data-checkin-dialog");
@@ -132,10 +120,7 @@ class HomeTodayTest {
                 .as("e a destra «Da fare», come la riga del check-up: una colonna vuota si legge come "
                         + "un difetto, e «senza tempo» su una riga sola a 360 punti si prendeva il nome")
                 .contains(">Da fare</span>");
-        assertThat(html).as("la riga del check-up c'è").contains("data-checkin-open");
-        assertThat(html.indexOf("data-checkin-open"))
-                .as("prima il check-up, poi la gara: nell'ordine del mock")
-                .isLessThan(html.indexOf("Mezza di Verona"));
+        assertThat(html).as("il check-up non è più qui: è una carta in «In programma»").doesNotContain("data-checkin-open");
     }
 
     /**
@@ -166,7 +151,7 @@ class HomeTodayTest {
             context.setVariable("upcomingEvents", List.of(hyrox));
         });
 
-        assertThat(html).contains("id=\"oggi\"").doesNotContain("event-row").doesNotContain("Hyrox Milano");
+        assertThat(html).doesNotContain("id=\"oggi\"").doesNotContain("event-row").doesNotContain("Hyrox Milano");
     }
 
     @Test

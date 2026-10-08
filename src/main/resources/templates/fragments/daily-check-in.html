@@ -105,27 +105,15 @@
 </div>
 </th:block>
 
-<li class="record-tile" th:fragment="row" th:if="${dailyCheckIn == null}">
-    <a class="record-open" th:href="@{/check-up(compila=true)}" data-checkin-open>
-        <span class="record-ico" aria-hidden="true">
-            <span th:replace="~{fragments/icons :: icon('heart')}"></span>
-        </span>
-        <span class="record-head">
-            <span class="record-what" th:text="#{checkin.title}">Daily check-up</span>
-            <span class="record-sub" th:text="#{checkin.row}">Five taps, twenty seconds</span>
-        </span>
-        <span class="record-state" th:text="#{checkin.pending}">Pending</span>
-    </a>
-</li>
-
 <!--/*
   ---------- la carta del check-up, in «In programma» (Luca, 08/10) ----------
 
   «Il check-up deve essere indicato che e' da fare, e crea anche una scheda come quelle delle attivita' programmate apposta per il
-  check-up.» E' una carta come quella di una seduta (`card next-planned week-plan`: l'occhiello grigio, il nome grosso, la riga
-  condensata sotto) in cima a «In programma», finche' il check-up di oggi non e' fatto - poi sparisce, e resta la pastiglia
-  sotto l'anello, «Check-up fatto». Sta accanto alla riga di «Oggi», che Luca ha voluto
-  tenere (08/10: «Check up rimetti in oggi»): tre porte alla stessa cosa - la pastiglia, la carta, la riga - e un foglio solo.
+  check-up.» E' una carta come quella di una seduta (`card next-planned week-plan`: l'occhiello grigio e il nome grosso) in cima a «In programma», finche' il check-up di oggi non e' fatto - poi sparisce, e resta la pastiglia
+  sotto l'anello, «Check-up fatto». La riga di «Oggi» non c'e' piu' (Luca, 08/10: «toglila da Oggi e lasciala solo in programma»): due porte, la pastiglia e questa, e un foglio solo.
+
+  ALTA COME LE CARTE DELLE ATTIVITA' (08/10, sulla cattura: la carta era piu' alta di «Palestra»): occhiello e nome, niente terza riga - «5 tocchi · 20 s»
+  c'era, ed era la riga in piu'. La foto e' quella dei fogli con la penna (`check-up-fogli`), bianco e nero come le altre.
 
   UN COLLEGAMENTO, non una piega: non ha niente da aprire, ha da fare. Porta a /check-up?compila=true come la pastiglia, e con lo
   script data-checkin-open apre il foglio (checkin.js). La foto e' quella della carta (`data-photo="checkup"`, bianco e nero come
@@ -139,7 +127,6 @@
             <span class="next-planned-when" th:text="#{checkin.pending}">To do</span>
         </span>
         <h3 class="next-planned-title" th:text="#{checkin.title}">Daily check-up</h3>
-        <span class="race-card-facts"><span th:text="#{checkin.row}">5 taps · 20 s</span></span>
     </div>
 </a>
 

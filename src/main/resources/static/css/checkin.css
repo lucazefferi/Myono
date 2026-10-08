@@ -44,6 +44,14 @@
   text-transform: uppercase;
   color: var(--accent-text);
   white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* «Check-up da fare» e' piu' lungo di «Check-up» (08/10): a 360 punti la pastiglia usciva dal riquadro dell'anello, senza il filo a destra.
+   Piu' stretta sotto i 380, e mai oltre la colonna in cui sta. */
+@media (max-width: 380px) {
+  .checkin-door .checkin-state { font-size: 11px; letter-spacing: .7px; padding: 5px 8px; gap: 6px; }
 }
 
 .checkin-state-dot {

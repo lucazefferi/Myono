@@ -124,4 +124,29 @@ class LoadTilesTest {
                 .isEqualTo(tiles);
         assertThat(tiles).as("and there are tiles to share the rows").isGreaterThanOrEqualTo(2);
     }
+
+    /**
+     * <b>Con passi e sonno le informazioni restano dentro le due tessere alte</b> (Luca, 08/10, sul telefono: «con anche passi e sonno
+     * le info nei box escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). Le tessere sono alte 96 punti e la
+     * testata di una ne prendeva 44 (il dito, `.explain > summary`): nessuno spazio per le due righe del programma e per la «V», che
+     * usciva dal bordo. Si chiede alla cascata: la testata della tessera con passi e sonno e' alta quanto la sua scritta, e senza passi e
+     * sonno (la tessera grande) resta da 44. Il resto - che niente esce dal bordo - si e' misurato nel browser, a 360 e 390.
+     */
+    @Test
+    @DisplayName("with steps and sleep the tile header is as tall as its label; without them it keeps the 44-point finger")
+    void theTileHeaderGivesBackItsHeightWhenTheRowIsTight() throws IOException {
+        Cascade css = Cascade.app();
+        var tight = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", "div.tiles.tiles-with-pair",
+                "div.tile.tile-wide.tile-week", "details.explain.tile-explain", "summary");
+        var roomy = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", "div.tiles",
+                "div.tile.tile-wide.tile-week", "details.explain.tile-explain", "summary");
+
+        assertThat(Cascade.px(css.winner(tight, "min-height", Cascade.Context.PHONE)))
+                .as("con passi e sonno la testata non tiene i 44 punti del dito").isZero();
+        assertThat(Cascade.px(css.winner(roomy, "min-height", Cascade.Context.PHONE)))
+                .as("senza passi e sonno la regola di sempre").isEqualTo(44);
+        assertThat(css.winner(tight, "min-height", Cascade.Context.PHONE, "::after")).isNull();
+        assertThat(css.winner(tight, "position", Cascade.Context.PHONE).value())
+                .as("il bersaglio del dito e' uno pseudo-elemento: la testata e' il suo riferimento").isEqualTo("relative");
+    }
 }
