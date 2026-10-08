@@ -31737,9 +31737,10 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
   alta di «Palestra»): occhiello e nome, 91 punti come tutte; la riga «5 tocchi · 20 s» non c'è più, e con lei la chiave `checkin.row`.
 - **La foto**: la fotografia dei fogli con i grafici e la penna che Luca ha mandato, in bianco e nero come le altre, nel verso dello
   scatto (prima l'avevo specchiata: *«ribalta orizzontalmente»*) e **inquadrata come l'ha ritagliata lui** (*«inquadrala così nella scheda»*:
-  largo, la penna in diagonale al centro e i grafici attorno). Nella carta la sfumatura a sinistra copriva la penna: l'inquadratura è
-  spostata a destra di 110 punti su 480, con il bordo riflesso e sfocato a sinistra, e ora la penna e le barre stanno nella parte piena.
-  `check-up-fogli.webp`, con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare), `data-photo="checkup"`.
+  largo, la penna in diagonale al centro e i grafici attorno). Poi, Luca: *«l'immagine del check-up deve stare nella metà destra della scheda come tutte le altre»*: l'inquadratura riempiva tutta la
+  foto e arrivava fin sotto il titolo. Ora è ridotta al 66% e messa a destra (il soggetto sta nella metà destra della carta, come negli altri,
+  con la penna appena oltre la metà), a sinistra c'è il bordo riflesso e sfocato e in basso l'inquadratura sfuma nel nero invece di finire
+  con un taglio. `check-up-fogli.webp`, con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare), `data-photo="checkup"`.
 
 **La foto l'ha mandata Luca** (08/10): io non so produrre un'immagine in bianco e nero nel registro delle altre, e ho solo preparato la sua con la sfumatura di tutte (sopra).
 
