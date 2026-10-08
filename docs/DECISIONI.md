@@ -31733,10 +31733,7 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
   spostata a destra di 110 punti su 480, con il bordo riflesso e sfocato a sinistra, e ora la penna e le barre stanno nella parte piena.
   `check-up-fogli.webp`, con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare), `data-photo="checkup"`.
 
-**La foto non c'è ancora, e non la genero io**: non so produrre un'immagine in bianco e nero nel registro delle altre (`foto-carta`
-parte da una fotografia vera). La carta ha già l'attributo `data-photo="checkup"` e senza foto è la carta nuda, che si legge bene.
-Quando Luca la manda (o la genera), la skill `foto-carta` la mette in `static/img/home/` con un nome nuovo e aggancia
-`.week-plan[data-photo="checkup"]::before`.
+**La foto l'ha mandata Luca** (08/10): io non so produrre un'immagine in bianco e nero nel registro delle altre, e ho solo preparato la sua con la sfumatura di tutte (sopra).
 
 `TheHomeKeepsItsCheckUpDoorsTest` (la carta è un collegamento vero con la porta per lo script), `HomeTodayTest` («Oggi» senza il
 check-up, e senza gare non c'è) e `DailyCheckInComponentTest` visti rossi con la riga di prima.
