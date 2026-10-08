@@ -2820,6 +2820,11 @@ window.hybrxPagina = (function () {
     var box = document.getElementById('chat-scroll');
     var form = composer();
     if (!box || !form) {
+      // Fuori dalla chat la pagina scorre: il blocco e' della chat, e su <html> sopravvive al cambio di pagina senza
+      // ricaricare. Restava acceso tornando alla home dalla barra, e la home non scorreva piu' sotto il dito finche' non
+      // si ricaricava (Luca, 08/10, dopo il numero della carta «Dolore», che porta in chat: «smette di andare il
+      // touchscreen [...] riparte ricaricando toccando il logo»).
+      document.documentElement.classList.remove('chat-fixed');
       return;
     }
     var bar = document.querySelector('.bottom-bar');
@@ -2829,7 +2834,13 @@ window.hybrxPagina = (function () {
     var barra = bar ? window.innerHeight - bar.getBoundingClientRect().top + 12 : 16;
     var resta = Math.floor(window.innerHeight - sopra - sotto - barra);
     box.style.setProperty('--chat-box-h', Math.max(180, resta) + 'px');
-    document.documentElement.classList.toggle('chat-fixed', resta >= 180);
+    var ferma = resta >= 180;
+    document.documentElement.classList.toggle('chat-fixed', ferma);
+    // Ferma in cima: un'ancora (/chat#chat-ultimo, dove arriva il numero della carta «Dolore») puo' aver fatto scorrere
+    // la pagina prima del blocco, e una pagina ferma a meta' non si riporta su col dito.
+    if (ferma && window.scrollY) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }
 
   function toBottom(smooth) {
@@ -2910,6 +2921,8 @@ window.hybrxPagina = (function () {
       misura();
       toBottom(false);
       watch();
+    } else {
+      misura();
     }
   });
 

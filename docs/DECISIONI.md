@@ -506,6 +506,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
 - 2026-10-08 (1) — «Questa settimana» passa il 100%: quello fatto fuori calendario alza la media
 - 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
+- 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31369,4 +31370,25 @@ tiene i due pezzi, il movimento che non ridisegna la cartolina e l'immagine comp
 
 *Non fatto, di proposito*: il pizzico non gira i pezzi (le storie lo fanno, la richiesta era la misura), e la misura e il
 posto non restano fra un'apertura e l'altra, come la foto: ripartono da capo a ogni foglio.
+
+## 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
+
+Luca, 08/10, con la carta «Dolore» della home: *«Dopo aver inserito il valore ricarica una pagina strana e smette di
+funzionare il touchscreen finché non ricarico»*, e dalla conversazione di chi l'ha trovato: *«dopo aver risposto e
+selezionato il valore ha smesso di andare il touchscreen due volte. Riparte ricaricando toccando il logo in alto a sx»*.
+
+**La causa.** Il numero toccato porta in chat (`/chat/pain`, poi `/chat#chat-ultimo`), e la chat è una schermata ferma
+dal 05/10 (2026-10-05 (23)): `app.js` mette `chat-fixed` su `<html>`, che toglie lo scorrimento alla pagina. Ma `<html>`
+resta lo stesso quando la barra cambia pagina senza ricaricare (2026-10-01), e fuori dalla chat `misura` usciva subito
+senza togliere niente. Tornando alla home dalla barra, la home non scorreva più sotto il dito; ricaricando, il blocco
+spariva. Riprodotto in Chromium col dito vero (CDP): dopo la chat, la home ferma a 0 punti di scorrimento.
+
+**La correzione.** `misura` toglie il blocco quando la pagina non ha la chat, e si chiama per ogni pagina che arriva, non
+solo per la chat. Con la correzione, la stessa strisciata porta la home a 485 punti. E quando la chat si ferma, la pagina
+torna in cima: un'ancora può averla fatta scorrere prima del blocco, e una pagina ferma a metà non si riporta su col dito
+(qui non si è riprodotto, la protezione costa una riga). `ChatScrollTest.theLockStaysInTheChat`, vista fallire senza la
+correzione.
+
+La «pagina strana» è con ogni probabilità la chat stessa, dove il numero va a finire: da riprovare sul telefono dopo il
+rilascio.
 

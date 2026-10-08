@@ -65,7 +65,30 @@ class ChatScrollTest {
                 .containsPattern("html\\.chat-fixed, html\\.chat-fixed body \\{[^}]*overflow: hidden");
         assertThat(read(JS))
                 .as("ferma solo se il riquadro non e' sul pavimento")
-                .contains("document.documentElement.classList.toggle('chat-fixed', resta >= 180);");
+                .contains("var ferma = resta >= 180;")
+                .contains("document.documentElement.classList.toggle('chat-fixed', ferma);");
+    }
+
+    /**
+     * Il blocco della pagina e' della chat, e su {@code <html>} sopravvive al cambio di pagina senza ricaricare: tornando
+     * alla home dalla barra restava acceso, e la home non scorreva piu' sotto il dito finche' non si ricaricava (Luca,
+     * 08/10, dopo il numero della carta «Dolore», che porta in chat: «smette di andare il touchscreen [...] riparte
+     * ricaricando toccando il logo»). Riprodotto in Chromium col dito vero: dopo la chat, la home ferma a 0; con la
+     * correzione, 485 punti.
+     */
+    @Test
+    @DisplayName("fuori dalla chat la pagina non resta ferma: il blocco si spegne a ogni pagina che arriva")
+    void theLockStaysInTheChat() throws IOException {
+        String js = read(JS);
+        int misura = js.indexOf("function misura() {");
+        String corpo = js.substring(misura, js.indexOf("function toBottom(", misura));
+        assertThat(corpo.substring(0, corpo.indexOf("var bar = ")))
+                .as("senza la chat, misura spegne il blocco prima di uscire")
+                .contains("document.documentElement.classList.remove('chat-fixed');");
+        int arrivo = js.indexOf("// Arrivando alla chat senza ricaricare");
+        assertThat(js.substring(arrivo, js.indexOf("});", arrivo)))
+                .as("e misura si chiama per ogni pagina che arriva, non solo per la chat")
+                .contains("} else {\n      misura();");
     }
 
     /**
