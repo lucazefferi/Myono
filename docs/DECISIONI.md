@@ -31739,9 +31739,9 @@ per il check-up (genera una foto sempre bianco e nero uguale alle altre da inser
 - **La foto**: la fotografia dei fogli con i grafici e la penna che Luca ha mandato, in bianco e nero come le altre, nel verso dello
   scatto (prima l'avevo specchiata: *«ribalta orizzontalmente»*) e **inquadrata come l'ha ritagliata lui** (*«inquadrala così nella scheda»*:
   largo, la penna in diagonale al centro e i grafici attorno). Poi, Luca: *«l'immagine del check-up deve stare nella metà destra della scheda come tutte le altre»*: l'inquadratura riempiva tutta la
-  foto e arrivava fin sotto il titolo. Ora è ridotta al 66% e messa a destra (il soggetto sta nella metà destra della carta, come negli altri,
-  con la penna appena oltre la metà), a sinistra c'è il bordo riflesso e sfocato e in basso l'inquadratura sfuma nel nero invece di finire
-  con un taglio. `check-up-fogli.webp`, con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare), `data-photo="checkup"`.
+  foto e arrivava fin sotto il titolo. Ora è il ritaglio che Luca ha mandato poi (*«immagine check-up così tagliata sulla destra»*: più stretto, dalla punta della penna ai grafici
+  a destra), al 70% della foto e **a filo del bordo destro**, quindi la parte visibile - la metà destra della carta - è tutta foto, senza
+  taglio dritto in basso; a sinistra c'è il bordo riflesso e sfocato, che la sfumatura di tutte porta al nero. `check-up-fogli.webp`, con la sfumatura di tutte (`foto-carta --solo-sfumatura`: la foto non ha una persona da inquadrare), `data-photo="checkup"`.
 
 **La foto l'ha mandata Luca** (08/10): io non so produrre un'immagine in bianco e nero nel registro delle altre, e ho solo preparato la sua con la sfumatura di tutte (sopra).
 
