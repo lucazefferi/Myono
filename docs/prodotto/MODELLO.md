@@ -595,6 +595,11 @@ dove non c'è niente il pezzo lo dice. 3.500-4.500 token, di proposito: una sche
 settimane. `docs/DECISIONI.md` 2026-10-03 (28). Dal 05/10 (lotto 6 del catalogo) l'andamento dei carichi di un
 esercizio collegato al catalogo conta le sue sedute da ogni scheda, non solo da quella in cui sta; e un record di
 palestra scritto a mano è la stessa riga del record calcolato quando nomina lo stesso esercizio.
+**Le schede a blocchi non arrivano al modello, per ora (08/10).** Da V149 una scheda può essere di corsa, nuoto o Hyrox, fatta di
+blocchi e non di esercizi. Chi legge le schede per i carichi - il ritratto, la storia di un esercizio, lo strumento che le elenca al
+coach, il builder - legge solo quelle di palestra (`TrainingPlanService.gym`): una scheda di corsa lì sarebbe «una scheda senza
+esercizi», che non è. Le schede a blocchi nel prompt, in forma compatta e con i numeri calcolati da Java, sono il lotto L5 di
+`docs/lavoro/DA-FARE.md` §37. `docs/DECISIONI.md` 2026-10-08 (19).
 
 **Il builder delle schede, cosa aggiunge al ritratto (04/10).** Da «Crea una nuova scheda» → «Me la scrive Hybrx»
 lo scrittore delle schede riceve in più quello che l'atleta ha scelto nei due passi prima della proposta, scritto

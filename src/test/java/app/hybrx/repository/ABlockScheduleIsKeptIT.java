@@ -36,6 +36,7 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TrainingPlanRepository plans;
     @Autowired private TransactionTemplate transactions;
+    @Autowired private app.hybrx.service.TrainingPlanService service;
 
     private UUID aRunningSchedule(UUID athlete) {
         UUID id = UUID.randomUUID();
@@ -120,5 +121,35 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plan_blocks WHERE plan_id = ?", Long.class, id))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName("il servizio crea, salva e rilegge i blocchi pigri, fuori da una transazione di chi chiama")
+    void theServiceReadsTheLazyBlocks() {
+        UUID athlete = ItUsers.insert(jdbc, "block-service");
+        UUID id = service.create(athlete, "Vasche", SportType.SWIMMING).orElseThrow();
+        UUID first = service.find(athlete, id).orElseThrow().blocks().get(0).id();
+
+        app.hybrx.dto.PlanBlocksForm form = new app.hybrx.dto.PlanBlocksForm();
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        row.setId(first);
+        row.setKind("WORK");
+        row.setRepeats("10");
+        row.setDistance("100");
+        row.setUnit("m");
+        row.setTarget("1:45/100m");
+        row.setRecovery("20");
+        form.getBlocks().add(row);
+        assertThat(service.saveBlocks(athlete, id, form, "addBlock")).isEmpty();
+
+        var library = service.library(athlete);
+        assertThat(library).singleElement().satisfies(plan -> {
+            assertThat(plan.blocks()).hasSize(2);
+            assertThat(plan.blockSummary().metres()).isEqualTo(1000);
+        });
+        assertThat(service.all(athlete).get(0).blocks()).as("all() non legge i blocchi").isEmpty();
+        assertThat(service.gym(athlete)).as("una scheda di nuoto non e' di palestra").isEmpty();
+        assertThat(jdbc.queryForObject("SELECT target FROM training_plan_blocks WHERE id = ?", String.class, first))
+                .isEqualTo("1:45/100m");
     }
 }

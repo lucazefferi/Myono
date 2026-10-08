@@ -94,8 +94,9 @@ class PlanLibraryOrderTest {
                 .contains("th:if=\"${!row.first}\"")
                 .contains("th:if=\"${!row.last}\"");
         assertThat(list)
-                .as("con una scheda sola non c'e' niente da riordinare")
-                .contains("th:if=\"${plans.size() > 1}\"");
+                .as("con una scheda sola non c'e' niente da riordinare, e con il filtro di uno sport nemmeno (V149)")
+                .contains("ordering=${sportFilter == null and plans.size() > 1}")
+                .contains("th:if=\"${ordering}\"");
 
         assertThat(read(CONTROLLER)).contains("@PostMapping(\"/plans/{planId}/move\")");
     }

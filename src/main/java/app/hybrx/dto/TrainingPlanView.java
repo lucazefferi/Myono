@@ -3,6 +3,8 @@ package app.hybrx.dto;
 import java.util.List;
 import java.util.UUID;
 
+import app.hybrx.model.SportType;
+
 /**
  * One schedule, as the templates read it.
  *
@@ -14,10 +16,20 @@ import java.util.UUID;
  * Since V12 that belongs to a {@code WorkoutSessionView}: what happened is a different question
  * from what was planned, asked of a different table.
  *
+ * <p><b>Lo sport e i blocchi</b> (V149, 08/10): una scheda di palestra ha esercizi, una di ogni altro sport blocchi. I
+ * blocchi ci sono solo dove la pagina li legge - la scheda aperta e la libreria - e altrove sono vuoti anche quando la
+ * scheda ne ha: la home e l'elenco delle sedute leggono le schede per il nome, e i blocchi sono una lettura in piu'.
+ *
  * @param totalSets how many sets this schedule holds in total, for the library card
+ * @param blocks    i blocchi in ordine, dove letti; vuoto per la palestra e dove non servono
  */
 public record TrainingPlanView(UUID id, String name, String summary,
-        List<PlanExerciseView> exercises, long totalSets) {
+        List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks) {
+
+    /** Una scheda di palestra, senza blocchi: la forma di prima di V149, per chi scrive una scheda di palestra. */
+    public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets) {
+        this(id, name, summary, exercises, totalSets, SportType.STRENGTH, List.of());
+    }
 
     /** Vero quando Hybrx ha scritto anche il perché: sulle altre schede non c'è nessun perché. */
     public boolean hasSummary() {
@@ -26,6 +38,16 @@ public record TrainingPlanView(UUID id, String name, String summary,
 
     /** True when the schedule exists but has nothing in it — the card says so instead of blank. */
     public boolean isEmpty() {
-        return exercises.isEmpty();
+        return sport.usesBlocks() ? blocks.isEmpty() : exercises.isEmpty();
+    }
+
+    /** Fatta di blocchi: ogni sport tranne la palestra ({@link SportType#usesBlocks}). */
+    public boolean usesBlocks() {
+        return sport.usesBlocks();
+    }
+
+    /** I conti dei blocchi, per la riga piccola della libreria e il totale in fondo alla scheda. */
+    public BlockSummary blockSummary() {
+        return BlockSummary.of(blocks);
     }
 }

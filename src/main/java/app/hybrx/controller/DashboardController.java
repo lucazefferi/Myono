@@ -521,7 +521,9 @@ public class DashboardController {
         boolean sessionsToTouch = weekPlans.stream().flatMap(day -> day.sessions().stream())
                 .anyMatch(session -> !session.isDone());
         if (sessionsToTouch || showPlan) {
-            var all = plans.all(user.id());
+            // Le schede di palestra: la tendina «Scheda» dei fogli e' della palestra finche' una seduta di un altro sport
+            // non si lega a una scheda a blocchi (DA-FARE §37 L1, passo 4).
+            var all = plans.gym(user.id());
             model.addAttribute("plans", all);
             model.addAttribute("planSizes", all.stream().collect(Collectors.toMap(
                     app.hybrx.dto.TrainingPlanView::id, plan -> plan.exercises().size())));

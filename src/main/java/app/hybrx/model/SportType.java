@@ -276,6 +276,26 @@ public enum SportType {
         return this == STRENGTH;
     }
 
+    /**
+     * Gli sport di una scheda, nell'ordine in cui la libreria li filtra e «Nuova scheda» li offre (DA-FARE §37, 08/10):
+     * la palestra, poi corsa, nuoto e Hyrox (l'ordine della decisione 3), poi il resto delle programmabili. Lo stesso
+     * insieme di {@link #plannable()}, che e' anche il {@code CHECK} di {@code training_plans.sport} (V149).
+     */
+    public static List<SportType> forSchedules() {
+        List<SportType> first = List.of(STRENGTH, RUNNING, SWIMMING, HYROX);
+        List<SportType> order = new java.util.ArrayList<>(first);
+        plannable().stream().filter(sport -> !first.contains(sport)).forEach(order::add);
+        return List.copyOf(order);
+    }
+
+    /**
+     * Una scheda di questo sport e' fatta di blocchi (V149): ogni sport tranne la palestra, che ha esercizi e serie. Lo
+     * leggono la pagina della scheda, «Esegui» (il tracker e' della palestra) e chi scrive la palestra nel prompt.
+     */
+    public boolean usesBlocks() {
+        return this != STRENGTH;
+    }
+
     /** Le stazioni: Hyrox, e nessun'altra. Vedi {@link #asksDistance}. */
     public boolean asksStations() {
         return this == HYROX;

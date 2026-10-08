@@ -17761,3 +17761,44 @@ h2.home-heading {
 .plan-create-exercise-body > .catalog-list,
 .plan-create-exercise-body > .catalog-hint,
 .plan-create-exercise-body > .catalog-suggest { margin-top: -10px; }
+
+/* ---------- le schede per ogni sport (V149, DA-FARE §37 L1, mock dell'08/10) ----------
+
+   Il filtro della libreria e le pastiglie dello sport di «Nuova scheda» sono collegamenti, non radio: quella accesa
+   porta aria-current, e si accende come una pastiglia scelta. La scheda a blocchi e' una carta per blocco, con il tipo in
+   cima e i comandi a destra, e i campi in due colonne: il bersaglio (e la stazione) a tutta riga, perche' «4:38/km» o
+   «Burpee broad jump» non stanno in mezza riga a 360. */
+.plan-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.plan-filter .programme-pill,
+.plan-new-sports .programme-pill { color: var(--mut); text-decoration: none; }
+.plan-filter .programme-pill[aria-current="page"],
+.plan-new-sports .programme-pill[aria-current="page"] { border-color: var(--accent-line); color: var(--accent-text); }
+.plan-new-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.plan-new-blocks { margin-top: 16px; }
+.plan-blocks-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.plan-block { padding: 12px; }
+.plan-block-top { display: flex; align-items: center; gap: 6px; }
+.plan-block-kind { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+.plan-block-commands { display: flex; flex: none; }
+.plan-block-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
+.plan-block-fields .planned-field { min-width: 0; }
+.plan-block-target { grid-column: 1 / -1; }
+.plan-block-with-unit { display: flex; gap: 6px; }
+.plan-block-with-unit input { flex: 1 1 auto; width: auto; min-width: 0; }
+.plan-block-with-unit select { flex: 0 0 66px; width: 66px; }
+.plan-blocks-add { width: 100%; margin-top: 12px; }
+.plan-blocks-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 2px 0; }
+.plan-blocks-delete { margin-top: 24px; }
+/* Il blocco chiuso si legge come nel mock B: il tipo piccolo in maiuscolo, la cosa da fare grande, i bersagli in
+   pastiglie quiete. Il triangolo delle pieghe di casa non c'e': la carta intera e' il bersaglio. */
+.plan-block > summary { display: grid; gap: 4px; list-style: none; cursor: pointer; }
+.plan-block > summary::-webkit-details-marker { display: none; }
+.plan-block-name { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
+.plan-block-what { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.plan-block-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-block-chips:empty { display: none; }
+.plan-block-chips > span { padding: 3px 10px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--mut); font-size: 13px; }
+.plan-block[open] > summary { margin-bottom: 12px; }
+.plan-blocks-save { width: 100%; margin-top: 14px; }
+.record-sub .plan-blocks-sum { font-weight: inherit; }
+.plan-new-sports .programme-pill { text-align: center; }

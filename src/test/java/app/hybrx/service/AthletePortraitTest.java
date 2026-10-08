@@ -92,7 +92,7 @@ class AthletePortraitTest {
     void aFullAthleteHasTheFigures() {
         UUID planId = UUID.randomUUID();
         UUID squat = UUID.randomUUID();
-        when(plans.all(ATHLETE)).thenReturn(List.of(new TrainingPlanView(planId, "Gambe A", null,
+        when(plans.gym(ATHLETE)).thenReturn(List.of(new TrainingPlanView(planId, "Gambe A", null,
                 List.of(new PlanExerciseView(squat, "Squat", null, List.of(), null)), 12)));
         when(workouts.loadTrendsOfPlan(eq(ATHLETE), argThat(card -> card.id().equals(planId)))).thenReturn(Map.of(squat,
                 new LoadTrendView("Squat", List.of(

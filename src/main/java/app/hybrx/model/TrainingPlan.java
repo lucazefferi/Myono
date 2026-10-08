@@ -171,6 +171,44 @@ public class TrainingPlan {
         return block;
     }
 
+    /** Il blocco con questo id, o vuoto quando non e' di questa scheda: il controllo dell'atleta, come per gli esercizi. */
+    public java.util.Optional<TrainingPlanBlock> block(UUID blockId) {
+        return blocks.stream().filter(block -> block.getId().equals(blockId)).findFirst();
+    }
+
+    /** Toglie un blocco e rinumera gli altri, cosi' le posizioni restano da 1 a N (il {@code CHECK} arriva a 20). */
+    public boolean removeBlock(UUID blockId) {
+        boolean removed = blocks.removeIf(block -> block.getId().equals(blockId));
+        if (removed) {
+            renumberBlocks();
+            touch();
+        }
+        return removed;
+    }
+
+    /** Sposta un blocco di un posto, su o giu'; al bordo non succede niente, come le frecce della libreria. */
+    public void moveBlock(UUID blockId, boolean up) {
+        int here = -1;
+        for (int at = 0; at < blocks.size(); at++) {
+            if (blocks.get(at).getId().equals(blockId)) {
+                here = at;
+            }
+        }
+        int there = up ? here - 1 : here + 1;
+        if (here < 0 || there < 0 || there >= blocks.size()) {
+            return;
+        }
+        java.util.Collections.swap(blocks, here, there);
+        renumberBlocks();
+        touch();
+    }
+
+    private void renumberBlocks() {
+        for (int at = 0; at < blocks.size(); at++) {
+            blocks.get(at).moveTo((short) (at + 1));
+        }
+    }
+
     /**
      * Removes an exercise of this plan, and its sets with it.
      *

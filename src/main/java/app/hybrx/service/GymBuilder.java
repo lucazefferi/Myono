@@ -183,7 +183,7 @@ public class GymBuilder {
         boolean filled = windows.stream().anyMatch(window -> window != null);
         return new GymBuilderPage.Facts(age, profile == null ? null : profile.weightKg(),
                 users.getGoals(userId).size(), filled, others, history.openInjuries(userId).size(),
-                plans.all(userId).size());
+                plans.gym(userId).size());
     }
 
     // ---------- la proposta ----------

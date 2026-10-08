@@ -56,6 +56,20 @@
         <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
     </a>
 
+    <!--/*
+      Il filtro degli sport (V149, mock A dell'08/10): «Tutte» e una pastiglia per ogni sport che la libreria ha, quando
+      sono almeno due. Collegamenti (?sport=): il server filtra, e funziona senza script. Con un filtro acceso le schede
+      non si riordinano - le posizioni sono di tutta la libreria, e spostarne una fra quelle visibili la scambierebbe
+      con una nascosta - quindi prese, frecce e salva si nascondono (filtered).
+    */-->
+    <nav class="plan-filter" th:unless="${#lists.isEmpty(sportsInLibrary)}" th:attr="aria-label=#{plan.filter}">
+        <a class="programme-pill" th:href="@{/plans}" th:attr="aria-current=${sportFilter == null} ? 'page' : null"
+           th:text="#{plan.filter.all}">All</a>
+        <a class="programme-pill" th:each="choice : ${sportsInLibrary}" th:href="@{/plans(sport=${choice.id()})}"
+           th:attr="aria-current=${choice == sportFilter} ? 'page' : null"
+           th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</a>
+    </nav>
+
     <p class="muted plan-empty" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
 
     <!--/*
@@ -71,7 +85,7 @@
       script e' cambiata. Nessuna classe senza una regola o uno script che la legga: .plan-library
       sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
     */-->
-    <div class="card" th:unless="${#lists.isEmpty(plans)}">
+    <div class="card" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
         <ul class="record-list plan-cards">
             <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
@@ -83,9 +97,10 @@
 
                   C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche quando
                   c'e' solo una scheda". Una presa che non ha niente da riordinare non fa danni; una
-                  riga che cambia forma da sola quando ne nasce una seconda si nota.
+                  riga che cambia forma da sola quando ne nasce una seconda si nota. Manca solo con il filtro di
+                  uno sport acceso (V149), dove le schede non si riordinano (vedi la nav del filtro).
                 */-->
-                <span class="plan-grip" aria-hidden="true"></span>
+                <span class="plan-grip" aria-hidden="true" th:if="${sportFilter == null}"></span>
                 <!--/*
                   Il collegamento e' la riga: apre la scheda in lettura. Niente aria-label - il nome
                   e' gia' qui dentro, e un'etichetta sostituirebbe anche la riga piccola; «Modifica
@@ -103,9 +118,14 @@
                 <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
                     <span class="record-head">
                         <span class="record-what" th:text="${plan.name()}">Push Day</span>
-                        <span class="record-sub" th:unless="${plan.isEmpty()}"
+                        <span class="record-sub" th:unless="${plan.isEmpty() or plan.usesBlocks()}"
                               th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
-                        <span class="record-sub" th:if="${plan.isEmpty()}"
+                        <!--/* Una scheda a blocchi dice lo sport e i suoi conti (BlockSummary), in pezzi che non cedono. */-->
+                        <span class="record-sub" th:if="${plan.usesBlocks()}" th:with="sum=${plan.blockSummary()}"><th:block
+                              th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}}">Corsa</th:block><th:block
+                              th:if="${sum.km() != null or sum.minutes() != null}"> · </th:block><th:block
+                              th:replace="~{fragments/plan-blocks :: summary(${sum}, false)}">10 km</th:block></span>
+                        <span class="record-sub" th:if="${plan.isEmpty() and !plan.usesBlocks()}"
                               th:text="#{plan.card.emptyHint}">Add exercises</span>
                     </span>
                 </a>
@@ -114,7 +134,7 @@
                   nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
                   ogni riga ha gia' i propri moduli.
                 */-->
-                <input type="hidden" class="plan-place-field" form="plan-order"
+                <input type="hidden" class="plan-place-field" form="plan-order" th:if="${ordering}"
                        th:name="'place-' + ${plan.id()}" th:value="${row.index}">
                 <!--/*
                   Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
@@ -126,7 +146,7 @@
                   ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
                   bottone che fa un giro sul server per non muovere niente.
                 */-->
-                <span class="plan-move" th:if="${plans.size() > 1}">
+                <span class="plan-move" th:if="${ordering}">
                     <form th:if="${!row.first}" method="post"
                           th:action="@{'/plans/' + ${plan.id()} + '/move'}">
                         <input type="hidden" name="direction" value="up">
@@ -148,7 +168,10 @@
                   non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
                   prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
                 */-->
-                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                <!--/* Solo la palestra: il tracker e' della palestra, e una scheda a blocchi si legge aprendola - la chiude
+                     l'orologio (DA-FARE §37, decisione 4). */-->
+                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"
+                      th:unless="${plan.usesBlocks()}">
                     <button class="btn btn-primary plan-row-go" type="submit"
                             th:disabled="${plan.isEmpty()}"
                             th:attr="aria-label=#{plan.run.named(${plan.name()})}"
@@ -162,14 +185,14 @@
           profilo.
         */-->
         <form id="plan-order" th:action="@{/plans/order}" method="post"
-              th:if="${plans.size() > 1}"></form>
+              th:if="${ordering}"></form>
         <!--/*
           Il th:if sta sul blocco e non sull'inclusione: th:replace ha precedenza 100 e th:if 300,
           quindi affiancati l'inclusione avviene per prima e la condizione non decide piu' niente.
           E' la quarta volta che questo progetto ci sbatte contro, ed e' FragmentPrecedenceTest che
           l'ha fermata anche stavolta.
         */-->
-        <th:block th:if="${plans.size() > 1}">
+        <th:block th:if="${ordering}">
             <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
         </th:block>
     </div>

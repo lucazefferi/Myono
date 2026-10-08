@@ -85,9 +85,14 @@ public final class GymPages {
 
         /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
         public Map<String, Object> list(List<TrainingPlanView> library) {
-            when(plans.all(ATHLETE)).thenReturn(library);
+            return list(library, null);
+        }
+
+        /** {@code /plans?sport=}: la libreria con il filtro di uno sport. */
+        public Map<String, Object> list(List<TrainingPlanView> library, String sport) {
+            when(plans.library(ATHLETE)).thenReturn(library);
             ExtendedModelMap model = new ExtendedModelMap();
-            controller.list(model);
+            controller.list(sport, model);
             return new HashMap<>(model);
         }
 
@@ -109,6 +114,26 @@ public final class GymPages {
          */
         public Map<String, Object> open(TrainingPlanView plan, String riordina, Map<String, Object> flash) {
             return open(plan, riordina, null, flash);
+        }
+
+        /** {@code /plans/{id}} di una scheda a blocchi (V149): la pagina {@code plan/blocks}, con il flash di un rifiuto. */
+        public Map<String, Object> openBlocks(TrainingPlanView plan, Map<String, Object> flash) {
+            when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+            ExtendedModelMap model = new ExtendedModelMap();
+            model.addAllAttributes(flash);
+            String view = controller.open(plan.id(), null, null, model);
+            if (!"plan/blocks".equals(view)) {
+                throw new IllegalStateException("la scheda a blocchi non si e' aperta: " + view);
+            }
+            return new HashMap<>(model);
+        }
+
+        /** {@code /plans/new?sport=}: la creazione di una scheda di quello sport. */
+        public String newPlan(String sport, Map<String, Object> into) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            String view = controller.newPlan(null, sport, model);
+            into.putAll(model);
+            return view;
         }
 
         /** {@code /plans/{id}?sostituisci=}: il foglio «Sostituisci» di quell'esercizio, aperto dal server. */

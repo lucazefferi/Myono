@@ -57,7 +57,7 @@ class TheDayCardIsTheSessionPanelTest {
         when(pages.planned.next(any())).thenReturn(List.of(gym, gymTomorrow));
         when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(gym, gymTomorrow));
         when(pages.planned.gymToday(any())).thenReturn(Optional.of(gym));
-        when(pages.plans.all(any())).thenReturn(List.of(plan(legs, "Gambe", 6), plan(UUID.randomUUID(), "Trazione", 5)));
+        when(pages.plans.gym(any())).thenReturn(List.of(plan(legs, "Gambe", 6), plan(UUID.randomUUID(), "Trazione", 5)));
         return pages.render(flash, params);
     }
 
@@ -105,7 +105,7 @@ class TheDayCardIsTheSessionPanelTest {
     @DisplayName("la scheda sotto il titolo dice il conto che sa, e nessuno che non sa")
     void theCountIsKnownOrAbsent() throws Exception {
         String main = home(Map.of());
-        when(pages.plans.all(any())).thenReturn(List.of(plan(UUID.randomUUID(), "Trazione", 5)));
+        when(pages.plans.gym(any())).thenReturn(List.of(plan(UUID.randomUUID(), "Trazione", 5)));
         String unknown = pages.render(Map.of());
 
         assertThat(TemplatePages.element(main, "class=\"next-planned-schedule\"")).contains("6 esercizi");

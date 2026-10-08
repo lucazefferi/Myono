@@ -2,6 +2,9 @@ package app.hybrx.service;
 
 import app.hybrx.dto.TextLimits;
 
+import app.hybrx.dto.BlockFields;
+import app.hybrx.dto.PlanBlockView;
+import app.hybrx.dto.PlanBlocksForm;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
@@ -9,7 +12,10 @@ import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.event.PlanExercisesWritten;
+import app.hybrx.model.HyroxStation;
+import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.TrainingPlanBlock;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.repository.TrainingPlanRepository;
 import app.hybrx.util.IdGenerator;
@@ -203,19 +209,43 @@ public class TrainingPlanService {
         return java.util.Set.copyOf(plans.catalogIdsWithALoad(userId));
     }
 
-    /** All of them, in the order the athlete put them in, for the list page. */
+    /**
+     * All of them, in the order the athlete put them in: for whoever reads a schedule by its name or its exercises - the
+     * home, the session sheets, the coach. Without the blocks (V149): they are a read more, and the home is one query
+     * from its cap.
+     */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> all(UUID userId) {
         return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId).stream()
                 .map(TrainingPlanService::toView).toList();
     }
 
-    /** The bounded, most relevant slice exposed to the conversational coach. */
+    /**
+     * La libreria ({@code /plans}): tutte le schede, e i blocchi di quelle a blocchi, per la riga piccola che ne dice i
+     * conti. Una lettura in piu' per tutti i blocchi insieme ({@code @BatchSize}), e solo qui.
+     */
+    @Transactional(readOnly = true)
+    public List<TrainingPlanView> library(UUID userId) {
+        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId).stream()
+                .map(TrainingPlanService::toViewWithBlocks).toList();
+    }
+
+    /**
+     * Le schede di palestra soltanto: per chi legge esercizi e carichi - il ritratto dell'atleta, la storia di un
+     * esercizio. Una scheda di corsa li' sarebbe «una scheda senza esercizi», che non e'. Le schede a blocchi nel
+     * prompt sono il lotto L5 (DA-FARE §37).
+     */
+    @Transactional(readOnly = true)
+    public List<TrainingPlanView> gym(UUID userId) {
+        return all(userId).stream().filter(plan -> !plan.usesBlocks()).toList();
+    }
+
+    /** The bounded, most relevant slice exposed to the conversational coach: gym schedules, as {@link #gym}. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> forCoach(UUID userId) {
         return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
                         userId, PageRequest.of(0, MAX_PLANS_FOR_COACH))
-                .stream().map(TrainingPlanService::toView).toList();
+                .stream().filter(plan -> !plan.getSport().usesBlocks()).map(TrainingPlanService::toView).toList();
     }
 
     /** How many there are, so the dashboard knows whether the list holds more than it showed. */
@@ -224,25 +254,152 @@ public class TrainingPlanService {
         return plans.countByUserId(userId);
     }
 
+    /** Una scheda, con i blocchi quando e' fatta di blocchi. */
     @Transactional(readOnly = true)
     public Optional<TrainingPlanView> find(UUID userId, UUID planId) {
-        return plans.findByIdAndUserId(planId, userId).map(TrainingPlanService::toView);
+        return plans.findByIdAndUserId(planId, userId).map(TrainingPlanService::toViewWithBlocks);
     }
 
     /**
-     * Starts a new schedule.
+     * Starts a new schedule of a sport: the gym, or blocks for every other ({@code DA-FARE §37}).
+     *
+     * <p>A sport a schedule cannot have - the bike, a generic workout, nothing - starts a gym schedule, which is what
+     * every schedule was before V149: the form only offers {@link SportType#forSchedules()}, so it takes a request
+     * written by hand, and the {@code CHECK} would turn it into a 500.
      *
      * @return its id, or empty when the athlete is already at the ceiling
      */
     @Transactional
-    public Optional<UUID> create(UUID userId, String name) {
+    public Optional<UUID> create(UUID userId, String name, SportType sport) {
         if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
-        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", TextLimits.PLAN_NAME));
+        SportType kept = sport != null && SportType.forSchedules().contains(sport) ? sport : SportType.STRENGTH;
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", TextLimits.PLAN_NAME), kept);
+        if (kept.usesBlocks()) {
+            // Un blocco di lavoro gia' pronto: una scheda a blocchi vuota e' una pagina con un bottone solo.
+            plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK);
+        }
         plans.save(plan);
         return Optional.of(plan.getId());
+    }
+
+    /**
+     * Il salvataggio di una scheda a blocchi: il nome e tutti i blocchi, poi il comando premuto (V149).
+     *
+     * <p><b>Tutto o niente</b>, come la carta della palestra ({@link #refusalOf}): un numero che il server non legge, un
+     * bersaglio piu' lungo del suo campo, una distanza e un tempo insieme rifiutano il salvataggio intero, e niente e'
+     * scritto. Il controller rimanda il modulo com'era scritto, con la frase.
+     *
+     * <p>Ogni riga si scrive per id: un id che la scheda non ha non si trova ({@link TrainingPlan#block}), cioe' il
+     * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie»: {@code addBlock},
+     * {@code removeBlock:<id>}, {@code up:<id>}, {@code down:<id>}; la riga di un blocco che si toglie non si legge
+     * nemmeno, cosi' un numero sbagliato proprio li' non ferma la X.
+     *
+     * @return la chiave della frase del rifiuto, o vuoto se e' scritto (o se la scheda non e' dell'atleta)
+     */
+    @Transactional
+    public Optional<String> saveBlocks(UUID userId, UUID planId, PlanBlocksForm form, String command) {
+        Optional<TrainingPlan> found = plans.findByIdAndUserId(planId, userId);
+        if (found.isEmpty() || !found.get().getSport().usesBlocks()) {
+            return Optional.empty();
+        }
+        TrainingPlan plan = found.get();
+        UUID removing = commandTarget(command, "removeBlock:");
+        String name = form.getName();
+        if (name != null && name.isBlank()) {
+            return Optional.of("plan.refused.name");
+        }
+        if (name != null && name.strip().length() > TextLimits.PLAN_NAME) {
+            return Optional.of("plan.refused.tooLong");
+        }
+        List<Runnable> writes = new java.util.ArrayList<>();
+        for (PlanBlocksForm.BlockRow row : form.getBlocks() == null ? List.<PlanBlocksForm.BlockRow>of()
+                : form.getBlocks()) {
+            if (row == null || row.getId() == null || row.getId().equals(removing)) {
+                continue;
+            }
+            Optional<TrainingPlanBlock> block = plan.block(row.getId());
+            if (block.isEmpty()) {
+                continue;
+            }
+            try {
+                writes.add(blockWrite(block.get(), row, plan.getSport()));
+            } catch (BlockFields.Unreadable unreadable) {
+                return Optional.of(unreadable.messageKey());
+            }
+        }
+        if (name != null) {
+            plan.rename(name.strip());
+        }
+        writes.forEach(Runnable::run);
+        applyBlockCommand(plan, command, removing);
+        return Optional.empty();
+    }
+
+    /** Legge e controlla una riga; la scrittura si fa dopo, quando tutte le righe sono state lette. */
+    private static Runnable blockWrite(TrainingPlanBlock block, PlanBlocksForm.BlockRow row, SportType sport) {
+        TrainingPlanBlock.Kind kind = kindOf(row.getKind());
+        short repeats = BlockFields.repeats(row.getRepeats());
+        Integer metres = BlockFields.metres(row.getDistance(), row.getUnit());
+        Integer seconds = BlockFields.duration(row.getDuration());
+        Integer recovery = BlockFields.recovery(row.getRecovery());
+        if (metres != null && seconds != null) {
+            throw new BlockFields.Unreadable("plan.blocks.error.oneMeasure");
+        }
+        if (longerThan(row.getTarget(), TextLimits.BLOCK_TARGET)) {
+            throw new BlockFields.Unreadable("plan.refused.tooLong");
+        }
+        String target = clean(row.getTarget(), null, TextLimits.BLOCK_TARGET);
+        // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
+        HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
+        return () -> block.update(kind, repeats, metres, seconds, target, recovery, station);
+    }
+
+    private static TrainingPlanBlock.Kind kindOf(String value) {
+        for (TrainingPlanBlock.Kind kind : TrainingPlanBlock.Kind.values()) {
+            if (kind.name().equals(value)) {
+                return kind;
+            }
+        }
+        throw new BlockFields.Unreadable("plan.blocks.error.kind");
+    }
+
+    private static HyroxStation stationOf(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        for (HyroxStation station : HyroxStation.values()) {
+            if (station.name().equals(value)) {
+                return station;
+            }
+        }
+        throw new BlockFields.Unreadable("plan.blocks.error.kind");
+    }
+
+    private void applyBlockCommand(TrainingPlan plan, String command, UUID removing) {
+        if ("addBlock".equals(command) && plan.getBlocks().size() < TrainingPlan.MOST_BLOCKS) {
+            plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK);
+        } else if (removing != null) {
+            plan.removeBlock(removing);
+        } else if (commandTarget(command, "up:") != null) {
+            plan.moveBlock(commandTarget(command, "up:"), true);
+        } else if (commandTarget(command, "down:") != null) {
+            plan.moveBlock(commandTarget(command, "down:"), false);
+        }
+    }
+
+    /** L'id dopo il prefisso del comando, o null: un comando che non e' questo, o un id che non e' un id. */
+    private static UUID commandTarget(String command, String prefix) {
+        if (command == null || !command.startsWith(prefix)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(command.substring(prefix.length()));
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
     }
 
     /**
@@ -916,10 +1073,22 @@ public class TrainingPlanService {
         return trimmed.length() <= maxLength ? trimmed : trimmed.substring(0, maxLength);
     }
 
+    /** La scheda senza i blocchi: per chi la legge per il nome o per gli esercizi (i blocchi sono una lettura in piu'). */
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets());
+                plan.totalSets(), plan.getSport(), List.of());
+    }
+
+    /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
+    private static TrainingPlanView toViewWithBlocks(TrainingPlan plan) {
+        if (!plan.getSport().usesBlocks()) {
+            return toView(plan);
+        }
+        return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(), List.of(), 0, plan.getSport(),
+                plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
+                        block.getRepeats(), block.getDistanceM(), block.getDurationS(), block.getTarget(),
+                        block.getRecoveryS(), block.getStation())).toList());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

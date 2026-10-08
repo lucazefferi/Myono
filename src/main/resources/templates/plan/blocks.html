@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${plan.name()}">Ripetute</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+
+    <!--/*
+      Una scheda a blocchi: corsa, nuoto, Hyrox e ogni sport che non e' la palestra (V149, DA-FARE §37 L1, mock B
+      dell'08/10). La palestra ha il suo costruttore (fragments/plan-builder), con una carta per esercizio che si salva
+      da sola; qui la scheda e' UN MODULO SOLO, con il salva in fondo: i blocchi sono pochi e corti, e un blocco si
+      legge con quelli accanto («6 × 1.000 m» dopo «2 km facili»).
+
+      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi un blocco», le frecce e la X partono
+      con i campi, cosi' quello che si era scritto non si perde, e il server salva prima e poi esegue il comando. Hanno
+      formnovalidate: il server legge e rifiuta con la frase (BlockFields), e la frase torna sul blocco.
+
+      L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO (src/main/resources/templates/CLAUDE.md): il primo e' un salva nascosto, o l'Invio
+      in un campo sposterebbe il primo blocco in su.
+
+      Senza script funziona tutto: nessun campo nascosto, nessuna piega, nessun vincolo che il browser non possa dire.
+      Le distanze e i tempi sono di testo con inputmode, come il carico della palestra: la virgola resta.
+    */-->
+    <form class="plan-blocks" id="blocchi" method="post" th:action="@{'/plans/' + ${plan.id()} + '/blocks'}"
+>
+        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
+                th:text="#{plan.blocks.save}">Save</button>
+
+        <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
+             th:text="#{${builderError}}">This block cannot take that.</div>
+        <p class="alert alert-notice" role="status" th:if="${blocksSaved == true}"
+           th:text="#{plan.blocks.saved}">Saved.</p>
+
+        <header class="page-top">
+            <p class="eyebrow" th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}"
+               th:text="#{plan.blocks.eyebrow(${sportName})}">Scheda · Corsa</p>
+            <h1 class="page-title">
+                <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
+                          th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
+                          th:attr="aria-label=#{plan.field.name}"
+                          th:text="${blocksTyped.name}">Ripetute</textarea>
+            </h1>
+            <p class="muted" th:text="#{plan.blocks.help}">One distance or one time per block.</p>
+        </header>
+
+        <ol class="plan-blocks-list">
+            <!--/*
+              Ogni blocco e' una piega (mock B dell'08/10): chiusa si legge - il tipo, «6 × 1 km», il ritmo e il recupero
+              - aperta ha i campi. Nasce aperta quando il blocco e' ancora vuoto (appena aggiunto) e dopo un rifiuto,
+              perche' la frase dice quale numero non va. <details> e' nativo: si apre anche senza script, e nessun campo
+              dentro porta un vincolo che il browser non potrebbe dire a piega chiusa.
+            */-->
+            <li th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${row.id}">
+              <details class="card plan-block"
+                       th:with="empty=${#strings.isEmpty(row.distance) and #strings.isEmpty(row.duration) and #strings.isEmpty(row.station)}"
+                       th:attr="open=${empty or builderError != null} ? 'open' : null">
+                <summary class="plan-block-read">
+                    <span class="plan-block-name" th:text="#{'plan.blocks.kind.' + ${row.kind}}">Lavoro</span>
+                    <span class="plan-block-what"><th:block
+                          th:if="${!#strings.isEmpty(row.repeats) and row.repeats != '1'}" th:text="${row.repeats} + ' × '">6 × </th:block><th:block
+                          th:if="${!#strings.isEmpty(row.distance)}" th:text="${row.distance} + ' ' + ${row.unit == 'm' ? 'm' : 'km'}">1 km</th:block><th:block
+                          th:if="${!#strings.isEmpty(row.duration)}" th:text="${row.duration}">45:00</th:block><th:block
+                          th:if="${!#strings.isEmpty(row.station)}" th:with="stationKey=${'programme.station.' + #strings.toLowerCase(row.station)}"
+                          th:text="' · ' + #{${stationKey}}"> · Sled push</th:block><th:block
+                          th:if="${empty}" th:text="#{plan.blocks.toFill}">da scrivere</th:block></span>
+                    <span class="plan-block-chips">
+                        <span th:unless="${#strings.isEmpty(row.target)}" th:text="${row.target}">4:38/km</span>
+                        <span th:unless="${#strings.isEmpty(row.recovery)}" th:text="#{plan.blocks.rec(${row.recovery})}">rec 1:30</span>
+                    </span>
+                </summary>
+                <input type="hidden" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
+                <div class="plan-block-top">
+                    <label class="sr-only" th:for="'kind-' + ${row.id}" th:text="#{plan.blocks.field.kind}">Kind</label>
+                    <select class="plan-block-kind" th:id="'kind-' + ${row.id}" th:name="'blocks[' + ${it.index} + '].kind'">
+                        <option th:each="kind : ${blockKinds}" th:value="${kind.name()}"
+                                th:selected="${kind.name() == row.kind}"
+                                th:text="#{'plan.blocks.kind.' + ${kind.name()}}">Work</option>
+                    </select>
+                    <span class="plan-block-commands">
+                        <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
+                                th:unless="${it.first}" th:value="'up:' + ${row.id}"
+                                th:attr="aria-label=#{plan.blocks.moveUp(${it.count})}">&#8593;</button>
+                        <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
+                                th:unless="${it.last}" th:value="'down:' + ${row.id}"
+                                th:attr="aria-label=#{plan.blocks.moveDown(${it.count})}">&#8595;</button>
+                        <button class="orb-x" type="submit" name="command" formnovalidate
+                                th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
+                                th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
+                    </span>
+                </div>
+                <div class="plan-block-fields">
+                    <span class="planned-field">
+                        <label th:for="'repeats-' + ${row.id}" th:text="#{plan.blocks.field.repeats}">Repeats</label>
+                        <input type="text" inputmode="numeric" th:id="'repeats-' + ${row.id}"
+                               th:name="'blocks[' + ${it.index} + '].repeats'" th:value="${row.repeats}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_REPEATS}">
+                    </span>
+                    <span class="planned-field plan-block-distance">
+                        <label th:for="'distance-' + ${row.id}" th:text="#{plan.blocks.field.distance}">Distance</label>
+                        <span class="plan-block-with-unit">
+                            <input type="text" inputmode="decimal" th:id="'distance-' + ${row.id}"
+                                   th:name="'blocks[' + ${it.index} + '].distance'" th:value="${row.distance}"
+                                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}">
+                            <select th:name="'blocks[' + ${it.index} + '].unit'"
+                                    th:attr="aria-label=#{plan.blocks.field.unit}">
+                                <option value="km" th:selected="${row.unit != 'm'}" th:text="#{plan.blocks.unit.km}">km</option>
+                                <option value="m" th:selected="${row.unit == 'm'}" th:text="#{plan.blocks.unit.m}">m</option>
+                            </select>
+                        </span>
+                    </span>
+                    <span class="planned-field">
+                        <label th:for="'duration-' + ${row.id}" th:text="#{plan.blocks.field.duration}">Time</label>
+                        <input type="text" inputmode="numeric" th:id="'duration-' + ${row.id}"
+                               th:name="'blocks[' + ${it.index} + '].duration'" th:value="${row.duration}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}">
+                    </span>
+                    <span class="planned-field">
+                        <label th:for="'recovery-' + ${row.id}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
+                        <input type="text" inputmode="numeric" th:id="'recovery-' + ${row.id}"
+                               th:name="'blocks[' + ${it.index} + '].recovery'" th:value="${row.recovery}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
+                    </span>
+                    <span class="planned-field plan-block-target">
+                        <label th:for="'target-' + ${row.id}" th:text="#{plan.blocks.field.target}">Pace or zone</label>
+                        <input type="text" th:id="'target-' + ${row.id}"
+                               th:name="'blocks[' + ${it.index} + '].target'" th:value="${row.target}"
+                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_TARGET}">
+                    </span>
+                    <span class="planned-field plan-block-target" th:if="${plan.sport().name() == 'HYROX'}">
+                        <label th:for="'station-' + ${row.id}" th:text="#{plan.blocks.field.station}">Station</label>
+                        <select th:id="'station-' + ${row.id}" th:name="'blocks[' + ${it.index} + '].station'">
+                            <option value="" th:text="#{plan.blocks.station.none}">None, a run</option>
+                            <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
+                                    th:selected="${station.name() == row.station}"
+                                    th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
+                        </select>
+                    </span>
+                </div>
+              </details>
+            </li>
+        </ol>
+
+        <button class="btn btn-secondary plan-blocks-add" type="submit" name="command" value="addBlock" formnovalidate
+                th:if="${blocksTyped.blocks.size() < mostBlocks}" th:text="#{plan.blocks.add}">+ Add a block</button>
+        <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
+           th:text="#{plan.blocks.full(${mostBlocks})}">At most 20 blocks.</p>
+
+        <!--/* Il totale e' quello salvato, calcolato in Java (BlockSummary): dopo un rifiuto resta quello di prima. */-->
+        <p class="plan-blocks-total" th:with="sum=${plan.blockSummary()}">
+            <span th:text="#{plan.blocks.total}">Total</span>
+            <b th:replace="~{fragments/plan-blocks :: summary(${sum}, true)}">10 km · ~55 min</b>
+        </p>
+
+        <button class="btn btn-primary plan-blocks-save" type="submit" th:text="#{plan.blocks.save}">Save</button>
+    </form>
+
+    <!--/* Fratello del modulo, mai dentro: un <form> dentro a un <form> il browser lo butta. */-->
+    <form class="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
+          th:attr="data-confirm=#{plan.deleteConfirm}">
+        <button class="btn btn-danger" type="submit" th:text="#{plan.delete}">Delete schedule</button>
+    </form>
+</main>
+
+</body>
+</html>

@@ -63,7 +63,7 @@ class TheLibraryRowsTest {
     void theHeadAndTheCommand() {
         String page = page(new GymPages.Server(), GymPages.forzaA());
         String head = TemplatePages.element(page, "class=\"page-top\"");
-        assertThat(head).contains("<h1").contains("Schede palestra")
+        assertThat(head).contains("<h1").contains(">Schede<")
                 .contains("Quello che hai in programma, una scheda per seduta.");
         assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);
         assertThat(page).containsPattern("<a[^>]*class=\"plan-new plan-new-link\"[^>]*href=\"/plans/new\"");

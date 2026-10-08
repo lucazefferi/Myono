@@ -14,6 +14,7 @@ import app.hybrx.model.GymExperience;
 import app.hybrx.model.GymFocus;
 import app.hybrx.model.GymPlace;
 import app.hybrx.model.GymSplit;
+import app.hybrx.model.SportType;
 import app.hybrx.service.GymBuilder;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.UserService;
@@ -168,8 +169,17 @@ public class TrainingPlanController {
      * points it did not fit).
      */
     @GetMapping("/plans")
-    public String list(Model model) {
-        model.addAttribute("plans", plans.all(currentUser.get().id()));
+    public String list(@RequestParam(name = "sport", required = false) String sport, Model model) {
+        List<app.hybrx.dto.TrainingPlanView> library = plans.library(currentUser.get().id());
+        // Il filtro degli sport (V149, mock A dell'08/10): le pastiglie degli sport che la libreria ha, quando sono
+        // piu' di uno - un filtro con una scelta sola non filtra niente. Uno sport che non c'e' e' «Tutte».
+        List<SportType> present = SportType.forSchedules().stream()
+                .filter(choice -> library.stream().anyMatch(plan -> plan.sport() == choice)).toList();
+        SportType chosen = present.stream().filter(choice -> choice.id().equals(sport)).findFirst().orElse(null);
+        model.addAttribute("sportsInLibrary", present.size() > 1 ? present : List.of());
+        model.addAttribute("sportFilter", chosen);
+        model.addAttribute("plans", chosen == null ? library
+                : library.stream().filter(plan -> plan.sport() == chosen).toList());
         // Without the model the row would lead to a card that is not drawn.
         model.addAttribute("writeAvailable", writer.isAvailable());
         return "plan/list";
@@ -195,6 +205,9 @@ public class TrainingPlanController {
         return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
+                    if (plan.usesBlocks()) {
+                        return blocksPage(plan, model);
+                    }
                     model.addAttribute("reordering", "1".equals(riordina));
                     // «Sostituisci» senza script: il collegamento porta qui, e il foglio arriva aperto. Con lo script
                     // lo stesso foglio arriva da similar(), dentro #trend-slot.
@@ -223,6 +236,25 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/new")
     public String newPlan(@RequestParam(required = false) String strada, Model model) {
+        return newPlan(strada, null, model);
+    }
+
+    /**
+     * «Nuova scheda» di uno sport (V149, DA-FARE §37 L1): in cima le pastiglie degli sport, che sono collegamenti; la
+     * palestra e' la creazione guidata di sempre, ogni altro sport una pagina corta - il nome, e la scheda nasce con un
+     * blocco di lavoro da riempire. Uno sport che non e' di una scheda, o nessuno, e' la palestra.
+     *
+     * @param sport l'id di {@link SportType} ({@code RUNNING}), dalla pastiglia
+     */
+    @GetMapping(value = "/plans/new", params = "sport")
+    public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport, Model model) {
+        SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
+                .findFirst().orElse(SportType.STRENGTH);
+        if (chosen.usesBlocks()) {
+            model.addAttribute("scheduleSports", SportType.forSchedules());
+            model.addAttribute("scheduleSport", chosen);
+            return "plan/new-blocks";
+        }
         UUID userId = currentUser.get().id();
         model.addAttribute("draft", PlanDraftView.blank());
         firstStep(userId, wayOf(strada), model);
@@ -238,6 +270,10 @@ public class TrainingPlanController {
      * peggio di un'opzione che non c'e'.
      */
     private void firstStep(UUID userId, String how, Model model) {
+        // Lo sport, in cima (V149): la creazione guidata e' della palestra, e le altre pastiglie portano a «Nuova
+        // scheda» di quello sport.
+        model.addAttribute("scheduleSports", SportType.forSchedules());
+        model.addAttribute("scheduleSport", SportType.STRENGTH);
         boolean writeAvailable = writer.isAvailable();
         boolean scanAvailable = vision.isAvailable();
         model.addAttribute("writeAvailable", writeAvailable);
@@ -427,11 +463,69 @@ public class TrainingPlanController {
                 .orElse("redirect:/plans");
     }
 
+    /**
+     * Una scheda nuova, vuota: della palestra dall'ingresso, di uno sport da «Nuova scheda» (V149). Lo sport arriva come
+     * l'id della pastiglia ({@link SportType#id}); nessuno o uno che non e' di una scheda e' la palestra ({@link TrainingPlanService#create}).
+     */
     @PostMapping("/plans")
-    public String create(@RequestParam(required = false) String name) {
-        return plans.create(currentUser.get().id(), name)
+    public String create(@RequestParam(required = false) String name,
+            @RequestParam(required = false) String sport) {
+        SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
+                .findFirst().orElse(SportType.STRENGTH);
+        return plans.create(currentUser.get().id(), name, chosen)
                 .map(id -> "redirect:/plans/" + id)
                 .orElse("redirect:/plans");
+    }
+
+    /**
+     * Il salva di una scheda a blocchi: il nome, tutti i blocchi e il comando premuto, in un modulo solo (V149).
+     *
+     * <p>Senza HTMX: la pagina e' un modulo con un salva in fondo, e ogni comando - «+ Aggiungi un blocco», la X, le
+     * frecce - e' un bottone dello stesso modulo che parte con i campi, cosi' quello che si era scritto non si perde.
+     * Un rifiuto torna com'era scritto, con la frase, sul blocco ({@code blocksTyped}); niente e' scritto.
+     */
+    @PostMapping("/plans/{planId}/blocks")
+    public String saveBlocks(@PathVariable UUID planId, @ModelAttribute app.hybrx.dto.PlanBlocksForm form,
+            @RequestParam(name = "command", required = false) String command, RedirectAttributes redirect) {
+        Optional<String> refused = plans.saveBlocks(currentUser.get().id(), planId, form, command);
+        if (refused.isPresent()) {
+            redirect.addFlashAttribute("blocksTyped", form);
+            redirect.addFlashAttribute(BUILDER_ERROR, refused.get());
+            return "redirect:/plans/" + planId + "#blocchi";
+        }
+        if (command == null || command.isBlank()) {
+            redirect.addFlashAttribute("blocksSaved", true);
+        }
+        return "redirect:/plans/" + planId + "#blocchi";
+    }
+
+    /**
+     * La pagina di una scheda a blocchi: le righe da scrivere sono quelle del rifiuto, se torna da un rifiuto, o i
+     * blocchi salvati scritti come si leggono ({@code PlanBlockView}).
+     */
+    private String blocksPage(app.hybrx.dto.TrainingPlanView plan, Model model) {
+        if (!model.containsAttribute("blocksTyped")) {
+            app.hybrx.dto.PlanBlocksForm typed = new app.hybrx.dto.PlanBlocksForm();
+            typed.setName(plan.name());
+            for (app.hybrx.dto.PlanBlockView block : plan.blocks()) {
+                app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+                row.setId(block.id());
+                row.setKind(block.kind().name());
+                row.setRepeats(String.valueOf(block.repeats()));
+                row.setDistance(block.distanceForInput());
+                row.setUnit(block.distanceM() == null || block.inKm() ? "km" : "m");
+                row.setDuration(block.durationForInput());
+                row.setTarget(block.target());
+                row.setRecovery(block.recoveryForInput());
+                row.setStation(block.station() == null ? null : block.station().name());
+                typed.getBlocks().add(row);
+            }
+            model.addAttribute("blocksTyped", typed);
+        }
+        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
+        model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
+        model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
+        return "plan/blocks";
     }
 
     /**
@@ -890,6 +984,10 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/execute")
     public String execute(@PathVariable UUID planId, RedirectAttributes redirect) {
+        // Il tracker e' della palestra: una scheda a blocchi si legge, e la chiude l'orologio (DA-FARE §37, decisione 4).
+        if (plans.find(currentUser.get().id(), planId).map(app.hybrx.dto.TrainingPlanView::usesBlocks).orElse(false)) {
+            return "redirect:/plans/" + planId;
+        }
         WorkoutStart start = sessions.start(currentUser.get().id(), planId);
         if (start.started()) {
             return "redirect:/sessions/" + start.sessionId();

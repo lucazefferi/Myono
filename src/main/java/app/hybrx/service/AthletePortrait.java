@@ -334,7 +334,7 @@ public class AthletePortrait {
     }
 
     private void appendGymLoads(StringBuilder text, UUID userId) {
-        List<TrainingPlanView> cards = plans.all(userId);
+        List<TrainingPlanView> cards = plans.gym(userId);
         text.append("\nTHEIR GYM SCHEDULES AND WHAT THEY LIFT ON EACH EXERCISE (heaviest set in the last"
                 + " sessions, and the most recent one):\n");
         if (cards.isEmpty()) {

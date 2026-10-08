@@ -110,7 +110,7 @@ public class CoachLongView {
         if (exerciseName == null || exerciseName.isBlank()) {
             return Map.of("status", "rejected", "reason", "exercise_name_required");
         }
-        List<app.hybrx.dto.TrainingPlanView> cards = plans.all(userId);
+        List<app.hybrx.dto.TrainingPlanView> cards = plans.gym(userId);
         List<String> theirs = cards.stream().flatMap(card -> card.exercises().stream())
                 .map(app.hybrx.dto.PlanExerciseView::name).toList();
         ExerciseLookup.Found found = lookup.find(userId, exerciseName, theirs);

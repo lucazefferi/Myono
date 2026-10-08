@@ -32,6 +32,13 @@
         </p>
     </header>
 
+    <!--/* Lo sport della scheda (V149, DA-FARE §37 L1): la palestra e' questa pagina, ogni altro sport una scheda a
+         blocchi (plan/new-blocks). Fuori dal modulo della creazione guidata: sono collegamenti, non un suo campo. */-->
+    <section class="card plan-create plan-create-sport">
+        <p class="plan-create-step-title" th:text="#{plan.new.sport}">The sport</p>
+        <nav th:replace="~{fragments/plan-blocks :: sportPills(${scheduleSports}, ${scheduleSport})}">Sports.</nav>
+    </section>
+
     <section class="card plan-create">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"

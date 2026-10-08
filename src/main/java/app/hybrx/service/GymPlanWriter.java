@@ -278,7 +278,7 @@ public class GymPlanWriter {
             Day day = days.get(index);
             UUID target = index == 0 && intoPlan != null
                     ? intoPlan
-                    : plans.create(userId, day.name()).orElse(null);
+                    : plans.create(userId, day.name(), app.hybrx.model.SportType.STRENGTH).orElse(null);
             if (target == null) {
                 // At the account's schedule ceiling. What has been written stays; the page says how
                 // many days arrived, so an athlete who asked for six and got four can see it.

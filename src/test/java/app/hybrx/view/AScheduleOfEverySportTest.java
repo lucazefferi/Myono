@@ -1,0 +1,138 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.dto.PlanBlockView;
+import app.hybrx.dto.PlanBlocksForm;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlanBlock.Kind;
+
+/**
+ * <b>Le schede per ogni sport, rese davvero</b> (V149, DA-FARE §37 L1, mock dell'08/10): la pagina di una scheda a
+ * blocchi, la libreria con il filtro, «Nuova scheda» con lo sport. Il modello lo scrive il controller vero
+ * ({@link GymPages.Server}).
+ */
+class AScheduleOfEverySportTest {
+
+    private static final UUID RUN = UUID.randomUUID();
+
+    private static TrainingPlanView intervals() {
+        return new TrainingPlanView(RUN, "Ripetute 6×1000", null, List.of(), 0, SportType.RUNNING, List.of(
+                new PlanBlockView(UUID.randomUUID(), Kind.WARMUP, 1, 2000, null, "6:00/km", null, null),
+                new PlanBlockView(UUID.randomUUID(), Kind.WORK, 6, 1000, null, "4:38/km", 90, null),
+                new PlanBlockView(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
+    }
+
+    private static String blocksPage(GymPages.Server server, TrainingPlanView plan, Map<String, Object> flash) {
+        return TemplatePages.main("plan/blocks", server.openBlocks(plan, flash));
+    }
+
+    @Test
+    @DisplayName("la scheda a blocchi e' un modulo: un campo per numero, per id, il salva nascosto per primo")
+    void theBlocksAreOneForm() {
+        TrainingPlanView plan = intervals();
+        String page = blocksPage(new GymPages.Server(), plan, Map.of());
+
+        String form = TemplatePages.element(page, "id=\"blocchi\"");
+        assertThat(form).contains("action=\"/plans/" + RUN + "/blocks\"");
+        assertThat(form.indexOf("type=\"submit\"")).as("l'Invio preme il salva, non la freccia del primo blocco")
+                .isEqualTo(form.indexOf("<button class=\"sr-only\" type=\"submit\"") + "<button class=\"sr-only\" ".length());
+        for (int at = 0; at < 3; at++) {
+            assertThat(form).contains("name=\"blocks[" + at + "].id\" value=\"" + plan.blocks().get(at).id() + "\"");
+        }
+        assertThat(form).as("i numeri come si leggono").contains("value=\"2\"").contains("value=\"4:38/km\"")
+                .contains("value=\"1:30\"").contains("value=\"10:00\"");
+        assertThat(form).as("le frecce e la X sono comandi dello stesso modulo, senza la validazione del browser")
+                .contains("value=\"up:" + plan.blocks().get(1).id() + "\"")
+                .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
+                .doesNotContain("value=\"up:" + plan.blocks().get(0).id() + "\"")
+                .contains("value=\"addBlock\"");
+        assertThat(form).as("la stazione e' solo di Hyrox").doesNotContain("].station\"");
+        assertThat(page).as("il totale lo fa Java").contains("3 blocchi · 8 km · ~").contains("Scheda · Corsa");
+        assertThat(page).as("niente «Esegui»: il tracker e' della palestra").doesNotContain("/execute");
+    }
+
+    @Test
+    @DisplayName("un rifiuto torna com'era scritto, con la frase")
+    void aRefusalComesBackAsTyped() {
+        TrainingPlanView plan = intervals();
+        PlanBlocksForm typed = new PlanBlocksForm();
+        typed.setName("Ripetute");
+        PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
+        row.setId(plan.blocks().get(1).id());
+        row.setKind("WORK");
+        row.setDistance("1000");
+        row.setUnit("m");
+        row.setDuration("4:00");
+        typed.getBlocks().add(row);
+        Map<String, Object> flash = new HashMap<>();
+        flash.put("blocksTyped", typed);
+        flash.put("builderError", "plan.blocks.error.oneMeasure");
+
+        String page = blocksPage(new GymPages.Server(), plan, flash);
+
+        assertThat(page).contains("data-arrive-here").contains("Un blocco ha una distanza o un tempo")
+                .contains("value=\"4:00\"").contains("value=\"1000\"");
+    }
+
+    @Test
+    @DisplayName("Hyrox ha la stazione")
+    void hyroxHasTheStation() {
+        TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Stazioni", null, List.of(), 0,
+                SportType.HYROX, List.of(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 2, 50, null, null, 60,
+                        app.hybrx.model.HyroxStation.SLED_PUSH)));
+        String page = blocksPage(new GymPages.Server(), hyrox, Map.of());
+        assertThat(page).contains("blocks[0].station").containsPattern("value=\"SLED_PUSH\"\\s+selected");
+    }
+
+    @Test
+    @DisplayName("la libreria: il filtro con gli sport che ha, la riga di una scheda a blocchi, «Esegui» solo in palestra")
+    void theLibraryFiltersBySport() {
+        GymPages.Server server = new GymPages.Server();
+        TrainingPlanView gym = GymPages.forzaA();
+        List<TrainingPlanView> library = List.of(gym, intervals());
+
+        String all = TemplatePages.main("plan/list", server.list(library));
+        String filter = TemplatePages.element(all, "class=\"plan-filter\"");
+        assertThat(filter).contains(">Tutte<").contains(">Palestra<").contains(">Corsa<").doesNotContain(">Nuoto<")
+                .contains("href=\"/plans?sport=RUNNING\"");
+        assertThat(all).contains("Corsa · <b class=\"plan-blocks-sum\">8 km · ~");
+        assertThat(all).contains("/plans/" + gym.id() + "/execute")
+                .doesNotContain("/plans/" + RUN + "/execute");
+        assertThat(all).contains("plan-grip");
+
+        String running = TemplatePages.main("plan/list", server.list(library, "RUNNING"));
+        assertThat(running).contains("Ripetute 6×1000").doesNotContain(gym.name());
+        assertThat(running).as("filtrata non si riordina").doesNotContain("plan-grip").doesNotContain("plan-order");
+        assertThat(TemplatePages.main("plan/list", server.list(List.of(GymPages.forzaA()))))
+                .as("uno sport solo: niente filtro").doesNotContain("plan-filter");
+    }
+
+    @Test
+    @DisplayName("«Nuova scheda»: le pastiglie degli sport in cima; la palestra e' la creazione guidata, la corsa una pagina corta")
+    void aNewScheduleStartsFromTheSport() {
+        GymPages.Server server = new GymPages.Server();
+        Map<String, Object> gymModel = new HashMap<>();
+        assertThat(server.newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
+        String gym = TemplatePages.main("plan/new", gymModel);
+        assertThat(TemplatePages.element(gym, "class=\"programme-kinds agenda-new-sports plan-new-sports\""))
+                .containsPattern("aria-current=\"page\"[^>]*>|href=\"/plans/new\\?sport=STRENGTH\"[^>]*aria-current")
+                .contains("href=\"/plans/new?sport=RUNNING\"").doesNotContain("CYCLING");
+
+        Map<String, Object> runModel = new HashMap<>();
+        assertThat(server.newPlan("RUNNING", runModel)).isEqualTo("plan/new-blocks");
+        String run = TemplatePages.main("plan/new-blocks", runModel);
+        assertThat(run).contains("action=\"/plans\"").contains("name=\"sport\" value=\"RUNNING\"");
+        assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
+                .isEqualTo("plan/new");
+    }
+}

@@ -304,7 +304,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (27) — Anche le sedute fuori da questa settimana sono caselle, e la piega «Modifica» non c'è più
 - 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
 - 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
-- 2026-10-08 (19) — Le schede per ogni sport, passo 1: lo sport della scheda e i blocchi nel database
+- 2026-10-08 (19) — Le schede per ogni sport (L1): lo sport della scheda, i blocchi, la libreria con il filtro e «Nuova scheda»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31852,7 +31852,7 @@ di lavoro del `CLAUDE.md` in radice, riscritto senza righe in più (il tetto di 
 su un ramo di qualcun altro, dove la regola resta il merge. Nessun merge che crea un commit di unione su `main`: se
 `--ff-only` rifiuta, `main` è andato avanti nel frattempo e si rifà il rebase.
 
-## 2026-10-08 (19) — Le schede per ogni sport, passo 1: lo sport della scheda e i blocchi nel database
+## 2026-10-08 (19) — Le schede per ogni sport (L1): lo sport della scheda, i blocchi, la libreria con il filtro e «Nuova scheda»
 
 Luca, 08/10: *«vorrei estendere il concetto di scheda a tutti gli sport, quindi devo poter creare una scheda i vari
 sport»*; le tredici decisioni e i lotti sono in `docs/lavoro/DA-FARE.md` §37. Questo è il primo passo di L1, e non si vede:
@@ -31880,6 +31880,33 @@ solo, al più venti per scheda (`TrainingPlan.MOST_BLOCKS`, e il `CHECK`).
 - Nel reset e nell'export dell'atleta; la frase del reset e quella della cancellazione dell'account dicono ora «schede di
   allenamento» e non «schede palestra», nei due pacchetti.
 
-**Cosa non si fa, qui.** Nessuna pagina cambia: le schede si creano ancora solo di palestra finché non c'è l'editor a
-blocchi (passo 3, con le catture prima di `main`). Il cambio di sport di una scheda che ha già esercizi o blocchi non è
-deciso: oggi non esiste.
+**Le pagine (passo 2, con le catture mostrate a Luca prima di `main`).** Sui quattro mock dell'08/10:
+
+- **«Nuova scheda» comincia dallo sport**: le pastiglie con la sagoma, come «Nuova seduta», e sono collegamenti
+  (`/plans/new?sport=`). La palestra è la creazione guidata di sempre; ogni altro sport una pagina corta, il nome, e la
+  scheda nasce con un blocco di lavoro da riempire. Uno sport che non è di una scheda - la bici, uno inventato - è la palestra.
+- **La scheda a blocchi è un modulo solo**, con il salva in fondo: i blocchi sono pochi e corti, e si leggono insieme. Ogni
+  blocco è una piega (mock B): chiusa si legge - «Lavoro · 6 × 1 km · 4:38/km · rec 1:30» - aperta ha i campi; nasce aperta
+  quando è vuota e dopo un rifiuto. «+ Aggiungi un blocco», le frecce e la X sono bottoni dello stesso modulo
+  (`name=command`, come «+ Aggiungi serie»), così quello che si era scritto non si perde; il primo bottone d'invio è un salva
+  nascosto, o l'Invio sposterebbe il primo blocco. **Tutto o niente**: un numero illeggibile, una distanza e un tempo
+  insieme, un testo troppo lungo rifiutano il salvataggio intero e tornano come erano scritti, con la frase
+  (`ABlockScheduleIsSavedWholeTest`, vista rossa scrivendo riga per riga). Per id, mai per posizione.
+- **I numeri si scrivono come si leggono** (`BlockFields`): la distanza con l'unità (km o m, la virgola resta), il tempo
+  «45» o «45:00», il recupero «90» o «1:30»; la pagina li riscrive nella stessa forma, quindi salvare senza toccare non
+  cambia niente.
+- **I conti li fa Java** (`BlockSummary`): i km sempre, i minuti solo se ogni blocco ha un tempo o un passo
+  («4:38/km», «1:45/100m») - un totale fatto di quello che si sa sembrerebbe la seduta intera.
+- **La libreria** si chiama «Schede», filtra per sport quando ne ha almeno due (collegamenti `?sport=`; con un filtro
+  acceso non si riordina, perché le posizioni sono di tutta la libreria) e per una scheda a blocchi dice lo sport, i km e i
+  minuti - senza il numero dei blocchi, che a 360 mandava i minuti nei puntini. **«Esegui» solo sulla palestra**: il
+  tracker è della palestra, e una scheda di corsa la chiude l'orologio (decisione 4); `/execute` su una scheda a blocchi torna
+  alla scheda (`AScheduleOfEverySportTest`, vista rossa con «Esegui» su ogni riga).
+- **Chi legge le schede per esercizi e carichi legge solo la palestra** (`TrainingPlanService.gym`): il ritratto nel
+  prompt, la storia di un esercizio, lo strumento del coach, il builder, e la tendina «Scheda» dei fogli delle sedute.
+  `docs/prodotto/MODELLO.md` lo dice.
+
+**Cosa non si fa, qui.** Una seduta di corsa non si lega ancora a una scheda di corsa, e «Fatta» a mano non c'è: è il passo
+3 di L1. Le schede a blocchi non arrivano al modello (L5). Il cambio di sport di una scheda che ha già esercizi o blocchi
+non c'è: si crea una scheda nuova. Nel blocco non ci sono le zone calcolate né il passo dal test: il bersaglio è testo, e i
+numeri relativi sono di quando Hybrx scriverà le schede (L6).
