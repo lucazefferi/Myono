@@ -7568,71 +7568,88 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
- * Toccare una casella dei numeri la seleziona tutta.
+ * Toccare un campo di numeri lo seleziona tutto.
  *
  * Luca, 08/10, cambiando un carico a meta' allenamento: «cliccando il box le cifre dentro devono essere automaticamente
- * selezionate tutte, in modo che l'utente debba solo cliccare e scrivere il nuovo valore, senza impazzire a selezionare
- * o meno le cifre da modificare». Prima il tocco metteva il cursore in fondo («75|») e per cambiare il numero bisognava
- * tenere premuto, trascinare le due maniglie e scegliere «Taglia».
+ * selezionate tutte, in modo che l'utente debba solo cliccare e scrivere il nuovo valore, senza impazzire a selezionare o
+ * meno le cifre da modificare». E dopo: «stessa logica in tutti i campi in cui si puo' inserire valori. Anche se era vuoto,
+ * inserisco un valore e dopo voglio modificarlo». Prima il tocco metteva il cursore in fondo («75|»), e per cambiare il
+ * numero bisognava tenere premuto, trascinare le due maniglie e scegliere «Taglia».
  *
- * Vale per ogni `input.session-box`: ripetizioni, chili e recupero, nel tracker, nella scheda che si modifica dove si legge e
- * nella creazione guidata. Un ascolto solo sul documento, in cattura (`focusin` risale, `focus` no): le serie aggiunte dopo,
- * e le carte che arrivano con uno scambio HTMX, lo hanno gia'.
+ * QUALI CAMPI. Quelli dove si scrive un valore: `inputmode` decimale o numerico (chili, ripetizioni, recupero, km, altezza,
+ * circonferenze, frequenza, ore e minuti) e `type="number"` (calorie, macro, sedute a settimana). I testi - nomi, note,
+ * la domanda al coach - restano come sono: li' un tocco serve a mettere il cursore; le date e le ore hanno il loro
+ * selettore. Vale anche per i campi che arrivano dopo (una serie aggiunta, una carta di uno scambio HTMX): un ascolto solo
+ * sul documento, in cattura (`focusin` risale, `focus` no).
  *
- * TRE VOLTE, e non una: il browser decide dove mettere il cursore DOPO il fuoco, al rilascio del dito o del mouse, e
- * sull'iPhone la selezione fatta durante il fuoco si perde. Si seleziona subito, al fotogramma dopo, e al rilascio - solo
- * per mezzo secondo da quando la casella ha preso il fuoco. Un secondo tocco sulla casella gia' attiva mette il cursore dove
- * si tocca, come sempre: chi vuole cambiare una cifra sola puo'.
+ * A OGNI TOCCO, non solo al primo: un campo svuotato, riempito e toccato di nuovo si seleziona di nuovo. Se il tocco lascia il
+ * cursore fermo (nessuna selezione) si seleziona tutto; se l'atleta ha trascinato il mouse e ha scelto una parte, si
+ * lascia stare.
+ *
+ * PIU' VOLTE, e non una: il browser decide dove mettere il cursore DOPO il fuoco, al rilascio del dito o del mouse, e
+ * sull'iPhone la selezione fatta durante il fuoco si perde. Si seleziona subito, al fotogramma dopo, e a 60 e 160 ms dal
+ * rilascio; ma solo se il valore e' ancora quello del tocco: chi ha cominciato a scrivere ha il cursore dopo la prima cifra, e
+ * riselezionare gli mangerebbe la seconda.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  var FINESTRA_MS = 600;
-  var ultima = null;
-  var daQuando = 0;
+  var CAMPI = 'input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"], input.session-box';
 
-  function eUnaCasella(el) {
-    return !!(el && el.matches && el.matches('input.session-box'));
+  function eUnCampo(el) {
+    return !!(el && el.matches && el.matches(CAMPI) && !el.readOnly && !el.disabled);
   }
 
-  function tutto(casella) {
-    if (document.activeElement !== casella || !casella.value) {
+  function tutto(campo) {
+    if (document.activeElement !== campo || !campo.value) {
       return;
     }
     try {
-      casella.setSelectionRange(0, casella.value.length);
+      campo.setSelectionRange(0, campo.value.length);
     } catch (e) {
-      casella.select();
+      campo.select();   // type="number" non ha un cursore da leggere: select() si
     }
   }
 
-  function appenaPresa(casella) {
-    return casella === ultima && performance.now() - daQuando < FINESTRA_MS;
+  /* Il cursore e' fermo, o non lo si sa leggere (type="number"): non c'e' una parte scelta dall'atleta da rispettare. */
+  function senzaSceltaDellAtleta(campo) {
+    return campo.selectionStart === null || campo.selectionStart === campo.selectionEnd;
+  }
+
+  /*
+   * Subito se il cursore e' fermo, e poi ai due controlli dopo il rilascio: e' DOPO il rilascio che il browser mette il
+   * cursore, anche quando al rilascio il campo era ancora tutto selezionato (un secondo tocco su un campo gia' scelto).
+   */
+  function selezionaDopo(campo) {
+    var valore = campo.value;
+    function riprova() {
+      if (campo.value === valore && senzaSceltaDellAtleta(campo)) {
+        tutto(campo);
+      }
+    }
+    riprova();
+    window.requestAnimationFrame(riprova);
+    window.setTimeout(riprova, 60);
+    window.setTimeout(riprova, 160);
   }
 
   document.addEventListener('focusin', function (event) {
-    var casella = event.target;
-    if (!eUnaCasella(casella)) {
-      return;
+    if (eUnCampo(event.target)) {
+      selezionaDopo(event.target);
     }
-    ultima = casella;
-    daQuando = performance.now();
-    tutto(casella);
-    window.requestAnimationFrame(function () { tutto(casella); });
-    window.setTimeout(function () { if (appenaPresa(casella)) { tutto(casella); } }, 60);
   }, true);
 
   ['mouseup', 'pointerup', 'touchend'].forEach(function (nome) {
     document.addEventListener(nome, function (event) {
-      if (!appenaPresa(event.target)) {
+      var campo = event.target;
+      if (!eUnCampo(campo) || document.activeElement !== campo) {
         return;
       }
-      // Il mouse di Safari mette il cursore al rilascio, e il rilascio non serve a nient'altro in una casella.
-      if (nome === 'mouseup' && event.cancelable) {
+      // Il mouse di Safari mette il cursore al rilascio, e il rilascio non serve a nient'altro in un campo di numeri.
+      if (nome === 'mouseup' && event.cancelable && senzaSceltaDellAtleta(campo)) {
         event.preventDefault();
       }
-      tutto(event.target);
-      window.requestAnimationFrame(function () { tutto(event.target); });
+      selezionaDopo(campo);
     }, true);
   });
 })();

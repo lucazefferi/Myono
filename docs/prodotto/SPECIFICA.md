@@ -1197,9 +1197,10 @@ informativo senza vendor lock-in.
 > pagina scorre da sola finché la scatola sta fra la testata e la barra in basso, allineata sopra la barra; se è più alta
 > dello spazio, la cima va sotto la testata. Non si muove al caricamento né per le pieghe ricordate (`docs/DECISIONI.md`,
 > 2026-10-08 (4)).
-> **[v4.153]** (2026-10-08) **Toccare una casella dei numeri la seleziona tutta**: ripetizioni, chili e recupero, nel tracker, nella
-> scheda che si modifica e nella creazione guidata. Si scrive il valore nuovo sopra al vecchio senza selezionare niente; un
-> secondo tocco mette il cursore dove si tocca (`docs/DECISIONI.md`, 2026-10-08 (5)).
+> **[v4.153]** (2026-10-08) **Toccare un campo di numeri lo seleziona tutto, a ogni tocco**: chili, ripetizioni, recupero, km, altezza,
+> circonferenze, frequenza, ore, minuti, calorie, macro e sedute a settimana, in tutta l'applicazione. Si scrive il valore nuovo
+> sopra al vecchio senza selezionare niente, anche in un campo svuotato e riempito. I testi - nomi, note, la domanda al coach - no
+> (`docs/DECISIONI.md`, 2026-10-08 (5)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.

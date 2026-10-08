@@ -508,7 +508,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (2) — La cartolina a mano libera: titolo e numeri come nelle storie, il cestino, Inter Tight, più vignettatura
 - 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
 - 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
-- 2026-10-08 (5) — Toccare una casella dei numeri la seleziona tutta
+- 2026-10-08 (5) — Toccare un campo di numeri lo seleziona tutto, a ogni tocco
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31427,27 +31427,39 @@ scatola ha cambiato altezza.
 aprono il loro pannello) non sono coperti: sono un altro meccanismo. `AnOpenedFoldShowsItselfWholeTest` tiene le forme,
 vista fallire senza il modulo.
 
-## 2026-10-08 (5) — Toccare una casella dei numeri la seleziona tutta
+## 2026-10-08 (5) — Toccare un campo di numeri lo seleziona tutto, a ogni tocco
 
 Luca, 08/10, cambiando un carico durante una scheda (cattura: «75» con le maniglie di selezione e «Taglia / Copia /
 Incolla» aperti): *«Quando provo a modificare un carico durante l'esecuzione di una scheda, cliccando il box le cifre dentro
 devono essere automaticamente selezionate tutte, in modo che l'utente debba solo cliccare e scrivere il nuovo valore,
-senza impazzire a selezionare o meno le cifre da modificare»*.
+senza impazzire a selezionare o meno le cifre da modificare»*. E subito dopo: *«Stessa logica in tutti i campi in cui si
+può inserire valori. Anche se era vuoto, inserisco un valore e dopo voglio modificarlo»*.
 
 **Prima.** Il tocco metteva il cursore in fondo («75|»). Per cambiare il numero bisognava tenere premuto, trascinare le due
 maniglie e scegliere «Taglia»; scrivere subito dava «7580». Riprodotto in Chromium col dito vero.
 
-**Ora** (`app.js`, in fondo): ogni `input.session-box` - ripetizioni, chili e recupero - si seleziona tutta quando prende il
-fuoco. Vale per il tracker, per la scheda che si modifica dove si legge e per la creazione guidata, che usano la stessa
-casella; un ascolto solo sul documento, quindi anche le serie aggiunte dopo e le carte che arrivano con uno scambio HTMX.
-Con il dito vero: toccata, la casella è selezionata da 0 a 2 e scrivere «80» sopra «75» dà «80»; con Tab lo stesso.
+**Quali campi** (`app.js`, in fondo): quelli dove si scrive un valore, cioè `inputmode` decimale o numerico - chili,
+ripetizioni, recupero, km, altezza, circonferenze, frequenza, ore e minuti - e `type="number"` - calorie, macro, sedute a
+settimana - e `input.session-box`. Il tracker, la scheda che si modifica dove si legge, la creazione guidata, il peso, gli
+obiettivi, il profilo, la configurazione guidata. **Fuori**: i testi (nomi, note, la domanda al coach, le password), dove un
+tocco serve a mettere il cursore, e le date e le ore, che hanno il loro selettore. Un ascolto solo sul documento, in
+cattura (`focusin` risale, `focus` no): anche le serie aggiunte dopo e le carte di uno scambio HTMX.
 
-**Tre volte e non una**: subito, al fotogramma dopo e al rilascio del dito o del mouse, e solo per 600 ms da quando la
-casella ha preso il fuoco. Il browser decide dove mettere il cursore dopo il fuoco, e sull'iPhone la selezione fatta durante
-il fuoco si perde: è il motivo delle ripetizioni, e **non l'ho potuto provare su un iPhone**, dove va guardato per primo.
-Un secondo tocco sulla casella già attiva, passato mezzo secondo, mette il cursore dove si tocca: chi vuole cambiare una
-cifra sola può farlo.
+**A ogni tocco, non solo al primo.** Un campo vuoto, riempito con «15» e toccato di nuovo, si seleziona da 0 a 2; scrivere
+«9» sopra dà «9». Se il tocco lascia il cursore fermo si seleziona tutto; se l'atleta ha trascinato il mouse e ha scelto una
+parte, si lascia stare. Con Tab lo stesso. Un `type="number"` non ha un cursore da leggere, e lo si seleziona con
+`select()`.
 
-*Non fatto, di proposito*: le altre caselle di testo dell'app (nomi, note) restano come sono, perché lì un tocco serve a
-mettere il cursore. `ATouchedNumberBoxSelectsItselfTest` tiene le forme, vista fallire senza il modulo.
+**Più volte e non una**: subito, al fotogramma dopo e a 60 e 160 ms dal rilascio, e solo finché il valore è quello del
+tocco. Il browser decide dove mettere il cursore *dopo* il fuoco, anche quando al rilascio il campo era ancora tutto
+selezionato; e sull'iPhone la selezione fatta durante il fuoco si perde. Chi ha già cominciato a scrivere ha il cursore
+dopo la prima cifra, e riselezionare gli mangerebbe la seconda. **Non l'ho potuto provare su un iPhone**: è il primo
+posto dove guardare.
+
+**Cambia una scelta di poche ore prima, nella stessa sezione**: il secondo tocco, dopo mezzo secondo, metteva il cursore
+dove si tocca. Ora seleziona tutto: chi vuole cambiare una cifra sola la cancella con la tastiera, come per ogni numero
+corto.
+
+*Non fatto, di proposito*: i campi di testo restano come sono. `ATouchedNumberFieldSelectsItselfTest` tiene le forme, vista
+fallire senza il modulo.
 
