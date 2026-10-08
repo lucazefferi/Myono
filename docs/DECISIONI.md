@@ -519,6 +519,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (13) — «Questa settimana» in due righe: «programma» e «carico totale», e la tessera delle calorie resta ferma
 - 2026-10-08 (14) — Il check-up è «da fare» e ha la sua carta in «In programma», con la foto; la riga in «Oggi» non c'è più
 - 2026-10-08 (15) — Dopo «Aggiungi attività» si sceglie: programmare o registrare
+- 2026-10-08 (16) — Nel pannello di una seduta la nota (cosa si fa) è la prima casella, ovunque e per ogni disciplina
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31772,3 +31773,21 @@ apre l'altro foglio** (`data-sheet-replaces`), invece di impilarli: la X di «Re
 non la scelta, e uno solo aperto con più parametri; vista rossa senza `?aggiungi`. Verificato nel browser a 390 e 360, con lo script
 (la scelta si apre, «Registra» chiude la scelta e apre il foglio, «Programma» apre «Nuova seduta» sulla home) e senza.
 
+## 2026-10-08 (16) — Nel pannello di una seduta la nota (cosa si fa) è la prima casella, ovunque e per ogni disciplina
+
+Luca, 08/10, con la cattura di «Corsa» aperta sulla home, la casella «Nota · Ripetute · 4×1.000 m @ 4:38 · rec 90″» cerchiata in fondo con
+una freccia verso l'alto: *«il tipo di allenamento è un'informazione importante, mettilo sopra le altre»*; e, con il foglio di una seduta
+fuori settimana dove la nota era ancora per ultima: *«ovunque e per qualsiasi disciplina»*.
+
+**Prima**: le sei caselle (giorno, ora, disciplina, chilometri o scheda o stazioni, durata, nota) avevano la nota per ultima, larga e intera.
+È la sola che dice **cosa si fa** («quando apro un'attività deve dirmi cosa è previsto», 06/10), e stava sotto «Da fissare» e «Da fissare».
+
+**Ora**, quando la nota c'è, è la prima casella, larga e intera; le altre scendono sotto in due colonne, e l'ultima, se resta sola nella sua
+riga, si allarga (con la nota le altre cominciano in seconda posizione: la regola è «ultima in posizione pari»; senza nota resta «dispari»).
+Senza nota, «Nota · Aggiungi» resta in fondo, stretta: non è un'informazione, è un invito.
+
+**Ovunque e per ogni disciplina** perché le caselle le scrive un frammento solo (`planned-actions :: cells`): il pannello del giorno
+nell'agenda, la carta del giorno sulla home, il foglio di una seduta fuori settimana. L'ordine non dipende dalla disciplina (corsa, palestra,
+Hyrox, nuoto...: cambiano le caselle che la disciplina chiede, non il posto della nota). Verificato nel browser a 390 e 360, con la nota e senza.
+`TheSessionPanelIsTheSheetTest` ha l'ordine nuovo, **per tutte le discipline** (`SportType.plannable()`), e chiede che la casella della nota
+sia scritta in un posto solo (due righe dentro `cells`) e che gli altri luoghi usino `cells`; visto rosso con l'ordine di prima.

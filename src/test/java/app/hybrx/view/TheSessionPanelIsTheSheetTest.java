@@ -126,12 +126,13 @@ class TheSessionPanelIsTheSheetTest {
     }
 
     @Test
-    @DisplayName("sei caselle dicono la seduta, e la nota è la casella larga, intera")
+    @DisplayName("sei caselle dicono la seduta, e la nota è la casella larga, intera e per prima")
     void theCellsSayWhatItIs() {
         String panel = panel(page(), GIOVEDI);
 
-        assertThat(cells(panel)).containsExactly("Giorno=gio 08/10", "Ora=18:30", "Disciplina=Corsa",
-                "Chilometri=8 km", "Durata=45 min", "Nota=Ripetute 6x1000");
+        assertThat(cells(panel)).as("la nota, quando c'è, è la prima: dice cosa si fa (Luca, 08/10)")
+                .containsExactly("Nota=Ripetute 6x1000", "Giorno=gio 08/10", "Ora=18:30", "Disciplina=Corsa",
+                        "Chilometri=8 km", "Durata=45 min");
         assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf("Ripetute 6x1000")),
                 panel.indexOf("Ripetute 6x1000")))
                 .as("cosa è previsto si legge intero: la casella della nota è larga")
@@ -140,6 +141,33 @@ class TheSessionPanelIsTheSheetTest {
                 .doesNotContain("<select").doesNotContain(">Sposta<")
                 .doesNotContainPattern("class=\"[^\"]*\\bplanned-edit\\b")
                 .doesNotContain("Una seduta alla volta.");
+    }
+
+    /**
+     * <b>Ovunque e per qualsiasi disciplina</b> (Luca, 08/10, con il foglio di una seduta fuori settimana, dove la nota era ancora in
+     * fondo): la nota - cosa si fa - e' la prima casella di ogni seduta che ne ha una, qualunque sia la disciplina e qualunque sia il posto
+     * che disegna le caselle. Il pannello dell'agenda, il foglio fuori settimana e la carta della home sono lo stesso frammento
+     * ({@code planned-actions :: cells}): qui la prova per tutte le discipline e, sul sorgente, che la casella della nota non sia scritta
+     * altrove.
+     */
+    @Test
+    @DisplayName("the note is the first cell for every discipline, and only one fragment writes the cells")
+    void theNoteComesFirstForEveryDisciplineAndEverywhere() throws Exception {
+        for (SportType sport : SportType.plannable()) {
+            PlannedSessionView withNote = AgendaPages.seduta(LUNEDI.plusDays(3), sport, null, (short) 45,
+                    "Lungo 8 km @ 5:38", PlannedStatus.PLANNED);
+            String panel = panel(AgendaPages.planned(model -> model.put("agendaWeek", AgendaPages.settimana(withNote))), withNote);
+            assertThat(cells(panel)).as(sport + ": la nota per prima").isNotEmpty().first().isEqualTo("Nota=Lungo 8 km @ 5:38");
+            assertThat(cells(panel)).as(sport + ": le altre sotto").hasSizeGreaterThan(3);
+        }
+        String source = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/resources/templates/fragments/planned-actions.html")).replaceAll("(?s)<!--.*?-->", "");
+        assertThat(source.split("planned-actions :: cell\\(\\$\\{entry}, 'nota'", -1).length - 1)
+                .as("la casella della nota: due righe, entrambe dentro cells (con nota in cima, senza in fondo)").isEqualTo(2);
+        for (String place : new String[] {"fragments/week-strip.html", "fragments/planned-actions.html"}) {
+            String text = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/" + place));
+            assertThat(text).as(place + " usa le caselle di tutti").contains("planned-actions :: cells(");
+        }
     }
 
     @Test
@@ -184,7 +212,7 @@ class TheSessionPanelIsTheSheetTest {
                             + found.group(1) + "\"");
             return found.group(1);
         }).toList();
-        assertThat(opened).containsExactly("quando", "quando", "allenamento", "allenamento", "allenamento", "nota");
+        assertThat(opened).containsExactly("nota", "quando", "quando", "allenamento", "allenamento", "allenamento");
         for (String which : List.of("quando", "allenamento", "nota")) {
             assertThat(sheet(page, which, GIOVEDI)).as("il foglio %s c'è, ed è un foglio dal basso", which)
                     .startsWith("<dialog class=\"checkin-dialog");

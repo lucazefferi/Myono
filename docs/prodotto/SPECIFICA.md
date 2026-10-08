@@ -1464,6 +1464,9 @@ informativo senza vendor lock-in.
 > **[v4.163] (2026-10-08)** **«Aggiungi attività» chiede prima cosa**: un foglio con «Programma un'attività» («Nuova seduta») e
 > «Registra un'attività» («Registra un allenamento»), arriva aperto da `/dashboard?aggiungi`. Precisa il [v4.148]: il tocco non porta
 > più dritto a «Nuova seduta» (`docs/DECISIONI.md`, 2026-10-08 (15)).
+> **[v4.164] (2026-10-08)** **In ogni pannello di una seduta - agenda, home, fuori settimana, per ogni disciplina - la nota è la prima
+> casella** (cosa si fa, larga e intera), poi giorno, ora, disciplina, chilometri o scheda e durata; senza nota «Aggiungi» resta in fondo.
+> Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;

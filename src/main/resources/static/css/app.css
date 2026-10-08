@@ -10559,8 +10559,9 @@ body.is-dragging-session * {
 
    Il valore sta su una riga con i puntini - una casella e' mezza riga - TRANNE LA NOTA SCRITTA, che e' larga e
    intera (is-wide): e' cosa e' previsto, «quando apro un'attivita' deve dirmi cosa e' previsto», e tagliata non
-   lo direbbe. Una casella che resta sola nella sua riga si allarga: l'ultima in posizione dispari, e con la
-   nota larga quella prima di lei (has-note la mette il server, che sa se c'e' la nota). */
+   lo direbbe. Una casella che resta sola nella sua riga si allarga: l'ultima in posizione dispari; con la
+   nota - larga e per prima dall'08/10, quindi le altre cominciano in seconda posizione - l'ultima in posizione pari (has-note la
+   mette il server, che sa se c'e' la nota). */
 .agenda-cells {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10571,8 +10572,8 @@ body.is-dragging-session * {
 }
 .agenda-cells > li { min-width: 0; margin: 0; }
 .agenda-cells > .is-wide,
-.agenda-cells > li:last-child:nth-child(odd),
-.agenda-cells.has-note > li:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+.agenda-cells:not(.has-note) > li:last-child:nth-child(odd),
+.agenda-cells.has-note > li:last-child:nth-child(even) { grid-column: 1 / -1; }
 .agenda-cell {
   display: grid;
   align-content: center;

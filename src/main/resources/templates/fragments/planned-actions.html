@@ -109,9 +109,11 @@
   scheda, le stazioni: SportType.asks...), la durata e la nota. Quello che manca lo dice - «Da fissare»,
   «Aggiungi» - nel colore dell'accento: una casella vuota accanto a una piena si legge come un difetto.
 
-  LA NOTA, QUANDO C'E', E' LARGA E INTERA: "quando apro un'attivita' deve dirmi cosa e' previsto
+  LA NOTA, QUANDO C'E', E' LARGA, INTERA, E PER PRIMA: "quando apro un'attivita' deve dirmi cosa e' previsto
   nell'allenamento" - «Ripetute · 6×1.000 m @ 4:45 · rec 90"» tagliata con i puntini in mezza casella non lo
-  direbbe. E la casella prima di lei, se resta sola nella sua riga, si allarga anche lei (has-note, app.css).
+  direbbe. E dall'08/10 sta sopra le altre (Luca, cerchiandola in fondo alla carta aperta: «il tipo di allenamento e' un'informazione
+  importante, mettilo sopra le altre»): e' la sola che dice cosa si fa. Le altre scendono sotto, e l'ultima, se resta sola nella sua
+  riga, si allarga (has-note, app.css). Senza nota, «Aggiungi» resta in fondo: non e' un'informazione.
 
   Ogni casella e' un collegamento al foglio: con lo script lo apre data-sheet-open, senza porta all'indirizzo
   che lo manda aperto (?seduta=ID&foglio=...), con la settimana, il mese e la pagina scritti - senza, la pagina
@@ -127,6 +129,10 @@
     th:with="sport=#{'sport.' + ${entry.sportSuffix()}},
              unset=#{planned.cell.unset},
              asksPlan=${entry.sport().asksSchedule() and !#lists.isEmpty(plans)}">
+    <th:block th:if="${entry.hasNote()}">
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
+            ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>
+    </th:block>
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.day},
             ${entry.dayShort(#locale)} + ' ' + ${entry.dayLabel()}, false, false)}"></li>
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.time},
@@ -149,8 +155,10 @@
     </th:block>
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.duration},
             ${entry.hasDuration()} ? ${entry.durationMin()} + ' min' : ${unset}, ${!entry.hasDuration()}, false)}"></li>
+    <th:block th:unless="${entry.hasNote()}">
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
             ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>
+    </th:block>
 </ul>
 </th:block>
 
