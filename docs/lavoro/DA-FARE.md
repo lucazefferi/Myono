@@ -2816,6 +2816,95 @@ mostrano prima di `main`.
 con il suo consiglio, finché l'atleta non dice «passato»; dopo sette giorni nessuno propone di segnarlo come
 infortunio; e i DOMS del check-up non cambiano niente, in nessuno sport.
 
+## 37. Le schede per tutti gli sport, e il piano fatto di schede — *deciso (08/10), da avviare*
+
+**Stato:** chiesto da Luca l'08/10: *«vorrei estendere il concetto di scheda a tutti gli sport [...] e vorrei fare sì che un
+piano di allenamento non sia altro che una o più schede protratte nel tempo per x settimane o per un tempo indefinito e
+che volendo possano portare ad un obiettivo»*. Quattro mock (la libreria di tutti gli sport, una scheda di corsa a
+blocchi, «Nuovo piano» con le schede nei giorni, la pagina del piano in corso), poi le domande di un architetto e di un
+analista funzionale (sola lettura sul codice) e dodici risposte di Luca, tutte sulla raccomandazione; la tredicesima decisione è sua, lo stesso giorno. È anche la §3.1
+(«la seduta strutturata»), che finora non era partita.
+
+**Le decisioni (08/10).**
+1. **I piani convivono.** «Nuovo piano» chiede «Lo compongo con le mie schede» o «Me lo scrive Hybrx» (il generatore di
+   oggi, che resta com'è). Stessa lista e stessa tabella (`macro_cycles` con un tipo in più); il generatore che scrive
+   schede è un lotto dopo.
+2. **Modificare una scheda cambia le sedute future non fatte**; il passato resta com'era. Una scheda usata da un piano
+   attivo non si elimina finché non la si toglie dal piano.
+3. **Una scheda non di palestra è fatta di blocchi semplici, un livello**: tipo (riscaldamento, lavoro, recupero,
+   defaticamento), ripetizioni, distanza o tempo, bersaglio, recupero; al più ~20 blocchi. Hyrox: corsa più stazioni da
+   un elenco chiuso. Ordine: corsa, nuoto, Hyrox, il resto. La palestra resta a esercizi e serie.
+4. **«Esegui» su una corsa:** la scheda si legge, la chiude l'orologio come oggi, e c'è «Fatta» a mano. Il confronto
+   blocco per blocco con i giri del `.FIT` è un lotto dopo; niente tracker GPS.
+5. **La settimana tipo**, ripetuta: ogni giorno zero, una o due schede. Settimane A/B e rotazioni dopo.
+6. **«Sempre» è una finestra mobile:** quattro settimane scritte in calendario, le successive aggiunte all'apertura
+   dell'app e di notte, a fette, senza modello; il piano si ferma da solo dopo qualche settimana senza sedute fatte.
+7. **Un solo piano di schede attivo per volta** (può avere più sport); i giorni occupati si saltano e la pagina lo dice;
+   le sedute scritte a mano non si cancellano mai.
+8. **La pausa toglie le sedute future non fatte**; alla ripresa si riscrivono da oggi, le settimane restano ferme e la
+   fine si sposta (una gara no). «Modifica il piano» cambia solo il futuro e non tocca le sedute spostate, saltate o fatte.
+9. **L'obiettivo è una data segnata (gara o evento):** il piano finisce lì, l'ultima settimana è di scarico e i due
+   giorni prima facili; per maratona, mezza e Hyrox Hybrx suggerisce anche il suo piano. Il risultato senza data dopo.
+10. **La bici diventa una disciplina vera, in un lotto suo** dopo corsa, nuoto e Hyrox.
+11. **Le schede che propone Hybrx le scrive Java** da modelli fissi (lento, ripetute, soglia, lungo, vasche) con i passi
+   dell'atleta: costo zero di modello. Dopo: la foto di una scheda di corsa; il modello che sceglie fra candidati.
+12. **«Carico che cresce» usa i numeri già approvati il 03/10** (`PlanWriter`: +7% a settimana, blocchi 3+1, tetto +25%,
+   nuoto +30%), arrotondati per unità, finché Davide non li rivede; in palestra resta la progressione per esercizio.
+
+13. **«Programma una settimana» se ne va: si fa tutto con i piani** (Luca, 08/10: *«voglio togliere la funzione programma
+   settimana, si fa tutto tramite piani»*). Escono la pagina `/programmazione` con la settimana proposta dal coach
+   (chiedila, accettala, spostala, scartala: `/planned/propose*`), lo strumento del coach che la propone in chat, il
+   passo della settimana proposta nell'ingresso e gli inviti a «pianificare la settimana» (il riepilogo della domenica e
+   del lunedì). **Resta** il foglio «Nuova seduta» per una seduta sola, che oggi vive su `/programmazione`: si sposta nel
+   calendario, e il «+» di un giorno e «Aggiungi attività» della home ci portano lì (default, da confermare). Lotto L7,
+   dopo L2: prima deve esserci il piano di schede che ne prende il posto. Codice, dati e chiavi della proposta escono
+   insieme (niente codice morto), la tabella delle proposte con una migrazione che la svuota e la toglie.
+
+**Da decidere dopo, con un default:** i dati di oggi restano come sono (le schede esistenti diventano «Palestra» e si
+possono cambiare; i piani generati e le sedute del builder non si convertono); i bersagli sono fissi per le schede
+scritte a mano e relativi (zona, passo calcolato da Java) per quelle di Hybrx.
+
+**Già deciso dal repo, vale per ogni lotto.** Ownership nella query e l'atleta in ogni chiave di cache; il legame
+piano→scheda porta `user_id` con una chiave composta, come `activity_laps` (serve `UNIQUE(user_id, id)` su
+`training_plans`). Migrazioni in avanti su tabelle piene, `lock_timeout`, la riga dei checksum, ogni valore nuovo di un
+enum nel suo `CHECK`, ogni chiave esterna indicizzata, «chi cancella e quando» scritto; nessun rinomino (`training_plans`
+resta la scheda, `macro_cycles` il piano). Il calendario sono le righe di `planned_sessions`, scritte da `PlanCalendar`
+e idempotenti; i tetti restano (200 sedute aperte, 366 giorni, 50 schede). Ogni tabella nuova in
+`AccountResetRepository.TABLES` e in `scripts/export-athlete.sql`. Java decide, il modello non calcola numeri; ogni
+chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, documenti nello stesso commit, mock prima di
+`main`.
+
+**I lotti, ognuno rilasciabile da solo.**
+- **L1 — Le schede per tutti gli sport.** `training_plans.sport` (default palestra) e `training_plan_blocks`; l'editor a
+  blocchi; la libreria con il filtro e il riassunto calcolato in Java; una seduta di qualunque sport legata a una
+  scheda; «Fatta» a mano. Niente modello.
+- **L2 — Il piano di schede a durata fissa.** Il tipo del piano, la settimana tipo (giorno → schede), la scrittura in
+  calendario con i giorni occupati, la gara con lo scarico, la pagina «Settimana N di M» con una query per data.
+- **L3 — Il carico che cresce.** Una classe senza database con le regole (quelle approvate, poi Davide), le sue prove,
+  il «(+1)» sulla pagina.
+- **L4 — «Sempre», pausa e modifica.** La finestra mobile (all'apertura e di notte, in `OPERAZIONI.md`), `PAUSED` nel
+  `CHECK`, la riscrittura che rispetta le sedute toccate (serve sapere quali ha spostato l'atleta).
+- **L5 — Esecuzione e dolore.** Il confronto con i giri, il dolore sui blocchi, la scheda della seduta nel prompt in forma
+  compatta.
+- **L6 — Hybrx propone schede.** I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
+- **L7 — Via «Programma una settimana».** Dopo L2: la proposta della settimana, lo strumento del coach, il passo
+  dell'ingresso e gli inviti escono; «Nuova seduta» resta, nel calendario.
+
+**I rischi.** Lo stesso nome per due cose nel codice («plan» è la scheda, «cycle» il piano). `PlanCalendar.write`
+cancella e riscrive da oggi, e perderebbe gli spostamenti dell'atleta (L4). `PlanCalendar.week` legge tutte le sedute
+del piano: per «Sempre» va riscritta per data. L'abbinamento «fatta» è per giorno e sport, non per scheda. Una seduta
+alleggerita dal dolore e una scheda mostrata intera direbbero due numeri: prima di mettere i blocchi in calendario serve
+una regola minima.
+
+**Per Davide.** Come cresce il carico per sport (cosa cresce in una scheda a blocchi: volume, ripetute, mai il passo?);
+lo scarico ogni 4ª; lo scarico prima della gara per distanza; le zone (dalla FC massima, dal passo di un test); cosa
+misura una scheda per sport; quando una scheda vale come fatta; pausa e settimana saltata (ripeti o vai avanti); il
+dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un lento).
+
+**Se non si fa.** La scheda resta solo della palestra, la corsa resta una riga con km e una nota, e un piano resta
+qualcosa che solo Hybrx sa scrivere: l'atleta che ha già la sua settimana non la può mettere in Hybrx se non seduta per
+seduta.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2844,6 +2933,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
+| **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | deciso (08/10), da avviare |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
