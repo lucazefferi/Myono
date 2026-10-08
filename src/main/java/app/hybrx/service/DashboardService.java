@@ -308,7 +308,7 @@ public class DashboardService {
      * non fra le fatte (la risposta di Luca: «conta come non fatta»). E dal 02/10 un allenamento fuori
      * calendario, in uno sport che nel calendario c'e', conta come in piu': la casella puo' passare il
      * 100% e l'avviso «piu' del previsto» torna a poter scattare. Dal 05/10 conta anche uno sport che in
-     * calendario non c'e' (piu'): una riga fatte su fatte.
+     * calendario non c'e' (piu'), e dall'08/10 si aggiunge alle fatte: la settimana passa il 100%.
      */
     private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
         ZoneId zone = clock.zoneOf(userId);
@@ -369,8 +369,8 @@ public class DashboardService {
      *
      * <p>Nell'ordine delle discipline dell'atleta (lo sport principale in testa, come per gli
      * obiettivi: la riga che si vede senza aprire niente non deve cambiare da un giorno all'altro), poi
-     * gli altri sport, il piu' presente prima. Uno sport fatto e non in calendario ha la sua riga,
-     * fatte su fatte (05/10).
+     * gli altri sport, il piu' presente prima. Uno sport fatto e non in calendario ha la sua riga, «in
+     * piu'» (05/10, 08/10), e alza la percentuale: le sedute in piu' sulle programmate, sopra la media.
      */
     private DashboardSummary.PlannedWeek calendarWeek(UUID userId, LocalDate monday, ZoneId zone,
             List<app.hybrx.dto.PlannedWeekCount> programmed) {
@@ -398,14 +398,18 @@ public class DashboardService {
             rows.add(new DashboardSummary.DisciplineProgress(count.sport(),
                     DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, count.total()));
         }
-        // E uno sport fatto che in calendario non c'e' entra lo stesso, fatte su fatte (Luca, 05/10: «Cancellare
+        // E uno sport fatto che in calendario non c'e' entra lo stesso, come fatto in piu' (Luca, 05/10: «Cancellare
         // un'attivita' programmata non deve rendere invisibili le altre», e alla domanda: «Il fatto conta
         // sempre»). Fino ad allora restava fuori dalla media (02/10): con una camminata programmata e fatta la
         // casella diceva 33%, cancellata la seduta già superata diceva 0%, con i 16 km della giornata spariti.
+        // Con zero sedute programmate, non fatte su fatte: dal 05/10 all'08/10 era una riga al 100%, e la
+        // settimana non poteva passare il 100% (Luca, 08/10: «se faccio più del previsto supero il 100%»). La
+        // percentuale del calendario e' la media degli sport in calendario piu' le sedute in piu' sulle programmate
+        // (PlannedWeek.ratio, pooled).
         trained.forEach((sport, days) -> {
             if (!inCalendar.contains(sport) && days.days() > 0) {
                 rows.add(new DashboardSummary.DisciplineProgress(sport,
-                        DashboardSummary.DisciplineProgress.Unit.SESSIONS, days.days(), days.days()));
+                        DashboardSummary.DisciplineProgress.Unit.SESSIONS, days.days(), 0));
             }
         });
         rows.sort(java.util.Comparator
@@ -416,7 +420,7 @@ public class DashboardService {
                 .thenComparing(java.util.Comparator.comparingDouble(
                         DashboardSummary.DisciplineProgress::planned).reversed())
                 .thenComparing(row -> row.sport().id()));
-        return new DashboardSummary.PlannedWeek(rows);
+        return new DashboardSummary.PlannedWeek(rows, true);
     }
 
     /**

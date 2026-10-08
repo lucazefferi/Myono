@@ -1387,8 +1387,12 @@ informativo senza vendor lock-in.
 > **[v4.126] (2026-10-05)** **La chat è una schermata ferma**: sotto la casella non c'è più il piè di pagina, e quando tutto
 > sta nello schermo la pagina non scorre; scorre solo il riquadro della conversazione (`docs/DECISIONI.md`, 2026-10-05 (23)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
-> calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, fatte su fatte («Camminata 1/1»),
-> ed entra nella media. Prima restava fuori (v4.68) (`docs/DECISIONI.md`, 2026-10-05 (24)).
+> calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, «1 Camminata in più», e alza la
+> percentuale (sostituito dal [v4.150]: era una riga «fatte su fatte», «Camminata 1/1», dentro la media). Prima restava
+> fuori (v4.68) (`docs/DECISIONI.md`, 2026-10-05 (24)).
+> **[v4.150] (2026-10-08)** **La settimana passa il 100% anche con uno sport fuori calendario**: la percentuale è la
+> media degli sport in calendario più le sedute in più divise per le programmate (due corse su due e una nuotata:
+> 150%) (`docs/DECISIONI.md`, 2026-10-08 (1)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
 > hai scritto, la foto di una scheda), la padella che salta quando stima o legge il cibo, il foglio con la matita quando
 > scrive (la chat, il commento di una carta, una scheda, una settimana). Sostituiscono scarpe, bilanciere e forchetta;

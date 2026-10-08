@@ -1037,6 +1037,13 @@ public class DashboardCommentService {
                             new java.util.LinkedHashMap<>();
                     for (var row : summary.plannedWeek().counters()) {
                         lines.merge(row.sport(), 1, Integer::sum);
+                        // Fatto fuori programma (08/10): non «1 of 0», che un modello legge come un errore.
+                        if (row.isExtra()) {
+                            text.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
+                                    .append(": ").append(String.format(Locale.ROOT, "%.0f", row.done()))
+                                    .append(" sessions done that were not in the plan (extra, they raise the percentage)\n");
+                            continue;
+                        }
                         text.append("  - ")
                                 .append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
                                 .append(": ").append(String.format(Locale.ROOT, "%.1f", row.done()))
@@ -1882,6 +1889,12 @@ public class DashboardCommentService {
                 .append(" list and these are the calendar week, so your sum would be a third figure")
                 .append(" that is on nobody's screen. Quote THESE.\n");
         for (var row : summary.plannedWeek().counters()) {
+            if (row.isExtra()) {
+                text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
+                        .append(String.format(Locale.ROOT, "%.0f", row.done()))
+                        .append(" sessions done this week that were not in the plan (extra)\n");
+                continue;
+            }
             text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
                     .append(String.format(Locale.ROOT, "%.1f", row.done()))
                     .append(" of ").append(String.format(Locale.ROOT, "%.1f", row.planned()))

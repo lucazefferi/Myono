@@ -504,6 +504,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
 - 2026-10-05 (23) — La chat è una schermata ferma: niente piè di pagina, scorre solo la conversazione
 - 2026-10-05 (24) — «Questa settimana»: quello che è fatto conta sempre, anche senza una seduta in calendario
+- 2026-10-08 (1) — «Questa settimana» passa il 100%: quello fatto fuori calendario alza la media
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31298,3 +31299,32 @@ alla home, salvato o respinto).
 > calendario come saltata, e la puoi rimettere.», «No, tienila» e «Sì, saltala». Nel frammento dei due bottoni, quindi
 > anche nel pannello del calendario e nel foglio delle sedute fuori settimana. «Rimettila» non chiede: rimette e basta.
 > Prova in `TheDayCardIsTheSessionPanelTest`, vista fallire senza la domanda; guardato col dito a 360.
+
+## 2026-10-08 (1) — «Questa settimana» passa il 100%: quello fatto fuori calendario alza la media
+
+Luca, 08/10, alla domanda per Davide sulla regola del 05/10 (2026-10-05 (24)): *«Il fatto conta sempre e alza la media
+se faccio più del previsto supero il 100%»*.
+
+Prima: uno sport fatto e non in calendario entrava nella tessera come una riga «fatte su fatte» («Camminata 1/1»),
+cioè al 100%, dentro la media degli sport. La media non poteva superare il 100% per uno sport in più: due corse fatte su
+due e una nuotata non programmata davano 100%. Superava il 100% solo chi faceva più sedute di uno sport già in calendario
+(2026-10-02 (4), «3 / 2 Corsa»).
+
+Ora (`DashboardSummary.PlannedWeek.ratio`, la settimana del calendario):
+- la riga dello sport fuori calendario ha zero sedute programmate e si legge **«1 Camminata in più»**
+  (`dashboard.load.counter.extra`);
+- la percentuale è **la media degli sport in calendario, più le sedute in più divise per le sedute programmate**:
+  - due corse su due e una nuotata fanno 100% + 1/2 = **150%**;
+  - tre corse su tre e una palestra, 100% + 1/3 = **133%**;
+  - la camminata di Davide, con 0 corse su 2 e 0 palestre su 1, resta 0% + 1/3 = **33%**, il numero del 05/10.
+
+**Perché non una somma di tutte le fatte su tutte le programmate.** Avrebbe dato gli stessi numeri sugli sport in
+più, ma avrebbe cambiato anche le settimane senza niente in più: 0/1, 1/2 e 2/3 sono il 39% come media, e sarebbero
+diventati il 50%. Luca ha chiesto che il fatto alzi la media, non di cambiare il modo di contarla.
+
+I prompt dei commenti della home e del coach non scrivono più «1 of 0 sessions» per uno sport in più, ma «sessions
+done that were not in the plan (extra)». La spiegazione nella «?» della tessera lo dice, con l'esempio del 150%.
+`TheWeekCountsTheCalendarTest` ha il caso della frase (`moreThanPlannedPassesTheHundred`) e i due del 05/10 aggiornati,
+visti fallire con la riga «fatte su fatte». La settimana degli obiettivi (calendario vuoto) non cambia: lì le righe sono
+sedute e chilometri, e resta la media.
+

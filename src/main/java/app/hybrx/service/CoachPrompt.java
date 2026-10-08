@@ -569,6 +569,13 @@ public class CoachPrompt {
             // cannot say "one of three gym sessions and seven of twelve kilometres", and that is
             // the sentence a coach needs in order to say which half is behind.
             for (var row : summary.plannedWeek().counters()) {
+                // Fatto fuori programma (08/10): si aggiunge alle fatte, e «1 of 0 (0%)» direbbe il contrario.
+                if (row.isExtra()) {
+                    block.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
+                            .append(": ").append(round1(row.done()))
+                            .append(" sessions done that were not in the plan (extra, counted in the percentage)\n");
+                    continue;
+                }
                 block.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
                         .append(": ").append(round1(row.done())).append(" of ")
                         .append(round1(row.planned()))

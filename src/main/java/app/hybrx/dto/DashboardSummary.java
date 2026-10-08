@@ -231,12 +231,22 @@ public record DashboardSummary(
         }
 
         public boolean exists() {
-            return planned > 0;
+            return planned > 0 || isExtra();
+        }
+
+        /**
+         * Fatto senza essere in programma: uno sport allenato che il calendario della settimana non ha
+         * (Luca, 05/10: «Il fatto conta sempre»; 08/10: «se faccio più del previsto supero il 100%»). Si
+         * disegna «1 Camminata in più», e nella percentuale si aggiunge alle fatte senza toccare le
+         * programmate ({@link PlannedWeek#ratio}).
+         */
+        public boolean isExtra() {
+            return planned <= 0 && done > 0;
         }
 
         /** How much of this discipline's week is done, uncapped so overreaching still shows. */
         public double ratio() {
-            return exists() ? done / planned : 0;
+            return planned > 0 ? done / planned : 0;
         }
 
         public int percent() {
@@ -257,8 +267,11 @@ public record DashboardSummary(
             return unit == Unit.SESSIONS;
         }
 
-        /** The i18n key suffix for the unit, so the template does not decide wording. */
+        /** The i18n key suffix for the unit, so the template does not decide wording; «extra» for a sport done out of the plan. */
         public String unitSuffix() {
+            if (isExtra()) {
+                return "extra";
+            }
             return unit == Unit.SESSIONS ? "sessions" : "km";
         }
 
@@ -278,7 +291,12 @@ public record DashboardSummary(
      *
      * @param disciplines one row per sport with something to count, in the order shown
      */
-    public record PlannedWeek(List<DisciplineProgress> disciplines) {
+    public record PlannedWeek(List<DisciplineProgress> disciplines, boolean pooled) {
+
+        /** The week of the athlete's targets: the mean of the per-discipline ratios. */
+        public PlannedWeek(List<DisciplineProgress> disciplines) {
+            this(disciplines, false);
+        }
 
         /** No declared target anywhere means there is nothing to measure against. */
         public boolean exists() {
@@ -288,19 +306,34 @@ public record DashboardSummary(
         /**
          * How much of the planned week is done, over the whole plan.
          *
-         * <p>The mean of the per-discipline ratios rather than a sum, because the units do not add
-         * up: three sessions and twelve kilometres have no common total. The mean is what "how much
-         * of my week have I done" means when the week is made of two different kinds of thing, and
-         * it is explainable in one sentence — which a weighted contrivance would not be.
+         * <p>For the targets, the mean of the per-discipline ratios rather than a sum, because the units do
+         * not add up: three sessions and twelve kilometres have no common total. The mean is what "how much
+         * of my week have I done" means when the week is made of two different kinds of thing, and it is
+         * explainable in one sentence - which a weighted contrivance would not be.
+         *
+         * <p>For the calendar ({@code pooled}), the same mean over the sports in the calendar, raised by
+         * what was done out of it: the extra sessions over the sessions planned (Luca, 08/10: «Il fatto conta
+         * sempre e alza la media, se faccio più del previsto supero il 100%»). Two runs done of two and a swim
+         * nobody planned are 100% + 1/2 = 150%; a walk done after its planned session was deleted, with 0 of 2
+         * runs and 0 of 1 gym, is 0% + 1/3 = 33%, the figure of 05/10. A sum of everything over everything
+         * would have said the same about the extras and changed the weeks with none: 0/1, 1/2 and 2/3 are 39%
+         * as a mean and would have been 50%. From 05/10 to 08/10 an extra sport was a row at 100% inside the
+         * mean, and the week could never pass 100%.
          */
         public double ratio() {
-            var counted = disciplines.stream().filter(DisciplineProgress::exists).toList();
+            var counted = disciplines.stream().filter(row -> row.planned() > 0).toList();
             if (counted.isEmpty()) {
                 return 0;
             }
-            return counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
+            double mean = counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
+            if (!pooled) {
+                return mean;
+            }
+            double planned = counted.stream().mapToDouble(DisciplineProgress::planned).sum();
+            double extra = disciplines.stream().filter(DisciplineProgress::isExtra)
+                    .mapToDouble(DisciplineProgress::done).sum();
+            return mean + extra / planned;
         }
-
         /** The rows to draw, targets only: a discipline with no number has nothing to show. */
         public List<DisciplineProgress> counters() {
             return disciplines.stream().filter(DisciplineProgress::exists).toList();

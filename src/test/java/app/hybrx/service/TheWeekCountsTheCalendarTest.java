@@ -130,12 +130,13 @@ class TheWeekCountsTheCalendarTest {
     }
 
     /**
-     * Uno sport fatto che il calendario non ha entra lo stesso, fatte su fatte (Luca, 05/10: «Il fatto conta
-     * sempre»). Fino ad allora restava fuori dalla media (02/10, «Fuori, ma visibile»). Due corse in calendario,
-     * fatte, e una nuotata che nessuno aveva programmato: «Nuoto 1/1» accanto a «Corsa 2/2», e il 100%.
+     * Uno sport fatto che il calendario non ha entra lo stesso, e si aggiunge alle fatte (Luca, 08/10: «Il fatto
+     * conta sempre e alza la media, se faccio più del previsto supero il 100%»). Due corse in calendario, fatte,
+     * e una nuotata che nessuno aveva programmato: «Nuoto 1 in più» accanto a «Corsa 2/2», e il 150%. Dal 05/10
+     * all'08/10 la nuotata era una riga 1/1 e la settimana restava al 100%.
      */
     @Test
-    @DisplayName("uno sport fatto e mai in calendario ha la sua riga, fatte su fatte")
+    @DisplayName("uno sport fatto e mai in calendario si aggiunge alle fatte, e la settimana passa il 100%")
     void aSportNeverPlannedCountsAsDone() {
         LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
         when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
@@ -147,8 +148,10 @@ class TheWeekCountsTheCalendarTest {
         DashboardSummary.PlannedWeek week = settimana();
 
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
-                .containsExactly("RUNNING 2/2", "SWIMMING 1/1");
-        assertThat(week.ratio()).isEqualTo(1.0);
+                .containsExactly("RUNNING 2/2", "SWIMMING 1/0");
+        assertThat(week.counters().get(1).isExtra()).isTrue();
+        assertThat(week.counters().get(1).unitSuffix()).isEqualTo("extra");
+        assertThat(week.ratio()).isEqualTo(1.5);
     }
 
     /**
@@ -169,8 +172,25 @@ class TheWeekCountsTheCalendarTest {
         DashboardSummary.PlannedWeek week = settimana();
 
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
-                .contains("WALKING 1/1");
-        assertThat(Math.round(week.ratio() * 100)).isEqualTo(33);
+                .contains("WALKING 1/0");
+        assertThat(Math.round(week.ratio() * 100)).as("1 fatta su 3 programmate").isEqualTo(33);
+    }
+
+    /**
+     * La frase dell'08/10, per intero: tutto il programma fatto, e in piu' una palestra non programmata. La
+     * settimana e' oltre il 100%: 3 corse su 3 e una palestra fanno 4 su 3, il 133%.
+     */
+    @Test
+    @DisplayName("fatto tutto il previsto e qualcosa in piu', la settimana supera il 100%")
+    void moreThanPlannedPassesTheHundred() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 3, 3)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(3, 21000),
+                SportType.STRENGTH, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 0)));
+
+        assertThat(Math.round(settimana().ratio() * 100)).isEqualTo(133);
     }
 
     @Test
