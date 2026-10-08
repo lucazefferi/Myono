@@ -173,6 +173,12 @@ final class TrackerPages {
                 htmx ? "true" : null, model, flash, response));
     }
 
+    /** «Sostituisci per oggi»: l'invio del foglio, con l'esercizio scelto o con {@code undo}. */
+    Answer controllerSwap(UUID sessionId, UUID exerciseId, String catalogId, String undo, boolean htmx) {
+        return answer((model, flash, response) -> controller.swapToday(sessionId, exerciseId, catalogId, undo,
+                htmx ? "true" : null, model, flash, response));
+    }
+
     Answer sessionNote(UUID sessionId, boolean htmx) {
         return answer((model, flash, response) -> controller.updateSessionNote(sessionId, "Bene.",
                 htmx ? "true" : null, model, flash, response));

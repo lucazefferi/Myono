@@ -65,7 +65,7 @@ class KeepItForNextTimeTest {
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
 
         plan = new TrainingPlan(planId, athlete, "Push Day");
         bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);

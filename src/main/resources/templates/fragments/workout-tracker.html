@@ -835,6 +835,29 @@
             </span>
         </summary>
 
+        <!--/*
+          ---------- «Sostituisci per oggi con un altro esercizio» + «?» ----------
+
+          Luca, 08/10, sotto il titolo di ogni esercizio in esecuzione: una scritta piccola, nell'accento, e un «?» che dice
+          a cosa serve: cambiare l'esercizio solo per questa volta con un'altra macchina o un altro esercizio, con carichi e
+          profili di resistenza diversi ma lo stesso bersaglio muscolare. Le alternative le calcola Java (le stesse di
+          «Sostituisci» sulla scheda) e la scheda non cambia: il foglio arriva in #trend-slot, come il trend, e scrive sulla
+          riga della seduta. Fuori dal summary, o il tocco aprirebbe e chiuderebbe la carta. Non su un esercizio tolto per
+          oggi: non c'e' niente da fare, e rimetterlo e' il suo comando.
+        */-->
+        <div class="session-swap" th:unless="${exercise.leftOut()}">
+            <button class="session-swap-open" type="button"
+                    th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                    hx-target="#trend-slot" hx-swap="innerHTML" th:text="#{session.swap.open}">
+                Sostituisci per oggi con un altro esercizio</button>
+            <details class="explain">
+                <summary>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+                </summary>
+                <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+            </details>
+        </div>
 
         <!--/*
           ---------- coach raised the load: confirm or keep the previous one ----------

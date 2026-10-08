@@ -71,7 +71,7 @@ class ProgressionWindowTest {
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class),
                 mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
 
         WorkoutSession session = new WorkoutSession(sessionId, athlete, planId, "Push Day");
         session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana")

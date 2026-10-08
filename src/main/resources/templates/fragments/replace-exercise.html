@@ -46,22 +46,84 @@
         <p class="muted replace-copy" th:if="${#lists.isEmpty(swap.swap().options())}" th:text="#{plan.replace.none}">
             No exercise of the same movement is counted the same way.</p>
 
-        <div class="plan-create-choice replace-options" th:unless="${#lists.isEmpty(swap.swap().options())}">
-            <label class="plan-create-choice-card" th:each="option, row : ${swap.swap().options()}">
-                <input type="radio" name="catalogId" required th:value="${option.id()}" th:checked="${row.first}">
-                <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
-                <span class="plan-create-choice-body">
-                    <span class="plan-create-choice-title" th:text="${option.name(swap.language())}">Goblet squat</span>
-                    <span class="plan-create-choice-copy" th:text="${option.cue(swap.language())}">
-                        Hold the dumbbell at your chest.</span>
-                </span>
-            </label>
-        </div>
+        <div th:replace="~{fragments/replace-exercise :: options(${swap.swap().options()}, ${swap.language()})}"></div>
 
         <div class="checkin-save-row" th:unless="${#lists.isEmpty(swap.swap().options())}">
             <button class="btn btn-primary checkin-submit" type="submit"
                     th:text="#{plan.replace.submit}">Replace</button>
         </div>
+    </form>
+</dialog>
+
+<!--/*
+  Le alternative come carte da scegliere: lo stesso elenco per «Sostituisci» della scheda e per «Sostituisci per oggi»
+  della seduta, che differiscono solo per dove scrivono. Vuoto, non disegna niente.
+*/-->
+<div th:fragment="options(items, language)" class="plan-create-choice replace-options"
+     th:unless="${#lists.isEmpty(items)}">
+    <label class="plan-create-choice-card" th:each="option, row : ${items}">
+        <input type="radio" name="catalogId" required th:value="${option.id()}" th:checked="${row.first}">
+        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+        <span class="plan-create-choice-body">
+            <span class="plan-create-choice-title" th:text="${option.name(language)}">Goblet squat</span>
+            <span class="plan-create-choice-copy" th:text="${option.cue(language)}">
+                Hold the dumbbell at your chest.</span>
+        </span>
+    </label>
+</div>
+
+<!--/*
+  ---------- il foglio «Sostituisci per oggi» (08/10) ----------
+
+  Luca: «sostituisci per oggi con un altro esercizio»: una macchina o un esercizio con carichi e profili di
+  resistenza diversi, ma lo stesso bersaglio muscolare. Le alternative sono quelle di «Sostituisci» (GymCandidates.
+  similarTo, Java), ma qui la scheda non cambia: la scelta vale per questa seduta, e il modulo scrive sulla riga della
+  seduta. Arriva dentro #trend-slot e lo apre il modulo di app.js (data-trend-sheet); il modulo parte con HTMX e, a
+  risposta arrivata, il foglio si chiude da solo (data-sheet-closes-after) mentre la carta si ridisegna sotto.
+  Senza script il modulo è un invio normale e torna alla carta.
+
+  Già sostituito, il foglio offre anche di rimettere l'esercizio della scheda: lo stesso gesto del riquadro delle
+  gambe pesanti. Un esercizio senza collegamento al catalogo ha il foglio lo stesso, con la frase che lo dice.
+*/-->
+<dialog th:fragment="today" class="trend-dialog checkin-dialog replace-dialog" data-trend-sheet
+        th:id="'replace-today-' + ${todaySwap.exerciseId()}"
+        th:attr="aria-label=#{session.swap.title}">
+    <form class="plan-edit-sheet checkin-form" method="post" data-sheet-closes-after
+          th:action="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-post="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-target="'#session-exercise-' + ${todaySwap.exerciseId()}" hx-swap="outerHTML">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="${todaySwap.swap().exerciseName()}">Rematore con manubrio</p>
+                <h2 th:text="#{session.swap.title}">Sostituisci per oggi</h2>
+            </div>
+            <button class="orb-x" type="button" data-trend-close th:attr="aria-label=#{plan.editClose}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
+
+        <p class="muted replace-copy" th:unless="${#lists.isEmpty(todaySwap.swap().options())}"
+           th:text="#{session.swap.copy}">Solo per oggi.</p>
+        <p class="muted replace-copy" th:if="${#lists.isEmpty(todaySwap.swap().options())}"
+           th:text="#{session.swap.none}">Nessuna alternativa.</p>
+
+        <div th:replace="~{fragments/replace-exercise :: options(${todaySwap.swap().options()}, ${todaySwap.language()})}"></div>
+
+        <div class="checkin-save-row" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+            <button class="btn btn-primary checkin-submit" type="submit"
+                    th:text="#{session.swap.submit}">Sostituisci per oggi</button>
+        </div>
+    </form>
+
+    <!--/* Rimettere quello della scheda: un modulo suo, perché il radio sopra è obbligatorio e questo no. */-->
+    <form class="checkin-form replace-undo" method="post" data-sheet-closes-after
+          th:if="${todaySwap.swap().replacedFrom() != null}"
+          th:action="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-post="@{'/sessions/' + ${todaySwap.sessionId()} + '/exercises/' + ${todaySwap.exerciseId()} + '/swap'}"
+          th:hx-target="'#session-exercise-' + ${todaySwap.exerciseId()}" hx-swap="outerHTML">
+        <input type="hidden" name="undo" value="1">
+        <button class="btn btn-secondary" type="submit"
+                th:text="#{session.swap.undo(${todaySwap.swap().replacedFrom()})}">Rimetti Squat</button>
     </form>
 </dialog>
 

@@ -397,6 +397,52 @@ public class WorkoutSessionController {
         return answer(sessionId, exerciseId, null, WHILE_OPEN, htmx, model, redirect, response);
     }
 
+    /**
+     * Il foglio «Sostituisci per oggi» di un esercizio della seduta (08/10): fino a quattro esercizi dello stesso
+     * movimento, calcolati da Java e senza modello. Arriva dentro {@code #trend-slot}, come il trend e come il foglio
+     * «Sostituisci» della scheda. «Niente» per una seduta chiusa o non sua, o un esercizio che non c'è più: uno slot
+     * vuoto non apre nulla.
+     */
+    @GetMapping("/sessions/{sessionId}/exercises/{exerciseId}/similar")
+    public String similarToday(@PathVariable UUID sessionId, @PathVariable UUID exerciseId, Model model) {
+        return sessions.todaySwapsFor(currentUser.get().id(), sessionId, exerciseId)
+                .map(swap -> {
+                    model.addAttribute("todaySwap", new TodaySwapSheet(sessionId, exerciseId, swap, language()));
+                    return "fragments/replace-exercise :: today";
+                })
+                .orElse("fragments/load-trend :: nothing");
+    }
+
+    /**
+     * Cosa mostra il foglio «Sostituisci per oggi»: la seduta e la riga a cui risponde, e le alternative.
+     */
+    public record TodaySwapSheet(UUID sessionId, UUID exerciseId, WorkoutSessionService.TodaySwap swap,
+            String language) {
+    }
+
+    /**
+     * Mette per oggi l'alternativa scelta nel foglio, o con {@code undo} rimette l'esercizio della scheda. Solo
+     * questa seduta: la scheda non cambia. L'id lo controlla il servizio contro le stesse alternative; un id che non lo
+     * è non scrive niente. Torna la carta, come per il dolore.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/swap")
+    public String swapToday(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "catalogId", required = false) String catalogId,
+            @RequestParam(name = "undo", required = false) String undo,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        if (undo != null || catalogId != null) {
+            sessions.swapToday(currentUser.get().id(), sessionId, exerciseId, undo != null ? null : catalogId,
+                    language());
+        }
+        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
+    /** «it» o «en», la lingua della pagina: i nomi del catalogo si scrivono in quella. */
+    private static String language() {
+        return "en".equals(LocaleContextHolder.getLocale().getLanguage()) ? "en" : "it";
+    }
+
     private static WorkoutSessionService.HeavyLegsAction actionOf(String raw) {
         for (var known : WorkoutSessionService.HeavyLegsAction.values()) {
             if (known.name().equals(raw)) {

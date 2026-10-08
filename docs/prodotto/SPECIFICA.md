@@ -1095,6 +1095,13 @@ informativo senza vendor lock-in.
     > **[v4.29] (2026-09-26)** Diceva «un'azione su un esercizio»: «Rimuovi esercizio» e le gambe pesanti
     > mostravano il riepilogo senza la frase, la durata diceva «da 1 a 600 minuti» sopra un valore giusto,
     > e la frase restava fuori dallo schermo.
+  - **Sotto il titolo di ogni esercizio, «Sostituisci per oggi con un altro esercizio»** e un «?».
+    > **[v4.154]** (2026-10-08) Nell'esecuzione, in ogni carta aperta (non in una tolta per oggi), una scritta piccola
+    > nell'accento sotto il titolo, con il «?» che dice a cosa serve: cambiare l'esercizio solo per questa volta con un'altra
+    > macchina o un altro esercizio, con carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare. Apre un foglio
+    > con fino a quattro alternative dello stesso movimento; scelta una, la carta mostra «Al posto di …» e i chili si
+    > inseriscono da capo. La scheda non cambia; «Rimetti» torna all'esercizio della scheda. Un esercizio scritto a mano, senza
+    > movimento noto, ha il foglio con la frase che lo dice (`docs/DECISIONI.md`, 2026-10-08 (6)).
   - **La data e la durata respinte** si leggono nella piega di «Quando si è svolto», aperta, con il valore
     com'era scritto, anche senza script.
   - **Il rifiuto di «Chiedi al coach»** si legge nella carta dell'esercizio, sopra al bottone.
@@ -1201,6 +1208,9 @@ informativo senza vendor lock-in.
 > circonferenze, frequenza, ore, minuti, calorie, macro e sedute a settimana, in tutta l'applicazione. Si scrive il valore nuovo
 > sopra al vecchio senza selezionare niente, anche in un campo svuotato e riempito. I testi - nomi, note, la domanda al coach - no
 > (`docs/DECISIONI.md`, 2026-10-08 (5)).
+> **[v4.154]** (2026-10-08) **«Sostituisci per oggi con un altro esercizio»** sotto il titolo di ogni esercizio in esecuzione, con il
+> «?» che spiega: solo per questa volta, un'altra macchina o un altro esercizio con carichi e profili di resistenza diversi ma lo
+> stesso bersaglio muscolare. La scheda non cambia (`docs/DECISIONI.md`, 2026-10-08 (6)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
   TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
@@ -3317,6 +3327,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/gare` | history/races | Gare e test **conclusi**, con il risultato dove è stato registrato; la riga è quella del calendario e si porta dietro correzione e modulo del risultato. **[v4.38]** `?risultato={id}` apre il foglio di quella gara, `?aggiungi` il foglio «Fissa una gara o un evento» (anche senza script) | USER (owner) |
 | ~~**[v4.112]** `/plans/{id}/exercises/{exerciseId}/link`, `POST …/link`, `POST …/unlink`, `/plans/{id}?collega=`~~ | — | **[v4.116]** Tolte il 05/10 con «Collega al catalogo»: il collegamento lo decide il nome | — |
 | **[v4.110]** `/plans/{id}/exercises/{exerciseId}/similar`, `POST …/replace`, `/plans/{id}?sostituisci=` | fragments/replace-exercise | «Sostituisci»: fino a quattro esercizi dello stesso movimento, contati allo stesso modo, per un esercizio collegato al catalogo, calcolati da Java (nessuno: il foglio lo dice); l'invio cambia nome e come si esegue, tiene serie, ripetizioni e recuperi, toglie i carichi (**[v4.120]** e mette quelli dell'ultima seduta dell'esercizio nuovo, serie per serie, se c'è; toglie anche il consiglio di salire). L'id deve essere fra i simili, la scheda dell'atleta | USER (owner) |
+| **[v4.154]** `/sessions/{id}/exercises/{exerciseId}/similar`, `POST …/swap` | fragments/replace-exercise (`today`) | «Sostituisci per oggi con un altro esercizio», sotto il titolo di ogni esercizio della seduta aperta: lo stesso elenco di «Sostituisci» (fino a quattro esercizi dello stesso movimento, calcolati da Java, nessun modello), ma scrive sulla **riga della seduta** e non sulla scheda. Cambia il nome (nella lingua della pagina), tiene serie, ripetizioni e recuperi, toglie i carichi, e la riga non si riscrive sulla scheda a fine seduta. `undo` rimette l'esercizio della scheda; con nessun id e nessun `undo` non scrive niente. L'id deve essere fra le alternative; seduta aperta e dell'atleta | USER (owner) |
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie. **[v4.145]** `?nuovo-dolore` apre il foglio «Aggiungi un dolore», che manda a `POST /chat/pain/new` (zona e lato da elenchi chiusi, il numero da 1 a 10) | USER (owner) |

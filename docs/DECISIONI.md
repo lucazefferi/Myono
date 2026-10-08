@@ -509,6 +509,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (3) — Dopo la chat la home non resta ferma: il blocco della pagina è solo della chat
 - 2026-10-08 (4) — Una piega che si apre si fa vedere tutta: la pagina scorre da sola
 - 2026-10-08 (5) — Toccare un campo di numeri lo seleziona tutto, a ogni tocco
+- 2026-10-08 (6) — «Sostituisci per oggi con un altro esercizio» sotto ogni esercizio in esecuzione
 - 2026-10-05 (25) — Le tre attese animate: l'omino che legge, la padella che stima, il foglio che scrive
 - 2026-10-06 (1) — Le attese si muovono anche su iPhone, e la chat scende fino al foglio
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
@@ -31463,3 +31464,40 @@ corto.
 *Non fatto, di proposito*: i campi di testo restano come sono. `ATouchedNumberFieldSelectsItselfTest` tiene le forme, vista
 fallire senza il modulo.
 
+## 2026-10-08 (6) — «Sostituisci per oggi con un altro esercizio» sotto ogni esercizio in esecuzione
+
+Luca, 08/10, con la cattura della carta «Rematore con barra lat - busto eretto» in esecuzione: *«aggiungi una scritta piccola,
+in accento, "sostituisci per oggi con un altro esercizio" e un "?" che spiega che serve a sostituire per quella volta con
+un'altra macchina o esercizio, con carichi e profili di resistenza differenti ma stesso target muscolare»*.
+
+**Prima.** Sulla scheda c'era «Sostituisci» (05/10), che cambia l'esercizio **per sempre**; durante la seduta l'unico
+cambio per oggi era quello delle gambe pesanti, con l'alternativa più leggera scritta sulla scheda. Chi trovava la macchina
+occupata doveva scrivere un esercizio nuovo e perdere il posto dell'altro nello storico.
+
+**Cosa fa.** Sotto il titolo di ogni carta aperta, una scritta piccola nell'accento e un «?» (un fumetto, come tutti i «?»).
+Tocco: un foglio con fino a quattro esercizi **dello stesso movimento**, gli stessi che propone «Sostituisci» sulla scheda
+(`GymCandidates.similarTo`: Java, nessuna chiamata al modello, quindi nessun costo). Scelto uno, la riga della seduta prende il
+suo nome nella lingua della pagina e un segno «Al posto di …»; serie, ripetizioni e recuperi restano, i chili si
+inseriscono da capo (cento chili di una macchina non sono cento chili dell'altra). Il foglio offre anche «Rimetti …» per tornare
+all'esercizio della scheda.
+
+**Perché non rompe niente.** Si appoggia a quello che le gambe pesanti avevano già costruito: la riga sostituita tiene il
+collegamento al catalogo dell'esercizio di prima, ma conta per il suo nome (`ExerciseKey`), non si riscrive sulla scheda a fine
+seduta (`countsForThePlan`) e il suo trend resta a parte. Perciò le alternative partono sempre dall'esercizio **della
+scheda**, anche dopo un primo cambio, e se ne può scegliere un'altra o tornare indietro. L'id lo controlla il server contro le
+stesse alternative (un radio cambiato a mano non scrive niente), sulla seduta aperta dell'atleta - la proprietà sta nella
+query. Il foglio si chiude da solo a risposta arrivata (`data-sheet-closes-after`, `app.js`), perché sta in `#trend-slot` e
+non dentro la carta che si ridisegna.
+
+*Non fatto, di proposito*:
+- **Il «?» dice «un'altra macchina»** ma il catalogo non sa quali macchine ha la palestra dell'atleta: propone esercizi dello
+  stesso movimento (anche con manubri o bilanciere), e l'atleta sceglie quello che ha. Filtrare per attrezzatura sarebbe una
+  regola di Davide.
+- **Un esercizio scritto a mano**, senza collegamento al catalogo, ha il comando e il foglio, con la frase *«Per questo
+  esercizio non conosco un'alternativa…»*: non si indovina il movimento da un nome libero.
+- **Le carte chiuse non mostrano il comando**: sta dentro la carta, sotto il titolo, e la carta si apre con un tocco.
+- **Nessuna conferma «lo stai facendo per oggi»** alla fine della seduta: la scheda non cambia mai da qui.
+
+`ASwapForTodayLeavesThePlanAloneTest` (servizio) e `ASwapForTodayIsOfferedUnderEveryExerciseTest` (la carta, il «?», il foglio e
+l'invio), viste fallire togliendo la riga e il controllo dell'id. Il foglio in Chromium a 390: scelta, chiusura, «Rimetti» e
+l'esercizio senza catalogo.

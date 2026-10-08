@@ -138,6 +138,8 @@ public class WorkoutSessionService {
     private final ExerciseHistory exerciseHistory;
     /** Il dolore in palestra (lotto 2, 06/10): l'aumento che non si applica, e quanto pesa «Usa» al tocco. */
     private final GymPain gymPain;
+    /** Gli esercizi dello stesso movimento: le alternative di «Sostituisci per oggi» (08/10), calcolate in Java. */
+    private final GymCandidates candidates;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -153,8 +155,10 @@ public class WorkoutSessionService {
             HeavyLegs heavyLegs,
             ApplicationEventPublisher events,
             CatalogLink links,
-            GymPain gymPain) {
+            GymPain gymPain,
+            GymCandidates candidates) {
         this.gymPain = gymPain;
+        this.candidates = candidates;
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -1358,6 +1362,75 @@ public class WorkoutSessionService {
                 return replacedFrom != null;
             }
         }
+    }
+
+    // ---------- «Sostituisci per oggi con un altro esercizio» ----------
+
+    /**
+     * Le alternative per oggi di un esercizio della seduta aperta: fino a quattro dello stesso movimento
+     * ({@link GymCandidates#similarTo}), senza modello. Luca, 08/10: <i>«sostituisci per oggi con un altro esercizio»</i>,
+     * una macchina o un esercizio con carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare.
+     *
+     * <p>Si parte dall'esercizio <b>della scheda</b>, anche quando oggi ne porta già un altro: la riga sostituita tiene il
+     * collegamento al catalogo di quello di prima ({@code ExerciseKey}), quindi le alternative restano quelle e se ne può
+     * scegliere un'altra; quella che c'è già in questo momento non si propone. Senza alternative per una riga senza
+     * collegamento (un esercizio scritto a mano non ha un movimento noto: il foglio lo dice), e niente del tutto per una
+     * seduta finita o non dell'atleta: la proprietà sta nella query, come ovunque.
+     */
+    @Transactional(readOnly = true)
+    public Optional<TodaySwap> todaySwapsFor(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return openExercise(userId, sessionId, exerciseLogId)
+                .map(exercise -> new TodaySwap(exercise.getExerciseName(), exercise.getReplacedFrom(),
+                        exercise.getCatalogId() == null ? List.of()
+                                : candidates.similarTo(exercise.getCatalogId()).stream()
+                                        .filter(option -> !option.name("it").equalsIgnoreCase(exercise.getExerciseName())
+                                                && !option.name("en").equalsIgnoreCase(exercise.getExerciseName()))
+                                        .toList()));
+    }
+
+    /**
+     * Mette per oggi un'alternativa al posto dell'esercizio, o rimette quello della scheda.
+     *
+     * <p>Solo questa seduta: la scheda non cambia, e i carichi li scrive l'atleta (quelli di prima erano di un'altra
+     * macchina - {@link WorkoutExerciseLog#replaceWith}). L'id non lo crede nessuno: deve essere fra le alternative che
+     * {@link #todaySwapsFor} propone, o non si scrive niente. Con {@code catalogId} nullo si torna all'esercizio di
+     * prima.
+     *
+     * @param language «it» o «en», la lingua della pagina: il nome si scrive in quella
+     * @return false quando non c'era niente da cambiare
+     */
+    @Transactional
+    public boolean swapToday(UUID userId, UUID sessionId, UUID exerciseLogId, String catalogId, String language) {
+        WorkoutExerciseLog exercise = openExercise(userId, sessionId, exerciseLogId).orElse(null);
+        if (exercise == null) {
+            return false;
+        }
+        if (catalogId == null) {
+            boolean was = exercise.getReplacedFrom() != null;
+            exercise.undoReplace();
+            return was;
+        }
+        if (exercise.getCatalogId() == null) {
+            return false;
+        }
+        app.hybrx.dto.CatalogExercise chosen = candidates.similarTo(exercise.getCatalogId()).stream()
+                .filter(option -> option.id().equals(catalogId))
+                .findFirst().orElse(null);
+        if (chosen == null) {
+            return false;
+        }
+        exercise.replaceWith(chosen.name(language));
+        return true;
+    }
+
+    /**
+     * Quello che il foglio «Sostituisci per oggi» mostra.
+     *
+     * @param exerciseName il nome com'è oggi sulla riga
+     * @param replacedFrom l'esercizio della scheda quando oggi ne porta già un altro, altrimenti null
+     * @param options      le alternative, la più adatta prima
+     */
+    public record TodaySwap(String exerciseName, String replacedFrom, List<app.hybrx.dto.CatalogExercise> options) {
     }
 
     /**

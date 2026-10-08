@@ -5800,6 +5800,19 @@ window.hybrxPagina = (function () {
     else foglio.removeAttribute('open');
   });
 
+  // Un modulo del foglio che parte con HTMX (data-sheet-closes-after) lo chiude a risposta arrivata: «Sostituisci per
+  // oggi» ridisegna la carta nella pagina e il foglio, che sta in #trend-slot e non nella carta, resterebbe aperto
+  // sopra. Solo se la richiesta e' riuscita: un errore lascia il foglio, e con lui quello che si era scelto.
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var modulo = event.target;
+    if (!modulo || !modulo.matches || !modulo.matches('[data-sheet-closes-after]')) return;
+    if (!event.detail || !event.detail.successful) return;
+    var foglio = modulo.closest('[data-trend-sheet]');
+    if (!foglio) return;
+    if (typeof foglio.close === 'function') foglio.close();
+    else foglio.removeAttribute('open');
+  });
+
   document.addEventListener('close', function (event) {
     var foglio = event.target;
     if (!foglio || !foglio.matches || !foglio.matches('[data-trend-sheet]')) return;

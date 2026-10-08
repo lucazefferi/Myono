@@ -63,7 +63,7 @@ class AnExerciseEasedForAPainTest {
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
                 mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, gymPain);
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, gymPain, mock(app.hybrx.service.GymCandidates.class));
 
         plan = new TrainingPlan(planId, athlete, "Gambe A");
         squat = plan.addExercise(UUID.randomUUID(), "Squat", null);

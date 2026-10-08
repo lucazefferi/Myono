@@ -45,7 +45,7 @@ class AnExerciseAddedAtTheGymGetsItsNameTest {
                 mock(IdGenerator.class), mock(GymCoachService.class), mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), mock(TransactionTemplate.class), new LoadProgression(),
                 mock(SelfReportNotes.class), mock(DailyCheckInService.class), mock(HeavyLegs.class),
-                mock(ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
+                mock(ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
     }
 
     @Test

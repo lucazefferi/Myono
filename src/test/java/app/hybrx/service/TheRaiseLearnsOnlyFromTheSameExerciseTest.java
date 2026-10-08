@@ -62,7 +62,7 @@ class TheRaiseLearnsOnlyFromTheSameExerciseTest {
         WorkoutSessionService service = new WorkoutSessionService(sessions, plans, ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions, new LoadProgression(),
                 mock(SelfReportNotes.class), checkIns, mock(HeavyLegs.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class));
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
 
         // La scheda adesso: la riga e' quella di sempre, l'esercizio e' l'inclinata.
         TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), athlete, "Spinta");

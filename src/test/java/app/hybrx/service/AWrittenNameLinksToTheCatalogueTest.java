@@ -356,6 +356,6 @@ class AWrittenNameLinksToTheCatalogueTest {
                 .thenReturn(List.of());
         return new WorkoutSessionService(sessions, plans, new IdGenerator(), coach, mock(InAppWorkoutHistory.class),
                 TestClocks.utc(), transactions, new LoadProgression(), mock(SelfReportNotes.class),
-                mock(DailyCheckInService.class), mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), LINKS, org.mockito.Mockito.mock(GymPain.class));
+                mock(DailyCheckInService.class), mock(HeavyLegs.class), mock(ApplicationEventPublisher.class), LINKS, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
     }
 }
