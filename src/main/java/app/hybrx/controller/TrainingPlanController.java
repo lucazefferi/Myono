@@ -538,14 +538,38 @@ public class TrainingPlanController {
     /**
      * Il salva di una scheda a blocchi: il nome, tutti i blocchi e il comando premuto, in un modulo solo (V149).
      *
-     * <p>Senza HTMX: la pagina e' un modulo con un salva in fondo, e ogni comando - «+ Aggiungi un blocco», la X, le
-     * frecce - e' un bottone dello stesso modulo che parte con i campi, cosi' quello che si era scritto non si perde.
-     * Un rifiuto torna com'era scritto, con la frase, sul blocco ({@code blocksTyped}); niente e' scritto.
+     * <p>Con lo script (dal 09/10, come la scheda della palestra) la pagina si salva da sola uscendo da un campo, con
+     * HTMX: risponde il conto fuori banda, o un 422 con la frase sotto al nome. Senza, il salva in fondo; e ogni comando -
+     * «+ Aggiungi blocco», la X, le frecce - e' un bottone dello stesso modulo che parte con i campi, cosi' quello che
+     * si era scritto non si perde, e ricarica la pagina. Un rifiuto senza HTMX torna com'era scritto, con la frase
+     * ({@code blocksTyped}); niente e' scritto.
      */
     @PostMapping("/plans/{planId}/blocks")
     public String saveBlocks(@PathVariable UUID planId, @ModelAttribute app.hybrx.dto.PlanBlocksForm form,
-            @RequestParam(name = "command", required = false) String command, RedirectAttributes redirect) {
-        Optional<String> refused = plans.saveBlocks(currentUser.get().id(), planId, form, command);
+            @RequestParam(name = "command", required = false) String command,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        Optional<String> refused = plans.saveBlocks(userId, planId, form, command);
+        // Il salvataggio da solo, uscendo da un campo (09/10, come la carta della palestra): niente si ridisegna. Un
+        // rifiuto e' la frase sola, sotto al nome (#plan-blocks-error); un salvataggio riuscito il conto fuori banda.
+        if (htmx != null && (command == null || command.isBlank())) {
+            if (refused.isPresent()) {
+                response.setStatus(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY.value());
+                response.setHeader("HX-Retarget", "#plan-blocks-error");
+                response.setHeader("HX-Reswap", "innerHTML");
+                model.addAttribute(BUILDER_ERROR, refused.get());
+                return REFUSAL;
+            }
+            Optional<app.hybrx.dto.TrainingPlanView> saved = plans.find(userId, planId);
+            if (saved.isEmpty()) {
+                response.setHeader("HX-Redirect", "/plans");
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return null;
+            }
+            model.addAttribute("plan", saved.get());
+            return "fragments/plan-blocks :: savedCount";
+        }
         if (refused.isPresent()) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, refused.get());
@@ -622,7 +646,6 @@ public class TrainingPlanController {
             }
         }
         model.addAttribute("blockMinutes", minutes);
-        model.addAttribute("blockSports", SportType.forSchedules().stream().filter(SportType::usesBlocks).toList());
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);

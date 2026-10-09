@@ -6516,6 +6516,8 @@ body.has-save-float .site-footer {
 /* Esegui ed elimina in una riga: «Esegui scheda» prende il posto, il cestino e' un quadrato accanto,
    rosso il segno e non il bottone. Alti uguali: il cestino si allunga quanto «Esegui». */
 .plan-actions.plan-actions-row { flex-direction: row; align-items: stretch; gap: 10px; }
+/* La scheda a blocchi ha solo il cestino (niente tracker, niente «Esegui»): sta dove sta nella palestra, a destra. */
+.plan-actions.plan-actions-delete-only { justify-content: flex-end; }
 .plan-actions .plan-run { flex: 1 1 auto; min-width: 0; }
 .plan-actions .plan-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .plan-actions .plan-run .ico { width: 18px; height: 18px; }
@@ -17565,20 +17567,28 @@ h2.home-heading {
 .plan-sport-tiles .programme-pill .ico { color: var(--accent-text); }
 
 .plan-blocks-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.plan-block { padding: 14px 16px; }
-.plan-block > summary { display: grid; gap: 6px; list-style: none; cursor: pointer; }
-.plan-block > summary::-webkit-details-marker { display: none; }
-.plan-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.plan-block-name { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-text); }
-.plan-block-min { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); }
-.plan-block-what { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.plan-block-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.plan-block-chips:empty { display: none; }
-.plan-block-chips > span { padding: 4px 10px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink); font-size: 13px; }
-.plan-block[open] > summary { margin-bottom: 12px; }
-.plan-block-top { display: flex; align-items: center; gap: 6px; }
-.plan-block-kind { flex: 1 1 auto; min-width: 0; font-weight: 700; }
-.plan-block-commands { display: flex; flex: none; }
+/* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
+   al posto del nome - un <select> che si legge come il titolo della carta - e le frecce e la X nella stessa riga, non
+   sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
+.plan-block-item .plan-read-top { padding-right: 0; }
+.plan-block-commands { display: flex; flex: none; gap: 2px; }
+/* La frase «una distanza o un tempo» una volta per pagina, sotto al primo blocco: ripetuta in ogni carta era rumore. */
+.plan-block-item + .plan-block-item .plan-block-help { display: none; }
+/* «+ Aggiungi blocco» staccato dall'ultima carta, come «+ Aggiungi esercizio» nel suo modulo. */
+.plan-blocks .plan-add-open { margin-top: 14px; }
+.plan-line-name select.plan-block-kind-name {
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 28px 3px 7px;
+  margin: -4px 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
 /* Due colonne, la prima piu' larga: la distanza ci sta con l'unita' accanto. A meta' esatta, nella carta di un blocco
    nuovo a 390 punti, «1000» aveva una scatola da 31 punti di testo (09/10). */
 .plan-block-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px 12px; margin-top: 10px; }
@@ -17588,43 +17598,12 @@ h2.home-heading {
 .plan-block-with-unit { display: flex; gap: 6px; }
 .plan-block-with-unit input { flex: 1 1 auto; width: auto; min-width: 0; }
 .plan-block-with-unit select { flex: 0 0 66px; width: 66px; }
-/* La stazione e' solo di Hyrox: la mostra il foglio di stile quando Hyrox e' scelto, anche senza script, e il server
-   la butta su ogni altro sport. Un :has() in mezzo al selettore, su una pagina che non si anima. */
+/* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
+   (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station { display: none; }
-.plan-blocks:has(.plan-sport-tiles input[value="HYROX"]:checked) .plan-block-station,
-.plan-blocks:has(> input[name="sport"][value="HYROX"]) .plan-block-station,
+.plan-blocks[data-sport="HYROX"] .plan-block-station,
 .plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
-/* «+ Aggiungi un blocco» tratteggiato come nel mock: un invito, non il comando della pagina. Un antenato nel selettore
-   perche' button[class] (la faccia dei bottoni) pesa quanto una classe e un elemento, anche alla pressione. */
-.plan-blocks .plan-blocks-add,
-.plan-blocks .plan-blocks-add:active {
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1.5px dashed var(--line);
-  border-radius: 16px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--accent-text);
-  font: inherit;
-  font-weight: 700;
-}
-.plan-blocks-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin: 16px 2px 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--mut);
-}
-.plan-blocks-sum { color: var(--mut); }
-.plan-blocks-sum b { color: var(--ink); }
 .plan-blocks-save { width: 100%; margin-top: 14px; }
-.plan-blocks-delete { margin-top: 24px; }
 .plan-create-sport-step .plan-sport-tiles { margin-top: 10px; }
 /* «Parti da un modello di Hybrx» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 18px 0 8px; }
@@ -17694,8 +17673,8 @@ h2.home-heading {
 }
 .schedule-plan-state.is-done { color: var(--ok); }
 .schedule-plan-state.is-today { color: var(--accent-text); }
-/* «+ Aggiungi una scheda a un giorno»: un antenato nel selettore per la stessa ragione di .plan-blocks-add, button[class]
-   pesa quanto una classe e un elemento. */
+/* «+ Aggiungi una scheda a un giorno»: un antenato nel selettore, perche' button[class] pesa quanto una classe e un
+   elemento. */
 .schedule-plan .schedule-plan-add,
 .schedule-plan .schedule-plan-add:active {
   display: block;

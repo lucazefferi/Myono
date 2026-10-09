@@ -9,35 +9,42 @@
     <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
     <!--/*
-      Una scheda a blocchi gia' salvata - corsa, nuoto, Hyrox e ogni sport che non e' la palestra (V149,
-      DA-FARE §37 L1). E' il mock B dell'08/10, che Luca ha chiesto di seguire («devi seguire questo allegato»): lo sport
-      in cima, la seduta a blocchi che si legge, «+ Aggiungi un blocco» tratteggiato, il totale e «Salva la scheda». La
-      palestra ha il suo costruttore (fragments/plan-builder).
+      Una scheda a blocchi gia' salvata - corsa, nuoto, Hyrox e ogni sport che non e' la palestra (V149, DA-FARE §37 L1).
 
-      UN MODULO SOLO, con il salva in fondo: i blocchi sono pochi e si leggono insieme, e vanno a /plans/{id}/blocks. Dal
-      09/10 una scheda nuova non nasce qui: la si scrive nel passo «Scheda» della creazione guidata (plan/new), con le
-      carte dei blocchi come quelle degli esercizi della palestra (Luca: «stessa grafica»).
+      DAL 09/10 SI LEGGE E SI MODIFICA COME LA SCHEDA DELLA PALESTRA (Luca, con le due catture accanto: «la visualizzazione
+      è diversa rispetto a quando salvo la scheda di qualsiasi altro sport, devi adattarle tutte alla visualizzazione
+      attuale di palestra»): la testata con l'occhiello dello sport, il nome e il conto, il cestino (senza «Esegui»: qui
+      sotto perche'), «Blocchi» con una carta per blocco - il numero, il tipo, i campi - e «+ Aggiungi blocco». Prima era il mock
+      B dell'08/10: il tipo e la misura in grande, le pieghe, le tessere dello sport, il totale e «Salva la scheda».
 
-      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi un blocco», le frecce e la X partono con i
-      campi, cosi' quello che si era scritto non si perde. Hanno formnovalidate: il server legge e rifiuta con la frase
-      (BlockFields). L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO (src/main/resources/templates/CLAUDE.md): il primo
-      e' un salva nascosto, o l'Invio in un campo sposterebbe il primo blocco.
+      UN MODULO SOLO, e si salva da solo: uscendo da un campo (hx-trigger change) parte tutta la scheda, come la carta della
+      palestra, e torna «Scheda salvata» (app.js, form[data-plan-blocks]) con il conto nuovo fuori banda. Un valore che il
+      server non prende torna in #plan-blocks-error, con i campi come sono. Senza script il salva in fondo resta
+      (data-autosave-fallback), e un rifiuto torna alla pagina com'era scritta.
 
-      Senza script funziona tutto: lo sport sono radio, le pieghe sono <details>, la stazione di Hyrox la mostra il
-      foglio di stile quando Hyrox e' scelto. Nessun campo porta un vincolo che il browser non possa dire.
+      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi blocco», le frecce e la X partono con i
+      campi, cosi' quello che si era scritto non si perde, e ricaricano la pagina. Hanno formnovalidate: il server legge e
+      rifiuta con la frase (BlockFields). L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO
+      (src/main/resources/templates/CLAUDE.md): il primo e' un salva nascosto, o l'Invio in un campo sposterebbe il primo
+      blocco. Il cestino e' un modulo suo, dopo questo (un <form> dentro a un <form> il browser lo butta): il bottone sta
+      qui, al posto della palestra, e lo nomina con form=.
+
+      Lo sport non si cambia qui, come la palestra: lo dice l'occhiello, e il salva non lo manda (resta quello della scheda).
     */-->
-    <form class="plan-blocks" id="blocchi" method="post"
-          th:action="@{'/plans/' + ${plan.id()} + '/blocks'}">
+    <form class="plan-blocks" id="blocchi" method="post" data-plan-blocks data-autosave
+          th:attr="data-sport=${plan.sport().name()}"
+          th:action="@{'/plans/' + ${plan.id()} + '/blocks'}"
+          th:hx-post="@{'/plans/' + ${plan.id()} + '/blocks'}"
+          hx-trigger="change" hx-swap="none" hx-sync="this:queue all" hx-disabled-elt="unset"
+          th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}">
         <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
                 th:text="#{plan.blocks.save}">Save</button>
 
         <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
              th:text="#{${builderError}}">This block cannot take that.</div>
-        <p class="alert alert-notice" role="status" th:if="${blocksSaved == true}"
-           th:text="#{plan.blocks.saved}">Saved.</p>
 
         <header class="page-top">
-            <p class="eyebrow" th:text="#{plan.blocks.eyebrow}">Scheda</p>
+            <p class="eyebrow" th:text="#{plan.blocks.eyebrowOf(${#strings.toLowerCase(sportName)})}">Scheda corsa</p>
             <h1 class="page-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
@@ -45,95 +52,86 @@
                           th:placeholder="#{plan.new.blocks.placeholder}"
                           th:text="${blocksTyped.name}">Ripetute 6×1000</textarea>
             </h1>
+            <p class="alert alert-error plan-line-error" id="plan-blocks-error" role="alert"></p>
+            <p th:replace="~{fragments/plan-blocks :: count(false)}">3 blocchi · 10 km · ~55 min</p>
         </header>
 
-        <!--/* Lo sport: radio degli sport a blocchi, che il salva manda - una corsa diventa un nuoto, mai una palestra. */-->
-        <fieldset class="programme-kinds agenda-new-sports plan-sport-tiles">
-            <legend class="plan-blocks-label" th:text="#{plan.new.sport}">The sport</legend>
-            <label class="programme-pill" th:each="choice : ${blockSports}">
-                <input type="radio" name="sport" th:value="${choice.id()}"
-                       th:checked="${choice.id() == blocksTyped.sport}">
-                <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
-                    <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
-                </th:block>
-                <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Corsa</span>
-            </label>
-        </fieldset>
+        <!--/* Il cestino, dove la palestra ha «Esegui scheda» e il cestino (plan-builder :: builder). «Esegui» qui non c'e':
+             una scheda a blocchi non ha un tracker, e /execute torna alla scheda - un bottone pieno che non porta da
+             nessuna parte. Il modulo del cestino e' dopo questo, per id. */-->
+        <div class="plan-actions plan-actions-row plan-actions-delete-only">
+            <button class="btn btn-secondary plan-delete-button" type="submit" form="plan-blocks-delete"
+                    th:attr="aria-label=#{plan.deleteSchedule}">
+                <th:block th:replace="~{fragments/icons :: icon('trash')}"></th:block>
+            </button>
+        </div>
 
-        <p class="plan-blocks-label" th:text="#{plan.blocks.heading}">La seduta, a blocchi</p>
-        <ol class="plan-blocks-list">
-            <!--/*
-              Ogni blocco e' una piega: chiusa si legge come nel mock - il tipo e i minuti, «6 × 1.000 m», il ritmo e il
-              recupero - aperta ha i campi. Nasce aperta quando il blocco e' ancora vuoto e dopo un rifiuto, perche' la
-              frase dice quale numero non va. I minuti del blocco li calcola Java (blockMinutes), dal blocco salvato.
-            */-->
-            <li th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${it.index}">
-              <details class="card plan-block"
-                       th:with="empty=${#strings.isEmpty(row.distance) and #strings.isEmpty(row.duration) and #strings.isEmpty(row.station)}"
-                       th:attr="open=${empty or builderError != null} ? 'open' : null">
-                <summary class="plan-block-read">
-                    <span class="plan-block-head">
-                        <span class="plan-block-name"
-                              th:text="${row.kind == 'WORK' and !#strings.isEmpty(row.repeats) and row.repeats != '1'} ? #{plan.blocks.kind.repeats} : #{'plan.blocks.kind.' + ${row.kind}}">Ripetute</span>
-                        <span class="plan-block-min" th:if="${row.id != null and blockMinutes.get(row.id) != null}"
-                              th:text="#{plan.blocks.minutes(${blockMinutes.get(row.id)})}">~33 min</span>
-                    </span>
-                    <span class="plan-block-what"><th:block
-                          th:if="${!#strings.isEmpty(row.repeats) and row.repeats != '1'}" th:text="${row.repeats} + ' × '">6 × </th:block><th:block
-                          th:if="${!#strings.isEmpty(row.distance)}" th:text="${row.distance} + ' ' + ${row.unit == 'm' ? 'm' : 'km'}">1 km</th:block><th:block
-                          th:if="${!#strings.isEmpty(row.duration)}" th:text="${row.duration}">45:00</th:block><th:block
-                          th:if="${!#strings.isEmpty(row.station)}" th:with="stationKey=${'programme.station.' + #strings.toLowerCase(row.station)}"
-                          th:text="' · ' + #{${stationKey}}"> · Sled push</th:block><th:block
-                          th:if="${empty}" th:text="#{plan.blocks.toFill}">da scrivere</th:block></span>
-                    <span class="plan-block-chips">
-                        <span th:unless="${#strings.isEmpty(row.target)}" th:text="${row.target}">4:38/km</span>
-                        <span th:unless="${#strings.isEmpty(row.recovery)}" th:text="#{plan.blocks.rec(${row.recovery})}">rec 1:30</span>
-                    </span>
-                </summary>
-                <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
-                <div class="plan-block-top">
-                    <label class="sr-only" th:for="'kind-' + ${it.index}" th:text="#{plan.blocks.field.kind}">Kind</label>
-                    <select class="plan-block-kind" th:id="'kind-' + ${it.index}" th:name="'blocks[' + ${it.index} + '].kind'">
-                        <option th:each="kind : ${blockKinds}" th:value="${kind.name()}"
-                                th:selected="${kind.name() == row.kind}"
-                                th:text="#{'plan.blocks.kind.' + ${kind.name()}}">Work</option>
-                    </select>
-                    <span class="plan-block-commands" th:if="${row.id != null}">
-                        <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
-                                th:unless="${it.first}" th:value="'up:' + ${row.id}"
-                                th:attr="aria-label=#{plan.blocks.moveUp(${it.count})}">&#8593;</button>
-                        <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
-                                th:unless="${it.last}" th:value="'down:' + ${row.id}"
-                                th:attr="aria-label=#{plan.blocks.moveDown(${it.count})}">&#8595;</button>
-                        <button class="orb-x" type="submit" name="command" formnovalidate
-                                th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
-                                th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
-                    </span>
-                </div>
-                <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${it.index})}">The block's fields.</div>
-              </details>
-            </li>
-        </ol>
+        <section class="plan-read" id="plan-read">
+            <div class="plan-exercise-list-head">
+                <h2 th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}">
+                    <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
+                    <span th:text="#{plan.blocks.title}">Blocchi</span>
+                </h2>
+            </div>
+            <div class="plan-edit-hint">
+                <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                <span class="plan-edit-hint-text" th:text="#{plan.blocks.edit.hint}">Tap a kind or a number to change it</span>
+            </div>
 
-        <button class="plan-blocks-add" type="submit" name="command" value="addBlock" formnovalidate
-                th:if="${blocksTyped.blocks.size() < mostBlocks}" th:text="#{plan.blocks.add}">+ Add a block</button>
-        <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
-           th:text="#{plan.blocks.full(${mostBlocks})}">At most 20 blocks.</p>
+            <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome, le frecce e
+                 la X in alto; sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). */-->
+            <ol class="plan-read-list plan-blocks-list">
+                <li class="card plan-read-item plan-block-item" th:each="row, it : ${blocksTyped.blocks}"
+                    th:id="'blocco-' + ${it.index}">
+                    <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
+                    <div class="plan-read-top">
+                        <span class="session-exercise-n" aria-hidden="true" th:text="${it.count}">1</span>
+                        <div class="plan-line-name">
+                            <label class="sr-only" th:for="'kind-' + ${it.index}" th:text="#{plan.blocks.field.kind}">Kind</label>
+                            <select class="plan-block-kind-name" th:id="'kind-' + ${it.index}"
+                                    th:name="'blocks[' + ${it.index} + '].kind'">
+                                <option th:each="kind : ${blockKinds}" th:value="${kind.name()}"
+                                        th:selected="${kind.name() == row.kind}"
+                                        th:text="#{'plan.blocks.kind.' + ${kind.name()}}">Work</option>
+                            </select>
+                        </div>
+                        <span class="plan-block-commands" th:if="${row.id != null}">
+                            <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
+                                    th:unless="${it.first}" th:value="'up:' + ${row.id}"
+                                    th:attr="aria-label=#{plan.blocks.moveUp(${it.count})}">&#8593;</button>
+                            <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
+                                    th:unless="${it.last}" th:value="'down:' + ${row.id}"
+                                    th:attr="aria-label=#{plan.blocks.moveDown(${it.count})}">&#8595;</button>
+                            <button class="orb-x" type="submit" name="command" formnovalidate
+                                    th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
+                                    th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
+                        </span>
+                    </div>
+                    <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${it.index})}">The block's fields.</div>
+                </li>
+            </ol>
 
-        <!--/* Il totale e' quello salvato, calcolato in Java (BlockSummary): dopo un rifiuto resta quello di prima. */-->
-        <p class="plan-blocks-total" th:with="sum=${plan.blockSummary()}">
-            <span th:text="#{plan.blocks.total}">Total</span>
-            <span th:replace="~{fragments/plan-blocks :: total(${sum})}">10 km · ~55 min</span>
-        </p>
+            <button class="plan-new plan-add-open" type="submit" name="command" value="addBlock" formnovalidate
+                    th:if="${blocksTyped.blocks.size() < mostBlocks}">
+                <span class="plan-new-plus" aria-hidden="true">+</span>
+                <span class="plan-add-title" th:text="#{plan.createWizard.addBlock}">Add block</span>
+            </button>
+            <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
+               th:text="#{plan.blocks.full(${mostBlocks})}">At most 20 blocks.</p>
+        </section>
 
-        <button class="btn btn-primary plan-blocks-save" type="submit" th:text="#{plan.blocks.save}">Save</button>
+        <button class="btn btn-primary plan-blocks-save" type="submit" data-autosave-fallback
+                th:text="#{plan.blocks.save}">Save</button>
     </form>
 
-    <!--/* Fratello del modulo, mai dentro: un <form> dentro a un <form> il browser lo butta. */-->
-    <form class="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
-          method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
-        <button class="btn btn-danger" type="submit" th:text="#{plan.delete}">Delete schedule</button>
-    </form>
+    <!--/* Il modulo del cestino: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
+    <form id="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
+          th:attr="data-confirm=#{plan.deleteConfirm}"></form>
+
+    <!--/* «Scheda salvata», come la palestra: dopo un invio senza script (blocksSaved), e dopo ogni salvataggio da
+         solo (app.js, data-plan-saved). */-->
+    <span class="saved-flash" th:if="${blocksSaved == true}" role="status" th:text="#{saved.plan}">Schedule saved</span>
+    <span class="saved-flash" data-plan-saved hidden role="status" th:text="#{saved.plan}">Schedule saved</span>
 </main>
 </body>
 </html>

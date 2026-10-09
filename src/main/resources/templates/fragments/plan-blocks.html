@@ -22,12 +22,19 @@
         th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</th:block><th:block
         th:if="${!plan.usesBlocks() and plan.isEmpty()}" th:text="#{plan.card.emptyHint}">Add exercises</th:block></th:block>
 
-<!--/* Il totale in fondo alla scheda, come nel mock B: i km in grassetto, i minuti accanto. Una scheda nuova, che non ha
-     ancora niente di salvato, non dice niente: «nessun blocco» sopra a un blocco da riempire mentiva. */-->
-<span th:fragment="total(sum)" class="plan-blocks-sum"><b th:if="${sum.km() != null}"
-        th:text="#{plan.blocks.km(${#numbers.formatDecimal(sum.km(), 1, 'DEFAULT', sum.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}">10 km</b><th:block
-        th:if="${sum.minutes() != null}" th:text="(${sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block><b
-        th:if="${sum.km() == null and sum.minutes() == null and sum.blocks() > 0}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</b></span>
+<!--/*
+  Il conto di una scheda a blocchi salvata, sotto al nome come quello della palestra (plan-builder :: count): «3 blocchi ·
+  10 km · ~55 min», i conti da Java (BlockSummary). Torna fuori banda dopo ogni salvataggio da solo (savedCount), perche'
+  una distanza cambiata cambia i chilometri.
+*/-->
+<p th:fragment="count(oob)" class="muted" id="plan-count" th:attr="hx-swap-oob=${oob} ? 'true' : null"
+   th:with="sum=${plan.blockSummary()}"><th:block th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</th:block><th:block
+        th:if="${sum.km() != null}" th:text="' · ' + #{plan.blocks.km(${#numbers.formatDecimal(sum.km(), 1, 'DEFAULT', sum.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}"> · 10 km</th:block><th:block
+        th:if="${sum.minutes() != null}" th:text="' · ' + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block></p>
+
+<!--/* La risposta a un salvataggio da solo: niente da scambiare (hx-swap none), solo il conto fuori banda. Senza parametri,
+     perche' la restituisce un controller (src/main/resources/templates/CLAUDE.md). */-->
+<th:block th:fragment="savedCount"><p th:replace="~{fragments/plan-blocks :: count(true)}">3 blocchi</p></th:block>
 
 
 <!--/*

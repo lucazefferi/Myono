@@ -74,7 +74,8 @@ window.hybrxPagina = (function () {
 (function () {
   "use strict";
 
-  var MODULI = 'form[data-plan-line], form[data-plan-title]';
+  // La scheda a blocchi salvata (09/10) e' un modulo solo, che si salva come la carta della palestra.
+  var MODULI = 'form[data-plan-line], form[data-plan-title], form[data-plan-blocks]';
 
   function moduloDi(elt) {
     return elt && elt.closest ? elt.closest(MODULI) : null;
@@ -116,6 +117,9 @@ window.hybrxPagina = (function () {
     // Un comando della carta ridisegna la carta: si vede da se'.
     if (detail.requestConfig && detail.requestConfig.parameters
         && detail.requestConfig.parameters.command) return;
+    // La frase di un rifiuto della scheda a blocchi se ne va al primo salvataggio riuscito.
+    var rifiuto = modulo.matches('[data-plan-blocks]') && modulo.querySelector('#plan-blocks-error');
+    if (rifiuto) rifiuto.textContent = '';
     var segno = document.querySelector('[data-plan-saved]');
     if (!segno) return;
     segno.hidden = false;

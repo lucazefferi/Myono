@@ -32287,3 +32287,20 @@ come scorciatoia»*. Era la riga del mock 06 (26/09) sotto «+ Nuova scheda», c
 lo sport come primo passo saltava lo sport e valeva solo per la palestra. La strada resta in «+ Nuova scheda» →
 Palestra → «Me la scrive Hybrx»; `?strada=hybrx` resta per i ritorni del builder. `noHybrxShortcut` (vista rossa sulla
 libreria di prima) tiene la riga fuori.
+
+**E la scheda a blocchi salvata si legge come quella della palestra.** Luca, con le due catture accanto: *«la
+visualizzazione è diversa rispetto a quando salvo la scheda di qualsiasi altro sport, devi adattarle tutte alla
+visualizzazione attuale di palestra»* (poco prima aveva detto di lasciarla com'era: la cattura ha deciso). Via il mock B
+dell'08/10 - il tipo e la misura in grande, le pieghe, le tessere dello sport, il totale in fondo, «Salva la scheda». Ora:
+l'occhiello «Scheda corsa», il nome, il conto sotto («3 blocchi · 8 km · ~57 min», da `BlockSummary`), il cestino,
+«Blocchi» con l'icona dello sport e «Tocca un tipo o un numero per cambiarlo», una carta per blocco come la carta di un
+esercizio (il numero, il tipo al posto del nome, le frecce e la X nella riga, i campi sotto), «+ Aggiungi blocco» pieno.
+**Si salva da solo** uscendo da un campo, come la carta della palestra: tutta la scheda con HTMX, «Scheda salvata» in alto
+e il conto nuovo fuori banda; un rifiuto è la frase sotto al nome (422). Senza script resta il salva in fondo. Lo sport non
+si cambia più qui, come la palestra: il salva non lo manda e resta quello della scheda. La stazione di Hyrox si accende
+dallo sport del modulo (`data-sport`), non più dalle tessere. Provato con `theSavedBlocksLookLikeTheGym` e
+`anAutosaveAnswersTheCountOrTheSentence`, viste rosse sulla pagina di prima e senza la risposta al salvataggio.
+
+**Cosa non si copia, e perché: «Esegui scheda».** Una scheda a blocchi non ha un tracker, e `/execute` torna alla
+scheda: un bottone pieno che non porta da nessuna parte. Il cestino sta da solo, a destra. Un modo di eseguire una seduta
+a blocchi è L5 (DA-FARE §37); sulla riga della libreria «Esegui» c'è ancora e riporta alla scheda.

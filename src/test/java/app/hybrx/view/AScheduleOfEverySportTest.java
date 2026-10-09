@@ -56,13 +56,62 @@ class AScheduleOfEverySportTest {
                 .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
                 .doesNotContain("value=\"up:" + plan.blocks().get(0).id() + "\"")
                 .contains("value=\"addBlock\"");
-        assertThat(form).as("lo sport scelto, fra gli sport a blocchi; una scheda salvata non diventa una palestra")
-                .containsPattern("name=\"sport\" value=\"RUNNING\"\\s+checked")
-                .doesNotContain("value=\"STRENGTH\"").doesNotContain("sport=STRENGTH");
-        assertThat(page).as("il totale lo fa Java, come nel mock").contains("<b>8 km</b> · ~57 min");
-        assertThat(TemplatePages.element(form, "id=\"blocco-1\"")).as("ogni blocco dice i suoi minuti")
-                .contains("~35 min").contains("6 × 1 km").contains("rec 1:30");
-        assertThat(page).as("niente «Esegui»: il tracker e' della palestra").doesNotContain("/execute");
+        assertThat(form).as("lo sport non si cambia qui, come la palestra: il salva non lo manda")
+                .doesNotContain("name=\"sport\"").contains("data-sport=\"RUNNING\"");
+        assertThat(page).as("niente «Esegui»: il tracker e' della palestra, e /execute torna alla scheda")
+                .doesNotContain("/execute");
+    }
+
+    /**
+     * Luca, 09/10, con la scheda della palestra salvata accanto a quella della corsa: <i>«la visualizzazione è diversa
+     * rispetto a quando salvo la scheda di qualsiasi altro sport, devi adattarle tutte alla visualizzazione attuale di
+     * palestra»</i>.
+     */
+    @Test
+    @DisplayName("la scheda a blocchi salvata si legge come quella della palestra: testata, conto, carte, cestino")
+    void theSavedBlocksLookLikeTheGym() {
+        String page = blocksPage(new GymPages.Server(), intervals(), Map.of());
+        assertThat(page).as("l'occhiello dice lo sport").contains(">Scheda corsa<")
+                .as("il conto sotto al nome, da Java").contains("3 blocchi · 8 km · ~57 min")
+                .as("il cestino della palestra, con il suo modulo dopo").contains("form=\"plan-blocks-delete\"")
+                .contains("id=\"plan-blocks-delete\"").contains("plan-delete-button")
+                .as("la testata della lista come la palestra").contains("plan-exercise-list-head").contains(">Blocchi<")
+                .contains("plan-edit-hint");
+        String card = TemplatePages.element(page, "id=\"blocco-1\"");
+        assertThat(card).contains("card plan-read-item").contains("session-exercise-n")
+                .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].distance\"");
+        String form = TemplatePages.element(page, "id=\"blocchi\"");
+        assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
+                .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")
+                .contains("data-autosave-fallback").contains("id=\"plan-blocks-error\"")
+                .as("«+ Aggiungi blocco» pieno, come «+ Aggiungi esercizio»").contains("plan-new plan-add-open");
+        assertThat(page).contains("data-plan-saved");
+    }
+
+    @Test
+    @DisplayName("il salvataggio da solo risponde il conto fuori banda, o la frase sotto al nome con un 422")
+    void anAutosaveAnswersTheCountOrTheSentence() {
+        GymPages.Server server = new GymPages.Server();
+        TrainingPlanView plan = intervals();
+        PlanBlocksForm typed = new PlanBlocksForm();
+        org.mockito.Mockito.when(server.plans.saveBlocks(GymPages.ATHLETE, RUN, typed, null))
+                .thenReturn(java.util.Optional.empty());
+        org.mockito.Mockito.when(server.plans.find(GymPages.ATHLETE, RUN)).thenReturn(java.util.Optional.of(plan));
+        org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+        org.springframework.mock.web.MockHttpServletResponse response = new org.springframework.mock.web.MockHttpServletResponse();
+        assertThat(server.controller.saveBlocks(RUN, typed, null, "true", model,
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), response))
+                .isEqualTo("fragments/plan-blocks :: savedCount");
+        assertThat(TemplatePages.view("fragments/plan-blocks :: savedCount", model))
+                .contains("hx-swap-oob=\"true\"").contains("id=\"plan-count\"").contains("3 blocchi · 8 km · ~57 min");
+
+        org.mockito.Mockito.when(server.plans.saveBlocks(GymPages.ATHLETE, RUN, typed, null))
+                .thenReturn(java.util.Optional.of("plan.blocks.error.oneMeasure"));
+        org.springframework.mock.web.MockHttpServletResponse refused = new org.springframework.mock.web.MockHttpServletResponse();
+        server.controller.saveBlocks(RUN, typed, null, "true", new org.springframework.ui.ExtendedModelMap(),
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), refused);
+        assertThat(refused.getStatus()).isEqualTo(422);
+        assertThat(refused.getHeader("HX-Retarget")).isEqualTo("#plan-blocks-error");
     }
 
     @Test

@@ -1521,6 +1521,11 @@ informativo senza vendor lock-in.
 > che ora rimanda al passo 3 (`docs/DECISIONI.md`, 2026-10-09 (10)).
 > **[v4.176] (2026-10-09)** **La libreria non ha più la riga «Me la scrive Hybrx»**: la strada è in «+ Nuova scheda» →
 > Palestra (`docs/DECISIONI.md`, 2026-10-09 (10)).
+> **[v4.177] (2026-10-09)** **Una scheda a blocchi salvata si legge come quella della palestra**: l'occhiello con lo sport,
+> il nome, il conto, il cestino, «Blocchi» con una carta per blocco, «+ Aggiungi blocco»; si salva da sola uscendo da un
+> campo (`POST /plans/{id}/blocks` con HTMX: il conto fuori banda, o 422 con la frase), senza script con il salva in fondo.
+> Lo sport non si cambia più dalla scheda. Niente «Esegui scheda»: una scheda a blocchi non ha un tracker. Sostituisce il
+> mock B dell'08/10 del [v4.165] (`docs/DECISIONI.md`, 2026-10-09 (10)).
 > **[v4.173] (2026-10-09)** **Le tabelle della settimana proposta e l'abbinamento «stesso giorno» non ci sono più** (V153, decisa
 > da Luca): via `plan_proposals`, `plan_proposal_sessions` e `user_disciplines.same_day_as`, e chiuse le conferme «aggiungi la
 > settimana» rimaste in chat. L'informativa passa alla 1.14 (fra i dati, «piani di allenamento» al posto delle «proposte di
