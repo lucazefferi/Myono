@@ -1531,6 +1531,12 @@ informativo senza vendor lock-in.
 > corrispondono, con «Dai tuoi inserimenti» sotto;
 > sceglierne uno lascia vuoto l'id. Anche «Intendevi…?» li propone. Da `GET /esercizi/miei.json` (`docs/DECISIONI.md`,
 > 2026-10-09 (11)).
+> **[v4.182] (2026-10-09)** **Una seduta a blocchi e l'orologio della stessa corsa sono un allenamento solo**, in
+> qualunque ordine arrivino: stesso sport e inizio entro venti minuti bastano, senza confrontare durata e distanza, e i
+> numeri misurati dall'orologio (km, durata, passo, carico, calorie) sostituiscono la stima della seduta. Prima finivano
+> due volte nello storico, e la settimana contava il doppio dei chilometri. Un allenamento che ha già chiuso una seduta
+> programmata non ne chiude una seconda quando l'orologio ci si unisce. Corregge il [v4.179] (`docs/DECISIONI.md`,
+> 2026-10-09 (15)).
 > **[v4.181] (2026-10-09)** **Il fartlek fra i modelli di corsa** («Fartlek 8×2′»): a tempo, otto tratti svelti al passo
 > della soglia con due minuti di corsa lenta fra uno e l'altro, riscaldamento e defaticamento di 2 km. Si aggiunge
 > all'elenco del [v4.167] (`docs/DECISIONI.md`, 2026-10-09 (14)).

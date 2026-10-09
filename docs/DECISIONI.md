@@ -319,6 +319,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (12) — «Esegui scheda» anche per gli sport a blocchi: il tracker della palestra con una riga per ripetuta
 - 2026-10-09 (13) — «Trend tempi» e «Chiedi al coach» sotto ogni blocco: la media delle ripetute seduta per seduta, e il coach con le regole dello sport (V155)
 - 2026-10-09 (14) — Il fartlek fra i modelli di corsa di Hybrx: a tempo, otto tratti da due minuti
+- 2026-10-09 (15) — Una corsa a blocchi chiusa con «Termina» e l'orologio sono un allenamento solo, e vincono i numeri misurati
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32484,3 +32485,37 @@ modello si salva; la fila delle pastiglie a 360 punti va su tre righe, senza usc
 mette un piano è una regola di allenamento, e il fartlek nei piani lo decide Davide. I numeri del modello (otto tratti, due
 minuti, il passo della soglia) sono provvisori come quelli degli altri modelli, e vanno a Davide (DA-FARE §37, «Per
 Davide»).
+
+## 2026-10-09 (15) — Una corsa a blocchi chiusa con «Termina» e l'orologio sono un allenamento solo, e vincono i numeri misurati
+
+Trovato preparando i giri dell'orologio, e in produzione dal tracker a blocchi della mattina (2026-10-09 (12)): **una corsa
+a blocchi chiusa con «Termina» e poi caricata dall'orologio finiva due volte nello storico**, e la settimana contava il
+doppio dei chilometri e due sedute. La fusione dei doppioni (`DuplicateWorkoutMerge`) unisce due registrazioni dello
+stesso sport iniziate entro venti minuti, ma rifiuta quando durata o distanza si contraddicono (più del 25% o del 15%); e
+«Termina» scrive i metri delle sole ripetute spuntate (6 × 1000 sono 6 km) e la durata fino al tocco, mentre l'orologio
+conta anche il riscaldamento e i recuperi corsi (9,5 km). La contraddizione c'era sempre. Luca, alla domanda: *«se uno
+utilizza l'app per registrare anche le ripetute e poi arriva un allenamento dello stesso sport con un arco di tempo simile
+automaticamente li collega»*; e un allenamento dell'orologio o del telefono senza «Esegui scheda» dietro si salva intero
+come sempre.
+
+**Com'è.**
+- **Una seduta a blocchi del tracker** (fonte `IN_APP`, sport diverso dalla palestra) si unisce all'allenamento dello
+  stesso sport iniziato entro venti minuti **senza il veto di durata e distanza**, in tutti e due gli ordini. La palestra
+  resta com'era: lì i veti non mordono, perché la seduta non ha una distanza.
+- **Vincono i numeri misurati**: quando l'orologio, Strava o il telefono si uniscono alla riga della seduta, la durata, il
+  tempo in movimento, i chilometri, il passo e il carico dell'orologio prendono il posto della stima di «Termina», come già
+  facevano le calorie. La riga resta della seduta, perché è il collegamento alle ripetute (`activity_sources`). Nell'altro
+  ordine, la seduta che arriva dopo l'orologio riempie solo i buchi, come sempre.
+- **Un allenamento chiude una seduta programmata sola.** L'orologio che si unisce annuncia di nuovo lo stesso allenamento
+  (`ActivityImportedEvent`, da `.FIT` e da Strava), e con due corse in programma lo stesso giorno chiudeva anche la
+  seconda. `PlannedSessionService.onWorkoutRecorded` ora salta un allenamento che ha già chiuso una seduta, la regola che
+  `closeIfAlreadyDone` aveva già.
+
+**Provato** con `ABlockWorkoutAndTheWatchAreOneWorkoutIT` su PostgreSQL: «Termina» e poi l'orologio, l'orologio e poi
+«Termina», due corse in programma. Viste rosse prima della correzione (due righe in tutti e due gli ordini; due sedute
+chiuse) e la terza rossa anche con la sola fusione corretta.
+
+**Cosa non si fa, e perché.** Lo sport deve essere lo stesso: un trail del tracker e una corsa dell'orologio, che il `.FIT`
+legge come RUNNING, restano due; e così una seduta di Hyrox e un «allenamento» generico dell'orologio. Unire sport diversi
+vuol dire indovinare, e la regola di Luca è «stesso sport». Se il caso del trail si vede, la strada è far leggere al `.FIT`
+il sottotipo trail, non allargare la fusione.

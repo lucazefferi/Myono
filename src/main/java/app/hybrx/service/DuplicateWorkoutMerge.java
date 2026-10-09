@@ -42,7 +42,9 @@ import app.hybrx.repository.ActivitySourceRepository;
  * <p><b>Measured beats estimated.</b> A field the surviving row is missing is filled. A field it has
  * is left alone with one exception: calories, where an in-app row holds our own MET estimate and a
  * provider row holds something a device measured. {@code DailyEnergyService} already distinguishes
- * the two, and a measurement is the better answer.
+ * the two, and a measurement is the better answer. <b>E una seduta a blocchi del tracker</b> (09/10): i suoi
+ * metri, la durata, il passo e il carico sono stime anche loro, e l'orologio che si unisce li sostituisce tutti; la sua
+ * durata e i suoi metri non vetano la fusione, perche' contano le sole ripetute spuntate fino a «Termina».
  *
  * <p><b>What this deliberately does not do: collapse two workouts of one sport on one day.</b> It
  * was tried, for a real reason — a hand-written entry is stamped when it was typed, so a run done at
@@ -235,8 +237,13 @@ public class DuplicateWorkoutMerge {
         }
         // Time and sport find candidates; duration and distance veto contradictions. Missing data
         // never vetoes, because gym sessions commonly have neither distance nor moving time.
-        if (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
-                || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15)) {
+        // Tranne per una seduta a blocchi del tracker (09/10): i suoi metri sono le ripetute spuntate e la sua durata va
+        // fino a «Termina», quindi l'orologio della stessa corsa - con il riscaldamento e i recuperi corsi - li
+        // contraddice sempre. Lo sport e i venti minuti bastano: Luca, «stesso sport con un arco di tempo simile».
+        if (!blockSession(candidate.getSource(), candidate.getSportType())
+                && !blockSession(incoming.source(), incoming.sportType())
+                && (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15))) {
             return Match.NONE;
         }
         boolean sameSource = candidate.getSource() != null
@@ -280,6 +287,16 @@ public class DuplicateWorkoutMerge {
         return value == null ? null : value.doubleValue();
     }
 
+    /**
+     * Una seduta a blocchi chiusa nel tracker (V154): fatta qui e non in palestra. I suoi numeri sono una stima - i metri
+     * delle ripetute spuntate, il tempo fino a «Termina», il passo e il carico calcolati da quelli - e non contraddicono
+     * l'orologio della stessa corsa.
+     */
+    private static boolean blockSession(String source, String sport) {
+        return Activity.SOURCE_IN_APP.equalsIgnoreCase(String.valueOf(source)) && sport != null
+                && !app.hybrx.model.SportType.STRENGTH.id().equals(sport);
+    }
+
     /** A row somebody typed from memory, whose figures are our estimate rather than a measurement. */
     private static boolean handWritten(String source) {
         return Activity.SOURCE_MANUAL.equals(source);
@@ -297,6 +314,12 @@ public class DuplicateWorkoutMerge {
      * new values fill the gaps the same way ({@code ActivityService.fillGaps}).
      */
     static void enrich(Activity existing, NewActivity incoming) {
+        // Una seduta a blocchi e poi l'orologio: i numeri della seduta sono la nostra stima (i metri delle ripetute
+        // spuntate: 6 km dove l'orologio ne ha misurati 9,5), e quelli misurati li sostituiscono. La riga resta della
+        // seduta, che e' il collegamento alle ripetute.
+        if (blockSession(existing.getSource(), existing.getSportType()) && measured(incoming.source())) {
+            replaceWhenMeasured(existing, incoming);
+        }
         if (existing.getDurationSeconds() == null) {
             existing.setDurationSeconds(incoming.durationSeconds());
         }
@@ -336,9 +359,32 @@ public class DuplicateWorkoutMerge {
         // run the rule backwards.
         // A session finished in the application is an estimate too (S-072: it now merges like every
         // other source), so it never overwrites a watch's measured figure either.
-        if (incoming.calories() != null && !handWritten(incoming.source())
-                && !Activity.SOURCE_IN_APP.equals(incoming.source())) {
+        if (incoming.calories() != null && measured(incoming.source())) {
             existing.setCalories(incoming.calories());
+        }
+    }
+
+    /** Un orologio, Strava, il telefono: non una riga scritta a mano, non una seduta fatta qui. */
+    private static boolean measured(String source) {
+        return !handWritten(source) && !Activity.SOURCE_IN_APP.equals(source);
+    }
+
+    /** Quello che l'orologio ha misurato prende il posto della stima di una seduta a blocchi. */
+    private static void replaceWhenMeasured(Activity existing, NewActivity incoming) {
+        if (incoming.durationSeconds() != null) {
+            existing.setDurationSeconds(incoming.durationSeconds());
+        }
+        if (incoming.movingTimeSeconds() != null) {
+            existing.setMovingTimeSeconds(incoming.movingTimeSeconds());
+        }
+        if (incoming.distanceMeters() != null) {
+            existing.setDistanceMeters(ActivityService.scale(incoming.distanceMeters(), 1));
+        }
+        if (incoming.avgPaceSecondsPerKm() != null) {
+            existing.setAvgPaceSecondsPerKm(ActivityService.scale(incoming.avgPaceSecondsPerKm(), 1));
+        }
+        if (incoming.trainingLoad() != null) {
+            existing.setTrainingLoad(ActivityService.scale(incoming.trainingLoad(), 1));
         }
     }
 }

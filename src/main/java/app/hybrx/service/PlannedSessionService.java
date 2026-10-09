@@ -1543,12 +1543,19 @@ public class PlannedSessionService {
      *
      * <p>The oldest open match, one workout to one session. Two runs on a day with two planned close
      * one each; two runs on a day with one planned close it once, and the second run is training on
-     * top of the plan — which is a fact worth keeping distinct rather than double-counting.
+     * top of the plan — which is a fact worth keeping distinct rather than double-counting. A workout
+     * that already closed a session closes no other: the event comes again when a watch joins it.
      */
     @EventListener
     @Transactional
     public void onWorkoutRecorded(ActivityImportedEvent event) {
         activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
+            // Un orologio che si unisce a un allenamento gia' qui annuncia lo stesso id (FitImportService, Strava):
+            // quell'allenamento ha gia' chiuso la sua seduta, e chiuderne una seconda dello stesso sport sarebbe
+            // contare due volte una corsa sola - la regola di closeIfAlreadyDone (09/10).
+            if (!sessions.findByUserIdAndDoneActivityId(event.userId(), activity.getId()).isEmpty()) {
+                return;
+            }
             ZoneId zone = clock.zoneOf(event.userId());
             LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
             openSessionClosedBy(event.userId(), day, SportType.normalize(activity.getSportType()))
