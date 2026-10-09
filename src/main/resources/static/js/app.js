@@ -7189,6 +7189,13 @@ document.addEventListener('toggle', function (event) {
  * decide (CatalogLink). Si ascolta sul documento, quindi le righe clonate e gli scambi HTMX funzionano senza
  * riagganci. Senza script il campo resta quello di sempre, e il server collega i sinonimi al salvataggio.
  *
+ * E DOPO IL CATALOGO, I NOMI DELL'ATLETA (09/10, Luca: «se scrivo Pip anche se nel catalogo standard non c'è nessun
+ * esercizio deve comparire il nome pescato dal catalogo custom dello user»): gli esercizi delle sue schede che non sono
+ * del catalogo, da /esercizi/miei.json (suoi soltanto, mai in cache), tutti quelli che corrispondono («non massimo 3
+ * nomi, tutti quelli che fanno match»), dopo quelli del catalogo, con la riga piccola «Dalle tue schede». Sceglierne
+ * uno scrive il nome e lascia vuoto l'id: resta un esercizio a sé. Anche «Intendevi…?» li propone, quando il catalogo
+ * non ha un candidato forte: «Pippo bu» lasciato a metà sarebbe un secondo esercizio accanto a «Pippo bulgaro».
+ *
  * Il tocco su una riga non toglie il fuoco al campo (pointerdown con preventDefault): altrimenti «pan»
  * all'uscita dal campo e «Panca piana» alla scelta sarebbero due salvataggi della stessa riga, la trappola
  * della spunta persa (26/09). Esc chiude l'elenco e non il foglio intorno.
@@ -7197,7 +7204,10 @@ document.addEventListener('toggle', function (event) {
   "use strict";
 
   var ADDRESS = '/esercizi/catalogo.json';
+  var OWN = '/esercizi/miei.json';
   var MOST = 6;
+  var mine = [];
+  var mineLabel = '';
   var FROM = 2;
   var catalogue = null;
   var loading = null;
@@ -7211,7 +7221,31 @@ document.addEventListener('toggle', function (event) {
       .replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  function load() {
+  /* I suoi nomi si rileggono a ogni campo toccato (al piu' una volta ogni FRESH ms): un esercizio scritto nella carta
+     sopra e' gia' nel menu della carta sotto. Una richiesta che non arriva non ferma il catalogo. */
+  var FRESH = 3000;
+  var mineAsked = -Infinity;
+  var mineLoading = null;
+  function loadMine() {
+    if (mineLoading) return mineLoading;
+    if (Date.now() - mineAsked < FRESH) return Promise.resolve(mine);
+    mineAsked = Date.now();
+    mineLoading = fetch(OWN, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (own) {
+        if (own && Array.isArray(own.names)) {
+          mineLabel = own.label || '';
+          mine = own.names.map(function (one) {
+            return { id: null, it: one.name, en: one.name, names: [one.key], words: [], mine: true };
+          });
+        }
+      })
+      .catch(function () {})
+      .then(function () { mineLoading = null; return mine; });
+    return mineLoading;
+  }
+
+  function loadCatalogue() {
     if (catalogue) return Promise.resolve(catalogue);
     if (!loading) {
       loading = fetch(ADDRESS, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
@@ -7220,6 +7254,10 @@ document.addEventListener('toggle', function (event) {
         .catch(function () { loading = null; return []; });
     }
     return loading;
+  }
+
+  function load() {
+    return Promise.all([loadCatalogue(), loadMine()]);
   }
 
   function everyWordStartsAWord(key, words) {
@@ -7241,11 +7279,8 @@ document.addEventListener('toggle', function (event) {
     return best;
   }
 
-  function search(text) {
-    var wanted = normalize(text);
-    if (!catalogue || wanted.length < FROM) return [];
-    var words = wanted.split(' ');
-    return catalogue.map(function (row, order) {
+  function hitsIn(rows, wanted, words, most) {
+    return rows.map(function (row, order) {
       return {
         row: row,
         order: order,
@@ -7253,7 +7288,25 @@ document.addEventListener('toggle', function (event) {
       };
     }).filter(function (hit) { return hit.score > 0; })
       .sort(function (one, other) { return other.score - one.score || one.order - other.order; })
-      .slice(0, MOST);
+      .slice(0, most);
+  }
+
+  /* Prima il catalogo (al piu' MOST), poi tutti i suoi nomi che corrispondono; uno uguale a uno del catalogo gia' in
+     elenco non si ripete. */
+  function search(text) {
+    var wanted = normalize(text);
+    if (!catalogue || wanted.length < FROM) return [];
+    var words = wanted.split(' ');
+    var fromCatalogue = hitsIn(catalogue, wanted, words, MOST);
+    var shown = {};
+    fromCatalogue.forEach(function (hit) {
+      shown[normalize(hit.row.it)] = true;
+      shown[normalize(hit.row.en)] = true;
+    });
+    var fromMine = hitsIn(mine, wanted, words, mine.length).filter(function (hit) {
+      return !shown[hit.row.names[0]];
+    });
+    return fromCatalogue.concat(fromMine);
   }
 
   function language() {
@@ -7287,7 +7340,7 @@ document.addEventListener('toggle', function (event) {
     var name = row[language()] || row.it;
     field.dataset.catalogPicked = name;
     field.value = name;
-    if (id) id.value = row.id;
+    if (id) id.value = row.id || '';
     forgetSuggestion(field);
     close();
     field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -7347,7 +7400,9 @@ document.addEventListener('toggle', function (event) {
       var byName = score([normalize(hit.row[lang])], wanted, words, 0);
       var byOther = score([normalize(hit.row[other])], wanted, words, 0);
       var why = null;
-      if (byOther > byName) {
+      if (hit.row.mine) {
+        why = mineLabel;
+      } else if (byOther > byName) {
         why = hit.row[other];
       } else if (byName === 0) {
         why = (hit.row.names || []).concat(hit.row.words || []).filter(function (key) {
@@ -7384,11 +7439,11 @@ document.addEventListener('toggle', function (event) {
     forgetSuggestion(field);
     var id = idFieldOf(field);
     if (!id || id.value || normalize(field.value).length < 3 || !field.dataset.catalogSuggest) return;
-    var hits = search(field.value);
-    if (!hits.length) return;
-    var best = hits[0];
-    var fromAName = best.score % 2 === 0;
-    if (!fromAName || best.score >= 100 || best.score < 22) return;
+    // Il catalogo prima, poi i suoi: il primo candidato forte (un nome che comincia così, da tre lettere).
+    var best = search(field.value).filter(function (hit) {
+      return hit.score % 2 === 0 && hit.score < 100 && hit.score >= 22;
+    })[0];
+    if (!best) return;
     var name = best.row[language()] || best.row.it;
     var line = document.createElement('p');
     line.className = 'catalog-suggest';

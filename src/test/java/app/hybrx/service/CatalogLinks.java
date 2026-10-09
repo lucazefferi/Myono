@@ -35,6 +35,7 @@ public final class CatalogLinks {
     public static CatalogLink on(ExerciseCatalog catalog, SupportedLanguage language) {
         AthleteLanguage languages = mock(AthleteLanguage.class);
         when(languages.of(any())).thenReturn(language);
-        return new CatalogLink(catalog, languages);
+        return new CatalogLink(catalog, languages,
+                org.mockito.Mockito.mock(app.hybrx.repository.TrainingPlanExerciseRepository.class));
     }
 }

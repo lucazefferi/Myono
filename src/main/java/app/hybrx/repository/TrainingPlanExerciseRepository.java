@@ -46,6 +46,20 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
     List<TrainingPlanExercise> findOwned(@Param("userId") UUID userId,
             @Param("ids") Collection<UUID> ids);
 
+    /**
+     * I nomi degli esercizi dell'atleta che non sono del catalogo, i piu' recenti prima (09/10): il menu a tendina li
+     * offre dopo quelli del catalogo (Luca: «se scrivo Pip ... deve comparire il nome pescato dal catalogo custom dello
+     * user»). Solo le sue schede, nella query; il segnaposto di una carta appena creata non e' un esercizio.
+     */
+    @Query("""
+            SELECT e.name FROM TrainingPlanExercise e JOIN e.plan p
+            WHERE p.userId = :userId AND e.catalogId IS NULL AND e.name <> :placeholder
+            GROUP BY e.name
+            ORDER BY MAX(p.updatedAt) DESC, e.name ASC
+            """)
+    List<String> ownNames(@Param("userId") UUID userId, @Param("placeholder") String placeholder,
+            Pageable window);
+
     /** Gli esercizi di queste schede, per sapere quali caricano le gambe. */
     @Query("""
             SELECT e FROM TrainingPlanExercise e JOIN e.plan p

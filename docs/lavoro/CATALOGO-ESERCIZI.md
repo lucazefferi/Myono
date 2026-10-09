@@ -519,6 +519,9 @@ ordine e un limite per atleta da tenere). Scelta, dell'architetto:
   `<label>`). ARIA combobox 1.2: frecce, Invio sceglie e non invia, Esc chiude l'elenco e **non** il foglio. Da due
   lettere, al più sei righe alte 44, il nome nella lingua dell'interfaccia e sotto l'altro nome quando è quello che ha
   trovato.
+  > **[09/10, fatto]** Dopo le sei del catalogo, **tutti** i nomi delle schede dell'atleta che non sono del catalogo e
+  > corrispondono, con «Dalle tue schede» sotto (`GET /esercizi/miei.json`, suoi soltanto, `no-store`, riletto a ogni campo
+  > toccato); l'elenco scorre oltre 320 punti. Sceglierne uno lascia vuoto l'id (DECISIONI 2026-10-09 (11)).
 - **Il tocco non toglie il fuoco** (`pointerdown` con `preventDefault`): altrimenti «pan» all'uscita dal campo e
   «Panca piana» alla scelta sono due salvataggi sulla stessa riga, la trappola della spunta persa (26/09). Nel tracker
   la scelta lancia un evento che salva subito; l'uscita dal campo, dopo, riscrive lo stesso nome (htmx ricorda il

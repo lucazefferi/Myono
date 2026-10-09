@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.CatalogLink;
 import app.hybrx.service.ExerciseCatalog;
 
 /**
@@ -44,8 +48,15 @@ public class ExerciseCatalogController {
 
     private final byte[] body;
     private final String etag;
+    private final CatalogLink links;
+    private final CurrentUserProvider currentUser;
+    private final MessageSource messages;
 
-    public ExerciseCatalogController(ExerciseCatalog catalog, ObjectMapper json) {
+    public ExerciseCatalogController(ExerciseCatalog catalog, ObjectMapper json,
+            CatalogLink links, CurrentUserProvider currentUser, MessageSource messages) {
+        this.links = links;
+        this.currentUser = currentUser;
+        this.messages = messages;
         List<Map<String, Object>> rows = catalog.all().stream()
                 .filter(exercise -> !exercise.retired())
                 .map(exercise -> {
@@ -83,5 +94,25 @@ public class ExerciseCatalogController {
                 .eTag(etag)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body);
+    }
+
+    /**
+     * I nomi degli esercizi dell'atleta che non sono del catalogo, per lo stesso menu (09/10): dopo quelli del catalogo,
+     * con la riga piccola che dice da dove vengono ({@code label}). Ognuno con la sua chiave normalizzata come quelle
+     * del catalogo, e una volta sola anche se sta in tre schede («Pippo» e «pippo» sono uno).
+     *
+     * <p><b>Suoi, e di nessun altro</b>: l'atleta e' quello della sessione, nella query. Per questo non si tiene in
+     * cache ({@code no-store}): un telefono condiviso non deve mostrare a uno i nomi dell'altro, e la lista cambia a
+     * ogni esercizio scritto.
+     */
+    @GetMapping(value = "/esercizi/miei.json", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> own() {
+        List<Map<String, String>> names = links.ownNames(currentUser.get().id()).stream()
+                .map(own -> Map.of("name", own.name(), "key", own.key()))
+                .toList();
+        Map<String, Object> answer = new LinkedHashMap<>();
+        answer.put("label", messages.getMessage("exercise.catalog.mine", null, LocaleContextHolder.getLocale()));
+        answer.put("names", names);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(answer);
     }
 }

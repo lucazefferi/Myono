@@ -1,6 +1,10 @@
 package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,11 +14,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,7 +34,14 @@ import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.dto.TypedSheet;
+import app.hybrx.model.Role;
+import app.hybrx.repository.TrainingPlanExerciseRepository;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteLanguage;
+import app.hybrx.service.CatalogLink;
 import app.hybrx.service.ExerciseCatalog;
+import app.hybrx.service.TrainingPlanService;
 
 /**
  * <b>Dove si scrive il nome di un esercizio c'è il menu a tendina del catalogo</b> (04/10,
@@ -97,7 +110,7 @@ class ANameFieldOffersTheCatalogueTest {
     @Test
     @DisplayName("il catalogo per il browser: le chiavi del server, un giorno di cache, 304 con la stessa impronta")
     void theBrowserGetsTheServersKeys() throws Exception {
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new ExerciseCatalogController(CATALOG, new ObjectMapper()))
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller(mock(TrainingPlanExerciseRepository.class)))
                 .build();
 
         MvcResult first = mvc.perform(get("/esercizi/catalogo.json"))
@@ -117,6 +130,48 @@ class ANameFieldOffersTheCatalogueTest {
         assertThat(bench).containsEntry("it", "Panca piana con bilanciere").containsEntry("en", "Barbell bench press");
         assertThat(bench.get("names")).isEqualTo(CATALOG.namesOf(CATALOG.find(BENCH).orElseThrow()));
         assertThat(bench.get("words")).isEqualTo(CATALOG.wordsOf(CATALOG.find(BENCH).orElseThrow()));
+    }
+
+    private static ExerciseCatalogController controller(TrainingPlanExerciseRepository exercises) {
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(GymPages.ATHLETE, "a@b.c", "A", Role.USER));
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        CatalogLink links = new CatalogLink(CATALOG, mock(AthleteLanguage.class), exercises);
+        return new ExerciseCatalogController(CATALOG, new ObjectMapper(), links, current, messages);
+    }
+
+    /**
+     * Luca, 09/10: <i>«se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve comparire il nome
+     * pescato dal catalogo custom dello user»</i>, e poi <i>«non massimo 3 nomi, tutti quelli che fanno match»</i>. I suoi nomi arrivano con la
+     * chiave del server, una volta sola anche scritti in due modi, con la riga «Dalle tue schede», e mai da una cache: sono suoi.
+     */
+    @Test
+    @DisplayName("i nomi suoi per il menu: la chiave del server, una volta sola, mai in cache")
+    void theAthletesOwnNamesCome() throws Exception {
+        TrainingPlanExerciseRepository exercises =
+                mock(TrainingPlanExerciseRepository.class);
+        when(exercises.ownNames(eq(GymPages.ATHLETE),
+                eq(TrainingPlanService.NEW_EXERCISE_NAME),
+                any())).thenReturn(List.of("Pippo", "pippo ", "Stacco mio"));
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller(exercises)).build();
+        MvcResult own = mvc.perform(get("/esercizi/miei.json").locale(Locale.ITALIAN))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andReturn();
+        Map<String, Object> answer = new ObjectMapper().readValue(
+                own.getResponse().getContentAsString(StandardCharsets.UTF_8), new TypeReference<>() { });
+        assertThat(answer).containsEntry("label", "Dalle tue schede");
+        assertThat(answer.get("names")).isEqualTo(List.of(Map.of("name", "Pippo", "key", "pippo"),
+                Map.of("name", "Stacco mio", "key", "stacco mio")));
+
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        String module = js.substring(js.indexOf("Il menu a tendina degli esercizi (04/10"));
+        assertThat(module).as("dopo il catalogo, tutti i suoi che corrispondono")
+                .contains("var OWN = '/esercizi/miei.json';").contains("return fromCatalogue.concat(fromMine);")
+                .doesNotContain("MOST_OWN");
     }
 
     /**

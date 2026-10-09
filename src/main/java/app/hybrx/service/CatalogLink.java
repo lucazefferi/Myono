@@ -1,14 +1,18 @@
 package app.hybrx.service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.CatalogLinkedBy;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.model.WorkoutExerciseLog;
+import app.hybrx.repository.TrainingPlanExerciseRepository;
 
 /**
  * Il collegamento di un nome scritto a un esercizio del catalogo: una regola, un posto (04/10,
@@ -40,12 +44,43 @@ public class CatalogLink {
         public static final Link NONE = new Link(null, null);
     }
 
+    /** Un nome suo, fuori dal catalogo, con la chiave del catalogo ({@link ExerciseCatalog#normalize}). */
+    public record OwnName(String name, String key) {
+    }
+
+    /**
+     * Quanti nomi suoi il menu riceve al piu': una difesa contro una libreria enorme, non la finestra. I piu' recenti,
+     * che sono quelli che si riscrivono.
+     */
+    static final int MOST_OWN = 300;
+
     private final ExerciseCatalog catalog;
     private final AthleteLanguage languages;
+    private final TrainingPlanExerciseRepository exercises;
 
-    public CatalogLink(ExerciseCatalog catalog, AthleteLanguage languages) {
+    public CatalogLink(ExerciseCatalog catalog, AthleteLanguage languages,
+            TrainingPlanExerciseRepository exercises) {
         this.catalog = catalog;
         this.languages = languages;
+        this.exercises = exercises;
+    }
+
+    /**
+     * I nomi degli esercizi dell'atleta che il catalogo non ha, per il menu a tendina dopo quelli del catalogo (09/10,
+     * Luca: «se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve comparire il nome pescato dal
+     * catalogo custom dello user»). Le sue schede soltanto, nella query; una volta sola per chiave («Pippo» e «pippo»
+     * sono uno), il piu' recente per primo.
+     */
+    public List<OwnName> ownNames(UUID userId) {
+        Map<String, String> byKey = new LinkedHashMap<>();
+        for (String name : exercises.ownNames(userId, TrainingPlanService.NEW_EXERCISE_NAME,
+                PageRequest.of(0, MOST_OWN))) {
+            String key = ExerciseCatalog.normalize(name);
+            if (!key.isEmpty()) {
+                byKey.putIfAbsent(key, name);
+            }
+        }
+        return byKey.entrySet().stream().map(entry -> new OwnName(entry.getValue(), entry.getKey())).toList();
     }
 
     /**

@@ -315,6 +315,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
 - 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
 - 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»; i blocchi con le carte della palestra
+- 2026-10-09 (11) — Il menu degli esercizi offre anche i nomi delle schede dell'atleta: prima il catalogo, poi tutti i suoi che corrispondono
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32304,3 +32305,43 @@ dallo sport del modulo (`data-sport`), non più dalle tessere. Provato con `theS
 **Cosa non si copia, e perché: «Esegui scheda».** Una scheda a blocchi non ha un tracker, e `/execute` torna alla
 scheda: un bottone pieno che non porta da nessuna parte. Il cestino sta da solo, a destra. Un modo di eseguire una seduta
 a blocchi è L5 (DA-FARE §37); sulla riga della libreria «Esegui» c'è ancora e riporta alla scheda.
+
+## 2026-10-09 (11) — Il menu degli esercizi offre anche i nomi delle schede dell'atleta: prima il catalogo, poi tutti i suoi che corrispondono
+
+Luca, 09/10, con la cattura del menu a tendina: *«Quando sto creando un esercizio in una scheda oltre a vedere i nomi
+consigliati presi dal catalogo per primi devo vedere anche i nomi degli esercizi custom (ovviamente solo quelli dello
+user). Se per esempio ho una scheda con un esercizio che non è stato preso dal catalogo chiamato "Pippo" in ogni input
+quando vado a inserire il nome esercizio se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve
+comparire il nome pescato dal catalogo custom dello user»*; e poi *«Non massimo 3 nomi, tutti quelli che fanno match
+rispetto a quello che hai inserito»* e *«I suggerimenti devono essere catalogo standard + catalogo custom»*. Prima il menu
+cercava solo nel catalogo: un esercizio scritto a mano in una scheda andava riscritto a memoria in ogni altra, e «Pipo»
+al posto di «Pippo» era un secondo esercizio, con il suo storico a parte.
+
+**Cosa fa.** In ogni campo con il menu (`data-catalog-field`: la creazione guidata, le carte della scheda, il tracker,
+«Sostituisci per oggi») le righe sono **prima quelle del catalogo**, al più sei come prima, **poi tutti i nomi suoi che
+corrispondono**, senza tetto, con sotto la riga piccola «Dalle tue schede». Corrispondere vuol dire la stessa regola del
+catalogo (uguale, comincia così, ogni parola all'inizio di una parola), sulla chiave normalizzata da Java. Un nome suo
+uguale a uno del catalogo già in elenco non si ripete. L'elenco è alto al più 320 punti e scorre (col dito: il campo
+tiene il fuoco). Scegliere un nome suo lo scrive e lascia vuoto l'id: resta un esercizio a sé, come se l'avesse scritto.
+**Anche «Intendevi…?»** li propone, quando il catalogo non ha un candidato forte: «Pippo bu» propone «Pippo bulgaro».
+
+**Da dove vengono.** `GET /esercizi/miei.json` (`ExerciseCatalogController.own`), la frase della riga piccola e i nomi
+con la loro chiave. La query (`TrainingPlanExerciseRepository.ownNames`) legge gli esercizi **delle sue schede** senza
+collegamento al catalogo, tranne il segnaposto di una carta appena creata, una volta per nome, i più recenti prima, al
+più 300 (`CatalogLink.MOST_OWN`: una difesa contro una libreria enorme, non la finestra del menu). `CatalogLink.ownNames`
+li unisce per chiave («Pippo» e «pippo » sono uno, vince il più recente). **Suoi e di nessun altro**: l'atleta è quello
+della sessione, dentro la query; la risposta è `no-store`, perché la lista cambia a ogni esercizio scritto e un telefono
+condiviso non deve mostrare a uno i nomi dell'altro. Lo script la rilegge a ogni campo toccato (al più una volta ogni tre
+secondi): un esercizio scritto nella carta sopra è già nel menu della carta sotto. Il catalogo resta com'era, un giorno di
+cache.
+
+**Provato** con `theAthletesOwnNamesCome` (la chiave del server, una volta sola, la riga piccola, `no-store`, lo script
+che mette i suoi dopo il catalogo; vista rossa senza l'unione per chiave e senza i suoi in coda) e
+`AnAthletesOwnNamesComeBackIT` su PostgreSQL (suoi, una volta, i più recenti prima; niente di un altro atleta, del
+catalogo, del segnaposto; vista rossa togliendo l'atleta dalla query). Nel browser a 360 e 390 punti, «Pip» e «pan», e con
+il dito vero: l'elenco scorre, il campo resta attivo, il tocco sceglie il nome con l'id vuoto.
+
+**Cosa non si fa, e perché.** Non si leggono i nomi del tracker che non sono finiti in una scheda (un esercizio aggiunto
+in seduta e non tenuto) né quelli dei record scritti a mano: il menu è quello delle schede, e lì «tieni l'esercizio» lo
+copia già nella scheda. Non si propone di unire due nomi suoi simili («Pippo» e «Pipo» restano due): è il lavoro di chi
+pulisce la libreria, non del menu.

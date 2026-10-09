@@ -17461,10 +17461,14 @@ h2.home-heading {
 
 /* ---------- il menu a tendina degli esercizi (04/10, docs/lavoro/CATALOGO-ESERCIZI.md §7.2) ----------
    Sotto il campo, nel flusso della pagina, e non un pannello che galleggia: dentro a un foglio non c'e' posto, e la
-   tastiera del telefono ne coprirebbe meta'. Sei righe al piu', alte almeno 44 come ogni bersaglio; sotto il nome,
-   piccolo, l'altro nome quando e' quello che ha trovato («bench» trova la panca, e si vede perche'). Le righe le
-   scrive app.js («Il menu a tendina degli esercizi»). */
+   tastiera del telefono ne coprirebbe meta'. Sei righe del catalogo al piu', alte almeno 44 come ogni bersaglio, e dal
+   09/10 dopo di loro tutti i nomi dell'atleta che corrispondono: l'elenco puo' essere lungo, e scorre dentro di se' oltre
+   320 punti invece di spingere la pagina sotto la tastiera. Sotto il nome, piccolo, l'altro nome quando e' quello che
+   ha trovato («bench» trova la panca, e si vede perche'), o «Dalle tue schede». Le righe le scrive app.js («Il menu a
+   tendina degli esercizi»). */
 .catalog-list {
+  max-height: 320px;
+  overflow-y: auto;
   margin: 6px 0 0;
   padding: 4px;
   list-style: none;
