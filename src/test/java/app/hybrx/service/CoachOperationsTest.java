@@ -651,11 +651,60 @@ class CoachOperationsTest {
 
         assertThat(rated).containsEntry("status", "rated");
         assertThat(rated.get("reply").toString()).contains("Dolore 4/10, polpaccio, lato destro.")
-                .contains("10 km, sabato 29/08: 8 km. Perché: con un dolore da 3 a 5 su 10 ci si allena")
+                .contains("Con un dolore da 3 a 5 su 10 ci si allena lo stesso, con il 20% in meno.")
+                .contains("10 km, sabato 29/08: 8 km.")
                 .endsWith("Confermi?");
         verify(pains).save(athlete, app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 4, PAIN_DAY);
         assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
         verify(rearrangements, never()).apply(any(), any());
+    }
+
+    /**
+     * Il ginocchio di Luca (10/10, con le catture): 4/10, le ripetute di sabato da 8 km, quelle di lunedì da 7, un lento da
+     * 5, e quattro giorni di palestra senza scheda. La proposta ripeteva lo stesso «Perché: con un dolore da 3 a 5 su 10 ci
+     * si allena con il 20% in meno, e a ritmo facile» su ogni riga - «sembra un log di sistema» - e prometteva un ritmo
+     * facile che la seduta non aveva: Java taglia i km e le ripetute restano a 4:38, come Luca ha scelto. Ora il perché si
+     * dice una volta, ogni riga dice la seduta come la mostra la carta, le palestre stanno in una riga, e in fondo
+     * l'avviso «oltre 5 fermati».
+     */
+    @Test
+    @DisplayName("il ginocchio: il perché una volta, le ripetute come sulla carta, le palestre insieme, l'avviso in fondo")
+    void aPainProposalTalksLikeACoach() {
+        operations.reportPain("KNEE", "RIGHT", false, context("mi fa male il ginocchio destro"));
+        PainAdaptation.Planned saturday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                app.hybrx.model.SessionKind.QUALITY, PAIN_DAY.plusDays(3), new BigDecimal("8"), null, null, null, null,
+                new BigDecimal("4"));
+        PainAdaptation.Planned monday = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                app.hybrx.model.SessionKind.QUALITY, PAIN_DAY.plusDays(5), new BigDecimal("7"), null, null, null, null,
+                new BigDecimal("3"));
+        PainAdaptation.Planned thursday = easyRun(PAIN_DAY.plusDays(1), "5");
+        List<PainAdaptation.Unclear> gym = new java.util.ArrayList<>();
+        for (int day = 6; day >= 2; day--) {
+            if (day != 3 && day != 5) {
+                PainAdaptation.Planned strength = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH,
+                        app.hybrx.model.SessionKind.STRENGTH, PAIN_DAY.plusDays(day), null, null, null);
+                gym.add(0, new PainAdaptation.Unclear(strength.day(), strength, null, PainAdaptation.Missing.CARD));
+            }
+        }
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY))
+                .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY,
+                        List.of(thursday, saturday, monday)), List.of(), List.of(), gym, List.of(), List.of()));
+
+        String reply = operations.ratePain(athlete, conversationId, 4).get("reply").toString();
+
+        assertThat(reply).doesNotContain("Perché").doesNotContain("ritmo facile")
+                .contains("Ripetute 8 km, sabato 29/08: 6 km, con le ripetute com'erano (4 km), 1 km di riscaldamento e 1 di"
+                        + " defaticamento.")
+                .contains("Ripetute 7 km, lunedì 31/08: 5,5 km, con le ripetute com'erano (3 km), 1,3 km di riscaldamento"
+                        + " e 1,3 di defaticamento.")
+                .contains("5 km, giovedì 27/08: 4 km.")
+                .contains("Forza, venerdì 28/08, domenica 30/08 e martedì 01/09: non hanno una scheda da cui capire cosa"
+                        + " caricano.")
+                .contains("Se durante una seduta il dolore supera 5 su 10, fermati e scrivimelo qui.")
+                .endsWith("Confermi?");
+        assertThat(reply.split("20% in meno", -1)).as("la regola si dice una volta").hasSize(2);
+        assertThat(reply).contains("con il 20% in meno. Nelle ripetute il lavoro resta com'è: si accorciano riscaldamento"
+                + " e defaticamento.");
     }
 
     /**
@@ -699,7 +748,7 @@ class CoachOperationsTest {
         Map<String, Object> rated = operations.ratePain(athlete, conversationId, 6);
 
         assertThat(rated.get("reply").toString()).contains("giovedì 27/08: da togliere, o da fare di 4,5 km.")
-                .contains("Perché: sopra 5 su 10").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
+                .contains("Sopra 5 su 10, nei primi tre giorni").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
 
         when(rearrangements.apply(eq(athlete), any())).thenReturn(null);

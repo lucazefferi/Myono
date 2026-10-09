@@ -616,7 +616,11 @@ fatti da Java (`PlanBlocksInWords`, al più dodici blocchi): «following the sch
 2 km at 6:00/km; work 6 x 1000 m at 4:38/km, 90 s recovery; … Total 8 km, about 57 min»; dal V157 un blocco con le serie
 diverse le dice una per una, «work 4 sets: 1000 m at 4:30, 90 s recovery + … + 2000 m at 4:40». Il passo di una serie lo
 scrive l'atleta (al più 40 caratteri) e passa com'è, come la nota della seduta. `docs/DECISIONI.md` 2026-10-08 (19) e
-2026-10-09 (1). **Una seduta più corta della sua scheda** - accorciata da un dolore, da una riorganizzazione o a mano - lo dice
+2026-10-09 (1). **Una seduta alleggerita d'accordo con l'atleta** (un dolore, i DOMS, una settimana riorganizzata, ancora
+com'era dopo, V146) lo dice sulla sua riga del blocco «planned» della home: «ALREADY LIGHTENED with the athlete's
+confirmation, from 8 km: this IS the agreed session [...] never tell them to skip the intervals, run it easy, shorten it
+again», e la sola cautela ammessa è fermarsi oltre 5 su 10. Il 10/10 la carta diceva «4×1.000 m @ 4:38» e il coach,
+sopra, «Non eseguire le ripetute» (`docs/DECISIONI.md` 2026-10-10 (1)). **Una seduta più corta della sua scheda** - accorciata da un dolore, da una riorganizzazione o a mano - lo dice
 subito dopo i blocchi: «THIS SESSION IS SHORTER than its schedule (10 km instead of the schedule's total): talk about this
 shorter session, and never tell them to do all the blocks of the schedule» (`DashboardCommentService.ScheduleText`, 09/10):
 la seduta e la scheda intera erano due numeri, e il modello poteva rimettere i 16 km a chi il dolore aveva portato a 10.
@@ -732,8 +736,10 @@ com'era: si risolve con una proposta viva, altrimenti è una domanda, e l'ha scr
 l'elenco. Il resto lo fa il server, senza il modello:
 - la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
 - il numero, toccato o scritto («6», «6/10», «passato»);
-- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
-  calcolata da `PainAdaptation`;
+- la proposta per le sedute dei prossimi 7 giorni che caricano la zona, calcolata da `PainAdaptation`: la regola una
+  volta per gruppo di sedute, ogni seduta come la carta (le ripetute com'erano, i km di riscaldamento e defaticamento),
+  e in fondo «se il dolore supera 5 su 10, fermati e scrivimelo» (10/10; fino ad allora un «Perché: …» identico su ogni
+  riga, `docs/DECISIONI.md` 2026-10-10 (1));
 - la conferma: «Sì» e «No», o con 6/10 «Toglile», «Riducile» e «No»;
 - (06/10) quello che non può misurare, detto invece di taciuto: la gara che carica la zona («una gara non la cambio
   io»), e le sedute e le gare a cui mancano i dati - senza km né minuti, un corso o «altro», una palestra senza

@@ -33,6 +33,8 @@ class ASessionRemembersWhatItWasIT extends DatabaseIntegrationTestBase {
     private JdbcTemplate jdbc;
     @Autowired
     private PlannedSessionEaseRepository eases;
+    @Autowired
+    private PlannedSessionRepository planned;
 
     @Test
     @DisplayName("i km di prima e di dopo tornano, e un secondo alleggerimento riscrive la stessa riga")
@@ -112,6 +114,28 @@ class ASessionRemembersWhatItWasIT extends DatabaseIntegrationTestBase {
     private int rows(UUID session) {
         return jdbc.queryForObject("SELECT count(*) FROM planned_session_eases WHERE session_id = ?", Integer.class,
                 session);
+    }
+
+    /**
+     * La seduta letta con la riga sa com'era prima (10/10, la home che diceva «non eseguire le ripetute» sopra le ripetute
+     * alleggerite): i km di prima finche' la seduta e' ancora com'era dopo, e niente quando l'atleta l'ha cambiata a mano -
+     * la stessa regola di {@code Ease.holdsFor}, scritta nella formula dell'entita'.
+     */
+    @Test
+    @DisplayName("la seduta letta sa i km di prima, finche' e' ancora com'era dopo")
+    void theSessionKnowsItWasEased() {
+        UUID athlete = ItUsers.insert(jdbc, "alleggerita-letta");
+        UUID run = session(athlete);
+        jdbc.update("UPDATE planned_sessions SET distance_km = 6 WHERE id = ?", run);
+        assertThat(planned.findByIdAndUserId(run, athlete).orElseThrow().getEasedFromKm()).isNull();
+
+        eases.remember(athlete, run, new BigDecimal("8.0"), null, new BigDecimal("6.0"), null);
+        assertThat(planned.findByIdAndUserId(run, athlete).orElseThrow().getEasedFromKm()).isEqualByComparingTo("8");
+
+        jdbc.update("UPDATE planned_sessions SET distance_km = 7 WHERE id = ?", run);
+        assertThat(planned.findByIdAndUserId(run, athlete).orElseThrow().getEasedFromKm())
+                .as("cambiata a mano: e' la sua seduta nuova").isNull();
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
     private UUID session(UUID athlete) {

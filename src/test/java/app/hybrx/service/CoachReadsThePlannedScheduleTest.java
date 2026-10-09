@@ -134,6 +134,31 @@ class CoachReadsThePlannedScheduleTest {
         assertThat(text.toString()).contains("NOT DONE YET");
     }
 
+    /**
+     * Il ginocchio di Luca (10/10): le ripetute di sabato alleggerite da 8 a 6 km con il suo «Sì», e la carta della home
+     * le diceva «4×1.000 m @ 4:38 · 1 km di riscaldamento» mentre il coach, sopra, scriveva «Non eseguire le ripetute».
+     * La riga ora dice che la seduta e' gia' stata alleggerita d'accordo con l'atleta, da quanti km, e che e' quella da
+     * fare: il coach non la cambia a parole.
+     */
+    @Test
+    @DisplayName("una seduta alleggerita d'accordo con l'atleta lo dice, e il coach non la cambia a parole")
+    void anEasedSessionIsTheAgreedOne() {
+        PlannedSessionView eased = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new java.math.BigDecimal("6"), null, null, null, "Ripetute · 4×1.000 m @ 4:38 · rec 90″",
+                PlannedStatus.PLANNED, null, null, null, null, null, new java.math.BigDecimal("8"), null);
+
+        StringBuilder text = new StringBuilder();
+        service.appendPlannedLine(text, eased, TODAY, Map.of());
+
+        assertThat(text.toString()).contains("ALREADY LIGHTENED with the athlete's confirmation, from 8 km")
+                .contains("never tell them to skip the intervals")
+                .contains("above 5 out of 10");
+
+        StringBuilder plain = new StringBuilder();
+        service.appendPlannedLine(plain, todaysGymSession(), TODAY, Map.of());
+        assertThat(plain.toString()).doesNotContain("LIGHTENED");
+    }
+
     /** Saltata non è "in attesa": è una decisione già presa, e va detta come tale. */
     @Test
     @DisplayName("una seduta saltata non sta aspettando di essere fatta")

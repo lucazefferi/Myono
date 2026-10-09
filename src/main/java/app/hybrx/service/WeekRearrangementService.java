@@ -342,9 +342,12 @@ public class WeekRearrangementService {
             PlannedSession row = rows.get(i);
             var ease = known.get(row.getId());
             boolean holds = ease != null && ease.holdsFor(row.getDistanceKm(), row.getDurationMin());
+            // I km delle ripetute, letti dalla nota come li legge la carta: la proposta dice la seduta come la carta.
+            BigDecimal intervals = session.sport() == SportType.RUNNING
+                    ? app.hybrx.dto.PlannedSessionView.intervalKmIn(row.getNote()) : null;
             planned.add(new PainAdaptation.Planned(session.id(), session.sport(), kind, session.day(),
                     session.km(), row.getDurationMin(), row.getPlanId(), holds ? ease.kmBefore() : null,
-                    holds ? ease.minBefore() : null));
+                    holds ? ease.minBefore() : null, intervals));
         }
         return planned;
     }

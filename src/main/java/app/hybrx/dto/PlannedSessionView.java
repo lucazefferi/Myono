@@ -32,12 +32,24 @@ import app.hybrx.model.SportType;
  *     service, because a template asking for it row by row is a query per row
  * @param actualKm what was actually recorded, when a workout closed this session; null otherwise
  * @param actualMin the same for the length of it, in minutes
+ * @param easedFromKm  i km di prima, quando la seduta e' stata alleggerita d'accordo con l'atleta ed e' ancora com'era
+ *     dopo (V146, {@code PlannedSession.getEasedFromKm}); null altrimenti
+ * @param easedFromMin lo stesso per i minuti
  */
 public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
         String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
-        String skipNote, Short stations) {
+        String skipNote, Short stations, BigDecimal easedFromKm, Short easedFromMin) {
+
+    /** Senza l'alleggerimento: la forma di prima del 10/10, che le prove gia' costruiscono. */
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
+            String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
+            String skipNote, Short stations) {
+        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+                actualMin, kind, skipNote, stations, null, null);
+    }
 
     /** Senza le stazioni (V141): la forma di prima, che ogni prova gia' costruisce. */
     public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
@@ -78,7 +90,12 @@ public record PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
                 session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind(),
-                session.getSkipNote(), session.getStations());
+                session.getSkipNote(), session.getStations(), session.getEasedFromKm(), session.getEasedFromMin());
+    }
+
+    /** Se e' stata alleggerita d'accordo con l'atleta, ed e' ancora com'era dopo. */
+    public boolean wasEased() {
+        return easedFromKm != null || easedFromMin != null;
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */

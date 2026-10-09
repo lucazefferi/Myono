@@ -215,7 +215,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(proposal).contains("mercoledì 23/09: 6 km").contains("venerdì 25/09: 4,5 km")
                 .contains("domenica 27/09: 11 km").as("la palestra non si riduce dalla chat").doesNotContain("Forza");
         assertThat(reply).as("una palestra senza scheda: mancano i dati, e si dice (06/10)")
-                .contains("- Forza, giovedì 24/09: non ha una scheda da cui capire cosa carica.");
+                .contains("- Forza, giovedì 24/09 e sabato 26/09: non hanno una scheda da cui capire cosa caricano.");
         assertThat(quality.getDistanceKm()).as("niente prima del sì").isEqualByComparingTo("8");
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
@@ -472,7 +472,7 @@ class TheWeekIsRearrangedAsAWholeTest {
 
         assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
         assertThat(turn.answered()).contains("Nel check-up di mercoledì 23/09 hai segnato DOMS 4 su 5 (gambe)")
-                .contains("mercoledì 23/09: 6 km. Perché: con i DOMS da 4 su 5 si carica il 20% in meno")
+                .contains("mercoledì 23/09: 6 km, con le ripetute com'erano (4 km), 1 km di riscaldamento e 1 di defaticamento.").doesNotContain("Perché")
                 .contains("giovedì 24/09: la seduta è già corta e la lascio com'è. Se fa male, valuta di saltarla.")
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");

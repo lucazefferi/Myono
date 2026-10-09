@@ -323,6 +323,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
 - 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
 - 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
+- 2026-10-10 (1) — La proposta del dolore parla da coach, le ripetute restano, e la home non dice il contrario della carta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32629,4 +32630,46 @@ togliendo la sua correzione. Le catture accanto al mock, e la creazione provata 
 **Cosa non si fa, e perché.** Senza script, nella creazione guidata, una serie in più si aggiunge dalla scheda salvata (come
 un blocco in più lì). Il trend di un blocco con serie diverse confronta le ripetute della prima misura e non le altre: un
 trend per ogni misura è un'altra pagina, da chiedere. Le colonne vecchie si tolgono in un rilascio a parte.
+
+## 2026-10-10 (1) — La proposta del dolore parla da coach, le ripetute restano, e la home non dice il contrario della carta
+
+Luca, alle 00:57, con cinque catture: ginocchio destro 4/10, le ripetute di sabato (2 km di riscaldamento, 4×1000 a 4:38,
+2 km di defaticamento) alleggerite a 6 km con il suo «Sì». Due difetti, con le sue parole: la proposta *«ripete tre volte
+la stessa identica stringa di debug: "Perché: con un dolore da 3 a 5 su 10 ci si allena con il 20% in meno, e a ritmo
+facile..." [...] sembra un log di sistema stampato a schermo, non un coach»*; e *«prima l'AI abbassa i km per permetterti
+di fare le ripetute, ma poi sotto la voce "Per la prossima seduta" ti dice esplicitamente: "Non eseguire le ripetute".
+Subito dopo, però, la card programmata mostra ancora "Ripetute · 4x1.000 m @ 4:38". Devo spingere a 4:38 o no?»*.
+
+**Le cause.** Il testo non lo scrive il modello: lo scrive Java (`CoachOperations`), e il perché era una riga per seduta -
+quindi tre sedute, tre volte la stessa frase. E la regola diceva «a ritmo facile» ma il taglio (`PainAdaptation.reduced`,
+`PlannedSession.resize`) toglie solo i km: la nota della seduta resta «4×1.000 m @ 4:38», e la carta, che divide il resto in
+riscaldamento e defaticamento, mostra le ripetute intere. Il coach della home leggeva la regola del dolore e una seduta che
+nessuno gli diceva già cambiata, e ha scelto la regola.
+
+**Le decisioni di Luca (10/10).** *Ripetute tenute*: con un dolore da 3 a 5 le ripetute restano com'erano, si accorciano
+riscaldamento e defaticamento - **provvisorio, finché Davide non dà la regola** (la sua pagina del 06/10 diceva «le sedute dure
+a ritmo facile»). *Java, da coach*: la proposta resta del server, gratis e uguale a quello che si applica. *L'avviso*: «Se
+durante una seduta il dolore supera 5 su 10, fermati e scrivimelo qui», la soglia dove cambia la fascia.
+
+**Com'è.** La regola si dice **una volta per gruppo di sedute** (`pain.group.*`: da 3 a 5 una frase sola, con «Nelle ripetute
+il lavoro resta com'è: si accorciano riscaldamento e defaticamento» solo quando c'è una seduta di ripetute), con la testa
+«Non ti fermo: nei prossimi 7 giorni alleggerisco le sedute che caricano la zona»; una seduta di ripetute **si dice come la carta**: «Ripetute 8 km, sabato
+10/10: 6 km, con le ripetute com'erano (4 km), 1 km di riscaldamento e 1 di defaticamento» - i km delle ripetute letti dalla
+nota come li legge la carta (`PlannedSessionView.intervalKmIn`), il resto diviso a metà con lo stesso arrotondamento. Le sedute
+a cui manca lo stesso dato stanno in una riga sola, con i giorni in fila («Forza, venerdì 28/08, domenica 30/08 e martedì
+01/09: non hanno una scheda…»). In fondo l'avviso. I DOMS non ripetono la regola, che la loro testa dice già. Sulla home la
+seduta letta sa com'era prima (`PlannedSession.easedFromKm`, una formula su `planned_session_eases` con la regola di
+`Ease.holdsFor`), e la sua riga nel prompt dice «ALREADY LIGHTENED with the athlete's confirmation, from 8 km: this IS the
+agreed session [...] never tell them to skip the intervals, run it easy, shorten it again»: la sola cautela ammessa è
+l'avviso dei 5 su 10.
+
+**Provato** con `CoachOperationsTest` (il ginocchio: il perché una volta, le ripetute come la carta, le palestre insieme,
+l'avviso; rossa togliendo la riga «come la carta» e rossa ripetendo il perché su ogni riga), `TheWeekIsRearrangedAsAWholeTest`,
+`PainAdaptationTest`, `CoachReadsThePlannedScheduleTest` (la riga della home, rossa prima) e `ASessionRemembersWhatItWasIT` su
+PostgreSQL (i km di prima letti con la seduta, e niente dopo un cambio a mano).
+
+**Cosa non si fa, e perché.** Il modello non scrive l'apertura della proposta con lo storico («il tuo 5 km da 29:10 a 23:59»):
+Luca ha scelto Java, e una chiamata pagata a ogni dolore per una frase non vale il rischio che dica una cosa diversa dalla
+proposta. Un dolore forte (6 e oltre) nei primi tre giorni può ancora lasciare meno km delle ripetute: lì la proposta offre di
+toglierla, e la regola resta quella di Davide.
 

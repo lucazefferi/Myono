@@ -1532,6 +1532,14 @@ informativo senza vendor lock-in.
 > corrispondono, con «Dai tuoi inserimenti» sotto;
 > sceglierne uno lascia vuoto l'id. Anche «Intendevi…?» li propone. Da `GET /esercizi/miei.json` (`docs/DECISIONI.md`,
 > 2026-10-09 (11)).
+> **[v4.186] (2026-10-10)** **La proposta del dolore parla da coach, e la home non la contraddice** (Luca, con le catture
+> del ginocchio). La regola si dice una volta per gruppo di sedute, non accanto a ogni riga; una seduta di ripetute si
+> dice come la carta («6 km, con le ripetute com'erano (4 km), 1 km di riscaldamento e 1 di defaticamento»); le sedute a
+> cui mancano gli stessi dati stanno in una riga («Forza, venerdì, domenica e martedì: non hanno una scheda…»); in fondo
+> «Se durante una seduta il dolore supera 5 su 10, fermati e scrivimelo qui». Con un dolore da 3 a 5 **le ripetute
+> restano** e si accorciano riscaldamento e defaticamento (provvisorio, per Davide): non c'è più «e a ritmo facile», che
+> la seduta non faceva. Il coach della home sa che una seduta è già stata alleggerita d'accordo con l'atleta e non la
+> cambia a parole (`docs/DECISIONI.md`, 2026-10-10 (1)).
 > **[v4.185] (2026-10-09)** **Le serie dentro ai blocchi**, come gli esercizi della palestra (mock approvato da Luca): ogni
 > blocco ha le pastiglie «Distanza | Tempo» e una riga per serie con i metri o il tempo, il passo e il recupero, la X e «+ Aggiungi
 > serie», al più 50; via il campo «Ripetizioni» e l'unità km/m. Un passo scritto da solo («4:30») vale nell'unità dello sport.
@@ -3162,8 +3170,8 @@ con quei nomi — e cinque sono nate dopo.
 > **[v4.129] (2026-10-05)** Un dolore detto alla chat adatta le sedute dei prossimi 7 giorni, solo dove la zona
 > c'entra con la disciplina (il polso non tocca la corsa). Il modello dice dove (`reportPain`). Il server chiede quanto,
 > da 1 a 10, con undici bottoni; propone, con le regole di `PainAdaptation`, −20% da 3 a 5, e da 6 togliere o fare
-> metà nei primi tre giorni; scrive il perché su ogni riga, e applica al sì (o a «Toglile» / «Riducile»), con
-> «annulla». La palestra non si cambia dalla chat: la proposta la nomina quando la scheda carica la zona, e i chili li
+> metà nei primi tre giorni; scrive il perché una volta per gruppo di sedute ([v4.186]: prima su ogni riga), e applica al
+> sì (o a «Toglile» / «Riducile»), con «annulla». La palestra non si cambia dalla chat: la proposta la nomina quando la scheda carica la zona, e i chili li
 > propone l'allenamento (**[v4.131]**). Il prompt e `proposeInjury` dicevano di proporre un
 > infortunio per ogni dolore che dura: ora un infortunio si propone solo se l'atleta lo chiede o ne nomina uno
 > diagnosticato. `docs/DECISIONI.md` 2026-10-05 (27).

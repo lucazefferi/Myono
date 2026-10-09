@@ -2567,6 +2567,19 @@ public class DashboardCommentService {
         if (session.hasDuration()) {
             text.append(", ").append(session.durationMin()).append(" min");
         }
+        if (session.wasEased()) {
+            // Alleggerita con il «Sì» dell'atleta (un dolore, i DOMS, una settimana riorganizzata; V146): e' la seduta
+            // da fare, e la carta la mostra cosi'. Il 10/10 la carta diceva «4×1.000 m @ 4:38» e il coach, sopra,
+            // «Non eseguire le ripetute»: due istruzioni opposte sulla stessa seduta.
+            text.append(" - ALREADY LIGHTENED with the athlete's confirmation, from ")
+                    .append(session.easedFromKm() != null
+                            ? session.easedFromKm().stripTrailingZeros().toPlainString() + " km"
+                            : session.easedFromMin() + " min")
+                    .append(": this IS the agreed session and the athlete's card shows it as written. Talk about it as"
+                            + " it is - same work, same pace - and never tell them to skip the intervals, run it easy,"
+                            + " shorten it again or do anything else instead. If you want to add caution, say only that"
+                            + " they stop and tell the coach if the pain goes above 5 out of 10");
+        }
         if (session.hasPlan() && session.sport().usesBlocks()) {
             // Una scheda a blocchi (V149, DA-FARE §37): i blocchi in fila, con i conti fatti da Java
             // (PlanBlocksInWords). Il modello li legge, non li ricalcola.

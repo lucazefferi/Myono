@@ -2947,7 +2947,9 @@ una regola minima.
 **Per Davide.** Come cresce il carico per sport (cosa cresce in una scheda a blocchi: volume, ripetute, mai il passo?);
 lo scarico ogni 4ª; lo scarico prima della gara per distanza; le zone (dalla FC massima, dal passo di un test); cosa
 misura una scheda per sport; quando una scheda vale come fatta; pausa e settimana saltata (ripeti o vai avanti); il
-dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un lento); il fartlek fra i modelli di corsa
+dolore su una seduta dura (dal 10/10, provvisorio per scelta di Luca: con un dolore da 3 a 5 le ripetute restano e si
+accorciano riscaldamento e defaticamento - la regola del 06/10 diceva «a ritmo facile»; e l'avviso «oltre 5 su 10
+fermati», DECISIONI 2026-10-10 (1)); il fartlek fra i modelli di corsa
 (otto tratti da 2′ al passo della soglia, 2′ di corsa lenta fra uno e l'altro: i numeri provvisori del 09/10).
 
 **Se non si fa.** La scheda resta solo della palestra, la corsa resta una riga con km e una nota, e un piano resta

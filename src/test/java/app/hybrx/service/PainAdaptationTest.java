@@ -44,7 +44,7 @@ class PainAdaptationTest {
     }
 
     @Test
-    @DisplayName("polpaccio 4/10: ogni corsa il 20% in meno, le ripetute anche a ritmo facile; la palestra e la gara restano")
+    @DisplayName("polpaccio 4/10: ogni corsa il 20% in meno, le ripetute comprese (restano, dal 10/10); la palestra e la gara restano")
     void aModeratePainShortensWhatLoadsTheArea() {
         PainAdaptation.Planned easy = run(MON.plusDays(1), SessionKind.EASY_RUN, "10");
         PainAdaptation.Planned intervals = run(MON.plusDays(2), SessionKind.QUALITY, "7");
@@ -57,9 +57,9 @@ class PainAdaptationTest {
         assertThat(rows.get(0).reduce().op()).isEqualTo("SHORTEN");
         assertThat(rows.get(0).reduce().km()).isEqualByComparingTo("8");
         assertThat(rows.get(0).drop()).as("da 3 a 5 non si toglie niente").isNull();
-        assertThat(rows.get(0).why()).isEqualTo("pain.why.moderate");
+        assertThat(rows.get(0).why()).isEqualTo("pain.group.moderate");
         assertThat(rows.get(1).reduce().km()).as("7 x 0,8 = 5,6, in giù al mezzo chilometro").isEqualByComparingTo("5.5");
-        assertThat(rows.get(1).why()).isEqualTo("pain.why.moderateHard");
+        assertThat(rows.get(1).why()).isEqualTo("pain.group.moderate");
     }
 
     @Test
@@ -75,11 +75,11 @@ class PainAdaptationTest {
         assertThat(rows).hasSize(3);
         assertThat(rows.get(0).drop().op()).isEqualTo("DROP");
         assertThat(rows.get(0).reduce().km()).as("metà di 9, in giù al mezzo chilometro").isEqualByComparingTo("4.5");
-        assertThat(rows.get(0).why()).isEqualTo("pain.why.severeEarly");
+        assertThat(rows.get(0).why()).isEqualTo("pain.group.severeEarly");
         assertThat(rows.get(1).drop()).as("il terzo giorno è ancora nelle 72 ore").isNotNull();
         assertThat(rows.get(2).drop()).as("il quarto no").isNull();
         assertThat(rows.get(2).reduce().km()).isEqualByComparingTo("8");
-        assertThat(rows.get(2).why()).isEqualTo("pain.why.severeLater");
+        assertThat(rows.get(2).why()).isEqualTo("pain.group.severeLater");
     }
 
     @Test

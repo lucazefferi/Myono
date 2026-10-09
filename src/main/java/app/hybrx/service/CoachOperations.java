@@ -1026,7 +1026,7 @@ public class CoachOperations {
         String doctor = PainAdaptation.seeSomeone(pain.intensity(), false) ? "\n\n" + message(locale, "pain.seeSomeone")
                 : "";
         String summary = message(locale, "pain.added.head", where, pain.intensity()) + rowsText(week.rows(), locale)
-                + aroundThePain(week, locale) + doctor;
+                + aroundThePain(week, locale) + "\n\n" + message(locale, "pain.summary.stop") + doctor;
         PainProposal proposal;
         try {
             proposal = painProposal(week.rows(), summary, locale);
@@ -1132,7 +1132,8 @@ public class CoachOperations {
                     + around + doctor);
         }
 
-        String summary = painSummary(where, rating, rows, locale) + around + doctor;
+        String summary = painSummary(where, rating, rows, locale) + around + "\n\n"
+                + message(locale, "pain.summary.stop") + doctor;
         try {
             PainProposal proposal = painProposal(rows, summary, locale);
             conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
@@ -1198,28 +1199,65 @@ public class CoachOperations {
         return Map.of("status", "rated", "reply", reply);
     }
 
-    /** La proposta di un dolore: la testa, poi una riga per seduta, ognuna con il suo perché. */
+    /** La proposta di un dolore: la testa, poi le sedute, con la regola detta una volta per gruppo. */
     private String painSummary(String where, int rating, List<PainAdaptation.Row> rows, Locale locale) {
         return message(locale, "pain.summary.head", where, rating) + rowsText(rows, locale);
     }
 
-    /** Una riga per seduta, ognuna con quanto e il suo perché: per il dolore e per i DOMS. */
+    /**
+     * Le sedute da alleggerire, per il dolore e per i DOMS (10/10). <b>La regola si dice una volta</b>, in testa alle
+     * sedute che la condividono, e non accanto a ogni riga: Luca, con le catture del ginocchio, <i>«ripete tre volte la
+     * stessa identica stringa [...] sembra un log di sistema stampato a schermo, non un coach»</i>. I DOMS non ripetono
+     * la regola: la testa della proposta la dice gia'.
+     *
+     * <p><b>Una seduta di ripetute si dice come la carta</b>: le ripetute com'erano e il resto diviso a meta' fra
+     * riscaldamento e defaticamento, con lo stesso conto di {@code PlannedSessionView.warmUpKmLabel}. La proposta e la
+     * carta dopo il «Sì» dicono la stessa seduta.
+     */
     private String rowsText(List<PainAdaptation.Row> rows, Locale locale) {
+        java.util.Map<String, List<PainAdaptation.Row>> groups = new java.util.LinkedHashMap<>();
+        rows.forEach(row -> groups.computeIfAbsent(row.why(), why -> new ArrayList<>()).add(row));
         StringBuilder text = new StringBuilder();
-        for (PainAdaptation.Row row : rows) {
-            PainAdaptation.Planned session = row.session();
-            String what = sessionLabel(session, locale);
-            String day = dayLabel(session.day(), locale);
-            String smaller = row.reduce() == null ? null : row.reduce().km() != null
-                    ? message(locale, "pain.summary.km", kmText(row.reduce().km(), locale))
-                    : message(locale, "pain.summary.minutes", row.reduce().min());
-            String change = row.drop() == null ? smaller
-                    : smaller == null ? message(locale, "pain.summary.drop")
-                    : message(locale, "pain.summary.dropOrReduce", smaller);
-            text.append("\n- ").append(message(locale, "pain.summary.row", what, day, change,
-                    message(locale, row.why())));
-        }
+        groups.forEach((why, group) -> {
+            if (why.startsWith("pain.group.")) {
+                text.append("\n\n").append(message(locale, why));
+                if (group.stream().anyMatch(CoachOperations::keepsItsIntervals)) {
+                    text.append(' ').append(message(locale, "pain.group.intervalsKept"));
+                }
+            }
+            for (PainAdaptation.Row row : group) {
+                text.append("\n- ").append(rowText(row, locale));
+            }
+        });
         return text.toString();
+    }
+
+    /** Una seduta di ripetute ridotta che le ripetute ce le ha ancora tutte: si accorciano riscaldamento e defaticamento. */
+    private static boolean keepsItsIntervals(PainAdaptation.Row row) {
+        java.math.BigDecimal km = row.reduce() == null ? null : row.reduce().km();
+        return row.drop() == null && km != null && row.session().intervalKm() != null
+                && km.compareTo(row.session().intervalKm()) > 0;
+    }
+
+    /** «Ripetute 8 km, sabato 10/10: 6 km, con le ripetute com'erano (4 km), 1 km di riscaldamento e 1 di defaticamento.» */
+    private String rowText(PainAdaptation.Row row, Locale locale) {
+        PainAdaptation.Planned session = row.session();
+        String what = sessionLabel(session, locale);
+        String day = dayLabel(session.day(), locale);
+        java.math.BigDecimal km = row.reduce() == null ? null : row.reduce().km();
+        if (keepsItsIntervals(row)) {
+            java.math.BigDecimal warmUp = km.subtract(session.intervalKm())
+                    .divide(java.math.BigDecimal.valueOf(2), 1, java.math.RoundingMode.HALF_UP);
+            return message(locale, "pain.summary.rowIntervals", what, day, kmText(km, locale),
+                    kmText(session.intervalKm(), locale), kmText(warmUp, locale));
+        }
+        String smaller = row.reduce() == null ? null : km != null
+                ? message(locale, "pain.summary.km", kmText(km, locale))
+                : message(locale, "pain.summary.minutes", row.reduce().min());
+        String change = row.drop() == null ? smaller
+                : smaller == null ? message(locale, "pain.summary.drop")
+                : message(locale, "pain.summary.dropOrReduce", smaller);
+        return message(locale, "pain.summary.row", what, day, change);
     }
 
     /**
@@ -1240,11 +1278,22 @@ public class CoachOperations {
         text.append(tooShortText(week.tooShort(), locale)).append(easedText(week.eased(), locale));
         if (!week.unclear().isEmpty()) {
             text.append("\n\n").append(message(locale, "pain.unclear.head"));
+            // Le sedute uguali per quello che manca in una riga sola, con i giorni in fila: quattro palestre senza scheda
+            // erano quattro righe identiche (10/10, il ginocchio di Luca).
+            java.util.Map<String, List<PainAdaptation.Unclear>> same = new java.util.LinkedHashMap<>();
             for (PainAdaptation.Unclear unclear : week.unclear()) {
-                String what = unclear.race() != null ? unclear.race().title()
-                        : sessionLabel(unclear.session(), locale);
-                text.append("\n- ").append(message(locale, "pain.unclear.row", what, dayLabel(unclear.day(), locale),
-                        message(locale, unclear.missing().messageKey())));
+                String what = unclear.race() != null ? unclear.race().title() : sessionLabel(unclear.session(), locale);
+                same.computeIfAbsent(what + "\u0000" + unclear.missing(), key -> new ArrayList<>()).add(unclear);
+            }
+            for (List<PainAdaptation.Unclear> group : same.values()) {
+                PainAdaptation.Unclear first = group.get(0);
+                String what = first.race() != null ? first.race().title() : sessionLabel(first.session(), locale);
+                List<String> days = group.stream().map(unclear -> dayLabel(unclear.day(), locale)).toList();
+                String when = days.size() == 1 ? days.get(0)
+                        : String.join(", ", days.subList(0, days.size() - 1)) + " " + message(locale, "pain.and")
+                                + " " + days.get(days.size() - 1);
+                text.append("\n- ").append(message(locale, "pain.unclear.row", what, when,
+                        message(locale, first.missing().messageKey(), group.size())));
             }
             text.append("\n").append(message(locale, "pain.unclear.tail"));
         }

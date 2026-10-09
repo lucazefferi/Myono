@@ -97,6 +97,22 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private Short stations;
 
     /**
+     * I km di prima, quando la seduta e' stata alleggerita d'accordo con l'atleta - un dolore, i DOMS, una settimana
+     * riorganizzata - ed e' ancora com'era dopo ({@code planned_session_eases}, V146; la regola di
+     * {@code PlannedSessionEaseRepository.Ease.holdsFor}). Letto con la riga, in sola lettura: la home lo dice al coach,
+     * che senza parlava di quella seduta come se nessuno l'avesse gia' cambiata (10/10, «non eseguire le ripetute» sopra
+     * la carta con le ripetute).
+     */
+    @org.hibernate.annotations.Formula("(SELECT e.km_before FROM planned_session_eases e WHERE e.session_id = id"
+            + " AND e.km_after IS NOT DISTINCT FROM distance_km AND e.min_after IS NOT DISTINCT FROM duration_min)")
+    private BigDecimal easedFromKm;
+
+    /** Lo stesso per i minuti, per una seduta alleggerita senza km. */
+    @org.hibernate.annotations.Formula("(SELECT e.min_before FROM planned_session_eases e WHERE e.session_id = id"
+            + " AND e.km_after IS NOT DISTINCT FROM distance_km AND e.min_after IS NOT DISTINCT FROM duration_min)")
+    private Short easedFromMin;
+
+    /**
      * Il blocco di preparazione da cui questa seduta è stata scritta, quando viene da uno.
      *
      * <p>Nulla per la maggioranza: una seduta scritta a mano o accettata dalla proposta del coach non
@@ -404,6 +420,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public Short getStations() {
         return stations;
+    }
+
+    public BigDecimal getEasedFromKm() {
+        return easedFromKm;
+    }
+
+    public Short getEasedFromMin() {
+        return easedFromMin;
     }
 
     public UUID getPlanId() {

@@ -183,13 +183,22 @@ final class PainAdaptation {
      * @param kmBefore  i km prima del primo alleggerimento, quando la seduta è già stata alleggerita ed è ancora com'era
      *                  dopo ({@code planned_session_eases}, V146), o null: il taglio si conta da qui
      * @param minBefore lo stesso per i minuti
+     * @param intervalKm i km delle ripetute che la nota scrive («4×1.000 m»: 4), o null: la riga della proposta dice
+     *                   allora la seduta come la carta, con le ripetute com'erano e il resto diviso fra riscaldamento e
+     *                   defaticamento ({@code PlannedSessionView.warmUpKmLabel})
      */
     record Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes,
-            UUID planId, BigDecimal kmBefore, Short minBefore) {
+            UUID planId, BigDecimal kmBefore, Short minBefore, BigDecimal intervalKm) {
 
         /** Una seduta mai alleggerita. */
         Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId) {
-            this(id, sport, kind, day, km, minutes, planId, null, null);
+            this(id, sport, kind, day, km, minutes, planId, null, null, null);
+        }
+
+        /** Senza i km delle ripetute: una seduta che non e' di ripetute, o una nota che non le scrive. */
+        Planned(UUID id, SportType sport, SessionKind kind, LocalDate day, BigDecimal km, Short minutes, UUID planId,
+                BigDecimal kmBefore, Short minBefore) {
+            this(id, sport, kind, day, km, minutes, planId, kmBefore, minBefore, null);
         }
 
         /** Già alleggerita, e ancora com'era dopo: c'è un «prima» da cui contare. */
@@ -203,7 +212,8 @@ final class PainAdaptation {
      *
      * @param reduce il passo che la riduce, o null quando non ha né km né minuti da ridurre
      * @param drop   il passo che la toglie, solo nei primi tre giorni di un dolore forte
-     * @param why    la chiave del perché, che la proposta scrive accanto alla riga
+     * @param why    la chiave della regola ({@code pain.group.*}), che la proposta scrive una volta in testa alle righe che
+     *               la condividono; per i DOMS {@code pain.why.doms}, che la testa della proposta dice gia'
      */
     record Row(Planned session, WeekRearrangementService.Step reduce, WeekRearrangementService.Step drop, String why) {
     }
@@ -316,10 +326,10 @@ final class PainAdaptation {
             if (reduce == null && drop == null) {
                 continue;
             }
-            boolean hard = WeekRearranger.weightOf(session.kind(), session.sport()) == WeekRearranger.Weight.HARD;
-            String why = early ? "pain.why.severeEarly"
-                    : band == Band.SEVERE ? "pain.why.severeLater"
-                    : hard ? "pain.why.moderateHard" : "pain.why.moderate";
+            // La regola detta una volta per gruppo di sedute, in testa al gruppo (CoachOperations, 10/10). Una seduta dura non
+            // ha piu' una regola sua: da 3 a 5 le ripetute restano (Luca, 10/10, provvisorio per Davide), e la riga lo dice.
+            String why = early ? "pain.group.severeEarly"
+                    : band == Band.SEVERE ? "pain.group.severeLater" : "pain.group.moderate";
             rows.add(new Row(session, reduce, drop, why));
         }
         return rows;
