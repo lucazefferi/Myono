@@ -32458,5 +32458,8 @@ bottone, senza la carta aperta, con la query in ordine rovesciato e con la volta
 
 **Cosa non si fa, e perché.** Il trend non si legge fra schede diverse: «6 × 1000» in due schede sono due blocchi, e
 confrontarli vuol dire indovinare che sono la stessa cosa - lo stesso motivo per cui la palestra legge per esercizio e non
-per nome simile. Il commento del coach non entra nella notte né nelle note: è una lettura chiesta, non un fatto. I giri
-dell'orologio restano in lista (DA-FARE §37).
+per nome simile. Confermato da Luca alla domanda (*«Sì, per scheda»*), contro l'unire per distanza e sport, che metterebbe
+un 1000 in salita accanto a uno in piano. Il commento non si richiede quando l'atleta spunta altre ripetute dopo averlo
+chiesto: resta quello, come in palestra, e non si ripaga (Luca: *«Resta quello»*). Il commento del coach non entra nella
+notte né nelle note: è una lettura chiesta, non un fatto. I giri dell'orologio restano in lista (DA-FARE §37), e sono il
+prossimo lavoro (Luca, 09/10).
