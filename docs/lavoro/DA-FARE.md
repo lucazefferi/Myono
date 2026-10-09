@@ -2903,6 +2903,12 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
   sport a blocchi e' la carta «Me la scrive Hybrx», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
+  - **«Me la scrive Hybrx» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). Oggi la carta
+    c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, Hyrox e degli altri. Il primo giro sarebbe come la palestra:
+    Java imposta la scheda (i modelli di L6, adattati al livello e ai passi dichiarati), il modello sceglie e spiega, e
+    l'atleta la vede nel passo «Scheda» prima di crearla. **Prima servono le regole di Davide**: per livello e per sport,
+    quante ripetute e di che lunghezza, a che ritmo rispetto al chilometro secco o alla soglia, quanto recupero, e quanto
+    dura una seduta. Se non si fa, chi corre o nuota ha solo i modelli fissi e la foto, e la carta resta «A breve».
 - ~~**L7 — Via «Programma una settimana».**~~ *Fatto (09/10): la pagina, la proposta, lo strumento del coach, il passo
   dell'ingresso e l'avviso della domenica e del lunedì sono usciti; «Nuova seduta» sta sull'agenda (`/planned?nuova=`), con
   la riga «Programma una seduta» (DECISIONI 2026-10-09 (7)). Le tabelle `plan_proposals` e `plan_proposal_sessions` e la
