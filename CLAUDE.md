@@ -64,8 +64,9 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
    **Commit, push, CI verde, deploy `SUCCESS`**; un `main` rosso non aspetta. **Un lavoro finito si committa subito** sul
    suo ramo (27/09); su `main` quando Luca lo dice. **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
-7. **Rispondere** in italiano, sempre nella stessa forma: cosa è cambiato, detto per chi usa l'app;
-   i documenti toccati; cosa resta aperto (le tre sezioni qui sotto).
+7. **Rispondere sempre e solo in italiano** (Luca, 09/10: *«Scrivi in italiano, metti la regola»*): ogni frase, le domande
+   a scelta, le catture e il riepilogo, mai a metà in inglese; sempre nella stessa forma: cosa è cambiato, detto per chi
+   usa l'app; i documenti toccati; cosa resta aperto (le tre sezioni qui sotto).
 8. **Chiudere**: la voce esce da `DA-FARE.md` o diventa `CORRETTO` nello scan; chi ha segnalato un
    difetto riprova dopo il deploy.
 
@@ -118,8 +119,7 @@ non si fa — e questo vale solo se chi decide sa che sta decidendo.
 
 `docs/DECISIONI.md` is a decision log, not a changelog. The git history is the changelog. So:
 
-- **One dated section per theme**, not one per commit. Four commits fixing the same thing are one
-  entry.
+- **One dated section per theme**, not one per commit: four commits fixing the same thing are one entry.
 - **Say what was wrong before**, in the words it was reported in where those exist. A rule without
   the failure that produced it gets deleted by the next person who finds it inconvenient.
 - **Say what is deliberately not done**, and why. A known gap written down is a decision; the same
