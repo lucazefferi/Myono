@@ -32,7 +32,7 @@ class ScheduleTemplatesTest {
     private static ScheduleTemplates templates(Integer paceOneKm) {
         UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
         when(disciplines.findFor(ATHLETE)).thenReturn(paceOneKm == null ? List.of()
-                : List.of(new AthleteDiscipline(SportType.RUNNING, null, 3, null,
+                : List.of(new AthleteDiscipline(SportType.RUNNING, null, 3,
                         new AthleteDiscipline.Level(null, paceOneKm, null, null, null))));
         return new ScheduleTemplates(disciplines, new StaticMessageSource());
     }

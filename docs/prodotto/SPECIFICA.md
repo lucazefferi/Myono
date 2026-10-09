@@ -1507,6 +1507,11 @@ informativo senza vendor lock-in.
 > configurazione (`/welcome/plan`), l'avviso della domenica e del lunedì sulla home e, su un piano a generatore spento,
 > «Proponi la settimana». Le settimane le scrivono i piani; una seduta sola si scrive nel foglio, o la propone il coach. Le
 > tabelle delle proposte restano, non lette, finché Luca non decide (`docs/DECISIONI.md`, 2026-10-09 (7)).
+> **[v4.173] (2026-10-09)** **Le tabelle della settimana proposta e l'abbinamento «stesso giorno» non ci sono più** (V153, decisa
+> da Luca): via `plan_proposals`, `plan_proposal_sessions` e `user_disciplines.same_day_as`, e chiuse le conferme «aggiungi la
+> settimana» rimaste in chat. L'informativa passa alla 1.14 (fra i dati, «piani di allenamento» al posto delle «proposte di
+> settimana»), e il reset e la cancellazione dell'account non nominano più le settimane proposte. La pagina di presentazione
+> descrive il piano fatto di schede. Sostituisce «le tabelle restano» del [v4.171] (`docs/DECISIONI.md`, 2026-10-09 (9)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
@@ -1624,7 +1629,7 @@ informativo senza vendor lock-in.
   riapplica. Un abbinamento verso una disciplina non più selezionata cade da solo; verso se stessa lo
   vieta un CHECK. **[v4.171]** Lo chiedeva il modulo della settimana proposta e lo leggeva la proposta: dal
   09/10 nessuna pagina lo chiede e niente lo legge; quello salvato resta, e si porta dietro a ogni
-  salvataggio, finché Luca non decide della colonna.
+  salvataggio, finché Luca non decide della colonna. **[v4.173]** La colonna se n'è andata con V153.
 > **[v3.20] (2026-09-23)** **La settimana si riorganizza tutta insieme.** Quando un giorno salta, o
 > una seduta va spostata su un giorno che ne ha già una, il coach non sposta più una seduta alla
 > volta: chiama `proposeWeekRearrangement` e il resto della settimana - o, dal v4.102, la
@@ -2426,7 +2431,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.131] (2026-10-06)** `workout_exercise_notes.pain_eased` (V144): la scelta davanti all'avviso del dolore (null, tenuto, alleggerito); un esercizio alleggerito non riscrive la scheda e non fa progredire. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche come si è collegato (`catalog_linked_by`: scelto dalla lista o sinonimo; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce. **[v4.116]** «Collega» e «Scollega» (`ATHLETE`) sono tolti il 05/10: `V140` ha sciolto i loro collegamenti, voce e sedute |
-| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions`, `planned_session_eases` | La proposta vive separata finché non viene accettata. **[v4.171] (2026-10-09)** La proposta non c'è più: `plan_proposals` e `plan_proposal_sessions` restano, non scritte e non lette, finché Luca non decide di toglierle; il reset e la cancellazione dell'account le svuotano ancora. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
+| Agenda | `planned_sessions`, `planned_session_eases` | ~~La proposta vive separata finché non viene accettata.~~ **[v4.173] (2026-10-09)** `plan_proposals` e `plan_proposal_sessions` tolte da V153. **[v4.171] (2026-10-09)** La proposta non c'è più: `plan_proposals` e `plan_proposal_sessions` restano, non scritte e non lette, finché Luca non decide di toglierle; il reset e la cancellazione dell'account le svuotano ancora. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |

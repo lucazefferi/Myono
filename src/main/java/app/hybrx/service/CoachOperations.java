@@ -1475,11 +1475,7 @@ public class CoachOperations {
             Integer weeklySessions = change.weeklySessions() != null
                     ? change.weeklySessions()
                     : before == null ? null : before.weeklySessions();
-            desired.put(sport, new AthleteDiscipline(
-                    sport,
-                    weeklyKm,
-                    weeklySessions,
-                    before == null ? null : before.sameDayAs()));
+            desired.put(sport, new AthleteDiscipline(sport, weeklyKm, weeklySessions));
         }
         return SportType.declarable().stream()
                 .map(desired::get).filter(java.util.Objects::nonNull).toList();

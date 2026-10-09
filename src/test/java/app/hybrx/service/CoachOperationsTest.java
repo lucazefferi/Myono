@@ -216,7 +216,8 @@ class CoachOperationsTest {
     /**
      * Il coach non scrive piu' settimane intere dal 09/10 (L7): lo strumento e la conferma sono andati. Una
      * richiesta «aggiungi la settimana» rimasta in sospeso da prima del rilascio (vive 24 ore) non si applica
-     * con un «sì": si chiude e basta, perche' il server non sa piu' cosa voleva dire.
+     * con un «sì": si chiude e basta, perche' il server non sa piu' cosa voleva dire. V153 le ha chiuse tutte nel
+     * database; la prova resta per ogni tipo che il codice non conosce piu'.
      */
     @Test
     @DisplayName("a week left pending from before 09/10 is closed by a yes, never applied")

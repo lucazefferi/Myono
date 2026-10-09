@@ -2656,7 +2656,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Sforzo**: un'ora.
 
 ### S-148 — «Giorno suo» non toglieva un abbinamento, e il livello non si svuotava
-**MEDIO · VERIFICATO (giro 3, 24/09: `UserDisciplineRepository.replaceAll` eseguita su PostgreSQL, banco locale) · CORRETTO (chi salva dice cosa la sua pagina ha chiesto, `AthleteDiscipline.Asked`, e lì il vuoto cancella; ThePairingAndTheLevelCanBeUndoneIT, vista fallire sul banco)**
+**MEDIO · VERIFICATO (giro 3, 24/09: `UserDisciplineRepository.replaceAll` eseguita su PostgreSQL, banco locale) · CORRETTO (chi salva dice cosa la sua pagina ha chiesto, `AthleteDiscipline.Asked`, e lì il vuoto cancella; ThePairingAndTheLevelCanBeUndoneIT, vista fallire sul banco; dal 09/10, con la colonna dell'abbinamento tolta da V153, TheLevelCanBeUndoneIT)**
 
 - **Dove**: `UserDisciplineRepository.replaceAll` ricadeva sul valore salvato per ogni abbinamento
   e livello vuoto, per non cancellare quello che una pagina non chiede (gli obiettivi non chiedono

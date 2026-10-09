@@ -313,6 +313,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
 - 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
 - 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
+- 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32190,3 +32191,32 @@ Le risposte di Luca del 09/10 alle domande alla fine dei lotti.
   seduta intera (2026-10-09 (6)). Escono dalle domande per Davide di §37; restano lì quelle dei lotti non fatti (il
   confronto con i giri e quando una scheda vale come fatta).
 - La riga «Programma una seduta» del calendario è approvata.
+
+## 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
+
+Le risposte di Luca del 09/10 a quello che L7 aveva lasciato aperto (2026-10-09 (7), «Cosa non si fa»): *«Sì, con una
+migrazione»* per le tabelle e la colonna, *«Correggi privacy e reset»*, *«Correggi la landing»*.
+
+**V153.** Chiude le conferme «aggiungi la settimana» rimaste in chat (`TRAINING_WEEK_CREATE`, le quattro colonne insieme per
+il `CHECK` di V60), toglie `plan_proposal_sessions` e poi `plan_proposals`, e `user_disciplines.same_day_as` con il suo
+`CHECK`. Erano righe che nessuno scriveva e nessuno leggeva da L7: tenute, il reset le svuotava, l'export le esportava e
+l'informativa le elencava fra i dati trattati - tre posti che dicevano di una cosa che non c'era più.
+
+**Con la colonna se ne va il codice che la portava.** `AthleteDiscipline` non ha più `sameDayAs` (un costruttore in meno),
+`UserDisciplineRepository.replaceAll` non rilegge e non riapplica l'abbinamento - resta la stessa cura per il livello, che
+la pagina degli obiettivi non chiede (S-148) - e la proposta di obiettivi del coach non lo trascina più. La prova
+`ThePairingAndTheLevelCanBeUndoneIT` diventa `TheLevelCanBeUndoneIT`: le due prove sull'abbinamento sono andate con lui.
+Le tabelle escono da `AccountResetRepository.TABLES`, da `scripts/export-athlete.sql`, dal fixture della cancellazione e
+dalle prove che contano le tabelle.
+
+**I testi.** `reset.goes` e `privacy.delete.goes`, nelle due lingue, non nominano più «le settimane proposte»; l'informativa
+dice «piani di allenamento» al posto delle «proposte di settimana» (in inglese anche «training schedules» al posto di «gym
+schedules»: dall'08/10 le schede sono di ogni sport) e passa alla **1.14** (`UserAccount.POLICY_VERSION`). **La pagina di
+presentazione** (`landing.product.plan.text`) e il deck dicono il piano fatto di schede, il carico che cresce e scarica prima
+della gara, le sedute che si spostano; la foto della scheda di palestra resta, perché c'è.
+
+**Cosa non si fa, e perché.** Chi si è registrato con la 1.13 non riceve una richiesta di consenso nuova: la 1.14 toglie
+un trattamento e non ne aggiunge, e la versione accettata resta scritta sull'account (S-034). Una conversazione con una
+conferma chiusa da V153 non riceve una frase: la conferma era già inapplicabile da L7, e a un «sì» il coach avrebbe detto lo
+stesso. La prova che un tipo sconosciuto si chiude senza applicarsi resta (`aLeftoverWeekIsClosedNotApplied`), per ogni
+tipo che il codice smetterà di conoscere.

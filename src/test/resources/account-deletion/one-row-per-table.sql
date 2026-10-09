@@ -43,8 +43,6 @@ INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID8}
 INSERT INTO plan_events (cycle_id, event_id, user_id) VALUES ('{ID8}', '{ID9}', '{A}');
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID8}', 1, 'LESS_VOLUME', '{MARK} troppo');
 INSERT INTO nutrition_entries (id, user_id, description, source) VALUES (gen_random_uuid(), '{A}', '{MARK} pasta al pomodoro', 'TEXT');
-INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID11}', '{A}', '{MARK} perche');
-INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID11}', 1, 'RUN', current_date, '{MARK}');
 INSERT INTO training_plans (id, user_id, name, summary) VALUES ('{ID0}', '{A}', '{MARK} scheda', '{MARK}');
 INSERT INTO training_plan_exercises (id, position, name, notes, plan_id) VALUES ('{ID1}', 1, '{MARK} squat', '{MARK}', '{ID0}');
 INSERT INTO training_plan_sets (id, exercise_id, position, reps) VALUES (gen_random_uuid(), '{ID1}', 1, '8');
@@ -79,8 +77,6 @@ INSERT INTO workout_set_logs (id, exercise_note_id, position, reps) VALUES (gen_
 INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID16}', '{B}', 'HYROX', current_date+30, current_date);
 INSERT INTO macro_cycle_feedback (id, cycle_id, week_number, adjustment, note) VALUES (gen_random_uuid(), '{ID16}', 1, 'LESS_VOLUME', 'spettatore');
 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VALUES (gen_random_uuid(), '{B}', '{ID16}', 1, 1, '{ID12}');
-INSERT INTO plan_proposals (id, user_id, rationale) VALUES ('{ID17}', '{B}', 'spettatore');
-INSERT INTO plan_proposal_sessions (id, proposal_id, position, sport_type, planned_on, note) VALUES (gen_random_uuid(), '{ID17}', 1, 'RUN', current_date, 'spettatore');
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));

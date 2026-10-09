@@ -6,10 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -34,7 +32,7 @@ public class UserDisciplineRepository {
      */
     public List<AthleteDiscipline> findFor(UUID userId) {
         return jdbc.query("""
-                SELECT discipline, weekly_km, weekly_sessions, same_day_as,
+                SELECT discipline, weekly_km, weekly_sessions,
                        years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg
                 FROM user_disciplines
                 WHERE user_id = ?
@@ -60,61 +58,36 @@ public class UserDisciplineRepository {
         // Prima della cancellazione, o i valori di prima non ci sono piu' da tenere da parte.
         freezeThisWeek(userId, weekMonday, disciplines);
         /*
-          Gli abbinamenti sopravvivono al risalvataggio dell'elenco.
+          Il livello sopravvive al risalvataggio dell'elenco dove la pagina non lo chiede.
 
-          Le pagine che scrivono le discipline sono due - obiettivi e primo accesso - e nessuna chiede
-          con quale disciplina se ne condivide il giorno: lo chiedeva il modulo di «Programma una
-          settimana», andato il 09/10 (L7). Senza questa riga, salvare gli obiettivi cancellerebbe in
-          silenzio un abbinamento dichiarato allora: la forma peggiore di perdita di dati, perche'
-          nessuna schermata dice che e' successo. La colonna resta finche' Luca non decide (DA-FARE
-          §37, L7, D1).
+          Le pagine che scrivono le discipline sono due - obiettivi e primo accesso - e solo il primo
+          accesso chiede il livello: senza questa mappa, salvare gli obiettivi cancellerebbe in
+          silenzio gli anni, il passo e i massimali dichiarati altrove - la forma peggiore di perdita
+          di dati, perche' nessuna schermata dice che e' successo.
 
-          Quelli che puntano a una disciplina non piu' selezionata cadono da soli: la mappa e'
-          filtrata sulle discipline che restano.
-
-          Il livello invece lo chiede il primo accesso, e li' un vuoto e' una risposta: svuotare il
-          livello lo svuota. Ricadere anche li' sul valore di prima voleva dire non poterlo togliere
-          mai (scan S-148).
+          Dove lo chiede, invece, un vuoto e' una risposta: svuotare il livello lo svuota. Ricadere
+          anche li' sul valore di prima voleva dire non poterlo togliere mai (scan S-148).
         */
-        Map<SportType, SportType> pairing = new EnumMap<>(SportType.class);
         Map<SportType, AthleteDiscipline.Level> declared = new EnumMap<>(SportType.class);
         for (AthleteDiscipline stored : findFor(userId)) {
-            if (stored.sameDayAs() != null) {
-                pairing.put(stored.sport(), stored.sameDayAs());
-            }
             if (stored.level().saysAnything()) {
                 declared.put(stored.sport(), stored.level());
             }
         }
-        Set<SportType> keeping = disciplines.stream()
-                .map(AthleteDiscipline::sport)
-                .collect(java.util.stream.Collectors.toCollection(() -> EnumSet.noneOf(SportType.class)));
 
         jdbc.update("DELETE FROM user_disciplines WHERE user_id = ?", userId);
         for (AthleteDiscipline discipline : disciplines) {
-            // Quello che la riga porta con se', se lo porta; altrimenti quello che c'era prima.
-            SportType partner = discipline.sameDayAs() != null
-                    ? discipline.sameDayAs()
-                    : pairing.get(discipline.sport());
-            if (partner == null || !keeping.contains(partner) || partner == discipline.sport()) {
-                partner = null;
-            }
-            // Stessa ragione dell'abbinamento, e vale la pena dirla due volte: delle due pagine
-            // che scrivono le discipline solo il primo accesso chiede il livello, quindi senza
-            // questa riga salvare gli obiettivi cancellerebbe in silenzio gli anni, il passo e i
-            // massimali dichiarati altrove.
             AthleteDiscipline.Level level = discipline.level().saysAnything()
                     || asked == AthleteDiscipline.Asked.LEVEL
                     ? discipline.level()
                     : declared.getOrDefault(discipline.sport(), AthleteDiscipline.Level.NOTHING_DECLARED);
             jdbc.update("""
                     INSERT INTO user_disciplines
-                        (user_id, discipline, weekly_km, weekly_sessions, same_day_as,
+                        (user_id, discipline, weekly_km, weekly_sessions,
                          years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, discipline.sport().id(),
                     discipline.weeklyKm(), discipline.weeklySessions(),
-                    partner == null ? null : partner.id(),
                     level.yearsTraining(), level.paceOneKm(), level.paceFiveKm(),
                     level.bestSquatKg(), level.bestBenchKg());
         }
@@ -208,9 +181,6 @@ public class UserDisciplineRepository {
      * quella settimana nessuno ha cambiato niente, quindi i valori correnti <em>sono</em> quelli con
      * cui e' stata pianificata.
      *
-     * <p>Gli abbinamenti non ci sono, e non servono: lo scatto risponde alla domanda "quanto doveva
-     * fare", e con chi condivide la giornata non c'entra.
-     *
      * <p><b>Il livello invece viene dalla disciplina di adesso</b>, con un {@code LEFT JOIN}: è
      * dell'atleta, non della settimana. Mancava (S-037): il mapper, condiviso con {@link #findFor},
      * legge anche le cinque colonne del livello, e questa query non le selezionava. Appena un atleta
@@ -220,7 +190,7 @@ public class UserDisciplineRepository {
      */
     public List<AthleteDiscipline> findForWeek(UUID userId, LocalDate weekMonday) {
         List<AthleteDiscipline> frozen = jdbc.query("""
-                SELECT wt.discipline, wt.weekly_km, wt.weekly_sessions, NULL AS same_day_as,
+                SELECT wt.discipline, wt.weekly_km, wt.weekly_sessions,
                        ud.years_training, ud.pace_1k_s_km, ud.pace_5k_s_km,
                        ud.best_squat_kg, ud.best_bench_kg
                 FROM week_targets wt
@@ -235,12 +205,10 @@ public class UserDisciplineRepository {
     private AthleteDiscipline map(ResultSet rs, int row) throws SQLException {
         // normalize rather than valueOf: a row written before a rename would otherwise throw on
         // read and take the whole profile page down with it.
-        String partner = rs.getString("same_day_as");
         return new AthleteDiscipline(
                 SportType.normalize(rs.getString("discipline")),
                 rs.getBigDecimal("weekly_km"),
                 rs.getObject("weekly_sessions", Integer.class),
-                partner == null ? null : SportType.normalize(partner),
                 new AthleteDiscipline.Level(
                         rs.getObject("years_training", Integer.class),
                         rs.getObject("pace_1k_s_km", Integer.class),

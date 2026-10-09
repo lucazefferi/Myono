@@ -790,6 +790,21 @@ Dopo il rilascio, per un giorno: una pagina aperta prima che manda a `/planned/p
     SELECT count(*) FROM plan_proposals;
     SELECT count(*) FROM chat_conversations WHERE pending_action_type = 'TRAINING_WEEK_CREATE';
 
+**V153: via le tabelle della settimana proposta e `same_day_as`** (09/10, decisa da Luca; DECISIONI 2026-10-09 (9)). Chiude le
+conferme `TRAINING_WEEK_CREATE` rimaste in chat, toglie `plan_proposal_sessions`, `plan_proposals` e
+`user_disciplines.same_day_as`. **Non si annulla**: le righe di quelle tabelle e gli abbinamenti salvati se ne vanno, e
+nessun codice li leggeva. Un `DROP` prende il lucchetto esclusivo della tabella: su `user_disciplines` aspetta al più 5
+secondi (`lock_timeout`) una richiesta in corso, e se non lo ottiene la migrazione fallisce e il container nuovo non parte -
+il vecchio resta a servire, e si rilancia il deploy. **Un rollback a un'immagine di prima di V153 parte, ma è rotto**: il
+codice di prima legge `same_day_as` con JDBC (`ddl-auto=validate` guarda solo le entità, e quella colonna non ne ha una), quindi
+gli obiettivi, il profilo e la home risponderebbero 500, e il reset e la cancellazione dell'account cercherebbero
+`plan_proposals`. Si torna indietro solo con un'immagine da V153 in poi. Niente da fare su Railway. Dopo, in sola lettura (la
+prima riga due nulli, le altre due zero):
+
+    SELECT to_regclass('plan_proposals'), to_regclass('plan_proposal_sessions');
+    SELECT count(*) FROM information_schema.columns WHERE table_name = 'user_disciplines' AND column_name = 'same_day_as';
+    SELECT count(*) FROM chat_conversations WHERE pending_action_type = 'TRAINING_WEEK_CREATE';
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

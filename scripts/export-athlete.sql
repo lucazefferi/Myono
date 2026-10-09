@@ -95,8 +95,6 @@ SELECT jsonb_build_object('table', 'nutrition_entries', 'row', to_jsonb(t))::tex
 UNION ALL
 SELECT jsonb_build_object('table', 'plan_events', 'row', to_jsonb(t))::text FROM plan_events t JOIN me ON t.user_id = me.id
 UNION ALL
-SELECT jsonb_build_object('table', 'plan_proposals', 'row', to_jsonb(t))::text FROM plan_proposals t JOIN me ON t.user_id = me.id
-UNION ALL
 SELECT jsonb_build_object('table', 'planned_sessions', 'row', to_jsonb(t))::text FROM planned_sessions t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'telemetry_samples', 'row', to_jsonb(t))::text FROM telemetry_samples t JOIN me ON t.user_id = me.id
@@ -118,9 +116,6 @@ SELECT jsonb_build_object('table', 'workout_sessions', 'row', to_jsonb(t))::text
 UNION ALL
 SELECT jsonb_build_object('table', 'macro_cycle_feedback', 'row', to_jsonb(t))::text
   FROM macro_cycle_feedback t JOIN macro_cycles m ON m.id = t.cycle_id JOIN me ON m.user_id = me.id
-UNION ALL
-SELECT jsonb_build_object('table', 'plan_proposal_sessions', 'row', to_jsonb(t))::text
-  FROM plan_proposal_sessions t JOIN plan_proposals p ON p.id = t.proposal_id JOIN me ON p.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'planned_session_eases', 'row', to_jsonb(t))::text
   FROM planned_session_eases t JOIN planned_sessions s ON s.id = t.session_id JOIN me ON s.user_id = me.id

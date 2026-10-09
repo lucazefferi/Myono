@@ -78,11 +78,9 @@ public class DisciplineChoice {
         // nothing. A week is a number of sessions whatever the sport; distance is the extra a
         // runner or a cyclist can add, and dropping it for a gym session is right because there
         // is no distance to drop.
-        // Nessun abbinamento: nessuna pagina lo chiede dal 09/10 (L7), e quello salvato lo tiene il
-        // repository (UserDisciplineRepository.replaceAll).
         return new AthleteDiscipline(type,
                 type.isDistanceBased() ? within(weeklyKm, MAX_WEEKLY_KM) : null,
-                within(weeklySessions, 21), null, level(type));
+                within(weeklySessions, 21), level(type));
     }
 
     /**

@@ -141,10 +141,10 @@ class EveryOnboardingStepRendersTest {
         org.mockito.Mockito.when(pages.users.getGoalsForm(OnboardingPages.ATHLETE)).thenAnswer(ask ->
                 GoalsForm.of(List.of(), new java.math.BigDecimal("74"), List.of(
                         new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING,
-                                new BigDecimal("35"), 4, null,
+                                new BigDecimal("35"), 4,
                                 new app.hybrx.dto.AthleteDiscipline.Level(6, 220, 255, null, null)),
                         new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.STRENGTH,
-                                null, 3, null,
+                                null, 3,
                                 new app.hybrx.dto.AthleteDiscipline.Level(2, null, null,
                                         new BigDecimal("110"), new BigDecimal("80"))))));
         org.mockito.Mockito.when(pages.gym.isAvailable()).thenReturn(true);

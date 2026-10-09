@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
  * keys accept — and the test that walks the schema is what keeps the list honest.
  *
  * <p><b>Quattro tabelle mancavano, e non per una decisione: erano nate dopo.</b> weight_entries,
- * planned_sessions, plan_proposals e diet_plans hanno tutte user_id e nessuna delle due liste le
+ * planned_sessions, plan_proposals (tolta da V153) e diet_plans hanno tutte user_id e nessuna delle due liste le
  * nominava, quindi il pulsante che promette di cancellare quello che l'atleta ha registrato lasciava
  * in piedi l'intero storico del peso. Ora ci sono. La coerenza che decide e' questa: se se ne va la
  * scheda di palestra se ne va anche quella alimentare, e quello che e' stato pianificato o proposto
@@ -74,15 +74,11 @@ public class AccountResetRepository {
      * nothing. It is one of the {@link #GATES}, with the health consents.
      */
     private static final String[] TABLES = {
-        // Poi le sedute pianificate e la settimana proposta, che puntano a righe qui sotto:
+        // Poi le sedute pianificate, che puntano a righe qui sotto:
         // planned_sessions ha ON DELETE SET NULL verso training_plans e activities, quindi
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
         // niente e toglie il dubbio.
         "planned_sessions",
-        // Nessun codice scrive o legge plan_proposals dal 09/10 («Programma una settimana» e' andata, L7):
-        // la tabella resta finche' Luca non decide di toglierla, e il reset la svuota ancora - le righe di
-        // prima sono dati dell'atleta (plan_proposal_sessions se ne va con lei, ON DELETE CASCADE).
-        "plan_proposals",
         // Quali date prepara un piano (V128): se ne vanno con il piano e con la data, che qui sotto se ne
         // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il
         // reset» e una tabella che c'e' solo per cascata e' una tabella che la prova non vede.
