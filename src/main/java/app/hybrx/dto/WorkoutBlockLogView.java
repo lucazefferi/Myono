@@ -71,21 +71,9 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
     private static final Pattern TARGET_PACE = Pattern.compile("(\\d{1,2}):([0-5]\\d)\\s*/\\s*(km|100\\s*m|500\\s*m)",
             Pattern.CASE_INSENSITIVE);
 
-    /**
-     * La chiave del nome del blocco: la stazione di Hyrox, «Corsa» per un lavoro di Hyrox senza stazione, «Ripetute» per
-     * un lavoro ripetuto, altrimenti il tipo. Una regola sola per la carta e per il foglio del trend.
-     */
+    /** La chiave del nome del blocco: la regola della scheda ({@link BlockFields#titleKey}), con le ripetute della seduta. */
     public String titleKey() {
-        if (station != null) {
-            return "programme.station." + station.messageSuffix();
-        }
-        if (sport == SportType.HYROX && kind == Kind.WORK) {
-            return "sport.running";
-        }
-        if (kind == Kind.WORK && reps.size() > 1) {
-            return "plan.blocks.kind.repeats";
-        }
-        return "plan.blocks.kind." + kind.name();
+        return BlockFields.titleKey(kind, reps.size(), station, sport);
     }
 
     /** Le caselle di questo blocco, in ordine. */
@@ -146,20 +134,9 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         return sport == SportType.SWIMMING ? "m" : "km";
     }
 
-    /** La misura del blocco per il titolo: «6 × 1000 m», «2 km», «10:00», «5 × 4:00»; vuoto senza misura. */
+    /** La misura del blocco per il titolo: «6 × 1000 m», «2 km», «10:00», «5 × 4:00» ({@link BlockFields#measure}). */
     public String measure() {
-        String one;
-        if (distanceM != null) {
-            one = distanceM >= 1000 && distanceM % 100 == 0 && reps.size() == 1
-                    ? BigDecimal.valueOf(distanceM).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.', ',')
-                            + " km"
-                    : distanceM + " m";
-        } else if (durationS != null) {
-            one = BlockFields.clock(durationS);
-        } else {
-            return "";
-        }
-        return reps.size() > 1 ? reps.size() + " × " + one : one;
+        return BlockFields.measure(distanceM, durationS, reps.size());
     }
 
     /** Le ripetute spuntate, per il «2/6» della testata della carta. */

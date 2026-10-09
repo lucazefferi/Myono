@@ -103,6 +103,44 @@ public final class BlockFields {
         return (short) repeats;
     }
 
+    /**
+     * La chiave del nome di un blocco: la stazione di Hyrox, «Corsa» per un lavoro di Hyrox senza stazione, «Ripetute»
+     * per un lavoro ripetuto, altrimenti il tipo. Una regola sola per la scheda ({@link PlanBlockView}), «Riordina» e il
+     * tracker ({@link WorkoutBlockLogView}).
+     */
+    public static String titleKey(app.hybrx.model.TrainingPlanBlock.Kind kind, int count,
+            app.hybrx.model.HyroxStation station, app.hybrx.model.SportType sport) {
+        if (station != null) {
+            return "programme.station." + station.messageSuffix();
+        }
+        if (sport == app.hybrx.model.SportType.HYROX && kind == app.hybrx.model.TrainingPlanBlock.Kind.WORK) {
+            return "sport.running";
+        }
+        if (kind == app.hybrx.model.TrainingPlanBlock.Kind.WORK && count > 1) {
+            return "plan.blocks.kind.repeats";
+        }
+        return "plan.blocks.kind." + kind.name();
+    }
+
+    /**
+     * La misura di un blocco per il suo nome: «6 × 1000 m», «2 km», «10:00», «5 × 4:00»; vuoto senza misura. Una regola
+     * sola per la scheda e per il tracker, come {@link #titleKey}.
+     */
+    public static String measure(Integer distanceM, Integer durationS, int count) {
+        String one;
+        if (distanceM != null) {
+            one = distanceM >= 1000 && distanceM % 100 == 0 && count == 1
+                    ? BigDecimal.valueOf(distanceM).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.', ',')
+                            + " km"
+                    : distanceM + " m";
+        } else if (durationS != null) {
+            one = clock(durationS);
+        } else {
+            return "";
+        }
+        return count > 1 ? count + " × " + one : one;
+    }
+
     /** I secondi scritti come si leggono: «45:00», «1:05:00», «1:30»; vuoto per null. */
     public static String clock(Integer seconds) {
         if (seconds == null) {

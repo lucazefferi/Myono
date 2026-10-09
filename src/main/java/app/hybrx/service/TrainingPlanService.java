@@ -342,9 +342,9 @@ public class TrainingPlanService {
      * scritto. Il controller rimanda il modulo com'era scritto, con la frase.
      *
      * <p>Ogni riga si scrive per id: un id che la scheda non ha non si trova ({@link TrainingPlan#block}), cioe' il
-     * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie»: {@code addBlock},
-     * {@code removeBlock:<id>}, {@code up:<id>}, {@code down:<id>}; la riga di un blocco che si toglie non si legge
-     * nemmeno, cosi' un numero sbagliato proprio li' non ferma la X.
+     * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie»: {@code addBlock} e
+     * {@code removeBlock:<id>}; la riga di un blocco che si toglie non si legge nemmeno, cosi' un numero sbagliato proprio
+     * li' non ferma la X. L'ordine non e' piu' un comando: dal 09/10 sta in «Riordina» ({@link #orderBlocks}).
      *
      * <p><b>Lo sport si cambia fra gli sport a blocchi</b> (le pastiglie in cima alla scheda, mock B): una corsa diventa un
      * nuoto, mai una palestra, che ha esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono.
@@ -460,10 +460,6 @@ public class TrainingPlanService {
             plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK);
         } else if (removing != null) {
             plan.removeBlock(removing);
-        } else if (commandTarget(command, "up:") != null) {
-            plan.moveBlock(commandTarget(command, "up:"), true);
-        } else if (commandTarget(command, "down:") != null) {
-            plan.moveBlock(commandTarget(command, "down:"), false);
         }
     }
 
@@ -784,6 +780,21 @@ public class TrainingPlanService {
     @Transactional
     public void orderExercises(UUID userId, UUID planId, List<UUID> ids) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.reorderExercises(ids));
+    }
+
+    /**
+     * L'ordine dei blocchi di una scheda a blocchi, dalla presa di «Riordina» (09/10): come {@link #orderExercises}. La
+     * proprietà è nella lettura della scheda.
+     */
+    @Transactional
+    public void orderBlocks(UUID userId, UUID planId, List<UUID> ids) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.reorderBlocks(ids));
+    }
+
+    /** Un blocco su o giù di un posto: le frecce di «Riordina» senza script, come {@link #moveExercise}. */
+    @Transactional
+    public void moveBlock(UUID userId, UUID planId, UUID blockId, boolean up) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.moveBlock(blockId, up));
     }
 
     /**

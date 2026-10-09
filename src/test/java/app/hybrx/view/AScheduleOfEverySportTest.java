@@ -51,10 +51,8 @@ class AScheduleOfEverySportTest {
         }
         assertThat(form).as("i numeri come si leggono").contains("value=\"2\"").contains("value=\"4:38/km\"")
                 .contains("value=\"1:30\"").contains("value=\"10:00\"");
-        assertThat(form).as("le frecce e la X sono comandi dello stesso modulo, senza la validazione del browser")
-                .contains("value=\"up:" + plan.blocks().get(1).id() + "\"")
+        assertThat(form).as("la X e «+ Aggiungi blocco» sono comandi dello stesso modulo; le frecce stanno in «Riordina»")
                 .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
-                .doesNotContain("value=\"up:" + plan.blocks().get(0).id() + "\"")
                 .contains("value=\"addBlock\"");
         assertThat(form).as("lo sport non si cambia qui, come la palestra: il salva non lo manda")
                 .doesNotContain("name=\"sport\"").contains("data-sport=\"RUNNING\"");

@@ -17,6 +17,16 @@ import app.hybrx.model.TrainingPlanBlock;
 public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, int repeats, Integer distanceM, Integer durationS,
         String target, Integer recoveryS, HyroxStation station) {
 
+    /** La chiave del nome del blocco, per «Riordina»: la regola del tracker ({@link BlockFields#titleKey}). */
+    public String titleKey(app.hybrx.model.SportType sport) {
+        return BlockFields.titleKey(kind, repeats, station, sport);
+    }
+
+    /** La misura del blocco, per «Riordina»: «6 × 1000 m», «2 km», «10:00» ({@link BlockFields#measure}). */
+    public String measure() {
+        return BlockFields.measure(distanceM, durationS, repeats);
+    }
+
     /** Una distanza da un chilometro in su si scrive in chilometri, sotto in metri. */
     public boolean inKm() {
         return distanceM != null && distanceM >= 1000;

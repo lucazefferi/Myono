@@ -78,14 +78,23 @@
                     <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
                     <span th:text="#{plan.blocks.title}">Blocchi</span>
                 </h2>
+                <!--/* «Riordina», come gli esercizi della palestra (Luca, 09/10: «Gli esercizi degli altri sport devono essere
+                     riordinati come gli esercizi palestra, tasto riordina»): un collegamento, funziona senza script. */-->
+                <a class="plan-reorder-open" th:if="${reordering != true and plan.blocks().size() > 1}"
+                   th:href="@{'/plans/' + ${plan.id()}(riordina='1')} + '#plan-read'"
+                   th:text="#{plan.reorder.open}">Reorder</a>
+                <a class="plan-reorder-open" th:if="${reordering == true}"
+                   th:href="@{'/plans/' + ${plan.id()}} + '#plan-read'" th:text="#{plan.reorder.done}">Done</a>
             </div>
+            <th:block th:unless="${reordering == true}">
             <div class="plan-edit-hint">
                 <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
                 <span class="plan-edit-hint-text" th:text="#{plan.blocks.edit.hint}">Tap a kind or a number to change it</span>
             </div>
 
-            <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome, le frecce e
-                 la X in alto; sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). */-->
+            <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome e la X in alto;
+                 sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). L'ordine sta in «Riordina», dopo
+                 questo modulo, come per la palestra: le frecce nella carta se ne sono andate il 09/10. */-->
             <ol class="plan-read-list plan-blocks-list">
                 <li class="card plan-read-item plan-block-item" th:each="row, it : ${blocksTyped.blocks}"
                     th:id="'blocco-' + ${it.index}">
@@ -102,12 +111,6 @@
                             </select>
                         </div>
                         <span class="plan-block-commands" th:if="${row.id != null}">
-                            <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
-                                    th:unless="${it.first}" th:value="'up:' + ${row.id}"
-                                    th:attr="aria-label=#{plan.blocks.moveUp(${it.count})}">&#8593;</button>
-                            <button class="orb-x plan-block-move" type="submit" name="command" formnovalidate
-                                    th:unless="${it.last}" th:value="'down:' + ${row.id}"
-                                    th:attr="aria-label=#{plan.blocks.moveDown(${it.count})}">&#8595;</button>
                             <button class="orb-x" type="submit" name="command" formnovalidate
                                     th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
                                     th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
@@ -124,11 +127,59 @@
             </button>
             <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
                th:text="#{plan.blocks.full(${mostBlocks})}">At most 20 blocks.</p>
+            </th:block>
         </section>
 
         <button class="btn btn-primary plan-blocks-save" type="submit" data-autosave-fallback
-                th:text="#{plan.blocks.save}">Save</button>
+                th:unless="${reordering == true}" th:text="#{plan.blocks.save}">Save</button>
     </form>
+
+    <!--/*
+      ---------- «Riordina»: le righe dei blocchi, la presa e il salva in sovraimpressione ----------
+
+      La vista «Riordina» della palestra (plan-builder :: «Riordina»), con i blocchi al posto degli esercizi: le stesse
+      tessere (.record-tile .plan-row), la stessa presa con lo stesso sollevamento (app.js, hybrxLift), e lo stesso patto -
+      trascinare non salva niente, scopre la barra «Non salvato · Annulla · Salva modifiche» (save-bar :: floating), che
+      spedisce l'ordine intero. Il nome sopra, la misura nella riga piccola, come «3 serie» di un esercizio. Fuori dal
+      modulo della scheda, perche' le frecce sono moduli loro; senza script restano le frecce, che con lo script app.js
+      nasconde.
+    */-->
+    <form id="plan-blocks-order" method="post" th:if="${reordering == true and plan.blocks().size() > 1}"
+          th:action="@{'/plans/' + ${plan.id()} + '/blocks/order'}"></form>
+    <div class="card plan-order-card" th:if="${reordering == true and !plan.blocks().isEmpty()}">
+        <ul class="record-list plan-order-list">
+            <li class="record-tile plan-row plan-order-row" th:each="block, it : ${plan.blocks()}"
+                th:id="'order-' + ${block.id()}">
+                <span class="plan-grip" aria-hidden="true"></span>
+                <span class="record-open">
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{${block.titleKey(plan.sport())}}">Ripetute</span>
+                        <span class="record-sub"
+                              th:text="${block.measure().isEmpty()} ? #{plan.order.noMeasure} : ${block.measure()}">6 × 1000 m</span>
+                    </span>
+                </span>
+                <input type="hidden" name="ids" form="plan-blocks-order" th:value="${block.id()}">
+                <span class="plan-move" th:if="${plan.blocks().size() > 1}">
+                    <form th:unless="${it.first}" method="post"
+                          th:action="@{'/plans/' + ${plan.id()} + '/blocks/' + ${block.id()} + '/move'}">
+                        <input type="hidden" name="direction" value="up">
+                        <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                th:attr="aria-label=#{plan.blocks.moveUp(${it.count})}">&#8593;</button>
+                    </form>
+                    <form th:unless="${it.last}" method="post"
+                          th:action="@{'/plans/' + ${plan.id()} + '/blocks/' + ${block.id()} + '/move'}">
+                        <input type="hidden" name="direction" value="down">
+                        <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                th:attr="aria-label=#{plan.blocks.moveDown(${it.count})}">&#8595;</button>
+                    </form>
+                </span>
+            </li>
+        </ul>
+    </div>
+    <!--/* Il th:if sul blocco e non sull'inclusione: th:replace ha la precedenza (FragmentPrecedenceTest). */-->
+    <th:block th:if="${reordering == true and plan.blocks().size() > 1}">
+        <div th:replace="~{fragments/save-bar :: floating('plan-blocks-order')}"></div>
+    </th:block>
 
     <!--/* Il modulo di «Esegui scheda»: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
     <form id="plan-blocks-execute" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"></form>

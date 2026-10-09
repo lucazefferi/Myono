@@ -104,7 +104,7 @@ class ABlockScheduleIsSavedWholeTest {
     }
 
     @Test
-    @DisplayName("i comandi: aggiungi, sposta, togli; un id di un'altra scheda non si trova")
+    @DisplayName("i comandi: aggiungi e togli; spostare e' di «Riordina»; un id di un'altra scheda non si trova")
     void theCommandsComeWithTheFields() {
         UUID stranger = UUID.randomUUID();
         service.saveBlocks(ATHLETE, PLAN, form(null, row(stranger, "WORK", "9", "9", "km", "", "", "", null)),
@@ -112,7 +112,8 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(plan.getBlocks()).hasSize(3);
         assertThat(plan.getBlocks()).noneMatch(block -> block.getId().equals(stranger));
 
-        service.saveBlocks(ATHLETE, PLAN, form(null), "up:" + work.getId());
+        // Le frecce stanno in «Riordina» dal 09/10: un comando suo, non piu' un comando del salva.
+        service.moveBlock(ATHLETE, PLAN, work.getId(), true);
         assertThat(plan.getBlocks().get(0)).isEqualTo(work);
         assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getPosition).containsExactly((short) 1, (short) 2,
                 (short) 3);

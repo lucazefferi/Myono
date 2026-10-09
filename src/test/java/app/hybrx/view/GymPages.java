@@ -135,10 +135,15 @@ public final class GymPages {
 
         /** {@code /plans/{id}} di una scheda a blocchi (V149): la pagina {@code plan/blocks}, con il flash di un rifiuto. */
         public Map<String, Object> openBlocks(TrainingPlanView plan, Map<String, Object> flash) {
+            return openBlocks(plan, flash, null);
+        }
+
+        /** La stessa scheda con {@code ?riordina=}: «1» apre «Riordina» sui blocchi. */
+        public Map<String, Object> openBlocks(TrainingPlanView plan, Map<String, Object> flash, String riordina) {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.open(plan.id(), null, null, model);
+            String view = controller.open(plan.id(), riordina, null, model);
             if (!"plan/blocks".equals(view)) {
                 throw new IllegalStateException("la scheda a blocchi non si e' aperta: " + view);
             }

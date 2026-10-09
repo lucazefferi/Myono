@@ -206,7 +206,7 @@ public class TrainingPlan {
         return removed;
     }
 
-    /** Sposta un blocco di un posto, su o giu'; al bordo non succede niente, come le frecce della libreria. */
+    /** Sposta un blocco di un posto, su o giu'; al bordo non succede niente: le frecce di «Riordina» senza script. */
     public void moveBlock(UUID blockId, boolean up) {
         int here = -1;
         for (int at = 0; at < blocks.size(); at++) {
@@ -219,6 +219,21 @@ public class TrainingPlan {
             return;
         }
         java.util.Collections.swap(blocks, here, there);
+        renumberBlocks();
+        touch();
+    }
+
+    /**
+     * L'ordine di tutti i blocchi, come l'atleta l'ha lasciato trascinando la presa in «Riordina» (Luca, 09/10: «come gli
+     * esercizi palestra»): la regola di {@link #reorderExercises}. Un id che non e' di questa scheda non conta, e i
+     * blocchi che l'elenco non nomina restano dopo, nel loro ordine.
+     */
+    public void reorderBlocks(List<UUID> orderedIds) {
+        java.util.Map<UUID, Integer> order = new java.util.HashMap<>();
+        for (int i = 0; i < orderedIds.size(); i++) {
+            order.putIfAbsent(orderedIds.get(i), i);
+        }
+        blocks.sort(java.util.Comparator.comparingInt(block -> order.getOrDefault(block.getId(), Integer.MAX_VALUE)));
         renumberBlocks();
         touch();
     }

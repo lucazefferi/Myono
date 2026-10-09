@@ -196,8 +196,8 @@ public class TrainingPlanController {
      * <p>Since 05/10 the page is edited where it is read: there is no edit sheet, and a {@code ?modifica}
      * left in an old bookmark is simply ignored.
      *
-     * @param riordina {@code "1"} for the order of the exercises, with the arrows; anything else - absent,
-     *                 garbage - is the schedule
+     * @param riordina {@code "1"} for the order of the exercises - or of the blocks, on a schedule of another sport
+     *                 (09/10) - with the grip and the arrows; anything else - absent, garbage - is the schedule
      */
     @GetMapping("/plans/{planId}")
     public String open(@PathVariable UUID planId,
@@ -207,10 +207,10 @@ public class TrainingPlanController {
         return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
+                    model.addAttribute("reordering", "1".equals(riordina));
                     if (plan.usesBlocks()) {
                         return blocksPage(plan, model);
                     }
-                    model.addAttribute("reordering", "1".equals(riordina));
                     // «Sostituisci» senza script: il collegamento porta qui, e il foglio arriva aperto. Con lo script
                     // lo stesso foglio arriva da similar(), dentro #trend-slot.
                     if (sostituisci != null) {
@@ -1120,6 +1120,34 @@ public class TrainingPlanController {
         plans.orderExercises(currentUser.get().id(), planId, order);
         redirect.addFlashAttribute("savedKey", "saved.plan");
         return "redirect:/plans/" + planId + "?riordina=1#plan-read";
+    }
+
+    /**
+     * Il salva di «Riordina» sui blocchi di una scheda degli altri sport (09/10, come gli esercizi della palestra): l'ordine
+     * intero delle righe; un valore che non è un id si salta.
+     */
+    @PostMapping("/plans/{planId}/blocks/order")
+    public String orderBlocks(@PathVariable UUID planId,
+            @RequestParam(name = "ids", required = false) List<String> ids, RedirectAttributes redirect) {
+        List<UUID> order = new java.util.ArrayList<>();
+        for (String id : ids == null ? List.<String>of() : ids) {
+            try {
+                order.add(UUID.fromString(id.strip()));
+            } catch (IllegalArgumentException notAnId) {
+                // Non e' un id: si salta, come un id di un'altra scheda.
+            }
+        }
+        plans.orderBlocks(currentUser.get().id(), planId, order);
+        redirect.addFlashAttribute("savedKey", "saved.plan");
+        return "redirect:/plans/" + planId + "?riordina=1#plan-read";
+    }
+
+    /** Le frecce di «Riordina» sui blocchi, per chi non ha lo script e quindi non trascina. */
+    @PostMapping("/plans/{planId}/blocks/{blockId}/move")
+    public String moveBlock(@PathVariable UUID planId, @PathVariable UUID blockId,
+            @RequestParam(required = false) String direction) {
+        plans.moveBlock(currentUser.get().id(), planId, blockId, "up".equals(direction));
+        return "redirect:/plans/" + planId + "?riordina=1#order-" + blockId;
     }
 
     /**

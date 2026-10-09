@@ -320,6 +320,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (13) — «Trend tempi» e «Chiedi al coach» sotto ogni blocco: la media delle ripetute seduta per seduta, e il coach con le regole dello sport (V155)
 - 2026-10-09 (14) — Il fartlek fra i modelli di corsa di Hybrx: a tempo, otto tratti da due minuti
 - 2026-10-09 (15) — Una corsa a blocchi chiusa con «Termina» e l'orologio sono un allenamento solo, e vincono i numeri misurati
+- 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32519,3 +32520,26 @@ chiuse) e la terza rossa anche con la sola fusione corretta.
 legge come RUNNING, restano due; e così una seduta di Hyrox e un «allenamento» generico dell'orologio. Unire sport diversi
 vuol dire indovinare, e la regola di Luca è «stesso sport». Se il caso del trail si vede, la strada è far leggere al `.FIT`
 il sottotipo trail, non allargare la fusione.
+
+## 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
+
+Luca, 09/10: *«Gli esercizi degli altri sport devono essere riordinati come gli esercizi palestra, tasto riordina»*. Su una
+scheda a blocchi l'ordine si cambiava con le frecce ↑ ↓ dentro ogni carta (2026-10-09 (10)), che ricaricavano la pagina a
+ogni passo; la palestra ha dal 05/10 «Riordina», una vista sua con la presa da trascinare.
+
+**Com'è.** Accanto a «Blocchi» c'è **«Riordina»**, un collegamento (`/plans/{id}?riordina=1`), e la pagina diventa la vista
+della palestra: una riga corta per blocco (`.record-tile .plan-row`), la presa a sinistra, **il nome sopra e la misura
+nella riga piccola** («Ripetute» e «6 × 1000 m», come «3 serie» sotto un esercizio; «Senza misura» per un blocco che non ne
+ha), e la barra «Non salvato · Annulla · Salva modifiche» che manda l'ordine intero (`POST /plans/{id}/blocks/order`). Senza
+script restano le frecce (`POST /plans/{id}/blocks/{blockId}/move`). «Fatto» torna alla scheda. **Le carte dei blocchi non
+hanno più le frecce**, come le carte degli esercizi: l'ordine sta solo in «Riordina», e i comandi `up:`/`down:` del
+salvataggio della scheda sono tolti con loro. Il nome e la misura di un blocco sono **una regola sola** per la scheda,
+«Riordina» e il tracker (`BlockFields.titleKey`, `BlockFields.measure`): erano due copie.
+
+**Provato** con `TheBlocksAreReorderedLikeTheGymTest` (la pagina resa dal controller vero: «Riordina», le carte senza frecce,
+la vista con le righe, i campi dell'ordine, le frecce fuori dal modulo della scheda; il salva e le frecce che chiamano il
+servizio; l'ordine nuovo che rinumera; il nome e la misura), viste rosse senza la pagina nuova. Nel browser a 360 e 390
+punti, e con il dito: «Defaticamento» trascinato in cima porta i campi dell'ordine con sé e scopre la barra.
+
+**Cosa non si fa.** Il passo «Scheda» di una scheda nuova non ha «Riordina»: lì i blocchi si scrivono ancora, e l'ordine si
+cambia dopo, sulla scheda salvata, come per la palestra.
