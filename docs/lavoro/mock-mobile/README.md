@@ -29,6 +29,17 @@ pista dietro la carta, e la fila di passi e sonno quando ci sono. Le immagini in
 pagine che le rendono, le foto lavorate e `ritaglia.py` che le ricava dagli originali: è la versione a
 cui tornare se l'implementazione cambia strada.
 
+La sezione «Oggi» della home ha tre proposte di stile, in [`home-tre-proposte/`](home-tre-proposte/) (10/10,
+**non decise**). Chieste così, con la cattura della home accanto: *«fammi 3 mock per migliorare questa interfaccia a
+livello di stile / come vengono mostrati i dati, i dati mostrati devono rimanere gli stessi»*. Gli stessi numeri della
+cattura, nessuno in più e nessuno in meno; la carta del saluto resta com'è (Luca, 29/09: *«card del nome identica a
+questa»*). **A, «Ordine»**: gli stessi posti di oggi, un numero solo nell'accento, le quattro tessere con lo stesso
+schema, la condizione a tutta larghezza. **B, «Righe»**: la condizione come un numero grande con la sua barra, gli altri
+numeri come righe di elenco con le cifre incolonnate, il coach come in chat; è la sola che toglie l'anello delle calorie,
+che il 29/09 Luca aveva chiesto di tenere. **C, «Cruscotto»**: un quadrante grande con la foto della pista, il
+check-up come bottone pieno, la settimana in due anelli; la più lunga. Ogni pagina ha in testa cosa cambia e perché, e
+l'immagine accanto (scuro, tavolozza «atomic» come la cattura); sono state guardate anche a 360 punti.
+
 ## Cosa si tiene, perché funziona già
 
 - **La materia**: la tessera di domino, l'accento scelto dall'atleta, i due temi, il carattere Jost.
@@ -122,10 +133,14 @@ coda (date e ore), il segno con la freccia (le variazioni di peso).
 ```
 node docs/lavoro/mock-mobile/rendi.mjs          # tutte
 node docs/lavoro/mock-mobile/rendi.mjs 01 08    # solo quelle che cominciano così
+node docs/lavoro/mock-mobile/rendi.mjs --cartella home-tre-proposte --accento atomic   # una proposta a parte
+node docs/lavoro/mock-mobile/rendi.mjs --cartella home-tre-proposte --larghezza 360    # al telefono più piccolo
 ```
 
 Ogni file in `schermi/` è il corpo di una pagina: `{{top}}` diventa la testata dell'applicazione,
 `{{bar}}` la barra in basso, `{{i:nome}}` un'icona di `icone.svg` (le icone di
 `fragments/icons.html`, più qualcuna nuova per il mock). Lo script mette il resto: i fogli di stile
 veri, il tema, l'accento tiffany. Usa il Chromium e il Playwright già installati (skill
-`controllo-ui`).
+`controllo-ui`). Con `--cartella` le pagine sono quelle della cartella, le immagini vanno accanto e il tema è solo
+lo scuro (il chiaro è uscito dal codice il 03/10); `--accento` sceglie la tavolozza, `--larghezza` aggiunge al nome la
+larghezza («-360»).

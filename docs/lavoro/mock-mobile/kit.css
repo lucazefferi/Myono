@@ -15,8 +15,8 @@
 
 body.mm { background: var(--bg); color: var(--ink); }
 
-/* Il telefono: 390 di larghezza, e la barra in basso sempre in fondo all'immagine. */
-.mm-phone { position: relative; width: 390px; min-height: 844px; margin: 0 auto; padding-bottom: 112px; overflow-x: hidden; }
+/* Il telefono: 390 di larghezza (o meno, con --larghezza 360), e la barra in basso sempre in fondo all'immagine. */
+.mm-phone { position: relative; width: min(390px, 100vw); min-height: 844px; margin: 0 auto; padding-bottom: 112px; overflow-x: hidden; }
 .mm-phone.no-bar { padding-bottom: 32px; }
 
 

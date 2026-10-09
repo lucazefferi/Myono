@@ -2,6 +2,9 @@
 //
 //   node docs/lavoro/mock-mobile/rendi.mjs            tutte le schermate
 //   node docs/lavoro/mock-mobile/rendi.mjs 01 08      solo quelle che cominciano così
+//   node docs/lavoro/mock-mobile/rendi.mjs --cartella home-tre-proposte --accento atomic
+//                                                     le proposte di una cartella sua, immagini accanto
+//   … --larghezza 360                                 alla larghezza del telefono più piccolo («-360» nel nome)
 //
 // Ogni file in schermi/ è il corpo di una pagina: {{top}} diventa la testata dell'applicazione,
 // {{bar}} la barra in basso, {{i:nome}} un'icona di icone.svg. Il resto (testa, fogli di stile, tema)
@@ -24,7 +27,7 @@ const STATIC = path.join(ROOT, 'src/main/resources/static');
 const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
-const TOP = `<nav class="top"><a class="logo" href="#"><img class="logo-mark" src="/img/hybrx-mark.png" width="1800" height="475" alt="Hybrx"></a>
+const TOP = `<nav class="top"><a class="logo" href="#"><span class="logo-mark" role="img" aria-label="Hybrx"></span></a>
 <details class="appearance"><summary><span class="swatch is-current swatch-tiffany"></span>
 <svg class="icon-dark" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5z"/></svg>
 <svg class="icon-light" viewBox="0 0 24 24" width="16.5" height="16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></summary></details>
@@ -38,12 +41,25 @@ const BAR = `<nav class="bottom-bar">
 <label class="bar-icon bar-menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></label>
 </nav>`;
 
+// Una proposta a parte (le tre della home, 10/10) sta in una cartella sua con le immagini accanto, e si rende
+// solo in scuro: il tema chiaro è uscito dal codice il 03/10, e uno scatto in chiaro mostrerebbe un'app che
+// non c'è. L'accento è quello della cattura a cui la proposta risponde.
+const args = process.argv.slice(2);
+const flag = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
+const FOLDER = flag('--cartella');
+const ACCENT = flag('--accento') || 'tiffany';
+// --larghezza 360: il telefono più piccolo, dove si misura se una riga ci sta (skill controllo-ui).
+const WIDTH = Number(flag('--larghezza') || 390);
+const SOURCE = FOLDER ? path.join(HERE, FOLDER) : path.join(HERE, 'schermi');
+const OUT = FOLDER ? SOURCE : path.join(HERE, 'img');
+const THEMES = FOLDER ? [['dark', null]] : [['dark', 'scuro'], ['light', 'chiaro']];
+
 function page(body, theme) {
   const filled = body
-    .replaceAll('{{top}}', TOP)
+    .replaceAll('{{top}}', TOP.replace('swatch-tiffany', `swatch-${ACCENT}`))
     .replaceAll('{{bar}}', BAR)
     .replace(/\{\{i:([a-z0-9-]+)\}\}/g, '<svg class="i" aria-hidden="true"><use href="/mock/icone.svg#i-$1"/></svg>');
-  return `<!DOCTYPE html><html lang="it" data-theme="${theme}" data-accent="tiffany"><head><meta charset="utf-8">
+  return `<!DOCTYPE html><html lang="it" data-theme="${theme}" data-accent="${ACCENT}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/checkin.css">
 <link rel="stylesheet" href="/mock/kit.css"></head><body class="mm">${filled}</body></html>`;
@@ -54,7 +70,7 @@ const server = http.createServer((req, res) => {
   let file;
   if (url.startsWith('/render/')) {
     const [, , theme, name] = url.split('/');
-    const body = fs.readFileSync(path.join(HERE, 'schermi', name), 'utf8');
+    const body = fs.readFileSync(path.join(SOURCE, name), 'utf8');
     res.writeHead(200, { 'Content-Type': TYPES['.html'] });
     return res.end(page(body, theme));
   }
@@ -67,24 +83,25 @@ const server = http.createServer((req, res) => {
 await new Promise(ok => server.listen(0, ok));
 const PORT = server.address().port;
 
-const only = process.argv.slice(2);
-const screens = fs.readdirSync(path.join(HERE, 'schermi')).filter(f => f.endsWith('.html')).sort()
+const only = args;
+const screens = fs.readdirSync(SOURCE).filter(f => f.endsWith('.html')).sort()
   .filter(f => only.length === 0 || only.some(o => f.startsWith(o)));
-fs.mkdirSync(path.join(HERE, 'img'), { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-const p = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const p = await browser.newPage({ viewport: { width: WIDTH, height: 844 }, deviceScaleFactor: 2 });
 for (const name of screens) {
-  for (const [theme, word] of [['dark', 'scuro'], ['light', 'chiaro']]) {
-    await p.setViewportSize({ width: 390, height: 844 });
+  for (const [theme, word] of THEMES) {
+    await p.setViewportSize({ width: WIDTH, height: 844 });
     await p.goto(`http://localhost:${PORT}/render/${theme}/${name}`, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     // La finestra alta quanto la pagina: la barra in basso è fissa, e in uno scatto "a pagina
     // intera" finirebbe a metà. Così sta in fondo, dove la vede il pollice.
     const h = await p.evaluate(() => Math.max(844, document.querySelector('.mm-phone')?.scrollHeight || 0));
-    await p.setViewportSize({ width: 390, height: h });
+    await p.setViewportSize({ width: WIDTH, height: h });
     await p.waitForTimeout(150);
-    const out = path.join(HERE, 'img', name.replace('.html', `-${word}.jpg`));
+    const tail = (word ? `-${word}` : '') + (WIDTH === 390 ? '' : `-${WIDTH}`);
+    const out = path.join(OUT, name.replace('.html', `${tail}.jpg`));
     await p.screenshot({ path: out, type: 'jpeg', quality: 82 });
   }
   console.log('reso', name);

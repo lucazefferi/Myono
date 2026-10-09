@@ -1,0 +1,143 @@
+<!-- Proposta A, «Ordine»: gli stessi pezzi negli stessi posti, e una gerarchia sola.
+     Un numero nell'accento (la condizione), tutti gli altri bianchi; le quattro tessere con lo stesso schema
+     (etichetta, cifra, riga piccola); la condizione a tutta larghezza, così «Pronto a spingere» sta su una riga;
+     le etichette lunghe in minuscolo (regola 7 del mock: il maiuscolo solo per le etichette corte). -->
+<style>
+  .mm-phone .app-shell { padding-bottom: 24px; }
+  .ha-cond { display: grid; grid-template-columns: clamp(92px, 27vw, 108px) minmax(0, 1fr); gap: clamp(12px, 4vw, 16px); align-items: center; padding: 14px 14px 14px 12px; }
+  .ha-ring { position: relative; width: 100%; aspect-ratio: 1; }
+  .ha-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ha-ring .trk { stroke: var(--track); }
+  .ha-ring .val { stroke: url(#haRun); }
+  .ha-ring-n { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .ha-ring-n b { font-size: clamp(32px, 9.6vw, 38px); font-weight: 800; letter-spacing: -.02em; color: var(--accent-text); }
+  .ha-ring-n span { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  .ha-caps { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+  .ha-caps .explain-mark { width: 18px; height: 18px; font-size: 11px; letter-spacing: 0; }
+  .ha-state { margin: 4px 0 11px; font-size: clamp(18px, 5.4vw, 21px); font-weight: 700; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+  .ha-door { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 8px 0 11px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .ha-door .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .ha-door svg.i { width: 16px; height: 16px; }
+
+  .ha-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .ha-grid > .bento-tile { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 12px 12px; }
+  .ha-lab { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding-right: 22px; font-size: 13.5px; font-weight: 600; line-height: 17px; color: var(--ink-2); }
+  .ha-lab svg.i { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--accent-text); }
+  .ha-lab.is-two { min-height: 34px; }
+  .ha-grid .explain-mark { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; font-size: 11px; }
+  .ha-big { margin: 0; font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+  .ha-big small { margin-left: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--mut); }
+  .ha-sub { margin: 0; font-size: 13px; line-height: 1.3; color: var(--mut); }
+  .ha-bar { display: flex; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .ha-bar i { display: block; height: 100%; background: var(--accent); }
+  .ha-bar i.is-2 { background: var(--accent-2); }
+  .ha-bar i + i { margin-left: 2px; }
+  .ha-wk { display: grid; gap: 5px; }
+  .ha-wk p { display: flex; align-items: baseline; gap: 6px; margin: 0; white-space: nowrap; }
+  .ha-wk b { flex: none; font-size: 22px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .ha-wk span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--mut); }
+  .ha-more { display: flex; align-items: center; justify-content: space-between; margin-top: auto; font-size: 13px; font-weight: 600; color: var(--accent-text); }
+  .ha-more svg.i { width: 18px; height: 18px; }
+  .ha-legend { display: grid; gap: 3px; margin: 0; font-size: 13px; color: var(--mut); }
+  .ha-legend b { font-weight: 700; color: var(--ink); }
+  .ha-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--accent); }
+  .ha-legend i.is-2 { background: var(--accent-2); }
+  /* L'anello delle calorie resta (Luca, 29/09: «mantieni l'anello calorie»), più piccolo e con il totale dentro. */
+  .ha-kcal { display: flex; align-items: center; gap: 10px; }
+  /* Accanto all'anello il segno colorato non ci sta (a 390 «153 attive» andava a capo): il colore lo prende la cifra. */
+  .ha-legend.is-ring { gap: 6px; white-space: nowrap; }
+  .ha-legend.is-ring b { color: var(--accent-text); }
+  .ha-legend.is-ring b.is-2 { color: var(--accent-2); }
+  .ha-kring { position: relative; flex: none; width: 58px; height: 58px; }
+  .ha-kring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 6; }
+  .ha-kring .b { stroke: var(--accent-2); }
+  .ha-kring .a { stroke: var(--accent); }
+  .ha-kring span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 1; color: var(--mut); }
+  .ha-kring b { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .ha-flag { align-self: flex-start; margin-top: auto; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+
+  .ha-coach { margin-top: 16px; padding: 14px 16px 6px; border-left: 3px solid var(--accent); border-radius: 4px 14px 14px 4px; background: var(--field); }
+  .ha-coach .ha-caps { color: var(--accent-text); }
+  .ha-coach .ha-caps svg.i { width: 16px; height: 16px; }
+  .ha-coach-t { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+  .ha-coach-t.is-fade { margin-top: 6px; color: transparent; background: linear-gradient(var(--ink-2), transparent 95%); -webkit-background-clip: text; background-clip: text; font-weight: 700; }
+  .ha-coach-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .ha-coach-foot a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .ha-coach-foot a svg.i { width: 18px; height: 18px; }
+  .ha-coach-foot span { font-size: 13px; color: var(--mut2); }
+  .ha .box-chat-ask { margin-top: 12px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<main class="app-shell">
+<header class="page-top page-top-hero">
+  <p class="greet-today">Sabato 10 ottobre, 01:33</p>
+  <h1 class="page-title">Ciao, Luca</h1>
+</header>
+
+<section class="card home-section ha">
+  <h2 class="home-section-title">Oggi</h2>
+
+  <div class="bento-tile ha-cond">
+    <div class="ha-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="haRun" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-2)"/><stop offset=".55" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
+        <circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="9"/>
+        <circle class="val" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="307.1 326.7"/>
+      </svg>
+      <div class="ha-ring-n"><b>94</b><span>/100</span></div>
+    </div>
+    <div>
+      <p class="ha-caps">Condizione fisica <span class="explain-mark">?</span></p>
+      <p class="ha-state">Pronto a spingere</p>
+      <a class="ha-door" href="#"><span class="dot"></span>Check-up da fare {{i:chev-right}}</a>
+    </div>
+  </div>
+
+  <div class="ha-grid">
+    <div class="bento-tile">
+      <p class="ha-lab is-two">{{i:volume}}<span>Questa settimana</span></p><span class="explain-mark">?</span>
+      <div class="ha-wk">
+        <p><b>100%</b><span>programma</span></p>
+        <div class="ha-bar"><i style="width:100%"></i></div>
+      </div>
+      <div class="ha-wk">
+        <p><b>100%</b><span>carico totale</span></p>
+        <div class="ha-bar"><i class="is-2" style="width:100%"></i></div>
+      </div>
+      <span class="ha-more">Per disciplina {{i:chev-down}}</span>
+    </div>
+    <div class="bento-tile">
+      <p class="ha-lab is-two">{{i:load}}<span>Bruciate in allenamento</span></p><span class="explain-mark">?</span>
+      <div class="ha-kcal">
+        <div class="ha-kring">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="b" cx="32" cy="32" r="27"/><circle class="a" cx="32" cy="32" r="27" stroke-dasharray="163.4 169.6"/></svg>
+          <span><b>157</b>kcal</span>
+        </div>
+        <p class="ha-legend is-ring"><span><b>153</b> attive</span><span><b class="is-2">4</b> basali</span></p>
+      </div>
+      <span class="ha-flag">Nostra stima</span>
+    </div>
+    <div class="bento-tile">
+      <p class="ha-lab">{{i:steps}}<span>Passi</span></p>
+      <p class="ha-big">19</p>
+      <p class="ha-sub">del giorno 10/10</p>
+    </div>
+    <div class="bento-tile">
+      <p class="ha-lab">{{i:sleep}}<span>Sonno</span></p>
+      <p class="ha-big">5h 44m</p>
+      <p class="ha-sub">notte del 06/10</p>
+    </div>
+  </div>
+
+  <div class="ha-coach">
+    <p class="ha-caps">{{i:sparkle}}Hybrx dice</p>
+    <p class="ha-coach-t">La settimana è completa al 100% del piano; oggi resta un giorno di riposo, e la prossima settimana è già impostata con tre sedute di forza.</p>
+    <p class="ha-coach-t is-fade">Lettura della settimana</p>
+    <div class="ha-coach-foot"><a href="#">Leggi tutto {{i:chev-down}}</a><span>10/10 00:00</span></div>
+  </div>
+  <form class="box-chat-ask"><input class="box-chat-ask-input" type="text" placeholder="Chiedi degli allenamenti, delle tendenze o dei dati"><button class="box-chat-ask-send" type="button">&#8593;</button></form>
+</section>
+</main>
+{{bar}}
+</div>

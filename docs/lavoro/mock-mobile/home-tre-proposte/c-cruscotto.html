@@ -1,0 +1,147 @@
+<!-- Proposta C, «Cruscotto»: la condizione è un quadrante grande al centro, con la foto della pista dietro, e il
+     check-up diventa il bottone pieno della schermata (regola 4 del mock: un'azione principale, dove arriva il
+     pollice). La settimana sono due anelli affiancati, le calorie tengono il loro anello (Luca, 29/09), passi e sonno
+     stanno in colonna accanto. Ogni numero ha il suo disegno; è la più lunga delle tre. -->
+<style>
+  .mm-phone .app-shell { padding-bottom: 24px; }
+  .hc-caps { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+  .hc-caps .explain-mark { width: 18px; height: 18px; font-size: 11px; letter-spacing: 0; }
+
+  .hc-hero { position: relative; overflow: hidden; isolation: isolate; padding: 14px 16px 16px; text-align: center; }
+  .hc-hero::before { content: ""; position: absolute; inset: 0 0 30% 0; z-index: -1; background: url('/img/home/condizione-pista.webp') center / cover; filter: grayscale(1); opacity: .16;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+  .hc-hero .hc-caps { justify-content: center; }
+  .hc-dial { position: relative; width: 224px; height: 184px; margin: 6px auto 0; }
+  .hc-dial svg { display: block; width: 224px; height: 224px; }
+  .hc-dial .trk, .hc-dial .val { fill: none; stroke-width: 13; stroke-linecap: round; }
+  .hc-dial .trk { stroke: var(--track); }
+  .hc-dial .val { stroke: url(#hcRun); }
+  .hc-dial .knob { fill: var(--accent); stroke: var(--surface-2); stroke-width: 4; }
+  .hc-dial-n { position: absolute; top: 58px; left: 0; right: 0; line-height: 1; }
+  .hc-dial-n b { display: block; font-size: 64px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+  .hc-dial-n span { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--mut); }
+  .hc-state { margin: -6px 0 14px; font-size: 21px; font-weight: 700; color: var(--accent-text); }
+  .hc-hero .btn { gap: 10px; min-height: 48px; font-size: 16px; font-weight: 700; }
+  .hc-hero .btn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent); }
+
+  .hc-week { margin-top: 10px; padding: 12px 14px 14px; }
+  .hc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hc-rings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .hc-donut { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .hc-donut > div { position: relative; width: 96px; height: 96px; }
+  .hc-donut svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 9; stroke-linecap: round; }
+  .hc-donut .trk { stroke: var(--track); }
+  .hc-donut .a { stroke: var(--accent); }
+  .hc-donut .b { stroke: var(--accent-2); }
+  .hc-donut b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--ink); }
+  .hc-donut p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+  /* «Per disciplina» sotto ai due anelli, al centro: accanto al titolo, a 360 punti, andava a capo. */
+  .hc-more { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 40px; margin: 6px 0 -6px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+  .hc-more svg.i { width: 16px; height: 16px; }
+  .hc-pair { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .hc-burn { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px; }
+  .hc-burn .hc-caps { align-items: flex-start; padding-right: 22px; line-height: 16px; letter-spacing: .08em; }
+  .hc-burn .explain-mark { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; font-size: 11px; }
+  .hc-kring { position: relative; width: 96px; height: 96px; margin: 0 auto; }
+  .hc-kring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 9; }
+  .hc-kring .b { stroke: var(--accent-2); }
+  .hc-kring .a { stroke: var(--accent); }
+  .hc-kring span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 1.1; color: var(--mut); }
+  .hc-kring span b { font-size: 24px; font-weight: 800; color: var(--ink); }
+  .hc-legend { display: flex; justify-content: center; gap: 12px; margin: 0; font-size: 13px; color: var(--mut); white-space: nowrap; }
+  .hc-legend b { font-weight: 700; color: var(--accent-text); }
+  .hc-legend b.is-2 { color: var(--accent-2); }
+  .hc-flag { align-self: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+  .hc-col { display: grid; gap: 10px; }
+  .hc-small { display: flex; flex-direction: column; justify-content: center; padding: 12px; }
+  .hc-badge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
+  .hc-badge svg.i { width: 19px; height: 19px; }
+  .hc-small .hc-caps { letter-spacing: .1em; }
+  .hc-small .hc-badge { width: 28px; height: 28px; }
+  .hc-small .hc-badge svg.i { width: 16px; height: 16px; }
+  .hc-small .hc-big { margin: 8px 0 3px; font-size: 26px; font-weight: 800; line-height: 1; color: var(--ink); white-space: nowrap; }
+  .hc-small .hc-sub { margin: 0; font-size: 13px; color: var(--mut); white-space: nowrap; }
+
+  .hc-coach { margin-top: 10px; padding: 14px 16px 6px; border-top: 2px solid var(--accent); }
+  .hc-coach-head { display: flex; align-items: center; gap: 9px; }
+  .hc-coach-head .hc-badge { width: 30px; height: 30px; background: var(--accent); color: var(--on-accent); }
+  .hc-coach-head .hc-badge svg.i { width: 16px; height: 16px; }
+  .hc-coach-head .hc-caps { color: var(--accent-text); }
+  .hc-coach-head time { margin-left: auto; font-size: 13px; color: var(--mut2); }
+  .hc-coach p { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+  .hc-coach p.is-fade { margin-top: 6px; color: transparent; background: linear-gradient(var(--ink-2), transparent 95%); -webkit-background-clip: text; background-clip: text; font-weight: 700; }
+  .hc-coach a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .hc-coach a svg.i { width: 18px; height: 18px; }
+  .hc .box-chat-ask { margin-top: 12px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<main class="app-shell">
+<header class="page-top page-top-hero">
+  <p class="greet-today">Sabato 10 ottobre, 01:33</p>
+  <h1 class="page-title">Ciao, Luca</h1>
+</header>
+
+<section class="card home-section hc">
+  <h2 class="home-section-title">Oggi</h2>
+
+  <div class="bento-tile hc-hero">
+    <p class="hc-caps">Condizione fisica <span class="explain-mark">?</span></p>
+    <div class="hc-dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="hcRun" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-2)"/><stop offset=".6" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
+        <circle class="trk" cx="100" cy="100" r="82" stroke-dasharray="386.4 515.2" transform="rotate(135 100 100)"/>
+        <circle class="val" cx="100" cy="100" r="82" stroke-dasharray="363.2 515.2" transform="rotate(135 100 100)"/>
+        <circle class="knob" cx="171.9" cy="139.5" r="9"/>
+      </svg>
+      <div class="hc-dial-n"><b>94</b><span>/100</span></div>
+    </div>
+    <p class="hc-state">Pronto a spingere</p>
+    <a class="btn btn-primary" href="#"><span class="dot"></span>Check-up da fare</a>
+  </div>
+
+  <div class="bento-tile hc-week">
+    <div class="hc-head"><p class="hc-caps">{{i:volume}}Questa settimana <span class="explain-mark">?</span></p></div>
+    <div class="hc-rings">
+      <div class="hc-donut"><div><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42"/><circle class="a" cx="50" cy="50" r="42" stroke-dasharray="263.9 263.9"/></svg><b>100%</b></div><p>Programma</p></div>
+      <div class="hc-donut"><div><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42"/><circle class="b" cx="50" cy="50" r="42" stroke-dasharray="263.9 263.9"/></svg><b>100%</b></div><p>Carico totale</p></div>
+    </div>
+    <a class="hc-more" href="#">Per disciplina {{i:chev-down}}</a>
+  </div>
+
+  <div class="hc-pair">
+    <div class="bento-tile hc-burn">
+      <p class="hc-caps">Bruciate in allenamento</p><span class="explain-mark">?</span>
+      <div class="hc-kring">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="b" cx="50" cy="50" r="42"/><circle class="a" cx="50" cy="50" r="42" stroke-dasharray="257.2 263.9"/></svg>
+        <span><b>157</b>kcal</span>
+      </div>
+      <p class="hc-legend"><span><b>153</b> attive</span><span><b class="is-2">4</b> basali</span></p>
+      <span class="hc-flag">Nostra stima</span>
+    </div>
+    <div class="hc-col">
+      <div class="bento-tile hc-small">
+        <p class="hc-caps"><span class="hc-badge">{{i:steps}}</span>Passi</p>
+        <p class="hc-big">19</p>
+        <p class="hc-sub">del giorno 10/10</p>
+      </div>
+      <div class="bento-tile hc-small">
+        <p class="hc-caps"><span class="hc-badge">{{i:sleep}}</span>Sonno</p>
+        <p class="hc-big">5h 44m</p>
+        <p class="hc-sub">notte del 06/10</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bento-tile hc-coach">
+    <div class="hc-coach-head"><span class="hc-badge">{{i:sparkle}}</span><p class="hc-caps">Hybrx dice</p><time>10/10 00:00</time></div>
+    <p>La settimana è completa al 100% del piano; oggi resta un giorno di riposo, e la prossima settimana è già impostata con tre sedute di forza.</p>
+    <p class="is-fade">Lettura della settimana</p>
+    <a href="#">Leggi tutto {{i:chev-down}}</a>
+  </div>
+  <form class="box-chat-ask"><input class="box-chat-ask-input" type="text" placeholder="Chiedi degli allenamenti, delle tendenze o dei dati"><button class="box-chat-ask-send" type="button">&#8593;</button></form>
+</section>
+</main>
+{{bar}}
+</div>

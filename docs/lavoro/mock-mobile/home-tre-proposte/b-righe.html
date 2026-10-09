@@ -1,0 +1,129 @@
+<!-- Proposta B, «Righe»: la condizione come un numero grande con la sua barra, e tutti gli altri numeri in UNA
+     tessera, una riga per numero come gli elenchi dell'app: la sagoma a sinistra, il nome, la riga piccola, la cifra
+     a destra, tutte le cifre nella stessa colonna. Il coach parla come in chat, e la casella è la risposta.
+     Toglie l'anello delle calorie (Luca, 29/09: «mantieni l'anello calorie»): la riga dice il totale, e le due parti
+     nella riga piccola; il nome della riga è «Nostra stima» quando la cifra è stimata (a 360 punti, «Totale» e la
+     pastiglia della stima non stavano insieme). -->
+<style>
+  .mm-phone .app-shell { padding-bottom: 24px; }
+  .hb-caps { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+  .hb-caps .explain-mark { width: 18px; height: 18px; font-size: 11px; letter-spacing: 0; }
+
+  .hb-hero { padding: 14px 14px 12px; }
+  .hb-top { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; }
+  .hb-num { display: flex; flex: none; align-items: baseline; margin: 0; line-height: .9; white-space: nowrap; }
+  .hb-num b { font-size: clamp(46px, 14.6vw, 58px); font-weight: 800; letter-spacing: -.03em; color: var(--accent-text); }
+  .hb-num span { margin-left: 3px; font-size: 15px; font-weight: 600; color: var(--mut); }
+  .hb-state { margin: 0; font-size: clamp(16.5px, 5.1vw, 20px); font-weight: 700; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+  .hb-gauge { position: relative; height: 8px; margin: 18px 2px 4px; border-radius: 4px; background: var(--track); }
+  .hb-gauge i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  .hb-gauge b { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid var(--surface-2); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--accent-line); }
+  .hb-check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 12px; padding: 0 10px 0 14px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 15px; font-weight: 600; text-decoration: none; }
+  .hb-check .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .hb-check svg.i { width: 18px; height: 18px; margin-left: auto; }
+
+  .hb-list { margin-top: 10px; padding: 4px 0; }
+  .hb-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 14px 0; }
+  .hb-group + .hb-row { border-top: 0; }
+  .hb-group:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .hb-group a { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+  .hb-group a svg.i { width: 16px; height: 16px; }
+  /* «Per disciplina» apre le righe di ogni disciplina: sta sotto alle due della settimana, allineato ai nomi. A destra del
+     titolo, a 360 punti, andava a capo. */
+  .hb-more { display: flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 14px 4px 66px; font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+  .hb-more svg.i { width: 16px; height: 16px; }
+  .hb-row { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px; }
+  .hb-row + .hb-row { border-top: 1px solid var(--line-soft); }
+  .hb-row.is-after-group { margin-top: 4px; border-top: 1px solid var(--line); }
+  .hb-ico { flex: 0 0 40px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
+  .hb-ico svg.i { width: 20px; height: 20px; }
+  .hb-ico.is-2 { background: color-mix(in srgb, var(--accent-2) 10%, transparent); color: var(--accent-2); }
+  .hb-what { flex: 1 1 0; min-width: 0; }
+  .hb-name { margin: 0; overflow: hidden; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+  .hb-sub { margin: 4px 0 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); white-space: nowrap; }
+  .hb-bar { height: 5px; margin-top: 8px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .hb-bar i { display: block; height: 100%; background: var(--accent); }
+  .hb-bar i.is-2 { background: var(--accent-2); }
+  .hb-val { flex: 0 0 78px; margin: 0; font-size: 24px; font-weight: 800; line-height: 1; text-align: right; color: var(--ink); white-space: nowrap; }
+  .hb-val small { margin-left: 3px; font-size: 12px; font-weight: 600; color: var(--mut); }
+
+  .hb-coach { margin-top: 18px; }
+  .hb-coach-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 8px; }
+  .hb-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  .hb-avatar svg.i { width: 17px; height: 17px; }
+  .hb-coach-head .hb-caps { color: var(--accent-text); }
+  .hb-coach-head time { margin-left: auto; font-size: 13px; color: var(--mut2); }
+  .hb-bubble { margin-left: 42px; padding: 12px 14px 4px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: var(--field); }
+  .hb-bubble p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+  .hb-bubble p.is-fade { margin-top: 6px; color: transparent; background: linear-gradient(var(--ink-2), transparent 95%); -webkit-background-clip: text; background-clip: text; font-weight: 700; }
+  .hb-bubble a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .hb-bubble a svg.i { width: 18px; height: 18px; }
+  .hb .box-chat-ask { margin: 10px 0 0 42px; }
+</style>
+<div class="mm-phone">
+{{top}}
+<main class="app-shell">
+<header class="page-top page-top-hero">
+  <p class="greet-today">Sabato 10 ottobre, 01:33</p>
+  <h1 class="page-title">Ciao, Luca</h1>
+</header>
+
+<section class="card home-section hb">
+  <h2 class="home-section-title">Oggi</h2>
+
+  <div class="bento-tile hb-hero">
+    <p class="hb-caps">Condizione fisica <span class="explain-mark">?</span></p>
+    <div class="hb-top">
+      <p class="hb-num"><b>94</b><span>/100</span></p>
+      <p class="hb-state">Pronto a spingere</p>
+    </div>
+    <div class="hb-gauge"><i style="width:94%"></i><b style="left:94%"></b></div>
+    <a class="hb-check" href="#"><span class="dot"></span>Check-up da fare {{i:chev-right}}</a>
+  </div>
+
+  <div class="bento-tile hb-list">
+    <div class="hb-group"><p class="hb-caps">Questa settimana <span class="explain-mark">?</span></p></div>
+    <div class="hb-row">
+      <span class="hb-ico">{{i:calendar}}</span>
+      <div class="hb-what"><p class="hb-name">Programma</p><div class="hb-bar"><i style="width:100%"></i></div></div>
+      <p class="hb-val">100%</p>
+    </div>
+    <div class="hb-row">
+      <span class="hb-ico is-2">{{i:volume}}</span>
+      <div class="hb-what"><p class="hb-name">Carico totale</p><div class="hb-bar"><i class="is-2" style="width:100%"></i></div></div>
+      <p class="hb-val">100%</p>
+    </div>
+    <a class="hb-more" href="#">Per disciplina {{i:chev-down}}</a>
+
+    <div class="hb-group"><p class="hb-caps">Bruciate in allenamento <span class="explain-mark">?</span></p></div>
+    <div class="hb-row">
+      <span class="hb-ico">{{i:load}}</span>
+      <div class="hb-what"><p class="hb-name">Nostra stima</p><p class="hb-sub">153 attive · 4 basali</p></div>
+      <p class="hb-val">157<small>kcal</small></p>
+    </div>
+
+    <div class="hb-row is-after-group">
+      <span class="hb-ico">{{i:steps}}</span>
+      <div class="hb-what"><p class="hb-name">Passi</p><p class="hb-sub">del giorno 10/10</p></div>
+      <p class="hb-val">19</p>
+    </div>
+    <div class="hb-row">
+      <span class="hb-ico">{{i:sleep}}</span>
+      <div class="hb-what"><p class="hb-name">Sonno</p><p class="hb-sub">notte del 06/10</p></div>
+      <p class="hb-val">5h 44m</p>
+    </div>
+  </div>
+
+  <div class="hb-coach">
+    <div class="hb-coach-head"><span class="hb-avatar">{{i:sparkle}}</span><p class="hb-caps">Hybrx dice</p><time>10/10 00:00</time></div>
+    <div class="hb-bubble">
+      <p>La settimana è completa al 100% del piano; oggi resta un giorno di riposo, e la prossima settimana è già impostata con tre sedute di forza.</p>
+      <p class="is-fade">Lettura della settimana</p>
+      <a href="#">Leggi tutto {{i:chev-down}}</a>
+    </div>
+    <form class="box-chat-ask"><input class="box-chat-ask-input" type="text" placeholder="Chiedi degli allenamenti, delle tendenze o dei dati"><button class="box-chat-ask-send" type="button">&#8593;</button></form>
+  </div>
+</section>
+</main>
+{{bar}}
+</div>
