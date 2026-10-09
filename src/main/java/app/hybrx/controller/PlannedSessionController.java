@@ -94,6 +94,14 @@ public class PlannedSessionController {
      * @param pagina la pagina di «Fuori da questa settimana», da zero, dieci righe l'una. Nullo e' la
      *     prima, salvo che si arrivi da una seduta che sta in un'altra: allora e' quella. Una pagina
      *     oltre la fine e' l'ultima ({@link Pages#within}).
+     * @param nuova presente quando il foglio «Nuova seduta» deve arrivare aperto: vuoto dalla riga
+     *     «Programma una seduta» senza script e da «Aggiungi attivita'» della home, con il giorno dal
+     *     {@code +} o dalla casella del mese. Il giorno non si crede oltre l'essere ristampato in un campo
+     *     data: quello che decide e' il giorno inviato, che passa dallo stesso parser di uno scritto a
+     *     mano. Un valore storto apre il foglio vuoto invece di rompersi.
+     * @param da {@code dashboard} quando il foglio lo apre «Aggiungi attivita'» sotto la settimana della
+     *     home (06/10): salvando si torna li', e la X ci riporta ({@code newSessionClose}). Ogni altro
+     *     valore e' ignorato; l'indirizzo di ritorno non arriva mai dalla richiesta.
      */
     @GetMapping("/planned")
     public String agenda(@RequestParam(required = false) Integer mese,
@@ -101,7 +109,9 @@ public class PlannedSessionController {
             @RequestParam(required = false) UUID seduta,
             @RequestParam(required = false) String foglio,
             @RequestParam(required = false) String abitudini,
-            @RequestParam(required = false) Integer pagina, Model model) {
+            @RequestParam(required = false) Integer pagina,
+            @RequestParam(required = false) String nuova,
+            @RequestParam(required = false) String da, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
           LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
@@ -125,20 +135,24 @@ public class PlannedSessionController {
         }
         /*
           IL FOGLIO CHE ARRIVA APERTO, uno al massimo: il server lo decide in un posto solo, e ogni
-          <dialog> della pagina lo confronta con il proprio id. Qui e' quello delle abitudini, che
-          prima si apriva solo con lo script (un <button> che senza script non faceva niente); su
-          /programmazione e' «Nuova seduta» (weekly()).
+          <dialog> della pagina lo confronta con il proprio id. Sono quello delle abitudini, che prima
+          si apriva solo con lo script (un <button> che senza script non faceva niente), e dal 09/10
+          «Nuova seduta», che stava su /programmazione (L7): ?nuova, o un invio respinto - la frase
+          sta dentro, e un errore in un foglio chiuso non lo legge nessuno.
 
           E NON INSIEME AL PANNELLO DI UNA SEDUTA: con ?seduta e ?abitudini nello stesso indirizzo
           arrivavano aperti tutti e due, il foglio modale sopra al pannello chiesto (verifiche del
           26/09). Vince la seduta, che e' la cosa per cui si arriva - e con ?foglio il foglio di una
-          sua casella (06/10), che ha lei per id: «quando-ID».
+          sua casella (06/10), che ha lei per id: «quando-ID». Poi «Nuova seduta», poi le abitudini.
         */
         Object open = model.getAttribute("openSession");
+        boolean newSession = open == null && (nuova != null || model.containsAttribute("newSessionError"));
         // foglio != null prima: un Set.of(...) che si chiede di null lancia, non risponde falso.
         model.addAttribute("openSheet", open != null && foglio != null && SESSION_SHEETS.contains(foglio)
                 ? foglio + "-" + open
+                : newSession ? "new-session"
                 : abitudini != null && open == null ? "week-habits" : null);
+        newSessionSheet(nuova, da, model);
         /*
           DA QUANTI PIANI VENGONO GLI ALLENAMENTI DI QUESTA PAGINA.
 
@@ -399,61 +413,44 @@ public class PlannedSessionController {
     }
 
     /**
-     * Programmare una settimana: chiederla a Hybrx, o scriverla a mano.
+     * Chiedere una settimana a Hybrx.
      *
-     * <p>Nata spezzando questa pagina in due. Faceva quattro cose — il calendario del mese, la
-     * settimana con gli spostamenti, la proposta del coach e l'inserimento manuale — e le prime due
-     * rispondono a <i>«com'è messa la mia settimana»</i> mentre le seconde due a <i>«cosa ci metto
-     * dentro»</i>. Chieste separate, con il calendario tolto di qui.
+     * <p>Nata spezzando l'agenda in due. Faceva quattro cose — il calendario del mese, la settimana con
+     * gli spostamenti, la proposta del coach e l'inserimento manuale — e le prime due rispondono a
+     * <i>«com'è messa la mia settimana»</i> mentre le seconde due a <i>«cosa ci metto dentro»</i>. Dal
+     * 09/10 l'inserimento manuale - il foglio «Nuova seduta» - è tornato sull'agenda (L7), e qui resta
+     * la proposta.
      *
-     * <p>LO STESSO MODELLO DELL'ALTRA, e non è pigrizia: le due pagine condividono quasi tutto —
-     * la settimana, le discipline, le schede, la proposta in attesa — e la parte che non serve qui è
-     * il calendario del mese, che costa una lettura già fatta per la striscia. Due costruttori di
-     * modello diversi vorrebbero dire due posti in cui ricordarsi di aggiungere un dato, ed è così
-     * che una delle due pagine comincia a sapere qualcosa che l'altra non sa.
-     *
-     * <p><b>Il foglio «Nuova seduta» vive qui</b> (mock 04, taglio 3 del 26/09): un modulo, due
-     * passi. Il {@code +} di un giorno e la casella libera del mese, sull'agenda, portano qui con il
-     * giorno dentro, come portavano al modulo lungo di prima - la divisione dei compiti che Luca ha
-     * chiesto il 14/09, e che il mock (il foglio aperto dall'agenda) avrebbe disfatto.
-     *
-     * @param nuova presente quando il foglio deve arrivare aperto: vuoto dal comando della pagina
-     *     senza script, con il giorno dal {@code +} o dalla casella del mese. Il giorno non si crede
-     *     oltre l'essere ristampato in un campo data: quello che decide e' il giorno inviato, che
-     *     passa dallo stesso parser di uno scritto a mano. Un valore storto apre il foglio vuoto
-     *     invece di rompersi. Era {@code ?day=}: da quando lo manda solo il {@code +}, uno basta.
-     * @param da {@code agenda} quando il foglio si apre dall'agenda (05/10), {@code dashboard} quando lo apre «Aggiungi
-     *     attivita'» sotto la settimana della home (06/10): salvando si torna li', e la X ci riporta
-     *     ({@code newSessionClose}). Ogni altro valore e' ignorato; l'indirizzo di ritorno non arriva mai dalla
-     *     richiesta.
+     * <p>LO STESSO MODELLO DELL'ALTRA, e non è pigrizia: le due pagine condividono quasi tutto — la
+     * settimana, le discipline, le schede, la proposta in attesa. Due costruttori di modello diversi
+     * vorrebbero dire due posti in cui ricordarsi di aggiungere un dato.
      */
     @GetMapping("/programmazione")
-    public String weekly(@RequestParam(required = false) String nuova,
-            @RequestParam(required = false) String da, Model model) {
-        agenda(null, null, null, null, null, null, model);
-        if (FROM_AGENDA.equals(da) || FROM_HOME.equals(da)) {
+    public String weekly(Model model) {
+        agenda(null, null, null, null, null, null, null, null, model);
+        return "training/weekly";
+    }
+
+    /**
+     * Il foglio «Nuova seduta» sull'agenda (dal 09/10, L7): da dove si torna, e il giorno già scelto.
+     *
+     * <p>LA X RIPORTA DA DOVE SI E' VENUTI (06/10): aperto da «Aggiungi attivita'» della home, chiudere il
+     * foglio deve riportare alla home, non lasciare l'atleta su una pagina che non aveva aperto. Il ritorno
+     * arriva da {@code ?da} o, dopo un rifiuto, dal flash; l'indirizzo lo scrive il server, mai la
+     * richiesta. Aperto dall'agenda stessa la X chiude il foglio e basta ({@code newSessionClose} nullo).
+     *
+     * <p>E il giorno scelto arriva in flash con l'errore: qui non lo si riscrive, altrimenti il foglio si
+     * riaprirebbe con la frase e senza il giorno (critica al piano, S1).
+     */
+    private static void newSessionSheet(String nuova, String da, Model model) {
+        if (nuova != null && fromTheHome(da)) {
             model.addAttribute("newSessionBack", da);
         }
-        /*
-          LA X RIPORTA DA DOVE SI E' VENUTI (06/10): aperto dalla home o dall'agenda, chiudere il foglio lasciava
-          l'atleta su /programmazione, una pagina che non aveva aperto. Il ritorno arriva da ?da o, dopo un rifiuto,
-          dal flash; l'indirizzo lo scrive il server, mai la richiesta.
-        */
-        Object back = model.getAttribute("newSessionBack");
-        model.addAttribute("newSessionClose", FROM_HOME.equals(back) ? HOME_WEEK
-                : FROM_AGENDA.equals(back) ? agendaWhereItWas() : null);
-        /*
-          Il foglio arriva aperto quando lo si e' chiesto (?nuova) e quando un invio e' stato
-          respinto: la frase sta dentro, e un errore in un foglio chiuso non lo legge nessuno. E il
-          giorno scelto arriva in flash con l'errore: qui non lo si riscrive, altrimenti il foglio si
-          riaprirebbe con la frase e senza il giorno (critica al piano, S1).
-        */
-        boolean refused = model.containsAttribute("newSessionError");
-        model.addAttribute("openSheet", nuova != null || refused ? "new-session" : null);
+        model.addAttribute("newSessionClose",
+                model.getAttribute("newSessionBack") instanceof String back && fromTheHome(back) ? HOME_WEEK : null);
         if (!model.containsAttribute("chosenDay")) {
             model.addAttribute("chosenDay", parseDay(nuova));
         }
-        return "training/weekly";
     }
 
     /** A day from the calendar link, or null when there is not a real date in it. */
@@ -630,18 +627,24 @@ public class PlannedSessionController {
     }
 
     /**
-     * Writes one down, from the «Nuova seduta» sheet on {@code /programmazione}.
+     * Writes one down, from the «Nuova seduta» sheet on the agenda (on {@code /programmazione} until 09/10).
      *
      * <p>Every field arrives as a string and is parsed in the service: four of the seven are
      * optional, and an empty input bound onto a {@code LocalTime} is a 400 page rather than a
      * sentence the athlete can read.
      *
      * <p><b>Respinta, torna dentro al foglio</b>: la frase in {@code newSessionError} e non in cima
-     * alla pagina, e la pagina riapre il foglio (weekly()) <b>com'era scritto</b> - la disciplina, il
+     * alla pagina, e l'agenda riapre il foglio ({@link #agenda}) <b>com'era scritto</b> - la disciplina, il
      * giorno, l'ora, i numeri, la scheda, la nota ({@code newSession}) - sul passo che contiene il
      * campo sbagliato ({@code newSessionStep}). Tornava sul passo 1 con la disciplina rimessa a
      * «Corsa»: chi correggeva solo i chilometri salvava una corsa al posto della camminata (verifica
-     * nel browser, 26/09).
+     * nel browser, 26/09). Alla settimana e al mese che si guardavano, e l'ancora porta il foglio in
+     * vista a chi non ha lo script.
+     *
+     * @param back {@code dashboard} quando il foglio l'ha aperto «Aggiungi attivita'» della home (06/10):
+     *     salvata si torna alla settimana della home, respinta il foglio riapre con la X che ci riporta.
+     *     Ogni altro valore e' ignorato: dall'agenda si torna all'agenda (Luca, 05/10: «mi manda alla pagina
+     *     per programmare la settimana anziché rimandarmi alla pagina precedente»).
      */
     @PostMapping("/planned")
     public String add(
@@ -660,28 +663,18 @@ public class PlannedSessionController {
         PlannedSessionForm written =
                 new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations);
         String errorKey = planned.schedule(user.id(), written);
-        String origin = FROM_AGENDA.equals(back) || FROM_HOME.equals(back) ? back : null;
         if (errorKey != null) {
-            if (origin != null) {
-                redirect.addFlashAttribute("newSessionBack", origin);
+            if (fromTheHome(back)) {
+                redirect.addFlashAttribute("newSessionBack", back);
             }
             redirect.addFlashAttribute("newSessionError", errorKey);
             redirect.addFlashAttribute("chosenDay", parseDay(day));
             redirect.addFlashAttribute("newSession", written);
             redirect.addFlashAttribute("newSessionStep", SECOND_STEP.contains(errorKey) ? 2 : 1);
-            return "redirect:" + WEEKLY;
+            return "redirect:" + agendaWhereItWas() + "#new-session";
         }
-        // Dall'agenda si torna all'agenda, alla settimana che si guardava (05/10); dalla home alla sua settimana
-        // (06/10); dalla pagina, alla pagina.
-        return answer(null, "planned.saved", redirect,
-                FROM_HOME.equals(origin) ? HOME_WEEK : FROM_AGENDA.equals(origin) ? AGENDA : WEEKLY);
+        return answer(null, "planned.saved", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
     }
-
-    /** Il foglio «Nuova seduta» aperto dall'agenda: uno dei due ritorni diversi da {@link #WEEKLY} che {@link #add} conosce. */
-    static final String FROM_AGENDA = "agenda";
-
-    /** Il foglio «Nuova seduta» aperto da «Aggiungi attivita'» sulla home (06/10): l'altro ritorno, a {@link #HOME_WEEK}. */
-    static final String FROM_HOME = "dashboard";
 
     /**
      * Gli errori dei campi del passo 2 del foglio «Nuova seduta» - i numeri e la scheda - e solo
@@ -932,10 +925,9 @@ public class PlannedSessionController {
      * Lo stesso, ma tornando dove si era.
      *
      * <p>Le due pagine sono nate da una sola, e questa e' la conseguenza che si dimentica: chiedere
-     * una settimana al coach, spostarne una seduta e scriverne una a mano si fanno su
-     * {@code /programmazione}, e rimandare all'agenda come faceva prima vorrebbe dire sbalzare
-     * l'atleta su un'altra pagina a ogni gesto. Dal 26/09 la seduta scritta a mano nasce nel foglio
-     * «Nuova seduta», che si chiude salvando: la terza seduta di fila si scrive riaprendolo.
+     * una settimana al coach e spostarne una seduta si fanno su {@code /programmazione}, e rimandare
+     * all'agenda come faceva prima vorrebbe dire sbalzare l'atleta su un'altra pagina a ogni gesto. Il
+     * foglio «Nuova seduta» e' sull'agenda dal 09/10, e torna li' ({@link #add}).
      *
      * <p>Accettare la proposta e' l'unica eccezione, e va nell'altro verso: quelle sedute ora sono
      * nella settimana, e la settimana sta sull'agenda.
@@ -1017,7 +1009,7 @@ public class PlannedSessionController {
      */
     private static final String AGENDA = "/planned";
 
-    /** E dove si torna dopo aver chiesto o scritto qualcosa. */
+    /** E dove si torna dopo aver chiesto una settimana al coach, o averne spostata una seduta. */
     private static final String WEEKLY = "/programmazione";
 
     private static LocalDate earliest(LocalDate a, LocalDate b) {

@@ -33,7 +33,7 @@ import app.hybrx.service.ManualEffort;
  * [...] come quando sono nel calendario e clicco il più nel giorno [...] e magari spostare quella aggiungi attività in
  * un'altra parte»</i>; sul mock, <i>«Vai procedi»</i>.
  *
- * <p>Quindi la tessera sotto la settimana porta al foglio «Nuova seduta» ({@code /programmazione?nuova}), che salvando
+ * <p>Quindi la tessera sotto la settimana porta al foglio «Nuova seduta» (dal 09/10 sull'agenda, {@code /planned?nuova}), che salvando
  * torna alla home ({@code da=dashboard}); l'inserimento a mano si chiama «Registra un allenamento» e sta in «Attività
  * recenti», sotto quello che è già stato fatto - anche per chi non ha ancora niente, dove la sezione c'è per lui.
  */
@@ -52,7 +52,7 @@ class TheHomeTellsPlanningFromRecordingTest {
         assertThat(commands).contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
                 .contains("data-sheet-open=\"add-activity\"").contains(">Aggiungi attività<")
                 .as("non porta più dritto a «Nuova seduta»: prima si sceglie")
-                .doesNotContain("/programmazione");
+                .doesNotContain("nuova=");
         assertThat(plan).as("il foglio dell'allenamento fatto non sta più sotto la settimana")
                 .doesNotContain("id=\"manual-sheet\"");
     }

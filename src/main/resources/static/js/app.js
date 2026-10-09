@@ -4963,7 +4963,7 @@ window.hybrxPagina = (function () {
 
 
 /* ---------------------------------------------------------------------------
- * I fogli a passi: «Nuova seduta» (/programmazione, due passi) e «Fissa una gara o un evento» (uno).
+ * I fogli a passi: «Nuova seduta» (l'agenda, /planned, due passi) e «Fissa una gara o un evento» (uno).
  *
  * Il foglio arriva completo dal server. Senza script si vedono tutti i passi, uno sotto l'altro, e
  * funziona. Qui se ne mostra uno alla volta, e i comandi in fondo seguono il passo:

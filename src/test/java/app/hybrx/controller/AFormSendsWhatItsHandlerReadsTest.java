@@ -84,9 +84,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("training/plan-new.html", "id=\"plan-form\"", PlanBookController.class, "save"),
                 new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
                         PlanBookController.class, "link"),
-                // Taglio 3, dopo le verifiche del 26/09: il foglio «Nuova seduta». «Modifica» di una seduta
-                // e i fogli delle caselle (06/10) si guardano resi: theSessionFormsSendTheWholeSession.
-                new Pair("training/weekly.html", "id=\"new-session-form\"",
+                // Taglio 3, dopo le verifiche del 26/09: il foglio «Nuova seduta», sull'agenda dal 09/10. «Modifica» di
+                // una seduta e i fogli delle caselle (06/10) si guardano resi: theSessionFormsSendTheWholeSession.
+                new Pair("training/planned.html", "id=\"new-session-form\"",
                         PlannedSessionController.class, "add"),
                 // Taglio 4a (26/09): il modulo della foto ha cambiato pagina - dalla piega della
                 // libreria al pannello #foto di /plans/new - e deve mandare ancora «photo».
@@ -160,7 +160,7 @@ class AFormSendsWhatItsHandlerReadsTest {
     @Test
     @DisplayName("il foglio «Nuova seduta» manda un giorno solo, e solo campi che add legge")
     void theNewSessionSheetSendsOneDay() throws IOException {
-        String template = Files.readString(Path.of("src/main/resources/templates/training/weekly.html"),
+        String template = Files.readString(Path.of("src/main/resources/templates/training/planned.html"),
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
         String form = formAround(template, "id=\"new-session-form\"");
         List<String> leaving = Pattern.compile("<(?:input|select|textarea)\\b[^>]*>").matcher(form).results()

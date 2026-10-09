@@ -13658,11 +13658,9 @@ h3.session-exercise-name {
    preme una volta sola. */
 /* ---------- il comando in cima, e la fine del foglio ----------
 
-   Il comando principale di una pagina, nel flusso (/programma sotto il titolo, «Programma una
-   seduta» su /programmazione sotto la proposta): solo il margine, perche' larghezza e centratura le
-   da' gia' `.btn`. */
-.programme-add,
-.agenda-new { margin: 0 0 18px; }
+   Il comando principale di una pagina, nel flusso (/programma sotto il titolo): solo il margine,
+   perche' larghezza e centratura le da' gia' `.btn`. */
+.programme-add { margin: 0 0 18px; }
 
 /* I bottoni in fondo ai fogli a passi («Nuova seduta») e al foglio «lo colleghi?»: due per riga, «Indietro» stretto
    quanto la sua parola. `.btn` e' a tutta riga con il margine sopra, e una parola lunga a 360 punti non sta in mezza

@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
 class AgendaPageTest {
 
     private static final Path PAGE = Path.of("src/main/resources/templates/training/planned.html");
-    /* /planned e' stata spezzata in due: il calendario e la settimana restano qui, chiedere una
-       settimana e scriverla a mano sono su /programmazione. Le prove che riguardano quei due blocchi
+    /* /planned e' stata spezzata in due: il calendario, la settimana e (dal 09/10) il foglio «Nuova
+       seduta» stanno qui, chiedere una settimana su /programmazione. Le prove che riguardano quel blocco
        leggono l'altra pagina. */
     private static final Path WEEKLY = Path.of("src/main/resources/templates/training/weekly.html");
     private static final Path ACTIONS =
@@ -100,14 +100,13 @@ class AgendaPageTest {
                 .as("una casella con un evento porta all'evento, anche nel passato")
                 .contains("th:if=\"${cell.hasEvent()}\"")
                 .contains("@{/events(edit=${cell.eventId()})}");
-        // La casella porta al foglio «Nuova seduta» su /programmazione, dove l'inserimento a mano si
-        // e' trasferito con la divisione (dal 26/09 e' un foglio a due passi), e porta il giorno con
-        // se': una casella che aprisse un modulo vuoto sarebbe una casella che fa battere di nuovo la
-        // data appena toccata. Resa, non letta: e' l'indirizzo che la pagina scrive a contare.
+        // La casella apre il foglio «Nuova seduta» (dal 26/09 un foglio a due passi, sull'agenda dal 09/10),
+        // e porta il giorno con se': una casella che aprisse un modulo vuoto sarebbe una casella che fa
+        // battere di nuovo la data appena toccata. Resa, non letta: e' l'indirizzo che la pagina scrive a contare.
         String rendered = AgendaPages.planned(model -> { });
-        assertThat(rendered).contains("href=\"/programmazione?nuova="
-                + AgendaPages.OGGI.plusDays(1) + "&amp;da=agenda#nuova-seduta\"");
-        assertThat(AgendaPages.element(AgendaPages.weekly(model -> model.put("chosenDay",
+        assertThat(rendered).contains("href=\"/planned?nuova="
+                + AgendaPages.OGGI.plusDays(1) + "&amp;settimana=0&amp;mese=0#new-session\"");
+        assertThat(AgendaPages.element(AgendaPages.planned(model -> model.put("chosenDay",
                         AgendaPages.OGGI.plusDays(1).toString())), "id=\"new-session-day\""))
                 .as("and the sheet opens on the day that was tapped")
                 .contains("value=\"" + AgendaPages.OGGI.plusDays(1) + "\"");
@@ -129,9 +128,9 @@ class AgendaPageTest {
                 .as("la settimana apre la pagina, e il calendario del mese sta sotto")
                 .isGreaterThan(0)
                 .isLessThan(page.indexOf("class=\"agenda-month\""));
-        // Il modulo non e' piu' sotto il calendario: e' il foglio di /programmazione, dove la casella
-        // porta. Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
-        assertThat(read(WEEKLY))
+        // Il modulo non e' piu' sotto il calendario: e' il foglio «Nuova seduta», che la casella apre.
+        // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato dalla casella.
+        assertThat(read(PAGE))
                 .as("and the sheet is where the tapped day lands")
                 .contains("id=\"new-session\"");
         assertThat(read(Path.of(
@@ -193,10 +192,6 @@ class AgendaPageTest {
         String weekly = read(WEEKLY);
         int fold = weekly.indexOf("class=\"propose-card\"");
         assertThat(fold).as("the fold").isGreaterThan(0);
-        assertThat(fold)
-                .as("prima del comando che apre il foglio per scrivere una seduta a mano: chiedere"
-                        + " viene prima di battere")
-                .isLessThan(weekly.indexOf("id=\"nuova-seduta\""));
         page = weekly;
         // Da chiusa la riga E' il bottone rosa, non una riga di intestazione: "il bottone deve
         // rimanere cosi'". Aperta smette di esserlo, e il rosa resta solo su quello che invia.

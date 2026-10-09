@@ -88,13 +88,13 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
     @Test
     @DisplayName("?nuova manda aperto il foglio «Nuova seduta», uno solo")
     void theNewSessionSheetArrivesOpen() {
-        String page = AgendaPages.weekly(model -> model.put("openSheet", "new-session"));
+        String page = AgendaPages.planned(model -> model.put("openSheet", "new-session"));
 
         String sheet = AgendaPages.element(page, "id=\"new-session\"");
         assertThat(sheet).containsPattern("\\sopen[\\s=>]")
                 .contains("data-sheet-autoopen-drop=\"nuova\"");
         assertThat(count(page, "data-sheet-autoopen=")).isEqualTo(1);
-        assertThat(AgendaPages.element(AgendaPages.weekly(model -> { }), "id=\"new-session\""))
+        assertThat(AgendaPages.element(AgendaPages.planned(model -> { }), "id=\"new-session\""))
                 .doesNotContain("data-sheet-autoopen");
     }
 

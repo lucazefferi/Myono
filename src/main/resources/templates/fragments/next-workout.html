@@ -180,7 +180,7 @@
 
       «Aggiungo un passo in piu' dopo aver cliccato "aggiungi attivita'" che serve a scegliere se vuoi programmare
       un'attivita' o se vuoi registrare un'attivita' gia' eseguita». Un foglio solo di scelta, con due righe come quelle
-      dell'agenda: la prima porta al foglio «Nuova seduta» (da=dashboard, torna qui salvando), la seconda apre «Registra un
+      dell'agenda: la prima porta al foglio «Nuova seduta» dell'agenda (da=dashboard, torna qui salvando), la seconda apre «Registra un
       allenamento» (?inserisci, che la home manda aperto come lo storico). Senza script sono due collegamenti, e il foglio
       arriva aperto da ?aggiungi come tutti gli altri (la X e' un collegamento alla home pulita); con lo script la seconda
       riga chiude questo foglio e apre quell'altro (data-sheet-replaces), invece di impilarli.
@@ -203,7 +203,7 @@
             <div class="record-sheet-body">
                 <ul class="record-list">
                     <li class="record-tile">
-                        <a class="record-open" th:href="@{/programmazione(nuova='',da='dashboard')} + '#nuova-seduta'">
+                        <a class="record-open" th:href="@{/planned(nuova='',da='dashboard')} + '#new-session'">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
                             <span class="record-head">
                                 <span class="record-what" th:text="#{home.plan.add.plan}">Plan an activity</span>

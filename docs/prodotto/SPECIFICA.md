@@ -1396,9 +1396,9 @@ informativo senza vendor lock-in.
   tutto dalla sua scheda, un pannello che si apre toccando il cerchio (sotto la settimana) o la riga
   (per le sedute fuori da questa settimana, dentro la riga). Un gesto respinto torna alla settimana
   della seduta, con la frase in vista e quello che era stato scritto; senza la seduta, la frase sta in
-  cima. Una seduta nuova si scrive nel foglio «Nuova seduta» di `/programmazione`, dove portano il + di
-  ogni giorno non passato e la casella libera del mese; respinta, torna com'era scritta, sul passo del
-  campo sbagliato. [v4.24]
+  cima. Una seduta nuova si scrive nel foglio «Nuova seduta» dell'agenda, che aprono il + di ogni giorno
+  non passato, la casella libera del mese e la riga «Programma una seduta»; respinta, torna com'era
+  scritta, sul passo del campo sbagliato. [v4.24] [v4.171]
 > **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
 > zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più
 > tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese
@@ -1495,6 +1495,10 @@ informativo senza vendor lock-in.
 > settimane, allungate di notte e all'apertura della home; «Sempre» non ha fine e si ferma da solo dopo tre settimane senza sedute
 > fatte; la pausa toglie le sedute da fare e la ripresa le riscrive (la fine si sposta, una gara no); «Modifica il piano» e una
 > scheda cambiata riscrivono solo le sedute da fare che l'atleta non ha toccato (V152; `docs/DECISIONI.md`, 2026-10-09 (5)).
+> **[v4.171] (2026-10-09)** **«Nuova seduta» sta sull'agenda** (`/planned?nuova=GIORNO`, L7): la aprono il «+» di un giorno, la
+> casella libera del mese, la riga «Programma una seduta» sotto la settimana (sempre; a settimana vuota è la riga in cima) e
+> «Aggiungi attività» della home (`?nuova=&da=dashboard`). Salvata torna all'agenda (o alla home), respinta torna all'agenda con il
+> foglio aperto. Prima il foglio stava su `/programmazione`, e ci portavano quei collegamenti.
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
@@ -1561,7 +1565,7 @@ informativo senza vendor lock-in.
 > home e nel calendario.
 > **[v4.148] (2026-10-06)** **Sotto la settimana della home «Aggiungi attività» programma una seduta**: porta al foglio «Nuova
 > seduta» (`/programmazione?nuova=&da=dashboard`), lo stesso del «+» di un giorno dell'agenda, e salvando si torna alla settimana
-> della home. Prima apriva l'inserimento a mano di un allenamento già fatto, che sotto un calendario si leggeva come «da fare».
+> della home (**[v4.171]** `/planned?nuova=&da=dashboard`, dal 09/10). Prima apriva l'inserimento a mano di un allenamento già fatto, che sotto un calendario si leggeva come «da fare».
 > **L'inserimento a mano si chiama «Registra un allenamento»** («Già fatto» sul foglio, la spunta al posto del «+») e sulla home
 > sta in **«Attività recenti»**, sotto l'ultima sessione: la sezione c'è sempre, anche senza niente dentro, e salvando si torna lì,
 > dove c'è il riquadro con passo, velocità e calorie. **La X di «Nuova seduta» riporta da dove si è venuti** (la home o l'agenda),
@@ -1639,12 +1643,12 @@ informativo senza vendor lock-in.
 - **[v1.1] Ordine delle pagine:** su `/programmazione` la settimana proposta (o il comando che la
   chiede) viene prima dell'inserimento a mano: la proposta è l'unica cosa che chiede una decisione, e
   stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava
-  per proporre. Su `/planned` la settimana, poi le righe (i piani, le abitudini, chiedere una
-  settimana), poi il mese, poi le sedute fuori da questa settimana. [v4.24]
+  per proporre. Su `/planned` la settimana, poi le righe (i piani, le abitudini, programmare una seduta,
+  chiedere una settimana), poi il mese, poi le sedute fuori da questa settimana. [v4.24] [v4.171]
 > **[v4.24] (2026-09-26)** Diceva «la settimana proposta, poi la settimana in corso, poi il
 > calendario e il modulo manuale»: era l'ordine di quando `/planned` faceva tutto. Dal 14/09 la
 > pagina è divisa in due (l'agenda e `/programmazione`), e il modulo manuale è dal 26/09 il foglio
-> «Nuova seduta» di `/programmazione`.
+> «Nuova seduta» di `/programmazione`; **[v4.171]** dal 09/10 dell'agenda.
 
 ### RF-16 — Peso e RF-17 — Scheda alimentare
 
@@ -3410,9 +3414,9 @@ modifica di dipendenza+config, non di codice.
 | **[v4.108]** `/esercizi/catalogo.json` | — | Il catalogo degli esercizi per il menu a tendina: id, i due nomi, le chiavi di ricerca normalizzate. Costruito all'avvio, un giorno di cache privata con `ETag` (304) | USER |
 | **[v2.5]** `/storico/record` | history/records | Record: corsa e palestra **calcolati** da quello che l'atleta ha fatto, più quelli dichiarati a mano per area (~~corsa, palestra, Hyrox, nuoto, altro~~ **[v4.119]** un'area per disciplina più «Altro», e la distanza più lunga per corsa, trail, camminata, trekking e nuoto: `docs/DECISIONI.md`, 2026-10-05 (15)). **[v4.38]** `?aperta={area}&riga={n}` apre il foglio di quella riga, `?aggiungi` il foglio d'aggiunta | USER (owner) |
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie. **[v4.145]** `?nuovo-dolore` apre il foglio «Aggiungi un dolore», che manda a `POST /chat/pain/new` (zona e lato da elenchi chiusi, il numero da 1 a 10) | USER (owner) |
-| **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana. **[v4.146]** La scheda è fatta di caselle; `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella, e ognuno manda la seduta intera a `POST /planned/{id}`; `POST /planned/{id}/move` non c'è più. **[v4.149]** Con `back=dashboard` (i fogli aperti sulla home) salvato torna alla settimana della home, e respinto alla home con lo stesso foglio aperto | USER |
+| **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana. **[v4.146]** La scheda è fatta di caselle; `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella, e ognuno manda la seduta intera a `POST /planned/{id}`; `POST /planned/{id}/move` non c'è più. **[v4.149]** Con `back=dashboard` (i fogli aperti sulla home) salvato torna alla settimana della home, e respinto alla home con lo stesso foglio aperto. **[v4.171]** Il foglio «Nuova seduta» sta qui: `?nuova=GIORNO` (o vuoto) lo manda aperto, `?da=dashboard` lo dice aperto dalla home (salvando si torna lì, e la X ci riporta); `POST /planned` salvato torna all'agenda (con `back=dashboard` alla home), respinto all'agenda con il foglio aperto, la frase dentro e i campi scritti | USER |
 | **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
-| **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta, e il foglio «Nuova seduta» (`?nuova=GIORNO` lo apre su quel giorno). **[v4.148]** `?da=agenda` o `?da=dashboard`: salvando si torna all'agenda o alla settimana della home, e la X del foglio riporta lì | USER |
+| **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta. ~~Il foglio «Nuova seduta» (`?nuova=GIORNO`, `?da=`)~~ **[v4.171]** sta su `/planned` dal 09/10 | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso; **[v4.43]** in cima, Strava sotto con la sua carta, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |

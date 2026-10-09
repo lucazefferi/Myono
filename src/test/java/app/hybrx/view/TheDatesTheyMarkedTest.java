@@ -175,7 +175,7 @@ class TheDatesTheyMarkedTest {
         int events = page.indexOf("@{/programma(aggiungi=true)}");
 
         assertThat(adding).as("«Aggiungi attività» c'è, e apre la scelta fra programmare e registrare (08/10)").isGreaterThan(-1);
-        assertThat(page).as("e la scelta porta a «Nuova seduta»").contains("@{/programmazione(nuova='',da='dashboard')}");
+        assertThat(page).as("e la scelta porta a «Nuova seduta»").contains("@{/planned(nuova='',da='dashboard')}");
         assertThat(events).as("e il collegamento alle date anche").isGreaterThan(-1);
         assertThat(events).as("dopo, non prima").isGreaterThan(adding);
         assertThat(page)

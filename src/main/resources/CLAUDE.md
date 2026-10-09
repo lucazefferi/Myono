@@ -312,9 +312,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 06/10 anche i tre fogli delle caselle di una seduta,
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 09/10 «Nuova seduta», `?nuova`, che stava su `/programmazione`; dal 06/10 anche i tre fogli delle caselle di una seduta,
   `?seduta=ID&foglio=quando|allenamento|nota`, la cui X torna a `?seduta=ID`; e sulla home `/dashboard?seduta=ID&foglio=...`,
-  la cui X torna alla settimana della home; e dall'08/10 la scelta dopo «Aggiungi attività», `/dashboard?aggiungi`, e `?inserisci`, il foglio «Registra un allenamento» sulla home), `/programmazione` («Nuova seduta»),
+  la cui X torna alla settimana della home; e dall'08/10 la scelta dopo «Aggiungi attività», `/dashboard?aggiungi`, e `?inserisci`, il foglio «Registra un allenamento» sulla home),
   `/sessions` (`?inserisci`, «Registra un allenamento», era «Inserisci attività manualmente»: il comando e' un collegamento, e dall'08/10 lo e' anche sulla home:
   il frammento lo decide da `manualBack`, che la home ora dice come lo storico) e
   `/plans/{id}` (dal 05/10 `?sostituisci=id`, il foglio «Sostituisci», che con lo script arriva invece in
@@ -405,7 +405,7 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
   target e km con la forma di `/goals`.
 
-**Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/weekly.html`, due
+**Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/planned.html`, due
 `fieldset.event-step`, `data-event-steps-all`); «Fissa una gara o un evento» (`fragments/athlete-events :: eventSheet`)
 lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo, e dal 03/10 e' un passo solo verso
 `/events` - le domande del programma stanno in «Nuovo piano» (`training/plan-new.html`), una pagina e non un foglio,

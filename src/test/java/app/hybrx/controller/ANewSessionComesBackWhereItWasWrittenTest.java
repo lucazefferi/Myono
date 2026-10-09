@@ -40,15 +40,15 @@ import app.hybrx.service.WeekRearrangementService;
 /**
  * <b>Un foglio si apre dove è stato chiesto, e un errore torna dentro al foglio che l'ha fatto.</b>
  *
- * <p>Il taglio 3 (26/09) porta l'inserimento a mano nel foglio «Nuova seduta» di
- * {@code /programmazione} (mock 04), il {@code +} di un giorno e la casella del mese ci portano con
- * il giorno dentro ({@code ?nuova=GIORNO}), e il foglio delle abitudini si apre anche senza script
- * ({@code ?abitudini}). Tre cose le decide il server e le prova il controller vero:
+ * <p>Il taglio 3 (26/09) porta l'inserimento a mano nel foglio «Nuova seduta» (mock 04), sull'agenda dal
+ * 09/10 (L7): il {@code +} di un giorno e la casella del mese lo aprono con il giorno dentro
+ * ({@code ?nuova=GIORNO}), e il foglio delle abitudini si apre anche senza script ({@code ?abitudini}). Tre
+ * cose le decide il server e le prova il controller vero:
  * <ul>
  *   <li>quale foglio arriva aperto, e mai due ({@code openSheet}, un attributo solo);</li>
  *   <li>un invio respinto torna col foglio aperto e la frase <b>dentro</b> — un errore in un foglio
- *       chiuso non lo legge nessuno — e con il giorno che l'atleta aveva scelto, anche passando da
- *       {@code weekly}, che prima lo riscriveva a {@code null} sopra al flash (critica S1);</li>
+ *       chiuso non lo legge nessuno — e con il giorno che l'atleta aveva scelto, che la pagina prima
+ *       riscriveva a {@code null} sopra al flash (critica S1);</li>
  *   <li>un errore di un foglio di una seduta torna in quel foglio, aperto sul suo pannello, e non in
  *       cima alla pagina fuori vista (critica S3) - alla settimana della seduta, con quello che era
  *       stato scritto, e in cima solo quando il pannello nella pagina non c'è (verifiche del 26/09;
@@ -101,47 +101,40 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     @Test
-    @DisplayName("una seduta scritta nel foglio torna su /programmazione e dice che è in programma")
-    void aSavedSessionComesBackToTheSheetsPage() {
+    @DisplayName("una seduta scritta nel foglio torna all'agenda e dice che è in programma")
+    void aSavedSessionComesBackToTheAgenda() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
 
-        assertThat(add("2026-10-08")).isEqualTo("redirect:/programmazione");
+        assertThat(add("2026-10-08")).isEqualTo("redirect:/planned");
         assertThat(flash()).containsEntry("successKey", "planned.saved")
                 .doesNotContainKey("newSessionError");
     }
 
     @Test
-    @DisplayName("aperta dall'agenda, una seduta salvata torna all'agenda; respinta, il ritorno resta nel foglio")
-    void aSessionOpenedFromTheAgendaGoesBackThere() {
+    @DisplayName("un ritorno che non è la home non porta altrove: si torna all'agenda, e respinta il foglio non lo ricorda")
+    void anyOtherReturnIsTheAgenda() {
         // Luca, 05/10: «Dopo aver inserito [...] mi manda alla pagina per programmare la settimana anziché
-        // rimandarmi alla pagina precedente».
+        // rimandarmi alla pagina precedente». Dal 09/10 il foglio sta sull'agenda: «agenda», il ritorno che
+        // mandavano il + e il mese fino all'8, e un valore qualunque tornano li'.
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
         assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "agenda", redirect))
                 .isEqualTo("redirect:/planned");
         assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, "/altrove",
                 new RedirectAttributesModelMap())).as("un valore qualunque non porta altrove")
-                .isEqualTo("redirect:/programmazione");
+                .isEqualTo("redirect:/planned");
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
-        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "agenda", refused);
+        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, "/altrove", refused);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
-                .containsEntry("newSessionBack", "agenda");
+                .doesNotContainKey("newSessionBack");
 
-        ExtendedModelMap opened = arriving();
-        controller.weekly("2026-10-08", "agenda", opened);
-        assertThat(opened.getAttribute("newSessionBack")).isEqualTo("agenda");
         ExtendedModelMap elsewhere = arriving();
-        controller.weekly("2026-10-08", "/altrove", elsewhere);
+        controller.agenda(null, null, null, null, null, null, "2026-10-08", "/altrove", elsewhere);
         assertThat(elsewhere.getAttribute("newSessionBack")).isNull();
+        assertThat(elsewhere.getAttribute("newSessionClose")).as("dall'agenda la X chiude il foglio e basta").isNull();
     }
 
-    /**
-     * Dal 06/10 anche la home apre il foglio («Aggiungi attività» sotto la settimana, Luca: «mi aspetto che al clic di
-     * aggiungi attività mi si apra lo stesso foglio [...] come quando sono nel calendario e clicco il più»): salvando
-     * si torna alla settimana della home, respinta si resta nel foglio con il ritorno, e la X riporta da dove si è
-     * venuti invece di lasciare l'atleta su /programmazione.
-     */
     /**
      * Dal 06/10 i fogli delle caselle si aprono anche sulla home, nella piega di una carta del giorno, e il modulo lo dice
      * ({@code back=dashboard}): salvato si torna alla settimana della home; respinto, la home riapre lo stesso foglio con
@@ -167,6 +160,12 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 new RedirectAttributesModelMap())).startsWith("redirect:/planned?seduta=" + session);
     }
 
+    /**
+     * Dal 06/10 anche la home apre il foglio («Aggiungi attività» sotto la settimana, Luca: «mi aspetto che al clic di
+     * aggiungi attività mi si apra lo stesso foglio [...] come quando sono nel calendario e clicco il più»): salvando
+     * si torna alla settimana della home, respinta si resta nel foglio con il ritorno, e la X riporta da dove si è
+     * venuti invece di lasciare l'atleta sull'agenda, che non aveva aperto.
+     */
     @Test
     @DisplayName("aperta dalla home, una seduta salvata torna alla home; la X riporta dove si era")
     void aSessionOpenedFromTheHomeGoesBackThere() {
@@ -181,23 +180,30 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .containsEntry("newSessionBack", "dashboard");
 
         ExtendedModelMap fromHome = arriving();
-        controller.weekly("", "dashboard", fromHome);
+        controller.agenda(null, null, null, null, null, null, "", "dashboard", fromHome);
+        assertThat(fromHome.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(fromHome.getAttribute("newSessionBack")).isEqualTo("dashboard");
         assertThat(fromHome.getAttribute("newSessionClose")).isEqualTo("/dashboard#sezione-programma");
-        ExtendedModelMap fromAgenda = arriving();
-        controller.weekly("2026-10-08", "agenda", fromAgenda);
-        assertThat(fromAgenda.getAttribute("newSessionClose")).isEqualTo("/planned");
+        ExtendedModelMap refusedArrives = arriving();
+        refusedArrives.addAttribute("newSessionError", "planned.error.distance");
+        refusedArrives.addAttribute("newSessionBack", "dashboard");
+        controller.agenda(null, null, null, null, null, null, null, null, refusedArrives);
+        assertThat(refusedArrives.getAttribute("newSessionClose")).as("respinta, la X riporta ancora alla home")
+                .isEqualTo("/dashboard#sezione-programma");
         ExtendedModelMap plain = arriving();
-        controller.weekly("", null, plain);
-        assertThat(plain.getAttribute("newSessionClose")).as("dalla pagina stessa la X chiude e basta").isNull();
+        controller.agenda(null, null, null, null, null, null, "", null, plain);
+        assertThat(plain.getAttribute("newSessionClose")).as("dall'agenda stessa la X chiude e basta").isNull();
+        ExtendedModelMap noSheet = arriving();
+        controller.agenda(null, null, null, null, null, null, null, "dashboard", noSheet);
+        assertThat(noSheet.getAttribute("newSessionBack")).as("?da senza il foglio non vale niente").isNull();
     }
 
     @Test
-    @DisplayName("respinta, torna col foglio da riaprire, la frase dentro e il giorno che era stato scelto")
+    @DisplayName("respinta, torna all'agenda col foglio da riaprire, la frase dentro e il giorno che era stato scelto")
     void aRefusedSessionComesBackInsideTheSheet() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
 
-        assertThat(add("2026-10-08")).isEqualTo("redirect:/programmazione");
+        assertThat(add("2026-10-08")).isEqualTo("redirect:/planned#new-session");
         assertThat(flash())
                 .containsEntry("newSessionError", "planned.error.distance")
                 .containsEntry("chosenDay", "2026-10-08")
@@ -206,51 +212,79 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     @Test
-    @DisplayName("il flash arriva a /programmazione: il foglio è aperto e il giorno non si perde")
+    @DisplayName("respinta, torna alla settimana e al mese che si guardavano")
+    void aRefusedSessionKeepsTheWeekBehindTheSheet() {
+        controller.agenda(1, 2, null, null, null, null, "2026-10-21", null, arriving());
+        when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
+
+        assertThat(add("2026-10-21")).isEqualTo("redirect:/planned?settimana=2&mese=1#new-session");
+    }
+
+    @Test
+    @DisplayName("il flash arriva all'agenda: il foglio è aperto e il giorno non si perde")
     void theFlashOpensTheSheetWithItsDay() {
-        ExtendedModelMap model = new ExtendedModelMap();
+        ExtendedModelMap model = arriving();
         model.addAttribute("newSessionError", "planned.error.distance");
         model.addAttribute("chosenDay", "2026-10-08");
 
-        assertThat(controller.weekly(null, null, model)).isEqualTo("training/weekly");
+        assertThat(controller.agenda(null, null, null, null, null, null, null, null, model))
+                .isEqualTo("training/planned");
         assertThat(model.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(model.getAttribute("chosenDay"))
-                .as("weekly lo riscriveva a null sopra al flash")
+                .as("la pagina lo riscriveva a null sopra al flash")
                 .isEqualTo("2026-10-08");
     }
 
     @Test
     @DisplayName("?nuova=GIORNO apre il foglio su quel giorno; un giorno storto lo apre vuoto; senza, resta chiuso")
     void theLinkOfADayOpensTheSheetOnIt() {
-        ExtendedModelMap onADay = new ExtendedModelMap();
-        controller.weekly("2026-10-08", null, onADay);
+        ExtendedModelMap onADay = arriving();
+        controller.agenda(null, null, null, null, null, null, "2026-10-08", null, onADay);
         assertThat(onADay.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(onADay.getAttribute("chosenDay")).isEqualTo("2026-10-08");
 
-        ExtendedModelMap bare = new ExtendedModelMap();
-        controller.weekly("", null, bare);
-        assertThat(bare.getAttribute("openSheet")).as("il comando senza giorno").isEqualTo("new-session");
+        ExtendedModelMap bare = arriving();
+        controller.agenda(null, null, null, null, null, null, "", null, bare);
+        assertThat(bare.getAttribute("openSheet")).as("la riga senza giorno").isEqualTo("new-session");
         assertThat(bare.getAttribute("chosenDay")).isNull();
 
-        ExtendedModelMap crooked = new ExtendedModelMap();
-        controller.weekly("abc", null, crooked);
+        ExtendedModelMap crooked = arriving();
+        controller.agenda(null, null, null, null, null, null, "abc", null, crooked);
         assertThat(crooked.getAttribute("openSheet")).isEqualTo("new-session");
         assertThat(crooked.getAttribute("chosenDay")).isNull();
 
-        ExtendedModelMap plain = new ExtendedModelMap();
-        controller.weekly(null, null, plain);
+        ExtendedModelMap plain = arriving();
+        controller.agenda(null, null, null, null, null, null, null, null, plain);
         assertThat(plain.getAttribute("openSheet")).as("dal menu la pagina arriva quieta").isNull();
+    }
+
+    @Test
+    @DisplayName("un foglio solo: la seduta chiesta vince su «Nuova seduta», e «Nuova seduta» sulle abitudini")
+    void oneSheetAtATime() {
+        UUID session = UUID.randomUUID();
+        ExtendedModelMap withASession = arriving();
+        controller.agenda(null, null, session, "quando", null, null, "", null, withASession);
+        assertThat(withASession.getAttribute("openSheet")).isEqualTo("quando-" + session);
+        ExtendedModelMap withAPanel = arriving();
+        controller.agenda(null, null, session, null, null, null, "", null, withAPanel);
+        assertThat(withAPanel.getAttribute("openSheet"))
+                .as("il pannello della seduta aperto, e sopra il foglio modale: due cose aperte insieme")
+                .isNull();
+
+        ExtendedModelMap withTheHabits = arriving();
+        controller.agenda(null, null, null, null, "", null, "", null, withTheHabits);
+        assertThat(withTheHabits.getAttribute("openSheet")).isEqualTo("new-session");
     }
 
     @Test
     @DisplayName("?abitudini apre il foglio delle abitudini sull'agenda, e niente altro lo apre")
     void theHabitsSheetOpensWhenAsked() {
         ExtendedModelMap asked = new ExtendedModelMap();
-        controller.agenda(null, null, null, null, "", null, asked);
+        controller.agenda(null, null, null, null, "", null, null, null, asked);
         assertThat(asked.getAttribute("openSheet")).isEqualTo("week-habits");
 
         ExtendedModelMap plain = new ExtendedModelMap();
-        controller.agenda(null, null, null, null, null, null, plain);
+        controller.agenda(null, null, null, null, null, null, null, null, plain);
         assertThat(plain.getAttribute("openSheet")).isNull();
     }
 
@@ -278,7 +312,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(planned.weekOffsetOf(ATHLETE, session)).thenReturn(java.util.Optional.of(0));
         when(planned.week(ATHLETE, 0)).thenReturn(weekWith(session, MONDAY.plusDays(3)));
         ExtendedModelMap model = arriving();
-        controller.agenda(null, null, session, "allenamento", null, null, model);
+        controller.agenda(null, null, session, "allenamento", null, null, null, null, model);
         assertThat(model.getAttribute("openSession"))
                 .as("la pagina che arriva non la riscrive a null: il pannello nasce aperto")
                 .isEqualTo(session);
@@ -298,7 +332,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         model.addAttribute("openSession", gone);
         model.addAttribute("sessionError", "planned.error.gone");
 
-        controller.agenda(null, null, gone, null, null, null, model);
+        controller.agenda(null, null, gone, null, null, null, null, null, model);
 
         assertThat(model.getAttribute("plannedError"))
                 .as("la seduta non c'e' piu': senza questa riga la frase non si leggeva da nessuna parte")
@@ -310,7 +344,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap past = arriving();
         past.addAttribute("openSession", yesterday);
         past.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, null, null, past);
+        controller.agenda(null, 0, null, null, null, null, null, null, past);
         assertThat(past.getAttribute("plannedError"))
                 .as("un giorno passato della griglia non ha il pannello")
                 .isEqualTo("planned.error.distance");
@@ -323,7 +357,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         ExtendedModelMap listed = arriving();
         listed.addAttribute("openSession", outside);
         listed.addAttribute("sessionError", "planned.error.distance");
-        controller.agenda(null, 0, null, null, null, null, listed);
+        controller.agenda(null, 0, null, null, null, null, null, null, listed);
         assertThat(listed.getAttribute("plannedError"))
                 .as("una seduta fuori settimana ha il pannello nella sua riga")
                 .isNull();
@@ -366,19 +400,19 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         for (String sheet : new String[] {"quando", "allenamento", "nota"}) {
             ExtendedModelMap asked = arriving();
-            controller.agenda(null, null, session, sheet, null, null, asked);
+            controller.agenda(null, null, session, sheet, null, null, null, null, asked);
             assertThat(asked.getAttribute("openSheet")).as(sheet).isEqualTo(sheet + "-" + session);
         }
         ExtendedModelMap crooked = arriving();
-        controller.agenda(null, null, session, "seduta", null, null, crooked);
+        controller.agenda(null, null, session, "seduta", null, null, null, null, crooked);
         assertThat(crooked.getAttribute("openSheet")).as("un nome qualunque non apre niente").isNull();
 
         ExtendedModelMap alone = arriving();
-        controller.agenda(null, null, null, "quando", null, null, alone);
+        controller.agenda(null, null, null, "quando", null, null, null, null, alone);
         assertThat(alone.getAttribute("openSheet")).as("senza la seduta non c'è il foglio di nessuno").isNull();
 
         ExtendedModelMap both = arriving();
-        controller.agenda(null, null, session, "nota", "", null, both);
+        controller.agenda(null, null, session, "nota", "", null, null, null, both);
         assertThat(both.getAttribute("openSheet")).as("con ?abitudini vince la seduta: un foglio solo")
                 .isEqualTo("nota-" + session);
     }
@@ -386,7 +420,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("il rifiuto porta con sé il mese che si stava guardando")
     void aRefusalKeepsTheMonth() {
-        controller.agenda(2, null, null, null, null, null, arriving());
+        controller.agenda(2, null, null, null, null, null, null, null, arriving());
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.gone");
 
@@ -399,7 +433,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void theSessionWinsOverTheHabits() {
         UUID session = UUID.randomUUID();
         ExtendedModelMap both = arriving();
-        controller.agenda(null, null, session, null, "", null, both);
+        controller.agenda(null, null, session, null, "", null, null, null, both);
 
         assertThat(both.getAttribute("openSession")).isEqualTo(session);
         assertThat(both.getAttribute("openSheet"))
@@ -452,7 +486,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .mapToObj(day -> new PlannedSessionService.AgendaDay(MONDAY.plusDays(14 + day), List.of()))
                 .toList());
 
-        controller.agenda(null, 2, null, null, null, null, arriving());
+        controller.agenda(null, 2, null, null, null, null, null, null, arriving());
 
         org.mockito.Mockito.verify(planned).outsideTheWeek(ATHLETE, MONDAY.plusDays(14));
     }

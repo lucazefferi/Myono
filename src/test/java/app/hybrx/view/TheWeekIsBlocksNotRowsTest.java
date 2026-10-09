@@ -61,10 +61,10 @@ class TheWeekIsBlocksNotRowsTest {
 
     /**
      * Il piu' porta dove porta la casella del calendario, con il giorno gia' dentro: al foglio
-     * «Nuova seduta» di {@code /programmazione}, dove l'inserimento a mano vive da quando la pagina
-     * si e' divisa in due, ed e' uno solo (dal 26/09 un foglio a due passi, che arriva aperto su quel
-     * giorno). Due moduli per scrivere la stessa riga sono due posti in cui aggiungere un campo, e il
-     * secondo lo si scorda. Resa: l'indirizzo che conta e' quello che la pagina scrive.
+     * «Nuova seduta» di questa pagina (dal 26/09 un foglio a due passi, che arriva aperto su quel giorno;
+     * sull'agenda dal 09/10), ed e' uno solo. Due moduli per scrivere la stessa riga sono due posti in cui
+     * aggiungere un campo, e il secondo lo si scorda. Resa: l'indirizzo che conta e' quello che la pagina
+     * scrive, con la settimana e il mese che si guardano.
      */
     @Test
     @DisplayName("ogni giorno non passato ha un +, e porta al foglio «Nuova seduta» su quel giorno")
@@ -81,11 +81,11 @@ class TheWeekIsBlocksNotRowsTest {
                 .as("non sui giorni passati (lunedi' e martedi'): all'indietro non si programma, e"
                         + " un comando che rifiuta ogni pressione e' peggio di nessun comando")
                 .containsExactly(java.util.stream.IntStream.range(0, 5)
-                        .mapToObj(n -> "/programmazione?nuova=" + AgendaPages.OGGI.plusDays(n) + "&amp;da=agenda#nuova-seduta")
+                        .mapToObj(n -> "/planned?nuova=" + AgendaPages.OGGI.plusDays(n) + "&amp;settimana=0&amp;mese=0#new-session")
                         .toArray(String[]::new));
         // Lo stesso posto in cui porta la casella libera del mese: un foglio solo.
-        assertThat(page).contains("href=\"/programmazione?nuova=" + AgendaPages.OGGI.plusDays(2)
-                + "&amp;da=agenda#nuova-seduta\"");
+        assertThat(page).contains("href=\"/planned?nuova=" + AgendaPages.OGGI.plusDays(2)
+                + "&amp;settimana=0&amp;mese=0#new-session\"");
     }
 
     /**

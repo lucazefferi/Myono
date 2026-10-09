@@ -23,12 +23,12 @@ class TheAddActivityAsksFirstTest {
     }
 
     @Test
-    @DisplayName("il foglio di scelta ha due righe: programma (Nuova seduta, torna qui) e registra (?inserisci)")
+    @DisplayName("il foglio di scelta ha due righe: programma (Nuova seduta dell'agenda, torna qui) e registra (?inserisci)")
     void twoWaysIn() throws Exception {
         String sheet = choice(new HomePages().render(Map.of()));
 
         assertThat(sheet).contains(">Che attività aggiungi?<");
-        String plan = TemplatePages.element(sheet, "href=\"/programmazione?nuova=&amp;da=dashboard#nuova-seduta\"");
+        String plan = TemplatePages.element(sheet, "href=\"/planned?nuova=&amp;da=dashboard#new-session\"");
         assertThat(plan).contains("Programma un&#39;attività");
         String done = TemplatePages.element(sheet, "href=\"/dashboard?inserisci=#sezione-allenamenti\"");
         assertThat(done).contains("Registra un&#39;attività").contains("data-sheet-open=\"manual-sheet\"")

@@ -90,7 +90,7 @@ class TheAgendaComesBackToTheSameWeekTest {
                 mock(PlanProposalService.class), mock(TrainingPlanService.class), users,
                 mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current);
 
-        controller.agenda(1, 3, null, null, null, null, new ExtendedModelMap());
+        controller.agenda(1, 3, null, null, null, null, null, null, new ExtendedModelMap());
         String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
                 null, null, null, null, null, new RedirectAttributesModelMap());
 

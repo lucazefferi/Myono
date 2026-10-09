@@ -28,7 +28,7 @@ class EveryProgressBarIsDashedTest {
             "fragments/daily-check-in.html",
             "plan/new.html",
             "fragments/workout-tracker.html",
-            "training/weekly.html",
+            "training/planned.html",
             "fragments/athlete-events.html",
             "training/plan-schedules.html");
 

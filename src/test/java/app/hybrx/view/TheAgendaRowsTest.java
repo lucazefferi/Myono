@@ -285,11 +285,15 @@ class TheAgendaRowsTest {
     }
 
     @Test
-    @DisplayName("la schermata vuota dice cosa fare e porta al foglio «Nuova seduta»")
+    @DisplayName("la schermata vuota dice cosa fare e apre il foglio «Nuova seduta»")
     void anEmptyWeekSaysWhatToDo() {
         String empty = AgendaPages.planned(model -> { });
-        assertThat(empty).contains("Non hai ancora niente in programma")
-                .contains("href=\"/programmazione?nuova=&amp;da=agenda#nuova-seduta\"");
+        assertThat(empty).contains("Non hai ancora niente in programma");
+        String row = AgendaPages.whole(empty, empty.lastIndexOf("<li", empty.indexOf("data-sheet-open=\"new-session\"")));
+        assertThat(row).contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
+                .contains("Programma una seduta").contains("Scegli giorno e disciplina");
+        assertThat(empty.indexOf("Non hai ancora niente in programma")).as("sotto la frase che dice cosa fare")
+                .isLessThan(empty.indexOf("data-sheet-open=\"new-session\""));
 
         String full = AgendaPages.planned(model -> model.put("agendaWeek",
                 AgendaPages.settimana(AgendaPages.corsa(OGGI.plusDays(1)))));

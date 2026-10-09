@@ -13,15 +13,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * <b>Una seduta nuova si scrive nel foglio «Nuova seduta», a due passi, su {@code /programmazione}.</b>
+ * <b>Una seduta nuova si scrive nel foglio «Nuova seduta», a due passi, sull'agenda.</b>
  *
  * <p>Il mock 04 fa del modulo lungo di {@code /programmazione} un foglio a due passi: prima che cosa
  * e quando, con tasti grandi (le tre discipline, i giorni, l'ora); poi i numeri, la scheda e la nota.
- * Il mock lo apre dall'agenda; la richiesta scritta di Luca (14/09) no — <i>«attività programmate:
- * apre il calendario del mese e mostra la tua settimana con spostamento o cancellazione; programma una
- * settimana: … lascia la possibilità di … inserire attività manualmente»</i> — quindi il foglio vive su
- * {@code /programmazione}, e il {@code +} di un giorno e la casella libera del mese ci portano con il
- * giorno dentro, come portavano al modulo (decisioni del 26/09).
+ * Dal 26/09 viveva su {@code /programmazione}, dove la richiesta di Luca del 14/09 aveva messo
+ * l'inserimento a mano; dal 09/10 quella pagina se ne va (L7, decisione 13: <i>«voglio togliere la funzione
+ * programma settimana, si fa tutto tramite piani»</i>) e il foglio sta sull'agenda, dove il mock lo apriva: il
+ * {@code +} di un giorno e la casella libera del mese lo aprono con il giorno dentro, la riga «Programma una
+ * seduta» senza.
  *
  * <p>Le regole che il foglio tiene:
  * <ul>
@@ -39,15 +39,25 @@ import org.junit.jupiter.api.Test;
 class ANewSessionIsASheetTest {
 
     @Test
-    @DisplayName("su /programmazione il comando apre il foglio, e senza script ci porta con ?nuova")
-    void theCommandOpensTheSheet() {
-        String page = AgendaPages.weekly(model -> { });
+    @DisplayName("sull'agenda la riga «Programma una seduta» apre il foglio, e senza script ci porta con ?nuova")
+    void theRowOpensTheSheet() {
+        String page = AgendaPages.planned(model -> model.put("agendaWeek",
+                AgendaPages.settimana(AgendaPages.corsa(OGGI.plusDays(1)))));
 
-        String command = AgendaPages.element(page, "id=\"nuova-seduta\"");
+        String row = AgendaPages.element(page, "id=\"nuova-seduta\"");
+        String command = AgendaPages.element(row, "class=\"record-open\"");
         assertThat(command).startsWith("<a").contains("data-sheet-open=\"new-session\"")
-                .contains("href=\"/programmazione?nuova=#nuova-seduta\"")
+                .as("senza script ricarica l'agenda alla stessa settimana e allo stesso mese, col foglio aperto")
+                .contains("href=\"/planned?nuova=&amp;settimana=0&amp;mese=0#new-session\"")
                 .contains("Programma una seduta");
         assertThat(count(page, "<dialog[^>]*id=\"new-session\"")).as("un foglio solo").isEqualTo(1);
+        assertThat(count(page, "data-sheet-open=\"new-session\"")).as("e un comando solo, oltre ai + dei giorni")
+                .isEqualTo(1);
+
+        String empty = AgendaPages.planned(model -> { });
+        assertThat(empty).as("a settimana vuota la riga sta in cima, sotto la frase, e non due volte")
+                .doesNotContain("id=\"nuova-seduta\"");
+        assertThat(count(empty, "data-sheet-open=\"new-session\"")).isEqualTo(1);
         assertThat(page).as("il modulo lungo non c'è più").doesNotContain("planned-form");
         assertThat(css())
                 .as("e nemmeno le sue regole: una regola per un elemento che non esiste è codice morto")
@@ -57,7 +67,7 @@ class ANewSessionIsASheetTest {
     @Test
     @DisplayName("un modulo, due passi, ogni disciplina con la sua sagoma, la prima già scelta")
     void oneFormTwoStepsEveryDiscipline() {
-        String sheet = sheet(AgendaPages.weekly(model -> { }));
+        String sheet = sheet(AgendaPages.planned(model -> { }));
 
         String form = AgendaPages.element(sheet, "id=\"new-session-form\"");
         assertThat(form).contains("action=\"/planned\"").contains("method=\"post\"")
@@ -84,7 +94,7 @@ class ANewSessionIsASheetTest {
     @Test
     @DisplayName("le pastiglie dei giorni sono i giorni non passati; il giorno vero è il campo data, uno solo")
     void theDayPillsAreTheDaysStillAhead() {
-        String sheet = sheet(AgendaPages.weekly(model -> model.put("chosenDay", OGGI.plusDays(2).toString())));
+        String sheet = sheet(AgendaPages.planned(model -> model.put("chosenDay", OGGI.plusDays(2).toString())));
 
         List<String> pills = matches(sheet, "<input type=\"radio\" name=\"dayPick\"[^>]*>");
         assertThat(pills).as("mercoledì, giovedì, venerdì, sabato, domenica").hasSize(5);
@@ -110,11 +120,12 @@ class ANewSessionIsASheetTest {
     @Test
     @DisplayName("la X è un collegamento che chiude senza script; i comandi in fondo mandano il modulo")
     void theCrossAndTheFoot() {
-        String sheet = sheet(AgendaPages.weekly(model -> model.put("openSheet", "new-session")));
+        String sheet = sheet(AgendaPages.planned(model -> model.put("openSheet", "new-session")));
 
-        assertThat(sheet).containsPattern("<a class=\"orb-x\" data-sheet-close[^>]*href=\"/programmazione\"");
-        // Aperto dalla home o dall'agenda (06/10) la X riporta la', anche con lo script: un collegamento e basta.
-        String fromHome = sheet(AgendaPages.weekly(model -> {
+        assertThat(sheet).as("dall'agenda chiude, e senza script torna alla stessa settimana")
+                .containsPattern("<a class=\"orb-x\" data-sheet-close[^>]*href=\"/planned\\?settimana=0&amp;mese=0\"");
+        // Aperto dalla home (06/10) la X riporta la', anche con lo script: un collegamento e basta.
+        String fromHome = sheet(AgendaPages.planned(model -> {
             model.put("openSheet", "new-session");
             model.put("newSessionClose", "/dashboard#sezione-programma");
         }));
@@ -133,7 +144,7 @@ class ANewSessionIsASheetTest {
     @Test
     @DisplayName("un invio respinto torna con la frase dentro al foglio")
     void theErrorIsInsideTheSheet() {
-        String page = AgendaPages.weekly(model -> {
+        String page = AgendaPages.planned(model -> {
             model.put("newSessionError", "planned.error.distance");
             model.put("openSheet", "new-session");
         });
@@ -147,7 +158,7 @@ class ANewSessionIsASheetTest {
     @Test
     @DisplayName("respinto, il foglio torna con tutti i campi scritti e sul passo del campo sbagliato")
     void aRefusedSheetComesBackAsItWasWritten() {
-        String sheet = sheet(AgendaPages.weekly(model -> {
+        String sheet = sheet(AgendaPages.planned(model -> {
             model.put("newSessionError", "planned.error.distance");
             model.put("openSheet", "new-session");
             model.put("chosenDay", OGGI.plusDays(4).toString());
@@ -170,7 +181,7 @@ class ANewSessionIsASheetTest {
                 .as("i chilometri stanno nel passo 2: lo script apre il foglio li'")
                 .contains("data-event-step-open=\"2\"");
 
-        String fresh = sheet(AgendaPages.weekly(model -> model.put("openSheet", "new-session")));
+        String fresh = sheet(AgendaPages.planned(model -> model.put("openSheet", "new-session")));
         assertThat(AgendaPages.element(fresh, "id=\"new-session-form\"").substring(0, 300))
                 .doesNotContain("data-event-step-open");
     }
@@ -206,7 +217,7 @@ class ANewSessionIsASheetTest {
     }
 
     @Test
-    @DisplayName("sull'agenda il + di ogni giorno e la casella libera del mese portano al foglio con il giorno")
+    @DisplayName("sull'agenda il + di ogni giorno e la casella libera del mese aprono il foglio con il giorno")
     void theAgendaLeadsToTheSheetWithTheDay() {
         String page = AgendaPages.planned(model -> { });
 
@@ -217,12 +228,12 @@ class ANewSessionIsASheetTest {
                 .as("i cinque giorni non passati, ognuno col suo giorno: il primo è anche oggi, e un +"
                         + " che portasse sempre a oggi passava")
                 .containsExactly(java.util.stream.IntStream.range(0, 5)
-                        .mapToObj(n -> "/programmazione?nuova=" + OGGI.plusDays(n) + "&amp;da=agenda#nuova-seduta")
+                        .mapToObj(n -> "/planned?nuova=" + OGGI.plusDays(n) + "&amp;settimana=0&amp;mese=0#new-session")
                         .toArray(String[]::new));
         assertThat(page).as("una casella libera del mese")
-                .contains("href=\"/programmazione?nuova=" + OGGI.plusDays(1) + "&amp;da=agenda#nuova-seduta\"");
-        assertThat(page).as("il foglio non sta sull'agenda").doesNotContain("id=\"new-session\"")
-                .doesNotContain("/programmazione?day=");
+                .contains("href=\"/planned?nuova=" + OGGI.plusDays(1) + "&amp;settimana=0&amp;mese=0#new-session\"");
+        assertThat(page).as("il foglio sta sull'agenda, e nessun collegamento porta piu' altrove")
+                .contains("id=\"new-session\"").doesNotContain("/programmazione?nuova");
     }
 
     private static String css() {
