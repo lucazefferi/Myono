@@ -46,6 +46,8 @@ final class TrackerPages {
     static final UUID ATHLETE = UUID.randomUUID();
 
     final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
+    /** I giri dell'orologio: la carta «Dall'orologio», vuota se una prova non la istruisce. */
+    final app.hybrx.service.WatchLaps watchLaps = mock(app.hybrx.service.WatchLaps.class);
     final WorkoutSessionController controller;
 
     TrackerPages() {
@@ -53,7 +55,8 @@ final class TrackerPages {
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         when(sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
-        controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current);
+        controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current,
+                watchLaps);
     }
 
     /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */

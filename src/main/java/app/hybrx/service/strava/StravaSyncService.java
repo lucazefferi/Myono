@@ -451,7 +451,10 @@ public class StravaSyncService {
             // And its charts: Strava's streams, queued for the poller (StravaCharts).
             charts.askAfterImport(userId, expectedAthleteId, json.path("id").asLong(), created);
             // And its laps, which are in the detail already here: no call of their own (25/09).
-            laps.writeIfNone(userId, created, SOURCE, StravaStreams.lapsOf(json));
+            // Dopo l'evento dell'allenamento: chi li aspetta per una seduta a blocchi (WatchLaps) lo sa da qui.
+            if (laps.writeIfNone(userId, created, SOURCE, StravaStreams.lapsOf(json)) > 0) {
+                events.publishEvent(new app.hybrx.event.ActivityLapsWritten(userId, created));
+            }
         } catch (DataIntegrityViolationException duplicate) {
             log.debug("Strava activity {} was already imported for user {}", externalId, userId);
         }

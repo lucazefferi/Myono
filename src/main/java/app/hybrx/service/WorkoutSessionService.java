@@ -1924,13 +1924,15 @@ public class WorkoutSessionService {
                 session.getSport(), blocks);
     }
 
-    private static WorkoutBlockLogView toView(WorkoutBlockLog block, SportType sport) {
+    /** Un blocco come il tracker lo disegna; lo legge anche {@link WatchLaps}, che ci appoggia i giri. */
+    static WorkoutBlockLogView toView(WorkoutBlockLog block, SportType sport) {
         return new WorkoutBlockLogView(block.getId(), block.getPosition(), block.getKind(), block.getDistanceM(),
                 block.getDurationS(), block.getTarget(), block.getRecoveryS(), block.getStation(), block.getNote(),
                 block.isAddedDuringSession(), sport,
                 block.getReps().stream().map(rep -> new WorkoutBlockRepView(rep.getId(), rep.getPosition(),
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
-                        rep.isAddedDuringSession())).toList(), block.getAiFeedback());
+                        rep.isAddedDuringSession(), rep.getFromLap() == null ? null : rep.getFromLap().intValue()))
+                        .toList(), block.getAiFeedback());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

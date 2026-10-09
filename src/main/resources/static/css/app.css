@@ -2718,6 +2718,16 @@ input[type="file"] {
   text-align: center;
 }
 .session-row-n.is-done { color: var(--accent-text); }
+/* «G4» sotto il numero di una ripetuta: il tempo viene dal giro 4 dell'orologio (V156, 09/10, il mock dei giri). */
+.session-row-lap {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--accent-text);
+}
+/* La carta «Dall'orologio» di una seduta a blocchi finita: un riquadro come gli altri, le frasi una sotto l'altra. */
+.watch-card .watch-card-title { margin: 0 0 6px; }
+.watch-card p { margin: 6px 0 0; }
 /* La «×» al posto del numero di una serie aggiunta per sbaglio (08/10): senza faccia di bottone - l'antenato e :active nel selettore,
    perche' button[class] da' a ogni bottone con una classe la faccia metallica e vale quanto button.session-row-x - nel rosso di
    «attenzione» e grande quanto il numero. Alta quanto la riga, perche' il dito la trovi: e' il bersaglio, e il numero che sostituisce no. */

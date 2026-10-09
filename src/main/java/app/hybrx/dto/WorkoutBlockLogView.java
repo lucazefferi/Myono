@@ -149,8 +149,11 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         return !reps.isEmpty() && reps.stream().allMatch(WorkoutBlockRepView::completed);
     }
 
-    /** Il passo del bersaglio, in secondi per {@link #paceMetres()}; null quando il bersaglio non ne scrive uno. */
-    Integer targetPaceSeconds() {
+    /**
+     * Il passo del bersaglio, in secondi per {@link #paceMetres()}; null quando il bersaglio non ne scrive uno. Lo leggono
+     * anche i giri dell'orologio, per riconoscere una ripetuta ({@code WatchLaps}).
+     */
+    public Integer targetPaceSeconds() {
         if (target == null) {
             return null;
         }
@@ -163,6 +166,18 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         int metres = per.startsWith("100") ? 100 : per.startsWith("500") ? 500 : 1000;
         // Riportato alla misura della casella: un bersaglio per chilometro su una vasca vale per cento metri.
         return Math.round((float) seconds * paceMetres() / metres);
+    }
+
+    /**
+     * Di quanti secondi una ripetuta e' sopra il tempo che il bersaglio vuole sulla distanza del blocco (sotto e' negativo):
+     * la riga «nel passo» della carta «Dall'orologio». Null senza un passo nel bersaglio, senza distanza o senza tempo.
+     */
+    public Integer secondsOverPace(WorkoutBlockRepView rep) {
+        Integer pace = targetPaceSeconds();
+        if (pace == null || distanceM == null || rep.timeS() == null) {
+            return null;
+        }
+        return rep.timeS() - Math.round((float) pace * distanceM / paceMetres());
     }
 
     /** Il tempo previsto di una ripetuta: quello del blocco, o la distanza al passo del bersaglio. */

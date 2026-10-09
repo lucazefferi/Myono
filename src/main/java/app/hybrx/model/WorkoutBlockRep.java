@@ -54,6 +54,10 @@ public class WorkoutBlockRep {
     @Column(name = "added_during_session", nullable = false, updatable = false)
     private boolean addedDuringSession;
 
+    /** Il giro dell'orologio da cui viene il tempo (V156): «G4» accanto alla ripetuta. Null se l'ha scritto l'atleta. */
+    @Column(name = "from_lap")
+    private Short fromLap;
+
     protected WorkoutBlockRep() {
         // for JPA
     }
@@ -70,6 +74,36 @@ public class WorkoutBlockRep {
         this.timeS = timeS;
         this.distanceM = distanceM;
         this.recoveryS = recoveryS;
+    }
+
+    /**
+     * I giri dell'orologio (V156, 09/10): riempiono quello che l'atleta non ha scritto - il tempo, la distanza su un blocco
+     * a tempo, il recupero - e spuntano la ripetuta, che l'orologio dice fatta. Quello scritto resta: Luca, «i tempi
+     * scritti restano». Il giro si ricorda solo quando ha dato il tempo.
+     *
+     * @return se qualcosa e' cambiato: rifatto con gli stessi giri, niente
+     */
+    public boolean fillFromLap(int lap, Integer timeS, Integer distanceM, Integer recoveryS) {
+        boolean changed = false;
+        if (this.timeS == null && timeS != null) {
+            this.timeS = timeS;
+            this.fromLap = (short) lap;
+            changed = true;
+        }
+        if (this.distanceM == null && distanceM != null) {
+            this.distanceM = distanceM;
+            changed = true;
+        }
+        if (this.recoveryS == null && recoveryS != null) {
+            this.recoveryS = recoveryS;
+            changed = true;
+        }
+        if (!completed) {
+            completed = true;
+            completedAt = Instant.now();
+            changed = true;
+        }
+        return changed;
     }
 
     /** Mette o toglie la spunta, con l'ora: un tocco sbagliato si deve poter togliere. */
@@ -104,6 +138,10 @@ public class WorkoutBlockRep {
 
     public Instant getCompletedAt() {
         return completedAt;
+    }
+
+    public Short getFromLap() {
+        return fromLap;
     }
 
     public boolean isAddedDuringSession() {

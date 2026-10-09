@@ -321,6 +321,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (14) — Il fartlek fra i modelli di corsa di Hybrx: a tempo, otto tratti da due minuti
 - 2026-10-09 (15) — Una corsa a blocchi chiusa con «Termina» e l'orologio sono un allenamento solo, e vincono i numeri misurati
 - 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
+- 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32543,3 +32544,39 @@ punti, e con il dito: «Defaticamento» trascinato in cima porta i campi dell'or
 
 **Cosa non si fa.** Il passo «Scheda» di una scheda nuova non ha «Riordina»: lì i blocchi si scrivono ancora, e l'ordine si
 cambia dopo, sulla scheda salvata, come per la palestra.
+
+## 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
+
+Il pezzo del mock del tracker rimasto in lista (DA-FARE §37 L5, *«Dopo, in lista»*), chiesto il 09/10 sera (*«Giri
+dell'orologio»*), con le risposte di Luca: un giro è una ripetuta **per distanza**; «nel passo» vale **5 secondi al km**
+sopra il bersaglio finché Davide non dà la regola; i giri riempiono **solo una seduta che c'è**, in qualunque ordine
+arrivino.
+
+**Com'è.** Quando l'allenamento dell'orologio si unisce alla seduta (2026-10-09 (15)), i suoi giri (`activity_laps`)
+scrivono nelle ripetute **quello che l'atleta non aveva scritto** - il tempo, la distanza su un blocco a tempo, il recupero
+- e le spuntano; quello scritto resta. La ripetuta si ricorda il giro (`workout_block_reps.from_lap`, V156) e il tracker lo
+dice sotto il numero, «G4». **Quale giro è quale ripetuta** (`WatchLaps.match`), in ordine, blocco per blocco: un giro è
+la ripetuta se la sua distanza è quella del blocco con il 5%, o su un blocco a tempo se la sua durata è quella del blocco;
+dove la scheda scrive un passo, il giro deve starci entro il 15% - è quello che tiene i chilometri automatici del
+riscaldamento a 6:00 lontani dalle ripetute da mille a 4:30; il giro dopo una ripetuta è il suo recupero quando non è
+un'altra ripetuta o dura quanto il recupero della scheda (nel fartlek tratti e recuperi durano uguale). Un blocco che non
+trova i suoi giri resta com'è: niente si indovina.
+
+**Quando.** Su ogni arrivo o cambio dell'allenamento (`ActivityImportedEvent`, `ActivityChangedEvent`: l'orologio dopo
+«Termina», «Termina» dopo l'orologio) e quando i giri arrivano dopo l'allenamento (`ActivityLapsWritten`, nuovo: Strava
+all'import e quando la pagina li chiede, il telefono). Il `.FIT` scrive i giri prima del suo evento. Rifatto con gli stessi
+giri non cambia niente.
+
+**La carta «Dall'orologio»**, sopra le carte dei blocchi di una seduta finita e unita: l'allenamento («Corsa del venerdì»,
+File .FIT, 9,5 km), quante ripetute i giri hanno riempito, e **«5 ripetute su 6 nel passo; sopra il passo: 4 (+9″)»**, con
+la regola scritta sotto. I conti in `WatchCard`. Rispetto al mock la frase delle ripetute sopra il passo dice il numero
+(«4 (+9″)») e non «la quarta», che in inglese e con più blocchi non regge.
+
+**Provato** con `TheWatchLapsFillTheRepeatsTest` (il giro per giro, i chilometri automatici del riscaldamento che non
+diventano ripetute, il fartlek, niente che corrisponda, lo scritto che resta), `TheWatchCardSaysWhatTheLapsDidTest` (il
+conto del passo, la pagina con la carta e il «G4») e `ABlockWorkoutAndTheWatchAreOneWorkoutIT` su PostgreSQL: «Termina» e
+poi l'orologio, l'orologio e poi «Termina», Strava con i giri dopo; tutte le IT sul banco.
+
+**Cosa non si fa, e perché.** Una seduta mai aperta nel tracker non si crea dai giri (Luca, «Solo seduta esistente»). Con i
+soli chilometri automatici, ripetute da 400 m o blocchi da 2′ non trovano giri. Il `.FIT` non legge l'intensità dei giri
+(lavoro o recupero): la distanza basta, e Strava non la darebbe comunque.

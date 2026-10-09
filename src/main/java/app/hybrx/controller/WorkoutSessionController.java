@@ -23,6 +23,7 @@ import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.TrainingHistoryService;
+import app.hybrx.service.WatchLaps;
 import app.hybrx.service.WorkoutSessionService;
 
 /**
@@ -102,12 +103,14 @@ public class WorkoutSessionController {
     private final WorkoutSessionService sessions;
     private final TrainingHistoryService history;
     private final CurrentUserProvider currentUser;
+    private final WatchLaps watchLaps;
 
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser, WatchLaps watchLaps) {
         this.sessions = sessions;
         this.history = history;
         this.currentUser = currentUser;
+        this.watchLaps = watchLaps;
     }
 
     /**
@@ -196,6 +199,8 @@ public class WorkoutSessionController {
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
+                    // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
+                    watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
                     return "session/index";
                 })
                 .orElse("redirect:/plans");

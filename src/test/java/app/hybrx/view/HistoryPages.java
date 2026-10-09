@@ -63,7 +63,8 @@ public final class HistoryPages {
         public Server() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-            controller = new WorkoutSessionController(sessions, history, current);
+            controller = new WorkoutSessionController(sessions, history, current,
+                    org.mockito.Mockito.mock(app.hybrx.service.WatchLaps.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 

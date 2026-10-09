@@ -80,18 +80,21 @@ public class StravaCharts {
     private final TelemetryIntake intake;
     private final DashboardService dashboard;
     private final ActivityLapRepository laps;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
 
     @Autowired
     public StravaCharts(StravaEventQueue queue, StravaConnectionRepository connections,
             ActivitySourceRepository sources, ActivityRepository activities, StravaClient client,
-            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps) {
-        this(queue, connections, sources, activities, client, intake, dashboard, laps, Clock.systemUTC());
+            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps,
+            org.springframework.context.ApplicationEventPublisher events) {
+        this(queue, connections, sources, activities, client, intake, dashboard, laps, events, Clock.systemUTC());
     }
 
     StravaCharts(StravaEventQueue queue, StravaConnectionRepository connections,
             ActivitySourceRepository sources, ActivityRepository activities, StravaClient client,
-            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps, Clock clock) {
+            TelemetryIntake intake, DashboardService dashboard, ActivityLapRepository laps,
+            org.springframework.context.ApplicationEventPublisher events, Clock clock) {
         this.queue = queue;
         this.connections = connections;
         this.sources = sources;
@@ -100,6 +103,7 @@ public class StravaCharts {
         this.intake = intake;
         this.dashboard = dashboard;
         this.laps = laps;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -214,6 +218,10 @@ public class StravaCharts {
         }
         int written = laps.writeIfNone(userId, found.get(), SOURCE, StravaStreams.lapsOf(detail));
         log.info("Strava laps for activity {}: {}", found.get(), written);
+        // I giri arrivati dopo l'allenamento: una seduta a blocchi unita a lui li aspetta (WatchLaps, 09/10).
+        if (written > 0) {
+            events.publishEvent(new app.hybrx.event.ActivityLapsWritten(userId, found.get()));
+        }
     }
 
     /**

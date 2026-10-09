@@ -78,8 +78,12 @@
                            : #{'session.blocks.col.' + ${column.name().toLowerCase()}})">Tempo</span>
             <span class="session-grid-h" aria-hidden="true"></span>
             <th:block th:each="row : ${block.rows()}">
-                <span class="session-row-n" th:classappend="${row.rep().completed()} ? 'is-done' : ''"
-                      th:text="${row.rep().number()}">1</span>
+                <!--/* «G4» sotto il numero: il tempo viene dal giro 4 dell'orologio (V156, WatchLaps), come nel mock «corsa
+                     finita con i giri». */-->
+                <span class="session-row-n" th:classappend="${row.rep().completed()} ? 'is-done' : ''"><th:block
+                      th:text="${row.rep().number()}">1</th:block><small class="session-row-lap" th:if="${row.rep().lap() != null}"><span
+                      aria-hidden="true" th:text="#{session.blocks.lap(${row.rep().lap()})}">G4</span><span class="sr-only"
+                      th:text="#{session.blocks.lapSaid(${row.rep().lap()})}">from lap 4</span></small></span>
                 <span class="session-cell" th:each="cell : ${row.cells()}"
                       th:classappend="${(row.rep().completed() ? 'is-done ' : '') + (cell.derived() ? 'is-derived' : '')}">
                     <span class="session-plan" aria-hidden="true" th:text="${cell.plan()}">4:30</span>
@@ -209,5 +213,28 @@
         <th:block th:replace="~{fragments/workout-tracker :: setsCounter(true)}"></th:block>
     </th:block>
 </th:block>
+<!--/*
+  ---------- la carta «Dall'orologio» ----------
+
+  Una seduta a blocchi finita, unita all'allenamento dell'orologio (2026-10-09 (15)): da dove viene, quante ripetute i suoi
+  giri hanno riempito, e quante sono state nel passo (WatchCard, WatchLaps). Il mock «corsa finita con i giri». Le frasi
+  si compongono qui con th:with: un #{...} dentro agli argomenti di un altro non si scrive (src/main/resources/templates/CLAUDE.md).
+*/-->
+<section th:fragment="watchCard" class="card watch-card" id="dall-orologio"
+         th:with="sourceName=#{${watch.sourceKey()}},
+                  where=${watch.km() != null} ? ${sourceName + ', ' + #numbers.formatDecimal(watch.km(), 1, 1, 'DEFAULT') + ' km'} : ${sourceName}">
+    <h2 class="watch-card-title" th:text="#{watch.card.title}">From the watch</h2>
+    <p th:text="${watch.title() != null} ? #{watch.card.matched(${watch.title()}, ${where})} : #{watch.card.matchedUntitled(${where})}">
+        Matched to «Friday run» (Garmin, 10,1 km).</p>
+    <p th:text="#{watch.card.filled(${watch.filled()})}">The laps filled 4 repeats you had not written.</p>
+    <p th:if="${watch.measured() > 0}">
+        <strong th:text="#{watch.card.pace(${watch.onPace()}, ${watch.measured()})}">5 of 6 repeats on pace</strong><span
+              th:unless="${watch.over().isEmpty()}" th:text="#{watch.card.over(${watch.overList()})}">; above: 4 (+9″).</span>
+    </p>
+    <p class="muted watch-card-rule" th:if="${watch.measured() > 0}"
+       th:text="#{watch.card.rule(${T(app.hybrx.service.WatchLaps).ON_PACE_SECONDS_PER_KM})}">On pace: up to 5 seconds per km
+        above the target.</p>
+</section>
+
 </body>
 </html>

@@ -117,8 +117,8 @@ public class HealthWorkoutService {
      * <p>Luca, 25/09: <i>«I lap servono assolutamente anche con healthkit e connect»</i>. Vince la
      * prima fonte, come per il {@code .FIT} e Strava; e il telefono rilegge trenta giorni a ogni
      * sincronizzazione, quindi chi li ha già si trova con una query sola per tutto il lotto, e non si
-     * prende un lucchetto per ognuno. Nessun evento: i lap si leggono solo nella pagina dell'attività,
-     * e nessun totale della settimana li conta.
+     * prende un lucchetto per ognuno. Nessun totale della settimana li conta; l'evento dei giri lo ascolta solo chi riempie
+     * una seduta a blocchi unita all'allenamento ({@code WatchLaps}, 09/10).
      */
     private void writeLaps(UUID userId, String provider, Map<UUID, List<ActivityLap>> lapsByWorkout) {
         if (lapsByWorkout.isEmpty()) {
@@ -126,8 +126,9 @@ public class HealthWorkoutService {
         }
         Set<UUID> already = laps.withLaps(userId, lapsByWorkout.keySet());
         lapsByWorkout.forEach((activityId, workoutLaps) -> {
-            if (!already.contains(activityId)) {
-                laps.writeIfNone(userId, activityId, provider, workoutLaps);
+            if (!already.contains(activityId) && laps.writeIfNone(userId, activityId, provider, workoutLaps) > 0) {
+                // Una seduta a blocchi unita a questo allenamento aspetta i suoi giri (WatchLaps, 09/10).
+                events.publishEvent(new app.hybrx.event.ActivityLapsWritten(userId, activityId));
             }
         });
     }

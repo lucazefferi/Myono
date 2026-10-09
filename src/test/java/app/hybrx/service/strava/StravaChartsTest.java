@@ -62,7 +62,7 @@ class StravaChartsTest {
     private final DashboardService dashboard = mock(DashboardService.class);
     private final app.hybrx.repository.ActivityLapRepository laps = mock(app.hybrx.repository.ActivityLapRepository.class);
     private final StravaCharts charts = new StravaCharts(queue, connections, sources, activities,
-            client, intake, dashboard, laps, Clock.fixed(NOW, ZoneOffset.UTC));
+            client, intake, dashboard, laps, event -> { }, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private static StravaConnection connection() {
         return new StravaConnection(UUID.randomUUID(), USER, ATHLETE, "cipher", "cipher",

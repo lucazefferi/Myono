@@ -22,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
+import app.hybrx.dto.ActivityLap;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.dto.WorkoutBlockLogView;
 import app.hybrx.event.ActivityImportedEvent;
@@ -34,7 +35,8 @@ import app.hybrx.model.Activity;
  * e i recuperi corsi (9,5 km), e la fusione dei doppioni rifiutava due distanze che differiscono di piu' del 15%: due
  * corse nello storico, il doppio dei chilometri nella settimana. Luca: <i>«se uno utilizza l'app per registrare anche le
  * ripetute e poi arriva un allenamento dello stesso sport con un arco di tempo simile automaticamente li collega»</i>. E
- * vincono i numeri misurati dall'orologio, non la stima della seduta.
+ * vincono i numeri misurati dall'orologio, non la stima della seduta. E i giri dell'orologio riempiono le ripetute che
+ * l'atleta non aveva scritto, in qualunque ordine arrivino (WatchLaps, V156).
  */
 @SpringBootTest
 @RequiresDocker
@@ -46,6 +48,8 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
     @Autowired private AthleteClock clock;
     @Autowired private ApplicationEventPublisher events;
     @Autowired private TransactionTemplate transactions;
+    @Autowired private app.hybrx.repository.ActivityLapRepository laps;
+    @Autowired private WatchLaps watchLaps;
 
     private UUID athlete;
     private UUID plan;
@@ -140,5 +144,102 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE user_id = ? AND done_activity_id IS NOT NULL""",
                 Integer.class, athlete)).as("un allenamento chiude una seduta").isEqualTo(1);
+    }
+
+    /** Riscaldamento di 2 km, sei mille con il recupero corso dopo ognuno: il tasto giro premuto a ogni cambio. */
+    private static java.util.List<ActivityLap> lapByLap() {
+        java.util.List<ActivityLap> out = new java.util.ArrayList<>();
+        out.add(new ActivityLap(1, 721.4, 2003.0));
+        int[] times = {266, 270, 268, 279, 267, 265};
+        int index = 2;
+        for (int i = 0; i < times.length; i++) {
+            out.add(new ActivityLap(index++, times[i] + 0.3, 1004.0));
+            if (i < times.length - 1) {
+                out.add(new ActivityLap(index++, 92, 310.0));
+            }
+        }
+        return out;
+    }
+
+    /** La seduta con due ripetute scritte a mano e spuntate, le altre vuote, chiusa con «Termina». */
+    private UUID twoWrittenAndFinish(Instant startedAt) {
+        UUID session = workouts.start(athlete, plan).sessionId();
+        WorkoutBlockLogView repeats = workouts.find(athlete, session).orElseThrow().blocks().get(0);
+        for (int i = 0; i < 2; i++) {
+            var rep = repeats.reps().get(i);
+            workouts.saveBlock(athlete, session, repeats.id(), Map.of("time-" + rep.id(), "4:31"), rep.id(), false);
+        }
+        jdbc.update("UPDATE workout_sessions SET started_at = ? WHERE id = ?", Timestamp.from(startedAt), session);
+        workouts.finish(athlete, session);
+        return session;
+    }
+
+    /** L'orologio con i suoi giri, come FitImportService: i giri scritti prima dell'evento. */
+    private void theWatchWithItsLaps(Instant startedAt) {
+        NewActivity watch = new NewActivity(startedAt.plus(3, ChronoUnit.MINUTES), "RUNNING", 2900, 2850, 9500.0, 152,
+                181, 300.0, null, null, 168, 40.0, 720, 85.0, "sha-" + UUID.randomUUID(), Activity.SOURCE_FIT_UPLOAD);
+        transactions.executeWithoutResult(status -> {
+            UUID id = activities.createWithResult(athlete, watch, "Corsa del venerdi").activityId();
+            laps.writeIfNone(athlete, id, Activity.SOURCE_FIT_UPLOAD, lapByLap());
+            events.publishEvent(new ActivityImportedEvent(athlete, id));
+        });
+    }
+
+    private void theLapsFilledTheRest(UUID session) {
+        WorkoutBlockLogView block = workouts.find(athlete, session).orElseThrow().blocks().get(0);
+        assertThat(block.reps()).extracting(app.hybrx.dto.WorkoutBlockRepView::timeS)
+                .as("le due scritte restano, le altre dai giri").containsExactly(271, 271, 268, 279, 267, 265);
+        assertThat(block.reps()).extracting(app.hybrx.dto.WorkoutBlockRepView::lap)
+                .containsExactly(null, null, 6, 8, 10, 12);
+        assertThat(block.reps()).allMatch(app.hybrx.dto.WorkoutBlockRepView::completed);
+        assertThat(block.reps().get(2).recoveryS()).isEqualTo(92);
+    }
+
+    @Test
+    @DisplayName("«Termina» e poi l'orologio con i giri: i giri riempiono le ripetute non scritte, e la carta lo dice")
+    void theLapsFillAfterFinish() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        UUID session = twoWrittenAndFinish(start);
+        theWatchWithItsLaps(start);
+
+        theLapsFilledTheRest(session);
+        var card = watchLaps.card(athlete, workouts.find(athlete, session).orElseThrow()).orElseThrow();
+        assertThat(card.source()).isEqualTo(Activity.SOURCE_FIT_UPLOAD);
+        assertThat(card.filled()).isEqualTo(4);
+        assertThat(card.measured()).isEqualTo(6);
+        assertThat(card.onPace()).as("la quarta a 4:39, nove secondi sopra il 4:30").isEqualTo(5);
+        assertThat(card.km()).isEqualByComparingTo("9.5");
+    }
+
+    @Test
+    @DisplayName("prima l'orologio con i giri, poi «Termina»: la seduta che si unisce prende i giri")
+    void theLapsFillOnFinish() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        theWatchWithItsLaps(start);
+        UUID session = twoWrittenAndFinish(start);
+
+        theLapsFilledTheRest(session);
+    }
+
+    @Test
+    @DisplayName("Strava: i giri arrivano dopo l'allenamento, e l'evento dei giri riempie la seduta")
+    void theLapsFillWhenTheyArriveLate() {
+        Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        UUID session = twoWrittenAndFinish(start);
+        NewActivity strava = new NewActivity(start.plus(2, ChronoUnit.MINUTES), "RUNNING", 2900, 2850, 9500.0, 150,
+                180, 300.0, null, null, 168, 40.0, 700, 80.0, "123456", "STRAVA");
+        UUID id = transactions.execute(status -> {
+            UUID created = activities.createWithResult(athlete, strava, "Ripetute").activityId();
+            events.publishEvent(new ActivityImportedEvent(athlete, created));
+            return created;
+        });
+        assertThat(workouts.find(athlete, session).orElseThrow().blocks().get(0).reps().get(2).timeS())
+                .as("senza giri, niente").isNull();
+
+        transactions.executeWithoutResult(status -> {
+            laps.writeIfNone(athlete, id, "STRAVA", lapByLap());
+            events.publishEvent(new app.hybrx.event.ActivityLapsWritten(athlete, id));
+        });
+        theLapsFilledTheRest(session);
     }
 }

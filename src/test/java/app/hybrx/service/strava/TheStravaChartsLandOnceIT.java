@@ -81,7 +81,7 @@ class TheStravaChartsLandOnceIT extends DatabaseIntegrationTestBase {
         workout = service.createWithResult(athlete, new NewActivity(start, "RUNNING", 2183, 1739,
                 6010.0, 158, 181, 289.3, 400, 562, 89, 12.0, 540, 41.3, Long.toString(OBJECT), "STRAVA"),
                 null).activityId();
-        charts = new StravaCharts(queue, connections, sources, activities, client, intake, dashboard, laps);
+        charts = new StravaCharts(queue, connections, sources, activities, client, intake, dashboard, laps, event -> { });
         when(client.streams(anyString(), anyLong())).thenReturn(JsonMapper.builder().build().readTree("""
                 {"time":{"data":[0,1,2]},
                  "heartrate":{"data":[141,143,146]},

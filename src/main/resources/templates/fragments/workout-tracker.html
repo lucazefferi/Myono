@@ -389,6 +389,10 @@
          la prima con qualcosa da fare e quella appena toccata. Restano anche a seduta finita, chiuse e da leggere: una
          seduta a blocchi non ha un riepilogo suo. E aperta quella con il suo rifiuto: senza script il redirect porta alla
          frase, che in una carta chiusa non si vede (09/10). */-->
+    <!--/* «Dall'orologio» sopra le carte, come nel mock: solo a seduta finita e unita all'orologio. */-->
+    <th:block th:if="${watch != null}">
+        <section th:replace="~{fragments/workout-blocks :: watchCard}"></section>
+    </th:block>
     <th:block th:if="${workout.usesBlocks()}" th:with="current=${workout.firstUnfinishedBlock()}">
     <th:block th:each="block : ${workout.blocks()}"
               th:with="cardOpen=${!workout.isFinished() and ((openBlockId == null and block == current) or (openBlockId != null and openBlockId == block.id())

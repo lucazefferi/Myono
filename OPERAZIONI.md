@@ -822,6 +822,13 @@ Railway. Dopo, in sola lettura (quanti blocchi hanno un commento):
 
     SELECT count(*) FILTER (WHERE ai_feedback IS NOT NULL), count(*) FROM workout_blocks;
 
+**V156: il giro di una ripetuta** (09/10, DECISIONI 2026-10-09 (17)). Aggiunge `workout_block_reps.from_lap`, uno `SMALLINT`
+vuoto con un `CHECK` (da 1 a 500): si aggiunge senza riscrivere la tabella. Si annulla senza danni: un'immagine di prima
+parte, e le ripetute già riempite dai giri restano con il loro tempo. Niente da fare su Railway. Dopo, in sola lettura
+(quante ripetute hanno un tempo dall'orologio):
+
+    SELECT count(*) FILTER (WHERE from_lap IS NOT NULL), count(*) FROM workout_block_reps;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
