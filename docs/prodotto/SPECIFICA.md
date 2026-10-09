@@ -1483,6 +1483,11 @@ informativo senza vendor lock-in.
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Hybrx»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
+> **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
+> Hybrx». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
+> segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
+> scarica e i due giorni prima sono facili. Un piano di schede aperto per volta; una scheda di un piano aperto non si elimina
+> (`/piani/schede/nuovo`, V150; `docs/DECISIONI.md`, 2026-10-09 (3)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che

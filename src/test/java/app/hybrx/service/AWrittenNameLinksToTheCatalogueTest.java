@@ -341,7 +341,8 @@ class AWrittenNameLinksToTheCatalogueTest {
 
     private static TrainingPlanService service(TrainingPlanRepository plans) {
         return new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), LINKS, new GymCandidates(CATALOG), CatalogLinks.NO_HISTORY);
+                mock(ApplicationEventPublisher.class), LINKS, new GymCandidates(CATALOG), CatalogLinks.NO_HISTORY,
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
     }
 
     private static WorkoutSessionService workouts(WorkoutSessionRepository sessions, TrainingPlanRepository plans) {

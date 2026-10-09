@@ -29,7 +29,10 @@
         That plan is gone.
     </div>
 
-    <a class="btn btn-primary programme-add" th:href="@{/piani/nuovo}" th:text="#{trainingPlan.new}">Create a training plan</a>
+    <!--/* Due strade (DA-FARE §37, decisione 1 dell'08/10: «i piani convivono»): le schede dell'atleta nei giorni, o il
+         piano che scrive Hybrx. Il comando apre il foglio della scelta; senza script ci arriva con ?crea. */-->
+    <a class="btn btn-primary programme-add" th:href="@{/piani(crea='')} + '#crea'" data-sheet-open="crea"
+       th:text="#{trainingPlan.new}">Create a training plan</a>
     <p class="muted plans-cap" th:if="${openPlans.size() >= mostOpen}" th:text="#{trainingPlan.error.tooMany(${mostOpen})}">
         You already have six open plans.
     </p>
@@ -70,6 +73,48 @@
                     count=${quanti}, backWord=${indietro}, forwardWord=${avanti})}"></div>
         </th:block>
     </section>
+
+    <!--/*
+      ---------- «Crea un piano» ----------
+
+      La scelta fra le due strade, due righe di elenco: il piano fatto delle proprie schede (mock 3 dell'08/10) e quello
+      che scrive Hybrx («Nuovo piano», com'e' sempre stato). Senza script arriva aperto con ?crea, e la X torna a /piani.
+    */-->
+    <dialog class="checkin-dialog" id="crea"
+            th:attr="open=${createOpen} ? 'open' : null, data-sheet-autoopen=${createOpen} ? '1' : null,
+                     data-sheet-autoopen-drop=${createOpen} ? 'crea' : null, aria-label=#{schedulePlan.choose.title}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
+                    <h2 th:text="#{schedulePlan.choose.title}">How do you want to build it?</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/piani}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <ul class="record-list record-sheet-body schedule-plan-choose">
+                <li class="record-tile">
+                    <a class="record-open" th:href="@{/piani/schede/nuovo}">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{schedulePlan.choose.mine}">I build it from my schedules</span>
+                            <span class="record-sub" th:text="#{schedulePlan.choose.mine.sub}">Your schedules on your days</span>
+                        </span>
+                    </a>
+                </li>
+                <li class="record-tile">
+                    <a class="record-open" th:href="@{/piani/nuovo}">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('magic')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{schedulePlan.choose.hybrx}">Hybrx writes it</span>
+                            <span class="record-sub" th:text="#{schedulePlan.choose.hybrx.sub}">From your goal and your numbers</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </dialog>
 </main>
 
 <!--/*

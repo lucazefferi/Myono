@@ -31,6 +31,7 @@ import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleDayRepository;
 import app.hybrx.repository.MacroCycleRepository;
 import app.hybrx.repository.PlannedSessionRepository;
 import app.hybrx.repository.UserDisciplineRepository;
@@ -54,6 +55,10 @@ import app.hybrx.repository.UserDisciplineRepository;
  * blocco di una gara sposta la seduta su un giorno libero della stessa settimana, o la lascia fuori. Quante
  * restano fuori lo dice la pagina. Le sedute scritte a mano non contano: sono una scelta dell'atleta.
  *
+ * <p><b>Un piano fatto di schede</b> (DA-FARE §37 L2) non ha generatore: le sue settimane sono la settimana tipo
+ * dell'atleta ({@link #writeSchedules}), e per lui un giorno con una seduta scritta a mano e' occupato come quello di
+ * un altro piano - si salta, e la pagina lo dice (decisione 7 dell'08/10).
+ *
  * <p>Niente qui chiama il modello: e' un conto, gratis, e uguale ogni volta.
  */
 @Service
@@ -70,17 +75,21 @@ public class PlanCalendar {
     private final PlannedSessionRepository sessions;
     private final PlannedSessionService agenda;
     private final UserDisciplineRepository disciplines;
+    private final MacroCycleDayRepository days;
+    private final TrainingPlanService schedules;
     private final AthleteClock clock;
     private final MessageSource messages;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
-            PlannedSessionService agenda, UserDisciplineRepository disciplines, AthleteClock clock,
-            MessageSource messages) {
+            PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
+            TrainingPlanService schedules, AthleteClock clock, MessageSource messages) {
         this.plans = plans;
         this.cycles = cycles;
         this.sessions = sessions;
         this.agenda = agenda;
         this.disciplines = disciplines;
+        this.days = days;
+        this.schedules = schedules;
         this.clock = clock;
         this.messages = messages;
     }
@@ -92,15 +101,25 @@ public class PlanCalendar {
     }
 
     /**
+     * Quante sedute di un piano di schede sono entrate, e quante no: per un giorno gia' occupato, o per il tetto delle
+     * sedute aperte ({@link PlannedSessionService#MOST_OPEN_SESSIONS}).
+     */
+    public record ScheduleWritten(int written, int busy, int capped) {
+
+        static final ScheduleWritten NOTHING = new ScheduleWritten(0, 0, 0);
+    }
+
+    /**
      * Scrive (o riscrive) le settimane di un piano aperto, da oggi in avanti.
      *
      * <p>Le sedute che il piano aveva gia' scritto da oggi in poi se ne vanno e si riscrivono: e' cosi' che
      * un piano fuso con un altro, o spostato verso una gara piu' lontana, si aggiorna. Il passato non si
-     * riscrive. A generatore spento non scrive niente: e' la via di ritorno di {@link MacroCycleService}.
+     * riscrive. A generatore spento non scrive niente: e' la via di ritorno di {@link MacroCycleService}. Un piano fatto
+     * di schede non passa mai dal generatore, acceso o spento: lo scrive {@link #writeSchedules}.
      */
     @Transactional
     public Written write(UUID userId, UUID planId, Locale locale) {
-        if (!cycles.isAvailable() || userId == null || planId == null) {
+        if (userId == null || planId == null) {
             return Written.NOTHING;
         }
         Optional<MacroCycle> found = plans.findByIdAndUserId(planId, userId)
@@ -109,6 +128,13 @@ public class PlanCalendar {
             return Written.NOTHING;
         }
         MacroCycle plan = found.get();
+        if (plan.isOfSchedules()) {
+            ScheduleWritten written = writeSchedules(userId, plan, locale);
+            return new Written(written.written(), written.busy() + written.capped());
+        }
+        if (!cycles.isAvailable()) {
+            return Written.NOTHING;
+        }
         LocalDate today = clock.now(userId).today();
         sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
                 today));
@@ -134,6 +160,93 @@ public class PlanCalendar {
         agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
         return new Written(rows.size(), dropped);
+    }
+
+    /**
+     * Scrive le settimane di un piano di schede, da oggi alla fine (DA-FARE §37 L2): la settimana tipo ripetuta, una
+     * seduta per scheda, legata alla scheda ({@code plan_id}), al piano ({@code macro_cycle_id}) e al giorno per cui e'
+     * scritta ({@code plan_day}).
+     *
+     * <p><b>Riscrivere non perde niente di quello che l'atleta ha fatto.</b> Se ne vanno solo le sedute ancora da fare
+     * da oggi in avanti; una gia' fatta, saltata o passata tiene il suo posto, e quel posto non si riscrive. I giorni
+     * occupati da una seduta da fare che non e' di questo piano - scritta a mano compresa - si saltano e si contano
+     * ({@link ScheduleWeeks}). La seduta e' quella della scheda: i chilometri e i minuti dei suoi blocchi
+     * ({@code BlockSummary}), con lo scarico e i giorni facili prima della gara ({@link LoadGrowth}); la palestra senza
+     * numeri, come quando la si mette in calendario a mano. Niente modello: un conto, uguale ogni volta.
+     */
+    @Transactional
+    public ScheduleWritten writeSchedules(UUID userId, MacroCycle plan, Locale locale) {
+        if (userId == null || plan == null || !plan.isOfSchedules() || !userId.equals(plan.getUserId())
+                || plan.getStatus() != CycleStatus.ACTIVE) {
+            return ScheduleWritten.NOTHING;
+        }
+        LocalDate today = clock.now(userId).today();
+        LocalDate from = plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today;
+        java.util.Map<UUID, app.hybrx.dto.TrainingPlanView> library = schedules.library(userId).stream()
+                .collect(Collectors.toMap(app.hybrx.dto.TrainingPlanView::id, one -> one));
+        List<ScheduleWeeks.Day> week = days.week(userId, plan.getId()).stream()
+                .filter(day -> library.containsKey(day.getPlanId()))
+                .map(day -> new ScheduleWeeks.Day(day.getDay(), day.getSlot(), library.get(day.getPlanId())))
+                .toList();
+
+        List<PlannedSession> mine = sessions.findByUserIdAndMacroCycleId(userId, plan.getId());
+        List<PlannedSession> ahead = mine.stream()
+                .filter(one -> !one.getPlannedOn().isBefore(today) && one.getStatus() == PlannedStatus.PLANNED)
+                .toList();
+        sessions.deleteAll(ahead);
+        Set<ScheduleWeeks.Kept> kept = mine.stream().filter(one -> !ahead.contains(one))
+                .filter(one -> one.getPlanDay() != null && one.getPlanId() != null)
+                .map(one -> new ScheduleWeeks.Kept(one.getPlanDay(), one.getPlanId()))
+                .collect(Collectors.toSet());
+        Set<LocalDate> busy = from.isAfter(plan.getRaceOn()) ? Set.of()
+                : sessions.between(userId, from, plan.getRaceOn()).stream()
+                        .filter(one -> !plan.getId().equals(one.getMacroCycleId()))
+                        .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
+                        .map(PlannedSession::getPlannedOn)
+                        .collect(Collectors.toSet());
+        int room = PlannedSessionService.MOST_OPEN_SESSIONS
+                - (int) sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
+        LocalDate raceDay = plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn() : null;
+
+        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(week, plan.getStartedOn(), from, plan.getRaceOn(), raceDay,
+                busy, kept, room);
+        List<PlannedSession> rows = weeks.slots().stream()
+                .map(slot -> scheduleRow(userId, plan.getId(), slot, locale)).toList();
+        sessions.saveAll(rows);
+        agenda.closeIfAlreadyDone(userId, today);
+        agenda.agendaChanged(userId);
+        return new ScheduleWritten(rows.size(), weeks.busy(), weeks.capped());
+    }
+
+    /**
+     * La seduta di un posto: lo sport e i numeri della scheda, e nella nota il nome della scheda - con lo scarico o i
+     * giorni facili detti dopo il punto, dove il calendario mostra la spiegazione di una seduta.
+     */
+    private PlannedSession scheduleRow(UUID userId, UUID planId, ScheduleWeeks.Slot slot, Locale locale) {
+        app.hybrx.dto.TrainingPlanView schedule = slot.schedule();
+        SportType sport = schedule.sport();
+        app.hybrx.dto.BlockSummary sum = schedule.usesBlocks() ? schedule.blockSummary() : null;
+        LoadGrowth.Grown grown = LoadGrowth.grow(sport, sum == null || sum.metres() == 0 ? null : sum.metres(),
+                sum == null ? null : sum.minutes(), LoadGrowth.raceFactor(slot.raceDay()));
+        BigDecimal km = grown.metres() == null || grown.metres() < 100 ? null
+                : BigDecimal.valueOf(grown.metres()).divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP)
+                        .min(BigDecimal.valueOf(500));
+        Short minutes = grown.minutes() == null ? null : (short) Math.max(5, Math.min(600, grown.minutes()));
+        Short stations = null;
+        if (sport == SportType.HYROX) {
+            long withStation = schedule.blocks().stream().filter(block -> block.station() != null).count();
+            stations = withStation == 0 ? null : (short) Math.min(8, withStation);
+        }
+        String note = switch (slot.raceDay()) {
+            case TAPER -> schedule.name() + " · " + say("schedulePlan.note.taper", locale);
+            case EASY -> schedule.name() + " · " + say("schedulePlan.note.easy", locale);
+            case NORMAL, RACE -> schedule.name();
+        };
+        PlannedSession session = new PlannedSession(userId);
+        session.describe(sport, slot.on(), null, km, minutes, schedule.id(),
+                note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note, stations);
+        session.writtenBy(planId, slot.on());
+        return session;
     }
 
     /**
@@ -185,9 +298,8 @@ public class PlanCalendar {
                     : (int) Math.min(total, ChronoUnit.WEEKS.between(firstMonday, today.with(DayOfWeek.MONDAY)) + 1);
             int shown = wanted == null || wanted < 1 || wanted > total ? current : wanted;
             LocalDate monday = firstMonday.plusWeeks(shown - 1);
-            List<PlanWeekView.Row> rows = sessions.findByUserIdAndMacroCycleId(userId, planId).stream()
-                    .filter(one -> !one.getPlannedOn().isBefore(monday) && !one.getPlannedOn().isAfter(monday.plusDays(6)))
-                    .sorted(Comparator.comparing(PlannedSession::getPlannedOn))
+            List<PlanWeekView.Row> rows = sessions.findByUserIdAndMacroCycleIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc(
+                            userId, planId, monday, monday.plusDays(6)).stream()
                     .map(one -> rowOf(one, locale))
                     .toList();
             DateTimeFormatter format = DateTimeFormatter.ofPattern("d MMM", locale);

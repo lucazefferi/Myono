@@ -193,9 +193,12 @@ class PlanLibraryOrderTest {
                 .contains("class=\"record-tile plan-row plan-card-row\"")
                 .contains("class=\"plan-row-run\"")
                 .contains("class=\"btn btn-primary plan-row-go\"")
-                .as("di una scheda vuota la riga dice cosa fare, ed e' il perche' di «Esegui» spento")
-                .contains("#{plan.card.emptyHint}")
+                .contains("fragments/plan-blocks :: scheduleLine(${plan})")
                 .doesNotContain("class=\"plan-card-delete\"");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/plan-blocks.html")))
+                .as("di una scheda vuota la riga dice cosa fare, ed e' il perche' di «Esegui» spento: la riga piccola e'"
+                        + " il frammento che la libreria e i piani di schede scrivono uguale")
+                .contains("#{plan.card.emptyHint}");
         assertThat(list.replaceAll("(?s)<!--.*?-->", ""))
                 .as("i primi tre nomi degli esercizi non ci sono piu': su una riga larga quanto un"
                         + " telefono uscivano tutti troncati")

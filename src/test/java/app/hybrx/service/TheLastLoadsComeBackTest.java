@@ -46,7 +46,8 @@ class TheLastLoadsComeBackTest {
     private final TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
     private final TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-            mock(ApplicationEventPublisher.class), CatalogLinks.on(CATALOG), CANDIDATES, new ExerciseHistory(sessions));
+            mock(ApplicationEventPublisher.class), CatalogLinks.on(CATALOG), CANDIDATES, new ExerciseHistory(sessions),
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
 
     /** L'ultima volta di un esercizio: tre serie in una seduta, e una seduta più vecchia sotto. */
     private void lastTime(String catalogId, String... kgs) {

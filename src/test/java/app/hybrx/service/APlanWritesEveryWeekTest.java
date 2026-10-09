@@ -261,7 +261,8 @@ class APlanWritesEveryWeekTest {
         words.setFallbackToSystemLocale(false);
         PlanCalendar calendar = new PlanCalendar(mock(MacroCycleRepository.class), mock(MacroCycleService.class),
                 mock(PlannedSessionRepository.class), mock(PlannedSessionService.class),
-                mock(UserDisciplineRepository.class), mock(AthleteClock.class), words);
+                mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
+                mock(TrainingPlanService.class), mock(AthleteClock.class), words);
         Set<Workout> seen = EnumSet.noneOf(Workout.class);
         for (PlanWriter.Spec spec : everyPlan()) {
             for (Session one : all(PlanWriter.write(spec))) {

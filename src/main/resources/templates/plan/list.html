@@ -116,11 +116,7 @@
                              ~55 MIN». Quelli di una scheda a blocchi li fa Java (BlockSummary). Ci stanno a 360 perche' le
                              righe sono tessere sole, senza la carta intorno (misurato il 09/10). */-->
                         <span class="record-sub"><th:block
-                              th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}} + ' · '">Corsa · </th:block><th:block
-                              th:if="${plan.usesBlocks()}"><th:block th:replace="~{fragments/plan-blocks :: line(${plan.blockSummary()})}">10 km</th:block></th:block><th:block
-                              th:if="${!plan.usesBlocks() and !plan.isEmpty()}"
-                              th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</th:block><th:block
-                              th:if="${!plan.usesBlocks() and plan.isEmpty()}" th:text="#{plan.card.emptyHint}">Add exercises</th:block></span>
+                              th:replace="~{fragments/plan-blocks :: scheduleLine(${plan})}">Corsa · 10 km</th:block></span>
                     </span>
                 </a>
                 <!--/*

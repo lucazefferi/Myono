@@ -307,6 +307,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-08 (19) — Le schede per ogni sport (L1): lo sport della scheda, i blocchi, la libreria con il filtro e «Nuova scheda»
 - 2026-10-09 (1) — Le schede per ogni sport, la fine di L1: una seduta prende una scheda del suo sport, e «Fatta» a mano
 - 2026-10-09 (2) — Hybrx propone le schede degli altri sport, da modelli scritti in Java (L6)
+- 2026-10-09 (3) — Il piano fatto di schede (L2): la settimana tipo nel calendario, i giorni occupati saltati, la gara con lo scarico
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31978,3 +31979,50 @@ di distanza, e un modello inventato sarebbe peggio di nessuno.
 
 **Cosa non si fa, qui.** La foto di una scheda di corsa e il modello che sceglie fra candidati (decisione 11, «dopo»). I
 passi relativi alle zone di frequenza: il bersaglio è testo, e le zone non sono ancora calcolate.
+
+## 2026-10-09 (3) — Il piano fatto di schede (L2): la settimana tipo nel calendario, i giorni occupati saltati, la gara con lo scarico
+
+DA-FARE §37, decisioni 1, 5, 7 e 9 dell'08/10, mock 3 e 4. Luca, 08/10: *«vorrei fare sì che un piano di allenamento non
+sia altro che una o più schede protratte nel tempo per x settimane o per un tempo indefinito e che volendo possano portare ad
+un obiettivo»*; 09/10: *«termina i vari lotti»*.
+
+**Com'è.** «Crea un piano» su `/piani` apre la scelta: **«Lo compongo con le mie schede»** o **«Me lo scrive Hybrx»** (il
+modulo di sempre, che non cambia). La prima strada è `/piani/schede/nuovo`, il mock 3: il nome, le schede della settimana
+(giorno, sagoma, nome, riga piccola, la X), «+ Aggiungi una scheda a un giorno» che apre il foglio con i sette giorni e la
+libreria, **per quanto** - 4, 8 o 12 settimane - con la riga «Da lunedì … a domenica …», l'**obiettivo facoltativo** fra le
+gare e i test segnati, e «Metti in calendario». La pagina del piano (`/piani/{id}`, il mock 4) ha «Settimana N di M», «Fra X
+giorni» se c'è una gara, la barra, le sedute di questa settimana con lo stato (fatta, saltata, oggi, da fare, non fatta) e
+sotto i posti rimasti fuori («Ven: «Gambe» non è entrata, il giorno era già occupato.»).
+
+- **Una tabella, un tipo in più** (V150): `macro_cycles.kind` (`GENERATED`, `SCHEDULES`) e la settimana tipo in
+  `macro_cycle_days` (giorno, primo o secondo posto, scheda), con le chiavi composte che rifiutano la scheda di un altro
+  atleta. Un piano di schede **non è mai un blocco del generatore** (niente `goal`, lo vieta anche un `CHECK`): il programma,
+  `MacroCycleService.current` e il vincolo «un blocco aperto» non lo vedono.
+- **Le sedute le scrive `PlanCalendar.writeSchedules`**, l'unico che scrive le righe dei piani: una per scheda e per giorno,
+  con la scheda (`plan_id`), il piano e il giorno per cui è scritta (`planned_sessions.plan_day`, V150). I chilometri e i
+  minuti sono quelli della scheda (`BlockSummary`); la palestra senza numeri; Hyrox con le stazioni dei suoi blocchi. Non
+  passa dall'interruttore del generatore: un piano di schede non ha generatore.
+- **Un giorno occupato si salta, non si sposta** (decisione 7): occupato da una seduta da fare di un altro piano **o scritta
+  a mano**. Spostarla toglierebbe all'atleta il giorno che si era tenuto; la pagina dice quale scheda è rimasta fuori. Resta
+  anche il tetto delle 200 sedute aperte: oltre, le sedute restano fuori e la frase lo dice.
+- **Con una gara il piano finisce lì** (decisione 9): le settimane scelte sono quelle che portano alla gara (meno, se la gara
+  è più vicina), lo scopo è «Gara» e la gara è una data del piano. La settimana prima scarica al 65% della scheda
+  (`PlanWriter.DELOAD`), i due giorni prima si fanno a metà con la nota «Facile», la gara non ha seduta (`LoadGrowth.raceDay`).
+- **Un piano di schede aperto per volta** (decisione 7), accanto ai piani di Hybrx: un indice unico parziale, e prima un
+  lucchetto per atleta (`MacroCycleRepository.lockThePlansOf`), così due «Metti in calendario» nello stesso istante danno un
+  piano e una frase, non un 500 (`ASchedulePlanLandsOnTheCalendarIT`, vista rossa senza il lucchetto).
+- **Un piano di schede non si fonde** («collegali»): né prende né dà, e il foglio «lo colleghi?» non si apre.
+- **Una scheda usata da un piano aperto non si elimina** (decisione 2): la pagina della scheda dice di toglierla prima dal
+  piano. Quelle dei piani chiusi sì, e i loro giorni se ne vanno con lei.
+- **La settimana di un piano si legge per data** (`PlanCalendar.week`, e la pagina del piano di schede): prima leggeva tutte
+  le sedute del piano e le filtrava, il rischio scritto in §37 per i piani lunghi.
+
+**Dove si scosta dal mock, e perché.** La barra è a trattini, una per settimana, come tutte le barre dell'app (04/10); le
+date si scrivono con il giorno della settimana, «Da lunedì 12 ottobre a domenica 8 novembre», perché «al 8 novembre» non è
+italiano; fra le gare c'è anche «Nessuna gara», perché una scelta fatta si possa disfare; «Metti in pausa» e «Modifica il
+piano» arrivano con L4, e fino ad allora al loro posto ci sono «Chiudi il piano» ed «Elimina il piano»; «Sempre» e «Carico
+che cresce» sono L4 e L3.
+
+**Cosa non si fa, qui.** La finestra mobile e la riscrittura che rispetta le sedute spostate (L4): oggi un piano si scrive
+tutto alla nascita. Il carico che cresce (L3). Una seduta passata e non fatta si chiama «Non fatta»: è una proposta, da
+confermare.

@@ -79,7 +79,10 @@ public class PlanBookController {
 
     /** L'elenco: gli aperti in cima, i chiusi sotto a pagine di dieci. */
     @GetMapping("/piani")
-    public String list(@RequestParam(required = false) String pagina, Locale locale, Model model) {
+    public String list(@RequestParam(required = false) String pagina, @RequestParam(required = false) String crea,
+            Locale locale, Model model) {
+        // «Crea un piano» apre la scelta fra le schede dell'atleta e il piano di Hybrx; senza script ci arriva ?crea.
+        model.addAttribute("createOpen", crea != null);
         int page = Pages.within(Pages.read(pagina));
         var mine = book.book(currentUser.get().id(), page, locale);
         model.addAttribute("openPlans", mine.open());
@@ -224,6 +227,11 @@ public class PlanBookController {
         if (card.isEmpty()) {
             redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
             return "redirect:/piani";
+        }
+        if (card.get().ofSchedules()) {
+            // Un piano fatto di schede ha la sua pagina (mock 4 dell'08/10): la settimana e lo stato di ogni seduta.
+            // Inoltrato e non rimandato: lo stesso indirizzo, e il flash di «Metti in calendario» arriva con lui.
+            return "forward:/piani/" + planId + "/schede";
         }
         model.addAttribute("plan", card.get());
         var candidates = book.candidatesFor(userId, planId, locale);

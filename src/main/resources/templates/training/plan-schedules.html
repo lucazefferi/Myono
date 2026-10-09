@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+  Un piano fatto di schede, in corso (DA-FARE §37 L2): il mock 4 dell'08/10, «Il piano, in corso». L'occhiello con le
+  settimane, il titolo, la carta «SETTIMANA N DI M · FRA X GIORNI» con la barra, QUESTA SETTIMANA con le sedute come sono
+  nel calendario - giorno, sagoma, nome della scheda, riga piccola, e a destra FATTA / OGGI / DA FARE - e la nota in fondo.
+
+  LA BARRA E' A TRATTINI, un trattino per settimana: tutte le barre dell'app lo sono (Luca, 04/10,
+  EveryProgressBarIsDashedTest), e il mock la disegnava continua.
+
+  I POSTI RIMASTI FUORI li dice la pagina (decisione 7 dell'08/10, «i giorni occupati si saltano e la pagina lo dice»):
+  la scheda di un giorno che aveva gia' una seduta d'altro non c'e' fra le righe, e una frase sotto dice quale e
+  perche'. Le sedute si spostano e si saltano dal calendario: qui si leggono.
+
+  I COMANDI: «Metti in pausa» e «Modifica il piano» del mock arrivano con L4; fino ad allora al loro posto «Chiudi il
+  piano» ed «Elimina», gli stessi dei piani di Hybrx. Nessuna chiamata al modello parte da questa pagina.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${plan.title()}">Verso Hyrox Milano</title>
+</head>
+<body>
+<main class="app-shell plans-page schedule-plan">
+    <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{schedulePlan.page.eyebrow(${plan.weeks()})}">Plan · 8 weeks</p>
+        <h1 class="page-title" th:text="${plan.title()}">Verso Hyrox Milano</h1>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
+         th:text="#{schedulePlan.created(${writtenCount})}">Plan created: 32 sessions on your calendar.</div>
+    <div class="alert alert-notice" role="status" th:if="${droppedCount != null and droppedCount > 0}"
+         th:text="#{schedulePlan.created.dropped(${droppedCount})}">3 sessions did not fit.</div>
+    <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
+        That plan is gone.</div>
+
+    <section class="card schedule-plan-now">
+        <div class="schedule-plan-now-head">
+            <span class="schedule-plan-now-week" th:if="${plan.open() and plan.started()}"
+                  th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 3 of 8</span>
+            <span class="schedule-plan-now-week" th:if="${plan.open() and !plan.started()}"
+                  th:text="#{trainingPlan.startsOn(${plan.startLabel()})}">Starts 13 October</span>
+            <span class="schedule-plan-now-week" th:unless="${plan.open()}"
+                  th:text="#{trainingPlan.detail.closedNote}">This plan is closed.</span>
+            <span class="schedule-plan-now-left" th:if="${plan.daysToRace() != null}"
+                  th:text="#{schedulePlan.page.daysLeft(${plan.daysToRace()})}">In 39 days</span>
+        </div>
+        <span class="dash-progress schedule-plan-bar" aria-hidden="true"><span
+              th:each="number : ${#numbers.sequence(1, plan.weeks())}"
+              th:class="${number < plan.week()} ? 'is-done' : (${number == plan.week()} ? 'is-current' : null)"></span></span>
+        <p class="schedule-plan-now-line"
+           th:text="#{schedulePlan.span(${plan.startLabel()}, ${plan.endLabel()})}">From Monday 13 October to Sunday 7 December.</p>
+    </section>
+
+    <p class="plan-blocks-label" th:text="${plan.started()} ? #{schedulePlan.page.thisWeek} : #{schedulePlan.page.firstWeek}">
+        This week</p>
+    <ul class="schedule-plan-week" th:unless="${#lists.isEmpty(plan.rows())}">
+        <li class="schedule-plan-row" th:each="row : ${plan.rows()}">
+            <span class="schedule-plan-day" th:text="${row.day()}">lun</span>
+            <span class="record-ico plan-sport-ico" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon(${row.icon()})}"></span></span>
+            <span class="record-head">
+                <span class="record-what" th:text="${row.name()}">Gambe</span>
+                <span class="record-sub"><th:block th:if="${row.sportKey() != null}"
+                      th:text="#{'sport.' + ${row.sportKey()}}">Corsa</th:block><th:block
+                      th:if="${row.km() != null}" th:text="' · ' + #{plan.blocks.km(${#numbers.formatDecimal(row.km(), 1, 'DEFAULT', row.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}"> · 10 km</th:block><th:block
+                      th:if="${row.km() == null and row.minutes() != null}" th:text="' · ' + #{plan.blocks.minutes(${row.minutes()})}"> · ~50 min</th:block><th:block
+                      th:if="${row.stations() != null}" th:text="' · ' + #{schedulePlan.page.stations(${row.stations()})}"> · 8 stations</th:block><th:block
+                      th:if="${row.exercises() != null and row.exercises() > 0}" th:text="' · ' + #{schedulePlan.page.exercises(${row.exercises()})}"> · 6 exercises</th:block></span>
+            </span>
+            <span class="schedule-plan-state" th:classappend="'is-' + ${row.state().key()}"
+                  th:text="#{'schedulePlan.state.' + ${row.state().key()}}">Done</span>
+        </li>
+    </ul>
+    <p class="muted" th:if="${#lists.isEmpty(plan.rows()) and #lists.isEmpty(plan.missing())}"
+       th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
+    <ul class="schedule-plan-missing" th:unless="${#lists.isEmpty(plan.missing())}">
+        <li th:each="gap : ${plan.missing()}"
+            th:text="${gap.busy()} ? #{schedulePlan.page.missing.busy(${gap.day()}, ${gap.name()})} : #{schedulePlan.page.missing(${gap.day()}, ${gap.name()})}">
+            Thu was taken: Easy 10 km did not go in.</li>
+    </ul>
+
+    <div class="schedule-plan-actions">
+        <form th:if="${plan.open()}" th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
+        </form>
+        <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{programme.plans.confirm},
+                             data-confirm-yes=#{programme.plans.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
+                    th:text="#{trainingPlan.detail.delete}">Delete the plan</button>
+        </form>
+    </div>
+    <p class="muted schedule-plan-foot" th:text="#{schedulePlan.page.foot}">
+        The sessions are on your calendar too: move them and skip them from there.</p>
+</main>
+</body>
+</html>

@@ -752,6 +752,16 @@ Provata in avanti sul banco locale. Niente da tenere d'occhio. In sola lettura, 
 
     SELECT sport, count(*) FROM training_plans GROUP BY sport;
 
+**`V150`, due colonne, quattro vincoli e una tabella nuova** (09/10): il piano fatto di schede (DECISIONI 2026-10-09 (3), DA-FARE
+§37 L2). `macro_cycles.kind` nasce `GENERATED` per tutti i piani che ci sono (default costante: la tabella non si riscrive);
+`UNIQUE (user_id, id)` su `macro_cycles` e l'indice parziale «un piano di schede aperto» costruiscono due indici su una tabella
+di poche righe per atleta, un attimo sotto il lucchetto. `planned_sessions.plan_day` è una colonna nulla, senza riscrittura. La
+tabella `macro_cycle_days` nasce vuota: al più quattordici righe per piano, che se ne vanno con il piano, con la scheda, con il
+reset e con l'account; nessun lavoro notturno. È nell'export e nel reset. Provata in avanti sul banco locale. Niente da tenere
+d'occhio. In sola lettura, quanti piani per tipo:
+
+    SELECT kind, status, count(*) FROM macro_cycles GROUP BY kind, status;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

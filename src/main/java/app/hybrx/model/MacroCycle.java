@@ -79,6 +79,14 @@ public class MacroCycle {
     @Column(name = "race_on", nullable = false)
     private LocalDate raceOn;
 
+    /**
+     * Chi scrive le settimane: il generatore di Hybrx, o la settimana tipo dell'atleta fatta di schede (V150, DA-FARE
+     * §37 L2). Si decide alla nascita e non cambia.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kind", nullable = false, length = 10, updatable = false)
+    private PlanKind kind = PlanKind.GENERATED;
+
     @Column(name = "started_on", nullable = false, updatable = false)
     private LocalDate startedOn;
 
@@ -127,6 +135,17 @@ public class MacroCycle {
         this.goal = goal;
         this.startedOn = startedOn;
         this.raceOn = raceOn;
+    }
+
+    /**
+     * Un piano fatto di schede (V150): la settimana tipo dell'atleta da {@code startedOn} a {@code raceOn}. Mai un blocco
+     * del generatore - niente {@code goal}, lo vieta anche il {@code CHECK} - cosi' che il programma e il vincolo di un
+     * blocco solo non lo vedano.
+     */
+    public static MacroCycle ofSchedules(UUID userId, LocalDate startedOn, LocalDate endsOn) {
+        MacroCycle plan = new MacroCycle(userId, null, startedOn, endsOn);
+        plan.kind = PlanKind.SCHEDULES;
+        return plan;
     }
 
     /**
@@ -259,6 +278,15 @@ public class MacroCycle {
 
     public RaceGoal getGoal() {
         return goal;
+    }
+
+    public PlanKind getKind() {
+        return kind;
+    }
+
+    /** Se le settimane sono le schede dell'atleta ({@link PlanKind#SCHEDULES}) e non il generatore. */
+    public boolean isOfSchedules() {
+        return kind == PlanKind.SCHEDULES;
     }
 
     /** Se e' il blocco verso una gara che {@code Periodisation} conta in Java. */

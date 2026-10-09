@@ -84,6 +84,9 @@ public class AccountResetRepository {
         // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il
         // reset» e una tabella che c'e' solo per cascata e' una tabella che la prova non vede.
         "plan_events",
+        // La settimana tipo di un piano di schede (V150): se ne va con il piano e con la scheda per CASCADE, ma porta
+        // lo user_id, e l'elenco nomina ogni tabella dell'atleta prima delle madri.
+        "macro_cycle_days",
         // Il blocco di preparazione verso una gara. Dopo le sedute pianificate, che gli puntano con
         // ON DELETE SET NULL - la ragione per cui planned_sessions apre la lista. (Stava anche prima
         // di athlete_events per macro_cycles.event_id, tolta il 24/09 con V114: scan S-164.)

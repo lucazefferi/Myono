@@ -755,9 +755,16 @@ public class TrainingPlanController {
         }
     }
 
+    /**
+     * Elimina la scheda. Una scheda di un piano di schede aperto resta, e la sua pagina dice perche' (decisione 2
+     * dell'08/10): toglierla prima dal piano.
+     */
     @PostMapping("/plans/{planId}/delete")
-    public String delete(@PathVariable UUID planId) {
-        plans.delete(currentUser.get().id(), planId);
+    public String delete(@PathVariable UUID planId, RedirectAttributes redirect) {
+        if (!plans.delete(currentUser.get().id(), planId)) {
+            redirect.addFlashAttribute(BUILDER_ERROR, "plan.error.inAPlan");
+            return "redirect:/plans/" + planId;
+        }
         return "redirect:/plans";
     }
 

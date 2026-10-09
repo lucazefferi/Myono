@@ -145,6 +145,13 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> findByUserIdAndMacroCycleId(UUID userId, UUID macroCycleId);
 
     /**
+     * Le sedute di un piano fra due giorni: una settimana della sua pagina (DA-FARE §37 L2). Per data, sull'indice
+     * {@code idx_planned_sessions_cycle}: un piano di un anno non si legge intero per mostrarne sette giorni.
+     */
+    List<PlannedSession> findByUserIdAndMacroCycleIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc(
+            UUID userId, UUID macroCycleId, LocalDate from, LocalDate to);
+
+    /**
      * Quante sedute tiene in agenda ciascun piano, in una query sola.
      *
      * <p>Serve all'elenco dei piani, che esiste perché <i>"più piani di allenamento generano più

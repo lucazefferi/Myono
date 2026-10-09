@@ -118,6 +118,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "plan_id")
     private UUID planId;
 
+    /**
+     * Il giorno per cui un piano di schede ha scritto la seduta (V150), o null per ogni altra. La seduta si sposta, questo
+     * no: e' cosi' che la pagina del piano sa quale posto della settimana tipo e' rimasto fuori, e che riscrivendo il
+     * piano non rimette una seduta che l'atleta ha gia' spostato.
+     */
+    @Column(name = "plan_day", updatable = false)
+    private LocalDate planDay;
+
     @Column(name = "note", length = 300)
     private String note;
 
@@ -219,6 +227,16 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */
     public void writtenBy(UUID cycleId) {
         this.macroCycleId = cycleId;
+    }
+
+    /** Segna il piano di schede che l'ha scritta, e per quale giorno della sua settimana tipo (V150). */
+    public void writtenBy(UUID cycleId, LocalDate planDay) {
+        this.macroCycleId = cycleId;
+        this.planDay = planDay;
+    }
+
+    public LocalDate getPlanDay() {
+        return planDay;
     }
 
     /**

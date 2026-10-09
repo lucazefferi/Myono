@@ -17866,3 +17866,129 @@ h2.home-heading {
   background: var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
+
+/* ---------- il piano fatto di schede (V150, DA-FARE §37 L2, mock 3 e 4 dell'08/10) ----------
+
+   Seguono i mock. Le righe della settimana sono tessere sole come quelle della libreria (.plan-library): il giorno
+   corto e maiuscolo nell'accento a sinistra, la sagoma dello sport, il nome e la riga piccola, e a destra la X (nella
+   pagina che compone) o lo stato della seduta (nella pagina del piano). «+ Aggiungi una scheda a un giorno» e'
+   tratteggiato come «+ Aggiungi un blocco»; le gare sono righe da scegliere, quella scelta col filo dell'accento. */
+/* minmax(0, 1fr): un elemento di griglia non si stringe sotto al suo contenuto, e un nome lungo spingeva la X fuori
+   dalla pagina (catture del 09/10). */
+.schedule-plan-week { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.schedule-plan-row {
+  --solid: var(--surface-2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 16px;
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
+.schedule-plan-row > .record-head { flex: 1 1 auto; min-width: 0; }
+.schedule-plan-day {
+  flex: 0 0 34px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.schedule-plan-row > .plan-sport-ico { flex: 0 0 40px; }
+.schedule-plan-row > .orb-x { flex: none; }
+.schedule-plan-state {
+  flex: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.schedule-plan-state.is-done { color: var(--ok); }
+.schedule-plan-state.is-today { color: var(--accent-text); }
+/* «+ Aggiungi una scheda a un giorno»: un antenato nel selettore per la stessa ragione di .plan-blocks-add, button[class]
+   pesa quanto una classe e un elemento. */
+.schedule-plan .schedule-plan-add,
+.schedule-plan .schedule-plan-add:active {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+}
+.schedule-plan-weeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+.schedule-plan-weeks .programme-pill,
+.schedule-plan-days .programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 14px; color: var(--ink); }
+.schedule-plan-weeks .programme-pill:has(input:checked),
+.schedule-plan-days .programme-pill:has(input:checked) {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+/* I sette giorni su una riga sola: a capo, la domenica restava sola sotto e sembrava un'altra domanda. */
+.schedule-plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
+.schedule-plan-days .programme-pill { min-width: 0; padding: 8px 2px; }
+.schedule-plan-span { margin: 10px 2px 0; font-size: 14px; }
+.schedule-plan-goals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* Nel mock 3 la riga piccola di una gara e' una frase, «sab 7 dicembre · il piano finisce li'», non un'etichetta. */
+.schedule-plan-race .record-sub { font-family: inherit; font-size: 13px; letter-spacing: normal; text-transform: none; }
+.schedule-plan-goal {
+  --solid: var(--surface-2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.schedule-plan-goal > .record-head { flex: 1 1 auto; min-width: 0; }
+.schedule-plan-goal input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.schedule-plan-goal:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.schedule-plan-goal:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.schedule-plan-save { width: 100%; min-height: 54px; margin-top: 22px; }
+.schedule-plan-sheet .schedule-plan-goals { margin-bottom: 8px; }
+/* La carta della settimana (mock 4): «SETTIMANA 3 DI 8» nell'accento, «FRA 39 GIORNI» a destra, la barra a trattini
+   di tutta l'app sotto, e le date. */
+.schedule-plan-now { padding: 16px; }
+.schedule-plan-now-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.schedule-plan-now-week { color: var(--accent-text); }
+.schedule-plan-now-left { color: var(--mut); }
+.schedule-plan-bar.dash-progress { margin: 12px 0 10px; }
+.schedule-plan-now-line { margin: 0; font-size: 14px; color: var(--ink); }
+.schedule-plan-missing { display: grid; gap: 6px; margin: 12px 2px 0; padding: 0; list-style: none; color: var(--mut); font-size: 14px; }
+.schedule-plan-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.schedule-plan-actions > form > .btn { width: 100%; }
+.schedule-plan-foot { margin: 14px 4px 0; text-align: center; font-size: 13px; }
+/* Le due strade di «Crea un piano» vanno a capo invece dei puntini: e' la scelta da leggere, e non c'e' una pagina
+   dietro che la dica intera. */
+.schedule-plan-choose .record-what,
+.schedule-plan-choose .record-sub { white-space: normal; overflow: visible; text-overflow: clip; }

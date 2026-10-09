@@ -44,7 +44,8 @@ class ABlockScheduleIsSavedWholeTest {
         repository = Mockito.mock(TrainingPlanRepository.class);
         service = new TrainingPlanService(repository, new IdGenerator(), new RestPeriod(),
                 Mockito.mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG,
-                CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
+                CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY,
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
         plan = new TrainingPlan(PLAN, ATHLETE, "Ripetute", SportType.RUNNING);
         warmup = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WARMUP);
         warmup.update(TrainingPlanBlock.Kind.WARMUP, (short) 1, 2000, null, "facile", null, null);

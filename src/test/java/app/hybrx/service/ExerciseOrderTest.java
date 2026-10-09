@@ -41,7 +41,8 @@ class ExerciseOrderTest {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
+                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY,
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
 
         service.moveExercise(ATHLETE, plan.getId(), bench.getId(), true);
         assertThat(plan.getExercises()).containsExactly(bench, squat, row);
@@ -68,7 +69,8 @@ class ExerciseOrderTest {
         TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
         TrainingPlanService service = new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
-                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY);
+                mock(ApplicationEventPublisher.class), CatalogLinks.NO_CATALOG, CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY,
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
 
         service.orderExercises(ATHLETE, plan.getId(), java.util.List.of(row.getId(), squat.getId(), bench.getId()));
         assertThat(plan.getExercises()).containsExactly(row, squat, bench);

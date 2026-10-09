@@ -79,7 +79,8 @@ class TheProgrammeLandsOnTheCalendarTest {
 
     private PlanCalendar calendar(boolean on, PlannedSessionService theAgenda) {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, on), agenda, theAgenda,
-                mock(UserDisciplineRepository.class), clock, words);
+                mock(UserDisciplineRepository.class), mock(app.hybrx.repository.MacroCycleDayRepository.class),
+                mock(TrainingPlanService.class), clock, words);
     }
 
     /**

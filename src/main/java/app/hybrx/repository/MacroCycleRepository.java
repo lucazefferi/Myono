@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Ogni query nomina l'atleta, come le altre quarantatré di questo pacchetto.
@@ -32,4 +34,16 @@ public interface MacroCycleRepository extends JpaRepository<MacroCycle, UUID> {
     Optional<MacroCycle> findByIdAndUserId(UUID id, UUID userId);
 
     List<MacroCycle> findByUserIdOrderByRaceOnDesc(UUID userId);
+
+    /** Quanti piani di un tipo in uno stato: un piano di schede aperto per volta (V150, decisione 7 dell'08/10). */
+    long countByUserIdAndStatusAndKind(UUID userId, CycleStatus status, app.hybrx.model.PlanKind kind);
+
+    /**
+     * Prende il lucchetto dei piani di questo atleta fino alla fine della transazione: due «Metti in calendario»
+     * nello stesso istante leggerebbero tutti e due «nessun piano di schede aperto», e il secondo urterebbe l'indice
+     * unico con un 500. Con il lucchetto il secondo aspetta, legge il primo e riceve la frase. Come
+     * {@code AiMemoryRepository.replaceTheOne}; l'indice {@code uq_macro_cycles_one_schedule_plan} resta la garanzia.
+     */
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtextextended(:key, 0)) AS text)", nativeQuery = true)
+    String lockThePlansOf(@Param("key") String key);
 }

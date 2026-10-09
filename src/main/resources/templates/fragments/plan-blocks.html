@@ -13,6 +13,15 @@
         th:if="${sum.minutes() != null}" th:text="(${sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block><th:block
         th:if="${sum.km() == null and sum.minutes() == null}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</th:block></th:block>
 
+<!--/* La riga piccola di una scheda, lo sport per primo e poi i conti (mock A): «PALESTRA · 6 ESERCIZI · 24 SERIE»,
+     «CORSA · 10 KM · ~55 MIN». La libreria e le pagine dei piani di schede la scrivono uguale. */-->
+<th:block th:fragment="scheduleLine(plan)"><th:block
+        th:text="#{'sport.' + ${plan.sport().name().toLowerCase()}} + ' · '">Corsa · </th:block><th:block
+        th:if="${plan.usesBlocks()}"><th:block th:replace="~{fragments/plan-blocks :: line(${plan.blockSummary()})}">10 km</th:block></th:block><th:block
+        th:if="${!plan.usesBlocks() and !plan.isEmpty()}"
+        th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</th:block><th:block
+        th:if="${!plan.usesBlocks() and plan.isEmpty()}" th:text="#{plan.card.emptyHint}">Add exercises</th:block></th:block>
+
 <!--/* Il totale in fondo alla scheda, come nel mock B: i km in grassetto, i minuti accanto. Una scheda nuova, che non ha
      ancora niente di salvato, non dice niente: «nessun blocco» sopra a un blocco da riempire mentiva. */-->
 <span th:fragment="total(sum)" class="plan-blocks-sum"><b th:if="${sum.km() != null}"

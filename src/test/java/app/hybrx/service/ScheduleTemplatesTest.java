@@ -57,7 +57,8 @@ class ScheduleTemplatesTest {
         TrainingPlanRepository repository = mock(TrainingPlanRepository.class);
         TrainingPlanService service = new TrainingPlanService(repository, new IdGenerator(), new RestPeriod(),
                 mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS,
-                CatalogLinks.NO_HISTORY);
+                CatalogLinks.NO_HISTORY,
+                org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
         ScheduleTemplates templates = templates(300);
         for (ScheduleTemplates.Template template : ScheduleTemplates.Template.values()) {
             PlanBlocksForm form = templates.fill(ATHLETE, template, Locale.ITALIAN);

@@ -22,14 +22,15 @@ class EveryProgressBarIsDashedTest {
 
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
-    /** Le sei barre dell'app, nel template che le disegna. */
+    /** Le barre dell'app, nel template che le disegna. */
     private static final List<String> BARS = List.of(
             "fragments/onboarding-shell.html",
             "fragments/daily-check-in.html",
             "plan/new.html",
             "fragments/workout-tracker.html",
             "training/weekly.html",
-            "fragments/athlete-events.html");
+            "fragments/athlete-events.html",
+            "training/plan-schedules.html");
 
     private static String read(Path path) {
         try {

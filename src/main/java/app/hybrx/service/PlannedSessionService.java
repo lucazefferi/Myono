@@ -87,9 +87,9 @@ public class PlannedSessionService {
      *
      * <p>Not a business rule — a bound. Every page that reads this list reads all of it, and a
      * script filling the table would make the dashboard slow for the one account and the database
-     * larger for everybody.
+     * larger for everybody. A plan made of schedules stops at it too ({@code PlanCalendar.writeSchedules}).
      */
-    private static final int MOST_OPEN_SESSIONS = 200;
+    static final int MOST_OPEN_SESSIONS = 200;
 
     /** The window the agenda page shows: last week, so nothing missed disappears, and a month ahead. */
     private static final int AGENDA_DAYS_BEHIND = 7;

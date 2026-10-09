@@ -381,13 +381,18 @@ public class PlanBookService {
         if (first.isEmpty()) {
             return Optional.empty();
         }
+        // Un piano di schede non si fonde, ne' prende ne' da': le sue settimane sono la settimana tipo dell'atleta, e il
+        // generatore che le riscriverebbe con gli scopi di tutti non le sa scrivere (DA-FARE §37 L2).
+        if (first.get().isOfSchedules()) {
+            return Optional.of(planId);
+        }
         List<MacroCycle> all = new ArrayList<>();
         all.add(first.get());
         for (UUID otherId : new LinkedHashSet<>(otherIds)) {
             if (otherId == null || otherId.equals(planId)) {
                 continue;
             }
-            openPlan(userId, otherId).ifPresent(all::add);
+            openPlan(userId, otherId).filter(other -> !other.isOfSchedules()).ifPresent(all::add);
         }
         if (all.size() < 2) {
             return Optional.of(planId);
@@ -479,7 +484,9 @@ public class PlanBookService {
      */
     @Transactional(readOnly = true)
     public Candidates candidatesFor(UUID userId, UUID planId, Locale locale) {
-        if (userId == null || planId == null || openPlan(userId, planId).isEmpty()) {
+        // Un piano di schede non ha il foglio: la sua gara la sceglie la pagina che lo compone, e non si fonde.
+        if (userId == null || planId == null
+                || openPlan(userId, planId).filter(plan -> !plan.isOfSchedules()).isEmpty()) {
             return new Candidates(List.of(), List.of());
         }
         LocalDate today = clock.now(userId).today();
@@ -491,7 +498,7 @@ public class PlanBookService {
                 .limit(MOST_CANDIDATES)
                 .toList();
         List<PlanCard> others = openPlans(userId, today, locale).stream()
-                .filter(plan -> !plan.id().equals(planId))
+                .filter(plan -> !plan.id().equals(planId) && !plan.ofSchedules())
                 .toList();
         return new Candidates(dates, others);
     }
@@ -589,7 +596,7 @@ public class PlanBookService {
      * I piani senza gara la cui fine e' passata si scrivono finiti: e' quello che la pagina mostra
      * gia', e il tetto dei piani aperti deve contare la stessa cosa. Lo fa la scrittura che lo conta.
      */
-    private void finishThePast(UUID userId, LocalDate today) {
+    void finishThePast(UUID userId, LocalDate today) {
         plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
                 .filter(plan -> !plan.isRaceBlock() && plan.getRaceOn().isBefore(today))
                 .forEach(plan -> plan.close(CycleStatus.FINISHED));
@@ -634,7 +641,7 @@ public class PlanBookService {
                 plan.getDiscipline() == null ? null : plan.getDiscipline().name().toLowerCase(Locale.ROOT),
                 plan.getSportName(),
                 format.format(plan.getStartedOn()), format.format(plan.getRaceOn()),
-                isOpen(plan, today), plan.isRaceBlock(), week, weeks, dates);
+                isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(), week, weeks, dates);
     }
 
     /**

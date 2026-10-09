@@ -12,6 +12,7 @@ import java.util.UUID;
  *
  * @param purposeKeys i suffissi delle chiavi {@code trainingPlan.purpose.*}, nell'ordine dell'enum
  * @param open se e' ancora in corso: aperto, e - se non e' un blocco - con la fine non ancora passata
+ * @param ofSchedules se le settimane sono le schede dell'atleta (V150) e non il generatore
  * @param week la settimana di oggi, da 1; 0 prima che cominci
  * @param weeks quante settimane ha in tutto
  * @param events le date che prepara, in ordine di giorno
@@ -26,6 +27,7 @@ public record PlanCard(
         String endLabel,
         boolean open,
         boolean raceBlock,
+        boolean ofSchedules,
         int week,
         int weeks,
         List<AthleteEventView> events) {

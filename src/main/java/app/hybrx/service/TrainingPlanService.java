@@ -82,9 +82,12 @@ public class TrainingPlanService {
     private final GymCandidates candidates;
     /** I chili dell'ultima volta di un esercizio, per una riga che lo diventa. */
     private final ExerciseHistory history;
+    private final app.hybrx.repository.MacroCycleDayRepository weekDays;
 
     public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest,
-            ApplicationEventPublisher events, CatalogLink links, GymCandidates candidates, ExerciseHistory history) {
+            ApplicationEventPublisher events, CatalogLink links, GymCandidates candidates, ExerciseHistory history,
+            app.hybrx.repository.MacroCycleDayRepository weekDays) {
+        this.weekDays = weekDays;
         this.plans = plans;
         this.ids = ids;
         this.rest = rest;
@@ -631,12 +634,23 @@ public class TrainingPlanService {
                 created.stream().map(TrainingPlan::getId).toList()));
     }
 
+    /**
+     * Elimina una scheda, se nessun piano aperto la usa: <i>«una scheda usata da un piano attivo non si elimina finche'
+     * non la si toglie dal piano»</i> (decisione 2 dell'08/10, DA-FARE §37). Eliminata, i giorni dei piani chiusi che la
+     * usavano se ne vanno con lei (V150, {@code ON DELETE CASCADE}).
+     *
+     * @return false quando un piano aperto la usa, e la scheda resta
+     */
     @Transactional
-    public void delete(UUID userId, UUID planId) {
+    public boolean delete(UUID userId, UUID planId) {
+        if (weekDays.usedByAnOpenPlan(userId, planId)) {
+            return false;
+        }
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
             plans.delete(plan);
             log.info("Training plan {} deleted for user {}", planId, userId);
         });
+        return true;
     }
 
     /**
