@@ -32349,5 +32349,6 @@ gli allenamenti). Nel browser a 360 e 390 punti, «Pip» e «pan», e con il dit
 attivo, il tocco sceglie il nome con l'id vuoto.
 
 **Cosa non si fa, e perché.** Non si leggono i nomi dei record scritti a mano: sono risultati, non esercizi di una
-scheda o di una seduta. Non si propone di unire due nomi suoi simili («Pippo» e «Pipo» restano due, con due trend): il
-menu evita di crearne di nuovi, ma unire quelli che ci sono cambia lo storico, ed è una decisione da prendere a parte.
+scheda o di una seduta. **Non si uniscono due nomi suoi simili** («Pippo» e «Pipo» restano due, con due trend): il
+menu evita di crearne di nuovi, ma unire quelli che ci sono cambierebbe lo storico. Deciso da Luca: *«non unire nomi
+simili»*.
