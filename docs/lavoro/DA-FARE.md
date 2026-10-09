@@ -2907,6 +2907,14 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   scrivono a mano. E resta la regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i
   blocchi.* Il confronto con i giri, il
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
+- **Il confronto con la scheda senza «Esegui», per gli sport di distanza** (in lista per decisione di Luca, 09/10 sera:
+  *«Lascia com'è»*, *«In lista»*). Il ragionamento di Luca: per corsa, trail, camminata, trekking e nuoto chi ha battito e
+  cadenza fa partire l'allenamento sull'orologio o sull'app che li registra, e Hybrx lo pesca e lo interpreta; la palestra
+  invece si usa senza niente di esterno. La proposta: l'allenamento dell'orologio, nel giorno di una scheda a blocchi, crea
+  da solo la seduta riempita dai giri e la carta «Dall'orologio», senza aprire il tracker; «Esegui» resta per palestra,
+  Hyrox, CrossFit e OCR, dove l'orologio non misura le stazioni. Il codice c'è quasi tutto (`WatchLaps`): cambia chi apre
+  la seduta. Se non si fa, il confronto con i giri c'è solo per chi ha premuto «Esegui scheda». Il GPS nell'app non serve
+  a questo (DECISIONI 2026-10-09 (17)).
 - **Le serie dentro ai blocchi** (Luca, 09/10: *«ogni blocco deve essere suddiviso in serie come succede per palestra
   [...] potrei avere due serie dello stesso blocco e voler fare recupero o avere un passo o una distanza diversa»*; mock
   approvato, *«Sì, così»*, da fare dopo i giri dell'orologio). Ogni serie è una riga come in palestra - metri o tempo
