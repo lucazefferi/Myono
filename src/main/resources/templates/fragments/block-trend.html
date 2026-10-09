@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/*
+  ---------- il foglio del trend di un blocco ----------
+
+  «Trend tempi» sotto un blocco di una seduta a blocchi (09/10): era nel mock del tracker, e Luca l'ha chiesto subito
+  («Tutti e due subito»). Il foglio del trend carichi (fragments/load-trend :: sheet) con lo stesso disegno e le stesse
+  classi, quindi app.js lo apre e lo chiude senza saperlo (data-trend-sheet, data-trend-close); arriva in #trend-slot.
+
+  Il punto di ogni seduta e' la media delle ripetute spuntate dello stesso blocco della stessa scheda, con la piu' veloce
+  accanto; su un blocco a tempo la distanza fatta, con la piu' lunga. Per un tempo il grafico e' rovesciato - piu' in alto
+  e' piu' veloce - cosi' una curva che sale e' sempre un miglioramento (BlockTrendView).
+*/-->
+<dialog th:fragment="sheet" class="trend-dialog checkin-dialog" data-trend-sheet
+        th:with="time=${trend.metric().name() == 'TIME'},
+                 title=${time} ? #{block.trend.title.time} : #{block.trend.title.distance},
+                 blockName=#{${block.titleKey()}} + (${block.measure().isEmpty()} ? '' : ' · ' + ${block.measure()})"
+        th:attr="aria-label=${title}">
+    <div class="plan-edit-sheet checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="${blockName}">Ripetute · 6 × 1000 m</p>
+                <h2 th:text="${title}">Trend tempi</h2>
+            </div>
+            <button class="orb-x" type="button" data-trend-close
+                    th:attr="aria-label=#{plan.editClose}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
+
+        <!--/* Senza due sedute non c'e' un andamento: si dice, come per i carichi. */-->
+        <p class="muted trend-empty" th:unless="${trend.hasTrend()}"
+           th:text="${time} ? #{block.trend.empty.time} : #{block.trend.empty.distance}">Two sessions are needed.</p>
+
+        <th:block th:if="${trend.hasTrend()}">
+        <p class="trend-head">
+            <span class="trend-now" th:text="${trend.label(trend.latest().value(), #locale)}">4:29</span>
+            <span class="trend-delta" th:if="${trend.isBetter()}"
+                  th:text="${trend.deltaLabel(#locale)}">−0:09</span>
+            <span class="trend-delta is-down" th:if="${trend.isWorse()}"
+                  th:text="${trend.deltaLabel(#locale)}">+0:05</span>
+            <span class="trend-since" th:text="#{trend.since(${trend.first().dayLabel(#locale)})}">dal 4 ago</span>
+        </p>
+
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
+             th:attr="aria-label=#{block.trend.chartLabel(${blockName},
+                                                         ${trend.label(trend.first().value(), #locale)},
+                                                         ${trend.label(trend.latest().value(), #locale)})}">
+            <g th:each="rule : ${trend.grid(#locale)}">
+                <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                      th:attr="y=${rule.y()}" th:text="${rule.label()}">4:30</text>
+            </g>
+            <path class="trend-line" fill="none" th:attr="d=${trend.path()}"/>
+            <circle class="trend-dot" r="4" th:each="dot : ${trend.dots()}" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+            <circle class="trend-dot is-last" r="4" th:attr="cx=${trend.lastDot().x()}, cy=${trend.lastDot().y()}"/>
+        </svg>
+        <p class="trend-span">
+            <span th:text="${trend.first().dayLabel(#locale)}">4 ago</span>
+            <span th:text="${trend.latest().dayLabel(#locale)}">20 set</span>
+        </p>
+
+        <p class="muted trend-what" th:text="${time} ? #{block.trend.what.time} : #{block.trend.what.distance}">
+            The average of the ticked repeats of each session, with the fastest.
+        </p>
+
+        <ul class="trend-rows">
+            <li class="trend-row" th:each="seduta : ${trend.newestFirst()}">
+                <span class="trend-row-when" th:text="${seduta.dayLabel(#locale)}">20 set</span>
+                <span>
+                    <span class="trend-row-kg" th:text="${trend.label(seduta.value(), #locale)}">4:29</span>
+                    <span class="trend-row-reps"
+                          th:text="${time} ? #{block.trend.best.time(${trend.label(seduta.best(), #locale)}, ${seduta.reps()})}
+                                           : #{block.trend.best.distance(${trend.label(seduta.best(), #locale)}, ${seduta.reps()})}">
+                        migliore 4:26 · 6 ripetute</span>
+                </span>
+            </li>
+        </ul>
+        </th:block>
+    </div>
+</dialog>
+
+</body>
+</html>

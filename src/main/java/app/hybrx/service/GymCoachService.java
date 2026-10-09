@@ -77,6 +77,43 @@ public class GymCoachService {
         return ask(userId, "gym-feedback", context);
     }
 
+    /**
+     * Il commento su un blocco di una seduta a blocchi (09/10): la stessa porta del commento sull'esercizio - i tetti di
+     * {@code AiBudgetGuard}, il registro con l'etichetta {@code block-feedback}, il controllo della risposta, gli
+     * infortuni e le note in fondo - con le regole scritte per quello sport e per le ripetute.
+     */
+    public GymCoachReply blockFeedback(UUID userId, app.hybrx.model.SportType sport, String context) {
+        var language = users.getProfile(userId).preferredLanguage();
+        return ask(userId, "block-feedback",
+                prompt.systemPrompt(language, GymCoachPrompt.workoutOf(sport), "repeat", "repeats"), context);
+    }
+
+    /**
+     * La fotografia di un blocco, dentro una transazione corta prima della chiamata, con la volta prima: la media della
+     * seduta piu' recente PRIMA di questa sullo stesso blocco della stessa scheda (la stessa lettura del trend). Niente
+     * per un blocco aggiunto in seduta o senza misura, e per una seduta senza scheda: per lui e' la prima volta.
+     */
+    String blockContext(WorkoutSession session, app.hybrx.dto.WorkoutBlockLogView block) {
+        Integer lastValue = null;
+        java.time.Instant lastWhen = null;
+        if (session.getPlanId() != null && !block.added() && (block.distanceM() != null || block.durationS() != null)) {
+            java.util.List<Object[]> rows = block.distanceM() != null
+                    ? sessions.timesOfBlock(session.getUserId(), session.getPlanId(), (short) block.number(),
+                            block.kind().name(), block.distanceM(), LAST_TIME_ROWS)
+                    : sessions.distancesOfBlock(session.getUserId(), session.getPlanId(), (short) block.number(),
+                            block.kind().name(), block.durationS(), LAST_TIME_ROWS);
+            for (Object[] columns : rows) {
+                app.hybrx.dto.BlockTrendView.Row row = app.hybrx.dto.BlockTrendView.Row.of(columns);
+                if (row.when().isBefore(session.getStartedAt())) {
+                    lastValue = row.value();
+                    lastWhen = row.when();
+                    break;
+                }
+            }
+        }
+        return prompt.blockContext(block, lastValue, lastWhen, clock.zoneOf(session.getUserId()));
+    }
+
     /** Executes a previously snapshotted session request, with no JPA entity kept alive. */
     public GymCoachReply sessionSummary(UUID userId, String context) {
         return ask(userId, "gym-summary", context);
@@ -140,6 +177,10 @@ public class GymCoachService {
      */
     private GymCoachReply ask(UUID userId, String feature, String context) {
         var language = users.getProfile(userId).preferredLanguage();
+        return ask(userId, feature, prompt.systemPrompt(language), context);
+    }
+
+    private GymCoachReply ask(UUID userId, String feature, String system, String context) {
         // In fondo al contesto della seduta, per ogni commento: un esercizio fatto su una spalla che
         // l'atleta ha segnato come infortunata non si giudica come lo stesso esercizio su una spalla
         // sana. Vedi OpenInjuries (scan di produzione S-059).
@@ -148,8 +189,7 @@ public class GymCoachService {
         // E le note, che non arrivavano: "risolvi il problema del coach palestra". Chi scriveva «ho
         // mal di gamba» se lo sentiva ignorare proprio dal commento allo squat. Vedi AthleteNotes.
         notes.appendTo(withInjuries, userId, clock.today(userId), clock.zoneOf(userId));
-        return oneShot.ask(userId, feature, prompt.systemPrompt(language), withInjuries.toString(),
-                ERRORS);
+        return oneShot.ask(userId, feature, system, withInjuries.toString(), ERRORS);
     }
 
     private static final OneShotCoach.ErrorKeys ERRORS = OneShotCoach.ErrorKeys.under("gym.error");

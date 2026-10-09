@@ -245,4 +245,50 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             """, nativeQuery = true)
     java.math.BigDecimal volumeLifted(@Param("sessionId") UUID sessionId,
             @Param("userId") UUID userId);
+
+    /**
+     * Il trend di un blocco di una scheda a blocchi (09/10): per ogni seduta della stessa scheda, il tempo medio delle
+     * ripetute spuntate di quel blocco e la piu' veloce, dalla piu' recente. Lo stesso blocco vuol dire la stessa
+     * posizione nella scheda, lo stesso tipo e la stessa misura: una scheda cambiata dopo non mescola un 1000 con un
+     * 400. I blocchi aggiunti in seduta non hanno un posto nella scheda, e restano fuori. Una riga per seduta,
+     * calcolata dal database; l'atleta e' nella query.
+     *
+     * @return per riga: l'inizio della seduta, la media in secondi, la piu' veloce, quante ripetute
+     */
+    @Query(value = """
+            SELECT s.started_at, CAST(ROUND(AVG(r.time_s)) AS integer), MIN(r.time_s), CAST(COUNT(*) AS integer)
+              FROM workout_sessions s
+              JOIN workout_blocks b ON b.session_id = s.id
+              JOIN workout_block_reps r ON r.block_id = b.id
+             WHERE s.user_id = :userId AND s.plan_id = :planId
+               AND b.position = :position AND b.kind = :kind AND NOT b.added_during_session
+               AND b.distance_m = :distanceM
+               AND r.completed AND r.time_s IS NOT NULL
+             GROUP BY s.id, s.started_at
+             ORDER BY s.started_at DESC
+             LIMIT :most
+            """, nativeQuery = true)
+    List<Object[]> timesOfBlock(@Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("position") short position, @Param("kind") String kind, @Param("distanceM") int distanceM,
+            @Param("most") int most);
+
+    /**
+     * Lo stesso, per un blocco a tempo: la distanza media fatta nelle ripetute spuntate e la piu' lunga, in metri.
+     */
+    @Query(value = """
+            SELECT s.started_at, CAST(ROUND(AVG(r.distance_m)) AS integer), MAX(r.distance_m), CAST(COUNT(*) AS integer)
+              FROM workout_sessions s
+              JOIN workout_blocks b ON b.session_id = s.id
+              JOIN workout_block_reps r ON r.block_id = b.id
+             WHERE s.user_id = :userId AND s.plan_id = :planId
+               AND b.position = :position AND b.kind = :kind AND NOT b.added_during_session
+               AND b.duration_s = :durationS
+               AND r.completed AND r.distance_m IS NOT NULL
+             GROUP BY s.id, s.started_at
+             ORDER BY s.started_at DESC
+             LIMIT :most
+            """, nativeQuery = true)
+    List<Object[]> distancesOfBlock(@Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("position") short position, @Param("kind") String kind, @Param("durationS") int durationS,
+            @Param("most") int most);
 }

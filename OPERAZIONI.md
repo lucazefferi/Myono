@@ -814,6 +814,14 @@ nessuno esegue una scheda a blocchi):
 
     SELECT sport, count(*) FROM workout_sessions GROUP BY sport;
 
+**V155: il commento del coach su un blocco** (09/10, DECISIONI 2026-10-09 (13)). Aggiunge `workout_blocks.ai_feedback`, una
+colonna `TEXT` vuota: si aggiunge senza riscrivere la tabella, con il lucchetto per un istante. Si annulla senza danni:
+un'immagine di prima parte, e i commenti scritti nel frattempo restano nella colonna senza che nessuno li legga. Le chiamate
+si vedono nel registro con l'etichetta `block-feedback`, e contano nei tetti come quelle della palestra. Niente da fare su
+Railway. Dopo, in sola lettura (quanti blocchi hanno un commento):
+
+    SELECT count(*) FILTER (WHERE ai_feedback IS NOT NULL), count(*) FROM workout_blocks;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

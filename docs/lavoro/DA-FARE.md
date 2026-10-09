@@ -2900,9 +2900,8 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
 - **L5 — Esecuzione e dolore.** *In parte (09/10): la scheda nel prompt in forma compatta (L1), e la seduta accorciata che
   il coach non confonde con la scheda intera (DECISIONI 2026-10-09 (6)). Il tracker «Esegui scheda» per gli altri sport
   e' fatto (09/10, V154, DECISIONI 2026-10-09 (12): una carta per blocco, una riga per ripetuta, la seduta fatta con
-  «Termina»). Restano due pezzi del mock: «Trend tempi» e «Chiedi al coach» sul blocco (una lettura dei tempi per blocco
-  attraverso le sedute, e una superficie nuova del modello con i suoi controlli); se non si fanno, i tempi si confrontano a
-  occhio sullo storico. E resta il confronto con i giri, messo in lista da Luca il 09/10 (*«Dopo, in lista»*): a fine seduta l'attivita'
+  «Termina»). «Trend tempi» e «Chiedi al coach» sul blocco sono fatti anche loro (09/10 sera, V155, DECISIONI
+  2026-10-09 (13): Luca, *«Tutti e due subito»*). Resta il confronto con i giri, messo in lista da Luca il 09/10 (*«Dopo, in lista»*): a fine seduta l'attivita'
   dell'orologio (.FIT o Strava) si abbina alla seduta, i giri riempiono i tempi non scritti (quelli scritti restano) e una
   riga dice quante ripetute sono state nel passo; il mock e' lo scatto «corsa finita con i giri». Se non si fa, i tempi si
   scrivono a mano. E resta la regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i

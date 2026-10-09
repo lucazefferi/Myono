@@ -24,8 +24,8 @@
   A SEDUTA FINITA la carta resta, chiusa e da leggere: i campi in sola lettura, niente spunte da premere, niente da
   aggiungere. Una seduta a blocchi non ha il riepilogo della palestra.
 
-  Mancano, rispetto al mock, «Trend tempi» e «Chiedi al coach» sul blocco, e la carta «Dall'orologio»: in lista
-  (DA-FARE §37, L5), detto prima delle catture.
+  «Trend tempi» e «Chiedi al coach» sul blocco ci sono dal 09/10 sera (Luca: «Tutti e due subito»); la carta
+  «Dall'orologio» del mock e' in lista (DA-FARE §37, L5).
 */-->
 
 <!--/* La carta sola, per il ciclo della pagina: block e cardOpen dal th:with del ciclo. */-->
@@ -35,11 +35,7 @@
          th:attr="open=${cardOpen == false} ? null : 'open'"
          th:id="'session-block-' + ${block.id()}"
          th:with="finished=${workout.isFinished()},
-                  title=${block.station() != null}
-                        ? #{'programme.station.' + ${block.station().messageSuffix()}}
-                        : (${block.sport().name() == 'HYROX' and block.kind().name() == 'WORK'} ? #{sport.running}
-                        : (${block.kind().name() == 'WORK' and block.reps().size() > 1} ? #{plan.blocks.kind.repeats}
-                        : #{'plan.blocks.kind.' + ${block.kind().name()}}))">
+                  title=#{${block.titleKey()}}">
     <summary class="card-top session-exercise-head">
         <span class="session-exercise-n" aria-hidden="true" th:text="${block.number()}">1</span>
         <h3 class="session-exercise-name">
@@ -137,7 +133,7 @@
         </div>
 
         <p class="alert alert-error session-refusal" role="alert" data-arrive-here
-           th:if="${gymError != null and errorBlockId == block.id()}"
+           th:if="${gymError != null and errorBlockId == block.id() and errorAt != 'coach'}"
            th:id="'session-block-refusal-' + ${block.id()}"
            th:text="#{${gymError}}">A figure of this block cannot be saved.</p>
 
@@ -151,6 +147,16 @@
                     th:text="#{session.blocks.save}">Save the block</button>
         </div>
     </form>
+
+    <!--/* «Trend tempi» (09/10): il foglio dentro #trend-slot, come «Trend carichi» sotto un esercizio. Su un blocco a
+         tempo e' la distanza fatta; un blocco senza un numero che cambi non ne ha (WorkoutBlockLogView.hasTrend). */-->
+    <button class="session-trend-entry" type="button" th:if="${block.hasTrend()}"
+            th:hx-get="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/trend'}"
+            hx-target="#trend-slot" hx-swap="innerHTML">
+        <span class="microlbl"
+              th:text="${block.distanceM() != null} ? #{block.trend.title.time} : #{block.trend.title.distance}">Trend tempi</span>
+        <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+    </button>
 
     <!--/* La nota del blocco: «il polpaccio tirava alla quarta». A seduta finita si legge e basta. */-->
     <form class="session-note session-exercise-note" data-autosave th:unless="${finished}"
@@ -168,6 +174,29 @@
                 th:text="#{session.notes.save}">Save note</button>
     </form>
     <p class="recap-note muted" th:if="${finished and block.note() != null}" th:text="${block.note()}">Note.</p>
+
+    <!--/* «Chiedi al coach» (09/10, V155): come sotto un esercizio. Chiesto una volta, il commento resta scritto sul blocco
+         e da li' si rilegge; il rifiuto si dice qui, accanto al bottone. Il bottone solo a seduta aperta: a seduta chiusa
+         il servizio non paga niente, e il commento gia' scritto resta da leggere. */-->
+    <div class="ai-feedback" th:if="${block.aiFeedback() != null or !finished}">
+        <div class="ai-feedback-body" th:if="${block.aiFeedback() != null}"
+             th:utext="${block.aiFeedback()}">Coach's comment.</div>
+        <p class="alert alert-error session-refusal" role="alert" data-arrive-here
+           th:if="${gymError != null and errorBlockId == block.id() and errorAt == 'coach'}"
+           th:id="'session-block-coach-refusal-' + ${block.id()}"
+           th:text="#{${gymError}}">The coach could not answer.</p>
+        <form th:if="${block.aiFeedback() == null and !finished}"
+              th:action="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/feedback'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/feedback'}"
+              th:hx-target="'#session-block-' + ${block.id()}" hx-swap="outerHTML"
+              hx-indicator="find .ai-feedback-wait">
+            <button class="btn btn-secondary btn-small" type="submit"
+                    th:text="#{session.exercise.askCoach}">Ask the coach</button>
+            <span class="htmx-indicator ai-feedback-wait muted waiting-wrap">
+                <th:block th:replace="~{fragments/waiting :: wait('sheet', #{session.exercise.asking})}"></th:block>
+            </span>
+        </form>
+    </div>
 </details>
 </th:block>
 

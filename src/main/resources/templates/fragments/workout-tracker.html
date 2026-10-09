@@ -387,10 +387,12 @@
 
     <!--/* LE CARTE DEI BLOCCHI, su una seduta a blocchi (09/10, mock approvati): una per blocco, come gli esercizi, aperta
          la prima con qualcosa da fare e quella appena toccata. Restano anche a seduta finita, chiuse e da leggere: una
-         seduta a blocchi non ha un riepilogo suo. */-->
+         seduta a blocchi non ha un riepilogo suo. E aperta quella con il suo rifiuto: senza script il redirect porta alla
+         frase, che in una carta chiusa non si vede (09/10). */-->
     <th:block th:if="${workout.usesBlocks()}" th:with="current=${workout.firstUnfinishedBlock()}">
     <th:block th:each="block : ${workout.blocks()}"
-              th:with="cardOpen=${!workout.isFinished() and ((openBlockId == null and block == current) or (openBlockId != null and openBlockId == block.id()))}">
+              th:with="cardOpen=${!workout.isFinished() and ((openBlockId == null and block == current) or (openBlockId != null and openBlockId == block.id())
+                                                              or (gymError != null and errorBlockId == block.id()))}">
         <th:block th:replace="~{fragments/workout-blocks :: blockCardOnly}"></th:block>
     </th:block>
     </th:block>

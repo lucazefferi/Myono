@@ -317,6 +317,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»; i blocchi con le carte della palestra
 - 2026-10-09 (11) — Il menu degli esercizi offre anche i nomi scritti dall'atleta, nelle schede e negli allenamenti: prima il catalogo, poi tutti i suoi che corrispondono
 - 2026-10-09 (12) — «Esegui scheda» anche per gli sport a blocchi: il tracker della palestra con una riga per ripetuta
+- 2026-10-09 (13) — «Trend tempi» e «Chiedi al coach» sotto ogni blocco: la media delle ripetute seduta per seduta, e il coach con le regole dello sport (V155)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32407,7 +32408,55 @@ pagina solo sui blocchi a tempo: la prova della pagina ora ne ha uno. Nel browse
 CrossFit, e con il dito: la spunta fa partire il recupero.
 
 **Cosa non si fa, e perché.** Il confronto con i giri dell'orologio (la carta «Dall'orologio» del mock, i giri che riempiono
-i tempi): in lista per decisione di Luca (DA-FARE §37, L5). «Trend tempi» e «Chiedi al coach» sul blocco, che il mock aveva:
-il primo vuole una lettura dei tempi per blocco attraverso le sedute, il secondo una superficie nuova del modello con i suoi
-controlli; in lista con i giri. La bici: non è uno sport delle schede (il `CHECK` di V149), quindi il suo mock resta un mock.
+i tempi): in lista per decisione di Luca (DA-FARE §37, L5). «Trend tempi» e «Chiedi al coach» sul blocco, che il mock aveva,
+erano fuori da questo giro; alla domanda Luca ha detto *«Tutti e due subito»*, e ci sono dalla sera stessa (2026-10-09
+(13)). La bici: non è uno sport delle schede (il `CHECK` di V149), quindi il suo mock resta un mock.
 Quando una scheda vale come fatta e come il dolore accorcia i blocchi restano di Davide: oggi la fa «Termina».
+
+## 2026-10-09 (13) — «Trend tempi» e «Chiedi al coach» sotto ogni blocco: la media delle ripetute seduta per seduta, e il coach con le regole dello sport (V155)
+
+Il tracker a blocchi (2026-10-09 (12)) era uscito senza due cose che il mock aveva sotto ogni blocco, dette prima delle
+catture. Alla domanda «quali delle due, e quando?» Luca: *«Tutti e due subito»*.
+
+**«Trend tempi».** Sotto la nota del blocco, come «Trend carichi» sotto un esercizio, e lo stesso foglio in `#trend-slot`
+(`fragments/block-trend.html`, le classi del trend dei carichi: app.js lo apre e lo chiude senza saperlo). **Il punto di
+ogni seduta è la media delle ripetute spuntate**, con la più veloce e quante erano accanto: sei mille in 4:27, 4:31, 4:29 si
+leggono 4:29, e la migliore dice se c'è stato un picco. Su un blocco a tempo («10:00 lento») il numero è la distanza fatta,
+con la più lunga, e il titolo «Trend distanza». **Per un tempo la scala è rovesciata**: la seduta più veloce sta più in alto,
+così una curva che sale è sempre un miglioramento, come quella dei carichi, e «−0:09» è verde. **Lo stesso blocco** vuol dire
+la stessa scheda, la stessa posizione, lo stesso tipo e la stessa misura: una scheda cambiata dopo non mescola un 1000 con un
+400. Un blocco aggiunto in seduta non ha un posto nella scheda e non ha trend; uno solo a tempo di CrossFit, OCR o di una
+stazione non ha un numero che cambi e non ha l'ingresso (`WorkoutBlockLogView.hasTrend`). Una riga per seduta, calcolata dal
+database (`WorkoutSessionRepository.timesOfBlock`, `distancesOfBlock`), al più dodici, con l'ora dove due cadono nello
+stesso giorno. La geometria la calcola `BlockTrendView`, come `LoadTrendView`.
+
+**«Chiedi al coach».** Sotto il blocco, come sotto un esercizio: lo stesso bottone, la stessa attesa, e il commento che
+resta scritto sul blocco (`workout_blocks.ai_feedback`, V155) e da lì si rilegge invece di pagare un'altra chiamata. Passa
+dalla stessa porta del coach della palestra (`GymCoachService`): i tetti di `AiBudgetGuard` con l'etichetta
+`block-feedback`, il controllo della risposta, gli infortuni aperti e le note in fondo. **Le regole sono quelle della
+palestra con lo sport e la ripetuta al posto della serie** («commenting on one trail running workout», «A repeat that says
+NOT DONE»): il testo della palestra resta parola per parola, e una prova lo tiene. **Il contesto lo scrive Java**
+(`GymCoachPrompt.blockContext`): il piano («3 x 1000 m, target 4:30/km, recovery between repeats 1:30»), ogni ripetuta con
+il tempo, il passo già calcolato e il recupero, quelle non fatte, quante fatte su quante, e la volta prima sullo stesso
+blocco della stessa scheda con la differenza già fatta («average 4:38 per repeat; today's average 4:29 (-0:09, faster)»),
+o «prima volta». Il modello non fa conti. Il commento si scrive solo se il blocco è ancora quello che il modello ha letto:
+una ripetuta spuntata durante la chiamata è un commento su numeri che non ci sono più. Solo a seduta aperta: a seduta chiusa
+il commento già scritto resta da leggere, il bottone no.
+
+**Il rifiuto** si dice nella carta, accanto al bottone (`session-block-coach-refusal-…`), e non sotto le ripetute. Senza
+script il redirect porta alla frase, **e la carta con un rifiuto torna aperta**: prima tornava aperta solo la prima da
+fare, e un rifiuto - del coach o di un tempo illeggibile - su un altro blocco stava dentro una carta chiusa.
+
+**Provato** con `ABlockHasItsTrendAndItsCoachTest` (la scala rovesciata e il segno, le etichette, il contesto riga per riga,
+le regole della palestra intatte), `ABlockShowsItsTrendAndItsCoachTest` (la pagina resa dal controller vero: l'ingresso e il
+bottone, nessun trend su un blocco solo a tempo, il commento a seduta finita senza bottone, il foglio con i numeri, il
+rifiuto nella carta e la carta aperta senza script) e `ABlockWorkoutReachesTheHistoryIT` su PostgreSQL (tre sedute della
+stessa scheda: 4:38, 4:29, 4:29 dalla prima; la distanza del defaticamento; la seduta di un altro non si legge; il blocco
+aggiunto senza trend; la volta prima del coach è la seduta più recente *prima* di questa). Viste rosse senza l'ingresso e il
+bottone, senza la carta aperta, con la query in ordine rovesciato e con la volta prima che non guarda la data. Nel browser a
+360 e 390 punti, e con il dito: «Trend tempi» apre il foglio.
+
+**Cosa non si fa, e perché.** Il trend non si legge fra schede diverse: «6 × 1000» in due schede sono due blocchi, e
+confrontarli vuol dire indovinare che sono la stessa cosa - lo stesso motivo per cui la palestra legge per esercizio e non
+per nome simile. Il commento del coach non entra nella notte né nelle note: è una lettura chiesta, non un fatto. I giri
+dell'orologio restano in lista (DA-FARE §37).

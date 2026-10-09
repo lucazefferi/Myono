@@ -382,7 +382,8 @@ public class WorkoutSessionController {
         if (block.isEmpty()) {
             return onTheTracker(workout, null, model, response);
         }
-        fill(model, workout, null);
+        // Il rifiuto del coach del blocco, se c'e', resta: fill lo riscrive (requestBlockFeedback).
+        fill(model, workout, (String) model.asMap().get("gymError"));
         model.addAttribute("block", block.get());
         model.addAttribute("oobCounter", true);
         return BLOCK_CARD;
@@ -444,6 +445,24 @@ public class WorkoutSessionController {
                     return "fragments/load-trend :: sheet";
                 })
                 .orElse("fragments/load-trend :: nothing");
+    }
+
+    /**
+     * «Trend tempi» di un blocco (09/10): il foglio dentro {@code #trend-slot}, come quello dei carichi. Si apre sempre,
+     * e dove un andamento non c'e' lo dice; «niente» solo per un blocco che non c'e' piu'.
+     */
+    @GetMapping("/sessions/{sessionId}/blocks/{blockId}/trend")
+    public String blockTrend(@PathVariable UUID sessionId, @PathVariable UUID blockId, Model model) {
+        UUID reader = currentUser.get().id();
+        Optional<app.hybrx.dto.WorkoutBlockLogView> block = sessions.find(reader, sessionId)
+                .flatMap(workout -> workout.blocks().stream().filter(one -> one.id().equals(blockId)).findFirst());
+        Optional<app.hybrx.dto.BlockTrendView> trend = sessions.blockTrend(reader, sessionId, blockId);
+        if (block.isEmpty() || trend.isEmpty()) {
+            return "fragments/load-trend :: nothing";
+        }
+        model.addAttribute("block", block.get());
+        model.addAttribute("trend", trend.get());
+        return "fragments/block-trend :: sheet";
     }
 
     /**
@@ -662,6 +681,29 @@ public class WorkoutSessionController {
             model.addAttribute("errorAt", "coach");
         }
         return answerWithCard(sessionId, exerciseId, refused, htmx, model, redirect, response);
+    }
+
+    /**
+     * «Chiedi al coach» sotto un blocco (09/10): come sotto un esercizio. Il rifiuto si dice nella carta, accanto al
+     * bottone; senza script il redirect porta alla frase.
+     */
+    @PostMapping("/sessions/{sessionId}/blocks/{blockId}/feedback")
+    public String requestBlockFeedback(@PathVariable UUID sessionId, @PathVariable UUID blockId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect, HttpServletResponse response) {
+        String refused = unanswered(sessions.requestBlockFeedback(currentUser.get().id(), sessionId, blockId));
+        if (refused != null && htmx == null) {
+            redirect.addFlashAttribute("gymError", refused);
+            redirect.addFlashAttribute("errorBlockId", blockId);
+            redirect.addFlashAttribute("errorAt", "coach");
+            return "redirect:/sessions/" + sessionId + "#session-block-coach-refusal-" + blockId;
+        }
+        if (refused != null) {
+            model.addAttribute("gymError", refused);
+            model.addAttribute("errorBlockId", blockId);
+            model.addAttribute("errorAt", "coach");
+        }
+        return answerWithBlock(sessionId, blockId, htmx, model, redirect, response);
     }
 
     /**

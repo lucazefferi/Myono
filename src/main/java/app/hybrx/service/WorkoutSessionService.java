@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.BlockFields;
+import app.hybrx.dto.BlockTrendView;
 import app.hybrx.dto.ForgottenWorkout;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.LoadTrendView;
@@ -855,6 +856,34 @@ public class WorkoutSessionService {
     }
 
     /**
+     * «Trend tempi» di un blocco di una seduta a blocchi (09/10): lo stesso blocco della stessa scheda nelle sedute fatte,
+     * dalla prima alla piu' recente - la media delle ripetute spuntate e la piu' veloce, o su un blocco a tempo la
+     * distanza fatta. Un blocco senza misura, o aggiunto in seduta, o una seduta senza scheda, non ha con chi
+     * confrontarsi: il foglio si apre lo stesso e lo dice, come quello dei carichi.
+     *
+     * @return vuoto quando il blocco non e' di questa seduta, o la seduta non e' dell'atleta
+     */
+    @Transactional(readOnly = true)
+    public Optional<BlockTrendView> blockTrend(UUID userId, UUID sessionId, UUID blockId) {
+        return sessions.findByIdAndUserId(sessionId, userId).flatMap(session -> session.block(blockId).map(block -> {
+            BlockTrendView.Metric metric = block.getDistanceM() != null ? BlockTrendView.Metric.TIME
+                    : BlockTrendView.Metric.DISTANCE;
+            if (session.getPlanId() == null || block.isAddedDuringSession()
+                    || block.getDistanceM() == null && block.getDurationS() == null) {
+                return BlockTrendView.none(metric);
+            }
+            List<Object[]> rows = metric == BlockTrendView.Metric.TIME
+                    ? sessions.timesOfBlock(userId, session.getPlanId(), block.getPosition(), block.getKind().name(),
+                            block.getDistanceM(), TREND_SESSIONS)
+                    : sessions.distancesOfBlock(userId, session.getPlanId(), block.getPosition(),
+                            block.getKind().name(), block.getDurationS(), TREND_SESSIONS);
+            return BlockTrendView.of(metric, rows.stream().map(BlockTrendView.Row::of).toList(), clock.zoneOf(userId),
+                    TREND_SESSIONS);
+        }));
+    }
+
+
+    /**
      * I punti del database in ordine di lettura, tagliati dalla parte vecchia.
      *
      * <p>Erano due copie identiche, una per ciascuna delle due mappe qui sopra: la seconda è nata
@@ -924,6 +953,37 @@ public class WorkoutSessionService {
                             .flatMap(session -> session.exercise(exerciseLogId))
                             .filter(exercise -> context.equals(coach.exerciseContext(exercise)))
                             .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
+        }
+        return Optional.of(reply);
+    }
+
+    /**
+     * «Chiedi al coach» sotto un blocco di una seduta a blocchi (09/10): come sotto un esercizio. La fotografia del blocco
+     * in una transazione corta, la chiamata fuori, e il commento scritto sul blocco solo se il blocco e' ancora quello
+     * che il modello ha letto - una ripetuta spuntata nel frattempo e' un commento su numeri che non ci sono piu'.
+     * Solo su una seduta aperta, controllato prima della chiamata.
+     *
+     * @return il commento, o vuoto quando il blocco non e' di questa seduta o la seduta e' chiusa
+     */
+    public Optional<GymCoachReply> requestBlockFeedback(UUID userId, UUID sessionId, UUID blockId) {
+        record Snapshot(String context, SportType sport) {
+        }
+        Snapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId)
+                        .filter(session -> !session.isFinished() && session.usesBlocks())
+                        .flatMap(session -> session.block(blockId).map(block -> new Snapshot(
+                                coach.blockContext(session, toView(block, session.getSport())), session.getSport())))
+                        .orElse(null));
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        GymCoachReply reply = coach.blockFeedback(userId, snapshot.sport(), snapshot.context());
+        if (reply.isAnswered()) {
+            transactions.executeWithoutResult(status ->
+                    sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> session.block(blockId)
+                            .filter(block -> snapshot.context().equals(
+                                    coach.blockContext(session, toView(block, session.getSport()))))
+                            .ifPresent(block -> block.recordFeedback(reply.safeHtml()))));
         }
         return Optional.of(reply);
     }
@@ -1870,7 +1930,7 @@ public class WorkoutSessionService {
                 block.isAddedDuringSession(), sport,
                 block.getReps().stream().map(rep -> new WorkoutBlockRepView(rep.getId(), rep.getPosition(),
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
-                        rep.isAddedDuringSession())).toList());
+                        rep.isAddedDuringSession())).toList(), block.getAiFeedback());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

@@ -78,6 +78,10 @@ public class WorkoutBlockLog {
     @Column(name = "note", length = 500)
     private String note;
 
+    /** Il commento del coach su questo blocco, HTML gia' ripulito; null finche' non lo si chiede (V155). */
+    @Column(name = "ai_feedback")
+    private String aiFeedback;
+
     @OneToMany(mappedBy = "block", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("position ASC")
     @BatchSize(size = 50)
@@ -115,6 +119,15 @@ public class WorkoutBlockLog {
 
     public void updateNote(String note) {
         this.note = note;
+    }
+
+    /** Scrive il commento del coach, una volta: da li' in poi si rilegge. */
+    public void recordFeedback(String feedback) {
+        this.aiFeedback = feedback;
+    }
+
+    public String getAiFeedback() {
+        return aiFeedback;
     }
 
     /** Quando e' stata spuntata l'ultima ripetuta, o null. */

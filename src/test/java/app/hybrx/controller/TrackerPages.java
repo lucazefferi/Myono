@@ -192,6 +192,17 @@ final class TrackerPages {
                 addRep ? "1" : null, fields, htmx ? "true" : null, model, flash, response));
     }
 
+    /** «Trend tempi» di un blocco: il foglio per {@code #trend-slot}. */
+    Answer blockTrend(UUID sessionId, UUID blockId) {
+        return answer((model, flash, response) -> controller.blockTrend(sessionId, blockId, model));
+    }
+
+    /** «Chiedi al coach» sotto un blocco. */
+    Answer blockFeedback(UUID sessionId, UUID blockId, boolean htmx) {
+        return answer((model, flash, response) -> controller.requestBlockFeedback(sessionId, blockId,
+                htmx ? "true" : null, model, flash, response));
+    }
+
     Answer sessionNote(UUID sessionId, boolean htmx) {
         return answer((model, flash, response) -> controller.updateSessionNote(sessionId, "Bene.",
                 htmx ? "true" : null, model, flash, response));

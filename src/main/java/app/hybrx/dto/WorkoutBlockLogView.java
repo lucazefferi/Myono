@@ -27,7 +27,14 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  */
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-        List<WorkoutBlockRepView> reps) {
+        List<WorkoutBlockRepView> reps, String aiFeedback) {
+
+    /** Senza il commento del coach: le viste costruite prima di «Chiedi al coach» sul blocco, nelle prove. */
+    public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
+            Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
+            List<WorkoutBlockRepView> reps) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null);
+    }
 
     /** Una casella della riga: cosa misura, e se si scrive o si calcola. */
     public enum Column {
@@ -64,6 +71,23 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
     private static final Pattern TARGET_PACE = Pattern.compile("(\\d{1,2}):([0-5]\\d)\\s*/\\s*(km|100\\s*m|500\\s*m)",
             Pattern.CASE_INSENSITIVE);
 
+    /**
+     * La chiave del nome del blocco: la stazione di Hyrox, «Corsa» per un lavoro di Hyrox senza stazione, «Ripetute» per
+     * un lavoro ripetuto, altrimenti il tipo. Una regola sola per la carta e per il foglio del trend.
+     */
+    public String titleKey() {
+        if (station != null) {
+            return "programme.station." + station.messageSuffix();
+        }
+        if (sport == SportType.HYROX && kind == Kind.WORK) {
+            return "sport.running";
+        }
+        if (kind == Kind.WORK && reps.size() > 1) {
+            return "plan.blocks.kind.repeats";
+        }
+        return "plan.blocks.kind." + kind.name();
+    }
+
     /** Le caselle di questo blocco, in ordine. */
     public List<Column> columns() {
         if (sport == SportType.CROSSFIT || sport == SportType.OCR) {
@@ -79,6 +103,15 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
             return List.of(Column.TIME, Column.DISTANCE, Column.RECOVERY);
         }
         return List.of(Column.TIME, Column.RECOVERY);
+    }
+
+    /**
+     * Se il blocco ha un trend da aprire: un blocco a distanza si confronta sul tempo, uno a tempo con la casella della
+     * distanza sulla distanza fatta. Un blocco aggiunto in seduta non ha un posto nella scheda, e uno solo a tempo di
+     * CrossFit o di una stazione non ha un numero che cambi.
+     */
+    public boolean hasTrend() {
+        return !added && (distanceM != null || columns().contains(Column.DISTANCE));
     }
 
     /** Due caselle invece di tre: la griglia ha una colonna in meno. */

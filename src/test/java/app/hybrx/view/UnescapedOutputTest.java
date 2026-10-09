@@ -64,6 +64,7 @@ class UnescapedOutputTest {
      *   <li>{@code message.content()} — the chat, same source.
      *   <li>{@code exercise.aiFeedback()} and {@code workout.aiSummary()} — the tracker, stored by
      *       {@code WorkoutSessionService} from {@code reply.safeHtml()} and never written elsewhere.
+     *   <li>{@code block.aiFeedback()} — the block of a block workout (09/10, V155), the same path.
      * </ul>
      *
      * <p>Every one of them traces back to {@code OneShotCoach}, which is the single call site of
@@ -74,6 +75,7 @@ class UnescapedOutputTest {
             "${boxAdvice.html()}",
             "${message.content()}",
             "${exercise.aiFeedback()}",
+            "${block.aiFeedback()}",
             "${workout.aiSummary()}");
 
     @Test
