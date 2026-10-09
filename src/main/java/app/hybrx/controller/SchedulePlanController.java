@@ -113,7 +113,13 @@ public class SchedulePlanController {
     /** «Metti in pausa» (decisione 8): le sedute da fare escono dal calendario, quelle fatte restano. */
     @PostMapping("/piani/{planId}/pausa")
     public String pause(@PathVariable UUID planId, RedirectAttributes redirect) {
-        boolean paused = plans.pause(currentUser.get().id(), planId);
+        UUID userId = currentUser.get().id();
+        // Tolgono e riscrivono sedute: contano nel secchio dei piani, come «Metti in calendario».
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
+            redirect.addFlashAttribute("planError", "event.error.tooFast");
+            return "redirect:/piani/" + planId;
+        }
+        boolean paused = plans.pause(userId, planId);
         redirect.addFlashAttribute(paused ? "successKey" : "planError",
                 paused ? "schedulePlan.paused" : "trainingPlan.error.gone");
         return "redirect:/piani/" + planId;
@@ -122,7 +128,12 @@ public class SchedulePlanController {
     /** «Riprendi»: le sedute si riscrivono da oggi, le settimane ferme non contano. */
     @PostMapping("/piani/{planId}/riprendi")
     public String resume(@PathVariable UUID planId, RedirectAttributes redirect) {
-        boolean resumed = plans.resume(currentUser.get().id(), planId);
+        UUID userId = currentUser.get().id();
+        if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
+            redirect.addFlashAttribute("planError", "event.error.tooFast");
+            return "redirect:/piani/" + planId;
+        }
+        boolean resumed = plans.resume(userId, planId);
         redirect.addFlashAttribute(resumed ? "successKey" : "planError",
                 resumed ? "schedulePlan.resumed" : "trainingPlan.error.gone");
         return "redirect:/piani/" + planId;

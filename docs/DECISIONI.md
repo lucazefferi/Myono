@@ -32089,6 +32089,13 @@ fatte* - *modificare una scheda cambia le sedute future non fatte*.
 **Cosa non si fa, qui.** Cambiare la durata o la gara di un piano esistente; le settimane A/B (decisione 5, «dopo»). Le tre
 settimane dell'arresto e il nome «Non fatta» sono proposte, da rivedere con Davide e Luca.
 
+**Il controllo dei lotti (09/10) ha trovato tre difetti, corretti.** La X di una scheda in «Nuovo piano» toglieva la riga
+sbagliata quando le schede non erano state aggiunte in ordine di giorno: il numero era l'ordine d'aggiunta, i campi partono
+nell'ordine dei giorni (`TheRemoveCrossTakesItsOwnRowTest`). Un piano che comincia fra più di quattro settimane diceva che la
+sua prima settimana «non è nel calendario», e non era ancora scritta: oltre la finestra un posto non manca. E la finestra e la
+pagina leggevano tutte le sedute del piano, che per un «Sempre» di anni crescono senza fine: ora leggono per `plan_day` solo i
+giorni che guardano. «Metti in pausa» e «Riprendi» contano nel secchio dei piani, come «Metti in calendario».
+
 ## 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
 
 DA-FARE §37, il rischio scritto l'08/10: *una seduta alleggerita dal dolore e una scheda mostrata intera direbbero due numeri:

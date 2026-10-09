@@ -448,15 +448,17 @@ public class SchedulePlanService {
         List<TrainingPlanView> library = schedules.library(userId);
         Map<UUID, TrainingPlanView> byId = library.stream()
                 .collect(Collectors.toMap(TrainingPlanView::id, Function.identity()));
+        // Nell'ordine dei giorni, e il numero di ogni riga e' la sua posizione in quell'ordine: i campi nascosti partono
+        // cosi', e «togli-N» toglie l'N-esimo di quelli. Con il numero dell'ordine in cui erano state aggiunte, la X di
+        // lunedi' toglieva il sabato aggiunto prima (verifica del 09/10).
+        List<Entry> known = entries.stream().filter(entry -> byId.containsKey(entry.scheduleId()))
+                .sorted(java.util.Comparator.comparing(Entry::day)).toList();
         List<SchedulePlanComposer.Entry> shown = new ArrayList<>();
-        for (int index = 0; index < entries.size(); index++) {
-            Entry entry = entries.get(index);
-            if (byId.containsKey(entry.scheduleId())) {
-                shown.add(new SchedulePlanComposer.Entry(index, entry.day().getDisplayName(TextStyle.SHORT, locale),
-                        entry.value(), byId.get(entry.scheduleId())));
-            }
+        for (int index = 0; index < known.size(); index++) {
+            Entry entry = known.get(index);
+            shown.add(new SchedulePlanComposer.Entry(index, entry.day().getDisplayName(TextStyle.SHORT, locale),
+                    entry.value(), byId.get(entry.scheduleId())));
         }
-        shown.sort(java.util.Comparator.comparing(one -> entries.get(one.index()).day()));
         DateTimeFormatter format = DateTimeFormatter.ofPattern(SPAN_DAY, locale);
         List<SchedulePlanComposer.WeekOption> options = WEEK_CHOICES.stream().map(count -> {
             LocalDate start = startOf(today, count, null);
@@ -536,9 +538,8 @@ public class SchedulePlanService {
 
         // I posti di questa settimana senza la loro seduta. Una seduta spostata in un'altra settimana il posto lo tiene:
         // si cercano per il giorno per cui sono scritte, non per quello in cui stanno.
-        Set<ScheduleWeeks.Kept> written = sessions.findByUserIdAndMacroCycleId(userId, plan.getId()).stream()
-                .filter(one -> one.getPlanDay() != null && !one.getPlanDay().isBefore(monday)
-                        && !one.getPlanDay().isAfter(sunday))
+        Set<ScheduleWeeks.Kept> written = sessions.findByUserIdAndMacroCycleIdAndPlanDayBetween(userId, plan.getId(),
+                        monday, sunday).stream()
                 .map(one -> new ScheduleWeeks.Kept(one.getPlanDay(), one.getPlanId()))
                 .collect(Collectors.toSet());
         Set<LocalDate> busy = sessions.between(userId, monday, sunday).stream()
@@ -553,7 +554,10 @@ public class SchedulePlanService {
         for (MacroCycleDay slot : days.week(userId, plan.getId())) {
             LocalDate on = monday.plusDays(slot.getDay().getValue() - 1L);
             TrainingPlanView schedule = library.get(slot.getPlanId());
-            if (paused || schedule == null || on.isBefore(plan.getStartedOn()) || on.isAfter(plan.getRaceOn())
+            // Oltre la finestra mobile un posto non e' «rimasto fuori»: non e' ancora stato scritto (un piano che comincia
+            // fra piu' di quattro settimane, verifica del 09/10).
+            boolean notYet = plan.getWrittenThrough() != null && on.isAfter(plan.getWrittenThrough());
+            if (paused || notYet || schedule == null || on.isBefore(plan.getStartedOn()) || on.isAfter(plan.getRaceOn())
                     || LoadGrowth.raceDay(on, raceDay) == LoadGrowth.RaceDay.RACE
                     || written.contains(new ScheduleWeeks.Kept(on, slot.getPlanId()))) {
                 continue;

@@ -152,6 +152,14 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             java.util.Collection<app.hybrx.model.PlannedStatus> statuses, LocalDate from, LocalDate to);
 
     /**
+     * Le sedute di un piano scritte per i giorni fra due date ({@code plan_day}, V150): i posti della settimana tipo che
+     * hanno gia' la loro seduta, ovunque l'atleta l'abbia spostata. Per la finestra mobile e la pagina del piano, che
+     * guardano poche settimane: un piano «Sempre» di due anni non si legge intero.
+     */
+    List<PlannedSession> findByUserIdAndMacroCycleIdAndPlanDayBetween(UUID userId, UUID macroCycleId, LocalDate from,
+            LocalDate to);
+
+    /**
      * Le sedute di un piano fra due giorni: una settimana della sua pagina (DA-FARE §37 L2). Per data, sull'indice
      * {@code idx_planned_sessions_cycle}: un piano di un anno non si legge intero per mostrarne sette giorni.
      */

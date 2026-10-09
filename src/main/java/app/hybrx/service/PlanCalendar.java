@@ -184,17 +184,15 @@ public class PlanCalendar {
             return ScheduleWritten.NOTHING;
         }
         LocalDate today = clock.now(userId).today();
-        List<PlannedSession> mine = sessions.findByUserIdAndMacroCycleId(userId, plan.getId());
         // Se ne vanno solo le sedute da fare che nessuno ha toccato: una spostata, alleggerita o riaperta e' dell'atleta.
-        List<PlannedSession> ahead = mine.stream()
-                .filter(one -> !one.getPlannedOn().isBefore(today) && one.getStatus() == PlannedStatus.PLANNED
-                        && !one.isTouched())
+        List<PlannedSession> ahead = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId,
+                plan.getId(), today).stream()
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED && !one.isTouched())
                 .toList();
         sessions.deleteAll(ahead);
-        Set<PlannedSession> gone = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        gone.addAll(ahead);
+        sessions.flush();
         LocalDate from = plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today;
-        return fill(userId, plan, from, today, mine.stream().filter(one -> !gone.contains(one)).toList(), locale);
+        return fill(userId, plan, from, today, locale);
     }
 
     /**
@@ -210,7 +208,7 @@ public class PlanCalendar {
         LocalDate today = clock.now(userId).today();
         LocalDate after = plan.getWrittenThrough() == null ? today.minusDays(1) : plan.getWrittenThrough();
         LocalDate from = Collections.max(List.of(after.plusDays(1), today, plan.getStartedOn()));
-        return fill(userId, plan, from, today, sessions.findByUserIdAndMacroCycleId(userId, plan.getId()), locale);
+        return fill(userId, plan, from, today, locale);
     }
 
     /** Quante settimane davanti tiene scritte un piano di schede: quattro (decisione 6). */
@@ -228,10 +226,10 @@ public class PlanCalendar {
      * Scrive i posti della settimana tipo da {@code from} alla fine della finestra - oggi piu' {@link #WINDOW_DAYS}, o
      * la fine del piano se viene prima - e segna fin dove e' arrivato.
      *
-     * @param kept le sedute del piano che restano: il loro posto (giorno scritto e scheda) non si riscrive
+     * <p>Le sedute del piano che ci sono gia' per quei giorni tengono il loro posto (giorno scritto e scheda), anche
+     * spostate altrove: si leggono per {@code plan_day}, solo nella finestra.
      */
-    private ScheduleWritten fill(UUID userId, MacroCycle plan, LocalDate from, LocalDate today,
-            List<PlannedSession> kept, Locale locale) {
+    private ScheduleWritten fill(UUID userId, MacroCycle plan, LocalDate from, LocalDate today, Locale locale) {
         LocalDate horizon = today.plusDays(WINDOW_DAYS);
         LocalDate to = plan.isOpenEnded() || horizon.isBefore(plan.getRaceOn()) ? horizon : plan.getRaceOn();
         java.util.Map<UUID, app.hybrx.dto.TrainingPlanView> library = schedules.library(userId).stream()
@@ -240,8 +238,9 @@ public class PlanCalendar {
                 .filter(day -> library.containsKey(day.getPlanId()))
                 .map(day -> new ScheduleWeeks.Day(day.getDay(), day.getSlot(), library.get(day.getPlanId())))
                 .toList();
-        Set<ScheduleWeeks.Kept> written = kept.stream()
-                .filter(one -> one.getPlanDay() != null && one.getPlanId() != null)
+        Set<ScheduleWeeks.Kept> written = from.isAfter(to) ? Set.of()
+                : sessions.findByUserIdAndMacroCycleIdAndPlanDayBetween(userId, plan.getId(), from, to).stream()
+                .filter(one -> one.getPlanId() != null)
                 .map(one -> new ScheduleWeeks.Kept(one.getPlanDay(), one.getPlanId()))
                 .collect(Collectors.toSet());
         Set<LocalDate> busy = from.isAfter(to) ? Set.of()

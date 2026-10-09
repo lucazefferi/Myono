@@ -364,6 +364,25 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("un piano che comincia fra piu' di quattro settimane: niente in calendario, e niente «rimasto fuori»")
+    void aFarPlanIsNotMissingAnything() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-far");
+        UUID run = aRun(athlete, "Lungo", 16000);
+        LocalDate race = clock.now(athlete).today().plusWeeks(20).with(DayOfWeek.SUNDAY);
+        UUID event = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_events (id, user_id, event_on, kind, title) VALUES (?, ?, ?, 'RACE', 'Maratona')",
+                event, athlete, race);
+
+        var outcome = plans.create(athlete, new SchedulePlanService.Request(null,
+                List.of(new Entry(DayOfWeek.SUNDAY, run)), 8, event, false, false));
+
+        assertThat(outcome.written()).isZero();
+        var page = plans.page(athlete, outcome.planId(), Locale.ITALIAN).orElseThrow();
+        assertThat(page.started()).isFalse();
+        assertThat(page.missing()).as("la prima settimana non e' ancora scritta: non manca niente").isEmpty();
+    }
+
+    @Test
     @DisplayName("due «Metti in calendario» nello stesso istante: uno crea, l'altro riceve la frase, nessun 500")
     void twoAtOnceMakeOne() throws Exception {
         UUID athlete = ItUsers.insert(jdbc, "schedule-plan-twice");
