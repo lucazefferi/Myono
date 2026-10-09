@@ -2418,8 +2418,6 @@ input[type="file"] {
 .plan-row.is-target { border-color: var(--accent); }
 /* Il comando per crearne una sta fra la testata e la carta; la frase del vuoto sotto di lui. */
 .plan-empty { margin: 14px 0 0; }
-/* La riga di «Me la scrive Hybrx», nella sua carta sotto alle schede. */
-.plan-ways { padding-block: 14px; }
 
 /* ---------- La domanda mandata dalla home, mentre il coach scrive ----------
    Arriva qui gia' inviata: la bolla con le proprie parole e, sotto, "sta scrivendo". Vive dentro a
@@ -11637,7 +11635,6 @@ body.is-dragging-session * {
 .record-tile.event-row,
 .record-tile.agenda-row,
 .record-tile.plan-row,
-.record-tile.plan-way,
 .record-tile.history-tile,
 .record-tile.job-row,
 .record-tile.body-row,
@@ -11648,7 +11645,6 @@ body.is-dragging-session * {
 .home-today .record-tile > .record-open,
 .record-tile.event-row > .record-open,
 .record-tile.agenda-row > .record-open,
-.record-tile.plan-way > .record-open,
 .record-tile.history-tile > .record-open,
 .record-tile.job-row > .record-open,
 .record-tile.body-row > .record-open,

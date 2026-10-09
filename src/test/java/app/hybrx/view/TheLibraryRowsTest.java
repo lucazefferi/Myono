@@ -173,21 +173,16 @@ class TheLibraryRowsTest {
     }
 
     /**
-     * «Me la scrive Hybrx» è la riga del mock 06, e porta dritto alla sua strada. C'è solo col
-     * modello: se il controller si dimentica {@code writeAvailable}, sparisce (A15). La foto invece
-     * non ha la sua riga qui (decisione D3 del 26/09: è un'aggiunta, e a 360 punti non ci sta).
+     * «Me la scrive Hybrx» non e' piu' una riga della libreria (Luca, 09/10: <i>«togli me la scrive Hybrx come
+     * scorciatoia»</i>): la strada sta in «+ Nuova scheda», al passo «Come» della palestra. La foto non ha mai avuto la
+     * sua riga qui.
      */
     @Test
-    @DisplayName("«Me la scrive Hybrx» c'è solo col modello, e porta alla sua strada")
-    void theHybrxRow() {
+    @DisplayName("la libreria non ha la scorciatoia «Me la scrive Hybrx»: la strada e' in «Nuova scheda»")
+    void noHybrxShortcut() {
         String with = page(new GymPages.Server(true, true), GymPages.forzaA());
-        String row = TemplatePages.element(with, "class=\"record-tile plan-way\"");
-        assertThat(row).contains("href=\"/plans/new?strada=hybrx\"").contains("Me la scrive Hybrx")
-                .contains("Dai tuoi obiettivi");
-        assertThat(with).doesNotContain("strada=foto");
-
-        assertThat(page(new GymPages.Server(false, true), GymPages.forzaA()))
-                .doesNotContain("strada=hybrx");
+        assertThat(with).doesNotContain("strada=hybrx").doesNotContain("strada=foto").doesNotContain("plan-way")
+                .contains("href=\"/plans/new\"");
     }
 
     @Test

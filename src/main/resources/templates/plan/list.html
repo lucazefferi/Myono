@@ -197,27 +197,6 @@
     */-->
     <a class="btn btn-primary plan-new-bottom" id="nuova" th:href="@{/plans/new}" th:text="#{plan.new}">+ New schedule</a>
 
-    <!--/*
-      «Me la scrive Hybrx»: la riga del mock 06, che porta dritto alla sua strada della creazione
-      guidata (?strada=hybrx sceglie la carta; la proposta la chiede «Scrivimela», non questa riga).
-      Solo col modello: una riga verso una carta che non si disegna sarebbe un vicolo cieco. La riga
-      piccola e' corta di proposito: a 360 punti «Te ne propone una dai tuoi obiettivi» si tagliava.
-
-      La foto non ha una riga qui (decisioni del 26/09): e' la terza strada di /plans/new, e basta.
-    */-->
-    <section class="card plan-ways" th:if="${writeAvailable}">
-        <ul class="record-list">
-            <li class="record-tile plan-way">
-                <a class="record-open" th:href="@{/plans/new(strada='hybrx')}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
-                        <span class="record-sub" th:text="#{plan.way.hybrx.sub}">From your goals</span>
-                    </span>
-                </a>
-            </li>
-        </ul>
-    </section>
 </main>
 </body>
 </html>

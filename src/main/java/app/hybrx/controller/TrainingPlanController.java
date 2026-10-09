@@ -184,8 +184,6 @@ public class TrainingPlanController {
         model.addAttribute("sportFilter", chosen);
         model.addAttribute("plans", chosen == null ? library
                 : library.stream().filter(plan -> plan.sport() == chosen).toList());
-        // Without the model the row would lead to a card that is not drawn.
-        model.addAttribute("writeAvailable", writer.isAvailable());
         return "plan/list";
     }
 

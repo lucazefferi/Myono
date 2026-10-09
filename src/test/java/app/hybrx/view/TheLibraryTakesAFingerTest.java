@@ -38,8 +38,7 @@ class TheLibraryTakesAFingerTest {
         String css = read();
         String zero = selectorsOf(css, "padding: 0; gap: 0;");
         // Con i confini: un nome dentro a uno piu' lungo (.record-tile.plan-row-x) non vale.
-        assertThat(zero).containsPattern("\\.record-tile\\.plan-row(?![\\w-])")
-                .containsPattern("\\.record-tile\\.plan-way(?![\\w-])");
+        assertThat(zero).containsPattern("\\.record-tile\\.plan-row(?![\\w-])");
         assertThat(body(css, ".record-tile.plan-row > .record-open")).contains("padding:").contains("align-self: stretch");
     }
 

@@ -32281,3 +32281,9 @@ con `theBlocksStepLooksLikeTheGym` e `aRefusedBlockScheduleComesBackToItsStep`, 
 riempito e sul rifiuto che tornava alla pagina vecchia, e con un dito vero (aggiungere, scrivere, togliere: i nomi si
 rinumerano, il sommario segue, la stazione solo per Hyrox). Aggiungere e togliere un blocco vuole lo script, come un
 esercizio: senza, la scheda nasce con i blocchi che ci sono e il resto si aggiunge sulla scheda.
+
+**E la libreria perde la scorciatoia «Me la scrive Hybrx».** Luca, con la cattura di `/plans`: *«togli me la scrive Hybrx
+come scorciatoia»*. Era la riga del mock 06 (26/09) sotto «+ Nuova scheda», che portava a `/plans/new?strada=hybrx`; con
+lo sport come primo passo saltava lo sport e valeva solo per la palestra. La strada resta in «+ Nuova scheda» →
+Palestra → «Me la scrive Hybrx»; `?strada=hybrx` resta per i ritorni del builder. `noHybrxShortcut` (vista rossa sulla
+libreria di prima) tiene la riga fuori.

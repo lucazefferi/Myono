@@ -68,7 +68,7 @@ class TheHomeRowsFollowThePaletteTest {
             // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Hybrx, le
             // tre carte e il pannello della foto di /plans/new, l'occhiello della testata. (Il disco del
             // numero della scheda e' dal 05/10 quello del tracker, .session-exercise-n, qui sotto.)
-            ".plan-row", ".plan-way", ".plan-create-choice", ".plan-create-photo",
+            ".plan-row", ".plan-create-choice", ".plan-create-photo",
             ".page-top",
             // Il taglio 4b (il tracker, 26/09): la testata con l'occhiello, i numeri e la barra, il
             // disco dell'esercizio, la riga del riepilogo. Che i segni del tracker non siano in
