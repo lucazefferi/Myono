@@ -1488,6 +1488,9 @@ informativo senza vendor lock-in.
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
 > scarica e i due giorni prima sono facili. Un piano di schede aperto per volta; una scheda di un piano aperto non si elimina
 > (`/piani/schede/nuovo`, V150; `docs/DECISIONI.md`, 2026-10-09 (3)).
+> **[v4.169] (2026-10-09)** **«Carico che cresce»** in un piano di schede: +7% a settimana sulla distanza o la durata della scheda,
+> la quarta di scarico, un tetto a +25% (+30% in vasca); la palestra resta con la progressione per esercizio. La pagina del piano dice
+> il carico della settimana e il «(+1)» di ogni seduta (V151; `docs/DECISIONI.md`, 2026-10-09 (4)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che

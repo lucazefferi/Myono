@@ -278,7 +278,7 @@ class ThePlansPagesRenderTest {
         UUID race = UUID.randomUUID();
         String html = render("training/plan-schedules-new", model -> {
             model.setVariable("draft", new app.hybrx.controller.SchedulePlanController.Draft("Verso Hyrox Milano",
-                    List.of("MONDAY:" + LEGS.id(), "TUESDAY:" + INTERVALS.id()), "8", race.toString()));
+                    List.of("MONDAY:" + LEGS.id(), "TUESDAY:" + INTERVALS.id()), "8", race.toString(), true));
             model.setVariable("composer", new app.hybrx.dto.SchedulePlanComposer(List.of(
                     new app.hybrx.dto.SchedulePlanComposer.Entry(0, "lun", "MONDAY:" + LEGS.id(), LEGS),
                     new app.hybrx.dto.SchedulePlanComposer.Entry(1, "mar", "TUESDAY:" + INTERVALS.id(), INTERVALS)),
@@ -303,6 +303,8 @@ class ThePlansPagesRenderTest {
                 .contains("8 sett.").contains("Da 19 ottobre a 12 dicembre.")
                 .contains("data-span-template=\"Da {from} a {to}.\"")
                 .contains("sab 12 dicembre · il piano finisce lì").contains("data-from-8=\"19 ottobre\"")
+                .contains("Carico che cresce").contains("+7% a settimana, scarico ogni 4ª")
+                .contains("name=\"cresce\" value=\"on\" role=\"switch\" checked")
                 .contains("Metti in calendario")
                 .as("il foglio: i giorni e le schede appartengono al modulo per attributo")
                 .contains("name=\"giorno\" form=\"schedule-plan\"").contains("name=\"scheda\" form=\"schedule-plan\"")
@@ -318,11 +320,12 @@ class ThePlansPagesRenderTest {
         var view = new app.hybrx.dto.SchedulePlanView(id, "Verso Hyrox Milano", 8, 3, 39L, "19 ottobre",
                 "12 dicembre", true, List.of(
                         new app.hybrx.dto.SchedulePlanView.Row(UUID.randomUUID(), "lun", "sport-strength", "Gambe",
-                                "strength", null, null, null, 6, app.hybrx.dto.SchedulePlanView.State.DONE),
+                                "strength", null, null, null, 6, app.hybrx.dto.SchedulePlanView.State.DONE, null),
                         new app.hybrx.dto.SchedulePlanView.Row(UUID.randomUUID(), "sab", "sport-running", "Lungo lento",
                                 "running", new java.math.BigDecimal("17.0"), null, null, null,
-                                app.hybrx.dto.SchedulePlanView.State.TODO)),
-                List.of(new app.hybrx.dto.SchedulePlanView.Missing("gio", "Simulazione Hyrox", true)));
+                                app.hybrx.dto.SchedulePlanView.State.TODO, "+1")),
+                List.of(new app.hybrx.dto.SchedulePlanView.Missing("gio", "Simulazione Hyrox", true)),
+                new app.hybrx.dto.SchedulePlanView.Growth(14, false, 4));
         String html = render("training/plan-schedules", model -> {
             model.setVariable("plan", view);
             model.setVariable("writtenCount", 30);
@@ -333,7 +336,8 @@ class ThePlansPagesRenderTest {
         assertThat(html)
                 .contains("Piano · 8 settimane").contains("Settimana 3 di 8").contains("Fra 39 giorni")
                 .contains("class=\"dash-progress schedule-plan-bar\"")
-                .contains("Palestra · 6 esercizi").contains("Corsa · 17 km")
+                .contains("Palestra · 6 esercizi").contains("Corsa · 17 km (+1)")
+                .contains("Questa settimana +14% sul carico della prima. La 4ª è di scarico.")
                 .contains(">Fatta<").contains(">Da fare<")
                 .contains("gio: «Simulazione Hyrox» non è entrata, il giorno era già occupato.")
                 .contains("Piano creato: 30 sedute nel calendario.")

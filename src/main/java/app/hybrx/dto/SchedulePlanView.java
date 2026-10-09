@@ -15,9 +15,21 @@ import java.util.UUID;
  * @param daysToRace i giorni che mancano alla gara, o null senza una gara (o a gara passata)
  * @param rows       le sedute della settimana mostrata, in ordine di giorno
  * @param missing    i posti della settimana tipo che in questa settimana non hanno la loro seduta
+ * @param growth     di quanto e' cresciuto il carico questa settimana, o null se il piano non cresce o non e' cominciato
  */
 public record SchedulePlanView(UUID id, String title, int weeks, int week, Long daysToRace, String startLabel,
-        String endLabel, boolean open, List<Row> rows, List<Missing> missing) {
+        String endLabel, boolean open, List<Row> rows, List<Missing> missing, Growth growth) {
+
+    /**
+     * Il carico di questa settimana sulla prima (DA-FARE §37 L3), per la riga della carta: «+14% sul carico della prima.
+     * La 4ª è di scarico».
+     *
+     * @param percent    quanto sopra la prima settimana, in percento intero
+     * @param deload     se questa e' la settimana di scarico
+     * @param nextDeload la prossima settimana di scarico, da 1
+     */
+    public record Growth(int percent, boolean deload, int nextDeload) {
+    }
 
     /** Che cosa e' successo a una seduta: fatta, saltata, oggi, da fare, o passata senza essere fatta. */
     public enum State {
@@ -36,9 +48,11 @@ public record SchedulePlanView(UUID id, String title, int weeks, int week, Long 
      * @param name      il nome della scheda letto oggi, o il titolo della nota se la scheda non c'e' piu'
      * @param sportKey  il suffisso della chiave {@code sport.*}
      * @param exercises gli esercizi di una scheda di palestra, o null
+     * @param delta     quanto la seduta e' sopra (o sotto) la sua scheda, nell'unita' della seduta: il «(+1)» del mock
+     *                  4; null quando e' la scheda com'e'
      */
     public record Row(UUID id, String day, String icon, String name, String sportKey, BigDecimal km, Short minutes,
-            Short stations, Integer exercises, State state) {
+            Short stations, Integer exercises, State state, String delta) {
     }
 
     /**

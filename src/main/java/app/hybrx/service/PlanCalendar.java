@@ -171,8 +171,9 @@ public class PlanCalendar {
      * da oggi in avanti; una gia' fatta, saltata o passata tiene il suo posto, e quel posto non si riscrive. I giorni
      * occupati da una seduta da fare che non e' di questo piano - scritta a mano compresa - si saltano e si contano
      * ({@link ScheduleWeeks}). La seduta e' quella della scheda: i chilometri e i minuti dei suoi blocchi
-     * ({@code BlockSummary}), con lo scarico e i giorni facili prima della gara ({@link LoadGrowth}); la palestra senza
-     * numeri, come quando la si mette in calendario a mano. Niente modello: un conto, uguale ogni volta.
+     * ({@code BlockSummary}), cresciuti con la settimana se il piano lo chiede, e con lo scarico e i giorni facili prima
+     * della gara ({@link LoadGrowth}); la palestra senza numeri, come quando la si mette in calendario a mano. Niente
+     * modello: un conto, uguale ogni volta.
      */
     @Transactional
     public ScheduleWritten writeSchedules(UUID userId, MacroCycle plan, Locale locale) {
@@ -211,7 +212,7 @@ public class PlanCalendar {
         ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(week, plan.getStartedOn(), from, plan.getRaceOn(), raceDay,
                 busy, kept, room);
         List<PlannedSession> rows = weeks.slots().stream()
-                .map(slot -> scheduleRow(userId, plan.getId(), slot, locale)).toList();
+                .map(slot -> scheduleRow(userId, plan.getId(), slot, plan.grows(), locale)).toList();
         sessions.saveAll(rows);
         agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
@@ -219,15 +220,27 @@ public class PlanCalendar {
     }
 
     /**
+     * Il fattore di una seduta sulla scheda: lo scarico e i giorni facili verso la gara prevalgono; altrimenti la
+     * settimana del piano, se il carico cresce (L3), o la scheda com'e'.
+     */
+    static double factorOf(ScheduleWeeks.Slot slot, SportType sport, boolean grows) {
+        if (slot.raceDay() != LoadGrowth.RaceDay.NORMAL || !grows) {
+            return LoadGrowth.raceFactor(slot.raceDay());
+        }
+        return LoadGrowth.factor(slot.week(), sport);
+    }
+
+    /**
      * La seduta di un posto: lo sport e i numeri della scheda, e nella nota il nome della scheda - con lo scarico o i
      * giorni facili detti dopo il punto, dove il calendario mostra la spiegazione di una seduta.
      */
-    private PlannedSession scheduleRow(UUID userId, UUID planId, ScheduleWeeks.Slot slot, Locale locale) {
+    private PlannedSession scheduleRow(UUID userId, UUID planId, ScheduleWeeks.Slot slot, boolean grows,
+            Locale locale) {
         app.hybrx.dto.TrainingPlanView schedule = slot.schedule();
         SportType sport = schedule.sport();
         app.hybrx.dto.BlockSummary sum = schedule.usesBlocks() ? schedule.blockSummary() : null;
         LoadGrowth.Grown grown = LoadGrowth.grow(sport, sum == null || sum.metres() == 0 ? null : sum.metres(),
-                sum == null ? null : sum.minutes(), LoadGrowth.raceFactor(slot.raceDay()));
+                sum == null ? null : sum.minutes(), factorOf(slot, sport, grows));
         BigDecimal km = grown.metres() == null || grown.metres() < 100 ? null
                 : BigDecimal.valueOf(grown.metres()).divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP)
                         .min(BigDecimal.valueOf(500));

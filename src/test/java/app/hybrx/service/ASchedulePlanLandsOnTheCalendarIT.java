@@ -3,6 +3,7 @@ package app.hybrx.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -81,7 +82,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
 
         var outcome = plans.create(athlete, new SchedulePlanService.Request("Base", List.of(
                 new Entry(DayOfWeek.MONDAY, gym), new Entry(DayOfWeek.WEDNESDAY, run),
-                new Entry(DayOfWeek.WEDNESDAY, gym)), 4, null));
+                new Entry(DayOfWeek.WEDNESDAY, gym)), 4, null, false));
 
         assertThat(outcome.error()).isNull();
         assertThat(outcome.written()).isEqualTo(10);
@@ -104,7 +105,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         assertThat(page.missing()).hasSize(2).allMatch(app.hybrx.dto.SchedulePlanView.Missing::busy);
 
         assertThat(plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.FRIDAY, run)), 8, null)).error())
+                List.of(new Entry(DayOfWeek.FRIDAY, run)), 8, null, false)).error())
                 .as("un piano di schede aperto per volta").isEqualTo("schedulePlan.error.oneOpen");
         assertThat(library.delete(athlete, run)).as("la scheda e' in un piano aperto").isFalse();
         assertThat(schedules.findByIdAndUserId(run, athlete)).isPresent();
@@ -123,12 +124,12 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID theirs = aRun(other, "Loro", 8000);
 
         assertThat(plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.MONDAY, theirs)), 4, null)).error())
+                List.of(new Entry(DayOfWeek.MONDAY, theirs)), 4, null, false)).error())
                 .isEqualTo("schedulePlan.error.schedule");
 
         UUID mine = aRun(athlete, "Mia", 8000);
         UUID plan = plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.MONDAY, mine)), 4, null)).planId();
+                List.of(new Entry(DayOfWeek.MONDAY, mine)), 4, null, false)).planId();
         assertThatThrownBy(() -> jdbc.update("""
                 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id)
                 VALUES (gen_random_uuid(), ?, ?, 2, 1, ?)
@@ -155,7 +156,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
             everyDay.add(new Entry(day, run));
         }
 
-        var outcome = plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event));
+        var outcome = plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event, false));
 
         assertThat(outcome.error()).isNull();
         assertThat(jdbc.queryForObject("SELECT race_on FROM macro_cycles WHERE id = ?", LocalDate.class,
@@ -171,6 +172,26 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("con il carico che cresce la seconda settimana e' piu' lunga, la quarta scarica (L3, V151)")
+    void theLoadGrows() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-grows");
+        UUID run = aRun(athlete, "Lento", 10000);
+        var outcome = plans.create(athlete, new SchedulePlanService.Request(null,
+                List.of(new Entry(DayOfWeek.SATURDAY, run)), 8, null, true));
+        LocalDate first = jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?", LocalDate.class,
+                outcome.planId()).plusDays(5);
+
+        assertThat(jdbc.queryForObject("SELECT grows FROM macro_cycles WHERE id = ?", Boolean.class, outcome.planId()))
+                .isTrue();
+        assertThat(jdbc.queryForList("""
+                SELECT distance_km FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on IN (?, ?, ?)
+                ORDER BY planned_on
+                """, BigDecimal.class, outcome.planId(), first, first.plusWeeks(1), first.plusWeeks(3)))
+                .usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("10.0"), new BigDecimal("10.5"), new BigDecimal("7.5"));
+    }
+
+    @Test
     @DisplayName("due «Metti in calendario» nello stesso istante: uno crea, l'altro riceve la frase, nessun 500")
     void twoAtOnceMakeOne() throws Exception {
         UUID athlete = ItUsers.insert(jdbc, "schedule-plan-twice");
@@ -183,7 +204,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
                 both.add(two.submit(() -> {
                     go.await();
                     return plans.create(athlete, new SchedulePlanService.Request(null,
-                            List.of(new Entry(DayOfWeek.TUESDAY, run)), 4, null));
+                            List.of(new Entry(DayOfWeek.TUESDAY, run)), 4, null, false));
                 }));
             }
             go.countDown();

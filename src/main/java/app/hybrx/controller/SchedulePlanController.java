@@ -95,6 +95,7 @@ public class SchedulePlanController {
             @RequestParam(required = false) List<String> voce,
             @RequestParam(required = false) String settimane,
             @RequestParam(required = false) String evento,
+            @RequestParam(required = false) String cresce,
             @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String scheda,
             RedirectAttributes redirect) {
@@ -106,6 +107,7 @@ public class SchedulePlanController {
         }
         String command = comando == null ? "" : comando.strip();
         String title = TextLimits.clip(titolo, TextLimits.TRAINING_PLAN_TITLE);
+        boolean grows = cresce != null;
 
         if ("aggiungi".equals(command)) {
             Entry added = Entry.parse(shortField(giorno) + ":" + shortField(scheda));
@@ -116,10 +118,10 @@ public class SchedulePlanController {
             String refusal = added == null ? "schedulePlan.error.pick" : SchedulePlanService.refusalOf(more);
             if (refusal != null) {
                 redirect.addFlashAttribute("addError", refusal);
-                redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento));
+                redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento, grows));
                 return "redirect:/piani/schede/nuovo#aggiungi";
             }
-            redirect.addFlashAttribute("draft", Draft.of(title, more, settimane, evento));
+            redirect.addFlashAttribute("draft", Draft.of(title, more, settimane, evento, grows));
             return "redirect:/piani/schede/nuovo#settimana";
         }
         if (command.startsWith("togli-")) {
@@ -127,11 +129,11 @@ public class SchedulePlanController {
             if (index != null && index < entries.size()) {
                 entries.remove((int) index);
             }
-            redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento));
+            redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento, grows));
             return "redirect:/piani/schede/nuovo#settimana";
         }
 
-        Draft draft = Draft.of(title, entries, settimane, evento);
+        Draft draft = Draft.of(title, entries, settimane, evento, grows);
         if ("apri".equals(command)) {
             // «+ Aggiungi una scheda a un giorno» senza script: la pagina torna com'era, con il foglio aperto.
             redirect.addFlashAttribute("draft", draft);
@@ -150,7 +152,7 @@ public class SchedulePlanController {
         if (weeks == null && settimane != null && !settimane.isBlank()) {
             return refused("schedulePlan.error.weeks", draft, redirect);
         }
-        var outcome = plans.create(userId, new SchedulePlanService.Request(title, entries, weeks, uuid(evento)));
+        var outcome = plans.create(userId, new SchedulePlanService.Request(title, entries, weeks, uuid(evento), grows));
         if (!outcome.created()) {
             return refused(outcome.error(), draft, redirect);
         }
@@ -191,15 +193,18 @@ public class SchedulePlanController {
      * sessione fino alla pagina dopo.
      *
      * @param entries le schede, come {@code MONDAY:id}
+     * @param grows   «Carico che cresce»
      */
-    public record Draft(String title, List<String> entries, String weeks, String event) implements Serializable {
+    public record Draft(String title, List<String> entries, String weeks, String event, boolean grows)
+            implements Serializable {
 
         static Draft fresh() {
-            return new Draft(null, List.of(), String.valueOf(SchedulePlanService.WEEKS_IF_UNSAID), null);
+            return new Draft(null, List.of(), String.valueOf(SchedulePlanService.WEEKS_IF_UNSAID), null, false);
         }
 
-        static Draft of(String title, List<Entry> entries, String weeks, String event) {
-            return new Draft(title, entries.stream().map(Entry::value).toList(), shortField(weeks), shortField(event));
+        static Draft of(String title, List<Entry> entries, String weeks, String event, boolean grows) {
+            return new Draft(title, entries.stream().map(Entry::value).toList(), shortField(weeks), shortField(event),
+                    grows);
         }
 
         /** Le schede del modulo, lette di nuovo: una riga illeggibile non c'e'. */

@@ -11,6 +11,10 @@
   la scheda di un giorno che aveva gia' una seduta d'altro non c'e' fra le righe, e una frase sotto dice quale e
   perche'. Le sedute si spostano e si saltano dal calendario: qui si leggono.
 
+  IL CARICO CHE CRESCE (L3): la riga della carta dice di quanto e' cresciuto il carico questa settimana sulla prima, e
+  quando arriva lo scarico; il «(+1)» accanto ai chilometri di una seduta dice quanto e' sopra la sua scheda (sotto, con
+  lo scarico e i giorni facili prima della gara).
+
   I COMANDI: «Metti in pausa» e «Modifica il piano» del mock arrivano con L4; fino ad allora al loro posto «Chiudi il
   piano» ed «Elimina», gli stessi dei piani di Hybrx. Nessuna chiamata al modello parte da questa pagina.
 -->
@@ -48,7 +52,10 @@
         <span class="dash-progress schedule-plan-bar" aria-hidden="true"><span
               th:each="number : ${#numbers.sequence(1, plan.weeks())}"
               th:class="${number < plan.week()} ? 'is-done' : (${number == plan.week()} ? 'is-current' : null)"></span></span>
-        <p class="schedule-plan-now-line"
+        <p class="schedule-plan-now-line" th:if="${plan.growth() != null}"
+           th:text="${plan.growth().deload()} ? #{schedulePlan.page.growth.deload(${plan.growth().nextDeload() + 1})} : #{schedulePlan.page.growth(${plan.growth().percent()}, ${plan.growth().nextDeload()})}">
+            This week +14% on the first week's load. The 4th is lighter.</p>
+        <p class="schedule-plan-now-line schedule-plan-now-dates"
            th:text="#{schedulePlan.span(${plan.startLabel()}, ${plan.endLabel()})}">From Monday 13 October to Sunday 7 December.</p>
     </section>
 
@@ -65,6 +72,7 @@
                       th:text="#{'sport.' + ${row.sportKey()}}">Corsa</th:block><th:block
                       th:if="${row.km() != null}" th:text="' · ' + #{plan.blocks.km(${#numbers.formatDecimal(row.km(), 1, 'DEFAULT', row.km().stripTrailingZeros().scale() > 0 ? 1 : 0, 'DEFAULT')})}"> · 10 km</th:block><th:block
                       th:if="${row.km() == null and row.minutes() != null}" th:text="' · ' + #{plan.blocks.minutes(${row.minutes()})}"> · ~50 min</th:block><th:block
+                      th:if="${row.delta() != null}" th:text="' (' + ${row.delta()} + ')'"> (+1)</th:block><th:block
                       th:if="${row.stations() != null}" th:text="' · ' + #{schedulePlan.page.stations(${row.stations()})}"> · 8 stations</th:block><th:block
                       th:if="${row.exercises() != null and row.exercises() > 0}" th:text="' · ' + #{schedulePlan.page.exercises(${row.exercises()})}"> · 6 exercises</th:block></span>
             </span>

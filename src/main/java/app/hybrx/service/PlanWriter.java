@@ -45,6 +45,8 @@ public final class PlanWriter {
     }
 
     // ---------------------------------------------------------------- i numeri delle regole
+    // I quattro della crescita e dello scarico (IMPROVE_STEP, IMPROVE_CAP, IMPROVE_CAP_SWIM, DELOAD) li legge anche
+    // LoadGrowth, per i piani fatti di schede (DA-FARE §37 L3): chi li cambia li cambia per tutti e due.
 
     /** Quanto sale una settimana di carico sulla precedente, nei piani per migliorare: dentro il 5-10%. */
     static final double IMPROVE_STEP = 0.07;

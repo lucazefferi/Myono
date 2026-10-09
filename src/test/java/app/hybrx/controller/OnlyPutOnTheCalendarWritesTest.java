@@ -44,10 +44,10 @@ class OnlyPutOnTheCalendarWritesTest {
     @DisplayName("Invio nel titolo e «Aggiungi» senza script non creano niente, e la pagina torna com'era")
     void otherCommandsKeepThePage() {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(controller.command("resta", "Base", List.of(MONDAY), "8", null, null, null, redirect))
+        assertThat(controller.command("resta", "Base", List.of(MONDAY), "8", null, null, null, null, redirect))
                 .isEqualTo("redirect:/piani/schede/nuovo");
         RedirectAttributesModelMap open = new RedirectAttributesModelMap();
-        assertThat(controller.command("apri", "Base", List.of(MONDAY), "8", null, null, null, open))
+        assertThat(controller.command("apri", "Base", List.of(MONDAY), "8", null, null, null, null, open))
                 .endsWith("#aggiungi");
         assertThat(open.getFlashAttributes().get("addOpen")).isEqualTo(true);
         verify(plans, never()).create(any(), any());
@@ -60,13 +60,13 @@ class OnlyPutOnTheCalendarWritesTest {
     void addThenCreate() {
         UUID schedule = UUID.randomUUID();
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
-        controller.command("aggiungi", null, List.of(MONDAY), "8", null, "TUESDAY", schedule.toString(), added);
+        controller.command("aggiungi", null, List.of(MONDAY), "8", null, null, "TUESDAY", schedule.toString(), added);
         assertThat(((SchedulePlanController.Draft) added.getFlashAttributes().get("draft")).entries())
                 .containsExactly(MONDAY, "TUESDAY:" + schedule);
 
         UUID plan = UUID.randomUUID();
         when(plans.create(eq(ATHLETE), any())).thenReturn(new SchedulePlanService.Outcome(plan, null, 8, 0, 0));
-        assertThat(controller.command("crea", null, List.of(MONDAY), "8", null, null, null,
+        assertThat(controller.command("crea", null, List.of(MONDAY), "8", null, null, null, null,
                 new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/" + plan);
     }
 }

@@ -762,6 +762,9 @@ d'occhio. In sola lettura, quanti piani per tipo:
 
     SELECT kind, status, count(*) FROM macro_cycles GROUP BY kind, status;
 
+**`V151`, una colonna** (09/10): «Carico che cresce» nei piani di schede (DECISIONI 2026-10-09 (4)). `macro_cycles.grows`, falso
+per tutti i piani che ci sono (default costante, la tabella non si riscrive). Niente da tenere d'occhio.
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 

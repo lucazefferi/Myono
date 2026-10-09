@@ -108,6 +108,19 @@
         <p class="muted" th:if="${#lists.isEmpty(composer.races())}" th:text="#{schedulePlan.new.goal.empty}">
             No race or test marked in the coming months: the plan ends after the weeks you chose.</p>
 
+        <!--/* «Carico che cresce» (L3): il testo dice i numeri decisi il 08/10 (decisione 12), +7% a settimana, non il +5%
+             disegnato nel mock. Una casella con la forma di un interruttore: senza script e' una casella. */-->
+        <label class="schedule-plan-grows">
+            <span class="record-head">
+                <span class="record-what" th:text="#{schedulePlan.new.grows}">Load that grows</span>
+                <span class="record-sub" th:text="#{schedulePlan.new.grows.sub}">+7% a week, a lighter 4th week</span>
+            </span>
+            <span class="schedule-plan-switch">
+                <input type="checkbox" name="cresce" value="on" role="switch" th:checked="${draft.grows()}">
+                <i aria-hidden="true"></i>
+            </span>
+        </label>
+
         <button class="btn btn-primary schedule-plan-save" type="submit" name="comando" value="crea"
                 th:text="#{schedulePlan.new.submit}">Put it on the calendar</button>
     </form>

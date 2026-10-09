@@ -134,8 +134,9 @@ public class SchedulePlanService {
      *
      * @param weeks   quattro, otto o dodici; con una gara, quante settimane portano alla gara
      * @param eventId la gara o il test che e' la fine del piano, o null
+     * @param grows   «Carico che cresce» ({@link LoadGrowth})
      */
-    public record Request(String title, List<Entry> entries, Integer weeks, UUID eventId) {
+    public record Request(String title, List<Entry> entries, Integer weeks, UUID eventId, boolean grows) {
     }
 
     /**
@@ -226,7 +227,7 @@ public class SchedulePlanService {
             return Outcome.refused("trainingPlan.error.tooMany");
         }
 
-        MacroCycle plan = plans.save(MacroCycle.ofSchedules(userId, start, end));
+        MacroCycle plan = plans.save(MacroCycle.ofSchedules(userId, start, end, request.grows()));
         String title = TextLimits.clip(request.title(), TextLimits.TRAINING_PLAN_TITLE);
         plan.describe(Set.of(race != null ? PlanPurpose.RACE : PlanPurpose.IMPROVE_SPORT),
                 title != null ? title : race != null ? race.title()
@@ -375,7 +376,20 @@ public class SchedulePlanService {
         DateTimeFormatter format = DateTimeFormatter.ofPattern(SPAN_DAY, locale);
         return new SchedulePlanView(plan.getId(), plan.getTitle() != null ? plan.getTitle()
                 : say("schedulePlan.defaultTitle", locale), weeks, week, daysToRace, format.format(plan.getStartedOn()),
-                format.format(plan.getRaceOn()), open, rows, missing);
+                format.format(plan.getRaceOn()), open, rows, missing, plan.grows() ? growthOf(week) : null);
+    }
+
+    /**
+     * Il carico della settimana {@code week} sulla prima, per la carta: il fattore della corsa, che e' quello di ogni
+     * sport tranne il tetto del nuoto. Null prima che il piano cominci.
+     */
+    static SchedulePlanView.Growth growthOf(int week) {
+        if (week < 1) {
+            return null;
+        }
+        int percent = (int) Math.round((LoadGrowth.factor(week, SportType.RUNNING) - 1) * 100);
+        int nextDeload = (week + LoadGrowth.BLOCK_WEEKS - 1) / LoadGrowth.BLOCK_WEEKS * LoadGrowth.BLOCK_WEEKS;
+        return new SchedulePlanView.Growth(percent, LoadGrowth.isDeload(week), nextDeload);
     }
 
     private static SchedulePlanView.Row rowOf(PlannedSession one, Map<UUID, TrainingPlanView> library,
@@ -393,7 +407,29 @@ public class SchedulePlanService {
         String sport = one.getSport() == null ? null : one.getSport().name().toLowerCase(Locale.ROOT);
         Integer exercises = schedule != null && !schedule.usesBlocks() ? schedule.exercises().size() : null;
         return new SchedulePlanView.Row(one.getId(), dayOf(one.getPlannedOn(), locale), SportType.iconFor(sport), name,
-                sport, one.getDistanceKm(), one.getDurationMin(), one.getStations(), exercises, state);
+                sport, one.getDistanceKm(), one.getDurationMin(), one.getStations(), exercises, state,
+                deltaOf(one, schedule));
+    }
+
+    /**
+     * Quanto la seduta e' sopra o sotto la sua scheda: i chilometri se la scheda ha una distanza, se no i minuti. E' il
+     * «(+1)» del mock 4, che dice al carico che cresce dove si vede.
+     */
+    static String deltaOf(PlannedSession one, TrainingPlanView schedule) {
+        if (schedule == null || !schedule.usesBlocks()) {
+            return null;
+        }
+        var sum = schedule.blockSummary();
+        Integer written = one.getDistanceKm() == null ? null
+                : one.getDistanceKm().movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+        if (sum.metres() > 0 && written != null) {
+            return new LoadGrowth.Grown(written, null, written - sum.metres(), 0).delta();
+        }
+        if (sum.metres() == 0 && sum.minutes() != null && one.getDurationMin() != null) {
+            return new LoadGrowth.Grown(null, (int) one.getDurationMin(), 0, one.getDurationMin() - sum.minutes())
+                    .delta();
+        }
+        return null;
     }
 
     private static String dayOf(LocalDate day, Locale locale) {

@@ -87,6 +87,13 @@ public class MacroCycle {
     @Column(name = "kind", nullable = false, length = 10, updatable = false)
     private PlanKind kind = PlanKind.GENERATED;
 
+    /**
+     * Se il carico cresce di settimana in settimana, in un piano di schede (V151, DA-FARE §37 L3): la scelta
+     * dell'atleta, i numeri in {@code LoadGrowth}. Sempre falso per i piani di Hybrx, che hanno la loro progressione.
+     */
+    @Column(name = "grows", nullable = false)
+    private boolean grows;
+
     @Column(name = "started_on", nullable = false, updatable = false)
     private LocalDate startedOn;
 
@@ -142,9 +149,10 @@ public class MacroCycle {
      * del generatore - niente {@code goal}, lo vieta anche il {@code CHECK} - cosi' che il programma e il vincolo di un
      * blocco solo non lo vedano.
      */
-    public static MacroCycle ofSchedules(UUID userId, LocalDate startedOn, LocalDate endsOn) {
+    public static MacroCycle ofSchedules(UUID userId, LocalDate startedOn, LocalDate endsOn, boolean grows) {
         MacroCycle plan = new MacroCycle(userId, null, startedOn, endsOn);
         plan.kind = PlanKind.SCHEDULES;
+        plan.grows = grows;
         return plan;
     }
 
@@ -282,6 +290,11 @@ public class MacroCycle {
 
     public PlanKind getKind() {
         return kind;
+    }
+
+    /** Se il carico delle sue schede cresce di settimana in settimana (V151). */
+    public boolean grows() {
+        return grows;
     }
 
     /** Se le settimane sono le schede dell'atleta ({@link PlanKind#SCHEDULES}) e non il generatore. */

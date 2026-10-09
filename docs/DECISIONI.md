@@ -308,6 +308,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (1) — Le schede per ogni sport, la fine di L1: una seduta prende una scheda del suo sport, e «Fatta» a mano
 - 2026-10-09 (2) — Hybrx propone le schede degli altri sport, da modelli scritti in Java (L6)
 - 2026-10-09 (3) — Il piano fatto di schede (L2): la settimana tipo nel calendario, i giorni occupati saltati, la gara con lo scarico
+- 2026-10-09 (4) — Il carico che cresce, nei piani di schede (L3): +7% a settimana, scarico ogni quarta, i numeri del 03/10
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32026,3 +32027,27 @@ che cresce» sono L4 e L3.
 **Cosa non si fa, qui.** La finestra mobile e la riscrittura che rispetta le sedute spostate (L4): oggi un piano si scrive
 tutto alla nascita. Il carico che cresce (L3). Una seduta passata e non fatta si chiama «Non fatta»: è una proposta, da
 confermare.
+
+## 2026-10-09 (4) — Il carico che cresce, nei piani di schede (L3): +7% a settimana, scarico ogni quarta, i numeri del 03/10
+
+DA-FARE §37, decisione 12 dell'08/10: *«Carico che cresce» usa i numeri già approvati il 03/10 (`PlanWriter`: +7% a
+settimana, blocchi 3+1, tetto +25%, nuoto +30%), arrotondati per unità, finché Davide non li rivede*.
+
+**Com'è.** «Nuovo piano» con le schede ha la riga **«Carico che cresce»** con l'interruttore (V151, `macro_cycles.grows`).
+Acceso, la seduta di ogni settimana è quella della scheda con **la distanza o la durata aumentata**, mai i blocchi né il
+passo: 1, 1,07, 1,14, poi la quarta scarica al 65% della terza, e il blocco dopo riparte dalla seconda (1,07) fino al tetto
+(+25%, +30% in vasca). I chilometri si arrotondano al mezzo chilometro (al centinaio di metri sotto i cinque e in vasca), i
+minuti a cinque (`LoadGrowth`, che legge le costanti di `PlanWriter` e non le ricopia). **La palestra non cresce qui**: ha la
+progressione per esercizio. Lo scarico verso una gara prevale sulla crescita. La pagina del piano dice «Questa settimana +14%
+sul carico della prima. La 4ª è di scarico.» e, accanto a una seduta, quanto è sopra o sotto la sua scheda: «17 km (+1)».
+
+- Le settimane si contano **dall'inizio del piano**, non dalla fine come i piani verso una gara di Hybrx: un piano «Sempre»
+  (L4) non ha una fine da cui contare.
+- **Il mock diceva +5%**: vince la decisione, e la riga dice «+7% a settimana, scarico ogni 4ª».
+
+**Per Davide** (in §37): cosa cresce in una scheda a blocchi (qui la distanza o la durata intera, ripetute comprese); lo
+scarico ogni quarta anche per chi comincia; i tetti per sport.
+
+**Cosa non si fa, qui.** La crescita delle ripetute o del passo; la progressione della palestra dentro al piano (resta quella
+per esercizio); il «(+1)» su una seduta che l'atleta ha cambiato a mano lo confronta con la scheda: lo distingue L4, che sa
+quali sedute ha toccato.
