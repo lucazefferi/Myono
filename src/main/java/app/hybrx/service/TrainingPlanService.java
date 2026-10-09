@@ -391,6 +391,8 @@ public class TrainingPlanService {
         plan.changeSport(sport);
         writes.forEach((block, parsed) -> parsed.writeOn(block));
         applyBlockCommand(plan, command, removing);
+        // Il piano di schede che la usa riscrive le sue sedute future non toccate (DA-FARE §37, decisione 2).
+        events.publishEvent(new ScheduleSaved(userId, planId));
         return Optional.empty();
     }
 

@@ -765,6 +765,16 @@ d'occhio. In sola lettura, quanti piani per tipo:
 **`V151`, una colonna** (09/10): «Carico che cresce» nei piani di schede (DECISIONI 2026-10-09 (4)). `macro_cycles.grows`, falso
 per tutti i piani che ci sono (default costante, la tabella non si riscrive). Niente da tenere d'occhio.
 
+**`V152`, un vincolo e un indice rifatti, cinque colonne e un indice** (09/10): «Sempre», la pausa e «Modifica il piano» nei piani
+di schede (DECISIONI 2026-10-09 (5)). `PAUSED` entra nel `CHECK` dello stato e nell'indice «un piano di schede aperto» (rifatto su
+una tabella di poche righe per atleta, un attimo sotto il lucchetto); `open_ended`, `written_through`, `paused_on`, `paused_weeks`
+su `macro_cycles` e `touched` su `planned_sessions` sono colonne con un default costante o nulle, senza riscrittura. Da qui in poi
+un piano di schede tiene in calendario al più quattro settimane: il resto lo aggiunge la notte (`app.plan.window-cron`, nella
+tabella dei lavori notturni) e l'apertura della home. In sola lettura, i piani di schede e fin dove sono scritti:
+
+    SELECT status, open_ended, min(written_through), max(written_through), count(*)
+    FROM macro_cycles WHERE kind = 'SCHEDULES' GROUP BY status, open_ended;
+
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 
@@ -1395,6 +1405,7 @@ plus four that repeat through the day: scan S-129.)*
 | `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |
 | `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
 | `app.security.remembered-devices-purge-cron` | `0 55 3 * * *` | Drops the expired remembered devices ("mantieni l'accesso"). |
+| `app.plan.window-cron` | `0 10 3 * * *` | Moves forward the window of the plans made of schedules (`SchedulePlanWindow`, since 2026-10-09): every open plan written less than three weeks ahead gets its sessions up to four weeks from today, in slices of 500 plans, one transaction per plan, within the two-minute budget of the nightly jobs. Never calls the model. An open-ended («Sempre») plan with sessions and none done in the last three weeks is closed here, with its sessions still to do. The log says `Schedule plan windows: N plan(s) looked at, M session(s) written`; a `Schedule plan window failed for plan <id>` is retried the next night. The same step runs when an athlete opens the home, for that athlete only. |
 
 Through the day, on a fixed delay rather than a clock: the import queue (`app.import.poll-interval-ms`,
 5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the Strava event queue

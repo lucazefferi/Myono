@@ -86,6 +86,7 @@ public class DashboardController {
     private final MacroCycleService cycles;
     private final app.hybrx.service.HeavyLegs heavyLegs;
     private final app.hybrx.service.PainFollowUp painFollowUp;
+    private final app.hybrx.service.SchedulePlanService schedulePlans;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -131,7 +132,9 @@ public class DashboardController {
             AthleteEventService athleteEvents,
             MacroCycleService cycles,
             app.hybrx.service.HeavyLegs heavyLegs,
-            app.hybrx.service.PainFollowUp painFollowUp) {
+            app.hybrx.service.PainFollowUp painFollowUp,
+            app.hybrx.service.SchedulePlanService schedulePlans) {
+        this.schedulePlans = schedulePlans;
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -183,6 +186,9 @@ public class DashboardController {
     public String dashboard(Model model, jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(name = "week", required = false) Integer week) {
         CurrentUser user = currentUserProvider.get();
+        // La finestra mobile del piano di schede si allunga all'apertura dell'app (DA-FARE §37, decisione 6): prima di
+        // leggere la settimana, cosi' la home mostra le sedute appena scritte. Una query quando non tocca.
+        schedulePlans.topUpIfDue(user.id());
         // Where a slow render went, logged only when it was slow. A load test found this page at a
         // p95 of fourteen seconds with about a second and a half of database behind it, no pool
         // contention and 281 ms of garbage collection across three minutes: nine tenths of the time

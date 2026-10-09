@@ -241,7 +241,10 @@ numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la su
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150) non ha generatore: le sue righe le scrive
 `PlanCalendar.writeSchedules` dalla settimana tipo, i giorni con una seduta da fare d'altro - scritta a mano compresa - si
 saltano e si contano (`ScheduleWeeks`), e la gara scarica con `LoadGrowth`. Un piano di schede non passa mai da `PlanWriter`
-né da `merge`.
+né da `merge`. Tiene in calendario al più quattro settimane (`PlanCalendar.WINDOW_DAYS`): il resto lo aggiungono la notte e
+l'apertura della home (`SchedulePlanService.topUp`, sotto il lucchetto della riga). Riscrivere toglie solo le sedute da fare
+non toccate: chi cambia una seduta in un modo nuovo (un metodo di `PlannedSession`) la segna `touched`, o «Modifica il piano»
+gliela riscrive sopra.
 
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul

@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -168,7 +169,9 @@ public class PlanCalendar {
      * scritta ({@code plan_day}).
      *
      * <p><b>Riscrivere non perde niente di quello che l'atleta ha fatto.</b> Se ne vanno solo le sedute ancora da fare
-     * da oggi in avanti; una gia' fatta, saltata o passata tiene il suo posto, e quel posto non si riscrive. I giorni
+     * da oggi in avanti che nessuno ha toccato (V152); una gia' fatta, saltata, spostata o passata tiene il suo posto, e
+     * quel posto non si riscrive. Si scrive fino alla fine della finestra mobile ({@link #WINDOW_DAYS}): il resto lo
+     * aggiunge {@link #topUpSchedules}. I giorni
      * occupati da una seduta da fare che non e' di questo piano - scritta a mano compresa - si saltano e si contano
      * ({@link ScheduleWeeks}). La seduta e' quella della scheda: i chilometri e i minuti dei suoi blocchi
      * ({@code BlockSummary}), cresciuti con la settimana se il piano lo chiede, e con lo scarico e i giorni facili prima
@@ -177,43 +180,89 @@ public class PlanCalendar {
      */
     @Transactional
     public ScheduleWritten writeSchedules(UUID userId, MacroCycle plan, Locale locale) {
-        if (userId == null || plan == null || !plan.isOfSchedules() || !userId.equals(plan.getUserId())
-                || plan.getStatus() != CycleStatus.ACTIVE) {
+        if (!writable(userId, plan)) {
             return ScheduleWritten.NOTHING;
         }
         LocalDate today = clock.now(userId).today();
+        List<PlannedSession> mine = sessions.findByUserIdAndMacroCycleId(userId, plan.getId());
+        // Se ne vanno solo le sedute da fare che nessuno ha toccato: una spostata, alleggerita o riaperta e' dell'atleta.
+        List<PlannedSession> ahead = mine.stream()
+                .filter(one -> !one.getPlannedOn().isBefore(today) && one.getStatus() == PlannedStatus.PLANNED
+                        && !one.isTouched())
+                .toList();
+        sessions.deleteAll(ahead);
+        Set<PlannedSession> gone = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        gone.addAll(ahead);
         LocalDate from = plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today;
+        return fill(userId, plan, from, today, mine.stream().filter(one -> !gone.contains(one)).toList(), locale);
+    }
+
+    /**
+     * La finestra mobile che va avanti (V152, decisione 6 dell'08/10): scrive i giorni dopo l'ultimo scritto fino a
+     * {@link #WINDOW_DAYS} da oggi, senza toccare niente di quello che c'e'. Chi chiama decide quando
+     * ({@code SchedulePlanService.topUp}), sotto il lucchetto del piano.
+     */
+    @Transactional
+    public ScheduleWritten topUpSchedules(UUID userId, MacroCycle plan, Locale locale) {
+        if (!writable(userId, plan)) {
+            return ScheduleWritten.NOTHING;
+        }
+        LocalDate today = clock.now(userId).today();
+        LocalDate after = plan.getWrittenThrough() == null ? today.minusDays(1) : plan.getWrittenThrough();
+        LocalDate from = Collections.max(List.of(after.plusDays(1), today, plan.getStartedOn()));
+        return fill(userId, plan, from, today, sessions.findByUserIdAndMacroCycleId(userId, plan.getId()), locale);
+    }
+
+    /** Quante settimane davanti tiene scritte un piano di schede: quattro (decisione 6). */
+    public static final int WINDOW_DAYS = 28;
+
+    /** Sotto quanti giorni scritti davanti la finestra si allunga: tre settimane, cosi' la notte ne aggiunge una. */
+    public static final int TOP_UP_BELOW_DAYS = 21;
+
+    private static boolean writable(UUID userId, MacroCycle plan) {
+        return userId != null && plan != null && plan.isOfSchedules() && userId.equals(plan.getUserId())
+                && plan.getStatus() == CycleStatus.ACTIVE;
+    }
+
+    /**
+     * Scrive i posti della settimana tipo da {@code from} alla fine della finestra - oggi piu' {@link #WINDOW_DAYS}, o
+     * la fine del piano se viene prima - e segna fin dove e' arrivato.
+     *
+     * @param kept le sedute del piano che restano: il loro posto (giorno scritto e scheda) non si riscrive
+     */
+    private ScheduleWritten fill(UUID userId, MacroCycle plan, LocalDate from, LocalDate today,
+            List<PlannedSession> kept, Locale locale) {
+        LocalDate horizon = today.plusDays(WINDOW_DAYS);
+        LocalDate to = plan.isOpenEnded() || horizon.isBefore(plan.getRaceOn()) ? horizon : plan.getRaceOn();
         java.util.Map<UUID, app.hybrx.dto.TrainingPlanView> library = schedules.library(userId).stream()
                 .collect(Collectors.toMap(app.hybrx.dto.TrainingPlanView::id, one -> one));
         List<ScheduleWeeks.Day> week = days.week(userId, plan.getId()).stream()
                 .filter(day -> library.containsKey(day.getPlanId()))
                 .map(day -> new ScheduleWeeks.Day(day.getDay(), day.getSlot(), library.get(day.getPlanId())))
                 .toList();
-
-        List<PlannedSession> mine = sessions.findByUserIdAndMacroCycleId(userId, plan.getId());
-        List<PlannedSession> ahead = mine.stream()
-                .filter(one -> !one.getPlannedOn().isBefore(today) && one.getStatus() == PlannedStatus.PLANNED)
-                .toList();
-        sessions.deleteAll(ahead);
-        Set<ScheduleWeeks.Kept> kept = mine.stream().filter(one -> !ahead.contains(one))
+        Set<ScheduleWeeks.Kept> written = kept.stream()
                 .filter(one -> one.getPlanDay() != null && one.getPlanId() != null)
                 .map(one -> new ScheduleWeeks.Kept(one.getPlanDay(), one.getPlanId()))
                 .collect(Collectors.toSet());
-        Set<LocalDate> busy = from.isAfter(plan.getRaceOn()) ? Set.of()
-                : sessions.between(userId, from, plan.getRaceOn()).stream()
+        Set<LocalDate> busy = from.isAfter(to) ? Set.of()
+                : sessions.between(userId, from, to).stream()
                         .filter(one -> !plan.getId().equals(one.getMacroCycleId()))
                         .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
                         .map(PlannedSession::getPlannedOn)
                         .collect(Collectors.toSet());
         int room = PlannedSessionService.MOST_OPEN_SESSIONS
                 - (int) sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
-        LocalDate raceDay = plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn() : null;
+        LocalDate raceDay = !plan.isOpenEnded() && plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn()
+                : null;
 
-        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(week, plan.getStartedOn(), from, plan.getRaceOn(), raceDay,
-                busy, kept, room);
+        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(week, plan.getStartedOn(), from, to, raceDay, busy, written, room,
+                plan.getPausedWeeks());
         List<PlannedSession> rows = weeks.slots().stream()
                 .map(slot -> scheduleRow(userId, plan.getId(), slot, plan.grows(), locale)).toList();
         sessions.saveAll(rows);
+        if (plan.getWrittenThrough() == null || to.isAfter(plan.getWrittenThrough())) {
+            plan.writtenThrough(to);
+        }
         agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
         return new ScheduleWritten(rows.size(), weeks.busy(), weeks.capped());

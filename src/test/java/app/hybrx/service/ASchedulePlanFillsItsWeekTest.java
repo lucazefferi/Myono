@@ -44,7 +44,7 @@ class ASchedulePlanFillsItsWeekTest {
     @DisplayName("quattro settimane: la settimana tipo ripetuta, due schede il martedi', le settimane contate")
     void theWeekRepeats() {
         ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(WEEK, MONDAY, MONDAY, MONDAY.plusWeeks(4).minusDays(1), null,
-                Set.of(), Set.of(), 200);
+                Set.of(), Set.of(), 200, 0);
 
         assertThat(weeks.slots()).hasSize(16);
         assertThat(weeks.slots()).filteredOn(slot -> slot.on().equals(MONDAY.plusDays(1)))
@@ -59,7 +59,7 @@ class ASchedulePlanFillsItsWeekTest {
     @DisplayName("un giorno occupato si salta e si conta, anche con due schede; un posto gia' scritto non si riscrive")
     void aTakenDayIsSkipped() {
         ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(WEEK, MONDAY, MONDAY, MONDAY.plusDays(6), null,
-                Set.of(MONDAY.plusDays(1)), Set.of(new ScheduleWeeks.Kept(MONDAY, LEGS.id())), 200);
+                Set.of(MONDAY.plusDays(1)), Set.of(new ScheduleWeeks.Kept(MONDAY, LEGS.id())), 200, 0);
 
         assertThat(weeks.slots()).extracting(ScheduleWeeks.Slot::on).containsExactly(MONDAY.plusDays(5));
         assertThat(weeks.busy()).as("le due schede del martedi'").isEqualTo(2);
@@ -69,10 +69,18 @@ class ASchedulePlanFillsItsWeekTest {
     @DisplayName("oltre il tetto delle sedute aperte le schede restano fuori, contate a parte")
     void theCapHolds() {
         ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(WEEK, MONDAY, MONDAY, MONDAY.plusWeeks(4).minusDays(1), null,
-                Set.of(), Set.of(), 5);
+                Set.of(), Set.of(), 5, 0);
 
         assertThat(weeks.slots()).hasSize(5);
         assertThat(weeks.capped()).isEqualTo(11);
+    }
+
+    @Test
+    @DisplayName("le settimane in pausa non contano per il carico: dopo due settimane ferme si riprende dalla stessa")
+    void thePausedWeeksDoNotCount() {
+        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(WEEK, MONDAY, MONDAY.plusWeeks(4), MONDAY.plusWeeks(5).minusDays(1),
+                null, Set.of(), Set.of(), 200, 2);
+        assertThat(weeks.slots()).extracting(ScheduleWeeks.Slot::week).containsOnly(3);
     }
 
     @Test
@@ -81,7 +89,7 @@ class ASchedulePlanFillsItsWeekTest {
         LocalDate race = MONDAY.plusWeeks(1).plusDays(6);
         List<ScheduleWeeks.Day> everyDay = java.util.Arrays.stream(DayOfWeek.values())
                 .map(day -> new ScheduleWeeks.Day(day, 1, LONG)).toList();
-        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(everyDay, MONDAY, MONDAY, race, race, Set.of(), Set.of(), 200);
+        ScheduleWeeks.Weeks weeks = ScheduleWeeks.of(everyDay, MONDAY, MONDAY, race, race, Set.of(), Set.of(), 200, 0);
 
         assertThat(weeks.slots()).extracting(ScheduleWeeks.Slot::on).doesNotContain(race).hasSize(13);
         assertThat(weeks.slots()).filteredOn(slot -> slot.raceDay() == LoadGrowth.RaceDay.EASY)

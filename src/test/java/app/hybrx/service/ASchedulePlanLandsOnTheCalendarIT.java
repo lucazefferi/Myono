@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -82,10 +83,17 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
 
         var outcome = plans.create(athlete, new SchedulePlanService.Request("Base", List.of(
                 new Entry(DayOfWeek.MONDAY, gym), new Entry(DayOfWeek.WEDNESDAY, run),
-                new Entry(DayOfWeek.WEDNESDAY, gym)), 4, null, false));
+                new Entry(DayOfWeek.WEDNESDAY, gym)), 4, null, false, false));
 
         assertThat(outcome.error()).isNull();
-        assertThat(outcome.written()).isEqualTo(10);
+        // La finestra mobile scrive fino a quattro settimane da oggi (V152): quante sedute dipende dal giorno di oggi.
+        LocalDate last = Collections.min(List.of(start.plusWeeks(4).minusDays(1),
+                clock.now(athlete).today().plusDays(PlanCalendar.WINDOW_DAYS)));
+        int expected = -2;
+        for (LocalDate day = start; !day.isAfter(last); day = day.plusDays(1)) {
+            expected += day.getDayOfWeek() == DayOfWeek.MONDAY ? 1 : day.getDayOfWeek() == DayOfWeek.WEDNESDAY ? 2 : 0;
+        }
+        assertThat(outcome.written()).isEqualTo(expected);
         assertThat(outcome.busy()).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT kind FROM macro_cycles WHERE id = ?", String.class, outcome.planId()))
                 .isEqualTo("SCHEDULES");
@@ -94,7 +102,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id IS NOT NULL
                   AND plan_day = planned_on AND user_id = ?
-                """, Long.class, outcome.planId(), athlete)).isEqualTo(10L);
+                """, Long.class, outcome.planId(), athlete)).isEqualTo((long) expected);
         assertThat(jdbc.queryForObject("""
                 SELECT distance_km FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ? LIMIT 1
                 """, java.math.BigDecimal.class, outcome.planId(), run)).isEqualByComparingTo("10.0");
@@ -105,12 +113,12 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         assertThat(page.missing()).hasSize(2).allMatch(app.hybrx.dto.SchedulePlanView.Missing::busy);
 
         assertThat(plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.FRIDAY, run)), 8, null, false)).error())
+                List.of(new Entry(DayOfWeek.FRIDAY, run)), 8, null, false, false)).error())
                 .as("un piano di schede aperto per volta").isEqualTo("schedulePlan.error.oneOpen");
         assertThat(library.delete(athlete, run)).as("la scheda e' in un piano aperto").isFalse();
         assertThat(schedules.findByIdAndUserId(run, athlete)).isPresent();
 
-        assertThat(programme.deletePlan(athlete, outcome.planId())).isEqualTo(10);
+        assertThat(programme.deletePlan(athlete, outcome.planId())).isEqualTo(expected);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycle_days WHERE user_id = ?", Long.class, athlete))
                 .as("i giorni se ne vanno con il piano").isZero();
         assertThat(library.delete(athlete, run)).isTrue();
@@ -124,12 +132,12 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID theirs = aRun(other, "Loro", 8000);
 
         assertThat(plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.MONDAY, theirs)), 4, null, false)).error())
+                List.of(new Entry(DayOfWeek.MONDAY, theirs)), 4, null, false, false)).error())
                 .isEqualTo("schedulePlan.error.schedule");
 
         UUID mine = aRun(athlete, "Mia", 8000);
         UUID plan = plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.MONDAY, mine)), 4, null, false)).planId();
+                List.of(new Entry(DayOfWeek.MONDAY, mine)), 4, null, false, false)).planId();
         assertThatThrownBy(() -> jdbc.update("""
                 INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id)
                 VALUES (gen_random_uuid(), ?, ?, 2, 1, ?)
@@ -156,7 +164,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
             everyDay.add(new Entry(day, run));
         }
 
-        var outcome = plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event, false));
+        var outcome = plans.create(athlete, new SchedulePlanService.Request(null, everyDay, 8, event, false, false));
 
         assertThat(outcome.error()).isNull();
         assertThat(jdbc.queryForObject("SELECT race_on FROM macro_cycles WHERE id = ?", LocalDate.class,
@@ -177,7 +185,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "schedule-plan-grows");
         UUID run = aRun(athlete, "Lento", 10000);
         var outcome = plans.create(athlete, new SchedulePlanService.Request(null,
-                List.of(new Entry(DayOfWeek.SATURDAY, run)), 8, null, true));
+                List.of(new Entry(DayOfWeek.SATURDAY, run)), 8, null, true, false));
         LocalDate first = jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?", LocalDate.class,
                 outcome.planId()).plusDays(5);
 
@@ -186,9 +194,173 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForList("""
                 SELECT distance_km FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on IN (?, ?, ?)
                 ORDER BY planned_on
-                """, BigDecimal.class, outcome.planId(), first, first.plusWeeks(1), first.plusWeeks(3)))
+                """, BigDecimal.class, outcome.planId(), first, first.plusWeeks(1), first.plusWeeks(9)))
+                .as("la quarta settimana, di scarico, la provano LoadGrowthTest e la finestra che va avanti")
                 .usingElementComparator(BigDecimal::compareTo)
-                .containsExactly(new BigDecimal("10.0"), new BigDecimal("10.5"), new BigDecimal("7.5"));
+                .containsExactly(new BigDecimal("10.0"), new BigDecimal("10.5"));
+    }
+
+    private List<Entry> everyDay(UUID schedule) {
+        List<Entry> all = new ArrayList<>();
+        for (DayOfWeek day : DayOfWeek.values()) {
+            all.add(new Entry(day, schedule));
+        }
+        return all;
+    }
+
+    @Autowired private PlannedSessionService agenda;
+    @Autowired private SchedulePlanWindow window;
+
+    @Test
+    @DisplayName("«Sempre»: quattro settimane in calendario, la finestra va avanti una volta sola anche in due (L4, V152)")
+    void theWindowKeepsFourWeeks() throws Exception {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-forever");
+        UUID run = aRun(athlete, "Lento", 8000);
+        LocalDate today = clock.now(athlete).today();
+        UUID plan = plans.create(athlete, new SchedulePlanService.Request(null, everyDay(run), null, null, false,
+                true)).planId();
+
+        assertThat(jdbc.queryForObject("SELECT open_ended FROM macro_cycles WHERE id = ?", Boolean.class, plan)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT max(planned_on) FROM planned_sessions WHERE macro_cycle_id = ?",
+                LocalDate.class, plan)).isEqualTo(today.plusDays(PlanCalendar.WINDOW_DAYS));
+        assertThat(jdbc.queryForObject("SELECT race_on = written_through FROM macro_cycles WHERE id = ?", Boolean.class,
+                plan)).as("«Sempre» finisce dove arriva la finestra").isTrue();
+
+        // Una settimana dopo, per finta: la finestra arriva solo a fra sette giorni.
+        jdbc.update("DELETE FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on > ?", plan, today.plusDays(7));
+        jdbc.update("UPDATE macro_cycles SET written_through = ?, race_on = ? WHERE id = ?", today.plusDays(7),
+                today.plusDays(7), plan);
+        ExecutorService two = Executors.newFixedThreadPool(2);
+        try {
+            CountDownLatch go = new CountDownLatch(1);
+            Future<Integer> home = two.submit(() -> { go.await(); return plans.topUp(athlete, plan); });
+            Future<?> night = two.submit(() -> { go.await(); window.topUpTheWindows(); return null; });
+            go.countDown();
+            home.get();
+            night.get();
+        } finally {
+            two.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("SELECT max(planned_on) FROM planned_sessions WHERE macro_cycle_id = ?",
+                LocalDate.class, plan)).isEqualTo(today.plusDays(PlanCalendar.WINDOW_DAYS));
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM (SELECT plan_day FROM planned_sessions WHERE macro_cycle_id = ?
+                GROUP BY plan_day, plan_id HAVING count(*) > 1) twice
+                """, Long.class, plan)).as("nessuna seduta scritta due volte").isZero();
+    }
+
+    @Test
+    @DisplayName("la pausa toglie le sedute da fare e tiene le fatte; la ripresa le riscrive (L4)")
+    void aPauseKeepsWhatWasDone() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-pause");
+        UUID run = aRun(athlete, "Lento", 8000);
+        UUID plan = plans.create(athlete, new SchedulePlanService.Request(null, everyDay(run), 4, null, false,
+                false)).planId();
+        UUID done = jdbc.queryForObject("""
+                SELECT id FROM planned_sessions WHERE macro_cycle_id = ? ORDER BY planned_on LIMIT 1
+                """, UUID.class, plan);
+        jdbc.update("UPDATE planned_sessions SET status = 'DONE' WHERE id = ?", done);
+
+        assertThat(plans.pause(athlete, plan)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class, plan))
+                .isEqualTo("PAUSED");
+        assertThat(jdbc.queryForList("SELECT id FROM planned_sessions WHERE macro_cycle_id = ?", UUID.class, plan))
+                .containsExactly(done);
+        assertThat(plans.create(athlete, new SchedulePlanService.Request(null, everyDay(run), 4, null, false,
+                false)).error()).as("in pausa e' ancora il piano aperto").isEqualTo("schedulePlan.error.oneOpen");
+        assertThat(library.delete(athlete, run)).as("la scheda di un piano in pausa resta").isFalse();
+
+        assertThat(plans.resume(athlete, plan)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class, plan))
+                .isEqualTo("ACTIVE");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND status = 'PLANNED'",
+                Long.class, plan)).isPositive();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions s WHERE s.macro_cycle_id = ? AND s.plan_day = (
+                  SELECT plan_day FROM planned_sessions WHERE id = ?)
+                """, Long.class, plan, done)).as("il giorno fatto non si riscrive").isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("«Modifica il piano»: la seduta spostata resta dov'e', le altre seguono le schede nuove (L4)")
+    void anEditLeavesTheMovedSession() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-edit");
+        UUID run = aRun(athlete, "Lento", 8000);
+        UUID gym = aGym(athlete);
+        UUID plan = plans.create(athlete, new SchedulePlanService.Request(null,
+                List.of(new Entry(DayOfWeek.MONDAY, run)), 4, null, false, false)).planId();
+        UUID first = jdbc.queryForObject("""
+                SELECT id FROM planned_sessions WHERE macro_cycle_id = ? ORDER BY planned_on LIMIT 1
+                """, UUID.class, plan);
+        LocalDate monday = jdbc.queryForObject("SELECT planned_on FROM planned_sessions WHERE id = ?", LocalDate.class,
+                first);
+        assertThat(agenda.moveTo(athlete, first, monday.plusDays(1))).isNull();
+
+        var edited = plans.edit(athlete, plan, "Base", List.of(new Entry(DayOfWeek.MONDAY, gym),
+                new Entry(DayOfWeek.THURSDAY, run)), false);
+
+        assertThat(edited.error()).isNull();
+        assertThat(jdbc.queryForObject("SELECT planned_on FROM planned_sessions WHERE id = ?", LocalDate.class, first))
+                .as("la seduta spostata e' ancora li'").isEqualTo(monday.plusDays(1));
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ? AND plan_day = ?
+                """, Long.class, plan, run, monday)).as("il suo posto non si riscrive").isEqualTo(1L);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ?",
+                Long.class, plan, gym)).as("la palestra del lunedi'").isPositive();
+        assertThat(jdbc.queryForObject("SELECT title FROM macro_cycles WHERE id = ?", String.class, plan))
+                .isEqualTo("Base");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycle_days WHERE cycle_id = ?", Long.class, plan))
+                .isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("una scheda cambiata cambia le sedute da fare del piano che la usa (L4, decisione 2)")
+    void aChangedScheduleRewritesThePlan() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-changed");
+        UUID run = aRun(athlete, "Lento", 8000);
+        UUID plan = plans.create(athlete, new SchedulePlanService.Request(null,
+                List.of(new Entry(DayOfWeek.SATURDAY, run)), 4, null, false, false)).planId();
+        UUID block = library.find(athlete, run).orElseThrow().blocks().get(0).id();
+
+        app.hybrx.dto.PlanBlocksForm form = new app.hybrx.dto.PlanBlocksForm();
+        form.setName("Lento");
+        form.setSport("RUNNING");
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        row.setId(block);
+        row.setKind("WORK");
+        row.setRepeats("1");
+        row.setDistance("12");
+        row.setUnit("km");
+        row.setTarget("5:00/km");
+        form.getBlocks().add(row);
+        assertThat(library.saveBlocks(athlete, run, form, null)).isEmpty();
+
+        assertThat(jdbc.queryForList("SELECT DISTINCT distance_km FROM planned_sessions WHERE macro_cycle_id = ?",
+                BigDecimal.class, plan)).usingElementComparator(BigDecimal::compareTo)
+                .containsExactly(new BigDecimal("12.0"));
+    }
+
+    @Test
+    @DisplayName("un piano «Sempre» senza una seduta fatta da tre settimane si ferma da solo (L4)")
+    void aForeverPlanStops() {
+        UUID athlete = ItUsers.insert(jdbc, "schedule-plan-stops");
+        UUID run = aRun(athlete, "Lento", 8000);
+        LocalDate today = clock.now(athlete).today();
+        UUID plan = plans.create(athlete, new SchedulePlanService.Request(null, everyDay(run), null, null, false,
+                true)).planId();
+        jdbc.update("UPDATE macro_cycles SET started_on = ?, written_through = ?, race_on = ? WHERE id = ?",
+                today.minusWeeks(4), today.plusDays(7), today.plusDays(7), plan);
+        jdbc.update("""
+                INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, macro_cycle_id, plan_id, plan_day)
+                VALUES (gen_random_uuid(), ?, 'RUNNING', ?, ?, ?, ?)
+                """, athlete, today.minusDays(3), plan, run, today.minusDays(3));
+
+        plans.topUp(athlete, plan);
+
+        assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class, plan))
+                .isEqualTo("ABANDONED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on >= ?",
+                Long.class, plan, today)).isZero();
     }
 
     @Test
@@ -204,7 +376,7 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
                 both.add(two.submit(() -> {
                     go.await();
                     return plans.create(athlete, new SchedulePlanService.Request(null,
-                            List.of(new Entry(DayOfWeek.TUESDAY, run)), 4, null, false));
+                            List.of(new Entry(DayOfWeek.TUESDAY, run)), 4, null, false, false));
                 }));
             }
             go.countDown();

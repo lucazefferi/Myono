@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -52,13 +53,40 @@ public class SchedulePlanController {
         this.eventsPerHour = eventsPerHour;
     }
 
+    /** Dove sta la pagina che compone un piano nuovo. */
+    private static final String NEW = "/piani/schede/nuovo";
+
     /** La pagina, con quello che si stava scrivendo se si torna da un comando; {@code ?aggiungi} apre il foglio. */
-    @GetMapping("/piani/schede/nuovo")
+    @GetMapping(NEW)
     public String compose(@RequestParam(required = false) String aggiungi, Locale locale, Model model) {
         Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed : Draft.fresh();
+        return page(draft, null, aggiungi, locale, model);
+    }
+
+    /**
+     * «Modifica il piano» (L4, decisione 8): la stessa pagina, riempita con il piano com'e', senza la durata e la gara -
+     * un piano diverso e' un piano nuovo. Salvando cambia solo il futuro.
+     */
+    @GetMapping("/piani/{planId}/modifica")
+    public String edit(@PathVariable UUID planId, @RequestParam(required = false) String aggiungi, Locale locale,
+            Model model, RedirectAttributes redirect) {
+        Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed
+                : plans.edited(currentUser.get().id(), planId)
+                        .map(found -> Draft.of(found.title(), found.entries(), null, null, found.grows()))
+                        .orElse(null);
+        if (draft == null) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani";
+        }
+        return page(draft, planId, aggiungi, locale, model);
+    }
+
+    private String page(Draft draft, UUID editing, String aggiungi, Locale locale, Model model) {
         model.addAttribute("draft", draft);
+        model.addAttribute("editing", editing);
+        model.addAttribute("formAction", editing == null ? NEW : "/piani/" + editing + "/modifica");
         model.addAttribute("composer", plans.composer(currentUser.get().id(), draft.entriesRead(),
-                draft.weeksAsNumber(), uuid(draft.event()), locale));
+                draft.weeksAsNumber(), draft.isForever(), uuid(draft.event()), locale));
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("mostEntries", SchedulePlanService.MOST_ENTRIES);
         model.addAttribute("addOpen", aggiungi != null || model.containsAttribute("addError")
@@ -72,8 +100,7 @@ public class SchedulePlanController {
      * non e' dell'atleta o non e' fatto di schede torna alla sua strada.
      */
     @GetMapping("/piani/{planId}/schede")
-    public String plan(@org.springframework.web.bind.annotation.PathVariable UUID planId, Locale locale, Model model,
-            RedirectAttributes redirect) {
+    public String plan(@PathVariable UUID planId, Locale locale, Model model, RedirectAttributes redirect) {
         var page = plans.page(currentUser.get().id(), planId, locale);
         if (page.isEmpty()) {
             redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
@@ -83,13 +110,31 @@ public class SchedulePlanController {
         return "training/plan-schedules";
     }
 
+    /** «Metti in pausa» (decisione 8): le sedute da fare escono dal calendario, quelle fatte restano. */
+    @PostMapping("/piani/{planId}/pausa")
+    public String pause(@PathVariable UUID planId, RedirectAttributes redirect) {
+        boolean paused = plans.pause(currentUser.get().id(), planId);
+        redirect.addFlashAttribute(paused ? "successKey" : "planError",
+                paused ? "schedulePlan.paused" : "trainingPlan.error.gone");
+        return "redirect:/piani/" + planId;
+    }
+
+    /** «Riprendi»: le sedute si riscrivono da oggi, le settimane ferme non contano. */
+    @PostMapping("/piani/{planId}/riprendi")
+    public String resume(@PathVariable UUID planId, RedirectAttributes redirect) {
+        boolean resumed = plans.resume(currentUser.get().id(), planId);
+        redirect.addFlashAttribute(resumed ? "successKey" : "planError",
+                resumed ? "schedulePlan.resumed" : "trainingPlan.error.gone");
+        return "redirect:/piani/" + planId;
+    }
+
     /**
      * I comandi della pagina: {@code aggiungi} mette la scheda scelta nel giorno scelto, {@code togli-N} toglie la
      * N-esima, {@code apri} riapre la pagina con il foglio (senza script), {@code crea} mette il piano in calendario e
      * porta alla sua pagina. Ogni altro comando - il «resta» di Invio in un campo - rimanda la pagina com'era: solo
      * {@code crea} scrive.
      */
-    @PostMapping("/piani/schede/nuovo")
+    @PostMapping(NEW)
     public String command(@RequestParam(required = false) String comando,
             @RequestParam(required = false) String titolo,
             @RequestParam(required = false) List<String> voce,
@@ -99,7 +144,26 @@ public class SchedulePlanController {
             @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String scheda,
             RedirectAttributes redirect) {
+        return handle(null, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, redirect);
+    }
+
+    /** I comandi di «Modifica il piano»: gli stessi, e {@code salva} al posto di {@code crea}. */
+    @PostMapping("/piani/{planId}/modifica")
+    public String editCommand(@PathVariable UUID planId,
+            @RequestParam(required = false) String comando,
+            @RequestParam(required = false) String titolo,
+            @RequestParam(required = false) List<String> voce,
+            @RequestParam(required = false) String cresce,
+            @RequestParam(required = false) String giorno,
+            @RequestParam(required = false) String scheda,
+            RedirectAttributes redirect) {
+        return handle(planId, comando, titolo, voce, null, null, cresce, giorno, scheda, redirect);
+    }
+
+    private String handle(UUID editing, String comando, String titolo, List<String> voce, String settimane,
+            String evento, String cresce, String giorno, String scheda, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
+        String base = editing == null ? NEW : "/piani/" + editing + "/modifica";
         List<Entry> entries = new ArrayList<>();
         if (voce != null) {
             voce.stream().limit(SchedulePlanService.MOST_ENTRIES).map(Entry::parse)
@@ -119,10 +183,10 @@ public class SchedulePlanController {
             if (refusal != null) {
                 redirect.addFlashAttribute("addError", refusal);
                 redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento, grows));
-                return "redirect:/piani/schede/nuovo#aggiungi";
+                return "redirect:" + base + "#aggiungi";
             }
             redirect.addFlashAttribute("draft", Draft.of(title, more, settimane, evento, grows));
-            return "redirect:/piani/schede/nuovo#settimana";
+            return "redirect:" + base + "#settimana";
         }
         if (command.startsWith("togli-")) {
             Integer index = whole(command.substring("togli-".length()));
@@ -130,7 +194,7 @@ public class SchedulePlanController {
                 entries.remove((int) index);
             }
             redirect.addFlashAttribute("draft", Draft.of(title, entries, settimane, evento, grows));
-            return "redirect:/piani/schede/nuovo#settimana";
+            return "redirect:" + base + "#settimana";
         }
 
         Draft draft = Draft.of(title, entries, settimane, evento, grows);
@@ -138,33 +202,42 @@ public class SchedulePlanController {
             // «+ Aggiungi una scheda a un giorno» senza script: la pagina torna com'era, con il foglio aperto.
             redirect.addFlashAttribute("draft", draft);
             redirect.addFlashAttribute("addOpen", true);
-            return "redirect:/piani/schede/nuovo#aggiungi";
+            return "redirect:" + base + "#aggiungi";
         }
-        if (!"crea".equals(command)) {
+        if (!(editing == null ? "crea" : "salva").equals(command)) {
             // Invio in un campo («resta») o un comando che non c'e': niente in calendario, la pagina com'era.
             redirect.addFlashAttribute("draft", draft);
-            return "redirect:/piani/schede/nuovo";
+            return "redirect:" + base;
         }
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
-            return refused("event.error.tooFast", draft, redirect);
+            return refused("event.error.tooFast", draft, base, redirect);
+        }
+        if (editing != null) {
+            var outcome = plans.edit(userId, editing, title, entries, grows);
+            if (!outcome.created()) {
+                return refused(outcome.error(), draft, base, redirect);
+            }
+            redirect.addFlashAttribute("successKey", "schedulePlan.edited");
+            return "redirect:/piani/" + editing;
         }
         Integer weeks = draft.weeksAsNumber();
-        if (weeks == null && settimane != null && !settimane.isBlank()) {
-            return refused("schedulePlan.error.weeks", draft, redirect);
+        if (weeks == null && !draft.isForever() && settimane != null && !settimane.isBlank()) {
+            return refused("schedulePlan.error.weeks", draft, base, redirect);
         }
-        var outcome = plans.create(userId, new SchedulePlanService.Request(title, entries, weeks, uuid(evento), grows));
+        var outcome = plans.create(userId, new SchedulePlanService.Request(title, entries, weeks, uuid(evento), grows,
+                draft.isForever()));
         if (!outcome.created()) {
-            return refused(outcome.error(), draft, redirect);
+            return refused(outcome.error(), draft, base, redirect);
         }
         redirect.addFlashAttribute("writtenCount", outcome.written());
         redirect.addFlashAttribute("droppedCount", outcome.busy() + outcome.capped());
         return "redirect:/piani/" + outcome.planId();
     }
 
-    private static String refused(String why, Draft draft, RedirectAttributes redirect) {
+    private static String refused(String why, Draft draft, String base, RedirectAttributes redirect) {
         redirect.addFlashAttribute("planError", why);
         redirect.addFlashAttribute("draft", draft);
-        return "redirect:/piani/schede/nuovo";
+        return "redirect:" + base;
     }
 
     private static UUID uuid(String raw) {
@@ -198,6 +271,9 @@ public class SchedulePlanController {
     public record Draft(String title, List<String> entries, String weeks, String event, boolean grows)
             implements Serializable {
 
+        /** Il valore della pastiglia «Sempre». */
+        public static final String FOREVER = "sempre";
+
         static Draft fresh() {
             return new Draft(null, List.of(), String.valueOf(SchedulePlanService.WEEKS_IF_UNSAID), null, false);
         }
@@ -220,7 +296,12 @@ public class SchedulePlanController {
         /** Se questa durata e' quella scelta. */
         public boolean isWeeks(int count) {
             Integer read = weeksAsNumber();
-            return read == null ? count == SchedulePlanService.WEEKS_IF_UNSAID : read == count;
+            return read == null ? !isForever() && count == SchedulePlanService.WEEKS_IF_UNSAID : read == count;
+        }
+
+        /** «Sempre» (L4): il valore della quarta pastiglia. */
+        public boolean isForever() {
+            return FOREVER.equals(weeks);
         }
 
         /** Se questa gara e' quella scelta; {@code null} e' «nessuna gara». */

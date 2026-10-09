@@ -268,7 +268,7 @@ public class PlanBookService {
             plan.retarget(goal, end);
         } else {
             finishThePast(userId, today);
-            if (plans.countByUserIdAndStatus(userId, CycleStatus.ACTIVE) >= MOST_OPEN
+            if (plans.countByUserIdAndStatusIn(userId, SchedulePlanService.OPEN) >= MOST_OPEN
                     && !(block.isPresent() && choice == Choice.REPLACE)) {
                 return Outcome.refused("trainingPlan.error.tooMany");
             }
@@ -580,25 +580,29 @@ public class PlanBookService {
             return Optional.empty();
         }
         return plans.findByIdAndUserId(planId, userId)
-                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE);
+                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE || plan.getStatus() == CycleStatus.PAUSED);
     }
 
     /**
-     * Aperto vuol dire in corso. Un blocco resta aperto anche dopo la sua gara, come ha sempre fatto
+     * Aperto vuol dire in corso, o in pausa (un piano di schede, V152): in pausa e' ancora il piano dell'atleta. Un blocco resta aperto anche dopo la sua gara, come ha sempre fatto
      * (lo chiude il blocco dopo); un piano senza gara finisce il giorno dopo la sua fine.
      */
     private static boolean isOpen(MacroCycle plan, LocalDate today) {
+        if (plan.getStatus() == CycleStatus.PAUSED) {
+            return true;
+        }
         return plan.getStatus() == CycleStatus.ACTIVE
-                && (plan.isRaceBlock() || !plan.getRaceOn().isBefore(today));
+                && (plan.isRaceBlock() || plan.isOpenEnded() || !plan.getRaceOn().isBefore(today));
     }
 
     /**
-     * I piani senza gara la cui fine e' passata si scrivono finiti: e' quello che la pagina mostra
+     * I piani senza gara la cui fine e' passata si scrivono finiti (un piano «Sempre» non ha fine: si ferma da solo,
+     * {@code SchedulePlanService.topUp}): e' quello che la pagina mostra
      * gia', e il tetto dei piani aperti deve contare la stessa cosa. Lo fa la scrittura che lo conta.
      */
     void finishThePast(UUID userId, LocalDate today) {
         plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
-                .filter(plan -> !plan.isRaceBlock() && plan.getRaceOn().isBefore(today))
+                .filter(plan -> !plan.isRaceBlock() && !plan.isOpenEnded() && plan.getRaceOn().isBefore(today))
                 .forEach(plan -> plan.close(CycleStatus.FINISHED));
         plans.flush();
     }
@@ -641,7 +645,9 @@ public class PlanBookService {
                 plan.getDiscipline() == null ? null : plan.getDiscipline().name().toLowerCase(Locale.ROOT),
                 plan.getSportName(),
                 format.format(plan.getStartedOn()), format.format(plan.getRaceOn()),
-                isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(), week, weeks, dates);
+                isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(), week,
+                // «Sempre» non ha un numero di settimane: la sua fine e' solo dove e' arrivata la finestra (V152).
+                plan.isOpenEnded() ? 0 : weeks, dates);
     }
 
     /**

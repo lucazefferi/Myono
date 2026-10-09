@@ -38,7 +38,7 @@ final class ScheduleWeeks {
     /**
      * Una seduta da scrivere.
      *
-     * @param week    la settimana del piano, da 1: la crescita del carico (L3) la legge
+     * @param week    la settimana di carico del piano, da 1, senza quelle in pausa: la crescita (L3) la legge
      * @param raceDay che giorno e' rispetto alla gara
      */
     record Slot(LocalDate on, TrainingPlanView schedule, int week, LoadGrowth.RaceDay raceDay) {
@@ -61,9 +61,11 @@ final class ScheduleWeeks {
      * @param busyDays  i giorni con una seduta da fare che non e' di questo piano
      * @param kept      i posti che hanno gia' la loro seduta
      * @param room      quante sedute aperte si possono ancora scrivere
+     * @param pausedWeeks le settimane rimaste ferme in pausa: la settimana di carico e' quella del calendario meno
+     *                    queste (decisione 8, «le settimane restano ferme»)
      */
     static Weeks of(List<Day> week, LocalDate planStart, LocalDate from, LocalDate to, LocalDate raceDay,
-            Set<LocalDate> busyDays, Set<Kept> kept, int room) {
+            Set<LocalDate> busyDays, Set<Kept> kept, int room, int pausedWeeks) {
         List<Slot> slots = new ArrayList<>();
         int busy = 0;
         int capped = 0;
@@ -80,7 +82,8 @@ final class ScheduleWeeks {
                 } else if (slots.size() >= room) {
                     capped++;
                 } else {
-                    int number = (int) ChronoUnit.WEEKS.between(firstMonday, on.with(DayOfWeek.MONDAY)) + 1;
+                    int number = Math.max(1, (int) ChronoUnit.WEEKS.between(firstMonday, on.with(DayOfWeek.MONDAY)) + 1
+                            - pausedWeeks);
                     slots.add(new Slot(on, one.schedule(), number, toRace));
                 }
             }

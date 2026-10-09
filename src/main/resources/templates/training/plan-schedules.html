@@ -15,8 +15,9 @@
   quando arriva lo scarico; il «(+1)» accanto ai chilometri di una seduta dice quanto e' sopra la sua scheda (sotto, con
   lo scarico e i giorni facili prima della gara).
 
-  I COMANDI: «Metti in pausa» e «Modifica il piano» del mock arrivano con L4; fino ad allora al loro posto «Chiudi il
-  piano» ed «Elimina», gli stessi dei piani di Hybrx. Nessuna chiamata al modello parte da questa pagina.
+  I COMANDI sono quelli del mock: «Metti in pausa» (in pausa, «Riprendi») e «Modifica il piano» (L4). «Chiudi il piano» ed
+  «Elimina», che il mock non disegna, stanno sotto la nota, piu' quieti. «SEMPRE» non ha fine: la carta dice «Settimana
+  N» senza barra. Nessuna chiamata al modello parte da questa pagina.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -27,7 +28,7 @@
 <main class="app-shell plans-page schedule-plan">
     <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
     <header class="page-top">
-        <p class="eyebrow" th:text="#{schedulePlan.page.eyebrow(${plan.weeks()})}">Plan · 8 weeks</p>
+        <p class="eyebrow" th:text="${plan.openEnded()} ? #{schedulePlan.page.eyebrow.forever} : #{schedulePlan.page.eyebrow(${plan.weeks()})}">Plan · 8 weeks</p>
         <h1 class="page-title" th:text="${plan.title()}">Verso Hyrox Milano</h1>
     </header>
     <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
@@ -40,23 +41,27 @@
 
     <section class="card schedule-plan-now">
         <div class="schedule-plan-now-head">
-            <span class="schedule-plan-now-week" th:if="${plan.open() and plan.started()}"
+            <span class="schedule-plan-now-week" th:if="${plan.paused()}"
+                  th:text="#{schedulePlan.page.paused}">Paused</span>
+            <span class="schedule-plan-now-week" th:if="${!plan.paused() and plan.open() and plan.started() and !plan.openEnded()}"
                   th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 3 of 8</span>
-            <span class="schedule-plan-now-week" th:if="${plan.open() and !plan.started()}"
+            <span class="schedule-plan-now-week" th:if="${!plan.paused() and plan.open() and plan.started() and plan.openEnded()}"
+                  th:text="#{schedulePlan.page.weekForever(${plan.week()})}">Week 3</span>
+            <span class="schedule-plan-now-week" th:if="${!plan.paused() and plan.open() and !plan.started()}"
                   th:text="#{trainingPlan.startsOn(${plan.startLabel()})}">Starts 13 October</span>
             <span class="schedule-plan-now-week" th:unless="${plan.open()}"
                   th:text="#{trainingPlan.detail.closedNote}">This plan is closed.</span>
             <span class="schedule-plan-now-left" th:if="${plan.daysToRace() != null}"
                   th:text="#{schedulePlan.page.daysLeft(${plan.daysToRace()})}">In 39 days</span>
         </div>
-        <span class="dash-progress schedule-plan-bar" aria-hidden="true"><span
+        <span class="dash-progress schedule-plan-bar" aria-hidden="true" th:unless="${plan.openEnded()}"><span
               th:each="number : ${#numbers.sequence(1, plan.weeks())}"
               th:class="${number < plan.week()} ? 'is-done' : (${number == plan.week()} ? 'is-current' : null)"></span></span>
-        <p class="schedule-plan-now-line" th:if="${plan.growth() != null}"
+        <p class="schedule-plan-now-line" th:if="${plan.growth() != null and !plan.paused()}"
            th:text="${plan.growth().deload()} ? #{schedulePlan.page.growth.deload(${plan.growth().nextDeload() + 1})} : #{schedulePlan.page.growth(${plan.growth().percent()}, ${plan.growth().nextDeload()})}">
             This week +14% on the first week's load. The 4th is lighter.</p>
         <p class="schedule-plan-now-line schedule-plan-now-dates"
-           th:text="#{schedulePlan.span(${plan.startLabel()}, ${plan.endLabel()})}">From Monday 13 October to Sunday 7 December.</p>
+           th:text="${plan.openEnded()} ? #{schedulePlan.page.forever(${plan.startLabel()})} : #{schedulePlan.span(${plan.startLabel()}, ${plan.endLabel()})}">From Monday 13 October to Sunday 7 December.</p>
     </section>
 
     <p class="plan-blocks-label" th:text="${plan.started()} ? #{schedulePlan.page.thisWeek} : #{schedulePlan.page.firstWeek}">
@@ -88,20 +93,33 @@
             Thu was taken: Easy 10 km did not go in.</li>
     </ul>
 
-    <div class="schedule-plan-actions">
+    <!--/* I due comandi del mock 4: «Metti in pausa» (o «Riprendi») e «Modifica il piano». Chiudere ed eliminare stanno
+         sotto, piu' quieti: il mock non li disegna, e un piano deve poter finire. */-->
+    <div class="schedule-plan-actions" th:if="${plan.open()}">
+        <form th:if="${!plan.paused()}" th:action="@{'/piani/' + ${plan.id()} + '/pausa'}" method="post">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{schedulePlan.pause.confirm}" th:text="#{schedulePlan.pause}">Pause</button>
+        </form>
+        <form th:if="${plan.paused()}" th:action="@{'/piani/' + ${plan.id()} + '/riprendi'}" method="post">
+            <button class="btn btn-secondary" type="submit" th:text="#{schedulePlan.resume}">Resume</button>
+        </form>
+        <a class="btn btn-secondary" th:href="@{/piani/{id}/modifica(id=${plan.id()})}"
+           th:text="#{schedulePlan.edit.title}">Edit the plan</a>
+    </div>
+    <p class="muted schedule-plan-foot" th:text="#{schedulePlan.page.foot}">
+        The sessions are on your calendar too: move them and skip them from there.</p>
+    <div class="schedule-plan-more">
         <form th:if="${plan.open()}" th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
-            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
+            <button class="schedule-plan-quiet" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
         </form>
         <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
-            <button class="btn btn-secondary" type="submit"
+            <button class="schedule-plan-quiet" type="submit"
                     th:attr="data-confirm=#{programme.plans.confirm},
                              data-confirm-yes=#{programme.plans.confirm.yes},
                              data-confirm-no=#{programme.plans.confirm.no}"
                     th:text="#{trainingPlan.detail.delete}">Delete the plan</button>
         </form>
     </div>
-    <p class="muted schedule-plan-foot" th:text="#{schedulePlan.page.foot}">
-        The sessions are on your calendar too: move them and skip them from there.</p>
 </main>
 </body>
 </html>

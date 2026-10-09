@@ -74,7 +74,9 @@ class ThePlansPagesRenderTest {
         PlanCard closed = new PlanCard(UUID.randomUUID(), "10 km di Milano", List.of("race"), null, null,
                 "1 lug 2026", "14 set 2026", false, true, false, 11, 11, List.of());
         String html = render("training/plans", model -> {
-            model.setVariable("openPlans", List.of(marathon(), swim()));
+            model.setVariable("openPlans", List.of(marathon(), swim(), new PlanCard(UUID.randomUUID(), "Le mie schede",
+                    List.of("improve_sport"), null, null, "12 ott 2026", "9 nov 2026", true, false, true, 3, 0,
+                    List.of())));
             model.setVariable("closedPlans", List.of(closed));
             model.setVariable("closedPage", 0);
             model.setVariable("closedCount", 11);
@@ -85,7 +87,9 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
                 .contains("href=\"/piani/nuovo\"")
-                .contains("Aperti · 2")
+                .contains("Aperti · 3")
+                .as("un piano «Sempre» non ha un numero di settimane").contains(">Settimana 3<")
+                .doesNotContain("di 0")
                 .contains("href=\"/piani/" + MARATHON + "\"")
                 .contains("Settimana 1 di 25")
                 .contains(">21 mar 2027<")
@@ -287,15 +291,18 @@ class ThePlansPagesRenderTest {
                             new app.hybrx.dto.SchedulePlanComposer.WeekOption(8, "12 ottobre", "6 dicembre"),
                             new app.hybrx.dto.SchedulePlanComposer.WeekOption(12, "12 ottobre", "3 gennaio")),
                     List.of(new app.hybrx.dto.SchedulePlanComposer.RaceOption(race, "Hyrox Milano", "sab 12 dicembre",
-                            "12 dicembre", List.of("16 novembre", "19 ottobre", "12 ottobre"))),
-                    "19 ottobre", "12 dicembre"));
+                            "12 dicembre", List.of("16 novembre", "19 ottobre", "12 ottobre", "12 ottobre"))),
+                    "19 ottobre", "12 dicembre", "12 ottobre"));
             model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
             model.setVariable("mostEntries", 14);
             model.setVariable("addOpen", false);
+            model.setVariable("formAction", "/piani/schede/nuovo");
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
+                .contains("action=\"/piani/schede/nuovo\"").contains("value=\"sempre\"").contains(">Sempre<")
+                .contains("data-from-sempre=\"12 ottobre\"").contains("«Sempre»: finché non lo fermi.")
                 .contains("Nuovo piano").contains(">Verso Hyrox Milano<")
                 .contains("value=\"MONDAY:" + LEGS.id() + "\"").contains("value=\"togli-1\"")
                 .contains("Palestra · ").contains("Corsa · 6 km")
@@ -314,6 +321,46 @@ class ThePlansPagesRenderTest {
     }
 
     @Test
+    @DisplayName("«Modifica il piano» (L4): la stessa pagina, senza durata e gara, con «Salva il piano»")
+    void theEditPageRenders() {
+        UUID plan = UUID.randomUUID();
+        String html = render("training/plan-schedules-new", model -> {
+            model.setVariable("draft", new app.hybrx.controller.SchedulePlanController.Draft("Base",
+                    List.of("MONDAY:" + LEGS.id()), null, null, false));
+            model.setVariable("composer", new app.hybrx.dto.SchedulePlanComposer(List.of(
+                    new app.hybrx.dto.SchedulePlanComposer.Entry(0, "lun", "MONDAY:" + LEGS.id(), LEGS)),
+                    List.of(LEGS), List.of(new app.hybrx.dto.SchedulePlanComposer.WeekOption(4, "a", "b"),
+                            new app.hybrx.dto.SchedulePlanComposer.WeekOption(8, "a", "b"),
+                            new app.hybrx.dto.SchedulePlanComposer.WeekOption(12, "a", "b")),
+                    List.of(), "a", "b", "a"));
+            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+            model.setVariable("mostEntries", 14);
+            model.setVariable("addOpen", false);
+            model.setVariable("editing", plan);
+            model.setVariable("formAction", "/piani/" + plan + "/modifica");
+        });
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("action=\"/piani/" + plan + "/modifica\"").contains("Modifica il piano")
+                .contains("value=\"salva\"").contains("Salva il piano").contains("href=\"/piani/" + plan + "\"")
+                .doesNotContain("Per quanto").doesNotContain("name=\"settimane\"").doesNotContain("name=\"evento\"");
+    }
+
+    @Test
+    @DisplayName("un piano «Sempre» in pausa: «In pausa», nessuna barra, «Riprendi»")
+    void aPausedForeverPlanRenders() {
+        UUID id = UUID.randomUUID();
+        var view = new app.hybrx.dto.SchedulePlanView(id, "Base", 0, 5, null, "lunedì 12 ottobre",
+                "domenica 15 novembre", true, List.of(), List.of(), null, true, true);
+        String html = render("training/plan-schedules", model -> model.setVariable("plan", view));
+
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        assertThat(html).contains("Piano · sempre").contains(">In pausa<").contains("/piani/" + id + "/riprendi")
+                .contains("Da lunedì 12 ottobre, finché non lo fermi.")
+                .doesNotContain("dash-progress").doesNotContain("/pausa\"");
+    }
+
+    @Test
     @DisplayName("il piano di schede in corso (mock 4): la settimana, la barra a trattini, lo stato, i posti rimasti fuori")
     void theSchedulePlanRenders() {
         UUID id = UUID.randomUUID();
@@ -325,7 +372,7 @@ class ThePlansPagesRenderTest {
                                 "running", new java.math.BigDecimal("17.0"), null, null, null,
                                 app.hybrx.dto.SchedulePlanView.State.TODO, "+1")),
                 List.of(new app.hybrx.dto.SchedulePlanView.Missing("gio", "Simulazione Hyrox", true)),
-                new app.hybrx.dto.SchedulePlanView.Growth(14, false, 4));
+                new app.hybrx.dto.SchedulePlanView.Growth(14, false, 4), false, false);
         String html = render("training/plan-schedules", model -> {
             model.setVariable("plan", view);
             model.setVariable("writtenCount", 30);
@@ -341,7 +388,9 @@ class ThePlansPagesRenderTest {
                 .contains(">Fatta<").contains(">Da fare<")
                 .contains("gio: «Simulazione Hyrox» non è entrata, il giorno era già occupato.")
                 .contains("Piano creato: 30 sedute nel calendario.")
-                .contains("/piani/" + id + "/chiudi").contains("/piani/" + id + "/elimina");
+                .contains("/piani/" + id + "/chiudi").contains("/piani/" + id + "/elimina")
+                .as("i due comandi del mock 4").contains("/piani/" + id + "/pausa").contains("Metti in pausa")
+                .contains("href=\"/piani/" + id + "/modifica\"").contains("Modifica il piano");
         assertThat(html.split("class=\"is-done\"", -1)).hasSize(3);
     }
 

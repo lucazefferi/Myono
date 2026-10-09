@@ -98,7 +98,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // i dolori aperti per «Come va?» (pain_reports, al piu' 68 righe) e il check-up piu' recente per i DOMS
         // (daily_check_ins); le sedute dei due giorni si leggono solo quando i DOMS contano, e qui non contano (DOMS 1,
         // nessuna zona). Misurato in CI: 55 con la prima, 56 con la seconda (DECISIONI 2026-10-06 (13), (15)).
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
+        // Il 09/10 la finestra mobile dei piani di schede (DA-FARE §37 L4) chiede all'apertura se c'e' un piano da
+        // allungare: una query sull'indice dell'atleta, che quasi sempre risponde «no» (SchedulePlanService.topUpIfDue).
+        // Un venerdi' sul banco resta sotto 56; la domenica e il lunedi', il giorno piu' caro, 57.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(57);
     }
 
     /**

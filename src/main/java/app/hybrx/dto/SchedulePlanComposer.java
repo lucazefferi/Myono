@@ -12,11 +12,12 @@ import java.util.UUID;
  * @param library  le schede dell'atleta, per il foglio «Aggiungi una scheda a un giorno»
  * @param weeks    le durate, con le loro date
  * @param races    le gare e i test davanti, con le date che il piano avrebbe finendo li'
- * @param from     l'inizio, per la riga «Dal … al …» resa dal server
- * @param to       la fine, per la stessa riga
+ * @param from     l'inizio, per la riga «Da … a …» resa dal server
+ * @param to       la fine, per la stessa riga; null per «Sempre», che non ha fine
+ * @param foreverFrom l'inizio di un piano «Sempre» (L4), per la sua pastiglia
  */
 public record SchedulePlanComposer(List<Entry> entries, List<TrainingPlanView> library, List<WeekOption> weeks,
-        List<RaceOption> races, String from, String to) {
+        List<RaceOption> races, String from, String to, String foreverFrom) {
 
     /**
      * Una scheda in un giorno.
@@ -34,8 +35,9 @@ public record SchedulePlanComposer(List<Entry> entries, List<TrainingPlanView> l
     /**
      * Una gara che puo' essere la fine del piano.
      *
-     * @param fromByWeeks l'inizio per ogni durata, nell'ordine di {@code weeks}: il piano finisce alla gara e dura
-     *                    quanto scelto, o meno se la gara e' piu' vicina
+     * @param fromByWeeks l'inizio per ogni durata, nell'ordine di {@code weeks}, e per ultimo quello di «Sempre», che
+     *                    con una gara vuol dire «da subito fino alla gara»: il piano finisce alla gara e dura quanto
+     *                    scelto, o meno se la gara e' piu' vicina
      */
     public record RaceOption(UUID id, String title, String dayLabel, String to, List<String> fromByWeeks) {
     }

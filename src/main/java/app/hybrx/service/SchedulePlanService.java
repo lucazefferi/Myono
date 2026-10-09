@@ -135,8 +135,10 @@ public class SchedulePlanService {
      * @param weeks   quattro, otto o dodici; con una gara, quante settimane portano alla gara
      * @param eventId la gara o il test che e' la fine del piano, o null
      * @param grows   «Carico che cresce» ({@link LoadGrowth})
+     * @param forever «Sempre» (L4): senza una fine, finche' l'atleta non lo ferma; con una gara, fino alla gara
      */
-    public record Request(String title, List<Entry> entries, Integer weeks, UUID eventId, boolean grows) {
+    public record Request(String title, List<Entry> entries, Integer weeks, UUID eventId, boolean grows,
+            boolean forever) {
     }
 
     /**
@@ -202,8 +204,9 @@ public class SchedulePlanService {
         if (!entries.stream().allMatch(entry -> mine.containsKey(entry.scheduleId()))) {
             return Outcome.refused("schedulePlan.error.schedule");
         }
-        int weeks = request.weeks() == null ? WEEKS_IF_UNSAID : request.weeks();
-        if (!WEEK_CHOICES.contains(weeks)) {
+        int weeks = request.forever() ? PlanBookService.MOST_WEEKS
+                : request.weeks() == null ? WEEKS_IF_UNSAID : request.weeks();
+        if (!request.forever() && !WEEK_CHOICES.contains(weeks)) {
             return Outcome.refused("schedulePlan.error.weeks");
         }
         LocalDate today = clock.now(userId).today();
@@ -215,35 +218,208 @@ public class SchedulePlanService {
                 return Outcome.refused("schedulePlan.error.race");
             }
         }
+        boolean openEnded = request.forever() && race == null;
         LocalDate start = startOf(today, weeks, race == null ? null : race.eventOn());
-        LocalDate end = race != null ? race.eventOn() : start.plusWeeks(weeks).minusDays(1);
+        // «Sempre» finisce, per ora, dove arriva la finestra: la scrittura sposta la fine con lei (V152).
+        LocalDate end = race != null ? race.eventOn()
+                : openEnded ? today.plusDays(PlanCalendar.WINDOW_DAYS) : start.plusWeeks(weeks).minusDays(1);
 
         plans.lockThePlansOf("plans:" + userId);
         book.finishThePast(userId, today);
-        if (plans.countByUserIdAndStatusAndKind(userId, CycleStatus.ACTIVE, PlanKind.SCHEDULES) > 0) {
+        if (plans.countByUserIdAndStatusInAndKind(userId, OPEN, PlanKind.SCHEDULES) > 0) {
             return Outcome.refused("schedulePlan.error.oneOpen");
         }
-        if (plans.countByUserIdAndStatus(userId, CycleStatus.ACTIVE) >= PlanBookService.MOST_OPEN) {
+        if (plans.countByUserIdAndStatusIn(userId, OPEN) >= PlanBookService.MOST_OPEN) {
             return Outcome.refused("trainingPlan.error.tooMany");
         }
 
-        MacroCycle plan = plans.save(MacroCycle.ofSchedules(userId, start, end, request.grows()));
+        MacroCycle plan = plans.save(MacroCycle.ofSchedules(userId, start, end, request.grows(), openEnded));
         String title = TextLimits.clip(request.title(), TextLimits.TRAINING_PLAN_TITLE);
         plan.describe(Set.of(race != null ? PlanPurpose.RACE : PlanPurpose.IMPROVE_SPORT),
                 title != null ? title : race != null ? race.title()
                         : say("schedulePlan.defaultTitle", LocaleHolder.current()), null, null);
-        Map<DayOfWeek, Integer> slots = new EnumMap<>(DayOfWeek.class);
-        days.saveAll(entries.stream()
-                .sorted(java.util.Comparator.comparing(Entry::day))
-                .map(entry -> new MacroCycleDay(userId, plan.getId(), entry.day(),
-                        slots.merge(entry.day(), 1, Integer::sum), entry.scheduleId()))
-                .toList());
+        writeTheWeek(userId, plan.getId(), entries);
         if (race != null) {
             links.save(new PlanEvent(userId, plan.getId(), race.id()));
         }
         plans.flush();
         PlanCalendar.ScheduleWritten written = calendar.writeSchedules(userId, plan, LocaleHolder.current());
         return new Outcome(plan.getId(), null, written.written(), written.busy(), written.capped());
+    }
+
+    /** Gli stati di un piano aperto: in corso, o in pausa (V152). */
+    static final List<CycleStatus> OPEN = List.of(CycleStatus.ACTIVE, CycleStatus.PAUSED);
+
+    /**
+     * Quante settimane senza una seduta fatta prima che un piano «Sempre» si fermi da solo (decisione 6: «il piano si
+     * ferma da solo dopo qualche settimana senza sedute fatte»). Tre, finche' Davide non dice altro.
+     */
+    static final int STOP_AFTER_WEEKS = 3;
+
+    /** La settimana tipo, scritta nell'ordine dei giorni: il primo e il secondo posto di ogni giorno. */
+    private void writeTheWeek(UUID userId, UUID planId, List<Entry> entries) {
+        Map<DayOfWeek, Integer> slots = new EnumMap<>(DayOfWeek.class);
+        days.saveAll(entries.stream()
+                .sorted(java.util.Comparator.comparing(Entry::day))
+                .map(entry -> new MacroCycleDay(userId, planId, entry.day(),
+                        slots.merge(entry.day(), 1, Integer::sum), entry.scheduleId()))
+                .toList());
+    }
+
+    /**
+     * Mette in pausa (decisione 8): le sedute da fare escono dal calendario - quelle fatte restano - e il piano non
+     * scrive piu' niente finche' non riprende.
+     *
+     * @return false se il piano non e' dell'atleta, non e' fatto di schede o non e' in corso
+     */
+    @Transactional
+    public boolean pause(UUID userId, UUID planId) {
+        Optional<MacroCycle> found = schedulePlan(userId, planId).filter(plan -> plan.getStatus() == CycleStatus.ACTIVE);
+        found.ifPresent(plan -> {
+            calendar.forgetTheRest(userId, planId);
+            plan.pause(clock.now(userId).today());
+        });
+        return found.isPresent();
+    }
+
+    /**
+     * Riprende (decisione 8): le settimane ferme non contano per il carico, la fine si sposta (una gara no), e le
+     * sedute si riscrivono da oggi.
+     */
+    @Transactional
+    public boolean resume(UUID userId, UUID planId) {
+        Optional<MacroCycle> found = schedulePlan(userId, planId).filter(plan -> plan.getStatus() == CycleStatus.PAUSED);
+        found.ifPresent(plan -> {
+            plan.resume(clock.now(userId).today(), plan.getPurposes().contains(PlanPurpose.RACE));
+            plans.flush();
+            calendar.writeSchedules(userId, plan, LocaleHolder.current());
+        });
+        return found.isPresent();
+    }
+
+    /**
+     * «Modifica il piano» (decisione 8): il nome, la settimana tipo e la crescita. Cambia solo il futuro: le sedute da
+     * fare che nessuno ha toccato si riscrivono, quelle spostate, saltate o fatte restano. La durata e la gara no: un
+     * piano diverso e' un piano nuovo.
+     */
+    @Transactional
+    public Outcome edit(UUID userId, UUID planId, String title, List<Entry> asked, boolean grows) {
+        Optional<MacroCycle> found = schedulePlan(userId, planId).filter(plan -> OPEN.contains(plan.getStatus()));
+        if (found.isEmpty()) {
+            return Outcome.refused("trainingPlan.error.gone");
+        }
+        List<Entry> entries = asked == null ? List.of() : asked.stream().filter(java.util.Objects::nonNull).toList();
+        if (entries.isEmpty()) {
+            return Outcome.refused("schedulePlan.error.empty");
+        }
+        String refusal = refusalOf(entries);
+        if (refusal != null) {
+            return Outcome.refused(refusal);
+        }
+        Map<UUID, TrainingPlanView> mine = library(userId);
+        if (!entries.stream().allMatch(entry -> mine.containsKey(entry.scheduleId()))) {
+            return Outcome.refused("schedulePlan.error.schedule");
+        }
+        MacroCycle plan = found.get();
+        plan.redescribe(TextLimits.clip(title, TextLimits.TRAINING_PLAN_TITLE), grows);
+        days.forgetTheWeek(userId, planId);
+        writeTheWeek(userId, planId, entries);
+        plans.flush();
+        PlanCalendar.ScheduleWritten written = calendar.writeSchedules(userId, plan, LocaleHolder.current());
+        return new Outcome(planId, null, written.written(), written.busy(), written.capped());
+    }
+
+    /** La settimana tipo di un piano, come la rilegge «Modifica il piano»: vuota se non e' dell'atleta. */
+    @Transactional(readOnly = true)
+    public Optional<Edited> edited(UUID userId, UUID planId) {
+        return schedulePlan(userId, planId).filter(plan -> OPEN.contains(plan.getStatus()))
+                .map(plan -> new Edited(plan.getTitle(), days.week(userId, planId).stream()
+                        .map(day -> new Entry(day.getDay(), day.getPlanId())).toList(), plan.grows()));
+    }
+
+    /** Quello che «Modifica il piano» rimette nella pagina. */
+    public record Edited(String title, List<Entry> entries, boolean grows) {
+    }
+
+    /**
+     * Allunga la finestra mobile di un piano, se tocca (decisione 6): sotto il lucchetto della sua riga, cosi'
+     * l'apertura della home e la notte insieme non scrivono le stesse sedute due volte. Un piano «Sempre» senza una
+     * seduta fatta da {@link #STOP_AFTER_WEEKS} settimane, quando ne aveva, si chiude e toglie le sue sedute da fare.
+     *
+     * @return quante sedute sono entrate
+     */
+    @Transactional
+    public int topUp(UUID userId, UUID planId) {
+        Optional<MacroCycle> found = plans.lockOne(planId, userId)
+                .filter(plan -> plan.isOfSchedules() && plan.getStatus() == CycleStatus.ACTIVE);
+        if (found.isEmpty()) {
+            return 0;
+        }
+        MacroCycle plan = found.get();
+        LocalDate today = clock.now(userId).today();
+        if (plan.isOpenEnded() && hasStopped(userId, plan, today)) {
+            calendar.forgetTheRest(userId, planId);
+            plan.close(CycleStatus.ABANDONED);
+            return 0;
+        }
+        boolean due = plan.getWrittenThrough() == null
+                || plan.getWrittenThrough().isBefore(today.plusDays(PlanCalendar.TOP_UP_BELOW_DAYS));
+        boolean more = plan.isOpenEnded() || plan.getWrittenThrough() == null
+                || plan.getWrittenThrough().isBefore(plan.getRaceOn());
+        if (!due || !more) {
+            return 0;
+        }
+        return calendar.topUpSchedules(userId, plan, LocaleHolder.current()).written();
+    }
+
+    /**
+     * Allunga la finestra del piano di schede di questo atleta, se tocca: all'apertura della home. Una query quando
+     * non tocca, che e' quasi sempre.
+     */
+    @Transactional
+    public void topUpIfDue(UUID userId) {
+        if (userId == null) {
+            return;
+        }
+        LocalDate horizon = clock.now(userId).today().plusDays(PlanCalendar.TOP_UP_BELOW_DAYS);
+        plans.dueForTheWindow(userId, horizon).forEach(planId -> topUp(userId, planId));
+    }
+
+    /**
+     * Se un piano «Sempre» si e' fermato: nelle ultime {@link #STOP_AFTER_WEEKS} settimane aveva delle sedute, e
+     * nessuna e' stata fatta. Senza sedute in quelle settimane - in pausa, o appena cominciato - non si ferma.
+     */
+    boolean hasStopped(UUID userId, MacroCycle plan, LocalDate today) {
+        LocalDate from = today.minusWeeks(STOP_AFTER_WEEKS);
+        if (plan.getStartedOn().isAfter(from)) {
+            return false;
+        }
+        LocalDate to = today.minusDays(1);
+        boolean had = sessions.existsByUserIdAndMacroCycleIdAndStatusInAndPlannedOnBetween(userId, plan.getId(),
+                List.of(PlannedStatus.PLANNED, PlannedStatus.SKIPPED, PlannedStatus.DONE), from, to);
+        boolean done = sessions.existsByUserIdAndMacroCycleIdAndStatusInAndPlannedOnBetween(userId, plan.getId(),
+                List.of(PlannedStatus.DONE), from, to);
+        return had && !done;
+    }
+
+    /**
+     * Una scheda cambiata cambia le sedute future non fatte dei piani che la usano (decisione 2): dopo il salvataggio,
+     * in una transazione sua, si riscrive il piano di schede in corso - le sedute toccate restano.
+     */
+    @org.springframework.transaction.event.TransactionalEventListener(fallbackExecution = true)
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void onScheduleSaved(ScheduleSaved event) {
+        for (UUID planId : days.openPlansUsing(event.userId(), event.planId())) {
+            schedulePlan(event.userId(), planId)
+                    .ifPresent(plan -> calendar.writeSchedules(event.userId(), plan, LocaleHolder.current()));
+        }
+    }
+
+    private Optional<MacroCycle> schedulePlan(UUID userId, UUID planId) {
+        if (userId == null || planId == null) {
+            return Optional.empty();
+        }
+        return plans.findByIdAndUserId(planId, userId).filter(MacroCycle::isOfSchedules);
     }
 
     /**
@@ -266,8 +442,8 @@ public class SchedulePlanService {
      * le durate e le gare con le date che il piano avrebbe. Le schede del modulo che non sono dell'atleta non ci sono.
      */
     @Transactional(readOnly = true)
-    public SchedulePlanComposer composer(UUID userId, List<Entry> entries, Integer weeks, UUID eventId,
-            Locale locale) {
+    public SchedulePlanComposer composer(UUID userId, List<Entry> entries, Integer weeks, boolean forever,
+            UUID eventId, Locale locale) {
         LocalDate today = clock.now(userId).today();
         List<TrainingPlanView> library = schedules.library(userId);
         Map<UUID, TrainingPlanView> byId = library.stream()
@@ -291,16 +467,23 @@ public class SchedulePlanService {
                 .map(race -> new SchedulePlanComposer.RaceOption(race.id(), race.title(),
                         race.eventOn().format(DateTimeFormatter.ofPattern("EEE d MMMM", locale)),
                         format.format(race.eventOn()),
-                        WEEK_CHOICES.stream().map(count -> format.format(startOf(today, count, race.eventOn())))
-                                .toList()))
+                        java.util.stream.Stream.concat(WEEK_CHOICES.stream(), java.util.stream.Stream.of(
+                                PlanBookService.MOST_WEEKS))
+                                .map(count -> format.format(startOf(today, count, race.eventOn()))).toList()))
                 .toList();
+        String foreverFrom = format.format(startOf(today, PlanBookService.MOST_WEEKS, null));
         int chosen = weeks != null && WEEK_CHOICES.contains(weeks) ? weeks : WEEKS_IF_UNSAID;
         SchedulePlanComposer.RaceOption race = races.stream().filter(one -> one.id().equals(eventId)).findFirst()
                 .orElse(null);
         SchedulePlanComposer.WeekOption option = options.get(WEEK_CHOICES.indexOf(chosen));
+        if (forever) {
+            return new SchedulePlanComposer(shown, library, options, races,
+                    race != null ? race.fromByWeeks().get(WEEK_CHOICES.size()) : foreverFrom,
+                    race != null ? race.to() : null, foreverFrom);
+        }
         return new SchedulePlanComposer(shown, library, options, races,
                 race != null ? race.fromByWeeks().get(WEEK_CHOICES.indexOf(chosen)) : option.from(),
-                race != null ? race.to() : option.to());
+                race != null ? race.to() : option.to(), foreverFrom);
     }
 
     /**
@@ -334,12 +517,16 @@ public class SchedulePlanService {
         LocalDate today = clock.now(userId).today();
         LocalDate firstMonday = plan.getStartedOn().with(DayOfWeek.MONDAY);
         int weeks = (int) ChronoUnit.WEEKS.between(firstMonday, plan.getRaceOn().with(DayOfWeek.MONDAY)) + 1;
-        int week = today.isBefore(firstMonday) ? 0
+        int calendarWeek = today.isBefore(firstMonday) ? 0
                 : (int) Math.min(weeks, ChronoUnit.WEEKS.between(firstMonday, today.with(DayOfWeek.MONDAY)) + 1);
-        LocalDate monday = firstMonday.plusWeeks(Math.max(0, week - 1));
+        // Le settimane in pausa non contano (decisione 8): la settimana del piano e' quella del calendario meno queste.
+        int week = calendarWeek == 0 ? 0 : Math.max(1, calendarWeek - plan.getPausedWeeks());
+        LocalDate monday = firstMonday.plusWeeks(Math.max(0, calendarWeek - 1));
         LocalDate sunday = monday.plusDays(6);
-        boolean open = plan.getStatus() == CycleStatus.ACTIVE && !plan.getRaceOn().isBefore(today);
-        Long daysToRace = plan.getPurposes().contains(PlanPurpose.RACE) && !plan.getRaceOn().isBefore(today)
+        boolean open = plan.getStatus() == CycleStatus.PAUSED
+                || plan.getStatus() == CycleStatus.ACTIVE && (plan.isOpenEnded() || !plan.getRaceOn().isBefore(today));
+        Long daysToRace = !plan.isOpenEnded() && plan.getPurposes().contains(PlanPurpose.RACE)
+                && !plan.getRaceOn().isBefore(today)
                 ? ChronoUnit.DAYS.between(today, plan.getRaceOn()) : null;
 
         Map<UUID, TrainingPlanView> library = library(userId);
@@ -358,12 +545,15 @@ public class SchedulePlanService {
                 .filter(one -> !plan.getId().equals(one.getMacroCycleId()))
                 .filter(one -> one.getStatus() != PlannedStatus.SKIPPED)
                 .map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
-        LocalDate raceDay = plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn() : null;
+        LocalDate raceDay = !plan.isOpenEnded() && plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn()
+                : null;
+        // In pausa i posti vuoti non sono «rimasti fuori»: il piano e' fermo.
+        boolean paused = plan.getStatus() == CycleStatus.PAUSED;
         List<SchedulePlanView.Missing> missing = new ArrayList<>();
         for (MacroCycleDay slot : days.week(userId, plan.getId())) {
             LocalDate on = monday.plusDays(slot.getDay().getValue() - 1L);
             TrainingPlanView schedule = library.get(slot.getPlanId());
-            if (schedule == null || on.isBefore(plan.getStartedOn()) || on.isAfter(plan.getRaceOn())
+            if (paused || schedule == null || on.isBefore(plan.getStartedOn()) || on.isAfter(plan.getRaceOn())
                     || LoadGrowth.raceDay(on, raceDay) == LoadGrowth.RaceDay.RACE
                     || written.contains(new ScheduleWeeks.Kept(on, slot.getPlanId()))) {
                 continue;
@@ -375,8 +565,10 @@ public class SchedulePlanService {
         }
         DateTimeFormatter format = DateTimeFormatter.ofPattern(SPAN_DAY, locale);
         return new SchedulePlanView(plan.getId(), plan.getTitle() != null ? plan.getTitle()
-                : say("schedulePlan.defaultTitle", locale), weeks, week, daysToRace, format.format(plan.getStartedOn()),
-                format.format(plan.getRaceOn()), open, rows, missing, plan.grows() ? growthOf(week) : null);
+                : say("schedulePlan.defaultTitle", locale), plan.isOpenEnded() ? 0 : weeks - plan.getPausedWeeks(),
+                week, daysToRace, format.format(plan.getStartedOn()), format.format(plan.getRaceOn()), open, rows,
+                missing, plan.grows() ? growthOf(week) : null, plan.isOpenEnded(),
+                plan.getStatus() == CycleStatus.PAUSED);
     }
 
     /**

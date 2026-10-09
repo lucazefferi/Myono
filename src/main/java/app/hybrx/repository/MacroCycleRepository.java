@@ -35,8 +35,57 @@ public interface MacroCycleRepository extends JpaRepository<MacroCycle, UUID> {
 
     List<MacroCycle> findByUserIdOrderByRaceOnDesc(UUID userId);
 
-    /** Quanti piani di un tipo in uno stato: un piano di schede aperto per volta (V150, decisione 7 dell'08/10). */
-    long countByUserIdAndStatusAndKind(UUID userId, CycleStatus status, app.hybrx.model.PlanKind kind);
+    /**
+     * Quanti piani di un tipo in questi stati: un piano di schede aperto per volta, in corso o in pausa (V150, V152,
+     * decisione 7 dell'08/10).
+     */
+    long countByUserIdAndStatusInAndKind(UUID userId, java.util.Collection<CycleStatus> statuses,
+            app.hybrx.model.PlanKind kind);
+
+    /** Quanti piani aperti, in corso o in pausa: il tetto di {@code PlanBookService.MOST_OPEN}. */
+    long countByUserIdAndStatusIn(UUID userId, java.util.Collection<CycleStatus> statuses);
+
+    /**
+     * Il piano, sotto il lucchetto della sua riga fino alla fine della transazione: la finestra mobile si allunga
+     * dall'apertura della home e dalla notte, e due allungamenti insieme scriverebbero le stesse sedute due volte.
+     */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM MacroCycle c WHERE c.id = :id AND c.userId = :userId")
+    Optional<MacroCycle> lockOne(@Param("id") UUID id, @Param("userId") UUID userId);
+
+    /**
+     * Il piano di schede di questo atleta la cui finestra mobile e' da allungare, se c'e': in corso, scritto fino a
+     * prima di {@code horizon}, e con ancora qualcosa da scrivere. Per l'apertura della home: una query, sull'indice
+     * dell'atleta.
+     */
+    @Query("""
+            SELECT c.id FROM MacroCycle c
+            WHERE c.userId = :userId AND c.kind = app.hybrx.model.PlanKind.SCHEDULES
+              AND c.status = app.hybrx.model.CycleStatus.ACTIVE
+              AND c.writtenThrough < :horizon AND (c.openEnded = true OR c.writtenThrough < c.raceOn)
+            """)
+    List<UUID> dueForTheWindow(@Param("userId") UUID userId, @Param("horizon") java.time.LocalDate horizon);
+
+    /** Un piano di schede da allungare, per la notte: l'id e l'atleta. */
+    interface DueWindow {
+        UUID getId();
+
+        UUID getUserId();
+    }
+
+    /**
+     * I piani di schede da allungare, a fette in ordine di id (la notte, {@code SchedulePlanWindow}): sull'indice
+     * parziale {@code idx_macro_cycles_schedule_window}.
+     */
+    @Query("""
+            SELECT c.id AS id, c.userId AS userId FROM MacroCycle c
+            WHERE c.kind = app.hybrx.model.PlanKind.SCHEDULES AND c.status = app.hybrx.model.CycleStatus.ACTIVE
+              AND c.writtenThrough < :horizon AND (c.openEnded = true OR c.writtenThrough < c.raceOn)
+              AND c.id > :after
+            ORDER BY c.id
+            """)
+    List<DueWindow> dueForTheWindow(@Param("horizon") java.time.LocalDate horizon, @Param("after") UUID after,
+            org.springframework.data.domain.Pageable slice);
 
     /**
      * Prende il lucchetto dei piani di questo atleta fino alla fine della transazione: due «Metti in calendario»

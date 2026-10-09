@@ -145,6 +145,13 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     List<PlannedSession> findByUserIdAndMacroCycleId(UUID userId, UUID macroCycleId);
 
     /**
+     * Se un piano ha sedute fra due giorni in uno stato: la regola dell'arresto di un piano «Sempre» (V152) chiede se
+     * nelle ultime tre settimane ce n'erano, e se una e' stata fatta.
+     */
+    boolean existsByUserIdAndMacroCycleIdAndStatusInAndPlannedOnBetween(UUID userId, UUID macroCycleId,
+            java.util.Collection<app.hybrx.model.PlannedStatus> statuses, LocalDate from, LocalDate to);
+
+    /**
      * Le sedute di un piano fra due giorni: una settimana della sua pagina (DA-FARE §37 L2). Per data, sull'indice
      * {@code idx_planned_sessions_cycle}: un piano di un anno non si legge intero per mostrarne sette giorni.
      */

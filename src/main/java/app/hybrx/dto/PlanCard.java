@@ -14,7 +14,7 @@ import java.util.UUID;
  * @param open se e' ancora in corso: aperto, e - se non e' un blocco - con la fine non ancora passata
  * @param ofSchedules se le settimane sono le schede dell'atleta (V150) e non il generatore
  * @param week la settimana di oggi, da 1; 0 prima che cominci
- * @param weeks quante settimane ha in tutto
+ * @param weeks quante settimane ha in tutto; 0 per un piano «Sempre», che non ha fine
  * @param events le date che prepara, in ordine di giorno
  */
 public record PlanCard(

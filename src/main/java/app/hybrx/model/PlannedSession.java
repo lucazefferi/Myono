@@ -126,6 +126,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "plan_day", updatable = false)
     private LocalDate planDay;
 
+    /**
+     * Se l'atleta l'ha spostata, cambiata o riaperta (V152). «Modifica il piano» e una scheda cambiata riscrivono solo
+     * le sedute da fare che nessuno ha toccato: una seduta spostata a giovedi' resta a giovedi'.
+     */
+    @Column(name = "touched", nullable = false)
+    private boolean touched;
+
     @Column(name = "note", length = 300)
     private String note;
 
@@ -187,6 +194,10 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
             BigDecimal distanceKm, Short durationMin, UUID planId, String note, Short stations) {
 
+        // Riscritta da un modulo dopo la nascita: e' dell'atleta, e il piano che l'ha scritta non la rifa' (V152).
+        if (!fresh) {
+            this.touched = true;
+        }
         this.stations = stations;
         this.sport = sport;
         this.plannedOn = plannedOn;
@@ -214,12 +225,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      * riorganizzazione della settimana quando un lento finisce il giorno prima delle ripetute.
      */
     public void resize(BigDecimal km) {
+        this.touched = true;
         this.distanceKm = km;
         this.updatedAt = Instant.now();
     }
 
     /** La durata nuova, per una seduta che si accorcia senza km (un dolore, 05/10). */
     public void resizeMinutes(int minutes) {
+        this.touched = true;
         this.durationMin = (short) minutes;
         this.updatedAt = Instant.now();
     }
@@ -237,6 +250,11 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public LocalDate getPlanDay() {
         return planDay;
+    }
+
+    /** Se l'atleta l'ha spostata, cambiata o riaperta: una riscrittura del piano non la rifa'. */
+    public boolean isTouched() {
+        return touched;
     }
 
     /**
@@ -283,6 +301,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      * mis-drag cost nothing but a second drag.
      */
     public void moveTo(LocalDate day) {
+        this.touched = true;
         this.plannedOn = day;
         this.updatedAt = Instant.now();
     }
@@ -349,6 +368,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     /** Back to planned: an athlete who skipped by mistake, or who did it after all. */
     public void reopen() {
+        this.touched = true;
         this.status = PlannedStatus.PLANNED;
         this.doneActivityId = null;
         // Il motivo se ne va con il salto: una seduta riaperta non e' piu' saltata, e lasciare la

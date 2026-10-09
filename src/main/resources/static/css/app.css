@@ -17925,7 +17925,9 @@ h2.home-heading {
   font: inherit;
   font-weight: 700;
 }
-.schedule-plan-weeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+.schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
+/* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */
+.schedule-plan-weeks .programme-pill { min-width: 0; padding: 8px 2px; white-space: nowrap; }
 .schedule-plan-weeks .programme-pill,
 .schedule-plan-days .programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 14px; color: var(--ink); }
 .schedule-plan-weeks .programme-pill:has(input:checked),
@@ -17988,7 +17990,25 @@ h2.home-heading {
 .schedule-plan-now-dates { color: var(--mut); }
 .schedule-plan-missing { display: grid; gap: 6px; margin: 12px 2px 0; padding: 0; list-style: none; color: var(--mut); font-size: 14px; }
 .schedule-plan-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-.schedule-plan-actions > form > .btn { width: 100%; }
+.schedule-plan-actions > form > .btn,
+.schedule-plan-actions > .btn { width: 100%; }
+.schedule-plan-actions > :only-child { grid-column: 1 / -1; }
+/* Chiudere ed eliminare: parole sottolineate, non bottoni (il mock ha due comandi soli). Un antenato nel selettore per
+   button[class], la faccia dei bottoni. */
+.schedule-plan-more { display: flex; justify-content: center; gap: 24px; margin-top: 18px; }
+.schedule-plan-more .schedule-plan-quiet,
+.schedule-plan-more .schedule-plan-quiet:active {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .schedule-plan-foot { margin: 14px 4px 0; text-align: center; font-size: 13px; }
 /* Le due strade di «Crea un piano» vanno a capo invece dei puntini: e' la scelta da leggere, e non c'e' una pagina
    dietro che la dica intera. */

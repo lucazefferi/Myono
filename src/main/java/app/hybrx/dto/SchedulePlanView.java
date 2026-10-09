@@ -11,14 +11,18 @@ import java.util.UUID;
  *
  * <p>Una vista e non l'entita' ({@code LayeredArchitectureTest}); date e nomi gia' composti in Java.
  *
- * @param week       la settimana di oggi, da 1; 0 prima che cominci
  * @param daysToRace i giorni che mancano alla gara, o null senza una gara (o a gara passata)
  * @param rows       le sedute della settimana mostrata, in ordine di giorno
  * @param missing    i posti della settimana tipo che in questa settimana non hanno la loro seduta
  * @param growth     di quanto e' cresciuto il carico questa settimana, o null se il piano non cresce o non e' cominciato
+ * @param weeks      quante settimane ha, senza quelle in pausa; 0 per «Sempre», che non ha fine
+ * @param week       la settimana del piano, da 1, senza quelle in pausa; 0 prima che cominci
+ * @param openEnded  «Sempre» (L4): niente fine, niente barra
+ * @param paused     in pausa (L4): «Riprendi» al posto di «Metti in pausa»
  */
 public record SchedulePlanView(UUID id, String title, int weeks, int week, Long daysToRace, String startLabel,
-        String endLabel, boolean open, List<Row> rows, List<Missing> missing, Growth growth) {
+        String endLabel, boolean open, List<Row> rows, List<Missing> missing, Growth growth, boolean openEnded,
+        boolean paused) {
 
     /**
      * Il carico di questa settimana sulla prima (DA-FARE §37 L3), per la riga della carta: «+14% sul carico della prima.

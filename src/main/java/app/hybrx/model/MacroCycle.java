@@ -94,6 +94,25 @@ public class MacroCycle {
     @Column(name = "grows", nullable = false)
     private boolean grows;
 
+    /**
+     * «Sempre» (V152, decisione 6 dell'08/10): un piano di schede senza fine. Il suo {@code raceOn} segue
+     * {@link #writtenThrough}, cosi' resta un giorno vero e ogni conto fino alla fine funziona.
+     */
+    @Column(name = "open_ended", nullable = false, updatable = false)
+    private boolean openEnded;
+
+    /** L'ultimo giorno che la finestra mobile ha scritto in calendario, o null prima della prima scrittura (V152). */
+    @Column(name = "written_through")
+    private LocalDate writtenThrough;
+
+    /** Il giorno in cui l'atleta l'ha messo in pausa, mentre e' {@link CycleStatus#PAUSED}. */
+    @Column(name = "paused_on")
+    private LocalDate pausedOn;
+
+    /** Le settimane rimaste ferme finora: la settimana di carico e' quella del calendario meno queste. */
+    @Column(name = "paused_weeks", nullable = false)
+    private short pausedWeeks;
+
     @Column(name = "started_on", nullable = false, updatable = false)
     private LocalDate startedOn;
 
@@ -149,11 +168,60 @@ public class MacroCycle {
      * del generatore - niente {@code goal}, lo vieta anche il {@code CHECK} - cosi' che il programma e il vincolo di un
      * blocco solo non lo vedano.
      */
-    public static MacroCycle ofSchedules(UUID userId, LocalDate startedOn, LocalDate endsOn, boolean grows) {
+    public static MacroCycle ofSchedules(UUID userId, LocalDate startedOn, LocalDate endsOn, boolean grows,
+            boolean openEnded) {
         MacroCycle plan = new MacroCycle(userId, null, startedOn, endsOn);
         plan.kind = PlanKind.SCHEDULES;
         plan.grows = grows;
+        plan.openEnded = openEnded;
         return plan;
+    }
+
+    /** Il nome e la crescita, da «Modifica il piano» (L4). Un nome vuoto lascia quello che c'era. */
+    public void redescribe(String name, boolean grows) {
+        if (name != null && !name.isBlank()) {
+            this.title = name.strip();
+        }
+        this.grows = grows;
+        touch();
+    }
+
+    /**
+     * Dove e' arrivata la finestra mobile. Un piano «Sempre» finisce li', per ora: il suo {@code raceOn} lo segue.
+     */
+    public void writtenThrough(LocalDate day) {
+        this.writtenThrough = day;
+        if (openEnded && day != null) {
+            this.raceOn = day.isBefore(startedOn) ? startedOn : day;
+        }
+        touch();
+    }
+
+    /** In pausa da oggi (decisione 8): chi chiama toglie prima le sedute da fare. */
+    public void pause(LocalDate today) {
+        this.status = CycleStatus.PAUSED;
+        this.pausedOn = today;
+        touch();
+    }
+
+    /**
+     * Riprende: le settimane ferme si contano da lunedi' a lunedi', e si sommano a quelle di prima, cosi' la settimana
+     * di carico riprende da dov'era. La fine si sposta di altrettanto, tranne con una gara: la gara e' quel giorno.
+     *
+     * @return le settimane rimaste ferme in questa pausa
+     */
+    public int resume(LocalDate today, boolean endIsARace) {
+        LocalDate from = pausedOn == null ? today : pausedOn;
+        int weeks = (int) Math.max(0, java.time.temporal.ChronoUnit.WEEKS.between(
+                from.with(java.time.DayOfWeek.MONDAY), today.with(java.time.DayOfWeek.MONDAY)));
+        this.pausedWeeks = (short) Math.min(520, pausedWeeks + weeks);
+        if (!endIsARace && !openEnded) {
+            this.raceOn = raceOn.plusWeeks(weeks);
+        }
+        this.status = CycleStatus.ACTIVE;
+        this.pausedOn = null;
+        touch();
+        return weeks;
     }
 
     /**
@@ -290,6 +358,22 @@ public class MacroCycle {
 
     public PlanKind getKind() {
         return kind;
+    }
+
+    public boolean isOpenEnded() {
+        return openEnded;
+    }
+
+    public LocalDate getWrittenThrough() {
+        return writtenThrough;
+    }
+
+    public LocalDate getPausedOn() {
+        return pausedOn;
+    }
+
+    public int getPausedWeeks() {
+        return pausedWeeks;
     }
 
     /** Se il carico delle sue schede cresce di settimana in settimana (V151). */

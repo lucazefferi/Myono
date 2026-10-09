@@ -105,7 +105,7 @@ final class HomePages {
                 comments, weights, users, plans, workouts,
                 new StravaProperties(null, null, null, null, null), currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
-                mock(HeavyLegs.class), painFollowUp);
+                mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class));
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

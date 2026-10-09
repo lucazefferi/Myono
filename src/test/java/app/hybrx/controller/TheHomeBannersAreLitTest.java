@@ -106,7 +106,8 @@ class TheHomeBannersAreLitTest {
                 mock(TrainingPlanService.class), workouts,
                 new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
-                mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp);
+                mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp,
+                mock(app.hybrx.service.SchedulePlanService.class));
     }
 
     @Test

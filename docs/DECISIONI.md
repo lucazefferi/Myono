@@ -309,6 +309,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (2) — Hybrx propone le schede degli altri sport, da modelli scritti in Java (L6)
 - 2026-10-09 (3) — Il piano fatto di schede (L2): la settimana tipo nel calendario, i giorni occupati saltati, la gara con lo scarico
 - 2026-10-09 (4) — Il carico che cresce, nei piani di schede (L3): +7% a settimana, scarico ogni quarta, i numeri del 03/10
+- 2026-10-09 (5) — «Sempre», la pausa e «Modifica il piano» (L4): la finestra mobile, e le sedute toccate restano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32051,3 +32052,37 @@ scarico ogni quarta anche per chi comincia; i tetti per sport.
 **Cosa non si fa, qui.** La crescita delle ripetute o del passo; la progressione della palestra dentro al piano (resta quella
 per esercizio); il «(+1)» su una seduta che l'atleta ha cambiato a mano lo confronta con la scheda: lo distingue L4, che sa
 quali sedute ha toccato.
+
+## 2026-10-09 (5) — «Sempre», la pausa e «Modifica il piano» (L4): la finestra mobile, e le sedute toccate restano
+
+DA-FARE §37, decisioni 2, 6 e 8 dell'08/10: *«Sempre» è una finestra mobile: quattro settimane scritte in calendario, le
+successive aggiunte all'apertura dell'app e di notte, a fette, senza modello; il piano si ferma da solo dopo qualche settimana
+senza sedute fatte* - *la pausa toglie le sedute future non fatte; alla ripresa si riscrivono da oggi, le settimane restano
+ferme e la fine si sposta (una gara no). «Modifica il piano» cambia solo il futuro e non tocca le sedute spostate, saltate o
+fatte* - *modificare una scheda cambia le sedute future non fatte*.
+
+**Com'è** (V152).
+- **La finestra mobile, per tutti i piani di schede**: in calendario al più quattro settimane da oggi; la notte
+  (`SchedulePlanWindow`, alle 3:10) e l'apertura della home allungano i piani scritti fino a meno di tre settimane davanti,
+  sotto il lucchetto della riga del piano, così due allungamenti insieme non scrivono la stessa seduta due volte. Anche i
+  piani a durata fissa: una gara a quaranta settimane scritta tutta subito sfonderebbe il tetto delle 200 sedute aperte.
+- **«Sempre»** è la quarta pastiglia di «Per quanto»: un piano senza fine, il cui `race_on` segue fin dove è scritto. **Si
+  ferma da solo** se nelle ultime tre settimane aveva sedute e non ne è stata fatta nessuna (`STOP_AFTER_WEEKS`): si chiude,
+  e le sedute da fare escono. Senza sedute in quelle settimane - in pausa, appena cominciato - non si ferma.
+- **«Metti in pausa»** toglie le sedute da fare e tiene quelle fatte; **«Riprendi»** le riscrive da oggi. Le settimane in
+  pausa non contano per il carico che cresce (`paused_weeks`), e la fine si sposta di altrettanto - con una gara no. In
+  pausa il piano è ancora quello aperto: un secondo piano di schede no, e la sua scheda non si elimina.
+- **«Modifica il piano»** è la pagina che lo compone, riempita: il nome, le schede nei giorni, la crescita. Salvando, si
+  riscrivono solo le sedute da fare **che nessuno ha toccato**: una seduta spostata, alleggerita da un dolore, riaperta o
+  cambiata dal suo foglio è segnata (`planned_sessions.touched`) e resta dov'è, e il suo posto non si riscrive. La durata e
+  la gara non si cambiano: un piano diverso è un piano nuovo.
+- **Una scheda a blocchi salvata** riscrive le sedute da fare non toccate del piano di schede che la usa (`ScheduleSaved`,
+  un evento dopo il commit: il servizio delle schede non dipende da quello dei piani).
+- **La pagina del piano** ha i due comandi del mock 4, «Metti in pausa» (o «Riprendi») e «Modifica il piano»; «Chiudi il
+  piano» ed «Elimina il piano», che il mock non disegna, stanno sotto la nota, più quieti. Un piano «Sempre» dice «Settimana N»,
+  senza la barra.
+- La home fa una query in più all'apertura (se c'è un piano da allungare): la soglia di `TheHomeCountsItsQueriesIT` passa a 57,
+  il conto della domenica e del lunedì.
+
+**Cosa non si fa, qui.** Cambiare la durata o la gara di un piano esistente; le settimane A/B (decisione 5, «dopo»). Le tre
+settimane dell'arresto e il nome «Non fatta» sono proposte, da rivedere con Davide e Luca.

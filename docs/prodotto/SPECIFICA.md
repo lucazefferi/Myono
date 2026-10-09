@@ -1491,6 +1491,10 @@ informativo senza vendor lock-in.
 > **[v4.169] (2026-10-09)** **«Carico che cresce»** in un piano di schede: +7% a settimana sulla distanza o la durata della scheda,
 > la quarta di scarico, un tetto a +25% (+30% in vasca); la palestra resta con la progressione per esercizio. La pagina del piano dice
 > il carico della settimana e il «(+1)» di ogni seduta (V151; `docs/DECISIONI.md`, 2026-10-09 (4)).
+> **[v4.170] (2026-10-09)** **«Sempre», la pausa e «Modifica il piano»** per i piani di schede: in calendario al più quattro
+> settimane, allungate di notte e all'apertura della home; «Sempre» non ha fine e si ferma da solo dopo tre settimane senza sedute
+> fatte; la pausa toglie le sedute da fare e la ripresa le riscrive (la fine si sposta, una gara no); «Modifica il piano» e una
+> scheda cambiata riscrivono solo le sedute da fare che l'atleta non ha toccato (V152; `docs/DECISIONI.md`, 2026-10-09 (5)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che

@@ -15,19 +15,24 @@
   (form="schedule-plan"): con lo script si apre sopra la pagina, senza e' il server a mandarlo aperto (comando «apri»,
   addOpen), nel flusso. Il giorno e la scheda sono radio: il server controlla che la scheda sia dell'atleta.
 
+  «MODIFICA IL PIANO» (L4) e' questa pagina, riempita con il piano com'e' (editing): senza la durata e la gara, e con
+  «Salva il piano» al posto di «Metti in calendario».
+
   LA RIGA «Dal … al …» la scrive il server per la scelta di adesso; lo script la riscrive quando cambia la durata o la
   gara, leggendo le date dalle scelte (data-from, data-to): niente date calcolate nello script.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{schedulePlan.new.title}">New plan</title>
+    <title th:text="${editing == null} ? #{schedulePlan.new.title} : #{schedulePlan.edit.title}">New plan</title>
 </head>
 <body>
 <main class="app-shell plans-page schedule-plan">
-    <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+    <th:block th:with="back=${editing == null} ? @{/piani} : @{/piani/{id}(id=${editing})}">
+        <div th:replace="~{fragments/back-link :: back(${back})}">Back.</div>
+    </th:block>
 
-    <form class="schedule-plan-form" id="schedule-plan" method="post" th:action="@{/piani/schede/nuovo}">
+    <form class="schedule-plan-form" id="schedule-plan" method="post" th:action="@{${formAction}}">
         <button class="sr-only" type="submit" name="comando" value="resta" tabindex="-1" aria-hidden="true"
                 th:text="#{schedulePlan.new.stay}">Stay</button>
         <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
@@ -35,7 +40,7 @@
         </div>
 
         <header class="page-top">
-            <p class="eyebrow" th:text="#{schedulePlan.new.eyebrow}">New plan</p>
+            <p class="eyebrow" th:text="${editing == null} ? #{schedulePlan.new.eyebrow} : #{schedulePlan.edit.title}">New plan</p>
             <h1 class="page-title">
                 <textarea class="plan-title-input" name="titolo" rows="1" data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
@@ -43,7 +48,7 @@
                           th:placeholder="#{schedulePlan.new.name.hint}"
                           th:text="${draft.title()}">Verso Hyrox Milano</textarea>
             </h1>
-            <p class="muted" th:text="#{schedulePlan.new.lead}">A plan is your schedules, repeated every week.</p>
+            <p class="muted" th:text="${editing == null} ? #{schedulePlan.new.lead} : #{schedulePlan.edit.lead}">A plan is your schedules, repeated every week.</p>
         </header>
 
         <p class="plan-blocks-label" id="settimana" th:text="#{schedulePlan.new.week}">The week's schedules</p>
@@ -73,6 +78,8 @@
                 data-sheet-open="aggiungi" th:unless="${composer.entries().size() >= mostEntries}"
                 th:text="#{schedulePlan.new.add}">+ Add a schedule to a day</button>
 
+        <!--/* La durata e la gara solo per un piano nuovo: «Modifica il piano» cambia le schede, non il piano (L4). */-->
+        <th:block th:if="${editing == null}">
         <p class="plan-blocks-label" th:text="#{schedulePlan.new.howLong}">How long</p>
         <div class="plan-filter schedule-plan-weeks" role="radiogroup" th:attr="aria-label=#{schedulePlan.new.howLong}">
             <label class="programme-pill" th:each="option : ${composer.weeks()}">
@@ -80,17 +87,28 @@
                        th:attr="data-from=${option.from()}, data-to=${option.to()}">
                 <span th:text="#{schedulePlan.new.weeks(${option.weeks()})}">8 wks</span>
             </label>
+            <!--/* «Sempre» (L4, decisione 6): quattro settimane in calendario, le altre le aggiunge la finestra mobile. */-->
+            <label class="programme-pill">
+                <input type="radio" name="settimane" value="sempre" th:checked="${draft.isForever()}"
+                       th:attr="data-from=${composer.foreverFrom()}">
+                <span th:text="#{schedulePlan.new.forever}">Always</span>
+            </label>
         </div>
-        <p class="muted schedule-plan-span" data-plan-span
-           th:attr="data-span-template=#{schedulePlan.span('{from}', '{to}')}"
-           th:text="#{schedulePlan.span(${composer.from()}, ${composer.to()})}">From 13 October to 7 December.</p>
+        <p class="muted schedule-plan-span">
+            <span data-plan-span
+                  th:attr="data-span-template=#{schedulePlan.span('{from}', '{to}')},
+                           data-span-open=#{schedulePlan.span.open('{from}')}"
+                  th:text="${composer.to() == null} ? #{schedulePlan.span.open(${composer.from()})} : #{schedulePlan.span(${composer.from()}, ${composer.to()})}">From 13 October to 7 December.</span>
+            <span th:text="#{schedulePlan.new.forever.help}">«Always»: until you stop it.</span>
+        </p>
 
         <p class="plan-blocks-label" th:text="#{schedulePlan.new.goal}">Goal · optional</p>
         <div class="schedule-plan-goals" th:unless="${#lists.isEmpty(composer.races())}">
             <label class="schedule-plan-goal schedule-plan-race" th:each="race : ${composer.races()}">
                 <input type="radio" name="evento" th:value="${race.id()}" th:checked="${draft.isEvent(race.id())}"
                        th:attr="data-to=${race.to()}, data-from-4=${race.fromByWeeks()[0]},
-                                data-from-8=${race.fromByWeeks()[1]}, data-from-12=${race.fromByWeeks()[2]}">
+                                data-from-8=${race.fromByWeeks()[1]}, data-from-12=${race.fromByWeeks()[2]},
+                                data-from-sempre=${race.fromByWeeks()[3]}">
                 <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
                 <span class="record-head">
                     <span class="record-what" th:text="${race.title()}">Hyrox Milano</span>
@@ -108,6 +126,8 @@
         <p class="muted" th:if="${#lists.isEmpty(composer.races())}" th:text="#{schedulePlan.new.goal.empty}">
             No race or test marked in the coming months: the plan ends after the weeks you chose.</p>
 
+        </th:block>
+
         <!--/* «Carico che cresce» (L3): il testo dice i numeri decisi il 08/10 (decisione 12), +7% a settimana, non il +5%
              disegnato nel mock. Una casella con la forma di un interruttore: senza script e' una casella. */-->
         <label class="schedule-plan-grows">
@@ -121,8 +141,9 @@
             </span>
         </label>
 
-        <button class="btn btn-primary schedule-plan-save" type="submit" name="comando" value="crea"
-                th:text="#{schedulePlan.new.submit}">Put it on the calendar</button>
+        <button class="btn btn-primary schedule-plan-save" type="submit" name="comando"
+                th:value="${editing == null} ? 'crea' : 'salva'"
+                th:text="${editing == null} ? #{schedulePlan.new.submit} : #{schedulePlan.edit.submit}">Put it on the calendar</button>
     </form>
 
     <!--/*
@@ -137,7 +158,7 @@
         <div class="checkin-form">
             <header class="checkin-dialog-head">
                 <div>
-                    <p class="eyebrow" th:text="#{schedulePlan.new.eyebrow}">New plan</p>
+                    <p class="eyebrow" th:text="${editing == null} ? #{schedulePlan.new.eyebrow} : #{schedulePlan.edit.title}">New plan</p>
                     <h2 th:text="#{schedulePlan.add.title}">Add a schedule to a day</h2>
                 </div>
                 <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}">

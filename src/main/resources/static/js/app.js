@@ -7716,8 +7716,8 @@ document.addEventListener('toggle', function (event) {
  * «Dal … al …» del piano fatto di schede (DA-FARE §37 L2, mock 3 dell'08/10).
  *
  * La riga la scrive il server per la scelta con cui la pagina arriva; qui si riscrive quando cambia la durata o la
- * gara. Le date sono gia' sulle scelte, composte in Java: la durata ha le sue (data-from, data-to), una gara ha il suo
- * giorno (data-to) e un inizio per ogni durata (data-from-4, -8, -12). Nessuna data si calcola qui. Il modello della
+ * gara. Le date sono gia' sulle scelte, composte in Java: la durata ha le sue (data-from, data-to; «Sempre» solo
+ * l'inizio), una gara ha il suo giorno (data-to) e un inizio per ogni durata (data-from-4, -8, -12, -sempre). Nessuna data si calcola qui. Il modello della
  * frase viaggia sulla riga, con i segnaposti {from} e {to}.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -7738,8 +7738,9 @@ document.addEventListener('toggle', function (event) {
       dal = gara.getAttribute('data-from-' + durata.value) || dal;
       al = gara.getAttribute('data-to') || al;
     }
-    var frase = riga.getAttribute('data-span-template');
-    if (!frase || !dal || !al) return;
-    riga.textContent = frase.replace('{from}', dal).replace('{to}', al);
+    // «Sempre» senza una gara non ha fine: la frase e' l'altra, con l'inizio solo.
+    var frase = riga.getAttribute(al ? 'data-span-template' : 'data-span-open');
+    if (!frase || !dal) return;
+    riga.textContent = frase.replace('{from}', dal).replace('{to}', al || '');
   });
 })();
