@@ -2894,8 +2894,10 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
 - ~~**L4 — «Sempre», pausa e modifica.**~~ *Fatto (09/10): V152, la finestra mobile di notte e all'apertura, la pausa, «Modifica
   il piano», le sedute toccate (DECISIONI 2026-10-09 (5)).* La finestra mobile (all'apertura e di notte, in `OPERAZIONI.md`),
   `PAUSED` nel `CHECK`, la riscrittura che rispetta le sedute toccate (serve sapere quali ha spostato l'atleta).
-- **L5 — Esecuzione e dolore.** Il confronto con i giri, il dolore sui blocchi, la scheda della seduta nel prompt in forma
-  compatta.
+- **L5 — Esecuzione e dolore.** *In parte (09/10): la scheda nel prompt in forma compatta (L1), e la seduta accorciata che
+  il coach non confonde con la scheda intera (DECISIONI 2026-10-09 (6)). Resta il confronto con i giri: serve un mock, e la
+  regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i blocchi.* Il confronto con i giri, il
+  dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); restano la foto e il
   modello che sceglie.* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
 - **L7 — Via «Programma una settimana».** Dopo L2: la proposta della settimana, lo strumento del coach, il passo

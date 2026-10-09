@@ -602,7 +602,10 @@ senza esercizi», che non è. **Una seduta legata a una scheda a blocchi** arriv
 fatti da Java (`PlanBlocksInWords`, al più dodici blocchi): «following the schedule "Ripetute", made of these blocks: warm-up
 2 km at 6:00/km; work 6 x 1000 m at 4:38/km, 90 s recovery; … Total 8 km, about 57 min». Il bersaglio di un blocco lo
 scrive l'atleta (al più 40 caratteri) e passa com'è, come la nota della seduta. `docs/DECISIONI.md` 2026-10-08 (19) e
-2026-10-09 (1).
+2026-10-09 (1). **Una seduta più corta della sua scheda** - accorciata da un dolore, da una riorganizzazione o a mano - lo dice
+subito dopo i blocchi: «THIS SESSION IS SHORTER than its schedule (10 km instead of the schedule's total): talk about this
+shorter session, and never tell them to do all the blocks of the schedule» (`DashboardCommentService.ScheduleText`, 09/10):
+la seduta e la scheda intera erano due numeri, e il modello poteva rimettere i 16 km a chi il dolore aveva portato a 10.
 
 **Il builder delle schede, cosa aggiunge al ritratto (04/10).** Da «Crea una nuova scheda» → «Me la scrive Hybrx»
 lo scrittore delle schede riceve in più quello che l'atleta ha scelto nei due passi prima della proposta, scritto

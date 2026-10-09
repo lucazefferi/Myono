@@ -310,6 +310,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (3) — Il piano fatto di schede (L2): la settimana tipo nel calendario, i giorni occupati saltati, la gara con lo scarico
 - 2026-10-09 (4) — Il carico che cresce, nei piani di schede (L3): +7% a settimana, scarico ogni quarta, i numeri del 03/10
 - 2026-10-09 (5) — «Sempre», la pausa e «Modifica il piano» (L4): la finestra mobile, e le sedute toccate restano
+- 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32086,3 +32087,21 @@ fatte* - *modificare una scheda cambia le sedute future non fatte*.
 
 **Cosa non si fa, qui.** Cambiare la durata o la gara di un piano esistente; le settimane A/B (decisione 5, «dopo»). Le tre
 settimane dell'arresto e il nome «Non fatta» sono proposte, da rivedere con Davide e Luca.
+
+## 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
+
+DA-FARE §37, il rischio scritto l'08/10: *una seduta alleggerita dal dolore e una scheda mostrata intera direbbero due numeri:
+prima di mettere i blocchi in calendario serve una regola minima*. Con L2 i blocchi sono in calendario.
+
+**Com'è.** Il dolore accorcia una seduta come sempre - i chilometri o i minuti, `PainAdaptation` - anche quando la seduta segue
+una scheda a blocchi; la seduta resta legata alla scheda. Dove i due numeri si incontravano è il prompt dei riquadri della home:
+la riga della seduta diceva «10 km» e subito dopo i blocchi della scheda, «Total 16 km». Ora, se la seduta è più corta della
+sua scheda, la riga lo dice al modello e gli chiede di parlare della seduta accorciata, mai di rifare tutti i blocchi
+(`DashboardCommentService.ScheduleText`). Sulla pagina del piano di schede la stessa seduta ha già il suo «(−6)» accanto ai
+chilometri (L3).
+
+**Cosa non si fa, qui, e perché.** *Come* si accorcia una scheda a blocchi - meno ripetute, ripetute più corte, la qualità che
+diventa un lento - è una regola di allenamento, e la decide Davide (§37, «Per Davide»): fino ad allora il dolore toglie
+chilometri o minuti alla seduta intera, come per ogni altra. **Il confronto blocco per blocco con i giri del `.FIT`** resta
+fuori: la decisione 4 lo mette «in un lotto dopo», non ha un mock, e chiede prima a Davide quando una scheda vale come fatta.
+Resta in §37.

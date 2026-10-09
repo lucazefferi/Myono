@@ -1945,7 +1945,7 @@ public class DashboardCommentService {
         // volte la stessa cosa.
         // ahead.all(): qui servono davvero tutte e due le settimane, perche' questa mappa apre le
         // schede citate ovunque compaiano e una scheda di lunedi' prossimo va aperta lo stesso.
-        Map<UUID, String> contents =
+        Map<UUID, ScheduleText> contents =
                 scheduleContents(userId, todays, ahead.all(), missed);
 
         text.append("\nWHAT IS PLANNED FOR TODAY, and it is the only thing you may call today's:\n");
@@ -2382,7 +2382,7 @@ public class DashboardCommentService {
         }
 
         text.append("\nWHAT THEY HAD PLANNED FOR TODAY, to read the above against:\n");
-        Map<UUID, String> contents = scheduleContents(userId, plannedToday);
+        Map<UUID, ScheduleText> contents = scheduleContents(userId, plannedToday);
         for (PlannedSessionView session : plannedToday) {
             appendPlannedLine(text, session, today, contents);
             if (session.isDone() && session.hasActual()) {
@@ -2442,8 +2442,8 @@ public class DashboardCommentService {
      * il solo nome, che e' esattamente da dove parte l'invenzione.
      */
     @SafeVarargs
-    final Map<UUID, String> scheduleContents(UUID userId, List<PlannedSessionView>... lists) {
-        Map<UUID, String> contents = new LinkedHashMap<>();
+    final Map<UUID, ScheduleText> scheduleContents(UUID userId, List<PlannedSessionView>... lists) {
+        Map<UUID, ScheduleText> contents = new LinkedHashMap<>();
         for (List<PlannedSessionView> list : lists) {
             for (PlannedSessionView session : list) {
                 if (!session.hasPlan() || contents.containsKey(session.planId())) {
@@ -2453,12 +2453,41 @@ public class DashboardCommentService {
                     return contents;
                 }
                 plans.find(userId, session.planId())
-                        .map(plan -> plan.usesBlocks() ? PlanBlocksInWords.of(plan) : exerciseNames(plan))
-                        .filter(names -> !names.isBlank())
-                        .ifPresent(names -> contents.put(session.planId(), names));
+                        .map(plan -> plan.usesBlocks() ? ScheduleText.of(plan) : new ScheduleText(exerciseNames(plan),
+                                null, null))
+                        .filter(found -> !found.words().isBlank())
+                        .ifPresent(found -> contents.put(session.planId(), found));
             }
         }
         return contents;
+    }
+
+    /**
+     * Cosa c'e' in una scheda, per il prompt: le parole, e per una scheda a blocchi i suoi conti (DA-FARE §37 L5), cosi'
+     * la riga di una seduta accorciata - da un dolore, o a mano - puo' dire che la seduta non e' la scheda intera.
+     *
+     * @param metres  i metri della scheda a blocchi, o null
+     * @param minutes i minuti della scheda a blocchi, quando si sanno, o null
+     */
+    record ScheduleText(String words, Integer metres, Integer minutes) {
+
+        static ScheduleText of(TrainingPlanView plan) {
+            var sum = plan.blockSummary();
+            return new ScheduleText(PlanBlocksInWords.of(plan), sum.metres() == 0 ? null : sum.metres(),
+                    sum.minutes());
+        }
+
+        /**
+         * Se la seduta e' piu' corta della sua scheda (DA-FARE §37, «una seduta alleggerita dal dolore e una scheda
+         * mostrata intera direbbero due numeri»): i chilometri se la scheda ne ha, se no i minuti.
+         */
+        boolean longerThan(PlannedSessionView session) {
+            if (metres != null && session.distanceKm() != null) {
+                return session.distanceKm().movePointRight(3).intValue() < metres;
+            }
+            return metres == null && minutes != null && session.durationMin() != null
+                    && session.durationMin() < minutes;
+        }
     }
 
     /** I nomi degli esercizi di una scheda, in fila: "Squat, Panca piana, Trazioni". */
@@ -2497,10 +2526,10 @@ public class DashboardCommentService {
      * prodotto la quarta segnalazione di "corpo inferiore", e un test deve poterla <b>eseguire</b>
      * invece di cercarla nel sorgente.
      *
-     * @param contents gli esercizi di ogni scheda citata, gia' letti una volta sola
+     * @param contents gli esercizi o i blocchi di ogni scheda citata, gia' letti una volta sola
      */
     void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today,
-            Map<UUID, String> contents) {
+            Map<UUID, ScheduleText> contents) {
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
                 .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT))
                 .append(')');
@@ -2535,18 +2564,26 @@ public class DashboardCommentService {
             // Una scheda a blocchi (V149, DA-FARE §37): i blocchi in fila, con i conti fatti da Java
             // (PlanBlocksInWords). Il modello li legge, non li ricalcola.
             text.append(", following the schedule \"").append(session.planName()).append('"');
-            String blocks = contents.get(session.planId());
-            text.append(blocks != null && !blocks.isBlank() ? ", made of these blocks: " + blocks
+            ScheduleText blocks = contents.get(session.planId());
+            text.append(blocks != null ? ", made of these blocks: " + blocks.words()
                     : ", whose blocks are NOT on file here - so you do not know what is in it");
+            if (blocks != null && blocks.longerThan(session)) {
+                // La seduta accorciata (un dolore, una riorganizzazione, l'atleta) e la scheda intera sono due numeri:
+                // il modello parla della seduta, e non le rimette i blocchi interi (DA-FARE §37 L5).
+                text.append(blocks.words().endsWith(".") ? " " : ". ").append("THIS SESSION IS SHORTER than its schedule (").append(session.hasDistance()
+                                ? session.distanceLabel(Locale.ROOT) + " km" : session.durationMin() + " min")
+                        .append(" instead of the schedule's total): talk about this shorter session, and never tell"
+                                + " them to do all the blocks of the schedule");
+            }
         } else if (session.hasPlan()) {
             text.append(", following the gym schedule \"").append(session.planName()).append('"');
             // Il nome della scheda, da solo, e' quello che ha prodotto "l'allenamento di forza per
             // la parte inferiore del corpo previsto per oggi" su una scheda full body chiamata
             // "A-Forza". Al modello era arrivato lo sport e il nome, e gli e' stato chiesto di
             // commentare: l'anatomia se l'e' inventata perche' non aveva altro.
-            String exercises = contents.get(session.planId());
-            if (exercises != null && !exercises.isBlank()) {
-                text.append(", and its exercises are: ").append(exercises);
+            ScheduleText exercises = contents.get(session.planId());
+            if (exercises != null) {
+                text.append(", and its exercises are: ").append(exercises.words());
             } else {
                 text.append(", whose exercises are NOT on file here - so you do not know what is in"
                         + " it and must not say which part of the body it works");

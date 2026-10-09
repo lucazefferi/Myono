@@ -165,7 +165,7 @@ class CoachReadsThePlannedScheduleTest {
         aFullBodyScheduleOnFile();
         PlannedSessionView today = todaysGymSession();
 
-        Map<UUID, String> contents = service.scheduleContents(ATHLETE, List.of(today));
+        Map<UUID, DashboardCommentService.ScheduleText> contents = service.scheduleContents(ATHLETE, List.of(today));
         StringBuilder text = new StringBuilder();
         service.appendPlannedLine(text, today, TODAY, contents);
 
@@ -190,6 +190,31 @@ class CoachReadsThePlannedScheduleTest {
                 .as("il silenzio lascerebbe il modello con il solo nome, che e' da dove parte"
                         + " l'invenzione")
                 .contains("NOT on file");
+    }
+
+    /**
+     * <b>Una seduta accorciata non e' la sua scheda intera</b> (DA-FARE §37 L5): il dolore ha portato il lungo da 16 a
+     * 10 km, e il prompt diceva insieme «10 km» e i blocchi da 16. Due numeri, e il modello sceglieva quello sbagliato.
+     */
+    @Test
+    @DisplayName("una seduta piu' corta della sua scheda a blocchi lo dice, e la scheda intera non si rimette")
+    void aShortenedSessionIsNotTheWholeSchedule() {
+        when(plans.find(ATHLETE, PLAN)).thenReturn(Optional.of(new app.hybrx.dto.TrainingPlanView(PLAN, "Lungo",
+                null, List.of(), 0, SportType.RUNNING, List.of(new app.hybrx.dto.PlanBlockView(UUID.randomUUID(),
+                        app.hybrx.model.TrainingPlanBlock.Kind.WORK, 1, 16000, null, "6:00/km", null, null)))));
+        PlannedSessionView eased = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new java.math.BigDecimal("10.0"), null, PLAN, "Lungo", null, PlannedStatus.PLANNED, null, null);
+        PlannedSessionView whole = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new java.math.BigDecimal("16.0"), null, PLAN, "Lungo", null, PlannedStatus.PLANNED, null, null);
+
+        StringBuilder shorter = new StringBuilder();
+        service.appendPlannedLine(shorter, eased, TODAY, service.scheduleContents(ATHLETE, List.of(eased)));
+        StringBuilder same = new StringBuilder();
+        service.appendPlannedLine(same, whole, TODAY, service.scheduleContents(ATHLETE, List.of(whole)));
+
+        assertThat(shorter.toString()).contains("made of these blocks").contains("THIS SESSION IS SHORTER")
+                .contains("about 96 min. THIS SESSION IS SHORTER than its schedule (10 km instead of");
+        assertThat(same.toString()).doesNotContain("SHORTER");
     }
 
     /**
