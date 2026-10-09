@@ -14,9 +14,9 @@ import java.util.Locale;
  * @param title    il nome dell'allenamento come l'ha dato l'orologio o Strava, o null
  * @param source   la fonte: {@code FIT_UPLOAD}, {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}
  * @param km       i chilometri misurati, con un decimale, o null
- * @param filled   le ripetute il cui tempo viene da un giro
- * @param onPace   le ripetute nel passo, fra quelle con un tempo e un bersaglio
- * @param measured le ripetute con un tempo e un bersaglio: zero, e la riga del passo non c'e'
+ * @param filled   i tempi che vengono da un giro, riscaldamento e defaticamento compresi
+ * @param onPace   le ripetute di lavoro nel passo, fra quelle con un tempo e un bersaglio
+ * @param measured le ripetute di lavoro con un tempo e un bersaglio: zero, e la riga del passo non c'e'
  * @param over     quelle sopra il passo, con i secondi
  */
 public record WatchCard(String title, String source, BigDecimal km, int filled, int onPace, int measured,
@@ -42,7 +42,9 @@ public record WatchCard(String title, String source, BigDecimal km, int filled, 
                 if (rep.lap() != null) {
                     filled++;
                 }
-                Integer above = block.secondsOverPace(rep);
+                // Il passo si conta sulle ripetute di lavoro: il riscaldamento a 6:00 non e' una ripetuta «nel passo».
+                Integer above = block.kind() == app.hybrx.model.TrainingPlanBlock.Kind.WORK
+                        ? block.secondsOverPace(rep) : null;
                 if (above == null) {
                     continue;
                 }

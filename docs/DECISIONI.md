@@ -32568,8 +32568,8 @@ all'import e quando la pagina li chiede, il telefono). Il `.FIT` scrive i giri p
 giri non cambia niente.
 
 **La carta «Dall'orologio»**, sopra le carte dei blocchi di una seduta finita e unita: l'allenamento («Corsa del venerdì»,
-File .FIT, 9,5 km), quante ripetute i giri hanno riempito, e **«5 ripetute su 6 nel passo; sopra il passo: 4 (+9″)»**, con
-la regola scritta sotto. I conti in `WatchCard`. Rispetto al mock la frase delle ripetute sopra il passo dice il numero
+File .FIT, 9,5 km), quanti tempi i giri hanno riempito (riscaldamento compreso), e **«5 ripetute su 6 nel passo; sopra il
+passo: 4 (+9″)»**, contate sui soli blocchi di lavoro, con la regola scritta sotto. I conti in `WatchCard`. Rispetto al mock la frase delle ripetute sopra il passo dice il numero
 («4 (+9″)») e non «la quarta», che in inglese e con più blocchi non regge.
 
 **Provato** con `TheWatchLapsFillTheRepeatsTest` (il giro per giro, i chilometri automatici del riscaldamento che non

@@ -50,6 +50,12 @@ class TheWatchCardSaysWhatTheLapsDidTest {
         assertThat(card.km()).isEqualByComparingTo("10.1");
         assertThat(card.sourceKey()).isEqualTo("source.fit_upload");
         assertThat(card.overList()).isEqualTo("4 (+9″)");
+
+        WorkoutBlockLogView warmup = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WARMUP, 2000, null, "6:00/km",
+                null, null, null, false, SportType.RUNNING, List.of(rep(1, 721, 1)));
+        WatchCard both = WatchCard.of(null, "STRAVA", null, List.of(warmup, repeats()), 5);
+        assertThat(both.filled()).as("il riscaldamento e' un tempo riempito").isEqualTo(5);
+        assertThat(both.measured()).as("ma non una ripetuta nel passo").isEqualTo(6);
     }
 
     @Test
@@ -66,7 +72,7 @@ class TheWatchCardSaysWhatTheLapsDidTest {
         String page = pages.open(finished.id()).page();
         assertThat(page).contains("Dall&#39;orologio")
                 .contains("Abbinata all&#39;attività «Corsa del venerdi» (File .FIT, 10,1 km).")
-                .contains("I giri hanno riempito 4 ripetute che non avevi scritto.")
+                .contains("I giri hanno riempito 4 tempi che non avevi scritto.")
                 .contains("5 ripetute su 6 nel passo").contains("; sopra il passo: 4 (+9″).")
                 .contains("fino a 5 secondi al km");
         assertThat(page.indexOf("id=\"dall-orologio\"")).as("sopra le carte dei blocchi")
