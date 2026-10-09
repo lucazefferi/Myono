@@ -17,7 +17,7 @@ import app.hybrx.repository.UserDisciplineRepository;
 
 /**
  * <b>Le schede che propone Hybrx, scritte da Java</b> (DA-FARE §37 L6, decisione 11 dell'08/10): modelli fissi - il
- * lento, le ripetute, la soglia, il lungo, le vasche, la simulazione Hyrox - con i passi dell'atleta. Costo zero di
+ * lento, le ripetute, la soglia, il lungo, il fartlek, le vasche, la simulazione Hyrox - con i passi dell'atleta. Costo zero di
  * modello: «prima Java, poi il modello» ({@code src/main/java/app/hybrx/service/CLAUDE.md}). La foto di una scheda di
  * corsa e il modello che sceglie fra candidati sono dopo.
  *
@@ -47,7 +47,7 @@ public class ScheduleTemplates {
     /** Un modello: la sua chiave (nell'indirizzo e nei messaggi), lo sport. */
     public enum Template {
         RUN_EASY(SportType.RUNNING), RUN_INTERVALS(SportType.RUNNING), RUN_THRESHOLD(SportType.RUNNING),
-        RUN_LONG(SportType.RUNNING), RUN_PROGRESSIVE(SportType.RUNNING),
+        RUN_LONG(SportType.RUNNING), RUN_PROGRESSIVE(SportType.RUNNING), RUN_FARTLEK(SportType.RUNNING),
         TRAIL_EASY(SportType.TRAIL), TRAIL_LONG(SportType.TRAIL),
         WALK_BRISK(SportType.WALKING), HIKE_LONG(SportType.HIKING),
         SWIM_EASY(SportType.SWIMMING), SWIM_PACE(SportType.SWIMMING), SWIM_LONG(SportType.SWIMMING),
@@ -115,6 +115,15 @@ public class ScheduleTemplates {
                 rows.add(row(Kind.WORK, 1, "3", "km", null, km(flat + PlanWriter.PROGRESSIVE_END_OFFSET), null,
                         null));
                 rows.add(row(Kind.COOLDOWN, 1, "1", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+            }
+            // Il fartlek (Luca, 09/10: «Come metodo di allenamento corsa metti anche fartlek»): a tempo e non a
+            // distanza, perche' il gioco di velocita' si corre a sensazione e non su un chilometro misurato. Otto tratti
+            // svelti da due minuti al passo della soglia, due minuti di corsa lenta fra uno e l'altro. I numeri sono da
+            // rivedere con Davide, come quelli degli altri modelli.
+            case RUN_FARTLEK -> {
+                rows.add(row(Kind.WARMUP, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 8, null, "km", "2:00", km(flat + PlanWriter.THRESHOLD_OFFSET), "2:00", null));
+                rows.add(row(Kind.COOLDOWN, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             case WALK_BRISK -> {
                 rows.add(row(Kind.WARMUP, 1, null, "km", "10:00", null, null, null));

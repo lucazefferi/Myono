@@ -52,6 +52,21 @@ class ScheduleTemplatesTest {
     }
 
     @Test
+    @DisplayName("il fartlek (Luca, 09/10): a tempo, otto tratti svelti da due minuti al passo della soglia, due di corsa lenta fra uno e l'altro")
+    void theFartlekRunsByTheClock() {
+        PlanBlocksForm fartlek = templates(270).fill(ATHLETE, ScheduleTemplates.Template.RUN_FARTLEK, Locale.ITALIAN);
+        assertThat(ScheduleTemplates.Template.of(SportType.RUNNING)).contains(ScheduleTemplates.Template.RUN_FARTLEK);
+        assertThat(fartlek.getBlocks()).extracting(PlanBlocksForm.BlockRow::getKind)
+                .containsExactly("WARMUP", "WORK", "COOLDOWN");
+        PlanBlocksForm.BlockRow fast = fartlek.getBlocks().get(1);
+        assertThat(fast.getRepeats()).isEqualTo("8");
+        assertThat(fast.getDuration()).as("a tempo, non a distanza").isEqualTo("2:00");
+        assertThat(fast.getDistance()).isNull();
+        assertThat(fast.getRecovery()).isEqualTo("2:00");
+        assertThat(fast.getTarget()).as("4:30 secco, soglia a 4:55").isEqualTo("4:55/km");
+    }
+
+    @Test
     @DisplayName("ogni modello si salva com'e', in ogni sport che ne ha")
     void everyTemplateSaves() {
         TrainingPlanRepository repository = mock(TrainingPlanRepository.class);

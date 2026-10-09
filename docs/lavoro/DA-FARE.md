@@ -2932,7 +2932,8 @@ una regola minima.
 **Per Davide.** Come cresce il carico per sport (cosa cresce in una scheda a blocchi: volume, ripetute, mai il passo?);
 lo scarico ogni 4ª; lo scarico prima della gara per distanza; le zone (dalla FC massima, dal passo di un test); cosa
 misura una scheda per sport; quando una scheda vale come fatta; pausa e settimana saltata (ripeti o vai avanti); il
-dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un lento).
+dolore su una seduta a blocchi (si accorcia il lavoro, o la qualità diventa un lento); il fartlek fra i modelli di corsa
+(otto tratti da 2′ al passo della soglia, 2′ di corsa lenta fra uno e l'altro: i numeri provvisori del 09/10).
 
 **Se non si fa.** La scheda resta solo della palestra, la corsa resta una riga con km e una nota, e un piano resta
 qualcosa che solo Hybrx sa scrivere: l'atleta che ha già la sua settimana non la può mettere in Hybrx se non seduta per

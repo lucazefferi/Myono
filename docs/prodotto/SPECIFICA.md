@@ -1481,7 +1481,7 @@ informativo senza vendor lock-in.
 > non è di palestra ha ~~**«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
 > salvando, la seduta si chiude~~ **[v4.179]** «Esegui scheda», come la palestra: «Fatta» e `?fatta=` sono tolti. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Hybrx»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
-> Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox. Il modello riempie la pagina con i passi dell'atleta
+> Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox; **[v4.181]** e il fartlek. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Hybrx». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
@@ -1531,6 +1531,9 @@ informativo senza vendor lock-in.
 > corrispondono, con «Dai tuoi inserimenti» sotto;
 > sceglierne uno lascia vuoto l'id. Anche «Intendevi…?» li propone. Da `GET /esercizi/miei.json` (`docs/DECISIONI.md`,
 > 2026-10-09 (11)).
+> **[v4.181] (2026-10-09)** **Il fartlek fra i modelli di corsa** («Fartlek 8×2′»): a tempo, otto tratti svelti al passo
+> della soglia con due minuti di corsa lenta fra uno e l'altro, riscaldamento e defaticamento di 2 km. Si aggiunge
+> all'elenco del [v4.167] (`docs/DECISIONI.md`, 2026-10-09 (14)).
 > **[v4.180] (2026-10-09)** **«Trend tempi» e «Chiedi al coach» sotto ogni blocco**: il foglio del trend con la media delle
 > ripetute spuntate di ogni seduta e la più veloce (su un blocco a tempo la distanza fatta), la scala rovesciata per un
 > tempo; e il commento del coach sul blocco, scritto su `workout_blocks.ai_feedback` (V155) e riletto da lì, con le regole

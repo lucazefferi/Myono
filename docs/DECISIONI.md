@@ -318,6 +318,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (11) — Il menu degli esercizi offre anche i nomi scritti dall'atleta, nelle schede e negli allenamenti: prima il catalogo, poi tutti i suoi che corrispondono
 - 2026-10-09 (12) — «Esegui scheda» anche per gli sport a blocchi: il tracker della palestra con una riga per ripetuta
 - 2026-10-09 (13) — «Trend tempi» e «Chiedi al coach» sotto ogni blocco: la media delle ripetute seduta per seduta, e il coach con le regole dello sport (V155)
+- 2026-10-09 (14) — Il fartlek fra i modelli di corsa di Hybrx: a tempo, otto tratti da due minuti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32463,3 +32464,23 @@ un 1000 in salita accanto a uno in piano. Il commento non si richiede quando l'a
 chiesto: resta quello, come in palestra, e non si ripaga (Luca: *«Resta quello»*). Il commento del coach non entra nella
 notte né nelle note: è una lettura chiesta, non un fatto. I giri dell'orologio restano in lista (DA-FARE §37), e sono il
 prossimo lavoro (Luca, 09/10).
+
+## 2026-10-09 (14) — Il fartlek fra i modelli di corsa di Hybrx: a tempo, otto tratti da due minuti
+
+Luca, 09/10, mentre si lavorava ai giri dell'orologio: *«Come metodo di allenamento corsa metti anche fartlek»*. I metodi
+della corsa sono i modelli che Hybrx scrive in Java su «Nuova scheda» (2026-10-09 (2)): lento, ripetute, soglia, lungo,
+progressivo. Il fartlek non c'era.
+
+**Com'è.** «Fartlek 8×2′», l'ultimo dei modelli di corsa: 2 km facili, **otto tratti svelti da due minuti** con **due
+minuti di corsa lenta** fra uno e l'altro, 2 km di defaticamento. **A tempo e non a distanza**, perché il gioco di velocità
+si corre a sensazione e non su un chilometro misurato: è un blocco di lavoro con la durata, la casella che il tracker già
+conosce (tempo, distanza fatta, recupero) e che ha già il suo «Trend distanza». Il passo dei tratti svelti è quello della
+soglia (il chilometro secco più `THRESHOLD_OFFSET`, 25 secondi), lo scarto che usano i piani: una regola in un posto.
+
+**Provato** con `ScheduleTemplatesTest.theFartlekRunsByTheClock` (vista rossa senza il modello) e con la prova che ogni
+modello si salva; la fila delle pastiglie a 360 punti va su tre righe, senza uscire dalla carta.
+
+**Cosa non si fa, e perché.** I piani di Hybrx (`PlanWriter`) non scrivono un fartlek nelle loro settimane: quali sedute
+mette un piano è una regola di allenamento, e il fartlek nei piani lo decide Davide. I numeri del modello (otto tratti, due
+minuti, il passo della soglia) sono provvisori come quelli degli altri modelli, e vanno a Davide (DA-FARE §37, «Per
+Davide»).
