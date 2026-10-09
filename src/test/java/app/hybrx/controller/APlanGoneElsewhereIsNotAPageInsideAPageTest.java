@@ -55,7 +55,8 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
                 currentUser,
                 mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class),
-                mock(GymBuilder.class));
+                mock(GymBuilder.class),
+                mock(app.hybrx.service.ScheduleTemplates.class));
         mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 

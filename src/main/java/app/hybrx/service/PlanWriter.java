@@ -74,6 +74,17 @@ public final class PlanWriter {
     /** Una gara di un'altra distanza: una settimana di scarico, quella della gara. */
     static final int OTHER_RACE_TAPER_WEEKS = 1;
 
+    /**
+     * I passi delle sedute di corsa, in secondi sopra il chilometro secco dell'atleta: il lento, il lungo, la soglia, le
+     * ripetute e la fine del progressivo. Li leggono anche i modelli delle schede di Hybrx ({@code ScheduleTemplates}),
+     * cosi' una ripetuta ha lo stesso passo nel piano e nella scheda.
+     */
+    static final int EASY_OFFSET = 95;
+    static final int LONG_OFFSET = 85;
+    static final int THRESHOLD_OFFSET = 25;
+    static final int INTERVALS_OFFSET = 10;
+    static final int PROGRESSIVE_END_OFFSET = 55;
+
     // ---------------------------------------------------------------- ingressi e uscite
 
     /**
@@ -588,14 +599,14 @@ public final class PlanWriter {
         int level = frame.level();
         return switch (workout) {
             case RUN_EASY -> run(day, workout, sport, km(perSession(spec) * f * 0.9, 3, 25),
-                    spec.flatPace() + 95);
+                    spec.flatPace() + EASY_OFFSET);
             case RUN_LONG -> run(day, workout, sport, km(Math.min(perSession(spec) * f * 1.6,
-                    spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + 85);
+                    spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + LONG_OFFSET);
             case RUN_THRESHOLD -> {
                 int[][] table = {{3, 8}, {3, 10}, {4, 10}};
                 int reps = table[level][0];
                 int minutes = table[level][1];
-                int pace = spec.flatPace() + 25;
+                int pace = spec.flatPace() + THRESHOLD_OFFSET;
                 BigDecimal total = km(4 + reps * minutes * 60.0 / pace, 4, 20);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
                         List.of(reps, minutes, mmss(pace), 60));
@@ -605,12 +616,12 @@ public final class PlanWriter {
                 int[] row = table[level];
                 BigDecimal total = km(4 + row[0] * (row[1] / 1000.0 + 0.2), 4, 20);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
-                        List.of(row[0], thousands(row[1]), mmss(spec.flatPace() + 10), row[2]));
+                        List.of(row[0], thousands(row[1]), mmss(spec.flatPace() + INTERVALS_OFFSET), row[2]));
             }
             case RUN_PROGRESSIVE -> {
                 BigDecimal total = km(perSession(spec) * f, 4, 16);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
-                        List.of(total, mmss(spec.flatPace() + 95), mmss(spec.flatPace() + 55)));
+                        List.of(total, mmss(spec.flatPace() + EASY_OFFSET), mmss(spec.flatPace() + PROGRESSIVE_END_OFFSET)));
             }
             case RUN_WALK -> {
                 int[] steps = f < 0.5 ? new int[] {10, 1, 1} : f < 0.6 ? new int[] {8, 2, 1}

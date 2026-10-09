@@ -1480,6 +1480,9 @@ informativo senza vendor lock-in.
 > tendina «Scheda» mostra quelle della disciplina, il server rifiuta le altre. Sulla home, la seduta di oggi con una scheda che
 > non è di palestra ha **«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
 > salvando, la seduta si chiude. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
+> **[v4.167] (2026-10-09)** **«Parti da un modello di Hybrx»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
+> Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox. Il modello riempie la pagina con i passi dell'atleta
+> (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che

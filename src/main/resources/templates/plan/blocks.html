@@ -46,15 +46,26 @@
             </h1>
         </header>
 
-        <!--/* Lo sport: radio degli sport a blocchi, con la sagoma. Sulla scheda nuova la palestra e' un collegamento alla
-             sua creazione guidata (esercizi e serie, non blocchi); su una scheda salvata non c'e', perche' una corsa non
-             diventa una palestra. */-->
-        <fieldset class="programme-kinds agenda-new-sports plan-sport-tiles">
+        <!--/* Lo sport. Sulla scheda nuova sono collegamenti, come nella creazione guidata della palestra: cambiare sport e'
+             un'altra pagina, con i modelli di quello sport, e la palestra e' la sua creazione guidata. Su una scheda
+             salvata sono radio degli sport a blocchi, che il salva manda: una corsa diventa un nuoto, mai una palestra. */-->
+        <th:block th:if="${plan.id() == null}">
+            <p class="plan-blocks-label" th:text="#{plan.new.sport}">The sport</p>
+            <input type="hidden" name="sport" th:value="${plan.sport().id()}">
+            <nav th:replace="~{fragments/plan-blocks :: sportPills(${scheduleSports}, ${plan.sport()})}">Sports.</nav>
+            <!--/* I modelli di Hybrx (L6): riempiono la pagina con i passi dell'atleta, e non salvano niente. */-->
+            <th:block th:if="${scheduleTemplates != null and !#lists.isEmpty(scheduleTemplates)}">
+                <p class="plan-blocks-label" th:text="#{plan.template.heading}">Start from a Hybrx template</p>
+                <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
+                    <a class="programme-pill" th:each="template : ${scheduleTemplates}"
+                       th:href="@{/plans/new(sport=${plan.sport().id()}, modello=${template.id()})}"
+                       th:attr="aria-current=${template == scheduleTemplate} ? 'page' : null"
+                       th:text="#{'plan.template.' + ${template.id()}}">Intervals</a>
+                </nav>
+            </th:block>
+        </th:block>
+        <fieldset class="programme-kinds agenda-new-sports plan-sport-tiles" th:if="${plan.id() != null}">
             <legend class="plan-blocks-label" th:text="#{plan.new.sport}">The sport</legend>
-            <a class="programme-pill" th:if="${plan.id() == null}" th:href="@{/plans/new(sport='STRENGTH')}">
-                <span th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
-                <span th:text="#{sport.strength}">Palestra</span>
-            </a>
             <label class="programme-pill" th:each="choice : ${blockSports}">
                 <input type="radio" name="sport" th:value="${choice.id()}"
                        th:checked="${choice.id() == blocksTyped.sport}">

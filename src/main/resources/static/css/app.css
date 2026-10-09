@@ -17817,7 +17817,8 @@ h2.home-heading {
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile quando Hyrox e' scelto, anche senza script, e il server
    la butta su ogni altro sport. Un :has() in mezzo al selettore, su una pagina che non si anima. */
 .plan-block-station { display: none; }
-.plan-blocks:has(.plan-sport-tiles input[value="HYROX"]:checked) .plan-block-station { display: block; }
+.plan-blocks:has(.plan-sport-tiles input[value="HYROX"]:checked) .plan-block-station,
+.plan-blocks:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
 /* «+ Aggiungi un blocco» tratteggiato come nel mock: un invito, non il comando della pagina. Un antenato nel selettore
    perche' button[class] (la faccia dei bottoni) pesa quanto una classe e un elemento, anche alla pressione. */
 .plan-blocks .plan-blocks-add,

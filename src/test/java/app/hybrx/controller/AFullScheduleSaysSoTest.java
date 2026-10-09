@@ -51,7 +51,8 @@ class AFullScheduleSaysSoTest {
                 currentUser,
                 mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class),
-                mock(GymBuilder.class));
+                mock(GymBuilder.class),
+                mock(app.hybrx.service.ScheduleTemplates.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
         controller.addExercise(PLAN, "true", model, new RedirectAttributesModelMap(),

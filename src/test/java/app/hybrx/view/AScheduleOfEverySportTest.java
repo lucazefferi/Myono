@@ -139,11 +139,43 @@ class AScheduleOfEverySportTest {
                 .isEqualTo("plan/blocks");
         String run = TemplatePages.main("plan/blocks", runModel);
         assertThat(run).contains("action=\"/plans/new/blocks\"").contains("Nuova scheda")
-                .containsPattern("name=\"sport\" value=\"RUNNING\"\\s+checked")
+                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
+                .containsPattern("href=\"/plans/new\\?sport=RUNNING\"[^>]*aria-current=\"page\"")
                 .contains("href=\"/plans/new?sport=STRENGTH\"")
                 .as("un blocco da riempire, aperto, senza id").contains("blocks[0].kind").doesNotContain("blocks[0].id")
                 .doesNotContain("/delete");
         assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
                 .isEqualTo("plan/new");
+    }
+
+    @Test
+    @DisplayName("«Nuova scheda» di corsa offre i modelli di Hybrx, e uno scelto riempie la pagina senza salvare")
+    void aTemplateFillsThePage() {
+        GymPages.Server server = new GymPages.Server();
+        Map<String, Object> plain = new HashMap<>();
+        server.newPlan("RUNNING", plain);
+        String page = TemplatePages.main("plan/blocks", plain);
+        assertThat(TemplatePages.element(page, "class=\"plan-filter plan-templates\""))
+                .contains("href=\"/plans/new?sport=RUNNING&amp;modello=run_intervals\"").contains(">Ripetute 6×1000<")
+                .doesNotContain("swim_");
+
+        PlanBlocksForm intervals = new PlanBlocksForm();
+        intervals.setName("Ripetute 6×1000");
+        intervals.setSport("RUNNING");
+        PlanBlocksForm.BlockRow work = new PlanBlocksForm.BlockRow();
+        work.setKind("WORK");
+        work.setRepeats("6");
+        work.setDistance("1000");
+        work.setUnit("m");
+        work.setTarget("4:40/km");
+        intervals.getBlocks().add(work);
+        org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(app.hybrx.service.ScheduleTemplates.Template.RUN_INTERVALS),
+                org.mockito.ArgumentMatchers.any())).thenReturn(intervals);
+        Map<String, Object> chosen = new HashMap<>();
+        server.newPlan("RUNNING", "run_intervals", chosen);
+        String filled = TemplatePages.main("plan/blocks", chosen);
+        assertThat(filled).contains("value=\"4:40/km\"").contains(">Ripetute 6×1000</textarea>")
+                .contains("action=\"/plans/new/blocks\"").containsPattern("modello=run_intervals\"[^>]*aria-current");
     }
 }

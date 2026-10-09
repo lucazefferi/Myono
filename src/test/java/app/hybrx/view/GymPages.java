@@ -65,6 +65,7 @@ public final class GymPages {
         public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
         public final PhotoIntake intake = mock(PhotoIntake.class);
         public final GymBuilder builder = mock(GymBuilder.class);
+        public final app.hybrx.service.ScheduleTemplates templates = mock(app.hybrx.service.ScheduleTemplates.class);
         public final TrainingPlanController controller;
 
         /** Con il modello e la lettura delle foto accesi: le tre strade ci sono tutte. */
@@ -80,7 +81,7 @@ public final class GymPages {
             when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
             when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
             controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
-                    photoLimit, intake, builder);
+                    photoLimit, intake, builder, templates);
         }
 
         /** {@code /plans} con queste schede: il modello che il controller ha scritto. */
@@ -130,8 +131,13 @@ public final class GymPages {
 
         /** {@code /plans/new?sport=}: la creazione di una scheda di quello sport. */
         public String newPlan(String sport, Map<String, Object> into) {
+            return newPlan(sport, null, into);
+        }
+
+        /** {@code /plans/new?sport=&modello=}: la scheda nuova da un modello di Hybrx. */
+        public String newPlan(String sport, String modello, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
-            String view = controller.newPlan(null, sport, model);
+            String view = controller.newPlan(null, sport, modello, model);
             into.putAll(model);
             return view;
         }

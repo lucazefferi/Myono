@@ -143,14 +143,18 @@ public class TrainingPlanController {
     private final GymBuilder builder;
     private final CurrentUserProvider currentUser;
 
+    private final app.hybrx.service.ScheduleTemplates templates;
+
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, GymPlanWriter writer, UserService users,
             CurrentUserProvider currentUser,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
-            GymBuilder builder) {
+            GymBuilder builder,
+            app.hybrx.service.ScheduleTemplates templates) {
         this.builder = builder;
+        this.templates = templates;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.plans = plans;
@@ -236,7 +240,7 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/new")
     public String newPlan(@RequestParam(required = false) String strada, Model model) {
-        return newPlan(strada, null, model);
+        return newPlan(strada, null, null, model);
     }
 
     /**
@@ -248,10 +252,20 @@ public class TrainingPlanController {
      * @param sport l'id di {@link SportType} ({@code RUNNING}), dalla pastiglia
      */
     @GetMapping(value = "/plans/new", params = "sport")
-    public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport, Model model) {
+    public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
+            @RequestParam(name = "modello", required = false) String modello, Model model) {
         SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
                 .findFirst().orElse(SportType.STRENGTH);
         if (chosen.usesBlocks()) {
+            // I modelli di Hybrx (L6, 09/10): uno scelto riempie la pagina con i passi dell'atleta, e non salva niente.
+            app.hybrx.service.ScheduleTemplates.Template template = app.hybrx.service.ScheduleTemplates.find(chosen,
+                    modello);
+            if (template != null && !model.containsAttribute("blocksTyped")) {
+                model.addAttribute("blocksTyped", templates.fill(currentUser.get().id(), template,
+                        LocaleContextHolder.getLocale()));
+            }
+            model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(chosen));
+            model.addAttribute("scheduleTemplate", template);
             // La scheda nuova e' la pagina della scheda, ancora senza id: lo sport, il nome e un blocco da riempire (mock B).
             return blocksPage(new app.hybrx.dto.TrainingPlanView(null, "", null, List.of(), 0, chosen, List.of()), model);
         }
@@ -556,6 +570,7 @@ public class TrainingPlanController {
         }
         model.addAttribute("blockMinutes", minutes);
         model.addAttribute("blockSports", SportType.forSchedules().stream().filter(SportType::usesBlocks).toList());
+        model.addAttribute("scheduleSports", SportType.forSchedules());
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);

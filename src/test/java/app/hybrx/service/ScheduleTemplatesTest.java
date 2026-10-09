@@ -1,0 +1,74 @@
+package app.hybrx.service;
+
+import static app.hybrx.service.CatalogLinks.NO_CATALOG;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.StaticMessageSource;
+
+import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.PlanBlocksForm;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.TrainingPlanRepository;
+import app.hybrx.repository.UserDisciplineRepository;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * <b>Le schede che propone Hybrx le scrive Java, con i passi dell'atleta</b> (DA-FARE §37 L6): le ripetute al passo
+ * del chilometro secco piu' lo scarto dei piani ({@link PlanWriter#INTERVALS_OFFSET}), e ogni modello si salva come
+ * se l'avesse scritto l'atleta - un modello che il salvataggio rifiuta sarebbe una pagina che non si salva.
+ */
+class ScheduleTemplatesTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+
+    private static ScheduleTemplates templates(Integer paceOneKm) {
+        UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
+        when(disciplines.findFor(ATHLETE)).thenReturn(paceOneKm == null ? List.of()
+                : List.of(new AthleteDiscipline(SportType.RUNNING, null, 3, null,
+                        new AthleteDiscipline.Level(null, paceOneKm, null, null, null))));
+        return new ScheduleTemplates(disciplines, new StaticMessageSource());
+    }
+
+    @Test
+    @DisplayName("le ripetute al passo dell'atleta: chilometro secco 4:30, ripetute a 4:40, lento a 6:05")
+    void theIntervalsTakeTheAthletesPace() {
+        PlanBlocksForm intervals = templates(270).fill(ATHLETE, ScheduleTemplates.Template.RUN_INTERVALS,
+                Locale.ITALIAN);
+        assertThat(intervals.getSport()).isEqualTo("RUNNING");
+        assertThat(intervals.getBlocks()).extracting(PlanBlocksForm.BlockRow::getTarget)
+                .containsExactly("6:05/km", "4:40/km", "6:05/km");
+        assertThat(intervals.getBlocks().get(1).getRepeats()).isEqualTo("6");
+
+        assertThat(templates(null).fill(ATHLETE, ScheduleTemplates.Template.RUN_INTERVALS, Locale.ITALIAN)
+                .getBlocks().get(1).getTarget()).as("chi non l'ha detto: 5:00 al chilometro").isEqualTo("5:10/km");
+    }
+
+    @Test
+    @DisplayName("ogni modello si salva com'e', in ogni sport che ne ha")
+    void everyTemplateSaves() {
+        TrainingPlanRepository repository = mock(TrainingPlanRepository.class);
+        TrainingPlanService service = new TrainingPlanService(repository, new IdGenerator(), new RestPeriod(),
+                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS,
+                CatalogLinks.NO_HISTORY);
+        ScheduleTemplates templates = templates(300);
+        for (ScheduleTemplates.Template template : ScheduleTemplates.Template.values()) {
+            PlanBlocksForm form = templates.fill(ATHLETE, template, Locale.ITALIAN);
+            TrainingPlanService.BlocksCreated created = service.createBlocks(ATHLETE, form, null);
+            assertThat(created.refusal()).as(template.name()).isNull();
+            assertThat(form.getBlocks()).as(template.name()).isNotEmpty().hasSizeLessThanOrEqualTo(
+                    app.hybrx.model.TrainingPlan.MOST_BLOCKS);
+        }
+        assertThat(ScheduleTemplates.find(SportType.RUNNING, "run_long")).isEqualTo(
+                ScheduleTemplates.Template.RUN_LONG);
+        assertThat(ScheduleTemplates.find(SportType.SWIMMING, "run_long")).as("un modello di un altro sport").isNull();
+        assertThat(ScheduleTemplates.find(SportType.RUNNING, null)).isNull();
+    }
+}

@@ -306,6 +306,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
 - 2026-10-08 (19) — Le schede per ogni sport (L1): lo sport della scheda, i blocchi, la libreria con il filtro e «Nuova scheda»
 - 2026-10-09 (1) — Le schede per ogni sport, la fine di L1: una seduta prende una scheda del suo sport, e «Fatta» a mano
+- 2026-10-09 (2) — Hybrx propone le schede degli altri sport, da modelli scritti in Java (L6)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31951,3 +31952,29 @@ tendina «Scheda» dei fogli delle sedute mostrava le schede di palestra.
 non cambia la seduta: l'impronta delle sedute (`PlannedSessionService.fingerprint`) non contiene la scheda, ed è così
 anche per gli esercizi della palestra da prima di V149. «Fatta» non c'è per un giorno passato, né sull'agenda: si
 scrive l'allenamento dallo storico. Il confronto blocco per blocco con i giri del `.FIT` resta un lotto dopo (L5).
+
+## 2026-10-09 (2) — Hybrx propone le schede degli altri sport, da modelli scritti in Java (L6)
+
+DA-FARE §37, decisione 11 dell'08/10: *le schede che propone Hybrx le scrive Java da modelli fissi (lento, ripetute,
+soglia, lungo, vasche) con i passi dell'atleta: costo zero di modello*. Luca, 09/10: *«termina i vari lotti»*.
+
+**Com'è.** «Nuova scheda» di uno sport che non è la palestra ha sotto lo sport **«Parti da un modello di Hybrx»**: per la
+corsa il lento, le ripetute 6×1000, la soglia 3×10′, il lungo e il progressivo; per il trail il facile e il lungo; la
+camminata a ritmo; il trekking lungo; per il nuoto le vasche facili, le ripetute 10×100 e la nuotata lunga; per Hyrox la
+simulazione (otto volte un chilometro e una stazione) e corsa e wall ball. Un modello **riempie la pagina e non salva
+niente**: la scheda nasce con «Salva la scheda», dopo che l'atleta l'ha corretta (`ScheduleTemplates`,
+`/plans/new?sport=RUNNING&modello=run_intervals`). OCR e CrossFit non hanno modelli: le loro sedute non si scrivono a blocchi
+di distanza, e un modello inventato sarebbe peggio di nessuno.
+
+- **I passi sono quelli dei piani di Hybrx**: il chilometro secco dichiarato nella configurazione
+  (`AthleteDiscipline.Level.paceOneKm`), 5:00 se non l'ha detto, più gli stessi scarti di `PlanWriter` - che da oggi hanno
+  un nome (`EASY_OFFSET` 95, `LONG_OFFSET` 85, `THRESHOLD_OFFSET` 25, `INTERVALS_OFFSET` 10, `PROGRESSIVE_END_OFFSET` 55)
+  invece di essere numeri nel mezzo del codice, così una ripetuta ha lo stesso passo nel piano e nella scheda. Il nuoto
+  legge il passo dichiarato del nuoto, se c'è, e altrimenti 2:00 ai cento.
+- **Ogni modello si salva com'è** (`ScheduleTemplatesTest`): un modello che il salvataggio rifiutasse sarebbe una pagina che
+  non si salva.
+- **Sulla scheda nuova lo sport è un collegamento**, come nella creazione guidata della palestra: cambiare sport ricarica
+  la pagina con i modelli di quello sport. Su una scheda salvata resta una scelta del modulo.
+
+**Cosa non si fa, qui.** La foto di una scheda di corsa e il modello che sceglie fra candidati (decisione 11, «dopo»). I
+passi relativi alle zone di frequenza: il bersaglio è testo, e le zone non sono ancora calcolate.

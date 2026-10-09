@@ -2893,7 +2893,8 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   `CHECK`, la riscrittura che rispetta le sedute toccate (serve sapere quali ha spostato l'atleta).
 - **L5 — Esecuzione e dolore.** Il confronto con i giri, il dolore sui blocchi, la scheda della seduta nel prompt in forma
   compatta.
-- **L6 — Hybrx propone schede.** I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
+- **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); restano la foto e il
+  modello che sceglie.* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
 - **L7 — Via «Programma una settimana».** Dopo L2: la proposta della settimana, lo strumento del coach, il passo
   dell'ingresso e gli inviti escono; «Nuova seduta» resta, nel calendario.
 
