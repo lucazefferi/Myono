@@ -309,9 +309,9 @@ public class PlannedSessionController {
         // "what day is it for this person" for somebody to change independently of the first.
         // Le discipline che si possono pianificare: dal 03/10 tutte le dichiarabili. Vedi SportType.plannable().
         model.addAttribute("sports", SportType.plannable());
-        // Offered as a choice on the form, so a gym session can point at the routine to follow: gym schedules only, until
-        // a session of another sport takes a block schedule (DA-FARE §37 L1, step 4).
-        model.addAttribute("plans", plans.gym(user.id()));
+        // Offered as a choice on the form, so a session can point at the schedule to follow: every schedule, each with
+        // its sport, and the form shows those of the session's discipline (V149, 09/10).
+        model.addAttribute("plans", plans.all(user.id()));
         // The coach's proposed week, when there is one waiting to be agreed to, and whether the
         // button that asks for one is worth drawing at all — some installations have no provider.
         model.addAttribute("proposal", proposals.current(user.id()).orElse(null));

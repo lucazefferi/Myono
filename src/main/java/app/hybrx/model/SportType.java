@@ -263,7 +263,8 @@ public enum SportType {
      * massimo la durata) palestra o OCR. Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail
      * trekking e nuoto distanza, palestra la scheda da fare, Hyrox numero di stazioni ecc)»</i>).
      *
-     * <p>La durata la chiedono tutte. I chilometri le discipline a distanza; la scheda la palestra; le stazioni Hyrox.
+     * <p>La durata la chiedono tutte. I chilometri le discipline a distanza; la scheda tutte, del loro sport (dal 09/10:
+     * fino ad allora la palestra sola); le stazioni Hyrox.
      * Una regola sola per il foglio, la piega «Modifica» e il server, che butta quello che la disciplina non chiede
      * ({@code PlannedSessionService.parse}); il modulo la legge da qui ({@link #askedBy}).
      */
@@ -271,9 +272,13 @@ public enum SportType {
         return isDistanceBased();
     }
 
-    /** La scheda da seguire: la palestra, e nessun'altra. Vedi {@link #asksDistance}. */
+    /**
+     * La scheda da seguire: ogni disciplina programmabile dal 09/10 (V149, DA-FARE §37 L1), con una scheda del suo sport
+     * - una corsa una scheda di corsa, la palestra una di palestra. Fino all'08/10 la palestra sola. Vedi
+     * {@link #asksDistance}.
+     */
     public boolean asksSchedule() {
-        return this == STRENGTH;
+        return plannable().contains(this);
     }
 
     /**
@@ -306,13 +311,13 @@ public enum SportType {
      * {@code data-asked-by} perche' lo script mostri il campo solo a loro. Dal server, non scritto nel template: un
      * elenco nel markup e' un secondo posto dove la regola puo' restare indietro.
      *
-     * @param field {@code distance}, {@code schedule} o {@code stations}
+     * @param field {@code distance} o {@code stations}. La scheda non passa da qui dal 09/10: la chiede ogni
+     *              disciplina, e il modulo la mostra per gli sport delle schede dell'atleta, che sa il template
      */
     public static String askedBy(String field) {
         return plannable().stream()
                 .filter(sport -> switch (field) {
                     case "distance" -> sport.asksDistance();
-                    case "schedule" -> sport.asksSchedule();
                     case "stations" -> sport.asksStations();
                     default -> true;
                 })

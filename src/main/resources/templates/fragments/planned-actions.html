@@ -131,7 +131,7 @@
 <ul class="agenda-cells" th:classappend="${entry.hasNote()} ? 'has-note'"
     th:with="sport=#{'sport.' + ${entry.sportSuffix()}},
              unset=#{planned.cell.unset},
-             asksPlan=${entry.sport().asksSchedule() and !#lists.isEmpty(plans)}">
+             asksPlan=${entry.sport().asksSchedule() and plans != null and #lists.contains(plans.![sport()], entry.sport())}">
     <th:block th:if="${entry.hasNote()}">
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'nota', #{planned.field.note},
             ${entry.hasNote()} ? ${entry.note()} : #{planned.cell.add}, ${!entry.hasNote()}, ${entry.hasNote()})}"></li>
@@ -535,13 +535,15 @@
                         th:selected="${#strings.equals(giaScritte, '' + n)}">8</option>
             </select>
         </span>
+        <!--/* La scheda la chiede ogni disciplina (09/10), ma il campo si mostra per gli sport che ne hanno una: le
+             discipline delle schede dell'atleta, scritte dal server come per gli altri campi. */-->
         <span class="planned-field asked-field" th:if="${!#lists.isEmpty(plans)}"
-              th:with="askedBy=${T(app.hybrx.model.SportType).askedBy('schedule')}" th:attr="data-asked-by=${askedBy}">
+              th:attr="data-asked-by=${#strings.listJoin(plans.![sport().id()], ' ')}">
             <label th:for="'plan-' + ${entry.id()}"
-                   th:text="#{planned.field.plan}">Gym schedule</label>
+                   th:text="#{planned.field.plan}">Schedule</label>
             <select th:id="'plan-' + ${entry.id()}" name="planId">
                 <option value="" th:text="#{planned.field.noPlan}">None</option>
-                <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                <option th:each="plan : ${plans}" th:value="${plan.id()}" th:attr="data-sport=${plan.sport().id()}"
                         th:selected="${scritto != null} ? ${plan.id().toString().equals(scritto.planId())} : ${plan.id() == entry.planId()}"
                         th:text="${plan.name()}">Push Day</option>
             </select>

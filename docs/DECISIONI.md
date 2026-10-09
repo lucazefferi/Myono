@@ -305,6 +305,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (28) — Sulla home «Aggiungi attività» programma una seduta, e «Registra un allenamento» sta in «Attività recenti»
 - 2026-10-06 (29) — Sulla home la carta del giorno è il pannello della seduta: la scheda sotto il titolo, «Esegui scheda», le caselle, due tessere
 - 2026-10-08 (19) — Le schede per ogni sport (L1): lo sport della scheda, i blocchi, la libreria con il filtro e «Nuova scheda»
+- 2026-10-09 (1) — Le schede per ogni sport, la fine di L1: una seduta prende una scheda del suo sport, e «Fatta» a mano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31922,3 +31923,31 @@ pannello 3 e il 4 del mock (il piano) sono il lotto L2.
 3 di L1. Le schede a blocchi non arrivano al modello (L5). Il cambio di sport di una scheda che ha già esercizi o blocchi
 non c'è: si crea una scheda nuova. Nel blocco non ci sono le zone calcolate né il passo dal test: il bersaglio è testo, e i
 numeri relativi sono di quando Hybrx scriverà le schede (L6).
+
+## 2026-10-09 (1) — Le schede per ogni sport, la fine di L1: una seduta prende una scheda del suo sport, e «Fatta» a mano
+
+Luca, 09/10: *«Vai avanti da solo, termina i vari lotti»*. L'ultimo pezzo di L1 (DA-FARE §37), dopo lo sport della
+scheda, i blocchi e le pagine (2026-10-08 (19)).
+
+**Com'era.** Solo una seduta di palestra si legava a una scheda (`SportType.asksSchedule` era la palestra sola), e la
+tendina «Scheda» dei fogli delle sedute mostrava le schede di palestra.
+
+**Com'è adesso.**
+- **Ogni disciplina programmabile chiede una scheda, del suo sport**: una corsa una scheda di corsa. La tendina ha tutte
+  le schede con il loro sport (`data-sport`), e lo script mostra quelle della disciplina scelta, nei due fogli («Nuova
+  seduta» e «Allenamento»); senza script si vedono tutte. Il server rifiuta una scheda di un altro sport con la frase
+  (`planned.error.planSport`, `PlannedSessionService.parse`): `EachDisciplineAsksItsOwnTest`.
+- **«Fatta» a mano** (decisione 4): sulla carta di oggi della home, una seduta ancora da fare legata a una scheda che non
+  è di palestra ha «Fatta» al posto di «Esegui scheda» (il tracker è della palestra). «Fatta» apre «Registra un
+  allenamento» già scritto - la disciplina, i chilometri e i minuti della seduta, o della scheda dove la seduta non li dice
+  (`DashboardController.doneByHand`, senza una query in più: la seduta è fra quelle della settimana che la home ha già
+  letto). Salvando, l'allenamento chiude la seduta come ogni altro (`onWorkoutRecorded`, il giorno e la disciplina).
+  Solo oggi: un allenamento scritto a mano porta l'ora di adesso, e chiuderebbe la seduta di oggi, non quella di ieri.
+- **Il coach legge i blocchi** di una seduta legata a una scheda a blocchi, in una riga con i conti fatti da Java
+  (`PlanBlocksInWords`: «warm-up 2 km at 6:00/km; work 6 x 1000 m at 4:38/km, 90 s recovery; cool-down 10:00. Total
+  8 km, about 57 min.»): prima aveva il nome e basta, che è da dove parte l'invenzione. Al più dodici blocchi.
+
+**Cosa non si fa, di proposito.** Il consiglio della home non si riscrive quando cambiano i blocchi di una scheda, finché
+non cambia la seduta: l'impronta delle sedute (`PlannedSessionService.fingerprint`) non contiene la scheda, ed è così
+anche per gli esercizi della palestra da prima di V149. «Fatta» non c'è per un giorno passato, né sull'agenda: si
+scrive l'allenamento dallo storico. Il confronto blocco per blocco con i giri del `.FIT` resta un lotto dopo (L5).

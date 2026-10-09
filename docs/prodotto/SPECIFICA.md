@@ -1476,6 +1476,10 @@ informativo senza vendor lock-in.
 > blocchi apre la scheda: il tracker è della palestra); «+ Nuova scheda» è in fondo. Una scheda a blocchi, nuova o salvata, è una
 > pagina sola: lo sport, il nome, la seduta a blocchi, il totale. Non si lega ancora a una seduta: è il passo dopo, con «Fatta» a
 > mano (`docs/DECISIONI.md`, 2026-10-08 (19)).
+> **[v4.166] (2026-10-09)** **Una seduta di ogni disciplina prende una scheda del suo sport** (non più la palestra sola): la
+> tendina «Scheda» mostra quelle della disciplina, il server rifiuta le altre. Sulla home, la seduta di oggi con una scheda che
+> non è di palestra ha **«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
+> salvando, la seduta si chiude. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che

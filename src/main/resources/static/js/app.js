@@ -4666,6 +4666,14 @@ window.hybrxPagina = (function () {
       gruppo.hidden = !serve;
       gruppo.querySelectorAll('input, select, textarea').forEach(function (campo) { campo.disabled = !serve; });
     });
+    // Le schede della disciplina scelta, e nessun'altra (V149, 09/10): una corsa si lega a una scheda di corsa. Una
+    // scheda scelta di un altro sport torna a «Nessuna»; il server lo rifiuta comunque (planned.error.planSport).
+    modulo.querySelectorAll('select[name="planId"] option[data-sport]').forEach(function (voce) {
+      var sua = voce.getAttribute('data-sport') === sport;
+      voce.hidden = !sua;
+      voce.disabled = !sua;
+      if (!sua && voce.selected) voce.parentNode.value = '';
+    });
   }
   function inizia() {
     document.querySelectorAll('form').forEach(function (modulo) {

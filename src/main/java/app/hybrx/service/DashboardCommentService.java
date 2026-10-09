@@ -2453,7 +2453,7 @@ public class DashboardCommentService {
                     return contents;
                 }
                 plans.find(userId, session.planId())
-                        .map(DashboardCommentService::exerciseNames)
+                        .map(plan -> plan.usesBlocks() ? PlanBlocksInWords.of(plan) : exerciseNames(plan))
                         .filter(names -> !names.isBlank())
                         .ifPresent(names -> contents.put(session.planId(), names));
             }
@@ -2531,7 +2531,14 @@ public class DashboardCommentService {
         if (session.hasDuration()) {
             text.append(", ").append(session.durationMin()).append(" min");
         }
-        if (session.hasPlan()) {
+        if (session.hasPlan() && session.sport().usesBlocks()) {
+            // Una scheda a blocchi (V149, DA-FARE §37): i blocchi in fila, con i conti fatti da Java
+            // (PlanBlocksInWords). Il modello li legge, non li ricalcola.
+            text.append(", following the schedule \"").append(session.planName()).append('"');
+            String blocks = contents.get(session.planId());
+            text.append(blocks != null && !blocks.isBlank() ? ", made of these blocks: " + blocks
+                    : ", whose blocks are NOT on file here - so you do not know what is in it");
+        } else if (session.hasPlan()) {
             text.append(", following the gym schedule \"").append(session.planName()).append('"');
             // Il nome della scheda, da solo, e' quello che ha prodotto "l'allenamento di forza per
             // la parte inferiore del corpo previsto per oggi" su una scheda full body chiamata

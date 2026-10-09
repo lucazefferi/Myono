@@ -32,16 +32,15 @@ class EachDisciplineAsksItsOwnTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 5);
 
     @Test
-    @DisplayName("chilometri alle discipline a distanza, scheda alla palestra, stazioni a Hyrox, durata a tutte")
+    @DisplayName("chilometri alle discipline a distanza, una scheda a tutte, stazioni a Hyrox, durata a tutte")
     void theRuleIsOne() {
         for (SportType sport : SportType.plannable()) {
             assertThat(sport.asksDistance()).as(sport.name()).isEqualTo(java.util.Set.of(SportType.RUNNING,
                     SportType.TRAIL, SportType.WALKING, SportType.HIKING, SportType.SWIMMING).contains(sport));
-            assertThat(sport.asksSchedule()).as(sport.name()).isEqualTo(sport == SportType.STRENGTH);
+            assertThat(sport.asksSchedule()).as(sport.name() + ": dal 09/10 ogni disciplina ha le sue schede").isTrue();
             assertThat(sport.asksStations()).as(sport.name()).isEqualTo(sport == SportType.HYROX);
         }
         assertThat(SportType.askedBy("stations")).isEqualTo("HYROX");
-        assertThat(SportType.askedBy("schedule")).isEqualTo("STRENGTH");
         assertThat(SportType.askedBy("distance").split(" ")).contains("RUNNING", "TRAIL", "SWIMMING")
                 .doesNotContain("CROSSFIT", "OCR", "HYROX", "STRENGTH");
     }
@@ -68,14 +67,36 @@ class EachDisciplineAsksItsOwnTest {
                 null, null, null, null, "9"))).isEqualTo("planned.error.stations");
     }
 
+    @Test
+    @DisplayName("una corsa si lega a una scheda di corsa, e una scheda di palestra la rifiuta con la frase (V149)")
+    void aSessionTakesAScheduleOfItsSport() {
+        java.util.UUID running = java.util.UUID.randomUUID();
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        PlannedSessionService planned = service();
+        when(plans.find(ATHLETE, running)).thenReturn(java.util.Optional.of(new app.hybrx.dto.TrainingPlanView(running,
+                "Ripetute", null, java.util.List.of(), 0, SportType.RUNNING, java.util.List.of())));
+        when(plans.find(ATHLETE, gym)).thenReturn(java.util.Optional.of(new app.hybrx.dto.TrainingPlanView(gym,
+                "Gambe", null, java.util.List.of(), 0)));
+
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "RUNNING",
+                "10", "55", gym.toString(), null, null))).isEqualTo("planned.error.planSport");
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "RUNNING",
+                "10", "55", running.toString(), null, null))).isNull();
+        ArgumentCaptor<PlannedSession> written = ArgumentCaptor.forClass(PlannedSession.class);
+        verify(sessions).save(written.capture());
+        assertThat(written.getValue().getPlanId()).isEqualTo(running);
+    }
+
     private PlannedSessionRepository sessions;
+    private TrainingPlanService plans;
 
     private PlannedSessionService service() {
         sessions = mock(PlannedSessionRepository.class);
+        plans = mock(TrainingPlanService.class);
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
-        return new PlannedSessionService(sessions, mock(ActivityRepository.class), mock(TrainingPlanService.class),
+        return new PlannedSessionService(sessions, mock(ActivityRepository.class), plans,
                 clock, mock(DashboardService.class), mock(MemoryService.class));
     }
 

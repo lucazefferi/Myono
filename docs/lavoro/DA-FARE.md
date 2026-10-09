@@ -2816,7 +2816,7 @@ mostrano prima di `main`.
 con il suo consiglio, finché l'atleta non dice «passato»; dopo sette giorni nessuno propone di segnarlo come
 infortunio; e i DOMS del check-up non cambiano niente, in nessuno sport.
 
-## 37. Le schede per tutti gli sport, e il piano fatto di schede — *deciso (08/10), L1 in corso*
+## 37. Le schede per tutti gli sport, e il piano fatto di schede — *deciso (08/10), L1 fatto (09/10)*
 
 **Stato:** chiesto da Luca l'08/10: *«vorrei estendere il concetto di scheda a tutti gli sport [...] e vorrei fare sì che un
 piano di allenamento non sia altro che una o più schede protratte nel tempo per x settimane o per un tempo indefinito e
@@ -2880,8 +2880,9 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
 `main`.
 
 **I lotti, ognuno rilasciabile da solo.**
-- **L1 — Le schede per tutti gli sport.** *In corso (08/10): fatti lo sport della scheda e i blocchi (V149), l'editor, la
-  libreria con il filtro e «Nuova scheda» (DECISIONI 2026-10-08 (19)); restano la seduta legata e «Fatta» a mano.* `training_plans.sport` (default palestra) e `training_plan_blocks`; l'editor a
+- ~~**L1 — Le schede per tutti gli sport.**~~ *Fatto (08-09/10): lo sport della scheda e i blocchi (V149), l'editor, la
+  libreria con il filtro, «Nuova scheda», la seduta legata a una scheda del suo sport e «Fatta» a mano (DECISIONI
+  2026-10-08 (19) e 2026-10-09 (1)).* `training_plans.sport` (default palestra) e `training_plan_blocks`; l'editor a
   blocchi; la libreria con il filtro e il riassunto calcolato in Java; una seduta di qualunque sport legata a una
   scheda; «Fatta» a mano. Niente modello.
 - **L2 — Il piano di schede a durata fissa.** Il tipo del piano, la settimana tipo (giorno → schede), la scrittura in
@@ -2968,7 +2969,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
-| **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | L1 in corso (08/10): lo sport, i blocchi, la libreria e «Nuova scheda» fatti; restano la seduta legata e «Fatta» |
+| **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | L1 fatto (09/10); L2-L7 in corso |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |

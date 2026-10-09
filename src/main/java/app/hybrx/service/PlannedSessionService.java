@@ -1901,8 +1901,14 @@ public class PlannedSessionService {
             }
             // Checked against this athlete's own routines, so an id from anywhere else is refused
             // rather than stored and then rendered as a name they never wrote (spec §7.6).
-            if (plans.find(userId, planId).isEmpty()) {
+            Optional<TrainingPlanView> chosen = plans.find(userId, planId);
+            if (chosen.isEmpty()) {
                 return Parsed.rejected("planned.error.plan");
+            }
+            // Una corsa si lega a una scheda di corsa (V149, 09/10): la tendina mostra solo quelle del suo sport, e
+            // una richiesta scritta a mano, o una pagina senza script, si ferma qui con la frase.
+            if (chosen.get().sport() != sport) {
+                return Parsed.rejected("planned.error.planSport");
             }
         }
 

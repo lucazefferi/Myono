@@ -79,7 +79,7 @@ preme - e con quattro contro due la distanza resta. Tutti, pieni nell'accento co
 `--button-face` (una radiale col colmo di luce al 40% e al 22%, che si spegne verso i bordi),
 `--button-bevel` (il taglio: una faccetta chiara da due pixel in alto a sinistra e una scura in basso a
 destra), `--button-edge` (quattro gradini dal `--solid` del bottone), `--shadow-button`, e nessun
-movimento alla pressione. La regola sta una volta sola, in `button[class], .btn, a.plan-new,
+movimento alla pressione. La regola sta una volta sola, in `button[class], .btn,
 a.running-workout, details.plan-create-exercise-card, label.meal-photo, .mic-fab` in fondo al foglio
 (la macchina fotografica del pasto e' un `<label>`: e' nella lista, non una copia), e
 `ButtonDominoStyleTest` la chiede alla cascata nei due temi; una regola del componente che ridisegna

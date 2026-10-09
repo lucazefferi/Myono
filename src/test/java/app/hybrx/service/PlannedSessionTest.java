@@ -352,7 +352,7 @@ class PlannedSessionTest {
     @DisplayName("a gym schedule is checked against the athlete's own before it is stored")
     void aForeignScheduleIsRefused() throws IOException {
         assertThat(read(SERVICE))
-                .contains("if (plans.find(userId, planId).isEmpty())")
+                .contains("plans.find(userId, planId)").contains("if (chosen.isEmpty())")
                 .contains("planned.error.plan");
     }
 
