@@ -57,7 +57,7 @@ class CoachActionTurnsTest {
     @DisplayName("the first turn is always the exact stored summary followed by one confirmation")
     void confirmationQuestionComesFromTheServer() {
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
-        CoachPendingActions.Pending action = new CoachPendingActions.Pending("TRAINING_WEEK_CREATE",
+        CoachPendingActions.Pending action = new CoachPendingActions.Pending("GYM_PLAN_CREATE",
                 "Tre allenamenti: lunedì, mercoledì, sabato.",
                 Instant.now());
 

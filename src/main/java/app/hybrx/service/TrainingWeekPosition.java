@@ -114,7 +114,9 @@ final class TrainingWeekPosition {
      * day number, it kept writing plans for a week with a day left in it.
      *
      * <p>Three bands, because three is what changes what to say: the week is still open, the week is
-     * closing, or the week is over tonight and the next one is what to talk about.
+     * closing, or the week is over tonight and the next one is what to talk about. Next week is talked
+     * about as what the plan already holds, not as something to plan by hand: that invitation went with
+     * the proposed week (09/10, L7).
      */
     private static String weekVerdict(TrainingWeek week, LocalDate today) {
         if (!week.isClosing(today)) {
@@ -123,7 +125,8 @@ final class TrainingWeekPosition {
         String common = " Say where the week ended up rather than what it is still short of - a week"
                 + " missing a few kilometres is a week nearly complete, and describing it that way is"
                 + " both honest and what they want to read. Then point them at the week starting"
-                + " Monday " + week.next().monday() + ": planning it is the useful thing to do now,"
+                + " Monday " + week.next().monday() + " and at what their plan already has in it, from"
+                + " their planned sessions (never invented): that is the useful thing to look at now,"
                 + " and catching up is not.\n";
         if (week.daysLeft(today) == 1) {
             return "THIS IS THE LAST DAY OF THE WEEK. Whatever is outstanding closes out as it is,"

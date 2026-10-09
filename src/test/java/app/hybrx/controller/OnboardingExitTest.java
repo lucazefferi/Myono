@@ -31,10 +31,12 @@ class OnboardingExitTest {
     }
 
     @Test
-    @DisplayName("le tre uscite dichiarate sono rispettate")
+    @DisplayName("le uscite dichiarate sono rispettate, e /planned non lo è più")
     void thedeclaredExitsAreHonoured() {
         assertThat(OnboardingController.exitTo("/dashboard")).isEqualTo("/dashboard");
-        assertThat(OnboardingController.exitTo("/planned")).isEqualTo("/planned");
+        // «La tua prima settimana» portava a /planned: e' andata il 09/10 con la settimana proposta (L7), e con lei
+        // l'uscita.
+        assertThat(OnboardingController.exitTo("/planned")).isEqualTo("/dashboard");
         // «Nel tuo profilo» chiude anche lei dal taglio 10 (T10-D21): era un collegamento, e lasciava la
         // configurazione aperta.
         assertThat(OnboardingController.exitTo("/profile")).isEqualTo("/profile");

@@ -7,8 +7,7 @@
   questions should leave here knowing exactly which two and what they cost - and be able to fix one of
   them in a tap - rather than discovering it later through a figure that never appears.
 
-  When the coach has just proposed a week, it is the first row, in evidence, and it leads there closing the
-  setup. The main button is «Vai alla home» (taglio 10, the mock's 43). Every way off this screen is a button
+  The main button is «Vai alla home» (taglio 10, the mock's 43). Every way off this screen is a button
   of the form that closes: the target travels in the button's value and is matched against a list in the
   controller, because a path taken from a request is the shape of an open redirect.
 
@@ -43,32 +42,15 @@
               OGNI USCITA DA QUI CHIUDE LA CONFIGURAZIONE: sono tutte bottoni dell'unico modulo che la chiude
               (/welcome/close), con la destinazione in «to», confrontata con un elenco chiuso nel controller
               (OnboardingController.EXITS: un percorso che arriva da una richiesta e finisce in un redirect e' un
-              open redirect finche' qualcuno non lo confronta con qualcosa). Un collegamento a /planned o a
-              /profile lascerebbe la configurazione aperta, e al prossimo accesso si tornerebbe su /welcome
-              (T10-D21, critica della pagina E7). Parte una volta.
+              open redirect finche' qualcuno non lo confronta con qualcosa). Un collegamento a /profile
+              lascerebbe la configurazione aperta, e al prossimo accesso si tornerebbe su /welcome (T10-D21,
+              critica della pagina E7). Parte una volta.
 
-              Il bottone pieno e' «Vai alla home», anche con una settimana proposta (T10-D25, il mock): la
-              settimana e' la prima riga, in evidenza, e porta a /planned chiudendo.
+              Il bottone pieno e' «Vai alla home» (T10-D25, il mock). Fino al 09/10 sopra c'era la riga della
+              settimana proposta dal coach, che portava a /planned chiudendo: e' andata con la settimana (L7).
             */-->
             <form id="onboarding-close" class="onboarding-close" method="post" th:action="@{/welcome/close}"
                   data-send-once>
-                <th:block th:if="${hasProposal}">
-                    <div class="card profile-rows onboarding-week">
-                        <ul class="record-list">
-                            <li class="record-tile body-row">
-                                <button class="record-open" type="submit" name="to" value="/planned">
-                                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
-                                    <span class="record-head">
-                                        <span class="record-what" th:text="#{onboarding.done.week.title}">Your first week</span>
-                                        <span class="record-sub" th:text="#{onboarding.done.week.sub}">To approve, one by one</span>
-                                    </span>
-                                    <span class="record-state record-go" aria-hidden="true">›</span>
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </th:block>
-
                 <!--/*
                   COSA HAI IMPOSTATO: una riga per passo fatto, con la spunta a destra (un segno). La riga piccola
                   dice il valore solo dove il modello lo ha gia' - il corpo dal profilo, l'allenamento e gli

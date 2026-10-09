@@ -125,9 +125,9 @@ class PlanLibraryOrderTest {
      * La stessa presa della programmazione settimanale, chiesta per nome.
      *
      * <p><i>"La sezione schede deve avere icona per spostare le schede uguale a quella nella
-     * programmazione settimanale."</i> Stesso disegno e stessa regola, non una terza copia degli
-     * stessi undici valori - tre prese scritte tre volte sono tre prese che prima o poi si
-     * somigliano soltanto.
+     * programmazione settimanale."</i> Stesso disegno e stessa regola, non una seconda copia degli
+     * stessi undici valori. La presa della settimana proposta e' andata il 09/10 (L7): la regola e'
+     * rimasta della libreria sola, e una sola.
      */
     @Test
     @DisplayName("la presa e' la stessa dell'agenda, e trascina tutta la riga")
@@ -135,14 +135,14 @@ class PlanLibraryOrderTest {
         String css = read(Path.of("src/main/resources/static/css/app.css"));
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
-        // La coppia era con l'agenda; l'agenda non ha piu' una presa - li' si trascina l'icona - e la
-        // coppia si e' ricomposta con la settimana proposta, che e' l'altra lista riordinabile
-        // rimasta. Quello che questa prova tiene fermo non e' con CHI sta in coppia: e' che non ci
-        // sia una seconda copia degli stessi undici valori.
-        assertThat(css)
-                .as("una regola sola per le due prese")
-                .contains(".proposal-grip,\n.plan-grip {")
-                .contains(".proposal-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
+        // La coppia era con l'agenda, poi con la settimana proposta (andata il 09/10, L7). Quello che
+        // questa prova tiene fermo non e' con CHI sta in coppia: e' che non ci sia una seconda copia degli
+        // stessi undici valori.
+        String rules = css.replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(rules.split("\\n\\.plan-grip \\{", -1).length - 1)
+                .as("una regola sola per la presa").isEqualTo(1);
+        assertThat(rules).contains(".plan-grip::before { content: \"\\28FF\"; }")
+                .doesNotContain("proposal-grip");
         assertThat(read(LIST)).as("la presa e' la sagoma dello sport (mock A dell'08/10)")
                 .contains("th:classappend=\"${sportFilter == null} ? 'plan-grip'\"");
 

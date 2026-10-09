@@ -56,8 +56,6 @@ class TheEntranceSaysWhatIsTrueTest {
     void theLastScreenPromisesWhatIsThere() {
         OnboardingPages pages = new OnboardingPages();
         org.mockito.Mockito.when(pages.reader.isAvailable()).thenReturn(false);
-        org.mockito.Mockito.when(pages.proposals.isAvailable()).thenReturn(false);
-        pages.notAsked.add(OnboardingStep.PLAN);
         String done = LayoutPages.main(pages.page(OnboardingStep.DONE));
         assertThat(done).contains("Da qui Hybrx parte dai tuoi numeri").doesNotContain("risponder");
         assertThat(done).doesNotContain("Nel tuo profilo").contains(">Dal profilo</button>")

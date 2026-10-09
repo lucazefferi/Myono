@@ -16,29 +16,29 @@ import app.hybrx.model.OnboardingStep;
  * <p>La regola è quella che il benvenuto aveva già scritta - «promising them one here would be a promise the walk
  * does not keep» - e il mock la rompeva in due punti: una riga «Scheda» per chi non alza pesi, e la settimana del
  * coach promessa anche dove non c'è un modello. Il mock mette tre righe; qui ognuna dice i suoi passi dal server.
+ * La settimana del coach e il suo passo sono andati il 09/10 (L7): il benvenuto non la promette piu' a nessuno.
  */
 class TheWelcomePromisesOnlyItsStepsTest {
 
     @Test
-    @DisplayName("tutte e nove: tre righe, e la settimana promessa")
+    @DisplayName("tutte e otto: tre righe, e nessuna settimana promessa")
     void everyStepHasItsRow() {
         String main = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));
         assertThat(main.split("class=\"record-tile body-row\"", -1).length - 1).isEqualTo(3);
         assertThat(main).contains("Chi sei e cosa alleni").contains("Cosa vuoi ottenere").contains("Il resto, se vuoi")
-                .contains("<span>Scheda</span>").contains("<span>Settimana</span>")
-                .contains("Dopo gli obiettivi il coach ti propone la tua prima settimana.")
+                .contains("<span>Scheda</span>").doesNotContain("<span>Settimana</span>")
+                .doesNotContain("ti propone la tua prima settimana")
+                .contains("Alla fine Hybrx ti risponde con i tuoi numeri")
                 .contains("«Tu» e «Allenamento»");
     }
 
     @Test
-    @DisplayName("senza pesi e senza modello: niente «Scheda», niente «Settimana», nessuna promessa")
+    @DisplayName("senza pesi: niente «Scheda»")
     void onlyTheStepsThatAreAsked() {
         OnboardingPages pages = new OnboardingPages();
         pages.notAsked.add(OnboardingStep.GYM);
-        pages.notAsked.add(OnboardingStep.PLAN);
         String main = LayoutPages.main(pages.page(OnboardingStep.WELCOME));
-        assertThat(main).doesNotContain("<span>Scheda</span>").doesNotContain("<span>Settimana</span>")
-                .doesNotContain("ti propone la tua prima settimana")
+        assertThat(main).doesNotContain("<span>Scheda</span>")
                 .contains("Alla fine Hybrx ti risponde con i tuoi numeri");
         assertThat(main).contains("<span>Obiettivi</span>");
     }

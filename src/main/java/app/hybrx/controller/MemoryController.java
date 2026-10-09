@@ -33,7 +33,7 @@ import app.hybrx.service.MemoryService;
  * «Aggiungi una nota» ({@code ?aggiungi=true}) and «Modifica la nota» ({@code ?nota=<id>}), and the
  * three posts that write - a note, a correction, the reading of a photograph - answer with a redirect,
  * with or without the script: the page comes back with the sheet open and the words in it on a refusal,
- * or with the sentence on success. The sheets are the pact of {@code /programmazione} and
+ * or with the sentence on success. The sheets are the pact of {@code /planned} and
  * {@code /plans/{id}}: the same with and without the script, nothing swapped out from under a box being
  * written in. The X stays an htmx post that swaps the list. A page opened before that release still posts
  * the three with htmx, and is answered with {@code HX-Redirect} ({@link #answer}).

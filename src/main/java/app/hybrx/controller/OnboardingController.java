@@ -39,7 +39,6 @@ import app.hybrx.model.GymSplit;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.SelfReportNotes;
 import app.hybrx.service.OnboardingService;
-import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.ProfilePhotoService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.strava.StravaProperties;
@@ -58,8 +57,7 @@ import app.hybrx.service.strava.StravaProperties;
  * only decides what to show and where to go next. A wizard with its own copy of "how to save a
  * profile" is a second definition of the rules, and the two drift the first time one of them changes.
  * The same goes for everything the later steps touch: the photograph goes through
- * {@link ProfilePhotoService}, the schedule through the ordinary {@code POST /plans}, the week through
- * {@link PlanProposalService}.
+ * {@link ProfilePhotoService}, the schedule through the ordinary {@code POST /plans}.
  *
  * <p>Both forms are seeded from what is already stored before the request binds over them. Without
  * that, a screen that asks for four of the profile's fifteen fields would write null over the other
@@ -77,13 +75,13 @@ public class OnboardingController {
      * Where the closing button may send the athlete.
      *
      * <p>The target arrives in a form field because every way off the last screen is a button of the one
-     * form that closes the setup (taglio 10, T10-D21 and D25): «Vai alla home», the row of the first week,
-     * «Dal profilo» and «dagli obiettivi» in the note, and on that screen the brand and the profile of the top bar
+     * form that closes the setup (taglio 10, T10-D21 and D25): «Vai alla home», «Dal profilo» and «dagli
+     * obiettivi» in the note, and on that screen the brand and the profile of the top bar
      * (verifiche del taglio 10, D-3). A link would leave the setup open, and the next sign-in would land
      * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
      * matched against this list rather than validated: anything else is the dashboard.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/planned", "/profile", "/goals");
+    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals");
 
     /**
      * How many lines one screenful may hand to the reader.
@@ -105,7 +103,6 @@ public class OnboardingController {
     private final LocaleResolver locales;
     private final GoalTextReader goalReader;
     private final ProfilePhotoService photos;
-    private final PlanProposalService proposals;
     private final GymPlanWriter gymWriter;
     /** Legge le righe di «Altro che dovrei sapere?» per i fatti durevoli, come il check-up (03/10). */
     private final SelfReportNotes selfReports;
@@ -118,7 +115,7 @@ public class OnboardingController {
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
-            PlanProposalService proposals, GymPlanWriter gymWriter, SelfReportNotes selfReports,
+            GymPlanWriter gymWriter, SelfReportNotes selfReports,
             PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator,
             app.hybrx.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
@@ -129,7 +126,6 @@ public class OnboardingController {
         this.locales = locales;
         this.goalReader = goalReader;
         this.photos = photos;
-        this.proposals = proposals;
         this.gymWriter = gymWriter;
         this.selfReports = selfReports;
         this.photoLimit = photoLimit;
@@ -201,8 +197,8 @@ public class OnboardingController {
      * The body figures, saved through the same reading and the same service the profile page uses.
      *
      * <p>Four of them are refused when empty: the birth date, the weight, the height and the sex. Every
-     * estimate in the application reads them, and the plan this setup ends with cannot be shaped without
-     * them — so this is the one screen that insists, and it says so in the field that is missing rather
+     * estimate in the application reads them, and a plan cannot be shaped without them — so this is the
+     * one screen that insists, and it says so in the field that is missing rather
      * than in a sentence at the top.
      *
      * <p><b>The fields arrive as text</b> (taglio 10, D6, 27/09): in a number field Chromium in Italian lost
@@ -286,8 +282,8 @@ public class OnboardingController {
      * other half is seeded from what is stored, so neither erases the other.
      *
      * <p>At least one discipline, refused when there is none. This is the denominator of every
-     * percentage the application prints and the list the coach is allowed to plan from, so an empty
-     * answer here is what produces a plan with nothing in it two screens later.
+     * percentage the application prints and the list a plan is drawn from, so an empty answer here is
+     * what produces a plan with nothing in it.
      */
     @PostMapping("/welcome/sports")
     public String saveSports(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
@@ -416,8 +412,8 @@ public class OnboardingController {
      * <p>Every other failure on this walk re-renders its own screen, which is right when the form has
      * a dozen fields the athlete would otherwise lose. This one has a file input, and a file input
      * cannot be refilled by the server anyway — so re-rendering bought nothing and cost the whole
-     * step: {@link #render} rebuilds the progress, the profile, the connector state, the schedule
-     * writer and the plan, and a load test measured 3,58 s at p95 with five concurrent requests, on
+     * step: {@link #render} rebuilds the progress, the profile, the connector state and the schedule
+     * writer, and a load test measured 3,58 s at p95 with five concurrent requests, on
      * the first path a new athlete ever takes, at the moment their photograph is being rejected.
      *
      * <p>Post/Redirect/Get instead. The reason travels as a flash attribute, the GET below draws the
@@ -469,8 +465,8 @@ public class OnboardingController {
      * a schedule or to type one in, and an athlete who has never had a schedule can do neither. They are
      * exactly the athlete this application is for, and they were the one it could not help.
      *
-     * <p>As many days as they declared strength sessions a week - the figure the proposed week is also
-     * built from, so the two agree. Each day becomes its own schedule, so the tracker has a card to open
+     * <p>As many days as they declared strength sessions a week - the figure the plans are also built
+     * from, so the two agree. Each day becomes its own schedule, so the tracker has a card to open
      * on every gym day.
      *
      * <p>On success the walk goes on: the step is answered, because the account now holds schedules.
@@ -493,28 +489,6 @@ public class OnboardingController {
             return render(OnboardingStep.GYM, model);
         }
         return forward(userId, OnboardingStep.GYM);
-    }
-
-    /**
-     * The week of training, asked for by a button.
-     *
-     * <p>A button and not the page load, deliberately. It is the one step that spends an interaction
-     * from the athlete's allowance and takes several seconds, and a wizard that made the call on its own
-     * would spend it for somebody who was only passing through.
-     *
-     * <p>On success the setup goes to its closing screen, which offers the plan to look at. The proposal
-     * is a proposal: nothing is in their week until they accept it on {@code /planned}, session by
-     * session.
-     */
-    @PostMapping("/welcome/plan")
-    public String proposePlan(Model model) {
-        UUID userId = currentUser.get().id();
-        String refusal = proposals.propose(userId);
-        if (refusal != null) {
-            model.addAttribute("errorKey", refusal);
-            return render(OnboardingStep.PLAN, model);
-        }
-        return forward(userId, OnboardingStep.PLAN);
     }
 
     /**
@@ -805,13 +779,11 @@ public class OnboardingController {
             model.addAttribute("goalsErrors", Map.of());
         }
         if (step == OnboardingStep.WELCOME) {
-            // The three rows of the welcome and the steps under each, as this athlete will be asked them; and
-            // whether a week is offered at all: the mock promises one also where no model can write it.
+            // The three rows of the welcome and the steps under each, as this athlete will be asked them.
             List<List<String>> rows = new java.util.ArrayList<>(List.of(
                     new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>()));
             progress.forEach(dot -> rows.get(dot.step().welcomeRow() - 1).add(dot.step().id()));
             model.addAttribute("welcomeRows", rows);
-            model.addAttribute("weekOffered", onboarding.appliesTo(userId, OnboardingStep.PLAN));
         }
 
         var profile = users.getProfile(userId);
@@ -847,11 +819,6 @@ public class OnboardingController {
         // The same ceiling the reader enforces, so the box stops where the service would refuse
         // rather than letting somebody type a paragraph that comes back as an error.
         model.addAttribute("goalTextMax", GoalTextReader.MAX_TEXT_LENGTH);
-        // The closing screen offers the plan to look at when there is one waiting. Read only there:
-        // on the other eight screens it would be a query nobody looks at.
-        if (step == OnboardingStep.DONE) {
-            model.addAttribute("hasProposal", proposals.current(userId).isPresent());
-        }
         // The vocabularies the two forms are drawn from. The same enums the profile and goals pages
         // read: the wizard asks the same questions in fewer words, never different ones.
         model.addAttribute("sexes", Sex.values());

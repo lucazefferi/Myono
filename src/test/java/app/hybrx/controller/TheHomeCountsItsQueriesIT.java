@@ -85,10 +85,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // la settimana tipo degli orari e quella di questa settimana, lette una volta per pagina
         // (athlete_lifestyle, athlete_lifestyle_weeks) - 50 diventa 52 sul banco, due letture e non una
         // per riga, confrontate istruzione per istruzione con il commit di prima.
-        // Il 04/10, una domenica, 53: la soglia era misurata a meta' settimana. La domenica e il lunedi'
-        // PlannedSessionService.weekWrapUp legge le sedute della settimana da pianificare - una lettura limitata, non
-        // una per riga - e gli altri giorni esce senza leggere. La prova legge l'orologio vero: la soglia vale per il
-        // giorno piu' caro della settimana, non per quello in cui la si misura. Lo stesso giorno la chat e' diventata
+        // Il 04/10, una domenica, 53: la soglia era misurata a meta' settimana. La domenica e il lunedi' l'invito a
+        // programmare la settimana leggeva le sedute della settimana da pianificare - una lettura limitata, non una per
+        // riga - e gli altri giorni usciva senza leggere (tolto il 09/10, L7). La prova legge l'orologio vero: la soglia
+        // vale per il giorno piu' caro della settimana, non per quello in cui la si misura. Lo stesso giorno la chat e' diventata
         // una conversazione sola (V132, un indice unico per atleta), e il fixture ne inserisce una con i cinquanta
         // messaggi che prima erano divisi in due.
         // E la sera stessa le gare finite entrano nelle attivita' recenti (DECISIONI 2026-10-04 (5)): una lettura dei
@@ -101,7 +101,8 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Il 09/10 la finestra mobile dei piani di schede (DA-FARE §37 L4) chiede all'apertura se c'e' un piano da
         // allungare: una query sull'indice dell'atleta, che quasi sempre risponde «no» (SchedulePlanService.topUpIfDue).
         // Un venerdi' sul banco resta sotto 56; la domenica e il lunedi', il giorno piu' caro, 57.
-        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(57);
+        // Il 09/10 l'invito della domenica e del lunedi' se ne va con la settimana proposta (L7): una lettura in meno, 56.
+        assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
     }
 
     /**

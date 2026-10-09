@@ -35,13 +35,12 @@ class TheSetupShellReadsLikeTheMockTest {
         assertThat(count(welcome)).isEqualTo("Qualche domanda");
         assertThat(LayoutPages.main(welcome)).contains("Circa cinque minuti, qualche domanda.")
                 .doesNotContainPattern("\\d+ domande");
-        assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 9");
+        assertThat(count(pages.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 8");
         assertThat(count(pages.page(OnboardingStep.DONE))).isEqualTo("Fatto");
 
-        // Il passo segue le domande che si fanno: senza scheda e senza settimana sono sette.
+        // Il passo segue le domande che si fanno: senza scheda sono sette (fino al 09/10 c'era anche la settimana).
         OnboardingPages fewer = new OnboardingPages();
         fewer.notAsked.add(OnboardingStep.GYM);
-        fewer.notAsked.add(OnboardingStep.PLAN);
         assertThat(count(fewer.page(OnboardingStep.WELCOME))).isEqualTo("Qualche domanda");
         assertThat(count(fewer.page(OnboardingStep.SPORTS))).isEqualTo("Passo 3 di 7");
         assertThat(fewer.page(OnboardingStep.WELCOME)).doesNotContain("Passo 0");
@@ -56,7 +55,7 @@ class TheSetupShellReadsLikeTheMockTest {
         String bars = page.substring(page.indexOf("<ol class=\"dash-progress\""), page.indexOf("</ol>",
                 page.indexOf("<ol class=\"dash-progress\"")));
 
-        assertThat(bars).contains("aria-label=\"Passo 3 di 9\"");
+        assertThat(bars).contains("aria-label=\"Passo 3 di 8\"");
         assertThat(bar(bars, "Tu")).contains("is-done").contains("Tu, fatta");
         assertThat(bar(bars, "Misure")).contains("is-skipped").contains("Misure, lasciata per dopo");
         assertThat(bar(bars, "Allenamento")).contains("is-current").contains("aria-current=\"step\"")

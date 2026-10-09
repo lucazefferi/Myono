@@ -232,22 +232,6 @@ public class AiCoachToolCatalog {
         return longView.getPreparationBlock(context);
     }
 
-    @Tool(description = "Generate a seven-day training proposal from the athlete's full app "
-            + "context. This creates only a reviewable draft and binds its exact sessions to this "
-            + "conversation. Return the server summary and ask for explicit confirmation; no "
-            + "calendar session is written before the athlete confirms on a later chat turn. If a "
-            + "draft already exists, return it instead of overwriting it. Use only for a concrete "
-            + "request to generate a week, never for a question about available capabilities.")
-    public Map<String, Object> draftTrainingWeek(
-            @ToolParam(description = "Optional verbatim excerpt from the CURRENT athlete message "
-                    + "describing what changed this week; invented or historical text is ignored",
-                    required = false)
-            String currentMessageExcerpt,
-            ToolContext context) {
-        requireAthlete(context);
-        return operations.draftTrainingWeek(currentMessageExcerpt, context);
-    }
-
     @Tool(description = "Prepare, but DO NOT execute, changes to goals, target weight or weekly "
             + "discipline targets. The server validates and stores the complete future snapshot, "
             + "then returns an exact summary that MUST be shown to the athlete with a request for "

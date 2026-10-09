@@ -55,7 +55,6 @@ public class CoachOperations {
 
     private static final String GOALS_UPDATE = "GOALS_UPDATE";
     private static final String GYM_PLAN_CREATE = "GYM_PLAN_CREATE";
-    private static final String TRAINING_WEEK_CREATE = "TRAINING_WEEK_CREATE";
     /** One concrete change to a single planned session of THE CURRENT WEEK: cancel, move or add. */
     private static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
     /** Una data che l'atleta ha nominato parlando: una gara, un test, un rientro, un intervento. */
@@ -105,7 +104,6 @@ public class CoachOperations {
     private final DietPlanStore diets;
     private final PlannedSessionService planned;
     private final TrainingPlanService trainingPlans;
-    private final ObjectProvider<PlanProposalService> weekWriters;
     private final ObjectProvider<GymPlanWriter> gymWriters;
     private final ObjectMapper json;
     private final AthleteLanguage language;
@@ -121,13 +119,12 @@ public class CoachOperations {
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
-     * constructs the tool-enabled ChatClient, while meal estimation and the two writers use the
+     * constructs the tool-enabled ChatClient, while meal estimation and the gym writer use the
      * no-tools client. They are resolved only after startup, when the corresponding tool is called.
      */
     public CoachOperations(ChatRepository conversations, CoachPendingActions pending,
             UserService users, ObjectProvider<NutritionService> nutrition, DietPlanStore diets,
             PlannedSessionService planned, TrainingPlanService trainingPlans,
-            ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
@@ -144,7 +141,6 @@ public class CoachOperations {
         this.diets = diets;
         this.planned = planned;
         this.trainingPlans = trainingPlans;
-        this.weekWriters = weekWriters;
         this.gymWriters = gymWriters;
         this.json = json;
         this.language = language;
@@ -245,41 +241,6 @@ public class CoachOperations {
     }
 
     /**
-     * Generates a reviewable weekly draft and binds its exact sessions to a later confirmation.
-     *
-     * <p>The draft itself is not the athlete's calendar. Only a later explicit confirmation copies
-     * its sessions into {@code planned_sessions}; cancellation leaves the calendar unchanged.
-     */
-    public Map<String, Object> draftTrainingWeek(String currentMessageExcerpt, ToolContext context) {
-        UUID userId = userIdFrom(context);
-        UUID conversationId = conversationIdFrom(context);
-        Instant now = Instant.now();
-        var already = pending.current(userId, conversationId, now);
-        if (already.isPresent()) {
-            return pendingResult(false, already.get());
-        }
-
-        PlanProposalService writer = weekWriters.getObject();
-        var week = writer.current(userId);
-        if (week.isEmpty()) {
-            String news = verbatimExcerptOrNull(currentMessageExcerpt, currentMessageFrom(context));
-            String error = writer.propose(userId, news);
-            if (error != null) {
-                return Map.of("status", "not_created", "reason", error);
-            }
-            week = writer.current(userId);
-        }
-        if (week.isEmpty() || week.get().sessions().isEmpty()) {
-            return Map.of("status", "not_created", "reason", "empty_draft");
-        }
-
-        WeekDraftPayload payload = new WeekDraftPayload(
-                week.get().sessions().stream().map(session -> session.id()).toList());
-        return storePending(userId, conversationId, TRAINING_WEEK_CREATE, payload,
-                weekSummary(week.get(), localeFor(userId)));
-    }
-
-    /**
      * Builds the complete future goals snapshot and stores it for confirmation, without writing it.
      *
      * @param goalIds null keeps the current set; otherwise it is the complete desired goal set
@@ -354,8 +315,8 @@ public class CoachOperations {
      * confirmation. Writes nothing itself.
      *
      * <p>This is the gap the athlete hit: the coach said "ho annullato la sessione di pesi" and
-     * nothing changed, because there was a proposal path for goals, gym cards and whole weeks but
-     * none for "cancel today's run" or "move it to Thursday". It follows the same propose→confirm
+     * nothing changed, because there was a proposal path for goals and gym cards (and, until 09/10,
+     * whole weeks) but none for "cancel today's run" or "move it to Thursday". It follows the same propose→confirm
      * contract as the others, so the actual write happens only in {@link #confirmPendingChange}
      * after the athlete's own affirmative message — never on the model's say-so alone.
      *
@@ -650,8 +611,6 @@ public class CoachOperations {
             result = switch (conversation.getPendingActionType()) {
                 case GOALS_UPDATE -> applyGoals(userId, conversation.getPendingActionPayload());
                 case GYM_PLAN_CREATE -> applyGymPlans(userId, conversation.getPendingActionPayload());
-                case TRAINING_WEEK_CREATE ->
-                    applyTrainingWeek(userId, conversation.getPendingActionPayload());
                 case WEEK_SESSION_EDIT ->
                     applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
                 case EVENT_CREATE ->
@@ -687,9 +646,6 @@ public class CoachOperations {
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach cancellation executed outside its athlete conversation"));
         boolean existed = conversation.getPendingActionType() != null;
-        if (TRAINING_WEEK_CREATE.equals(conversation.getPendingActionType())) {
-            weekWriters.getObject().discard(userId);
-        }
         conversation.clearPendingAction();
         return Map.of("status", existed ? "cancelled" : "nothing_to_cancel");
     }
@@ -719,19 +675,6 @@ public class CoachOperations {
                         "plans", written.days(), "exercises", written.exercises());
     }
 
-    private Map<String, Object> applyTrainingWeek(UUID userId, String document)
-            throws JsonProcessingException {
-        WeekDraftPayload payload = json.readValue(document, WeekDraftPayload.class);
-        if (payload.sessionIds() == null || payload.sessionIds().isEmpty()) {
-            return Map.of("status", "not_applied", "reason", "empty_week");
-        }
-        int accepted = weekWriters.getObject().accept(userId, payload.sessionIds(), Map.of());
-        return accepted == 0
-                ? Map.of("status", "not_applied", "reason", "week_no_longer_available")
-                : Map.of("status", "applied", "action", "training_week_created",
-                        "sessions", accepted);
-    }
-
     /**
      * Applies the one pending single-session edit, re-checking the window at the last moment.
      *
@@ -739,8 +682,7 @@ public class CoachOperations {
      * have been touched elsewhere. So CANCEL and MOVE are re-validated against the athlete's live
      * sessions of this week and next here, not trusted from the stored payload. CANCEL is the
      * reversible skip; MOVE reports the service's own refusal key if the day no longer fits; ADD
-     * writes a fresh session through {@code adopt}, the same path the "accept a proposed week" flow
-     * uses.
+     * writes a fresh session through {@code adopt}, which takes values already parsed and bounded.
      */
     private Map<String, Object> applyWeekSessionEdit(UUID userId, String document)
             throws JsonProcessingException {
@@ -1626,34 +1568,12 @@ public class CoachOperations {
         return message(locale, "chat.action.summary.gym", days.size(), detail);
     }
 
-    private String weekSummary(PlanProposalService.ProposedWeek week, Locale locale) {
-        DateTimeFormatter date = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-                .withLocale(locale);
-        String sessions = week.sessions().stream().map(session -> {
-            String amount = session.hasDistance()
-                    ? " " + session.distanceKm().stripTrailingZeros().toPlainString() + " km"
-                    : session.hasDuration() ? " " + session.durationMin() + " min" : "";
-            String sport = message(locale,
-                    "sport." + session.sport().name().toLowerCase(Locale.ROOT));
-            return date.format(session.plannedOn()) + " " + sport + amount;
-        }).collect(java.util.stream.Collectors.joining("; "));
-        return message(locale, "chat.action.summary.week", week.sessions().size(), sessions);
-    }
-
     private Locale localeFor(UUID userId) {
         return language.of(userId).toLocale();
     }
 
     private String message(Locale locale, String key, Object... arguments) {
         return messages.getMessage(key, arguments, locale);
-    }
-
-    private static String verbatimExcerptOrNull(String candidate, String message) {
-        if (candidate == null || candidate.isBlank()) {
-            return null;
-        }
-        String cleaned = candidate.strip();
-        return normalizeEvidence(message).contains(normalizeEvidence(cleaned)) ? cleaned : null;
     }
 
     private static String normalizeEvidence(String value) {
@@ -1707,10 +1627,6 @@ public class CoachOperations {
 
     /** Exact generated cards, still inert while stored here. */
     public record GymDraftPayload(List<GymPlanWriter.Day> days) {
-    }
-
-    /** Exact ids of the generated weekly draft that may be copied into the calendar once. */
-    public record WeekDraftPayload(List<UUID> sessionIds) {
     }
 
     /**

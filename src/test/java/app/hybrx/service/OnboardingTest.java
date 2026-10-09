@@ -83,8 +83,6 @@ class OnboardingTest {
     private TrainingPlanService plans;
     private ProfilePhotoService photos;
     private StravaSyncService strava;
-    private PlanProposalService proposals;
-    private PlannedSessionService planned;
     private MemoryService memory;
     private OnboardingService onboarding;
     private UserAccount account;
@@ -98,11 +96,9 @@ class OnboardingTest {
         plans = mock(TrainingPlanService.class);
         photos = mock(ProfilePhotoService.class);
         strava = mock(StravaSyncService.class);
-        proposals = mock(PlanProposalService.class);
-        planned = mock(PlannedSessionService.class);
         memory = mock(MemoryService.class);
         onboarding = new OnboardingService(users, disciplines, goals, history, plans, photos, strava,
-                STRAVA_CONFIGURED, proposals, planned, memory);
+                STRAVA_CONFIGURED, memory);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -112,9 +108,6 @@ class OnboardingTest {
         when(plans.count(any())).thenReturn(0L);
         when(photos.hasPhoto(any())).thenReturn(false);
         when(strava.connection(any())).thenReturn(null);
-        when(proposals.current(any())).thenReturn(Optional.empty());
-        when(proposals.isAvailable()).thenReturn(true);
-        when(planned.weekAhead(any())).thenReturn(app.hybrx.dto.OpenSessions.none());
         when(memory.listAll(any())).thenReturn(List.of());
     }
 
@@ -163,12 +156,7 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GYM);
 
         when(plans.count(ATHLETE)).thenReturn(1L);
-        // The week, immediately after the goals and the schedule it is built from - not three
-        // optional screens later. See OnboardingStep.PLAN.
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
-
-        when(proposals.current(ATHLETE)).thenReturn(
-                Optional.of(new PlanProposalService.ProposedWeek(null, List.of(), List.of(), List.of())));
+        // After the schedule, the notes: the week the coach proposed sat here until 09/10 (L7).
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.NOTES);
 
         when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
@@ -208,33 +196,14 @@ class OnboardingTest {
     void theGymQuestionIsConditional() {
         declare(SportType.RUNNING);
         assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isFalse();
-        // Straight to the week: a runner has no schedule to photograph, and the schedule is the only
-        // thing that ever stood between the goals and the plan.
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PLAN);
+        // Straight to the notes: a runner has no schedule to photograph.
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.NOTES);
         assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS).stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.GYM);
 
         declare(SportType.RUNNING, SportType.STRENGTH);
         assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isTrue();
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.GYM);
-    }
-
-    /**
-     * And the plan is only offered where there is something to answer it.
-     *
-     * <p>A step whose single button can only ever return "not available on this server" is worse than a
-     * step that was never there: the athlete cannot fix an operator's missing API key, and would leave
-     * the setup believing the application is broken.
-     */
-    @Test
-    @DisplayName("with no AI provider the plan step is not part of the walk")
-    void thePlanStepNeedsAProvider() {
-        when(proposals.isAvailable()).thenReturn(false);
-
-        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.PLAN)).isFalse();
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.DONE);
-        assertThat(onboarding.progress(ATHLETE, OnboardingStep.SYNC).stream().map(dot -> dot.step()))
-                .doesNotContain(OnboardingStep.PLAN);
     }
 
     /**
@@ -265,21 +234,20 @@ class OnboardingTest {
     /**
      * The two required questions cannot be jumped over.
      *
-     * <p>Typing {@code /welcome/plan} into the address bar, or arriving from a stale tab, sends the
-     * athlete back to the first required question still unanswered — because the plan that step asks for
-     * is built from exactly those answers, and a week shaped without them would be a week shaped from
-     * nothing.
+     * <p>Typing {@code /welcome/notes} into the address bar, or arriving from a stale tab, sends the
+     * athlete back to the first required question still unanswered — because everything after them is
+     * read against exactly those answers.
      */
     @Test
     @DisplayName("jumping ahead lands on the first required question still open")
     void theRequiredStepsGateTheRest() {
-        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.BODY);
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.NOTES)).isEqualTo(OnboardingStep.BODY);
 
         fillTheProfile();
-        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.SPORTS);
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.NOTES)).isEqualTo(OnboardingStep.SPORTS);
 
         declare(SportType.RUNNING);
-        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isNull();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.NOTES)).isNull();
     }
 
     /** A step never gates itself, or the screen that asks the question could not be reached. */
@@ -438,8 +406,8 @@ class OnboardingTest {
         declare(SportType.RUNNING);
         var progress = onboarding.progress(ATHLETE, OnboardingStep.SPORTS);
 
-        // Eight of the nine: no gym schedule for somebody who only runs.
-        assertThat(progress).hasSize(8);
+        // Seven of the eight: no gym schedule for somebody who only runs.
+        assertThat(progress).hasSize(7);
         assertThat(progress.stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE, OnboardingStep.GYM);
         assertThat(progress.get(0).satisfied()).as("the body figures are in").isTrue();
@@ -464,7 +432,7 @@ class OnboardingTest {
      *
      * <p>A wizard with its own copy of "how to save a profile" is a second set of rules, and the two
      * come apart the first time one changes. This pins that the controller reaches for the same forms and
-     * the same services — for the profile, the goals, the photograph and the proposed week alike.
+     * the same services — for the profile, the goals and the photograph alike.
      */
     @Test
     @DisplayName("the wizard writes through the same forms and services as the ordinary pages")
@@ -474,8 +442,7 @@ class OnboardingTest {
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form, BODY_FIELDS)")
                 .contains("users.updateGoals(userId, form, ")
-                .contains("photos.replace(userId, picture.contentType(), picture.content())")
-                .contains("proposals.propose(userId)");
+                .contains("photos.replace(userId, picture.contentType(), picture.content())");
         assertThat(controller)
                 .as("and the forms are seeded, or a four-field screen writes null over the rest")
                 .contains("@ModelAttribute(\"bodyForm\")")
@@ -549,16 +516,16 @@ class OnboardingTest {
     /**
      * The closing button's destination comes from the page, so it is matched against a list.
      *
-     * <p>It exists because the last screen leads to the proposed week when there is one, and to the
-     * dashboard otherwise - and, since taglio 10, «Dal profilo» and «dagli obiettivi» to those two pages. A path taken from a request and put after {@code redirect:} is exactly the
+     * <p>It exists because the last screen leads to the dashboard - and, since taglio 10, «Dal profilo» and
+     * «dagli obiettivi» to those two pages (until 09/10 also to the proposed week, on /planned: L7). A path taken from a request and put after {@code redirect:} is exactly the
      * shape of an open redirect, and this is the assertion that stops the list being replaced by "any
      * path starting with a slash".
      */
     @Test
-    @DisplayName("the way out can only lead to one of four known pages")
+    @DisplayName("the way out can only lead to one of three known pages")
     void theExitIsNotAnOpenRedirect() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("EXITS = List.of(\"/dashboard\", \"/planned\", \"/profile\", \"/goals\")")
+                .contains("EXITS = List.of(\"/dashboard\", \"/profile\", \"/goals\")")
                 .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 
@@ -627,31 +594,26 @@ class OnboardingTest {
     }
 
     /**
-     * The week comes straight after the goals, which is the whole shape of the setup.
+     * After the goals, only the gym schedule, and only for who trains in a gym.
      *
-     * <p>Asked for by Davide: <i>"completata la fase di onboarding dopo aver salvato il profilo deve
-     * automaticamente portare alla sezione obiettivi e poi alla pianificazione settimanale"</i>. The
-     * profile, the disciplines and the goals are the three answers a week is built from; a photograph,
-     * a note and a connected watch are not, and three optional screens between "this is what I am
-     * training for" and "here is your week" were three chances to close the setup one screen before
-     * the thing it was for.
-     *
-     * <p>The gym schedule is the one exception and it earns it: a proposed gym session with no
-     * schedule behind it is a word, which is the reason that step exists.
+     * <p>Davide asked for the walk to lead from the profile to the goals «e poi alla pianificazione
+     * settimanale»: until 09/10 the week the coach proposed came right after the goals and the schedule.
+     * It left with the proposed week (L7, «si fa tutto tramite piani»), and what follows the goals is the
+     * schedule for a gym athlete and the notes for everybody.
      */
     @Test
-    @DisplayName("the goals lead to the week, with only the gym schedule in between")
-    void theWeekFollowsTheGoals() {
+    @DisplayName("the goals lead to the notes, with only the gym schedule in between")
+    void theNotesFollowTheGoals() {
         fillTheProfile();
         declare(SportType.RUNNING);
         when(goals.findFor(ATHLETE)).thenReturn(List.of(AthleteGoal.values()[0]));
 
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PLAN);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.NOTES);
 
         declare(SportType.RUNNING, SportType.STRENGTH);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.GYM);
         when(plans.count(ATHLETE)).thenReturn(1L);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GYM)).isEqualTo(OnboardingStep.PLAN);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GYM)).isEqualTo(OnboardingStep.NOTES);
     }
 
     /** And the setup banners keep quiet while the setup itself is on screen. */

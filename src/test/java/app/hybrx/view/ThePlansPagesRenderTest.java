@@ -212,7 +212,7 @@ class ThePlansPagesRenderTest {
         assertThat(html)
                 .contains("Migliorare in uno sport").contains("Nuoto")
                 .as("le settimane sono gia' scritte: niente «Proponi la settimana» (Luca, 03/10)")
-                .doesNotContain("/programmazione#propose")
+                .doesNotContain("Proponi la settimana")
                 .contains("Piano creato: 24 sedute nel calendario.")
                 .contains("2 sedute non ci stavano")
                 .contains("id=\"settimane\"")
@@ -240,8 +240,8 @@ class ThePlansPagesRenderTest {
     }
 
     @Test
-    @DisplayName("a generatore spento le settimane non ci sono, e resta «Proponi la settimana»")
-    void withoutTheGeneratorTheWeekIsProposed() {
+    @DisplayName("a generatore spento le settimane non ci sono, e al loro posto niente (D4, 09/10)")
+    void withoutTheGeneratorThereAreNoWeeks() {
         String html = render("training/plan", model -> {
             model.setVariable("plan", swim());
             model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
@@ -250,7 +250,9 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");
-        assertThat(html).contains("href=\"/programmazione#propose\"").doesNotContain("id=\"settimane\"");
+        assertThat(html).doesNotContain("id=\"settimane\"")
+                .as("«Proponi la settimana» portava alla settimana proposta, tolta con L7: nessun comando al suo posto")
+                .doesNotContain("Proponi la settimana").doesNotContain("/programmazione");
     }
 
     @Test

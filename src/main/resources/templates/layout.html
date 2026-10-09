@@ -332,7 +332,7 @@
       nome. Chi apre il menu deve vedere dov'e' senza rileggersi quindici voci per capirlo.
 
       Il confronto e' sul percorso esatto, quindi una voce che porta a un'ancora di un'altra voce -
-      "piano di allenamento AI" portava a /planned#propose - non si accende sulla pagina dell'altra:
+      "piano di allenamento AI" portava a un'ancora dell'agenda - non si accende sulla pagina dell'altra:
       due voci che vanno allo stesso posto ma non alla stessa cosa, e accenderle tutte e due direbbe
       una bugia.
       L'eccezione scritta e' «Profilo e i tuoi dati», che si accende anche su /privacy: dal 30/09 e' la
@@ -367,14 +367,15 @@
       I CINQUE GRUPPI DI LUCA (30/09), con i nomi scritti da lui: «I miei piani», «Azioni rapide»,
       «Biometria e nutrizione», «Analisi e prestazioni», «Hybrx AI»; in fondo, piu' piccole, le voci di
       sistema. La sera un sesto, «Programmazione», sotto «I miei piani»: il calendario, gli orari e la
-      settimana che scrive Hybrx. Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
+      settimana che scriveva Hybrx (tolta il 09/10, L7). Tre voci si fondono con la pagina che le contiene, e la loro porta si sposta dentro:
       «Calendario attivita'» (era «Attivita' programmate») porta allo storico degli allenamenti con una
       riga sua; «Impostazioni coach» alle osservazioni AI (che dal 03/10 hanno anche una voce loro);
       «Profilo e i tuoi dati» a /privacy. Niente
       «Abbonamento»: i pagamenti sono un segnaposto e non si presentano come una cosa che funziona.
       «Stile di vita e orari» e' in «I miei piani» dal 30/09, sotto il calendario: la griglia delle fasce e
       le settimane in cui si ripete (DA-FARE §26, il Master Plan).
-      «Programma una settimana» resta, per ora (Luca: «1 per ora resta»).
+      «Programma una settimana» e' restata fino al 09/10 (Luca, 30/09: «1 per ora resta»; l'08/10: «voglio
+      togliere la funzione programma settimana, si fa tutto tramite piani»).
     */-->
     <a class="menu-top" th:href="@{/dashboard}"
        th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null">
@@ -413,12 +414,12 @@
     <!--/*
       ---------- programmazione ----------
 
-      Quando ci si allena: il calendario (con lo storico degli allenamenti dentro, per questo il gruppo si apre anche su /sessions),
-      gli orari dell'atleta, e la settimana che scrive Hybrx. Chiesto da Luca il 30/09 sera, sottolineando le tre voci.
+      Quando ci si allena: il calendario (con lo storico degli allenamenti dentro, per questo il gruppo si apre anche su /sessions)
+      e gli orari dell'atleta. Chiesto da Luca il 30/09 sera, sottolineando tre voci; la terza, la settimana che scriveva
+      Hybrx, e' andata il 09/10 (L7: si fa tutto con i piani).
     */-->
     <details class="menu-group"
-             th:attr="open=${currentPath == '/planned' or currentPath == '/orari' or currentPath == '/sessions'
-                      or currentPath == '/programmazione'} ? 'open' : null">
+             th:attr="open=${currentPath == '/planned' or currentPath == '/orari' or currentPath == '/sessions'} ? 'open' : null">
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
             <span class="menu-label" th:text="#{menu.group.schedule}">Scheduling</span>
@@ -429,9 +430,6 @@
         <a th:href="@{/orari}"
            th:attr="aria-current=${currentPath == '/orari'} ? 'page' : null"
            th:text="#{menu.lifestyle}">Lifestyle and hours</a>
-        <a th:href="@{/programmazione}"
-           th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
-           th:text="#{weekly.link}">Plan a week</a>
     </details>
 
     <!--/* Le tre cose che si fanno adesso, e non si consultano: iniziare, creare, il check-up. */-->

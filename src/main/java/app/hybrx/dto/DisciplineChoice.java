@@ -25,18 +25,6 @@ public class DisciplineChoice {
 
     private Integer weeklySessions;
 
-    /**
-     * The discipline this one is done on the same day as, as a {@link SportType} id, or blank.
-     *
-     * <p>"Faccio palestra e poi camminata sempre nello stesso giorno, percio' devo poterle unire in
-     * modo che la programmazione capisca che deve metterle nello stesso giorno."
-     *
-     * <p>A plain String with no annotation, read through the enum below: anything that is not a
-     * declarable sport becomes no pairing at all rather than a rejected form. This is a preference,
-     * and a hand-made value should cost the athlete nothing.
-     */
-    private String sameDayAs;
-
     /*
      * Quello che l'atleta dichiara del proprio livello. Tutto facoltativo, e tutto STRINGA tranne
      * gli anni: "leggibile" e' gia' la validazione - un passo battuto a meta' ("5:") o un
@@ -90,9 +78,11 @@ public class DisciplineChoice {
         // nothing. A week is a number of sessions whatever the sport; distance is the extra a
         // runner or a cyclist can add, and dropping it for a gym session is right because there
         // is no distance to drop.
+        // Nessun abbinamento: nessuna pagina lo chiede dal 09/10 (L7), e quello salvato lo tiene il
+        // repository (UserDisciplineRepository.replaceAll).
         return new AthleteDiscipline(type,
                 type.isDistanceBased() ? within(weeklyKm, MAX_WEEKLY_KM) : null,
-                within(weeklySessions, 21), partner(type), level(type));
+                within(weeklySessions, 21), null, level(type));
     }
 
     /**
@@ -258,35 +248,7 @@ public class DisciplineChoice {
         this.bestBenchKg = bestBenchKg;
     }
 
-    /**
-     * The declared partner, or null.
-     *
-     * <p>Null for anything that is not one of the sports somebody can declare, and null for itself:
-     * "on the same day as itself" is not a statement. Which disciplines are actually selected is
-     * settled when the set is stored — a pairing pointing at a discipline that was unticked in the
-     * same submission is dropped there, where the whole set is visible.
-     */
-    private SportType partner(SportType self) {
-        if (sameDayAs == null || sameDayAs.isBlank()) {
-            return null;
-        }
-        for (SportType candidate : SportType.declarable()) {
-            if (candidate.id().equals(sameDayAs) && candidate != self) {
-                return candidate;
-            }
-        }
-        return null;
-    }
-
     /** True when a distance means something for this sport; the template adds a km field for it. */
-    public String getSameDayAs() {
-        return sameDayAs;
-    }
-
-    public void setSameDayAs(String sameDayAs) {
-        this.sameDayAs = sameDayAs;
-    }
-
     public boolean isDistanceBased() {
         return SportType.normalize(sport).isDistanceBased();
     }

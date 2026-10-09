@@ -616,35 +616,14 @@ public class UserService {
      * Le discipline come erano all'inizio di una settimana, per giudicare quella settimana.
      *
      * <p>Distinta da {@link #getDisciplines} e non al suo posto: quasi tutti i lettori vogliono
-     * sapere cosa l'atleta allena <em>adesso</em> — il modulo, la scheda in palestra, la settimana da
-     * proporre — e per loro il valore corrente e' quello giusto. Solo chi <b>giudica una settimana
+     * sapere cosa l'atleta allena <em>adesso</em> — il modulo, la scheda in palestra, il piano da
+     * scrivere — e per loro il valore corrente e' quello giusto. Solo chi <b>giudica una settimana
      * gia' cominciata</b> deve usare questa, o un obiettivo alzato oggi allunga all'indietro una
      * settimana che l'atleta ha pianificato con un altro numero.
      */
     @Transactional(readOnly = true)
     public List<AthleteDiscipline> disciplinesForWeek(UUID userId, java.time.LocalDate weekMonday) {
         return disciplines.findForWeek(userId, weekMonday);
-    }
-
-    /**
-     * Saves what the athlete trains and how much of it, without touching the rest of the goals.
-     *
-     * <p>The goals page saves these alongside the marathon and the target weight, because that is
-     * where they are edited. They are asked for a second time on the agenda, inside the request for
-     * a week, and that request has no business writing a goal — so it writes this and only this.
-     *
-     * <p>It matters more there than it looks: the coach's proposed week is bounded by the disciplines
-     * the athlete has declared, so somebody who never opened the goals page could press the button
-     * and be handed an empty week with no way of knowing why. Asking here closes that.
-     *
-     * <p>The page asks for the pairing on every discipline it sends, so an empty one - «on its
-     * own» - removes a stored pairing instead of falling back to it (scan S-148).
-     */
-    @Transactional
-    public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
-        require(userId);
-        disciplines.replaceAll(userId, chosen, thisMonday(userId), AthleteDiscipline.Asked.PAIRING);
-        dashboard.invalidate(userId);
     }
 
     /**

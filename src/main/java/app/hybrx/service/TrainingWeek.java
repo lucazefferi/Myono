@@ -53,8 +53,7 @@ record TrainingWeek(LocalDate monday, LocalDate sunday) {
      * Sunday, asked to swap tomorrow's intervals with Wednesday's easy run and was told «la settimana
      * del 5 ottobre è già chiusa». The agenda page would have moved the session without a word, and
      * the coach could see it, with its id, among next week's sessions in {@code getPlannedTraining}.
-     * This week and next is that same horizon. It is also where a week written at the weekend lands
-     * ({@link #planningWindow}).
+     * This week and next is that same horizon.
      */
     static LocalDate lastDayTheCoachChanges(LocalDate today) {
         return containing(today).next().sunday();
@@ -91,42 +90,5 @@ record TrainingWeek(LocalDate monday, LocalDate sunday) {
      */
     boolean isClosing(LocalDate today) {
         return daysToPlanInto(today) < LEAST_DAYS_WORTH_PLANNING;
-    }
-
-    /**
-     * The stretch of days a plan asked for today should cover.
-     *
-     * <p>Monday through Friday it is the rest of this week, starting tomorrow — planning today is
-     * planning a day the athlete is already standing in. From Saturday it is the whole of next week,
-     * Monday to Sunday, which is what somebody asking for a plan at the weekend is asking for and
-     * what Davide asked for in as many words: "programmare la nuova settimana a partire da lunedì".
-     */
-    static Window planningWindow(LocalDate today) {
-        TrainingWeek thisWeek = containing(today);
-        if (thisWeek.isClosing(today)) {
-            TrainingWeek nextWeek = thisWeek.next();
-            return new Window(nextWeek.monday(), nextWeek.sunday(), true);
-        }
-        return new Window(today.plusDays(1), thisWeek.sunday(), false);
-    }
-
-    /**
-     * The days a proposal may use, and whether they are this week's or next week's.
-     *
-     * <p>The flag is not a detail of presentation: a plan for the rest of this week has to subtract
-     * what has already been trained, and a plan for next week starts from nothing. The two are
-     * different requests and the coach is told which one it is being asked.
-     */
-    record Window(LocalDate from, LocalDate to, boolean nextWeek) {
-
-        /** How many days it covers, both ends included. */
-        int days() {
-            return (int) ChronoUnit.DAYS.between(from, to) + 1;
-        }
-
-        /** Whether a day the athlete dragged a session onto is inside the window. */
-        boolean covers(LocalDate day) {
-            return day != null && !day.isBefore(from) && !day.isAfter(to);
-        }
     }
 }

@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import app.hybrx.model.PlanProposal;
-import app.hybrx.repository.PlanProposalRepository;
+import app.hybrx.dto.GymBrief;
+import app.hybrx.dto.GymNeeds;
+import app.hybrx.model.GymFocus;
+import app.hybrx.model.GymSplit;
 
 /**
  * External model calls wait on a network we do not control. They must not inherit a database
@@ -21,8 +23,8 @@ import app.hybrx.repository.PlanProposalRepository;
  * <p>This does not remove rollback from the workflow. Durable database phases still run in short
  * transactions; only the network wait sits between them. In particular, finishing a workout commits
  * the workout before asking the provider, while caching the AI summary is a separate transaction.
- * The training planner follows the same rule: the provider call is outside a transaction, while
- * replacing the old proposal with the new one is still one atomic transactional operation.
+ * The gym schedule writers follow the same rule. (Until 09/10 the coach's proposed week did too, and its
+ * replacement of the old proposal was the atomic phase: it left with the proposed week, L7.)
  */
 class ExternalAiTransactionBoundaryTest {
 
@@ -44,19 +46,13 @@ class ExternalAiTransactionBoundaryTest {
     }
 
     @Test
-    void trainingPlanProviderEntryPointsAreNotTransactional() throws Exception {
-        assertNotTransactional(PlanProposalService.class.getMethod("propose", UUID.class));
-        assertNotTransactional(PlanProposalService.class.getMethod(
-                "propose", UUID.class, String.class));
-    }
-
-    @Test
-    void trainingPlanReplacementKeepsDeleteAndSaveInOneTransaction() throws Exception {
-        Method replace = PlanProposalRepository.class.getMethod(
-                "replaceForUser", UUID.class, PlanProposal.class);
-        assertThat(replace.isAnnotationPresent(Transactional.class))
-                .as("replacing a proposal must roll back the old delete if the new save fails")
-                .isTrue();
+    void gymScheduleProviderEntryPointsAreNotTransactional() throws Exception {
+        assertNotTransactional(GymPlanWriter.class.getMethod(
+                "write", UUID.class, UUID.class, int.class, GymSplit.class, GymFocus.class));
+        assertNotTransactional(GymPlanWriter.class.getMethod(
+                "draft", UUID.class, int.class, GymSplit.class, GymFocus.class));
+        assertNotTransactional(GymPlanFromCatalog.class.getMethod(
+                "draft", UUID.class, GymBrief.class, GymNeeds.class, List.class));
     }
 
     private static void assertNotTransactional(Method method) {

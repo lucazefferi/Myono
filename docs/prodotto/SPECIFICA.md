@@ -1498,7 +1498,12 @@ informativo senza vendor lock-in.
 > **[v4.171] (2026-10-09)** **«Nuova seduta» sta sull'agenda** (`/planned?nuova=GIORNO`, L7): la aprono il «+» di un giorno, la
 > casella libera del mese, la riga «Programma una seduta» sotto la settimana (sempre; a settimana vuota è la riga in cima) e
 > «Aggiungi attività» della home (`?nuova=&da=dashboard`). Salvata torna all'agenda (o alla home), respinta torna all'agenda con il
-> foglio aperto. Prima il foglio stava su `/programmazione`, e ci portavano quei collegamenti.
+> foglio aperto. Prima il foglio stava su `/programmazione`, e ci portavano quei collegamenti. **E «Programma una settimana» non
+> c'è più** (decisione 13, *«si fa tutto tramite piani»*): via la pagina `/programmazione` con la settimana proposta dal coach
+> (`/planned/propose*`), la voce del cassetto, la richiesta della settimana in chat, il passo «La tua prima settimana» della
+> configurazione (`/welcome/plan`), l'avviso della domenica e del lunedì sulla home e, su un piano a generatore spento,
+> «Proponi la settimana». Le settimane le scrivono i piani; una seduta sola si scrive nel foglio, o la propone il coach. Le
+> tabelle delle proposte restano, non lette, finché Luca non decide (`docs/DECISIONI.md`, 2026-10-09 (7)).
 > La nota scritta non ha l'etichetta «Nota».
 > Sostituisce l'ordine con la nota per ultima del [v4.146] (`docs/DECISIONI.md`, 2026-10-08 (16)).
 > **[v4.128] (2026-10-05)** **Le attese hanno i tre disegni di Luca**: l'omino che corre quando Hybrx legge (quello che
@@ -1597,15 +1602,16 @@ informativo senza vendor lock-in.
 > da questa settimana), la scheda di una seduta è disegnata come il foglio 03b ma resta un pannello
 > sotto la settimana, e il modulo lungo di `/programmazione` è il foglio «Nuova seduta» a due passi
 > (mock 04). Il dettaglio e il perché in `docs/DECISIONI.md`, 2026-09-26 (3).
-- **Proposta di una settimana scritta dal coach**, limitata alle discipline dichiarate e accettabile
-  in blocco o da scartare: niente entra nel piano finché non si accetta.
+- ~~**Proposta di una settimana scritta dal coach**, limitata alle discipline dichiarate e accettabile
+  in blocco o da scartare: niente entra nel piano finché non si accetta.~~ **[v4.171]** Tolta il 09/10: le
+  settimane le scrivono i piani.
 - Una disciplina programmata e non fatta resta segnata.
-- **[v1.1] Il modulo che chiede la settimana fa una domanda sola: «hai qualche novità da dirmi?»**,
+- ~~**[v1.1] Il modulo che chiede la settimana fa una domanda sola: «hai qualche novità da dirmi?»**,
   con sotto un esempio di che tipo di frase ci va (una frattura guarita che fa ancora un po' male,
   due giorni occupati). Le tre domande di ingresso — obiettivi, infortuni, patologie alimentari —
   **non** vengono più riproposte qui: sono la situazione ferma dell'atleta, si rispondono impostando
   gli obiettivi e il generatore continua a leggerle dal profilo. Le novità **non si salvano**:
-  parlano di questa settimana, e la prossima sarebbero sbagliate.
+  parlano di questa settimana, e la prossima sarebbero sbagliate.~~ **[v4.171]** Tolto con la settimana proposta.
 - **[v1.1] Due discipline nello stesso giorno.** Ogni disciplina può dichiarare con quale altra
   condivide la giornata («la camminata la faccio nel giorno della palestra»), e la proposta le mette
   sulla stessa data, in quell'ordine. È una preferenza dell'atleta, non della singola settimana:
@@ -1613,7 +1619,9 @@ informativo senza vendor lock-in.
   un salvataggio fatto da una pagina che non la chiede — tre schermate scrivono l'elenco delle
   discipline e una sola chiede l'abbinamento, quindi il repository rilegge ciò che c'era e lo
   riapplica. Un abbinamento verso una disciplina non più selezionata cade da solo; verso se stessa lo
-  vieta un CHECK.
+  vieta un CHECK. **[v4.171]** Lo chiedeva il modulo della settimana proposta e lo leggeva la proposta: dal
+  09/10 nessuna pagina lo chiede e niente lo legge; quello salvato resta, e si porta dietro a ogni
+  salvataggio, finché Luca non decide della colonna.
 > **[v3.20] (2026-09-23)** **La settimana si riorganizza tutta insieme.** Quando un giorno salta, o
 > una seduta va spostata su un giorno che ne ha già una, il coach non sposta più una seduta alla
 > volta: chiama `proposeWeekRearrangement` e il resto della settimana - o, dal v4.102, la
@@ -1640,11 +1648,10 @@ informativo senza vendor lock-in.
 > lungo, corsa compromessa) la home avvisa, e la seduta si apre con un riquadro che propone di
 > togliere per oggi o di sostituire con un'alternativa più leggera; vale per quella seduta e la
 > scheda non cambia (`workout_exercise_notes.left_out`, `replaced_from`).
-- **[v1.1] Ordine delle pagine:** su `/programmazione` la settimana proposta (o il comando che la
-  chiede) viene prima dell'inserimento a mano: la proposta è l'unica cosa che chiede una decisione, e
-  stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava
-  per proporre. Su `/planned` la settimana, poi le righe (i piani, le abitudini, programmare una seduta,
-  chiedere una settimana), poi il mese, poi le sedute fuori da questa settimana. [v4.24] [v4.171]
+- **[v1.1] Ordine delle pagine:** ~~su `/programmazione` la settimana proposta (o il comando che la
+  chiede) viene prima dell'inserimento a mano~~ (**[v4.171]** la pagina non c'è più). Su `/planned` la
+  settimana, poi le righe (i piani, le abitudini, programmare una seduta), poi il mese, poi le sedute fuori
+  da questa settimana. [v4.24] [v4.171]
 > **[v4.24] (2026-09-26)** Diceva «la settimana proposta, poi la settimana in corso, poi il
 > calendario e il modulo manuale»: era l'ordine di quando `/planned` faceva tutto. Dal 14/09 la
 > pagina è divisa in due (l'agenda e `/programmazione`), e il modulo manuale è dal 26/09 il foglio
@@ -2416,7 +2423,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 |---|---|---|
 | Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico. **[v4.131] (2026-10-06)** `workout_exercise_notes.pain_eased` (V144): la scelta davanti all'avviso del dolore (null, tenuto, alleggerito); un esercizio alleggerito non riscrive la scheda e non fa progredire. **[v4.107]** Un esercizio della scheda e della seduta porta `catalog_id`, l'esercizio del catalogo che è (V139): lo scrive `CatalogLink` e segue il nome (**[v4.114]** un nome riconosciuto si salva con quello standard, `V140` per quelli di prima); la scheda dice anche come si è collegato (`catalog_linked_by`: scelto dalla lista o sinonimo; il modello non collega i nomi liberi, deciso da Luca il 05/10). **[v4.112]** Collegare e scollegare aggiornano anche le sedute già fatte da quella voce. **[v4.116]** «Collega» e «Scollega» (`ATHLETE`) sono tolti il 05/10: `V140` ha sciolto i loro collegamenti, voce e sedute |
-| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions`, `planned_session_eases` | La proposta vive separata finché non viene accettata. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
+| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions`, `planned_session_eases` | La proposta vive separata finché non viene accettata. **[v4.171] (2026-10-09)** La proposta non c'è più: `plan_proposals` e `plan_proposal_sessions` restano, non scritte e non lette, finché Luca non decide di toglierle; il reset e la cancellazione dell'account le svuotano ancora. **[v4.142] (2026-10-06)** `planned_session_eases` (V146): una seduta alleggerita (dolore, DOMS, una riorganizzazione) ricorda com'era prima del primo alleggerimento e com'è dopo; una riga per seduta, senza `user_id` (l'atleta sta nel join con `planned_sessions`), che se ne va con la seduta. Vale finché la seduta è com'era dopo: cambiata a mano non conta più; riportata a com'era prima («annulla») si cancella |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |
@@ -3398,7 +3405,7 @@ modifica di dipendenza+config, non di codice.
 | **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
 | **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua. **[v4.73]** `/login?suspended`; `/register?scaduta` (il modulo scaduto torna com'era scritto); da anonimi il piè di pagina porta all'informativa | pubblico |
-| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.75]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), la settimana proposta (dove c'è un modello), le note, la foto, la sincronizzazione. **[v4.73]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.74]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - la settimana proposta, il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, `/planned`, `/profile`) **[v4.76]** e `/goals`, e sulla fine anche il marchio e il profilo della barra in alto chiudono; la data di nascita nella piega del nome è un campo di testo (gg/mm/aaaa) | USER |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: ~~corpo, discipline, obiettivi, foto, prima scheda~~ **[v4.75]** corpo, misure, discipline, obiettivi, la scheda della palestra (a chi alza pesi), ~~la settimana proposta (dove c'è un modello)~~ (**[v4.171]** tolta il 09/10), le note, la foto, la sincronizzazione. **[v4.73]** I numeri con la virgola, e il server che guarda la forma (i campi che si possono nascondere senza vincoli del browser); ogni passo scrive solo i suoi campi; le note che non si salvano tornano nella casella (PRG) **[v4.74]** Le barre in quattro stati (fatta, saltata, questa, da fare); il benvenuto nomina solo i passi che l'atleta farà; alla fine ogni uscita - ~~la settimana proposta,~~ il profilo, la home - chiude la configurazione (`POST /welcome/close` con `to` fra `/dashboard`, ~~`/planned`,~~ `/profile`) **[v4.76]** e `/goals`, e sulla fine anche il marchio e il profilo della barra in alto chiudono; la data di nascita nella piega del nome è un campo di testo (gg/mm/aaaa) | USER |
 | `/dashboard` | dashboard/index | **[v4.23]** La data e il saluto, la condizione fisica con il check-up e il coach, l'allenamento in corso, i tuoi numeri, «Oggi», la settimana, l'ultima seduta, **[v4.33]** la porta dell'alimentazione (`?pasto` apre il foglio del pasto), **[v4.44]** il monitor del cibo, **[v4.48]** con il pasto nella piega in fondo alle cifre (`?pasto` apre la piega), sette giorni, ~~volume~~ **[v4.80]**, note. **[v4.149]** `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella di una seduta delle tre settimane; i fogli mandano `back=dashboard` a `POST /planned/{id}`, che torna qui | USER |
 | `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì. **[v4.31]** Il nome dell'attività come titolo, la disciplina e la data nell'occhiello, il tempo effettivo, i lap, «Elimina attività» in fondo | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
@@ -3416,7 +3423,7 @@ modifica di dipendenza+config, non di codice.
 | **[v2.5]** `/storico/infortuni` | history/injuries | Infortuni scritti a mano: cosa, da quando, e la **data** in cui è passato. **[v4.38]** `?infortunio={id}` apre il foglio di quell'infortunio, `?aggiungi` il foglio d'aggiunta. **[v4.141]** «Dolori e infortuni»: sopra, i dolori aperti (`pain_reports`) dal più forte, con la fascia lieve, medio o forte; `?dolore=AREA-LATO` apre il foglio di un dolore; `POST /storico/dolori/delete` (zona e lato, elenchi chiusi) lo toglie. **[v4.145]** `?nuovo-dolore` apre il foglio «Aggiungi un dolore», che manda a `POST /chat/pain/new` (zona e lato da elenchi chiusi, il numero da 1 a 10) | USER (owner) |
 | **[v1.1]** `/planned` | training/planned | **[v4.24]** «Attività programmate»: la settimana a sette colonne con la scheda di ogni seduta (`?seduta=` la apre, `?settimana=` la sfoglia), gli allenamenti registrati, le righe (piani, abitudini con il loro foglio, `?abitudini`), il mese (`?mese=`), le sedute fuori da questa settimana. **[v4.146]** La scheda è fatta di caselle; `?seduta=ID&foglio=quando` (o `allenamento`, `nota`) apre il foglio di una casella, e ognuno manda la seduta intera a `POST /planned/{id}`; `POST /planned/{id}/move` non c'è più. **[v4.149]** Con `back=dashboard` (i fogli aperti sulla home) salvato torna alla settimana della home, e respinto alla home con lo stesso foglio aperto. **[v4.171]** Il foglio «Nuova seduta» sta qui: `?nuova=GIORNO` (o vuoto) lo manda aperto, `?da=dashboard` lo dice aperto dalla home (salvando si torna lì, e la X ci riporta); `POST /planned` salvato torna all'agenda (con `back=dashboard` alla home), respinto all'agenda con il foglio aperto, la frase dentro e i campi scritti | USER |
 | **[v4.85]** `/piani`, `/piani/nuovo`, `/piani/{id}` | training/plans, training/plan-new, training/plan | «Piani di allenamento»: gli aperti e i chiusi (`?pagina=`), il modulo «Nuovo piano» (`?evento=` con la data già scelta), il piano con le sue date (`?collega` apre «Vuoi collegarlo a un evento o a un altro piano?») | USER (owner) |
-| **[v4.24]** `/programmazione` | training/weekly | «Programma una settimana»: chiedere una settimana al coach e la sua proposta. ~~Il foglio «Nuova seduta» (`?nuova=GIORNO`, `?da=`)~~ **[v4.171]** sta su `/planned` dal 09/10 | USER |
+| ~~**[v4.24]** `/programmazione`~~ | — | **[v4.171]** Tolta il 09/10 con «Programma una settimana» (e `POST /planned/propose`, `/accept`, `/move`, `/discard`, `POST /welcome/plan`): le settimane le scrivono i piani, e il foglio «Nuova seduta» sta su `/planned` | — |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
 | **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso; **[v4.43]** in cima, Strava sotto con la sua carta, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
@@ -3580,6 +3587,8 @@ modifica di dipendenza+config, non di codice.
 > scheda aperta e la frase in vista, e in cima se la seduta non c'è più; `?seduta` insieme ad
 > `?abitudini` apre la sola scheda; «Piano di allenamento AI» nella chat porta a
 > `/programmazione#propose`. La tabella qui sopra aveva una riga sola per le due pagine: ora sono due.
+> **[v4.171] (2026-10-09)** Il + e il mese aprono il foglio dell'agenda (`/planned?nuova=GIORNO`); «Piano di
+> allenamento AI» porta a `/piani/nuovo`; `/programmazione` non c'è più.
 
 > **[v4.25] (2026-09-26)** **Le schede sono le schermate 06, 07 e 08 del mock** (RF-14). La libreria
 > (`/plans`) è una carta di righe: la presa a sinistra, il nome e «N esercizi · M serie», «Esegui» in

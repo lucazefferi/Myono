@@ -47,7 +47,6 @@ class ASlowPressSaysSoTest {
      */
     private static final List<String> SLOW = List.of(
             "/welcome/gym/ai",   // Hybrx scrive la scheda di palestra
-            "/welcome/plan",     // Hybrx propone la settimana
             "/plans/import",     // legge la foto di una scheda
             "/diet/scan");       // legge la foto di un piano alimentare
 

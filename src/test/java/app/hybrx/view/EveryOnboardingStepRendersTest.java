@@ -149,8 +149,6 @@ class EveryOnboardingStepRendersTest {
                                         new BigDecimal("110"), new BigDecimal("80"))))));
         org.mockito.Mockito.when(pages.gym.isAvailable()).thenReturn(true);
         org.mockito.Mockito.when(pages.gym.suggestedDays(OnboardingPages.ATHLETE)).thenReturn(3);
-        org.mockito.Mockito.when(pages.proposals.current(OnboardingPages.ATHLETE))
-                .thenReturn(java.util.Optional.of(org.mockito.Mockito.mock(app.hybrx.service.PlanProposalService.ProposedWeek.class)));
         return pages.page(step);
     }
 

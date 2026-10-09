@@ -51,14 +51,14 @@ import app.hybrx.service.WorkoutSessionService;
 import app.hybrx.service.strava.StravaProperties;
 
 /**
- * I tre avvisi in cima alla home si accendono davvero: promemoria del peso, nessun obiettivo,
- * settimana da programmare.
+ * Gli avvisi in cima alla home si accendono davvero: promemoria del peso, nessun obiettivo (e fino al
+ * 09/10 la settimana da programmare, andata con la settimana proposta, L7).
  *
  * <p><b>Spenti per errore il 22/09</b> da {@code 373c280}, che aveva tolto dal controller i tre
  * attributi di modello che li accendono, come «calcolati a ogni caricamento e letti da nessuno». Li
  * cercava nei template, e a leggerli era il Java: {@code gatherBanners} li prende dal modello con
  * {@code getAttribute}. Nessuna prova e' andata rossa, perche' quelle che c'erano leggevano il
- * sorgente ({@code WeekWrapUpTest}) o chiamavano il servizio a mano
+ * sorgente (la prova dell'invito della domenica, tolta con lui il 09/10) o chiamavano il servizio a mano
  * ({@code WeightReminderFlowTest}), e il servizio era sano: era il controller a non chiederlo piu'.
  *
  * <p>Quindi questa esegue il controller vero, con i servizi finti, e guarda gli avvisi che il
@@ -93,10 +93,9 @@ class TheHomeBannersAreLitTest {
         // Tre settimane da una colonna: il controller legge il primo e l'ultimo giorno della finestra.
         when(planned.weeksAround(any(), anyInt(), anyInt())).thenReturn(List.of(
                 new WeekAtAGlance(List.of(new WeekAtAGlance.Day(SUNDAY, List.of(), WeekAtAGlance.State.DONE)), null)));
-        // Di base nessun avviso: un obiettivo scelto, nessun promemoria, la settimana dopo gia' piena.
+        // Di base nessun avviso: un obiettivo scelto, nessun promemoria.
         when(users.getGoals(ATHLETE)).thenReturn(List.of(AthleteGoal.MARATHON));
         when(weights.reminderDue(ATHLETE)).thenReturn(false);
-        when(planned.weekWrapUp(ATHLETE)).thenReturn(PlannedSessionService.WeekWrapUp.NONE);
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),
                 mock(NutritionCardModel.class), mock(NextWorkoutService.class), planned, dailyEnergy,
@@ -132,15 +131,6 @@ class TheHomeBannersAreLitTest {
 
         assertThat(bannersOnTheHome()).extracting(SetupBanner::messageKey)
                 .containsExactly("dashboard.noGoals");
-    }
-
-    @Test
-    @DisplayName("la domenica, con la settimana dopo vuota, la home invita a programmarla")
-    void theWeekToPlan() {
-        when(planned.weekWrapUp(ATHLETE)).thenReturn(PlannedSessionService.WeekWrapUp.ENDS_TONIGHT);
-
-        assertThat(bannersOnTheHome()).extracting(SetupBanner::messageKey)
-                .containsExactly("dashboard.weekWrap.ENDS_TONIGHT");
     }
 
     @Test

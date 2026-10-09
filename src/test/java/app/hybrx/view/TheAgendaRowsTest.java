@@ -13,7 +13,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.PlannedSessionView;
-import app.hybrx.model.AppSection;
 import app.hybrx.model.PlannedStatus;
 import app.hybrx.model.SportType;
 import app.hybrx.service.PlannedSessionService.AgendaDay;
@@ -32,8 +31,8 @@ import app.hybrx.service.PlannedSessionService.RecordedActivity;
  *   <li>le sedute fuori da questa settimana, con giorno e mese nella casella;</li>
  *   <li>«Come organizzi la settimana», che dice da dove viene la regola — <i>«dal tuo storico» non è
  *       «l'hai scelto tu»</i> — e si apre anche senza script;</li>
- *   <li>i piani che si sommano, da due in su, e «Chiedi una settimana a Hybrx», che porta alla
- *       proposta vera su {@code /programmazione}.</li>
+ *   <li>i piani che si sommano, da due in su, e «Programma una seduta», che apre il foglio «Nuova seduta» (al
+ *       posto di «Chiedi una settimana a Hybrx», andata il 09/10 con L7).</li>
  * </ul>
  */
 class TheAgendaRowsTest {
@@ -258,30 +257,6 @@ class TheAgendaRowsTest {
         String page = AgendaPages.planned(model -> model.put("plansInAgenda", 2L));
         String row = AgendaPages.whole(page, page.lastIndexOf("<li", page.indexOf("href=\"/piani\"")));
         assertThat(row).contains("Gestisci i piani").contains("2 piani si sommano");
-    }
-
-    @Test
-    @DisplayName("«Chiedi una settimana a Hybrx» porta alla proposta vera, e dice quando una proposta aspetta")
-    void askingForAWeekLeadsToTheProposal() {
-        assertThat(AgendaPages.planned(model -> model.put("canPropose", false)))
-                .doesNotContain("href=\"/programmazione#propose\"");
-        String page = AgendaPages.planned(model -> model.put("canPropose", true));
-        String row = AgendaPages.whole(page,
-                page.lastIndexOf("<li", page.indexOf("href=\"/programmazione#propose\"")));
-        assertThat(row).contains("Chiedi una settimana a Hybrx").contains("Decidi tu cosa entra")
-                .doesNotContain("Proposta in attesa");
-        String waiting = AgendaPages.planned(model -> {
-            model.put("canPropose", true);
-            model.put("proposal", new Object());
-        });
-        assertThat(AgendaPages.whole(waiting,
-                        waiting.lastIndexOf("<li", waiting.indexOf("href=\"/programmazione#propose\""))))
-                .as("con una proposta in attesa lo dice la riga piccola, nell'accento")
-                .containsPattern("agenda-state-on\"?[^>]*>Proposta in attesa<");
-        assertThat(page).as("l'ancora è sulla pagina della proposta, non qui").doesNotContain("id=\"propose\"");
-        assertThat(AppSection.AI_PLAN.path())
-                .as("e la chat, «Piano di allenamento AI», atterra dove sta la proposta")
-                .isEqualTo("/programmazione#propose");
     }
 
     @Test

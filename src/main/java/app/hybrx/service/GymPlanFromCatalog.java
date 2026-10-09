@@ -199,7 +199,7 @@ public class GymPlanFromCatalog {
         try {
             StringBuilder text = new StringBuilder();
             IntakePrompt.appendTo(text, users.getIntake(userId));
-            portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId), AthletePortrait.For.GYM_CARD);
+            portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
             text.append(GymPlanWriter.briefBlock(brief, around)).append(weekBlock(week, written));
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())

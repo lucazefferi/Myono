@@ -29,7 +29,7 @@ import app.hybrx.model.SportType;
  *
  * <p>Reported from the setup: the application asked for a schedule and offered two ways to supply one —
  * photograph the sheet you already train from, or type it in. Somebody who has never had a schedule can
- * do neither, and "gym" in a proposed week is then a word with no session behind it: the tracker has
+ * do neither, and "gym" in a plan is then a word with no session behind it: the tracker has
  * nothing to tick, the coach has nothing to reason about, and the athlete is stuck at the one question
  * they came to the application to have answered.
  *
@@ -46,7 +46,7 @@ import app.hybrx.model.SportType;
  * shoulder press.
  *
  * <p>How many days: what the athlete asks for, defaulting to the strength sessions a week they declared
- * — which is the figure the proposed week is also built from, so the schedule and the plan agree about
+ * — which is the figure the plans are also built from, so the schedule and the plan agree about
  * how often they train. Capped at {@link #MOST_DAYS}, because a reply naming twelve days would be twelve
  * schedules to delete by hand.
  *
@@ -122,7 +122,7 @@ public class GymPlanWriter {
     /**
      * How many days to offer by default: the athlete's own declared strength sessions a week.
      *
-     * <p>Their figure rather than a guess, because it is the same one the proposed week is built from.
+     * <p>Their figure rather than a guess, because it is the same one the plans are built from.
      * A schedule of four days for somebody who told us they train twice would have them either training
      * twice as much as they intended or leaving half of it unopened.
      */
@@ -348,7 +348,7 @@ public class GymPlanWriter {
         // il volume, il peso, il recupero, il check-up, i record, e i carichi per esercizio delle schede
         // in corso. Prima qui c'erano l'eta' e il peso, le note e gli infortuni: la scheda si scriveva
         // senza sapere quanto l'atleta solleva.
-        portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId), AthletePortrait.For.GYM_CARD);
+        portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
 
         text.append("\nDAYS IN THE GYM PER WEEK: ").append(days).append('\n');
 

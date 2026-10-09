@@ -10,8 +10,9 @@
   non mi deve chiedere di proporre una settimana [...] deve gia' creare tutte le settimane», Luca). Qui si sfogliano
   una alla volta (?settimana=N), con le sedute che sono davvero nel calendario e la spiegazione di ognuna; si spostano
   e si saltano dal calendario. Un blocco verso maratona, mezza o Hyrox tiene anche la pagina del programma, con il suo
-  feedback. A generatore spento resta «Proponi la settimana» (/programmazione#propose). Nessuna chiamata al modello
-  parte da questa pagina.
+  feedback. A generatore spento le settimane non si scrivono, e dal 09/10 non c'e' niente al posto loro: «Proponi la
+  settimana» portava alla settimana proposta, tolta con L7 (decisione D4). Nessuna chiamata al modello parte da
+  questa pagina.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -56,14 +57,8 @@
         <p class="muted" th:if="${plan.disciplineKey() != null}"
            th:with="name=${'sport.' + plan.disciplineKey()}" th:text="${#messages.msg(name)}">Swimming</p>
 
-        <th:block th:if="${plan.open()}">
-            <a class="btn btn-primary" th:if="${plan.raceBlock()}" th:href="@{/programma} + '#programme-week'"
-               th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>
-            <th:block th:unless="${plan.raceBlock() or generatorOn == true}">
-                <p class="programme-help" th:text="#{trainingPlan.detail.propose.help}">Hybrx proposes this plan's weeks one at a time.</p>
-                <a class="btn btn-primary" th:href="@{/programmazione} + '#propose'" th:text="#{trainingPlan.detail.propose}">Propose the week</a>
-            </th:block>
-        </th:block>
+        <a class="btn btn-primary" th:if="${plan.open() and plan.raceBlock()}" th:href="@{/programma} + '#programme-week'"
+           th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>
     </section>
 
     <!--/*

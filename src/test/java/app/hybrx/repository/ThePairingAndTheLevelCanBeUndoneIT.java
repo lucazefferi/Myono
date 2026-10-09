@@ -20,12 +20,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Scan S-148: un abbinamento e un livello si tolgono dalla pagina che li chiede.
  *
- * <p>Tre pagine scrivono le discipline e ognuna chiede una parte diversa: la settimana chiede con
- * quale disciplina se ne condivide il giorno, il primo accesso chiede il livello, gli obiettivi
- * nessuno dei due. Per non cancellare quello che una pagina non chiede, un campo vuoto ricadeva
- * sempre sul valore salvato - anche sulla pagina che lo chiede: «Giorno suo» non toglieva più un
- * abbinamento, e svuotare anni, passi e massimali lasciava quelli di prima. Chi salva dice cosa la
- * sua pagina ha chiesto, e lì il vuoto vuol dire vuoto.
+ * <p>Le pagine che scrivono le discipline chiedono ognuna una parte diversa: il primo accesso chiede il
+ * livello, gli obiettivi niente. Per non cancellare quello che una pagina non chiede, un campo vuoto
+ * ricadeva sempre sul valore salvato - anche sulla pagina che lo chiede: svuotare anni, passi e massimali
+ * lasciava quelli di prima. Chi salva dice cosa la sua pagina ha chiesto, e lì il vuoto vuol dire vuoto.
+ *
+ * <p>L'abbinamento lo chiedeva la terza pagina, il modulo di «Programma una settimana», e «Giorno suo» lo
+ * toglieva. La pagina e' andata il 09/10 (L7): nessuna pagina lo chiede piu', e quello salvato resta
+ * finche' Luca non decide della colonna (DA-FARE §37, L7, D1) - salvo che punti a una disciplina tolta.
  */
 @SpringBootTest
 @RequiresDocker
@@ -57,33 +59,33 @@ class ThePairingAndTheLevelCanBeUndoneIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«giorno suo» sulla pagina della settimana toglie l'abbinamento; gli obiettivi no")
-    void aPairingIsUndoneWhereItIsAsked() {
+    @DisplayName("un abbinamento salvato resta: nessuna pagina lo chiede, quindi nessuna lo toglie")
+    void aStoredPairingIsKept() {
         disciplines.replaceAll(athlete, runningWith(SportType.STRENGTH, Level.NOTHING_DECLARED), MONDAY,
-                AthleteDiscipline.Asked.PAIRING);
+                AthleteDiscipline.Asked.NOTHING);
         disciplines.replaceAll(athlete, runningWith(null, Level.NOTHING_DECLARED), MONDAY,
                 AthleteDiscipline.Asked.NOTHING);
         assertThat(running().sameDayAs()).as("la pagina degli obiettivi non lo chiede: resta")
                 .isEqualTo(SportType.STRENGTH);
 
         disciplines.replaceAll(athlete, runningWith(null, Level.NOTHING_DECLARED), MONDAY,
-                AthleteDiscipline.Asked.PAIRING);
-        assertThat(running().sameDayAs()).as("la settimana lo chiede, e «giorno suo» lo toglie")
-                .isNull();
+                AthleteDiscipline.Asked.LEVEL);
+        assertThat(running().sameDayAs()).as("nemmeno il primo accesso, che chiede il livello: resta")
+                .isEqualTo(SportType.STRENGTH);
     }
 
     /**
      * E un abbinamento verso una disciplina tolta cade da solo, qualunque pagina salvi.
      *
      * <p>Era una prova che leggeva il sorgente di {@code replaceAll} cercando la riga del filtro
-     * ({@code SameDayPairingTest}): verde sulla frase, anche il giorno in cui la frase non fa più
+     * (una prova tolta il 09/10 con il modulo della settimana): verde sulla frase, anche il giorno in cui la frase non fa più
      * quello che dice. Qui si esegue.
      */
     @Test
     @DisplayName("un abbinamento verso una disciplina non più scelta cade, anche dagli obiettivi")
     void aPairingWithADroppedDisciplineFalls() {
         disciplines.replaceAll(athlete, runningWith(SportType.STRENGTH, Level.NOTHING_DECLARED), MONDAY,
-                AthleteDiscipline.Asked.PAIRING);
+                AthleteDiscipline.Asked.NOTHING);
         disciplines.replaceAll(athlete,
                 List.of(new AthleteDiscipline(SportType.RUNNING, null, 3, null, Level.NOTHING_DECLARED)),
                 MONDAY, AthleteDiscipline.Asked.NOTHING);

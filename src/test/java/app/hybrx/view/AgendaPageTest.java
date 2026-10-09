@@ -20,10 +20,6 @@ import org.junit.jupiter.api.Test;
 class AgendaPageTest {
 
     private static final Path PAGE = Path.of("src/main/resources/templates/training/planned.html");
-    /* /planned e' stata spezzata in due: il calendario, la settimana e (dal 09/10) il foglio «Nuova
-       seduta» stanno qui, chiedere una settimana su /programmazione. Le prove che riguardano quel blocco
-       leggono l'altra pagina. */
-    private static final Path WEEKLY = Path.of("src/main/resources/templates/training/weekly.html");
     private static final Path ACTIONS =
             Path.of("src/main/resources/templates/fragments/planned-actions.html");
     private static final Path SERVICE =
@@ -165,72 +161,6 @@ class AgendaPageTest {
         assertThat(read(ACTIONS))
                 .as("the edit control keeps a discipline it could not otherwise show")
                 .contains("th:if=\"${!sports.contains(entry.sport())}\"");
-    }
-
-    /**
-     * Asking the coach for a week is the first thing on the page, and it is closed.
-     *
-     * <p>It used to be the last, open, with its three questions spread out under it — four fields
-     * and an expensive button, below the week, the calendar and the manual form. "Cosi' togliamo dal
-     * fondo che e' inutile", and down there it genuinely was: anybody who had scrolled that far had
-     * already planned by hand, and anybody who wanted a week from the coach had to scroll past
-     * everything to find it.
-     *
-     * <p>Closed, because it is the only control on the page that spends an interaction: one left
-     * open invites a press out of habit, and this asks for a decision every time.
-     *
-     * <p>What is inside it now includes the disciplines. That is not a question added for the sake
-     * of it — the coach's proposal is bounded by the disciplines the athlete has declared, so
-     * somebody who had never opened the goals page pressed the button, spent the interaction, and
-     * was handed an empty week with nothing on screen saying why.
-     */
-    @Test
-    @DisplayName("the ask-for-a-week fold is first, closed, and carries what it needs")
-    void askingForAWeekComesFirstAndClosed() throws IOException {
-        String page = read(PAGE);
-
-        String weekly = read(WEEKLY);
-        int fold = weekly.indexOf("class=\"propose-card\"");
-        assertThat(fold).as("the fold").isGreaterThan(0);
-        page = weekly;
-        // Da chiusa la riga E' il bottone rosa, non una riga di intestazione: "il bottone deve
-        // rimanere cosi'". Aperta smette di esserlo, e il rosa resta solo su quello che invia.
-        assertThat(page.substring(fold, page.indexOf("</summary>", fold)))
-                .as("closed, the summary is the primary button itself")
-                .contains("class=\"btn btn-primary propose-open\"");
-        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
-                .as("and stops being one when it opens, so only the submit stays pink")
-                .contains(".propose-card[open] > .propose-open {");
-        // Il solo tag di apertura, non tutto cio' che sta fino a </summary>: li' dentro c'e' anche
-        // il testo segnaposto "tap to open", che contiene la parola e faceva fallire il controllo.
-        String tag = page.substring(page.lastIndexOf("<details", fold),
-                page.indexOf('>', fold) + 1);
-        assertThat(tag).as("closed: a <details> with no open attribute").doesNotContain(" open");
-        assertThat(page.substring(fold))
-                .as("the chevron every other fold uses, so it reads as one")
-                .contains("class=\"session-detail-mark\"");
-
-        String inside = page.substring(fold, page.indexOf("</details>", fold));
-        assertThat(inside)
-                .as("one question about what has changed, and the disciplines, in the one form "
-                        + "that spends an interaction")
-                .contains("#{planned.propose.news}")
-                .contains("th:placeholder=\"#{planned.propose.news.hint}\"")
-                .contains("th:object=\"${load}\"")
-                .contains("weeklySessions")
-                .contains("#{planned.propose.cost}");
-        assertThat(inside)
-                .as("and not the three standing questions: those belong to setting the goals, and "
-                        + "asking them again every week is asking somebody to retype what we know")
-                .doesNotContain("fragments/intake");
-
-        assertThat(read(Path.of(
-                "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
-                .as("the disciplines are stored before the week is asked for; the news are not "
-                        + "stored at all, because they are about this week")
-                .contains("users.updateDisciplines(athlete, load.selectedDisciplines());")
-                .contains("proposals.propose(athlete, load.getNews());")
-                .doesNotContain("users.saveIntake");
     }
 
     /**

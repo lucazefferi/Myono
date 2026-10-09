@@ -128,8 +128,8 @@ every coach calls it. The notes went through this twice: the gym coach and the p
 them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly those two. And a third
 time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or
 check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutte le info»* - so both
-now call `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
-pieces inside either class.
+called `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
+pieces inside a card writer (`GymPlanWriter`, `GymPlanFromCatalog`; the week writer left on 09/10, L7).
 
 **Un'abitudine ha una chiave, una nota ha delle parole** (03/10, Luca: *«le note devono diventare delle
 abitudini che il coach ha capito da te, una derivata calcolata dai dati strutturati»*). Chi scrive in

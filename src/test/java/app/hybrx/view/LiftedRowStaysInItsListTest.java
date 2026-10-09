@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Le due liste che si riordinano trascinando si comportano allo stesso modo.
  *
- * <p>Sono tre: le schede nella libreria, gli esercizi dentro a una scheda e le sedute della
- * settimana proposta. Gli esercizi si trascinano dal 05/10 in «Riordina», una vista di righe corte,
+ * <p>Sono due: le schede nella libreria e gli esercizi dentro a una scheda (la terza, le sedute della
+ * settimana proposta, e' andata il 09/10 con L7). Gli esercizi si trascinano dal 05/10 in «Riordina», una vista di righe corte,
  * perche' una carta piena di campi non si trascina con un dito che intanto scorre la pagina - e con la
  * presa di sempre: <i>«il riordina non mi piace deve avere il solito simbolo per trascinare»</i>. Per
  * mesi le prime due hanno fatto due
@@ -49,10 +49,10 @@ class LiftedRowStaysInItsListTest {
                 .as("una sola definizione")
                 .isEqualTo(1);
         assertThat(js.split("window\\.hybrxLift\\(", -1).length - 1)
-                .as("la libreria, la settimana proposta e «Riordina» della scheda: tre liste, tre chiamate."
-                        + " E' un pavimento, non un numero: una quarta lista che si riordina"
-                        + " trascinando deve chiamarlo anche lei")
-                .isGreaterThanOrEqualTo(3);
+                .as("la libreria e «Riordina» della scheda: due liste, due chiamate (la terza, la settimana"
+                        + " proposta, e' andata il 09/10). E' un pavimento, non un numero: una lista nuova che si"
+                        + " riordina trascinando deve chiamarlo anche lei")
+                .isGreaterThanOrEqualTo(2);
         // Tolto il corpo dell'aiutante, che la trasformazione la scrive per mestiere: una verifica
         // di assenza va ristretta a cio' di cui parla, e qui parla dei due che lo chiamano.
         int lift = js.indexOf("window.hybrxLift = function");
@@ -92,12 +92,13 @@ class LiftedRowStaysInItsListTest {
      * gancio che lo script legge resta {@code .plan-card-row}, ma la forma la decide la riga.
      */
     @Test
-    @DisplayName("la riga sollevata e' invisibile al puntatore in tutte e due le liste")
+    @DisplayName("la riga sollevata e' invisibile al puntatore")
     void theLiftedRowIsTransparentToThePointer() throws IOException {
         String css = read(CSS);
 
         // «Riordina» della scheda ha le righe della libreria (.plan-row), e con loro questa regola.
-        for (String lifted : java.util.List.of(".plan-row.is-dragging {", ".proposal-item.is-dragging {")) {
+        // Erano due liste: la seconda, la settimana proposta, e' andata il 09/10 (L7).
+        for (String lifted : java.util.List.of(".plan-row.is-dragging {")) {
             int at = css.indexOf(lifted);
             assertThat(at).as(lifted).isGreaterThan(0);
             assertThat(css.substring(at, css.indexOf('}', at))).as(lifted).contains("pointer-events: none");

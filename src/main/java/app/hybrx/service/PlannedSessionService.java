@@ -876,78 +876,6 @@ public class PlannedSessionService {
     }
 
     /**
-     * Where the athlete is in the turn of the week, for the homepage's invitation to plan.
-     *
-     * <p>Two days and two different sentences, because they are two different facts. Davide, on the
-     * Sunday: <i>"Oggi è domenica quindi 'la tua settimana finisce stasera, vuoi programmare la
-     * prossima?' E domani che è lunedì 'la tua settimana è finita, vuoi programmare la nuova
-     * settimana?'"</i>. The first version said "è finita" on a Sunday afternoon, to somebody whose
-     * week had a day left in it — the message was wrong about the one thing it was about.
-     */
-    public enum WeekWrapUp {
-
-        /** Nothing to say. Either it is midweek, or the week ahead is already planned. */
-        NONE,
-
-        /** Sunday: the week ends tonight, and the one to plan is the one starting tomorrow. */
-        ENDS_TONIGHT,
-
-        /** Monday: the week is over, and the one to plan is the one that has just begun. */
-        IS_OVER
-    }
-
-    /**
-     * Whether to invite the athlete to plan, and in which of the two wordings.
-     *
-     * <p>A week that ends without the next one being thought about is how a plan stops being
-     * followed, and the turn of the week is when somebody has the five minutes.
-     *
-     * <p><b>The day is the waking day, not the date.</b> Asked for by Davide — "aggiornamento alle
-     * 05:00 così evitiamo problema orario utc" — and it is the same reason the eating counter turns
-     * after midnight too, at four ({@link AthleteClock#DAY_OF_EATING_BEGINS}): somebody looking at
-     * their phone at half past midnight on a Sunday night has not started Monday, and telling them
-     * their week is over is telling them something they can see is untrue.
-     * {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone, which is
-     * also the answer to the UTC half of the worry.
-     *
-     * <p>The second condition is what keeps it from nagging: it appears only while the week being
-     * offered is still empty, so accepting a plan makes it go away by itself. There is nothing to
-     * dismiss and nothing stored — the banner <em>is</em> the state.
-     *
-     * <p>Saturday says nothing, deliberately. The planner already plans next week from the Saturday,
-     * but neither sentence is true on it: the week does not end that night and it is not over. An
-     * invitation worded wrongly is worse than one day of silence.
-     *
-     * <p>Free: one bounded read of a small table.
-     */
-    @Transactional(readOnly = true)
-    public WeekWrapUp weekWrapUp(UUID userId) {
-        LocalDate today = clock.wakingDay(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
-
-        // On Sunday the week to plan is the next one; on Monday it is the one that has just started,
-        // which is this one. Everything else is midweek and has nothing to say.
-        TrainingWeek toPlan;
-        WeekWrapUp wording;
-        switch (today.getDayOfWeek()) {
-            case SUNDAY -> {
-                toPlan = week.next();
-                wording = WeekWrapUp.ENDS_TONIGHT;
-            }
-            case MONDAY -> {
-                toPlan = week;
-                wording = WeekWrapUp.IS_OVER;
-            }
-            default -> {
-                return WeekWrapUp.NONE;
-            }
-        }
-        return sessions.between(userId, toPlan.monday(), toPlan.sunday()).isEmpty()
-                ? wording
-                : WeekWrapUp.NONE;
-    }
-
-    /**
      * Moves one session to another day, changing nothing else about it.
      *
      * <p>A separate operation from {@link #update}, which takes the whole form. Moving a session is
@@ -1438,17 +1366,17 @@ public class PlannedSessionService {
     }
 
     /**
-     * Writes a session the athlete has accepted from a proposal.
+     * Writes a session the athlete has accepted from the coach: «aggiungi una corsa sabato», confirmed in
+     * the chat ({@code CoachOperations}, ADD).
      *
      * <p>Separate from {@link #schedule} because the values do not come from a form: they have
-     * already been parsed, bounded and checked against the athlete's own disciplines by the service
-     * that read them out of the coach's reply. Sending them back through the string parser would
-     * mean formatting numbers into text in order to parse them again, and a decimal separator
-     * chosen for a human would decide whether a session was accepted.
+     * already been parsed, bounded and checked by the service that stored the proposal. Sending them
+     * back through the string parser would mean formatting numbers into text in order to parse them
+     * again, and a decimal separator chosen for a human would decide whether a session was accepted.
      *
-     * <p>Package-private on purpose: accepting a proposal is the only caller, and a public method
+     * <p>Package-private on purpose: a confirmed proposal is the only caller, and a public method
      * that writes a plan without going through the form's validation is not something a controller
-     * should be able to reach for.
+     * should be able to reach for. (Until 09/10 the coach's proposed week used it too, L7.)
      */
     @Transactional
     void adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,

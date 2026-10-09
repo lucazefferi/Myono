@@ -24,7 +24,6 @@ import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
-import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 import app.hybrx.service.TrainingPlanService;
@@ -87,7 +86,7 @@ class TheAgendaComesBackToTheSameWeekTest {
         WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
         when(rearrangements.learned(athlete)).thenReturn(WeekHabits.Learned.nothing());
         PlannedSessionController controller = new PlannedSessionController(planned,
-                mock(PlanProposalService.class), mock(TrainingPlanService.class), users,
+                mock(TrainingPlanService.class), users,
                 mock(AthleteEventService.class), mock(ProgrammeService.class), rearrangements, current);
 
         controller.agenda(1, 3, null, null, null, null, null, null, new ExtendedModelMap());

@@ -136,7 +136,7 @@ class EveryCoachKnowsTheInjuriesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ChatService", "DashboardCommentService", "PlanProposalService",
+    @ValueSource(strings = {"ChatService", "DashboardCommentService",
             "GymPlanWriter", "GymPlanFromCatalog", "GymCoachService"})
     @DisplayName("ogni coach chiama il blocco degli infortuni")
     void everyCoachCallsIt(String coach) throws IOException {

@@ -99,7 +99,7 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   due dei riquadri, i passi niente (sopra).
 - **I quattro pixel sono un'ombra, non occupano posto**: non spostano niente, e dove un bottone sta a
   meno di quattro punti da una cosa sotto o a destra il fianco ci cade sopra. «Chiedi una settimana a
-  Hybrx» toccava «Programma una seduta» (`.propose-card` ha dodici punti sotto); la spunta del tracker
+  Hybrx» toccava «Programma una seduta» (27/09; tutte e due andate dalla loro pagina il 09/10); la spunta del tracker
   e' alta 52 perche' 52 piu' 4 fanno i 56 delle scatole accanto. Un bottone nuovo in una fila stretta si
   misura nel browser: niente di disegnato nei quattro punti sotto e a destra, e nessun antenato con
   `overflow` che li taglia (27/09: 24 pagine a 360 e 390, nei due temi).
@@ -201,8 +201,8 @@ mandare a capo.
   righe dei collegamenti, le sedute fuori settimana. Una riga che apre un pannello nella pagina e non
   un'altra pagina e' un `<label>` per il radio del pannello: le etichette sono maiuscole e spaziate
   per la regola dei moduli, e la riga lo annulla. E una riga che porta altrove non ha la freccia a
-  destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» chiedeva 220
-  punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
+  destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Hybrx» (la riga tolta il
+  09/10) chiedeva 220 punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
   gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
 - **La libreria delle schede e' allineata dal 26/09** (`.record-tile.plan-row`): la presa a sinistra e
   prima nel markup (nessun `order`: `.plan-grip` non ne ha piu'), il collegamento con il nome e la riga
@@ -278,9 +278,10 @@ mandare a capo.
   `.onboarding`, e **tutto il disegno nuovo lì sotto**: le tessere delle discipline, le pastiglie e le righe hanno le
   classi di `/goals` e del profilo, e una regola senza il contenitore davanti le ridisegnerebbe anche lì
   (`TheEntranceTakesAFingerTest` guarda la riga di `/goals` e l'ambito della sezione). Un bottone a forma di riga
-  figlio diretto della tessera (`.record-tile > button.record-open`, le uscite della fine) perde la faccia metallica
-  **anche alla pressione**: `button[class]:active` pesa (0,2,1) e batte `.record-tile > .record-open`, e senza la
-  regola con `:active` la riga diventa una tessera metallica sotto il dito. E **una classe che sembra giusta può non
+  figlio diretto della tessera deve perdere la faccia metallica **anche alla pressione**: `button[class]:active` pesa
+  (0,2,1) e batte `.record-tile > .record-open`, e senza una regola con `:active` la riga diventa una tessera metallica
+  sotto il dito. La regola c'era per la riga della prima settimana nell'ultima schermata, ed e' andata con lei il 09/10
+  (L7): un bottone-riga nuovo la rimette (`.onboarding .record-tile > button.record-open` e il suo `:active`). E **una classe che sembra giusta può non
   avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
   si leggeva come testo; si cerca la regola prima di usare il nome.
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
@@ -312,7 +313,7 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
-  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 09/10 «Nuova seduta», `?nuova`, che stava su `/programmazione`; dal 06/10 anche i tre fogli delle caselle di una seduta,
+  dall'indirizzo** - dal 26/09 su `/planned` (le abitudini; dal 09/10 «Nuova seduta», `?nuova`, che stava su «Programma una settimana»; dal 06/10 anche i tre fogli delle caselle di una seduta,
   `?seduta=ID&foglio=quando|allenamento|nota`, la cui X torna a `?seduta=ID`; e sulla home `/dashboard?seduta=ID&foglio=...`,
   la cui X torna alla settimana della home; e dall'08/10 la scelta dopo «Aggiungi attività», `/dashboard?aggiungi`, e `?inserisci`, il foglio «Registra un allenamento» sulla home),
   `/sessions` (`?inserisci`, «Registra un allenamento», era «Inserisci attività manualmente»: il comando e' un collegamento, e dall'08/10 lo e' anche sulla home:

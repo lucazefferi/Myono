@@ -12,10 +12,10 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 
 | Superficie | Cosa scrive | Dove nasce il prompt |
 |---|---|---|
-| **Chat con il coach** | risposte, proposte di modifica (settimana, schede, obiettivi) | `CoachPrompt` + `SecureCoachPrompt` |
+| **Chat con il coach** | risposte, proposte di modifica (sedute, la settimana riorganizzata, schede, obiettivi); dal 09/10 non scrive più settimane intere | `CoachPrompt` + `SecureCoachPrompt` |
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta | `GymCoachPrompt` → `OneShotCoach` |
-| **Programma di allenamento** | una settimana o un blocco di settimane | `PlanProposalService` |
+| ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
 | **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati, il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
@@ -444,6 +444,9 @@ quando l'inizio manca, con le stesse cifre dei grafici di ogni altro strumento. 
   (`LapsForTheCoach`): al modello non si lascia una colonna di tempi da dividere. Al più trenta lap
   scritti, e quanti ne restano fuori.
 
+> **Tolta il 09/10** (L7, decisione 13: *«si fa tutto tramite piani»*, `docs/DECISIONI.md` 2026-10-09 (7)): «Proponi la
+> settimana» e `PlanProposalService` non ci sono più, e il paragrafo qui sotto è la storia di come leggevano i piani.
+
 **La settimana proposta legge i piani aperti (03/10).** «Proponi la settimana» (`PlanProposalService`) riceve, dopo
 gli obiettivi, i piani di allenamento aperti: il nome, gli scopi (gara, rientro da un infortunio, rientro a
 un'attività, migliorare in uno sport; fino a V129 anche allenamento generico e migliorare in una disciplina), la disciplina o lo sport da migliorare, la settimana di oggi su quante, la fine, e le date
@@ -675,7 +678,16 @@ riorganizzazione lavora su una settimana per volta, il resto di questa o la pros
 (`day_not_this_week_or_next`, `day_in_another_week`, `one_week_at_a_time`) dicono al modello cosa fare invece. I limiti
 li tiene il server, non il prompt (`docs/DECISIONI.md`, 2026-10-04 (17)).
 
-Settimana, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
+**Una settimana intera non la scrive (09/10, L7).** Lo strumento `draftTrainingWeek` e la sua conferma sono tolti con
+«Programma una settimana»: quando l'atleta chiede una settimana o un piano, il prompt (`SecureCoachPrompt`) gli fa dire che
+un piano si fa da «Nuovo piano» e offrirlo con il collegamento `AI_PLAN` (`/piani/nuovo`); una seduta alla volta la propone
+ancora, e la settimana la riorganizza ancora (`proposeWeekRearrangement`). Una richiesta «aggiungi la settimana» rimasta
+in sospeso da prima del rilascio, a un «sì», si chiude senza applicarsi. E il sabato e la domenica i riquadri della home
+e la chat non invitano più a programmare la settimana dopo «dall'agenda»: dicono cosa il piano ha già per quella
+settimana, dalle sedute in programma, e se non ha niente lo dicono (`DashboardCommentService.appendWeekEnding`,
+`TrainingWeekPosition.weekVerdict`).
+
+La settimana riorganizzata, schede, obiettivi, peso obiettivo, discipline e sedute singole: il modello **propone**, il
 server mostra il riassunto esatto e chiede conferma, e solo al turno dopo, con un sì, si scrive. Il
 sì lo legge il server, prima del modello: il modello non ha nessuno strumento per applicare una
 proposta, perché uno strumento così poteva riuscire solo nel caso sbagliato - proposta e conferma
@@ -854,8 +866,8 @@ centomila token - e ora è tagliata alla lunghezza di una nota, come la chat tag
 scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
 tenuta (DA-FARE §23).
 
-**La configurazione guidata (27/09, taglio 10).** Quattro cose ci pagano: «Analizza» degli obiettivi (una lettura
-del modello, una delle 25), la settimana proposta (`/welcome/plan`, più sotto), la scheda di palestra scritta dal coach
+**La configurazione guidata (27/09, taglio 10).** Quattro cose ci pagavano, e dal 09/10 tre: «Analizza» degli obiettivi (una lettura
+del modello, una delle 25), ~~la settimana proposta (`/welcome/plan`, più sotto)~~ (tolta con L7), la scheda di palestra scritta dal coach
 (`/welcome/gym/ai`) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
 è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Diceva «Due cose»: la settimana e
 la scheda c'erano già, e pagano come sulle loro pagine (verifica del 27/09, corretto il 02/10). Tre difetti lo facevano pagare
@@ -865,9 +877,10 @@ partono una volta, con lo script); e una pagina delle note resa dopo un salvatag
 ripagava le righe già salvate (ora un redirect). Il tetto delle dieci righe di una schermata e i dieci al minuto del
 limitatore si incontrano: una settimana chiesta nel minuto prima lascia posto a nove righe, e la decima torna nella
 casella con «Una alla volta»; l'undicesima riga di una schermata torna nella casella con «Riprova tra un minuto» (dal 02/10: prima diceva di premere di nuovo «Avanti», che nello stesso minuto incontrava il limite). Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
-note doppie). **E la settimana**: con una settimana già proposta il comando pieno del passo è «Avanti», che non chiede
+note doppie). ~~**E la settimana**: con una settimana già proposta il comando pieno del passo è «Avanti», che non chiede
 niente; «Chiedine un'altra» resta, secondario, e costa un'interazione come sulla pagina del piano (T10-D15). Il
-benvenuto promette la settimana solo dove il passo c'è, cioè dove il modello è configurato.
+benvenuto promette la settimana solo dove il passo c'è, cioè dove il modello è configurato.~~ Il passo della settimana
+non c'è più dal 09/10, e il benvenuto non la promette (L7).
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come
@@ -910,8 +923,8 @@ grafico del volume) (`DashboardCommentService.appendTheFourReadings`, `EatingPro
 home, «gli ultimi 14 giorni» e «lo schema delle ultime 4 settimane» della proposta della settimana leggevano la prima
 pagina dello storico, dieci righe, e la filtravano per data: per chi si allena sei volte a settimana «quattro
 settimane» erano dieci giorni, e la settimana proposta saliva di carico senza saperlo. Ora ogni finestra è una query
-per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non una finestra (80 righe per lo schema,
-20 per i sette giorni, 10 per oggi e ieri). `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia;
+per data (`TrainingHistoryService.since`), con un tetto che è una difesa e non una finestra (80 righe per lo schema
+della settimana proposta, finché c'è stata, 20 per i sette giorni, 10 per oggi e ieri). `TheWindowIsByDateNotByPageTest` tiene fuori dai servizi la forma vecchia;
 `AWindowOfDaysIsReadByDateIT` legge la query su PostgreSQL. È il lotto A di `docs/lavoro/CONTESTO-E-ABITUDINI.md`.
 
 ## 9. Dove sta nel codice, e cosa lo tiene

@@ -86,8 +86,8 @@ class AgendaGripSideTest {
         String js = withoutCodeComments(read(JS));
 
         // Il modulo del trascinamento e' il SECONDO che si ancora alla griglia: il primo e' quello
-        // che accende il cerchio quando la scheda si apre. lastIndexOf, non indexOf - vedi la stessa
-        // trappola in PlanProposalTest.
+        // che accende il cerchio quando la scheda si apre. lastIndexOf, non indexOf: con indexOf si
+        // legge il modulo sbagliato, e la prova guarda il codice che non trascina.
         int module = js.lastIndexOf("document.querySelector('.agenda-week')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
         String block = js.substring(module);
@@ -170,7 +170,8 @@ class AgendaGripSideTest {
      * <p>Il contenuto di uno pseudo-elemento non fa parte del documento, quindi sotto il dito non
      * c'e' testo che una pressione lunga possa selezionare — il gesto che apriva "Copia | Cerca con
      * Google" sopra la settimana mentre il trascinamento andava avanti sotto. L'agenda non ha piu'
-     * una presa; la settimana proposta e la libreria delle schede si', e la regola e' la loro.
+     * una presa, e la settimana proposta nemmeno (andata il 09/10, L7); la libreria delle schede si', e la
+     * regola e' sua.
      */
     @Test
     @DisplayName("i puntini che restano vengono dal foglio di stile, non dal documento")
@@ -178,11 +179,6 @@ class AgendaGripSideTest {
         String css = read(CSS);
         assertThat(css)
                 .as("e sono una regola sola: l'agenda ne aveva una terza, e non c'e' piu'")
-                .contains(".proposal-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
-        assertThat(withoutMarkupComments(read(
-                        Path.of("src/main/resources/templates/training/weekly.html"))))
-                .as("scritta vuota nel documento: il carattere lo mette il foglio di stile")
-                .contains("<span class=\"proposal-grip\" aria-hidden=\"true\"\n")
-                .contains("th:attr=\"title=#{planned.propose.dragHint}\"></span>");
+                .contains(".plan-grip::before { content: \"\\28FF\"; }");
     }
 }

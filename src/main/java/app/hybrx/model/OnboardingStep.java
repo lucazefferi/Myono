@@ -29,8 +29,6 @@ import java.util.Optional;
  *       anything. Written in their own words if they prefer, and read back as ticks to confirm;
  *   <li>{@link #GYM} — a gym schedule, photographed or typed. Only asked of an athlete who declared a
  *       strength discipline: to everybody else it is a question about equipment they do not use;
- *   <li>{@link #PLAN} — the week the coach proposes, right after the goals and the schedule: it reads
- *       every answer above, and it is the reason the setup asks for any of them;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
  *   <li>{@link #PHOTO} — the profile picture. Late on purpose. It changes nothing the application can
  *       compute, and asking a stranger for their face on the second screen is how a setup starts
@@ -38,7 +36,9 @@ import java.util.Optional;
  *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file.
  * </ul>
  *
- * <p>The last three come after the week because the week is not built from them.
+ * <p>Until 09/10 a step {@code PLAN} sat after the schedule - the week the coach proposed, which read
+ * every answer above it. It left with the proposed week (L7, decision 13: «si fa tutto tramite piani»): a
+ * week now comes from a plan, made on {@code /piani/nuovo}.
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
  *
@@ -63,22 +63,6 @@ public enum OnboardingStep {
 
     /** A gym schedule to train from. Asked only of athletes who train in a gym. */
     GYM("gym", false),
-
-    /**
-     * The coach's proposal for the coming week.
-     *
-     * <p>Directly after the goals, and after the gym schedule only because the schedule is an input to
-     * it — a proposed gym session with no schedule behind it is a word, which is why that step exists
-     * at all. Everything below this one used to come first and does not belong there: asked for by
-     * Davide, <i>"completata la fase di onboarding dopo aver salvato il profilo deve automaticamente
-     * portare alla sezione obiettivi e poi alla pianificazione settimanale"</i>.
-     *
-     * <p>He is right about the shape of it. The profile, the disciplines and the goals are the three
-     * answers the week is built from; a photograph, a note and a connected watch are not, and putting
-     * three optional screens between "this is what I am training for" and "here is your week" is three
-     * chances to close the setup one screen before the thing it was for.
-     */
-    PLAN("plan", false),
 
     /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
     NOTES("notes", false),
@@ -108,10 +92,8 @@ public enum OnboardingStep {
     /**
      * Whether the setup refuses to walk past this question.
      *
-     * <p>Two of them do: the body figures and the disciplines. Both are read by the week the setup proposes
-     * right after the goals — one to compute anything at all, the other to know what to plan — so skipping
-     * them and then asking for a plan would produce a week built on nothing. Everything else can be left for later,
-     * and says so on its own screen.
+     * <p>Two of them do: the body figures and the disciplines - one to compute anything at all, the other
+     * to know what to plan. Everything else can be left for later, and says so on its own screen.
      *
      * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
      * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).
@@ -129,7 +111,7 @@ public enum OnboardingStep {
     public int welcomeRow() {
         return switch (this) {
             case BODY, SHAPE, SPORTS -> 1;
-            case GOALS, GYM, PLAN -> 2;
+            case GOALS, GYM -> 2;
             case NOTES, PHOTO, SYNC -> 3;
             case WELCOME, DONE -> 0;
         };

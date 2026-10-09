@@ -101,14 +101,9 @@ class TheLastScreenSaysWhatIsMissingTest {
         when(goals.findFor(any())).thenReturn(List.of());
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
-        PlannedSessionService planned = mock(PlannedSessionService.class);
-        when(planned.weekAhead(any())).thenReturn(app.hybrx.dto.OpenSessions.none());
-        PlanProposalService proposals = mock(PlanProposalService.class);
-        when(proposals.current(any())).thenReturn(Optional.empty());
         return new OnboardingService(users, disciplines, goals,
                 mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class),
-                mock(StravaSyncService.class), new StravaProperties(null, null, null, null, null), proposals,
-                planned, memory);
+                mock(StravaSyncService.class), new StravaProperties(null, null, null, null, null), memory);
     }
 
     @Test

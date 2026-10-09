@@ -378,10 +378,6 @@ public class DashboardController {
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
         trace.mark("planned");
-        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
-        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
-        // The service decides; gatherBanners draws what it is given.
-        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
         model.addAttribute("heavyLegsToday",
                 heavyLegs.forToday(user.id(), athlete.now().today()).orElse(null));
@@ -620,11 +616,6 @@ public class DashboardController {
         }
         if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
             banners.add(new SetupBanner("dashboard.noGoals", "dashboard.noGoals.action", "/goals"));
-        }
-        if (model.getAttribute("weekWrapUp") instanceof PlannedSessionService.WeekWrapUp wrapUp
-                && wrapUp != PlannedSessionService.WeekWrapUp.NONE) {
-            banners.add(new SetupBanner("dashboard.weekWrap." + wrapUp.name(),
-                    "dashboard.weekWrap.action", "/planned"));
         }
         // «Il coach deve avvisare in home»: la scheda di oggi carica le gambe e la corsa dura è domani
         // o oggi. Porta alla scheda, dove «Esegui» apre la seduta con il riquadro delle proposte.

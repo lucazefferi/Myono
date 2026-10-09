@@ -57,43 +57,10 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
         }
     }
 
-    /**
-     * <b>Giro 2 (24/09), perché S-049 si era riaperta.</b> La proposta della settimana prendeva il
-     * posto, prenotava, e poi leggeva la data dell'atleta fuori dal {@code try} che rilascia il posto:
-     * con la cache del fuso scaduta quella lettura va al database, e con il pool esaurito lancia. Cinque
-     * proposte così e i cinque posti erano persi, con cinque righe nel registro per domande mai fatte.
-     */
-    @Test
-    @DisplayName("la proposta della settimana legge la data prima di prendere il posto")
-    void theWeekProposalReadsTheDateFirst() {
-        AiCallRepository calls = mock(AiCallRepository.class);
-        AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(),
-                mock(UserAccountRepository.class), "", 100, 100, 10, 5, 100, 10, 5, 0, SLOTS, 0, 30);
-        AthleteClock clock = mock(AthleteClock.class);
-        when(clock.today(any(UUID.class))).thenThrow(
-                new DataAccessResourceFailureException("Connection is not available, request timed out"));
-        UserService users = mock(UserService.class);
-        when(users.getDisciplines(any())).thenReturn(java.util.List.of(
-                new app.hybrx.dto.AthleteDiscipline(app.hybrx.model.SportType.RUNNING, null, 3)));
-        CoachClient coach = mock(CoachClient.class);
-        when(coach.withoutTools()).thenReturn(java.util.Optional.of(
-                mock(org.springframework.ai.chat.client.ChatClient.class)));
-        PlanProposalService proposals = new PlanProposalService(null, null, null, coach, guard,
-                new AiMetrics(new SimpleMeterRegistry()), null, clock, users, null, null,
-                new com.fasterxml.jackson.databind.ObjectMapper(), new CoachTopicPolicy(), SecondChecks.off(),
-                mock(AthletePortrait.class), mock(PlanBookService.class));
-        UUID athlete = UUID.randomUUID();
-
-        for (int i = 0; i < SLOTS + 1; i++) {
-            try {
-                proposals.propose(athlete, "ho corso ieri");
-            } catch (RuntimeException expected) {
-                // The database is down: the proposal fails, and that is all it may do.
-            }
-        }
-
-        assertThat(guard.availableCallSlots()).as("nessun posto perso").isEqualTo(SLOTS);
-        org.mockito.Mockito.verify(calls, org.mockito.Mockito.never()).save(any());
-    }
+    /*
+      Qui c'era una seconda prova (giro 2, 24/09, S-049 riaperta): la proposta della settimana prendeva il
+      posto e poi leggeva la data dell'atleta fuori dal try che lo rilascia. La proposta e' andata il 09/10
+      (L7); le due che restano a prenotare per una scheda (GymPlanWriter, GymPlanFromCatalog) leggono la data
+      dentro al try, con il rilascio nel finally, quindi non c'era una forma da portare altrove.
+    */
 }

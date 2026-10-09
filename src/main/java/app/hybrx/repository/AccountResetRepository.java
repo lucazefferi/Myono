@@ -79,6 +79,9 @@ public class AccountResetRepository {
         // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
         // niente e toglie il dubbio.
         "planned_sessions",
+        // Nessun codice scrive o legge plan_proposals dal 09/10 («Programma una settimana» e' andata, L7):
+        // la tabella resta finche' Luca non decide di toglierla, e il reset la svuota ancora - le righe di
+        // prima sono dati dell'atleta (plan_proposal_sessions se ne va con lei, ON DELETE CASCADE).
         "plan_proposals",
         // Quali date prepara un piano (V128): se ne vanno con il piano e con la data, che qui sotto se ne
         // vanno tutti e due - nominata lo stesso, perche' l'elenco e' la risposta a «cosa cancella il

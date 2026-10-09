@@ -71,12 +71,10 @@ class SaveFloatTest {
 
         assertThat(page).contains("class=\"agenda-day-field\" form=\"agenda-moves\"");
         assertThat(page).contains("th:name=\"'day-' + ${booked.id()}\"");
-        // La settimana proposta sta su /programmazione da quando /planned e' stata spezzata in due,
-        // ma il nome del campo e' lo stesso: e' il punto di questa prova - il server ne legge uno.
-        assertThat(withoutMarkupComments(read(
-                        Path.of("src/main/resources/templates/training/weekly.html"))))
-                .as("lo stesso nome di campo della settimana proposta, cosi' il server ne legge uno")
-                .contains("th:name=\"'day-' + ${suggested.id()}\"");
+        // Il nome che il server legge (PlannedSessionController.daysIn): fino al 09/10 lo mandava anche la
+        // settimana proposta, andata con L7.
+        assertThat(read(Path.of("src/main/java/app/hybrx/controller/PlannedSessionController.java")))
+                .contains("name.startsWith(\"day-\")");
     }
 
     @Test
@@ -131,8 +129,8 @@ class SaveFloatTest {
         String js = withoutCodeComments(read(JS));
 
         // Il modulo del trascinamento e' il SECONDO che si ancora alla griglia: il primo e' quello
-        // che accende il cerchio quando la scheda si apre. lastIndexOf, non indexOf - vedi la stessa
-        // trappola in PlanProposalTest.
+        // che accende il cerchio quando la scheda si apre. lastIndexOf, non indexOf: con indexOf si
+        // legge il modulo sbagliato, e la prova guarda il codice che non trascina.
         int module = js.lastIndexOf("document.querySelector('.agenda-week')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
         // Fino alla fine del modulo, non del file: un modulo scritto dopo (gli orari, 30/09) puo' spedire il suo modulo.

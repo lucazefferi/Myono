@@ -2337,7 +2337,12 @@ public class DashboardCommentService {
      * move is the week after — not a lecture about the 3 km.
      *
      * <p>Said after either verdict, the met one and the outstanding one. A week that closed complete
-     * still ends, and the athlete who finished it is the one most ready to plan the next.
+     * still ends, and the athlete who finished it is the one most ready to look at the next.
+     *
+     * <p>Until 09/10 it ended by inviting them to plan next week «from the agenda». The proposed week
+     * left with L7 (decision 13: «si fa tutto tramite piani»), so it now says what next week already
+     * holds - the sessions ahead are in the prompt, next week's included - and never asks for a week
+     * to be written by hand.
      */
     private void appendWeekEnding(StringBuilder text, LocalDate today) {
         TrainingWeek week = TrainingWeek.containing(today);
@@ -2346,9 +2351,11 @@ public class DashboardCommentService {
         }
         text.append("- THE WEEK IS ENDING. Whatever is left above is what it will end on, and that")
                 .append(" is fine: lead with how much of the week they DID complete, in those words,")
-                .append(" and mention anything left as the small remainder it is. Then say the")
-                .append(" useful next step is planning the week that starts on Monday ")
-                .append(week.next().monday()).append(", which they can do from the agenda.\n");
+                .append(" and mention anything left as the small remainder it is. Then turn to the")
+                .append(" week that starts on Monday ").append(week.next().monday())
+                .append(": say what their plan already has in it, from the sessions listed above;")
+                .append(" if nothing is planned there yet, say so plainly. Do not ask them to plan")
+                .append(" the week by hand.\n");
     }
 
     /** Whether any outstanding target is measured in kilometres, for the caveat line above. */

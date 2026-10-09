@@ -37,9 +37,10 @@ import app.hybrx.util.IdGenerator;
  * ratio to draw, the ring is not rendered at all, and the main figure of the application vanishes
  * from the page with no explanation. Which is exactly what was reported.
  *
- * <p>The eviction lives in the service and not in the controller on purpose: there are two ways in
+ * <p>The eviction lives in the service and not in the controller on purpose: there were two ways in
  * — the goals page and the request for a week on the agenda — and a rule that has to be remembered
- * at each entry point is a rule that gets forgotten at the third one.
+ * at each entry point is a rule that gets forgotten at the third one. The request for a week left on
+ * 09/10 (L7); the goals page and the setup's sports step both save through {@code updateGoals}.
  */
 class DashboardCacheInvalidationTest {
 
@@ -62,9 +63,11 @@ class DashboardCacheInvalidationTest {
         when(clock.today(athlete)).thenReturn(java.time.LocalDate.of(2026, 9, 12));
         var running = new AthleteDiscipline(SportType.RUNNING, null, 3);
 
-        service.updateDisciplines(athlete, List.of(running));
+        org.assertj.core.api.Assertions.assertThat(service.updateGoals(athlete,
+                app.hybrx.dto.GoalsForm.of(List.of(), null, List.of(running)), AthleteDiscipline.Asked.NOTHING))
+                .as("saved").isNull();
 
-        verify(disciplines).replaceAll(eq(athlete), any(), any(), eq(AthleteDiscipline.Asked.PAIRING));
+        verify(disciplines).replaceAll(eq(athlete), any(), any(), eq(AthleteDiscipline.Asked.NOTHING));
         verify(dashboard).invalidate(athlete);
     }
 }

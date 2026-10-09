@@ -52,8 +52,7 @@ import app.hybrx.repository.PlanEventRepository;
  * di proporre una settimana [...] deve gia' creare tutte le settimane»</i> (Luca, 03/10). Niente qui chiama
  * il modello.
  *
- * <p><b>Collegare.</b> Un piano e una data: una riga in {@code plan_events}, che la pagina mostra e la
- * settimana proposta legge. Due piani: diventano uno ({@link #merge}). Non collegare due piani vuol
+ * <p><b>Collegare.</b> Un piano e una data: una riga in {@code plan_events}, che la pagina mostra. Due piani: diventano uno ({@link #merge}). Non collegare due piani vuol
  * dire tenerli separati; lo smistamento delle sedute fra due piani che le scrivono tutti e due e'
  * una regola di Davide, e per questo i blocchi verso una gara aperti restano uno: un secondo si
  * collega al primo o lo sostituisce, e lo sceglie l'atleta ({@link Choice}).
@@ -311,11 +310,6 @@ public class PlanBookService {
         return new Outcome(plan.getId(), null, null, written.written(), written.dropped());
     }
 
-    /** Se i piani scrivono le loro settimane nel calendario: a generatore spento no ({@link MacroCycleService}). */
-    public boolean writesTheWeeks() {
-        return cycles.isAvailable();
-    }
-
     /** Una settimana del piano come la mostra la sua pagina: vedi {@link PlanCalendar#week}. */
     @Transactional(readOnly = true)
     public Optional<app.hybrx.dto.PlanWeekView> week(UUID userId, UUID planId, Integer wanted, Locale locale) {
@@ -527,27 +521,6 @@ public class PlanBookService {
         return plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE).stream()
                 .filter(plan -> isOpen(plan, today))
                 .map(plan -> cardOf(plan, today, List.of(), locale))
-                .toList();
-    }
-
-    /**
-     * I piani aperti come li legge la settimana proposta: per cosa, fino a quando, e quali date.
-     *
-     * <p>Testo e non entita': il prompt lo scrive {@code PlanProposalService}, e qui si decide solo cosa
-     * c'e' da dire. Il nome e lo sport sono testo dell'atleta e sono gia' tagliati alla loro misura.
-     */
-    @Transactional(readOnly = true)
-    public List<PlanCard> forTheWeek(UUID userId) {
-        if (userId == null) {
-            return List.of();
-        }
-        LocalDate today = clock.now(userId).today();
-        List<MacroCycle> open = plans.findByUserIdAndStatusOrderByRaceOnAsc(userId, CycleStatus.ACTIVE)
-                .stream().filter(plan -> isOpen(plan, today)).toList();
-        Map<UUID, List<AthleteEventView>> dates = datesOf(userId, open);
-        return open.stream()
-                .map(plan -> cardOf(plan, today, dates.getOrDefault(plan.getId(), List.of()),
-                        Locale.ENGLISH))
                 .toList();
     }
 

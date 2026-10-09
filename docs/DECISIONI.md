@@ -311,6 +311,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (4) — Il carico che cresce, nei piani di schede (L3): +7% a settimana, scarico ogni quarta, i numeri del 03/10
 - 2026-10-09 (5) — «Sempre», la pausa e «Modifica il piano» (L4): la finestra mobile, e le sedute toccate restano
 - 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
+- 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32105,3 +32106,60 @@ diventa un lento - è una regola di allenamento, e la decide Davide (§37, «Per
 chilometri o minuti alla seduta intera, come per ogni altra. **Il confronto blocco per blocco con i giri del `.FIT`** resta
 fuori: la decisione 4 lo mette «in un lotto dopo», non ha un mock, e chiede prima a Davide quando una scheda vale come fatta.
 Resta in §37.
+
+## 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
+
+DA-FARE §37, decisione 13 di Luca (08/10): *«voglio togliere la funzione programma settimana, si fa tutto tramite piani»*.
+Da quando ogni piano scrive le sue settimane nel calendario (03/10) e i piani di schede la loro settimana tipo (L2-L4), la
+settimana chiesta al coach era una seconda strada per la stessa cosa, con il modello di mezzo e un'interazione pagata:
+due modi di riempire una settimana, e uno dei due scriveva fuori dai piani.
+
+**Cosa c'era, e se n'è andato.** La pagina `/programmazione` («Programma una settimana») con la settimana proposta dal coach,
+da trascinare e accettare (`POST /planned/propose`, `/accept`, `/move`, `/discard`); la voce del cassetto; lo strumento della
+chat `draftTrainingWeek` e la sua conferma; il passo «La tua prima settimana» della configurazione (`/welcome/plan`) e la riga
+della prima settimana nell'ultima schermata; l'avviso della domenica e del lunedì sulla home («La tua settimana finisce
+stasera. Vuoi programmare la prossima?»); su un piano a generatore spento, «Proponi la settimana». Con loro `PlanProposalService`,
+le entità `PlanProposal` e `PlanProposalSession`, il loro repository, `TrainingLoadForm`, `TrainingWeek.planningWindow`,
+`PlannedSessionService.weekWrapUp`, `PlanBookService.forTheWeek`/`writesTheWeeks`, `AthletePortrait.For` (resta un ritratto
+solo, quello di chi scrive una scheda), le chiavi dei messaggi nelle due lingue, il trascinamento in `app.js` e le regole in
+`app.css` (la presa della libreria delle schede, che era in coppia con quella della settimana, ha la sua regola).
+
+**«Nuova seduta» è sull'agenda** (primo commit, a sé). Il foglio viveva su `/programmazione`: ora `/planned?nuova=GIORNO` lo
+manda aperto, e lo aprono il «+» di un giorno, la casella libera del mese (con la settimana e il mese che si guardano), la
+riga nuova «Programma una seduta» sotto la settimana - sempre; a settimana vuota è la riga della schermata vuota, in cima, e
+non due volte - e «Aggiungi attività» della home (`?nuova=&da=dashboard`: la X e il salvataggio riportano alla home). Salvato
+torna all'agenda, respinto torna all'agenda con il foglio aperto, la frase dentro e i campi scritti (`#new-session`). Un
+foglio solo per volta: la seduta chiesta, poi «Nuova seduta», poi le abitudini. Il ritorno «agenda» (`da=agenda`) non c'è più:
+l'agenda è il ritorno di default.
+
+**Il coach.** Non scrive settimane intere: il prompt gli dice che un piano si fa da «Nuovo piano» e di offrirlo con il
+collegamento `AI_PLAN`, che ora porta a `/piani/nuovo` (il nome resta: i collegamenti già salvati nei messaggi lo nominano).
+Una seduta alla volta la propone ancora (`proposePlannedSessionChange`). Una richiesta «aggiungi la settimana» rimasta in
+sospeso da prima del rilascio (vive 24 ore) a un «sì» si chiude senza applicarsi (`unknown_action`), e senza una migrazione
+che la pulisca. **Le due frasi del fine settimana** (D2): i riquadri della home (`DashboardCommentService.appendWeekEnding`) e
+la posizione nella settimana (`TrainingWeekPosition.weekVerdict`) non invitano più a programmare la settimana «dall'agenda»:
+dicono cosa il piano ha già per la settimana dopo, dalle sedute in programma, e se non ha niente lo dicono. Le due frasi
+sono parti del prompt costruite a ogni richiesta e non stanno nell'impronta (`PROMPT_FINGERPRINT`): un parere già scritto
+resta finché i fatti dell'atleta non cambiano.
+
+**La configurazione** ha otto domande e non nove; l'ultima schermata non porta più a `/planned` (`OnboardingController.EXITS`
+è la home, il profilo e gli obiettivi). **La home** fa una query in meno la domenica e il lunedì: la soglia di
+`TheHomeCountsItsQueriesIT` torna a 56.
+
+**Cosa non si fa, e perché.**
+- **Le tabelle `plan_proposals` e `plan_proposal_sessions` restano finché Luca non decide di toglierle; il reset e l'account
+  le svuotano ancora.** Nessuna migrazione: cancellare dati è una decisione che non si annulla, e la prende Luca. Nessun codice
+  le scrive o le legge; restano in `AccountResetRepository.TABLES`, in `scripts/export-athlete.sql`, nelle prove della
+  cancellazione dell'account e nei testi del reset e della privacy (`reset.goes`, `privacy.delete.goes`), e
+  `UserAccount.POLICY_VERSION` non sale. Dentro c'è al più una proposta per atleta, mai accettata.
+- **L'abbinamento «stesso giorno» (D1).** Lo scriveva solo il modulo della settimana (`UserService.updateDisciplines`,
+  `AthleteDiscipline.Asked.PAIRING`, il campo di `DisciplineChoice`) e lo leggeva solo il prompt della proposta: tutti e due
+  sono andati. La colonna `user_disciplines.same_day_as` (V54) resta, e quello che c'è dentro si porta dietro a ogni
+  salvataggio delle discipline (`UserDisciplineRepository.replaceAll`), salvo che punti a una disciplina tolta: niente si perde
+  finché Luca non decide se la colonna se ne va con le due tabelle.
+- **Su un piano a generatore spento (D4)** non c'è più niente al posto di «Proponi la settimana»: le sue settimane non si
+  scrivono, e il piano mostra per cosa è e le sue date.
+- **La pagina di presentazione (D5)** non cambia: `landing.product.plan.text` dice ancora «La settimana proposta dal coach, con
+  le sedute spostabili giorno per giorno» (e in inglese). È testo di marketing, e lo riscrive Luca.
+- **Un collegamento vecchio** a `/programmazione`, o una pagina aperta prima del rilascio che manda a `/planned/propose*`,
+  arriva sulla pagina «non trovato». Nessun rinvio tenuto in piedi per loro.

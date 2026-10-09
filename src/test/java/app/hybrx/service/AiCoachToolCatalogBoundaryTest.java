@@ -96,7 +96,6 @@ class AiCoachToolCatalogBoundaryTest {
                 "getPreparationBlock",
                 "getExerciseHistory",
                 "proposeNoteClosed",
-                "draftTrainingWeek",
                 "proposeGoalChanges",
                 "proposeGymPlans",
                 "proposePlannedSessionChange",

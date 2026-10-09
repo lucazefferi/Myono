@@ -69,14 +69,12 @@ class TheEntranceTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("la configurazione: Avanti 56, la penna 44 per 44, le righe 66, «Dal profilo» e «dagli obiettivi» 44")
+    @DisplayName("la configurazione: Avanti 56, la penna 44 per 44, la riga 66, «Dal profilo» e «dagli obiettivi» 44")
     void theSetupTakes44() throws IOException {
         Cascade css = Cascade.app();
         List<El> shell = Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body");
         List<El> who = with(with(with(shell, "form.onboarding-form"), "details.onboarding-who"),
                 "summary.record-tile.body-row");
-        List<El> week = with(with(with(with(with(shell, "form.onboarding-close"), "div.card.profile-rows.onboarding-week"),
-                "ul.record-list"), "li.record-tile.body-row"), "button.record-open");
         List<El> note = with(with(with(with(shell, "form.onboarding-close"), "p.setup-note"), "span"),
                 "button.onboarding-note-link");
         for (Context context : CONTEXTS) {
@@ -88,9 +86,6 @@ class TheEntranceTakesAFingerTest {
             List<El> pen = with(with(who, "span.record-open"), "span.onboarding-who-pen");
             assertThat(height(css, pen, context)).isGreaterThanOrEqualTo(44);
             assertThat(size(css, pen, "width", context)).isGreaterThanOrEqualTo(44);
-            assertThat(height(css, week, context)).isGreaterThanOrEqualTo(66);
-            assertThat(css.winner(week, "box-shadow", context).value()).as("la riga non e' una tessera metallica")
-                    .isEqualTo("none");
             assertThat(Cascade.px(css.winner(note, "height", context, "::after"))).isGreaterThanOrEqualTo(44);
             assertThat(css.winner(note, "box-shadow", context).value()).isEqualTo("none");
             List<El> sex = with(with(with(shell, "form.onboarding-form"), "fieldset.programme-kinds.profile-sex"),

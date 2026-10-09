@@ -13,6 +13,7 @@ import app.hybrx.model.Theme;
 import app.hybrx.repository.UserAccountRepository;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.UUID;
@@ -173,5 +174,46 @@ class AthleteClockTest {
                 .isEqualTo(ZonedDateTime.of(2026, 9, 25, 4, 0, 0, 0, rome).toInstant());
         assertThat(AthleteClock.startOfDayOfEatingAt(ZonedDateTime.of(2026, 9, 26, 10, 0, 0, 0, rome)))
                 .isEqualTo(ZonedDateTime.of(2026, 9, 26, 4, 0, 0, 0, rome).toInstant());
+    }
+
+    /*
+      LA GIORNATA GIRA ALLE 05:00, NEL FUSO DELL'ATLETA. Le due prove stavano in WeekWrapUpTest, la prova
+      dell'invito della domenica e del lunedi' a programmare la settimana: l'invito e' andato il 09/10 con la
+      settimana proposta (L7), l'orologio che sorvegliavano resta (il check-up, i consigli) e le prove con lui.
+    */
+    private static final ZoneId ROME_WAKING = ZoneId.of("Europe/Rome");
+    private static final LocalDate A_SUNDAY = LocalDate.of(2026, 8, 16);
+    private static final LocalDate A_MONDAY = LocalDate.of(2026, 8, 17);
+
+    private static LocalDate wakingDayAt(LocalDate day, int hour, int minute) {
+        return AthleteClock.wakingDayAt(ZonedDateTime.of(day, LocalTime.of(hour, minute), ROME_WAKING));
+    }
+
+    /**
+     * Half past midnight on a Sunday night is still Sunday: Davide's «aggiornamento alle 05:00», the day
+     * changes when the athlete wakes up, not when the date does.
+     */
+    @Test
+    @DisplayName("the waking day turns at 05:00, not at midnight")
+    void theDayTurnsAtFive() {
+        assertThat(wakingDayAt(A_MONDAY, 0, 30)).as("00:30 Monday").isEqualTo(A_SUNDAY);
+        assertThat(wakingDayAt(A_MONDAY, 4, 59)).as("04:59 Monday").isEqualTo(A_SUNDAY);
+        assertThat(wakingDayAt(A_MONDAY, 5, 0)).as("05:00 Monday").isEqualTo(A_MONDAY);
+        assertThat(wakingDayAt(A_SUNDAY, 23, 59)).as("late Sunday").isEqualTo(A_SUNDAY);
+    }
+
+    /**
+     * And it is the athlete's own zone: 23:30 UTC on the Sunday is 01:30 Monday in Rome, still their
+     * Sunday. The zone is applied before the hour, so neither the date nor the boundary is ever taken from
+     * the server's clock.
+     */
+    @Test
+    @DisplayName("the waking hour is read in the athlete's zone, never the server's")
+    void theZoneComesFirst() {
+        ZonedDateTime lateSundayUtc = ZonedDateTime.of(A_SUNDAY, LocalTime.of(23, 30), ZoneId.of("UTC"));
+
+        assertThat(AthleteClock.wakingDayAt(lateSundayUtc.withZoneSameInstant(ROME_WAKING)))
+                .as("01:30 Monday in Rome is still their Sunday")
+                .isEqualTo(A_SUNDAY);
     }
 }

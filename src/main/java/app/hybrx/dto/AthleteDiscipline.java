@@ -20,6 +20,11 @@ import java.math.BigDecimal;
  * one partner: the athlete declares "the walk goes on the gym day", and a table of pairs would let
  * the same statement be made twice in opposite directions.
  *
+ * <p>Since 09/10 no page asks for it and nothing decides with it: the form that wrote it and the
+ * proposed week that read it left together (L7). What is stored ({@code user_disciplines.same_day_as},
+ * V54) is carried through every save, so nothing is lost while Luca decides whether the column goes
+ * (DA-FARE §37, L7, D1).
+ *
  * @param sport          which sport, from the one vocabulary the whole application uses
  * @param weeklyKm       weekly distance target, for distance sports only
  * @param weeklySessions weekly session target, for the others
@@ -96,17 +101,16 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
     /**
      * Cosa ha chiesto la pagina che salva le discipline, e quindi cosa vuol dire un campo vuoto.
      *
-     * <p>Le pagine sono tre e ognuna chiede una parte diversa: la settimana con quale disciplina se
-     * ne condivide il giorno, il primo accesso il livello, gli obiettivi nessuno dei due. Un campo
-     * che la pagina non chiede arriva vuoto e deve lasciare stare il valore salvato; uno che chiede
-     * e l'atleta ha svuotato lo deve togliere. Lo sa solo chi salva: prima un vuoto ricadeva sempre
-     * sul valore di prima, e «Giorno suo» non toglieva più un abbinamento (scan S-148).
+     * <p>Le pagine sono due e ognuna chiede una parte diversa: il primo accesso il livello, gli
+     * obiettivi niente. Un campo che la pagina non chiede arriva vuoto e deve lasciare stare il valore
+     * salvato; uno che chiede e l'atleta ha svuotato lo deve togliere. Lo sa solo chi salva: prima un
+     * vuoto ricadeva sempre sul valore di prima, e «Giorno suo» non toglieva più un abbinamento (scan
+     * S-148). L'abbinamento lo chiedeva la terza, il modulo di «Programma una settimana», andato il
+     * 09/10 con L7: nessuna pagina lo scrive più, e quello salvato resta com'è ({@link #sameDayAs}).
      */
     public enum Asked {
         /** Gli obiettivi: né l'abbinamento né il livello. */
         NOTHING,
-        /** La settimana: l'abbinamento, per ogni disciplina che manda. */
-        PAIRING,
         /** Il primo accesso, la pagina degli sport: il livello. */
         LEVEL
     }

@@ -42,13 +42,11 @@ import app.hybrx.service.strava.StravaSyncService;
  * <ul>
  *   <li><b>a satisfied question is skipped</b>, never shown empty — the reason the step is derived;
  *   <li><b>a question that does not apply is not asked.</b> The gym schedule is a question about
- *       equipment an athlete who runs does not use, and the AI plan cannot be offered on a deployment
- *       with no model configured. Both are left out of the walk and out of the progress indicator, so
- *       nobody counts eight dots and answers seven;
+ *       equipment an athlete who runs does not use: it is left out of the walk and out of the progress
+ *       indicator, so nobody counts eight dots and answers seven;
  *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
  *       not jump past them, nor close before they are answered (DECISIONI 30/08, «Dalla configurazione non
- *       si esce più a metà»): right after the goals the setup asks the coach for a week of training, and a
- *       week built with no weight and no declared sport is a week built on nothing.
+ *       si esce più a metà»): every estimate reads the first, and every plan the second.
  * </ul>
  *
  * <p>Every optional step has «Lo inserisco dopo» on it, which moves on and leaves the setup running; what
@@ -66,18 +64,16 @@ public class OnboardingService {
     private final ProfilePhotoService photos;
     private final StravaSyncService strava;
     private final StravaProperties stravaProperties;
-    private final PlanProposalService proposals;
-    private final PlannedSessionService planned;
     private final MemoryService memory;
 
     /**
-     * Eleven collaborators, and every one of them answers exactly one question: "has this already been
+     * Nine collaborators, and every one of them answers exactly one question: "has this already been
      * done?". None of the work is here — the setup owns no data of its own, which is the whole design.
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
             ProfilePhotoService photos, StravaSyncService strava, StravaProperties stravaProperties,
-            PlanProposalService proposals, PlannedSessionService planned, MemoryService memory) {
+            MemoryService memory) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
@@ -86,8 +82,6 @@ public class OnboardingService {
         this.photos = photos;
         this.strava = strava;
         this.stravaProperties = stravaProperties;
-        this.proposals = proposals;
-        this.planned = planned;
         this.memory = memory;
     }
 
@@ -187,10 +181,6 @@ public class OnboardingService {
             // two, and an uploaded file has already filled it — asking again in either case would be
             // asking about a decision the athlete has visibly made.
             case SYNC -> connected(userId) || history.count(userId) > 0;
-            // A proposal waiting to be looked at, or sessions in the plan already — which is what a
-            // proposal becomes once it is accepted, and also what an athlete who wrote their own week
-            // by hand has. Both mean "there is a plan"; only one of them came from the coach.
-            case PLAN -> proposals.current(userId).isPresent() || !planned.weekAhead(userId).isEmpty();
             case WELCOME, DONE -> true;
         };
     }
@@ -198,15 +188,10 @@ public class OnboardingService {
     /**
      * Whether this athlete is asked this question at all.
      *
-     * <p>Two are conditional, and both would otherwise be a question with no useful answer:
-     *
-     * <ul>
-     *   <li>the gym schedule, only for an athlete who declared a strength discipline. Somebody who
-     *       ticked running and nothing else has no schedule to photograph;
-     *   <li>the coach's plan, only where a model is configured. On a deployment without one the button
-     *       could only ever return "unavailable", and a step whose single action always fails is worse
-     *       than one that was never offered.
-     * </ul>
+     * <p>One is conditional, the gym schedule: only for an athlete who declared a strength discipline.
+     * Somebody who ticked running and nothing else has no schedule to photograph. (Until 09/10 the coach's
+     * week was the second, offered only where a model was configured; the step left with the proposed
+     * week, L7.)
      */
     @Transactional(readOnly = true)
     public boolean appliesTo(UUID userId, OnboardingStep step) {
@@ -214,7 +199,6 @@ public class OnboardingService {
             case GYM -> disciplines.findFor(userId).stream()
                     .map(AthleteDiscipline::sport)
                     .anyMatch(sport -> sport == SportType.STRENGTH);
-            case PLAN -> proposals.isAvailable();
             default -> true;
         };
     }
@@ -244,8 +228,8 @@ public class OnboardingService {
      * none.
      *
      * <p>This is what "so the athlete does not skip a step" means in practice. Typing
-     * {@code /welcome/plan} into the address bar, or arriving there from a stale tab, sends them back to
-     * the first required screen instead of to a coach that has nothing to work with. It looks backwards
+     * {@code /welcome/goals} into the address bar, or arriving there from a stale tab, sends them back to
+     * the first required screen instead of to a question that has nothing to stand on. It looks backwards
      * only in that one case; walking the setup in order never meets it.
      */
     @Transactional(readOnly = true)
@@ -272,7 +256,7 @@ public class OnboardingService {
      *
      * <p>Only the required two — the body figures and the disciplines — and that is not a softening of
      * what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
-     * on every account (a gym schedule to a runner, an AI week with no model configured), and a gate
+     * on every account (a gym schedule to a runner), and a gate
      * standing on an optional answer is a gate nobody can open. These two are what the coach cannot
      * work without.
      *

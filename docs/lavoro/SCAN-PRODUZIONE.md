@@ -1068,6 +1068,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   spostare la prenotazione dentro il `try`. Una prova con un `reserve` che lancia.
 - **Sforzo**: piccolo.
 - **Giro 2 (24/09), perché è riaperta**: `PlanProposalService.java:210` prende il posto, `:215` prenota, poi `:222` chiama `clock.today(userId)` fuori dal `try` di `:225`; quando la cache di un minuto del fuso è scaduta quella chiamata legge `users`, e se il pool è esaurito lancia. Ci si arriva da `PlannedSessionController.java:352`, `OnboardingController.java:449` e dallo strumento `draftTrainingWeek`. VERIFICATO eseguendo (banco rilanciato da me): con 5 posti e `clock.today()` che lancia, dopo 5 proposte restano 0 posti liberi e il registro ha 5 righe per domande mai fatte. Correzione: leggere la data prima di prendere il posto; una prova per chiamante accanto a `ADatabaseHiccupDoesNotLeakASlotTest`.
+- **09/10**: `PlanProposalService` non c'è più (L7, DECISIONI 2026-10-09 (7)), e con lui la sua prova `theWeekProposalReadsTheDateFirst`. I due che restano a prenotare per una scheda (`GymPlanWriter`, `GymPlanFromCatalog`) leggono la data dentro al `try`.
 
 ### S-050 — Il tetto di 5 giri di strumenti per turno non è un tetto: un turno di chat può fare completamenti senza limite
 **ALTO · VERIFICATO (il meccanismo: banco rieseguito qui, 60 completamenti in un turno) + PLAUSIBILE (che il modello vero continui) · CORRETTO (oltre il tetto il modello riceve l'avviso una volta; se chiede ancora, `BoundedToolRounds.RoundsSpent` chiude il turno: al massimo 7 completamenti. Il turno interrotto scrive i giri nel registro (`AiBudgetGuard.recordRounds`) e dice all'atleta di dividere la domanda. `BoundedToolRoundsTest.askingAfterTheNoteEndsTheTurn`, `ATurnCutShortIsStillBilledTest`, viste fallire) · VERIFICATO (giro 2)**
@@ -4066,6 +4067,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 
 - **Dove**: `PlanProposalService.java:253-256` e `GymPlanWriter.java:229-233`: `releaseCallSlot` nel `finally`, poi
   `secondCheck.passes(...)`; `SecondCheck.java:129-139` non prende posti. (Chat e `OneShotCoach` controllano dentro al posto.)
+  Dal 09/10 resta solo `GymPlanWriter`: la settimana proposta è andata (L7).
 - **Scenario**: 3 atlete × 8 «Proponi la settimana» in parallelo (risposta 3 s, controllo 25 s), poi 6 domande in chat.
 - **Verifica**: VERIFICATO, `t2_plan.py`: dopo 6 s **20 controlli in volo senza posto**; con le 6 domande **30 in volo**
   (massimo misurato dal fornitore finto), un'atleta sola **12** contro il suo tetto di 8 (S-216). Registro: 20 `training-plan`,

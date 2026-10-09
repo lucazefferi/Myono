@@ -19,19 +19,17 @@ import app.hybrx.model.OnboardingStep;
  * Ogni uscita dall'ultima schermata chiude la configurazione (taglio 10, T10-D21, critica della pagina E7, 27/09).
  *
  * <p><b>Prima</b> «Nel tuo profilo» era un collegamento a {@code /profile}: la configurazione restava aperta, e al
- * prossimo accesso si tornava su {@code /welcome}. Il mock 43 aggiunge la riga della settimana, che porta a
- * {@code /planned}: anche lei, un collegamento, avrebbe fatto lo stesso. Ora ogni uscita è un bottone dell'unico
+ * prossimo accesso si tornava su {@code /welcome}. Il mock 43 aggiungeva la riga della settimana, che portava a
+ * {@code /planned} (andata il 09/10 con la settimana proposta, L7). Ora ogni uscita è un bottone dell'unico
  * modulo che chiude, con la meta in {@code to}, confrontata con l'elenco chiuso del controller. Le sole eccezioni
  * sono le righe «Lasciate per dopo», che restano nella configurazione: riaprono un passo.
  */
 class EveryExitOfTheLastScreenClosesTest {
 
     @Test
-    @DisplayName("la settimana, il profilo, gli obiettivi, la home: bottoni del modulo che chiude, verso mete dell'elenco")
+    @DisplayName("il profilo, gli obiettivi, la home: bottoni del modulo che chiude, verso mete dell'elenco")
     void everyExitIsAButtonOfTheClosingForm() {
         OnboardingPages pages = new OnboardingPages();
-        when(pages.proposals.current(any())).thenReturn(Optional.of(org.mockito.Mockito.mock(
-                app.hybrx.service.PlanProposalService.ProposedWeek.class)));
         String main = LayoutPages.main(pages.page(OnboardingStep.DONE));
 
         int form = main.indexOf("<form id=\"onboarding-close\"");
@@ -50,7 +48,7 @@ class EveryExitOfTheLastScreenClosesTest {
         }
         // Le mete dell'elenco chiuso (OnboardingController.EXITS, provato in OnboardingExitTest); la home è il
         // bottone senza meta, che il controller manda alla home.
-        assertThat(targets).containsExactly("/planned", "/profile", "/goals");
+        assertThat(targets).containsExactly("/profile", "/goals");
         assertThat(closing).contains(">Vai alla home</button>");
 
         // Nessun collegamento esce dalla configurazione: gli unici <a> riaprono un passo.

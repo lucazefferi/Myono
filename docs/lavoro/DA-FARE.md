@@ -431,7 +431,8 @@ privato, che è già stato pagato una volta.
    È un dizionario, non un giudizio, e al modello non si fa derivare un numero;
 2. il rimescolamento adattivo (§3.3) — dipende dalla 1, dalla S3 e dalla S4. **Propone, non
    riscrive:** `PlanProposal` esiste e ha già il giro accetta/scarta. Un piano che cambia da solo è
-   un piano di cui non ci si fida.
+   un piano di cui non ci si fida. *(09/10: `PlanProposal` non c'è più, L7; il giro accetta/scarta di una
+   settimana riorganizzata è quello del coach, `proposeWeekRearrangement`.)*
 
 Tutte e due passano da `AiBudgetGuard`. Una funzione che chiama il modello e non ci passa è un
 buco, non un'ottimizzazione.
@@ -1303,9 +1304,9 @@ mese. Il perché, le misure e i compromessi in `docs/DECISIONI.md`, 2026-09-26 (
 - **La X di un allenamento registrato torna alla settimana di oggi**: `back=/planned` perde
   `settimana` e `mese` (è un elenco chiuso in `ActivityController`). *Se non si fa:* eliminando da una
   settimana sfogliata si torna alla settimana di oggi.
-- **`intake` e `load` si leggono anche su `/planned`**, che non li usa (`load` serve a
+- ~~**`intake` e `load` si leggono anche su `/planned`**, che non li usa (`load` serve a
   `/programmazione`): è lo «da decidere» di SCAN-PRODUZIONE. *Se non si fa:* due letture in più per
-  pagina.
+  pagina.~~ *Risolto il 09/10 con L7: le due letture sono andate con la pagina della settimana proposta.*
 - **Il cerchio di una seduta resta 30×30 e il `+` 39×42** a 360 punti: la colonna è larga 40, e un
   cerchio più grande allargherebbe la zona in cui la pagina non scorre. *Se non si fa:* il cerchio si
   prende come adesso.
@@ -2816,7 +2817,7 @@ mostrano prima di `main`.
 con il suo consiglio, finché l'atleta non dice «passato»; dopo sette giorni nessuno propone di segnarlo come
 infortunio; e i DOMS del check-up non cambiano niente, in nessuno sport.
 
-## 37. Le schede per tutti gli sport, e il piano fatto di schede — *deciso (08/10), L1-L4 e L6 fatti (09/10)*
+## 37. Le schede per tutti gli sport, e il piano fatto di schede — *deciso (08/10), L1-L4, L6 e L7 fatti (09/10)*
 
 **Stato:** chiesto da Luca l'08/10: *«vorrei estendere il concetto di scheda a tutti gli sport [...] e vorrei fare sì che un
 piano di allenamento non sia altro che una o più schede protratte nel tempo per x settimane o per un tempo indefinito e
@@ -2863,7 +2864,8 @@ stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `ma
    del lunedì). **Resta** il foglio «Nuova seduta» per una seduta sola, che oggi vive su `/programmazione`: si sposta nel
    calendario, e il «+» di un giorno e «Aggiungi attività» della home ci portano lì (default, da confermare). Lotto L7,
    dopo L2: prima deve esserci il piano di schede che ne prende il posto. Codice, dati e chiavi della proposta escono
-   insieme (niente codice morto), la tabella delle proposte con una migrazione che la svuota e la toglie.
+   insieme (niente codice morto), la tabella delle proposte con una migrazione che la svuota e la toglie. *Fatto il
+   09/10 senza la migrazione: le tabelle restano finché Luca non decide di toglierle (DECISIONI 2026-10-09 (7)).*
 
 **Da decidere dopo, con un default:** i dati di oggi restano come sono (le schede esistenti diventano «Palestra» e si
 possono cambiare; i piani generati e le sedute del builder non si convertono); i bersagli sono fissi per le schede
@@ -2900,8 +2902,13 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); restano la foto e il
   modello che sceglie.* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
-- **L7 — Via «Programma una settimana».** Dopo L2: la proposta della settimana, lo strumento del coach, il passo
-  dell'ingresso e gli inviti escono; «Nuova seduta» resta, nel calendario.
+- ~~**L7 — Via «Programma una settimana».**~~ *Fatto (09/10): la pagina, la proposta, lo strumento del coach, il passo
+  dell'ingresso e l'avviso della domenica e del lunedì sono usciti; «Nuova seduta» sta sull'agenda (`/planned?nuova=`), con
+  la riga «Programma una seduta» (DECISIONI 2026-10-09 (7)). Le tabelle `plan_proposals` e `plan_proposal_sessions` restano
+  finché Luca non decide di toglierle; il reset e l'account le svuotano ancora. Restano anche la colonna
+  `user_disciplines.same_day_as` (D1, nessuno la scrive più) e la frase della pagina di presentazione
+  `landing.product.plan.text` sulla settimana proposta (D5).* Dopo L2: la proposta della settimana, lo strumento del coach,
+  il passo dell'ingresso e gli inviti escono; «Nuova seduta» resta, nel calendario.
 
 **I rischi.** Lo stesso nome per due cose nel codice («plan» è la scheda, «cycle» il piano). `PlanCalendar.write`
 cancella e riscrive da oggi, e perderebbe gli spostamenti dell'atleta (L4). `PlanCalendar.week` legge tutte le sedute
@@ -2975,7 +2982,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
-| **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | L1-L4 e L6 fatti (09/10); L5 e L7 in corso |
+| **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3); Luca per le due tabelle delle proposte e la colonna `same_day_as` (L7) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |

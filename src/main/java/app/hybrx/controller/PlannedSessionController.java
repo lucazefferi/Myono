@@ -17,14 +17,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.Pages;
-import app.hybrx.dto.TrainingLoadForm;
 import app.hybrx.dto.PlannedSessionForm;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.HistoryAndRecordsService;
-import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.TrainingPlanService;
@@ -41,15 +39,14 @@ import app.hybrx.service.TrainingPlanService;
  * them is the page again, freshly read. A partial swap would leave the athlete looking at a list
  * that agreed with itself and with nothing else.
  *
- * <p>One action here costs an AI interaction and the rest cost nothing. Writing down Thursday is not
- * a question for a model; asking the coach to propose a week is, and it is charged to the athlete's
- * own daily allowance because they pressed the button.
+ * <p>Nothing here calls the model. Writing down Thursday is not a question for a model, and since
+ * 09/10 asking the coach for a whole week is not a thing this page does either (L7, decision 13:
+ * «si fa tutto tramite piani»): a week comes from a plan, written by Java.
  */
 @Controller
 public class PlannedSessionController {
 
     private final PlannedSessionService planned;
-    private final PlanProposalService proposals;
     private final TrainingPlanService plans;
     private final UserService users;
     private final AthleteEventService events;
@@ -67,12 +64,11 @@ public class PlannedSessionController {
     private static final int FURTHEST_MONTH = 12;
 
     public PlannedSessionController(PlannedSessionService planned,
-            PlanProposalService proposals, TrainingPlanService plans, UserService users,
+            TrainingPlanService plans, UserService users,
             AthleteEventService events, app.hybrx.service.ProgrammeService programme,
             app.hybrx.service.WeekRearrangementService rearrangements,
             CurrentUserProvider currentUserProvider) {
         this.planned = planned;
-        this.proposals = proposals;
         this.plans = plans;
         this.users = users;
         this.events = events;
@@ -137,7 +133,7 @@ public class PlannedSessionController {
           IL FOGLIO CHE ARRIVA APERTO, uno al massimo: il server lo decide in un posto solo, e ogni
           <dialog> della pagina lo confronta con il proprio id. Sono quello delle abitudini, che prima
           si apriva solo con lo script (un <button> che senza script non faceva niente), e dal 09/10
-          «Nuova seduta», che stava su /programmazione (L7): ?nuova, o un invio respinto - la frase
+          «Nuova seduta», che stava su «Programma una settimana» (L7): ?nuova, o un invio respinto - la frase
           sta dentro, e un errore in un foglio chiuso non lo legge nessuno.
 
           E NON INSIEME AL PANNELLO DI UNA SEDUTA: con ?seduta e ?abitudini nello stesso indirizzo
@@ -326,16 +322,6 @@ public class PlannedSessionController {
         // Offered as a choice on the form, so a session can point at the schedule to follow: every schedule, each with
         // its sport, and the form shows those of the session's discipline (V149, 09/10).
         model.addAttribute("plans", plans.all(user.id()));
-        // The coach's proposed week, when there is one waiting to be agreed to, and whether the
-        // button that asks for one is worth drawing at all — some installations have no provider.
-        model.addAttribute("proposal", proposals.current(user.id()).orElse(null));
-        model.addAttribute("canPropose", proposals.isAvailable());
-        // The three questions, pre-filled with what was answered last time.
-        model.addAttribute("intake", users.getIntake(user.id()));
-        // And what they train, how often. Same two answers the goals page takes, asked again on the
-        // form that spends the interaction: the coach's week is bounded by the declared disciplines,
-        // so without them the button returns an empty week and nothing says why.
-        model.addAttribute("load", TrainingLoadForm.of(users.getDisciplines(user.id())));
         return "training/planned";
     }
 
@@ -413,25 +399,6 @@ public class PlannedSessionController {
     }
 
     /**
-     * Chiedere una settimana a Hybrx.
-     *
-     * <p>Nata spezzando l'agenda in due. Faceva quattro cose — il calendario del mese, la settimana con
-     * gli spostamenti, la proposta del coach e l'inserimento manuale — e le prime due rispondono a
-     * <i>«com'è messa la mia settimana»</i> mentre le seconde due a <i>«cosa ci metto dentro»</i>. Dal
-     * 09/10 l'inserimento manuale - il foglio «Nuova seduta» - è tornato sull'agenda (L7), e qui resta
-     * la proposta.
-     *
-     * <p>LO STESSO MODELLO DELL'ALTRA, e non è pigrizia: le due pagine condividono quasi tutto — la
-     * settimana, le discipline, le schede, la proposta in attesa. Due costruttori di modello diversi
-     * vorrebbero dire due posti in cui ricordarsi di aggiungere un dato.
-     */
-    @GetMapping("/programmazione")
-    public String weekly(Model model) {
-        agenda(null, null, null, null, null, null, null, null, model);
-        return "training/weekly";
-    }
-
-    /**
      * Il foglio «Nuova seduta» sull'agenda (dal 09/10, L7): da dove si torna, e il giorno già scelto.
      *
      * <p>LA X RIPORTA DA DOVE SI E' VENUTI (06/10): aperto da «Aggiungi attivita'» della home, chiudere il
@@ -466,55 +433,15 @@ public class PlannedSessionController {
     }
 
     /**
-     * Asks the coach for a week.
-     *
-     * <p>Costs one AI interaction from the athlete's own daily allowance, because they asked for it.
-     * Nothing it returns is in their plan yet: the reply is stored as a proposal and shown for
-     * approval, session by session.
-     */
-    @PostMapping("/planned/propose")
-    public String propose(@ModelAttribute TrainingLoadForm load, RedirectAttributes redirect) {
-        // Le discipline si salvano prima di chiedere la settimana: quello che l'atleta ha appena
-        // dichiarato e' cio' attorno a cui la settimana va costruita, e sopravvive a un fornitore
-        // che non risponde.
-        //
-        // Le tre domande non sono piu' qui. Sono la situazione ferma dell'atleta - obiettivi,
-        // infortuni, patologie alimentari - e si rispondono quando si impostano gli obiettivi:
-        // riproporle a ogni settimana e' chiedere di riscrivere quello che l'applicazione sa gia'.
-        // Al loro posto una sola casella, "hai qualche novita' da dirmi?", che non si salva perche'
-        // parla di questa settimana e la prossima sarebbe sbagliata.
-        UUID athlete = currentUserProvider.get().id();
-        users.updateDisciplines(athlete, load.selectedDisciplines());
-        String errorKey = proposals.propose(athlete, load.getNews());
-        return answer(errorKey, "planned.propose.ready", redirect, WEEKLY);
-    }
-
-    /**
-     * Takes the sessions the athlete ticked into their plan, and clears the proposal.
-     *
-     * <p>Only the ticked ones. Unticking everything and pressing accept is the same as discarding
-     * it, which is the honest reading of that gesture rather than an error to complain about.
-     */
-    @PostMapping("/planned/propose/accept")
-    public String acceptProposal(@RequestParam(name = "keep", required = false) List<UUID> keep,
-            @RequestParam java.util.Map<String, String> fields, RedirectAttributes redirect) {
-
-        int accepted = proposals.accept(currentUserProvider.get().id(), keep, daysIn(fields));
-        return answer(null, accepted > 0 ? "planned.propose.accepted" : "planned.propose.discarded",
-                redirect);
-    }
-
-    /**
      * The day each session was dragged to, read out of the form.
      *
-     * <p>One hidden field per session, named {@code day-<id>}, rewritten by the drag. The whole
-     * rearrangement therefore arrives in this one post rather than one post per drag — which is what
-     * it used to be, and made moving four sessions four page loads.
+     * <p>One hidden field per session, named {@code day-<id>}, rewritten by the drag on the agenda. The
+     * whole rearrangement therefore arrives in this one post rather than one post per drag — which is
+     * what it used to be, and made moving four sessions four page loads.
      *
      * <p>A field with an unreadable date is skipped rather than refused: the session then keeps the
-     * day the coach gave it. Losing a session the athlete asked to keep because a hidden field was
-     * malformed would be the wrong trade, and the service checks the date against the week's window
-     * again anyway.
+     * day it had. Losing a move the athlete made because a hidden field was malformed would be the
+     * wrong trade, and the service checks the date again anyway.
      */
     private static java.util.Map<UUID, java.time.LocalDate> daysIn(
             java.util.Map<String, String> fields) {
@@ -527,44 +454,10 @@ public class PlannedSessionController {
             try {
                 days.put(UUID.fromString(name.substring(4)), java.time.LocalDate.parse(value));
             } catch (RuntimeException unreadable) {
-                // Not an id, or not a date. Nothing to do: the proposed day stands.
+                // Not an id, or not a date. Nothing to do: the session keeps its day.
             }
         });
         return days;
-    }
-
-    /**
-     * Moves a proposed session to another day.
-     *
-     * <p>What makes the proposal something the athlete shapes rather than only accepts or refuses:
-     * the coach picks Thursday, they know Thursday is the school run, and they put it on Friday
-     * without spending another interaction on a whole new week.
-     *
-     * <p>A plain form post, so it works with a dragged session and with the day picker beside it. The
-     * day arrives as a string and is parsed in the service, like every other date on this page: a
-     * malformed one is a refusal, never a 400 page.
-     */
-    @PostMapping("/planned/propose/move")
-    public String moveProposed(@RequestParam(required = false) UUID sessionId,
-            @RequestParam(required = false) String day, RedirectAttributes redirect) {
-
-        java.time.LocalDate target;
-        try {
-            target = java.time.LocalDate.parse(day == null ? "" : day.strip());
-        } catch (RuntimeException notADate) {
-            return answer("planned.error.day", null, redirect);
-        }
-        boolean moved = sessionId != null
-                && proposals.moveProposed(currentUserProvider.get().id(), sessionId, target);
-        return answer(moved ? null : "planned.propose.error.notMoved", "planned.propose.moved",
-                redirect, WEEKLY);
-    }
-
-    /** Throws the proposal away. It was never the athlete's, so nothing is kept. */
-    @PostMapping("/planned/propose/discard")
-    public String discardProposal(RedirectAttributes redirect) {
-        proposals.discard(currentUserProvider.get().id());
-        return answer(null, "planned.propose.discarded", redirect, WEEKLY);
     }
 
     /**
@@ -627,7 +520,7 @@ public class PlannedSessionController {
     }
 
     /**
-     * Writes one down, from the «Nuova seduta» sheet on the agenda (on {@code /programmazione} until 09/10).
+     * Writes one down, from the «Nuova seduta» sheet on the agenda (on «Programma una settimana» until 09/10).
      *
      * <p>Every field arrives as a string and is parsed in the service: four of the seven are
      * optional, and an empty input bound onto a {@code LocalTime} is a 400 page rather than a
@@ -788,9 +681,7 @@ public class PlannedSessionController {
      * keeps the moves on the page and this is where they all land, once, when the athlete presses
      * save.
      *
-     * <p>Same wire shape as accepting a proposed week - one {@code day-<id>} field per session,
-     * rewritten by the drag - so both weeks are read by the same {@link #daysIn} and there is one
-     * format to understand rather than two.
+     * <p>One {@code day-<id>} field per session, rewritten by the drag, read by {@link #daysIn}.
      *
      * <p>The per-session mover underneath stays as it is, and stays a post of its own: it is the path
      * for an athlete with no JavaScript, who has no drag to save and no button to press here.
@@ -922,15 +813,8 @@ public class PlannedSessionController {
     }
 
     /**
-     * Lo stesso, ma tornando dove si era.
-     *
-     * <p>Le due pagine sono nate da una sola, e questa e' la conseguenza che si dimentica: chiedere
-     * una settimana al coach e spostarne una seduta si fanno su {@code /programmazione}, e rimandare
-     * all'agenda come faceva prima vorrebbe dire sbalzare l'atleta su un'altra pagina a ogni gesto. Il
-     * foglio «Nuova seduta» e' sull'agenda dal 09/10, e torna li' ({@link #add}).
-     *
-     * <p>Accettare la proposta e' l'unica eccezione, e va nell'altro verso: quelle sedute ora sono
-     * nella settimana, e la settimana sta sull'agenda.
+     * Lo stesso, ma tornando dove si era: all'agenda ({@link #AGENDA}, dove l'atleta era) o alla settimana
+     * della home ({@link #HOME_WEEK}), per i gesti fatti dalla piega di una carta.
      */
     private String answer(String errorKey, String successKey, RedirectAttributes redirect,
             String where) {
@@ -1008,9 +892,6 @@ public class PlannedSessionController {
      * torna al punto iniziale"</i>.
      */
     private static final String AGENDA = "/planned";
-
-    /** E dove si torna dopo aver chiesto una settimana al coach, o averne spostata una seduta. */
-    private static final String WEEKLY = "/programmazione";
 
     private static LocalDate earliest(LocalDate a, LocalDate b) {
         return a.isBefore(b) ? a : b;

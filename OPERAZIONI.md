@@ -93,7 +93,8 @@ The following self-service controls remain:
   «Strava revocation failed»): the sheet tells the athlete to remove it from Strava's settings;
 - erase recorded history while keeping the account/profile after password confirmation. It clears
   every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
-  against the schema - the weight log, the planned/proposed week and the health readings among
+  against the schema - the weight log, the planned/proposed week (the proposals' tables stay, unread, since
+  2026-10-09) and the health readings among
   them, **together with the health consent**, so the phone's health card asks for it again. What
   it deliberately keeps is the AI spending ledger, the profile photo, goals, disciplines and the
   Strava link, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
@@ -778,6 +779,17 @@ tabella dei lavori notturni) e l'apertura della home. In sola lettura, i piani d
 Un rollback a un'immagine di prima del 05/10 trova le voci senza i collegamenti a mano: la vecchia pagina mostra
 «Collega al catalogo» su quelle, e niente si rompe.
 
+**Via «Programma una settimana», nessuna migrazione** (09/10, L7, DECISIONI 2026-10-09 (7)). La pagina `/programmazione`, la
+settimana proposta dal coach e il passo della configurazione non ci sono più; «Nuova seduta» sta su `/planned`. **Le tabelle
+`plan_proposals` e `plan_proposal_sessions` restano**, e nessun codice le scrive o le legge: toglierle è una decisione di Luca,
+con una migrazione sua. Il reset e la cancellazione dell'account le svuotano ancora, come prima. Niente da fare su Railway.
+Dopo il rilascio, per un giorno: una pagina aperta prima che manda a `/planned/propose*`, o un collegamento salvato a
+`/programmazione`, arriva su «non trovato» - atteso; e una richiesta «aggiungi la settimana» rimasta in sospeso in chat (vive
+24 ore) a un «sì» si chiude senza scrivere niente. In sola lettura, quante proposte sono rimaste nelle tabelle:
+
+    SELECT count(*) FROM plan_proposals;
+    SELECT count(*) FROM chat_conversations WHERE pending_action_type = 'TRAINING_WEEK_CREATE';
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
@@ -888,7 +900,9 @@ with 48 MB the line is the healthy one.
 `PLAN_GENERATOR_ENABLED=false` is the way back to the application as it was before the goal-first
 generator. With it off, `MacroCycleService` does not read its tables at all: no "week 4 of 12" label
 appears on the week strip, and every surface behaves exactly as it did before. A restart is enough —
-no rebuild, no migration, no redeploy of an older image.
+no rebuild, no migration, no redeploy of an older image. **Since 2026-10-09 (L7, D4)** a plan created with the
+generator off has no way to fill its weeks: «Proponi la settimana», which used to do it, is gone with the proposed
+week, and nothing replaces it - the athlete writes sessions one at a time with «Nuova seduta».
 
 **It hides, it does not delete.** Rows in `macro_cycles` stay where they are and come back when the
 flag is turned on again. Nothing else reads that table, so an athlete's planned sessions, proposals
@@ -1777,13 +1791,15 @@ athlete (`uq_macro_cycles_one_active`) is replaced by one that allows one open *
 The migration links the existing race blocks to their race where it is still on the calendar (same day, race or test).
 All of it is metadata or a small table: seconds. The old container keeps working during the deploy (it never writes a
 null goal, and the new index is narrower than the old one). Nothing to do on Railway, and nothing new costs model
-calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits.
+calls: plans without a race fill their weeks through «Proponi la settimana», with its usual limits *(no longer: since
+2026-10-03 every plan writes its weeks in Java, and «Proponi la settimana» is gone since 2026-10-09, L7)*.
 
 **Every plan writes all its weeks when it is created (2026-10-03, no migration).** Creating a plan now writes its
 sessions into `planned_sessions` for every week up to its end - at most 52 weeks, a few hundred rows per plan, in one
 `saveAll` - and «Sostituisci il piano» deletes the replaced block's sessions still to come. Nothing calls the model: the
 weeks are computed in Java (`PlanWriter`, `ProgrammeWriter`). `PLAN_GENERATOR_ENABLED=false` still turns it all off: no
-plan writes sessions, and the plan page offers «Proponi la settimana» again. Nothing to do on Railway.
+plan writes sessions, and ~~the plan page offers «Proponi la settimana» again~~ since 2026-10-09 (L7) nothing takes their
+place: the plan page shows what the plan is for and its dates. Nothing to do on Railway.
 
 **Four purposes, one at a time (2026-10-03, V130).** The plan purposes go from six to four: rows written between V128
 and V130 are rewritten (`IMPROVE_DISCIPLINE` becomes `IMPROVE_SPORT`; `GENERAL` is dropped, and a plan that had only

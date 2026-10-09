@@ -67,7 +67,7 @@ class AthletePortraitTest {
         return new AthletePortrait(users, mock(CoachPrompt.class), new AthleteNotes(mock(MemoryService.class)),
                 new OpenInjuries(history, org.mockito.Mockito.mock(app.hybrx.repository.PainReportRepository.class)), history, events, mock(TrainingHistoryService.class),
                 mock(DashboardService.class), weights, mock(HealthSleepService.class),
-                mock(HealthStepsService.class), checkIns, plans, byName, mock(ActivityQueryService.class),
+                mock(HealthStepsService.class), checkIns, plans, byName,
                 new LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)), sixMonths);
     }
 
@@ -75,7 +75,7 @@ class AthletePortraitTest {
     @DisplayName("un atleta senza niente: ogni pezzo dice che non c'e', nessuno tace")
     void anEmptyAthleteSaysSo() {
         StringBuilder text = new StringBuilder();
-        portrait().appendTo(text, ATHLETE, TODAY, ROME, AthletePortrait.For.GYM_CARD);
+        portrait().appendTo(text, ATHLETE, TODAY, ROME);
 
         assertThat(text.toString())
                 .contains("GOALS: none set.")
@@ -113,7 +113,7 @@ class AthletePortraitTest {
         when(events.forThePrompt(ATHLETE)).thenReturn(List.of("RACE «Mezza di Milano» - in 49 days"));
 
         StringBuilder text = new StringBuilder();
-        portrait().appendTo(text, ATHLETE, TODAY, ROME, AthletePortrait.For.GYM_CARD);
+        portrait().appendTo(text, ATHLETE, TODAY, ROME);
 
         assertThat(text.toString())
                 .contains("Squat: heaviest 62.5 kg, last 60 kg x 10 on 01/10")
@@ -123,17 +123,5 @@ class AthletePortraitTest {
                 .contains("SIX MONTHS, MONTH BY MONTH")
                 .contains("run, 10 km: 42:10 (2026-04-12)")
                 .contains("RACE «Mezza di Milano» - in 49 days");
-    }
-
-    @Test
-    @DisplayName("per la settimana i carichi non servono: il conto della palestra, e niente elenco di sedute")
-    void theWeekGetsTheCountNotTheLoads() {
-        StringBuilder text = new StringBuilder();
-        portrait().appendTo(text, ATHLETE, TODAY, ROME, AthletePortrait.For.WEEK);
-
-        assertThat(text.toString())
-                .contains("GYM SESSIONS IN THE LAST 8 WEEKS: 0")
-                .doesNotContain("WHAT THEY LIFT ON EACH EXERCISE")
-                .doesNotContain("LAST 14 DAYS");
     }
 }

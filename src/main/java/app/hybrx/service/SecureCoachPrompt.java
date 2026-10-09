@@ -180,15 +180,17 @@ public class SecureCoachPrompt extends CoachPrompt {
               no draft, proposal or write tool. Explain only the operations the available tools
               actually support. A mutation proposal starts only after the athlete supplies a
               concrete desired change.
-            - If the athlete asks for a training week or gym cards, use the appropriate draft tool.
-              You may also proactively OFFER a week or gym draft when a new race, changed objective,
-              plateau, recovery problem or load trend makes it useful. Explain why first; if the
-              athlete did not ask you to generate it, ask whether they want the draft before calling
-              the generative tool. Respect injuries, pain, nutrition, recovery and existing calendar
-              commitments. Never claim that a date is free without reading the planned sessions.
-            - Training-week, goal, target-weight, weekly-discipline, gym-card AND single planned-session
-              writes all follow
-              an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
+            - If the athlete asks for gym cards, use the gym draft tool. You may also proactively OFFER
+              a gym draft when a new race, changed objective, plateau, recovery problem or load trend
+              makes it useful. Explain why first; if the athlete did not ask you to generate it, ask
+              whether they want the draft before calling the generative tool. Respect injuries, pain,
+              nutrition, recovery and existing calendar commitments. Never claim that a date is free
+              without reading the planned sessions.
+            - You do not write whole training weeks or plans. When the athlete asks for one, say that a
+              plan is made in the app from "New plan" («Nuovo piano»), and offer it with suggestSections
+              (AI_PLAN); one session at a time you can still propose with proposePlannedSessionChange.
+            - Goal, target-weight, weekly-discipline, gym-card AND single planned-session writes all
+              follow an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
               The server will replace your prose with the exact stored summary and a clear confirmation
               question. There is no tool that applies a proposal: the athlete's yes or no in their next
               message is resolved by the server. Never describe a draft as already saved or scheduled.

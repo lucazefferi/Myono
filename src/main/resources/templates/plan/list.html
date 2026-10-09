@@ -78,8 +78,8 @@
         <ul class="record-list plan-cards">
             <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
                 <!--/*
-                  La stessa presa della programmazione settimanale, chiesta per nome: "la sezione
-                  schede deve avere icona per spostare le schede uguale a quella nella
+                  La stessa presa che aveva la settimana proposta da Hybrx (tolta il 09/10, L7), chiesta per
+                  nome: "la sezione schede deve avere icona per spostare le schede uguale a quella nella
                   programmazione settimanale". A SINISTRA - "l'icona per spostare le schede deve
                   stare a sinistra" - e per prima nel markup, cosi' ci sta senza un order. E' aria-
                   hidden: per chi legge con la voce la riga comincia dal nome.
@@ -129,8 +129,8 @@
                 <!--/*
                   Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
                   trascinamento: app.js le nasconde quando la presa funziona, e finche' ci sono
-                  prendono il posto della presa, a sinistra (app.css). Stessa scelta - e stessa
-                  ragione - dello spostamento a mano sotto la settimana proposta.
+                  prendono il posto della presa, a sinistra (app.css): chi non trascina sposta lo
+                  stesso.
 
                   Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
                   ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un

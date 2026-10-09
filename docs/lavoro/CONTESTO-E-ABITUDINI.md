@@ -3,7 +3,8 @@
 **Registro di lavoro - fatto il 03/10/2026, nello stesso giorno** (Luca: *«procedi»*, *«devi solo
 implementare il tutto»*). Il perché di ogni lotto è in `docs/DECISIONI.md` 2026-10-03 (25), (26), (27) e
 (8); i documenti vivi sono corretti; quello che è stato lasciato fuori sta nella tabella in fondo (§10).
-Il piano resta qui com'era scritto, perché è la forma in cui è stato deciso.
+Il piano resta qui com'era scritto, perché è la forma in cui è stato deciso. *(09/10: `PlanProposalService`, la settimana
+proposta, non c'è più - L7, `docs/DECISIONI.md` 2026-10-09 (7): le righe che lo citano sono la storia.)*
 
 **Registro di lavoro.** Scritto il 03/10/2026 dall'analisi chiesta da Luca (*«collegati al repo e fai uno
 scan per vedere come adattare a questa logica»*, poi *«fai i consigliati, lo scopo è consumare meno token

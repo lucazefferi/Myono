@@ -29,7 +29,6 @@ import app.hybrx.model.Role;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
-import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 import app.hybrx.service.TrainingPlanService;
@@ -80,7 +79,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         when(users.getWeekPreferences(ATHLETE)).thenReturn(new UserService.WeekPreferences(null, Set.of()));
         WeekRearrangementService rearrangements = mock(WeekRearrangementService.class);
         when(rearrangements.learned(ATHLETE)).thenReturn(WeekHabits.Learned.nothing());
-        controller = new PlannedSessionController(planned, mock(PlanProposalService.class),
+        controller = new PlannedSessionController(planned,
                 mock(TrainingPlanService.class), users, mock(AthleteEventService.class),
                 mock(ProgrammeService.class), rearrangements, current);
     }

@@ -37,7 +37,6 @@ class LedgerRecordsSpendTest {
             "GymWordsReader",
             // Mancava, e paga anche lui (corsia di servizio): trovato dall'architetto del lotto 5 del catalogo, 05/10.
             "ExerciseReader",
-            "PlanProposalService",
             "DietVisionService",
             "ScheduleVisionService",
             "PhotoReadingService",

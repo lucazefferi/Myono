@@ -171,7 +171,7 @@ public class GoalTextReader {
         }
 
         // Their sentence, kept. "Maratona di Roma a marzo" is a date and a race the tick cannot carry,
-        // and it is the part a proposed week is actually shaped by. One note, the latest: every
+        // and it is the part a plan is actually shaped by. One note, the latest: every
         // «Analizza» added one more, first as a copy of the same sentence (scan, giro 4) and then as
         // a note nothing counted (giro 5). The completion above has been paid; this is its embedding.
         MemoryService.Remembered kept = memory.rememberGoals(userId, cleaned);

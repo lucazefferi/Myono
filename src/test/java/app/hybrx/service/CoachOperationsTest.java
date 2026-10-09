@@ -45,7 +45,6 @@ class CoachOperationsTest {
     private ChatRepository conversations;
     private UserService users;
     private GymPlanWriter gymWriter;
-    private PlanProposalService weekWriter;
     private AthleteLanguage language;
     private PlannedSessionService planned;
     private AthleteClock clock;
@@ -64,17 +63,14 @@ class CoachOperationsTest {
         history = mock(HistoryAndRecordsService.class);
         users = mock(UserService.class);
         gymWriter = mock(GymPlanWriter.class);
-        weekWriter = mock(PlanProposalService.class);
         language = mock(AthleteLanguage.class);
         planned = mock(PlannedSessionService.class);
         clock = mock(AthleteClock.class);
         rearrangements = mock(WeekRearrangementService.class);
         pains = mock(app.hybrx.repository.PainReportRepository.class);
         when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 26));
-        ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
-        when(weekWriters.getObject()).thenReturn(weekWriter);
         when(gymWriters.getObject()).thenReturn(gymWriter);
         when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
@@ -97,7 +93,6 @@ class CoachOperationsTest {
                 mock(DietPlanStore.class),
                 planned,
                 mock(TrainingPlanService.class),
-                weekWriters,
                 gymWriters,
                 new ObjectMapper(),
                 language,
@@ -218,38 +213,22 @@ class CoachOperationsTest {
         verify(gymWriter).applyDraft(eq(athlete), any());
     }
 
+    /**
+     * Il coach non scrive piu' settimane intere dal 09/10 (L7): lo strumento e la conferma sono andati. Una
+     * richiesta «aggiungi la settimana» rimasta in sospeso da prima del rilascio (vive 24 ore) non si applica
+     * con un «sì": si chiude e basta, perche' il server non sa piu' cosa voleva dire.
+     */
     @Test
-    @DisplayName("a generated week is copied to the calendar only after chat confirmation")
-    void weekDraftIsNotScheduledBeforeConfirmation() {
-        UUID sessionId = UUID.randomUUID();
-        LocalDate day = LocalDate.of(2026, 9, 1);
-        PlannedSessionView session = new PlannedSessionView(
-                sessionId, SportType.RUNNING, day, null, new BigDecimal("8.0"), null,
-                null, null, "Corsa facile", PlannedStatus.PLANNED, null, null);
-        PlanProposalService.ProposedWeek week = new PlanProposalService.ProposedWeek(
-                "Settimana equilibrata", List.of(session), List.of(),
-                List.of(new PlanProposalService.ProposedDay(day, List.of(session))));
-        when(weekWriter.current(athlete)).thenReturn(java.util.Optional.of(week));
-        when(weekWriter.accept(athlete, List.of(sessionId), Map.of())).thenReturn(1);
-
-        Map<String, Object> proposed =
-                operations.draftTrainingWeek(null, context("Crea la prossima settimana."));
-
-        assertThat(proposed).containsEntry("status", "confirmation_required");
-        assertThat(proposed.get("summary").toString())
-                .contains("attività programmate", "Corsa", "8 km")
-                .doesNotContain("RUNNING");
-        assertThat(conversation.getPendingActionType()).isEqualTo("TRAINING_WEEK_CREATE");
-        assertThat(conversation.getPendingActionPayload()).contains(sessionId.toString());
-        verify(weekWriter, never()).accept(any(), any(), any());
+    @DisplayName("a week left pending from before 09/10 is closed by a yes, never applied")
+    void aLeftoverWeekIsClosedNotApplied() {
+        conversation.proposeAction("TRAINING_WEEK_CREATE", "{\"sessionIds\":[\"" + UUID.randomUUID() + "\"]}",
+                "Aggiungere allenamenti", java.time.Instant.now());
 
         Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì"));
 
-        assertThat(confirmed)
-                .containsEntry("status", "applied")
-                .containsEntry("action", "training_week_created")
-                .containsEntry("sessions", 1);
-        verify(weekWriter).accept(athlete, List.of(sessionId), Map.of());
+        assertThat(confirmed).containsEntry("status", "not_applied").containsEntry("reason", "unknown_action");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(planned, never()).adopt(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test

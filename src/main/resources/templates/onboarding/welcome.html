@@ -24,8 +24,8 @@
           La testata del benvenuto, la schermata 40 del mock: la riga sotto le barre dice quanto dura - «qualche
           domanda», non il numero, che cambia a meta' strada (D-8) - e quali sono le due obbligatorie, per nome (D12:
           «le prime due» era falso); poi il disegno, l'occhiello, il
-          saluto con il nome (th:text, mai utext) e la promessa della settimana - solo dove il coach puo'
-          scriverla: il mock la promette anche dove non c'e' un modello (weekOffered, cioe' il passo PLAN).
+          saluto con il nome (th:text, mai utext) e la riga che dice cosa si ha alla fine. Fino al 09/10 prometteva la
+          prima settimana proposta dal coach, dove c'era il passo che la chiedeva: andata con la settimana (L7).
         */-->
         <div class="step-heading onboarding-welcome-head">
             <p class="onboarding-caption"
@@ -44,8 +44,8 @@
             <header class="page-top">
                 <p class="eyebrow" th:text="#{onboarding.welcome.eyebrow}">Before you start</p>
                 <h1 class="page-title" th:text="#{onboarding.welcome.heading(${profile.displayName()})}">Hi Davide, let's start with you</h1>
-                <p class="muted" th:text="${weekOffered} ? #{onboarding.welcome.week} : #{onboarding.welcome.noWeek}">
-                    After the goals the coach proposes your first week.
+                <p class="muted" th:text="#{onboarding.welcome.noWeek}">
+                    By the end Hybrx answers you with your own numbers, not with generic advice.
                 </p>
             </header>
         </div>

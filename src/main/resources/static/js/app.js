@@ -2991,193 +2991,6 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Dragging a proposed session from one day to another.
- *
- * The coach picks Thursday; the athlete knows Thursday is the school run and
- * wants it on Friday. Doing that by asking for a whole new week costs an AI
- * interaction to move one session, so the week is draggable instead.
- *
- * NOTHING IS SENT WHILE DRAGGING. The first version posted on every drop and it
- * felt like using a website from 2004: rearranging four sessions was four page
- * loads. It was also the wrong shape - every one of those posts was provisional,
- * because the athlete is still deciding whether to keep the week at all. So a
- * drop moves the row on screen and rewrites one hidden field, and the whole
- * rearrangement travels in the one form post that already exists: the button that
- * means "add the ticked ones".
- *
- * Pointer Events, not HTML5 drag-and-drop. The native API does not fire on touch
- * at all, and this application is used on a phone - so "drag" there would have
- * been a feature that only worked on the machine it was written on. Pointer
- * events cover mouse, touch and pen with the same three handlers.
- *
- * The grip is the only thing that starts a drag, and CSS gives that one element
- * touch-action: none. Without it the browser claims the gesture for scrolling and
- * the drag never begins; with it on the whole row, the page could not be scrolled
- * by touching a session.
- * ------------------------------------------------------------------------ */
-(function () {
-  var week = document.querySelector('.proposal-week');
-  if (!week) {
-    return;
-  }
-
-  // The drag in progress: the session being moved, and the pointer that owns it.
-  var dragging = null;
-  var pointerId = null;
-  var startBox = null;
-  var weekBox = null;
-
-  /** The day row under a point on the screen, or null if the pointer is elsewhere. */
-  function dayUnder(x, y) {
-    var element = document.elementFromPoint(x, y);
-    return element ? element.closest('.proposal-day') : null;
-  }
-
-  /** Marks the day the session would land on, and clears any previous mark. */
-  function highlight(row) {
-    week.querySelectorAll('.proposal-day.is-target').forEach(function (day) {
-      if (day !== row) {
-        day.classList.remove('is-target');
-      }
-    });
-    if (row) {
-      row.classList.add('is-target');
-    }
-  }
-
-  /** Puts everything back the way it was: no lift, no highlight, no drag. */
-  function reset() {
-    if (dragging) {
-      dragging.classList.remove('is-dragging');
-      dragging.style.transform = '';
-    }
-    highlight(null);
-    document.body.classList.remove('is-dragging-session');
-    dragging = null;
-    pointerId = null;
-  }
-
-  /**
-   * Re-reads the week and says which days are rest, from the rows themselves.
-   *
-   * The server draws this the same way when the page loads. Doing it again here is
-   * not a second definition of rest - it is the same one, applied to a screen the
-   * server has not seen yet, and it keeps the line honest between a drag and the
-   * submit. A rest line that went stale the moment somebody dragged something
-   * would undo the whole reason it is computed rather than claimed.
-   */
-  function retellRest() {
-    var free = [];
-    week.querySelectorAll('.proposal-day').forEach(function (day) {
-      var empty = !day.querySelector('.proposal-item');
-      day.classList.toggle('proposal-day-rest', empty);
-      if (empty) {
-        var name = day.querySelector('.planned-day');
-        free.push(name ? name.textContent.trim() : '');
-      }
-    });
-
-    // Two paragraphs, both in the markup: one lists the rest days, the other says
-    // there are none. The wording stays server-rendered - this only chooses which
-    // is showing and rewrites the list of names.
-    var some = document.querySelector('.proposal-rest:not(.proposal-rest-none)');
-    var none = document.querySelector('.proposal-rest-none');
-    var names = document.querySelector('.proposal-rest-days');
-    if (names) {
-      names.textContent = free.join(', ');
-    }
-    if (some) {
-      some.hidden = free.length === 0;
-    }
-    if (none) {
-      none.hidden = free.length > 0;
-    }
-  }
-
-  document.addEventListener('pointerdown', function (event) {
-    var grip = event.target.closest ? event.target.closest('.proposal-grip') : null;
-    if (!grip || pointerId !== null) {
-      return;
-    }
-    dragging = grip.closest('.proposal-item');
-    if (!dragging) {
-      return;
-    }
-    pointerId = event.pointerId;
-    // setPointerCapture: the moves keep arriving here even when the finger leaves
-    // the element, which it does immediately - that is what dragging is.
-    grip.setPointerCapture(event.pointerId);
-    dragging.classList.add('is-dragging');
-    dragging.dataset.startY = String(event.clientY);
-    // Misurati ADESSO: da qui in poi la riga e' spostata dalla trasformazione.
-    startBox = dragging.getBoundingClientRect();
-    weekBox = week.getBoundingClientRect();
-
-    // Two lines against the browser's own long-press gesture, reported from a phone:
-    // it began selecting the card's text while the drag ran underneath, and offered
-    // "Copy / Search with Google" over the week. The class makes everything
-    // unselectable for as long as the drag lasts; clearing the selection deals with
-    // one the browser had already begun before this handler ran.
-    document.body.classList.add('is-dragging-session');
-    var selection = window.getSelection();
-    if (selection) {
-      selection.removeAllRanges();
-    }
-    event.preventDefault();
-  });
-
-  document.addEventListener('pointermove', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
-      return;
-    }
-    // The session follows the finger vertically only. Sideways movement means
-    // nothing here - the week is a column of days - and allowing it would let a
-    // session be dropped outside the card. E nemmeno in verticale esce: lo stesso
-    // sollevamento della libreria e della scheda, con la settimana come limite.
-    window.hybrxLift(dragging, event.clientY - Number(dragging.dataset.startY || 0),
-        weekBox, startBox);
-    highlight(dayUnder(event.clientX, event.clientY));
-  });
-
-  document.addEventListener('pointerup', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
-      return;
-    }
-    var target = dayUnder(event.clientX, event.clientY);
-    var moving = dragging;
-    var from = moving.closest('.proposal-day');
-    reset();
-
-    // Dropped outside the week, or back on the day it came from: nothing happened.
-    if (!target || target === from) {
-      return;
-    }
-
-    // The move, in full: the row goes into the target day and the hidden field that
-    // decides where it will be saved is rewritten to that day. Nothing is sent.
-    target.appendChild(moving);
-    var field = moving.querySelector('.proposal-day-field');
-    if (field) {
-      field.value = target.dataset.day;
-    }
-    retellRest();
-  });
-
-  // A cancelled pointer is a system interruption - a call arriving, a gesture the
-  // browser took over. It is not a drop, so nothing is moved.
-  document.addEventListener('pointercancel', reset);
-
-  // With the drag live, the by-hand mover is a second way to do the same thing -
-  // and a slower one, since it is a form post. Hidden from JavaScript and never
-  // from CSS: with scripts unavailable there is no drag either, and hiding it in
-  // the stylesheet would leave no way to move a session at all.
-  var byHand = document.querySelector('.proposal-move-by-hand');
-  if (byHand) {
-    byHand.hidden = true;
-  }
-})();
-
-/* ---------------------------------------------------------------------------
  * The floating "save changes", revealed by the form it watches.
  *
  * "Ogni sezione che prevede la modifica di qualcosa deve avere bottone salva
@@ -3391,8 +3204,7 @@ window.hybrxPagina = (function () {
 /* ---------------------------------------------------------------------------
  * Dragging a booked session onto another day.
  *
- * The same gesture as the proposed week above, and now the same bargain: the drop
- * rearranges the page and nothing is sent until the athlete says so.
+ * The drop rearranges the page and nothing is sent until the athlete says so.
  *
  * It used to submit on every drop. "Ora spostando una sessione automaticamente
  * ricarica la pagina, non va bene" - and it was not only the reload. Four moves
@@ -3408,8 +3220,8 @@ window.hybrxPagina = (function () {
  * sheet, which saves the session like «Modifica» always did. With no script that
  * sheet is the way to move anything.
  *
- * Pointer Events for the same reason as the proposal: the native drag API does
- * not fire on touch at all, and this application is used on a phone.
+ * Pointer Events, not HTML5 drag-and-drop: the native drag API does not fire on
+ * touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
   // Una pagina alla volta (vedi hybrxPagina in cima): si rifa' sul contenuto che arriva senza ricaricare.
@@ -3665,8 +3477,9 @@ window.hybrxPagina = (function () {
  * Dragging a schedule up or down the library.
  *
  * "La sezione schede deve avere icona per spostare le schede uguale a quella
- * nella programmazione settimanale." Same grip, same gesture, same bargain: the
- * drop rearranges the list and nothing is sent until the save bar is pressed.
+ * nella programmazione settimanale" - the grip of the week Hybrx proposed, gone
+ * since 09/10 (L7). Same gesture, same bargain as the agenda: the drop
+ * rearranges the list and nothing is sent until the save bar is pressed.
  *
  * One difference from the week, and it is what this module is: there the target
  * is a day, a box you drop into. Here the list is the target and what matters is
@@ -3674,9 +3487,8 @@ window.hybrxPagina = (function () {
  * below it goes after. Sorting by hand, not filing.
  *
  * The two arrow buttons stay in the markup and are hidden here rather than in the
- * stylesheet, for the same reason as the proposed week's by-hand mover: with no
- * script there is no drag either, and hiding them in CSS would leave nothing at
- * all.
+ * stylesheet: with no script there is no drag either, and hiding them in CSS would
+ * leave nothing at all.
  *
  * Pointer Events, as everywhere else here: the native drag API does not fire on
  * touch, and this application is used on a phone.
@@ -3962,10 +3774,10 @@ window.hybrxPagina = (function () {
 /* ---------------------------------------------------------------------------
  * The big figures count up from zero.
  *
- * Its own module because the one above returns early on every page without a
- * proposed week - the first version of this sat inside it and animated nothing
- * anywhere, which is the sort of bug that looks like the feature was never asked
- * for.
+ * Its own module because a module that returns early on pages without its own
+ * element takes everything inside it along - the first version of this sat inside
+ * the proposed week's drag and animated nothing anywhere, which is the sort of bug
+ * that looks like the feature was never asked for.
  * ------------------------------------------------------------------------ */
 (function () {
   /*

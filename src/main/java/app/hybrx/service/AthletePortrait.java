@@ -23,18 +23,16 @@ import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.model.DailyCheckIn;
 import app.hybrx.model.RecordArea;
 import app.hybrx.model.SorenessArea;
-import app.hybrx.model.SportType;
-import app.hybrx.repository.ActivityQueryRepository;
 import app.hybrx.repository.UserGoalRepository;
 
 /**
  * Il ritratto completo dell'atleta, per chi scrive un piano o una scheda.
  *
  * <p>Regola di Luca, 03/10: <i>«quando costruisce un piano o una scheda deve tenere conto di tutte le
- * info, abitudini e dati strutturati»</i>. Due superfici scrivono qualcosa che resta per settimane -
- * la settimana e il blocco ({@code PlanProposalService}), le schede ({@code GymPlanWriter}) - e ognuna
- * assemblava il suo contesto con metodi privati: la scheda non aveva storico né carichi, la settimana
- * non aveva record, peso, recupero, check-up, infortuni guariti. È la trappola scritta nel
+ * info, abitudini e dati strutturati»</i>. Le superfici che scrivono qualcosa che resta per settimane -
+ * la settimana proposta dal coach (fino al 09/10, L7) e le schede ({@code GymPlanWriter},
+ * {@code GymPlanFromCatalog}) - assemblavano il loro contesto con metodi privati: la scheda non aveva
+ * storico né carichi, la settimana non aveva record, peso, recupero, check-up, infortuni guariti. È la trappola scritta nel
  * {@code CLAUDE.md} dei servizi: <i>a prompt block written as a private method reaches one surface</i>.
  *
  * <p>Qui c'è tutto, una volta, con un tetto per pezzo e **i numeri calcolati da Java**: le abitudini
@@ -46,23 +44,13 @@ import app.hybrx.repository.UserGoalRepository;
  * una volta ogni settimane e resta per dodici, e lì un dato in meno costa più di mille token in più.
  * Resta fuori quello che non serve a pianificare: i lap, le serie al secondo, la chat, il cibo di oggi.
  *
- * <p>{@code EveryPlanWriterSeesTheWholePortraitTest} chiede che tutte e due le superfici lo chiamino, e
+ * <p>{@code EveryPlanWriterSeesTheWholePortraitTest} chiede che chi scrive una scheda lo chiami, e
  * {@code AthletePortraitTest} che ogni pezzo compaia, o dica che non c'è: il modello non deve inventare.
  */
 @Component
 public class AthletePortrait {
 
-    /** Chi chiede il ritratto: cambia solo quanto storico di palestra e quante settimane di sedute entrano. */
-    public enum For {
-        /** La settimana: le sedute recenti le ha già il suo blocco; della palestra basta il conto. */
-        WEEK,
-        /** Un blocco di settimane verso una gara: tutto. */
-        BLOCK,
-        /** Una scheda di palestra: tutto, con i carichi per esercizio. */
-        GYM_CARD
-    }
-
-    /** Settimane di sedute elencate per il blocco e la scheda, per data (lotto A), con il tetto sotto. */
+    /** Settimane di sedute elencate, per data (lotto A), con il tetto sotto. */
     static final int TRAINING_DAYS = 14;
     static final int MOST_TRAINING_ROWS = 40;
     /** Settimane di volume: quelle del grafico della home. */
@@ -75,8 +63,6 @@ public class AthletePortrait {
     static final int MOST_EXERCISES = 24;
     /** Schede lette per i carichi: le più recenti. */
     static final int MOST_PLANS = 3;
-    /** Sedute di palestra contate: le stesse otto settimane del volume. */
-    static final int GYM_COUNT_WEEKS = 8;
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
 
@@ -99,7 +85,6 @@ public class AthletePortrait {
      * cerchio, e l'applicazione non parte ({@code TheBeansHaveNoCycleTest}).
      */
     private final ObjectProvider<WorkoutSessionService> workouts;
-    private final ActivityQueryService activities;
     private final LifestyleHours hours;
     /** Sei mesi mese per mese, ogni disciplina, infortuni e record del periodo (03/10). */
     private final SixMonths sixMonths;
@@ -108,8 +93,7 @@ public class AthletePortrait {
             HistoryAndRecordsService history, AthleteEventService events, TrainingHistoryService training,
             DashboardService dashboard, WeightLogService weights, HealthSleepService sleep,
             HealthStepsService steps, DailyCheckInService checkIns, TrainingPlanService plans,
-            ObjectProvider<WorkoutSessionService> workouts, ActivityQueryService activities,
-            LifestyleHours hours,
+            ObjectProvider<WorkoutSessionService> workouts, LifestyleHours hours,
             SixMonths sixMonths) {
         this.users = users;
         this.prompt = prompt;
@@ -125,7 +109,6 @@ public class AthletePortrait {
         this.checkIns = checkIns;
         this.plans = plans;
         this.workouts = workouts;
-        this.activities = activities;
         this.hours = hours;
         this.sixMonths = sixMonths;
     }
@@ -137,7 +120,7 @@ public class AthletePortrait {
      * @param today il giorno dell'atleta, letto una volta da chi chiama ({@code AthleteNow})
      * @param zone  il suo fuso
      */
-    public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone, For what) {
+    public void appendTo(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
         text.append("\nTHE ATHLETE, IN FULL. Every figure below was computed by the server from their"
                 + " own record; where a piece says there is nothing, there is nothing - do not guess it.\n");
 
@@ -158,10 +141,8 @@ public class AthletePortrait {
         // 4. The dates they marked: a plan has to know that the race is in six weeks.
         appendMarkedDates(text, userId);
 
-        // 5. What they actually did lately. The week writer has its own block for this.
-        if (what != For.WEEK) {
-            appendRecentTraining(text, userId, today, zone);
-        }
+        // 5. What they actually did lately.
+        appendRecentTraining(text, userId, today, zone);
 
         // 6. Eight weeks of volume, the load ratio and the readiness, from the home's own figures.
         appendVolumeAndLoad(text, userId);
@@ -178,12 +159,8 @@ public class AthletePortrait {
         // 8. Records.
         appendRecords(text, userId, zone);
 
-        // 9. The gym: loads per exercise for a card, the count for a week.
-        if (what == For.WEEK) {
-            appendGymCount(text, userId, today, zone);
-        } else {
-            appendGymLoads(text, userId);
-        }
+        // 9. The gym: loads per exercise, for the card being written.
+        appendGymLoads(text, userId);
     }
 
     private void appendGoals(StringBuilder text, UUID userId) {
@@ -321,16 +298,6 @@ public class AthletePortrait {
         if (!any) {
             text.append("- none yet\n");
         }
-    }
-
-    private void appendGymCount(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
-        LocalDate from = today.minusWeeks(GYM_COUNT_WEEKS);
-        int gym = activities.periodBySport(userId, from.atStartOfDay(zone).toInstant(),
-                        today.plusDays(1).atStartOfDay(zone).toInstant()).stream()
-                .filter(period -> SportType.STRENGTH.name().equals(period.sportType()))
-                .mapToInt(ActivityQueryRepository.SportPeriod::sessions)
-                .sum();
-        text.append("\nGYM SESSIONS IN THE LAST ").append(GYM_COUNT_WEEKS).append(" WEEKS: ").append(gym).append('\n');
     }
 
     private void appendGymLoads(StringBuilder text, UUID userId) {

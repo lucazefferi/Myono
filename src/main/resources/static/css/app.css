@@ -1803,14 +1803,6 @@ input[type="file"] {
 }
 .onboarding .onboarding-ring .ico { width: 46px; height: 46px; --ico-tint: var(--accent-text); color: var(--ico-tint); }
 .onboarding .onboarding-done-head .muted { max-width: 320px; margin-left: auto; margin-right: auto; }
-/* La settimana proposta, in evidenza: la riga e' un bottone del modulo che chiude (T10-D21). La faccia
-   metallica di button[class] si toglie con un antenato nel selettore, anche alla pressione. */
-.onboarding .onboarding-week {
-  border-color: var(--accent-line);
-  background: linear-gradient(125deg, var(--accent-soft), transparent 70%), var(--metal-face);
-}
-.onboarding .record-tile > button.record-open,
-.onboarding .record-tile > button.record-open:active { background: none; box-shadow: none; }
 .onboarding .onboarding-values > * + *::before { content: " · "; }
 .onboarding .onboarding-tick { min-width: 24px; color: var(--accent-text); }
 .onboarding .onboarding-tick .ico { display: block; width: 19px; height: 19px; margin-left: auto; }
@@ -3633,7 +3625,7 @@ label.session-keep {
   margin: 0;
   cursor: pointer;
 }
-/* accent-color come .goal-pick, .proposal-pick e .checkbox-row: senza, queste erano le uniche
+/* accent-color come .goal-pick e .checkbox-row: senza, queste erano le uniche
    caselle dell'applicazione a restare del blu di sistema. Vale anche per la pagina obiettivi, che
    monta lo stesso elenco. */
 .discipline-pick input { width: auto; margin: 0; accent-color: var(--accent-text); }
@@ -3704,31 +3696,6 @@ label.session-keep {
 /* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
 .discipline-target input { width: 84px; margin: 0; text-align: right; }
 
-/*
-  ---------- due discipline nello stesso giorno ----------
-
-  Stessa forma delle due caselle accanto - etichetta minuscola sopra, comando sotto - perche' e' la
-  terza cosa che si dice della stessa disciplina, non un'impostazione di un altro genere. Va a capo
-  da sola su una riga sua: e' l'unica delle tre che porta un nome invece di un numero, e stretta
-  quanto le altre non ci starebbe "camminata (passeggiata, tragitti)".
-*/
-.discipline-pair {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: 5px;
-  margin: 10px 0 0;
-  flex: 1 1 100%;
-}
-.discipline-pair select { margin: 0; max-width: 260px; }
-.discipline-pair-label {
-  margin: 0;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
 .discipline-unit {
   font-family: var(--cond);
   font-size: 12px;
@@ -8933,112 +8900,27 @@ input, select, textarea { color-scheme: inherit; }
 }
 
 /*
-  ---------- the week the coach proposes ----------
+  The grip of the gym library. touch-action: none on this and nothing else: without it the browser
+  claims the gesture for scrolling and the drag never starts, and with it on the whole row the page
+  could not be scrolled by touching a schedule. 44px tall because it is a tap target on a phone.
 
-  A card that has to read as "not yours yet". Same neon family as everything else, but outlined in
-  the accent rather than filled: it is a suggestion sitting on the page next to the athlete's own
-  plan, and the two must not look like one list.
+  "La sezione schede deve avere icona per spostare le schede uguale a quella nella programmazione
+  settimanale": era la stessa regola per due prese, questa e quella della settimana proposta da Hybrx.
+  La seconda e' andata con la settimana il 09/10 (L7), e la regola e' rimasta a questa sola.
+
+  Nessun order: dove sta la presa lo dice la riga che la contiene. Nella libreria e' la prima cosa
+  nel markup, quindi sta a sinistra da se'; nella riga di un esercizio viene dopo il nome, per
+  essere l'ultima cosa che un lettore di schermo incontra, e la riga la riporta a sinistra con un
+  order negativo - "metti a sinistra l'icona per spostare", chiesto per tutte e due. Era order: 9
+  per tutte, e il 26/09 nella riga nuova della libreria mandava la presa in fondo, dopo «Esegui».
 */
-.planned-propose { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
-.planned-propose-cost { font-size: 12.5px; }
-
-.proposal { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.proposal-rationale { font-size: 14.5px; line-height: 1.5; margin: 0 0 4px; }
-
-/*
-  Seven day rows, one per day of the coming week.
-
-  Rest is stated by the layout: an empty row IS a rest day, and no paragraph can claim otherwise.
-  The empty rows are also what a session is dropped onto - a target you cannot see is not a target.
-*/
-.proposal-week { list-style: none; margin: 16px 0 0; padding: 0; }
-.proposal-day {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 10px;
-}
-.proposal-day:last-child { border-bottom: none; }
-.proposal-day-head { display: flex; align-items: baseline; gap: 8px; }
-/* The "rest" badge is in the markup on every row and shown only on the empty ones. CSS rather than
-   Thymeleaf, so a row that becomes empty by dragging its session away says so immediately - the
-   script toggles one class on the row and the badge, the dimming and the rest line all follow. */
-.proposal-day-free {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.proposal-day:not(.proposal-day-rest) .proposal-day-free { display: none; }
-/* A day with nothing on it recedes: what the athlete reads is the training. */
-.proposal-day-rest .proposal-day-head { opacity: .6; }
-
-/* The day a dragged session would land on. Outlined rather than filled, so the row's own content
-   stays readable underneath the mark. */
-.proposal-day.is-target {
-  outline: 2px dashed var(--accent);
-  outline-offset: 2px;
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-
-/*
-  A proposed session is a thing you move, not text you select.
-
-  Reported from a phone: long-pressing the grip to drag started the browser's own text-selection
-  gesture instead - selection handles across the card and "Copia | Cerca con Google" over the week.
-  The drag worked underneath it, which made it worse: two gestures at once, one of them nobody asked
-  for.
-    - user-select: none on the row, not only on the grip. The browser expands a selection from the
-      touch point into the nearest text, so making the grip unselectable was not enough.
-    - -webkit-touch-callout: none is what suppresses the iOS callout menu specifically; it is not
-      implied by user-select, and without it Safari still offers Copy.
-  The notes and figures stop being selectable, which costs nothing: there is nothing on these rows
-  anybody copies, and the session they belong to does not exist yet.
-*/
-.proposal-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-/*
-  The session being dragged, lifted off the page and following the finger.
-
-  pointer-events: none is the load-bearing line, and it is not obvious. The dragged element sits
-  under the pointer by definition, so hit-testing to find the day being dropped onto returns the
-  dragged session itself - and therefore the day it came FROM. Every drop landed back where it
-  started until this was added.
-*/
-.proposal-item.is-dragging {
-  position: relative;
-  z-index: 5;
-  opacity: .9;
-  pointer-events: none;
-  box-shadow: 0 6px 18px rgb(0 0 0 / .45);
-}
-
-/*
-  The grip. touch-action: none on this and nothing else: without it the browser claims the gesture
-  for scrolling and the drag never starts, and with it on the whole row the page could not be
-  scrolled by touching a session. 44px tall because it is a tap target on a phone.
-*/
-/* UNA REGOLA PER LE DUE PRESE RIMASTE. "La sezione schede deve avere icona per spostare le schede
-   uguale a quella nella programmazione settimanale": e' la stessa presa per lo stesso gesto, e due
-   copie degli stessi undici valori sono due prese che prima o poi si somigliano soltanto.
-
-   Erano tre e la terza era quella dell'agenda, che stava in coppia con la libreria delle schede.
-   L'agenda non ha piu' una presa - li' si trascina l'icona - quindi la coppia si e' ricomposta qui,
-   fra le due che restano. Quello che cambia fra loro e' solo come si appoggiano alla riga che le
-   contiene, ed e' scritto sotto una per una. */
-.proposal-grip,
 .plan-grip {
   touch-action: none;
   cursor: grab;
   min-width: 32px;
   min-height: 44px;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   color: var(--mut2);
@@ -9048,75 +8930,22 @@ input, select, textarea { color-scheme: inherit; }
   user-select: none;
   -webkit-touch-callout: none;
 }
-.proposal-grip { align-self: center; }
-/* Nessun order: dove sta la presa lo dice la riga che la contiene. Nella libreria e' la prima cosa
-   nel markup, quindi sta a sinistra da se'; nella riga di un esercizio viene dopo il nome, per
-   essere l'ultima cosa che un lettore di schermo incontra, e la riga la riporta a sinistra con un
-   order negativo - "metti a sinistra l'icona per spostare", chiesto per tutte e due. Era order: 9
-   per tutte, e il 26/09 nella riga nuova della libreria mandava la presa in fondo, dopo «Esegui». */
-.plan-grip { flex: 0 0 auto; }
 /* The dots are drawn by the stylesheet rather than written in the markup: the content of a
    pseudo-element is not part of the document, so there is no text under the finger for a long press
-   to latch onto in the first place. */
-/* U+28FF, the six-dot braille cell: it reads as a grip, which is what the markup used to
-   hold before the dots moved in here. */
-.proposal-grip::before,
+   to latch onto in the first place. U+28FF, the six-dot braille cell: it reads as a grip. */
 .plan-grip::before { content: "\28FF"; }
-.proposal-grip:active,
 .plan-grip:active { cursor: grabbing; }
 
-/* While a drag is running, nothing anywhere is selectable. The row's own rule covers the session
-   being moved; this covers the day rows it passes over, which is where a stray selection appeared
-   after the first fix. Set and removed by app.js, so it lasts exactly as long as the drag. */
+/* While a drag is running, nothing anywhere is selectable: a stray selection appeared on the rows a
+   dragged item passed over, after the item itself had been made unselectable. Set and removed by
+   app.js (the agenda, the gym library, a schedule's exercises), so it lasts exactly as long as the
+   drag. */
 body.is-dragging-session,
 body.is-dragging-session * {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-
-.proposal-move-by-hand { margin-top: 12px; }
-.proposal-move-by-hand summary {
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  cursor: pointer;
-}
-
-/* The whole row is the tick target. A 20px checkbox on a phone is a miss waiting to happen, and the
-   athlete is being asked to make one decision per row - the row is the decision. */
-.proposal-pick {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 0;
-  padding: 12px 0;
-  min-height: 44px;
-  cursor: pointer;
-  flex: 1;
-}
-.proposal-pick input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent-text); }
-/* An unticked row recedes, so what will actually be added is readable at a glance. */
-.proposal-pick:not(:has(input:checked)) .proposal-body { opacity: .5; }
-.proposal-body { display: flex; flex-direction: column; gap: 2px; }
-
-.proposal-actions { margin-top: 16px; }
-.proposal-discard { margin-top: 10px; }
-
-/* The rest days, computed from the proposal rather than claimed in its paragraph. Quiet when there
-   are some; in the warning ink when there are none, because that is a contradiction the athlete
-   should see without counting rows. */
-.proposal-rest {
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  margin: 14px 0 0;
-}
-.proposal-rest-none { color: var(--danger-ink); }
 
 /*
   ---------- the scales ----------
@@ -10065,7 +9894,7 @@ body.is-dragging-session * {
     pointer-events: none while it is being dragged, and it is load-bearing rather than cosmetic.
     The row follows the finger, so it sits under the pointer - and document.elementFromPoint then
     returns the row itself, whose closest(".agenda-day") is the day it started in. Every drop read
-    as "back where it came from" and moved nothing. Same line, same reason, as the proposal above.
+    as "back where it came from" and moved nothing.
   */
   pointer-events: none;
 }
@@ -10952,53 +10781,6 @@ body.is-dragging-session * {
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--accent-text);
-}
-
-/*
-  L'intestazione dell'elenco delle discipline dentro la richiesta di una settimana. Non c'e' nella
-  pagina obiettivi, dove l'elenco e' gia' il contenuto della sua carta; qui viene dopo tre domande,
-  e senza una riga che lo separi le caselle sembravano una quarta domanda.
-*/
-/*
-  ---------- chiedere una settimana: da chiusa la riga E' il bottone ----------
-
-  Il riassunto porta le classi del bottone primario, quindi da chiuso quello che si vede e' il
-  bottone rosa che stava in fondo alla pagina - largo, con il suo alone, impossibile da non vedere.
-  "Il bottone deve rimanere cosi'": e' l'invito principale della pagina, e travestito da riga di
-  intestazione non si vedeva piu'.
-
-  Un <summary> porta un marcatore suo, che va tolto o compare un triangolino dentro la pillola.
-
-  Da aperto smette di essere un bottone: fondo via, alone via, testo dell'inchiostro normale. Il
-  rosa torna in fondo al modulo, dove sta quello che invia davvero - due bottoni rosa identici sullo
-  stesso schermo, uno che apre e uno che spende un'interazione, sarebbero indistinguibili.
-*/
-/* Dodici sotto: «Programma una seduta» viene subito dopo, e con zero punti il fianco del bottone
-   chiuso cadeva sulla faccia dell'altro - due bottoni incollati, misurati col banco (27/09, con il
-   fianco da sei; da quattro servono ancora, e dodici e' l'aria fra due comandi di questa pagina). */
-.propose-card { margin: 18px 0 12px; }
-.propose-open { margin-top: 0; cursor: pointer; list-style: none; }
-.propose-open::-webkit-details-marker { display: none; }
-.propose-card[open] > .propose-open {
-  justify-content: space-between;
-  /* Sedici a sinistra e non quattro: da aperta la piega ha il binario dell'accento addosso, e il
-     titolo ci si appoggiava contro - "la scritta e' troppo attaccata al bordo sinistro". Sedici e'
-     esattamente il rientro del contenuto qui sotto (14 di spazio piu' i 2 del binario), quindi il
-     titolo non si stacca e basta: si incolonna con cio' che apre. */
-  padding-inline: 16px 4px;
-  background: none;
-  box-shadow: none;
-  color: var(--ink);
-}
-/* La freccia guarda in giu' da chiusa e in su da aperta, come tutte le altre. currentColor perche'
-   sul rosa deve prendere l'inchiostro del bottone: l'accento sull'accento sparisce. */
-.propose-card[open] > .propose-open .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
-
-.propose-load-h {
-  margin: 20px 0 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
 }
 
 /* ---------- the week, as seven columns ----------
@@ -12243,23 +12025,19 @@ body.is-dragging-session * {
 */
 details.card-fold:not(.card)[open],
 details.explain[open],
-details.propose-card[open],
 details.diet-alt[open],
 details.session-when[open],
 details.goal-fold[open],
-details.meal-log[open],
-details.proposal-move-by-hand[open] {
+details.meal-log[open] {
   padding-left: 14px;
   border-left: 2px solid var(--accent-line);
 }
 details.card-fold:not(.card)[open] > summary,
 details.explain[open] > summary,
-details.propose-card[open] > summary,
 details.diet-alt[open] > summary,
 details.session-when[open] > summary,
 details.goal-fold[open] > summary,
-details.meal-log[open] > summary,
-details.proposal-move-by-hand[open] > summary {
+details.meal-log[open] > summary {
   /*
     Il titolo torna dov'era e il suo testo si incolonna con il contenuto.
 

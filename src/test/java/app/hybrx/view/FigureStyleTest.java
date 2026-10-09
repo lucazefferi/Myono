@@ -271,22 +271,52 @@ class FigureStyleTest {
     /**
      * The count-up is its own module.
      *
-     * <p>Not a detail: the module above it returns early on every page without a proposed week, and the
-     * first version of this sat inside it and therefore animated nothing anywhere. It looked exactly like
-     * a feature that had never been written.
+     * <p>Not a detail: a module that returns early on pages without its own element takes everything
+     * inside it along. The first version of this sat inside the proposed week's drag module (gone since
+     * 09/10, L7) and therefore animated nothing anywhere. It looked exactly like a feature that had never
+     * been written. So the module that holds it opens right above it and has no early return of its own.
      */
     @Test
     @DisplayName("the count-up does not live inside a module that returns early")
     void itRunsOnEveryPage() throws IOException {
         String js = Files.readString(JS, StandardCharsets.UTF_8);
-        int dragGuard = js.indexOf("var week = document.querySelector('.proposal-week');");
         int countUp = js.indexOf("function countUp(");
+        int module = js.lastIndexOf("(function () {", countUp);
+        int previous = js.lastIndexOf("})();", countUp);
 
-        assertThat(dragGuard).isGreaterThan(0);
-        assertThat(countUp).as("the count-up comes after the drag module has closed")
-                .isGreaterThan(dragGuard);
-        assertThat(js.substring(dragGuard, countUp))
-                .as("and there is a closing brace between them, so it is a module of its own")
-                .contains("})();");
+        assertThat(countUp).isGreaterThan(0);
+        assertThat(module).as("its own module, opened after the one before it closed").isGreaterThan(previous);
+        assertThat(returnsOutsideAFunction(js.substring(module + "(function () {".length(), countUp)))
+                .as("and the module itself does not return before the count-up is defined")
+                .isFalse();
+    }
+
+    /**
+     * Whether the text - the body of a module up to a point - has a {@code return} that belongs to the module
+     * and not to a function declared inside it. Braces are counted: a block opened by {@code function} is a
+     * function's, any other ({@code if}, {@code for}) is the module's. Comments and strings are dropped first.
+     */
+    private static boolean returnsOutsideAFunction(String body) {
+        String code = body.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "")
+                .replaceAll("'(?:[^'\\\\\\n]|\\\\.)*'", "''");
+        java.util.Deque<Boolean> functions = new java.util.ArrayDeque<>();
+        java.util.regex.Matcher token = java.util.regex.Pattern.compile("\\bfunction\\b|\\breturn\\b|[{}]").matcher(code);
+        boolean functionOpening = false;
+        while (token.find()) {
+            switch (token.group()) {
+                case "function" -> functionOpening = true;
+                case "{" -> {
+                    functions.push(functionOpening);
+                    functionOpening = false;
+                }
+                case "}" -> functions.poll();
+                default -> {
+                    if (!functions.contains(Boolean.TRUE)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

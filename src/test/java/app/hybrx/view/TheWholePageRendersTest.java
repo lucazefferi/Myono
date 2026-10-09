@@ -100,10 +100,6 @@ class TheWholePageRendersTest {
             context.setVariable("planned", List.of(seduta(LUNEDI.plusDays(20))));
             context.setVariable("plansInAgenda", 0L);
             context.setVariable("chosenDay", null);
-            context.setVariable("proposal", null);
-            context.setVariable("canPropose", false);
-            context.setVariable("intake", null);
-            context.setVariable("load", null);
         });
 
         // Il taglio non è un errore: è una risposta che finisce prima. Quindi si guarda la FINE.

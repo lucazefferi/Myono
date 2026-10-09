@@ -42,7 +42,6 @@ import app.hybrx.service.AthleteClockForTests;
 import app.hybrx.service.GoalTextReader;
 import app.hybrx.service.GymPlanWriter;
 import app.hybrx.service.OnboardingService;
-import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.ProfilePhotoService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.UserServiceForTests;
@@ -66,7 +65,6 @@ public final class OnboardingPages {
     public final UserService users = mock(UserService.class);
     public final app.hybrx.service.SelfReportNotes selfReports = mock(app.hybrx.service.SelfReportNotes.class);
     public final GoalTextReader reader = mock(GoalTextReader.class);
-    public final PlanProposalService proposals = mock(PlanProposalService.class);
     public final GymPlanWriter gym = mock(GymPlanWriter.class);
     private final MockMvc mvc;
 
@@ -101,15 +99,13 @@ public final class OnboardingPages {
         when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
                 satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
         when(reader.isAvailable()).thenReturn(true);
-        when(proposals.isAvailable()).thenReturn(true);
-        when(proposals.current(any())).thenReturn(Optional.empty());
 
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenReturn(Optional.of(profile));
         OnboardingController controller = new OnboardingController(onboarding, users, current, athlete,
                 new StravaProperties(null, null, null, null, null),
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader,
-                mock(ProfilePhotoService.class), proposals, gym, selfReports,
+                mock(ProfilePhotoService.class), gym, selfReports,
                 mock(PhotoUploadLimit.class), mock(PhotoIntake.class), validator(),
                 new app.hybrx.service.WeightGuardrail());
 

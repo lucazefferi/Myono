@@ -62,18 +62,19 @@ public class UserDisciplineRepository {
         /*
           Gli abbinamenti sopravvivono al risalvataggio dell'elenco.
 
-          Le pagine che scrivono le discipline sono tre - obiettivi, primo accesso, il modulo che
-          chiede la settimana - e una sola di esse chiede con quale disciplina se ne condivide il
-          giorno. Senza questa riga, salvare gli obiettivi cancellerebbe in silenzio un abbinamento
-          dichiarato altrove: la forma peggiore di perdita di dati, perche' nessuna schermata dice
-          che e' successo.
+          Le pagine che scrivono le discipline sono due - obiettivi e primo accesso - e nessuna chiede
+          con quale disciplina se ne condivide il giorno: lo chiedeva il modulo di «Programma una
+          settimana», andato il 09/10 (L7). Senza questa riga, salvare gli obiettivi cancellerebbe in
+          silenzio un abbinamento dichiarato allora: la forma peggiore di perdita di dati, perche'
+          nessuna schermata dice che e' successo. La colonna resta finche' Luca non decide (DA-FARE
+          §37, L7, D1).
 
           Quelli che puntano a una disciplina non piu' selezionata cadono da soli: la mappa e'
           filtrata sulle discipline che restano.
 
-          Ma solo dove la pagina non l'ha chiesto. Sulla pagina che lo chiede, un vuoto e' una
-          risposta: «Giorno suo» toglie l'abbinamento, e svuotare il livello lo svuota. Ricadere
-          anche li' sul valore di prima voleva dire non poterlo togliere mai (scan S-148).
+          Il livello invece lo chiede il primo accesso, e li' un vuoto e' una risposta: svuotare il
+          livello lo svuota. Ricadere anche li' sul valore di prima voleva dire non poterlo togliere
+          mai (scan S-148).
         */
         Map<SportType, SportType> pairing = new EnumMap<>(SportType.class);
         Map<SportType, AthleteDiscipline.Level> declared = new EnumMap<>(SportType.class);
@@ -93,13 +94,12 @@ public class UserDisciplineRepository {
         for (AthleteDiscipline discipline : disciplines) {
             // Quello che la riga porta con se', se lo porta; altrimenti quello che c'era prima.
             SportType partner = discipline.sameDayAs() != null
-                    || asked == AthleteDiscipline.Asked.PAIRING
                     ? discipline.sameDayAs()
                     : pairing.get(discipline.sport());
             if (partner == null || !keeping.contains(partner) || partner == discipline.sport()) {
                 partner = null;
             }
-            // Stessa ragione dell'abbinamento, e vale la pena dirla due volte: delle tre pagine
+            // Stessa ragione dell'abbinamento, e vale la pena dirla due volte: delle due pagine
             // che scrivono le discipline solo il primo accesso chiede il livello, quindi senza
             // questa riga salvare gli obiettivi cancellerebbe in silenzio gli anni, il passo e i
             // massimali dichiarati altrove.

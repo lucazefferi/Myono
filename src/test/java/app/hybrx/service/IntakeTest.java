@@ -34,8 +34,9 @@ import app.hybrx.dto.AthleteIntakeForm;
 class IntakeTest {
 
     private static final Path GYM = Path.of("src/main/java/app/hybrx/service/GymPlanWriter.java");
-    private static final Path WEEK =
-            Path.of("src/main/java/app/hybrx/service/PlanProposalService.java");
+    /** Il secondo che scrive una scheda (05/10); fino al 09/10 il secondo generatore era la settimana proposta (L7). */
+    private static final Path CATALOG =
+            Path.of("src/main/java/app/hybrx/service/GymPlanFromCatalog.java");
 
     /**
      * An injury is a constraint, and the prompt has to say so in those terms.
@@ -135,9 +136,9 @@ class IntakeTest {
      * somebody adding a third generator and wiring only the form.
      */
     @Test
-    @DisplayName("the schedule and the week both ask the questions and both read the answers")
+    @DisplayName("both schedule writers read the answers, and the schedule asks the questions")
     void bothGeneratorsAreWired() throws IOException {
-        for (Path writer : new Path[] {GYM, WEEK}) {
+        for (Path writer : new Path[] {GYM, CATALOG}) {
             assertThat(Files.readString(writer, StandardCharsets.UTF_8))
                     .as("%s reads the intake", writer.getFileName())
                     .contains("IntakePrompt.appendTo(text, users.getIntake(userId));");
@@ -151,18 +152,6 @@ class IntakeTest {
                         Path.of("src/main/resources/templates/plan/new.html"),
                         StandardCharsets.UTF_8))
                 .contains("~{fragments/intake :: questions('plan-new')}");
-        /*
-          E la settimana non le chiede piu'. Le tre domande sono la situazione ferma dell'atleta -
-          si rispondono impostando gli obiettivi e restano vere finche' non cambiano - e il
-          generatore continua a leggerle (il controllo qui sopra); quello che cambia da una
-          settimana all'altra si chiede in una casella sola. "Non ha senso ripetere ogni volta le
-          tre domande."
-        */
-        assertThat(Files.readString(
-                        Path.of("src/main/resources/templates/training/weekly.html"),
-                        StandardCharsets.UTF_8))
-                .doesNotContain("fragments/intake")
-                .contains("#{planned.propose.news}");
     }
 
     /**
@@ -180,13 +169,5 @@ class IntakeTest {
 
         assertThat(gym.indexOf("users.saveIntake(userId, intake);"))
                 .isLessThan(gym.indexOf("builder.propose(userId, brief)"));
-
-        // La settimana non salva piu' le tre risposte perche' non le chiede piu'; salva le
-        // discipline, che sono l'altra meta' di quel modulo, e le salva prima per la stessa ragione.
-        String week = Files.readString(
-                Path.of("src/main/java/app/hybrx/controller/PlannedSessionController.java"),
-                StandardCharsets.UTF_8);
-        assertThat(week.indexOf("users.updateDisciplines(athlete, load.selectedDisciplines());"))
-                .isLessThan(week.indexOf("proposals.propose(athlete,"));
     }
 }

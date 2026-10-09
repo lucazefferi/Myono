@@ -32,8 +32,9 @@ import app.hybrx.service.PlannedSessionService.AgendaDay;
 import app.hybrx.service.TrainingPlanService;
 
 /**
- * L'agenda e «Programma una settimana» rese davvero, con il motore di Spring e i messaggi veri, per
- * le prove del taglio 3 (26/09). Il motore sta in {@link TemplatePages} dal taglio 4a, che lo usa
+ * L'agenda resa davvero, con il motore di Spring e i messaggi veri, per le prove del taglio 3 (26/09;
+ * «Programma una settimana», l'altra pagina, e' andata il 09/10 con L7, e il suo foglio «Nuova seduta» e'
+ * sull'agenda). Il motore sta in {@link TemplatePages} dal taglio 4a, che lo usa
  * anche per le schede.
  *
  * <p>Una prova sul markup rende e non legge il sorgente: un'espressione sbagliata tronca la pagina
@@ -103,8 +104,6 @@ public final class AgendaPages {
         model.put("plannedForward", null);
         model.put("plansInAgenda", 0L);
         model.put("chosenDay", null);
-        model.put("proposal", null);
-        model.put("canPropose", false);
         model.put("habitsApart", "unknown");
         model.put("habitsStated", "");
         model.put("habitsNever", List.of());
@@ -118,13 +117,6 @@ public final class AgendaPages {
         Map<String, Object> model = agenda();
         tweak.accept(model);
         return render("training/planned", model);
-    }
-
-    public static String weekly(Consumer<Map<String, Object>> tweak) {
-        Map<String, Object> model = agenda();
-        model.put("load", null);
-        tweak.accept(model);
-        return render("training/weekly", model);
     }
 
     /** L'elemento intero che contiene il primo {@code marker}: vedi {@link TemplatePages#element}. */

@@ -265,8 +265,6 @@ public class CoachActionTurns {
                     message(userId, "chat.action.goalsApplied"), List.of(AppSection.GOALS));
             case "gym_plans_created" -> new ResolvedAction(
                     message(userId, "chat.action.gymApplied"), List.of(AppSection.GYM_PLANS));
-            case "training_week_created" -> new ResolvedAction(
-                    message(userId, "chat.action.weekApplied"), List.of(AppSection.SCHEDULED));
             default -> new ResolvedAction(
                     message(userId, "chat.action.applied"), List.of());
         };

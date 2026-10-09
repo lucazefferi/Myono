@@ -14,7 +14,7 @@
 
   La pagina mostra, i fogli e i pannelli modificano: la testata con una riga, la settimana a sette
   colonne, gli elenchi come righe (gli allenamenti registrati, «Come organizzi la settimana»,
-  «Chiedi una settimana a Hybrx», le sedute fuori da questa settimana), il mese. La scheda di una
+  «Programma una seduta», le sedute fuori da questa settimana), il mese. La scheda di una
   seduta resta un pannello sotto la griglia, ridisegnato come il foglio del mock 03b, e non diventa
   un foglio modale: sotto un velo il cerchio acceso non si leggerebbe, e «sposta l'icona» non si
   potrebbe fare (decisioni del 26/09, DECISIONI 2026-09-26 (3)). Una seduta nuova si scrive nel
@@ -138,8 +138,8 @@
       ---------- scriverla a mano: il foglio «Nuova seduta» ----------
 
       Dal 09/10 sta qui (L7, decisione 13: «voglio togliere la funzione programma settimana, si fa tutto
-      tramite piani»). Dal 26/09 viveva su /programmazione, dove Luca aveva messo l'inserimento a mano
-      quando l'agenda si era divisa in due; andata via quella pagina, torna dove il mock 04 lo apriva.
+      tramite piani»). Dal 26/09 viveva su «Programma una settimana», dove Luca aveva messo l'inserimento
+      a mano quando l'agenda si era divisa in due; andata via quella pagina, torna dove il mock 04 lo apriva.
 
       Il foglio del mock 04, a due passi: prima che cosa e quando, con tasti grandi; poi i numeri, la
       scheda (solo se ce n'e' una) e la nota. Un modulo solo, e un foglio solo in tutta l'applicazione:
@@ -574,7 +574,7 @@
                 <!--/* Sempre disegnato, mostrato dal foglio di stile quando la colonna e' vuota: una
                      colonna svuotata trascinando via la sua seduta deve poter dire "riposo" senza che
                      il server ridisegni la pagina. */-->
-                <span class="agenda-day-rest" th:text="#{planned.propose.restDay}">rest</span>
+                <span class="agenda-day-rest" th:text="#{planned.restDay}">rest</span>
 
                 <!--/*
                   LA DISCIPLINA DELLA DATA SEGNATA, dove c'e'. Nel colore della stella e non in quello
@@ -764,7 +764,7 @@
                   un bottone: il server manda il foglio aperto, e lo script lo apre modale e toglie ?nuova
                   dall'indirizzo. Porta la settimana e il mese che si guardano, cosi' dietro al foglio la
                   pagina non salta a oggi; l'ancora, senza script, mette davanti il foglio mandato aperto
-                  in cima. Fino al 09/10 portava al foglio di /programmazione (L7).
+                  in cima. Fino al 09/10 portava al foglio di «Programma una settimana» (L7).
 
                   Non sui giorni passati: all'indietro non si programma, e un comando che rifiuta ogni
                   pressione e' peggio di nessun comando.
@@ -927,9 +927,10 @@
       ---------- le righe sotto la settimana ----------
 
       Quello che si fa sulla settimana ma non e' la settimana, come righe (mock 03): i piani che si
-      sommano, come organizzi la settimana, programmare una seduta, chiedere una settimana al coach.
-      Ognuna porta dove la cosa si fa davvero - l'elenco dei piani, il foglio delle abitudini, il foglio
-      «Nuova seduta», la proposta su /programmazione - invece di ripeterla qui.
+      sommano, come organizzi la settimana, programmare una seduta. Ognuna porta dove la cosa si fa
+      davvero - l'elenco dei piani, il foglio delle abitudini, il foglio «Nuova seduta» - invece di
+      ripeterla qui. Fino al 09/10 c'era anche «Chiedi una settimana a Hybrx», andata con la settimana
+      proposta (L7): al suo posto «Programma una seduta».
 
       LA SCHERMATA VUOTA sta in cima, ed e' la prima cosa che vede chi non ha ancora niente in
       programma: la frase che dice cosa fare e la riga che apre il foglio «Nuova seduta». Solo quando
@@ -1019,29 +1020,6 @@
                     <span class="record-head">
                         <span class="record-what" th:text="#{planned.new.open}">Plan a session</span>
                         <span class="record-sub" th:text="#{planned.new.short}">Pick the day and the discipline</span>
-                    </span>
-                </a>
-            </li>
-
-            <!--/*
-              ---------- chiedere una settimana al coach ----------
-
-              Una riga che porta alla cosa, su /programmazione, dove il bottone rosa "deve rimanere
-              cosi'". Non una seconda copia del modulo: spende un'interazione, e un solo posto in cui
-              la si spende e' un solo posto da tenere giusto. Con una proposta in attesa lo dice la
-              riga piccola, nell'accento: e' l'unica cosa della pagina che aspetta una decisione. Non
-              a destra: a 360 punti una colonna in piu' si prendeva il nome del comando.
-              L'ancora #propose sta la', ed e' anche dove atterra la chat (AppSection.AI_PLAN).
-            */-->
-            <li class="record-tile agenda-row" th:if="${canPropose}">
-                <a class="record-open" th:href="@{/programmazione#propose}">
-                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-                    <span class="record-head">
-                        <span class="record-what" th:text="#{planned.propose.ask}">Ask Hybrx for a week</span>
-                        <span class="record-sub" th:unless="${proposal != null}"
-                              th:text="#{planned.propose.short}">You decide what goes in</span>
-                        <span class="record-sub agenda-state-on" th:if="${proposal != null}"
-                              th:text="#{planned.propose.waiting}">Proposal waiting</span>
                     </span>
                 </a>
             </li>
