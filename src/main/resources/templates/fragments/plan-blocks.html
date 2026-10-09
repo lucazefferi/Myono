@@ -30,5 +30,115 @@
         th:if="${sum.km() == null and sum.minutes() == null and sum.blocks() > 0}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</b></span>
 
 
+<!--/*
+  I campi di un blocco (09/10): le ripetizioni e il recupero, la distanza con l'unita' e il tempo - le due misure, una
+  accanto all'altra, e la distanza piu' larga perche' porta l'unita' - il ritmo e la stazione di Hyrox. Due pagine li scrivono, la scheda salvata (plan/blocks) e il passo «Scheda» della creazione guidata (plan/new), e
+  sono lo stesso markup: una copia si aggiorna solo dove qualcuno si ricorda che esiste.
+
+  index nullo e' lo stampo che app.js clona per un blocco in piu': senza name e senza id, che lo script scrive rinumerando
+  (data-block-field dice quale campo e').
+*/-->
+<div th:fragment="blockFields(row, index)" class="plan-block-fields"
+     th:with="at=${index == null} ? null : ${index}, base=${index == null} ? null : ${'blocks[' + index + '].'}">
+    <span class="planned-field">
+        <label th:attr="for=${at == null} ? null : ${'repeats-' + at}" th:text="#{plan.blocks.field.repeats}">Repeats</label>
+        <input type="text" inputmode="numeric" data-block-field="repeats"
+               th:attr="id=${at == null} ? null : ${'repeats-' + at}, name=${base == null} ? null : ${base + 'repeats'}"
+               th:value="${row == null} ? '1' : ${row.repeats}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_REPEATS}">
+    </span>
+    <span class="planned-field">
+        <label th:attr="for=${at == null} ? null : ${'recovery-' + at}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
+        <input type="text" inputmode="numeric" data-block-field="recovery"
+               th:attr="id=${at == null} ? null : ${'recovery-' + at}, name=${base == null} ? null : ${base + 'recovery'}"
+               th:value="${row == null} ? null : ${row.recovery}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
+    </span>
+    <span class="planned-field plan-block-distance">
+        <label th:attr="for=${at == null} ? null : ${'distance-' + at}" th:text="#{plan.blocks.field.distance}">Distance</label>
+        <span class="plan-block-with-unit">
+            <input type="text" inputmode="decimal" data-block-field="distance"
+                   th:attr="id=${at == null} ? null : ${'distance-' + at}, name=${base == null} ? null : ${base + 'distance'}"
+                   th:value="${row == null} ? null : ${row.distance}"
+                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}">
+            <select data-block-field="unit"
+                    th:attr="name=${base == null} ? null : ${base + 'unit'}, aria-label=#{plan.blocks.field.unit}">
+                <option value="km" th:selected="${row == null or row.unit != 'm'}" th:text="#{plan.blocks.unit.km}">km</option>
+                <option value="m" th:selected="${row != null and row.unit == 'm'}" th:text="#{plan.blocks.unit.m}">m</option>
+            </select>
+        </span>
+    </span>
+    <span class="planned-field">
+        <label th:attr="for=${at == null} ? null : ${'duration-' + at}" th:text="#{plan.blocks.field.duration}">Time</label>
+        <input type="text" inputmode="numeric" data-block-field="duration"
+               th:attr="id=${at == null} ? null : ${'duration-' + at}, name=${base == null} ? null : ${base + 'duration'}"
+               th:value="${row == null} ? null : ${row.duration}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}">
+    </span>
+    <span class="planned-field plan-block-target">
+        <label th:attr="for=${at == null} ? null : ${'target-' + at}" th:text="#{plan.blocks.field.target}">Pace or zone</label>
+        <input type="text" data-block-field="target"
+               th:attr="id=${at == null} ? null : ${'target-' + at}, name=${base == null} ? null : ${base + 'target'}"
+               th:value="${row == null} ? null : ${row.target}"
+               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_TARGET}">
+    </span>
+    <span class="planned-field plan-block-target plan-block-station">
+        <label th:attr="for=${at == null} ? null : ${'station-' + at}" th:text="#{plan.blocks.field.station}">Station</label>
+        <select data-block-field="station"
+                th:attr="id=${at == null} ? null : ${'station-' + at}, name=${base == null} ? null : ${base + 'station'}">
+            <option value="" th:text="#{plan.blocks.station.none}">None, a run</option>
+            <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
+                    th:selected="${row != null and station.name() == row.station}"
+                    th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
+        </select>
+    </span>
+    <p class="muted plan-block-help" th:text="#{plan.blocks.help}">One distance or one time per block.</p>
+</div>
+
+<!--/*
+  Un blocco nel passo «Scheda» della creazione guidata (09/10): la carta che si apre degli esercizi della palestra
+  (.plan-create-exercise-card), con il tipo e la misura nel sommario - «Ripetute», «6 × 1000 m · 4:30/km» - e dentro il
+  tipo, i campi del blocco e «Rimuovi blocco». Il sommario lo riscrive app.js mentre si scrive. row nullo e index nullo
+  sono lo stampo: un blocco di lavoro vuoto, senza name.
+*/-->
+<th:block th:fragment="newBlockCard(row, index, count)"
+          th:with="kind=${row == null or row.kind == null} ? 'WORK' : ${row.kind},
+                   many=${row != null and !#strings.isEmpty(row.repeats) and row.repeats != '1'},
+                   empty=${row == null or (#strings.isEmpty(row.distance) and #strings.isEmpty(row.duration) and #strings.isEmpty(row.station))}">
+    <summary class="plan-create-exercise-summary">
+        <span class="plan-create-exercise-summary-copy">
+            <strong class="plan-create-exercise-summary-name" data-block-summary-name
+                    th:text="${kind == 'WORK' and many} ? #{plan.blocks.kind.repeats} : #{'plan.blocks.kind.' + ${kind}}">Work</strong>
+            <span class="plan-create-exercise-summary-meta" data-block-summary-what
+                  th:attr="data-empty=#{plan.blocks.toFill}"><th:block
+                  th:if="${empty}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block
+                  th:unless="${empty}"><th:block th:if="${many}" th:text="${row.repeats} + ' × '">6 × </th:block><th:block
+                  th:if="${!#strings.isEmpty(row.distance)}" th:text="${row.distance} + ' ' + ${row.unit == 'm' ? 'm' : 'km'}">1 km</th:block><th:block
+                  th:if="${!#strings.isEmpty(row.duration)}" th:text="${row.duration}">45:00</th:block><th:block
+                  th:if="${!#strings.isEmpty(row.station)}" th:with="stationKey=${'programme.station.' + #strings.toLowerCase(row.station)}"
+                  th:text="' · ' + #{${stationKey}}"> · Sled push</th:block><th:block
+                  th:if="${!#strings.isEmpty(row.target)}" th:text="' · ' + ${row.target}"> · 4:30/km</th:block></th:block></span>
+        </span>
+    </summary>
+    <div class="plan-create-exercise-body">
+        <label class="plan-create-field plan-create-block-kind">
+            <span class="plan-field-label" th:text="#{plan.blocks.field.kind}">Kind</span>
+            <select data-block-field="kind"
+                    th:attr="name=${index == null} ? null : ${'blocks[' + index + '].kind'},
+                             data-repeats-label=#{plan.blocks.kind.repeats}">
+                <option th:each="choice : ${blockKinds}" th:value="${choice.name()}"
+                        th:selected="${choice.name() == kind}"
+                        th:text="#{'plan.blocks.kind.' + ${choice.name()}}">Work</option>
+            </select>
+        </label>
+        <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${index})}">The block's fields.</div>
+        <div class="plan-create-remove-exercise-wrap">
+            <button class="badge-delete plan-create-remove-exercise" type="button" data-plan-create-remove-block
+                    th:attr="hidden=${count <= 1} ? 'hidden' : null"
+                    th:text="#{plan.createWizard.removeBlock}">Remove block</button>
+        </div>
+    </div>
+</th:block>
+
 </body>
 </html>

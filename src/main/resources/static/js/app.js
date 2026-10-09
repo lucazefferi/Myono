@@ -5462,7 +5462,8 @@ window.hybrxPagina = (function () {
     form.classList.add('plan-create-wizard-ready');
     updateControls(form);
     showTheWay(form);
-    go(form, 1, false);
+    // Un modello di Hybrx, una foto letta o un rifiuto riaprono la scheda a blocchi sul passo «Scheda» (09/10).
+    go(form, parseInt(form.getAttribute('data-plan-create-start') || '1', 10), false);
   }
 
   function prepareAll() {
@@ -5586,6 +5587,112 @@ window.hybrxPagina = (function () {
   document.addEventListener('DOMContentLoaded', prepareAll);
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
+})();
+
+/* ---------------------------------------------------------------------------
+ * I blocchi di una scheda nuova (09/10).
+ *
+ * Luca: «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
+ * esercizi palestra». Le carte sono quelle degli esercizi (.plan-create-exercise-card) e si comportano uguale: una
+ * aperta per volta, «+ Aggiungi blocco» ne apre una nuova in fondo, «Rimuovi blocco» c'e' solo se ne resta un'altra,
+ * e il sommario chiuso dice il tipo e la misura mentre si scrive. I nomi dei campi li scrive il server; qui si
+ * rinumerano dopo un blocco aggiunto o tolto, dal data-block-field di ogni campo. Senza script la scheda nasce con i
+ * blocchi che ci sono.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function rows(list) {
+    return Array.prototype.filter.call(list.children, function (row) {
+      return row.matches('[data-plan-create-block-row]');
+    });
+  }
+
+  function renumber(list) {
+    var all = rows(list);
+    all.forEach(function (row, index) {
+      row.querySelectorAll('[data-block-field]').forEach(function (field) {
+        var name = field.getAttribute('data-block-field');
+        field.name = 'blocks[' + index + '].' + name;
+        if (name === 'unit' || name === 'kind') return;
+        var label = field.closest('.planned-field') && field.closest('.planned-field').querySelector('label');
+        field.id = name + '-' + index;
+        if (label) label.htmlFor = field.id;
+      });
+      var remove = row.querySelector('[data-plan-create-remove-block]');
+      if (remove) remove.hidden = all.length <= 1;
+    });
+    var form = list.closest('form');
+    var add = form && form.querySelector('[data-plan-create-add-block]');
+    var most = parseInt(list.getAttribute('data-most') || '20', 10);
+    if (add) add.disabled = all.length >= most;
+  }
+
+  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», o «da scrivere».
+  function summarise(row) {
+    var value = function (name) {
+      var field = row.querySelector('[data-block-field="' + name + '"]');
+      return field ? field.value.trim() : '';
+    };
+    var kind = row.querySelector('[data-block-field="kind"]');
+    var name = row.querySelector('[data-block-summary-name]');
+    var what = row.querySelector('[data-block-summary-what]');
+    var repeats = value('repeats');
+    var many = repeats !== '' && repeats !== '1';
+    if (name && kind) {
+      name.textContent = kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
+          : kind.options[kind.selectedIndex].text;
+    }
+    if (!what) return;
+    var station = row.querySelector('[data-block-field="station"]');
+    var parts = [];
+    var measure = (many ? repeats + ' × ' : '')
+        + (value('distance') ? value('distance') + ' ' + (value('unit') === 'm' ? 'm' : 'km') : value('duration'));
+    if (value('distance') || value('duration')) parts.push(measure);
+    if (station && station.value) parts.push(station.options[station.selectedIndex].text);
+    if (value('target')) parts.push(value('target'));
+    what.textContent = parts.length ? parts.join(' · ') : (what.getAttribute('data-empty') || '');
+  }
+
+  document.addEventListener('toggle', function (event) {
+    var row = event.target;
+    if (!row.matches || !row.matches('[data-plan-create-block-row]') || !row.open) return;
+    rows(row.parentElement).forEach(function (other) {
+      if (other !== row) other.open = false;
+    });
+  }, true);
+
+  ['input', 'change'].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      var row = event.target.closest && event.target.closest('[data-plan-create-block-row]');
+      if (row) summarise(row);
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    var add = event.target.closest && event.target.closest('[data-plan-create-add-block]');
+    var remove = event.target.closest && event.target.closest('[data-plan-create-remove-block]');
+    if (!add && !remove) return;
+    event.preventDefault();
+    if (remove) {
+      var row = remove.closest('[data-plan-create-block-row]');
+      var from = row.parentElement;
+      row.remove();
+      renumber(from);
+      return;
+    }
+    var form = add.closest('form');
+    var list = form.querySelector('[data-plan-create-block-list]');
+    var stamp = form.querySelector('[data-plan-create-block-template]');
+    if (!list || !stamp) return;
+    var most = parseInt(list.getAttribute('data-most') || '20', 10);
+    if (rows(list).length >= most) return;
+    var fresh = stamp.content.firstElementChild.cloneNode(true);
+    rows(list).forEach(function (other) { other.open = false; });
+    list.appendChild(fresh);
+    renumber(list);
+    fresh.open = true;
+    var first = fresh.querySelector('[data-block-field="distance"]');
+    if (first) first.focus();
+  });
 })();
 
 

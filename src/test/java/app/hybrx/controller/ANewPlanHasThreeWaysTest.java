@@ -363,7 +363,7 @@ class ANewPlanHasThreeWaysTest {
 
     /**
      * La foto di una scheda a blocchi (09/10) riempie la pagina dei blocchi e non crea niente: i blocchi viaggiano nel
-     * flash verso {@code /plans/new/blocks}, e la scheda nasce con «Salva». Un rifiuto torna al pannello della foto del
+     * flash verso il passo «Scheda» ({@code /plans/new?sport=}), e la scheda nasce con «Crea scheda». Un rifiuto torna al pannello della foto del
      * suo sport, scelto, con la frase.
      */
     @Test
@@ -382,7 +382,7 @@ class ANewPlanHasThreeWaysTest {
                 .thenReturn(app.hybrx.dto.ScannedBlocks.read(form));
         RedirectAttributesModelMap ok = new RedirectAttributesModelMap();
         assertThat(read.controller.importBlocks("SWIMMING", photos, ok, plain, new MockHttpServletResponse()))
-                .isEqualTo("redirect:/plans/new/blocks?sport=SWIMMING#blocchi");
+                .isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
         assertThat(flash(ok)).containsEntry("blocksTyped", form).containsEntry("blocksScanned", true);
         org.mockito.Mockito.verifyNoInteractions(read.plans);
 
@@ -403,9 +403,35 @@ class ANewPlanHasThreeWaysTest {
         Map<String, Object> back = new java.util.HashMap<>();
         back.put("blocksTyped", form);
         back.put("blocksScanned", true);
-        new GymPages.Server().newBlocks("SWIMMING", null, back);
-        assertThat(TemplatePages.main("plan/blocks", back)).contains("Letta dalla foto")
-                .contains("action=\"/plans/new/blocks\"");
+        new GymPages.Server().newPlan("SWIMMING", null, back);
+        assertThat(TemplatePages.main("plan/new", back)).contains("Letta dalla foto")
+                .contains("action=\"/plans/new/blocks\"").contains("data-plan-create-start=\"2\"");
+    }
+
+    /** Un «Crea scheda» rifiutato torna al passo «Scheda» del suo sport, com'era scritto e con la frase (09/10). */
+    @Test
+    @DisplayName("un «Crea scheda» di blocchi rifiutato torna al passo «Scheda», com'era scritto")
+    void aRefusedBlockScheduleComesBackToItsStep() {
+        GymPages.Server server = new GymPages.Server();
+        app.hybrx.dto.PlanBlocksForm typed = new app.hybrx.dto.PlanBlocksForm();
+        typed.setSport("SWIMMING");
+        typed.setName("Vasche");
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        row.setKind("WORK");
+        row.setDistance("100");
+        row.setDuration("5:00");
+        typed.getBlocks().add(row);
+        when(server.plans.createBlocks(GymPages.ATHLETE, typed, null))
+                .thenReturn(new app.hybrx.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.oneMeasure"));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
+        assertThat(flash(redirect)).containsEntry("blocksTyped", typed)
+                .containsEntry("builderError", "plan.blocks.error.oneMeasure");
+
+        Map<String, Object> back = new java.util.HashMap<>(flash(redirect));
+        new GymPages.Server().newPlan("SWIMMING", null, back);
+        assertThat(TemplatePages.element(TemplatePages.main("plan/new", back), "id=\"blocchi\""))
+                .contains("Un blocco ha una distanza o un tempo").contains("value=\"Vasche\"").contains("value=\"5:00\"");
     }
 
     private static java.util.Map<String, Object> flash(RedirectAttributesModelMap redirect) {

@@ -115,13 +115,9 @@ public final class GymPages {
             return view;
         }
 
-        /** {@code /plans/new/blocks?sport=&modello=}: «La scrivo io» di uno sport a blocchi, vuota o da un modello. */
-        public String newBlocks(String sport, String modello, Map<String, Object> into) {
-            ExtendedModelMap model = new ExtendedModelMap();
-            model.addAllAttributes(into);
-            String view = controller.newBlocks(sport, modello, model);
-            into.putAll(model);
-            return view;
+        /** {@code /plans/new/blocks?sport=&modello=}: l'indirizzo della mattina del 09/10, che rimanda al passo «Scheda». */
+        public String newBlocks(String sport, String modello) {
+            return controller.newBlocks(sport, modello);
         }
 
         /** {@code /plans/{id}}, con o senza {@code ?riordina=}. */
@@ -154,9 +150,11 @@ public final class GymPages {
             return newPlan(sport, null, into);
         }
 
-        /** {@code /plans/new?sport=&modello=}: l'indirizzo di prima del 09/10, la scheda nuova da un modello di Hybrx. */
+        /** {@code /plans/new?sport=&modello=}: il passo «Scheda» di uno sport a blocchi riempito da un modello di Hybrx. */
         public String newPlan(String sport, String modello, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
+            // Il flash di un redirect (una foto letta, un rifiuto): Spring lo mette nel modello prima del controller.
+            model.addAllAttributes(into);
             String view = controller.newPlan(null, sport, modello, model);
             into.putAll(model);
             return view;

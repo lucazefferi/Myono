@@ -257,13 +257,14 @@ public class TrainingPlanController {
     }
 
     /**
-     * Il secondo passo, «Come vuoi farla?», di uno sport (09/10). La palestra e' la creazione guidata di sempre, con le
-     * tre strade; ogni altro sport ha «La scrivo io», che porta alla pagina della scheda a blocchi ({@link #newBlocks}),
-     * e «Fotografa una scheda», che la riempie da una foto ({@link #importBlocks}). «Me la scrive Hybrx» c'e', spenta e
-     * «A breve»: per gli sport a blocchi il modello non scrive ancora schede (Luca, 09/10).
+     * Il secondo passo, «Come vuoi farla?», di uno sport (09/10), e per gli sport a blocchi anche il terzo. La palestra
+     * e' la creazione guidata di sempre, con le tre strade; ogni altro sport ha «La scrivo io», che porta al passo
+     * «Scheda» con le carte dei blocchi come quelle degli esercizi (Luca: «stessa grafica»), e «Fotografa una scheda»,
+     * che lo riempie da una foto ({@link #importBlocks}). «Me la scrive Hybrx» c'e', spenta e «A breve»: per gli sport a
+     * blocchi il modello non scrive ancora schede.
      *
-     * <p>Un indirizzo di prima con il modello ({@code ?sport=RUNNING&modello=}) e' la pagina dei blocchi da quel
-     * modello, come prima: una pagina aperta prima del rilascio lo chiama ancora.
+     * <p>Un modello di Hybrx ({@code &modello=}), una foto letta o un rifiuto di {@link #createBlocks} (nel flash)
+     * riaprono la pagina sul passo «Scheda» gia' riempito.
      *
      * @param sport l'id di {@link SportType} ({@code RUNNING}), dal primo passo
      */
@@ -271,15 +272,13 @@ public class TrainingPlanController {
     public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
             @RequestParam(name = "modello", required = false) String modello, Model model) {
         SportType chosen = scheduleSport(sport);
-        if (chosen.usesBlocks() && modello != null) {
-            return newBlocks(sport, modello, model);
-        }
         UUID userId = currentUser.get().id();
         if (chosen.usesBlocks()) {
             model.addAttribute("scheduleSport", chosen);
             boolean scanAvailable = vision.isAvailable();
             model.addAttribute("scanAvailable", scanAvailable);
             model.addAttribute("how", scanAvailable && "photo".equals(wayOf(strada)) ? "photo" : "own");
+            blocksStep(userId, chosen, modello, model);
             return "plan/new";
         }
         // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Hybrx potesse proporre qualcosa. Qui e
@@ -290,27 +289,45 @@ public class TrainingPlanController {
     }
 
     /**
-     * «La scrivo io» di uno sport a blocchi: la pagina della scheda ancora senza id - lo sport, il nome e un blocco da
-     * riempire (mock B dell'08/10) - che nasce al primo invio ({@link #createBlocks}). Arriva riempita da un modello di
-     * Hybrx (L6) o da una foto letta ({@link #importBlocks}, nel flash), e non salva niente finche' non si preme
-     * «Salva». La palestra non ha questa pagina: e' la creazione guidata.
+     * L'indirizzo della pagina dei blocchi di una scheda nuova, che c'e' stata dalla mattina al pomeriggio del 09/10: una
+     * pagina aperta allora porta al passo «Scheda» della creazione guidata, con il modello se l'aveva.
      */
     @GetMapping("/plans/new/blocks")
     public String newBlocks(@RequestParam(required = false) String sport,
-            @RequestParam(name = "modello", required = false) String modello, Model model) {
+            @RequestParam(name = "modello", required = false) String modello) {
         SportType chosen = scheduleSport(sport);
-        if (!chosen.usesBlocks()) {
-            return "redirect:/plans/new?sport=" + SportType.STRENGTH.id();
+        return "redirect:/plans/new?sport=" + chosen.id()
+                + (chosen.usesBlocks() && modello != null && !modello.isBlank() ? "&modello=" + modello.strip() : "");
+    }
+
+    /**
+     * Il passo «Scheda» di uno sport a blocchi: le righe da scrivere - quelle del flash (una foto letta, un rifiuto), o
+     * quelle di un modello di Hybrx (L6, riempite con i passi dell'atleta), o un blocco di lavoro vuoto - e se la pagina
+     * si apre gia' su di lui. Niente si salva: la scheda nasce con «Crea scheda» ({@link #createBlocks}).
+     */
+    private void blocksStep(UUID userId, SportType sport, String modello, Model model) {
+        app.hybrx.service.ScheduleTemplates.Template template = app.hybrx.service.ScheduleTemplates.find(sport, modello);
+        boolean filled = model.containsAttribute("blocksTyped");
+        if (!filled && template != null) {
+            model.addAttribute("blocksTyped", templates.fill(userId, template, LocaleContextHolder.getLocale()));
+            filled = true;
         }
-        // I modelli di Hybrx (L6, 09/10): uno scelto riempie la pagina con i passi dell'atleta, e non salva niente.
-        app.hybrx.service.ScheduleTemplates.Template template = app.hybrx.service.ScheduleTemplates.find(chosen, modello);
-        if (template != null && !model.containsAttribute("blocksTyped")) {
-            model.addAttribute("blocksTyped", templates.fill(currentUser.get().id(), template,
-                    LocaleContextHolder.getLocale()));
+        if (!filled) {
+            app.hybrx.dto.PlanBlocksForm blank = new app.hybrx.dto.PlanBlocksForm();
+            blank.setSport(sport.id());
+            app.hybrx.dto.PlanBlocksForm.BlockRow work = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+            work.setKind(app.hybrx.model.TrainingPlanBlock.Kind.WORK.name());
+            work.setRepeats("1");
+            work.setUnit("km");
+            blank.getBlocks().add(work);
+            model.addAttribute("blocksTyped", blank);
         }
-        model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(chosen));
+        model.addAttribute("blocksStart", filled);
+        model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(sport));
         model.addAttribute("scheduleTemplate", template);
-        return blocksPage(new app.hybrx.dto.TrainingPlanView(null, "", null, List.of(), 0, chosen, List.of()), model);
+        model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
+        model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
+        model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
     }
 
     /**
@@ -543,8 +560,9 @@ public class TrainingPlanController {
     }
 
     /**
-     * «Nuova scheda» di uno sport a blocchi, al primo invio: la scheda nasce con i blocchi scritti, e il comando premuto
-     * («+ Aggiungi un blocco») si applica dopo. Un rifiuto torna alla pagina com'era scritta, e niente e' creato.
+     * «Crea scheda» di uno sport a blocchi: la scheda nasce con i blocchi scritti. Un rifiuto torna al passo «Scheda»
+     * com'era scritto, con la frase, e niente e' creato. Il comando ({@code command}) lo mandava la pagina dei blocchi
+     * di una scheda nuova, fino al 09/10: una pagina aperta allora lo manda ancora, e si applica dopo.
      */
     @PostMapping("/plans/new/blocks")
     public String createBlocks(@ModelAttribute app.hybrx.dto.PlanBlocksForm form,
@@ -553,7 +571,7 @@ public class TrainingPlanController {
         if (created.refusal() != null) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
-            return "redirect:/plans/new/blocks?sport=" + (form.getSport() == null ? "" : form.getSport()) + "#blocchi";
+            return "redirect:/plans/new?sport=" + scheduleSport(form.getSport()).id() + "#blocchi";
         }
         if (created.planId() == null) {
             return "redirect:/plans";
@@ -565,9 +583,10 @@ public class TrainingPlanController {
     }
 
     /**
-     * La pagina di una scheda a blocchi, salvata o nuova (id nullo): le righe da scrivere sono quelle del rifiuto, se
-     * torna da un rifiuto, o i blocchi salvati scritti come si leggono ({@code PlanBlockView}); la scheda nuova ha un
-     * blocco di lavoro vuoto. I minuti di ogni blocco li calcola Java ({@link app.hybrx.dto.BlockSummary}).
+     * La pagina di una scheda a blocchi salvata: le righe da scrivere sono quelle del rifiuto, se torna da un rifiuto, o
+     * i blocchi salvati scritti come si leggono ({@code PlanBlockView}); una scheda senza blocchi ne ha uno di lavoro
+     * vuoto. I minuti di ogni blocco li calcola Java ({@link app.hybrx.dto.BlockSummary}). Una scheda nuova non passa
+     * di qui dal 09/10: e' il passo «Scheda» della creazione guidata ({@link #blocksStep}).
      */
     private String blocksPage(app.hybrx.dto.TrainingPlanView plan, Model model) {
         model.addAttribute("plan", plan);
@@ -855,7 +874,7 @@ public class TrainingPlanController {
         }
         redirect.addFlashAttribute("blocksTyped", scanned.form());
         redirect.addFlashAttribute("blocksScanned", true);
-        return "redirect:/plans/new/blocks?sport=" + sport.id() + "#blocchi";
+        return "redirect:/plans/new?sport=" + sport.id() + "#blocchi";
     }
 
     private String imported(List<MultipartFile> photos, RedirectAttributes redirect) {

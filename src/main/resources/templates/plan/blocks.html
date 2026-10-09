@@ -2,23 +2,21 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="${plan.id() == null} ? #{plan.createWizard.title} : ${plan.name()}">Ripetute</title>
+    <title th:text="${plan.name()}">Ripetute</title>
 </head>
 <body>
 <main class="app-shell">
-    <!--/* La scheda nuova torna al passo «Come» del suo sport (09/10); una salvata alla libreria. */-->
-    <th:block th:with="backTo=${plan.id() == null} ? @{/plans/new(sport=${plan.sport().id()})} : @{/plans}">
-        <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
-    </th:block>
+    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
     <!--/*
-      Una scheda a blocchi - corsa, nuoto, Hyrox e ogni sport che non e' la palestra - nuova o gia' salvata (V149,
+      Una scheda a blocchi gia' salvata - corsa, nuoto, Hyrox e ogni sport che non e' la palestra (V149,
       DA-FARE §37 L1). E' il mock B dell'08/10, che Luca ha chiesto di seguire («devi seguire questo allegato»): lo sport
       in cima, la seduta a blocchi che si legge, «+ Aggiungi un blocco» tratteggiato, il totale e «Salva la scheda». La
       palestra ha il suo costruttore (fragments/plan-builder).
 
-      UN MODULO SOLO, con il salva in fondo: i blocchi sono pochi e si leggono insieme. Una scheda nuova (plan.id() nullo)
-      va a /plans/new/blocks e nasce al primo invio; una salvata a /plans/{id}/blocks.
+      UN MODULO SOLO, con il salva in fondo: i blocchi sono pochi e si leggono insieme, e vanno a /plans/{id}/blocks. Dal
+      09/10 una scheda nuova non nasce qui: la si scrive nel passo «Scheda» della creazione guidata (plan/new), con le
+      carte dei blocchi come quelle degli esercizi della palestra (Luca: «stessa grafica»).
 
       OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi un blocco», le frecce e la X partono con i
       campi, cosi' quello che si era scritto non si perde. Hanno formnovalidate: il server legge e rifiuta con la frase
@@ -29,7 +27,7 @@
       foglio di stile quando Hyrox e' scelto. Nessun campo porta un vincolo che il browser non possa dire.
     */-->
     <form class="plan-blocks" id="blocchi" method="post"
-          th:action="${plan.id() == null} ? @{/plans/new/blocks} : @{'/plans/' + ${plan.id()} + '/blocks'}">
+          th:action="@{'/plans/' + ${plan.id()} + '/blocks'}">
         <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
                 th:text="#{plan.blocks.save}">Save</button>
 
@@ -39,8 +37,7 @@
            th:text="#{plan.blocks.saved}">Saved.</p>
 
         <header class="page-top">
-            <p class="eyebrow" th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}"
-               th:text="${plan.id() == null} ? #{plan.createWizard.kicker} + ' · ' + ${sportName} : #{plan.blocks.eyebrow}">Nuova scheda · Corsa</p>
+            <p class="eyebrow" th:text="#{plan.blocks.eyebrow}">Scheda</p>
             <h1 class="page-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
@@ -50,25 +47,8 @@
             </h1>
         </header>
 
-        <!--/* Lo sport. Sulla scheda nuova e' quello scelto al primo passo (09/10): lo dice l'occhiello, e cambiarlo e'
-             «Indietro». Su una scheda salvata sono radio degli sport a blocchi, che il salva manda: una corsa diventa un
-             nuoto, mai una palestra. */-->
-        <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
-           th:text="#{plan.blocks.scanned}">Read from the photo: check the blocks and save.</p>
-        <th:block th:if="${plan.id() == null}">
-            <input type="hidden" name="sport" th:value="${plan.sport().id()}">
-            <!--/* I modelli di Hybrx (L6): riempiono la pagina con i passi dell'atleta, e non salvano niente. */-->
-            <th:block th:if="${scheduleTemplates != null and !#lists.isEmpty(scheduleTemplates)}">
-                <p class="plan-blocks-label" th:text="#{plan.template.heading}">Start from a Hybrx template</p>
-                <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
-                    <a class="programme-pill" th:each="template : ${scheduleTemplates}"
-                       th:href="@{/plans/new/blocks(sport=${plan.sport().id()}, modello=${template.id()})}"
-                       th:attr="aria-current=${template == scheduleTemplate} ? 'page' : null"
-                       th:text="#{'plan.template.' + ${template.id()}}">Intervals</a>
-                </nav>
-            </th:block>
-        </th:block>
-        <fieldset class="programme-kinds agenda-new-sports plan-sport-tiles" th:if="${plan.id() != null}">
+        <!--/* Lo sport: radio degli sport a blocchi, che il salva manda - una corsa diventa un nuoto, mai una palestra. */-->
+        <fieldset class="programme-kinds agenda-new-sports plan-sport-tiles">
             <legend class="plan-blocks-label" th:text="#{plan.new.sport}">The sport</legend>
             <label class="programme-pill" th:each="choice : ${blockSports}">
                 <input type="radio" name="sport" th:value="${choice.id()}"
@@ -130,55 +110,7 @@
                                 th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
                     </span>
                 </div>
-                <div class="plan-block-fields">
-                    <span class="planned-field">
-                        <label th:for="'repeats-' + ${it.index}" th:text="#{plan.blocks.field.repeats}">Repeats</label>
-                        <input type="text" inputmode="numeric" th:id="'repeats-' + ${it.index}"
-                               th:name="'blocks[' + ${it.index} + '].repeats'" th:value="${row.repeats}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_REPEATS}">
-                    </span>
-                    <span class="planned-field plan-block-distance">
-                        <label th:for="'distance-' + ${it.index}" th:text="#{plan.blocks.field.distance}">Distance</label>
-                        <span class="plan-block-with-unit">
-                            <input type="text" inputmode="decimal" th:id="'distance-' + ${it.index}"
-                                   th:name="'blocks[' + ${it.index} + '].distance'" th:value="${row.distance}"
-                                   th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}">
-                            <select th:name="'blocks[' + ${it.index} + '].unit'"
-                                    th:attr="aria-label=#{plan.blocks.field.unit}">
-                                <option value="km" th:selected="${row.unit != 'm'}" th:text="#{plan.blocks.unit.km}">km</option>
-                                <option value="m" th:selected="${row.unit == 'm'}" th:text="#{plan.blocks.unit.m}">m</option>
-                            </select>
-                        </span>
-                    </span>
-                    <span class="planned-field">
-                        <label th:for="'duration-' + ${it.index}" th:text="#{plan.blocks.field.duration}">Time</label>
-                        <input type="text" inputmode="numeric" th:id="'duration-' + ${it.index}"
-                               th:name="'blocks[' + ${it.index} + '].duration'" th:value="${row.duration}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}">
-                    </span>
-                    <span class="planned-field">
-                        <label th:for="'recovery-' + ${it.index}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
-                        <input type="text" inputmode="numeric" th:id="'recovery-' + ${it.index}"
-                               th:name="'blocks[' + ${it.index} + '].recovery'" th:value="${row.recovery}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}">
-                    </span>
-                    <span class="planned-field plan-block-target">
-                        <label th:for="'target-' + ${it.index}" th:text="#{plan.blocks.field.target}">Pace or zone</label>
-                        <input type="text" th:id="'target-' + ${it.index}"
-                               th:name="'blocks[' + ${it.index} + '].target'" th:value="${row.target}"
-                               th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_TARGET}">
-                    </span>
-                    <span class="planned-field plan-block-target plan-block-station">
-                        <label th:for="'station-' + ${it.index}" th:text="#{plan.blocks.field.station}">Station</label>
-                        <select th:id="'station-' + ${it.index}" th:name="'blocks[' + ${it.index} + '].station'">
-                            <option value="" th:text="#{plan.blocks.station.none}">None, a run</option>
-                            <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
-                                    th:selected="${station.name() == row.station}"
-                                    th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
-                        </select>
-                    </span>
-                    <p class="muted plan-block-help" th:text="#{plan.blocks.help}">One distance or one time per block.</p>
-                </div>
+                <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${it.index})}">The block's fields.</div>
               </details>
             </li>
         </ol>
@@ -198,7 +130,7 @@
     </form>
 
     <!--/* Fratello del modulo, mai dentro: un <form> dentro a un <form> il browser lo butta. */-->
-    <form class="plan-blocks-delete" th:if="${plan.id() != null}" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+    <form class="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
           method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
         <button class="btn btn-danger" type="submit" th:text="#{plan.delete}">Delete schedule</button>
     </form>

@@ -71,11 +71,14 @@
         </form>
     </section>
 
-    <!--/* IL PASSO «COME» DI UNO SPORT A BLOCCHI. Un modulo GET verso la pagina dei blocchi: «La scrivo io» e «Avanti» ci
-         portano, la foto ha il suo pannello sotto (lo mostra lo script, come per la palestra). «Me la scrive Hybrx» e'
-         una carta spenta, senza radio: c'e' per dire che arriva, non si sceglie. */-->
+    <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:
+         «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
+         esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Hybrx» e' una carta
+         spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Hybrx, una foto letta o un rifiuto
+         riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
     <section class="card plan-create" th:if="${sportStep == null and scheduleSport.usesBlocks()}">
-        <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="get">
+        <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
+              th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
@@ -125,12 +128,72 @@
                         </span>
                     </label>
                 </div>
-                <!--/* «Avanti» e' un invio del modulo, e c'e' anche senza script: porta alla pagina dei blocchi. */-->
-                <div class="plan-create-nav">
+                <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/plans/new(scelto=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
-                    <button class="btn btn-primary" type="submit" data-plan-create-own-nav
+                    <button class="btn btn-primary" type="button" data-plan-create-next data-plan-create-own-nav
                             th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <!--/*
+              Il passo «Scheda»: il nome e i blocchi, con la grafica della palestra (fragments/plan-create :: steps) - una
+              carta che si apre per blocco, «+ Aggiungi blocco» pieno, «Indietro» e «Crea scheda». I campi di un blocco
+              sono quelli della scheda salvata (plan-blocks :: blockFields). Aggiungere e togliere un blocco lo fa lo
+              script (app.js, «I blocchi di una scheda nuova»); senza, la scheda nasce con i blocchi che ci sono e il
+              resto si aggiunge sulla scheda.
+            */-->
+            <fieldset class="plan-create-step" id="blocchi" data-plan-create-step="2">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.blocksTitle}">Name and blocks</legend>
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
+                     th:text="#{${builderError}}">This block cannot take that.</div>
+                <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
+                   th:text="#{plan.blocks.scanned}">Read from the photo: check the blocks and create it.</p>
+                <label class="plan-create-field plan-create-name">
+                    <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
+                    <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required
+                           autocomplete="off" th:value="${blocksTyped.name}"
+                           th:attr="placeholder=#{plan.new.blocks.placeholder}, aria-label=#{plan.field.name}">
+                </label>
+                <p class="plan-create-field-hint" th:text="#{plan.createWizard.nameCopy}">
+                    Give this workout a name you will recognise in the library.
+                </p>
+                <!--/* I modelli di Hybrx (L6): riempiono il passo con i passi dell'atleta, e non salvano niente. */-->
+                <th:block th:if="${!#lists.isEmpty(scheduleTemplates)}">
+                    <p class="plan-field-label plan-create-templates-label" th:text="#{plan.template.heading}">Start from a Hybrx template</p>
+                    <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
+                        <a class="programme-pill" th:each="template : ${scheduleTemplates}"
+                           th:href="@{/plans/new(sport=${scheduleSport.id()}, modello=${template.id()})}"
+                           th:attr="aria-current=${template == scheduleTemplate} ? 'page' : null"
+                           th:text="#{'plan.template.' + ${template.id()}}">Intervals</a>
+                    </nav>
+                </th:block>
+
+                <h2 class="plan-create-step-subtitle" th:text="#{plan.createWizard.blocksSubtitle}">Blocks</h2>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.blocksCopy}">
+                    Add every block and set its repeats, distance or time, pace and recovery here.
+                </p>
+                <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
+                    <details class="plan-create-exercise-card" data-plan-create-block-row
+                             th:each="row, it : ${blocksTyped.blocks}"
+                             th:attr="open=${it.first or builderError != null} ? 'open' : null">
+                        <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(${row}, ${it.index}, ${it.size})}"></th:block>
+                    </details>
+                </div>
+                <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-block>
+                    <span class="plan-new-plus" aria-hidden="true">+</span>
+                    <span th:text="#{plan.createWizard.addBlock}">Add block</span>
+                </button>
+                <template data-plan-create-block-template>
+                    <details class="plan-create-exercise-card" data-plan-create-block-row>
+                        <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(null, null, 2)}"></th:block>
+                    </details>
+                </template>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="submit"
+                            th:text="#{plan.createWizard.finish}">Create schedule</button>
                 </div>
             </fieldset>
         </form>

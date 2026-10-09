@@ -33,8 +33,8 @@ blocchi - tipo, ripetizioni, distanza o tempo, ritmo, recupero, e la stazione so
 dall'atleta al primo passo, mai dalla foto. Stessa chiamata della palestra (un metodo solo: la foto controllata, la
 riserva delle foto, il posto, la ricevuta con l'etichetta `photo:blocks-scan`, il controllo delle trascrizioni). Quello
 che torna lo pulisce Java (`BlocksJson`: tipi che non ci sono, misure fuori scala, due misure su un blocco, stazioni
-fuori da Hyrox, al più 20 blocchi) e **riempie la pagina dei blocchi senza salvarla**: la scheda nasce con «Salva», con
-gli stessi controlli di una scritta a mano. «Me la scrive Hybrx» per questi sport è «A breve»: il modello non scrive
+fuori da Hyrox, al più 20 blocchi) e **riempie il passo «Scheda» senza salvarlo**: la scheda nasce con «Crea scheda»,
+con gli stessi controlli di una scritta a mano. «Me la scrive Hybrx» per questi sport è «A breve»: il modello non scrive
 ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
 
 **Il modello è uno per tutte**, `APP_AI_CHAT_MODEL`: dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde

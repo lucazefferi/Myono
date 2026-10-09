@@ -314,7 +314,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
 - 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
 - 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
-- 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»
+- 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»; i blocchi con le carte della palestra
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32222,7 +32222,7 @@ conferma chiusa da V153 non riceve una frase: la conferma era già inapplicabile
 stesso. La prova che un tipo sconosciuto si chiude senza applicarsi resta (`aLeftoverWeekIsClosedNotApplied`), per ogni
 tipo che il codice smetterà di conoscere.
 
-## 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»
+## 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»; i blocchi con le carte della palestra
 
 Luca, 09/10, con una cattura della pagina: *«Quando clicco nuova scheda, la selezione dello sport deve essere lo step 1,
 attualmente abbiamo solo un catalogo di esercizi per palestra, quindi se scelgo palestra il flusso rimane lo stesso, se
@@ -32264,3 +32264,20 @@ passo «Come» degli sport a blocchi, il passo dello sport e la pulizia dei bloc
 La foto non sceglie lo sport né crea più schede da più sedute: legge la prima. Il passo dello sport è una pagina e non un
 passo dello script, perché il passo «Come» della palestra e quello degli altri sport sono fatti di pezzi diversi che
 scrive il server; il prezzo è un caricamento fra i due passi.
+
+**Poi, lo stesso giorno: i blocchi con la grafica della palestra.** Luca, con la cattura del passo «Scheda» della
+palestra: *«La creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
+esercizi palestra»*. La pagina dei blocchi di una scheda nuova (la mattina, `/plans/new/blocks`) aveva la grafica della
+scheda salvata, fuori dalla carta dei passi. Ora «La scrivo io» porta al **passo 3 nella stessa carta**: «Nome e blocchi»,
+il nome, i modelli di Hybrx, «Blocchi», una carta che si apre per blocco (`.plan-create-exercise-card`, le stesse degli
+esercizi) con il tipo e la misura nel sommario - «Ripetute · 6 × 1000 m · 4:30/km», riscritto mentre si scrive -
+«+ Aggiungi blocco» pieno, «Rimuovi blocco» dentro alla carta, «Indietro» e «Crea scheda». Un modello, una foto letta o
+un «Crea scheda» rifiutato riaprono la pagina sul passo 3 già riempito (`data-plan-create-start`), con la frase del
+rifiuto dentro. I campi di un blocco sono un frammento solo con la scheda salvata (`plan-blocks :: blockFields`), in un
+ordine nuovo per tutte e due - ripetizioni e recupero, poi distanza e tempo affiancati - e la prima colonna più larga:
+a metà esatta, nella carta di un blocco nuovo a 390 punti, «1000» aveva 31 punti di testo. `/plans/new/blocks` rimanda al
+passo 3 (una pagina aperta la mattina lo chiama ancora); la pagina dei blocchi serve solo le schede salvate. Provato
+con `theBlocksStepLooksLikeTheGym` e `aRefusedBlockScheduleComesBackToItsStep`, viste rosse sul passo che non si apre
+riempito e sul rifiuto che tornava alla pagina vecchia, e con un dito vero (aggiungere, scrivere, togliere: i nomi si
+rinumerano, il sommario segue, la stazione solo per Hyrox). Aggiungere e togliere un blocco vuole lo script, come un
+esercizio: senza, la scheda nasce con i blocchi che ci sono e il resto si aggiunge sulla scheda.

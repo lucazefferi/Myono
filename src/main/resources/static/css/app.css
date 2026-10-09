@@ -17583,7 +17583,9 @@ h2.home-heading {
 .plan-block-top { display: flex; align-items: center; gap: 6px; }
 .plan-block-kind { flex: 1 1 auto; min-width: 0; font-weight: 700; }
 .plan-block-commands { display: flex; flex: none; }
-.plan-block-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
+/* Due colonne, la prima piu' larga: la distanza ci sta con l'unita' accanto. A meta' esatta, nella carta di un blocco
+   nuovo a 390 punti, «1000» aveva una scatola da 31 punti di testo (09/10). */
+.plan-block-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px 12px; margin-top: 10px; }
 .plan-block-fields .planned-field { min-width: 0; }
 .plan-block-target { grid-column: 1 / -1; }
 .plan-block-help { grid-column: 1 / -1; margin: 0; font-size: 13px; }
@@ -17594,7 +17596,8 @@ h2.home-heading {
    la butta su ogni altro sport. Un :has() in mezzo al selettore, su una pagina che non si anima. */
 .plan-block-station { display: none; }
 .plan-blocks:has(.plan-sport-tiles input[value="HYROX"]:checked) .plan-block-station,
-.plan-blocks:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
+.plan-blocks:has(> input[name="sport"][value="HYROX"]) .plan-block-station,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
 /* «+ Aggiungi un blocco» tratteggiato come nel mock: un invito, non il comando della pagina. Un antenato nel selettore
    perche' button[class] (la faccia dei bottoni) pesa quanto una classe e un elemento, anche alla pressione. */
 .plan-blocks .plan-blocks-add,
@@ -17627,6 +17630,8 @@ h2.home-heading {
 .plan-blocks-save { width: 100%; margin-top: 14px; }
 .plan-blocks-delete { margin-top: 24px; }
 .plan-create-sport-step .plan-sport-tiles { margin-top: 10px; }
+/* «Parti da un modello di Hybrx» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
+.plan-create-templates-label { margin: 18px 0 8px; }
 /* «Me la scrive Hybrx» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
    campi come la carta del piano «A breve» (.soon-card), il segno e le parole spenti, e il bollino accanto al titolo:
    a destra stringeva la frase su cinque righe e allungava tutte e tre le carte (mock del 09/10). */

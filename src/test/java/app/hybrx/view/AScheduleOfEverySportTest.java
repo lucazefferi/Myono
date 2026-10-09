@@ -172,7 +172,7 @@ class AScheduleOfEverySportTest {
         assertThat(new GymPages.Server().newPlan("RUNNING", runModel)).isEqualTo("plan/new");
         String run = TemplatePages.main("plan/new", runModel);
         String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
-        assertThat(form).contains("action=\"/plans/new/blocks\"").contains("method=\"get\"")
+        assertThat(form).contains("action=\"/plans/new/blocks\"").contains("method=\"post\"")
                 .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
                 .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"hybrx\"")
                 .contains("Me la scrive Hybrx").contains("A breve").contains("aria-disabled=\"true\"")
@@ -187,19 +187,34 @@ class AScheduleOfEverySportTest {
                 .doesNotContain("value=\"photo\"").doesNotContain("id=\"foto\"").contains("A breve");
     }
 
+    /**
+     * Luca, 09/10, con la cattura del passo «Scheda» della palestra: <i>«la creazione degli esercizi anche per tutti gli
+     * sport deve essere con la stessa grafica di quando inserisco esercizi palestra»</i>. Il passo 3 della corsa e' nella
+     * stessa carta dei passi, con le carte che si aprono, «+ Aggiungi blocco» e «Crea scheda».
+     */
     @Test
-    @DisplayName("«La scrivo io» della corsa: la pagina della scheda senza id, lo sport nell'occhiello, «Indietro» al passo «Come»")
-    void theBlocksPageIsTheLastStep() {
+    @DisplayName("«La scrivo io» della corsa: il passo «Scheda» con le carte della palestra, un blocco per carta")
+    void theBlocksStepLooksLikeTheGym() {
         Map<String, Object> runModel = new HashMap<>();
-        assertThat(new GymPages.Server().newBlocks("RUNNING", null, runModel)).isEqualTo("plan/blocks");
-        String run = TemplatePages.main("plan/blocks", runModel);
-        assertThat(run).contains("action=\"/plans/new/blocks\"").contains("Nuova scheda · Corsa")
-                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
-                .contains("href=\"/plans/new?sport=RUNNING\"").doesNotContain("plan-sport-tiles")
-                .as("un blocco da riempire, aperto, senza id").contains("blocks[0].kind").doesNotContain("blocks[0].id")
-                .doesNotContain("/delete");
-        assertThat(new GymPages.Server().newBlocks("STRENGTH", null, new HashMap<>()))
-                .as("la palestra non ha questa pagina").isEqualTo("redirect:/plans/new?sport=STRENGTH");
+        new GymPages.Server().newPlan("RUNNING", runModel);
+        String run = TemplatePages.main("plan/new", runModel);
+        String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
+        String step = TemplatePages.element(form, "id=\"blocchi\"");
+        assertThat(step).contains("data-plan-create-step=\"2\"").contains("Nome e blocchi")
+                .contains("name=\"name\"").contains("Parti da un modello di Hybrx")
+                .as("una carta della palestra per blocco, aperta la prima")
+                .containsPattern("<details class=\"plan-create-exercise-card\" data-plan-create-block-row\\s+open")
+                .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].distance\"")
+                .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
+                .contains("data-plan-create-back").contains(">Crea scheda<")
+                .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
+        assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
+        assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
+                .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[");
+        assertThat(new GymPages.Server().newBlocks("RUNNING", "run_intervals"))
+                .as("l'indirizzo della mattina rimanda al passo, con il modello")
+                .isEqualTo("redirect:/plans/new?sport=RUNNING&modello=run_intervals");
+        assertThat(new GymPages.Server().newBlocks("STRENGTH", null)).isEqualTo("redirect:/plans/new?sport=STRENGTH");
     }
 
     @Test
@@ -207,10 +222,10 @@ class AScheduleOfEverySportTest {
     void aTemplateFillsThePage() {
         GymPages.Server server = new GymPages.Server();
         Map<String, Object> plain = new HashMap<>();
-        server.newBlocks("RUNNING", null, plain);
-        String page = TemplatePages.main("plan/blocks", plain);
+        server.newPlan("RUNNING", plain);
+        String page = TemplatePages.main("plan/new", plain);
         assertThat(TemplatePages.element(page, "class=\"plan-filter plan-templates\""))
-                .contains("href=\"/plans/new/blocks?sport=RUNNING&amp;modello=run_intervals\"").contains(">Ripetute 6×1000<")
+                .contains("href=\"/plans/new?sport=RUNNING&amp;modello=run_intervals\"").contains(">Ripetute 6×1000<")
                 .doesNotContain("swim_");
 
         PlanBlocksForm intervals = new PlanBlocksForm();
@@ -227,9 +242,11 @@ class AScheduleOfEverySportTest {
                 org.mockito.ArgumentMatchers.eq(app.hybrx.service.ScheduleTemplates.Template.RUN_INTERVALS),
                 org.mockito.ArgumentMatchers.any())).thenReturn(intervals);
         Map<String, Object> chosen = new HashMap<>();
-        server.newBlocks("RUNNING", "run_intervals", chosen);
-        String filled = TemplatePages.main("plan/blocks", chosen);
-        assertThat(filled).contains("value=\"4:40/km\"").contains(">Ripetute 6×1000</textarea>")
-                .contains("action=\"/plans/new/blocks\"").containsPattern("modello=run_intervals\"[^>]*aria-current");
+        assertThat(server.newPlan("RUNNING", "run_intervals", chosen)).isEqualTo("plan/new");
+        String filled = TemplatePages.main("plan/new", chosen);
+        assertThat(filled).contains("value=\"4:40/km\"").contains("value=\"Ripetute 6×1000\"")
+                .contains("action=\"/plans/new/blocks\"").containsPattern("modello=run_intervals\"[^>]*aria-current")
+                .as("si apre sul passo «Scheda»").contains("data-plan-create-start=\"2\"")
+                .as("il sommario dice la misura").contains("6 × 1000 m · 4:40/km");
     }
 }

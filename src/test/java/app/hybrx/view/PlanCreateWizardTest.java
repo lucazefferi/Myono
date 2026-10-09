@@ -61,7 +61,10 @@ class PlanCreateWizardTest {
     @Test
     @DisplayName("la scheda scritta a mano ha due passi: la scelta, e la scheda con dentro il nome")
     void theWizardHasTwoSteps() throws IOException {
-        assertThat(read(WIZARD))
+        // La parte della palestra: dal 09/10 la pagina ha anche il passo «Scheda» di uno sport a blocchi, che e' suo.
+        String wizard = read(WIZARD);
+        String gym = wizard.substring(wizard.indexOf("<th:block th:if=\"${sportStep == null and !scheduleSport.usesBlocks()}\">"));
+        assertThat(gym)
                 .contains("data-plan-create-step=\"1\"")
                 .doesNotContain("data-plan-create-step=\"2\"");
         assertThat(read(STEPS))
