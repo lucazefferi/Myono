@@ -314,6 +314,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
 - 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
 - 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
+- 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32220,3 +32221,46 @@ un trattamento e non ne aggiunge, e la versione accettata resta scritta sull'acc
 conferma chiusa da V153 non riceve una frase: la conferma era già inapplicabile da L7, e a un «sì» il coach avrebbe detto lo
 stesso. La prova che un tipo sconosciuto si chiude senza applicarsi resta (`aLeftoverWeekIsClosedNotApplied`), per ogni
 tipo che il codice smetterà di conoscere.
+
+## 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»
+
+Luca, 09/10, con una cattura della pagina: *«Quando clicco nuova scheda, la selezione dello sport deve essere lo step 1,
+attualmente abbiamo solo un catalogo di esercizi per palestra, quindi se scelgo palestra il flusso rimane lo stesso, se
+scelgo qualsiasi altro sport devo avere solo due opzioni abilitate, la scrivo io, e fotografa una scheda, me la scrive
+Hybrx a breve»*. Prima lo sport era una fila di tessere sopra la creazione guidata della palestra, e una tessera diversa
+portava dritta alla pagina dei blocchi: per gli altri sport non c'era un passo «Come», e la foto non c'era affatto. Mock
+approvato (*«Va bene, procedi»*), con due risposte: la foto dei blocchi si costruisce adesso, e i modelli in Java (L6)
+restano dentro «La scrivo io».
+
+**I passi.** `/plans/new` è il passo 1, «Che sport è?»: un modulo GET con le tessere come radio, che funziona senza
+script. «Avanti» porta a `/plans/new?sport=`, il passo «Come». La palestra è la creazione guidata di sempre; «Indietro»
+(un collegamento, `?scelto=`) torna allo sport con lo sport scelto. La barra dei passi conta anche lo sport: un trattino
+già fatto che lo script non tocca (`data-plan-create-progress-before`) e che entra nella frase, «Passo 2 di 3 · Come».
+`/plans/new?strada=hybrx` (la riga della libreria) e `?strada=foto` (il ritorno di una foto respinta) restano della
+palestra e saltano lo sport.
+
+**Gli sport a blocchi.** Il passo «Come» ha «La scrivo io», che porta alla pagina dei blocchi (spostata su
+`/plans/new/blocks?sport=`, con i modelli), e «Fotografa una scheda». «Me la scrive Hybrx» c'è, spenta: senza radio,
+tratteggiata come la carta del piano «A breve», con il bollino accanto al titolo - a destra stringeva la frase su cinque
+righe (mock). La pagina dei blocchi nuova non ha più le tessere degli sport: lo sport lo dice l'occhiello («Nuova scheda ·
+Corsa») e «Indietro» torna al passo «Come». Un indirizzo vecchio con il modello (`/plans/new?sport=RUNNING&modello=`) apre
+ancora la pagina dei blocchi.
+
+**La foto dei blocchi** (`ScheduleVisionService.readBlocks`, `POST /plans/import/blocks`). La chiamata al modello è la
+stessa della palestra, un metodo solo per tutte e due: le foto controllate, la riserva delle foto, il posto, la ricevuta
+(`photo:blocks-scan`) e il controllo delle trascrizioni. Lo sport lo dice l'atleta, mai la foto. La risposta la pulisce
+`BlocksJson`: un tipo che non c'è è lavoro, i numeri fuori scala non si scrivono, un blocco con distanza e tempo tiene la
+distanza, la stazione vale solo su Hyrox, al più 20 blocchi. **Non salva niente**: i blocchi arrivano nel flash alla
+pagina dei blocchi, con «Letta dalla foto: controlla i blocchi e premi Salva», e la scheda nasce con «Salva», con gli
+stessi controlli di una scritta a mano. È la differenza con la palestra, dove la foto crea la scheda subito: qui una
+distanza letta male si corregge prima che esista. Un rifiuto torna al pannello della foto del suo sport, con la frase.
+
+**Provato** con `AScheduleOfEverySportTest` (i passi, le due strade e la carta spenta, la pagina dei blocchi),
+`APhotoOfBlocksFillsThePageTest` (la riserva e l'etichetta, la risposta scritta come la pagina, quello che la pagina
+rifiuterebbe) e `ANewPlanHasThreeWaysTest` (la foto nel flash, nessuna scheda creata, il rifiuto); viste rosse rompendo il
+passo «Come» degli sport a blocchi, il passo dello sport e la pulizia dei blocchi.
+
+**Cosa non si fa, e perché.** Il modello non scrive schede a blocchi (la carta è «A breve»): è la parte di L6 che resta.
+La foto non sceglie lo sport né crea più schede da più sedute: legge la prima. Il passo dello sport è una pagina e non un
+passo dello script, perché il passo «Come» della palestra e quello degli altri sport sono fatti di pezzi diversi che
+scrive il server; il prezzo è un caricamento fra i due passi.

@@ -123,29 +123,83 @@ class AScheduleOfEverySportTest {
                 .as("uno sport solo: niente filtro").doesNotContain("plan-filter");
     }
 
+    /**
+     * Luca, 09/10: <i>«quando clicco nuova scheda, la selezione dello sport deve essere lo step 1»</i>. Il primo passo e'
+     * un modulo che manda lo sport al passo «Come»; «Indietro» da li' ci torna con lo sport scelto.
+     */
     @Test
-    @DisplayName("«Nuova scheda»: le pastiglie degli sport in cima; la palestra e' la creazione guidata, la corsa una pagina corta")
+    @DisplayName("«Nuova scheda»: il passo 1 e' lo sport, un modulo che lo manda al passo «Come»")
     void aNewScheduleStartsFromTheSport() {
         GymPages.Server server = new GymPages.Server();
-        Map<String, Object> gymModel = new HashMap<>();
-        assertThat(server.newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
-        String gym = TemplatePages.main("plan/new", gymModel);
-        assertThat(TemplatePages.element(gym, "class=\"programme-kinds agenda-new-sports plan-sport-tiles\""))
-                .containsPattern("aria-current=\"page\"[^>]*>|href=\"/plans/new\\?sport=STRENGTH\"[^>]*aria-current")
-                .contains("href=\"/plans/new?sport=RUNNING\"").doesNotContain("CYCLING");
+        Map<String, Object> first = new HashMap<>();
+        assertThat(server.sportStep(null, first)).isEqualTo("plan/new");
+        String page = TemplatePages.main("plan/new", first);
+        String step = TemplatePages.element(page, "class=\"plan-create-sport-step\"");
+        assertThat(step).contains("action=\"/plans/new\"").contains("method=\"get\"").contains("Passo 1 di 3 · Sport")
+                .contains("Che sport è?").containsPattern("value=\"STRENGTH\"\\s+checked")
+                .contains("value=\"RUNNING\"").doesNotContain("CYCLING").contains("type=\"submit\"");
+        assertThat(page).as("il passo dello sport non ha ancora le strade").doesNotContain("plan-create-choice-card")
+                .doesNotContain("id=\"foto\"");
 
-        Map<String, Object> runModel = new HashMap<>();
-        assertThat(server.newPlan("RUNNING", runModel)).as("la scheda nuova e' la pagina della scheda, senza id")
-                .isEqualTo("plan/blocks");
-        String run = TemplatePages.main("plan/blocks", runModel);
-        assertThat(run).contains("action=\"/plans/new/blocks\"").contains("Nuova scheda")
-                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
-                .containsPattern("href=\"/plans/new\\?sport=RUNNING\"[^>]*aria-current=\"page\"")
-                .contains("href=\"/plans/new?sport=STRENGTH\"")
-                .as("un blocco da riempire, aperto, senza id").contains("blocks[0].kind").doesNotContain("blocks[0].id")
-                .doesNotContain("/delete");
+        Map<String, Object> back = new HashMap<>();
+        server.sportStep("RUNNING", back);
+        assertThat(TemplatePages.main("plan/new", back)).as("«Indietro» ritrova lo sport scelto")
+                .containsPattern("value=\"RUNNING\"\\s+checked");
         assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
                 .isEqualTo("plan/new");
+    }
+
+    @Test
+    @DisplayName("il passo «Come» della palestra e' quello di sempre, con le tre strade e «Indietro» allo sport")
+    void theGymKeepsItsThreeWays() {
+        Map<String, Object> gymModel = new HashMap<>();
+        assertThat(new GymPages.Server().newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
+        String gym = TemplatePages.main("plan/new", gymModel);
+        assertThat(gym).contains("value=\"own\"").contains("value=\"hybrx\"").contains("value=\"photo\"")
+                .doesNotContain("is-soon").contains("href=\"/plans/new?scelto=STRENGTH\"")
+                .contains("data-plan-create-progress-before").contains("action=\"/plans/import\"")
+                .doesNotContain("plan-create-sport-step");
+    }
+
+    /**
+     * Luca, 09/10: <i>«se scelgo qualsiasi altro sport devo avere solo due opzioni abilitate, la scrivo io, e fotografa
+     * una scheda, me la scrive Hybrx a breve»</i>.
+     */
+    @Test
+    @DisplayName("il passo «Come» della corsa: la scrivo io e la foto, Hybrx «A breve» e senza radio")
+    void aBlockSportHasTwoWaysAndOneSoon() {
+        Map<String, Object> runModel = new HashMap<>();
+        assertThat(new GymPages.Server().newPlan("RUNNING", runModel)).isEqualTo("plan/new");
+        String run = TemplatePages.main("plan/new", runModel);
+        String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
+        assertThat(form).contains("action=\"/plans/new/blocks\"").contains("method=\"get\"")
+                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
+                .contains("value=\"own\"").contains("value=\"photo\"").doesNotContain("value=\"hybrx\"")
+                .contains("Me la scrive Hybrx").contains("A breve").contains("aria-disabled=\"true\"")
+                .contains("href=\"/plans/new?scelto=RUNNING\"");
+        assertThat(TemplatePages.element(run, "id=\"foto\"")).contains("action=\"/plans/import/blocks\"")
+                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">");
+        assertThat(run).as("niente creazione guidata della palestra").doesNotContain("data-plan-create-exercise-list");
+
+        Map<String, Object> noScan = new HashMap<>();
+        new GymPages.Server(true, false).newPlan("RUNNING", noScan);
+        assertThat(TemplatePages.main("plan/new", noScan)).as("senza la lettura delle foto, la carta non c'e'")
+                .doesNotContain("value=\"photo\"").doesNotContain("id=\"foto\"").contains("A breve");
+    }
+
+    @Test
+    @DisplayName("«La scrivo io» della corsa: la pagina della scheda senza id, lo sport nell'occhiello, «Indietro» al passo «Come»")
+    void theBlocksPageIsTheLastStep() {
+        Map<String, Object> runModel = new HashMap<>();
+        assertThat(new GymPages.Server().newBlocks("RUNNING", null, runModel)).isEqualTo("plan/blocks");
+        String run = TemplatePages.main("plan/blocks", runModel);
+        assertThat(run).contains("action=\"/plans/new/blocks\"").contains("Nuova scheda · Corsa")
+                .contains("<input type=\"hidden\" name=\"sport\" value=\"RUNNING\">")
+                .contains("href=\"/plans/new?sport=RUNNING\"").doesNotContain("plan-sport-tiles")
+                .as("un blocco da riempire, aperto, senza id").contains("blocks[0].kind").doesNotContain("blocks[0].id")
+                .doesNotContain("/delete");
+        assertThat(new GymPages.Server().newBlocks("STRENGTH", null, new HashMap<>()))
+                .as("la palestra non ha questa pagina").isEqualTo("redirect:/plans/new?sport=STRENGTH");
     }
 
     @Test
@@ -153,10 +207,10 @@ class AScheduleOfEverySportTest {
     void aTemplateFillsThePage() {
         GymPages.Server server = new GymPages.Server();
         Map<String, Object> plain = new HashMap<>();
-        server.newPlan("RUNNING", plain);
+        server.newBlocks("RUNNING", null, plain);
         String page = TemplatePages.main("plan/blocks", plain);
         assertThat(TemplatePages.element(page, "class=\"plan-filter plan-templates\""))
-                .contains("href=\"/plans/new?sport=RUNNING&amp;modello=run_intervals\"").contains(">Ripetute 6×1000<")
+                .contains("href=\"/plans/new/blocks?sport=RUNNING&amp;modello=run_intervals\"").contains(">Ripetute 6×1000<")
                 .doesNotContain("swim_");
 
         PlanBlocksForm intervals = new PlanBlocksForm();
@@ -173,7 +227,7 @@ class AScheduleOfEverySportTest {
                 org.mockito.ArgumentMatchers.eq(app.hybrx.service.ScheduleTemplates.Template.RUN_INTERVALS),
                 org.mockito.ArgumentMatchers.any())).thenReturn(intervals);
         Map<String, Object> chosen = new HashMap<>();
-        server.newPlan("RUNNING", "run_intervals", chosen);
+        server.newBlocks("RUNNING", "run_intervals", chosen);
         String filled = TemplatePages.main("plan/blocks", chosen);
         assertThat(filled).contains("value=\"4:40/km\"").contains(">Ripetute 6×1000</textarea>")
                 .contains("action=\"/plans/new/blocks\"").containsPattern("modello=run_intervals\"[^>]*aria-current");

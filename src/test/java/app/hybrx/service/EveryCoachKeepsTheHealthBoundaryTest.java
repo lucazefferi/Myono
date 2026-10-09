@@ -38,7 +38,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "SelfReportNotes.java", "estrae una nota da cio' che l'atleta ha scritto, non consiglia",
             "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
             "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
-            "ScheduleVisionService.java", "trascrive una scheda di palestra fotografata, in JSON",
+            "ScheduleVisionService.java", "trascrive una scheda fotografata, di palestra o a blocchi, in JSON",
             "GymWordsReader.java", "traduce le parole dell'atleta in id del catalogo e una casella, in JSON");
 
     @Test

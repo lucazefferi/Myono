@@ -6,7 +6,10 @@
 </head>
 <body>
 <main class="app-shell">
-    <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
+    <!--/* La scheda nuova torna al passo «Come» del suo sport (09/10); una salvata alla libreria. */-->
+    <th:block th:with="backTo=${plan.id() == null} ? @{/plans/new(sport=${plan.sport().id()})} : @{/plans}">
+        <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
+    </th:block>
 
     <!--/*
       Una scheda a blocchi - corsa, nuoto, Hyrox e ogni sport che non e' la palestra - nuova o gia' salvata (V149,
@@ -36,7 +39,8 @@
            th:text="#{plan.blocks.saved}">Saved.</p>
 
         <header class="page-top">
-            <p class="eyebrow" th:text="${plan.id() == null} ? #{plan.createWizard.kicker} : #{plan.blocks.eyebrow}">Nuova scheda</p>
+            <p class="eyebrow" th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}"
+               th:text="${plan.id() == null} ? #{plan.createWizard.kicker} + ' · ' + ${sportName} : #{plan.blocks.eyebrow}">Nuova scheda · Corsa</p>
             <h1 class="page-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
@@ -46,19 +50,19 @@
             </h1>
         </header>
 
-        <!--/* Lo sport. Sulla scheda nuova sono collegamenti, come nella creazione guidata della palestra: cambiare sport e'
-             un'altra pagina, con i modelli di quello sport, e la palestra e' la sua creazione guidata. Su una scheda
-             salvata sono radio degli sport a blocchi, che il salva manda: una corsa diventa un nuoto, mai una palestra. */-->
+        <!--/* Lo sport. Sulla scheda nuova e' quello scelto al primo passo (09/10): lo dice l'occhiello, e cambiarlo e'
+             «Indietro». Su una scheda salvata sono radio degli sport a blocchi, che il salva manda: una corsa diventa un
+             nuoto, mai una palestra. */-->
+        <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
+           th:text="#{plan.blocks.scanned}">Read from the photo: check the blocks and save.</p>
         <th:block th:if="${plan.id() == null}">
-            <p class="plan-blocks-label" th:text="#{plan.new.sport}">The sport</p>
             <input type="hidden" name="sport" th:value="${plan.sport().id()}">
-            <nav th:replace="~{fragments/plan-blocks :: sportPills(${scheduleSports}, ${plan.sport()})}">Sports.</nav>
             <!--/* I modelli di Hybrx (L6): riempiono la pagina con i passi dell'atleta, e non salvano niente. */-->
             <th:block th:if="${scheduleTemplates != null and !#lists.isEmpty(scheduleTemplates)}">
                 <p class="plan-blocks-label" th:text="#{plan.template.heading}">Start from a Hybrx template</p>
                 <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
                     <a class="programme-pill" th:each="template : ${scheduleTemplates}"
-                       th:href="@{/plans/new(sport=${plan.sport().id()}, modello=${template.id()})}"
+                       th:href="@{/plans/new/blocks(sport=${plan.sport().id()}, modello=${template.id()})}"
                        th:attr="aria-current=${template == scheduleTemplate} ? 'page' : null"
                        th:text="#{'plan.template.' + ${template.id()}}">Intervals</a>
                 </nav>

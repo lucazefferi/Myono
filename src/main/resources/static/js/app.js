@@ -5373,10 +5373,13 @@ window.hybrxPagina = (function () {
         item.removeAttribute('aria-current');
       }
     });
+    // Lo sport, scelto alla pagina prima (09/10), e' un passo fatto che lo script non tocca
+    // (data-plan-create-progress-before): conta nella frase, «Passo 2 di 3 · Come».
+    var before = form.querySelectorAll('[data-plan-create-progress-before]').length;
     var count = form.querySelector('[data-plan-create-count]');
     if (count) {
       count.textContent = way === 'photo' ? '' : (count.getAttribute('data-step-label') || '')
-          .replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current);
+          .replace('%N%', String(step + before)).replace('%OF%', String(number + before)).replace('%NAME%', current);
     }
 
     if (focus) {
@@ -5445,7 +5448,8 @@ window.hybrxPagina = (function () {
     // Dal 04/10 il pannello di Hybrx e' un passo (l'obiettivo), e lo mostra go() quando tocca a lui;
     // qui resta da nascondere per le altre strade, che non lo raggiungono mai.
     if (hybrx && way !== 'hybrx') hybrx.hidden = true;
-    // Avanti c'e' per la scheda scritta a mano e per Hybrx, che ha i suoi passi: non per la foto.
+    // Avanti c'e' per la scheda scritta a mano e per Hybrx, che ha i suoi passi: non per la foto. Solo Avanti:
+    // «Indietro», allo sport, resta (09/10).
     if (ownNav) ownNav.hidden = way === 'photo';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';

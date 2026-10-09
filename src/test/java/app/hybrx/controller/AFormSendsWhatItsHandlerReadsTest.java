@@ -90,8 +90,11 @@ class AFormSendsWhatItsHandlerReadsTest {
                         PlannedSessionController.class, "add"),
                 // Taglio 4a (26/09): il modulo della foto ha cambiato pagina - dalla piega della
                 // libreria al pannello #foto di /plans/new - e deve mandare ancora «photo».
-                new Pair("plan/new.html", "th:action=\"@{/plans/import}\"",
+                new Pair("plan/new.html", "@{/plans/import/blocks} : @{/plans/import}\"",
                         TrainingPlanController.class, "importPlan"),
+                // 09/10: lo stesso pannello manda la foto di una scheda a blocchi, con lo sport.
+                new Pair("plan/new.html", "@{/plans/import/blocks} : @{/plans/import}\"",
+                        TrainingPlanController.class, "importBlocks"),
                 // Taglio 5 (26/09): il foglio manuale manda da dove parte (back), e il tempo
                 // effettivo le tre caselle di testo del frammento (formBox).
                 new Pair("fragments/manual-activity.html", "class=\"manual-entry-form",

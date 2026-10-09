@@ -27,6 +27,16 @@ conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lett
 esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
 05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6).
 
+**Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due
+opzioni abilitate, la scrivo io, e fotografa una scheda»*). `ScheduleVisionService.readBlocks` trascrive la seduta in
+blocchi - tipo, ripetizioni, distanza o tempo, ritmo, recupero, e la stazione solo su Hyrox - con lo sport scelto
+dall'atleta al primo passo, mai dalla foto. Stessa chiamata della palestra (un metodo solo: la foto controllata, la
+riserva delle foto, il posto, la ricevuta con l'etichetta `photo:blocks-scan`, il controllo delle trascrizioni). Quello
+che torna lo pulisce Java (`BlocksJson`: tipi che non ci sono, misure fuori scala, due misure su un blocco, stazioni
+fuori da Hyrox, al più 20 blocchi) e **riempie la pagina dei blocchi senza salvarla**: la scheda nasce con «Salva», con
+gli stessi controlli di una scritta a mano. «Me la scrive Hybrx» per questi sport è «A breve»: il modello non scrive
+ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
+
 **Il modello è uno per tutte**, `APP_AI_CHAT_MODEL`: dal 05/10 `gpt-6-luna`, **senza ragionamento** (`none`). Risponde
 subito, come faceva `gpt-4.1-mini`, senza la «brutta copia» nascosta che un modello che ragiona scrive prima della
 risposta: a `medium`, sulla strada che usa Spring AI 1.1.8, la chat perderebbe gli strumenti, e i tetti delle risposte

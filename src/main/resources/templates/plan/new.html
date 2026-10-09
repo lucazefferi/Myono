@@ -9,9 +9,15 @@
     <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
     <!--/*
-      Due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
+      Dal 09/10 il primo passo e' lo sport (Luca: «la selezione dello sport deve essere lo step 1»), una pagina sua
+      (sportStep): «Avanti» manda lo sport scelto a /plans/new?sport=, che e' il passo «Come». Per la palestra e' la
+      creazione guidata qui sotto, con le sue tre strade; per ogni altro sport «La scrivo io» porta alla pagina dei
+      blocchi (/plans/new/blocks) e «Fotografa una scheda» la riempie da una foto, mentre «Me la scrive Hybrx» c'e',
+      spenta e «A breve». La barra dei passi conta anche lo sport (data-plan-create-progress-before).
 
-      IL PRIMO PASSO SCEGLIE LA STRADA, e le strade sono tre come nel mock 07: la scrivo io, me la
+      Per la palestra, poi, due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
+
+      IL PASSO «COME» SCEGLIE LA STRADA (fino al 09/10 era il primo), e le strade sono tre come nel mock 07: la scrivo io, me la
       scrive Hybrx, la fotografo. Fino al 26/09 la foto stava in una piega della libreria («Importa una
       scheda»), e chi non la conosceva non la trovava; e prima ancora la scrittura di Hybrx viveva
       dentro una scheda GIA' CREATA, in fondo a un cassetto del costruttore - chi non aveva mai avuto
@@ -32,13 +38,105 @@
         </p>
     </header>
 
-    <!--/* Lo sport della scheda (V149, DA-FARE §37 L1): la palestra e' questa pagina, ogni altro sport una scheda a
-         blocchi (plan/new-blocks). Fuori dal modulo della creazione guidata: sono collegamenti, non un suo campo. */-->
-    <section class="card plan-create plan-create-sport">
-        <p class="plan-create-step-title" th:text="#{plan.new.sport}">The sport</p>
-        <nav th:replace="~{fragments/plan-blocks :: sportPills(${scheduleSports}, ${scheduleSport})}">Sports.</nav>
+    <!--/* IL PRIMO PASSO, LO SPORT. Un modulo GET senza script che lo serva: le tessere sono radio, «Avanti» li manda. La
+         barra e la frase «Passo 1 di 3» le scrive il server - i passi dopo dipendono dallo sport e dalla strada, e
+         contano da li'. */-->
+    <section class="card plan-create" th:if="${sportStep}">
+        <form class="plan-create-sport-step" th:action="@{/plans/new}" method="get"
+              th:with="stepName=#{plan.createWizard.stepSport}">
+            <p class="dash-progress-count" th:text="#{plan.createWizard.stepCount(1, 3, ${stepName})}">Step 1 of 3 · Sport</p>
+            <ol class="dash-progress plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
+                <li class="is-current" aria-current="step"><span class="sr-only" th:text="${stepName}">Sport</span></li>
+                <li><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
+                <li><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
+            </ol>
+            <fieldset class="plan-create-step">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.sportTitle}">Which sport?</legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.sportCopy}">
+                    The gym is written exercise by exercise; the other sports in blocks.
+                </p>
+                <div class="programme-kinds agenda-new-sports plan-sport-tiles">
+                    <label class="programme-pill" th:each="choice : ${scheduleSports}">
+                        <input type="radio" name="sport" th:value="${choice.id()}" th:checked="${choice == scheduleSport}">
+                        <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
+                            <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
+                        </th:block>
+                        <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
+                    </label>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-primary" type="submit" th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+        </form>
     </section>
 
+    <!--/* IL PASSO «COME» DI UNO SPORT A BLOCCHI. Un modulo GET verso la pagina dei blocchi: «La scrivo io» e «Avanti» ci
+         portano, la foto ha il suo pannello sotto (lo mostra lo script, come per la palestra). «Me la scrive Hybrx» e'
+         una carta spenta, senza radio: c'e' per dire che arriva, non si sceglie. */-->
+    <section class="card plan-create" th:if="${sportStep == null and scheduleSport.usesBlocks()}">
+        <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="get">
+            <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
+            <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
+               th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
+            <ol class="dash-progress plan-create-progress" data-plan-create-progress
+                th:attr="aria-label=#{plan.createWizard.progress}">
+                <li class="is-done" data-plan-create-progress-before><span class="sr-only" th:text="#{plan.createWizard.stepSport}">Sport</span></li>
+                <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
+                <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
+            </ol>
+            <fieldset class="plan-create-step" data-plan-create-step="1">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.howTitle}">How do you want to build it?</legend>
+                <p class="plan-create-step-copy"
+                   th:text="${scanAvailable} ? #{plan.createWizard.howCopy.blocks} : #{plan.createWizard.howCopy.blocksOwn}">
+                    Write it block by block, or photograph one you already have.
+                </p>
+                <div class="plan-create-choice">
+                    <label class="plan-create-choice-card">
+                        <input type="radio" name="how" value="own" data-plan-create-how th:checked="${how == 'own'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.own}">I write it</span>
+                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.own.blocks}">
+                                Block by block: distances, times, paces and rests.
+                            </span>
+                        </span>
+                    </label>
+                    <div class="plan-create-choice-card is-soon" aria-disabled="true">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-head">
+                                <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
+                                <span class="soon-card-chip" th:text="#{plan.createWizard.how.soon}">Soon</span>
+                            </span>
+                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.hybrx.soon}">
+                                Coming soon for sports written in blocks.
+                            </span>
+                        </span>
+                    </div>
+                    <label class="plan-create-choice-card" th:if="${scanAvailable}">
+                        <input type="radio" name="how" value="photo" data-plan-create-how th:checked="${how == 'photo'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.photo}">Photograph a schedule</span>
+                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.photo.blocks}">
+                                Photo or screenshot, one session at a time.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                <!--/* «Avanti» e' un invio del modulo, e c'e' anche senza script: porta alla pagina dei blocchi. */-->
+                <div class="plan-create-nav">
+                    <a class="btn btn-secondary" th:href="@{/plans/new(scelto=${scheduleSport.id()})}"
+                       th:text="#{plan.add.back}">Back</a>
+                    <button class="btn btn-primary" type="submit" data-plan-create-own-nav
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+
+    <th:block th:if="${sportStep == null and !scheduleSport.usesBlocks()}">
     <section class="card plan-create">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
@@ -57,6 +155,7 @@
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
+                <li class="is-done" data-plan-create-progress-before><span class="sr-only" th:text="#{plan.createWizard.stepSport}">Sport</span></li>
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
                 <li data-plan-create-progress-step="days" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
                 <li data-plan-create-progress-step="brief" data-plan-create-only="hybrx" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
@@ -140,8 +239,10 @@
                   ha adesso due passi suoi, i giorni e l'obiettivo, e la proposta si chiede in fondo al
                   secondo. Solo la foto non ha Avanti: ha il suo modulo, sotto.
                 */-->
-                <div class="plan-create-nav plan-create-nav-next" data-plan-create-own-nav>
-                    <button class="btn btn-primary" type="button" data-plan-create-next
+                <div class="plan-create-nav plan-create-nav-next">
+                    <a class="btn btn-secondary" th:href="@{/plans/new(scelto=${scheduleSport.id()})}"
+                       th:text="#{plan.add.back}">Back</a>
+                    <button class="btn btn-primary" type="button" data-plan-create-next data-plan-create-own-nav
                             th:text="#{plan.add.next}">Next</button>
                 </div>
             </fieldset>
@@ -362,6 +463,7 @@
             <th:block th:replace="~{fragments/plan-create :: steps}"></th:block>
         </form>
     </section>
+    </th:block>
 
     <!--/*
       ---------- la terza strada: la foto ----------
@@ -374,21 +476,25 @@
 
       L'errore della foto sta qui dentro, portato in vista all'arrivo (data-arrive-here): il rifiuto
       torna a /plans/new?strada=foto#foto, con questa carta scelta.
+
+      Dal 09/10 lo stesso pannello serve gli sport a blocchi (blocks): manda lo sport a /plans/import/blocks, e la foto
+      riempie la pagina dei blocchi senza salvarla. Le frasi dicono la differenza.
     */-->
-    <section class="card plan-create-photo" id="foto" data-plan-create-photo th:if="${scanAvailable}">
+    <section class="card plan-create-photo" id="foto" data-plan-create-photo
+             th:if="${sportStep == null and scanAvailable}" th:with="blocks=${scheduleSport.usesBlocks()}">
         <h2 class="plan-create-photo-title" th:text="#{plan.createWizard.how.photo}">Photograph a schedule</h2>
 
         <div class="alert alert-error" data-arrive-here
              th:if="${scanError}" th:text="#{${scanError}}">
             The photo could not be read.
         </div>
-        <p class="muted" th:text="#{plan.scan.explain}">
+        <p class="muted" th:text="${blocks} ? #{plan.scan.explain.blocks} : #{plan.scan.explain}">
             Photograph an existing schedule and a new schedule will be created from it.
         </p>
-        <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">
+        <p class="muted scan-warning" th:text="${blocks} ? #{plan.scan.oneSession} : #{plan.scan.oneDay}">
             Import one training day at a time.
         </p>
-        <p class="muted scan-warning" th:text="#{plan.scan.check}">
+        <p class="muted scan-warning" th:text="${blocks} ? #{plan.scan.check.blocks} : #{plan.scan.check}">
             Check the imported schedule afterwards.
         </p>
 
@@ -401,11 +507,12 @@
           dice «Sto inviando la foto… 40%», e una foto ferma dice «La foto non e' arrivata» nel posto qui sotto.
           Il server risponde HX-Redirect; senza script e' il post normale di prima.
         */-->
-        <form th:action="@{/plans/import}" method="post"
+        <form th:action="${blocks} ? @{/plans/import/blocks} : @{/plans/import}" method="post"
               enctype="multipart/form-data" class="magic-fill-form"
-              th:hx-post="@{/plans/import}" hx-encoding="multipart/form-data" hx-swap="none"
+              th:hx-post="${blocks} ? @{/plans/import/blocks} : @{/plans/import}" hx-encoding="multipart/form-data" hx-swap="none"
               hx-indicator="#plan-import-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+            <input type="hidden" name="sport" th:if="${blocks}" th:value="${scheduleSport.id()}">
             <label class="magic-fill-drop" for="plan-import-photo">
                 <input type="file" id="plan-import-photo" name="photo"
                        accept="image/*" multiple required>

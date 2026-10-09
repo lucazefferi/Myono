@@ -133,7 +133,9 @@ class PlanCreateWizardTest {
                 .doesNotContain("plan-add-progress");
         assertThat(css).as("i pallini non ci sono piu'").doesNotContain("plan-add-progress");
         assertThat(read(JS)).contains("item.classList.toggle('is-current', number === step)")
-                .contains(".replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current)");
+                .contains(".replace('%N%', String(step + before)).replace('%OF%', String(number + before))")
+                .as("lo sport e' un passo fatto, prima, che conta nella frase (09/10)")
+                .contains("form.querySelectorAll('[data-plan-create-progress-before]').length");
     }
 
     @Test

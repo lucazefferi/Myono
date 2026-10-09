@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   I pezzi delle schede di ogni sport (V149, DA-FARE §37 L1) che piu' pagine leggono: i conti di una scheda a blocchi (la
-  pagina della scheda e la libreria) e le pastiglie degli sport in cima alla creazione guidata della palestra.
+  pagina della scheda e la libreria). Le pastiglie degli sport sono il primo passo di plan/new dal 09/10.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -29,22 +29,6 @@
         th:if="${sum.minutes() != null}" th:text="(${sum.km() != null} ? ' · ' : '') + #{plan.blocks.minutes(${sum.minutes()})}"> · ~55 min</th:block><b
         th:if="${sum.km() == null and sum.minutes() == null and sum.blocks() > 0}" th:text="#{plan.blocks.count(${sum.blocks()})}">3 blocchi</b></span>
 
-<!--/*
-  Lo sport della scheda nuova, in cima alla creazione guidata della palestra (mock B dell'08/10): una tessera per sport
-  con la sua sagoma, come «Nuova seduta». Collegamenti e non radio: la palestra e' questa pagina, ogni altro sport la
-  pagina della scheda a blocchi (plan/blocks). Quella accesa porta aria-current.
-*/-->
-<nav th:fragment="sportPills(sports, chosen)" class="programme-kinds agenda-new-sports plan-sport-tiles"
-     th:attr="aria-label=#{plan.new.sport}">
-    <a class="programme-pill" th:each="choice : ${sports}"
-       th:href="@{/plans/new(sport=${choice.id()})}"
-       th:attr="aria-current=${choice == chosen} ? 'page' : null">
-        <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
-            <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
-        </th:block>
-        <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
-    </a>
-</nav>
 
 </body>
 </html>

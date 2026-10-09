@@ -2900,8 +2900,9 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   il coach non confonde con la scheda intera (DECISIONI 2026-10-09 (6)). Resta il confronto con i giri: serve un mock, e la
   regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i blocchi.* Il confronto con i giri, il
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
-- **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); restano la foto e il
-  modello che sceglie.* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
+- **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
+  con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
+  sport a blocchi e' la carta «Me la scrive Hybrx», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
 - ~~**L7 — Via «Programma una settimana».**~~ *Fatto (09/10): la pagina, la proposta, lo strumento del coach, il passo
   dell'ingresso e l'avviso della domenica e del lunedì sono usciti; «Nuova seduta» sta sull'agenda (`/planned?nuova=`), con
   la riga «Programma una seduta» (DECISIONI 2026-10-09 (7)). Le tabelle `plan_proposals` e `plan_proposal_sessions` e la

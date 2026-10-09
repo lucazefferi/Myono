@@ -17626,7 +17626,16 @@ h2.home-heading {
 .plan-blocks-sum b { color: var(--ink); }
 .plan-blocks-save { width: 100%; margin-top: 14px; }
 .plan-blocks-delete { margin-top: 24px; }
-.plan-create-sport .plan-sport-tiles { margin-top: 10px; }
+.plan-create-sport-step .plan-sport-tiles { margin-top: 10px; }
+/* «Me la scrive Hybrx» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
+   campi come la carta del piano «A breve» (.soon-card), il segno e le parole spenti, e il bollino accanto al titolo:
+   a destra stringeva la frase su cinque righe e allungava tutte e tre le carte (mock del 09/10). */
+.plan-create-choice-card.is-soon { border-style: dashed; background: var(--field); cursor: default; }
+.is-soon .plan-create-choice-ico,
+.is-soon .plan-create-choice-title,
+.is-soon .plan-create-choice-copy { opacity: .55; }
+.plan-create-choice-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.is-soon .soon-card-chip { padding: 2px 8px; font-size: 11px; }
 /* Le tessere dello sport sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate,
    e nel mock B sono parole normali in grassetto, come la tessera della palestra che e' un collegamento. */
 .plan-sport-tiles label.programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 15px; }

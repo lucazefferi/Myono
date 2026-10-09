@@ -361,6 +361,53 @@ class ANewPlanHasThreeWaysTest {
         return all;
     }
 
+    /**
+     * La foto di una scheda a blocchi (09/10) riempie la pagina dei blocchi e non crea niente: i blocchi viaggiano nel
+     * flash verso {@code /plans/new/blocks}, e la scheda nasce con «Salva». Un rifiuto torna al pannello della foto del
+     * suo sport, scelto, con la frase.
+     */
+    @Test
+    @DisplayName("una foto di blocchi riempie la pagina senza creare niente; un rifiuto torna alla foto del suo sport")
+    void aPhotoOfBlocksFillsThePage() {
+        List<MultipartFile> photos = List.of(new MockMultipartFile("photo", "a.jpg", "image/jpeg", new byte[] {1}));
+        MockHttpServletRequest plain = new MockHttpServletRequest();
+        app.hybrx.dto.UploadedImage image = new app.hybrx.dto.UploadedImage("image/jpeg", new byte[] {1});
+
+        GymPages.Server read = new GymPages.Server();
+        when(read.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(image), null));
+        app.hybrx.dto.PlanBlocksForm form = new app.hybrx.dto.PlanBlocksForm();
+        form.setSport("SWIMMING");
+        form.getBlocks().add(new app.hybrx.dto.PlanBlocksForm.BlockRow());
+        when(read.vision.readBlocks(eq(GymPages.ATHLETE), eq(app.hybrx.model.SportType.SWIMMING), any()))
+                .thenReturn(app.hybrx.dto.ScannedBlocks.read(form));
+        RedirectAttributesModelMap ok = new RedirectAttributesModelMap();
+        assertThat(read.controller.importBlocks("SWIMMING", photos, ok, plain, new MockHttpServletResponse()))
+                .isEqualTo("redirect:/plans/new/blocks?sport=SWIMMING#blocchi");
+        assertThat(flash(ok)).containsEntry("blocksTyped", form).containsEntry("blocksScanned", true);
+        org.mockito.Mockito.verifyNoInteractions(read.plans);
+
+        GymPages.Server unreadable = new GymPages.Server();
+        when(unreadable.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(image), null));
+        when(unreadable.vision.readBlocks(eq(GymPages.ATHLETE), any(), any()))
+                .thenReturn(app.hybrx.dto.ScannedBlocks.unavailable("plan.scan.error.unreadable"));
+        RedirectAttributesModelMap no = new RedirectAttributesModelMap();
+        assertThat(unreadable.controller.importBlocks("RUNNING", photos, no, plain, new MockHttpServletResponse()))
+                .isEqualTo("redirect:/plans/new?sport=RUNNING&strada=foto#foto");
+        assertThat(flash(no)).containsEntry("scanError", "plan.scan.error.unreadable");
+
+        GymPages.Server gym = new GymPages.Server();
+        assertThat(gym.controller.importBlocks("STRENGTH", photos, new RedirectAttributesModelMap(), plain,
+                new MockHttpServletResponse())).as("la palestra ha la sua foto").isEqualTo("redirect:/plans/new?strada=foto#foto");
+        org.mockito.Mockito.verify(gym.vision, org.mockito.Mockito.never()).readBlocks(any(), any(), any());
+
+        Map<String, Object> back = new java.util.HashMap<>();
+        back.put("blocksTyped", form);
+        back.put("blocksScanned", true);
+        new GymPages.Server().newBlocks("SWIMMING", null, back);
+        assertThat(TemplatePages.main("plan/blocks", back)).contains("Letta dalla foto")
+                .contains("action=\"/plans/new/blocks\"");
+    }
+
     private static java.util.Map<String, Object> flash(RedirectAttributesModelMap redirect) {
         return new java.util.HashMap<>(redirect.getFlashAttributes());
     }

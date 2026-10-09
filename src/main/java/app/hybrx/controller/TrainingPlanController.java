@@ -227,56 +227,94 @@ public class TrainingPlanController {
     }
 
     /**
-     * La creazione guidata, al primo passo.
-     *
-     * <p>Il modulo nasce vuoto: {@link PlanDraftView#blank()} e' un esercizio con una serie, cioe'
-     * esattamente come si disegnava prima che Hybrx potesse proporre qualcosa. Il ripiego sta qui e
-     * non nel template perche' cosi' il frammento dei due passi non ha nessun ramo fra "proposta" e
-     * "vuoto" - cicla e basta.
+     * «Nuova scheda», il primo passo: lo sport (09/10). Con una strada chiesta e' invece il passo «Come» della palestra,
+     * la creazione guidata ({@link #newPlan(String, String, String, Model)}).
      *
      * @param strada la carta scelta all'arrivo: {@code hybrx} dalla riga «Me la scrive Hybrx» di
      *               {@code /plans}, {@code foto} dal ritorno di una foto respinta. Scegliere la carta
      *               non chiama il modello: lo chiama «Scrivimela».
+     * @param scelto lo sport gia' scelto, quando si torna con «Indietro»
      */
     @GetMapping("/plans/new")
-    public String newPlan(@RequestParam(required = false) String strada, Model model) {
-        return newPlan(strada, null, null, model);
+    public String newPlan(@RequestParam(required = false) String strada,
+            @RequestParam(name = "scelto", required = false) String scelto, Model model) {
+        // Una strada chiesta e' della palestra: «Me la scrive Hybrx» dalla libreria, il ritorno di una foto respinta.
+        if (strada != null && !strada.isBlank()) {
+            return newPlan(strada, SportType.STRENGTH.id(), null, model);
+        }
+        // Il primo passo (09/10, Luca: «la selezione dello sport deve essere lo step 1»): lo sport, e «Avanti» porta
+        // al passo «Come» di quello sport. «Indietro» da li' torna qui con lo sport scelto (scelto=).
+        model.addAttribute("sportStep", true);
+        model.addAttribute("scheduleSports", SportType.forSchedules());
+        model.addAttribute("scheduleSport", scheduleSport(scelto));
+        return "plan/new";
+    }
+
+    /** Lo sport di una scheda dal suo id; uno che non e' di una scheda, o nessuno, e' la palestra. */
+    private static SportType scheduleSport(String id) {
+        return SportType.forSchedules().stream().filter(choice -> choice.id().equals(id))
+                .findFirst().orElse(SportType.STRENGTH);
     }
 
     /**
-     * «Nuova scheda» di uno sport (V149, DA-FARE §37 L1, mock B dell'08/10): la palestra e' la creazione guidata di
-     * sempre, con le tessere degli sport in cima; ogni altro sport e' la pagina della scheda a blocchi ancora senza id -
-     * lo sport, il nome e un blocco da riempire - che nasce al primo invio ({@link #createBlocks}). Uno sport che non e'
-     * di una scheda, o nessuno, e' la palestra.
+     * Il secondo passo, «Come vuoi farla?», di uno sport (09/10). La palestra e' la creazione guidata di sempre, con le
+     * tre strade; ogni altro sport ha «La scrivo io», che porta alla pagina della scheda a blocchi ({@link #newBlocks}),
+     * e «Fotografa una scheda», che la riempie da una foto ({@link #importBlocks}). «Me la scrive Hybrx» c'e', spenta e
+     * «A breve»: per gli sport a blocchi il modello non scrive ancora schede (Luca, 09/10).
      *
-     * @param sport l'id di {@link SportType} ({@code RUNNING}), dalla pastiglia
+     * <p>Un indirizzo di prima con il modello ({@code ?sport=RUNNING&modello=}) e' la pagina dei blocchi da quel
+     * modello, come prima: una pagina aperta prima del rilascio lo chiama ancora.
+     *
+     * @param sport l'id di {@link SportType} ({@code RUNNING}), dal primo passo
      */
     @GetMapping(value = "/plans/new", params = "sport")
     public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
             @RequestParam(name = "modello", required = false) String modello, Model model) {
-        SportType chosen = SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport))
-                .findFirst().orElse(SportType.STRENGTH);
-        if (chosen.usesBlocks()) {
-            // I modelli di Hybrx (L6, 09/10): uno scelto riempie la pagina con i passi dell'atleta, e non salva niente.
-            app.hybrx.service.ScheduleTemplates.Template template = app.hybrx.service.ScheduleTemplates.find(chosen,
-                    modello);
-            if (template != null && !model.containsAttribute("blocksTyped")) {
-                model.addAttribute("blocksTyped", templates.fill(currentUser.get().id(), template,
-                        LocaleContextHolder.getLocale()));
-            }
-            model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(chosen));
-            model.addAttribute("scheduleTemplate", template);
-            // La scheda nuova e' la pagina della scheda, ancora senza id: lo sport, il nome e un blocco da riempire (mock B).
-            return blocksPage(new app.hybrx.dto.TrainingPlanView(null, "", null, List.of(), 0, chosen, List.of()), model);
+        SportType chosen = scheduleSport(sport);
+        if (chosen.usesBlocks() && modello != null) {
+            return newBlocks(sport, modello, model);
         }
         UUID userId = currentUser.get().id();
+        if (chosen.usesBlocks()) {
+            model.addAttribute("scheduleSport", chosen);
+            boolean scanAvailable = vision.isAvailable();
+            model.addAttribute("scanAvailable", scanAvailable);
+            model.addAttribute("how", scanAvailable && "photo".equals(wayOf(strada)) ? "photo" : "own");
+            return "plan/new";
+        }
+        // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Hybrx potesse proporre qualcosa. Qui e
+        // non nel template, cosi' il frammento dei due passi non ha un ramo fra "proposta" e "vuoto".
         model.addAttribute("draft", PlanDraftView.blank());
         firstStep(userId, wayOf(strada), model);
         return "plan/new";
     }
 
     /**
-     * Quello che serve al primo passo: le carte che ci sono, quella scelta, le tre domande.
+     * «La scrivo io» di uno sport a blocchi: la pagina della scheda ancora senza id - lo sport, il nome e un blocco da
+     * riempire (mock B dell'08/10) - che nasce al primo invio ({@link #createBlocks}). Arriva riempita da un modello di
+     * Hybrx (L6) o da una foto letta ({@link #importBlocks}, nel flash), e non salva niente finche' non si preme
+     * «Salva». La palestra non ha questa pagina: e' la creazione guidata.
+     */
+    @GetMapping("/plans/new/blocks")
+    public String newBlocks(@RequestParam(required = false) String sport,
+            @RequestParam(name = "modello", required = false) String modello, Model model) {
+        SportType chosen = scheduleSport(sport);
+        if (!chosen.usesBlocks()) {
+            return "redirect:/plans/new?sport=" + SportType.STRENGTH.id();
+        }
+        // I modelli di Hybrx (L6, 09/10): uno scelto riempie la pagina con i passi dell'atleta, e non salva niente.
+        app.hybrx.service.ScheduleTemplates.Template template = app.hybrx.service.ScheduleTemplates.find(chosen, modello);
+        if (template != null && !model.containsAttribute("blocksTyped")) {
+            model.addAttribute("blocksTyped", templates.fill(currentUser.get().id(), template,
+                    LocaleContextHolder.getLocale()));
+        }
+        model.addAttribute("scheduleTemplates", app.hybrx.service.ScheduleTemplates.Template.of(chosen));
+        model.addAttribute("scheduleTemplate", template);
+        return blocksPage(new app.hybrx.dto.TrainingPlanView(null, "", null, List.of(), 0, chosen, List.of()), model);
+    }
+
+    /**
+     * Quello che serve al passo «Come» della palestra: le carte che ci sono, quella scelta, le tre domande.
      *
      * <p>Una carta che non puo' funzionare non si disegna - senza modello niente «Me la scrive
      * Hybrx», senza la lettura delle foto niente «Fotografa una scheda» - e quindi non si sceglie:
@@ -284,9 +322,7 @@ public class TrainingPlanController {
      * peggio di un'opzione che non c'e'.
      */
     private void firstStep(UUID userId, String how, Model model) {
-        // Lo sport, in cima (V149): la creazione guidata e' della palestra, e le altre pastiglie portano a «Nuova
-        // scheda» di quello sport.
-        model.addAttribute("scheduleSports", SportType.forSchedules());
+        // Lo sport scelto al primo passo: la creazione guidata e' della palestra.
         model.addAttribute("scheduleSport", SportType.STRENGTH);
         boolean writeAvailable = writer.isAvailable();
         boolean scanAvailable = vision.isAvailable();
@@ -517,7 +553,7 @@ public class TrainingPlanController {
         if (created.refusal() != null) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
-            return "redirect:/plans/new?sport=" + (form.getSport() == null ? "" : form.getSport()) + "#blocchi";
+            return "redirect:/plans/new/blocks?sport=" + (form.getSport() == null ? "" : form.getSport()) + "#blocchi";
         }
         if (created.planId() == null) {
             return "redirect:/plans";
@@ -570,7 +606,6 @@ public class TrainingPlanController {
         }
         model.addAttribute("blockMinutes", minutes);
         model.addAttribute("blockSports", SportType.forSchedules().stream().filter(SportType::usesBlocks).toList());
-        model.addAttribute("scheduleSports", SportType.forSchedules());
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
@@ -784,6 +819,43 @@ public class TrainingPlanController {
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
         // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
         return HtmxRedirect.answer(imported(photos, redirect), redirect, request, response);
+    }
+
+    /**
+     * «Fotografa una scheda» di uno sport a blocchi (09/10): la foto riempie la pagina della scheda nuova, che non e'
+     * salvata - la scheda nasce con «Salva», controllata come se l'avesse scritta l'atleta. Un rifiuto torna al pannello
+     * della foto del suo sport, scelto, con la frase.
+     */
+    @PostMapping("/plans/import/blocks")
+    public String importBlocks(@RequestParam(required = false) String sport,
+            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        return HtmxRedirect.answer(importedBlocks(scheduleSport(sport), photos, redirect), redirect, request, response);
+    }
+
+    private String importedBlocks(SportType sport, List<MultipartFile> photos, RedirectAttributes redirect) {
+        if (!sport.usesBlocks()) {
+            return PHOTO_REFUSED;
+        }
+        String refused = "redirect:/plans/new?sport=" + sport.id() + "&strada=foto#foto";
+        UUID userId = currentUser.get().id();
+        if (photoLimit.blocks(userId, photos)) {
+            redirect.addFlashAttribute("scanError", "photo.error.tooMany");
+            return refused;
+        }
+        PhotoIntake.Taken taken = intake.from(photos);
+        app.hybrx.dto.ScannedBlocks scanned = taken.refused() ? app.hybrx.dto.ScannedBlocks.unavailable(taken.errorKey())
+                : taken.images().isEmpty() ? app.hybrx.dto.ScannedBlocks.unavailable("plan.scan.error.noPhoto")
+                : vision.readBlocks(userId, sport, taken.images());
+        if (!scanned.isRead()) {
+            if (scanned.messageKey() != null) {
+                redirect.addFlashAttribute("scanError", scanned.messageKey());
+            }
+            return refused;
+        }
+        redirect.addFlashAttribute("blocksTyped", scanned.form());
+        redirect.addFlashAttribute("blocksScanned", true);
+        return "redirect:/plans/new/blocks?sport=" + sport.id() + "#blocchi";
     }
 
     private String imported(List<MultipartFile> photos, RedirectAttributes redirect) {

@@ -41,9 +41,9 @@ class PlanImportPlacementTest {
     void importerIsAWayToCreate() throws IOException {
         String wizard = read(NEW);
         assertThat(wizard)
-                .contains("th:action=\"@{/plans/import}\"")
+                .contains("th:action=\"${blocks} ? @{/plans/import/blocks} : @{/plans/import}\"")
                 .contains("th:text=\"#{plan.createWizard.how.photo}\"");
-        assertThat(wizard.indexOf("th:action=\"@{/plans/import}\""))
+        assertThat(wizard.indexOf("th:action=\"${blocks} ? @{/plans/import/blocks} : @{/plans/import}\""))
                 .as("dopo la fine del modulo della creazione, non dentro")
                 .isGreaterThan(wizard.indexOf("</form>"));
         assertThat(read(LIST)).doesNotContain("/plans/import");

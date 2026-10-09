@@ -97,11 +97,31 @@ public final class GymPages {
             return new HashMap<>(model);
         }
 
-        /** {@code /plans/new}, con o senza {@code ?strada=}. */
+        /**
+         * Il passo «Come» della palestra, {@code /plans/new?sport=STRENGTH}, con o senza {@code &strada=}: la creazione
+         * guidata. Dal 09/10 {@code /plans/new} da solo e' il passo dello sport ({@link #sportStep}).
+         */
         public Map<String, Object> newPlan(String strada) {
             ExtendedModelMap model = new ExtendedModelMap();
-            controller.newPlan(strada, model);
+            controller.newPlan(strada, app.hybrx.model.SportType.STRENGTH.id(), null, model);
             return new HashMap<>(model);
+        }
+
+        /** {@code /plans/new}, il primo passo: lo sport, con quello scelto prima ({@code ?scelto=}) o la palestra. */
+        public String sportStep(String scelto, Map<String, Object> into) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            String view = controller.newPlan(null, scelto, model);
+            into.putAll(model);
+            return view;
+        }
+
+        /** {@code /plans/new/blocks?sport=&modello=}: «La scrivo io» di uno sport a blocchi, vuota o da un modello. */
+        public String newBlocks(String sport, String modello, Map<String, Object> into) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            model.addAllAttributes(into);
+            String view = controller.newBlocks(sport, modello, model);
+            into.putAll(model);
+            return view;
         }
 
         /** {@code /plans/{id}}, con o senza {@code ?riordina=}. */
@@ -129,12 +149,12 @@ public final class GymPages {
             return new HashMap<>(model);
         }
 
-        /** {@code /plans/new?sport=}: la creazione di una scheda di quello sport. */
+        /** {@code /plans/new?sport=}: il passo «Come» di quello sport. */
         public String newPlan(String sport, Map<String, Object> into) {
             return newPlan(sport, null, into);
         }
 
-        /** {@code /plans/new?sport=&modello=}: la scheda nuova da un modello di Hybrx. */
+        /** {@code /plans/new?sport=&modello=}: l'indirizzo di prima del 09/10, la scheda nuova da un modello di Hybrx. */
         public String newPlan(String sport, String modello, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
             String view = controller.newPlan(null, sport, modello, model);
