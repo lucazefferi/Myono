@@ -15,8 +15,8 @@
   (form="schedule-plan"): con lo script si apre sopra la pagina, senza e' il server a mandarlo aperto (comando «apri»,
   addOpen), nel flusso. Il giorno e la scheda sono radio: il server controlla che la scheda sia dell'atleta.
 
-  «MODIFICA IL PIANO» (L4) e' questa pagina, riempita con il piano com'e' (editing): senza la durata e la gara, e con
-  «Salva il piano» al posto di «Metti in calendario».
+  «MODIFICA IL PIANO» (L4) e' questa pagina, riempita con il piano com'e' (editing), con «Salva il piano» al posto di
+  «Metti in calendario»: anche la durata e la gara, contate dall'inizio del piano, che non si sposta.
 
   LA RIGA «Dal … al …» la scrive il server per la scelta di adesso; lo script la riscrive quando cambia la durata o la
   gara, leggendo le date dalle scelte (data-from, data-to): niente date calcolate nello script.
@@ -78,8 +78,8 @@
                 data-sheet-open="aggiungi" th:unless="${composer.entries().size() >= mostEntries}"
                 th:text="#{schedulePlan.new.add}">+ Add a schedule to a day</button>
 
-        <!--/* La durata e la gara solo per un piano nuovo: «Modifica il piano» cambia le schede, non il piano (L4). */-->
-        <th:block th:if="${editing == null}">
+        <!--/* La durata e la gara, anche in «Modifica il piano» (Luca, 09/10): le date partono dall'inizio del piano. */-->
+        <th:block>
         <p class="plan-blocks-label" th:text="#{schedulePlan.new.howLong}">How long</p>
         <div class="plan-filter schedule-plan-weeks" role="radiogroup" th:attr="aria-label=#{schedulePlan.new.howLong}">
             <label class="programme-pill" th:each="option : ${composer.weeks()}">

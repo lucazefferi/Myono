@@ -1495,6 +1495,9 @@ informativo senza vendor lock-in.
 > settimane, allungate di notte e all'apertura della home; «Sempre» non ha fine e si ferma da solo dopo tre settimane senza sedute
 > fatte; la pausa toglie le sedute da fare e la ripresa le riscrive (la fine si sposta, una gara no); «Modifica il piano» e una
 > scheda cambiata riscrivono solo le sedute da fare che l'atleta non ha toccato (V152; `docs/DECISIONI.md`, 2026-10-09 (5)).
+> **[v4.172] (2026-10-09)** **«Modifica il piano» cambia anche la durata e la gara** di un piano di schede, contate dal suo
+> inizio; e un piano in pausa dice «In pausa» nella lista dei piani. Sostituisce «la durata e la gara no» del [v4.170]
+> (`docs/DECISIONI.md`, 2026-10-09 (8)).
 > **[v4.171] (2026-10-09)** **«Nuova seduta» sta sull'agenda** (`/planned?nuova=GIORNO`, L7): la aprono il «+» di un giorno, la
 > casella libera del mese, la riga «Programma una seduta» sotto la settimana (sempre; a settimana vuota è la riga in cima) e
 > «Aggiungi attività» della home (`?nuova=&da=dashboard`). Salvata torna all'agenda (o alla home), respinta torna all'agenda con il

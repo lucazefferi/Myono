@@ -139,7 +139,7 @@ class OneSheetMarksADateTest {
             model.setVariable("linkEventKind", "race");
             model.setVariable("linkEventTitle", "Mezza di Firenze");
             model.setVariable("linkPlans", List.of(new PlanCard(plan, "Maratona di Roma", List.of("race"),
-                    null, null, "6 ott 2026", "22 mar 2027", true, true, false, 1, 25, List.of())));
+                    null, null, "6 ott 2026", "22 mar 2027", true, true, false, false, 1, 25, List.of())));
         });
 
         assertThat(html).doesNotContain("??");

@@ -128,10 +128,13 @@
         <span class="record-head">
             <span class="record-what" th:text="${plan.title()}">Marathon</span>
             <span class="record-sub">
-                <span th:if="${plan.open() and plan.week() > 0 and plan.weeks() > 0}"
-                      th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 5 of 12</span>
-                <span th:if="${plan.open() and plan.week() > 0 and plan.weeks() == 0}"
-                      th:text="#{schedulePlan.page.weekForever(${plan.week()})}">Week 5</span>
+                <span th:if="${plan.paused()}" th:text="#{schedulePlan.page.paused}">Paused</span>
+                <th:block th:unless="${plan.paused()}">
+                    <span th:if="${plan.open() and plan.week() > 0 and plan.weeks() > 0}"
+                          th:text="#{trainingPlan.week(${plan.week()}, ${plan.weeks()})}">Week 5 of 12</span>
+                    <span th:if="${plan.open() and plan.week() > 0 and plan.weeks() == 0}"
+                          th:text="#{schedulePlan.page.weekForever(${plan.week()})}">Week 5</span>
+                </th:block>
                 <span th:if="${plan.open() and plan.week() == 0}"
                       th:text="#{trainingPlan.startsOn(${plan.startLabel()})}">Starts 6 Oct</span>
                 <span th:unless="${plan.open()}" th:text="#{trainingPlan.state.closed}">closed</span>

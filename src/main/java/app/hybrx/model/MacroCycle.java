@@ -98,7 +98,7 @@ public class MacroCycle {
      * «Sempre» (V152, decisione 6 dell'08/10): un piano di schede senza fine. Il suo {@code raceOn} segue
      * {@link #writtenThrough}, cosi' resta un giorno vero e ogni conto fino alla fine funziona.
      */
-    @Column(name = "open_ended", nullable = false, updatable = false)
+    @Column(name = "open_ended", nullable = false)
     private boolean openEnded;
 
     /** L'ultimo giorno che la finestra mobile ha scritto in calendario, o null prima della prima scrittura (V152). */
@@ -194,6 +194,17 @@ public class MacroCycle {
         if (openEnded && day != null) {
             this.raceOn = day.isBefore(startedOn) ? startedOn : day;
         }
+        touch();
+    }
+
+    /**
+     * La durata o la gara nuove, da «Modifica il piano»: la fine, «Sempre» o no, e lo scopo (la gara, o migliorare).
+     * L'inizio resta: e' il giorno da cui le settimane si contano.
+     */
+    public void reshape(LocalDate end, boolean openEnded, PlanPurpose purpose) {
+        this.raceOn = end.isBefore(startedOn) ? startedOn : end;
+        this.openEnded = openEnded;
+        this.purposes = PlanPurpose.toColumn(java.util.Set.of(purpose));
         touch();
     }
 

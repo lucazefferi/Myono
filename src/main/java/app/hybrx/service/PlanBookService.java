@@ -618,7 +618,8 @@ public class PlanBookService {
                 plan.getDiscipline() == null ? null : plan.getDiscipline().name().toLowerCase(Locale.ROOT),
                 plan.getSportName(),
                 format.format(plan.getStartedOn()), format.format(plan.getRaceOn()),
-                isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(), week,
+                isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(),
+                plan.getStatus() == CycleStatus.PAUSED, week,
                 // «Sempre» non ha un numero di settimane: la sua fine e' solo dove e' arrivata la finestra (V152).
                 plan.isOpenEnded() ? 0 : weeks, dates);
     }

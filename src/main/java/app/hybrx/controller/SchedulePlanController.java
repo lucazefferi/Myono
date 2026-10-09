@@ -64,29 +64,36 @@ public class SchedulePlanController {
     }
 
     /**
-     * «Modifica il piano» (L4, decisione 8): la stessa pagina, riempita con il piano com'e', senza la durata e la gara -
-     * un piano diverso e' un piano nuovo. Salvando cambia solo il futuro.
+     * «Modifica il piano» (L4, decisione 8): la stessa pagina, riempita con il piano com'e'. Le date di «Per quanto»
+     * partono dall'inizio del piano, che non si sposta. Salvando cambia solo il futuro.
      */
     @GetMapping("/piani/{planId}/modifica")
     public String edit(@PathVariable UUID planId, @RequestParam(required = false) String aggiungi, Locale locale,
             Model model, RedirectAttributes redirect) {
-        Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed
-                : plans.edited(currentUser.get().id(), planId)
-                        .map(found -> Draft.of(found.title(), found.entries(), null, null, found.grows()))
-                        .orElse(null);
-        if (draft == null) {
+        var found = plans.edited(currentUser.get().id(), planId);
+        if (found.isEmpty()) {
             redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
             return "redirect:/piani";
         }
-        return page(draft, planId, aggiungi, locale, model);
+        var plan = found.get();
+        Draft draft = model.getAttribute("draft") instanceof Draft typed ? typed
+                : Draft.of(plan.title(), plan.entries(),
+                        plan.forever() ? Draft.FOREVER : plan.weeks() == null ? null : String.valueOf(plan.weeks()),
+                        plan.eventId() == null ? null : plan.eventId().toString(), plan.grows());
+        return page(draft, planId, plan.startedOn(), plan.pausedWeeks(), aggiungi, locale, model);
     }
 
     private String page(Draft draft, UUID editing, String aggiungi, Locale locale, Model model) {
+        return page(draft, editing, null, 0, aggiungi, locale, model);
+    }
+
+    private String page(Draft draft, UUID editing, java.time.LocalDate startedOn, int pausedWeeks, String aggiungi,
+            Locale locale, Model model) {
         model.addAttribute("draft", draft);
         model.addAttribute("editing", editing);
         model.addAttribute("formAction", editing == null ? NEW : "/piani/" + editing + "/modifica");
         model.addAttribute("composer", plans.composer(currentUser.get().id(), draft.entriesRead(),
-                draft.weeksAsNumber(), draft.isForever(), uuid(draft.event()), locale));
+                draft.weeksAsNumber(), draft.isForever(), uuid(draft.event()), startedOn, pausedWeeks, locale));
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("mostEntries", SchedulePlanService.MOST_ENTRIES);
         model.addAttribute("addOpen", aggiungi != null || model.containsAttribute("addError")
@@ -158,17 +165,19 @@ public class SchedulePlanController {
         return handle(null, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, redirect);
     }
 
-    /** I comandi di «Modifica il piano»: gli stessi, e {@code salva} al posto di {@code crea}. */
+    /** I comandi di «Modifica il piano»: gli stessi, con la durata e la gara, e {@code salva} al posto di {@code crea}. */
     @PostMapping("/piani/{planId}/modifica")
     public String editCommand(@PathVariable UUID planId,
             @RequestParam(required = false) String comando,
             @RequestParam(required = false) String titolo,
             @RequestParam(required = false) List<String> voce,
+            @RequestParam(required = false) String settimane,
+            @RequestParam(required = false) String evento,
             @RequestParam(required = false) String cresce,
             @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String scheda,
             RedirectAttributes redirect) {
-        return handle(planId, comando, titolo, voce, null, null, cresce, giorno, scheda, redirect);
+        return handle(planId, comando, titolo, voce, settimane, evento, cresce, giorno, scheda, redirect);
     }
 
     private String handle(UUID editing, String comando, String titolo, List<String> voce, String settimane,
@@ -224,7 +233,8 @@ public class SchedulePlanController {
             return refused("event.error.tooFast", draft, base, redirect);
         }
         if (editing != null) {
-            var outcome = plans.edit(userId, editing, title, entries, grows);
+            var outcome = plans.edit(userId, editing, new SchedulePlanService.Edit(title, entries, grows,
+                    draft.weeksAsNumber(), draft.isForever(), uuid(evento)));
             if (!outcome.created()) {
                 return refused(outcome.error(), draft, base, redirect);
             }

@@ -60,23 +60,24 @@ class ThePlansPagesRenderTest {
 
     private static PlanCard marathon() {
         return new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "28 set 2026",
-                "21 mar 2027", true, true, false, 1, 25, List.of(race()));
+                "21 mar 2027", true, true, false, false, 1, 25, List.of(race()));
     }
 
     private static PlanCard swim() {
         return new PlanCard(SWIM, "Migliorare in uno sport · Nuoto", List.of("improve_sport"),
-                "swimming", null, "28 set 2026", "22 nov 2026", true, false, false, 1, 8, List.of());
+                "swimming", null, "28 set 2026", "22 nov 2026", true, false, false, false, 1, 8, List.of());
     }
 
     @Test
     @DisplayName("l'elenco: gli aperti con la loro settimana, i chiusi, il comando per crearne uno")
     void theBookRenders() {
         PlanCard closed = new PlanCard(UUID.randomUUID(), "10 km di Milano", List.of("race"), null, null,
-                "1 lug 2026", "14 set 2026", false, true, false, 11, 11, List.of());
+                "1 lug 2026", "14 set 2026", false, true, false, false, 11, 11, List.of());
         String html = render("training/plans", model -> {
             model.setVariable("openPlans", List.of(marathon(), swim(), new PlanCard(UUID.randomUUID(), "Le mie schede",
-                    List.of("improve_sport"), null, null, "12 ott 2026", "9 nov 2026", true, false, true, 3, 0,
-                    List.of())));
+                    List.of("improve_sport"), null, null, "12 ott 2026", "9 nov 2026", true, false, true, false, 3, 0,
+                    List.of()), new PlanCard(UUID.randomUUID(), "In pausa", List.of("improve_sport"), null, null,
+                    "12 ott 2026", "7 dic 2026", true, false, true, true, 2, 8, List.of())));
             model.setVariable("closedPlans", List.of(closed));
             model.setVariable("closedPage", 0);
             model.setVariable("closedCount", 11);
@@ -87,7 +88,9 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html)
                 .contains("href=\"/piani/nuovo\"")
-                .contains("Aperti · 3")
+                .contains("Aperti · 4")
+                .as("un piano in pausa lo dice al posto della settimana").contains(">In pausa<")
+                .doesNotContain("Settimana 2 di 8")
                 .as("un piano «Sempre» non ha un numero di settimane").contains(">Settimana 3<")
                 .doesNotContain("di 0")
                 .contains("href=\"/piani/" + MARATHON + "\"")
@@ -259,7 +262,7 @@ class ThePlansPagesRenderTest {
     @DisplayName("un blocco chiuso con le sue date: nessun comando, e la X per scollegare non c'e'")
     void aClosedPlanOnlyReads() {
         PlanCard closed = new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "1 lug 2026",
-                "14 set 2026", false, true, false, 11, 11, List.of(race()));
+                "14 set 2026", false, true, false, false, 11, 11, List.of(race()));
         String html = render("training/plan", model -> {
             model.setVariable("plan", closed);
             model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
@@ -323,7 +326,7 @@ class ThePlansPagesRenderTest {
     }
 
     @Test
-    @DisplayName("«Modifica il piano» (L4): la stessa pagina, senza durata e gara, con «Salva il piano»")
+    @DisplayName("«Modifica il piano» (L4): la stessa pagina, con la durata e la gara, e «Salva il piano»")
     void theEditPageRenders() {
         UUID plan = UUID.randomUUID();
         String html = render("training/plan-schedules-new", model -> {
@@ -345,7 +348,7 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html).contains("action=\"/piani/" + plan + "/modifica\"").contains("Modifica il piano")
                 .contains("value=\"salva\"").contains("Salva il piano").contains("href=\"/piani/" + plan + "\"")
-                .doesNotContain("Per quanto").doesNotContain("name=\"settimane\"").doesNotContain("name=\"evento\"");
+                .as("anche la durata e la gara (Luca, 09/10)").contains("Per quanto").contains("name=\"settimane\"");
     }
 
     @Test

@@ -312,6 +312,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (5) — «Sempre», la pausa e «Modifica il piano» (L4): la finestra mobile, e le sedute toccate restano
 - 2026-10-09 (6) — Il dolore su una seduta a blocchi (L5): il coach parla della seduta accorciata, non della scheda intera
 - 2026-10-09 (7) — Via «Programma una settimana» (L7): si fa tutto con i piani; «Nuova seduta» nel calendario
+- 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32170,3 +32171,22 @@ resta finché i fatti dell'atleta non cambiano.
   le sedute spostabili giorno per giorno» (e in inglese). È testo di marketing, e lo riscrive Luca.
 - **Un collegamento vecchio** a `/programmazione`, o una pagina aperta prima del rilascio che manda a `/planned/propose*`,
   arriva sulla pagina «non trovato». Nessun rinvio tenuto in piedi per loro.
+
+## 2026-10-09 (8) — I piani di schede dopo le domande: durata e gara in «Modifica il piano», «In pausa» nella lista, le regole approvate
+
+Le risposte di Luca del 09/10 alle domande alla fine dei lotti.
+
+- **«Modifica il piano» cambia anche la durata e la gara** («Sì, adesso»). La pagina che compone il piano ha di nuovo «Per
+  quanto» e «Obiettivo», con le date contate dall'inizio del piano, che non si sposta: è il giorno da cui le settimane si
+  contano. Accorciato, il piano perde le sedute da fare non toccate dopo la fine nuova; allungato, lo riempie la finestra;
+  con una gara, la gara diventa la fine, si collega al piano (quella di prima si scollega e resta sul calendario) e la
+  settimana prima scarica. Una durata che lo farebbe già finito si rifiuta con la frase. La stessa gara scelta due volte resta
+  collegata una volta: scollegarla e ricollegarla nella stessa transazione la perdeva, perché Hibernate la teneva ancora in
+  memoria (`anEditChangesTheLengthAndTheRace`, vista rossa sulla prima stesura).
+- **Un piano in pausa dice «In pausa» nella lista dei piani**, al posto di «Settimana N di M».
+- **Le regole dei piani di schede sono approvate** (Luca: *«Regole sono ok»*): la crescita del 7% con lo scarico ogni
+  quarta e i tetti (2026-10-09 (4)), lo scarico e i due giorni facili prima della gara (2026-10-09 (3)), l'arresto di un
+  piano «Sempre» dopo tre settimane senza sedute fatte e il nome «Non fatta» (2026-10-09 (5)), il dolore che accorcia la
+  seduta intera (2026-10-09 (6)). Escono dalle domande per Davide di §37; restano lì quelle dei lotti non fatti (il
+  confronto con i giri e quando una scheda vale come fatta).
+- La riga «Programma una seduta» del calendario è approvata.
