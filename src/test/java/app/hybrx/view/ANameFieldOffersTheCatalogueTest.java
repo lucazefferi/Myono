@@ -1,7 +1,7 @@
 package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -146,16 +146,14 @@ class ANameFieldOffersTheCatalogueTest {
     /**
      * Luca, 09/10: <i>«se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve comparire il nome
      * pescato dal catalogo custom dello user»</i>, e poi <i>«non massimo 3 nomi, tutti quelli che fanno match»</i>. I suoi nomi arrivano con la
-     * chiave del server, una volta sola anche scritti in due modi, con la riga «Dalle tue schede», e mai da una cache: sono suoi.
+     * chiave del server, una volta per esercizio come lo conta il trend, con la riga «Dai tuoi inserimenti», e mai da una cache: sono suoi.
      */
     @Test
     @DisplayName("i nomi suoi per il menu: la chiave del server, una volta sola, mai in cache")
     void theAthletesOwnNamesCome() throws Exception {
-        TrainingPlanExerciseRepository exercises =
-                mock(TrainingPlanExerciseRepository.class);
-        when(exercises.ownNames(eq(GymPages.ATHLETE),
-                eq(TrainingPlanService.NEW_EXERCISE_NAME),
-                any())).thenReturn(List.of("Pippo", "pippo ", "Stacco mio"));
+        TrainingPlanExerciseRepository exercises = mock(TrainingPlanExerciseRepository.class);
+        when(exercises.ownNames(eq(GymPages.ATHLETE), eq(TrainingPlanService.NEW_EXERCISE_NAME), anyInt()))
+                .thenReturn(List.of("Pippo", "pippo ", "Pippo-bulgaro", "Pippo bulgaro"));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controller(exercises)).build();
         MvcResult own = mvc.perform(get("/esercizi/miei.json").locale(Locale.ITALIAN))
                 .andExpect(status().isOk())
@@ -163,9 +161,11 @@ class ANameFieldOffersTheCatalogueTest {
                 .andReturn();
         Map<String, Object> answer = new ObjectMapper().readValue(
                 own.getResponse().getContentAsString(StandardCharsets.UTF_8), new TypeReference<>() { });
-        assertThat(answer).containsEntry("label", "Dalle tue schede");
-        assertThat(answer.get("names")).isEqualTo(List.of(Map.of("name", "Pippo", "key", "pippo"),
-                Map.of("name", "Stacco mio", "key", "stacco mio")));
+        assertThat(answer).containsEntry("label", "Dai tuoi inserimenti");
+        assertThat(answer.get("names")).as("uno per esercizio come lo conta il trend: il trattino fa un altro storico")
+                .isEqualTo(List.of(Map.of("name", "Pippo", "key", "pippo"),
+                        Map.of("name", "Pippo-bulgaro", "key", "pippo bulgaro"),
+                        Map.of("name", "Pippo bulgaro", "key", "pippo bulgaro")));
 
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         String module = js.substring(js.indexOf("Il menu a tendina degli esercizi (04/10"));

@@ -49,16 +49,29 @@ public interface TrainingPlanExerciseRepository extends JpaRepository<TrainingPl
     /**
      * I nomi degli esercizi dell'atleta che non sono del catalogo, i piu' recenti prima (09/10): il menu a tendina li
      * offre dopo quelli del catalogo (Luca: «se scrivo Pip ... deve comparire il nome pescato dal catalogo custom dello
-     * user»). Solo le sue schede, nella query; il segnaposto di una carta appena creata non e' un esercizio.
+     * user»). Dalle sue schede e dai suoi allenamenti - anche un esercizio aggiunto in seduta senza «Memorizza per
+     * prossime sedute», o messo a mano con «Sostituisci per oggi» (Luca: «Si», alla domanda se proporre anche quelli).
+     * Solo suoi, nella query; il segnaposto di una carta appena creata non e' un esercizio. Una volta per nome scritto
+     * uguale: chi li unisce per chiave e' {@code CatalogLink.ownNames}.
+     *
+     * @param most quanti al piu': una difesa contro una storia enorme, non la finestra del menu
      */
-    @Query("""
-            SELECT e.name FROM TrainingPlanExercise e JOIN e.plan p
-            WHERE p.userId = :userId AND e.catalogId IS NULL AND e.name <> :placeholder
-            GROUP BY e.name
-            ORDER BY MAX(p.updatedAt) DESC, e.name ASC
-            """)
+    @Query(value = """
+            SELECT name FROM (
+                SELECT e.name AS name, p.updated_at AS used_at
+                FROM training_plan_exercises e JOIN training_plans p ON p.id = e.plan_id
+                WHERE p.user_id = :userId AND e.catalog_id IS NULL AND e.name <> :placeholder
+                UNION ALL
+                SELECT l.exercise_name, s.started_at
+                FROM workout_exercise_notes l JOIN workout_sessions s ON s.id = l.session_id
+                WHERE s.user_id = :userId AND l.catalog_id IS NULL AND l.exercise_name <> :placeholder
+            ) AS written
+            GROUP BY name
+            ORDER BY MAX(used_at) DESC, name ASC
+            LIMIT :most
+            """, nativeQuery = true)
     List<String> ownNames(@Param("userId") UUID userId, @Param("placeholder") String placeholder,
-            Pageable window);
+            @Param("most") int most);
 
     /** Gli esercizi di queste schede, per sapere quali caricano le gambe. */
     @Query("""

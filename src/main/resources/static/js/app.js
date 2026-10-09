@@ -7190,10 +7190,11 @@ document.addEventListener('toggle', function (event) {
  * riagganci. Senza script il campo resta quello di sempre, e il server collega i sinonimi al salvataggio.
  *
  * E DOPO IL CATALOGO, I NOMI DELL'ATLETA (09/10, Luca: «se scrivo Pip anche se nel catalogo standard non c'è nessun
- * esercizio deve comparire il nome pescato dal catalogo custom dello user»): gli esercizi delle sue schede che non sono
- * del catalogo, da /esercizi/miei.json (suoi soltanto, mai in cache), tutti quelli che corrispondono («non massimo 3
- * nomi, tutti quelli che fanno match»), dopo quelli del catalogo, con la riga piccola «Dalle tue schede». Sceglierne
- * uno scrive il nome e lascia vuoto l'id: resta un esercizio a sé. Anche «Intendevi…?» li propone, quando il catalogo
+ * esercizio deve comparire il nome pescato dal catalogo custom dello user»): gli esercizi delle sue schede e dei suoi
+ * allenamenti che non sono del catalogo, da /esercizi/miei.json (suoi soltanto, mai in cache), tutti quelli che
+ * corrispondono («non massimo 3 nomi, tutti quelli che fanno match»), dopo quelli del catalogo, con la riga piccola «Dai
+ * tuoi inserimenti». Sceglierne uno scrive il nome identico e lascia vuoto l'id: resta un esercizio a sé, e ritrova il
+ * suo trend. Anche «Intendevi…?» li propone, quando il catalogo
  * non ha un candidato forte: «Pippo bu» lasciato a metà sarebbe un secondo esercizio accanto a «Pippo bulgaro».
  *
  * Il tocco su una riga non toglie il fuoco al campo (pointerdown con preventDefault): altrimenti «pan»

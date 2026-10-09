@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.dto.CatalogExercise;
+import app.hybrx.dto.ExerciseKey;
 import app.hybrx.model.CatalogLinkedBy;
 import app.hybrx.model.TrainingPlanExercise;
 import app.hybrx.model.WorkoutExerciseLog;
@@ -49,7 +49,7 @@ public class CatalogLink {
     }
 
     /**
-     * Quanti nomi suoi il menu riceve al piu': una difesa contro una libreria enorme, non la finestra. I piu' recenti,
+     * Quanti nomi suoi il menu riceve al piu': una difesa contro una storia enorme, non la finestra. I piu' recenti,
      * che sono quelli che si riscrivono.
      */
     static final int MOST_OWN = 300;
@@ -68,19 +68,20 @@ public class CatalogLink {
     /**
      * I nomi degli esercizi dell'atleta che il catalogo non ha, per il menu a tendina dopo quelli del catalogo (09/10,
      * Luca: «se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve comparire il nome pescato dal
-     * catalogo custom dello user»). Le sue schede soltanto, nella query; una volta sola per chiave («Pippo» e «pippo»
-     * sono uno), il piu' recente per primo.
+     * catalogo custom dello user»): dalle sue schede e dai suoi allenamenti, anche quelli mai tenuti in una scheda. Suoi
+     * soltanto, nella query; una volta per esercizio come lo conta il trend («Pippo» e «pippo » sono uno), il piu'
+     * recente per primo.
      */
     public List<OwnName> ownNames(UUID userId) {
-        Map<String, String> byKey = new LinkedHashMap<>();
-        for (String name : exercises.ownNames(userId, TrainingPlanService.NEW_EXERCISE_NAME,
-                PageRequest.of(0, MOST_OWN))) {
-            String key = ExerciseCatalog.normalize(name);
-            if (!key.isEmpty()) {
-                byKey.putIfAbsent(key, name);
+        // Uno per esercizio come lo ritrova il trend (ExerciseKey: senza maiuscole e spazi ai bordi), non per chiave di
+        // ricerca: «Pippo-bulgaro» e «Pippo bulgaro» sono due storici, e il menu li mostra tutti e due.
+        Map<String, String> byExercise = new LinkedHashMap<>();
+        for (String name : exercises.ownNames(userId, TrainingPlanService.NEW_EXERCISE_NAME, MOST_OWN)) {
+            if (!ExerciseCatalog.normalize(name).isEmpty()) {
+                byExercise.putIfAbsent(ExerciseKey.nameKey(name), name);
             }
         }
-        return byKey.entrySet().stream().map(entry -> new OwnName(entry.getValue(), entry.getKey())).toList();
+        return byExercise.values().stream().map(name -> new OwnName(name, ExerciseCatalog.normalize(name))).toList();
     }
 
     /**

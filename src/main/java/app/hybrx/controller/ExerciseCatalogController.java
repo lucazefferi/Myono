@@ -97,9 +97,10 @@ public class ExerciseCatalogController {
     }
 
     /**
-     * I nomi degli esercizi dell'atleta che non sono del catalogo, per lo stesso menu (09/10): dopo quelli del catalogo,
-     * con la riga piccola che dice da dove vengono ({@code label}). Ognuno con la sua chiave normalizzata come quelle
-     * del catalogo, e una volta sola anche se sta in tre schede («Pippo» e «pippo» sono uno).
+     * I nomi degli esercizi che l'atleta ha scritto, nelle schede e negli allenamenti, e che non sono del catalogo, per lo
+     * stesso menu (09/10): dopo quelli del catalogo, con la riga piccola che dice da dove vengono ({@code label}). Ognuno
+     * con la sua chiave normalizzata come quelle del catalogo, e una volta per esercizio anche se sta in tre schede
+     * ({@link CatalogLink#ownNames}).
      *
      * <p><b>Suoi, e di nessun altro</b>: l'atleta e' quello della sessione, nella query. Per questo non si tiene in
      * cache ({@code no-store}): un telefono condiviso non deve mostrare a uno i nomi dell'altro, e la lista cambia a
