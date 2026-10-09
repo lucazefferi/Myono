@@ -2907,6 +2907,14 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   scrivono a mano. E resta la regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i
   blocchi.* Il confronto con i giri, il
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
+- **Le serie dentro ai blocchi** (Luca, 09/10: *«ogni blocco deve essere suddiviso in serie come succede per palestra
+  [...] potrei avere due serie dello stesso blocco e voler fare recupero o avere un passo o una distanza diversa»*; mock
+  approvato, *«Sì, così»*, da fare dopo i giri dell'orologio). Ogni serie è una riga come in palestra - metri o tempo
+  (scelto sul blocco, «Distanza | Tempo»), passo, recupero, la X - con «+ Aggiungi serie»; il campo «Ripetizioni» se ne va
+  (6 × 1000 sono sei righe). Il tracker mostra il piano di ogni serie sopra la sua casella. Tocca: una tabella delle serie
+  della scheda (con le schede di oggi riscritte in serie uguali), la copia a «Esegui», il trend (per posizione della
+  serie), i giri (una serie, un giro), il carico che cresce (L3), i modelli di Hybrx e la lettura della foto. Se non si fa,
+  due serie diverse si scrivono come due blocchi.
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
   sport a blocchi e' la carta «Me la scrive Hybrx», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
