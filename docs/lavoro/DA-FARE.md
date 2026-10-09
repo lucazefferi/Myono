@@ -2897,8 +2897,13 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   il piano», le sedute toccate (DECISIONI 2026-10-09 (5)).* La finestra mobile (all'apertura e di notte, in `OPERAZIONI.md`),
   `PAUSED` nel `CHECK`, la riscrittura che rispetta le sedute toccate (serve sapere quali ha spostato l'atleta).
 - **L5 — Esecuzione e dolore.** *In parte (09/10): la scheda nel prompt in forma compatta (L1), e la seduta accorciata che
-  il coach non confonde con la scheda intera (DECISIONI 2026-10-09 (6)). Resta il confronto con i giri: serve un mock, e la
-  regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i blocchi.* Il confronto con i giri, il
+  il coach non confonde con la scheda intera (DECISIONI 2026-10-09 (6)). Il tracker «Esegui scheda» per gli altri sport
+  e' deciso (mock approvati da Luca il 09/10: una carta per blocco, una riga per ripetuta, la seduta fatta con «Termina»).
+  Resta il confronto con i giri, messo in lista da Luca il 09/10 (*«Dopo, in lista»*): a fine seduta l'attivita'
+  dell'orologio (.FIT o Strava) si abbina alla seduta, i giri riempiono i tempi non scritti (quelli scritti restano) e una
+  riga dice quante ripetute sono state nel passo; il mock e' lo scatto «corsa finita con i giri». Se non si fa, i tempi si
+  scrivono a mano. E resta la regola di Davide su quando una scheda vale come fatta e su come il dolore accorcia i
+  blocchi.* Il confronto con i giri, il
   dolore sui blocchi, la scheda della seduta nel prompt in forma compatta.
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
