@@ -2940,6 +2940,69 @@ peso e check-up). **Per Davide:** quali valori contano per un atleta e ogni quan
 **Se non si fa.** Le analisi restano fuori dall'app, in una cartella o nelle foto del telefono, e l'andamento di un
 valore si ricostruisce a mano confrontando i referti.
 
+## 39. Il lancio: dove presentare Hybrx, valutato sui cinquanta siti di una lista — *in lista (09/10)*
+
+**Stato:** Luca, il 09/10, con le cinque schede di una lista di 50 siti «dove lanciare la tua startup» (Apex Round e
+Startup Stealth): *«Valuta e memorizza»*. Niente è deciso: non c'è una data di lancio, e questa voce dice quali siti
+servono a Hybrx e in che ordine, perché il giorno che si decide non si riparta da una lista scritta per altri.
+
+**Il punto della valutazione.** La lista è scritta per chi vende software alle aziende o strumenti di IA ad altri
+sviluppatori. Hybrx è un'applicazione per **singoli atleti** - corsa, palestra, Hyrox, OCR, CrossFit - in italiano e in
+inglese: chi deve arrivare è uno che si allena, non un responsabile acquisti. Quindi metà della lista non porta nessuno
+che userebbe l'app, e le comunità di atleti, che portano gli utenti veri, nella lista non ci sono quasi.
+
+**Prima di qualunque lancio** (valgono per tutti i siti, e vengono prima di sceglierli):
+- **I pagamenti sono segnaposto** e non si presentano come funzionanti (regola del `CLAUDE.md` in radice): un lancio
+  pubblico con l'abbonamento finto si fa solo come beta gratuita, e la pagina lo dice.
+- **Un picco di iscritti è un picco di chiamate al modello**: i tetti di `AiBudgetGuard` reggono la spesa, ma un giorno
+  da Product Hunt va guardato (`OPERAZIONI.md`, i controlli prima del lancio; l'email all'80%, §13.8).
+- **Le voci aperte dello scan** (memo §16) e la conferma dell'email (§13.13): chi arriva da un elenco pubblico non è un
+  amico di Davide.
+- **I dati sono sulla salute**: informativa e consensi sono già quelli di un'app aperta, ma chi lancia lo rilegge.
+
+**Sì, e in quest'ordine.**
+1. **Le comunità degli atleti, prima di tutto** (fuori lista, salvo Reddit): r/hyrox, r/AdvancedRunning, r/running,
+   r/crossfit, r/triathlon, e i gruppi Hyrox e OCR italiani, i box e le società di corsa. È lì che sta chi usa l'app.
+   Reddit va fatto come un atleta che racconta cosa usa, non come annuncio: quasi tutti i sub vietano la promozione.
+   r/SaaS e r/startups (n. 15) servono solo per chiedere un parere da fondatori.
+2. **Una lista d'attesa prima del lancio**: **BetaList** (3) e **BetaPage** (4), per i primi utenti curiosi.
+3. **Il giorno del lancio**: **Product Hunt** (1) con le catture vere (quelle del deck, `docs/prodotto/pitch`), e nella
+   stessa settimana i lanci gratuiti piccoli: **Uneed** (6), **Microlaunch** (9), **Launching Next** (5). **Show HN** (2)
+   solo con una storia tecnica da raccontare - il coach che il server controlla, Java che scrive le schede - non con un
+   annuncio: Hacker News lo punisce.
+4. **Le directory di strumenti di IA**, solo quelle gratuite: **There's An AI For That** (45), **Futurepedia** (46),
+   **Toolify** (47), **FutureTools** (48), **Aixploria** (49), **AI Tool Hunt** (50). Portano curiosi dell'IA più che
+   atleti, ma «il coach con l'IA» è la cosa che Hybrx fa, e qualche link resta.
+5. **AlternativeTo** (28): la sola directory di software che serve davvero, perché chi cerca «alternative a
+   TrainingPeaks, Runna, Strava» è esattamente chi deve trovare Hybrx. E **SaaSHub** (44) per lo stesso motivo, minore.
+
+**Forse, se c'è un pomeriggio libero**: le comunità di chi costruisce - **Indie Hackers** (8), **Makerlog** (12), **WIP**
+(13), **Build in Public** (14), **Makers.dev** (7), **SideProjectors** (10), **Dev.to** (16), **HackerNoon** (17),
+**GrowthHackers** (18) - servono a raccontare come è fatta Hybrx a fondatori e investitori (il deck), non a trovare atleti.
+E le directory di startup gratuite - **StartUp88** (22), **StartupBase** (23), **StartupLister** (24), **Startup Ranking**
+(25), **Favird** (26), **Startup Buffer** (19), **Startup Stash** (20), **GrowthList** (32), **ProductRant** (31),
+**dir.directory** (30) - per qualche link verso il sito e niente di più. Quelle a pagamento no.
+
+**No.**
+- **Le directory di software per aziende**: **G2** (33), **Capterra** (34), **Software Advice** (35), **GetApp** (36),
+  **TrustRadius** (37), **Crozdesk** (38), **SoftwareSuggest** (39), **FinancesOnline** (40), **Clutch** (41), **DesignRush**
+  (42), **SaaSworthy** (43), **SaaS Directory** (27). Le leggono responsabili acquisti che confrontano gestionali; un
+  atleta non ci passa, e alcune vogliono recensioni verificate da aziende o un abbonamento.
+- **Le offerte a vita**: **AppSumo** (21) e **PitchGround** (11). Un accesso pagato una volta sola per sempre, con un
+  costo per ogni chiamata al modello che non finisce mai: ogni utente in più è una perdita in più, e attirano cacciatori
+  di offerte, non atleti.
+- **Submit.co** (29): fa a pagamento quello che il punto 4 e i «forse» fanno gratis, nelle directory che qui sono un no.
+
+**Quello che la lista non ha e serve.** Gli store (App Store e Google Play, `docs/prodotto/APP-MOBILE.md`: è lì che un
+atleta cerca un'app); i box CrossFit e le palestre Hyrox con un allenatore che la usa con i suoi; gli organizzatori di
+gare OCR e Hyrox in Italia; le società di corsa. Sono canali di persone, e Davide li conosce meglio di qualunque elenco.
+
+**Da decidere.** Quando lanciare, e se come beta gratuita (Luca); in che lingua la pagina di Product Hunt (l'app è nelle
+due); chi scrive nelle comunità (Luca, Davide). **Per Davide:** quali comunità di atleti e quali box contano davvero.
+
+**Se non si fa.** Si arriva al lancio con una lista lunga e nessun ordine, e il primo pomeriggio si passa a iscrivere
+Hybrx su G2 e Capterra, dove non la troverà nessuno che si allena.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -2970,6 +3033,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per la crescita (L3) | L1 in corso (08/10): lo sport, i blocchi, la libreria e «Nuova scheda» fatti; restano la seduta legata e «Fatta» |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
+| **§39** | Il lancio: dove presentare Hybrx | la lista dei 50 siti valutata (09/10): prima le comunità di atleti, BetaList, il giorno di Product Hunt con i lanci piccoli, le directory di IA gratuite, AlternativeTo; no alle directory per aziende e alle offerte a vita. Prima: pagamenti, tetti del modello, scan, conferma dell'email | Luca (quando, beta gratuita), Davide (le comunità) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
