@@ -278,7 +278,7 @@ class ThePlansPagesRenderTest {
             "Gambe", null, List.of(), 0);
     private static final app.hybrx.dto.TrainingPlanView INTERVALS = new app.hybrx.dto.TrainingPlanView(
             UUID.randomUUID(), "Ripetute 6×1000", null, List.of(), 0, SportType.RUNNING, List.of(
-                    new app.hybrx.dto.PlanBlockView(UUID.randomUUID(), app.hybrx.model.TrainingPlanBlock.Kind.WORK, 6,
+                    app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), app.hybrx.model.TrainingPlanBlock.Kind.WORK, 6,
                             1000, null, "4:45/km", 90, null)));
 
     @Test

@@ -57,8 +57,8 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         UUID id = UUID.randomUUID();
         transactions.executeWithoutResult(status -> {
             TrainingPlan plan = new TrainingPlan(id, athlete, name, SportType.RUNNING);
-            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK)
-                    .update(TrainingPlanBlock.Kind.WORK, (short) 1, metres, null, "5:00/km", null, null);
+            app.hybrx.dto.UniformBlocks.write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK),
+                    TrainingPlanBlock.Kind.WORK, 1, metres, null, "5:00/km", null, null);
             schedules.save(plan);
         });
         return id;
@@ -359,13 +359,9 @@ class ASchedulePlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         app.hybrx.dto.PlanBlocksForm form = new app.hybrx.dto.PlanBlocksForm();
         form.setName("Lento");
         form.setSport("RUNNING");
-        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(
+                TrainingPlanBlock.Kind.WORK, 1, 12000, null, "5:00/km", null, null);
         row.setId(block);
-        row.setKind("WORK");
-        row.setRepeats("1");
-        row.setDistance("12");
-        row.setUnit("km");
-        row.setTarget("5:00/km");
         form.getBlocks().add(row);
         assertThat(library.saveBlocks(athlete, run, form, null)).isEmpty();
 

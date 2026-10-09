@@ -27,9 +27,9 @@ class AScheduleOfEverySportTest {
 
     private static TrainingPlanView intervals() {
         return new TrainingPlanView(RUN, "Ripetute 6×1000", null, List.of(), 0, SportType.RUNNING, List.of(
-                new PlanBlockView(UUID.randomUUID(), Kind.WARMUP, 1, 2000, null, "6:00/km", null, null),
-                new PlanBlockView(UUID.randomUUID(), Kind.WORK, 6, 1000, null, "4:38/km", 90, null),
-                new PlanBlockView(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WARMUP, 1, 2000, null, "6:00/km", null, null),
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 6, 1000, null, "4:38/km", 90, null),
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
     }
 
     private static String blocksPage(GymPages.Server server, TrainingPlanView plan, Map<String, Object> flash) {
@@ -49,8 +49,13 @@ class AScheduleOfEverySportTest {
         for (int at = 0; at < 3; at++) {
             assertThat(form).contains("name=\"blocks[" + at + "].id\" value=\"" + plan.blocks().get(at).id() + "\"");
         }
-        assertThat(form).as("i numeri come si leggono").contains("value=\"2\"").contains("value=\"4:38/km\"")
-                .contains("value=\"1:30\"").contains("value=\"10:00\"");
+        assertThat(form).as("i numeri come si leggono, una riga per serie (V157)").contains("value=\"2000\"")
+                .contains("value=\"4:38/km\"").contains("value=\"1:30\"").contains("value=\"10:00\"")
+                .containsPattern("value=\"1000\"\\s+maxlength=\"9\" name=\"blocks\\[1]\\.sets\\[5]\\.amount\"")
+                .containsPattern("value=\"TIME\" data-block-field=\"measure\"\\s+name=\"blocks\\[2]\\.measure\" checked");
+        assertThat(form).as("la X di una serie e «+ Aggiungi serie» sono comandi del modulo, come per la palestra")
+                .contains("value=\"removeSet:" + plan.blocks().get(1).id() + ":6\"")
+                .contains("value=\"addSet:" + plan.blocks().get(1).id() + "\"");
         assertThat(form).as("la X e «+ Aggiungi blocco» sono comandi dello stesso modulo; le frecce stanno in «Riordina»")
                 .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
                 .contains("value=\"addBlock\"");
@@ -78,7 +83,10 @@ class AScheduleOfEverySportTest {
                 .contains("plan-edit-hint");
         String card = TemplatePages.element(page, "id=\"blocco-1\"");
         assertThat(card).contains("card plan-read-item").contains("session-exercise-n")
-                .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].distance\"");
+                .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
+                .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
+                .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
+                .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set");
         String form = TemplatePages.element(page, "id=\"blocchi\"");
         assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
                 .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")
@@ -105,7 +113,7 @@ class AScheduleOfEverySportTest {
                 .contains("hx-swap-oob=\"true\"").contains("id=\"plan-count\"").contains("3 blocchi · 8 km · ~57 min");
 
         org.mockito.Mockito.when(server.plans.saveBlocks(GymPages.ATHLETE, RUN, typed, null))
-                .thenReturn(java.util.Optional.of("plan.blocks.error.oneMeasure"));
+                .thenReturn(java.util.Optional.of("plan.blocks.error.distance"));
         org.springframework.mock.web.MockHttpServletResponse refused = new org.springframework.mock.web.MockHttpServletResponse();
         server.controller.saveBlocks(RUN, typed, null, "true", new org.springframework.ui.ExtendedModelMap(),
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), refused);
@@ -119,20 +127,18 @@ class AScheduleOfEverySportTest {
         TrainingPlanView plan = intervals();
         PlanBlocksForm typed = new PlanBlocksForm();
         typed.setName("Ripetute");
-        PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
+        PlanBlocksForm.BlockRow row = PlanBlocksForm.BlockRow.uniform(app.hybrx.model.TrainingPlanBlock.Kind.WORK, 2,
+                1000, null, null, null, null);
         row.setId(plan.blocks().get(1).id());
-        row.setKind("WORK");
-        row.setDistance("1000");
-        row.setUnit("m");
-        row.setDuration("4:00");
+        row.getSets().get(1).setAmount("4:00");
         typed.getBlocks().add(row);
         Map<String, Object> flash = new HashMap<>();
         flash.put("blocksTyped", typed);
-        flash.put("builderError", "plan.blocks.error.oneMeasure");
+        flash.put("builderError", "plan.blocks.error.distance");
 
         String page = blocksPage(new GymPages.Server(), plan, flash);
 
-        assertThat(page).contains("data-arrive-here").contains("Un blocco ha una distanza o un tempo")
+        assertThat(page).contains("data-arrive-here").contains("nella scheda i metri interi")
                 .contains("value=\"4:00\"").contains("value=\"1000\"");
     }
 
@@ -140,7 +146,7 @@ class AScheduleOfEverySportTest {
     @DisplayName("Hyrox ha la stazione")
     void hyroxHasTheStation() {
         TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Stazioni", null, List.of(), 0,
-                SportType.HYROX, List.of(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 2, 50, null, null, 60,
+                SportType.HYROX, List.of(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 2, 50, null, null, 60,
                         app.hybrx.model.HyroxStation.SLED_PUSH)));
         String page = blocksPage(new GymPages.Server(), hyrox, Map.of());
         assertThat(page).contains("blocks[0].station").containsPattern("value=\"SLED_PUSH\"\\s+selected");
@@ -252,7 +258,8 @@ class AScheduleOfEverySportTest {
                 .contains("name=\"name\"").contains("Parti da un modello di Hybrx")
                 .as("una carta della palestra per blocco, aperta la prima")
                 .containsPattern("<details class=\"plan-create-exercise-card\" data-plan-create-block-row\\s+open")
-                .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].distance\"")
+                .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].sets[0].amount\"")
+                .contains("name=\"blocks[0].measure\"").contains("data-plan-create-add-set")
                 .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
                 .contains("data-plan-create-back").contains(">Crea scheda<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
@@ -279,13 +286,8 @@ class AScheduleOfEverySportTest {
         PlanBlocksForm intervals = new PlanBlocksForm();
         intervals.setName("Ripetute 6×1000");
         intervals.setSport("RUNNING");
-        PlanBlocksForm.BlockRow work = new PlanBlocksForm.BlockRow();
-        work.setKind("WORK");
-        work.setRepeats("6");
-        work.setDistance("1000");
-        work.setUnit("m");
-        work.setTarget("4:40/km");
-        intervals.getBlocks().add(work);
+        intervals.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.hybrx.model.TrainingPlanBlock.Kind.WORK, 6, 1000,
+                null, "4:40/km", null, null));
         org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.eq(app.hybrx.service.ScheduleTemplates.Template.RUN_INTERVALS),
                 org.mockito.ArgumentMatchers.any())).thenReturn(intervals);

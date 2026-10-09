@@ -105,6 +105,27 @@ class TheWatchLapsFillTheRepeatsTest {
     }
 
     @Test
+    @DisplayName("le serie diverse (V157): ogni ripetuta cerca il giro della sua serie, il duemila quello da due km")
+    void eachSetFindsItsLap() {
+        List<WorkoutBlockRepView> reps = List.of(
+                new WorkoutBlockRepView(UUID.randomUUID(), 1, null, null, null, false, false, null,
+                        new app.hybrx.model.TrainingPlanBlock.SetPlan(1000, null, "4:30", 90)),
+                new WorkoutBlockRepView(UUID.randomUUID(), 2, null, null, null, false, false, null,
+                        new app.hybrx.model.TrainingPlanBlock.SetPlan(1000, null, "4:25", 120)),
+                new WorkoutBlockRepView(UUID.randomUUID(), 3, null, null, null, false, false, null,
+                        new app.hybrx.model.TrainingPlanBlock.SetPlan(2000, null, "4:40", null)));
+        WorkoutBlockLogView mixed = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WORK, 1000, null, "4:30", 90,
+                null, null, false, SportType.RUNNING, reps);
+        List<ActivityLap> laps = List.of(lap(1, 268.2, 1004.0), lap(2, 91, 300.0), lap(3, 265, 1001.0),
+                lap(4, 121, 400.0), lap(5, 562, 2005.0));
+
+        assertThat(WatchLaps.match(List.of(mixed), laps)).containsExactly(
+                new WatchLaps.Fill(0, 0, 1, 268, null, 91),
+                new WatchLaps.Fill(0, 1, 3, 265, null, 121),
+                new WatchLaps.Fill(0, 2, 5, 562, null, null));
+    }
+
+    @Test
     @DisplayName("senza giri, o con giri che non sono i blocchi, non si riempie niente")
     void nothingFits() {
         assertThat(WatchLaps.match(intervals(), List.of())).isEmpty();

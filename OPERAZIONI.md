@@ -829,6 +829,20 @@ parte, e le ripetute già riempite dai giri restano con il loro tempo. Niente da
 
     SELECT count(*) FILTER (WHERE from_lap IS NOT NULL), count(*) FROM workout_block_reps;
 
+**V157: le serie dentro ai blocchi** (09/10, DECISIONI 2026-10-09 (18)). Crea `training_plan_block_sets` e la **riempie**
+dalle schede che ci sono - una serie per ripetizione di ogni blocco: con poche centinaia di blocchi è un istante, sotto il
+`lock_timeout` di cinque secondi. Aggiunge `training_plan_blocks.measure` (riscritta su tutti i blocchi: `TIME` dove c'era un
+tempo) e un vincolo `UNIQUE (user_id, id)`, e quattro colonne vuote `plan_*` a `workout_block_reps`. **Le colonne vecchie dei
+blocchi restano** (`repeats`, `distance_m`, `duration_s`, `target`, `recovery_s`): il contenitore di prima le legge ancora
+mentre il nuovo parte, e da qui non si scrivono più. **Da fare dopo, in un rilascio a parte**, quando questo è `SUCCESS` da
+qualche giorno: una migrazione che le toglie (è in `docs/lavoro/DA-FARE.md` §37). **Tornare indietro** a un'immagine di prima
+funziona, ma vede le schede com'erano al momento di V157: le serie scritte dopo non le vede, e un blocco nato dopo le appare
+vuoto. Niente da fare su Railway. Dopo, in sola lettura (le serie copiate, e nessun blocco senza serie):
+
+    SELECT count(*) FROM training_plan_block_sets;
+    SELECT count(*) FROM training_plan_blocks b
+     WHERE NOT EXISTS (SELECT 1 FROM training_plan_block_sets s WHERE s.block_id = b.id);
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

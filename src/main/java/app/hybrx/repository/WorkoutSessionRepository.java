@@ -250,7 +250,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * Il trend di un blocco di una scheda a blocchi (09/10): per ogni seduta della stessa scheda, il tempo medio delle
      * ripetute spuntate di quel blocco e la piu' veloce, dalla piu' recente. Lo stesso blocco vuol dire la stessa
      * posizione nella scheda, lo stesso tipo e la stessa misura: una scheda cambiata dopo non mescola un 1000 con un
-     * 400. I blocchi aggiunti in seduta non hanno un posto nella scheda, e restano fuori. Una riga per seduta,
+     * 400. E dentro al blocco solo le ripetute della serie con quella misura (V157): il 2000 in fondo a tre 1000 non
+     * entra nella media dei 1000. I blocchi aggiunti in seduta non hanno un posto nella scheda, e restano fuori. Una riga per seduta,
      * calcolata dal database; l'atleta e' nella query.
      *
      * @return per riga: l'inizio della seduta, la media in secondi, la piu' veloce, quante ripetute
@@ -262,7 +263,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               JOIN workout_block_reps r ON r.block_id = b.id
              WHERE s.user_id = :userId AND s.plan_id = :planId
                AND b.position = :position AND b.kind = :kind AND NOT b.added_during_session
-               AND b.distance_m = :distanceM
+               AND b.distance_m = :distanceM AND COALESCE(r.plan_distance_m, b.distance_m) = :distanceM
                AND r.completed AND r.time_s IS NOT NULL
              GROUP BY s.id, s.started_at
              ORDER BY s.started_at DESC
@@ -282,7 +283,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               JOIN workout_block_reps r ON r.block_id = b.id
              WHERE s.user_id = :userId AND s.plan_id = :planId
                AND b.position = :position AND b.kind = :kind AND NOT b.added_during_session
-               AND b.duration_s = :durationS
+               AND b.duration_s = :durationS AND COALESCE(r.plan_duration_s, b.duration_s) = :durationS
                AND r.completed AND r.distance_m IS NOT NULL
              GROUP BY s.id, s.started_at
              ORDER BY s.started_at DESC

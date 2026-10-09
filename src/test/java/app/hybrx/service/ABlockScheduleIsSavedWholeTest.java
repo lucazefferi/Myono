@@ -48,24 +48,33 @@ class ABlockScheduleIsSavedWholeTest {
                 org.mockito.Mockito.mock(app.hybrx.repository.MacroCycleDayRepository.class));
         plan = new TrainingPlan(PLAN, ATHLETE, "Ripetute", SportType.RUNNING);
         warmup = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WARMUP);
-        warmup.update(TrainingPlanBlock.Kind.WARMUP, (short) 1, 2000, null, "facile", null, null);
+        app.hybrx.dto.UniformBlocks.write(warmup, TrainingPlanBlock.Kind.WARMUP, 1, 2000, null, "facile", null, null);
         work = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
         when(repository.findByIdAndUserId(PLAN, ATHLETE)).thenReturn(Optional.of(plan));
     }
 
-    private static PlanBlocksForm.BlockRow row(UUID id, String kind, String repeats, String distance, String unit,
-            String duration, String target, String recovery, String station) {
+    /** Una serie come e' scritta: la misura, il passo, il recupero. */
+    private static PlanBlocksForm.SetRow set(String amount, String target, String recovery) {
+        PlanBlocksForm.SetRow set = new PlanBlocksForm.SetRow();
+        set.setAmount(amount);
+        set.setTarget(target);
+        set.setRecovery(recovery);
+        return set;
+    }
+
+    private static PlanBlocksForm.BlockRow row(UUID id, String kind, String measure, String station,
+            PlanBlocksForm.SetRow... sets) {
         PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
         row.setId(id);
         row.setKind(kind);
-        row.setRepeats(repeats);
-        row.setDistance(distance);
-        row.setUnit(unit);
-        row.setDuration(duration);
-        row.setTarget(target);
-        row.setRecovery(recovery);
+        row.setMeasure(measure);
         row.setStation(station);
+        row.setSets(new java.util.ArrayList<>(List.of(sets)));
         return row;
+    }
+
+    private static List<TrainingPlanBlock.SetPlan> plans(TrainingPlanBlock block) {
+        return block.getSets().stream().map(app.hybrx.model.TrainingPlanBlockSet::plan).toList();
     }
 
     private static PlanBlocksForm form(String name, PlanBlocksForm.BlockRow... rows) {
@@ -76,38 +85,49 @@ class ABlockScheduleIsSavedWholeTest {
     }
 
     @Test
-    @DisplayName("i blocchi si scrivono per id, con il nome")
+    @DisplayName("i blocchi si scrivono per id, con il nome; le serie una per riga, ognuna con la sua misura e il suo passo")
     void theBlocksAreWritten() {
-        Optional<String> refused = service.saveBlocks(ATHLETE, PLAN, form("Ripetute 6×1000",
-                row(work.getId(), "WORK", "6", "1", "km", "", "4:38/km", "1:30", "SLED_PUSH"),
-                row(warmup.getId(), "WARMUP", "", "2", "km", "", "facile", "", null)), null);
+        Optional<String> refused = service.saveBlocks(ATHLETE, PLAN, form("Ripetute",
+                row(work.getId(), "WORK", "DISTANCE", "SLED_PUSH", set("1000", "4:30", "1:30"), set("1000", "4:25", "2:00"),
+                        set("", " ", ""), set("2000", "4:40", "")),
+                row(warmup.getId(), "WARMUP", "DISTANCE", null, set("2000", "facile", ""))), null);
 
         assertThat(refused).isEmpty();
-        assertThat(plan.getName()).isEqualTo("Ripetute 6×1000");
-        assertThat(List.of(work.getRepeats(), work.getDistanceM(), work.getRecoveryS(), work.getTarget()))
-                .containsExactly((short) 6, 1000, 90, "4:38/km");
+        assertThat(plan.getName()).isEqualTo("Ripetute");
+        assertThat(plans(work)).as("la riga vuota non e' una serie").containsExactly(
+                new TrainingPlanBlock.SetPlan(1000, null, "4:30", 90),
+                new TrainingPlanBlock.SetPlan(1000, null, "4:25", 120),
+                new TrainingPlanBlock.SetPlan(2000, null, "4:40", null));
+        assertThat(work.getSets()).extracting(app.hybrx.model.TrainingPlanBlockSet::getPosition)
+                .containsExactly((short) 1, (short) 2, (short) 3);
         assertThat(work.getStation()).as("la stazione e' solo di Hyrox").isNull();
         assertThat(plan.getBlocks()).as("l'ordine e' quello della scheda, non quello del modulo").containsExactly(warmup, work);
+
+        service.saveBlocks(ATHLETE, PLAN, form(null, row(work.getId(), "WORK", "TIME", null, set("3", "Z3", "60"),
+                set("2:00", "", ""))), null);
+        assertThat(work.getMeasure()).isEqualTo(TrainingPlanBlock.Measure.TIME);
+        assertThat(plans(work)).as("a tempo: «3» sono tre minuti, e la terza serie se ne va").containsExactly(
+                new TrainingPlanBlock.SetPlan(null, 180, "Z3", 60), new TrainingPlanBlock.SetPlan(null, 120, null, null));
     }
 
     @Test
     @DisplayName("un numero illeggibile rifiuta tutto: niente del resto si scrive")
     void oneBadFigureRefusesTheWhole() {
         Optional<String> refused = service.saveBlocks(ATHLETE, PLAN, form("Nome nuovo",
-                row(warmup.getId(), "WARMUP", "", "3", "km", "", "nuovo", "", null),
-                row(work.getId(), "WORK", "6", "1000", "m", "4:00", "", "", null)), null);
+                row(warmup.getId(), "WARMUP", "DISTANCE", null, set("3000", "nuovo", "")),
+                row(work.getId(), "WORK", "DISTANCE", null, set("1000", "", ""), set("4:00", "", ""))), null);
 
-        assertThat(refused).contains("plan.blocks.error.oneMeasure");
+        assertThat(refused).as("un tempo nella colonna dei metri").contains("plan.blocks.error.distance");
         assertThat(plan.getName()).isEqualTo("Ripetute");
-        assertThat(warmup.getDistanceM()).as("il blocco scritto bene accanto non si scrive").isEqualTo(2000);
-        assertThat(warmup.getTarget()).isEqualTo("facile");
+        assertThat(plans(warmup)).as("il blocco scritto bene accanto non si scrive")
+                .containsExactly(new TrainingPlanBlock.SetPlan(2000, null, "facile", null));
     }
 
     @Test
     @DisplayName("i comandi: aggiungi e togli; spostare e' di «Riordina»; un id di un'altra scheda non si trova")
     void theCommandsComeWithTheFields() {
         UUID stranger = UUID.randomUUID();
-        service.saveBlocks(ATHLETE, PLAN, form(null, row(stranger, "WORK", "9", "9", "km", "", "", "", null)),
+        service.saveBlocks(ATHLETE, PLAN, form(null, row(stranger, "WORK", "DISTANCE", null, set("9", "", ""))),
                 "addBlock");
         assertThat(plan.getBlocks()).hasSize(3);
         assertThat(plan.getBlocks()).noneMatch(block -> block.getId().equals(stranger));
@@ -120,9 +140,29 @@ class ABlockScheduleIsSavedWholeTest {
 
         // La riga del blocco che si toglie non si legge: un numero sbagliato proprio li' non ferma la X.
         assertThat(service.saveBlocks(ATHLETE, PLAN, form(null,
-                row(warmup.getId(), "WARMUP", "x", "", "km", "", "", "", null)), "removeBlock:" + warmup.getId()))
+                row(warmup.getId(), "WARMUP", "DISTANCE", null, set("x", "", ""))), "removeBlock:" + warmup.getId()))
                 .isEmpty();
         assertThat(plan.getBlocks()).hasSize(2).doesNotContain(warmup);
+    }
+
+    @Test
+    @DisplayName("«+ Aggiungi serie» copia l'ultima, la X toglie la sua e non legge la sua riga; il blocco ne tiene una")
+    void theSetCommands() {
+        service.saveBlocks(ATHLETE, PLAN, form(null, row(work.getId(), "WORK", "DISTANCE", null,
+                set("1000", "4:30", "1:30"), set("400", "4:00", ""))), "addSet:" + work.getId());
+        assertThat(plans(work)).containsExactly(new TrainingPlanBlock.SetPlan(1000, null, "4:30", 90),
+                new TrainingPlanBlock.SetPlan(400, null, "4:00", null),
+                new TrainingPlanBlock.SetPlan(400, null, "4:00", null));
+
+        assertThat(service.saveBlocks(ATHLETE, PLAN, form(null, row(work.getId(), "WORK", "DISTANCE", null,
+                set("1000", "4:30", "1:30"), set("quattrocento", "", ""), set("400", "4:00", ""))),
+                "removeSet:" + work.getId() + ":2")).as("la riga tolta non si legge").isEmpty();
+        assertThat(plans(work)).containsExactly(new TrainingPlanBlock.SetPlan(1000, null, "4:30", 90),
+                new TrainingPlanBlock.SetPlan(400, null, "4:00", null));
+
+        service.saveBlocks(ATHLETE, PLAN, form(null, row(work.getId(), "WORK", "DISTANCE", null, set("", "", ""))), null);
+        assertThat(plans(work)).as("svuotate tutte, resta una serie vuota: a «Esegui» e' una ripetuta")
+                .containsExactly(new TrainingPlanBlock.SetPlan(null, null, null, null));
     }
 
     @Test
@@ -133,7 +173,7 @@ class ABlockScheduleIsSavedWholeTest {
         when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
 
         service.saveBlocks(ATHLETE, hyrox.getId(), form(null,
-                row(sled.getId(), "WORK", "2", "50", "m", "", "", "60", "SLED_PUSH")), null);
+                row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH", set("50", "", "60"), set("50", "", ""))), null);
 
         assertThat(sled.getStation()).isEqualTo(HyroxStation.SLED_PUSH);
     }
@@ -148,30 +188,34 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(saved.getAllValues()).extracting(TrainingPlan::getSport)
                 .containsExactly(SportType.SWIMMING, SportType.STRENGTH);
         assertThat(saved.getAllValues().get(0).getBlocks()).hasSize(1);
+        assertThat(saved.getAllValues().get(0).getBlocks().get(0).getSets()).as("con una serie da scrivere").hasSize(1);
         assertThat(saved.getAllValues().get(1).getBlocks()).isEmpty();
     }
 
     @Test
     @DisplayName("una scheda nuova nasce con i blocchi scritti, o non nasce")
     void aNewScheduleIsBornWithItsBlocks() {
-        PlanBlocksForm bad = form("Ripetute", row(null, "WORK", "6", "1", "km", "4:00", "", "", null));
+        PlanBlocksForm bad = form("Ripetute", row(null, "WORK", "TIME", null, set("1000", "", "")));
         bad.setSport("RUNNING");
-        assertThat(service.createBlocks(ATHLETE, bad, null).refusal()).isEqualTo("plan.blocks.error.oneMeasure");
+        assertThat(service.createBlocks(ATHLETE, bad, null).refusal()).as("mille minuti")
+                .isEqualTo("plan.blocks.error.duration");
         Mockito.verify(repository, Mockito.never()).save(Mockito.any());
 
-        PlanBlocksForm gym = form("Spinta", row(null, "WORK", "", "", "km", "", "", "", null));
+        PlanBlocksForm gym = form("Spinta", row(null, "WORK", "DISTANCE", null, set("", "", "")));
         gym.setSport("STRENGTH");
         assertThat(service.createBlocks(ATHLETE, gym, null).refusal()).as("la palestra non ha blocchi")
                 .isEqualTo("plan.blocks.error.sport");
 
-        PlanBlocksForm good = form("Ripetute", row(null, "WORK", "6", "1", "km", "", "4:38/km", "90", "SLED_PUSH"));
+        PlanBlocksForm good = form("Ripetute", row(null, "WORK", "DISTANCE", "SLED_PUSH", set("1000", "4:38/km", "90"),
+                set("1000", "4:38/km", "")));
         good.setSport("RUNNING");
         assertThat(service.createBlocks(ATHLETE, good, "addBlock").planId()).isNotNull();
         org.mockito.ArgumentCaptor<TrainingPlan> saved = org.mockito.ArgumentCaptor.forClass(TrainingPlan.class);
         Mockito.verify(repository).save(saved.capture());
         assertThat(saved.getValue().getSport()).isEqualTo(SportType.RUNNING);
         assertThat(saved.getValue().getBlocks()).hasSize(2);
-        assertThat(saved.getValue().getBlocks().get(0).getDistanceM()).isEqualTo(1000);
+        assertThat(plans(saved.getValue().getBlocks().get(0))).hasSize(2)
+                .allMatch(one -> one.distanceM() == 1000);
         assertThat(saved.getValue().getBlocks().get(0).getStation()).isNull();
     }
 
@@ -180,7 +224,7 @@ class ABlockScheduleIsSavedWholeTest {
     void theSportChangesAmongBlockSports() {
         TrainingPlan hyrox = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Stazioni", SportType.HYROX);
         TrainingPlanBlock sled = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
-        sled.update(TrainingPlanBlock.Kind.WORK, (short) 2, 50, null, null, 60, HyroxStation.SLED_PUSH);
+        app.hybrx.dto.UniformBlocks.write(sled, TrainingPlanBlock.Kind.WORK, 2, 50, null, null, 60, HyroxStation.SLED_PUSH);
         when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
 
         PlanBlocksForm toGym = form(null);

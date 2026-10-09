@@ -22,8 +22,9 @@
       server non prende torna in #plan-blocks-error, con i campi come sono. Senza script il salva in fondo resta
       (data-autosave-fallback), e un rifiuto torna alla pagina com'era scritta.
 
-      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi blocco», le frecce e la X partono con i
-      campi, cosi' quello che si era scritto non si perde, e ricaricano la pagina. Hanno formnovalidate: il server legge e
+      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi blocco», la X del blocco, e dal V157
+      «+ Aggiungi serie» e la X di una serie (plan-blocks :: blockFields) partono con i campi, cosi' quello che si era
+      scritto non si perde, e ricaricano la pagina. Hanno formnovalidate: il server legge e
       rifiuta con la frase (BlockFields). L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO
       (src/main/resources/templates/CLAUDE.md): il primo e' un salva nascosto, o l'Invio in un campo sposterebbe il primo
       blocco. Il cestino e' un modulo suo, dopo questo (un <form> dentro a un <form> il browser lo butta): il bottone sta

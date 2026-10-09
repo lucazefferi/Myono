@@ -31,9 +31,9 @@ class TheBlocksAreReorderedLikeTheGymTest {
 
     private static TrainingPlanView intervals() {
         return new TrainingPlanView(RUN, "Ripetute 6×1000", null, List.of(), 0, SportType.RUNNING, List.of(
-                new PlanBlockView(UUID.randomUUID(), Kind.WARMUP, 1, 2000, null, "6:00/km", null, null),
-                new PlanBlockView(UUID.randomUUID(), Kind.WORK, 6, 1000, null, "4:38/km", 90, null),
-                new PlanBlockView(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WARMUP, 1, 2000, null, "6:00/km", null, null),
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 6, 1000, null, "4:38/km", 90, null),
+                app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
     }
 
     @Test
@@ -104,13 +104,13 @@ class TheBlocksAreReorderedLikeTheGymTest {
     @Test
     @DisplayName("il nome e la misura di un blocco, una regola sola per la scheda e per il tracker")
     void oneNameForABlock() {
-        assertThat(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 1, 50, null, null, null, HyroxStation.SLED_PUSH)
+        assertThat(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 50, null, null, null, HyroxStation.SLED_PUSH)
                 .titleKey(SportType.HYROX)).isEqualTo("programme.station." + HyroxStation.SLED_PUSH.messageSuffix());
-        assertThat(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 1, 1000, null, null, null, null)
+        assertThat(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 1000, null, null, null, null)
                 .titleKey(SportType.HYROX)).isEqualTo("sport.running");
-        assertThat(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 6, 1000, null, null, null, null)
+        assertThat(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 6, 1000, null, null, null, null)
                 .measure()).isEqualTo("6 × 1000 m");
-        assertThat(new PlanBlockView(UUID.randomUUID(), Kind.WORK, 1, 2500, null, null, null, null)
+        assertThat(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 2500, null, null, null, null)
                 .measure()).isEqualTo("2,5 km");
     }
 }

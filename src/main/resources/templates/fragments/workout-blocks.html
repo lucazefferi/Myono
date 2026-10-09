@@ -35,11 +35,13 @@
          th:attr="open=${cardOpen == false} ? null : 'open'"
          th:id="'session-block-' + ${block.id()}"
          th:with="finished=${workout.isFinished()},
-                  title=#{${block.titleKey()}}">
+                  title=#{${block.titleKey()}},
+                  heading=${block.uniform()} ? (${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()})
+                          : ${title} + ' · ' + #{plan.blocks.setsCount(${block.reps().size()})}">
     <summary class="card-top session-exercise-head">
         <span class="session-exercise-n" aria-hidden="true" th:text="${block.number()}">1</span>
         <h3 class="session-exercise-name">
-            <span th:text="${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()}">Ripetute · 6 × 1000 m</span>
+            <span th:text="${heading}">Ripetute · 6 × 1000 m</span>
             <span class="sr-only" th:if="${block.allDone()}" th:text="#{session.blocks.done}">done</span>
         </h3>
         <span class="session-progress">
@@ -49,8 +51,15 @@
         <span class="session-detail-mark" aria-hidden="true"></span>
     </summary>
 
-    <!--/* Il bersaglio e il recupero della scheda, sotto il titolo: «a 4:30/km · recupero 1:30». */-->
-    <p class="session-block-target muted" th:if="${block.target() != null or block.recoveryS() != null}">
+    <!--/* Il bersaglio e il recupero della scheda, sotto il titolo: «4:30/km · recupero 1:30». Con le serie diverse (V157) il
+         totale e il passo dal piu' svelto al piu' lento, «5 km · passo 4:25–4:40», come nel mock: il resto sta sulle righe. */-->
+    <p class="session-block-target muted" th:if="${!block.uniform() and (!block.planTotal().isEmpty() or !block.paceRange().isEmpty())}">
+        <b th:if="${!block.planTotal().isEmpty()}" th:text="${block.planTotal()}">5 km</b>
+        <th:block th:if="${!block.planTotal().isEmpty() and !block.paceRange().isEmpty()}"> · </th:block>
+        <th:block th:if="${!block.paceRange().isEmpty()}"><span th:text="#{session.blocks.paceWord}">passo</span>
+            <b th:text="${block.paceRange()}">4:25–4:40</b></th:block>
+    </p>
+    <p class="session-block-target muted" th:if="${block.uniform() and (block.target() != null or block.recoveryS() != null)}">
         <th:block th:if="${block.target() != null}"><b th:text="${block.target()}">4:30/km</b></th:block>
         <th:block th:if="${block.target() != null and block.recoveryS() != null}"> · </th:block>
         <th:block th:if="${block.recoveryS() != null}"><span th:text="#{session.blocks.recoveryWord}">recupero</span>
@@ -62,7 +71,7 @@
           th:action="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}" method="post"
           th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
           th:hx-target="'#session-block-' + ${block.id()}" hx-swap="outerHTML"
-          th:attr="data-exercise-name=${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()},
+          th:attr="data-exercise-name=${heading},
                    data-rest-pattern=#{session.blocks.restPattern},
                    data-refused=#{session.blocks.refused}">
         <!--/* L'Invio in un campo preme il primo bottone d'invio del modulo: un salva nascosto, o sposterebbe la spunta
@@ -83,7 +92,8 @@
                 <span class="session-row-n" th:classappend="${row.rep().completed()} ? 'is-done' : ''"><th:block
                       th:text="${row.rep().number()}">1</th:block><small class="session-row-lap" th:if="${row.rep().lap() != null}"><span
                       aria-hidden="true" th:text="#{session.blocks.lap(${row.rep().lap()})}">G4</span><span class="sr-only"
-                      th:text="#{session.blocks.lapSaid(${row.rep().lap()})}">from lap 4</span></small></span>
+                      th:text="#{session.blocks.lapSaid(${row.rep().lap()})}">from lap 4</span></small><small
+                      class="session-row-measure" th:if="${!row.measure().isEmpty()}" th:text="${row.measure()}">2 km</small></span>
                 <span class="session-cell" th:each="cell : ${row.cells()}"
                       th:classappend="${(row.rep().completed() ? 'is-done ' : '') + (cell.derived() ? 'is-derived' : '')}">
                     <span class="session-plan" aria-hidden="true" th:text="${cell.plan()}">4:30</span>
@@ -120,7 +130,7 @@
                            th:value="${cell.value()}" autocomplete="off" inputmode="numeric"
                            th:readonly="${finished}"
                            th:attr="aria-label=#{session.blocks.col.recovery},
-                                    data-rest-plan=${block.recoveryS()}"
+                                    data-rest-plan=${row.restPlan()}"
                            data-autosave-field
                            th:hx-post="${finished} ? null : @{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
                            th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"

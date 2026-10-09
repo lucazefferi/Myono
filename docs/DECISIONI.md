@@ -322,6 +322,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (15) — Una corsa a blocchi chiusa con «Termina» e l'orologio sono un allenamento solo, e vincono i numeri misurati
 - 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
 - 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
+- 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32580,3 +32581,52 @@ poi l'orologio, l'orologio e poi «Termina», Strava con i giri dopo; tutte le I
 **Cosa non si fa, e perché.** Una seduta mai aperta nel tracker non si crea dai giri (Luca, «Solo seduta esistente»). Con i
 soli chilometri automatici, ripetute da 400 m o blocchi da 2′ non trovano giri. Il `.FIT` non legge l'intensità dei giri
 (lavoro o recupero): la distanza basta, e Strava non la darebbe comunque.
+
+## 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
+
+Chiesto da Luca il 09/10: *«ogni blocco deve essere suddiviso in serie come succede per palestra, fammi mockup potrei avere
+due serie dello stesso blocco e voler fare recupero o avere un passo o una distanza diversa»*; mock approvato (*«Sì,
+così»*), poi *«Fai push e fai serie dentro blocchi»*. Prima un blocco aveva le ripetizioni e una misura sola: «6 × 1000 m a
+4:30, recupero 1:30» si scriveva, «tre mille e un duemila, l'ultimo più lento» no - serviva un blocco per serie.
+
+**Com'è.** Un blocco ha le sue **serie** (`training_plan_block_sets`, `TrainingPlanBlockSet`): una riga per serie con i
+metri o il tempo, il passo e il recupero. Il blocco sceglie la misura con le pastiglie **«Distanza | Tempo»**
+(`training_plan_blocks.measure`), e la colonna si chiama «Metri» o «Tempo»; il campo «Ripetizioni» e l'unità km/m non ci
+sono più (i metri si scrivono in metri). La carta del blocco è la griglia della palestra - il numero, tre caselle, la X -
+con «+ Aggiungi serie», che copia l'ultima. Sulla scheda salvata X e «+» sono comandi del modulo (`removeSet:<id>:<n>`,
+`addSet:<id>`) e funzionano senza script; nella creazione guidata li fa lo script, come i blocchi lì. Una riga svuotata non
+è una serie, ma un blocco ne tiene sempre una: a «Esegui» diventa almeno una ripetuta. Cambiare «Distanza ↔ Tempo» svuota le
+misure scritte (lo script, in cattura, prima del salvataggio da solo): mille metri non sono mille minuti.
+
+**Il passo scritto da solo.** Il mock scrive «4:30» nella colonna «Passo», e così lo scriverà chi usa la pagina: dal V157
+«4:30» senza unità vale nell'unità dello sport - il chilometro, cento metri nel nuoto, cinquecento allo SkiErg e al
+vogatore (`BlockFields.pace`, una lettura sola per il riassunto della scheda, il tracker e i giri). «4:30/km» e «Z2» si
+leggono come prima.
+
+**Nel tracker** «Esegui» scrive una ripetuta per serie, con il piano della sua serie (`workout_block_reps.plan_*`): il
+tempo previsto, il passo e il recupero piccoli sopra le caselle sono quelli della serie, e il recupero da cui parte il timer
+pure. Con le serie diverse il titolo dice **«Ripetute · 4 serie»**, sotto **«5 km · passo 4:25–4:40»**, e la serie con una
+misura diversa dalla prima la dice sotto il numero («2 km»), come nel mock. Il blocco tiene la misura della prima serie: è
+quella che decide le caselle e che **il trend** confronta, sulle sole ripetute con la stessa misura - il duemila in fondo a
+tre mille non entra nella media dei mille. **I giri dell'orologio** cercano per ogni ripetuta il giro della sua serie, **lo
+storico** conta i metri di ogni serie, **il coach** del blocco legge il piano ripetuta per ripetuta, e il prompt della
+seduta dice le serie diverse una per una («work 4 sets: 1000 m at 4:30 + …»).
+
+**La migrazione** (V157) copia le schede che ci sono: una serie per ripetizione, con il recupero su tutte tranne l'ultima
+(era «fra le ripetizioni»; su un blocco da una sola ripetizione resta, per non perdere niente di scritto), provato su un
+database con i dati di prima. Le ripetute delle sedute di prima non hanno un piano loro e prendono quello del blocco, come
+facevano. **Le colonne vecchie del blocco restano e non si scrivono più**: durante il rilascio il contenitore vecchio le
+legge ancora; si tolgono con una migrazione dopo (`OPERAZIONI.md`, V157).
+
+**Provato** con `ABlockScheduleIsSavedWholeTest` (le serie per riga, la riga vuota, «Tempo», «+ Aggiungi serie», la X che non
+legge la sua riga, la serie vuota che resta), `ABlockScheduleAddsUpTest` (i conti serie per serie, il passo da solo in vasca),
+`TheSetsOfABlockReachTheTrackerTest` (il titolo, il totale, il passo, «2 km», il piano di ogni riga),
+`TheWatchLapsFillTheRepeatsTest` (il duemila prende il giro da due chilometri), `AScheduleOfEverySportTest` (la pagina), e
+su PostgreSQL `ABlockWorkoutReachesTheHistoryIT` (le ripetute con il piano, i 5 km nello storico, il trend sui soli mille),
+`ABlockScheduleIsKeptIT` (le serie, l'atleta della serie, la cascata), l'export e la cancellazione. Ognuna vista rossa
+togliendo la sua correzione. Le catture accanto al mock, e la creazione provata col dito.
+
+**Cosa non si fa, e perché.** Senza script, nella creazione guidata, una serie in più si aggiunge dalla scheda salvata (come
+un blocco in più lì). Il trend di un blocco con serie diverse confronta le ripetute della prima misura e non le altre: un
+trend per ogni misura è un'altra pagina, da chiedere. Le colonne vecchie si tolgono in un rilascio a parte.
+

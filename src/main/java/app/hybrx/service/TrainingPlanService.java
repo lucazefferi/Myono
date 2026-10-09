@@ -282,7 +282,7 @@ public class TrainingPlanService {
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", TextLimits.PLAN_NAME), kept);
         if (kept.usesBlocks()) {
             // Un blocco di lavoro gia' pronto: una scheda a blocchi vuota e' una pagina con un bottone solo.
-            plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK);
+            addBlankBlock(plan);
         }
         plans.save(plan);
         return Optional.of(plan.getId());
@@ -312,7 +312,7 @@ public class TrainingPlanService {
         try {
             for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
                 if (parsed.size() < TrainingPlan.MOST_BLOCKS) {
-                    parsed.add(parse(row, sport));
+                    parsed.add(parse(row, sport, 0));
                 }
             }
         } catch (BlockFields.Unreadable unreadable) {
@@ -321,7 +321,7 @@ public class TrainingPlanService {
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME),
                 sport);
         for (ParsedBlock block : parsed) {
-            block.writeOn(plan.addBlock(ids.newId(), block.kind()));
+            block.writeOn(plan.addBlock(ids.newId(), block.kind()), ids);
         }
         if (parsed.isEmpty() || "addBlock".equals(command)) {
             applyBlockCommand(plan, "addBlock", null);
@@ -342,9 +342,11 @@ public class TrainingPlanService {
      * scritto. Il controller rimanda il modulo com'era scritto, con la frase.
      *
      * <p>Ogni riga si scrive per id: un id che la scheda non ha non si trova ({@link TrainingPlan#block}), cioe' il
-     * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie»: {@code addBlock} e
-     * {@code removeBlock:<id>}; la riga di un blocco che si toglie non si legge nemmeno, cosi' un numero sbagliato proprio
-     * li' non ferma la X. L'ordine non e' piu' un comando: dal 09/10 sta in «Riordina» ({@link #orderBlocks}).
+     * controllo dell'atleta. Il comando arriva con i campi, come «+ Aggiungi serie» della palestra: {@code addBlock},
+     * {@code removeBlock:<id>}, e dal V157 {@code addSet:<id>} (una copia dell'ultima serie del blocco) e
+     * {@code removeSet:<id>:<n>} (la serie n, contata da uno); la riga di un blocco o di una serie che si toglie non si
+     * legge nemmeno, cosi' un numero sbagliato proprio li' non ferma la X. L'ordine non e' piu' un comando: dal 09/10 sta
+     * in «Riordina» ({@link #orderBlocks}).
      *
      * <p><b>Lo sport si cambia fra gli sport a blocchi</b> (le pastiglie in cima alla scheda, mock B): una corsa diventa un
      * nuoto, mai una palestra, che ha esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono.
@@ -363,6 +365,7 @@ public class TrainingPlanService {
             return Optional.of("plan.blocks.error.sport");
         }
         UUID removing = commandTarget(command, "removeBlock:");
+        SetCommand removingSet = SetCommand.of(command);
         String name = form.getName();
         if (name != null && name.isBlank()) {
             return Optional.of("plan.refused.name");
@@ -380,7 +383,8 @@ public class TrainingPlanService {
                 continue;
             }
             try {
-                writes.put(block.get(), parse(row, sport));
+                writes.put(block.get(), parse(row, sport,
+                        removingSet != null && removingSet.blockId().equals(row.getId()) ? removingSet.n() : 0));
             } catch (BlockFields.Unreadable unreadable) {
                 return Optional.of(unreadable.messageKey());
             }
@@ -389,8 +393,12 @@ public class TrainingPlanService {
             plan.rename(name.strip());
         }
         plan.changeSport(sport);
-        writes.forEach((block, parsed) -> parsed.writeOn(block));
+        writes.forEach((block, parsed) -> parsed.writeOn(block, ids));
         applyBlockCommand(plan, command, removing);
+        UUID adding = commandTarget(command, "addSet:");
+        if (adding != null) {
+            plan.block(adding).ifPresent(block -> block.addSet(ids::newId));
+        }
         // Il piano di schede che la usa riscrive le sue sedute future non toccate (DA-FARE §37, decisione 2).
         events.publishEvent(new ScheduleSaved(userId, planId));
         return Optional.empty();
@@ -407,31 +415,66 @@ public class TrainingPlanService {
                 : form.getBlocks().stream().filter(java.util.Objects::nonNull).toList();
     }
 
-    /** Un blocco letto e controllato; si scrive dopo, quando tutte le righe sono state lette. */
-    private record ParsedBlock(TrainingPlanBlock.Kind kind, short repeats, Integer metres, Integer seconds,
-            String target, Integer recovery, HyroxStation station) {
+    /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
+    private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
+            List<TrainingPlanBlock.SetPlan> sets) {
 
-        void writeOn(TrainingPlanBlock block) {
-            block.update(kind, repeats, metres, seconds, target, recovery, station);
+        void writeOn(TrainingPlanBlock block, IdGenerator ids) {
+            block.update(kind, measure, station, sets, ids::newId);
         }
     }
 
-    private static ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport) {
-        TrainingPlanBlock.Kind kind = kindOf(row.getKind());
-        short repeats = BlockFields.repeats(row.getRepeats());
-        Integer metres = BlockFields.metres(row.getDistance(), row.getUnit());
-        Integer seconds = BlockFields.duration(row.getDuration());
-        Integer recovery = BlockFields.recovery(row.getRecovery());
-        if (metres != null && seconds != null) {
-            throw new BlockFields.Unreadable("plan.blocks.error.oneMeasure");
+    /** {@code removeSet:<id del blocco>:<n>}: la serie n del blocco, da uno; null per ogni altro comando. */
+    private record SetCommand(UUID blockId, int n) {
+
+        static SetCommand of(String command) {
+            if (command == null || !command.startsWith("removeSet:")) {
+                return null;
+            }
+            String[] parts = command.substring("removeSet:".length()).split(":", 2);
+            try {
+                return parts.length == 2 ? new SetCommand(UUID.fromString(parts[0]), Integer.parseInt(parts[1])) : null;
+            } catch (IllegalArgumentException notACommand) {
+                return null;
+            }
         }
-        if (longerThan(row.getTarget(), TextLimits.BLOCK_TARGET)) {
-            throw new BlockFields.Unreadable("plan.refused.tooLong");
+    }
+
+    /**
+     * Un blocco dai suoi campi (V157): il tipo, la misura delle serie, la stazione e una serie per riga. I metri o il
+     * tempo si leggono secondo la pastiglia scelta; una riga senza niente scritto non e' una serie, ma un blocco ne tiene
+     * sempre almeno una, vuota, perche' a «Esegui» diventi almeno una ripetuta.
+     *
+     * @param skipping la serie da non leggere, da uno (la X della serie); zero per nessuna
+     */
+    private static ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport, int skipping) {
+        TrainingPlanBlock.Kind kind = kindOf(row.getKind());
+        TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
+                : TrainingPlanBlock.Measure.DISTANCE;
+        List<TrainingPlanBlock.SetPlan> sets = new ArrayList<>();
+        List<PlanBlocksForm.SetRow> rows = row.getSets() == null ? List.of() : row.getSets();
+        for (int i = 0; i < rows.size() && sets.size() < TrainingPlanBlock.MOST_SETS; i++) {
+            PlanBlocksForm.SetRow set = rows.get(i);
+            if (set == null || i + 1 == skipping) {
+                continue;
+            }
+            if (longerThan(set.getTarget(), TextLimits.BLOCK_TARGET)) {
+                throw new BlockFields.Unreadable("plan.refused.tooLong");
+            }
+            TrainingPlanBlock.SetPlan plan = new TrainingPlanBlock.SetPlan(
+                    measure == TrainingPlanBlock.Measure.DISTANCE ? BlockFields.metres(set.getAmount(), "m") : null,
+                    measure == TrainingPlanBlock.Measure.TIME ? BlockFields.duration(set.getAmount()) : null,
+                    clean(set.getTarget(), null, TextLimits.BLOCK_TARGET), BlockFields.recovery(set.getRecovery()));
+            if (!plan.isEmpty()) {
+                sets.add(plan);
+            }
+        }
+        if (sets.isEmpty()) {
+            sets.add(new TrainingPlanBlock.SetPlan(null, null, null, null));
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        return new ParsedBlock(kind, repeats, metres, seconds, clean(row.getTarget(), null, TextLimits.BLOCK_TARGET),
-                recovery, station);
+        return new ParsedBlock(kind, measure, station, sets);
     }
 
     private static TrainingPlanBlock.Kind kindOf(String value) {
@@ -457,10 +500,17 @@ public class TrainingPlanService {
 
     private void applyBlockCommand(TrainingPlan plan, String command, UUID removing) {
         if ("addBlock".equals(command) && plan.getBlocks().size() < TrainingPlan.MOST_BLOCKS) {
-            plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK);
+            addBlankBlock(plan);
         } else if (removing != null) {
             plan.removeBlock(removing);
         }
+    }
+
+    /** Un blocco di lavoro nuovo, in fondo, con una serie vuota da scrivere. */
+    private void addBlankBlock(TrainingPlan plan) {
+        plan.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK).update(TrainingPlanBlock.Kind.WORK,
+                TrainingPlanBlock.Measure.DISTANCE, null, List.of(new TrainingPlanBlock.SetPlan(null, null, null, null)),
+                ids::newId);
     }
 
     /** L'id dopo il prefisso del comando, o null: un comando che non e' questo, o un id che non e' un id. */
@@ -1186,8 +1236,9 @@ public class TrainingPlanService {
         }
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(), List.of(), 0, plan.getSport(),
                 plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
-                        block.getRepeats(), block.getDistanceM(), block.getDurationS(), block.getTarget(),
-                        block.getRecoveryS(), block.getStation())).toList());
+                        block.getMeasure(), block.getStation(), block.getSets().stream()
+                                .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
+                                        set.getTarget(), set.getRecoveryS())).toList())).toList());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

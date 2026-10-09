@@ -416,22 +416,22 @@ class ANewPlanHasThreeWaysTest {
         app.hybrx.dto.PlanBlocksForm typed = new app.hybrx.dto.PlanBlocksForm();
         typed.setSport("SWIMMING");
         typed.setName("Vasche");
-        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
-        row.setKind("WORK");
-        row.setDistance("100");
-        row.setDuration("5:00");
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(
+                app.hybrx.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null);
+        row.getSets().get(0).setAmount("cento");
         typed.getBlocks().add(row);
         when(server.plans.createBlocks(GymPages.ATHLETE, typed, null))
-                .thenReturn(new app.hybrx.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.oneMeasure"));
+                .thenReturn(new app.hybrx.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.distance"));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
         assertThat(flash(redirect)).containsEntry("blocksTyped", typed)
-                .containsEntry("builderError", "plan.blocks.error.oneMeasure");
+                .containsEntry("builderError", "plan.blocks.error.distance");
 
         Map<String, Object> back = new java.util.HashMap<>(flash(redirect));
         new GymPages.Server().newPlan("SWIMMING", null, back);
         assertThat(TemplatePages.element(TemplatePages.main("plan/new", back), "id=\"blocchi\""))
-                .contains("Un blocco ha una distanza o un tempo").contains("value=\"Vasche\"").contains("value=\"5:00\"");
+                .contains("nella scheda i metri interi").contains("value=\"Vasche\"")
+                .contains("value=\"cento\"");
     }
 
     private static java.util.Map<String, Object> flash(RedirectAttributesModelMap redirect) {

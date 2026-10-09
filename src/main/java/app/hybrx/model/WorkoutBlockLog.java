@@ -29,7 +29,8 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  *
  * <p>Il piano - la misura, il bersaglio, il recupero, la stazione - e' copiato dalla scheda a «Esegui» e non cambia piu':
  * la scheda puo' cambiare dopo, e la seduta deve dire cosa c'era quel giorno. Le ripetute ({@link WorkoutBlockRep}) sono
- * quello che e' stato fatto, una riga per ripetizione del blocco.
+ * quello che e' stato fatto, una riga per serie del blocco, ognuna con il piano della sua serie (V157); qui resta quello
+ * della prima, che dice la misura del blocco (metri o tempo) e serve le ripetute che non hanno un piano loro.
  *
  * <p>{@code @DynamicUpdate}, come l'esercizio: la nota e le ripetute si salvano da gesti diversi della stessa carta.
  */
@@ -109,6 +110,13 @@ public class WorkoutBlockLog {
     public WorkoutBlockRep addRep(UUID id, boolean fromPlan) {
         WorkoutBlockRep rep = new WorkoutBlockRep(id, this, (short) (reps.size() + 1), !fromPlan);
         reps.add(rep);
+        return rep;
+    }
+
+    /** Una ripetuta della scheda, in fondo, con il piano della sua serie (V157). */
+    public WorkoutBlockRep addRep(UUID id, TrainingPlanBlock.SetPlan plan) {
+        WorkoutBlockRep rep = addRep(id, true);
+        rep.planned(plan);
         return rep;
     }
 

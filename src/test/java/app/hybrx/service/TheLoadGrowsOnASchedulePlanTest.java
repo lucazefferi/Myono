@@ -24,7 +24,7 @@ import app.hybrx.model.TrainingPlanBlock;
 class TheLoadGrowsOnASchedulePlanTest {
 
     private static final TrainingPlanView LONG = new TrainingPlanView(UUID.randomUUID(), "Lungo", null, List.of(), 0,
-            SportType.RUNNING, List.of(new PlanBlockView(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK, 1, 16000,
+            SportType.RUNNING, List.of(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK, 1, 16000,
                     null, "6:00/km", null, null)));
 
     private static ScheduleWeeks.Slot week(int number, LoadGrowth.RaceDay day) {

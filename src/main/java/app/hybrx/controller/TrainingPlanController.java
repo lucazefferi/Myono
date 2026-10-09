@@ -313,11 +313,8 @@ public class TrainingPlanController {
         if (!filled) {
             app.hybrx.dto.PlanBlocksForm blank = new app.hybrx.dto.PlanBlocksForm();
             blank.setSport(sport.id());
-            app.hybrx.dto.PlanBlocksForm.BlockRow work = new app.hybrx.dto.PlanBlocksForm.BlockRow();
-            work.setKind(app.hybrx.model.TrainingPlanBlock.Kind.WORK.name());
-            work.setRepeats("1");
-            work.setUnit("km");
-            blank.getBlocks().add(work);
+            blank.getBlocks().add(app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(
+                    app.hybrx.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null));
             model.addAttribute("blocksTyped", blank);
         }
         model.addAttribute("blocksStart", filled);
@@ -326,6 +323,7 @@ public class TrainingPlanController {
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
+        model.addAttribute("mostSets", app.hybrx.model.TrainingPlanBlock.MOST_SETS);
     }
 
     /**
@@ -607,7 +605,7 @@ public class TrainingPlanController {
     /**
      * La pagina di una scheda a blocchi salvata: le righe da scrivere sono quelle del rifiuto, se torna da un rifiuto, o
      * i blocchi salvati scritti come si leggono ({@code PlanBlockView}); una scheda senza blocchi ne ha uno di lavoro
-     * vuoto. I minuti di ogni blocco li calcola Java ({@link app.hybrx.dto.BlockSummary}). Una scheda nuova non passa
+     * vuoto, con una serie. Una scheda nuova non passa
      * di qui dal 09/10: e' il passo «Scheda» della creazione guidata ({@link #blocksStep}).
      */
     private String blocksPage(app.hybrx.dto.TrainingPlanView plan, Model model) {
@@ -617,38 +615,30 @@ public class TrainingPlanController {
             typed.setName(plan.name());
             typed.setSport(plan.sport().id());
             if (plan.blocks().isEmpty()) {
-                app.hybrx.dto.PlanBlocksForm.BlockRow blank = new app.hybrx.dto.PlanBlocksForm.BlockRow();
-                blank.setKind(app.hybrx.model.TrainingPlanBlock.Kind.WORK.name());
-                blank.setRepeats("1");
-                blank.setUnit("km");
-                typed.getBlocks().add(blank);
+                typed.getBlocks().add(app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(
+                        app.hybrx.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null));
             }
             for (app.hybrx.dto.PlanBlockView block : plan.blocks()) {
                 app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
                 row.setId(block.id());
                 row.setKind(block.kind().name());
-                row.setRepeats(String.valueOf(block.repeats()));
-                row.setDistance(block.distanceForInput());
-                row.setUnit(block.distanceM() == null || block.inKm() ? "km" : "m");
-                row.setDuration(block.durationForInput());
-                row.setTarget(block.target());
-                row.setRecovery(block.recoveryForInput());
+                row.setMeasure(block.mode().name());
                 row.setStation(block.station() == null ? null : block.station().name());
+                for (app.hybrx.dto.PlanBlockView.SetView set : block.sets()) {
+                    app.hybrx.dto.PlanBlocksForm.SetRow typedSet = new app.hybrx.dto.PlanBlocksForm.SetRow();
+                    typedSet.setAmount(set.amountForInput());
+                    typedSet.setTarget(set.target());
+                    typedSet.setRecovery(set.recoveryForInput());
+                    row.getSets().add(typedSet);
+                }
                 typed.getBlocks().add(row);
             }
             model.addAttribute("blocksTyped", typed);
         }
-        java.util.Map<UUID, Integer> minutes = new java.util.HashMap<>();
-        for (app.hybrx.dto.PlanBlockView block : plan.blocks()) {
-            Integer one = app.hybrx.dto.BlockSummary.of(List.of(block)).minutes();
-            if (one != null) {
-                minutes.put(block.id(), one);
-            }
-        }
-        model.addAttribute("blockMinutes", minutes);
         model.addAttribute("blockKinds", app.hybrx.model.TrainingPlanBlock.Kind.values());
         model.addAttribute("hyroxStations", app.hybrx.model.HyroxStation.values());
         model.addAttribute("mostBlocks", app.hybrx.model.TrainingPlan.MOST_BLOCKS);
+        model.addAttribute("mostSets", app.hybrx.model.TrainingPlanBlock.MOST_SETS);
         return "plan/blocks";
     }
 

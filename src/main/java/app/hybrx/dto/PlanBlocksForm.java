@@ -13,7 +13,8 @@ import java.util.UUID;
  *
  * <p><b>Ogni riga porta l'id del suo blocco</b>, e il servizio scrive per id, mai per posizione: un blocco aggiunto da
  * un'altra scheda aperta fra la resa e l'invio non sposta i numeri sul blocco accanto. Un id che la scheda non ha si
- * ignora.
+ * ignora. Le serie di un blocco invece si scrivono per posizione (V157): sono tutte nella sua carta, e la carta le manda
+ * tutte.
  */
 public class PlanBlocksForm {
 
@@ -46,17 +47,41 @@ public class PlanBlocksForm {
         this.blocks = blocks;
     }
 
-    /** Un blocco come e' scritto nei campi. */
+    /**
+     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox e le
+     * serie, una riga per serie (V157).
+     */
     public static class BlockRow {
         private UUID id;
         private String kind;
-        private String repeats;
-        private String distance;
-        private String unit;
-        private String duration;
-        private String target;
-        private String recovery;
+        private String measure;
         private String station;
+        private List<SetRow> sets = new ArrayList<>();
+
+        /**
+         * Un blocco tutto uguale, scritto come lo scriverebbe l'atleta: {@code repeats} serie della stessa misura, con il
+         * recupero fra l'una e l'altra (sull'ultima no, se sono piu' di una). Lo usano i modelli di Hybrx e la lettura di
+         * una foto, che dicono un blocco cosi': «6 × 1000 m a 4:30/km, recupero 1:30».
+         *
+         * @param metres  i metri di ogni serie, o null per un blocco a tempo
+         * @param seconds il tempo di ogni serie, se il blocco non ha metri
+         */
+        public static BlockRow uniform(app.hybrx.model.TrainingPlanBlock.Kind kind, int repeats, Integer metres,
+                Integer seconds, String target, Integer recoveryS, String station) {
+            BlockRow row = new BlockRow();
+            row.setKind(kind.name());
+            row.setMeasure(metres == null && seconds != null ? "TIME" : "DISTANCE");
+            row.setStation(station);
+            int count = Math.max(1, repeats);
+            for (int n = 1; n <= count; n++) {
+                SetRow set = new SetRow();
+                set.setAmount(metres != null ? String.valueOf(metres) : BlockFields.clock(seconds));
+                set.setTarget(target);
+                set.setRecovery(n < count || count == 1 ? BlockFields.clock(recoveryS) : "");
+                row.getSets().add(set);
+            }
+            return row;
+        }
 
         public UUID getId() {
             return id;
@@ -74,36 +99,66 @@ public class PlanBlocksForm {
             this.kind = kind;
         }
 
-        public String getRepeats() {
-            return repeats;
+        /** {@code DISTANCE} o {@code TIME}, la pastiglia scelta; un altro valore e' la distanza. */
+        public String getMeasure() {
+            return measure;
         }
 
-        public void setRepeats(String repeats) {
-            this.repeats = repeats;
+        public void setMeasure(String measure) {
+            this.measure = measure;
         }
 
-        public String getDistance() {
-            return distance;
+        /** Se le serie si misurano a tempo: la colonna «Tempo» al posto di «Metri». */
+        public boolean byTime() {
+            return "TIME".equals(measure);
         }
 
-        public void setDistance(String distance) {
-            this.distance = distance;
+        public String getStation() {
+            return station;
         }
 
-        public String getUnit() {
-            return unit;
+        public void setStation(String station) {
+            this.station = station;
         }
 
-        public void setUnit(String unit) {
-            this.unit = unit;
+        /** Le serie con qualcosa di scritto, per il «da scrivere» del sommario della creazione. */
+        public long filled() {
+            return sets.stream().filter(set -> set != null && !set.isEmpty()).count();
         }
 
-        public String getDuration() {
-            return duration;
+        /** Se le serie dicono tutte la stessa misura e lo stesso passo: il sommario dice «6 × 1000 m» e non «6 serie». */
+        public boolean uniform() {
+            SetRow first = sets.isEmpty() ? null : sets.get(0);
+            return first == null || sets.stream().allMatch(set -> set != null
+                    && java.util.Objects.equals(blank(set.getAmount()), blank(first.getAmount()))
+                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget())));
         }
 
-        public void setDuration(String duration) {
-            this.duration = duration;
+        private static String blank(String value) {
+            return value == null ? "" : value.strip();
+        }
+
+        public List<SetRow> getSets() {
+            return sets;
+        }
+
+        public void setSets(List<SetRow> sets) {
+            this.sets = sets;
+        }
+    }
+
+    /** Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, il recupero. */
+    public static class SetRow {
+        private String amount;
+        private String target;
+        private String recovery;
+
+        public String getAmount() {
+            return amount;
+        }
+
+        public void setAmount(String amount) {
+            this.amount = amount;
         }
 
         public String getTarget() {
@@ -122,12 +177,10 @@ public class PlanBlocksForm {
             this.recovery = recovery;
         }
 
-        public String getStation() {
-            return station;
-        }
-
-        public void setStation(String station) {
-            this.station = station;
+        /** Una riga senza niente scritto. */
+        public boolean isEmpty() {
+            return (amount == null || amount.isBlank()) && (target == null || target.isBlank())
+                    && (recovery == null || recovery.isBlank());
         }
     }
 }

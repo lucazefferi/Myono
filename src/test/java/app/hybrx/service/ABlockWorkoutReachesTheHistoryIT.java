@@ -53,15 +53,73 @@ class ABlockWorkoutReachesTheHistoryIT extends DatabaseIntegrationTestBase {
         plan = UUID.randomUUID();
         jdbc.update("INSERT INTO training_plans (id, user_id, name, sport) VALUES (?, ?, 'Ripetute', 'RUNNING')",
                 plan, athlete);
+        UUID work = aBlock(plan, 1, "WORK", "DISTANCE");
+        aSet(work, 1, 1000, null, "4:30/km", 90);
+        aSet(work, 2, 1000, null, "4:30/km", 90);
+        aSet(work, 3, 1000, null, "4:30/km", null);
+        aSet(aBlock(plan, 2, "COOLDOWN", "TIME"), 1, null, 600, null, null);
+    }
+
+    /** Un blocco della scheda, senza serie: le serie le scrive {@link #aSet} (V157). */
+    private UUID aBlock(UUID schedule, int position, String kind, String measure) {
+        UUID id = UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, repeats, distance_m, target,
-                                                  recovery_s)
-                VALUES (?, ?, ?, 1, 'WORK', 3, 1000, '4:30/km', 90)
-                """, UUID.randomUUID(), athlete, plan);
+                INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, measure)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, id, athlete, schedule, position, kind, measure);
+        return id;
+    }
+
+    private void aSet(UUID block, int position, Integer metres, Integer seconds, String target, Integer recovery) {
         jdbc.update("""
-                INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, repeats, duration_s)
-                VALUES (?, ?, ?, 2, 'COOLDOWN', 1, 600)
-                """, UUID.randomUUID(), athlete, plan);
+                INSERT INTO training_plan_block_sets (id, user_id, block_id, position, distance_m, duration_s, target,
+                                                      recovery_s)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?, ?)
+                """, athlete, block, position, metres, seconds, target, recovery);
+    }
+
+    /**
+     * Le serie diverse di un blocco (V157, il mock delle serie): tre mille e un duemila, ognuno con il suo passo e il suo
+     * recupero. «Esegui» scrive una ripetuta per serie con il suo piano, lo storico conta i metri di ogni serie, e il trend
+     * del blocco confronta solo i mille.
+     */
+    @Test
+    @DisplayName("le serie diverse: una ripetuta per serie con il suo piano, i metri di ognuna, il trend sui soli mille")
+    void eachSetIsARepeatWithItsPlan() {
+        UUID mixed = UUID.randomUUID();
+        jdbc.update("INSERT INTO training_plans (id, user_id, name, sport) VALUES (?, ?, 'Serie', 'RUNNING')",
+                mixed, athlete);
+        UUID work = aBlock(mixed, 1, "WORK", "DISTANCE");
+        aSet(work, 1, 1000, null, "4:30", 90);
+        aSet(work, 2, 1000, null, "4:30", 90);
+        aSet(work, 3, 1000, null, "4:25", 120);
+        aSet(work, 4, 2000, null, "4:40", null);
+
+        UUID session = workouts.start(athlete, mixed).sessionId();
+        WorkoutBlockLogView block = workouts.find(athlete, session).orElseThrow().blocks().get(0);
+        assertThat(block.reps()).extracting(rep -> rep.plan().distanceM()).containsExactly(1000, 1000, 1000, 2000);
+        assertThat(block.reps()).extracting(rep -> rep.plan().recoveryS()).containsExactly(90, 90, 120, null);
+        assertThat(block.distanceM()).as("il blocco tiene la misura della prima serie").isEqualTo(1000);
+        assertThat(block.uniform()).isFalse();
+        assertThat(block.rows()).extracting(WorkoutBlockLogView.Row::measure).containsExactly("", "", "", "2 km");
+        assertThat(block.rows().get(3).cells().get(0).plan()).as("2 km a 4:40").isEqualTo("9:20");
+        assertThat(block.paceRange()).isEqualTo("4:25\u20134:40");
+
+        String[] times = {"4:28", "4:31", "4:24", "9:30"};
+        for (int i = 0; i < times.length; i++) {
+            UUID rep = block.reps().get(i).id();
+            workouts.saveBlock(athlete, session, block.id(), Map.of("time-" + rep, times[i]), rep, false);
+        }
+        workouts.finish(athlete, session);
+        assertThat(history.findPage(athlete, 10, 0).get(0).distanceKm()).as("i metri di ogni serie").isEqualTo(5.0);
+
+        UUID next = workouts.start(athlete, mixed).sessionId();
+        WorkoutBlockLogView again = workouts.find(athlete, next).orElseThrow().blocks().get(0);
+        BlockTrendView trend = workouts.blockTrend(athlete, next, again.id()).orElseThrow();
+        assertThat(trend.sessions()).singleElement().satisfies(one -> {
+            assertThat(one.reps()).as("i tre mille, non il duemila").isEqualTo(3);
+            assertThat(one.value()).as("la media dei tre").isEqualTo(268);
+        });
     }
 
     @Test

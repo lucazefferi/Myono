@@ -91,17 +91,18 @@ class APhotoOfBlocksFillsThePageTest {
         assertThat(form.getBlocks()).hasSize(4);
         PlanBlocksForm.BlockRow warmup = form.getBlocks().get(0);
         assertThat(warmup.getKind()).isEqualTo("WARMUP");
-        assertThat(warmup.getDistance()).isEqualTo("2,5");
-        assertThat(warmup.getUnit()).isEqualTo("km");
+        assertThat(warmup.getSets()).singleElement().satisfies(set -> assertThat(set.getAmount()).isEqualTo("2500"));
+        assertThat(warmup.byTime()).isFalse();
         PlanBlocksForm.BlockRow work = form.getBlocks().get(1);
-        assertThat(work.getRepeats()).isEqualTo("6");
-        assertThat(work.getDistance()).isEqualTo("1");
-        assertThat(work.getTarget()).isEqualTo("4:30/km");
-        assertThat(work.getRecovery()).isEqualTo("1:30");
-        assertThat(form.getBlocks().get(2).getDuration()).isEqualTo("10:00");
-        assertThat(form.getBlocks().get(2).getDistance()).isNull();
-        assertThat(form.getBlocks().get(3).getDistance()).isEqualTo("400");
-        assertThat(form.getBlocks().get(3).getUnit()).isEqualTo("m");
+        assertThat(work.getSets()).as("«6 × 1000» sono sei serie (V157)").hasSize(6)
+                .allSatisfy(set -> assertThat(set.getAmount()).isEqualTo("1000"))
+                .allSatisfy(set -> assertThat(set.getTarget()).isEqualTo("4:30/km"));
+        assertThat(work.getSets()).extracting(PlanBlocksForm.SetRow::getRecovery)
+                .containsExactly("1:30", "1:30", "1:30", "1:30", "1:30", "");
+        assertThat(form.getBlocks().get(2).byTime()).isTrue();
+        assertThat(form.getBlocks().get(2).getSets().get(0).getAmount()).isEqualTo("10:00");
+        assertThat(form.getBlocks().get(3).getSets()).hasSize(4)
+                .allSatisfy(set -> assertThat(set.getAmount()).isEqualTo("400"));
     }
 
     @Test
@@ -118,10 +119,10 @@ class APhotoOfBlocksFillsThePageTest {
         assertThat(run.getBlocks()).as("un blocco senza niente da fare si butta").hasSize(1);
         PlanBlocksForm.BlockRow row = run.getBlocks().get(0);
         assertThat(row.getKind()).as("un tipo che non c'e' e' lavoro").isEqualTo("WORK");
-        assertThat(row.getRepeats()).as("oltre il tetto e' una").isEqualTo("1");
-        assertThat(row.getDistance()).isEqualTo("5");
-        assertThat(row.getDuration()).as("una misura sola: la distanza").isNull();
-        assertThat(row.getRecovery()).as("un recupero di ventisette ore non si scrive").isNull();
+        assertThat(row.getSets()).as("oltre il tetto e' una").hasSize(1);
+        assertThat(row.getSets().get(0).getAmount()).as("una misura sola: la distanza").isEqualTo("5000");
+        assertThat(row.byTime()).isFalse();
+        assertThat(row.getSets().get(0).getRecovery()).as("un recupero di ventisette ore non si scrive").isEmpty();
         assertThat(row.getStation()).as("una stazione solo su Hyrox").isNull();
 
         PlanBlocksForm hyrox = service.parseBlocks("""

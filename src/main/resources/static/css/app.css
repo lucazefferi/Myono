@@ -2725,6 +2725,13 @@ input[type="file"] {
   letter-spacing: .04em;
   color: var(--accent-text);
 }
+/* «2 km» sotto il numero della serie che non ha la misura della prima (V157, il mock delle serie). */
+.session-row-measure {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--mut2);
+}
 /* La carta «Dall'orologio» di una seduta a blocchi finita: un riquadro come gli altri, le frasi una sotto l'altra. */
 .watch-card .watch-card-title { margin: 0 0 6px; }
 .watch-card p { margin: 6px 0 0; }
@@ -12590,6 +12597,7 @@ h3.session-exercise-name {
    dell'allenamento. */
 .session-exercise-form button.session-add-set,
 .plan-line button.session-add-set,
+.plan-block-fields button.session-add-set,
 .plan-create-set-block button.session-add-set {
   display: flex;
   align-items: center;
@@ -12612,6 +12620,7 @@ h3.session-exercise-name {
 }
 .session-exercise-form button.session-add-set > span[aria-hidden],
 .plan-line button.session-add-set > span[aria-hidden],
+.plan-block-fields button.session-add-set > span[aria-hidden],
 .plan-create-set-block button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
 
 /* «Termina esercizio»: il comando pieno della carta di un esercizio aggiunto, largo come la carta,
@@ -13913,6 +13922,9 @@ button.orb-x.session-share:hover {
   .plan-create-remove-exercise-wrap,
   .session-trend-entry,
   :is(.plan-read-item, .session-exercise, .recap-exercise) button.session-trend-entry { display: none; }
+  /* La X di una serie di un blocco nella creazione e' dello script: senza, resta il suo posto nella griglia, o le righe
+     sotto scivolerebbero di una colonna (V157). */
+  .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }
 }
 .plan-create-hybrx .intake { margin-top: 0; }
 .plan-create-write { width: 100%; margin-top: 4px; }
@@ -17591,8 +17603,6 @@ h2.home-heading {
    sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
 .plan-block-item .plan-read-top { padding-right: 0; }
 .plan-block-commands { display: flex; flex: none; gap: 2px; }
-/* La frase «una distanza o un tempo» una volta per pagina, sotto al primo blocco: ripetuta in ogni carta era rumore. */
-.plan-block-item + .plan-block-item .plan-block-help { display: none; }
 /* «+ Aggiungi blocco» staccato dall'ultima carta, come «+ Aggiungi esercizio» nel suo modulo. */
 .plan-blocks .plan-add-open { margin-top: 14px; }
 .plan-line-name select.plan-block-kind-name {
@@ -17608,15 +17618,25 @@ h2.home-heading {
   font-size: 20px;
   font-weight: 700;
 }
-/* Due colonne, la prima piu' larga: la distanza ci sta con l'unita' accanto. A meta' esatta, nella carta di un blocco
-   nuovo a 390 punti, «1000» aveva una scatola da 31 punti di testo (09/10). */
-.plan-block-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px 12px; margin-top: 10px; }
-.plan-block-fields .planned-field { min-width: 0; }
-.plan-block-target { grid-column: 1 / -1; }
-.plan-block-help { grid-column: 1 / -1; margin: 0; font-size: 13px; }
-.plan-block-with-unit { display: flex; gap: 6px; }
-.plan-block-with-unit input { flex: 1 1 auto; width: auto; min-width: 0; }
-.plan-block-with-unit select { flex: 0 0 66px; width: 66px; }
+/* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», la griglia delle serie della palestra
+   - il numero, tre scatole e la X nella colonna da 44 - e «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
+.plan-block-fields { margin-top: 6px; }
+.plan-block-fields .plan-block-measure { margin: 2px 0 12px; padding: 0; border: 0; }
+/* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
+.plan-block-measure label.programme-pill { margin: 0; text-transform: none; letter-spacing: normal; font-size: 14px; }
+.plan-block-measure .programme-pill:has(input:checked) {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.plan-block-fields .plan-set-grid input.session-box { padding-top: 0; }
+.plan-block-fields .orb-x.plan-set-x { width: 44px; height: 44px; justify-self: center; color: var(--ink); }
+/* La X dell'unica serie non si preme: il blocco ne tiene sempre una. Invisibile e non tolta, cosi' la colonna resta e le
+   righe sotto non scivolano di un posto nella griglia. */
+.plan-block-fields .plan-set-x:disabled { visibility: hidden; }
+.plan-block-target { display: block; margin-top: 12px; }
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station { display: none; }

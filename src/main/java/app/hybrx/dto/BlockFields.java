@@ -5,8 +5,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * La lettura dei numeri di un blocco come li scrive l'atleta: la distanza con la sua unita', il tempo e il recupero
- * con i due punti (V149, DA-FARE §37 L1).
+ * La lettura dei numeri di un blocco come li scrive l'atleta: i metri di una serie (e la distanza fatta nel tracker, con la
+ * sua unita'), il tempo e il recupero con i due punti, il passo (V149, DA-FARE §37 L1; le serie da V157).
  *
  * <p>La regola della casa per i numeri di un modulo: <b>la forma prima del numero</b>, e un valore che il server non
  * legge rifiuta il salvataggio intero invece di diventare un vuoto che cancella ({@code SetFields}, 26/09). Qui un vuoto
@@ -23,7 +23,6 @@ public final class BlockFields {
     public static final int MOST_METRES = 100_000;
     public static final int MOST_SECONDS = 36_000;
     public static final int MOST_RECOVERY = 3_600;
-    public static final int MOST_REPEATS = 50;
 
     private BlockFields() {
     }
@@ -75,7 +74,7 @@ public final class BlockFields {
         return seconds;
     }
 
-    /** Il recupero fra le ripetizioni: un numero solo sono secondi («90»), con i due punti minuti e secondi («1:30»). */
+    /** Il recupero dopo una serie: un numero solo sono secondi («90»), con i due punti minuti e secondi («1:30»). */
     public static Integer recovery(String value) {
         if (value != null && value.strip().length() > TextLimits.BLOCK_RECOVERY) {
             throw new Unreadable("plan.blocks.error.recovery");
@@ -85,22 +84,6 @@ public final class BlockFields {
             throw new Unreadable("plan.blocks.error.recovery");
         }
         return seconds;
-    }
-
-    /** Le ripetizioni: vuoto e' una, oltre {@link #MOST_REPEATS} o non un numero si rifiuta. */
-    public static short repeats(String value) {
-        String text = blankToNull(value);
-        if (text == null) {
-            return 1;
-        }
-        if (text.length() > TextLimits.BLOCK_REPEATS || !text.matches("\\d+")) {
-            throw new Unreadable("plan.blocks.error.repeats");
-        }
-        int repeats = Integer.parseInt(text);
-        if (repeats < 1 || repeats > MOST_REPEATS) {
-            throw new Unreadable("plan.blocks.error.repeats");
-        }
-        return (short) repeats;
     }
 
     /**
@@ -139,6 +122,45 @@ public final class BlockFields {
             return "";
         }
         return count > 1 ? count + " × " + one : one;
+    }
+
+    /** «4:30/km», «1:45/100m», «2:05 /500 m»: il passo con la sua unita'. */
+    private static final Pattern PACE = Pattern.compile("(\\d{1,2}):([0-5]\\d)\\s*/\\s*(km|100\\s*m|500\\s*m)",
+            Pattern.CASE_INSENSITIVE);
+    /** «4:30» da solo: il passo nell'unita' dello sport. */
+    private static final Pattern BARE_PACE = Pattern.compile("\\s*(\\d{1,2}):([0-5]\\d)\\s*");
+
+    /** Un passo letto: i secondi, e i metri a cui valgono (mille, cento, cinquecento). */
+    public record Pace(int seconds, int metres) {
+
+        /** Lo stesso passo su un'altra misura: un passo al chilometro su una vasca vale per cento metri. */
+        public int per(int otherMetres) {
+            return Math.round((float) seconds * otherMetres / metres);
+        }
+    }
+
+    /**
+     * Il passo scritto nel campo «Passo» di una serie: «4:30/km», «1:45/100m», «2:05 /500 m», o dal V157 anche «4:30» da
+     * solo - la colonna si chiama «Passo», e il mock approvato lo scrive cosi' - che vale nell'unita' dello sport: il
+     * chilometro, cento metri nel nuoto, cinquecento agli ergometri. Null per «Z2», «facile» e ogni altra cosa.
+     *
+     * @param bareMetres i metri a cui vale un passo scritto senza unita'
+     */
+    public static Pace pace(String target, int bareMetres) {
+        if (target == null) {
+            return null;
+        }
+        Matcher bare = BARE_PACE.matcher(target);
+        if (bare.matches()) {
+            return new Pace(Integer.parseInt(bare.group(1)) * 60 + Integer.parseInt(bare.group(2)), bareMetres);
+        }
+        Matcher pace = PACE.matcher(target);
+        if (!pace.find()) {
+            return null;
+        }
+        String per = pace.group(3).toLowerCase(java.util.Locale.ROOT).replace(" ", "");
+        int metres = per.startsWith("100") ? 100 : per.startsWith("500") ? 500 : 1000;
+        return new Pace(Integer.parseInt(pace.group(1)) * 60 + Integer.parseInt(pace.group(2)), metres);
     }
 
     /** I secondi scritti come si leggono: «45:00», «1:05:00», «1:30»; vuoto per null. */

@@ -100,8 +100,9 @@ public class AccountResetRepository {
         "activity_sources",
         "activities",
         "workout_sessions",
-        // I blocchi di una scheda (V149): se ne vanno con la scheda per CASCADE, ma portano lo user_id e l'elenco
-        // nomina ogni tabella dell'atleta, prima della madre.
+        // I blocchi di una scheda (V149) e le loro serie (V157): se ne vanno con la scheda per CASCADE, ma portano lo
+        // user_id e l'elenco nomina ogni tabella dell'atleta, prima della madre.
+        "training_plan_block_sets",
         "training_plan_blocks",
         "training_plans",
         "diet_plans",

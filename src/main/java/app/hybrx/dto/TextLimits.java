@@ -90,12 +90,11 @@ public final class TextLimits {
     /** Il nome di una scheda di palestra. */
     public static final int PLAN_NAME = 120;
     /**
-     * I campi di un blocco di una scheda non di palestra (V149): il bersaglio («4:38/km», «Z2»), le ripetizioni (al
-     * piu' 50), la distanza («100000» metri, «2,5» km), il tempo («10:00:00») e il recupero («60:00»). I numeri li legge
-     * {@code BlockFields}, che rifiuta quello che non sa leggere.
+     * I campi di una serie di un blocco di una scheda non di palestra (V149, le serie da V157): il passo («4:38/km»,
+     * «Z2»), i metri («100000»), il tempo («10:00:00») e il recupero («60:00»). I numeri li legge {@code BlockFields}, che
+     * rifiuta quello che non sa leggere.
      */
     public static final int BLOCK_TARGET = 40;
-    public static final int BLOCK_REPEATS = 2;
     public static final int BLOCK_DISTANCE = 9;
     public static final int BLOCK_DURATION = 8;
     public static final int BLOCK_RECOVERY = 5;

@@ -83,7 +83,10 @@ public class GymCoachPrompt {
             context.append(", station ").append(block.station().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
         }
         context.append('\n');
-        if (block.distanceM() != null) {
+        if (!block.uniform()) {
+            // Le serie diverse (V157): ogni ripetuta dice la sua, sotto.
+            context.append("Planned: ").append(block.reps().size()).append(" sets, not all the same: see each repeat");
+        } else if (block.distanceM() != null) {
             context.append("Planned: ").append(block.reps().size()).append(" x ").append(block.distanceM()).append(" m");
         } else if (block.durationS() != null) {
             context.append("Planned: ").append(block.reps().size()).append(" x ")
@@ -91,10 +94,10 @@ public class GymCoachPrompt {
         } else {
             context.append("Planned: ").append(block.reps().size()).append(" repeat(s), no distance or time");
         }
-        if (block.target() != null) {
+        if (block.uniform() && block.target() != null) {
             context.append(", target ").append(block.target());
         }
-        if (block.recoveryS() != null) {
+        if (block.uniform() && block.recoveryS() != null) {
             context.append(", recovery between repeats ").append(app.hybrx.dto.BlockFields.clock(block.recoveryS()));
         }
         context.append('\n');
@@ -102,6 +105,15 @@ public class GymCoachPrompt {
         java.util.List<Integer> values = new java.util.ArrayList<>();
         for (app.hybrx.dto.WorkoutBlockLogView.Row row : block.rows()) {
             context.append("- Repeat ").append(row.rep().number()).append(": ");
+            app.hybrx.model.TrainingPlanBlock.SetPlan plan = block.planOf(row.rep());
+            if (!block.uniform() && plan != null) {
+                context.append("planned ").append(plan.distanceM() != null ? plan.distanceM() + " m"
+                        : app.hybrx.dto.BlockFields.clock(plan.durationS()));
+                if (plan.target() != null) {
+                    context.append(" at ").append(plan.target());
+                }
+                context.append("; ");
+            }
             if (!row.rep().completed()) {
                 context.append("NOT DONE\n");
                 continue;
@@ -120,8 +132,11 @@ public class GymCoachPrompt {
                 }
             }
             context.append(parts.isEmpty() ? "done, nothing written" : String.join(", ", parts)).append('\n');
+            // La media di oggi sulle ripetute della misura del blocco, come quella della volta prima (il trend).
+            boolean sameMeasure = plan == null || (java.util.Objects.equals(plan.distanceM(), block.distanceM())
+                    && java.util.Objects.equals(plan.durationS(), block.durationS()));
             Integer value = byTime ? row.rep().timeS() : row.rep().distanceM();
-            if (value != null) {
+            if (value != null && sameMeasure) {
                 values.add(value);
             }
         }

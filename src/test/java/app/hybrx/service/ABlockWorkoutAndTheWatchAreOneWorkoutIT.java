@@ -60,11 +60,15 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
         plan = UUID.randomUUID();
         jdbc.update("INSERT INTO training_plans (id, user_id, name, sport) VALUES (?, ?, 'Ripetute', 'RUNNING')",
                 plan, athlete);
+        UUID block = UUID.randomUUID();
+        jdbc.update("INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind) VALUES (?, ?, ?, 1, 'WORK')",
+                block, athlete, plan);
+        // Sei serie da mille a 4:30, con il recupero dopo tutte tranne l'ultima (V157).
         jdbc.update("""
-                INSERT INTO training_plan_blocks (id, user_id, plan_id, position, kind, repeats, distance_m, target,
-                                                  recovery_s)
-                VALUES (?, ?, ?, 1, 'WORK', 6, 1000, '4:30/km', 90)
-                """, UUID.randomUUID(), athlete, plan);
+                INSERT INTO training_plan_block_sets (id, user_id, block_id, position, distance_m, target, recovery_s)
+                SELECT gen_random_uuid(), ?, ?, n, 1000, '4:30/km', CASE WHEN n < 6 THEN 90 END
+                  FROM generate_series(1, 6) AS n
+                """, athlete, block);
     }
 
     /** La seduta del tracker: sei mille spuntati, iniziata cinquanta minuti fa, chiusa con «Termina». */

@@ -2915,14 +2915,13 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   Hyrox, CrossFit e OCR, dove l'orologio non misura le stazioni. Il codice c'è quasi tutto (`WatchLaps`): cambia chi apre
   la seduta. Se non si fa, il confronto con i giri c'è solo per chi ha premuto «Esegui scheda». Il GPS nell'app non serve
   a questo (DECISIONI 2026-10-09 (17)).
-- **Le serie dentro ai blocchi** (Luca, 09/10: *«ogni blocco deve essere suddiviso in serie come succede per palestra
-  [...] potrei avere due serie dello stesso blocco e voler fare recupero o avere un passo o una distanza diversa»*; mock
-  approvato, *«Sì, così»*, da fare dopo i giri dell'orologio). Ogni serie è una riga come in palestra - metri o tempo
-  (scelto sul blocco, «Distanza | Tempo»), passo, recupero, la X - con «+ Aggiungi serie»; il campo «Ripetizioni» se ne va
-  (6 × 1000 sono sei righe). Il tracker mostra il piano di ogni serie sopra la sua casella. Tocca: una tabella delle serie
-  della scheda (con le schede di oggi riscritte in serie uguali), la copia a «Esegui», il trend (per posizione della
-  serie), i giri (una serie, un giro), il carico che cresce (L3), i modelli di Hybrx e la lettura della foto. Se non si fa,
-  due serie diverse si scrivono come due blocchi.
+- ~~**Le serie dentro ai blocchi**~~ *Fatto (09/10, V157): ogni blocco ha le pastiglie «Distanza | Tempo» e una riga per
+  serie con i metri o il tempo, il passo e il recupero, «+ Aggiungi serie» e la X; «Esegui» scrive una ripetuta per serie con
+  il suo piano, e trend, giri, storico e coach lo leggono (DECISIONI 2026-10-09 (18)).*
+  - **Togliere le colonne vecchie dei blocchi** (`training_plan_blocks.repeats`, `distance_m`, `duration_s`, `target`,
+    `recovery_s`): da V157 non si scrivono più, e restano solo perché il contenitore di prima le legge durante il rilascio.
+    Una migrazione sola, quando V157 è in produzione da qualche giorno (OPERAZIONI.md, V157). Se non si fa, cinque colonne
+    ferme a com'erano l'09/10 che chi legge il database prende per vere.
 - **L6 — Hybrx propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
   sport a blocchi e' la carta «Me la scrive Hybrx», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).

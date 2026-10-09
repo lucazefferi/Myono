@@ -3,64 +3,61 @@ package app.hybrx.dto;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * I conti di una scheda a blocchi: quanti blocchi, quanti chilometri, quanti minuti (DA-FARE §37 L1, «il riassunto
  * calcolato in Java»). Li calcola Java, non il modello e non il template: «6 blocchi · 10,4 km · ~55 min».
  *
- * <p>I minuti si dicono solo quando si sanno per <b>ogni</b> blocco: un blocco a tempo si conta, uno a distanza si conta
- * se il bersaglio e' un passo («4:38/km», «1:45/100m»), e il recupero fra le ripetizioni si aggiunge. Un blocco a
+ * <p>I minuti si dicono solo quando si sanno per <b>ogni</b> serie di ogni blocco (V157): una serie a tempo si conta, una
+ * a distanza si conta se il suo passo e' un passo («4:38/km», «1:45/100m», o «4:38» da solo, {@link BlockFields#pace}), e il suo recupero si aggiunge. Una serie a
  * distanza senza passo, o una stazione senza tempo, e i minuti non si dicono: un totale fatto di quello che si sa
  * sembrerebbe la seduta intera e non lo e'.
  *
  * @param blocks  quanti blocchi
- * @param metres  i metri di tutti i blocchi, ripetizioni comprese; zero se nessun blocco ha una distanza
+ * @param metres  i metri di tutte le serie; zero se nessuna ha una distanza
  * @param seconds i secondi della seduta, o null quando un blocco non si sa ({@link BlockSummary})
  */
 public record BlockSummary(int blocks, int metres, Integer seconds) {
 
-    /** «4:38/km», «4:38 /km», «1:45/100m», «1:45 / 100 m». */
-    private static final Pattern PACE = Pattern.compile("(\\d{1,2}):([0-5]\\d)\\s*/\\s*(km|100\\s*m)",
-            Pattern.CASE_INSENSITIVE);
-
-    public static BlockSummary of(List<PlanBlockView> blocks) {
+    /** I conti delle serie di una scheda di questo sport: un passo scritto da solo vale nell'unita' dello sport. */
+    public static BlockSummary of(List<PlanBlockView> blocks, app.hybrx.model.SportType sport) {
         int metres = 0;
         Integer seconds = 0;
         for (PlanBlockView block : blocks) {
-            int repeats = Math.max(1, block.repeats());
-            if (block.distanceM() != null) {
-                metres += repeats * block.distanceM();
-            }
-            Integer one = secondsOf(block);
-            if (one == null || seconds == null) {
-                seconds = null;
-                continue;
-            }
-            seconds += repeats * one;
-            if (block.recoveryS() != null) {
-                seconds += (repeats - 1) * block.recoveryS();
+            for (PlanBlockView.SetView set : block.sets()) {
+                if (set.distanceM() != null) {
+                    metres += set.distanceM();
+                }
+                Integer one = secondsOf(set, bareMetres(block, sport));
+                if (one == null || seconds == null) {
+                    seconds = null;
+                    continue;
+                }
+                seconds += one + (set.recoveryS() == null ? 0 : set.recoveryS());
             }
         }
         return new BlockSummary(blocks.size(), metres, blocks.isEmpty() ? null : seconds);
     }
 
-    /** Il tempo di una ripetizione del blocco, o null quando non si sa. */
-    static Integer secondsOf(PlanBlockView block) {
-        if (block.durationS() != null) {
-            return block.durationS();
+    /** Il tempo di una serie, o null quando non si sa: il suo tempo, o i suoi metri al suo passo. */
+    static Integer secondsOf(PlanBlockView.SetView set, int bareMetres) {
+        if (set.durationS() != null) {
+            return set.durationS();
         }
-        if (block.distanceM() == null || block.target() == null) {
+        BlockFields.Pace pace = BlockFields.pace(set.target(), bareMetres);
+        if (set.distanceM() == null || pace == null) {
             return null;
         }
-        Matcher pace = PACE.matcher(block.target());
-        if (!pace.find()) {
-            return null;
+        return (int) Math.round((double) set.distanceM() * pace.seconds() / pace.metres());
+    }
+
+    /** A quanti metri vale un passo scritto senza unita': cento nel nuoto, cinquecento allo SkiErg e al vogatore. */
+    private static int bareMetres(PlanBlockView block, app.hybrx.model.SportType sport) {
+        if (block.station() == app.hybrx.model.HyroxStation.SKI_ERG
+                || block.station() == app.hybrx.model.HyroxStation.ROWING) {
+            return 500;
         }
-        int perUnit = Integer.parseInt(pace.group(1)) * 60 + Integer.parseInt(pace.group(2));
-        int unit = pace.group(3).toLowerCase(java.util.Locale.ROOT).startsWith("km") ? 1000 : 100;
-        return (int) Math.round((double) block.distanceM() * perUnit / unit);
+        return sport == app.hybrx.model.SportType.SWIMMING ? 100 : 1000;
     }
 
     /** I chilometri con un decimale, o null quando nessun blocco ha una distanza. */

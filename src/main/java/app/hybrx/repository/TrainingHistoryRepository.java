@@ -140,10 +140,10 @@ public class TrainingHistoryRepository {
                       JOIN workout_set_logs l ON l.exercise_note_id = n.id
                      WHERE p.kind = 'GYM' AND n.session_id = p.id
               ) sets ON true
-              -- I chilometri di una seduta a blocchi: le ripetute spuntate, con la distanza scritta o quella del
-              -- blocco. Dopo il LIMIT, come le serie: solo le righe della pagina.
+              -- I chilometri di una seduta a blocchi: le ripetute spuntate, con la distanza scritta, o quella della
+              -- sua serie (V157), o quella del blocco. Dopo il LIMIT, come le serie: solo le righe della pagina.
               LEFT JOIN LATERAL (
-                    SELECT NULLIF(SUM(COALESCE(r.distance_m, b.distance_m)), 0) / 1000.0 AS km
+                    SELECT NULLIF(SUM(COALESCE(r.distance_m, r.plan_distance_m, b.distance_m)), 0) / 1000.0 AS km
                       FROM workout_blocks b
                       JOIN workout_block_reps r ON r.block_id = b.id AND r.completed
                      WHERE p.kind = 'GYM' AND p.sport IS NOT NULL AND b.session_id = p.id

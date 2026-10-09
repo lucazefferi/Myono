@@ -20,6 +20,7 @@ import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.event.ActivityLapsWritten;
 import app.hybrx.model.Activity;
+import app.hybrx.model.TrainingPlanBlock;
 import app.hybrx.model.WorkoutBlockLog;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.repository.ActivityLapRepository;
@@ -34,8 +35,8 @@ import app.hybrx.repository.WorkoutSessionRepository;
  * che l'atleta non aveva scritto, spuntando le ripetute; quelli scritti restano.
  *
  * <p><b>Quale giro e' quale ripetuta lo dice la distanza</b> (Luca: «Per distanza»), in ordine: un giro e' la ripetuta
- * quando la sua distanza e' quella del blocco, con il cinque per cento; su un blocco a tempo quando la sua durata e' quella
- * del blocco. Il giro dopo una ripetuta e' il suo recupero. Dove la scheda scrive un passo, il giro deve anche esserci
+ * quando la sua distanza e' quella della sua serie (V157), con il cinque per cento; su un blocco a tempo quando la sua
+ * durata e' quella della serie. Il giro dopo una ripetuta e' il suo recupero. Dove la scheda scrive un passo, il giro deve anche esserci
  * vicino ({@link #PACE_TOLERANCE}): e' quello che tiene i chilometri automatici del riscaldamento, corsi a sei minuti,
  * lontani dalle ripetute da mille a quattro e mezzo. Funziona con il tasto giro premuto a ogni cambio, e con gli
  * allenamenti strutturati dell'orologio, che lo premono da soli; non indovina, e un blocco che non trova i suoi giri
@@ -128,20 +129,24 @@ public class WatchLaps {
         return changed;
     }
 
-    /** Quali giri sono quali ripetute: in ordine, blocco per blocco (vedi la classe). Senza database, da provare. */
+    /**
+     * Quali giri sono quali ripetute: in ordine, blocco per blocco (vedi la classe), ogni ripetuta con il piano della sua
+     * serie (V157): una serie da 2000 dopo tre da 1000 prende il giro da due chilometri. Senza database, da provare.
+     */
     static List<Fill> match(List<WorkoutBlockLogView> blocks, List<ActivityLap> laps) {
         List<Fill> fills = new ArrayList<>();
         int next = 0;
         for (int b = 0; b < blocks.size(); b++) {
             WorkoutBlockLogView block = blocks.get(b);
-            if (block.distanceM() == null && block.durationS() == null) {
-                continue;
-            }
             List<WorkoutBlockRepView> reps = block.reps();
             for (int r = 0; r < reps.size(); r++) {
+                TrainingPlanBlock.SetPlan plan = block.planOf(reps.get(r));
+                if (plan == null || (plan.distanceM() == null && plan.durationS() == null)) {
+                    continue;
+                }
                 int found = -1;
                 for (int j = next; j < laps.size(); j++) {
-                    if (fits(block, laps.get(j))) {
+                    if (fits(block, reps.get(r), laps.get(j))) {
                         found = j;
                         break;
                     }
@@ -152,12 +157,11 @@ public class WatchLaps {
                 ActivityLap lap = laps.get(found);
                 next = found + 1;
                 Integer recovery = null;
-                if (block.recoveryS() != null && r < reps.size() - 1 && next < laps.size()
-                        && isRecovery(block, laps.get(next))) {
+                if (plan.recoveryS() != null && next < laps.size() && isRecovery(block, reps.get(r), laps.get(next))) {
                     recovery = seconds(laps.get(next));
                     next++;
                 }
-                Integer distance = block.distanceM() == null && lap.distanceMeters() != null
+                Integer distance = plan.distanceM() == null && lap.distanceMeters() != null
                         ? (int) Math.round(lap.distanceMeters()) : null;
                 fills.add(new Fill(b, r, lap.index(), seconds(lap), distance, recovery));
             }
@@ -165,20 +169,26 @@ public class WatchLaps {
         return fills;
     }
 
-    /** Se il giro e' una ripetuta di questo blocco: la misura, e il passo dove la scheda ne scrive uno. */
-    static boolean fits(WorkoutBlockLogView block, ActivityLap lap) {
-        if (block.distanceM() != null) {
+    /** Se il giro e' questa ripetuta: la misura della sua serie, e il passo dove la serie ne scrive uno. */
+    static boolean fits(WorkoutBlockLogView block, WorkoutBlockRepView rep, ActivityLap lap) {
+        TrainingPlanBlock.SetPlan plan = block.planOf(rep);
+        if (plan == null) {
+            return false;
+        }
+        if (plan.distanceM() != null) {
             if (lap.distanceMeters() == null
-                    || Math.abs(lap.distanceMeters() - block.distanceM()) > block.distanceM() * DISTANCE_TOLERANCE) {
+                    || Math.abs(lap.distanceMeters() - plan.distanceM()) > plan.distanceM() * DISTANCE_TOLERANCE) {
+                return false;
+            }
+        } else if (plan.durationS() != null) {
+            double tolerance = Math.max(DURATION_TOLERANCE_LEAST_S, plan.durationS() * DURATION_TOLERANCE);
+            if (Math.abs(lap.elapsedSeconds() - plan.durationS()) > tolerance) {
                 return false;
             }
         } else {
-            double tolerance = Math.max(DURATION_TOLERANCE_LEAST_S, block.durationS() * DURATION_TOLERANCE);
-            if (Math.abs(lap.elapsedSeconds() - block.durationS()) > tolerance) {
-                return false;
-            }
+            return false;
         }
-        Integer target = block.targetPaceSeconds();
+        Integer target = block.targetPaceSeconds(rep);
         if (target == null || lap.distanceMeters() == null || lap.distanceMeters() <= 0) {
             return true;
         }
@@ -188,11 +198,12 @@ public class WatchLaps {
 
     /**
      * Il giro dopo una ripetuta e' il recupero quando non e' un'altra ripetuta, o quando dura quanto il recupero della
-     * scheda: nel fartlek tratti e recuperi durano due minuti tutti e due, e li separa il passo.
+     * serie: nel fartlek tratti e recuperi durano due minuti tutti e due, e li separa il passo.
      */
-    private static boolean isRecovery(WorkoutBlockLogView block, ActivityLap lap) {
-        double tolerance = Math.max(DURATION_TOLERANCE_LEAST_S, block.recoveryS() * DURATION_TOLERANCE);
-        return !fits(block, lap) || Math.abs(lap.elapsedSeconds() - block.recoveryS()) <= tolerance;
+    private static boolean isRecovery(WorkoutBlockLogView block, WorkoutBlockRepView rep, ActivityLap lap) {
+        int planned = block.planOf(rep).recoveryS();
+        double tolerance = Math.max(DURATION_TOLERANCE_LEAST_S, planned * DURATION_TOLERANCE);
+        return !fits(block, rep, lap) || Math.abs(lap.elapsedSeconds() - planned) <= tolerance;
     }
 
     private static int seconds(ActivityLap lap) {

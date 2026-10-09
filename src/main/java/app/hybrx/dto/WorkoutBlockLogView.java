@@ -5,12 +5,12 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import app.hybrx.model.HyroxStation;
 import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlanBlock;
 import app.hybrx.model.TrainingPlanBlock.Kind;
 
 /**
@@ -22,8 +22,13 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  * non e' un ergometro, e CrossFit e OCR, il tempo e il recupero. Il passo e' per chilometro, per cento metri nel nuoto e per
  * cinquecento allo SkiErg e al vogatore, come lo leggono gli atleti di quello sport.
  *
- * <p>Il piano sta piccolo sopra la casella: il tempo del blocco, o quello che il bersaglio dice («4:30/km» su un
- * chilometro sono 4:30); il passo del bersaglio; il recupero della scheda, tranne dopo l'ultima ripetuta.
+ * <p>Il piano sta piccolo sopra la casella, ed e' quello della serie della ripetuta (V157, {@link #planOf}): il tempo
+ * della serie, o quello che il suo passo dice («4:30/km» su un chilometro sono 4:30); il passo; il recupero. Le ripetute
+ * di prima delle serie prendono il piano del blocco, senza recupero dopo l'ultima, come prima.
+ *
+ * <p>Quando le serie non sono tutte uguali il titolo dice quante sono («Ripetute · 4 serie»), sotto il totale e il passo
+ * dal piu' svelto al piu' lento («5 km · passo 4:25–4:40»), e la riga di una serie con una misura diversa dalla prima la
+ * dice sotto il numero («2 km»), come nel mock approvato.
  */
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
@@ -63,13 +68,12 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         }
     }
 
-    /** Una riga: la ripetuta e le sue caselle. */
-    public record Row(WorkoutBlockRepView rep, List<Cell> cells) {
+    /**
+     * Una riga: la ripetuta e le sue caselle, la sua misura quando non e' quella della prima serie («2 km», vuoto
+     * altrimenti), e il recupero del piano, da cui parte il timer quando la casella e' vuota.
+     */
+    public record Row(WorkoutBlockRepView rep, List<Cell> cells, String measure, Integer restPlan) {
     }
-
-    /** Il passo scritto nel bersaglio: «4:30/km», «1:45/100m», «2:05 /500 m». */
-    private static final Pattern TARGET_PACE = Pattern.compile("(\\d{1,2}):([0-5]\\d)\\s*/\\s*(km|100\\s*m|500\\s*m)",
-            Pattern.CASE_INSENSITIVE);
 
     /** La chiave del nome del blocco: la regola della scheda ({@link BlockFields#titleKey}), con le ripetute della seduta. */
     public String titleKey() {
@@ -134,9 +138,12 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         return sport == SportType.SWIMMING ? "m" : "km";
     }
 
-    /** La misura del blocco per il titolo: «6 × 1000 m», «2 km», «10:00», «5 × 4:00» ({@link BlockFields#measure}). */
+    /**
+     * La misura del blocco per il titolo: «6 × 1000 m», «2 km», «10:00», «5 × 4:00» ({@link BlockFields#measure}). Con le
+     * serie diverse e' la misura della prima, «1000 m»: quella che il trend confronta, e il titolo dice quante serie.
+     */
     public String measure() {
-        return BlockFields.measure(distanceM, durationS, reps.size());
+        return BlockFields.measure(distanceM, durationS, uniform() ? reps.size() : 1);
     }
 
     /** Le ripetute spuntate, per il «2/6» della testata della carta. */
@@ -150,51 +157,122 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
     }
 
     /**
-     * Il passo del bersaglio, in secondi per {@link #paceMetres()}; null quando il bersaglio non ne scrive uno. Lo leggono
+     * Il passo della serie di una ripetuta (V157), in secondi per {@link #paceMetres()}; null senza un passo. Lo leggono
      * anche i giri dell'orologio, per riconoscere una ripetuta ({@code WatchLaps}).
      */
-    public Integer targetPaceSeconds() {
-        if (target == null) {
-            return null;
-        }
-        Matcher pace = TARGET_PACE.matcher(target);
-        if (!pace.find()) {
-            return null;
-        }
-        int seconds = Integer.parseInt(pace.group(1)) * 60 + Integer.parseInt(pace.group(2));
-        String per = pace.group(3).toLowerCase(Locale.ROOT).replace(" ", "");
-        int metres = per.startsWith("100") ? 100 : per.startsWith("500") ? 500 : 1000;
-        // Riportato alla misura della casella: un bersaglio per chilometro su una vasca vale per cento metri.
-        return Math.round((float) seconds * paceMetres() / metres);
+    public Integer targetPaceSeconds(WorkoutBlockRepView rep) {
+        TrainingPlanBlock.SetPlan plan = planOf(rep);
+        return plan == null ? null : paceSeconds(plan.target());
+    }
+
+    /** Un passo scritto, riportato alla misura della casella ({@link BlockFields#pace}). */
+    private Integer paceSeconds(String text) {
+        BlockFields.Pace pace = BlockFields.pace(text, paceMetres());
+        return pace == null ? null : pace.per(paceMetres());
     }
 
     /**
-     * Di quanti secondi una ripetuta e' sopra il tempo che il bersaglio vuole sulla distanza del blocco (sotto e' negativo):
-     * la riga «nel passo» della carta «Dall'orologio». Null senza un passo nel bersaglio, senza distanza o senza tempo.
+     * Il piano di una ripetuta: quello della sua serie (V157), o quello del blocco per le ripetute di prima delle serie -
+     * senza recupero dopo l'ultima, come prima. Null per una ripetuta aggiunta in seduta, che non ha un piano.
      */
-    public Integer secondsOverPace(WorkoutBlockRepView rep) {
-        Integer pace = targetPaceSeconds();
-        if (pace == null || distanceM == null || rep.timeS() == null) {
+    public TrainingPlanBlock.SetPlan planOf(WorkoutBlockRepView rep) {
+        if (rep.plan() != null) {
+            return rep.plan();
+        }
+        if (rep.added()) {
             return null;
         }
-        return rep.timeS() - Math.round((float) pace * distanceM / paceMetres());
+        boolean last = !reps.isEmpty() && reps.get(reps.size() - 1).equals(rep);
+        return new TrainingPlanBlock.SetPlan(distanceM, durationS, target, last ? null : recoveryS);
     }
 
-    /** Il tempo previsto di una ripetuta: quello del blocco, o la distanza al passo del bersaglio. */
-    String plannedTime() {
-        if (durationS != null) {
-            return BlockFields.clock(durationS);
+    /**
+     * Se le serie del blocco sono tutte uguali - la stessa misura e lo stesso passo - e il titolo le dice con «6 × 1000 m».
+     * Le ripetute aggiunte in seduta non contano.
+     */
+    public boolean uniform() {
+        TrainingPlanBlock.SetPlan first = null;
+        for (WorkoutBlockRepView rep : reps) {
+            TrainingPlanBlock.SetPlan plan = planOf(rep);
+            if (plan == null) {
+                continue;
+            }
+            if (first == null) {
+                first = plan;
+            } else if (!Objects.equals(first.distanceM(), plan.distanceM())
+                    || !Objects.equals(first.durationS(), plan.durationS())
+                    || !Objects.equals(first.target(), plan.target())) {
+                return false;
+            }
         }
-        Integer pace = targetPaceSeconds();
-        if (distanceM == null || pace == null) {
+        return true;
+    }
+
+    /** Il totale del piano, quando le serie non sono uguali: «5 km», «6:00»; vuoto senza misure. */
+    public String planTotal() {
+        int metres = 0;
+        int seconds = 0;
+        for (WorkoutBlockRepView rep : reps) {
+            TrainingPlanBlock.SetPlan plan = planOf(rep);
+            if (plan != null) {
+                metres += plan.distanceM() == null ? 0 : plan.distanceM();
+                seconds += plan.durationS() == null ? 0 : plan.durationS();
+            }
+        }
+        return BlockFields.measure(metres == 0 ? null : metres, seconds == 0 ? null : seconds, 1);
+    }
+
+    /** Il passo delle serie, dal piu' svelto al piu' lento: «4:25–4:40», «4:30» se e' uno; vuoto senza passi. */
+    public String paceRange() {
+        Integer fastest = null;
+        Integer slowest = null;
+        for (WorkoutBlockRepView rep : reps) {
+            Integer pace = targetPaceSeconds(rep);
+            if (pace != null) {
+                fastest = fastest == null ? pace : Math.min(fastest, pace);
+                slowest = slowest == null ? pace : Math.max(slowest, pace);
+            }
+        }
+        if (fastest == null) {
             return "";
         }
-        return BlockFields.clock(Math.round((float) pace * distanceM / paceMetres()));
+        return fastest.equals(slowest) ? BlockFields.clock(fastest)
+                : BlockFields.clock(fastest) + "\u2013" + BlockFields.clock(slowest);
     }
 
-    /** Il passo di una ripetuta, dal suo tempo e dalla sua distanza; vuoto quando manca uno dei due. */
+    /**
+     * Di quanti secondi una ripetuta e' sopra il tempo che il passo della sua serie vuole sulla sua distanza (sotto e'
+     * negativo): la riga «nel passo» della carta «Dall'orologio». Null senza un passo, senza distanza o senza tempo.
+     */
+    public Integer secondsOverPace(WorkoutBlockRepView rep) {
+        Integer pace = targetPaceSeconds(rep);
+        TrainingPlanBlock.SetPlan plan = planOf(rep);
+        if (pace == null || plan.distanceM() == null || rep.timeS() == null) {
+            return null;
+        }
+        return rep.timeS() - Math.round((float) pace * plan.distanceM() / paceMetres());
+    }
+
+    /** Il tempo previsto di una ripetuta: quello della sua serie, o la sua distanza al suo passo. */
+    String plannedTime(WorkoutBlockRepView rep) {
+        TrainingPlanBlock.SetPlan plan = planOf(rep);
+        if (plan == null) {
+            return "";
+        }
+        if (plan.durationS() != null) {
+            return BlockFields.clock(plan.durationS());
+        }
+        Integer pace = paceSeconds(plan.target());
+        if (plan.distanceM() == null || pace == null) {
+            return "";
+        }
+        return BlockFields.clock(Math.round((float) pace * plan.distanceM() / paceMetres()));
+    }
+
+    /** Il passo di una ripetuta, dal suo tempo e dalla sua distanza - scritta, o quella della sua serie. */
     String paceOf(WorkoutBlockRepView rep) {
-        Integer metres = rep.distanceM() != null ? rep.distanceM() : distanceM;
+        TrainingPlanBlock.SetPlan plan = planOf(rep);
+        Integer metres = rep.distanceM() != null ? rep.distanceM() : plan == null ? distanceM : plan.distanceM();
         if (rep.timeS() == null || metres == null || metres <= 0) {
             return "";
         }
@@ -213,25 +291,28 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
                 .stripTrailingZeros().toPlainString().replace('.', ',');
     }
 
-    /** Le righe da disegnare, una per ripetuta, con le loro caselle. */
+    /** Le righe da disegnare, una per ripetuta, con le caselle e il piano della sua serie. */
     public List<Row> rows() {
         List<Column> columns = columns();
-        String pace = targetPaceSeconds() == null ? "" : BlockFields.clock(targetPaceSeconds());
+        boolean uniform = uniform();
         List<Row> rows = new ArrayList<>();
-        for (int i = 0; i < reps.size(); i++) {
-            WorkoutBlockRepView rep = reps.get(i);
-            boolean last = i == reps.size() - 1;
+        for (WorkoutBlockRepView rep : reps) {
+            TrainingPlanBlock.SetPlan plan = planOf(rep);
+            Integer pace = targetPaceSeconds(rep);
             List<Cell> cells = new ArrayList<>();
             for (Column column : columns) {
                 cells.add(switch (column) {
-                    case TIME -> new Cell(column, rep.added() ? "" : plannedTime(), BlockFields.clock(rep.timeS()));
-                    case PACE -> new Cell(column, rep.added() ? "" : pace, paceOf(rep));
+                    case TIME -> new Cell(column, plannedTime(rep), BlockFields.clock(rep.timeS()));
+                    case PACE -> new Cell(column, pace == null ? "" : BlockFields.clock(pace), paceOf(rep));
                     case DISTANCE -> new Cell(column, "", distanceForInput(rep.distanceM()));
-                    case RECOVERY -> new Cell(column, rep.added() || last ? "" : BlockFields.clock(recoveryS),
+                    case RECOVERY -> new Cell(column, plan == null ? "" : BlockFields.clock(plan.recoveryS()),
                             BlockFields.clock(rep.recoveryS()));
                 });
             }
-            rows.add(new Row(rep, cells));
+            boolean other = !uniform && plan != null && (!Objects.equals(plan.distanceM(), distanceM)
+                    || !Objects.equals(plan.durationS(), durationS));
+            rows.add(new Row(rep, cells, other ? BlockFields.measure(plan.distanceM(), plan.durationS(), 1) : "",
+                    plan == null ? null : plan.recoveryS()));
         }
         return rows;
     }

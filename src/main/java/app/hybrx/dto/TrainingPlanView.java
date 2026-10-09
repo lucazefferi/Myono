@@ -48,6 +48,6 @@ public record TrainingPlanView(UUID id, String name, String summary,
 
     /** I conti dei blocchi, per la riga piccola della libreria e il totale in fondo alla scheda. */
     public BlockSummary blockSummary() {
-        return BlockSummary.of(blocks);
+        return BlockSummary.of(blocks, sport);
     }
 }

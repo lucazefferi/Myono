@@ -10,6 +10,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlanBlock;
 import app.hybrx.model.TrainingPlanBlock.Kind;
 
 /**
@@ -23,7 +25,7 @@ class ABlockScheduleAddsUpTest {
 
     private static PlanBlockView block(Kind kind, int repeats, Integer metres, Integer seconds, String target,
             Integer recovery) {
-        return new PlanBlockView(UUID.randomUUID(), kind, repeats, metres, seconds, target, recovery, null);
+        return UniformBlocks.view(UUID.randomUUID(), kind, repeats, metres, seconds, target, recovery, null);
     }
 
     @Test
@@ -34,7 +36,7 @@ class ABlockScheduleAddsUpTest {
                 block(Kind.WORK, 6, 1000, null, "4:38/km", 90),
                 block(Kind.COOLDOWN, 1, 2000, null, "6:00 /km", null));
 
-        BlockSummary sum = BlockSummary.of(intervals);
+        BlockSummary sum = BlockSummary.of(intervals, SportType.RUNNING);
         assertThat(sum.blocks()).isEqualTo(3);
         assertThat(sum.km()).isEqualByComparingTo(new BigDecimal("8.0"));
         // 12' + 6 × 4'38" + 5 × 90" + 2 × 6' = 720 + 1668 + 450 + 720 = 3558 s
@@ -42,56 +44,74 @@ class ABlockScheduleAddsUpTest {
         assertThat(sum.minutes()).isEqualTo(59);
 
         BlockSummary unknown = BlockSummary.of(List.of(intervals.get(0),
-                block(Kind.WORK, 6, 1000, null, "forte", 90)));
+                block(Kind.WORK, 6, 1000, null, "forte", 90)), SportType.RUNNING);
         assertThat(unknown.km()).isEqualByComparingTo(new BigDecimal("6.0"));
         assertThat(unknown.minutes()).as("un blocco a distanza senza passo: i minuti non si dicono").isNull();
-        assertThat(BlockSummary.of(List.of()).minutes()).isNull();
-        assertThat(BlockSummary.of(List.of(block(Kind.WORK, 1, null, 600, null, null))).km())
+        assertThat(BlockSummary.of(List.of(), SportType.RUNNING).minutes()).isNull();
+        assertThat(BlockSummary.of(List.of(block(Kind.WORK, 1, null, 600, null, null)), SportType.RUNNING).km())
                 .as("nessuna distanza: i km non si dicono").isNull();
     }
 
     @Test
     @DisplayName("il passo in vasca e' per 100 metri")
     void aSwimPaceIsPerHundred() {
-        assertThat(BlockSummary.of(List.of(block(Kind.WORK, 10, 100, null, "1:45/100m", 20))).seconds())
+        assertThat(BlockSummary.of(List.of(block(Kind.WORK, 10, 100, null, "1:45/100m", 20)), SportType.SWIMMING)
+                .seconds()).isEqualTo(10 * 105 + 9 * 20);
+        assertThat(BlockSummary.of(List.of(block(Kind.WORK, 10, 100, null, "1:45", 20)), SportType.SWIMMING)
+                .seconds()).as("«1:45» da solo, nella colonna «Passo»: in vasca e' per cento metri")
                 .isEqualTo(10 * 105 + 9 * 20);
+    }
+
+    @Test
+    @DisplayName("le serie diverse di un blocco si contano una per una, con il loro passo e il loro recupero (V157)")
+    void eachSetCountsItsOwn() {
+        PlanBlockView mixed = new PlanBlockView(UUID.randomUUID(), Kind.WORK, TrainingPlanBlock.Measure.DISTANCE, null,
+                List.of(new PlanBlockView.SetView(1000, null, "4:30", 90),
+                        new PlanBlockView.SetView(1000, null, "4:25/km", 120),
+                        new PlanBlockView.SetView(2000, null, "4:40", null)));
+        BlockSummary sum = BlockSummary.of(List.of(mixed), SportType.RUNNING);
+        assertThat(sum.metres()).isEqualTo(4000);
+        // 4:30 + 1:30 + 4:25 + 2:00 + 2 × 4:40 = 270 + 90 + 265 + 120 + 560
+        assertThat(sum.seconds()).isEqualTo(1305);
+        assertThat(mixed.uniform()).isFalse();
+        assertThat(mixed.measure()).as("il totale; «Riordina» ci mette davanti quante serie").isEqualTo("4 km");
+        assertThat(mixed.titleKey(SportType.RUNNING)).isEqualTo("plan.blocks.kind.repeats");
+        assertThat(block(Kind.WORK, 6, 1000, null, "4:30/km", 90).measure()).isEqualTo("6 × 1000 m");
     }
 
     @Test
     @DisplayName("distanza, tempo e recupero si leggono come si scrivono, e quello che non si legge si rifiuta")
     void theFieldsReadAsWritten() {
-        assertThat(BlockFields.metres("2", "km")).isEqualTo(2000);
+        assertThat(BlockFields.metres("2", "km")).as("la distanza fatta nel tracker").isEqualTo(2000);
         assertThat(BlockFields.metres("2,5", "km")).isEqualTo(2500);
         assertThat(BlockFields.metres("400", "m")).isEqualTo(400);
-        assertThat(BlockFields.metres(" ", "km")).isNull();
+        assertThat(BlockFields.metres(" ", "m")).isNull();
         assertThat(BlockFields.duration("45")).isEqualTo(2700);
         assertThat(BlockFields.duration("45:30")).isEqualTo(2730);
         assertThat(BlockFields.duration("1:05:00")).isEqualTo(3900);
         assertThat(BlockFields.recovery("90")).isEqualTo(90);
         assertThat(BlockFields.recovery("1:30")).isEqualTo(90);
-        assertThat(BlockFields.repeats("")).isEqualTo((short) 1);
 
         for (Runnable refused : List.<Runnable>of(
                 () -> BlockFields.metres("2.5.1", "km"), () -> BlockFields.metres("0", "m"),
                 () -> BlockFields.metres("101", "km"), () -> BlockFields.metres("400,5", "m"),
+                () -> BlockFields.metres("2,5", "m"),
                 () -> BlockFields.duration("45:75"), () -> BlockFields.duration("11:00:00"),
-                () -> BlockFields.recovery("2:00:00"), () -> BlockFields.recovery("tanto"),
-                () -> BlockFields.repeats("51"), () -> BlockFields.repeats("0"))) {
+                () -> BlockFields.recovery("2:00:00"), () -> BlockFields.recovery("tanto"))) {
             assertThatThrownBy(refused::run).isInstanceOf(BlockFields.Unreadable.class);
         }
     }
 
     @Test
-    @DisplayName("un blocco salvato si riscrive nei campi come si leggeva, e salvare senza toccare non cambia niente")
-    void aSavedBlockGoesBackAsItReads() {
-        PlanBlockView saved = block(Kind.WORK, 6, 2500, null, null, 90);
-        assertThat(saved.distanceForInput()).isEqualTo("2,5");
-        assertThat(BlockFields.metres(saved.distanceForInput(), saved.inKm() ? "km" : "m")).isEqualTo(2500);
+    @DisplayName("una serie salvata si riscrive nei campi come si leggeva, e salvare senza toccare non cambia niente")
+    void aSavedSetGoesBackAsItReads() {
+        PlanBlockView.SetView saved = block(Kind.WORK, 6, 2500, null, null, 90).sets().get(0);
+        assertThat(saved.amountForInput()).isEqualTo("2500");
+        assertThat(BlockFields.metres(saved.amountForInput(), "m")).isEqualTo(2500);
         assertThat(saved.recoveryForInput()).isEqualTo("1:30");
         assertThat(BlockFields.recovery(saved.recoveryForInput())).isEqualTo(90);
-        PlanBlockView timed = block(Kind.WORK, 1, null, 3900, null, null);
-        assertThat(timed.durationForInput()).isEqualTo("1:05:00");
-        assertThat(BlockFields.duration(timed.durationForInput())).isEqualTo(3900);
-        assertThat(block(Kind.WORK, 1, 400, null, null, null).distanceForInput()).isEqualTo("400");
+        PlanBlockView.SetView timed = block(Kind.WORK, 1, null, 3900, null, null).sets().get(0);
+        assertThat(timed.amountForInput()).isEqualTo("1:05:00");
+        assertThat(BlockFields.duration(timed.amountForInput())).isEqualTo(3900);
     }
 }

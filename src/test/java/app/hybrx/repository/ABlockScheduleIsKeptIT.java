@@ -20,6 +20,7 @@ import app.hybrx.RequiresDocker;
 import app.hybrx.model.HyroxStation;
 import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlan;
+import app.hybrx.dto.UniformBlocks;
 import app.hybrx.model.TrainingPlanBlock;
 
 /**
@@ -42,12 +43,12 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
         UUID id = UUID.randomUUID();
         transactions.executeWithoutResult(status -> {
             TrainingPlan plan = new TrainingPlan(id, athlete, "Ripetute", SportType.RUNNING);
-            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WARMUP)
-                    .update(TrainingPlanBlock.Kind.WARMUP, (short) 1, 2000, null, "facile", null, null);
-            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK)
-                    .update(TrainingPlanBlock.Kind.WORK, (short) 6, 1000, null, "4:38/km", 90, null);
-            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.COOLDOWN)
-                    .update(TrainingPlanBlock.Kind.COOLDOWN, (short) 1, null, 600, null, null, null);
+            UniformBlocks.write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WARMUP),
+                    TrainingPlanBlock.Kind.WARMUP, 1, 2000, null, "facile", null, null);
+            UniformBlocks.write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK),
+                    TrainingPlanBlock.Kind.WORK, 6, 1000, null, "4:38/km", 90, null);
+            UniformBlocks.write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.COOLDOWN),
+                    TrainingPlanBlock.Kind.COOLDOWN, 1, null, 600, null, null, null);
             plans.save(plan);
         });
         return id;
@@ -65,12 +66,17 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
             assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getKind).containsExactly(
                     TrainingPlanBlock.Kind.WARMUP, TrainingPlanBlock.Kind.WORK, TrainingPlanBlock.Kind.COOLDOWN);
             TrainingPlanBlock work = plan.getBlocks().get(1);
-            assertThat(List.of(work.getRepeats(), work.getDistanceM(), work.getRecoveryS(), work.getTarget()))
-                    .containsExactly((short) 6, 1000, 90, "4:38/km");
+            assertThat(work.getSets()).hasSize(6).allMatch(set -> set.getDistanceM() == 1000
+                    && "4:38/km".equals(set.getTarget()));
+            assertThat(work.getSets()).extracting(app.hybrx.model.TrainingPlanBlockSet::getRecoveryS)
+                    .containsExactly(90, 90, 90, 90, 90, null);
+            assertThat(plan.getBlocks().get(2).getMeasure()).isEqualTo(TrainingPlanBlock.Measure.TIME);
             assertThat(plan.getExercises()).isEmpty();
         });
         assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plan_blocks WHERE user_id = ?", Long.class,
                 athlete)).as("ogni blocco porta l'atleta della scheda").isEqualTo(3L);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plan_block_sets WHERE user_id = ?", Long.class,
+                athlete)).as("e ogni serie quello del blocco").isEqualTo(8L);
     }
 
     @Test
@@ -85,8 +91,8 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
         UUID hyrox = UUID.randomUUID();
         transactions.executeWithoutResult(status -> {
             TrainingPlan plan = new TrainingPlan(hyrox, athlete, "Stazioni", SportType.HYROX);
-            plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK).update(TrainingPlanBlock.Kind.WORK,
-                    (short) 2, 50, null, null, 60, HyroxStation.SLED_PUSH);
+            UniformBlocks.write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK),
+                    TrainingPlanBlock.Kind.WORK, 2, 50, null, null, 60, HyroxStation.SLED_PUSH);
             plans.save(plan);
         });
         assertThat(jdbc.queryForObject("SELECT station FROM training_plan_blocks WHERE plan_id = ?", String.class,
@@ -109,6 +115,13 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
                 VALUES (gen_random_uuid(), ?, ?, 4, 'WORK', 400, 90)
                 """, owner, id)).as("una distanza o un tempo, non tutti e due")
                 .isInstanceOf(DataIntegrityViolationException.class);
+        UUID block = jdbc.queryForObject("SELECT id FROM training_plan_blocks WHERE plan_id = ? AND position = 2",
+                UUID.class, id);
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO training_plan_block_sets (id, user_id, block_id, position, distance_m)
+                VALUES (gen_random_uuid(), ?, ?, 7, 400)
+                """, other, block)).as("una serie con un atleta diverso da quello del blocco")
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -121,6 +134,8 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plan_blocks WHERE plan_id = ?", Long.class, id))
                 .isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plan_block_sets WHERE user_id = ?", Long.class,
+                athlete)).as("e le serie con i blocchi").isZero();
     }
 
     @Test
@@ -131,14 +146,9 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
         UUID first = service.find(athlete, id).orElseThrow().blocks().get(0).id();
 
         app.hybrx.dto.PlanBlocksForm form = new app.hybrx.dto.PlanBlocksForm();
-        app.hybrx.dto.PlanBlocksForm.BlockRow row = new app.hybrx.dto.PlanBlocksForm.BlockRow();
+        app.hybrx.dto.PlanBlocksForm.BlockRow row = app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(
+                TrainingPlanBlock.Kind.WORK, 10, 100, null, "1:45/100m", 20, null);
         row.setId(first);
-        row.setKind("WORK");
-        row.setRepeats("10");
-        row.setDistance("100");
-        row.setUnit("m");
-        row.setTarget("1:45/100m");
-        row.setRecovery("20");
         form.getBlocks().add(row);
         assertThat(service.saveBlocks(athlete, id, form, "addBlock")).isEmpty();
 
@@ -149,23 +159,22 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
         });
         assertThat(service.all(athlete).get(0).blocks()).as("all() non legge i blocchi").isEmpty();
         assertThat(service.gym(athlete)).as("una scheda di nuoto non e' di palestra").isEmpty();
-        assertThat(jdbc.queryForObject("SELECT target FROM training_plan_blocks WHERE id = ?", String.class, first))
-                .isEqualTo("1:45/100m");
+        assertThat(jdbc.queryForList("SELECT target FROM training_plan_block_sets WHERE block_id = ?", String.class,
+                first)).hasSize(10).containsOnly("1:45/100m");
 
         // «Nuova scheda» di corsa: nasce al primo invio, con il blocco scritto e quello aggiunto dal comando.
         app.hybrx.dto.PlanBlocksForm fresh = new app.hybrx.dto.PlanBlocksForm();
         fresh.setName("Ripetute");
         fresh.setSport("RUNNING");
-        app.hybrx.dto.PlanBlocksForm.BlockRow work = new app.hybrx.dto.PlanBlocksForm.BlockRow();
-        work.setKind("WORK");
-        work.setRepeats("6");
-        work.setDistance("1");
-        work.setUnit("km");
-        fresh.getBlocks().add(work);
+        fresh.getBlocks().add(app.hybrx.dto.PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 6, 1000, null,
+                null, null, null));
         UUID born = service.createBlocks(athlete, fresh, "addBlock").planId();
         assertThat(jdbc.queryForObject("SELECT sport FROM training_plans WHERE id = ?", String.class, born))
                 .isEqualTo("RUNNING");
-        assertThat(jdbc.queryForList("SELECT distance_m FROM training_plan_blocks WHERE plan_id = ? ORDER BY position",
-                Integer.class, born)).containsExactly(1000, null);
+        assertThat(jdbc.queryForList("""
+                SELECT s.distance_m FROM training_plan_block_sets s JOIN training_plan_blocks b ON b.id = s.block_id
+                 WHERE b.plan_id = ? ORDER BY b.position, s.position
+                """, Integer.class, born)).as("sei da mille, e la serie vuota del blocco aggiunto")
+                .containsExactly(1000, 1000, 1000, 1000, 1000, 1000, null);
     }
 }

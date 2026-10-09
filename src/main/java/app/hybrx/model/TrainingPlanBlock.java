@@ -9,25 +9,36 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.DynamicUpdate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
- * Un blocco di una scheda che non e' di palestra: «riscaldamento 2 km», «lavoro 6 × 1.000 m a 4:38/km, recupero 90″»,
- * «Sled push 50 m» (V149, DA-FARE §37 L1, 08/10).
+ * Un blocco di una scheda che non e' di palestra: «riscaldamento 2 km», «lavoro: 1000 m a 4:30, 1000 m a 4:25, 2000 m a
+ * 4:40», «Sled push 50 m» (V149, DA-FARE §37 L1, 08/10; le serie da V157, 09/10).
  *
- * <p>Un livello solo, di proposito (decisione 3 dell'08/10): un blocco non contiene blocchi. «6 × 1.000 m» si scrive
- * con le ripetizioni e il recupero fra l'una e l'altra; una piramide si scrive con un blocco per gradino.
+ * <p>Un livello di blocchi, di proposito (decisione 3 dell'08/10): un blocco non contiene blocchi. Contiene le sue
+ * <b>serie</b> ({@link TrainingPlanBlockSet}), come un esercizio della palestra: ognuna con la sua misura, il suo passo e
+ * il suo recupero (Luca, 09/10: <i>«ogni blocco deve essere suddiviso in serie come succede per palestra»</i>). Prima di
+ * V157 erano le ripetizioni e una misura sola per tutte.
  *
- * <p>Una distanza o un tempo, non tutti e due (il {@code CHECK} lo pretende): il ritmo a cui coprirli e' il bersaglio,
- * testo libero e corto («4:38/km», «Z2», «facile»). La stazione e' solo di Hyrox; il servizio la toglie alle altre.
+ * <p>La misura la sceglie il blocco ({@link Measure}, le pastiglie «Distanza | Tempo»), e tutte le sue serie la usano: la
+ * colonna dei metri o quella del tempo. Il passo e' testo libero e corto («4:38/km», «Z2», «facile»). La stazione e' solo
+ * di Hyrox; il servizio la toglie alle altre.
  *
  * <p>Porta l'atleta della sua scheda, scritto alla nascita e mai cambiato: la chiave esterna composta
  * {@code (user_id, plan_id)} fa rifiutare al database un blocco con un atleta diverso da quello della scheda.
  * Si raggiunge solo dalla scheda ({@link TrainingPlan#getBlocks}), come gli esercizi: niente repository suo.
  *
  * <p><b>{@code @DynamicUpdate}</b> come gli esercizi della scheda: due gesti della stessa pagina sono due transazioni
- * sulla stessa riga.
+ * sulla stessa riga. Le colonne di prima di V157 ({@code repeats}, {@code distance_m}, ...) restano nella tabella fino
+ * alla migrazione che le toglie, e qui non si leggono ne' si scrivono.
  */
 @Entity
 @DynamicUpdate
@@ -37,6 +48,26 @@ public class TrainingPlanBlock {
     /** Cosa fa il blocco nella seduta: decide il nome che la pagina gli da', non i numeri. */
     public enum Kind {
         WARMUP, WORK, RECOVERY, COOLDOWN
+    }
+
+    /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
+    public static final int MOST_SETS = 50;
+
+    /** Le due pastiglie del blocco: le serie si misurano in metri o a tempo. */
+    public enum Measure {
+        DISTANCE, TIME
+    }
+
+    /**
+     * Una serie come piano: i metri o i secondi (uno solo, secondo la misura del blocco), il passo, il recupero dopo. La
+     * seduta la copia a «Esegui» su una ripetuta; il servizio la legge dal modulo ({@code TrainingPlanService}).
+     */
+    public record SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
+
+        /** Una serie senza niente scritto: una riga svuotata, che il servizio non tiene. */
+        public boolean isEmpty() {
+            return distanceM == null && durationS == null && target == null && recoveryS == null;
+        }
     }
 
     @Id
@@ -57,24 +88,18 @@ public class TrainingPlanBlock {
     @Column(name = "kind", nullable = false, length = 8)
     private Kind kind;
 
-    @Column(name = "repeats", nullable = false)
-    private short repeats = 1;
-
-    @Column(name = "distance_m")
-    private Integer distanceM;
-
-    @Column(name = "duration_s")
-    private Integer durationS;
-
-    @Column(name = "target", length = 40)
-    private String target;
-
-    @Column(name = "recovery_s")
-    private Integer recoveryS;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "measure", nullable = false, length = 8)
+    private Measure measure = Measure.DISTANCE;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "station", length = 17)
     private HyroxStation station;
+
+    @OneToMany(mappedBy = "block", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @BatchSize(size = 50)
+    private List<TrainingPlanBlockSet> sets = new ArrayList<>();
 
     protected TrainingPlanBlock() {
         // for JPA
@@ -89,18 +114,47 @@ public class TrainingPlanBlock {
     }
 
     /**
-     * Scrive i campi del blocco, tutti insieme: il modulo li manda tutti, e il servizio li ha gia' letti e controllati
-     * ({@code TrainingPlanService}). Un vuoto qui e' un «non c'e'», detto dall'atleta.
+     * Scrive il blocco e le sue serie, tutto insieme: il modulo li manda tutti, e il servizio li ha gia' letti e
+     * controllati ({@code TrainingPlanService}). Le serie si scrivono per posizione - la prima riga sulla prima serie - e
+     * quelle in piu' se ne vanno: il blocco e' la pagina che le ha scritte.
+     *
+     * @param ids gli id delle serie nuove
      */
-    public void update(Kind kind, short repeats, Integer distanceM, Integer durationS, String target,
-            Integer recoveryS, HyroxStation station) {
+    public void update(Kind kind, Measure measure, HyroxStation station, List<SetPlan> plans,
+            Supplier<UUID> ids) {
         this.kind = kind;
-        this.repeats = repeats;
-        this.distanceM = distanceM;
-        this.durationS = durationS;
-        this.target = target;
-        this.recoveryS = recoveryS;
+        this.measure = measure;
         this.station = station;
+        writeSets(plans, ids);
+    }
+
+    /** Le serie, dalla prima: si riscrivono quelle che ci sono, si aggiungono quelle nuove, si tolgono quelle in piu'. */
+    private void writeSets(List<SetPlan> plans, Supplier<UUID> ids) {
+        for (int i = 0; i < plans.size(); i++) {
+            if (i == sets.size()) {
+                sets.add(new TrainingPlanBlockSet(ids.get(), userId, this, (short) (i + 1)));
+            }
+            sets.get(i).update(plans.get(i));
+        }
+        while (sets.size() > plans.size()) {
+            sets.remove(sets.size() - 1);
+        }
+    }
+
+    /**
+     * «+ Aggiungi serie»: una copia dell'ultima, in fondo, come la serie nuova di un esercizio della palestra.
+     *
+     * @return falso quando il blocco ha gia' {@link #MOST_SETS} serie
+     */
+    public boolean addSet(Supplier<UUID> ids) {
+        if (sets.size() >= MOST_SETS) {
+            return false;
+        }
+        SetPlan last = sets.isEmpty() ? new SetPlan(null, null, null, null) : sets.get(sets.size() - 1).plan();
+        TrainingPlanBlockSet set = new TrainingPlanBlockSet(ids.get(), userId, this, (short) (sets.size() + 1));
+        set.update(last);
+        sets.add(set);
+        return true;
     }
 
     /** La scheda non e' piu' di Hyrox: la stazione non vuol dire piu' niente. */
@@ -124,27 +178,15 @@ public class TrainingPlanBlock {
         return kind;
     }
 
-    public short getRepeats() {
-        return repeats;
-    }
-
-    public Integer getDistanceM() {
-        return distanceM;
-    }
-
-    public Integer getDurationS() {
-        return durationS;
-    }
-
-    public String getTarget() {
-        return target;
-    }
-
-    public Integer getRecoveryS() {
-        return recoveryS;
+    public Measure getMeasure() {
+        return measure;
     }
 
     public HyroxStation getStation() {
         return station;
+    }
+
+    public List<TrainingPlanBlockSet> getSets() {
+        return sets;
     }
 }

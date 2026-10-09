@@ -200,7 +200,7 @@ class CoachReadsThePlannedScheduleTest {
     @DisplayName("una seduta piu' corta della sua scheda a blocchi lo dice, e la scheda intera non si rimette")
     void aShortenedSessionIsNotTheWholeSchedule() {
         when(plans.find(ATHLETE, PLAN)).thenReturn(Optional.of(new app.hybrx.dto.TrainingPlanView(PLAN, "Lungo",
-                null, List.of(), 0, SportType.RUNNING, List.of(new app.hybrx.dto.PlanBlockView(UUID.randomUUID(),
+                null, List.of(), 0, SportType.RUNNING, List.of(app.hybrx.dto.UniformBlocks.view(UUID.randomUUID(),
                         app.hybrx.model.TrainingPlanBlock.Kind.WORK, 1, 16000, null, "6:00/km", null, null)))));
         PlannedSessionView eased = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
                 new java.math.BigDecimal("10.0"), null, PLAN, "Lungo", null, PlannedStatus.PLANNED, null, null);

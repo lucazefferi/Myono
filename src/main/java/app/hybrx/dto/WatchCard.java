@@ -49,7 +49,7 @@ public record WatchCard(String title, String source, BigDecimal km, int filled, 
                     continue;
                 }
                 measured++;
-                if (above <= Math.round(secondsPerKm * block.distanceM() / 1000.0)) {
+                if (above <= Math.round(secondsPerKm * block.planOf(rep).distanceM() / 1000.0)) {
                     onPace++;
                 } else {
                     over.add(new Over(rep.number(), above));

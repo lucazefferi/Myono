@@ -152,8 +152,8 @@ public class WorkoutSession {
     }
 
     /**
-     * I metri delle ripetute spuntate di una seduta a blocchi: quelli scritti, o la distanza del blocco quando la
-     * ripetuta non ne ha una sua. Zero per la palestra, e per una seduta solo a tempo.
+     * I metri delle ripetute spuntate di una seduta a blocchi: quelli scritti, o la distanza della sua serie (V157), o
+     * quella del blocco per una ripetuta di prima delle serie. Zero per la palestra, e per una seduta solo a tempo.
      */
     public int coveredMeters() {
         int meters = 0;
@@ -162,7 +162,9 @@ public class WorkoutSession {
                 if (!rep.isCompleted()) {
                     continue;
                 }
-                Integer covered = rep.getDistanceM() != null ? rep.getDistanceM() : block.getDistanceM();
+                TrainingPlanBlock.SetPlan plan = rep.getPlan();
+                Integer covered = rep.getDistanceM() != null ? rep.getDistanceM()
+                        : plan != null ? plan.distanceM() : block.getDistanceM();
                 meters += covered == null ? 0 : covered;
             }
         }

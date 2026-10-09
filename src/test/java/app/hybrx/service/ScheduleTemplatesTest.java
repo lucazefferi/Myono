@@ -43,12 +43,14 @@ class ScheduleTemplatesTest {
         PlanBlocksForm intervals = templates(270).fill(ATHLETE, ScheduleTemplates.Template.RUN_INTERVALS,
                 Locale.ITALIAN);
         assertThat(intervals.getSport()).isEqualTo("RUNNING");
-        assertThat(intervals.getBlocks()).extracting(PlanBlocksForm.BlockRow::getTarget)
+        assertThat(intervals.getBlocks()).extracting(block -> block.getSets().get(0).getTarget())
                 .containsExactly("6:05/km", "4:40/km", "6:05/km");
-        assertThat(intervals.getBlocks().get(1).getRepeats()).isEqualTo("6");
+        assertThat(intervals.getBlocks().get(1).getSets()).as("sei serie da mille").hasSize(6)
+                .allSatisfy(set -> assertThat(set.getAmount()).isEqualTo("1000"));
 
         assertThat(templates(null).fill(ATHLETE, ScheduleTemplates.Template.RUN_INTERVALS, Locale.ITALIAN)
-                .getBlocks().get(1).getTarget()).as("chi non l'ha detto: 5:00 al chilometro").isEqualTo("5:10/km");
+                .getBlocks().get(1).getSets().get(0).getTarget()).as("chi non l'ha detto: 5:00 al chilometro")
+                .isEqualTo("5:10/km");
     }
 
     @Test
@@ -59,11 +61,12 @@ class ScheduleTemplatesTest {
         assertThat(fartlek.getBlocks()).extracting(PlanBlocksForm.BlockRow::getKind)
                 .containsExactly("WARMUP", "WORK", "COOLDOWN");
         PlanBlocksForm.BlockRow fast = fartlek.getBlocks().get(1);
-        assertThat(fast.getRepeats()).isEqualTo("8");
-        assertThat(fast.getDuration()).as("a tempo, non a distanza").isEqualTo("2:00");
-        assertThat(fast.getDistance()).isNull();
-        assertThat(fast.getRecovery()).isEqualTo("2:00");
-        assertThat(fast.getTarget()).as("4:30 secco, soglia a 4:55").isEqualTo("4:55/km");
+        assertThat(fast.getSets()).hasSize(8);
+        assertThat(fast.byTime()).as("a tempo, non a distanza").isTrue();
+        assertThat(fast.getSets().get(0).getAmount()).isEqualTo("2:00");
+        assertThat(fast.getSets().get(0).getRecovery()).isEqualTo("2:00");
+        assertThat(fast.getSets().get(7).getRecovery()).as("dopo l'ultimo tratto, il defaticamento").isEmpty();
+        assertThat(fast.getSets().get(0).getTarget()).as("4:30 secco, soglia a 4:55").isEqualTo("4:55/km");
     }
 
     @Test

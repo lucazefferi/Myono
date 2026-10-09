@@ -94,67 +94,65 @@ public class ScheduleTemplates {
         List<PlanBlocksForm.BlockRow> rows = new ArrayList<>();
         switch (template) {
             case RUN_EASY, TRAIL_EASY -> {
-                rows.add(row(Kind.WORK, 1, "8", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 1, 8000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             case RUN_INTERVALS -> {
-                rows.add(row(Kind.WARMUP, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
-                rows.add(row(Kind.WORK, 6, "1000", "m", null, km(flat + PlanWriter.INTERVALS_OFFSET), "1:30", null));
-                rows.add(row(Kind.COOLDOWN, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WARMUP, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 6, 1000, null, km(flat + PlanWriter.INTERVALS_OFFSET), 90, null));
+                rows.add(row(Kind.COOLDOWN, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             case RUN_THRESHOLD -> {
-                rows.add(row(Kind.WARMUP, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
-                rows.add(row(Kind.WORK, 3, null, "km", "10:00", km(flat + PlanWriter.THRESHOLD_OFFSET), "1:00",
-                        null));
-                rows.add(row(Kind.COOLDOWN, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WARMUP, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 3, null, 600, km(flat + PlanWriter.THRESHOLD_OFFSET), 60, null));
+                rows.add(row(Kind.COOLDOWN, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             case RUN_LONG, TRAIL_LONG -> {
-                rows.add(row(Kind.WORK, 1, "16", "km", null, km(flat + PlanWriter.LONG_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 1, 16000, null, km(flat + PlanWriter.LONG_OFFSET), null, null));
             }
             case RUN_PROGRESSIVE -> {
-                rows.add(row(Kind.WORK, 1, "4", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
-                rows.add(row(Kind.WORK, 1, "3", "km", null, km(flat + PlanWriter.PROGRESSIVE_END_OFFSET), null,
-                        null));
-                rows.add(row(Kind.COOLDOWN, 1, "1", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 1, 4000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 1, 3000, null, km(flat + PlanWriter.PROGRESSIVE_END_OFFSET), null, null));
+                rows.add(row(Kind.COOLDOWN, 1, 1000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             // Il fartlek (Luca, 09/10: «Come metodo di allenamento corsa metti anche fartlek»): a tempo e non a
             // distanza, perche' il gioco di velocita' si corre a sensazione e non su un chilometro misurato. Otto tratti
             // svelti da due minuti al passo della soglia, due minuti di corsa lenta fra uno e l'altro. I numeri sono da
             // rivedere con Davide, come quelli degli altri modelli.
             case RUN_FARTLEK -> {
-                rows.add(row(Kind.WARMUP, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
-                rows.add(row(Kind.WORK, 8, null, "km", "2:00", km(flat + PlanWriter.THRESHOLD_OFFSET), "2:00", null));
-                rows.add(row(Kind.COOLDOWN, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WARMUP, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 8, null, 120, km(flat + PlanWriter.THRESHOLD_OFFSET), 120, null));
+                rows.add(row(Kind.COOLDOWN, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
             }
             case WALK_BRISK -> {
-                rows.add(row(Kind.WARMUP, 1, null, "km", "10:00", null, null, null));
-                rows.add(row(Kind.WORK, 5, null, "km", "5:00", "Z3", "2:00", null));
+                rows.add(row(Kind.WARMUP, 1, null, 600, null, null, null));
+                rows.add(row(Kind.WORK, 5, null, 300, "Z3", 120, null));
             }
             case HIKE_LONG -> {
-                rows.add(row(Kind.WORK, 1, "12", "km", null, "Z2", null, null));
+                rows.add(row(Kind.WORK, 1, 12000, null, "Z2", null, null));
             }
             case SWIM_EASY -> {
-                rows.add(row(Kind.WARMUP, 1, "200", "m", null, null, null, null));
-                rows.add(row(Kind.WORK, 1, "1000", "m", null, hundred(swim + 10), null, null));
-                rows.add(row(Kind.COOLDOWN, 1, "200", "m", null, null, null, null));
+                rows.add(row(Kind.WARMUP, 1, 200, null, null, null, null));
+                rows.add(row(Kind.WORK, 1, 1000, null, hundred(swim + 10), null, null));
+                rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
             }
             case SWIM_PACE -> {
-                rows.add(row(Kind.WARMUP, 1, "300", "m", null, null, null, null));
-                rows.add(row(Kind.WORK, 10, "100", "m", null, hundred(swim - 5), "0:20", null));
-                rows.add(row(Kind.COOLDOWN, 1, "200", "m", null, null, null, null));
+                rows.add(row(Kind.WARMUP, 1, 300, null, null, null, null));
+                rows.add(row(Kind.WORK, 10, 100, null, hundred(swim - 5), 20, null));
+                rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
             }
             case SWIM_LONG -> {
-                rows.add(row(Kind.WORK, 1, "2000", "m", null, hundred(swim + 15), null, null));
+                rows.add(row(Kind.WORK, 1, 2000, null, hundred(swim + 15), null, null));
             }
             case HYROX_SIMULATION -> {
                 for (HyroxStation station : HyroxStation.values()) {
-                    rows.add(row(Kind.WORK, 1, "1", "km", null, km(flat + PlanWriter.THRESHOLD_OFFSET), null, null));
-                    rows.add(row(Kind.WORK, 1, null, "km", null, null, null, station.name()));
+                    rows.add(row(Kind.WORK, 1, 1000, null, km(flat + PlanWriter.THRESHOLD_OFFSET), null, null));
+                    rows.add(row(Kind.WORK, 1, null, null, null, null, station.name()));
                 }
             }
             case HYROX_STATIONS -> {
-                rows.add(row(Kind.WARMUP, 1, "2", "km", null, km(flat + PlanWriter.EASY_OFFSET), null, null));
-                rows.add(row(Kind.WORK, 4, "1", "km", null, km(flat + PlanWriter.THRESHOLD_OFFSET), "1:00", null));
-                rows.add(row(Kind.WORK, 4, null, "km", null, null, "1:00", HyroxStation.WALL_BALLS.name()));
+                rows.add(row(Kind.WARMUP, 1, 2000, null, km(flat + PlanWriter.EASY_OFFSET), null, null));
+                rows.add(row(Kind.WORK, 4, 1000, null, km(flat + PlanWriter.THRESHOLD_OFFSET), 60, null));
+                rows.add(row(Kind.WORK, 4, null, null, null, 60, HyroxStation.WALL_BALLS.name()));
             }
         }
         form.setBlocks(rows);
@@ -169,18 +167,10 @@ public class ScheduleTemplates {
                 .findFirst().orElse(fallback);
     }
 
-    private static PlanBlocksForm.BlockRow row(Kind kind, int repeats, String distance, String unit, String duration,
-            String target, String recovery, String station) {
-        PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
-        row.setKind(kind.name());
-        row.setRepeats(String.valueOf(repeats));
-        row.setDistance(distance);
-        row.setUnit(unit);
-        row.setDuration(duration);
-        row.setTarget(target);
-        row.setRecovery(recovery);
-        row.setStation(station);
-        return row;
+    /** Un blocco del modello: {@code repeats} serie uguali, i metri o i secondi di ognuna, il recupero fra l'una e l'altra. */
+    private static PlanBlocksForm.BlockRow row(Kind kind, int repeats, Integer metres, Integer seconds, String target,
+            Integer recoveryS, String station) {
+        return PlanBlocksForm.BlockRow.uniform(kind, repeats, metres, seconds, target, recoveryS, station);
     }
 
     /** «4:38/km». */

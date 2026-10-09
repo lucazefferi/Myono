@@ -5594,14 +5594,19 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * I blocchi di una scheda nuova (09/10).
+ * I blocchi di una scheda nuova (09/10), e le loro serie (V157).
  *
  * Luca: «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
  * esercizi palestra». Le carte sono quelle degli esercizi (.plan-create-exercise-card) e si comportano uguale: una
  * aperta per volta, «+ Aggiungi blocco» ne apre una nuova in fondo, «Rimuovi blocco» c'e' solo se ne resta un'altra,
- * e il sommario chiuso dice il tipo e la misura mentre si scrive. I nomi dei campi li scrive il server; qui si
- * rinumerano dopo un blocco aggiunto o tolto, dal data-block-field di ogni campo. Senza script la scheda nasce con i
- * blocchi che ci sono.
+ * e il sommario chiuso dice il tipo e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
+ * serie» copia l'ultima, la X la toglie (non l'unica). I nomi dei campi li scrive il server; qui si rinumerano dopo un
+ * blocco o una serie aggiunti o tolti, dal data-block-field e dal data-set-field di ogni campo. Senza script la scheda
+ * nasce con i blocchi e le serie che ci sono, e le serie si aggiungono dalla scheda salvata.
+ *
+ * E su tutte e due le pagine, la scheda salvata compresa: le pastiglie «Distanza | Tempo» cambiano l'intestazione della
+ * prima colonna e svuotano le misure scritte - «1000» metri come tempo sarebbero mille minuti. Si ascolta in cattura, cosi'
+ * la scheda salvata, che si salva da sola al cambio, manda le caselle gia' vuote.
  * ------------------------------------------------------------------------- */
 (function () {
   function rows(list) {
@@ -5610,17 +5615,47 @@ window.hybrxPagina = (function () {
     });
   }
 
+  // Le serie di un blocco, una per numero di riga: ogni riga comincia dal suo data-set-n.
+  function setRows(grid) {
+    return Array.prototype.filter.call(grid.children, function (cell) {
+      return cell.matches('[data-set-n]');
+    }).map(function (number) {
+      var cells = [number];
+      var next = number.nextElementSibling;
+      while (next && !next.matches('[data-set-n]')) {
+        cells.push(next);
+        next = next.nextElementSibling;
+      }
+      return cells;
+    });
+  }
+
+  function renumberSets(grid, base) {
+    var all = setRows(grid);
+    all.forEach(function (cells, index) {
+      cells[0].textContent = String(index + 1);
+      cells.forEach(function (cell) {
+        var field = cell.getAttribute('data-set-field');
+        if (field && base !== null) cell.name = base + 'sets[' + index + '].' + field;
+        if (cell.matches('[data-plan-create-remove-set]')) cell.disabled = all.length <= 1;
+      });
+    });
+  }
+
   function renumber(list) {
     var all = rows(list);
     all.forEach(function (row, index) {
+      var base = 'blocks[' + index + '].';
       row.querySelectorAll('[data-block-field]').forEach(function (field) {
         var name = field.getAttribute('data-block-field');
-        field.name = 'blocks[' + index + '].' + name;
-        if (name === 'unit' || name === 'kind') return;
+        field.name = base + name;
+        if (name === 'kind' || name === 'measure') return;
         var label = field.closest('.planned-field') && field.closest('.planned-field').querySelector('label');
         field.id = name + '-' + index;
         if (label) label.htmlFor = field.id;
       });
+      var grid = row.querySelector('[data-block-set-list]');
+      if (grid) renumberSets(grid, base);
       var remove = row.querySelector('[data-plan-create-remove-block]');
       if (remove) remove.hidden = all.length <= 1;
     });
@@ -5630,30 +5665,48 @@ window.hybrxPagina = (function () {
     if (add) add.disabled = all.length >= most;
   }
 
-  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», o «da scrivere».
+  function byTime(row) {
+    var time = row.querySelector('[data-block-field="measure"][value="TIME"]');
+    return !!(time && time.checked);
+  }
+
+  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», «4 serie» quando le serie non
+  // sono uguali, o «da scrivere».
   function summarise(row) {
-    var value = function (name) {
-      var field = row.querySelector('[data-block-field="' + name + '"]');
-      return field ? field.value.trim() : '';
-    };
     var kind = row.querySelector('[data-block-field="kind"]');
     var name = row.querySelector('[data-block-summary-name]');
     var what = row.querySelector('[data-block-summary-what]');
-    var repeats = value('repeats');
-    var many = repeats !== '' && repeats !== '1';
+    var grid = row.querySelector('[data-block-set-list]');
+    var sets = grid ? setRows(grid).map(function (cells) {
+      var value = function (field) {
+        var box = cells.filter(function (cell) { return cell.getAttribute('data-set-field') === field; })[0];
+        return box ? box.value.trim() : '';
+      };
+      return { amount: value('amount'), target: value('target'), recovery: value('recovery') };
+    }) : [];
+    var many = sets.length > 1;
     if (name && kind) {
       name.textContent = kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
           : kind.options[kind.selectedIndex].text;
     }
     if (!what) return;
     var station = row.querySelector('[data-block-field="station"]');
+    var filled = sets.some(function (set) { return set.amount || set.target || set.recovery; });
+    if (!filled && !(station && station.value)) {
+      what.textContent = what.getAttribute('data-empty') || '';
+      return;
+    }
+    var first = sets[0] || { amount: '', target: '' };
+    var uniform = sets.every(function (set) { return set.amount === first.amount && set.target === first.target; });
     var parts = [];
-    var measure = (many ? repeats + ' × ' : '')
-        + (value('distance') ? value('distance') + ' ' + (value('unit') === 'm' ? 'm' : 'km') : value('duration'));
-    if (value('distance') || value('duration')) parts.push(measure);
+    if (!uniform) {
+      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
+    } else if (first.amount) {
+      parts.push((many ? sets.length + ' × ' : '') + first.amount + (byTime(row) ? '' : ' m'));
+    }
     if (station && station.value) parts.push(station.options[station.selectedIndex].text);
-    if (value('target')) parts.push(value('target'));
-    what.textContent = parts.length ? parts.join(' · ') : (what.getAttribute('data-empty') || '');
+    if (uniform && first.target) parts.push(first.target);
+    what.textContent = parts.join(' · ');
   }
 
   document.addEventListener('toggle', function (event) {
@@ -5661,6 +5714,21 @@ window.hybrxPagina = (function () {
     if (!row.matches || !row.matches('[data-plan-create-block-row]') || !row.open) return;
     rows(row.parentElement).forEach(function (other) {
       if (other !== row) other.open = false;
+    });
+  }, true);
+
+  // «Distanza | Tempo»: l'intestazione e le etichette della prima colonna, e le misure scritte se ne vanno.
+  document.addEventListener('change', function (event) {
+    var pill = event.target;
+    if (!pill.matches || !pill.matches('[data-block-field="measure"]') || !pill.checked) return;
+    var fields = pill.closest('.plan-block-fields');
+    var head = fields && fields.querySelector('[data-set-amount-head]');
+    if (!head) return;
+    var label = head.getAttribute(pill.value === 'TIME' ? 'data-time-label' : 'data-distance-label');
+    head.textContent = label;
+    fields.querySelectorAll('[data-set-field="amount"]').forEach(function (box) {
+      box.value = '';
+      box.setAttribute('aria-label', label);
     });
   }, true);
 
@@ -5672,29 +5740,55 @@ window.hybrxPagina = (function () {
   });
 
   document.addEventListener('click', function (event) {
+    var addSet = event.target.closest && event.target.closest('[data-plan-create-add-set]');
+    var removeSet = event.target.closest && event.target.closest('[data-plan-create-remove-set]');
+    if (addSet || removeSet) {
+      event.preventDefault();
+      var fields = (addSet || removeSet).closest('.plan-block-fields');
+      var grid = fields && fields.querySelector('[data-block-set-list]');
+      if (!grid) return;
+      var all = setRows(grid);
+      if (removeSet) {
+        if (all.length <= 1) return;
+        all.filter(function (cells) { return cells.indexOf(removeSet) >= 0; })[0]
+            .forEach(function (cell) { cell.remove(); });
+      } else {
+        var most = parseInt(addSet.getAttribute('data-most') || '50', 10);
+        if (all.length >= most) return;
+        var last = all[all.length - 1];
+        last.map(function (cell) { return cell.cloneNode(true); }).forEach(function (copy) {
+          grid.appendChild(copy);
+        });
+      }
+      var row = grid.closest('[data-plan-create-block-row]');
+      var list = row && row.parentElement;
+      if (list) renumber(list);
+      if (row) summarise(row);
+      return;
+    }
     var add = event.target.closest && event.target.closest('[data-plan-create-add-block]');
     var remove = event.target.closest && event.target.closest('[data-plan-create-remove-block]');
     if (!add && !remove) return;
     event.preventDefault();
     if (remove) {
-      var row = remove.closest('[data-plan-create-block-row]');
-      var from = row.parentElement;
-      row.remove();
+      var block = remove.closest('[data-plan-create-block-row]');
+      var from = block.parentElement;
+      block.remove();
       renumber(from);
       return;
     }
     var form = add.closest('form');
-    var list = form.querySelector('[data-plan-create-block-list]');
+    var blocks = form.querySelector('[data-plan-create-block-list]');
     var stamp = form.querySelector('[data-plan-create-block-template]');
-    if (!list || !stamp) return;
-    var most = parseInt(list.getAttribute('data-most') || '20', 10);
-    if (rows(list).length >= most) return;
+    if (!blocks || !stamp) return;
+    var most = parseInt(blocks.getAttribute('data-most') || '20', 10);
+    if (rows(blocks).length >= most) return;
     var fresh = stamp.content.firstElementChild.cloneNode(true);
-    rows(list).forEach(function (other) { other.open = false; });
-    list.appendChild(fresh);
-    renumber(list);
+    rows(blocks).forEach(function (other) { other.open = false; });
+    blocks.appendChild(fresh);
+    renumber(blocks);
     fresh.open = true;
-    var first = fresh.querySelector('[data-block-field="distance"]');
+    var first = fresh.querySelector('[data-set-field="amount"]');
     if (first) first.focus();
   });
 })();

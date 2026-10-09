@@ -1,6 +1,5 @@
 package app.hybrx.service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -21,7 +20,7 @@ import app.hybrx.model.TrainingPlanBlock.Kind;
  * <p>Il gemello di {@link GymExercisesJson} per le schede a blocchi: la foto di un foglio di ripetute, di un
  * allenamento in vasca o di una simulazione Hyrox diventa la pagina dei blocchi riempita, <b>non salvata</b> - i campi
  * li legge {@link BlockFields} al salvataggio, come se li avesse scritti l'atleta. Qui si scrivono come li scriverebbe
- * lui: i metri in chilometri con la virgola da mille in su, i tempi con i due punti.
+ * lui: i metri in metri, i tempi con i due punti, e «6 × 1000 m» come sei serie uguali (V157).
  *
  * <p><b>Tutto quello che arriva e' da non credere</b>: testo generato da una foto che puo' averla scritta chiunque.
  * Un tipo che non c'e' e' un blocco di lavoro, un numero fuori misura non si scrive, un blocco con una distanza e un
@@ -66,26 +65,11 @@ final class BlocksJson {
         if (metres == null && seconds == null && target == null && station == null) {
             return null;
         }
-        PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
-        row.setKind(kind(node.path("kind")).name());
-        Integer repeats = whole(node.path("repeats"), 1, BlockFields.MOST_REPEATS);
-        row.setRepeats(String.valueOf(repeats == null ? 1 : repeats));
-        row.setUnit(metres != null && metres < 1000 ? "m" : "km");
-        row.setDistance(metres == null ? null : distance(metres));
-        row.setDuration(seconds == null ? null : BlockFields.clock(seconds));
-        row.setTarget(target);
+        Integer repeats = whole(node.path("repeats"), 1, app.hybrx.model.TrainingPlanBlock.MOST_SETS);
         Integer recovery = whole(node.path("recoveryS"), 1, BlockFields.MOST_RECOVERY);
-        row.setRecovery(recovery == null ? null : BlockFields.clock(recovery));
-        row.setStation(station);
+        PlanBlocksForm.BlockRow row = PlanBlocksForm.BlockRow.uniform(kind(node.path("kind")),
+                repeats == null ? 1 : repeats, metres, seconds, target, recovery, station);
         return row;
-    }
-
-    /** «2» per 2000, «2,5» per 2500, «400» per 400: come lo scrive chi compila la pagina. */
-    private static String distance(int metres) {
-        if (metres < 1000) {
-            return String.valueOf(metres);
-        }
-        return BigDecimal.valueOf(metres).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.', ',');
     }
 
     private static Kind kind(JsonNode node) {

@@ -13,9 +13,11 @@ import java.util.UUID;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * Una ripetuta di un blocco, com'e' andata (V154, 09/10): il gemello di {@link WorkoutSetLog}. Il piano sta sul blocco
- * ({@link WorkoutBlockLog}); qui il tempo, la distanza (su un blocco a tempo), il recupero dopo, e la spunta con l'ora in
- * cui e' stata messa - la seduta dimenticata aperta si chiude dopo l'ultima, come per le serie (V118).
+ * Una ripetuta di un blocco, com'e' andata (V154, 09/10): il gemello di {@link WorkoutSetLog}. Il suo piano e' la serie
+ * della scheda da cui viene, copiata a «Esegui» (V157): i metri o il tempo, il passo, il recupero; null sulle ripetute di
+ * prima di V157 e su quelle aggiunte in seduta, che prendono il piano del blocco ({@link WorkoutBlockLog}). Accanto il
+ * tempo, la distanza (su un blocco a tempo), il recupero dopo, e la spunta con l'ora in cui e' stata messa - la seduta
+ * dimenticata aperta si chiude dopo l'ultima, come per le serie (V118).
  *
  * <p>{@code @DynamicUpdate}: l'uscita da un campo e la spunta della stessa riga partono insieme, e una riga riscritta
  * intera rimetterebbe la spunta com'era quando l'aveva letta (la spunta persa del 26/09, {@code src/main/java/CLAUDE.md}).
@@ -58,6 +60,18 @@ public class WorkoutBlockRep {
     @Column(name = "from_lap")
     private Short fromLap;
 
+    @Column(name = "plan_distance_m", updatable = false)
+    private Integer planDistanceM;
+
+    @Column(name = "plan_duration_s", updatable = false)
+    private Integer planDurationS;
+
+    @Column(name = "plan_target", length = 40, updatable = false)
+    private String planTarget;
+
+    @Column(name = "plan_recovery_s", updatable = false)
+    private Integer planRecoveryS;
+
     protected WorkoutBlockRep() {
         // for JPA
     }
@@ -67,6 +81,21 @@ public class WorkoutBlockRep {
         this.block = block;
         this.position = position;
         this.addedDuringSession = addedDuringSession;
+    }
+
+    /** Il piano della sua serie, alla nascita: non cambia piu', come il piano del blocco. */
+    void planned(TrainingPlanBlock.SetPlan plan) {
+        this.planDistanceM = plan.distanceM();
+        this.planDurationS = plan.durationS();
+        this.planTarget = plan.target();
+        this.planRecoveryS = plan.recoveryS();
+    }
+
+    /** Il piano della sua serie, o null quando non ne ha uno suo (prima di V157, o aggiunta in seduta). */
+    public TrainingPlanBlock.SetPlan getPlan() {
+        TrainingPlanBlock.SetPlan plan = new TrainingPlanBlock.SetPlan(planDistanceM, planDurationS, planTarget,
+                planRecoveryS);
+        return plan.isEmpty() ? null : plan;
     }
 
     /** Quello che l'atleta ha scritto: un vuoto e' «non l'ha detto», e si scrive vuoto. */
