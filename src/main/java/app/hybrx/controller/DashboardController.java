@@ -553,17 +553,6 @@ public class DashboardController {
         // Dice da dove parte il foglio del manuale (come sullo storico): il salvataggio torna sulla home, «Attivita' recenti».
         model.addAttribute("manualBack", "/dashboard");
         model.addAttribute("manualOpen", address.containsKey("inserisci") && sheet == null);
-        // «FATTA» (V149, 09/10, DA-FARE §37 decisione 4): una seduta di oggi legata a una scheda che non e' di palestra la
-        // chiude l'orologio, o l'atleta a mano. Il collegamento porta qui con ?inserisci&fatta=ID, e il foglio «Registra un
-        // allenamento» si apre gia' scritto: la disciplina, i chilometri e i minuti della seduta, o della scheda dove la
-        // seduta non li dice. Salvando, l'allenamento chiude la seduta come ogni altro (onWorkoutRecorded). Un rifiuto
-        // torna con quello che c'era scritto (il flash vince).
-        if (!model.containsAttribute("manualTyped") && sheet == null) {
-            doneByHand(user.id(), address.get("fatta"), weekPlans, athlete.now().today()).ifPresent(typed -> {
-                model.addAttribute("manualTyped", typed);
-                model.addAttribute("manualOpen", true);
-            });
-        }
         trace.mark("nutrition");
 
         // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last
@@ -644,41 +633,5 @@ public class DashboardController {
         } catch (IllegalArgumentException notAnId) {
             return null;
         }
-    }
-
-    /**
-     * Il foglio del manuale gia' scritto per la seduta di oggi da chiudere a mano: la sua, di oggi, ancora aperta e
-     * legata a una scheda di un altro sport che la palestra (quella ha «Esegui scheda»). Vuoto per ogni altro valore.
-     */
-    java.util.Optional<app.hybrx.dto.ManualActivityForm> doneByHand(java.util.UUID userId, String asked,
-            List<app.hybrx.dto.DayPlan> weekPlans, java.time.LocalDate today) {
-        java.util.UUID sessionId;
-        try {
-            sessionId = asked == null ? null : java.util.UUID.fromString(asked.strip());
-        } catch (IllegalArgumentException notAnId) {
-            return java.util.Optional.empty();
-        }
-        if (sessionId == null) {
-            return java.util.Optional.empty();
-        }
-        return weekPlans.stream().filter(day -> day.day().equals(today))
-                .flatMap(day -> day.sessions().stream())
-                .filter(session -> session.id().equals(sessionId) && session.isOpen() && session.hasPlan()
-                        && session.sport().usesBlocks())
-                .findFirst()
-                .map(session -> {
-                    app.hybrx.dto.BlockSummary sum = plans.find(userId, session.planId())
-                            .map(app.hybrx.dto.TrainingPlanView::blockSummary).orElse(null);
-                    Integer metres = session.distanceKm() != null
-                            ? session.distanceKm().multiply(java.math.BigDecimal.valueOf(1000)).intValue()
-                            : sum == null || sum.metres() == 0 ? null : sum.metres();
-                    Integer minutes = session.durationMin() != null ? Integer.valueOf(session.durationMin())
-                            : sum == null ? null : sum.minutes();
-                    return new app.hybrx.dto.ManualActivityForm(session.sport().id(),
-                            metres == null ? null : String.valueOf(metres / 1000),
-                            metres == null ? null : String.valueOf(metres % 1000 / 100 * 100),
-                            minutes == null ? null : String.valueOf(minutes / 60),
-                            minutes == null ? null : String.valueOf(minutes % 60), null, List.of(), null);
-                });
     }
 }

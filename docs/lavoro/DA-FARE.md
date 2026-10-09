@@ -2841,7 +2841,8 @@ stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `ma
    defaticamento), ripetizioni, distanza o tempo, bersaglio, recupero; al più ~20 blocchi. Hyrox: corsa più stazioni da
    un elenco chiuso. Ordine: corsa, nuoto, Hyrox, il resto. La palestra resta a esercizi e serie.
 4. **«Esegui» su una corsa:** la scheda si legge, la chiude l'orologio come oggi, e c'è «Fatta» a mano. Il confronto
-   blocco per blocco con i giri del `.FIT` è un lotto dopo; niente tracker GPS.
+   blocco per blocco con i giri del `.FIT` è un lotto dopo; niente tracker GPS. *Cambiata il 09/10: «Esegui» apre il
+   tracker delle schede a blocchi, e «Fatta» se n'e' andato (DECISIONI 2026-10-09 (12)).*
 5. **La settimana tipo**, ripetuta: ogni giorno zero, una o due schede. Settimane A/B e rotazioni dopo.
 6. **«Sempre» è una finestra mobile:** quattro settimane scritte in calendario, le successive aggiunte all'apertura
    dell'app e di notte, a fette, senza modello; il piano si ferma da solo dopo qualche settimana senza sedute fatte.

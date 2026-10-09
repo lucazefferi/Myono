@@ -166,14 +166,13 @@ class TheDayCardIsTheSessionPanelTest {
     }
 
     /**
-     * <b>Una corsa di oggi con una scheda di corsa ha «Esegui scheda» e «Fatta»</b>: «Fatta» dal 09/10 (V149, decisione 4
-     * della §37), per chi l'ha chiusa con l'orologio o a mano, e apre il foglio «Registra un allenamento» gia' scritto con
-     * la seduta - la disciplina, i chilometri e i minuti; «Esegui scheda» dallo stesso giorno, con il tracker delle schede
-     * a blocchi (V154), e «Fatta» resta sotto, secondario.
+     * <b>Una corsa di oggi con una scheda di corsa ha «Esegui scheda», e basta</b> (09/10): il tracker delle schede a
+     * blocchi (V154) la apre come quella della palestra, e il «Fatta» che la chiudeva a mano se n'e' andato - Luca: «Solo
+     * "Esegui"». La chiude il tracker, o l'orologio. E l'indirizzo che apriva il foglio gia' scritto non lo scrive piu'.
      */
     @Test
-    @DisplayName("la corsa di oggi con una scheda a blocchi ha «Esegui» e «Fatta», e il foglio si apre gia' scritto")
-    void aRunOfTodayIsDoneByHand() throws Exception {
+    @DisplayName("la corsa di oggi con una scheda a blocchi ha «Esegui scheda», non «Fatta»")
+    void aRunOfTodayIsRun() throws Exception {
         UUID intervals = UUID.randomUUID();
         PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null,
                 new java.math.BigDecimal("10.4"), (short) 55, intervals, "Ripetute", null, PlannedStatus.PLANNED,
@@ -186,20 +185,12 @@ class TheDayCardIsTheSessionPanelTest {
         when(pages.plans.all(any())).thenReturn(List.of(scheda));
         when(pages.plans.find(any(), any())).thenReturn(Optional.of(scheda));
 
-        String main = pages.render(Map.of());
-        String card = TemplatePages.element(main, "class=\"week-today\"");
-        assertThat(card).as("dal 09/10 si esegue anche una scheda a blocchi (V154), e «Fatta» resta, secondario")
-                .contains("/plans/" + intervals + "/execute")
-                .contains("href=\"/dashboard?inserisci=true&amp;fatta=" + run.id() + "\"").contains(">Fatta<")
-                .containsPattern("class=\"btn btn-secondary next-planned-run next-planned-done\"");
+        String card = TemplatePages.element(pages.render(Map.of()), "class=\"week-today\"");
+        assertThat(card).contains("/plans/" + intervals + "/execute").doesNotContain("fatta=").doesNotContain(">Fatta<");
 
         String opened = pages.render(Map.of(), "inserisci", "true", "fatta", run.id().toString());
-        String sheet = TemplatePages.element(opened, "id=\"manual-sheet\"");
-        assertThat(sheet).contains("open=\"open\"").containsPattern("value=\"RUNNING\"\\s+selected")
-                .containsPattern("value=\"10\"\\s+selected").containsPattern("value=\"400\"\\s+selected")
-                .contains("value=\"55\"");
-        assertThat(TemplatePages.element(pages.render(Map.of(), "inserisci", "true", "fatta", "non-un-id"),
-                "id=\"manual-sheet\"")).as("un id che non e' una seduta di oggi apre il foglio vuoto")
+        assertThat(TemplatePages.element(opened, "id=\"manual-sheet\""))
+                .as("il foglio si apre vuoto, come ogni «Registra un allenamento»")
                 .doesNotContainPattern("value=\"RUNNING\"\\s+selected");
     }
 }

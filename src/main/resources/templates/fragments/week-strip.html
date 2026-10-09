@@ -427,7 +427,8 @@
 
                      «ESEGUI SCHEDA» PRIMA DI TUTTO, sulla seduta di oggi con una scheda e ancora da fare: e' la cosa che si fa
                      aprendo la palestra di oggi. Lo stesso modulo della libreria; un altro giorno no, quella scheda tocca a
-                     quel giorno. */-->
+                     quel giorno. Dal 09/10 anche per una scheda a blocchi (il suo tracker, V154), e il «Fatta» che la
+                     chiudeva a mano se n'e' andato (Luca: «Solo "Esegui"»): la chiude il tracker, o l'orologio. */-->
                 <div class="agenda-sheet next-planned-sheet">
                     <form class="next-planned-run" th:if="${booked.hasPlan() and booked.isOpen() and today != null
                                                             and today.equals(plan.day())}"
@@ -437,15 +438,6 @@
                             <span th:text="#{plan.execute}">Run plan</span>
                         </button>
                     </form>
-                    <!--/* «FATTA» (V149, 09/10): la seduta di oggi con una scheda di corsa, nuoto, Hyrox... si esegue dal 09/10
-                         con il suo tracker (V154), e si chiude anche a mano, per chi ha corso con l'orologio e non ha seguito
-                         la pagina: il foglio «Registra un allenamento» della home, gia' scritto con la seduta
-                         (DashboardController.doneByHand). Secondario, sotto «Esegui scheda». Un collegamento, come il «+»
-                         dello storico: senza script il foglio arriva aperto. */-->
-                    <a class="btn btn-secondary next-planned-run next-planned-done" data-sheet-open="manual-sheet"
-                       th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())
-                               and booked.sport().usesBlocks()}"
-                       th:href="@{/dashboard(inserisci=true, fatta=${booked.id()})}" th:text="#{planned.doneByHand}">Done</a>
                     <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>
                     <th:block th:replace="~{fragments/planned-actions :: cells(${booked})}"></th:block>
                     <div class="agenda-panel-controls">

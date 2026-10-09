@@ -1478,8 +1478,8 @@ informativo senza vendor lock-in.
 > mano (`docs/DECISIONI.md`, 2026-10-08 (19)).
 > **[v4.166] (2026-10-09)** **Una seduta di ogni disciplina prende una scheda del suo sport** (non più la palestra sola): la
 > tendina «Scheda» mostra quelle della disciplina, il server rifiuta le altre. Sulla home, la seduta di oggi con una scheda che
-> non è di palestra ha **«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
-> salvando, la seduta si chiude. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
+> non è di palestra ha ~~**«Fatta»**, che apre «Registra un allenamento» già scritto con la seduta (`/dashboard?inserisci&fatta=ID`);
+> salvando, la seduta si chiude~~ **[v4.179]** «Esegui scheda», come la palestra: «Fatta» e `?fatta=` sono tolti. Il coach legge i blocchi della scheda in una riga (`docs/DECISIONI.md`, 2026-10-09 (1)).
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Hybrx»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
@@ -1533,8 +1533,8 @@ informativo senza vendor lock-in.
 > 2026-10-09 (11)).
 > **[v4.179] (2026-10-09)** **«Esegui scheda» anche per gli sport a blocchi**: il tracker della palestra con una carta per
 > blocco e una riga per ripetuta (tempo, passo calcolato o distanza, recupero, la spunta), dalla scheda salvata, dalla
-> libreria e dalla home; «Termina» la porta nello storico con il suo sport e i chilometri delle ripetute spuntate, e chiude
-> la seduta programmata. Sostituisce «una scheda a blocchi non ha un tracker» del [v4.177] (`docs/DECISIONI.md`,
+> libreria e dalla home - dove sostituisce «Fatta» del [v4.166]; «Termina» la porta nello storico con il suo sport e i
+> chilometri delle ripetute spuntate, e chiude la seduta programmata. Sostituisce «una scheda a blocchi non ha un tracker» del [v4.177] (`docs/DECISIONI.md`,
 > 2026-10-09 (12)).
 > **[v4.173] (2026-10-09)** **Le tabelle della settimana proposta e l'abbinamento «stesso giorno» non ci sono più** (V153, decisa
 > da Luca): via `plan_proposals`, `plan_proposal_sessions` e `user_disciplines.same_day_as`, e chiuse le conferme «aggiungi la

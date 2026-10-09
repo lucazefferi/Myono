@@ -32393,8 +32393,10 @@ collegamento al tracker e la X) ma non è palestra (`isGym`). Non riscrive la sc
 modello; le note dei blocchi si leggono per le note del coach come quelle degli esercizi. Le letture «palestra» del coach
 (`WorkoutSessionService.recent`, lo strumento `getGymTrainingContext`) chiedono solo le sedute STRENGTH.
 
-**La home** mostra «Esegui scheda» sulla seduta di oggi con una scheda di qualunque sport; «Fatta» resta sotto, secondario,
-per chi ha corso con l'orologio senza seguire la pagina.
+**La home** mostra «Esegui scheda» sulla seduta di oggi con una scheda di qualunque sport, e niente altro: il «Fatta» della
+mattina (2026-10-09 (1)), che apriva «Registra un allenamento» gia' scritto con la seduta, se n'e' andato con il suo
+indirizzo (`?fatta=`) - Luca, alla domanda se tenerlo sotto, secondario: *«Solo "Esegui"»*. La seduta la chiude il
+tracker, o l'orologio quando l'attivita' arriva; chi vuole scriverla a mano ha sempre «Registra un allenamento».
 
 **Provato** con `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina resa dal controller vero: le caselle per sport, il piano,
 il passo, la spunta, il recupero, «parti», la risposta a un salvataggio e il 422, la seduta finita da leggere) e
