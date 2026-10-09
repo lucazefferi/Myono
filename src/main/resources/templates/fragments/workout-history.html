@@ -47,8 +47,8 @@
         <li class="record-tile history-tile" th:each="workout : ${workouts}"
             th:with="share=${!workout.inProgress()
                              and (workout.durationMin() != null or workout.distanceKm() != null)}"
-            th:classappend="${share} ? (${workout.isGym()} ? '' : 'history-no-x')
-                                     : (${workout.isGym()} ? 'history-no-share' : 'history-no-share history-no-x')">
+            th:classappend="${share} ? (${workout.isSession()} ? '' : 'history-no-x')
+                                     : (${workout.isSession()} ? 'history-no-share' : 'history-no-share history-no-x')">
 
             <!--/*
               La riga dello storico: la riga della casa, come la home, l'agenda e le schede (mock
@@ -212,7 +212,7 @@
               The page number rides along so the swap comes back showing the page the athlete was
               reading rather than the first one.
             */-->
-            <form class="history-delete" th:if="${workout.isGym()}"
+            <form class="history-delete" th:if="${workout.isSession()}"
                   th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
                   th:attr="data-confirm=#{history.deleteConfirm}"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"

@@ -1,0 +1,112 @@
+package app.hybrx.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+
+import org.hibernate.annotations.DynamicUpdate;
+
+/**
+ * Una ripetuta di un blocco, com'e' andata (V154, 09/10): il gemello di {@link WorkoutSetLog}. Il piano sta sul blocco
+ * ({@link WorkoutBlockLog}); qui il tempo, la distanza (su un blocco a tempo), il recupero dopo, e la spunta con l'ora in
+ * cui e' stata messa - la seduta dimenticata aperta si chiude dopo l'ultima, come per le serie (V118).
+ *
+ * <p>{@code @DynamicUpdate}: l'uscita da un campo e la spunta della stessa riga partono insieme, e una riga riscritta
+ * intera rimetterebbe la spunta com'era quando l'aveva letta (la spunta persa del 26/09, {@code src/main/java/CLAUDE.md}).
+ */
+@Entity
+@DynamicUpdate
+@Table(name = "workout_block_reps")
+public class WorkoutBlockRep {
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "block_id", nullable = false, updatable = false)
+    private WorkoutBlockLog block;
+
+    @Column(name = "position", nullable = false, updatable = false)
+    private short position;
+
+    @Column(name = "time_s")
+    private Integer timeS;
+
+    @Column(name = "distance_m")
+    private Integer distanceM;
+
+    @Column(name = "recovery_s")
+    private Integer recoveryS;
+
+    @Column(name = "completed", nullable = false)
+    private boolean completed;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
+    @Column(name = "added_during_session", nullable = false, updatable = false)
+    private boolean addedDuringSession;
+
+    protected WorkoutBlockRep() {
+        // for JPA
+    }
+
+    WorkoutBlockRep(UUID id, WorkoutBlockLog block, short position, boolean addedDuringSession) {
+        this.id = id;
+        this.block = block;
+        this.position = position;
+        this.addedDuringSession = addedDuringSession;
+    }
+
+    /** Quello che l'atleta ha scritto: un vuoto e' «non l'ha detto», e si scrive vuoto. */
+    public void update(Integer timeS, Integer distanceM, Integer recoveryS) {
+        this.timeS = timeS;
+        this.distanceM = distanceM;
+        this.recoveryS = recoveryS;
+    }
+
+    /** Mette o toglie la spunta, con l'ora: un tocco sbagliato si deve poter togliere. */
+    public void toggle() {
+        completed = !completed;
+        completedAt = completed ? Instant.now() : null;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public short getPosition() {
+        return position;
+    }
+
+    public Integer getTimeS() {
+        return timeS;
+    }
+
+    public Integer getDistanceM() {
+        return distanceM;
+    }
+
+    public Integer getRecoveryS() {
+        return recoveryS;
+    }
+
+    public boolean isCompleted() {
+        return completed;
+    }
+
+    public Instant getCompletedAt() {
+        return completedAt;
+    }
+
+    public boolean isAddedDuringSession() {
+        return addedDuringSession;
+    }
+}

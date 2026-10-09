@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  La carta di un blocco di una seduta a blocchi (09/10, V154, mock approvati da Luca: «Crea i tracker mock esegui scheda
+  per tutti gli altri sport, fallo sulla falsa riga di palestra», poi «Sì, così»).
+
+  LA CARTA DELL'ESERCIZIO, CON I BLOCCHI AL POSTO DELLE SERIE: le stesse classi (.session-exercise, .session-grid,
+  .plan-tick, .session-add-set, .session-note) e gli stessi gesti. Il disco con il numero, il titolo con il tipo - la
+  stazione di Hyrox, o «Corsa» per un lavoro di Hyrox senza stazione - e la misura («Ripetute · 6 × 1000 m»), il «2/6» delle ripetute spuntate; sotto, il bersaglio e il
+  recupero; una riga per ripetuta con le sue caselle e la spunta; «+ Aggiungi ripetuta»; la nota.
+
+  LE CASELLE LE DECIDE IL BLOCCO (WorkoutBlockLogView.columns): tempo, passo calcolato dal tempo e recupero su un blocco a
+  distanza; tempo, distanza fatta e recupero su uno a tempo; tempo e recupero su una stazione e su CrossFit e OCR. Il
+  passo non si scrive: e' una casella tratteggiata, riscritta dal server a ogni spunta. Il piano sta piccolo sopra.
+
+  SI SALVA COME LA CARTA DELL'ESERCIZIO: uscendo da un campo (hx-trigger blur, hx-swap none) e con la spunta, che rimanda
+  la carta con il contatore in cima fuori banda. Un valore che il server non legge e' un 422 senza corpo, e la frase la
+  mette app.js da data-refused; senza script torna con il redirect, sotto la griglia (errorBlockId).
+
+  La spunta fa partire il recupero, come una serie (app.js: il campo rec-, o data-rest-plan quando e' vuoto), e la
+  pillola dice «Ripetuta 3» (data-rest-pattern).
+
+  A SEDUTA FINITA la carta resta, chiusa e da leggere: i campi in sola lettura, niente spunte da premere, niente da
+  aggiungere. Una seduta a blocchi non ha il riepilogo della palestra.
+
+  Mancano, rispetto al mock, «Trend tempi» e «Chiedi al coach» sul blocco, e la carta «Dall'orologio»: in lista
+  (DA-FARE §37, L5), detto prima delle catture.
+*/-->
+
+<!--/* La carta sola, per il ciclo della pagina: block e cardOpen dal th:with del ciclo. */-->
+<th:block th:fragment="blockCardOnly">
+<details class="card session-exercise session-block"
+         th:classappend="${block.allDone()} ? 'is-done' : ''"
+         th:attr="open=${cardOpen == false} ? null : 'open'"
+         th:id="'session-block-' + ${block.id()}"
+         th:with="finished=${workout.isFinished()},
+                  title=${block.station() != null}
+                        ? #{'programme.station.' + ${block.station().messageSuffix()}}
+                        : (${block.sport().name() == 'HYROX' and block.kind().name() == 'WORK'} ? #{sport.running}
+                        : (${block.kind().name() == 'WORK' and block.reps().size() > 1} ? #{plan.blocks.kind.repeats}
+                        : #{'plan.blocks.kind.' + ${block.kind().name()}}))">
+    <summary class="card-top session-exercise-head">
+        <span class="session-exercise-n" aria-hidden="true" th:text="${block.number()}">1</span>
+        <h3 class="session-exercise-name">
+            <span th:text="${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()}">Ripetute · 6 × 1000 m</span>
+            <span class="sr-only" th:if="${block.allDone()}" th:text="#{session.blocks.done}">done</span>
+        </h3>
+        <span class="session-progress">
+            <span aria-hidden="true" th:text="${block.done()} + '/' + ${block.reps().size()}">2/6</span>
+            <span class="sr-only" th:text="#{session.blocks.progress(${block.done()}, ${block.reps().size()})}">Repeats done: 2 of 6</span>
+        </span>
+        <span class="session-detail-mark" aria-hidden="true"></span>
+    </summary>
+
+    <!--/* Il bersaglio e il recupero della scheda, sotto il titolo: «a 4:30/km · recupero 1:30». */-->
+    <p class="session-block-target muted" th:if="${block.target() != null or block.recoveryS() != null}">
+        <th:block th:if="${block.target() != null}"><b th:text="${block.target()}">4:30/km</b></th:block>
+        <th:block th:if="${block.target() != null and block.recoveryS() != null}"> · </th:block>
+        <th:block th:if="${block.recoveryS() != null}"><span th:text="#{session.blocks.recoveryWord}">recupero</span>
+            <b th:text="${T(app.hybrx.dto.BlockFields).clock(block.recoveryS())}">1:30</b></th:block>
+    </p>
+
+    <form class="session-exercise-form" data-autosave
+          th:id="'block-form-' + ${block.id()}"
+          th:action="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}" method="post"
+          th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
+          th:hx-target="'#session-block-' + ${block.id()}" hx-swap="outerHTML"
+          th:attr="data-exercise-name=${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()},
+                   data-rest-pattern=#{session.blocks.restPattern},
+                   data-refused=#{session.blocks.refused}">
+        <!--/* L'Invio in un campo preme il primo bottone d'invio del modulo: un salva nascosto, o sposterebbe la spunta
+             della prima ripetuta (src/main/resources/templates/CLAUDE.md). */-->
+        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true" th:unless="${finished}"
+                th:text="#{session.blocks.save}">Save</button>
+        <div class="session-grid" th:classappend="${block.twoColumns()} ? 'session-grid-two' : 'session-grid-kg'"
+             data-invalid-below>
+            <span class="session-grid-h" aria-hidden="true"></span>
+            <span class="session-grid-h" th:each="column : ${block.columns()}"
+                  th:text="${column.name() == 'PACE'} ? #{${block.paceHeaderKey()}}
+                           : (${column.name() == 'DISTANCE'} ? #{'session.blocks.col.distance.' + ${block.distanceUnit()}}
+                           : #{'session.blocks.col.' + ${column.name().toLowerCase()}})">Tempo</span>
+            <span class="session-grid-h" aria-hidden="true"></span>
+            <th:block th:each="row : ${block.rows()}">
+                <span class="session-row-n" th:classappend="${row.rep().completed()} ? 'is-done' : ''"
+                      th:text="${row.rep().number()}">1</span>
+                <span class="session-cell" th:each="cell : ${row.cells()}"
+                      th:classappend="${(row.rep().completed() ? 'is-done ' : '') + (cell.derived() ? 'is-derived' : '')}">
+                    <span class="session-plan" aria-hidden="true" th:text="${cell.plan()}">4:30</span>
+                    <span class="sr-only" th:if="${!cell.plan().isEmpty()}" th:text="#{session.blocks.planned(${cell.plan()})}">Planned 4:30</span>
+                    <!--/* Il passo si calcola: una casella da leggere, fuori dal modulo (niente nome) e fuori dal giro
+                         del tab. */-->
+                    <input class="session-box" type="text" th:if="${cell.derived()}" readonly tabindex="-1"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}"
+                           th:value="${cell.value()}" th:attr="aria-label=#{${block.paceHeaderKey()}}">
+                    <!--/* Una casella per campo, ognuna con il limite che il server applica (BlockFields, TextLimits). */-->
+                    <input class="session-box" type="text" th:if="${cell.field() == 'time'}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DURATION}"
+                           th:name="'time-' + ${row.rep().id()}"
+                           th:value="${cell.value()}" autocomplete="off" inputmode="numeric"
+                           th:readonly="${finished}"
+                           th:attr="aria-label=#{session.blocks.col.time}"
+                           data-autosave-field
+                           th:hx-post="${finished} ? null : @{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
+                           th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"
+                           hx-include="closest form">
+                    <input class="session-box" type="text" th:if="${cell.field() == 'dist'}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_DISTANCE}"
+                           th:name="'dist-' + ${row.rep().id()}"
+                           th:value="${cell.value()}" autocomplete="off" inputmode="decimal"
+                           th:readonly="${finished}"
+                           th:attr="aria-label=#{session.blocks.col.distance}"
+                           data-autosave-field
+                           th:hx-post="${finished} ? null : @{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
+                           th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"
+                           hx-include="closest form">
+                    <input class="session-box" type="text" th:if="${cell.field() == 'rec'}"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).BLOCK_RECOVERY}"
+                           th:name="'rec-' + ${row.rep().id()}"
+                           th:value="${cell.value()}" autocomplete="off" inputmode="numeric"
+                           th:readonly="${finished}"
+                           th:attr="aria-label=#{session.blocks.col.recovery},
+                                    data-rest-plan=${block.recoveryS()}"
+                           data-autosave-field
+                           th:hx-post="${finished} ? null : @{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
+                           th:hx-trigger="${finished} ? null : 'blur changed'" hx-swap="none" hx-disabled-elt="unset"
+                           hx-include="closest form">
+                </span>
+                <button class="plan-tick" type="submit" name="toggle" th:value="${row.rep().id()}"
+                        th:disabled="${finished}"
+                        th:attr="aria-pressed=${row.rep().completed()} ? 'true' : 'false',
+                                 data-set-n=${row.rep().number()},
+                                 aria-label=#{session.blocks.tick(${row.rep().number()})}">
+                    <span aria-hidden="true">&#10003;</span>
+                </button>
+            </th:block>
+        </div>
+
+        <p class="alert alert-error session-refusal" role="alert" data-arrive-here
+           th:if="${gymError != null and errorBlockId == block.id()}"
+           th:id="'session-block-refusal-' + ${block.id()}"
+           th:text="#{${gymError}}">A figure of this block cannot be saved.</p>
+
+        <button class="session-add-set" type="submit" name="addRep" value="1"
+                th:if="${!finished and block.reps().size() < T(app.hybrx.model.WorkoutBlockLog).MOST_REPS}">
+            <span aria-hidden="true">+</span>
+            <span th:text="#{session.blocks.addRep}">Add a repeat</span>
+        </button>
+        <div class="session-exercise-save" th:unless="${finished}">
+            <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
+                    th:text="#{session.blocks.save}">Save the block</button>
+        </div>
+    </form>
+
+    <!--/* La nota del blocco: «il polpaccio tirava alla quarta». A seduta finita si legge e basta. */-->
+    <form class="session-note session-exercise-note" data-autosave th:unless="${finished}"
+          th:action="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/note'}"
+          method="post" hx-swap="none" hx-disabled-elt="unset">
+        <label th:for="'block-note-' + ${block.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
+        <textarea th:id="'block-note-' + ${block.id()}" name="note" rows="2"
+                  th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTE}"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/note'}"
+                  hx-trigger="blur changed"
+                  th:attr="placeholder=#{session.exercise.notePlaceholder}"
+                  th:text="${block.note()}"></textarea>
+        <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
+        <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
+                th:text="#{session.notes.save}">Save note</button>
+    </form>
+    <p class="recap-note muted" th:if="${finished and block.note() != null}" th:text="${block.note()}">Note.</p>
+</details>
+</th:block>
+
+<!--/* La carta come risposta a una spunta o a un campo: aperta, con il contatore in cima fuori banda (oobCounter). */-->
+<th:block th:fragment="blockCard">
+    <th:block th:with="cardOpen=${true}">
+        <th:block th:replace="~{fragments/workout-blocks :: blockCardOnly}"></th:block>
+    </th:block>
+    <th:block th:if="${oobCounter}">
+        <th:block th:replace="~{fragments/workout-tracker :: setsCounter(true)}"></th:block>
+    </th:block>
+</th:block>
+</body>
+</html>

@@ -21,8 +21,12 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
-    /** Newest first, so the coach can summarise recent training without seeing everyone's. */
-    List<WorkoutSession> findByUserIdOrderByStartedAtDesc(UUID userId, Pageable pageable);
+    /**
+     * Newest first, so the coach can summarise recent training without seeing everyone's - of one sport: the gym's
+     * readers ask for STRENGTH, and a block workout done here (V154) is not a gym session to them.
+     */
+    List<WorkoutSession> findByUserIdAndSportOrderByStartedAtDesc(UUID userId, app.hybrx.model.SportType sport,
+            Pageable pageable);
 
     /**
      * The most recent finished runs of one schedule, newest first — the load history the progression
@@ -69,16 +73,19 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * athlete: it returns ids and owners, and every one is reloaded by {@code findByIdAndUserId}.
      * Idle means the last ticked set - or the start, when none is ticked - is older than the cutoff.
      * Served by the partial index on open sessions (V118): at any moment they are a handful.
+     * On a block workout (V154) the ticks are the repeats': a session has sets or repeats, never both.
      */
     @Query("""
             SELECT new app.hybrx.dto.ForgottenWorkout(w.id, w.userId)
               FROM WorkoutSession w
               LEFT JOIN w.exercises e
               LEFT JOIN e.sets s ON s.completed = true
+              LEFT JOIN w.blocks b
+              LEFT JOIN b.reps r ON r.completed = true
              WHERE w.finishedAt IS NULL
                AND w.startedAt < :idleSince
              GROUP BY w.id, w.userId, w.startedAt
-            HAVING COALESCE(MAX(s.completedAt), w.startedAt) < :idleSince
+            HAVING COALESCE(MAX(s.completedAt), MAX(r.completedAt), w.startedAt) < :idleSince
              ORDER BY w.startedAt
             """)
     List<app.hybrx.dto.ForgottenWorkout> findForgotten(@Param("idleSince") java.time.Instant idleSince,

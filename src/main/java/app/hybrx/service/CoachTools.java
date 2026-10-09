@@ -446,8 +446,8 @@ public class CoachTools {
 
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
         UUID userId = userIdFrom(context);
-        List<WorkoutSession> recent = workoutSessions.findByUserIdOrderByStartedAtDesc(
-                userId, PageRequest.of(0, MAX_RECENT_GYM_SESSIONS));
+        List<WorkoutSession> recent = workoutSessions.findByUserIdAndSportOrderByStartedAtDesc(
+                userId, app.hybrx.model.SportType.STRENGTH, PageRequest.of(0, MAX_RECENT_GYM_SESSIONS));
 
         log.debug("Tool getGymTrainingContext for user {} returned {} rows", userId, recent.size());
         java.time.ZoneId zone = clock.zoneOf(userId);

@@ -13,8 +13,8 @@
 
       DAL 09/10 SI LEGGE E SI MODIFICA COME LA SCHEDA DELLA PALESTRA (Luca, con le due catture accanto: «la visualizzazione
       è diversa rispetto a quando salvo la scheda di qualsiasi altro sport, devi adattarle tutte alla visualizzazione
-      attuale di palestra»): la testata con l'occhiello dello sport, il nome e il conto, il cestino (senza «Esegui»: qui
-      sotto perche'), «Blocchi» con una carta per blocco - il numero, il tipo, i campi - e «+ Aggiungi blocco». Prima era il mock
+      attuale di palestra»): la testata con l'occhiello dello sport, il nome e il conto, «Esegui scheda» e il cestino (dal
+      09/10 una scheda a blocchi ha il suo tracker), «Blocchi» con una carta per blocco - il numero, il tipo, i campi - e «+ Aggiungi blocco». Prima era il mock
       B dell'08/10: il tipo e la misura in grande, le pieghe, le tessere dello sport, il totale e «Salva la scheda».
 
       UN MODULO SOLO, e si salva da solo: uscendo da un campo (hx-trigger change) parte tutta la scheda, come la carta della
@@ -56,10 +56,16 @@
             <p th:replace="~{fragments/plan-blocks :: count(false)}">3 blocchi · 10 km · ~55 min</p>
         </header>
 
-        <!--/* Il cestino, dove la palestra ha «Esegui scheda» e il cestino (plan-builder :: builder). «Esegui» qui non c'e':
-             una scheda a blocchi non ha un tracker, e /execute torna alla scheda - un bottone pieno che non porta da
-             nessuna parte. Il modulo del cestino e' dopo questo, per id. */-->
-        <div class="plan-actions plan-actions-row plan-actions-delete-only">
+        <!--/* «Esegui scheda» e il cestino, come la palestra (plan-builder :: builder): dal 09/10 una scheda a blocchi ha il suo
+             tracker (V154). I due moduli sono dopo questo, per id: un <form> dentro a un <form> il browser lo butta. */-->
+        <div class="plan-actions plan-actions-row">
+            <span class="plan-run">
+                <button class="btn btn-primary" type="submit" form="plan-blocks-execute" formnovalidate
+                        th:disabled="${blocksTyped.blocks.isEmpty()}">
+                    <th:block th:replace="~{fragments/icons :: icon('play')}"></th:block>
+                    <span th:text="#{plan.execute}">Esegui scheda</span>
+                </button>
+            </span>
             <button class="btn btn-secondary plan-delete-button" type="submit" form="plan-blocks-delete"
                     th:attr="aria-label=#{plan.deleteSchedule}">
                 <th:block th:replace="~{fragments/icons :: icon('trash')}"></th:block>
@@ -123,6 +129,9 @@
         <button class="btn btn-primary plan-blocks-save" type="submit" data-autosave-fallback
                 th:text="#{plan.blocks.save}">Save</button>
     </form>
+
+    <!--/* Il modulo di «Esegui scheda»: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
+    <form id="plan-blocks-execute" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"></form>
 
     <!--/* Il modulo del cestino: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
     <form id="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"

@@ -254,7 +254,7 @@
       un difetto - dov'e' il 2? Senza i minuti accanto a «Cosa hai fatto»: li dice la testata, e una
       cosa detta una volta non si contraddice.
     */-->
-    <section class="card session-recap" th:if="${workout.isFinished()}">
+    <section class="card session-recap" th:if="${workout.isFinished() and !workout.usesBlocks()}">
         <div class="card-top">
             <h2 th:text="#{session.recap.heading}">What you did</h2>
         </div>
@@ -385,6 +385,16 @@
     </th:block>
     </th:block>
 
+    <!--/* LE CARTE DEI BLOCCHI, su una seduta a blocchi (09/10, mock approvati): una per blocco, come gli esercizi, aperta
+         la prima con qualcosa da fare e quella appena toccata. Restano anche a seduta finita, chiuse e da leggere: una
+         seduta a blocchi non ha un riepilogo suo. */-->
+    <th:block th:if="${workout.usesBlocks()}" th:with="current=${workout.firstUnfinishedBlock()}">
+    <th:block th:each="block : ${workout.blocks()}"
+              th:with="cardOpen=${!workout.isFinished() and ((openBlockId == null and block == current) or (openBlockId != null and openBlockId == block.id()))}">
+        <th:block th:replace="~{fragments/workout-blocks :: blockCardOnly}"></th:block>
+    </th:block>
+    </th:block>
+
     <!--/*
       ---------- an exercise the schedule did not have ----------
 
@@ -429,7 +439,19 @@
       data-add-exercise-cards dice allo script dove sono finite le carte, cosi' quella nuova si va a
       vedere - lo stesso scorrimento del costruttore, con lo stesso codice invece che con una copia.
     */-->
-    <form class="plan-add-new" th:unless="${workout.isFinished()}"
+    <form class="plan-add-new" th:if="${!workout.isFinished() and workout.usesBlocks()}"
+          data-add-exercise-cards="#workout-tracker .session-exercise"
+          th:action="@{'/sessions/' + ${workout.id()} + '/blocks'}" method="post"
+          th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks'}"
+          hx-target="#workout-tracker" hx-swap="outerHTML">
+        <button class="plan-new plan-add-open" type="submit">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span class="plan-add-title" th:text="#{session.blocks.add}">Add a block</span>
+        </button>
+    </form>
+    <p class="muted session-add-hint" th:if="${!workout.isFinished() and workout.usesBlocks()}"
+       th:text="#{session.blocks.addHint}">It stays in this workout only: the schedule does not change.</p>
+    <form class="plan-add-new" th:if="${!workout.isFinished() and !workout.usesBlocks()}"
           data-add-exercise-cards="#workout-tracker .session-exercise"
           th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
           th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
@@ -439,7 +461,7 @@
             <span class="plan-add-title" th:text="#{session.exercise.addHeading}">Add an exercise</span>
         </button>
     </form>
-    <p class="muted session-add-hint" th:unless="${workout.isFinished()}"
+    <p class="muted session-add-hint" th:if="${!workout.isFinished() and !workout.usesBlocks()}"
        th:text="#{session.exercise.addHint}">
         It stays in this workout only, unless you tick «Keep for next workouts».
     </p>
@@ -537,7 +559,7 @@
 
         <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
              session, so re-opening this page later never spends another call to show it again. */-->
-        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
+        <div class="ai-feedback ai-summary" th:if="${workout.isFinished() and !workout.usesBlocks()}">
             <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
             <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
                  th:utext="${workout.aiSummary()}">Overall analysis.</div>
@@ -1525,11 +1547,18 @@
 <span id="session-sets-done" class="session-sets"
       th:attr="hx-swap-oob=${oob} ? 'true' : null"><b th:text="${workout.completedSets()}">3</b><small
       th:text="' / ' + ${workout.totalSets()}"> / 15</small> <span class="session-sets-label"
-      th:text="#{session.sets.label(${workout.totalSets()})}">serie</span></span>
+      th:text="${workout.usesBlocks()} ? #{session.blocks.label(${workout.totalSets()})} : #{session.sets.label(${workout.totalSets()})}">serie</span></span>
 <span id="session-sets-bar" class="dash-progress session-meter" aria-hidden="true"
       th:attr="hx-swap-oob=${oob} ? 'true' : null"
+      th:if="${!workout.usesBlocks()}"
       th:with="current=${workout.firstUnfinishedExercise()}"><span th:each="exercise : ${workout.exercises()}"
       th:class="${exercise.allSetsDone()} ? 'is-done' : (${exercise == current} ? 'is-current' : null)"></span></span>
+<!--/* Su una seduta a blocchi un trattino per blocco, pieno quando le sue ripetute sono tutte spuntate (09/10). */-->
+<span id="session-sets-bar" class="dash-progress session-meter" aria-hidden="true"
+      th:attr="hx-swap-oob=${oob} ? 'true' : null"
+      th:if="${workout.usesBlocks()}"
+      th:with="current=${workout.firstUnfinishedBlock()}"><span th:each="block : ${workout.blocks()}"
+      th:class="${block.allDone()} ? 'is-done' : (${block == current} ? 'is-current' : null)"></span></span>
 </th:block>
 
 </body>

@@ -2694,6 +2694,13 @@ input[type="file"] {
   margin-top: 12px;
 }
 .session-grid-kg { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 44px; }
+/* Il tracker di una seduta a blocchi (09/10, fragments/workout-blocks): due caselle - il tempo e il recupero - su una
+   stazione di Hyrox, CrossFit e OCR; il bersaglio sotto il titolo, allineato al nome dopo il disco; il passo, che si
+   calcola e non si scrive, in una casella tratteggiata e piu' spenta. */
+.session-grid-two { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 44px; }
+.session-block-target { margin: 2px 0 0 52px; font-size: 14px; }
+.session-block-target b { color: var(--ink); font-weight: 600; }
+.session-cell.is-derived input.session-box { opacity: .75; border-style: dashed; }
 .session-grid-h {
   font-family: var(--cond);
   font-size: 12px;
@@ -6516,8 +6523,6 @@ body.has-save-float .site-footer {
 /* Esegui ed elimina in una riga: «Esegui scheda» prende il posto, il cestino e' un quadrato accanto,
    rosso il segno e non il bottone. Alti uguali: il cestino si allunga quanto «Esegui». */
 .plan-actions.plan-actions-row { flex-direction: row; align-items: stretch; gap: 10px; }
-/* La scheda a blocchi ha solo il cestino (niente tracker, niente «Esegui»): sta dove sta nella palestra, a destra. */
-.plan-actions.plan-actions-delete-only { justify-content: flex-end; }
 .plan-actions .plan-run { flex: 1 1 auto; min-width: 0; }
 .plan-actions .plan-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .plan-actions .plan-run .ico { width: 18px; height: 18px; }

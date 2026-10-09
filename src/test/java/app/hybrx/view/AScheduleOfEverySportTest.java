@@ -58,8 +58,9 @@ class AScheduleOfEverySportTest {
                 .contains("value=\"addBlock\"");
         assertThat(form).as("lo sport non si cambia qui, come la palestra: il salva non lo manda")
                 .doesNotContain("name=\"sport\"").contains("data-sport=\"RUNNING\"");
-        assertThat(page).as("niente «Esegui»: il tracker e' della palestra, e /execute torna alla scheda")
-                .doesNotContain("/execute");
+        assertThat(page).as("«Esegui scheda» come la palestra (dal 09/10, V154): un modulo suo dopo quello della scheda")
+                .contains("<form id=\"plan-blocks-execute\" action=\"/plans/" + plan.id() + "/execute\"")
+                .contains("form=\"plan-blocks-execute\"");
     }
 
     /**
@@ -148,7 +149,7 @@ class AScheduleOfEverySportTest {
     }
 
     @Test
-    @DisplayName("la libreria: il filtro con gli sport che ha, la riga di una scheda a blocchi, «Esegui» solo in palestra")
+    @DisplayName("la libreria: il filtro con gli sport che ha, la riga di una scheda a blocchi, «Esegui» su ogni scheda")
     void theLibraryFiltersBySport() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView gym = GymPages.forzaA();
@@ -160,9 +161,9 @@ class AScheduleOfEverySportTest {
                 .contains("href=\"/plans?sport=RUNNING\"");
         assertThat(all).contains("Corsa · 8 km · ~57 min").contains("Palestra · 5 esercizi");
         assertThat(all).contains("/plans/" + gym.id() + "/execute")
-                .doesNotContain("/plans/" + RUN + "/execute")
-                .as("«Esegui» su ogni riga: su una scheda a blocchi apre la scheda")
-                .containsPattern("class=\"btn btn-primary plan-row-go\" href=\"/plans/" + RUN + "\"");
+                .as("«Esegui» su ogni riga, dal 09/10 anche su una scheda a blocchi: il tracker suo (V154)")
+                .contains("/plans/" + RUN + "/execute")
+                .doesNotContainPattern("class=\"btn btn-primary plan-row-go\" href=");
         assertThat(all).contains("record-ico plan-sport-ico plan-grip");
 
         String running = TemplatePages.main("plan/list", server.list(library, "RUNNING"));

@@ -11,10 +11,25 @@ import java.util.UUID;
  *                  workout is finished
  * @param statedMinutes how long the athlete says it lasted, for a workout written up afterwards;
  *                  null when the clock decides (S-080)
+ * @param sport     lo sport della seduta: la palestra, o quello di una scheda a blocchi (V154, 09/10)
+ * @param blocks    i blocchi di una seduta a blocchi; vuoto per la palestra
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
-        List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
+        List<WorkoutExerciseLogView> exercises, Integer statedMinutes, app.hybrx.model.SportType sport,
+        List<WorkoutBlockLogView> blocks) {
+
+    /** Una seduta di palestra: le viste costruite prima del 09/10, nelle prove. */
+    public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
+            String aiSummary, List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
+        this(id, planName, startedAt, finishedAt, notes, aiSummary, exercises, statedMinutes,
+                app.hybrx.model.SportType.STRENGTH, List.of());
+    }
+
+    /** Se si disegna il tracker a blocchi: lo sport non e' la palestra. */
+    public boolean usesBlocks() {
+        return sport != null && sport.usesBlocks();
+    }
 
     public boolean isFinished() {
         return finishedAt != null;
@@ -57,13 +72,25 @@ public record WorkoutSessionView(UUID id, String planName,
         return "%d:%02d:%02d".formatted(seconds / 3600, (seconds % 3600) / 60, seconds % 60);
     }
 
+    /** Le serie spuntate, o su una seduta a blocchi le ripetute: il numero grande del contatore. */
     public long completedSets() {
+        if (usesBlocks()) {
+            return blocks.stream().mapToLong(WorkoutBlockLogView::done).sum();
+        }
         return exercises.stream().flatMap(e -> e.sets().stream())
                 .filter(WorkoutSetLogView::completed).count();
     }
 
     public long totalSets() {
+        if (usesBlocks()) {
+            return blocks.stream().mapToLong(block -> block.reps().size()).sum();
+        }
         return exercises.stream().mapToLong(e -> e.sets().size()).sum();
+    }
+
+    /** Il primo blocco con una ripetuta ancora da spuntare: il trattino largo della barra, come per gli esercizi. */
+    public WorkoutBlockLogView firstUnfinishedBlock() {
+        return blocks.stream().filter(block -> !block.allDone()).findFirst().orElse(null);
     }
 
     /** Il primo esercizio con una serie ancora da spuntare: il trattino largo della barra in cima. Null a seduta finita. */

@@ -20,18 +20,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import app.hybrx.dto.BlockFields;
 import app.hybrx.dto.ForgottenWorkout;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.LoadTrendView;
 import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.SetFields;
+import app.hybrx.dto.WorkoutBlockLogView;
+import app.hybrx.dto.WorkoutBlockRepView;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
 import app.hybrx.event.PlanExercisesWritten;
+import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.TrainingPlanBlock;
+import app.hybrx.model.WorkoutBlockLog;
+import app.hybrx.model.WorkoutBlockRep;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.model.WorkoutSetLog;
@@ -260,6 +267,17 @@ public class WorkoutSessionService {
         // the gym records computed from it (scan S-039). A workout is the athlete's history, and it
         // stays as long as the account does.
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            // Una scheda a blocchi ha il tracker suo dal 09/10 (V154): i blocchi copiati, una riga per ripetuta.
+            if (plan.getSport().usesBlocks()) {
+                if (plan.getBlocks().isEmpty()) {
+                    return WorkoutStart.emptyPlan();
+                }
+                WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName(),
+                        plan.getSport());
+                copyBlocksInto(session, plan);
+                sessions.save(session);
+                return WorkoutStart.started(session.getId());
+            }
             // Una scheda vuota non si esegue: «Esegui» e' spento, ma il bottone e' del browser
             // (26/09). Una seduta senza esercizi diventava l'allenamento aperto.
             if (plan.getExercises().isEmpty()) {
@@ -270,6 +288,21 @@ public class WorkoutSessionService {
             sessions.save(session);
             return WorkoutStart.started(session.getId());
         }).orElseGet(WorkoutStart::noSuchPlan);
+    }
+
+    /**
+     * I blocchi della scheda nella seduta, con il piano copiato e una riga per ripetizione (09/10): «6 × 1000 m» sono sei
+     * righe da spuntare, come sei serie. I campi partono vuoti, a differenza delle serie della palestra: il tempo di una
+     * ripetuta non c'e' finche' non la si corre, e il piano sta scritto piccolo sopra la casella.
+     */
+    private void copyBlocksInto(WorkoutSession session, TrainingPlan plan) {
+        plan.getBlocks().forEach(planned -> {
+            WorkoutBlockLog block = session.addBlock(ids.newId(), planned.getKind(), planned.getDistanceM(),
+                    planned.getDurationS(), planned.getTarget(), planned.getRecoveryS(), planned.getStation(), true);
+            for (int n = 0; n < planned.getRepeats(); n++) {
+                block.addRep(ids.newId(), true);
+            }
+        });
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {
@@ -338,7 +371,8 @@ public class WorkoutSessionService {
     /** The most recent few, for the prompts and fingerprints of the dashboard advice. */
     @Transactional(readOnly = true)
     public List<WorkoutSessionSummary> recent(UUID userId) {
-        return sessions.findByUserIdOrderByStartedAtDesc(userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
+        return sessions.findByUserIdAndSportOrderByStartedAtDesc(userId, SportType.STRENGTH,
+                        PageRequest.of(0, RECENT_ON_DASHBOARD))
                 .stream().map(WorkoutSessionService::toSummary).toList();
     }
 
@@ -459,6 +493,93 @@ public class WorkoutSessionService {
      * hidden that it was closed.
      */
     public enum ExerciseSave { SAVED, REFUSED, NOT_OPEN }
+
+    /** Al piu' tanti blocchi in una seduta: i venti della scheda e altrettanti aggiunti (chk_workout_blocks_position). */
+    static final int MOST_BLOCKS = 40;
+
+    /**
+     * Salva le righe di un blocco di una seduta a blocchi (09/10, V154): il tempo, la distanza e il recupero scritti, la
+     * spunta e «+ Aggiungi ripetuta». Come la carta di un esercizio: un campo che il modulo non manda lascia quello che
+     * c'era, e un valore che non si legge rifiuta tutto il salvataggio - niente scritto, la frase nella carta.
+     *
+     * @param fields    i campi del modulo: {@code time-<id>}, {@code dist-<id>}, {@code rec-<id>}
+     * @param toggle    la ripetuta a cui mettere o togliere la spunta, o null
+     * @param addRep    se aggiungere una ripetuta in fondo
+     * @return il messaggio del rifiuto, o null quando e' salvato; vuoto quando la seduta non e' aperta o non e' sua
+     */
+    @Transactional
+    public Optional<String> saveBlock(UUID userId, UUID sessionId, UUID blockId, Map<String, String> fields,
+            UUID toggle, boolean addRep) {
+        Optional<WorkoutBlockLog> open = openBlock(userId, sessionId, blockId);
+        if (open.isEmpty()) {
+            return Optional.empty();
+        }
+        WorkoutBlockLog block = open.get();
+        String unit = block.getDistanceM() == null && block.getDurationS() != null
+                && block.getSession().getSport() == SportType.SWIMMING ? "m" : "km";
+        Map<UUID, Integer[]> typed = new java.util.LinkedHashMap<>();
+        try {
+            for (var rep : block.getReps()) {
+                String id = rep.getId().toString();
+                Integer[] values = {rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS()};
+                if (fields.containsKey("time-" + id)) {
+                    values[0] = BlockFields.duration(fields.get("time-" + id));
+                }
+                if (fields.containsKey("dist-" + id)) {
+                    values[1] = BlockFields.metres(fields.get("dist-" + id), unit);
+                }
+                if (fields.containsKey("rec-" + id)) {
+                    values[2] = BlockFields.recovery(fields.get("rec-" + id));
+                }
+                typed.put(rep.getId(), values);
+            }
+        } catch (BlockFields.Unreadable refused) {
+            log.info("Block {} of workout {} not saved for user {}: a figure out of shape", blockId, sessionId, userId);
+            return Optional.of(refused.messageKey());
+        }
+        typed.forEach((repId, values) -> block.rep(repId).ifPresent(rep -> rep.update(values[0], values[1], values[2])));
+        if (toggle != null) {
+            block.rep(toggle).ifPresent(WorkoutBlockRep::toggle);
+        }
+        if (addRep && block.getReps().size() < WorkoutBlockLog.MOST_REPS) {
+            block.addRep(ids.newId(), false);
+        }
+        return Optional.of("");
+    }
+
+    /** La nota di un blocco, tagliata alla sua casella; vuota la toglie. Falso quando la seduta non e' aperta. */
+    @Transactional
+    public boolean saveBlockNote(UUID userId, UUID sessionId, UUID blockId, String note) {
+        return openBlock(userId, sessionId, blockId).map(block -> {
+            block.updateNote(clean(note, TextLimits.EXERCISE_NOTE));
+            return true;
+        }).orElse(false);
+    }
+
+    /**
+     * «+ Aggiungi un blocco» durante la seduta: un blocco di lavoro senza misura, con una ripetuta vuota. Resta della
+     * seduta, la scheda non cambia (mock approvato, 09/10).
+     *
+     * @return l'id del blocco nuovo, o vuoto quando la seduta non e' aperta, non e' a blocchi o e' piena
+     */
+    @Transactional
+    public Optional<UUID> addBlock(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished() && session.usesBlocks())
+                .filter(session -> session.getBlocks().size() < MOST_BLOCKS)
+                .map(session -> {
+                    WorkoutBlockLog block = session.addBlock(ids.newId(), TrainingPlanBlock.Kind.WORK, null, null,
+                            null, null, null, false);
+                    block.addRep(ids.newId(), false);
+                    return block.getId();
+                });
+    }
+
+    private Optional<WorkoutBlockLog> openBlock(UUID userId, UUID sessionId, UUID blockId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .flatMap(session -> session.block(blockId));
+    }
 
 
     /**
@@ -829,6 +950,12 @@ public class WorkoutSessionService {
                         .append(exercise.getNote().strip()).append('\n');
             }
         }
+        // E le note dei blocchi, su una seduta a blocchi: «il polpaccio tirava alla quarta» vale quanto in palestra.
+        for (WorkoutBlockLog block : session.getBlocks()) {
+            if (block.getNote() != null && !block.getNote().isBlank()) {
+                words.append(block.getPosition()).append(": ").append(block.getNote().strip()).append('\n');
+            }
+        }
         return words.isEmpty() ? null : words.toString();
     }
 
@@ -859,6 +986,12 @@ public class WorkoutSessionService {
                     }
                     session.finish();
                     written.set(everythingWrittenIn(session));
+                    // Una seduta a blocchi non riscrive la scheda e non ha l'analisi della palestra (09/10): entra
+                    // nello storico con il suo sport, e la seduta programmata di quel giorno e' fatta.
+                    if (session.usesBlocks()) {
+                        history.record(userId, session);
+                        return FinishSnapshot.closedBlocks();
+                    }
                     // The schedule learns from the workout before the transaction commits. It is
                     // deliberately not conditional on the coach answering.
                     writeBackInto(userId, session);
@@ -897,6 +1030,9 @@ public class WorkoutSessionService {
             selfReports.readAndRemember(userId, written.get(), "workout");
         }
 
+        if (snapshot.blocksClosed()) {
+            return Optional.of(GymCoachReply.answered(null));
+        }
         GymCoachReply reply = coach.sessionSummary(userId, snapshot.context());
         if (reply.isAnswered()) {
             transactions.executeWithoutResult(status ->
@@ -988,8 +1124,10 @@ public class WorkoutSessionService {
                         end = session.getStartedAt();
                     }
                     session.finishAt(end, now);
-                    writeBackInto(forgotten.userId(), session);
-                    refreshProgression(forgotten.userId(), session);
+                    if (!session.usesBlocks()) {
+                        writeBackInto(forgotten.userId(), session);
+                        refreshProgression(forgotten.userId(), session);
+                    }
                     history.record(forgotten.userId(), session);
                     log.info("Workout session {} closed by itself, two hours after its last set",
                             session.getId());
@@ -1023,13 +1161,19 @@ public class WorkoutSessionService {
                 .orElse(false);
     }
 
-    private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
+    private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context,
+            boolean blocksClosed) {
         static FinishSnapshot finished(String summary) {
-            return new FinishSnapshot(true, summary, null);
+            return new FinishSnapshot(true, summary, null, false);
         }
 
         static FinishSnapshot toSummarise(String context) {
-            return new FinishSnapshot(false, null, context);
+            return new FinishSnapshot(false, null, context, false);
+        }
+
+        /** Una seduta a blocchi appena chiusa: niente analisi della palestra da chiedere. */
+        static FinishSnapshot closedBlocks() {
+            return new FinishSnapshot(false, null, null, true);
         }
     }
 
@@ -1711,9 +1855,22 @@ public class WorkoutSessionService {
     }
 
     private static WorkoutSessionView toView(WorkoutSession session) {
+        List<WorkoutBlockLogView> blocks = session.usesBlocks()
+                ? session.getBlocks().stream().map(block -> toView(block, session.getSport())).toList()
+                : List.of();
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
-                session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes());
+                session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes(),
+                session.getSport(), blocks);
+    }
+
+    private static WorkoutBlockLogView toView(WorkoutBlockLog block, SportType sport) {
+        return new WorkoutBlockLogView(block.getId(), block.getPosition(), block.getKind(), block.getDistanceM(),
+                block.getDurationS(), block.getTarget(), block.getRecoveryS(), block.getStation(), block.getNote(),
+                block.isAddedDuringSession(), sport,
+                block.getReps().stream().map(rep -> new WorkoutBlockRepView(rep.getId(), rep.getPosition(),
+                        rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
+                        rep.isAddedDuringSession())).toList());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

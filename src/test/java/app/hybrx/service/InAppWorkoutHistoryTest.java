@@ -51,7 +51,8 @@ class InAppWorkoutHistoryTest {
                         ActivityService.WriteDisposition.CREATED));
 
         history = new InAppWorkoutHistory(activities, activityService, users,
-                new WorkoutEnergyEstimate(), mock(ApplicationEventPublisher.class));
+                new WorkoutEnergyEstimate(), mock(ApplicationEventPublisher.class),
+                new ManualEffort(new TrainingLoadCalculator()));
     }
 
     private static AthleteProfile profileWeighing(String weightKg) {

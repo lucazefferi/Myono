@@ -94,7 +94,9 @@ public class TrainingHistoryRepository {
                            s.id,
                            s.started_at,
                            s.plan_name AS label,
-                           NULL::varchar AS sport,
+                           -- La palestra non scrive lo sport; una seduta a blocchi (V154) si', e si legge come
+                           -- l'attivita' di quello sport.
+                           CASE WHEN s.sport = 'STRENGTH' THEN NULL ELSE s.sport END AS sport,
                            NULL::numeric AS distance_km,
                            CASE WHEN s.finished_at IS NULL THEN NULL
                                 ELSE (EXTRACT(EPOCH FROM (s.finished_at - s.started_at)) / 60)::int
@@ -125,7 +127,8 @@ public class TrainingHistoryRepository {
                 ORDER BY started_at DESC, id DESC
                 %5$s
             )
-            SELECT p.kind, p.id, p.started_at, p.label, p.sport, p.distance_km, p.duration_min,
+            SELECT p.kind, p.id, p.started_at, p.label, p.sport,
+                   COALESCE(p.distance_km, covered.km) AS distance_km, p.duration_min,
                    p.pace_s_km,
                    CASE WHEN p.kind = 'GYM' THEN sets.done END AS sets_done,
                    CASE WHEN p.kind = 'GYM' THEN sets.total END AS sets_total,
@@ -137,6 +140,14 @@ public class TrainingHistoryRepository {
                       JOIN workout_set_logs l ON l.exercise_note_id = n.id
                      WHERE p.kind = 'GYM' AND n.session_id = p.id
               ) sets ON true
+              -- I chilometri di una seduta a blocchi: le ripetute spuntate, con la distanza scritta o quella del
+              -- blocco. Dopo il LIMIT, come le serie: solo le righe della pagina.
+              LEFT JOIN LATERAL (
+                    SELECT NULLIF(SUM(COALESCE(r.distance_m, b.distance_m)), 0) / 1000.0 AS km
+                      FROM workout_blocks b
+                      JOIN workout_block_reps r ON r.block_id = b.id AND r.completed
+                     WHERE p.kind = 'GYM' AND p.sport IS NOT NULL AND b.session_id = p.id
+              ) covered ON true
              ORDER BY p.started_at DESC, p.id DESC
             """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT,
                 gymSince, activitySince, paging);

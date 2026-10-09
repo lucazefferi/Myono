@@ -185,6 +185,13 @@ final class TrackerPages {
                 "4", "10", "40", "60", htmx ? "true" : null, model, flash, response));
     }
 
+    /** Il salvataggio di un blocco di una seduta a blocchi: i campi, la spunta, «+ Aggiungi ripetuta» (09/10). */
+    Answer saveBlock(UUID sessionId, UUID blockId, UUID toggle, boolean addRep, Map<String, String> fields,
+            boolean htmx) {
+        return answer((model, flash, response) -> controller.saveBlock(sessionId, blockId, toggle,
+                addRep ? "1" : null, fields, htmx ? "true" : null, model, flash, response));
+    }
+
     Answer sessionNote(UUID sessionId, boolean htmx) {
         return answer((model, flash, response) -> controller.updateSessionNote(sessionId, "Bene.",
                 htmx ? "true" : null, model, flash, response));

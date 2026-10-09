@@ -74,7 +74,11 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "una seduta spostata non e' saltata: PlannedSession.skip lo rifiuta",
             "training_plans.sport=CYCLING", SCHEDULES_ARE_PLANNABLE,
             "training_plans.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
-            "training_plans.sport=OTHER", SCHEDULES_ARE_PLANNABLE);
+            "training_plans.sport=OTHER", SCHEDULES_ARE_PLANNABLE,
+            // Una seduta prende lo sport della sua scheda (WorkoutSessionService.start, V154): gli stessi valori.
+            "workout_sessions.sport=CYCLING", SCHEDULES_ARE_PLANNABLE,
+            "workout_sessions.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
+            "workout_sessions.sport=OTHER", SCHEDULES_ARE_PLANNABLE);
 
     /**
      * Le colonne {@code String} scritte da un enum che l'entità non annota: i valori che il codice

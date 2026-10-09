@@ -158,16 +158,11 @@
                   non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
                   prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
                 */-->
-                <!--/* Su una scheda a blocchi «Esegui» apre la scheda da leggere: il tracker e' della palestra, e una corsa la
-                     chiude l'orologio (DA-FARE §37, decisione 4). Lo stesso posto e la stessa parola su ogni riga (mock A). */-->
-                <span class="plan-row-run" th:if="${plan.usesBlocks()}">
-                    <a class="btn btn-primary plan-row-go" th:href="@{'/plans/' + ${plan.id()}}"
-                       th:attr="aria-label=#{plan.run.named(${plan.name()})}" th:text="#{plan.run.short}">Run</a>
-                </span>
-                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"
-                      th:unless="${plan.usesBlocks()}">
+                <!--/* Anche su una scheda a blocchi, dal 09/10: il tracker suo (V154). Spento su una scheda senza esercizi o
+                     senza blocchi. */-->
+                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
                     <button class="btn btn-primary plan-row-go" type="submit"
-                            th:disabled="${plan.isEmpty()}"
+                            th:disabled="${plan.usesBlocks() ? plan.blocks().isEmpty() : plan.isEmpty()}"
                             th:attr="aria-label=#{plan.run.named(${plan.name()})}"
                             th:text="#{plan.run.short}">Run</button>
                 </form>

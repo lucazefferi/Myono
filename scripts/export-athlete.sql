@@ -133,4 +133,11 @@ UNION ALL
 SELECT jsonb_build_object('table', 'workout_set_logs', 'row', to_jsonb(t))::text
   FROM workout_set_logs t JOIN workout_exercise_notes n ON n.id = t.exercise_note_id
   JOIN workout_sessions w ON w.id = n.session_id JOIN me ON w.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'workout_blocks', 'row', to_jsonb(t))::text
+  FROM workout_blocks t JOIN workout_sessions w ON w.id = t.session_id JOIN me ON w.user_id = me.id
+UNION ALL
+SELECT jsonb_build_object('table', 'workout_block_reps', 'row', to_jsonb(t))::text
+  FROM workout_block_reps t JOIN workout_blocks b ON b.id = t.block_id
+  JOIN workout_sessions w ON w.id = b.session_id JOIN me ON w.user_id = me.id
 ) AS export(line);

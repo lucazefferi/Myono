@@ -805,6 +805,15 @@ prima riga due nulli, le altre due zero):
     SELECT count(*) FROM information_schema.columns WHERE table_name = 'user_disciplines' AND column_name = 'same_day_as';
     SELECT count(*) FROM chat_conversations WHERE pending_action_type = 'TRAINING_WEEK_CREATE';
 
+**V154: il tracker delle schede a blocchi** (09/10, DECISIONI 2026-10-09 (12)). Aggiunge `workout_sessions.sport` (default
+`STRENGTH`, una costante: la colonna si aggiunge senza riscrivere la tabella, con il lucchetto per un istante) e due tabelle
+vuote, `workout_blocks` e `workout_block_reps`, che vanno via con la seduta. Si annulla senza danni: un'immagine di prima
+parte (le entità di prima non conoscono la colonna, e `validate` non guarda quelle in piu'), ma tratterebbe una seduta a
+blocchi aperta come una seduta di palestra vuota. Niente da fare su Railway. Dopo, in sola lettura (tutte STRENGTH finche'
+nessuno esegue una scheda a blocchi):
+
+    SELECT sport, count(*) FROM workout_sessions GROUP BY sport;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

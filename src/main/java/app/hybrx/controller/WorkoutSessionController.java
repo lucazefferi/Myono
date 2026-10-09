@@ -71,6 +71,9 @@ public class WorkoutSessionController {
      */
     private static final String EXERCISE_CARD = "fragments/workout-tracker :: exerciseCard";
 
+    /** La carta di un blocco di una seduta a blocchi, con il contatore fuori banda (09/10). */
+    private static final String BLOCK_CARD = "fragments/workout-blocks :: blockCard";
+
     /** Where a workout that is not there any more sends the athlete: the library. */
     private static final String LIBRARY = "/plans";
 
@@ -296,6 +299,93 @@ public class WorkoutSessionController {
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
+    /**
+     * Salva un blocco di una seduta a blocchi (09/10, V154): le righe scritte, la spunta ({@code toggle}) e
+     * «+ Aggiungi ripetuta» ({@code addRep}). Come la carta di un esercizio: con lo script risponde la carta, con il
+     * contatore in cima fuori banda; un valore che non si legge e' un 422 senza corpo, che non scambia niente, e la frase
+     * la dice la carta ({@code data-refused}); senza script il redirect torna alla carta con la frase.
+     *
+     * @param fields ogni campo del modulo: {@code time-<id>}, {@code dist-<id>}, {@code rec-<id>}, piu' il gettone e la
+     *               spunta, che il servizio non legge
+     */
+    @PostMapping("/sessions/{sessionId}/blocks/{blockId}/save")
+    public String saveBlock(@PathVariable UUID sessionId, @PathVariable UUID blockId,
+            @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam(name = "addRep", required = false) String addRep,
+            @RequestParam Map<String, String> fields,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        Optional<String> refused = sessions.saveBlock(currentUser.get().id(), sessionId, blockId, fields, toggle,
+                addRep != null);
+        if (refused.isPresent() && !refused.get().isEmpty()) {
+            if (htmx != null) {
+                response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
+                return null;
+            }
+            redirect.addFlashAttribute("gymError", refused.get());
+            redirect.addFlashAttribute("errorBlockId", blockId);
+            return "redirect:/sessions/" + sessionId + "#session-block-" + blockId;
+        }
+        return answerWithBlock(sessionId, blockId, htmx, model, redirect, response);
+    }
+
+    /** La nota di un blocco: salvata uscendo dal campo, senza scambiare niente, o con il salva senza script. */
+    @PostMapping("/sessions/{sessionId}/blocks/{blockId}/note")
+    public String updateBlockNote(@PathVariable UUID sessionId, @PathVariable UUID blockId,
+            @RequestParam(required = false) String note,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        sessions.saveBlockNote(currentUser.get().id(), sessionId, blockId, note);
+        return answerWithBlock(sessionId, blockId, htmx, model, redirect, response);
+    }
+
+    /** «+ Aggiungi un blocco»: un blocco di lavoro della seduta, aperto, e la scheda non cambia. */
+    @PostMapping("/sessions/{sessionId}/blocks")
+    public String addBlock(@PathVariable UUID sessionId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        Optional<UUID> added = sessions.addBlock(currentUser.get().id(), sessionId);
+        if (added.isPresent()) {
+            model.addAttribute("openBlockId", added.get());
+            redirect.addFlashAttribute("openBlockId", added.get());
+        }
+        return answer(sessionId, null, null, WHILE_OPEN, htmx, model, redirect, response);
+    }
+
+    /**
+     * La carta di un blocco per HTMX, un redirect per tutti gli altri: lo stesso di {@link #answerWithCard} per gli
+     * esercizi - la seduta chiusa sotto la pagina risponde con il tracker intero e «gia' chiuso», quella sparita con
+     * {@link #gone}.
+     */
+    private String answerWithBlock(UUID sessionId, UUID blockId, String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        Optional<WorkoutSessionView> found = sessions.find(currentUser.get().id(), sessionId);
+        if (htmx == null) {
+            if (found.map(WorkoutSessionView::isFinished).orElse(false)) {
+                redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
+                return "redirect:/sessions/" + sessionId;
+            }
+            redirect.addFlashAttribute("openBlockId", blockId);
+            return "redirect:/sessions/" + sessionId + "#session-block-" + blockId;
+        }
+        if (found.isEmpty()) {
+            return gone(response);
+        }
+        WorkoutSessionView workout = found.get();
+        if (workout.isFinished()) {
+            return onTheTracker(workout, ALREADY_CLOSED, model, response);
+        }
+        Optional<app.hybrx.dto.WorkoutBlockLogView> block = workout.blocks().stream()
+                .filter(one -> one.id().equals(blockId)).findFirst();
+        if (block.isEmpty()) {
+            return onTheTracker(workout, null, model, response);
+        }
+        fill(model, workout, null);
+        model.addAttribute("block", block.get());
+        model.addAttribute("oobCounter", true);
+        return BLOCK_CARD;
     }
 
     /** Un id scritto nel modulo, o null: viene dal browser, e un valore che non è un id non è un errore. */
@@ -817,6 +907,12 @@ public class WorkoutSessionController {
         UUID reader = currentUser.get().id();
         model.addAttribute("workout", workout);
         model.addAttribute("gymError", errorKey);
+        if (workout.usesBlocks()) {
+            // Una seduta a blocchi non ha miniature dei carichi, gambe pesanti o avvisi sugli esercizi (09/10).
+            model.addAttribute("trends", Map.of());
+            model.addAttribute("painAdvice", Map.of());
+            return;
+        }
         // Le miniature dei carichi viaggiano con la schermata: una lettura sola, la stessa che fa la
         // pagina intera. Senza, una spunta rimanderebbe indietro carte senza curva - e l'andamento
         // sparirebbe a meta' seduta senza che nessuno sappia perche'.

@@ -316,6 +316,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (9) — Via le tabelle della settimana proposta e l'abbinamento «stesso giorno» (V153); informativa 1.14, la presentazione dice il piano
 - 2026-10-09 (10) — «Nuova scheda» comincia dallo sport; per gli sport a blocchi «La scrivo io» e la foto, Hybrx «A breve»; i blocchi con le carte della palestra
 - 2026-10-09 (11) — Il menu degli esercizi offre anche i nomi scritti dall'atleta, nelle schede e negli allenamenti: prima il catalogo, poi tutti i suoi che corrispondono
+- 2026-10-09 (12) — «Esegui scheda» anche per gli sport a blocchi: il tracker della palestra con una riga per ripetuta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32352,3 +32353,59 @@ attivo, il tocco sceglie il nome con l'id vuoto.
 scheda o di una seduta. **Non si uniscono due nomi suoi simili** («Pippo» e «Pipo» restano due, con due trend): il
 menu evita di crearne di nuovi, ma unire quelli che ci sono cambierebbe lo storico. Deciso da Luca: *«non unire nomi
 simili»*.
+
+## 2026-10-09 (12) — «Esegui scheda» anche per gli sport a blocchi: il tracker della palestra con una riga per ripetuta
+
+Luca, 09/10: *«Crea i tracker mock esegui scheda per tutti gli altri sport, fallo sulla falsa riga di palestra»*. Sette mock
+(la palestra di riferimento, corsa, nuoto, bici, Hyrox, CrossFit e gli altri, la corsa finita con i giri dell'orologio), e
+alle domande: i mock *«Sì, così»*; i giri dell'orologio *«Dopo, in lista»*; una scheda a blocchi vale come fatta *«Con
+"Termina"»* finché Davide non dà la regola; *«Subito»*. Prima una scheda di corsa, nuoto o Hyrox non si eseguiva: «Esegui»
+riportava alla scheda, la seduta di oggi si chiudeva solo con l'orologio o con «Fatta» a mano, e niente diceva quale
+ripetuta era andata come.
+
+**Cosa fa.** «Esegui scheda» - sulla scheda salvata, sulla riga della libreria, sulla carta «In programma» della home - apre
+il tracker anche per una scheda a blocchi. È la pagina della palestra con i blocchi al posto delle serie: la testata con il
+tempo e «3 / 8 parti», «Termina» ed «Elimina»; una carta per blocco con il disco, il titolo («Ripetute · 6 × 1000 m»,
+«Sled push · 2 × 50 m», «Corsa» per un lavoro di Hyrox senza stazione), il «2/6», il bersaglio e il recupero sotto; una riga
+per ripetuta con tre caselle - o due - e la spunta, il piano piccolo sopra; «+ Aggiungi ripetuta», la nota del blocco;
+«+ Aggiungi un blocco» in fondo (della seduta, la scheda non cambia); la carta «La seduta». Si salva come la carta di un
+esercizio: uscendo da un campo, e con la spunta, che rimanda la carta e il contatore. La spunta fa partire il recupero, come
+una serie, con «Ripetuta 3» nella pillola.
+
+**Le caselle le decide il blocco** (`WorkoutBlockLogView.columns`), non il template. Un blocco a distanza: tempo, passo
+calcolato dal tempo (una casella tratteggiata che non si scrive) e recupero. Uno a tempo: tempo, distanza fatta (km, o metri
+nel nuoto) e recupero. Una stazione di Hyrox che non è un ergometro, e CrossFit e OCR: tempo e recupero. Il passo è per
+chilometro, per cento metri nel nuoto, per cinquecento a SkiErg e vogatore. Il tempo previsto viene dal bersaglio quando
+scrive un passo («4:30/km» su un chilometro sono 4:30), e il recupero della scheda non si mette dopo l'ultima ripetuta.
+
+**Come si salva.** La seduta resta una riga di `workout_sessions`, con lo sport nuovo (V154; le sedute di prima sono
+STRENGTH): una seduta per volta, «Termina», «Elimina», la data, la durata scritta e la chiusura delle dimenticate sono quelle
+della palestra. I blocchi e le ripetute stanno in `workout_blocks` e `workout_block_reps`, come esercizi e serie: il piano
+copiato a «Esegui» e accanto quello fatto. Un valore che non si legge rifiuta tutto il salvataggio del blocco (422 con la
+frase, come le serie). La seduta dimenticata aperta si chiude due ore dopo l'ultima ripetuta spuntata, come dopo l'ultima
+serie (`findForgotten` guarda anche le ripetute).
+
+**«Termina»** la porta nello storico **con il suo sport**: l'attività è RUNNING, SWIMMING, HYROX... e non STRENGTH, quindi
+chiude la seduta programmata di quel giorno, conta nella settimana e nello storico si legge come una corsa, con i chilometri
+delle ripetute spuntate (la distanza scritta o quella del blocco) e il costo calcolato come per un allenamento scritto a mano
+(`ManualEffort`: il passo, le calorie, il carico). Nello storico la riga resta una seduta (`HistoryRow.isSession`: il
+collegamento al tracker e la X) ma non è palestra (`isGym`). Non riscrive la scheda e non chiede l'analisi della palestra al
+modello; le note dei blocchi si leggono per le note del coach come quelle degli esercizi. Le letture «palestra» del coach
+(`WorkoutSessionService.recent`, lo strumento `getGymTrainingContext`) chiedono solo le sedute STRENGTH.
+
+**La home** mostra «Esegui scheda» sulla seduta di oggi con una scheda di qualunque sport; «Fatta» resta sotto, secondario,
+per chi ha corso con l'orologio senza seguire la pagina.
+
+**Provato** con `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina resa dal controller vero: le caselle per sport, il piano,
+il passo, la spunta, il recupero, «parti», la risposta a un salvataggio e il 422, la seduta finita da leggere) e
+`ABlockWorkoutReachesTheHistoryIT` su PostgreSQL (dalla scheda alle righe, il rifiuto che non scrive, «Termina» che scrive
+una corsa di 3,6 km, la riga dello storico, la seduta dimenticata letta dalle ripetute); viste rosse senza le carte, con
+l'attività STRENGTH e senza le ripetute nella query. Il rendering vero ha trovato un `T(...)` dentro `th:attr` che fermava la
+pagina solo sui blocchi a tempo: la prova della pagina ora ne ha uno. Nel browser a 360 e 390 punti per corsa, nuoto, Hyrox e
+CrossFit, e con il dito: la spunta fa partire il recupero.
+
+**Cosa non si fa, e perché.** Il confronto con i giri dell'orologio (la carta «Dall'orologio» del mock, i giri che riempiono
+i tempi): in lista per decisione di Luca (DA-FARE §37, L5). «Trend tempi» e «Chiedi al coach» sul blocco, che il mock aveva:
+il primo vuole una lettura dei tempi per blocco attraverso le sedute, il secondo una superficie nuova del modello con i suoi
+controlli; in lista con i giri. La bici: non è uno sport delle schede (il `CHECK` di V149), quindi il suo mock resta un mock.
+Quando una scheda vale come fatta e come il dolore accorcia i blocchi restano di Davide: oggi la fa «Termina».

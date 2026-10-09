@@ -67,7 +67,7 @@ class CoachToolsIsolationTest {
                 .thenReturn(new DashboardSummary(0, null, List.of(),
                         List.of(), List.of(),
                         DashboardSummary.PlannedWeek.none()));
-        when(workoutSessions.findByUserIdOrderByStartedAtDesc(any(), any()))
+        when(workoutSessions.findByUserIdAndSportOrderByStartedAtDesc(any(), any(), any()))
                 .thenReturn(List.of());
     }
 

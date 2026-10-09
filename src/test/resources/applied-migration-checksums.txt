@@ -154,3 +154,4 @@ V150__a_plan_made_of_schedules.sql 1550788161
 V151__a_plan_whose_load_grows.sql -698798086
 V152__a_plan_that_waits_and_goes_on.sql 1793749942
 V153__the_proposed_week_leaves.sql 123833507
+V154__a_workout_of_every_sport.sql 1825799568

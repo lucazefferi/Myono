@@ -26,7 +26,7 @@ import java.util.UUID;
  * @param id        the row's own id in its own table
  * @param when      when the workout started
  * @param label     the schedule's name, or the athlete's title for the activity, or the sport
- * @param sport     the sport for an imported activity, null for a gym session
+ * @param sport     the sport for an imported activity or a block workout done here (V154), null for a gym session
  * @param distanceKm  distance where there is one
  * @param durationMin duration where there is one, and it is ELAPSED time — pauses included
  * @param paceSecondsPerKm the measured pace, for an imported activity that has one; null otherwise.
@@ -64,13 +64,23 @@ public record HistoryRow(
         ACTIVITY
     }
 
+    /**
+     * Una seduta di palestra. Una seduta fatta qui con una scheda a blocchi (V154, 09/10) e' una seduta ma non palestra:
+     * porta il suo sport, e si legge come una corsa o una nuotata - la sagoma, il «gym» del coach - pur restando una
+     * seduta ({@link #isSession}).
+     */
     public boolean isGym() {
+        return kind == Kind.GYM && sport == null;
+    }
+
+    /** Una seduta seguita qui, di palestra o a blocchi: il collegamento al tracker e la X che la cancella. */
+    public boolean isSession() {
         return kind == Kind.GYM;
     }
 
     /** The link for this row, which differs by kind and is the reason {@link #kind} exists. */
     public String href() {
-        return (isGym() ? "/sessions/" : "/activities/") + id;
+        return (isSession() ? "/sessions/" : "/activities/") + id;
     }
 
     public boolean isPersonalBest() {

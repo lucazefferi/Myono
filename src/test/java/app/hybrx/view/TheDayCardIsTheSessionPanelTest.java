@@ -166,12 +166,13 @@ class TheDayCardIsTheSessionPanelTest {
     }
 
     /**
-     * <b>Una corsa di oggi con una scheda di corsa ha «Fatta», non «Esegui scheda»</b> (V149, 09/10, decisione 4 della
-     * §37): il tracker e' della palestra, la corsa la chiude l'orologio o l'atleta a mano. «Fatta» apre il foglio
-     * «Registra un allenamento» gia' scritto con la seduta: la disciplina, i chilometri e i minuti.
+     * <b>Una corsa di oggi con una scheda di corsa ha «Esegui scheda» e «Fatta»</b>: «Fatta» dal 09/10 (V149, decisione 4
+     * della §37), per chi l'ha chiusa con l'orologio o a mano, e apre il foglio «Registra un allenamento» gia' scritto con
+     * la seduta - la disciplina, i chilometri e i minuti; «Esegui scheda» dallo stesso giorno, con il tracker delle schede
+     * a blocchi (V154), e «Fatta» resta sotto, secondario.
      */
     @Test
-    @DisplayName("la corsa di oggi con una scheda a blocchi ha «Fatta», e il foglio si apre gia' scritto")
+    @DisplayName("la corsa di oggi con una scheda a blocchi ha «Esegui» e «Fatta», e il foglio si apre gia' scritto")
     void aRunOfTodayIsDoneByHand() throws Exception {
         UUID intervals = UUID.randomUUID();
         PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null,
@@ -187,8 +188,10 @@ class TheDayCardIsTheSessionPanelTest {
 
         String main = pages.render(Map.of());
         String card = TemplatePages.element(main, "class=\"week-today\"");
-        assertThat(card).doesNotContain("/execute")
-                .contains("href=\"/dashboard?inserisci=true&amp;fatta=" + run.id() + "\"").contains(">Fatta<");
+        assertThat(card).as("dal 09/10 si esegue anche una scheda a blocchi (V154), e «Fatta» resta, secondario")
+                .contains("/plans/" + intervals + "/execute")
+                .contains("href=\"/dashboard?inserisci=true&amp;fatta=" + run.id() + "\"").contains(">Fatta<")
+                .containsPattern("class=\"btn btn-secondary next-planned-run next-planned-done\"");
 
         String opened = pages.render(Map.of(), "inserisci", "true", "fatta", run.id().toString());
         String sheet = TemplatePages.element(opened, "id=\"manual-sheet\"");

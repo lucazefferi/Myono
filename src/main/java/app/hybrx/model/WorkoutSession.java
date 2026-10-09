@@ -3,6 +3,8 @@ package app.hybrx.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
@@ -46,6 +48,15 @@ public class WorkoutSession {
 
     @Column(name = "plan_name", nullable = false, length = 120, updatable = false)
     private String planName;
+
+    /**
+     * Lo sport della seduta (V154, 09/10): la palestra, o lo sport di una scheda a blocchi. Decide quale tracker si
+     * disegna e con quale sport la seduta finita entra nello storico, nella settimana e nella seduta programmata che
+     * chiude ({@code InAppWorkoutHistory}). Fino al 09/10 il tracker era solo della palestra, e ogni seduta era STRENGTH.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sport", nullable = false, length = 10, updatable = false)
+    private SportType sport = SportType.STRENGTH;
 
     /**
      * When the training actually happened.
@@ -99,15 +110,68 @@ public class WorkoutSession {
     @BatchSize(size = 50)
     private List<WorkoutExerciseLog> exercises = new ArrayList<>();
 
+    /**
+     * I blocchi di una seduta a blocchi (V154); vuoto per la palestra. Pigri, a differenza degli esercizi: le letture
+     * delle sedute di palestra - lo storico, il coach, i record - non li toccano, e non pagano una query per niente.
+     */
+    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("position ASC")
+    @BatchSize(size = 50)
+    private List<WorkoutBlockLog> blocks = new ArrayList<>();
+
     protected WorkoutSession() {
         // for JPA
     }
 
     public WorkoutSession(UUID id, UUID userId, UUID planId, String planName) {
+        this(id, userId, planId, planName, SportType.STRENGTH);
+    }
+
+    /** Una seduta di questo sport: la palestra, o lo sport della scheda a blocchi da cui parte. */
+    public WorkoutSession(UUID id, UUID userId, UUID planId, String planName, SportType sport) {
         this.id = id;
         this.userId = userId;
         this.planId = planId;
         this.planName = planName;
+        this.sport = sport;
+    }
+
+    /** Un blocco in fondo, con il piano copiato dalla scheda; {@code fromPlan} falso per uno aggiunto in seduta. */
+    public WorkoutBlockLog addBlock(UUID id, TrainingPlanBlock.Kind kind, Integer distanceM, Integer durationS,
+            String target, Integer recoveryS, HyroxStation station, boolean fromPlan) {
+        short position = (short) (blocks.stream().mapToInt(WorkoutBlockLog::getPosition).max().orElse(0) + 1);
+        WorkoutBlockLog block = new WorkoutBlockLog(id, this, position, kind, distanceM, durationS, target, recoveryS,
+                station, !fromPlan);
+        blocks.add(block);
+        return block;
+    }
+
+    /** Il blocco con questo id, o niente quando e' di un'altra seduta. */
+    public Optional<WorkoutBlockLog> block(UUID blockId) {
+        return blocks.stream().filter(block -> block.getId().equals(blockId)).findFirst();
+    }
+
+    /**
+     * I metri delle ripetute spuntate di una seduta a blocchi: quelli scritti, o la distanza del blocco quando la
+     * ripetuta non ne ha una sua. Zero per la palestra, e per una seduta solo a tempo.
+     */
+    public int coveredMeters() {
+        int meters = 0;
+        for (WorkoutBlockLog block : blocks) {
+            for (WorkoutBlockRep rep : block.getReps()) {
+                if (!rep.isCompleted()) {
+                    continue;
+                }
+                Integer covered = rep.getDistanceM() != null ? rep.getDistanceM() : block.getDistanceM();
+                meters += covered == null ? 0 : covered;
+            }
+        }
+        return meters;
+    }
+
+    /** Se e' una seduta a blocchi: lo sport non e' la palestra. */
+    public boolean usesBlocks() {
+        return sport.usesBlocks();
     }
 
     /** Appends one exercise being tracked in this session, copied from a template exercise. */
@@ -187,8 +251,12 @@ public class WorkoutSession {
         return statedMinutes == null ? null : statedMinutes.intValue();
     }
 
-    /** When the last set was ticked, or null when none carries a time. */
+    /** When the last set - or, on a block workout, the last repeat - was ticked, or null when none carries a time. */
     public Instant lastTicked() {
+        if (usesBlocks()) {
+            return blocks.stream().map(WorkoutBlockLog::lastTicked).filter(java.util.Objects::nonNull)
+                    .max(Instant::compareTo).orElse(null);
+        }
         return exercises.stream().flatMap(e -> e.getSets().stream())
                 .filter(WorkoutSetLog::isCompleted)
                 .map(WorkoutSetLog::getCompletedAt)
@@ -223,7 +291,11 @@ public class WorkoutSession {
         startedAt = newStart;
     }
 
+    /** Le serie spuntate, o su una seduta a blocchi le ripetute: «fatto qualcosa» per chi chiude le dimenticate. */
     public long completedSets() {
+        if (usesBlocks()) {
+            return blocks.stream().flatMap(b -> b.getReps().stream()).filter(WorkoutBlockRep::isCompleted).count();
+        }
         return exercises.stream().flatMap(e -> e.getSets().stream())
                 .filter(WorkoutSetLog::isCompleted).count();
     }
@@ -258,6 +330,14 @@ public class WorkoutSession {
 
     public String getPlanName() {
         return planName;
+    }
+
+    public SportType getSport() {
+        return sport;
+    }
+
+    public List<WorkoutBlockLog> getBlocks() {
+        return blocks;
     }
 
     public Instant getStartedAt() {

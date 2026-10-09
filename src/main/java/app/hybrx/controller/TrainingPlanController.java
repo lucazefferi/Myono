@@ -1152,10 +1152,7 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/execute")
     public String execute(@PathVariable UUID planId, RedirectAttributes redirect) {
-        // Il tracker e' della palestra: una scheda a blocchi si legge, e la chiude l'orologio (DA-FARE §37, decisione 4).
-        if (plans.find(currentUser.get().id(), planId).map(app.hybrx.dto.TrainingPlanView::usesBlocks).orElse(false)) {
-            return "redirect:/plans/" + planId;
-        }
+        // Anche una scheda a blocchi si esegue, dal 09/10: il tracker suo, una riga per ripetuta (V154).
         WorkoutStart start = sessions.start(currentUser.get().id(), planId);
         if (start.started()) {
             return "redirect:/sessions/" + start.sessionId();

@@ -81,6 +81,8 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
             "training_plan_sets", new Parent("exercise_id", "training_plan_exercises"),
             "workout_exercise_notes", new Parent("session_id", "workout_sessions"),
             "workout_set_logs", new Parent("exercise_note_id", "workout_exercise_notes"),
+            "workout_blocks", new Parent("session_id", "workout_sessions"),
+            "workout_block_reps", new Parent("block_id", "workout_blocks"),
             "macro_cycle_feedback", new Parent("cycle_id", "macro_cycles"),
             "planned_session_eases", new Parent("session_id", "planned_sessions"));
 

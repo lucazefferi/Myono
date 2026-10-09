@@ -36,10 +36,12 @@ public class InAppWorkoutHistory {
     private final UserService users;
     private final WorkoutEnergyEstimate energy;
     private final ApplicationEventPublisher events;
+    private final ManualEffort effort;
 
     public InAppWorkoutHistory(ActivityRepository activities, ActivityService activityService,
             UserService users, WorkoutEnergyEstimate energy,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, ManualEffort effort) {
+        this.effort = effort;
         this.activities = activities;
         this.activityService = activityService;
         this.users = users;
@@ -61,6 +63,10 @@ public class InAppWorkoutHistory {
 
         int durationSeconds = (int) Duration.between(
                 session.getStartedAt(), session.getFinishedAt()).toSeconds();
+        if (session.usesBlocks()) {
+            recordBlocks(userId, session, externalId, durationSeconds);
+            return;
+        }
         Integer calories = null;
         if (durationSeconds > 0) {
             // Dal lavoro fatto e non dai minuti d'orologio: serie spuntate, carichi, e il battito
@@ -81,6 +87,28 @@ public class InAppWorkoutHistory {
         // Dalla stessa porta di ogni altra sorgente, e quindi dalla fusione dei doppioni: salvata a
         // parte, una seduta chiusa qui dopo che l'orologio l'aveva gia' sincronizzata diventava un
         // secondo allenamento - doppio storico, doppie calorie, doppia fatica nella prontezza (S-072).
+        write(userId, session, workout);
+    }
+
+    /**
+     * Una seduta a blocchi (V154, 09/10): con il suo sport, e non STRENGTH - e' lo sport che chiude la seduta programmata
+     * di quel giorno, conta nella settimana e disegna lo storico - con i metri delle ripetute spuntate, e il costo
+     * calcolato come per un allenamento scritto a mano ({@link ManualEffort}: il passo, le calorie, il carico), perche'
+     * anche qui il battito non c'e'.
+     */
+    private void recordBlocks(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
+        int meters = session.coveredMeters();
+        Integer duration = durationSeconds > 0 ? durationSeconds : null;
+        ManualEffort.Effort cost = effort.of(session.getSport(), meters > 0 ? java.math.BigDecimal.valueOf(meters) : null,
+                duration, profileOf(userId), null);
+        NewActivity workout = new NewActivity(session.getStartedAt(), session.getSport().id(), duration, duration,
+                meters > 0 ? (double) meters : null, null, null,
+                cost.paceSecondsPerKm() == null ? null : cost.paceSecondsPerKm().doubleValue(), null, null, null, null,
+                cost.kcal(), cost.trainingLoad(), externalId, Activity.SOURCE_IN_APP);
+        write(userId, session, workout);
+    }
+
+    private void write(UUID userId, WorkoutSession session, NewActivity workout) {
         var written = activityService.createWithResult(userId, workout, session.getPlanName());
         switch (written.disposition()) {
             case CREATED -> events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));

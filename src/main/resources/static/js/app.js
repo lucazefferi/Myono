@@ -5924,7 +5924,7 @@ window.hybrxPagina = (function () {
     }
   }
 
-  function parti(secondi, quantesima, nome) {
+  function parti(secondi, quantesima, nome, schemaSuo) {
     if (!(secondi > 0)) {
       return;
     }
@@ -5940,7 +5940,8 @@ window.hybrxPagina = (function () {
       quale.textContent = nome || etichetta;
     }
     if (serie) {
-      serie.textContent = (quantesima && schema) ? schema.replace('{0}', quantesima) : '';
+      var forma = schemaSuo || schema;
+      serie.textContent = (quantesima && forma) ? forma.replace('{0}', quantesima) : '';
     }
     pillola.hidden = false;
     disegna();
@@ -5973,11 +5974,27 @@ window.hybrxPagina = (function () {
     var modulo = premuto.form;
     var campo = modulo ? modulo.querySelector('[name="rest-' + premuto.value + '"]') : null;
     var secondi = campo ? parseInt(campo.value, 10) : NaN;
+    // Una ripetuta di una seduta a blocchi (09/10): il recupero e' «1:30» nel campo rec-, o quello della scheda
+    // (data-rest-plan) quando il campo e' vuoto.
+    if (!campo && modulo) {
+      var recupero = modulo.querySelector('[name="rec-' + premuto.value + '"]');
+      secondi = recupero ? (orologio(recupero.value) || parseInt(recupero.dataset.restPlan, 10)) : NaN;
+    }
     if (isNaN(secondi)) {
       return;
     }
-    parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null);
+    parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null,
+      modulo ? modulo.dataset.restPattern : null);
   }, true);
+
+  /* «1:30» in secondi, «90» in secondi; NaN per quello che non si legge. */
+  function orologio(testo) {
+    var parti = String(testo || '').trim().match(/^(?:(\d{1,2}):)?(\d{1,3})$/);
+    if (!parti) {
+      return NaN;
+    }
+    return parti[1] ? parseInt(parti[1], 10) * 60 + parseInt(parti[2], 10) : parseInt(parti[2], 10);
+  }
 
   // Il recupero finisce con la seduta. «Termina» rimpiazza il tracker con il riepilogo, che il
   // contatore che corre non ce l'ha: dopo uno scambio lo si cerca, e se non c'e' piu' la pillola si

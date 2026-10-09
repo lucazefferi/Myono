@@ -430,18 +430,19 @@
                      quel giorno. */-->
                 <div class="agenda-sheet next-planned-sheet">
                     <form class="next-planned-run" th:if="${booked.hasPlan() and booked.isOpen() and today != null
-                                                            and today.equals(plan.day()) and !booked.sport().usesBlocks()}"
+                                                            and today.equals(plan.day())}"
                           th:action="@{'/plans/' + ${booked.planId()} + '/execute'}" method="post">
                         <button class="btn btn-primary" type="submit">
                             <span th:replace="~{fragments/icons :: icon('play')}"></span>
                             <span th:text="#{plan.execute}">Run plan</span>
                         </button>
                     </form>
-                    <!--/* «FATTA» (V149, 09/10): la seduta di oggi con una scheda di corsa, nuoto, Hyrox... non ha un tracker -
-                         la chiude l'orologio (decisione 4 della §37) - e si chiude anche a mano: il foglio «Registra un
-                         allenamento» della home, gia' scritto con la seduta (DashboardController.doneByHand). Un
-                         collegamento, come il «+» dello storico: senza script il foglio arriva aperto. */-->
-                    <a class="btn btn-primary next-planned-run next-planned-done" data-sheet-open="manual-sheet"
+                    <!--/* «FATTA» (V149, 09/10): la seduta di oggi con una scheda di corsa, nuoto, Hyrox... si esegue dal 09/10
+                         con il suo tracker (V154), e si chiude anche a mano, per chi ha corso con l'orologio e non ha seguito
+                         la pagina: il foglio «Registra un allenamento» della home, gia' scritto con la seduta
+                         (DashboardController.doneByHand). Secondario, sotto «Esegui scheda». Un collegamento, come il «+»
+                         dello storico: senza script il foglio arriva aperto. */-->
+                    <a class="btn btn-secondary next-planned-run next-planned-done" data-sheet-open="manual-sheet"
                        th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())
                                and booked.sport().usesBlocks()}"
                        th:href="@{/dashboard(inserisci=true, fatta=${booked.id()})}" th:text="#{planned.doneByHand}">Done</a>
