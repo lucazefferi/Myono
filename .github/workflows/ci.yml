@@ -52,8 +52,12 @@ jobs:
           # -C: a checksum mismatch on a downloaded artifact fails the build instead of warning.
           mvn -B -C verify 2>&1 | tee target/build.log
 
+      # Only when the build failed, kept a week, and never the reason a green build turns red. On every push it
+      # was 1,914 files kept 90 days, and on 2026-10-10 the account's artifact quota was full: "Build and test"
+      # green, the job red on this step (run 1796). The reports are for reading a failure; a green run has none.
       - name: Publish test reports
-        if: always()
+        if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-results
@@ -62,6 +66,7 @@ jobs:
             target/failsafe-reports/
             target/build.log
           if-no-files-found: ignore
+          retention-days: 7
 
   # The container's own tests (scan S-120). They ran only in mobile.yml, which starts on a pull
   # request or by hand - and a release is a push to main, so the checks on health-sync.js, which

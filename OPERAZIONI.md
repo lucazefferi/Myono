@@ -624,6 +624,13 @@ apply and that an athlete cannot read another athlete's rows. CI runs `mvn -B ve
 so the cover is not lost, only moved to after the push. With `ddl-auto=validate`, a migration that is
 wrong is not a red test — it is an application that will not boot.
 
+**The test reports are uploaded only when the build fails** (since 2026-10-10), kept seven days, and the
+upload can never fail the job. Until then they went up on every push - about 1,900 files, kept 90 days -
+and the account's artifact storage filled: the CI on `main` was red with "Build and test" green, on
+"Artifact storage quota has been hit" (run 1796). What is already stored still counts until it expires;
+deleting old artifacts (GitHub, Actions, the repository's artifacts) frees the space at once, and is the
+owner's call.
+
 ---
 
 ## 6. Railway deployment

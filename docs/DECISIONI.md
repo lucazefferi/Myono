@@ -621,6 +621,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (19) — Le altre foto come il pasto: la dieta, la scheda da importare, il profilo e l'ingresso dicono l'invio, e la frase se la foto non arriva
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 - 2026-10-06 (8) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
+- 2026-10-10 (6) — La CI era rossa per lo spazio degli allegati pieno: i rapporti delle prove salgono solo quando qualcosa fallisce
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -32927,3 +32928,19 @@ tranne le tre di `SchemaMigrationIT` che cercano TimescaleDB. L'avviso guardato 
   una regola di Davide.
 - **Nessun lucchetto per atleta** fra «Termina» e una sincronizzazione nello stesso istante: l'import del telefono riempie
   i buchi prima di arrivare alla fusione, e un lucchetto preso dopo farebbe un deadlock con «Termina».
+
+## 2026-10-10 (6) — La CI era rossa per lo spazio degli allegati pieno: i rapporti delle prove salgono solo quando qualcosa fallisce
+
+Trovato al rilascio della fusione scheda-orologio: la CI di `main` sul commit prima (`4e80cdc`, corsa 1796) era rossa, con
+«Build and test» verde. Rosso era «Publish test reports»: *«Artifact storage quota has been hit. Unable to upload any new
+artifacts»*. Il passo caricava i rapporti delle prove a ogni push (`if: always()`), circa 1.900 file tenuti 90 giorni, e
+lo spazio degli allegati di GitHub si è riempito. Un `main` rosso per una ragione che non è il codice è un rosso che si
+impara a ignorare, e il giorno dopo nasconde quello vero.
+
+**Com'è.** I rapporti salgono **solo quando la build fallisce** (`if: failure()`), **restano sette giorni**, e il
+caricamento **non fa mai rosso il lavoro** (`continue-on-error`): servono a leggere un fallimento, e una corsa verde non ne
+ha. Scritto in `OPERAZIONI.md` §5.
+
+**Cosa non si fa, e perché.** Gli allegati già salvati restano finché scadono, e fino ad allora lo spazio resta pieno: con
+`continue-on-error` la CI è verde lo stesso, ma un rapporto di una corsa rossa non salirebbe. Cancellarli libera lo spazio
+subito, ed è una cancellazione: la decide Luca. Gli allegati di `mobile.yml` (l'APK e l'IPA del pilota) non cambiano.
