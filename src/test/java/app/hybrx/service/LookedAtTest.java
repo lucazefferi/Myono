@@ -70,19 +70,51 @@ class LookedAtTest {
     }
 
     @Test
-    @DisplayName("i giorni letti dagli strumenti si aggiungono, una volta l'uno e al più tre")
+    @DisplayName("i giorni letti dentro i sei mesi si aggiungono al riassunto, una volta l'uno e al più tre")
     void theDaysAToolReadAreAdded() {
         List<LookedAt.Days> read = List.of(
-                new LookedAt.Days(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 31)),
-                new LookedAt.Days(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 31)),
+                new LookedAt.Days(LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31)),
+                new LookedAt.Days(LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31)),
                 new LookedAt.Days(LocalDate.of(2026, 7, 15), LocalDate.of(2026, 7, 15)),
-                new LookedAt.Days(null, LocalDate.of(2025, 12, 31)),
-                new LookedAt.Days(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)));
+                new LookedAt.Days(LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 31)),
+                new LookedAt.Days(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30)));
 
         assertThat(lookedAt.caption(FIVE, read, ROME, TODAY, SupportedLanguage.ITALIAN))
                 .isEqualTo("Risposta generata guardando il riassunto degli ultimi 6 mesi, nel dettaglio "
-                        + "le ultime 5 sedute (dal 28/09 al 03/10) e gli allenamenti dal 01/03 al 31/05, "
-                        + "del 15/07, dal primo registrato al 31/12/2025.");
+                        + "le ultime 5 sedute (dal 28/09 al 03/10) e gli allenamenti dal 01/05 al 31/05, "
+                        + "del 15/07, dal 01/08 al 31/08.");
+    }
+
+    /**
+     * Luca, 10/10, con la cattura di «Guarda gli ultimi 12 mesi»: <i>«Di base deve essere 6 mesi [...], ma se faccio
+     * una ricerca dicendo che voglio un periodo più lungo poi nel commento deve esserci scritto "Risposta generata
+     * guardando il riassunto degli ultimi x mesi" o "... periodo compreso tra ecc"»</i>. La riga diceva «il riassunto
+     * degli ultimi 6 mesi, [...] e gli allenamenti dal 10/10/2025 al 10/10»: il periodo chiesto in coda, e l'anno da
+     * una parte sola.
+     */
+    @Test
+    @DisplayName("un periodo letto oltre i sei mesi prende il posto del riassunto, in testa, con le sue date")
+    void aLongerPeriodLeadsTheSentence() {
+        LocalDate today = LocalDate.of(2026, 10, 10);
+        List<ActivitySummary> five = List.of(runOn(LocalDate.of(2026, 10, 9)), runOn(LocalDate.of(2026, 9, 21)));
+        assertThat(lookedAt.caption(five, List.of(new LookedAt.Days(LocalDate.of(2025, 10, 10), today)), ROME, today,
+                SupportedLanguage.ITALIAN))
+                .isEqualTo("Risposta generata guardando gli allenamenti degli ultimi 12 mesi (dal 10/10/2025 al "
+                        + "10/10/2026) e, nel dettaglio, le ultime 2 sedute (dal 21/09 al 09/10).");
+        assertThat(lookedAt.caption(five, List.of(new LookedAt.Days(LocalDate.of(2025, 10, 10), today)), ROME, today,
+                SupportedLanguage.ENGLISH))
+                .isEqualTo("Answer based on the workouts of the last 12 months (from 10/10/2025 to 10/10/2026) and, "
+                        + "in detail, the last 2 sessions (from 21/09 to 09/10).");
+        assertThat(lookedAt.caption(five, List.of(new LookedAt.Days(LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 3, 31))), ROME, today, SupportedLanguage.ITALIAN))
+                .as("un periodo che non arriva a oggi: le sue date")
+                .isEqualTo("Risposta generata guardando gli allenamenti dal 01/01 al 31/03 e, nel dettaglio, "
+                        + "le ultime 2 sedute (dal 21/09 al 09/10).");
+        assertThat(lookedAt.caption(five, List.of(new LookedAt.Days(null, LocalDate.of(2026, 4, 12))), ROME, today,
+                SupportedLanguage.ITALIAN))
+                .as("tutto lo storico")
+                .isEqualTo("Risposta generata guardando gli allenamenti dal primo registrato al 12/04 e, nel "
+                        + "dettaglio, le ultime 2 sedute (dal 21/09 al 09/10).");
     }
 
     @Test

@@ -625,7 +625,11 @@ informativo senza vendor lock-in.
 - **[v4.95]** Sotto ogni risposta del modello il server scrive **cosa il coach ha guardato**: «Risposta
   generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al
   03/10).», e i giorni che gli strumenti hanno letto quando ne hanno letti («… e gli allenamenti dal 01/03
-  al 31/05»). La frase la compone Java (`LookedAt`) dal pacchetto dei messaggi, sta in una colonna sua
+  al 31/05»). **[v4.188] (2026-10-10)** Un periodo letto oltre i sei mesi del riassunto prende il suo posto,
+  in testa: «Risposta generata guardando gli allenamenti degli ultimi 12 mesi (dal 10/10/2025 al 10/10/2026) e,
+  nel dettaglio, le ultime 5 sedute (…)», o con le sue date («dal 01/01 al 31/03»); prima la frase diceva sempre
+  «il riassunto degli ultimi 6 mesi» e il periodo chiesto finiva in coda, con l'anno da una parte sola
+  (`docs/DECISIONI.md` 2026-10-10 (3)). La frase la compone Java (`LookedAt`) dal pacchetto dei messaggi, sta in una colonna sua
   (`chat_messages.looked_at`, V134) e non torna al modello con la storia. Le risposte scritte dal server
   (un rifiuto, una proposta da confermare) non la portano.
 - **[v4.95]** Una risposta che dice di non avere accesso ai dati di allenamento («non ho accesso ai dati

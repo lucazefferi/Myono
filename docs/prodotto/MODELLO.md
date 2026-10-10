@@ -576,7 +576,10 @@ utilizzare un cardiofrequenzimetro», un minuto dopo aver elencato la corsa del 
 essere scritto sempre in che periodo il bot ha guardato in modo automatico, se non ci sono dati deve chiedere a quale
 periodo lo user vuole guardare»*. Due cose del server, non del prompt: sotto ogni risposta del modello Java scrive
 «Risposta generata guardando il riassunto degli ultimi 6 mesi e, nel dettaglio, le ultime 5 sedute (dal 28/09 al
-03/10)», più i giorni che gli strumenti hanno letto (`LookedAt`; gli strumenti li annotano in `CoachTools.READ_KEY`);
+03/10)», più i giorni che gli strumenti hanno letto (`LookedAt`; gli strumenti li annotano in `CoachTools.READ_KEY`). Dal
+10/10 un periodo letto oltre i sei mesi del riassunto prende il suo posto, in testa: «Risposta generata guardando gli
+allenamenti degli ultimi 12 mesi (dal 10/10/2025 al 10/10/2026) e, nel dettaglio, le ultime 5 sedute (…)», o con le sue
+date quando non arriva a oggi; prima il riassunto dei sei mesi restava in testa e il periodo chiesto finiva in coda;
 e una risposta che dice di non avere accesso ai dati di allenamento (nella stessa frase di una parola come frequenza,
 cadenza, sedute), o di non averli senza dare nessuna cifra con la sua unità, è sostituita dalla domanda del server:
 cosa ha guardato, lì non c'è, vuoi che guardi più indietro? (`CoachTopicPolicy.claimsNoData`, il corpus `no-data.txt`;

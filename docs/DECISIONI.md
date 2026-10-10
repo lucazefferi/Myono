@@ -127,6 +127,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (2) — Main rossa di domenica: la conversazione unica nel fixture, e la soglia delle query della home
 - 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
+- 2026-10-10 (3) — «Contesto usato»: un periodo chiesto oltre i sei mesi prende il posto del riassunto, in testa alla frase
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
@@ -32743,3 +32744,30 @@ presi com'erano, tranne gli errori evidenti: alcuni sono discutibili (la girata 
 slancio le spalle), e come il resto del catalogo li rivede Davide (`docs/lavoro/DA-FARE.md` §33). Il coach della chat non
 riceve i muscoli: risponde su un esercizio con quello che sa, e metterli in ogni prompt della chat costerebbe a ogni
 messaggio.
+
+## 2026-10-10 (3) — «Contesto usato»: un periodo chiesto oltre i sei mesi prende il posto del riassunto, in testa alla frase
+
+Segnalato da Luca il 10/10, con due catture della chat: a «Guarda gli ultimi 12 mesi» la riga sotto la risposta diceva
+«Risposta generata guardando il riassunto degli ultimi 6 mesi, nel dettaglio le ultime 5 sedute (dal 21/09 al 09/10) e gli
+allenamenti dal 10/10/2025 al 10/10». Le sue parole: *«Di base deve essere 6 mesi e dovrebbe già essere così e infatti lo
+dice nel commento, ma se faccio una ricerca dicendo che voglio un periodo più lungo poi nel commento deve esserci scritto
+"Risposta generata guardando il riassunto degli ultimi x mesi" o "... periodo compreso tra ecc"»*.
+
+**La causa.** `LookedAt` comincia la frase sempre con il riassunto dei sei mesi (`SUMMARY_MONTHS`, dai 180 giorni di
+`LongMemory`), che è giusto quando la risposta guarda solo quello; i giorni letti dagli strumenti li aggiungeva in coda,
+anche quando erano un periodo più lungo del riassunto, e l'anno lo scriveva solo sulla data che non è di quest'anno.
+
+**Com'è.** Quando uno dei periodi letti comincia prima dei sei mesi del riassunto (o dal primo allenamento registrato),
+i periodi letti prendono il suo posto in testa: «Risposta generata guardando gli allenamenti degli ultimi 12 mesi (dal
+10/10/2025 al 10/10/2026) e, nel dettaglio, le ultime 5 sedute (dal 21/09 al 09/10).» «Gli ultimi N mesi» quando il
+periodo arriva a oggi (o ieri) e comincia un numero intero di mesi prima, a tre giorni di tolleranza; le sue date negli
+altri casi («dal 01/01 al 31/03», «dal primo registrato al 12/04»). Un periodo a cavallo di due anni ha l'anno su tutte e
+due le date. Dentro i sei mesi la frase resta com'era. La stessa frase entra nella domanda «vuoi che guardi più
+indietro?», che dice cosa ha guardato.
+
+**Provato** con `LookedAtTest`: la frase della cattura nelle due lingue, il periodo che non arriva a oggi, tutto lo
+storico, e i periodi dentro i sei mesi che restano in coda al riassunto; la prova nuova vista rossa prima della correzione.
+
+**Cosa non si fa, e perché.** Il riassunto che il modello riceve resta di sei mesi: il periodo più lungo lo legge lo
+strumento, allenamento per allenamento, che è più del riassunto. La frase non dice «il riassunto degli ultimi 12 mesi»,
+perché un riassunto di dodici mesi non c'è: dice gli allenamenti letti, che è quello che è successo.

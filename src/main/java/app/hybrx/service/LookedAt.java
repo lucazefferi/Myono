@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -102,7 +103,14 @@ public class LookedAt {
                 new Object[] {what(lastSessions, read, zone, today, locale)}, locale);
     }
 
-    /** Il complemento delle due frasi: il riassunto, le ultime sedute con i loro giorni, e i periodi letti. */
+    /**
+     * Il complemento delle due frasi: il riassunto, le ultime sedute con i loro giorni, e i periodi letti.
+     *
+     * <p><b>Un periodo letto oltre i sei mesi prende il posto del riassunto, in testa</b> (Luca, 10/10: <i>«di base deve
+     * essere 6 mesi [...], ma se faccio una ricerca dicendo che voglio un periodo più lungo poi nel commento deve esserci
+     * scritto [...] gli ultimi x mesi o periodo compreso tra»</i>). Prima la frase diceva sempre «il riassunto degli
+     * ultimi 6 mesi», e i dodici mesi chiesti finivano in coda come «gli allenamenti dal 10/10/2025 al 10/10».
+     */
     private String what(List<ActivitySummary> lastSessions, List<Days> read, ZoneId zone, LocalDate today,
             Locale locale) {
         String summary = messages.getMessage("chat.lookedAt.summary", new Object[] {SUMMARY_MONTHS}, locale);
@@ -114,13 +122,38 @@ public class LookedAt {
         if (periods.isEmpty()) {
             return messages.getMessage("chat.lookedAt.recent", new Object[] {summary, sessions}, locale);
         }
+        LocalDate summaryStarts = today.minusDays(LongMemory.DAYS);
+        if (periods.stream().anyMatch(period -> period.from() == null || period.from().isBefore(summaryStarts))) {
+            String longer = messages.getMessage("chat.lookedAt.read", new Object[] {periods.stream()
+                    .map(period -> longPeriod(period, today, locale))
+                    .collect(Collectors.joining(", "))}, locale);
+            return messages.getMessage("chat.lookedAt.recent", new Object[] {longer, sessions}, locale);
+        }
         String workouts = messages.getMessage("chat.lookedAt.read", new Object[] {periods.stream()
                 .map(period -> days(period, today, locale))
                 .collect(Collectors.joining(", "))}, locale);
         return messages.getMessage("chat.lookedAt.recentAndRead", new Object[] {summary, sessions, workouts}, locale);
     }
 
-    /** «dal 28/09 al 03/10», «del 15/07», «dal primo registrato al 03/10»; l'anno solo quando non è questo. */
+    /**
+     * Un periodo che arriva a oggi e comincia un numero intero di mesi prima, a tre giorni di tolleranza, è «degli ultimi
+     * 12 mesi (dal 10/10/2025 al 10/10/2026)»; gli altri le loro date.
+     */
+    private String longPeriod(Days period, LocalDate today, Locale locale) {
+        if (period.from() != null && !period.to().isBefore(today.minusDays(1))) {
+            long months = Math.round(ChronoUnit.DAYS.between(period.from(), period.to()) / 30.44);
+            if (months >= 1 && Math.abs(ChronoUnit.DAYS.between(period.to().minusMonths(months), period.from())) <= 3) {
+                return messages.getMessage("chat.lookedAt.lastMonths",
+                        new Object[] {months, days(period, today, locale)}, locale);
+            }
+        }
+        return days(period, today, locale);
+    }
+
+    /**
+     * «dal 28/09 al 03/10», «del 15/07», «dal primo registrato al 03/10»; l'anno solo quando non è questo, e su tutte e due
+     * le date quando il periodo è a cavallo di due anni («dal 10/10/2025 al 10/10/2026», non «al 10/10»).
+     */
     private String days(Days period, LocalDate today, Locale locale) {
         String to = day(period.to(), today);
         if (period.from() == null) {
@@ -128,6 +161,10 @@ public class LookedAt {
         }
         if (period.from().equals(period.to())) {
             return messages.getMessage("chat.lookedAt.day", new Object[] {to}, locale);
+        }
+        if (period.from().getYear() != period.to().getYear()) {
+            return messages.getMessage("chat.lookedAt.days",
+                    new Object[] {DAY_AND_YEAR.format(period.from()), DAY_AND_YEAR.format(period.to())}, locale);
         }
         return messages.getMessage("chat.lookedAt.days", new Object[] {day(period.from(), today), to}, locale);
     }
