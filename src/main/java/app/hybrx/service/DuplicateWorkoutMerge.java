@@ -560,6 +560,19 @@ public class DuplicateWorkoutMerge {
     }
 
     /**
+     * Una lettura nuova della stessa foto (10/10): ogni cifra che porta prende il posto di quella letta prima, calorie
+     * comprese. Fra due foto non decide l'ordine delle fonti ({@link #outranks}), che le mette alla pari: decide l'atleta,
+     * che ha confermato la seconda.
+     */
+    static void rereadFrom(Activity existing, NewActivity incoming) {
+        replaceWhenMeasured(existing, incoming);
+        replaceTheReadings(existing, incoming);
+        if (incoming.calories() != null) {
+            existing.setCalories(incoming.calories());
+        }
+    }
+
+    /**
      * Il resto di quello che un dispositivo ha misurato, sopra a una riga scritta a mano o letta da una foto: il battito,
      * la cadenza, il dislivello, la potenza (10/10). Un valore che il dispositivo non ha non cancella quello della riga.
      */

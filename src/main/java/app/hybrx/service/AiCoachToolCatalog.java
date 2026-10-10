@@ -387,16 +387,21 @@ public class AiCoachToolCatalog {
 
     @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Strava, "
             + "Garmin, a treadmill display): pass the figures EXACTLY as the screen shows them, and only those you can "
-            + "read clearly - never guess one, never compute one. The server decides whether they go on a workout the "
-            + "athlete wrote by hand that day or become a new one, and asks the athlete under your reply: write your "
-            + "technical reading of the numbers, never say it is saved. Not for somebody else's workout, a plan or a "
+            + "read clearly - never guess one, never compute one. With several screens of one workout (overview, laps, "
+            + "charts) collect every figure from ALL of them into this one call: start time, max heart rate, calories, "
+            + "power and laps are often on different screens, and a figure left out is lost. The server decides whether "
+            + "they go on a workout the athlete wrote by hand that day or become a new one, and asks the athlete under "
+            + "your reply: write your technical reading of the numbers, never say it is saved and never ask for the "
+            + "confirmation yourself - the server's question follows. Not for somebody else's workout, a plan or a "
             + "leaderboard.")
     public Map<String, Object> proposeWorkoutFromPhoto(
             @ToolParam(description = "The sport: RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING, STRENGTH, HYROX, OCR, "
                     + "CROSSFIT") String sport,
-            @ToolParam(description = "The day on the screen, YYYY-MM-DD; null when it shows none (today)",
-                    required = false) String isoDate,
-            @ToolParam(description = "The start time on the screen, HH:mm; null when it shows none", required = false)
+            @ToolParam(description = "The day on the screen, YYYY-MM-DD (\"6 ott @ 18:41\" is the 6th of October of this "
+                    + "year); null only when no screen shows it (today)", required = false) String isoDate,
+            @ToolParam(description = "The START TIME on the screen, HH:mm: usually next to the date at the top, "
+                    + "\"6 ott @ 18:41\" is 18:41. ALWAYS pass it when any screen shows it: it is what lets the watch's "
+                    + "own copy of this workout find it later. Null only when no screen shows it", required = false)
             String startTime,
             @ToolParam(description = "Total distance in km, as shown", required = false) Double km,
             @ToolParam(description = "Total time in seconds, as shown (38:12 is 2292)") Integer durationSeconds,
@@ -406,13 +411,15 @@ public class AiCoachToolCatalog {
             Integer cadence,
             @ToolParam(description = "Elevation gain, metres", required = false) Integer elevationGainM,
             @ToolParam(description = "Calories, as shown", required = false) Integer calories,
+            @ToolParam(description = "Average power, watts, as shown", required = false) Integer avgPowerWatts,
+            @ToolParam(description = "Maximum power, watts, as shown", required = false) Integer maxPowerWatts,
             @ToolParam(description = "The laps or splits table, in order, when the screen has one: each with distanceM "
                     + "(metres, null if not shown) and seconds", required = false)
             List<WorkoutFromPhoto.Lap> laps,
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeWorkoutFromPhoto(sport, isoDate, startTime, km, durationSeconds, avgHeartRate,
-                maxHeartRate, cadence, elevationGainM, calories, laps, context);
+                maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps, context);
     }
 
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "

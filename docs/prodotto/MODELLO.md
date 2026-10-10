@@ -791,7 +791,10 @@ o due, è un dubbio con due strade e il «No» («Aggiungili a quello», «È un
 nuovo. Il riepilogo dice i numeri letti, perché un 6×880 letto al posto di 6×800 si veda prima di diventare un dato. **È
 l'eccezione al riepilogo che prende il posto del testo**: qui la lettura del coach resta, e la domanda viene sotto
 (`Pending.keepsTheReading`). Un dispositivo arrivato fra la domanda e il «sì» vince lo stesso. `docs/DECISIONI.md`
-2026-10-10 (8).
+2026-10-10 (8). **Tutti i numeri, da tutti gli screen** (10/10, *«non ha caricato tutti i dati che gli ho dato»*): lo
+strumento prende anche la potenza, chiede l'ora d'inizio con un esempio («6 ott @ 18:41»), dice di raccogliere in una
+chiamata i numeri di ogni schermata dello stesso allenamento e di non chiedere la conferma da sé; una seconda lettura
+della stessa corsa va sopra alla prima (2026-10-10 (12)).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo

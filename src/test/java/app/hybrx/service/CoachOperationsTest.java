@@ -987,6 +987,7 @@ class CoachOperationsTest {
     /** I numeri di una corsa di ripetute come li legge il modello dallo screen. */
     private Map<String, Object> proposeTheRun(ToolContext context) {
         return operations.proposeWorkoutFromPhoto("RUNNING", null, "18:30", 7.47, 2292, 158, 176, 172, null, null,
+                null, null,
                 List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 220)), context);
     }
 
@@ -994,6 +995,7 @@ class CoachOperationsTest {
         when(photos.find(eq(athlete), any())).thenReturn(new WorkoutFromPhoto.Found(where, which));
         when(photos.describe(any(WorkoutFromPhoto.Read.class), any())).thenReturn("Corsa del 26/8: 7,47 km in 38:12");
         when(photos.describe(any(app.hybrx.model.Activity.class), any())).thenReturn("«Corsa» delle 21:29, 7,5 km");
+        when(photos.origin(any(app.hybrx.model.Activity.class), any())).thenReturn("che avevi scritto a mano");
     }
 
     private static app.hybrx.model.Activity typedRun() {

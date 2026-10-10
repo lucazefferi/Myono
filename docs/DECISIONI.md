@@ -556,6 +556,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
 - 2026-10-10 (9) — Una seduta di oggi chiusa da fuori: «Allenamento completato!» e la sua carta esce da «In programma»
 - 2026-10-10 (10) — Cinque foto per messaggio in chat, non più tre
+- 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
 
 ### Mobile e integrazioni
 
@@ -33263,3 +33264,43 @@ in comune; le ripetute chiuse un'ora dopo, rosse con metà della più lunga), `A
 senza schede), e in `mobile/tests` le funzioni pure dello script (la copia e il salvataggio senza posizione; la fine alla
 pausa, la scheda ricaricata, la scheda in pausa, il tempo per difetto, l'anello: rosse sullo script di prima) e i permessi
 dell'app (niente posizione in secondo piano).
+
+## 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
+
+Luca, 10/10, con cinque screen di Garmin della corsa del 6/10 (panoramica, giri, passo e battito, Training Effect e quota,
+potenza e cadenza) e la pagina dell'attività dopo la conferma: *«non ha caricato tutti i dati che gli ho dato»*.
+
+**Cosa era successo, numero per numero.**
+- **La frequenza massima (166) e le calorie (315)** il coach le aveva lette e salvate, ma la pagina dell'attività non le
+  diceva - per nessun allenamento, nemmeno per quelli di Strava: mostrava solo la media.
+- **La potenza (348 W di media, 536 di massima)** lo strumento non aveva dove metterla: non la chiedeva.
+- **L'ora d'inizio (18:41)** non è arrivata: la pagina dice ancora le 20:43 in cui la corsa era stata scritta a mano. Lo
+  strumento la chiedeva, ma come un campo qualunque, e il modello l'ha lasciata fuori.
+- **La cadenza 164 invece di 163**: si salva per gamba, un intero, come la salvano Strava e Garmin (81,5 diventa 82, e
+  la pagina scrive il doppio). È così per ogni corsa, da qualunque fonte, ed è sotto.
+- **Training Effect, passo migliore, cadenza massima, quota minima e massima, i grafici**: non hanno una colonna.
+
+**Ora.**
+- **La pagina dell'attività dice la frequenza massima, le calorie e il dislivello** quando ci sono, accanto alla media; le
+  calorie che abbiamo stimato noi (scritto a mano, finito nell'app) dicono «Calorie (stima)», come nel monitor
+  dell'energia. Per ogni allenamento, non solo per quelli da una foto.
+- **Lo strumento prende la potenza media e massima**, e la dice nel riepilogo prima della conferma.
+- **Lo strumento chiede l'ora d'inizio per nome e per esempio** («6 ott @ 18:41» è 18:41), e dice di raccogliere i numeri
+  da **tutti** gli screen di un allenamento in una chiamata sola: la massima, le calorie, la potenza e i giri stanno
+  spesso su schermate diverse. E di non chiedere la conferma da sé: il server la chiede sotto (nella risposta del 6/10 le
+  domande erano due, «Vuoi confermare l'associazione?» e «Confermi?»).
+- **Una seconda lettura della stessa corsa prende il posto della prima**: un allenamento letto da una foto ora è un
+  candidato come uno scritto a mano, e rimandare gli screen aggiorna i numeri, i giri e l'ora, invece di rispondere «c'è
+  già». Nella stessa osservazione della foto di prima: una per fonte per allenamento (V89). Il riepilogo dice da dove
+  vengono i numeri che sostituisce («che avevi scritto a mano», «letto da una foto prima»).
+
+**Non fatto, di proposito.**
+- **La cadenza esatta**: tenerla al decimo vuol dire cambiare la colonna (`SMALLINT` → `NUMERIC`) in `activities` e
+  `activity_sources` e i diciannove punti che la leggono; un passo di differenza su 163 non cambia una lettura.
+- **Training Effect, passo migliore, cadenza massima, quota**: colonne nuove, anche per il `.FIT` che li porta. Insieme al
+  tempo di contatto e all'oscillazione (la lettura tecnica proposta oggi), aspettano una decisione.
+
+`TheActivityPageSaysEveryFigureTest` (la pagina dice la massima, le calorie misurate o stimate, il dislivello, la potenza),
+`WorkoutFromPhotoTest` (la potenza nella riga e nel riepilogo, una massima sotto la media rifiutata, la seconda lettura su
+quella di prima) e, su PostgreSQL, `AWorkoutFromAPhotoGivesWayToTheWatchIT` (massima, calorie e potenza nel database; la
+seconda lettura che sostituisce numeri e giri in un'osservazione sola): viste rosse senza la correzione.

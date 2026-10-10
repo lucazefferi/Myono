@@ -40,7 +40,8 @@ public class ActivityLapRepository {
      * Scrive i lap di un allenamento che non ne ha ancora, puliti da {@link ActivityLap#keep}.
      *
      * <p>Il primo arrivato vince, tranne una foto (10/10): i giri letti dallo screen di un orologio lasciano il posto a
-     * quelli del dispositivo che arriva dopo - <i>«se arriva allenamento da fonte esterna vince lui»</i>.
+     * quelli del dispositivo che arriva dopo - <i>«se arriva allenamento da fonte esterna vince lui»</i> - e a quelli di
+     * una lettura nuova della stessa corsa, che l'atleta ha confermato.
      *
      * @param source la fonte che li ha portati, come la scrive {@code activity_sources}: {@code FIT_UPLOAD},
      *        {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}, {@code PHOTO}
@@ -58,7 +59,7 @@ public class ActivityLapRepository {
                 "SELECT count(*) FROM activity_laps WHERE activity_id = ? AND user_id = ?",
                 Integer.class, activityId, userId);
         if (already != null && already > 0) {
-            if (PHOTO.equals(named(source)) || !onlyFromAPhoto(userId, activityId, already)) {
+            if (!onlyFromAPhoto(userId, activityId, already)) {
                 return 0;
             }
             deleteFrom(userId, activityId, PHOTO);

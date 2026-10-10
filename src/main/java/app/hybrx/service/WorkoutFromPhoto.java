@@ -82,7 +82,8 @@ public class WorkoutFromPhoto {
      * @param cadence come la mostra lo screen: passi al minuto per una corsa
      */
     public record Read(SportType sport, LocalDate day, LocalTime start, int durationSeconds, BigDecimal km,
-            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, List<Lap> laps) {
+            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, Integer avgWatts,
+            Integer maxWatts, List<Lap> laps) {
 
         public Read {
             laps = laps == null ? List.of() : List.copyOf(laps);
@@ -99,9 +100,9 @@ public class WorkoutFromPhoto {
 
     /** Dove va la foto. */
     public enum Where {
-        /** Un dispositivo, o un'altra foto, ha già quell'allenamento: vince lui, e non si scrive niente. */
+        /** Un dispositivo ha già quell'allenamento: vince lui, e non si scrive niente. */
         ALREADY_RECORDED,
-        /** Uno scritto a mano che torna: la foto va su quello. */
+        /** Uno scritto a mano, o letto da una foto di prima, che torna: la foto va su quello. */
         ON_THE_ONE_WRITTEN,
         /** Uno scritto a mano che non torna, o più d'uno: si chiede. */
         IN_DOUBT,
@@ -145,8 +146,8 @@ public class WorkoutFromPhoto {
      * @param startTime l'ora d'inizio, HH:mm, o null
      */
     public static Checked check(String sport, String isoDate, String startTime, Double km, Integer seconds,
-            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, List<Lap> laps,
-            LocalDate today) {
+            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, Integer avgWatts,
+            Integer maxWatts, List<Lap> laps, LocalDate today) {
         SportType kind = SportType.normalize(sport);
         if (kind == SportType.OTHER) {
             return Checked.refused("unknown_sport");
@@ -185,6 +186,12 @@ public class WorkoutFromPhoto {
         if (outside(cadence, 10, 260) || outside(elevationM, 0, 10_000) || outside(kcal, 1, 10_000)) {
             return Checked.refused("figure_out_of_range");
         }
+        // La potenza (10/10, la corsa di Luca con i 348 W che lo strumento non prendeva): un ciclista arriva sopra i
+        // duemila in uno scatto, una media oltre non e' una media.
+        if (outside(avgWatts, 1, 2_500) || outside(maxWatts, 1, 2_500)
+                || (avgWatts != null && maxWatts != null && maxWatts < avgWatts)) {
+            return Checked.refused("power_out_of_range");
+        }
         List<Lap> kept = new ArrayList<>();
         for (Lap lap : laps == null ? List.<Lap>of() : laps) {
             if (lap == null || lap.seconds() <= 0 || lap.seconds() > MOST_SECONDS
@@ -196,8 +203,8 @@ public class WorkoutFromPhoto {
         if (kept.size() > MOST_LAPS) {
             return Checked.refused("too_many_laps");
         }
-        return new Checked(new Read(kind, day, start, seconds, distance, avgHr, maxHr, cadence, elevationM, kcal, kept),
-                null);
+        return new Checked(new Read(kind, day, start, seconds, distance, avgHr, maxHr, cadence, elevationM, kcal,
+                avgWatts, maxWatts, kept), null);
     }
 
     private static boolean outside(Integer value, int least, int most) {
@@ -205,9 +212,10 @@ public class WorkoutFromPhoto {
     }
 
     /**
-     * Dove va la foto, fra gli allenamenti di quel giorno dello stesso sport. Uno che un dispositivo ha misurato - o che
-     * un'altra foto ha già portato - con gli stessi numeri vince, anche se accanto ce n'è uno scritto a mano; uno con
-     * numeri diversi è un altro allenamento (i 15 km del mattino con l'orologio, i 7 della sera senza) e non conta.
+     * Dove va la foto, fra gli allenamenti di quel giorno dello stesso sport. Uno che un dispositivo ha misurato con gli
+     * stessi numeri vince, anche se accanto ce n'è uno scritto a mano; uno con numeri diversi è un altro allenamento (i
+     * 15 km del mattino con l'orologio, i 7 della sera senza) e non conta. Uno letto da una foto di prima è come uno
+     * scritto a mano: la lettura nuova ci va sopra.
      */
     public Found find(UUID userId, Read read) {
         ZoneId zone = clock.zoneOf(userId);
@@ -221,7 +229,10 @@ public class WorkoutFromPhoto {
             if (Activity.SOURCE_IN_APP.equals(activity.getSource())) {
                 continue;
             }
-            boolean byHand = Activity.SOURCE_MANUAL.equals(activity.getSource())
+            // Scritto a mano, o letto da una foto di prima: una lettura nuova ci va sopra (10/10, «non ha caricato tutti i
+            // dati che gli ho dato»). Uno che un dispositivo ha misurato no.
+            boolean byHand = (Activity.SOURCE_MANUAL.equals(activity.getSource())
+                    || Activity.SOURCE_PHOTO.equals(activity.getSource()))
                     && !writer.measuredBySomething(userId, activity.getId());
             if (!byHand) {
                 if (sameWorkout(activity, read)) {
@@ -293,7 +304,9 @@ public class WorkoutFromPhoto {
             return false;
         }
         Instant start = startOf(userId, read, written.getStartTime());
-        if (!writer.takeThePhoto(userId, activityId, asImport(userId, read, start, UUID.randomUUID().toString()))) {
+        String observation = writer.photoObservationOf(userId, activityId);
+        if (!writer.takeThePhoto(userId, activityId, asImport(userId, read, start,
+                observation != null ? observation : UUID.randomUUID().toString()))) {
             return false;
         }
         writeTheLaps(userId, activityId, read);
@@ -329,7 +342,7 @@ public class WorkoutFromPhoto {
         Integer cadence = read.cadence() == null ? null
                 : read.sport().cadencePerLeg() ? Math.round(read.cadence() / 2f) : read.cadence();
         return new NewActivity(start, read.sport().id(), read.durationSeconds(), read.durationSeconds(), meters,
-                read.avgHr(), read.maxHr(), pace, null, null, cadence,
+                read.avgHr(), read.maxHr(), pace, read.avgWatts(), read.maxWatts(), cadence,
                 read.elevationM() == null ? null : read.elevationM().doubleValue(), read.kcal(),
                 trainingLoad(userId, read), externalId, Activity.SOURCE_PHOTO);
     }
@@ -397,6 +410,11 @@ public class WorkoutFromPhoto {
         if (read.kcal() != null) {
             more.add(message(locale, "workout.photo.kcal", read.kcal()));
         }
+        if (read.avgWatts() != null && read.maxWatts() != null) {
+            more.add(message(locale, "workout.photo.power", read.avgWatts(), read.maxWatts()));
+        } else if (read.avgWatts() != null) {
+            more.add(message(locale, "workout.photo.powerAverage", read.avgWatts()));
+        }
         if (read.laps().size() >= 2) {
             more.add(message(locale, "workout.photo.laps", read.laps().size()));
         }
@@ -418,6 +436,12 @@ public class WorkoutFromPhoto {
                 ? message(locale, "workout.photo.writtenTime", name, hour, time)
                 : message(locale, "workout.photo.written", name, hour,
                         kmLabel(written.getDistanceMeters().divide(BigDecimal.valueOf(1000)), locale), time);
+    }
+
+    /** «che avevi scritto a mano», «letto da una foto prima»: da dove vengono i numeri che la foto sostituisce. */
+    public String origin(Activity written, Locale locale) {
+        return message(locale, Activity.SOURCE_PHOTO.equals(written.getSource())
+                ? "workout.photo.origin.photo" : "workout.photo.origin.manual");
     }
 
     private String sportName(SportType sport, Locale locale) {

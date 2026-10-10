@@ -71,7 +71,8 @@ class StravaChartsTest {
 
     private static ActivityDetail fromStrava(Instant startedAt) {
         return new ActivityDetail(WORKOUT, startedAt, "RUNNING", null, 1739, 6010.0, 289.3, 158, null, null,
-                null, List.of(), "STRAVA", Long.toString(OBJECT), 1739, false, null);
+                null, List.of(), "STRAVA", Long.toString(OBJECT), 1739, false, null, null, null,
+                false, null);
     }
 
     @Test
@@ -170,7 +171,8 @@ class StravaChartsTest {
     @DisplayName("non da Strava, piu' vecchia dei tredici mesi, o senza collegamento: la pagina non chiede niente")
     void thePageAsksOnlyWhenItMakesSense() {
         ActivityDetail typedIn = new ActivityDetail(WORKOUT, THIS_MORNING, "RUNNING", null, 1739, 6010.0,
-                289.3, 158, null, null, null, List.of(), "SELF_REPORT", null, 1739, false, null);
+                289.3, 158, null, null, null, List.of(), "SELF_REPORT", null, 1739, false, null, null,
+                null, false, null);
         assertThat(charts.askFor(USER, typedIn)).isNull();
 
         // Tredici mesi e piu': la conservazione toglierebbe le serie appena scritte.

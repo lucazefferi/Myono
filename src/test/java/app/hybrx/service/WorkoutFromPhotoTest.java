@@ -67,7 +67,7 @@ class WorkoutFromPhotoTest {
 
     /** La corsa di ripetute di Luca come la legge il modello: 7,47 km in 38:12, battito 158 e 176, cadenza 172. */
     private static WorkoutFromPhoto.Read theRun() {
-        return WorkoutFromPhoto.check("RUNNING", "2026-10-10", "18:30", 7.47, 2292, 158, 176, 172, null, null,
+        return WorkoutFromPhoto.check("RUNNING", "2026-10-10", "18:30", 7.47, 2292, 158, 176, 172, null, null, null, null,
                 List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 221),
                         new WorkoutFromPhoto.Lap(800, 222)), TODAY).read();
     }
@@ -82,22 +82,22 @@ class WorkoutFromPhotoTest {
         assertThat(read.km()).isEqualByComparingTo("7.47");
         assertThat(read.start()).isEqualTo(LocalTime.of(18, 30));
         assertThat(read.laps()).hasSize(3);
-        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, null, 1800, null, null, null, null, null, null, TODAY)
+        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, null, 1800, null, null, null, null, null, null, null, null, TODAY)
                 .read().day()).isEqualTo(TODAY);
     }
 
     @Test
     @DisplayName("un numero fuori misura rifiuta la lettura intera: è lo screen letto male")
     void aFigureOutOfRangeRefusesTheReading() {
-        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 2000, 180, 160, null, null, null, null, TODAY)
+        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 2000, 180, 160, null, null, null, null, null, null, TODAY)
                 .reason()).as("il massimo sotto la media").isEqualTo("heart_rate_out_of_range");
-        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 30, null, null, null, null, null, null, TODAY)
+        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 30, null, null, null, null, null, null, null, null, TODAY)
                 .reason()).isEqualTo("duration_out_of_range");
-        assertThat(WorkoutFromPhoto.check("RUNNING", "2026-10-11", null, 7.0, 2000, null, null, null, null, null, null,
+        assertThat(WorkoutFromPhoto.check("RUNNING", "2026-10-11", null, 7.0, 2000, null, null, null, null, null, null, null, null,
                 TODAY).reason()).as("domani").isEqualTo("date_out_of_range");
-        assertThat(WorkoutFromPhoto.check("YOGA FLOW", null, null, null, 2000, null, null, null, null, null, null, TODAY)
+        assertThat(WorkoutFromPhoto.check("YOGA FLOW", null, null, null, 2000, null, null, null, null, null, null, null, null, TODAY)
                 .reason()).isEqualTo("unknown_sport");
-        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 2000, null, null, null, null, null,
+        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 2000, null, null, null, null, null, null, null,
                 List.of(new WorkoutFromPhoto.Lap(800, 0)), TODAY).reason()).isEqualTo("lap_out_of_range");
     }
 
@@ -156,6 +156,18 @@ class WorkoutFromPhotoTest {
         assertThat(photos.find(ATHLETE, theRun()).where()).isEqualTo(WorkoutFromPhoto.Where.ALREADY_RECORDED);
     }
 
+    /** Luca, 10/10: «non ha caricato tutti i dati che gli ho dato» - rimandati gli screen, la lettura nuova ci va sopra. */
+    @Test
+    @DisplayName("una corsa letta da una foto di prima: la lettura nuova ci va sopra, non «c'è già»")
+    void aSecondReadingGoesOnTheFirst() {
+        Activity read = row(Activity.SOURCE_PHOTO, SportType.RUNNING, 7_470, 2292);
+        thatDayHas(read);
+        WorkoutFromPhoto.Found found = photos.find(ATHLETE, theRun());
+        assertThat(found.where()).isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(found.activity()).isSameAs(read);
+        assertThat(photos.origin(read, ITALIAN)).isEqualTo("letto da una foto prima");
+    }
+
     @Test
     @DisplayName("l'orologio con un'altra corsa quel giorno (15 km al mattino) non ferma la foto della sera")
     void anotherRunOnTheWatchIsAnotherRun() {
@@ -184,6 +196,20 @@ class WorkoutFromPhotoTest {
         assertThat(row.distanceMeters()).isCloseTo(7470.0, org.assertj.core.data.Offset.offset(0.01));
         assertThat(row.trainingLoad()).isNotNull();
         assertThat(row.calories()).as("lo screen non le dice: le stima la pagina, come stima").isNull();
+    }
+
+    @Test
+    @DisplayName("la potenza dello screen arriva nella riga e nel riepilogo; una massima sotto la media no")
+    void thePowerIsKept() {
+        WorkoutFromPhoto.Read read = WorkoutFromPhoto.check("RUNNING", "2026-10-06", "18:41", 4.01, 1365, 149, 166, 163,
+                null, 315, 348, 536, List.of(), TODAY).read();
+        NewActivity row = photos.asImport(ATHLETE, read, Instant.parse("2026-10-06T16:41:00Z"), "x");
+        assertThat(row.avgPowerWatts()).isEqualTo(348);
+        assertThat(row.maxPowerWatts()).isEqualTo(536);
+        assertThat(row.calories()).isEqualTo(315);
+        assertThat(photos.describe(read, ITALIAN)).contains("315 kcal").contains("potenza media 348 W, massima 536 W");
+        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 4.0, 1365, null, null, null, null, null, 348, 300,
+                null, TODAY).reason()).isEqualTo("power_out_of_range");
     }
 
     @Test

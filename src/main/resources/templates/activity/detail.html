@@ -69,6 +69,22 @@
                 <span class="metric-label" th:text="#{metric.avgHr}">Avg HR</span>
                 <span class="metric-value" th:text="${activity.avgHeartRate()} + ' bpm'">155 bpm</span>
             </div>
+            <!--/* La massima, le calorie e il dislivello (10/10): erano salvati e la pagina non li diceva - Luca, con la corsa
+                 letta da uno screen di Garmin: «non ha caricato tutti i dati che gli ho dato». Le calorie stimate da noi lo
+                 dicono, come nel monitor dell'energia. */-->
+            <div class="metric" th:if="${activity.maxHeartRate() != null}">
+                <span class="metric-label" th:text="#{metric.maxHr}">Max HR</span>
+                <span class="metric-value" th:text="${activity.maxHeartRate()} + ' bpm'">176 bpm</span>
+            </div>
+            <div class="metric" th:if="${activity.calories() != null}">
+                <span class="metric-label"
+                      th:text="${activity.caloriesMeasured()} ? #{metric.calories} : #{metric.calories.estimated}">Calories</span>
+                <span class="metric-value" th:text="${activity.calories()} + ' kcal'">315 kcal</span>
+            </div>
+            <div class="metric" th:if="${activity.elevationGainMeters() != null and activity.elevationGainMeters() > 0}">
+                <span class="metric-label" th:text="#{metric.elevation}">Elevation gain</span>
+                <span class="metric-value" th:text="${#numbers.formatDecimal(activity.elevationGainMeters(), 1, 0)} + ' m'">120 m</span>
+            </div>
             <div class="metric" th:if="${activity.avgPowerWatts() != null}">
                 <span class="metric-label" th:text="#{metric.avgPower}">Avg power</span>
                 <span class="metric-value" th:text="${activity.avgPowerWatts()} + ' W'">250 W</span>

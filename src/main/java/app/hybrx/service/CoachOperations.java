@@ -1222,14 +1222,16 @@ public class CoachOperations {
      */
     public Map<String, Object> proposeWorkoutFromPhoto(String sport, String isoDate, String startTime, Double km,
             Integer durationSeconds, Integer avgHeartRate, Integer maxHeartRate, Integer cadence, Integer elevationGainM,
-            Integer calories, List<WorkoutFromPhoto.Lap> laps, ToolContext context) {
+            Integer calories, Integer avgPowerWatts, Integer maxPowerWatts, List<WorkoutFromPhoto.Lap> laps,
+            ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         if (!(context.getContext().get(CoachTools.PHOTOS_KEY) instanceof Integer count) || count < 1) {
             return Map.of("status", "rejected", "reason", "no_photo_in_this_message");
         }
         WorkoutFromPhoto.Checked checked = WorkoutFromPhoto.check(sport, isoDate, startTime, km, durationSeconds,
-                avgHeartRate, maxHeartRate, cadence, elevationGainM, calories, laps, clock.today(userId));
+                avgHeartRate, maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps,
+                clock.today(userId));
         if (checked.read() == null) {
             return Map.of("status", "rejected", "reason", checked.reason());
         }
@@ -1247,10 +1249,11 @@ public class CoachOperations {
             case ON_THE_ONE_WRITTEN -> storePending(userId, conversationId, WORKOUT_PHOTO,
                     WorkoutPhotoPayload.of(found.activity().getId(), read),
                     message(locale, "chat.action.summary.workoutAttach", figures,
-                            photos.describe(found.activity(), locale)));
+                            photos.describe(found.activity(), locale), photos.origin(found.activity(), locale)));
             case IN_DOUBT -> storePending(userId, conversationId, WORKOUT_PHOTO_CHOICE,
                     WorkoutPhotoPayload.of(found.activity().getId(), read),
-                    message(locale, "workout.photo.choice", figures, photos.describe(found.activity(), locale)));
+                    message(locale, "workout.photo.choice", figures, photos.describe(found.activity(), locale),
+                            photos.origin(found.activity(), locale)));
         };
     }
 
@@ -1301,17 +1304,18 @@ public class CoachOperations {
      */
     record WorkoutPhotoPayload(UUID activityId, String sport, String day, String start, int durationSeconds,
             BigDecimal km, Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal,
-            List<WorkoutFromPhoto.Lap> laps) {
+            Integer avgWatts, Integer maxWatts, List<WorkoutFromPhoto.Lap> laps) {
 
         static WorkoutPhotoPayload of(UUID activityId, WorkoutFromPhoto.Read read) {
             return new WorkoutPhotoPayload(activityId, read.sport().name(), read.day().toString(),
                     read.start() == null ? null : read.start().toString(), read.durationSeconds(), read.km(),
-                    read.avgHr(), read.maxHr(), read.cadence(), read.elevationM(), read.kcal(), read.laps());
+                    read.avgHr(), read.maxHr(), read.cadence(), read.elevationM(), read.kcal(), read.avgWatts(),
+                    read.maxWatts(), read.laps());
         }
 
         WorkoutPhotoPayload asNew() {
             return new WorkoutPhotoPayload(null, sport, day, start, durationSeconds, km, avgHr, maxHr, cadence,
-                    elevationM, kcal, laps);
+                    elevationM, kcal, avgWatts, maxWatts, laps);
         }
 
         /** I numeri come li ha controllati la proposta; null per un documento che non si legge più. */
@@ -1319,7 +1323,7 @@ public class CoachOperations {
             try {
                 return new WorkoutFromPhoto.Read(app.hybrx.model.SportType.valueOf(sport), LocalDate.parse(day),
                         start == null ? null : java.time.LocalTime.parse(start), durationSeconds, km, avgHr, maxHr,
-                        cadence, elevationM, kcal, laps);
+                        cadence, elevationM, kcal, avgWatts, maxWatts, laps);
             } catch (RuntimeException unreadable) {
                 return null;
             }

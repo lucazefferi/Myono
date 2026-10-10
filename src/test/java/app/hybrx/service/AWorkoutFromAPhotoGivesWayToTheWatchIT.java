@@ -55,7 +55,7 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
     private WorkoutFromPhoto.Read theScreen(Instant start) {
         java.time.LocalTime hour = start.atZone(ZoneId.of("Europe/Rome")).toLocalTime().truncatedTo(ChronoUnit.MINUTES);
         return WorkoutFromPhoto.check("RUNNING", start.atZone(ZoneId.of("Europe/Rome")).toLocalDate().toString(),
-                hour.toString(), 5.02, 1330, 158, 176, 172, null, null,
+                hour.toString(), 5.02, 1330, 158, 176, 172, null, 315, 348, 536,
                 List.of(new WorkoutFromPhoto.Lap(1000, 270), new WorkoutFromPhoto.Lap(1000, 265),
                         new WorkoutFromPhoto.Lap(1000, 266), new WorkoutFromPhoto.Lap(1000, 264),
                         new WorkoutFromPhoto.Lap(1020, 265)), today).read();
@@ -77,12 +77,38 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
                 .containsEntry("duration_s", 1330)
                 .containsEntry("avg_hr", 158)
                 .containsEntry("avg_cadence", 86);
+        assertThat(jdbc.queryForMap("SELECT max_hr, calories, avg_power_w, max_power_w FROM activities WHERE id = ?", typed))
+                .as("tutti i numeri dello screen, non solo distanza e tempo (Luca: «non ha caricato tutti i dati»)")
+                .containsEntry("max_hr", 176).containsEntry("calories", 315)
+                .containsEntry("avg_power_w", 348).containsEntry("max_power_w", 536);
         assertThat(jdbc.queryForObject("SELECT start_time FROM activities WHERE id = ?", java.sql.Timestamp.class, typed)
                 .toInstant()).as("l'ora vera dello screen, non quella in cui l'ha scritta").isEqualTo(ran);
         assertThat(laps.find(typed, athlete)).hasSize(5);
         assertThat(queries.records(athlete, ZoneId.of("Europe/Rome")))
                 .as("una corsa da una foto conta per i record (Luca, 10/10)")
                 .extracting(PersonalRecord::distance).contains("5k");
+    }
+
+    /** Luca, 10/10: «non ha caricato tutti i dati che gli ho dato» - rimandati gli screen, la seconda lettura vince. */
+    @Test
+    @DisplayName("una seconda lettura della stessa corsa prende il posto della prima: numeri, giri, una sola osservazione")
+    void aSecondReadingReplacesTheFirst() {
+        Instant ran = Instant.now().minus(5, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES);
+        java.time.LocalTime hour = ran.atZone(ZoneId.of("Europe/Rome")).toLocalTime();
+        String day = ran.atZone(ZoneId.of("Europe/Rome")).toLocalDate().toString();
+        UUID read = photos.create(athlete, WorkoutFromPhoto.check("RUNNING", day, hour.toString(), 5.02, 1330, 158, null,
+                null, null, null, null, null, List.of(new WorkoutFromPhoto.Lap(2500, 660),
+                        new WorkoutFromPhoto.Lap(2520, 670)), today).read(), Locale.ITALIAN);
+
+        WorkoutFromPhoto.Read again = theScreen(ran);
+        assertThat(photos.find(athlete, again).where()).isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(photos.attach(athlete, read, again)).isTrue();
+
+        assertThat(jdbc.queryForMap("SELECT max_hr, calories, avg_power_w FROM activities WHERE id = ?", read))
+                .containsEntry("max_hr", 176).containsEntry("calories", 315).containsEntry("avg_power_w", 348);
+        assertThat(laps.find(read, athlete)).as("i giri della seconda lettura").hasSize(5);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activity_sources WHERE activity_id = ? AND provider = 'PHOTO'",
+                Integer.class, read)).isEqualTo(1);
     }
 
     @Test

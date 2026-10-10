@@ -27,6 +27,12 @@ import java.util.UUID;
  *                       {@code "10k"}, {@code "half"}, {@code "marathon"} - or null; the page says it under
  *                       its title (26/09, after the checks of cut 5): the history had it only where it
  *                       fitted, which on a phone was never, and three places said the page showed it
+ * @param maxHeartRate   the session's peak, or null. Shown since 10/10: it was stored and the page never said it -
+ *                       Luca, with the workout read from a screenshot: «non ha caricato tutti i dati che gli ho dato»
+ * @param calories       what the session cost, or null; shown since 10/10 for the same reason
+ * @param caloriesMeasured whether a device measured them, or they are our estimate (written by hand, finished in the
+ *                       application): the page says «stima» for the second
+ * @param elevationGainMeters the climb, or null; shown since 10/10
  */
 public record ActivityDetail(
         UUID id,
@@ -45,7 +51,11 @@ public record ActivityDetail(
         String externalId,
         Integer recordedSeconds,
         boolean effective,
-        String personalBest) {
+        String personalBest,
+        Integer maxHeartRate,
+        Integer calories,
+        boolean caloriesMeasured,
+        Double elevationGainMeters) {
 
     /**
      * How long the second-by-second samples are kept: thirteen months, then TimescaleDB drops them

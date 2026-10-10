@@ -286,24 +286,33 @@ public class ActivityService {
     }
 
     /**
-     * I numeri letti dallo screen di un orologio sopra a un allenamento scritto a mano (10/10).
+     * I numeri letti dallo screen di un orologio sopra a un allenamento scritto a mano (10/10), o sopra a quello che una
+     * foto di prima aveva già portato.
      *
      * <p>Luca: <i>«inserirò a mano la corsa di oggi, poi carico lo screen dei dati: lui deve capire e associare i dati
      * alla seduta»</i>. La riga resta quella - il suo id, il suo nome, la seduta in programma che ha chiuso - e prende
      * tutti i numeri della foto, l'ora d'inizio compresa quando lo screen la mostra: è l'ora vera, e con quella un
      * orologio sincronizzato dopo la ritrova e la sostituisce ({@link DuplicateWorkoutMerge#outranks}). Quello che c'era
-     * resta come osservazione scritta a mano, e torna se la foto si toglie.
+     * resta come osservazione scritta a mano, e torna se la foto si toglie. <b>Una lettura nuova della stessa corsa</b>
+     * (10/10, Luca: <i>«non ha caricato tutti i dati che gli ho dato»</i>) prende il posto di quella di prima, numero per
+     * numero, nella stessa osservazione: una sola per fonte per allenamento (V89), quindi chi chiama passa l'id di quella
+     * ({@link #photoObservationOf}).
      *
-     * @return false quando la riga non è più solo scritta a mano: un dispositivo ci si è unito nel frattempo, e vince lui
+     * @return false quando un dispositivo ci si è unito nel frattempo, e vince lui; o la riga non è più sua
      */
     @Transactional
     public boolean takeThePhoto(UUID userId, UUID activityId, NewActivity read) {
         Activity activity = requireOwned(activityId, userId);
-        if (!Activity.SOURCE_MANUAL.equals(activity.getSource()) || measuredBySomething(userId, activityId)) {
+        boolean again = Activity.SOURCE_PHOTO.equals(activity.getSource());
+        if ((!again && !Activity.SOURCE_MANUAL.equals(activity.getSource())) || measuredBySomething(userId, activityId)) {
             return false;
         }
         sources.ensurePrimary(activity);
-        DuplicateWorkoutMerge.enrich(activity, read);
+        if (again) {
+            DuplicateWorkoutMerge.rereadFrom(activity, read);
+        } else {
+            DuplicateWorkoutMerge.enrich(activity, read);
+        }
         if (read.startTime() != null) {
             activity.setStartTime(read.startTime());
         }
@@ -311,6 +320,16 @@ public class ActivityService {
         sources.record(userId, activityId, read);
         changed(userId, activity);
         return true;
+    }
+
+    /** L'id dell'osservazione che una foto ha già portato a questo allenamento, o null: la lettura nuova la riscrive. */
+    public String photoObservationOf(UUID userId, UUID activityId) {
+        return sources.findForActivity(userId, activityId).stream()
+                .map(StoredSource::activity)
+                .filter(observed -> Activity.SOURCE_PHOTO.equals(observed.source()))
+                .map(NewActivity::externalId)
+                .findFirst()
+                .orElse(null);
     }
 
     /** Se un dispositivo ha già portato i suoi numeri a questo allenamento: un'osservazione che non è nostra. */

@@ -136,7 +136,14 @@ public class ActivityQueryService {
                 // Il record, deciso sull'account intero dalla stessa query dello storico e della
                 // cartolina (al massimo quattro righe): una query in piu' per pagina, non per riga. Il
                 // record e' un fatto del posto di questa corsa fra tutte le altre, non della sua riga.
-                activityQueries.personalBests(userId).get(activity.getId()));
+                activityQueries.personalBests(userId).get(activity.getId()),
+                toInt(activity.getMaxHr()),
+                activity.getCalories(),
+                // Una stima quando l'ha calcolata l'applicazione: scritto a mano, o finito qui (S-068, la stessa regola
+                // del monitor dell'energia).
+                activity.getCalories() != null && !Activity.SOURCE_MANUAL.equals(activity.getSource())
+                        && !Activity.SOURCE_IN_APP.equals(activity.getSource()),
+                toDouble(activity.getElevationGainMeters()));
     }
 
     /**

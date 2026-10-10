@@ -136,7 +136,7 @@ public final class ActivityPages {
             String personalBest) {
         return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-09-24T07:10:00Z"), sport, title,
                 seconds, metres, pace, heartRate, null, null, null, List.of(), source, externalId,
-                seconds, effective, personalBest);
+                seconds, effective, personalBest, null, null, false, null);
     }
 
     /** Tre lap, due con la distanza e l'ultimo corto. */

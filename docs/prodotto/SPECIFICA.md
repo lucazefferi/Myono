@@ -1571,6 +1571,10 @@ informativo senza vendor lock-in.
 > ha già quell'allenamento la foto non serve, e se arriva dopo i suoi numeri e i suoi giri prendono il posto di quelli della
 > foto - e, da oggi, anche di quelli scritti a mano, che prima restavano. A un allenamento con solo distanza e tempo il
 > coach chiede lo screen (`docs/DECISIONI.md`, 2026-10-10 (8)).
+> **[v4.194] (2026-10-10)** **Tutti i numeri dello screen**: anche la potenza media e massima, e l'ora d'inizio, che il coach
+> cerca per nome. Rimandare gli screen di una corsa già letta da una foto la aggiorna, invece di rispondere che c'è già.
+> E **la pagina dell'attività dice la frequenza massima, le calorie e il dislivello**, per ogni allenamento; le calorie
+> stimate da noi dicono «stima» (`docs/DECISIONI.md`, 2026-10-10 (12)).
 > **[v4.189] (2026-10-10)** **Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo
 > anche se il dispositivo la chiama in un altro modo** (palestra, allenamento generico, «altro», CrossFit; l'Hyrox anche
 > corsa, l'OCR anche corsa e trail: `SportType.recordedAs`), quando partono entro trenta minuti e hanno in comune metà della
