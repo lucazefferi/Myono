@@ -2989,6 +2989,23 @@ peso e check-up). **Per Davide:** quali valori contano per un atleta e ogni quan
 **Se non si fa.** Le analisi restano fuori dall'app, in una cartella o nelle foto del telefono, e l'andamento di un
 valore si ricostruisce a mano confrontando i referti.
 
+## 39. «Oggi» della home: tre proposte di stile, nessuna scelta — *in lista (10/10)*
+
+**Stato:** Luca, il 10/10, con la cattura della home: *«Fammi 3 mock per migliorare questa interfaccia a livello di stile /
+come vengono mostrati i dati, i dati mostrati devono rimanere gli stessi»*. I mock sono in
+[`mock-mobile/home-tre-proposte/`](mock-mobile/home-tre-proposte/), descritti nel README del mock: **A, «Ordine»** (gli
+stessi posti, un numero solo nell'accento, le tessere con lo stesso schema), **B, «Righe»** (i numeri in righe con le cifre
+incolonnate, il coach come in chat; toglie l'anello delle calorie che Luca il 29/09 aveva chiesto di tenere), **C,
+«Cruscotto»** (un quadrante grande, il check-up come bottone pieno, la settimana in due anelli). Alla domanda «quale
+tengo?» Luca ha risposto *«Nessuna per ora»*: si riparte da qui.
+
+**Da decidere.** Quale delle tre, o un misto; se B può togliere l'anello delle calorie; se nei mock restano i numeri della
+cattura di Luca o valori finti. Scelta una strada, si guarda in tutte e cinque le tavolozze (i mock sono solo in «atomic»).
+
+**Se non si fa.** La sezione «Oggi» resta com'è: tutti i numeri nell'accento con lo stesso peso, «Pronto a / spingere» su
+due righe, le date di passi e sonno su due righe a 360 punti, e «Lettura della settimana» che sembra una riga rimasta lì
+da sola sotto il commento del coach.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3019,6 +3036,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
+| **§39** | «Oggi» della home: tre proposte di stile | A «Ordine», B «Righe», C «Cruscotto», gli stessi dati della cattura; nessuna scelta il 10/10 | Luca (quale, e l'anello delle calorie in B) | in lista (10/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
