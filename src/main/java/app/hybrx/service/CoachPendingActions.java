@@ -87,6 +87,19 @@ public class CoachPendingActions {
         public boolean offersTwoWays() {
             return CoachOperations.PAIN_CHOICE.equals(type);
         }
+
+        /** Un allenamento da una foto con un dubbio: «Aggiungili a quello», «È un altro allenamento», «No» (10/10). */
+        public boolean offersAWorkoutChoice() {
+            return CoachOperations.WORKOUT_PHOTO_CHOICE.equals(type);
+        }
+
+        /**
+         * Una proposta che arriva sotto la lettura del coach, e non al suo posto: un allenamento da una foto (10/10). La
+         * lettura dello screen è quello che l'atleta ha chiesto, e la domanda in fondo dice lo stesso che cosa conferma.
+         */
+        public boolean keepsTheReading() {
+            return CoachOperations.WORKOUT_PHOTO.equals(type) || offersAWorkoutChoice();
+        }
     }
 
     public record Proposed(boolean stored, Pending pending) {

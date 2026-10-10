@@ -129,6 +129,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
 - 2026-10-10 (3) — «Contesto usato»: un periodo chiesto oltre i sei mesi prende il posto del riassunto, in testa alla frase
 - 2026-10-10 (7) — Il coach parla dei km corsi, non della divisione del programma; e niente più «Lettura della settimana»
+- 2026-10-10 (8) — L'allenamento da uno screen in chat: letto, messo dove va, e l'orologio vince
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
@@ -32985,3 +32986,65 @@ modello come rispondere è un'istruzione anche fuori dal prompt di sistema, ed e
 `AnIntervalSessionSaysItsTotalTest` (la seduta fatta con più km, e 6,1 contro 6 che non è uno scarto) e `TheWeekHeadingIsDroppedTest`
 (le forme in cui il titolo arriva, e la frase dentro a una frase che resta), viste rosse senza la correzione.
 
+
+## 2026-10-10 (8) — L'allenamento da uno screen in chat: letto, messo dove va, e l'orologio vince
+
+Luca, 10/10, con una risposta di Gemini sulla stessa corsa di ripetute accanto a quella del coach: *«questo è il genere di
+analisi che voglio. Posso caricare foto nella chat col coach e deve anche chiedere "mandami screen o foto dei dati" e
+analizzarli, oltre che creare lui stesso una copia dei dati integrandoli in visualizzazione in app»*. E le regole, chieste
+dopo: *«allenamento da foto conta per i record»*; *«se arriva allenamento da fonte esterna vince lui perché l'utente deve
+caricare foto solo se non ha orologio e fonti esterne importatrici di dati»*; *«le foto devono anche associarsi ad
+allenamenti inseriti a mano [...] lui deve capire e associare i dati alla seduta, se ha un dubbio deve chiedere se
+associarlo a un allenamento già presente o crearne uno nuovo»*.
+
+**Prima.** La chat leggeva gli screen (le foto arrivano al modello con la domanda) ma dei numeri non teneva niente: un
+allenamento scritto a mano restava distanza, tempo e passo calcolato, e il coach non aveva altro da leggere. E una corsa
+scritta a mano, quando poi arrivava l'orologio, teneva i suoi numeri: l'unione riempiva solo i buchi.
+
+**Ora.**
+- **Il modello legge, Java decide.** Uno strumento nuovo, `proposeWorkoutFromPhoto`, riceve i numeri come lo screen li
+  mostra (sport, giorno, ora d'inizio, distanza, tempo, battito, cadenza, dislivello, calorie, giri) e solo con una foto
+  nel messaggio (`CoachTools.PHOTOS_KEY`). `WorkoutFromPhoto.check` rifiuta la lettura intera se un numero è fuori misura
+  (un massimo sotto la media vuol dire lo screen letto male). `WorkoutFromPhoto.find` guarda gli allenamenti di quel giorno
+  dello stesso sport: uno di un dispositivo, o di un'altra foto, con gli stessi numeri, e la foto non serve - vince lui,
+  lo si dice e non si scrive niente (con numeri diversi è un'altra corsa: i 15 km del mattino con l'orologio non fermano
+  la foto dei 7 della sera); uno scritto a mano che torna (distanza entro il 10%, o la durata entro il 20%) e la foto va su quello; uno
+  che non torna, o due, ed è un dubbio; nessuno, ed è un allenamento nuovo.
+- **Niente senza la conferma, e i numeri letti si vedono prima.** «Dalla foto: Corsa del 10/10: 7,47 km in 38:12
+  (5:07/km), battito medio 158, massimo 176, cadenza 172, 6 giri», poi Sì e No; il dubbio ha due strade e il «No»
+  («Aggiungili a quello», «È un altro allenamento»). È la difesa contro una lettura sbagliata: la risposta di Gemini aveva
+  letto 6×880 dove Luca aveva scritto 6×800, e ci aveva costruito sopra 5.280 metri e «26 curve». **La lettura del coach
+  resta sopra alla domanda** (`Pending.keepsTheReading`): per ogni altra proposta il riepilogo prende il posto del testo,
+  perché il «sì» dopo deve dire una cosa sola; qui il testo è l'analisi che l'atleta ha chiesto, e il riepilogo in fondo
+  dice lo stesso cosa conferma.
+- **La fonte è `PHOTO`**, fra lo scritto a mano e i dispositivi (`ActivitySourceRepository`, qualità 15). Su uno scritto a
+  mano la riga resta quella - il suo id, il nome, la seduta che ha chiuso - e prende tutti i numeri della foto, **l'ora
+  d'inizio compresa**: è l'ora vera, e con quella un orologio sincronizzato dopo la ritrova
+  (`ActivityService.takeThePhoto`). Quello che era scritto resta come osservazione. La cadenza di una corsa si salva per
+  gamba come la salvano Strava e Garmin (172 → 86); il carico è il TRIMP dal battito, o la stima dello scritto a mano.
+  Conta per i record: la query dei record legge ogni corsa, e una foto è «rilevata» (i numeri li ha misurati un orologio).
+- **Il dispositivo vince, sempre** (`DuplicateWorkoutMerge.outranks`): scritto a mano < foto < dispositivo. Quando uno di
+  più in alto si unisce a una riga di uno più in basso, ogni cifra che porta prende il posto di quella che c'era - non solo
+  i buchi. **Questo cambia anche lo scritto a mano senza foto**: fino a oggi una corsa scritta a mano e poi sincronizzata
+  dallo stesso orologio entro venti minuti teneva la distanza scritta; ora tiene quella dell'orologio. E i giri: quelli di
+  una foto lasciano il posto a quelli del dispositivo (`ActivityLapRepository.writeIfNone`), mai il contrario.
+- **Il coach chiede lo screen** (`CoachPrompt`, il blocco delle foto): a una richiesta di analisi su un allenamento che ha
+  solo distanza e tempo dice cosa quei due numeri dicono, e chiede lo screen dell'orologio o dell'app.
+
+**Cosa non fa, di proposito.**
+- **Non legge il testo**: «1700 di riscaldamento poi 6×800 a 4:35» scritto in chat non diventa un allenamento. Lo
+  strumento vuole una foto nel messaggio, perché senza i numeri vengono dalla conversazione - o dal modello.
+- **Una seduta fatta con «Esegui»** non prende la foto: una corsa a blocchi del tracker ha i suoi numeri e i suoi giri dalle
+  ripetute spuntate, e la foto ne farebbe un secondo allenamento solo se lo screen non ha l'ora d'inizio. Con l'ora, la
+  porta degli import la unisce alla seduta come un dispositivo. Da guardare se capita.
+- **Lo scritto a mano senza ora**: un allenamento scritto a mano ha l'ora in cui è stato scritto, e un orologio che arriva
+  dopo non lo ritrova (la finestra è di venti minuti). Con la foto l'ora si corregge; senza, restano due righe, come prima.
+- **Tempo di contatto, oscillazione, lunghezza del passo**: lo screen li può mostrare, ma non hanno ancora una colonna. È il
+  pezzo B della proposta di oggi, che aspetta una decisione.
+
+`WorkoutFromPhotoTest` (i controlli, dove va - anche con un'altra corsa dell'orologio quel giorno - come si legge), `CoachOperationsTest` (senza foto niente, il dispositivo
+prima e dopo la domanda, le due strade), `CoachActionTurnsTest` e `ThePainIsAnsweredWithButtonsTest` (i tocchi e i bottoni
+del dubbio), `AScreenshotsReadingStaysAboveTheQuestionTest` (la lettura sopra al riepilogo, un turno vero con un modello
+finto), `DuplicateWorkoutMergeTest` (chi vince) e, su PostgreSQL, `AWorkoutFromAPhotoGivesWayToTheWatchIT` (la foto sullo
+scritto a mano con l'ora e i giri, il record dei 5 km, Strava che arriva dopo e vince numeri e giri): viste rosse senza le
+regole nuove.

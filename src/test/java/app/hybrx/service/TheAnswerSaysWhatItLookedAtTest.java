@@ -134,6 +134,11 @@ class TheAnswerSaysWhatItLookedAtTest {
     }
 
     private static ChatMessage replyTo(String answer, ChatTurnContexts turnContexts) {
+        return replyTo(answer, turnContexts, mock(CoachActionTurns.class));
+    }
+
+    /** Lo stesso turno, con le proposte che dice {@code turns}: per chi prova la risposta sopra a una proposta. */
+    static ChatMessage replyTo(String answer, ChatTurnContexts turnContexts, CoachActionTurns turns) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         ChatClient client = ChatClient.builder(new Answers(answer)).build();
@@ -183,7 +188,7 @@ class TheAnswerSaysWhatItLookedAtTest {
                 renderer, budget, users, nutrition, dashboard, mock(BodyComposition.class), ids,
                 language, new CoachTopicPolicy(), mock(DailyEnergyService.class),
                 clock, weights, mock(HealthSleepService.class), mock(HealthStepsService.class),
-                mock(DailyCheckInService.class), mock(CoachActionTurns.class),
+                mock(DailyCheckInService.class), turns,
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),

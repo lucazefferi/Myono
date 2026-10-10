@@ -128,7 +128,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class), pains);
+                mock(MemoryService.class), pains, mock(WorkoutFromPhoto.class));
     }
 
     private static ToolContext context(String message) {

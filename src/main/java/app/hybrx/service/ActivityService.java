@@ -285,6 +285,42 @@ public class ActivityService {
         return TimeCorrection.SAVED;
     }
 
+    /**
+     * I numeri letti dallo screen di un orologio sopra a un allenamento scritto a mano (10/10).
+     *
+     * <p>Luca: <i>«inserirò a mano la corsa di oggi, poi carico lo screen dei dati: lui deve capire e associare i dati
+     * alla seduta»</i>. La riga resta quella - il suo id, il suo nome, la seduta in programma che ha chiuso - e prende
+     * tutti i numeri della foto, l'ora d'inizio compresa quando lo screen la mostra: è l'ora vera, e con quella un
+     * orologio sincronizzato dopo la ritrova e la sostituisce ({@link DuplicateWorkoutMerge#outranks}). Quello che c'era
+     * resta come osservazione scritta a mano, e torna se la foto si toglie.
+     *
+     * @return false quando la riga non è più solo scritta a mano: un dispositivo ci si è unito nel frattempo, e vince lui
+     */
+    @Transactional
+    public boolean takeThePhoto(UUID userId, UUID activityId, NewActivity read) {
+        Activity activity = requireOwned(activityId, userId);
+        if (!Activity.SOURCE_MANUAL.equals(activity.getSource()) || measuredBySomething(userId, activityId)) {
+            return false;
+        }
+        sources.ensurePrimary(activity);
+        DuplicateWorkoutMerge.enrich(activity, read);
+        if (read.startTime() != null) {
+            activity.setStartTime(read.startTime());
+        }
+        activity.setSource(Activity.SOURCE_PHOTO);
+        sources.record(userId, activityId, read);
+        changed(userId, activity);
+        return true;
+    }
+
+    /** Se un dispositivo ha già portato i suoi numeri a questo allenamento: un'osservazione che non è nostra. */
+    public boolean measuredBySomething(UUID userId, UUID activityId) {
+        return sources.findForActivity(userId, activityId).stream()
+                .map(stored -> stored.activity().source())
+                .anyMatch(source -> !Activity.SOURCE_MANUAL.equals(source) && !Activity.SOURCE_IN_APP.equals(source)
+                        && !Activity.SOURCE_PHOTO.equals(source));
+    }
+
     private void changed(UUID userId, Activity activity) {
         // The grade described the old pace; the same reason the rebuild drops it.
         activity.setEffectiveness(null);

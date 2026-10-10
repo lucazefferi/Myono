@@ -25,7 +25,8 @@ import app.hybrx.model.AppSection;
  * an ordinary question) and the buttons under the proposal ({@link #decide}, which never become a
  * question: with no live proposal the caller answers a fixed sentence, 26/09). Since 05/10 the buttons
  * are also the eleven pills of «quanto fa male?» and the two ways of a strong pain, and the typed answer
- * may be a number or «passato»: none of them reaches the model.
+ * may be a number or «passato»: none of them reaches the model. Since 10/10 also the two ways of a workout read from a
+ * photo, when it is not clear which workout it is.
  */
 @Service
 public class CoachActionTurns {
@@ -37,6 +38,10 @@ public class CoachActionTurns {
     public static final String TAP_DROP = "drop";
     /** Un dolore forte: ridurle. */
     public static final String TAP_REDUCE = "reduce";
+    /** Un allenamento da una foto, con un dubbio: i numeri sopra a quello scritto a mano (10/10). */
+    public static final String TAP_ATTACH = "attach";
+    /** Lo stesso: un allenamento nuovo. */
+    public static final String TAP_NEW = "new";
 
     private final CoachPendingActions pending;
     private final CoachOperations operations;
@@ -64,7 +69,8 @@ public class CoachActionTurns {
         CoachOperations.PendingDecision decision = operations.pendingDecision(currentMessage);
         Integer rating = CoachOperations.typedRating(currentMessage);
         Boolean drop = CoachOperations.typedWay(currentMessage);
-        if (decision == CoachOperations.PendingDecision.NONE && rating == null && drop == null) {
+        Boolean attach = CoachOperations.typedWorkoutWay(currentMessage);
+        if (decision == CoachOperations.PendingDecision.NONE && rating == null && drop == null && attach == null) {
             return Optional.empty();
         }
         Optional<CoachPendingActions.Pending> live = pending.current(userId, conversationId, Instant.now());
@@ -79,9 +85,12 @@ public class CoachActionTurns {
         if (live.get().offersTwoWays() && drop != null) {
             return Optional.of(replyFor(userId, operations.choosePain(userId, conversationId, drop)));
         }
+        if (live.get().offersAWorkoutChoice() && attach != null) {
+            return Optional.of(replyFor(userId, operations.chooseWorkout(userId, conversationId, attach)));
+        }
         if (decision == CoachOperations.PendingDecision.CONFIRM && answeredWithButtons(live.get())) {
-            return Optional.of(new ResolvedAction(message(userId,
-                    live.get().asksARating() ? "pain.rate.needNumber" : "pain.choice.pick"), List.of()));
+            return Optional.of(new ResolvedAction(message(userId, live.get().asksARating() ? "pain.rate.needNumber"
+                    : live.get().offersAWorkoutChoice() ? "workout.photo.pick" : "pain.choice.pick"), List.of()));
         }
         if (decision == CoachOperations.PendingDecision.NONE) {
             return Optional.empty();
@@ -121,6 +130,8 @@ public class CoachActionTurns {
         Map<String, Object> result;
         if (TAP_DROP.equals(tap) || TAP_REDUCE.equals(tap)) {
             result = operations.choosePain(userId, conversationId, TAP_DROP.equals(tap));
+        } else if (TAP_ATTACH.equals(tap) || TAP_NEW.equals(tap)) {
+            result = operations.chooseWorkout(userId, conversationId, TAP_ATTACH.equals(tap));
         } else if (TAP_YES.equals(tap) || TAP_NO.equals(tap)) {
             if (TAP_YES.equals(tap) && answeredWithButtons(live.get())) {
                 // Un «Sì» di una pagina rimasta aperta, sotto una domanda che vuole un numero o una strada.
@@ -189,19 +200,20 @@ public class CoachActionTurns {
 
     /** Una domanda a cui si risponde con un numero o con una delle due strade, non con un «sì». */
     private static boolean answeredWithButtons(CoachPendingActions.Pending live) {
-        return live.asksARating() || live.offersTwoWays();
+        return live.asksARating() || live.offersTwoWays() || live.offersAWorkoutChoice();
     }
 
     /**
      * Il valore di un bottone sotto una proposta, o null quando non è uno dei nostri: Sì, No, le due strade di un
-     * dolore, o un numero da 0 a 10. Un valore scritto a mano nel modulo non è un tocco.
+     * dolore, le due di un allenamento da una foto, o un numero da 0 a 10. Un valore scritto a mano nel modulo non è un
+     * tocco.
      */
     public static String tapOf(String decision) {
         if (decision == null) {
             return null;
         }
         return switch (decision) {
-            case TAP_YES, TAP_NO, TAP_DROP, TAP_REDUCE -> decision;
+            case TAP_YES, TAP_NO, TAP_DROP, TAP_REDUCE, TAP_ATTACH, TAP_NEW -> decision;
             default -> decision.matches("10|[0-9]") ? decision : null;
         };
     }
@@ -215,7 +227,7 @@ public class CoachActionTurns {
 
     /**
      * What the button says, in the athlete's language, and the turn written for it: «Sì», «No», «Toglile»,
-     * «Riducile», or the number itself.
+     * «Riducile», «Aggiungili a quello», «È un altro allenamento», or the number itself.
      */
     public String wordFor(UUID userId, String tap) {
         return switch (tap) {
@@ -223,6 +235,8 @@ public class CoachActionTurns {
             case TAP_NO -> message(userId, "chat.action.confirmNo");
             case TAP_DROP -> message(userId, "chat.action.painDrop");
             case TAP_REDUCE -> message(userId, "chat.action.painReduce");
+            case TAP_ATTACH -> message(userId, "chat.action.workoutAttach");
+            case TAP_NEW -> message(userId, "chat.action.workoutNew");
             default -> tap;
         };
     }
@@ -235,8 +249,8 @@ public class CoachActionTurns {
 
     /** A deterministic, localised first-turn response: exact summary, then one clear question. */
     public String confirmationPrompt(UUID userId, CoachPendingActions.Pending proposal) {
-        // La domanda del dolore è già una domanda, e non chiede «Confermi?».
-        return proposal.asksARating() ? proposal.summary()
+        // La domanda del dolore è già una domanda, e non chiede «Confermi?»; il dubbio di una foto nemmeno.
+        return proposal.asksARating() || proposal.offersAWorkoutChoice() ? proposal.summary()
                 : message(userId, "chat.action.confirmation", proposal.summary());
     }
 
@@ -255,6 +269,10 @@ public class CoachActionTurns {
         if ("cancelled".equals(status)) {
             return new ResolvedAction(message(userId, "chat.action.cancelled"), List.of());
         }
+        if ("already_recorded".equals(result.get("reason"))) {
+            // Un dispositivo è arrivato fra la domanda e il «sì»: vince lui (10/10), e lo si dice.
+            return new ResolvedAction(message(userId, "chat.action.workoutAlreadyRecorded"), List.of(AppSection.HISTORY));
+        }
         if (!"applied".equals(status)) {
             return new ResolvedAction(message(userId, "chat.action.notApplied"), List.of());
         }
@@ -265,6 +283,10 @@ public class CoachActionTurns {
                     message(userId, "chat.action.goalsApplied"), List.of(AppSection.GOALS));
             case "gym_plans_created" -> new ResolvedAction(
                     message(userId, "chat.action.gymApplied"), List.of(AppSection.GYM_PLANS));
+            case "workout_saved" -> new ResolvedAction(
+                    message(userId, "chat.action.workoutSaved"), List.of(AppSection.HISTORY));
+            case "workout_attached" -> new ResolvedAction(
+                    message(userId, "chat.action.workoutAttached"), List.of(AppSection.HISTORY));
             default -> new ResolvedAction(
                     message(userId, "chat.action.applied"), List.of());
         };

@@ -54,6 +54,7 @@ class CoachOperationsTest {
     private ChatConversation conversation;
     private WeekRearrangementService rearrangements;
     private app.hybrx.repository.PainReportRepository pains;
+    private WorkoutFromPhoto photos;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -68,6 +69,7 @@ class CoachOperationsTest {
         clock = mock(AthleteClock.class);
         rearrangements = mock(WeekRearrangementService.class);
         pains = mock(app.hybrx.repository.PainReportRepository.class);
+        photos = mock(WorkoutFromPhoto.class);
         when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 26));
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
@@ -100,7 +102,7 @@ class CoachOperationsTest {
                 clock,
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
-                mock(MemoryService.class), pains);
+                mock(MemoryService.class), pains, photos);
     }
 
     private ToolContext context(String currentMessage) {
@@ -970,5 +972,124 @@ class CoachOperationsTest {
                         List.of()));
         assertThat(operations.ratePain(athlete, conversationId, 2)).containsEntry("status", "rated");
         verify(pains).save(athlete, app.hybrx.model.BodyArea.HIP, app.hybrx.model.BodyArea.Side.LEFT, 2, PAIN_DAY);
+    }
+
+    // ---------- un allenamento da una foto (10/10) ----------
+
+    private ToolContext withAPhoto(String currentMessage) {
+        return new ToolContext(Map.of(
+                CoachTools.USER_ID_KEY, athlete,
+                CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                CoachTools.USER_MESSAGE_KEY, currentMessage,
+                CoachTools.PHOTOS_KEY, 1));
+    }
+
+    /** I numeri di una corsa di ripetute come li legge il modello dallo screen. */
+    private Map<String, Object> proposeTheRun(ToolContext context) {
+        return operations.proposeWorkoutFromPhoto("RUNNING", null, "18:30", 7.47, 2292, 158, 176, 172, null, null,
+                List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 220)), context);
+    }
+
+    private void theReadingSays(WorkoutFromPhoto.Where where, app.hybrx.model.Activity which) {
+        when(photos.find(eq(athlete), any())).thenReturn(new WorkoutFromPhoto.Found(where, which));
+        when(photos.describe(any(WorkoutFromPhoto.Read.class), any())).thenReturn("Corsa del 26/8: 7,47 km in 38:12");
+        when(photos.describe(any(app.hybrx.model.Activity.class), any())).thenReturn("«Corsa» delle 21:29, 7,5 km");
+    }
+
+    private static app.hybrx.model.Activity typedRun() {
+        app.hybrx.model.Activity typed = new app.hybrx.model.Activity(UUID.randomUUID(), UUID.randomUUID(),
+                java.time.Instant.parse("2026-08-26T19:29:00Z"), "RUNNING");
+        typed.setSource(app.hybrx.model.Activity.SOURCE_MANUAL);
+        return typed;
+    }
+
+    @Test
+    @DisplayName("senza una foto nel messaggio i numeri non vengono da uno screen: rifiutati, niente in attesa")
+    void noPhotoNoWorkout() {
+        assertThat(proposeTheRun(context("ho fatto 7,5 km"))).containsEntry("reason", "no_photo_in_this_message");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(photos, never()).find(any(), any());
+    }
+
+    @Test
+    @DisplayName("un allenamento che un dispositivo ha già: vince lui, e non si propone niente")
+    void theDeviceWinsBeforeTheQuestion() {
+        app.hybrx.model.Activity fromStrava = typedRun();
+        fromStrava.setSource("STRAVA");
+        theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, fromStrava);
+
+        assertThat(proposeTheRun(withAPhoto("guarda"))).containsEntry("status", "already_recorded");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("nessuno quel giorno: la proposta con i numeri letti, e al «sì» un allenamento nuovo")
+    void aNewWorkoutAfterYes() {
+        theReadingSays(WorkoutFromPhoto.Where.NEW, null);
+
+        Map<String, Object> proposed = proposeTheRun(withAPhoto("guarda"));
+        assertThat(proposed.get("summary").toString()).contains("7,47 km in 38:12", "allenamento nuovo");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WORKOUT_PHOTO");
+        verify(photos, never()).create(any(), any(), any());
+
+        assertThat(operations.confirmPendingChange(context("sì"))).containsEntry("action", "workout_saved");
+        verify(photos).create(eq(athlete), any(WorkoutFromPhoto.Read.class), any());
+    }
+
+    @Test
+    @DisplayName("un dispositivo arrivato fra la domanda e il «sì»: vince lui anche lì, e la foto non si scrive")
+    void theDeviceWinsAfterTheQuestionToo() {
+        theReadingSays(WorkoutFromPhoto.Where.NEW, null);
+        proposeTheRun(withAPhoto("guarda"));
+        theReadingSays(WorkoutFromPhoto.Where.ALREADY_RECORDED, typedRun());
+
+        assertThat(operations.confirmPendingChange(context("sì"))).containsEntry("reason", "already_recorded");
+        verify(photos, never()).create(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("uno scritto a mano che torna: al «sì» i numeri vanno su quello, con le cifre lette intatte")
+    void onTheOneWrittenByHand() {
+        app.hybrx.model.Activity typed = typedRun();
+        theReadingSays(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN, typed);
+        when(photos.attach(eq(athlete), eq(typed.getId()), any())).thenReturn(true);
+
+        assertThat(proposeTheRun(withAPhoto("guarda")).get("summary").toString()).contains("scritto a mano");
+        assertThat(operations.confirmPendingChange(context("sì"))).containsEntry("action", "workout_attached");
+
+        org.mockito.ArgumentCaptor<WorkoutFromPhoto.Read> read = org.mockito.ArgumentCaptor.forClass(WorkoutFromPhoto.Read.class);
+        verify(photos).attach(eq(athlete), eq(typed.getId()), read.capture());
+        assertThat(read.getValue().km()).isEqualByComparingTo("7.47");
+        assertThat(read.getValue().start()).isEqualTo(java.time.LocalTime.of(18, 30));
+        assertThat(read.getValue().laps()).containsExactly(new WorkoutFromPhoto.Lap(1700, 600),
+                new WorkoutFromPhoto.Lap(800, 220));
+    }
+
+    /** Luca: «se ha un dubbio deve chiedere se associarlo a un allenamento già presente o crearne uno nuovo». */
+    @Test
+    @DisplayName("un dubbio: due strade e il «No», e ognuna fa quello che dice")
+    void aDoubtHasTwoWays() {
+        app.hybrx.model.Activity typed = typedRun();
+        theReadingSays(WorkoutFromPhoto.Where.IN_DOUBT, typed);
+        when(photos.attach(eq(athlete), eq(typed.getId()), any())).thenReturn(true);
+
+        proposeTheRun(withAPhoto("guarda"));
+        assertThat(conversation.getPendingActionType()).isEqualTo("WORKOUT_PHOTO_CHOICE");
+        assertThat(conversation.getPendingActionSummary()).contains("Li aggiungo a quello, o è un altro allenamento?");
+        assertThat(operations.confirmPendingChange(context("sì")))
+                .as("un «sì» non sceglie fra due strade").containsEntry("reason", "unknown_action");
+
+        proposeTheRun(withAPhoto("guarda"));
+        assertThat(operations.chooseWorkout(athlete, conversationId, true)).containsEntry("action", "workout_attached");
+        verify(photos).attach(eq(athlete), eq(typed.getId()), any());
+
+        theReadingSays(WorkoutFromPhoto.Where.IN_DOUBT, typed);
+        proposeTheRun(withAPhoto("guarda"));
+        when(photos.find(eq(athlete), any())).thenReturn(new WorkoutFromPhoto.Found(WorkoutFromPhoto.Where.IN_DOUBT, typed));
+        assertThat(operations.chooseWorkout(athlete, conversationId, false)).containsEntry("action", "workout_saved");
+        verify(photos).create(eq(athlete), any(WorkoutFromPhoto.Read.class), any());
+        assertThat(CoachOperations.typedWorkoutWay("Aggiungili a quello")).isTrue();
+        assertThat(CoachOperations.typedWorkoutWay("è un altro allenamento")).isFalse();
+        assertThat(CoachOperations.typedWorkoutWay("sì")).isNull();
     }
 }

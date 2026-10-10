@@ -482,12 +482,17 @@ public class ChatService {
             // Tool selection is model-driven; confirmation wording is not. Whenever this turn has
             // created the first live proposal, replace the prose with the server's exact immutable
             // summary and one localised question. The later "sì" can therefore refer to only this.
+            // Tranne la lettura di uno screen, che resta sopra al riepilogo (keepsTheReading).
             boolean serverWrote = rejectedOutput;
             if (!rejectedOutput && pendingBefore.isEmpty()) {
                 Optional<CoachPendingActions.Pending> proposed =
                         actionTurns.current(userId, conversation.getId());
                 if (proposed.isPresent()) {
-                    answer = actionTurns.confirmationPrompt(userId, proposed.get());
+                    // Un allenamento da una foto (10/10): la lettura dello screen resta, e la domanda viene sotto. La
+                    // lettura è quello che l'atleta ha chiesto; il riepilogo in fondo dice lo stesso cosa conferma.
+                    String confirmation = actionTurns.confirmationPrompt(userId, proposed.get());
+                    answer = proposed.get().keepsTheReading() && answer != null && !answer.isBlank()
+                            ? answer.strip() + "\n\n" + confirmation : confirmation;
                     offered.clear();
                     serverWrote = true;
                 }
@@ -848,11 +853,12 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Six request-local values, none exposed as model arguments: who is speaking,
+                // Seven request-local values, none exposed as model arguments: who is speaking,
                 // which server-owned conversation contains the immutable pending action, the exact
                 // current athlete message used to ground writes, offered sections, the days the tools
-                // read (written under the answer by LookedAt), and the id of this turn, which is how its
-                // tool rounds are bounded and counted. (Another, the memory ids a search returned, went
+                // read (written under the answer by LookedAt), how many photos the message carries (a workout read from
+                // a screenshot needs one, 10/10), and the id of this turn, which is how its tool rounds are bounded and
+                // counted. (Another, the memory ids a search returned, went
                 // with the tool that deleted notes: scan S-100.)
                 .toolContext(Map.of(
                         CoachTools.TURN_KEY, turnId,
@@ -860,7 +866,8 @@ public class ChatService {
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
                         CoachTools.SECTIONS_KEY, offered,
-                        CoachTools.READ_KEY, read))
+                        CoachTools.READ_KEY, read,
+                        CoachTools.PHOTOS_KEY, images.size()))
                 .call()
                 .chatResponse();
     }

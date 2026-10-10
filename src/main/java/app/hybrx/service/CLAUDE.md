@@ -174,6 +174,11 @@ togliere Strava da un Hyrox gli ridava lo sport del telefono. Con quali nomi un 
 `SportType.recordedAs`, che leggono anche le gare. Chi cambia lo sport di una riga pubblica `ActivitySportChanged`, o la
 seduta in programma resta chiusa dallo sport di prima.
 
+**Fra le fonti di un allenamento c'è un ordine: scritto a mano, poi una foto, poi un dispositivo** (10/10). Quello più in
+alto che si unisce a una riga di uno più in basso porta tutte le sue cifre, non solo i buchi (`DuplicateWorkoutMerge.outranks`),
+e i giri di una foto lasciano il posto a quelli di un dispositivo (`ActivityLapRepository.writeIfNone`). Luca: *«se arriva
+allenamento da fonte esterna vince lui»*. Una fonte nuova si mette in quest'ordine, e nella qualità di `ActivitySourceRepository`.
+
 **Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, Strava, e domani il telefono
 (DA-FARE §22): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un

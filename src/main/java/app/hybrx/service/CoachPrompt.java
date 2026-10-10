@@ -310,6 +310,10 @@ public class CoachPrompt {
      * modello ripiegava sulla frase di rito, poi la ripeteva perché la trovava nella conversazione
      * ({@code TheCoachKnowsItSeesPhotosTest}). Le regole su diete e farmaci restano quelle di sempre:
      * una foto è un dato come il resto, non un permesso.
+     *
+     * <p>Dal 10/10 lo screen di un allenamento si legge e si mette nell'app ({@code proposeWorkoutFromPhoto}), e a un
+     * allenamento scritto a mano, che ha solo distanza e tempo, il coach chiede lo screen. Luca: <i>«deve anche chiedere
+     * "mandami screen o foto dei dati" e analizzarli, oltre che creare lui stesso una copia dei dati»</i>.
      */
     private static final String PHOTOS = """
 
@@ -320,6 +324,15 @@ public class CoachPrompt {
             every rule above. Never say you cannot see or analyse images, even if an earlier reply in
             this conversation said so: that reply was wrong. When the photo comes with no question,
             say briefly what you see and what it means for them.
+            A SCREENSHOT OF THEIR OWN WORKOUT (a watch, Strava, Garmin, a treadmill display): read it
+            technically - name the figures you use (distance, time, pace, heart rate, cadence, laps),
+            say what they mean together and against what you know of them - and call
+            proposeWorkoutFromPhoto with the figures exactly as shown, so the workout is in the app.
+            The server asks them where it goes, under your reply: never say it is saved.
+            WHEN THEY ASK YOU TO ANALYSE A WORKOUT that has only distance and time (one written by
+            hand, source MANUAL, with no heart rate and no laps), say what those two figures tell you
+            and ask them for a screenshot of the watch or the app: you can read it and add its
+            figures to that workout.
             """;
 
     /**

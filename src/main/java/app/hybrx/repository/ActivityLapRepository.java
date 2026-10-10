@@ -39,8 +39,11 @@ public class ActivityLapRepository {
     /**
      * Scrive i lap di un allenamento che non ne ha ancora, puliti da {@link ActivityLap#keep}.
      *
+     * <p>Il primo arrivato vince, tranne una foto (10/10): i giri letti dallo screen di un orologio lasciano il posto a
+     * quelli del dispositivo che arriva dopo - <i>«se arriva allenamento da fonte esterna vince lui»</i>.
+     *
      * @param source la fonte che li ha portati, come la scrive {@code activity_sources}: {@code FIT_UPLOAD},
-     *        {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}
+     *        {@code STRAVA}, {@code HEALTH_CONNECT}, {@code HEALTHKIT}, {@code PHOTO}
      * @return quanti ne ha scritti: zero se c'erano già, o se non ce n'era nessuno di buono
      */
     @Transactional
@@ -55,7 +58,10 @@ public class ActivityLapRepository {
                 "SELECT count(*) FROM activity_laps WHERE activity_id = ? AND user_id = ?",
                 Integer.class, activityId, userId);
         if (already != null && already > 0) {
-            return 0;
+            if (PHOTO.equals(named(source)) || !onlyFromAPhoto(userId, activityId, already)) {
+                return 0;
+            }
+            deleteFrom(userId, activityId, PHOTO);
         }
         jdbc.batchUpdate("""
                 INSERT INTO activity_laps (user_id, activity_id, lap_index, elapsed_s, distance_m, source)
@@ -101,6 +107,17 @@ public class ActivityLapRepository {
     public int deleteFrom(UUID userId, UUID activityId, String source) {
         return jdbc.update("DELETE FROM activity_laps WHERE user_id = ? AND activity_id = ? AND source = ?",
                 userId, activityId, named(source));
+    }
+
+    /** I giri letti da una foto: li sostituisce qualunque dispositivo. */
+    private static final String PHOTO = app.hybrx.model.Activity.SOURCE_PHOTO;
+
+    /** Se i giri che l'allenamento ha sono tutti letti da una foto. */
+    private boolean onlyFromAPhoto(UUID userId, UUID activityId, int already) {
+        Integer fromAPhoto = jdbc.queryForObject(
+                "SELECT count(*) FROM activity_laps WHERE activity_id = ? AND user_id = ? AND source = ?",
+                Integer.class, activityId, userId, PHOTO);
+        return fromAPhoto != null && fromAPhoto == already;
     }
 
     /** La fonte come la scrive {@code activity_sources}: maiuscola, come {@code ActivitySourceRepository}. */

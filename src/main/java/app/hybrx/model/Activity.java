@@ -62,6 +62,16 @@ public class Activity {
      */
     public static final String SOURCE_MANUAL = "MANUAL";
 
+    /**
+     * Un allenamento letto dallo screen di un orologio o di un'app, mandato in chat (10/10).
+     *
+     * <p>Luca: <i>«l'utente deve caricare foto solo se non ha orologio e fonti esterne importatrici di dati»</i>. I numeri
+     * sono quelli che il dispositivo ha misurato, letti dal modello e confermati dall'atleta: valgono più di una riga
+     * scritta a mano e meno del dispositivo stesso, che quando arriva li sostituisce
+     * ({@code DuplicateWorkoutMerge}, «se arriva da fonte esterna vince lui»). Contano per i record. La foto non si tiene.
+     */
+    public static final String SOURCE_PHOTO = "PHOTO";
+
     @Id
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;

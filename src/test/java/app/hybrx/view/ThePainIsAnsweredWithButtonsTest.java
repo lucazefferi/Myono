@@ -54,6 +54,14 @@ class ThePainIsAnsweredWithButtonsTest {
         assertThat(decisionsUnder("PAIN_CHOICE")).containsExactly("drop", "reduce", "no");
     }
 
+    /** Luca, 10/10: «se ha un dubbio deve chiedere se associarlo a un allenamento già presente o crearne uno nuovo». */
+    @Test
+    @DisplayName("sotto il dubbio di un allenamento da una foto: «Aggiungili a quello», «È un altro allenamento», «No»")
+    void aWorkoutFromAPhotoInDoubtHasTwoWaysAndNo() {
+        assertThat(decisionsUnder("WORKOUT_PHOTO_CHOICE")).containsExactly("attach", "new", "no");
+        assertThat(decisionsUnder("WORKOUT_PHOTO")).containsExactly("yes", "no");
+    }
+
     @Test
     @DisplayName("sotto ogni altra proposta, Sì e No come prima")
     void everyOtherProposalKeepsYesAndNo() {

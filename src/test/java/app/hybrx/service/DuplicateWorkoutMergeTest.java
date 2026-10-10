@@ -571,6 +571,84 @@ class DuplicateWorkoutMergeTest {
         assertThat(fromTheWatch.getCalories()).as("measured beats our estimate").isEqualTo(455);
     }
 
+    // ---------- chi vince: scritto a mano, foto, dispositivo (10/10) ----------
+
+    /**
+     * Luca, 10/10: <i>«se arriva allenamento da fonte esterna vince lui, perché l'utente deve caricare foto solo se non ha
+     * orologio»</i>. Una corsa scritta a mano o letta da una foto, e poi l'orologio: i numeri sono i suoi, tutti.
+     */
+    @Test
+    @DisplayName("una corsa letta da una foto e poi Strava: vince Strava, ogni cifra")
+    void theWatchBeatsThePhoto() {
+        Activity read = photoRow(SEVEN_AM, 7_470);
+        onFile(read);
+
+        merge.mergeInto(ATHLETE, stravaRun(SEVEN_AM.plusSeconds(60), 7_520));
+
+        assertThat(read.getDistanceMeters()).isEqualByComparingTo("7520.0");
+        assertThat(read.getDurationSeconds()).isEqualTo(2700);
+        assertThat(read.getAvgHr()).as("il battito dell'orologio, non quello letto").isEqualTo((short) 141);
+        assertThat(read.getMaxHr()).isEqualTo((short) 167);
+        assertThat(read.getCalories()).isEqualTo(612);
+    }
+
+    @Test
+    @DisplayName("una corsa scritta a mano e poi Strava: i numeri dell'orologio prendono il posto di quelli scritti")
+    void theWatchBeatsTheHand() {
+        Activity typed = manual(SEVEN_AM, 8_000);
+        typed.setDurationSeconds(2_400);
+        onFile(typed);
+
+        merge.mergeInto(ATHLETE, stravaRun(SEVEN_AM.plusSeconds(60), 7_900));
+
+        assertThat(typed.getDistanceMeters()).isEqualByComparingTo("7900.0");
+        assertThat(typed.getDurationSeconds()).isEqualTo(2700);
+        assertThat(typed.getAvgHr()).isEqualTo((short) 141);
+    }
+
+    @Test
+    @DisplayName("la foto vale più dello scritto a mano, e meno di un dispositivo: niente sostituisce l'orologio")
+    void thePhotoRanksBetweenTheHandAndTheDevice() {
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, Activity.SOURCE_MANUAL)).isTrue();
+        assertThat(DuplicateWorkoutMerge.outranks("STRAVA", Activity.SOURCE_PHOTO)).isTrue();
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, "STRAVA")).isFalse();
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_MANUAL, Activity.SOURCE_PHOTO)).isFalse();
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_PHOTO, Activity.SOURCE_PHOTO)).isFalse();
+        assertThat(DuplicateWorkoutMerge.outranks(Activity.SOURCE_IN_APP, Activity.SOURCE_MANUAL))
+                .as("una seduta fatta qui ha stime anche lei").isFalse();
+    }
+
+    @Test
+    @DisplayName("una foto dopo l'orologio non tocca niente di quello che l'orologio ha misurato")
+    void aPhotoAfterTheWatchOnlyFillsGaps() {
+        Activity watch = strava(SEVEN_AM, 7_520);
+        watch.setAvgHr((short) 141);
+        onFile(watch);
+
+        merge.mergeInto(ATHLETE, photo(SEVEN_AM.plusSeconds(60), 7_470));
+
+        assertThat(watch.getDistanceMeters()).isEqualByComparingTo("7520");
+        assertThat(watch.getAvgHr()).isEqualTo((short) 141);
+        assertThat(watch.getMaxHr()).as("un buco, che la foto riempie").isEqualTo((short) 176);
+    }
+
+    /** Una corsa letta dallo screen di un orologio: il battito, la cadenza per gamba, niente calorie. */
+    private static Activity photoRow(Instant start, int metres) {
+        Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, SportType.RUNNING.id());
+        activity.setSource(Activity.SOURCE_PHOTO);
+        activity.setExternalId(UUID.randomUUID().toString());
+        activity.setDistanceMeters(new java.math.BigDecimal(metres));
+        activity.setDurationSeconds(2_292);
+        activity.setAvgHr((short) 158);
+        activity.setMaxHr((short) 176);
+        return activity;
+    }
+
+    private static NewActivity photo(Instant start, int metres) {
+        return new NewActivity(start, SportType.RUNNING.id(), 2_292, 2_292, (double) metres, 158, 176, null, null, null,
+                86, null, null, null, UUID.randomUUID().toString(), Activity.SOURCE_PHOTO);
+    }
+
     /** Una scheda chiusa con «Termina»: la sua durata, i metri delle ripetute spuntate, le calorie stimate. */
     private static Activity schedaRow(SportType sport, Instant start, int seconds, int metres) {
         Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, sport.id());

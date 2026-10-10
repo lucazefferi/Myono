@@ -209,8 +209,12 @@
       «È passato», che è lo 0) e le due strade di un dolore forte, «Toglile» e «Riducile», con il «No». Il server
       le legge con CoachActionTurns.tapOf, e nessuna passa dal modello.
     */-->
+    <!--/*
+      E un allenamento letto da una foto, quando non è chiaro su quale allenamento vada (10/10): «Aggiungili a quello»,
+      «È un altro allenamento», «No». Le stesse tre file di un dolore forte.
+    */-->
     <form class="chat-action-choices" th:if="${hasPendingAction}"
-          th:classappend="${pendingAsksARating or pendingOffersTwoWays} ? 'pain-choices'"
+          th:classappend="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice} ? 'pain-choices'"
           th:hx-post="@{/chat/messages}"
           hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
           hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
@@ -227,7 +231,15 @@
             <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
                     th:text="#{chat.action.confirmNo}">No</button>
         </fieldset>
-        <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays}"
+        <fieldset th:if="${pendingOffersAWorkoutChoice}" th:attr="aria-label=#{workout.photo.choiceLabel}">
+            <button type="submit" name="decision" value="attach" class="btn btn-primary btn-small"
+                    th:text="#{chat.action.workoutAttach}">Add them to that one</button>
+            <button type="submit" name="decision" value="new" class="btn btn-secondary btn-small"
+                    th:text="#{chat.action.workoutNew}">It's another workout</button>
+            <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
+                    th:text="#{chat.action.confirmNo}">No</button>
+        </fieldset>
+        <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice}"
                   th:attr="aria-label=#{chat.action.confirmChoice}">
             <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
                     th:text="#{chat.action.confirmYes}">Yes</button>

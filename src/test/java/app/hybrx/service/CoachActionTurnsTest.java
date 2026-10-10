@@ -144,6 +144,47 @@ class CoachActionTurnsTest {
         assertThat(CoachActionTurns.tapOf(null)).isNull();
     }
 
+    // ---------- un allenamento da una foto (10/10) ----------
+
+    @Test
+    @DisplayName("sotto il dubbio di una foto: i due tocchi vanno alle due strade, e un «sì» chiede quale")
+    void theWorkoutChoiceIsTapped() {
+        live(CoachOperations.WORKOUT_PHOTO_CHOICE);
+        when(operations.chooseWorkout(athlete, conversation, true))
+                .thenReturn(Map.of("status", "applied", "action", "workout_attached"));
+        when(operations.chooseWorkout(athlete, conversation, false))
+                .thenReturn(Map.of("status", "applied", "action", "workout_saved"));
+
+        assertThat(turns.decide(athlete, conversation, CoachActionTurns.TAP_ATTACH).orElseThrow().sections())
+                .containsExactly(AppSection.HISTORY);
+        verify(operations).chooseWorkout(athlete, conversation, true);
+        assertThat(turns.resolve(athlete, conversation, "È un altro allenamento")).isPresent();
+        verify(operations).chooseWorkout(athlete, conversation, false);
+
+        assertThat(turns.resolve(athlete, conversation, "sì").orElseThrow().markdown())
+                .isEqualTo("Tocca una delle due strade.");
+        assertThat(turns.decide(athlete, conversation, CoachActionTurns.TAP_YES)).isEmpty();
+        verify(operations, never()).confirmPendingChange(any());
+        assertThat(CoachActionTurns.tapOf("attach")).isEqualTo("attach");
+        assertThat(CoachActionTurns.tapOf("new")).isEqualTo("new");
+    }
+
+    @Test
+    @DisplayName("il dubbio di una foto è già una domanda, e non chiede «Confermi?»; il «sì» e il «no» sì")
+    void theWorkoutChoiceIsItsOwnQuestion() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        CoachPendingActions.Pending choice = new CoachPendingActions.Pending(CoachOperations.WORKOUT_PHOTO_CHOICE,
+                "Dalla foto: corsa. Li aggiungo a quello, o è un altro allenamento?", Instant.now());
+        CoachPendingActions.Pending plain = new CoachPendingActions.Pending(CoachOperations.WORKOUT_PHOTO,
+                "Dalla foto: corsa.", Instant.now());
+
+        assertThat(turns.confirmationPrompt(athlete, choice)).isEqualTo(choice.summary());
+        assertThat(turns.confirmationPrompt(athlete, plain)).isEqualTo("Riepilogo:\n\nDalla foto: corsa.\n\nConfermi?");
+        assertThat(choice.keepsTheReading()).isTrue();
+        assertThat(plain.keepsTheReading()).isTrue();
+        assertThat(new CoachPendingActions.Pending("GOALS_UPDATE", "x", Instant.now()).keepsTheReading()).isFalse();
+    }
+
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
         source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
@@ -153,6 +194,9 @@ class CoachActionTurnsTest {
                 "Fatto: ho aggiornato i tuoi obiettivi.");
         source.addMessage("chat.action.confirmation", java.util.Locale.ITALIAN,
                 "Riepilogo:\n\n{0}\n\nConfermi?");
+        source.addMessage("workout.photo.pick", java.util.Locale.ITALIAN, "Tocca una delle due strade.");
+        source.addMessage("chat.action.workoutSaved", java.util.Locale.ITALIAN, "Fatto: nel tuo storico.");
+        source.addMessage("chat.action.workoutAttached", java.util.Locale.ITALIAN, "Fatto: sullo scritto a mano.");
         return source;
     }
 }

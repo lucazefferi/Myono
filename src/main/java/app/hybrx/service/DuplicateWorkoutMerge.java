@@ -44,7 +44,9 @@ import app.hybrx.repository.ActivitySourceRepository;
  * <p><b>Measured beats estimated.</b> A field the surviving row is missing is filled. A field it has
  * is left alone with one exception: calories, where an in-app row holds our own MET estimate and a
  * provider row holds something a device measured. {@code DailyEnergyService} already distinguishes
- * the two, and a measurement is the better answer. <b>E una seduta a blocchi del tracker</b> (09/10): i suoi
+ * the two, and a measurement is the better answer. <b>E una riga scritta a mano o letta da una foto</b> (10/10): il
+ * dispositivo che arriva dopo sostituisce tutti i suoi numeri, e una foto quelli scritti a mano ({@link #outranks}).
+ * <b>E una seduta a blocchi del tracker</b> (09/10): i suoi
  * metri, la durata, il passo e il carico sono stime anche loro, e l'orologio che si unisce li sostituisce tutti; la sua
  * durata e i suoi metri non vetano la fusione, perche' contano le sole ripetute spuntate fino a «Termina».
  *
@@ -405,11 +407,28 @@ public class DuplicateWorkoutMerge {
         return Activity.SOURCE_MANUAL.equals(source);
     }
 
+    /** Una riga letta dallo screen di un orologio, mandato in chat ({@link Activity#SOURCE_PHOTO}). */
+    static boolean fromAPhoto(String source) {
+        return Activity.SOURCE_PHOTO.equals(source);
+    }
+
+    /**
+     * Se i numeri della sessione arrivata valgono piu' di quelli della riga: scritto a mano, poi letto da una foto, poi
+     * misurato da un dispositivo (10/10). Fra pari non sostituisce niente, come sempre.
+     */
+    static boolean outranks(String incoming, String existing) {
+        if (handWritten(existing)) {
+            return measured(incoming);
+        }
+        return fromAPhoto(existing) && measured(incoming) && !fromAPhoto(incoming);
+    }
+
     /**
      * Fills in what the surviving row does not know, and upgrades an estimate to a measurement.
      *
-     * <p>Nothing already known is overwritten except the calories, and that one exception is the
-     * point of the whole merge for a gym session: the in-app row carries our MET estimate from
+     * <p>Nothing already known is overwritten except the calories - and, since 10/10, every figure of a row written by
+     * hand or read from a photo, when what arrives ranks above it ({@link #outranks}) - and the calories are the point of
+     * the whole merge for a gym session: the in-app row carries our MET estimate from
      * duration and body mass, the provider row carries what a strap measured, and the second is worth
      * more than the first.
      *
@@ -422,6 +441,13 @@ public class DuplicateWorkoutMerge {
         // seduta, che e' il collegamento alle ripetute.
         if (blockSession(existing.getSource(), existing.getSportType()) && measured(incoming.source())) {
             replaceWhenMeasured(existing, incoming);
+        }
+        // Una riga scritta a mano, o letta da una foto, e poi qualcosa che conta di piu': la foto sopra a quello scritto,
+        // il dispositivo sopra a tutti e due, con ogni cifra che porta (10/10, Luca: «se arriva allenamento da fonte
+        // esterna vince lui»). Fino ad allora una corsa scritta a mano teneva i suoi numeri davanti a quelli dell'orologio.
+        if (outranks(incoming.source(), existing.getSource())) {
+            replaceWhenMeasured(existing, incoming);
+            replaceTheReadings(existing, incoming);
         }
         if (existing.getDurationSeconds() == null) {
             existing.setDurationSeconds(incoming.durationSeconds());
@@ -509,6 +535,31 @@ public class DuplicateWorkoutMerge {
             if (scheda.avgPaceSecondsPerKm() != null) {
                 row.setAvgPaceSecondsPerKm(ActivityService.scale(scheda.avgPaceSecondsPerKm(), 1));
             }
+        }
+    }
+
+    /**
+     * Il resto di quello che un dispositivo ha misurato, sopra a una riga scritta a mano o letta da una foto: il battito,
+     * la cadenza, il dislivello, la potenza (10/10). Un valore che il dispositivo non ha non cancella quello della riga.
+     */
+    private static void replaceTheReadings(Activity existing, NewActivity incoming) {
+        if (incoming.avgHeartRate() != null) {
+            existing.setAvgHr(ActivityService.toShort(incoming.avgHeartRate()));
+        }
+        if (incoming.maxHeartRate() != null) {
+            existing.setMaxHr(ActivityService.toShort(incoming.maxHeartRate()));
+        }
+        if (incoming.avgCadence() != null) {
+            existing.setAvgCadence(ActivityService.toShort(incoming.avgCadence()));
+        }
+        if (incoming.elevationGainMeters() != null) {
+            existing.setElevationGainMeters(ActivityService.scale(incoming.elevationGainMeters(), 1));
+        }
+        if (incoming.avgPowerWatts() != null) {
+            existing.setAvgPowerWatts(ActivityService.toShort(incoming.avgPowerWatts()));
+        }
+        if (incoming.maxPowerWatts() != null) {
+            existing.setMaxPowerWatts(ActivityService.toShort(incoming.maxPowerWatts()));
         }
     }
 

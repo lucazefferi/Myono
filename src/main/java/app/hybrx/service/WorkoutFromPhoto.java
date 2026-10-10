@@ -1,0 +1,443 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.ActivityLap;
+import app.hybrx.dto.AthleteProfile;
+import app.hybrx.dto.NewActivity;
+import app.hybrx.dto.Pace;
+import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.event.ActivityLapsWritten;
+import app.hybrx.model.Activity;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityLapRepository;
+import app.hybrx.repository.ActivityRepository;
+
+/**
+ * Un allenamento letto dallo screen di un orologio o di un'app, mandato in chat: dove va, e com'è scritto (10/10).
+ *
+ * <p>Luca, 10/10: <i>«posso caricare foto nella chat col coach [...] e analizzarli, oltre che a creare lui stesso una
+ * copia dei dati integrandoli in app»</i>, e poi le regole: <i>«allenamento da foto conta per i record»</i>; <i>«se arriva
+ * allenamento da fonte esterna vince lui, perché l'utente deve caricare foto solo se non ha orologio e fonti esterne»</i>;
+ * <i>«le foto devono anche associarsi ad allenamenti inseriti a mano [...] se ha un dubbio deve chiedere se associarlo a
+ * un allenamento già presente o crearne uno nuovo»</i>.
+ *
+ * <p><b>Il modello legge, Java decide.</b> I numeri li legge il modello dallo screen e li passa allo strumento; qui si
+ * controllano ({@link #check}), e dove vanno lo decide {@link #find} sugli allenamenti di quel giorno, dello stesso
+ * sport: uno di un dispositivo e la foto non serve; uno scritto a mano che torna con i numeri della foto e la foto va
+ * su quello; uno che non torna, o due, ed è un dubbio da chiedere; nessuno ed è un allenamento nuovo. Niente si scrive
+ * senza la conferma dell'atleta, che vede i numeri letti prima che diventino suoi: un 6×800 letto 6×880 si vede lì.
+ *
+ * <p><b>La foto non si tiene</b>, come ogni foto: restano i numeri, con la fonte {@link Activity#SOURCE_PHOTO}.
+ */
+@Service
+public class WorkoutFromPhoto {
+
+    private static final Logger log = LoggerFactory.getLogger(WorkoutFromPhoto.class);
+
+    /** Una seduta più lunga non è un allenamento: è una lettura sbagliata (come il modulo a mano). */
+    static final int MOST_SECONDS = 12 * 60 * 60;
+    static final BigDecimal MOST_KM = new BigDecimal("300");
+    /** Quanto indietro può essere lo screen: tre mesi. Più in là è storia, e la si importa da un orologio. */
+    static final int MOST_DAYS_BACK = 90;
+    /** I giri che si tengono da uno screen: una tabella che ne ha di più non sta in una foto. */
+    static final int MOST_LAPS = 60;
+
+    /**
+     * Quando uno scritto a mano e la foto sono lo stesso allenamento: la distanza entro il 10% (e almeno 300 m), o senza
+     * distanza la durata entro il 20% (e almeno cinque minuti). Scritto a mano vuol dire a memoria: «7,5 km in 38 minuti»
+     * per i 7,47 in 38:12 dell'orologio è lo stesso allenamento; 5 contro 8 no, e lo si chiede.
+     */
+    static final double SAME_DISTANCE_SHARE = 0.10;
+    static final double SAME_DISTANCE_LEAST_KM = 0.3;
+    static final double SAME_DURATION_SHARE = 0.20;
+    static final int SAME_DURATION_LEAST_S = 300;
+
+    /** Un giro letto dallo screen: la distanza in metri, se c'è, e il tempo. */
+    public record Lap(Integer distanceM, int seconds) {
+    }
+
+    /**
+     * Quello che lo screen dice, controllato.
+     *
+     * @param start l'ora d'inizio quando lo screen la mostra, o null
+     * @param cadence come la mostra lo screen: passi al minuto per una corsa
+     */
+    public record Read(SportType sport, LocalDate day, LocalTime start, int durationSeconds, BigDecimal km,
+            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, List<Lap> laps) {
+
+        public Read {
+            laps = laps == null ? List.of() : List.copyOf(laps);
+        }
+    }
+
+    /** Il controllo: la lettura buona, o perché no. */
+    public record Checked(Read read, String reason) {
+
+        static Checked refused(String reason) {
+            return new Checked(null, reason);
+        }
+    }
+
+    /** Dove va la foto. */
+    public enum Where {
+        /** Un dispositivo, o un'altra foto, ha già quell'allenamento: vince lui, e non si scrive niente. */
+        ALREADY_RECORDED,
+        /** Uno scritto a mano che torna: la foto va su quello. */
+        ON_THE_ONE_WRITTEN,
+        /** Uno scritto a mano che non torna, o più d'uno: si chiede. */
+        IN_DOUBT,
+        /** Nessuno: un allenamento nuovo. */
+        NEW
+    }
+
+    /** Dove va, e l'allenamento di cui si parla: quello già registrato, quello scritto a mano, o null. */
+    public record Found(Where where, Activity activity) {
+    }
+
+    private final ActivityRepository activities;
+    private final ActivityService writer;
+    private final ActivityLapRepository laps;
+    private final TrainingLoadCalculator load;
+    private final ManualEffort effort;
+    private final UserService users;
+    private final AthleteClock clock;
+    private final MessageSource messages;
+    private final ApplicationEventPublisher events;
+
+    public WorkoutFromPhoto(ActivityRepository activities, ActivityService writer, ActivityLapRepository laps,
+            TrainingLoadCalculator load, ManualEffort effort, UserService users, AthleteClock clock,
+            MessageSource messages, ApplicationEventPublisher events) {
+        this.activities = activities;
+        this.writer = writer;
+        this.laps = laps;
+        this.load = load;
+        this.effort = effort;
+        this.users = users;
+        this.clock = clock;
+        this.messages = messages;
+        this.events = events;
+    }
+
+    /**
+     * I numeri come li ha letti il modello, controllati: uno fuori misura rifiuta la lettura intera, perché un battito a
+     * 400 vuol dire che lo screen è stato letto male, e allora anche il resto.
+     *
+     * @param isoDate il giorno sullo screen, AAAA-MM-GG, o null per oggi
+     * @param startTime l'ora d'inizio, HH:mm, o null
+     */
+    public static Checked check(String sport, String isoDate, String startTime, Double km, Integer seconds,
+            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, List<Lap> laps,
+            LocalDate today) {
+        SportType kind = SportType.normalize(sport);
+        if (kind == SportType.OTHER) {
+            return Checked.refused("unknown_sport");
+        }
+        LocalDate day;
+        try {
+            day = isoDate == null || isoDate.isBlank() ? today : LocalDate.parse(isoDate.strip());
+        } catch (java.time.format.DateTimeParseException unreadable) {
+            return Checked.refused("unreadable_date");
+        }
+        if (day.isAfter(today) || day.isBefore(today.minusDays(MOST_DAYS_BACK))) {
+            return Checked.refused("date_out_of_range");
+        }
+        LocalTime start = null;
+        if (startTime != null && !startTime.isBlank()) {
+            try {
+                start = LocalTime.parse(startTime.strip());
+            } catch (java.time.format.DateTimeParseException unreadable) {
+                return Checked.refused("unreadable_start_time");
+            }
+        }
+        if (seconds == null || seconds < 60 || seconds > MOST_SECONDS) {
+            return Checked.refused("duration_out_of_range");
+        }
+        BigDecimal distance = null;
+        if (km != null) {
+            distance = BigDecimal.valueOf(km).setScale(3, RoundingMode.HALF_UP);
+            if (distance.signum() <= 0 || distance.compareTo(MOST_KM) > 0) {
+                return Checked.refused("distance_out_of_range");
+            }
+        }
+        if (outside(avgHr, 30, 240) || outside(maxHr, 30, 240)
+                || (avgHr != null && maxHr != null && maxHr < avgHr)) {
+            return Checked.refused("heart_rate_out_of_range");
+        }
+        if (outside(cadence, 10, 260) || outside(elevationM, 0, 10_000) || outside(kcal, 1, 10_000)) {
+            return Checked.refused("figure_out_of_range");
+        }
+        List<Lap> kept = new ArrayList<>();
+        for (Lap lap : laps == null ? List.<Lap>of() : laps) {
+            if (lap == null || lap.seconds() <= 0 || lap.seconds() > MOST_SECONDS
+                    || outside(lap.distanceM(), 1, 100_000)) {
+                return Checked.refused("lap_out_of_range");
+            }
+            kept.add(lap);
+        }
+        if (kept.size() > MOST_LAPS) {
+            return Checked.refused("too_many_laps");
+        }
+        return new Checked(new Read(kind, day, start, seconds, distance, avgHr, maxHr, cadence, elevationM, kcal, kept),
+                null);
+    }
+
+    private static boolean outside(Integer value, int least, int most) {
+        return value != null && (value < least || value > most);
+    }
+
+    /**
+     * Dove va la foto, fra gli allenamenti di quel giorno dello stesso sport. Uno che un dispositivo ha misurato - o che
+     * un'altra foto ha già portato - con gli stessi numeri vince, anche se accanto ce n'è uno scritto a mano; uno con
+     * numeri diversi è un altro allenamento (i 15 km del mattino con l'orologio, i 7 della sera senza) e non conta.
+     */
+    public Found find(UUID userId, Read read) {
+        ZoneId zone = clock.zoneOf(userId);
+        List<Activity> sameSport = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                        read.day().atStartOfDay(zone).toInstant(), read.day().plusDays(1).atStartOfDay(zone).toInstant())
+                .stream()
+                .filter(activity -> SportType.normalize(activity.getSportType()) == read.sport())
+                .toList();
+        List<Activity> written = new ArrayList<>();
+        for (Activity activity : sameSport) {
+            if (Activity.SOURCE_IN_APP.equals(activity.getSource())) {
+                continue;
+            }
+            boolean byHand = Activity.SOURCE_MANUAL.equals(activity.getSource())
+                    && !writer.measuredBySomething(userId, activity.getId());
+            if (!byHand) {
+                if (sameWorkout(activity, read)) {
+                    return new Found(Where.ALREADY_RECORDED, activity);
+                }
+                continue;
+            }
+            written.add(activity);
+        }
+        if (written.isEmpty()) {
+            return new Found(Where.NEW, null);
+        }
+        Activity closest = written.stream().min(Comparator.comparingDouble(activity -> apart(activity, read)))
+                .orElseThrow();
+        return written.size() == 1 && sameWorkout(closest, read)
+                ? new Found(Where.ON_THE_ONE_WRITTEN, closest)
+                : new Found(Where.IN_DOUBT, closest);
+    }
+
+    /** Lo stesso allenamento: la distanza, quando tutti e due l'hanno, o la durata (vedi {@link #SAME_DISTANCE_SHARE}). */
+    static boolean sameWorkout(Activity written, Read read) {
+        if (written.getDistanceMeters() != null && read.km() != null) {
+            double theirs = written.getDistanceMeters().doubleValue() / 1000.0;
+            double mine = read.km().doubleValue();
+            return Math.abs(theirs - mine) <= Math.max(SAME_DISTANCE_LEAST_KM, Math.max(theirs, mine) * SAME_DISTANCE_SHARE);
+        }
+        Integer theirs = written.getDurationSeconds();
+        return theirs != null && Math.abs(theirs - read.durationSeconds())
+                <= Math.max(SAME_DURATION_LEAST_S, Math.max(theirs, read.durationSeconds()) * SAME_DURATION_SHARE);
+    }
+
+    /** Quanto è lontano uno scritto a mano dalla foto, per scegliere il più vicino: in parti della foto. */
+    private static double apart(Activity written, Read read) {
+        if (written.getDistanceMeters() != null && read.km() != null) {
+            return Math.abs(written.getDistanceMeters().doubleValue() / 1000.0 - read.km().doubleValue())
+                    / read.km().doubleValue();
+        }
+        Integer theirs = written.getDurationSeconds();
+        return theirs == null ? Double.MAX_VALUE : Math.abs(theirs - read.durationSeconds()) / (double) read.durationSeconds();
+    }
+
+    /**
+     * Un allenamento nuovo con i numeri della foto, dalla porta di ogni import: un dispositivo che lo ha già in quel
+     * momento lo riceve come una sua seconda registrazione, e un orologio che arriva dopo ci si unisce e vince.
+     *
+     * @return l'allenamento, nuovo o quello a cui si è unito
+     */
+    @Transactional
+    public UUID create(UUID userId, Read read, Locale locale) {
+        Instant start = startOf(userId, read, null);
+        NewActivity row = asImport(userId, read, start, UUID.randomUUID().toString());
+        ActivityService.WriteResult written = writer.createWithResult(userId, row, sportName(read.sport(), locale));
+        writeTheLaps(userId, written.activityId(), read);
+        events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
+        log.info("Recorded a {} workout read from a photo for user {} ({})", read.sport().id(), userId,
+                written.disposition());
+        return written.activityId();
+    }
+
+    /**
+     * I numeri della foto sopra allo scritto a mano ({@link ActivityService#takeThePhoto}).
+     *
+     * @return false quando nel frattempo un dispositivo ci si è unito, o non è più dell'atleta: non si scrive niente
+     */
+    @Transactional
+    public boolean attach(UUID userId, UUID activityId, Read read) {
+        Activity written = activities.findByIdAndUserId(activityId, userId).orElse(null);
+        if (written == null) {
+            return false;
+        }
+        Instant start = startOf(userId, read, written.getStartTime());
+        if (!writer.takeThePhoto(userId, activityId, asImport(userId, read, start, UUID.randomUUID().toString()))) {
+            return false;
+        }
+        writeTheLaps(userId, activityId, read);
+        log.info("Put the figures of a photo on hand-written activity {} for user {}", activityId, userId);
+        return true;
+    }
+
+    /**
+     * L'inizio: il giorno e l'ora dello screen. Senza l'ora, quella dello scritto a mano; senza nessuno dei due, adesso
+     * per una foto di oggi e mezzogiorno per un giorno passato - un'ora inventata, ma su quel giorno.
+     */
+    private Instant startOf(UUID userId, Read read, Instant written) {
+        ZoneId zone = clock.zoneOf(userId);
+        if (read.start() != null) {
+            return read.day().atTime(read.start()).atZone(zone).toInstant();
+        }
+        if (written != null) {
+            return written;
+        }
+        Instant now = Instant.now();
+        return read.day().equals(now.atZone(zone).toLocalDate()) ? now
+                : read.day().atTime(LocalTime.NOON).atZone(zone).toInstant();
+    }
+
+    /**
+     * La riga come la legge ogni import. La cadenza di una corsa si salva per gamba, come la salvano Strava e Garmin
+     * ({@code Cadence}): lo screen dice 172 passi, la colonna 86. Il carico è il TRIMP dal battito quando lo screen lo
+     * dà, la stima dello scritto a mano quando no; le calorie quelle dello screen, o niente, e la pagina le stima.
+     */
+    NewActivity asImport(UUID userId, Read read, Instant start, String externalId) {
+        Double meters = read.km() == null ? null : read.km().doubleValue() * 1000.0;
+        Double pace = read.km() == null ? null : read.durationSeconds() / read.km().doubleValue();
+        Integer cadence = read.cadence() == null ? null
+                : read.sport().cadencePerLeg() ? Math.round(read.cadence() / 2f) : read.cadence();
+        return new NewActivity(start, read.sport().id(), read.durationSeconds(), read.durationSeconds(), meters,
+                read.avgHr(), read.maxHr(), pace, null, null, cadence,
+                read.elevationM() == null ? null : read.elevationM().doubleValue(), read.kcal(),
+                trainingLoad(userId, read), externalId, Activity.SOURCE_PHOTO);
+    }
+
+    private Double trainingLoad(UUID userId, Read read) {
+        AthleteProfile profile = profileOf(userId);
+        if (read.avgHr() != null) {
+            Integer most = profile == null ? null : profile.effectiveMaxHr();
+            if (most == null || (read.maxHr() != null && read.maxHr() > most)) {
+                most = read.maxHr();
+            }
+            Double fromTheHeart = load.calculate(read.durationSeconds(), read.avgHr(), most, null);
+            if (fromTheHeart != null) {
+                return fromTheHeart;
+            }
+        }
+        BigDecimal meters = read.km() == null ? null : read.km().multiply(BigDecimal.valueOf(1000));
+        return effort.of(read.sport(), meters, read.durationSeconds(), profile, null).trainingLoad();
+    }
+
+    private AthleteProfile profileOf(UUID userId) {
+        try {
+            return users.getProfile(userId);
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    /** I giri dello screen, con la fonte: quelli di un dispositivo arrivato dopo li sostituiscono. */
+    private void writeTheLaps(UUID userId, UUID activityId, Read read) {
+        if (read.laps().size() < 2) {
+            return;
+        }
+        List<ActivityLap> asLaps = new ArrayList<>();
+        for (Lap lap : read.laps()) {
+            asLaps.add(new ActivityLap(asLaps.size() + 1, lap.seconds(),
+                    lap.distanceM() == null ? null : lap.distanceM().doubleValue()));
+        }
+        if (laps.writeIfNone(userId, activityId, Activity.SOURCE_PHOTO, asLaps) > 0) {
+            events.publishEvent(new ActivityLapsWritten(userId, activityId));
+        }
+    }
+
+    // ---------- le parole ----------
+
+    /** «Corsa del 10/10: 7,47 km in 38:12 (5:07/km), battito medio 158, massimo 176, 6 giri». */
+    public String describe(Read read, Locale locale) {
+        String time = ActivityLap.time(read.durationSeconds(), false);
+        String main = read.km() != null
+                ? message(locale, "workout.photo.distance", kmLabel(read.km(), locale), time,
+                        Pace.perKm(read.durationSeconds() / read.km().doubleValue()))
+                : message(locale, "workout.photo.time", time);
+        List<String> more = new ArrayList<>();
+        if (read.avgHr() != null && read.maxHr() != null) {
+            more.add(message(locale, "workout.photo.heart", read.avgHr(), read.maxHr()));
+        } else if (read.avgHr() != null) {
+            more.add(message(locale, "workout.photo.heartAverage", read.avgHr()));
+        }
+        if (read.cadence() != null) {
+            more.add(message(locale, "workout.photo.cadence", read.cadence()));
+        }
+        if (read.elevationM() != null) {
+            more.add(message(locale, "workout.photo.elevation", read.elevationM()));
+        }
+        if (read.kcal() != null) {
+            more.add(message(locale, "workout.photo.kcal", read.kcal()));
+        }
+        if (read.laps().size() >= 2) {
+            more.add(message(locale, "workout.photo.laps", read.laps().size()));
+        }
+        StringBuilder text = new StringBuilder(message(locale, "workout.photo.head",
+                sportName(read.sport(), locale), dayLabel(read.day(), locale), main));
+        more.forEach(piece -> text.append(", ").append(piece));
+        return text.toString();
+    }
+
+    /** «Corsa delle 21:29, 7,5 km in 38:00»: lo scritto a mano, come l'atleta lo riconosce. */
+    public String describe(Activity written, Locale locale) {
+        ZoneId zone = clock.zoneOf(written.getUserId());
+        String hour = written.getStartTime().atZone(zone).toLocalTime()
+                .format(DateTimeFormatter.ofPattern("HH:mm", locale));
+        String time = written.getDurationSeconds() == null ? "" : ActivityLap.time(written.getDurationSeconds(), false);
+        String name = written.getTitle() == null || written.getTitle().isBlank()
+                ? sportName(SportType.normalize(written.getSportType()), locale) : written.getTitle();
+        return written.getDistanceMeters() == null
+                ? message(locale, "workout.photo.writtenTime", name, hour, time)
+                : message(locale, "workout.photo.written", name, hour,
+                        kmLabel(written.getDistanceMeters().divide(BigDecimal.valueOf(1000)), locale), time);
+    }
+
+    private String sportName(SportType sport, Locale locale) {
+        return messages.getMessage("sport." + sport.id().toLowerCase(Locale.ROOT), null, locale);
+    }
+
+    private String dayLabel(LocalDate day, Locale locale) {
+        return day.format(DateTimeFormatter.ofPattern(message(locale, "workout.photo.dayPattern"), locale));
+    }
+
+    /** «7,47», «7,5», «10»: due decimali al più, senza gli zeri in coda. */
+    static String kmLabel(BigDecimal km, Locale locale) {
+        java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(locale);
+        format.setMaximumFractionDigits(2);
+        format.setMinimumFractionDigits(0);
+        format.setGroupingUsed(false);
+        return format.format(km.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    private String message(Locale locale, String key, Object... arguments) {
+        return messages.getMessage(key, arguments, locale);
+    }
+}

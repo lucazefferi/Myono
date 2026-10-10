@@ -256,8 +256,9 @@ public class ChatController {
      *     Only the card's name travels; the question itself is read from the athlete's own stored
      *     advice by {@link #askedBy}, never from the request — a sentence posted by a browser and
      *     written into the thread as the coach's own turn would let anybody put words in its mouth.
-     * @param decision {@code yes} or {@code no}, {@code drop} or {@code reduce} under a strong pain, a number from 0
-     *     to 10 under «quanto fa male?» ({@link CoachActionTurns#tapOf}); anything else is no decision at all
+     * @param decision {@code yes} or {@code no}, {@code drop} or {@code reduce} under a strong pain, {@code attach} or
+     *     {@code new} under a workout read from a photo, a number from 0 to 10 under «quanto fa male?»
+     *     ({@link CoachActionTurns#tapOf}); anything else is no decision at all
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
@@ -528,6 +529,9 @@ public class ChatController {
                 .orElse(false));
         model.addAttribute("pendingOffersTwoWays", live.map(
                 app.hybrx.service.CoachPendingActions.Pending::offersTwoWays).orElse(false));
+        // E le due strade di un allenamento da una foto, quando non è chiaro quale sia (10/10).
+        model.addAttribute("pendingOffersAWorkoutChoice", live.map(
+                app.hybrx.service.CoachPendingActions.Pending::offersAWorkoutChoice).orElse(false));
         // Grouped from the messages already read, not read a second time (scan S-139: the same query
         // ran twice on every render). Over the whole set rather than per page, which is why "show
         // earlier" re-renders the thread instead of prepending a chunk: a page boundary in the

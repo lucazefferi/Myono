@@ -1555,6 +1555,14 @@ informativo senza vendor lock-in.
 > due volte nello storico, e la settimana contava il doppio dei chilometri. Un allenamento che ha già chiuso una seduta
 > programmata non ne chiude una seconda quando l'orologio ci si unisce. Corregge il [v4.179] (`docs/DECISIONI.md`,
 > 2026-10-09 (15)).
+> **[v4.190] (2026-10-10)** **Un allenamento da uno screen in chat.** Mandato lo screen di un orologio o di un'app, il coach
+> lo legge e propone di metterlo nell'app con i numeri letti (distanza, tempo, passo, battito, cadenza, dislivello, calorie,
+> giri): su un allenamento dello stesso giorno scritto a mano, se i numeri tornano; con due strade («Aggiungili a quello»,
+> «È un altro allenamento») e il «No» se non tornano; nuovo se non c'è niente. Niente si scrive senza il «sì». La fonte è
+> «Foto»: vale più dello scritto a mano e meno di un dispositivo, e conta per i record. **Un dispositivo vince sempre**: se
+> ha già quell'allenamento la foto non serve, e se arriva dopo i suoi numeri e i suoi giri prendono il posto di quelli della
+> foto - e, da oggi, anche di quelli scritti a mano, che prima restavano. A un allenamento con solo distanza e tempo il
+> coach chiede lo screen (`docs/DECISIONI.md`, 2026-10-10 (8)).
 > **[v4.189] (2026-10-10)** **Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo
 > anche se il dispositivo la chiama in un altro modo** (palestra, allenamento generico, «altro», CrossFit; l'Hyrox anche
 > corsa, l'OCR anche corsa e trail: `SportType.recordedAs`), quando partono entro trenta minuti e hanno in comune metà della

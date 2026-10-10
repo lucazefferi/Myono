@@ -83,6 +83,18 @@ public class CoachOperations {
      */
     private static final String NOTE_CLOSE = "NOTE_CLOSE";
 
+    /**
+     * Un allenamento letto dallo screen di un orologio (10/10): nuovo, o sopra a quello scritto a mano che torna con i suoi
+     * numeri. Sì e No, con i numeri letti nel riepilogo ({@link WorkoutFromPhoto}).
+     */
+    static final String WORKOUT_PHOTO = "WORKOUT_PHOTO";
+    /**
+     * Lo stesso con un dubbio: uno scritto a mano quel giorno che non torna, o più d'uno. Luca: <i>«se ha un dubbio deve
+     * chiedere se associarlo a un allenamento già presente o crearne uno nuovo»</i>. Due strade e il «No», come un dolore
+     * forte: {@link #chooseWorkout}.
+     */
+    static final String WORKOUT_PHOTO_CHOICE = "WORKOUT_PHOTO_CHOICE";
+
     /** Per quanto si può tornare indietro da una riorganizzazione: la settimana dopo è un'altra. */
     private static final java.time.Duration UNDO_LIFETIME = java.time.Duration.ofDays(7);
 
@@ -116,6 +128,7 @@ public class CoachOperations {
     private final MemoryService memory;
     private final WeekRearrangementService rearrangements;
     private final PainReportRepository pains;
+    private final WorkoutFromPhoto photos;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -129,8 +142,9 @@ public class CoachOperations {
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
-            PainReportRepository pains) {
+            PainReportRepository pains, WorkoutFromPhoto photos) {
         this.pains = pains;
+        this.photos = photos;
         this.topicPolicy = topicPolicy;
         this.history = history;
         this.memory = memory;
@@ -563,6 +577,18 @@ public class CoachOperations {
         return number.matches() ? Integer.parseInt(number.group(1)) : null;
     }
 
+    private static final Set<String> ATTACH_WORDS = Set.of("aggiungili a quello", "aggiungili", "aggiungi", "associa",
+            "associali", "add them to that one", "add them", "attach");
+    private static final Set<String> NEW_WORDS = Set.of("è un altro allenamento", "e un altro allenamento",
+            "un altro allenamento", "nuovo", "crealo nuovo", "it's another workout", "another workout", "new one", "new");
+
+    /** «Aggiungili a quello» (true) o «È un altro allenamento» (false), scritti invece di toccati; null per il resto. */
+    static Boolean typedWorkoutWay(String message) {
+        String normalized = normalizeDecision(message);
+        return ATTACH_WORDS.contains(normalized) ? Boolean.TRUE
+                : NEW_WORDS.contains(normalized) ? Boolean.FALSE : null;
+    }
+
     /** «Toglile» (true) o «Riducile» (false), scritti invece di toccati; null per tutto il resto. */
     static Boolean typedWay(String message) {
         String normalized = normalizeDecision(message);
@@ -617,6 +643,8 @@ public class CoachOperations {
                     applyAthleteEvent(userId, conversation.getPendingActionPayload());
                 case INJURY_CREATE -> applyInjury(userId, conversation.getPendingActionPayload());
                 case NOTE_CLOSE -> applyNoteClose(userId, conversation.getPendingActionPayload());
+                case WORKOUT_PHOTO -> applyWorkoutPhoto(userId,
+                        json.readValue(conversation.getPendingActionPayload(), WorkoutPhotoPayload.class));
                 case WEEK_REARRANGE ->
                     applyRearrangement(userId, conversation, conversation.getPendingActionPayload(),
                             now);
@@ -1182,6 +1210,119 @@ public class CoachOperations {
             return applySteps(userId, conversation, drop ? ways.drop() : ways.reduce(), false, now);
         } catch (JsonProcessingException corrupt) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+    }
+
+    // ---------- un allenamento da una foto (10/10) ----------
+
+    /**
+     * I numeri di un allenamento letti dallo screen mandato in questo messaggio: controllati, e messi dove vanno
+     * ({@link WorkoutFromPhoto#find}) con la domanda all'atleta. Un dispositivo che ha già quell'allenamento vince, e
+     * non si propone niente.
+     */
+    public Map<String, Object> proposeWorkoutFromPhoto(String sport, String isoDate, String startTime, Double km,
+            Integer durationSeconds, Integer avgHeartRate, Integer maxHeartRate, Integer cadence, Integer elevationGainM,
+            Integer calories, List<WorkoutFromPhoto.Lap> laps, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        if (!(context.getContext().get(CoachTools.PHOTOS_KEY) instanceof Integer count) || count < 1) {
+            return Map.of("status", "rejected", "reason", "no_photo_in_this_message");
+        }
+        WorkoutFromPhoto.Checked checked = WorkoutFromPhoto.check(sport, isoDate, startTime, km, durationSeconds,
+                avgHeartRate, maxHeartRate, cadence, elevationGainM, calories, laps, clock.today(userId));
+        if (checked.read() == null) {
+            return Map.of("status", "rejected", "reason", checked.reason());
+        }
+        WorkoutFromPhoto.Read read = checked.read();
+        WorkoutFromPhoto.Found found = photos.find(userId, read);
+        Locale locale = localeFor(userId);
+        String figures = photos.describe(read, locale);
+        return switch (found.where()) {
+            case ALREADY_RECORDED -> Map.of("status", "already_recorded",
+                    "source", String.valueOf(found.activity().getSource()),
+                    "note", "That workout is already in the app from this source: its figures win, nothing was saved."
+                            + " Say so in one sentence, and still read the screenshot for them.");
+            case NEW -> storePending(userId, conversationId, WORKOUT_PHOTO, WorkoutPhotoPayload.of(null, read),
+                    message(locale, "chat.action.summary.workoutNew", figures));
+            case ON_THE_ONE_WRITTEN -> storePending(userId, conversationId, WORKOUT_PHOTO,
+                    WorkoutPhotoPayload.of(found.activity().getId(), read),
+                    message(locale, "chat.action.summary.workoutAttach", figures,
+                            photos.describe(found.activity(), locale)));
+            case IN_DOUBT -> storePending(userId, conversationId, WORKOUT_PHOTO_CHOICE,
+                    WorkoutPhotoPayload.of(found.activity().getId(), read),
+                    message(locale, "workout.photo.choice", figures, photos.describe(found.activity(), locale)));
+        };
+    }
+
+    /**
+     * Una delle due strade del dubbio: sopra allo scritto a mano, o un allenamento nuovo. Solo sotto la sua domanda viva.
+     */
+    @Transactional
+    public Map<String, Object> chooseWorkout(UUID userId, UUID conversationId, boolean attach) {
+        ChatConversation conversation = lockedWithLive(userId, conversationId, WORKOUT_PHOTO_CHOICE, Instant.now());
+        if (conversation == null) {
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+        String document = conversation.getPendingActionPayload();
+        conversation.clearPendingAction();
+        try {
+            WorkoutPhotoPayload payload = json.readValue(document, WorkoutPhotoPayload.class);
+            return applyWorkoutPhoto(userId, attach ? payload : payload.asNew());
+        } catch (JsonProcessingException corrupt) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+    }
+
+    /**
+     * Scrive la foto: sopra allo scritto a mano, o nuova. Un dispositivo arrivato fra la domanda e il «sì» vince lo
+     * stesso: per un allenamento nuovo si guarda di nuovo, e uno scritto a mano che non è più solo scritto a mano non
+     * prende la foto.
+     */
+    private Map<String, Object> applyWorkoutPhoto(UUID userId, WorkoutPhotoPayload payload) {
+        WorkoutFromPhoto.Read read = payload.read();
+        if (read == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        if (payload.activityId() != null) {
+            return photos.attach(userId, payload.activityId(), read)
+                    ? Map.of("status", "applied", "action", "workout_attached")
+                    : Map.of("status", "not_applied", "reason", "already_recorded");
+        }
+        if (photos.find(userId, read).where() == WorkoutFromPhoto.Where.ALREADY_RECORDED) {
+            return Map.of("status", "not_applied", "reason", "already_recorded");
+        }
+        photos.create(userId, read, localeFor(userId));
+        return Map.of("status", "applied", "action", "workout_saved");
+    }
+
+    /**
+     * L'allenamento della foto: i numeri letti, e lo scritto a mano su cui vanno, o null per uno nuovo. Il giorno e l'ora
+     * come testo, come le date delle altre proposte: il documento si legge con qualunque {@code ObjectMapper}.
+     */
+    record WorkoutPhotoPayload(UUID activityId, String sport, String day, String start, int durationSeconds,
+            BigDecimal km, Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal,
+            List<WorkoutFromPhoto.Lap> laps) {
+
+        static WorkoutPhotoPayload of(UUID activityId, WorkoutFromPhoto.Read read) {
+            return new WorkoutPhotoPayload(activityId, read.sport().name(), read.day().toString(),
+                    read.start() == null ? null : read.start().toString(), read.durationSeconds(), read.km(),
+                    read.avgHr(), read.maxHr(), read.cadence(), read.elevationM(), read.kcal(), read.laps());
+        }
+
+        WorkoutPhotoPayload asNew() {
+            return new WorkoutPhotoPayload(null, sport, day, start, durationSeconds, km, avgHr, maxHr, cadence,
+                    elevationM, kcal, laps);
+        }
+
+        /** I numeri come li ha controllati la proposta; null per un documento che non si legge più. */
+        WorkoutFromPhoto.Read read() {
+            try {
+                return new WorkoutFromPhoto.Read(app.hybrx.model.SportType.valueOf(sport), LocalDate.parse(day),
+                        start == null ? null : java.time.LocalTime.parse(start), durationSeconds, km, avgHr, maxHr,
+                        cadence, elevationM, kcal, laps);
+            } catch (RuntimeException unreadable) {
+                return null;
+            }
         }
     }
 

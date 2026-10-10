@@ -120,7 +120,8 @@ class TheSundayEveningReachesNextWeekTest {
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
-                mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class));
+                mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class),
+                mock(WorkoutFromPhoto.class));
     }
 
     private static ToolContext context(String message) {

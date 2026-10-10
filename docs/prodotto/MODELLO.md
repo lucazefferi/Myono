@@ -391,6 +391,12 @@ Prima nessuna riga lo diceva, e una foto mandata senza testo aveva per risposta 
 visualizzare o analizzare immagini»* mentre il modello parlava di «questo pasto». Al posto del testo
 vuoto il server scrive *«Guarda questa foto e dimmi cosa ne pensi.»* (`chat.photo.sent`).
 
+**Lo screen di un allenamento (10/10).** Uno screen del proprio allenamento (un orologio, Strava, Garmin, un tapis
+roulant) il coach lo legge da tecnico - nomina le cifre che usa e cosa vogliono dire insieme - e ne passa i numeri, così
+come lo screen li mostra, a `proposeWorkoutFromPhoto`, che lo mette nell'app (§7). A un allenamento che ha solo distanza
+e tempo, scritto a mano, chiede lo screen. Luca: *«deve anche chiedere "mandami screen o foto dei dati" e analizzarli,
+oltre che creare lui stesso una copia dei dati»*. `docs/DECISIONI.md` 2026-10-10 (8).
+
 ## 6. Dati: il modello non inventa
 
 - **Ogni numero viene dai dati.** Un numero, una metrica o un confronto che il modello scrive deve
@@ -776,6 +782,16 @@ Un «sì» sotto la domanda del numero non la chiude: chiede il numero. Il model
 sedute per un dolore: il prompt lo dice, e lo strumento gli dice di non scrivere niente sulle sedute. Ogni coach
 legge i dolori aperti nello stesso blocco degli infortuni, detti come dolori e non come infortuni
 (`docs/DECISIONI.md`, 2026-10-05 (27)).
+
+**Un allenamento da uno screen (10/10).** Il modello legge i numeri dalla foto e li passa a `proposeWorkoutFromPhoto`,
+che li accetta solo se il messaggio ha una foto, e rifiuta la lettura intera se un numero è fuori misura. Dove vanno lo
+decide Java (`WorkoutFromPhoto.find`), sugli allenamenti di quel giorno dello stesso sport: uno di un dispositivo con gli
+stessi numeri ha già l'allenamento e vince, e non si propone niente; uno scritto a mano che torna prende i numeri della foto; uno che non torna,
+o due, è un dubbio con due strade e il «No» («Aggiungili a quello», «È un altro allenamento»); nessuno, un allenamento
+nuovo. Il riepilogo dice i numeri letti, perché un 6×880 letto al posto di 6×800 si veda prima di diventare un dato. **È
+l'eccezione al riepilogo che prende il posto del testo**: qui la lettura del coach resta, e la domanda viene sotto
+(`Pending.keepsTheReading`). Un dispositivo arrivato fra la domanda e il «sì» vince lo stesso. `docs/DECISIONI.md`
+2026-10-10 (8).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo

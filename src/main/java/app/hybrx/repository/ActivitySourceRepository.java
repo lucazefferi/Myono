@@ -341,6 +341,8 @@ public class ActivitySourceRepository {
     private static int quality(String provider) {
         return switch (provider) {
             case Activity.SOURCE_MANUAL -> 10;
+            // Letta da una foto: sopra a quello scritto a mano, sotto a qualunque dispositivo (10/10).
+            case Activity.SOURCE_PHOTO -> 15;
             case Activity.SOURCE_IN_APP -> 20;
             default -> 30;
         };

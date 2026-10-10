@@ -385,6 +385,36 @@ public class AiCoachToolCatalog {
         return operations.proposeNoteClosed(noteId, because, context);
     }
 
+    @Tool(description = "The CURRENT message has a screenshot or photo of the athlete's OWN workout (a watch, Strava, "
+            + "Garmin, a treadmill display): pass the figures EXACTLY as the screen shows them, and only those you can "
+            + "read clearly - never guess one, never compute one. The server decides whether they go on a workout the "
+            + "athlete wrote by hand that day or become a new one, and asks the athlete under your reply: write your "
+            + "technical reading of the numbers, never say it is saved. Not for somebody else's workout, a plan or a "
+            + "leaderboard.")
+    public Map<String, Object> proposeWorkoutFromPhoto(
+            @ToolParam(description = "The sport: RUNNING, TRAIL, WALKING, HIKING, CYCLING, SWIMMING, STRENGTH, HYROX, OCR, "
+                    + "CROSSFIT") String sport,
+            @ToolParam(description = "The day on the screen, YYYY-MM-DD; null when it shows none (today)",
+                    required = false) String isoDate,
+            @ToolParam(description = "The start time on the screen, HH:mm; null when it shows none", required = false)
+            String startTime,
+            @ToolParam(description = "Total distance in km, as shown", required = false) Double km,
+            @ToolParam(description = "Total time in seconds, as shown (38:12 is 2292)") Integer durationSeconds,
+            @ToolParam(description = "Average heart rate, bpm", required = false) Integer avgHeartRate,
+            @ToolParam(description = "Maximum heart rate, bpm", required = false) Integer maxHeartRate,
+            @ToolParam(description = "Average cadence as shown (steps per minute for a run)", required = false)
+            Integer cadence,
+            @ToolParam(description = "Elevation gain, metres", required = false) Integer elevationGainM,
+            @ToolParam(description = "Calories, as shown", required = false) Integer calories,
+            @ToolParam(description = "The laps or splits table, in order, when the screen has one: each with distanceM "
+                    + "(metres, null if not shown) and seconds", required = false)
+            List<WorkoutFromPhoto.Lap> laps,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.proposeWorkoutFromPhoto(sport, isoDate, startTime, km, durationSeconds, avgHeartRate,
+                maxHeartRate, cadence, elevationGainM, calories, laps, context);
+    }
+
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "
             + "The server asks them how much, from 1 to 10, with buttons, and adapts the next 7 days; write nothing "
             + "about their sessions yourself.")

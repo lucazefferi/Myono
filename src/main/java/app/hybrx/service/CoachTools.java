@@ -85,6 +85,13 @@ public class CoachTools {
     public static final String READ_KEY = "read";
 
     /**
+     * Quante foto ha il messaggio di adesso, messo dal server (10/10). Uno strumento che scrive un allenamento letto da
+     * uno screen ({@code proposeWorkoutFromPhoto}) lo chiede: senza una foto nel messaggio i numeri non vengono da uno
+     * screen ma dalla conversazione, o dal modello.
+     */
+    public static final String PHOTOS_KEY = "photos";
+
+    /**
      * Most links offered under one reply.
      *
      * <p>Three is already generous. "Voglio perdere 4kg" has two right answers - the goals and the
