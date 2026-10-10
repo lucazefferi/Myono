@@ -6,6 +6,7 @@ import app.hybrx.dto.NewActivity;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
+import app.hybrx.event.ActivitySportChanged;
 import app.hybrx.model.Activity;
 import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityRepository;
@@ -126,7 +127,7 @@ public class ActivityService {
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
-        DuplicateWorkoutMerge.Merged merged = merge.merge(userId, source);
+        DuplicateWorkoutMerge.Merged merged = merge.merge(userId, source, title);
         if (merged != null && !merged.observed()) {
             // Una seconda app dello stesso telefono: nessuna osservazione sua (una per fonte per
             // allenamento, V89), e rimandata uguale a ogni sincronizzazione non e' una novita' da
@@ -138,6 +139,11 @@ public class ActivityService {
             // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
             // idempotent refresh attaches the title, which generic FIT/Strava inputs do not carry.
             sources.record(userId, merged.activityId(), source, title);
+            if (merged.sportChanged()) {
+                // Una scheda eseguita ha dato il suo sport all'orologio arrivato prima: la seduta in programma che
+                // l'allenamento chiude si rifa' con quello.
+                events.publishEvent(new ActivitySportChanged(userId, merged.activityId()));
+            }
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
             return new WriteResult(merged.activityId(), WriteDisposition.MERGED);
@@ -503,6 +509,7 @@ public class ActivityService {
             return;
         }
 
+        String sportBefore = activity.getSportType();
         // Preserve the identity already exposed in links/UI while its observation remains. If it
         // was the one removed, the repository's quality/age ordering provides a stable successor.
         StoredSource identity = remaining.stream()
@@ -531,6 +538,18 @@ public class ActivityService {
         activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
         activity.setCalories(first(remaining, NewActivity::calories));
         activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
+        // Una scheda eseguita che resta decide lo sport, il nome e i numeri che decide quando si unisce: la stessa regola,
+        // o togliere Strava da un Hyrox gli ridava lo sport del telefono.
+        remaining.stream().filter(row -> DuplicateWorkoutMerge.fromTheApp(row.activity().source())).findFirst()
+                .ifPresent(scheda -> {
+                    boolean sameSport = remaining.stream().filter(row -> row != scheda)
+                            .anyMatch(row -> Objects.equals(row.activity().sportType(), scheda.activity().sportType()));
+                    DuplicateWorkoutMerge.schedaDecides(activity, scheda.activity(), sameSport);
+                    String name = cleanTitle(scheda.title());
+                    if (name != null) {
+                        activity.setTitle(name);
+                    }
+                });
         // The athlete's effective time is theirs, not a source's: the pace and load it gave win
         // over the ones just rebuilt from the observations.
         if (activity.getEffectiveTimeSeconds() != null) {
@@ -541,6 +560,9 @@ public class ActivityService {
         activity.setEffectiveness(null);
         activities.save(activity);
         events.publishEvent(new ActivityChangedEvent(userId, activityId));
+        if (!Objects.equals(sportBefore, activity.getSportType())) {
+            events.publishEvent(new ActivitySportChanged(userId, activityId));
+        }
     }
 
     private static boolean sameIdentity(Activity activity, NewActivity source) {
@@ -578,9 +600,10 @@ public class ActivityService {
 
     /**
      * Il titolo di un'attivita', da qualunque strada arrivi - un import, la sorgente che resta dopo
-     * averne tolta una: senza caratteri di controllo, al massimo 120, e null se non dice niente.
+     * averne tolta una, la scheda che si unisce all'orologio ({@link DuplicateWorkoutMerge}): senza
+     * caratteri di controllo, al massimo 120, e null se non dice niente.
      */
-    private static String cleanTitle(String value) {
+    static String cleanTitle(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }

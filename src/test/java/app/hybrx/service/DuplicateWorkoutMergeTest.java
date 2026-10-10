@@ -325,7 +325,7 @@ class DuplicateWorkoutMergeTest {
         onFile(garmin);
 
         DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
-                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950));
+                phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950), null);
 
         assertThat(merged.observed()).isFalse();
         assertThat(merged.changed()).as("ha portato la potenza").isTrue();
@@ -344,10 +344,10 @@ class DuplicateWorkoutMergeTest {
         Activity garmin = phoneRun("HEALTH_CONNECT", "hc-garmin", SEVEN_AM, 2700, 8_000);
         onFile(garmin);
         NewActivity again = phoneSession("HEALTH_CONNECT", "hc-strava", SEVEN_AM.plusSeconds(120), 2590, 7_950);
-        merge.merge(ATHLETE, again);
+        merge.merge(ATHLETE, again, null);
         org.mockito.Mockito.clearInvocations(activities);
 
-        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE, again);
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE, again, null);
 
         assertThat(merged.activityId()).isEqualTo(garmin.getId());
         assertThat(merged.changed()).isFalse();
@@ -362,6 +362,166 @@ class DuplicateWorkoutMergeTest {
         assertThat(merge.mergeInto(ATHLETE,
                 new NewActivity(SEVEN_AM.plusSeconds(600), SportType.RUNNING.id(), 2700, 2650, 8_000.0,
                         141, 167, null, null, null, null, null, 612, null, "strava-992", "strava")))
+                .isNull();
+    }
+
+    // ---------- una scheda eseguita e il suo orologio (10/10) ----------
+
+    /**
+     * Il caso da cui è nato: una scheda Hyrox chiusa con «Termina», e il telefono che porta l'orologio come palestra -
+     * nessun telefono conosce un Hyrox. Prima erano due allenamenti, con le calorie e la fatica contate due volte.
+     */
+    @Test
+    @DisplayName("«Termina» di un Hyrox e poi l'orologio come palestra: un allenamento solo, che resta Hyrox")
+    void aHyroxAndTheWatchAsGymAreOne() {
+        Activity hyrox = schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000);
+        onFile(hyrox);
+
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
+                device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.minusSeconds(10 * 60), 4500, null), null);
+
+        assertThat(merged.activityId()).isEqualTo(hyrox.getId());
+        assertThat(merged.sportChanged()).isFalse();
+        assertThat(hyrox.getSportType()).isEqualTo(SportType.HYROX.id());
+        assertThat(hyrox.getAvgHr()).as("il battito dell'orologio").isEqualTo((short) 150);
+        assertThat(hyrox.getCalories()).as("misurato batte stimato").isEqualTo(720);
+        assertThat(hyrox.getDurationSeconds()).as("una seduta a blocchi prende la durata misurata").isEqualTo(4500);
+        assertThat(hyrox.getDistanceMeters()).as("i metri restano della scheda").isEqualByComparingTo("8000");
+    }
+
+    /**
+     * L'altro ordine: l'orologio è arrivato prima di «Termina». La riga resta sua - l'identità non cambia - ma lo sport e
+     * il nome sono della scheda, e i metri che l'orologio ha misurato correndo al chiuso non sono quelli dell'Hyrox.
+     */
+    @Test
+    @DisplayName("l'orologio prima e poi «Termina»: la riga dell'orologio prende lo sport, il nome e i metri della scheda")
+    void theWatchFirstTakesTheSchedasSportAndName() {
+        Activity watch = deviceRow("HEALTH_CONNECT", SportType.RUNNING, EIGHT_AM.minusSeconds(5 * 60), 4200, 9_500);
+        watch.setTitle("Corsa");
+        onFile(watch);
+
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
+                scheda(SportType.HYROX, EIGHT_AM, 3600, 8_000), "Hyrox simulazione");
+
+        assertThat(merged.activityId()).isEqualTo(watch.getId());
+        assertThat(merged.sportChanged()).as("la seduta in programma va rifatta").isTrue();
+        assertThat(watch.getSource()).as("l'identità resta quella della riga").isEqualTo("HEALTH_CONNECT");
+        assertThat(watch.getSportType()).isEqualTo(SportType.HYROX.id());
+        assertThat(watch.getTitle()).isEqualTo("Hyrox simulazione");
+        assertThat(watch.getDistanceMeters()).isEqualByComparingTo("8000");
+        assertThat(watch.getDurationSeconds()).as("la durata misurata resta").isEqualTo(4200);
+        assertThat(watch.getCalories()).as("le calorie misurate restano").isEqualTo(720);
+    }
+
+    /**
+     * La palestra «c'era già», ma il limite sulla durata la teneva in due: 45 minuti da «Esegui» a «Termina» e 65
+     * sull'orologio acceso al riscaldamento sono 20 minuti di differenza, oltre il 25%. In comune hanno il 69% della
+     * più lunga, e sono una.
+     */
+    @Test
+    @DisplayName("la palestra con l'orologio acceso al riscaldamento è un allenamento solo, con la sua durata")
+    void theGymWithAWarmUpOnTheWatchIsOne() {
+        Activity gym = schedaRow(SportType.STRENGTH, EIGHT_AM, 2700, 0);
+        onFile(gym);
+
+        UUID survivor = merge.mergeInto(ATHLETE,
+                device("strava", SportType.STRENGTH, EIGHT_AM.minusSeconds(20 * 60), 3900, null));
+
+        assertThat(survivor).isEqualTo(gym.getId());
+        assertThat(gym.getDurationSeconds()).as("la palestra tiene la sua durata").isEqualTo(2700);
+        assertThat(gym.getTrainingLoad()).as("il carico dal battito, che la palestra non ha").isEqualByComparingTo("120");
+    }
+
+    @Test
+    @DisplayName("la palestra e l'HIIT di Strava, che arriva come allenamento: uno, e resta palestra")
+    void theGymAndAStravaHiitAreOne() {
+        Activity gym = schedaRow(SportType.STRENGTH, EIGHT_AM, 3600, 0);
+        onFile(gym);
+
+        assertThat(merge.mergeInto(ATHLETE, device("strava", SportType.TRAINING, EIGHT_AM.plusSeconds(120), 3500, null)))
+                .isEqualTo(gym.getId());
+        assertThat(gym.getSportType()).isEqualTo(SportType.STRENGTH.id());
+    }
+
+    @Test
+    @DisplayName("l'orologio acceso venticinque minuti prima di «Esegui» trova ancora la scheda")
+    void aWatchStartedTwentyFiveMinutesEarlierStillJoins() {
+        Activity crossfit = schedaRow(SportType.CROSSFIT, EIGHT_AM, 3600, 0);
+        onFile(crossfit);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("HEALTHKIT", SportType.STRENGTH, EIGHT_AM.minusSeconds(25 * 60), 5100, null)))
+                .isEqualTo(crossfit.getId());
+    }
+
+    /** Una scheda e la seconda app del telefono: la riga dell'orologio diventata Hyrox va ancora ritrovata. */
+    @Test
+    @DisplayName("una seconda app del telefono ritrova la riga che la scheda ha fatto Hyrox")
+    void aSecondPhoneAppFindsTheRowTheSchedaMadeHyrox() {
+        Activity watch = deviceRow("HEALTH_CONNECT", SportType.HYROX, EIGHT_AM, 4200, 0);
+        onFile(watch);
+        when(sources.existsProvider(ATHLETE, watch.getId(), Activity.SOURCE_IN_APP)).thenReturn(true);
+
+        DuplicateWorkoutMerge.Merged merged = merge.merge(ATHLETE,
+                device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.plusSeconds(60), 4150, null), null);
+
+        assertThat(merged.activityId()).isEqualTo(watch.getId());
+        assertThat(merged.observed()).as("una per fonte per allenamento").isFalse();
+        assertThat(watch.getSportType()).isEqualTo(SportType.HYROX.id());
+    }
+
+    /** Restano due: un orologio dimenticato acceso tre ore ha in comune con la seduta un terzo del suo tempo. */
+    @Test
+    @DisplayName("l'orologio dimenticato acceso tre ore non si unisce alla scheda")
+    void aWatchForgottenOnForThreeHoursStaysApart() {
+        onFile(schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.minusSeconds(10 * 60), 3 * 3600, null)))
+                .isNull();
+        verify(activities, never()).save(any());
+    }
+
+    /** Restano due: la corsa di riscaldamento registrata a parte finisce cinque minuti dopo «Esegui». */
+    @Test
+    @DisplayName("la corsa di riscaldamento registrata a parte resta una corsa")
+    void aWarmUpRunRecordedApartStaysARun() {
+        onFile(schedaRow(SportType.HYROX, EIGHT_AM, 3600, 8_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(10 * 60), 15 * 60, 2_500.0)))
+                .isNull();
+    }
+
+    /** Restano due: la prima frazione di cinque minuti di un multisport sta dentro all'Hyrox, ma è un sedicesimo. */
+    @Test
+    @DisplayName("la prima frazione di un multisport non diventa l'Hyrox")
+    void theFirstLegOfAMultisportIsNotTheHyrox() {
+        onFile(schedaRow(SportType.HYROX, EIGHT_AM, 80 * 60, 8_000));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 5 * 60, 1_000.0)))
+                .isNull();
+    }
+
+    @Test
+    @DisplayName("una corsa non è un CrossFit, anche se si sovrappongono")
+    void aRunIsNotACrossFit() {
+        onFile(schedaRow(SportType.CROSSFIT, EIGHT_AM, 3600, 0));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 3500, 8_000.0)))
+                .isNull();
+    }
+
+    /** Due dispositivi fra loro restano a sport identico: nessuno dei due è una scheda. */
+    @Test
+    @DisplayName("il CrossFit di Strava e la palestra del telefono, senza una scheda, restano due")
+    void twoDevicesOfDifferentSportsStayTwo() {
+        onFile(deviceRow("strava", SportType.CROSSFIT, EIGHT_AM, 3600, 0));
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("HEALTH_CONNECT", SportType.STRENGTH, EIGHT_AM.plusSeconds(60), 3550, null)))
                 .isNull();
     }
 
@@ -389,6 +549,43 @@ class DuplicateWorkoutMergeTest {
 
         assertThat(survivor).isEqualTo(fromTheWatch.getId());
         assertThat(fromTheWatch.getCalories()).as("measured beats our estimate").isEqualTo(455);
+    }
+
+    /** Una scheda chiusa con «Termina»: la sua durata, i metri delle ripetute spuntate, le calorie stimate. */
+    private static Activity schedaRow(SportType sport, Instant start, int seconds, int metres) {
+        Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, sport.id());
+        activity.setSource(Activity.SOURCE_IN_APP);
+        activity.setExternalId("the-session-id");
+        activity.setDurationSeconds(seconds);
+        if (metres > 0) {
+            activity.setDistanceMeters(new java.math.BigDecimal(metres));
+        }
+        activity.setCalories(500);
+        return activity;
+    }
+
+    private static NewActivity scheda(SportType sport, Instant start, int seconds, int metres) {
+        return new NewActivity(start, sport.id(), seconds, seconds, metres > 0 ? (double) metres : null, null, null,
+                null, null, null, null, null, 500, 90.0, "the-session-id", Activity.SOURCE_IN_APP);
+    }
+
+    /** Un dispositivo: il battito, le calorie e il carico misurati. */
+    private static NewActivity device(String provider, SportType sport, Instant start, int seconds, Double metres) {
+        return new NewActivity(start, sport.id(), seconds, seconds, metres, 150, 178, null, null, null, null, null,
+                720, 120.0, provider + "-1", provider);
+    }
+
+    private static Activity deviceRow(String provider, SportType sport, Instant start, int seconds, int metres) {
+        Activity activity = new Activity(UUID.randomUUID(), ATHLETE, start, sport.id());
+        activity.setSource(provider);
+        activity.setExternalId(provider + "-0");
+        activity.setDurationSeconds(seconds);
+        if (metres > 0) {
+            activity.setDistanceMeters(new java.math.BigDecimal(metres));
+        }
+        activity.setAvgHr((short) 150);
+        activity.setCalories(720);
+        return activity;
     }
 
     private void onFile(Activity existing) {

@@ -104,25 +104,19 @@ public class RaceRuns {
 
     /**
      * Se un'attività di questo sport può essere una gara di quell'altro. Una gara senza sport è di tutti; una
-     * corsa in montagna può essere un trail e il contrario; un Hyrox e un CrossFit sono quello che un orologio
-     * chiama allenamento, forza o «altro», e un OCR una corsa.
+     * corsa in montagna può essere un trail e il contrario, e una camminata un trekking: in gara sono la stessa
+     * prova. Un Hyrox, un CrossFit e un OCR sono quello che un dispositivo chiama con i suoi nomi
+     * ({@link SportType#recordedAs}), lo stesso elenco con cui una scheda eseguita trova il suo orologio.
      */
     static boolean canBe(SportType race, String recorded) {
         if (race == null) {
             return true;
         }
         SportType done = SportType.normalize(recorded);
-        if (race == done) {
-            return true;
-        }
         return switch (race) {
             case RUNNING, TRAIL -> done == SportType.RUNNING || done == SportType.TRAIL;
             case WALKING, HIKING -> done == SportType.WALKING || done == SportType.HIKING;
-            case HYROX, CROSSFIT -> done == SportType.HYROX || done == SportType.CROSSFIT
-                    || done == SportType.TRAINING || done == SportType.STRENGTH || done == SportType.OTHER;
-            case OCR -> done == SportType.RUNNING || done == SportType.TRAIL || done == SportType.TRAINING
-                    || done == SportType.OTHER;
-            default -> false;
+            default -> race.recordedAs(done);
         };
     }
 

@@ -430,14 +430,17 @@
                      quel giorno. Dal 09/10 anche per una scheda a blocchi (il suo tracker, V154), e il «Fatta» che la
                      chiudeva a mano se n'e' andato (Luca: «Solo "Esegui"»): la chiude il tracker, o l'orologio. */-->
                 <div class="agenda-sheet next-planned-sheet">
-                    <form class="next-planned-run" th:if="${booked.hasPlan() and booked.isOpen() and today != null
-                                                            and today.equals(plan.day())}"
-                          th:action="@{'/plans/' + ${booked.planId()} + '/execute'}" method="post">
-                        <button class="btn btn-primary" type="submit">
-                            <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                            <span th:text="#{plan.execute}">Run plan</span>
-                        </button>
-                    </form>
+                    <th:block th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())}">
+                        <form class="next-planned-run" th:action="@{'/plans/' + ${booked.planId()} + '/execute'}"
+                              method="post">
+                            <button class="btn btn-primary" type="submit">
+                                <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                                <span th:text="#{plan.execute}">Run plan</span>
+                            </button>
+                        </form>
+                        <!--/* L'orologio insieme alla scheda (10/10): sotto «Esegui», con la sua stessa condizione. */-->
+                        <p th:replace="~{fragments/plan-builder :: watchTip}">Start your watch with Run.</p>
+                    </th:block>
                     <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>
                     <th:block th:replace="~{fragments/planned-actions :: cells(${booked})}"></th:block>
                     <div class="agenda-panel-controls">

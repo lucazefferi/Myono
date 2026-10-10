@@ -1555,6 +1555,16 @@ informativo senza vendor lock-in.
 > due volte nello storico, e la settimana contava il doppio dei chilometri. Un allenamento che ha già chiuso una seduta
 > programmata non ne chiude una seconda quando l'orologio ci si unisce. Corregge il [v4.179] (`docs/DECISIONI.md`,
 > 2026-10-09 (15)).
+> **[v4.189] (2026-10-10)** **Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo
+> anche se il dispositivo la chiama in un altro modo** (palestra, allenamento generico, «altro», CrossFit; l'Hyrox anche
+> corsa, l'OCR anche corsa e trail: `SportType.recordedAs`), quando partono entro trenta minuti e hanno in comune metà della
+> registrazione più lunga; per la palestra questo sostituisce il confronto delle durate. **Vince la scheda**, in qualunque
+> ordine arrivino e quando la riga si ricostruisce: lo sport, il nome, la durata della palestra, e metri e passo se il
+> dispositivo ha registrato un altro sport; l'orologio dà battito, calorie e carico. Quando lo sport cambia, la seduta in
+> programma che l'allenamento chiude si rifà. Una stazione Hyrox non prende un giro dell'orologio. Sotto «Esegui» (pagina
+> della scheda e seduta di oggi sulla home) l'avviso di avviare l'orologio con «Esegui» e fermarlo con «Termina», e la
+> conferma di «Termina» ricorda di fermarlo. Estende il [v4.182], che per la corsa a blocchi resta com'è
+> (`docs/DECISIONI.md`, 2026-10-10 (5)).
 > **[v4.181] (2026-10-09)** **Il fartlek fra i modelli di corsa** («Fartlek 8×2′»): a tempo, otto tratti svelti al passo
 > della soglia con due minuti di corsa lenta fra uno e l'altro, riscaldamento e defaticamento di 2 km. Si aggiunge
 > all'elenco del [v4.167] (`docs/DECISIONI.md`, 2026-10-09 (14)).

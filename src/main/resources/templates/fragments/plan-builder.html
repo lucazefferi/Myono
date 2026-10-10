@@ -119,6 +119,15 @@
         This plan loads where it hurts.
     </p>
 
+    <!--/* L'orologio insieme alla scheda (10/10, Luca: «metti un avviso sotto esegui»): avviato con «Esegui» e fermato con
+         «Termina», Hybrx lo riconosce come la stessa seduta (DuplicateWorkoutMerge) e la seduta prende battito e calorie.
+         Per tutti e sempre, scelto da Luca: nessuna lettura in più. Un frammento solo, con una chiave sola, per i tre posti
+         dove c'è «Esegui»: questa pagina, la scheda a blocchi (plan/blocks.html) e la seduta di oggi sulla home
+         (week-strip). Non nelle righe della libreria: una riga di elenco non va a capo. */-->
+    <th:block th:unless="${plan.isEmpty()}">
+        <p th:replace="~{fragments/plan-builder :: watchTip}">Start your watch with Run.</p>
+    </th:block>
+
     <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
         Name it and add the first exercise: it can be run once it has one.
     </p>
@@ -537,5 +546,10 @@
 <!--/* La frase di un rifiuto, sola, per il suo posto nella carta o sotto il titolo (handBack). */-->
 <th:block th:fragment="refusal" th:text="#{${builderError}}">Nothing was saved.</th:block>
 
+<!--/* L'avviso dell'orologio sotto «Esegui» (10/10): vedi sopra, nel costruttore. Senza parametri, quindi va bene anche
+     dentro al <main> di una pagina. */-->
+<p th:fragment="watchTip" class="alert alert-notice plan-watch-tip" th:text="#{plan.watchTip}">
+    Using a watch or a heart-rate strap? Start it with Run and stop it with Finish.
+</p>
 </body>
 </html>

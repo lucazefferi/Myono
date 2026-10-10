@@ -1536,6 +1536,15 @@ Nothing to configure. Two things worth knowing when reading the data:
 - Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
   apart at most. Two workouts of one sport on one day are never folded together — they are two
   workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+- **Except a schedule run with «Esegui» and its watch** (since 2026-10-10). A gym, Hyrox, OCR or
+  CrossFit session finished in the app joins the watch, Strava or phone recording of it even when the
+  device names it another sport (gym, generic training, "other", CrossFit; Hyrox also running, OCR also
+  running and trail: `SportType.recordedAs`), if they start within thirty minutes and share at least half
+  of the longer recording. The merged row takes the schedule's sport and name; its `activity_sources`
+  rows keep what each device said, so `activities.sport_type` and the observations can legitimately
+  differ. When a merge or a rebuild changes the sport, the planned session the workout closes is
+  re-evaluated (`ActivitySportChanged`). Nothing to configure, no migration. Duplicates of this kind
+  stored before the release stay: same as below, the athlete deletes the extra one.
 - **Except one phone, which is many apps** (since 2026-09-25). Two sessions from the same
   `HEALTH_CONNECT` or `HEALTHKIT` are one workout when they also overlap for 80% of the shorter one —
   Garmin Connect and the Strava app writing the same run. The second gets no `activity_sources` row

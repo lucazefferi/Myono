@@ -3,6 +3,7 @@ package app.hybrx.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.NewActivity;
 import app.hybrx.model.Activity;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
 
@@ -68,6 +70,16 @@ import app.hybrx.repository.ActivitySourceRepository;
  * corse vere nello stesso giorno non si sovrappongono mai. Quale app le ha scritte non si legge
  * (S-164), e non serve.
  *
+ * <p><b>Una scheda eseguita e il suo orologio</b> (10/10). Una scheda di palestra, Hyrox, OCR o CrossFit fatta con
+ * «Esegui» e l'orologio che l'ha registrata sono lo stesso allenamento anche se il dispositivo lo chiama con un altro
+ * nome: nessun telefono conosce un Hyrox, e lo stesso HIIT arriva come palestra, allenamento o «altro» secondo la strada
+ * ({@link SportType#recordedAs}). Luca: <i>«abbiamo già crossfit quindi deve collegarsi con quello»</i>, <i>«vince la
+ * scheda»</i>, <i>«ovviamente implementa anche su palestra»</i>. Partono entro trenta minuti
+ * ({@link #SCHEDA_AND_DEVICE_WINDOW}) e hanno in comune metà della registrazione più lunga ({@link #SAME_SESSION_SHARE}):
+ * è questo, e non la durata, a dire che sono una seduta, perché l'orologio acceso al riscaldamento contraddiceva sempre
+ * la durata della palestra. La scheda decide lo sport e il nome, in qualunque ordine arrivino e quando la riga si
+ * ricostruisce ({@link #schedaDecides}). Due dispositivi fra loro, e una riga scritta a mano, restano a sport identico.
+ *
  * <p>La seconda sessione non ha un'osservazione sua: il database ne ammette una per fonte per
  * allenamento ({@code uq_activity_sources_activity_provider}, V89), e cancellazione e ricostruzione
  * si reggono su quello. Porta all'allenamento quello che non aveva, e basta; a ogni sincronizzazione
@@ -103,6 +115,25 @@ public class DuplicateWorkoutMerge {
      */
     static final double SAME_RECORDING_OVERLAP = 0.8;
 
+    /**
+     * Quanto lontano possono partire una scheda eseguita e il dispositivo che l'ha registrata: trenta minuti (10/10).
+     *
+     * <p>Più dei venti fra due dispositivi, perché l'orologio si accende al riscaldamento e «Esegui» si preme dopo: di
+     * solito 5-15 minuti, fino a 20-25 per chi lo accende negli spogliatoi. La finestra trova i candidati; a dire se sono
+     * la stessa seduta è {@link #SAME_SESSION_SHARE}.
+     */
+    static final Duration SCHEDA_AND_DEVICE_WINDOW = Duration.ofMinutes(30);
+
+    /**
+     * Quanto devono avere in comune una scheda eseguita e un dispositivo: metà della registrazione più lunga (10/10).
+     *
+     * <p>Della più lunga, non della più corta come per due app del telefono: la prima frazione di cinque minuti di un
+     * multisport sta tutta dentro a un Hyrox di ottanta, e la seduta avrebbe preso la sua durata. Così restano due la corsa
+     * di riscaldamento registrata a parte, la frazione e l'orologio dimenticato acceso tre ore; si uniscono l'orologio
+     * acceso un quarto d'ora prima di «Esegui» e quello fermato dopo il defaticamento.
+     */
+    static final double SAME_SESSION_SHARE = 0.5;
+
     /** Le fonti che raccolgono molte app: una sessione può essere il doppione di un'altra loro. */
     private static final Set<String> SHARED_BY_MANY_APPS = Set.of("HEALTH_CONNECT", "HEALTHKIT");
 
@@ -113,8 +144,16 @@ public class DuplicateWorkoutMerge {
      *        quando arriva da un'altra fonte, no quando è una seconda app dello stesso telefono
      * @param changed se l'allenamento ha imparato qualcosa: falso per una seconda app rimandata
      *        uguale, che non scrive niente e non va annunciata
+     * @param sportChanged se lo sport è cambiato: una scheda eseguita unita all'orologio arrivato prima, e la seduta in
+     *        programma che l'allenamento chiude va rifatta
      */
-    public record Merged(UUID activityId, boolean observed, boolean changed) {}
+    public record Merged(UUID activityId, boolean observed, boolean changed, boolean sportChanged) {
+
+        /** Lo sport non cambia: una seconda app del telefono porta solo i buchi. */
+        public Merged(UUID activityId, boolean observed, boolean changed) {
+            this(activityId, observed, changed, false);
+        }
+    }
 
     /** Come la sessione arrivata sta con un allenamento già salvato. */
     private enum Match { NONE, ANOTHER_SOURCE, ANOTHER_APP_ON_THE_PHONE }
@@ -134,7 +173,7 @@ public class DuplicateWorkoutMerge {
      *         the caller should store it normally
      */
     public UUID mergeInto(UUID userId, NewActivity incoming) {
-        Merged merged = merge(userId, incoming);
+        Merged merged = merge(userId, incoming, null);
         return merged == null ? null : merged.activityId();
     }
 
@@ -143,9 +182,11 @@ public class DuplicateWorkoutMerge {
      * the workout changed: a second app on the same phone gets none, and sent again unchanged it
      * writes nothing ({@link Merged}).
      *
+     * @param title il nome che la sessione porta: quello della scheda, che diventa il nome dell'allenamento quando la
+     *        scheda si unisce all'orologio arrivato prima
      * @return the surviving activity, or null when this is a workout we have not seen
      */
-    public Merged merge(UUID userId, NewActivity incoming) {
+    public Merged merge(UUID userId, NewActivity incoming, String title) {
         Instant start = incoming.startTime();
         if (start == null) {
             return null;
@@ -158,8 +199,10 @@ public class DuplicateWorkoutMerge {
         Activity existing = null;
         Match how = Match.NONE;
         long nearest = Long.MAX_VALUE;
+        // The wider of the two windows: a scheda and its watch may start thirty minutes apart, two devices twenty, and
+        // the predicate below holds each pair to its own.
         for (Activity candidate : activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
-                start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))) {
+                start.minus(SCHEDA_AND_DEVICE_WINDOW), start.plus(SCHEDA_AND_DEVICE_WINDOW))) {
             Match match = isSameWorkoutAs(userId, candidate, incoming);
             long apart = Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds());
             if (match != Match.NONE && apart < nearest) {
@@ -179,7 +222,24 @@ public class DuplicateWorkoutMerge {
         // candidate multiplied writes and introduced count-then-insert races on irrelevant rows.
         sources.ensurePrimary(existing);
 
+        // La scheda, letta prima che l'orologio riempia la riga: quello che decide lei, lo decide su di sé.
+        NewActivity scheda = fromTheApp(incoming.source()) ? incoming
+                : fromTheApp(existing.getSource()) ? NewActivity.of(existing) : null;
+        boolean sameSport = Objects.equals(existing.getSportType(), incoming.sportType());
+        String sportBefore = existing.getSportType();
         enrich(existing, incoming);
+        if (scheda != null) {
+            schedaDecides(existing, scheda, sameSport);
+        }
+        String name = scheda == incoming ? ActivityService.cleanTitle(title) : null;
+        if (name != null) {
+            existing.setTitle(name);
+        }
+        boolean sportChanged = !Objects.equals(sportBefore, existing.getSportType());
+        if (sportChanged) {
+            // Il giudizio paragonava la seduta con lo storico del suo sport, e lo sport non è più quello.
+            existing.setEffectiveness(null);
+        }
         // The old merged_external_id remembered one extra recording and made a third impossible.
         // An observation row keeps the complete normalized input and has no provider-count limit.
         sources.record(userId, existing.getId(), incoming);
@@ -187,7 +247,7 @@ public class DuplicateWorkoutMerge {
 
         log.info("Merged an incoming {} workout into activity {} for user {}: same session, one row",
                 incoming.source(), existing.getId(), userId);
-        return new Merged(existing.getId(), true, true);
+        return new Merged(existing.getId(), true, true, sportChanged);
     }
 
     /**
@@ -217,6 +277,10 @@ public class DuplicateWorkoutMerge {
      * generous as twenty minutes. Duration and distance veto a contradiction. These come first
      * because they cost nothing; the provider check below is a query.
      *
+     * <p><b>Una scheda eseguita e il suo dispositivo</b> hanno la regola loro (10/10, {@link #aSchedaAndItsDevice}): lo
+     * sport è uno dei nomi con cui il dispositivo la registra, partono entro trenta minuti e hanno in comune metà della
+     * più lunga; la durata non veta, perché la sovrapposizione dice già quanto si somigliano.
+     *
      * <p>A record from a source that already saw this workout is not a merge candidate: two Strava
      * activities twenty minutes apart are two activities Strava knows about separately, and their own
      * external ids already keep them apart. <b>Tranne un telefono</b>, che raccoglie molte app: lì due
@@ -224,27 +288,32 @@ public class DuplicateWorkoutMerge {
      * ({@link #SAME_RECORDING_OVERLAP}), e la seconda si unisce senza un'osservazione sua.
      */
     private Match isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
-        if (candidate.getSportType() == null
-                || !candidate.getSportType().equals(incoming.sportType())) {
+        if (candidate.getSportType() == null || incoming.sportType() == null) {
             return Match.NONE;
         }
         // In the predicate rather than left to the query's bounds alone. The tests mock the
         // repository, so a candidate comes back whatever window is asked for, and the rule that
         // actually decides "same workout" was invisible to every one of them.
-        if (Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds())
-                > SAME_WORKOUT_WINDOW.toSeconds()) {
-            return Match.NONE;
-        }
-        // Time and sport find candidates; duration and distance veto contradictions. Missing data
-        // never vetoes, because gym sessions commonly have neither distance nor moving time.
-        // Tranne per una seduta a blocchi del tracker (09/10): i suoi metri sono le ripetute spuntate e la sua durata va
-        // fino a «Termina», quindi l'orologio della stessa corsa - con il riscaldamento e i recuperi corsi - li
-        // contraddice sempre. Lo sport e i venti minuti bastano: Luca, «stesso sport con un arco di tempo simile».
-        if (!blockSession(candidate.getSource(), candidate.getSportType())
-                && !blockSession(incoming.source(), incoming.sportType())
-                && (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
-                || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15))) {
-            return Match.NONE;
+        long apart = Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds());
+        if (aSchedaAndItsDevice(userId, candidate, incoming)) {
+            if (apart > SCHEDA_AND_DEVICE_WINDOW.toSeconds() || !shareHalfOfTheLonger(candidate, incoming)) {
+                return Match.NONE;
+            }
+        } else {
+            if (!candidate.getSportType().equals(incoming.sportType()) || apart > SAME_WORKOUT_WINDOW.toSeconds()) {
+                return Match.NONE;
+            }
+            // Time and sport find candidates; duration and distance veto contradictions. Missing data
+            // never vetoes, because gym sessions commonly have neither distance nor moving time.
+            // Tranne per una seduta a blocchi del tracker (09/10): i suoi metri sono le ripetute spuntate e la sua durata va
+            // fino a «Termina», quindi l'orologio della stessa corsa - con il riscaldamento e i recuperi corsi - li
+            // contraddice sempre. Lo sport e i venti minuti bastano: Luca, «stesso sport con un arco di tempo simile».
+            if (!blockSession(candidate.getSource(), candidate.getSportType())
+                    && !blockSession(incoming.source(), incoming.sportType())
+                    && (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                    || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15))) {
+                return Match.NONE;
+            }
         }
         boolean sameSource = candidate.getSource() != null
                 && candidate.getSource().equalsIgnoreCase(incoming.source());
@@ -253,6 +322,26 @@ public class DuplicateWorkoutMerge {
         }
         return sharedByManyApps(incoming.source()) && overlapEnough(candidate, incoming)
                 ? Match.ANOTHER_APP_ON_THE_PHONE : Match.NONE;
+    }
+
+    /**
+     * Una scheda di palestra o a stazioni fatta con «Esegui», e un dispositivo che può averla registrata con uno dei suoi
+     * nomi ({@link SportType#recordedAs}). La scheda è la sessione arrivata, o la riga già qui: sua, o di un dispositivo
+     * che una scheda ha già fatto suo (l'orologio arrivato prima di «Termina»), che una seconda app del telefono deve
+     * ancora ritrovare. Due dispositivi fra loro e le righe scritte a mano restano a sport identico.
+     */
+    private boolean aSchedaAndItsDevice(UUID userId, Activity candidate, NewActivity incoming) {
+        SportType mine = SportType.normalize(candidate.getSportType());
+        SportType theirs = SportType.normalize(incoming.sportType());
+        if (fromTheApp(incoming.source())) {
+            return theirs.recordedUnderOtherNames() && theirs.recordedAs(mine) && measured(candidate.getSource());
+        }
+        if (!measured(incoming.source()) || !mine.recordedUnderOtherNames() || !mine.recordedAs(theirs)) {
+            return false;
+        }
+        // Per ultima, perché è una query, e solo per i pochi candidati che la tabella non ha già escluso.
+        return fromTheApp(candidate.getSource()) || (measured(candidate.getSource())
+                && sources.existsProvider(userId, candidate.getId(), Activity.SOURCE_IN_APP));
     }
 
     private static boolean sharedByManyApps(String source) {
@@ -264,15 +353,28 @@ public class DuplicateWorkoutMerge {
      * durata non si sa dove finisce, e non si unisce.
      */
     private static boolean overlapEnough(Activity candidate, NewActivity incoming) {
+        long shared = sharedSeconds(candidate, incoming);
+        return shared > 0 && shared >= SAME_RECORDING_OVERLAP
+                * Math.min(candidate.getDurationSeconds(), incoming.durationSeconds());
+    }
+
+    /** Una scheda e il suo dispositivo: il tratto in comune è almeno metà della più lunga ({@link #SAME_SESSION_SHARE}). */
+    private static boolean shareHalfOfTheLonger(Activity candidate, NewActivity incoming) {
+        long shared = sharedSeconds(candidate, incoming);
+        return shared > 0 && shared >= SAME_SESSION_SHARE
+                * Math.max(candidate.getDurationSeconds(), incoming.durationSeconds());
+    }
+
+    /** I secondi che le due registrazioni hanno in comune; zero senza una durata, perché non si sa dove finisce. */
+    private static long sharedSeconds(Activity candidate, NewActivity incoming) {
         Integer mine = candidate.getDurationSeconds();
         Integer theirs = incoming.durationSeconds();
         if (mine == null || theirs == null || mine <= 0 || theirs <= 0) {
-            return false;
+            return 0;
         }
         long myStart = candidate.getStartTime().getEpochSecond();
         long theirStart = incoming.startTime().getEpochSecond();
-        long shared = Math.min(myStart + mine, theirStart + theirs) - Math.max(myStart, theirStart);
-        return shared >= SAME_RECORDING_OVERLAP * Math.min(mine, theirs);
+        return Math.min(myStart + mine, theirStart + theirs) - Math.max(myStart, theirStart);
     }
 
     private static boolean compatible(Number left, Number right, double absolute, double relative) {
@@ -294,7 +396,7 @@ public class DuplicateWorkoutMerge {
      */
     private static boolean blockSession(String source, String sport) {
         return Activity.SOURCE_IN_APP.equalsIgnoreCase(String.valueOf(source)) && sport != null
-                && !app.hybrx.model.SportType.STRENGTH.id().equals(sport);
+                && !SportType.STRENGTH.id().equals(sport);
     }
 
     /** A row somebody typed from memory, whose figures are our estimate rather than a measurement. */
@@ -366,7 +468,44 @@ public class DuplicateWorkoutMerge {
 
     /** Un orologio, Strava, il telefono: non una riga scritta a mano, non una seduta fatta qui. */
     private static boolean measured(String source) {
-        return !handWritten(source) && !Activity.SOURCE_IN_APP.equals(source);
+        return !handWritten(source) && !fromTheApp(source);
+    }
+
+    /** Una seduta fatta qui, con «Esegui»: di palestra o a blocchi. */
+    static boolean fromTheApp(String source) {
+        return Activity.SOURCE_IN_APP.equalsIgnoreCase(String.valueOf(source));
+    }
+
+    /**
+     * Quello che una seduta fatta con «Esegui» decide dell'allenamento a cui si unisce un dispositivo, in qualunque ordine
+     * arrivino e quando la riga si ricostruisce da quello che resta ({@code ActivityService}): una regola, due strade
+     * (10/10).
+     *
+     * <p><b>Lo sport</b>, sempre: l'atleta l'ha scelto premendo «Esegui», e il telefono dice «palestra» perché un Hyrox
+     * non lo conosce. Senza, l'orologio arrivato prima di «Termina» teneva il suo, e la seduta Hyrox in programma
+     * restava da fare. <b>La durata della palestra</b>, che è il suo tempo da «Esegui» a «Termina» e che la palestra
+     * arrivata per prima già teneva; una seduta a blocchi la lascia al dispositivo (09/10). <b>Metri e passo</b> quando il
+     * dispositivo ha registrato un altro sport: quello che ha misurato non è la seduta - al chiuso il GPS di un Hyrox non
+     * sa dove sei (Luca: «metri dalla scheda»). Un valore che la seduta non ha non cancella quello del dispositivo.
+     */
+    static void schedaDecides(Activity row, NewActivity scheda, boolean deviceOfTheSameSport) {
+        row.setSportType(scheda.sportType());
+        if (!blockSession(scheda.source(), scheda.sportType())) {
+            if (scheda.durationSeconds() != null) {
+                row.setDurationSeconds(scheda.durationSeconds());
+            }
+            if (scheda.movingTimeSeconds() != null) {
+                row.setMovingTimeSeconds(scheda.movingTimeSeconds());
+            }
+        }
+        if (!deviceOfTheSameSport) {
+            if (scheda.distanceMeters() != null) {
+                row.setDistanceMeters(ActivityService.scale(scheda.distanceMeters(), 1));
+            }
+            if (scheda.avgPaceSecondsPerKm() != null) {
+                row.setAvgPaceSecondsPerKm(ActivityService.scale(scheda.avgPaceSecondsPerKm(), 1));
+            }
+        }
     }
 
     /** Quello che l'orologio ha misurato prende il posto della stima di una seduta a blocchi. */

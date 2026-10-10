@@ -40,8 +40,9 @@ public enum SportType {
     STRENGTH,
     /**
      * Hyrox, le gare a ostacoli e il CrossFit: discipline vere dal 03/10 (Luca: <i>«rendile tutte discipline»</i>).
-     * Prima erano solo obiettivi, perché nessun orologio registra un Hyrox: e infatti l'import non le produce mai
-     * ({@link #normalize}), le scrive l'atleta - dichiarate, pianificate, segnate a mano, una gara.
+     * Prima erano solo obiettivi, perché quasi nessun orologio registra un Hyrox: l'import le produce solo per nome
+     * esatto ({@link #normalize}: Strava «Crossfit»), le scrive l'atleta - dichiarate, pianificate, segnate a mano, una
+     * gara, una scheda eseguita - e un dispositivo le chiama con i nomi di {@link #recordedAs}.
      */
     HYROX,
     OCR,
@@ -239,6 +240,43 @@ public enum SportType {
 
     /** La palestra e le tre discipline a stazioni, che si chiudono a vicenda ({@link #closes()}). */
     private static final java.util.Set<SportType> GYM_FAMILY = java.util.EnumSet.of(STRENGTH, HYROX, OCR, CROSSFIT);
+
+    /**
+     * I nomi con cui un dispositivo registra la palestra e le discipline a stazioni: le quattro, e i due generici. Lo stesso
+     * HIIT arriva come palestra dal telefono, come allenamento da Strava e come «altro» dal {@code .FIT} Garmin; nessun
+     * telefono conosce Hyrox, OCR o CrossFit.
+     */
+    private static final java.util.Set<SportType> GYM_NAMES =
+            java.util.EnumSet.of(STRENGTH, HYROX, OCR, CROSSFIT, TRAINING, OTHER);
+
+    /**
+     * Se un dispositivo puo' chiamare {@code device} un allenamento di questa disciplina.
+     *
+     * <p>Un fatto della disciplina, letto da due posti: la gara e la sua corsa ({@code RaceRuns}), e una seduta fatta con
+     * «Esegui» e l'orologio che l'ha registrata ({@code DuplicateWorkoutMerge}, 10/10). Luca, sul CrossFit: <i>«abbiamo gia'
+     * crossfit quindi deve collegarsi con quello»</i> - e il telefono lo manda come palestra. Le fonti, nella decisione del
+     * 10/10: un Hyrox amatoriale sono 86 minuti di cui 51 di corsa, e chi lo registra lo registra spesso come corsa; un OCR
+     * e' un trail con gli ostacoli; una lezione di CrossFit e' forza, abilita' e un WOD.
+     *
+     * <p>Senza {@code default}: una disciplina nuova non compila finche' non dice come la chiama un dispositivo. Le altre
+     * hanno un nome solo: la corsa e il trail restano due (decisione del 09/10).
+     */
+    public boolean recordedAs(SportType device) {
+        if (device == this) {
+            return true;
+        }
+        return switch (this) {
+            case STRENGTH, CROSSFIT -> GYM_NAMES.contains(device);
+            case HYROX -> GYM_NAMES.contains(device) || device == RUNNING;
+            case OCR -> GYM_NAMES.contains(device) || device == RUNNING || device == TRAIL;
+            case RUNNING, CYCLING, SWIMMING, WALKING, HIKING, TRAIL, TRAINING, OTHER -> false;
+        };
+    }
+
+    /** Se un dispositivo registra questa disciplina anche con altri nomi: la palestra e le tre a stazioni. */
+    public boolean recordedUnderOtherNames() {
+        return GYM_FAMILY.contains(this);
+    }
 
     /** Whether a workout of this discipline closes a session planned as {@code planned}. */
     public boolean closes(SportType planned) {

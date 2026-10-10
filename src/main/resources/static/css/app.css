@@ -13339,6 +13339,15 @@ h3.session-exercise-name {
   line-height: 1.5;
 }
 
+/* L'orologio insieme alla scheda (10/10), sotto «Esegui»: un avviso stretto come quello qui sopra, perche' sta fra il
+   comando e quello che la pagina viene a mostrare, non fra due sezioni. Il colore lo porta .alert-notice. */
+.plan-watch-tip {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 /* ---------- il cassetto, in gruppi ----------
 
    "Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono."

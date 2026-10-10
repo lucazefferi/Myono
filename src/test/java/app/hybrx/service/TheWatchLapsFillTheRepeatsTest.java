@@ -125,6 +125,24 @@ class TheWatchLapsFillTheRepeatsTest {
                 new WatchLaps.Fill(0, 2, 5, 562, null, null));
     }
 
+    /**
+     * Un Hyrox unito all'orologio (10/10): corsa, SkiErg da 1000, corsa. Sullo SkiErg l'orologio misura quaranta metri,
+     * e la stazione cercava il giro da un chilometro dopo - quello della seconda corsa.
+     */
+    @Test
+    @DisplayName("una stazione Hyrox non prende il giro della corsa dopo di lei")
+    void aStationDoesNotTakeTheRunsLap() {
+        List<WorkoutBlockLogView> hyrox = List.of(block(1, Kind.WORK, 1000, null, null, null, 1),
+                new WorkoutBlockLogView(UUID.randomUUID(), 2, Kind.WORK, 1000, null, null, null,
+                        app.hybrx.model.HyroxStation.SKI_ERG, null, false, SportType.HYROX, reps(1)),
+                block(3, Kind.WORK, 1000, null, null, null, 1));
+        List<ActivityLap> laps = List.of(lap(1, 301.2, 1002.0), lap(2, 262, 40.0), lap(3, 296.4, 998.0));
+
+        assertThat(WatchLaps.match(hyrox, laps)).containsExactly(
+                new WatchLaps.Fill(0, 0, 1, 301, null, null),
+                new WatchLaps.Fill(2, 0, 3, 296, null, null));
+    }
+
     @Test
     @DisplayName("senza giri, o con giri che non sono i blocchi, non si riempie niente")
     void nothingFits() {

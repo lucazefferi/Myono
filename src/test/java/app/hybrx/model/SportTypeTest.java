@@ -86,6 +86,26 @@ class SportTypeTest {
     }
 
     /**
+     * Con quali nomi un dispositivo registra una disciplina (10/10). Lo stesso HIIT arriva come palestra dal
+     * telefono, come allenamento da Strava e come «altro» dal {@code .FIT}: tutti e tre sono una scheda di palestra,
+     * Hyrox, OCR o CrossFit. La corsa e' un Hyrox e un OCR, non un CrossFit e non la palestra; il trail solo un OCR.
+     */
+    @ParameterizedTest
+    @DisplayName("con quali nomi un dispositivo registra una disciplina")
+    @CsvSource({
+            "STRENGTH, STRENGTH, true", "STRENGTH, TRAINING, true", "STRENGTH, OTHER, true",
+            "STRENGTH, CROSSFIT, true", "STRENGTH, RUNNING, false",
+            "CROSSFIT, STRENGTH, true", "CROSSFIT, TRAINING, true", "CROSSFIT, RUNNING, false",
+            "HYROX, STRENGTH, true", "HYROX, OTHER, true", "HYROX, RUNNING, true", "HYROX, TRAIL, false",
+            "OCR, STRENGTH, true", "OCR, RUNNING, true", "OCR, TRAIL, true", "OCR, CYCLING, false",
+            "RUNNING, TRAIL, false", "RUNNING, STRENGTH, false", "TRAINING, STRENGTH, false",
+            "SWIMMING, SWIMMING, true"
+    })
+    void howADeviceNamesADiscipline(SportType discipline, SportType device, boolean same) {
+        assertThat(discipline.recordedAs(device)).isEqualTo(same);
+    }
+
+    /**
      * The guarantee that stops this bug recurring: adding a value to the enum without translating
      * it fails the build, rather than reaching an athlete's screen as a raw key.
      *

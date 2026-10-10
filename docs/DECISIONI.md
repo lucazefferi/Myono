@@ -327,6 +327,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 — Il catalogo per l'Hyrox e il CrossFit: 35 esercizi in più, 204 in tutto, nessun doppione
 - 2026-10-10 (2) — Ogni esercizio del catalogo con i suoi muscoli, e il carico dal catalogo: il modello non lo indovina più
 - 2026-10-10 (4) — Le tre domande del catalogo decise dalle fonti: la spalla, i muscoli dei sollevamenti, «girata e slancio»
+- 2026-10-10 (5) — Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo, anche se il dispositivo la chiama in un altro modo; vince la scheda, e un avviso sotto «Esegui»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32527,6 +32528,11 @@ legge come RUNNING, restano due; e così una seduta di Hyrox e un «allenamento�
 vuol dire indovinare, e la regola di Luca è «stesso sport». Se il caso del trail si vede, la strada è far leggere al `.FIT`
 il sottotipo trail, non allargare la fusione.
 
+> **[10/10]** Superata in parte da 2026-10-10 (5): una scheda di palestra, Hyrox, OCR o CrossFit si unisce al suo orologio
+> anche quando il dispositivo la chiama con un altro nome (una seduta di Hyrox e un «allenamento» generico ora sono una), e
+> vince lo sport della scheda; la corsa e il trail restano due. E la frase sopra sulla palestra era falsa: il veto di durata
+> mordeva, e 45 minuti di scheda contro 65 d'orologio acceso al riscaldamento restavano due allenamenti.
+
 ## 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
 
 Luca, 09/10: *«Gli esercizi degli altri sport devono essere riordinati come gli esercizi palestra, tasto riordina»*. Su una
@@ -32827,3 +32833,88 @@ addominali come principale.
 **Cosa non si fa, e perché.** I livelli delle voci restano quelli della fonte (il campo lo dice: è il livello della
 sorgente); la difficoltà che filtra i candidati è la tecnica, scritta da noi. I nomi italiani restano («Slancio», «Strappo»,
 «Girata completa», «Push jerk», «Jerk in divaricata»): sono quelli della pesistica o quelli che si usano in palestra.
+
+## 2026-10-10 (5) — Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo, anche se il dispositivo la chiama in un altro modo; vince la scheda, e un avviso sotto «Esegui»
+
+Luca, 10/10: *«Attualmente per palestra funziona così: fai la tua scheda e magari fai partire anche l'allenamento dal
+dispositivo esterno, a fine scheda Hybrx vede se hai registrato un allenamento con un dispositivo dello stesso sport e con
+data inizio e fine simile, e li fonde, corretto?»*, e poi *«abbiamo già crossfit quindi deve collegarsi con quello, lo
+fa?»*. **No, quasi mai.** La fusione dei doppioni voleva lo sport identico, e nessun telefono conosce un Hyrox, un OCR o
+un CrossFit: il plugin del telefono manda come palestra la forza, l'HIIT, il cross training e la forza funzionale; Strava
+manda «Crossfit» come CrossFit ma l'HIIT come allenamento generico; il `.FIT` Garmin manda l'HIIT come «altro». Una scheda
+Hyrox o OCR non si univa mai a niente, una CrossFit solo a Strava «Crossfit». E la palestra, che «c'era già», solo a un
+dispositivo che diceva palestra e con le durate entro cinque minuti o il 25%: con l'orologio acceso al riscaldamento
+restavano due. Due allenamenti nello storico: calorie, fatica e sedute contate due volte.
+
+**Decisioni di Luca**, alle domande prima di scrivere codice (analisi dell'architetto e funzionale, con le fonti):
+*«vince la scheda»*; Hyrox, OCR e CrossFit, *«ovviamente anche palestra»*; l'Hyrox anche con la corsa dell'orologio, con
+**i metri della scheda**; per sport diversi **metà della registrazione più lunga in comune, con l'orologio partito fino a
+trenta minuti prima**; l'avviso sotto «Esegui» con il testo A, **per tutti e sempre**.
+
+**Le fonti.** Un Hyrox sono 8 × 1 km di corsa e 8 stazioni; per un amatore 60-120 minuti, la mediana 86,5 di cui 51 di
+corsa (Brandt et al., https://pmc.ncbi.nlm.nih.gov/articles/PMC11994925/), e chi lo registra spesso lo registra come
+corsa (https://forum.intervals.icu/t/hyrox-activity-type/113336). Una lezione di CrossFit dura un'ora: riscaldamento 5-15
+minuti, abilità o forza 10-20, WOD 10-20 (https://www.crossfit.com/what-to-expect-from-a-crossfit-class). Un OCR è un
+trail con gli ostacoli (Spartan Sprint 5 km, 1-2 ore: https://fr.spartan.com/en/blog/different-spartan-race-types).
+Garmin non ha un profilo Hyrox; Strava divide un multisport in un'attività per frazione
+(https://developers.strava.com/docs/uploads). Il riscaldamento prima della seduta dura 5-15 minuti, ed è lo sfasamento
+vero fra l'orologio e «Esegui». E il battito conta: il carico è il TRIMP di Banister (`TrainingLoadCalculator`), e senza
+battito una scheda a blocchi prende un MET fisso (8 per Hyrox, OCR e CrossFit), che per un'ora sbaglia fra -40% e +70%; la
+palestra fatta qui non ha proprio carico, finché l'orologio non si unisce.
+
+**Com'è.**
+- **Con quali nomi un dispositivo registra una disciplina** è un fatto della disciplina, in un posto solo:
+  `SportType.recordedAs`. La palestra e il CrossFit: palestra, Hyrox, OCR, CrossFit, allenamento generico, «altro»;
+  l'Hyrox anche la corsa; l'OCR anche corsa e trail. Le altre discipline hanno un nome solo. Lo leggevano già le gare
+  (`RaceRuns.canBe`, con una copia sua): ora lo leggono tutte e due, quindi anche una gara Hyrox trova la corsa
+  dell'orologio.
+- **Una scheda eseguita e il suo dispositivo** (`DuplicateWorkoutMerge`): una seduta di palestra o a stazioni fatta con
+  «Esegui» e un allenamento dell'orologio, di Strava o del telefono, di uno di quei nomi, partiti entro **trenta minuti**
+  e con **metà della registrazione più lunga in comune**. Della più lunga e non della più corta: la prima frazione di
+  cinque minuti di un multisport sta tutta dentro a un Hyrox di ottanta. Restano due la corsa di riscaldamento registrata
+  a parte, la frazione, l'orologio dimenticato acceso tre ore; si uniscono l'orologio acceso venticinque minuti prima e
+  quello fermato dopo il defaticamento. Vale anche per la palestra a sport identico, al posto del veto di durata. La
+  scheda può essere la sessione arrivata, la riga già salvata, o la riga dell'orologio che una scheda ha già fatto sua:
+  una seconda app del telefono la deve ritrovare.
+- **La scheda decide**, in qualunque ordine arrivino e quando la riga si ricostruisce dopo aver tolto una fonte
+  (`DuplicateWorkoutMerge.schedaDecides`, una regola per le due strade): **lo sport e il nome**; la **durata della
+  palestra**, da «Esegui» a «Termina» (una seduta a blocchi la lascia all'orologio, 2026-10-09 (15)); e **metri e passo**
+  quando il dispositivo ha registrato un altro sport. L'orologio dà quello che misura: battito, calorie, carico, potenza.
+  La riga tiene la sua identità (fonte e id), e le osservazioni in `activity_sources` restano come le ha dette ogni fonte.
+- **La seduta in programma segue lo sport.** Quando lo sport di un allenamento cambia - la scheda unita all'orologio
+  arrivato prima, la riga ricostruita senza la scheda - parte `ActivitySportChanged`, e `PlannedSessionService` rifà la
+  seduta che chiude con la regola di sempre: l'orologio arrivato come allenamento generico non chiudeva l'Hyrox in
+  programma, quello arrivato come corsa chiudeva la corsa del giorno. Il giudizio dell'allenamento si azzera, perché
+  paragonava la seduta con lo storico di un altro sport.
+- **Una stazione Hyrox non prende un giro** (`WatchLaps`): lo SkiErg da 1000 metri trovava il giro di corsa dopo di lui.
+- **`Activity` ha `@DynamicUpdate`**: il telefono riempie i buchi della stessa riga a ogni sincronizzazione, e riscritta
+  intera la sincronizzazione letta prima della scheda rimetteva lo sport del telefono.
+- **L'avviso sotto «Esegui»**, sulla pagina della scheda (palestra e a blocchi) e sulla seduta di oggi della home: *«Usi un
+  orologio o una fascia cardio? Avvialo quando premi «Esegui» e fermalo con «Termina»: Hybrx unisce le due registrazioni e
+  la seduta prende il battito e le calorie misurati.»* Un frammento solo (`plan-builder :: watchTip`), per tutti e sempre;
+  non nelle righe della libreria, che non vanno a capo. E la conferma di «Termina» finisce con «Ferma anche l'orologio.»
+
+**Provato.** `DuplicateWorkoutMergeTest` (l'Hyrox con la palestra del telefono, l'orologio prima che prende sport, nome e
+metri della scheda, la palestra con il riscaldamento, l'HIIT di Strava, l'orologio venticinque minuti prima, la seconda
+app del telefono; e i casi che restano due: l'orologio dimenticato, il riscaldamento a parte, la frazione, la corsa con il
+CrossFit, due dispositivi senza scheda), `ActivityServiceSourcesTest` (la ricostruzione tiene lo sport della scheda; senza
+la scheda torna quello dell'orologio, e lo annuncia), `TheSessionFollowsTheWorkoutsSportTest`, `SportTypeTest`,
+`ARaceFindsItsRunTest`, `TheWatchLapsFillTheRepeatsTest`, `TheWatchTipIsUnderRunTest` (le tre pagine vere), e su PostgreSQL
+`AStationScheduleAndTheWatchAreOneWorkoutIT` (i due ordini, la seduta in programma, il telefono che non rimette il suo sport).
+Ognuna vista rossa togliendo la regola; sul banco PostgreSQL di 2026-09-24 (14) tre copie rotte di proposito (senza
+`@DynamicUpdate`, senza il riallineamento della seduta, senza la regola nuova) fanno rossa ciascuna la sua prova - compilate
+da pulito: con la compilazione incrementale due copie su tre davano il rosso della prima. Tutte le 267 IT del banco verdi,
+tranne le tre di `SchemaMigrationIT` che cercano TimescaleDB. L'avviso guardato a 360 e 390 punti nelle cinque tavolozze.
+
+**Cosa non si fa, e perché.**
+- **Due dispositivi fra loro restano a sport identico**, e così una riga scritta a mano: Strava «Crossfit» e la palestra
+  del telefono senza una scheda dietro restano due. Senza «Esegui» non c'è niente che dica cosa era la seduta.
+- **I metri restano della scheda anche per l'OCR all'aperto**, dove il GPS del trail sarebbe buono: una regola sola per
+  gli sport diversi. Se serve, è una riga in `schedaDecides`.
+- **Le mappature dei dispositivi non cambiano qui**: l'HIIT del `.FIT` che diventa «altro», il trail del `.FIT` letto come
+  corsa (il sottotipo non si legge), il multisport del `.FIT` di cui si legge solo la prima frazione. Proposte in lista.
+- **I doppioni già salvati non si toccano** (`OPERAZIONI.md`): l'atleta cancella il secondo.
+- **Una seduta dimenticata senza nessuna spunta si cancella ancora** dopo due ore, anche con un orologio sovrapposto: è
+  una regola di Davide.
+- **Nessun lucchetto per atleta** fra «Termina» e una sincronizzazione nello stesso istante: l'import del telefono riempie
+  i buchi prima di arrivare alla fusione, e un lucchetto preso dopo farebbe un deadlock con «Termina».

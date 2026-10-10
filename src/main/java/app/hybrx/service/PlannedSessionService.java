@@ -31,6 +31,7 @@ import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
+import app.hybrx.event.ActivitySportChanged;
 import app.hybrx.model.Activity;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
@@ -1591,6 +1592,37 @@ public class PlannedSessionService {
             openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()))
                     .ifPresent(open -> open.fulfilledBy(activity.getId()));
         }
+    }
+
+    /**
+     * Lo sport di un allenamento è cambiato (10/10): una scheda eseguita si è unita all'orologio arrivato prima di
+     * «Termina», o la riga si è ricostruita senza di lei ({@link ActivitySportChanged}).
+     *
+     * <p>{@link #onWorkoutRecorded} chiude una seduta quando l'allenamento arriva, con lo sport di allora: l'orologio
+     * arrivato come allenamento generico non chiudeva l'Hyrox in programma, e arrivato come corsa chiudeva la corsa di
+     * quel giorno. Qui si rifà con la stessa regola ({@link #openSessionClosedBy}): la seduta che il nuovo sport non chiude
+     * torna da fare, una seduta aperta dello sport esatto passa davanti a una chiusa solo per famiglia, e quella che lo
+     * sport chiude ancora resta com'è.
+     */
+    @EventListener
+    @Transactional
+    public void onWorkoutSportChanged(ActivitySportChanged event) {
+        activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
+            SportType sport = SportType.normalize(activity.getSportType());
+            LocalDate day = activity.getStartTime().atZone(clock.zoneOf(event.userId())).toLocalDate();
+            List<PlannedSession> closed = sessions.findByUserIdAndDoneActivityId(event.userId(), activity.getId());
+            PlannedSession kept = closed.stream().filter(session -> sport.closes(session.getSport()))
+                    .findFirst().orElse(null);
+            Optional<PlannedSession> better = openSessionClosedBy(event.userId(), day, sport)
+                    .filter(open -> kept == null
+                            || sport.closes().indexOf(open.getSport()) < sport.closes().indexOf(kept.getSport()));
+            closed.stream().filter(session -> session != kept || better.isPresent()).forEach(session -> {
+                session.reopen();
+                log.info("Planned session {} reopened: the workout that closed it is now another sport",
+                        session.getId());
+            });
+            better.ifPresent(open -> open.fulfilledBy(activity.getId()));
+        });
     }
 
     /**

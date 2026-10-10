@@ -132,12 +132,19 @@ public class WatchLaps {
     /**
      * Quali giri sono quali ripetute: in ordine, blocco per blocco (vedi la classe), ogni ripetuta con il piano della sua
      * serie (V157): una serie da 2000 dopo tre da 1000 prende il giro da due chilometri. Senza database, da provare.
+     *
+     * <p><b>Una stazione Hyrox non prende un giro</b> (10/10). Da quando una scheda Hyrox si unisce all'orologio, lo SkiErg
+     * da 1000 metri cercava un giro da un chilometro e trovava quello della corsa dopo: un tempo sbagliato sulla stazione,
+     * la ripetuta spuntata, e la corsa senza il suo giro. Sulla stazione l'orologio non misura i metri dell'attrezzo.
      */
     static List<Fill> match(List<WorkoutBlockLogView> blocks, List<ActivityLap> laps) {
         List<Fill> fills = new ArrayList<>();
         int next = 0;
         for (int b = 0; b < blocks.size(); b++) {
             WorkoutBlockLogView block = blocks.get(b);
+            if (block.station() != null) {
+                continue;
+            }
             List<WorkoutBlockRepView> reps = block.reps();
             for (int r = 0; r < reps.size(); r++) {
                 TrainingPlanBlock.SetPlan plan = block.planOf(reps.get(r));

@@ -11,6 +11,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 /**
  * One workout session: the summary row, with the per-second telemetry stored separately in the
  * {@code telemetry_samples} hypertable.
@@ -23,8 +25,15 @@ import jakarta.persistence.Table;
  * uploads (spec §1.4). They cost nothing now and are what makes the unique constraint {@code
  * (user_id, source, external_id)} able to deduplicate provider webhooks later — adding them to a
  * table with millions of rows afterwards would not be free.
+ *
+ * <p><b>{@code @DynamicUpdate}: un salvataggio scrive le colonne che ha cambiato</b> (10/10). Dal 10/10 una scheda
+ * eseguita cambia lo sport della riga dell'orologio a cui si unisce, e il telefono riempie i buchi della stessa riga a
+ * ogni sincronizzazione ({@code ActivityService.fillGaps}): riscritta intera, la sincronizzazione che l'aveva letta prima
+ * rimetteva lo sport del telefono sopra quello della scheda. La regola dei due gesti sulla stessa riga
+ * ({@code src/main/java/CLAUDE.md}).
  */
 @Entity
+@DynamicUpdate
 @Table(name = "activities")
 public class Activity {
 

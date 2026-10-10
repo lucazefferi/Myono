@@ -92,6 +92,9 @@ class ARaceFindsItsRunTest {
         assertThat(RaceRuns.canBe(SportType.HYROX, "TRAINING")).isTrue();
         assertThat(RaceRuns.canBe(SportType.OCR, "RUNNING")).isTrue();
         assertThat(RaceRuns.canBe(SportType.SWIMMING, "RUNNING")).isFalse();
+        assertThat(RaceRuns.canBe(SportType.HYROX, "RUNNING"))
+                .as("un Hyrox registrato come corsa, come lo trova una scheda eseguita").isTrue();
+        assertThat(RaceRuns.canBe(SportType.CROSSFIT, "RUNNING")).isFalse();
     }
 
     /** Quello che l'atleta ha scelto vince sulla regola: una corsa, anche lontana dall'ora, o nessuna. */

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
+import app.hybrx.event.ActivitySportChanged;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
@@ -85,7 +86,7 @@ class ActivityServiceSourcesTest {
     @DisplayName("una seconda app del telefono non scrive un'osservazione, e uguale e' un rinvio")
     void aSecondPhoneAppWritesNoObservation() {
         NewActivity second = workout("HEALTH_CONNECT", "hc-2", 8_000.0);
-        when(merge.merge(USER, second)).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, false));
+        when(merge.merge(USER, second, "Corsa")).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, false));
 
         var written = service.createKnownNewWithResult(USER, second, "Corsa");
 
@@ -94,7 +95,7 @@ class ActivityServiceSourcesTest {
         verify(sources, never()).record(any(), any(), any(), any());
         verify(sources, never()).record(any(), any(), any());
 
-        when(merge.merge(USER, second)).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, true));
+        when(merge.merge(USER, second, "Corsa")).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, false, true));
         assertThat(service.createKnownNewWithResult(USER, second, "Corsa").disposition())
                 .isEqualTo(WriteDisposition.MERGED);
         verify(sources, never()).record(any(), any(), any(), any());
@@ -193,6 +194,71 @@ class ActivityServiceSourcesTest {
                 .thenReturn(List.of(new StoredSource(workout("HEALTHKIT", "apple-1", 8_050.0), "  Lungo  ")));
         service.deleteFromSource(USER, "STRAVA", "991");
         assertThat(named.getTitle()).as("un nome vero resta, pulito").isEqualTo("Lungo");
+    }
+
+    /**
+     * La ricostruzione segue la stessa regola della fusione (10/10): una scheda Hyrox che resta tiene il suo sport, il suo
+     * nome e i suoi metri anche quando l'identità passa al telefono, che aveva registrato l'orologio come palestra. Prima
+     * togliere Strava ridava all'Hyrox lo sport del telefono.
+     */
+    @Test
+    @DisplayName("togliere una fonte da un Hyrox unito all'orologio lascia lo sport e il nome della scheda")
+    void aRebuiltHyroxKeepsTheSchedasSport() {
+        Activity canonical = canonical("STRAVA", "991");
+        canonical.setSportType(SportType.HYROX.id());
+        NewActivity phone = new NewActivity(START, SportType.STRENGTH.id(), 4_500, 4_500, 9_400.0,
+                152, 181, null, null, null, null, null, 760, 130.0, "android-1", "HEALTH_CONNECT");
+        NewActivity scheda = new NewActivity(START.plusSeconds(600), SportType.HYROX.id(), 3_600, 3_600, 8_000.0,
+                null, null, 450.0, null, null, null, null, 520, 95.0, "session-1", Activity.SOURCE_IN_APP);
+        when(sources.deleteOne(USER, "STRAVA", "991")).thenReturn(Optional.of(ACTIVITY));
+        when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
+        when(sources.findForActivity(USER, ACTIVITY))
+                .thenReturn(List.of(new StoredSource(phone, "Forza"), new StoredSource(scheda, "Hyrox simulazione")));
+
+        service.deleteFromSource(USER, "STRAVA", "991");
+
+        assertThat(canonical.getSource()).as("l'identità passa al telefono").isEqualTo("HEALTH_CONNECT");
+        assertThat(canonical.getSportType()).isEqualTo(SportType.HYROX.id());
+        assertThat(canonical.getTitle()).isEqualTo("Hyrox simulazione");
+        assertThat(canonical.getDistanceMeters()).as("i metri della scheda, non dell'orologio").isEqualByComparingTo("8000");
+        assertThat(canonical.getDurationSeconds()).as("una seduta a blocchi lascia la durata all'orologio").isEqualTo(4_500);
+        assertThat(canonical.getAvgHr()).isEqualTo((short) 152);
+        verify(events, never()).publishEvent(new ActivitySportChanged(USER, ACTIVITY));
+    }
+
+    /** Cancellata la scheda, l'allenamento torna dell'orologio: con il suo sport, e la seduta in programma si rifa'. */
+    @Test
+    @DisplayName("cancellata la scheda, l'allenamento riprende lo sport dell'orologio e lo annuncia")
+    void withoutTheSchedaTheWatchsSportComesBack() {
+        Activity canonical = canonical(Activity.SOURCE_IN_APP, "session-1");
+        canonical.setSportType(SportType.HYROX.id());
+        NewActivity phone = new NewActivity(START, SportType.STRENGTH.id(), 4_500, 4_500, null,
+                152, 181, null, null, null, null, null, 760, 130.0, "android-1", "HEALTH_CONNECT");
+        when(sources.deleteOne(USER, Activity.SOURCE_IN_APP, "session-1")).thenReturn(Optional.of(ACTIVITY));
+        when(activities.findByIdAndUserId(ACTIVITY, USER)).thenReturn(Optional.of(canonical));
+        when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(new StoredSource(phone, null)));
+
+        service.deleteFromSource(USER, Activity.SOURCE_IN_APP, "session-1");
+
+        assertThat(canonical.getSportType()).isEqualTo(SportType.STRENGTH.id());
+        verify(events).publishEvent(new ActivitySportChanged(USER, ACTIVITY));
+    }
+
+    @Test
+    @DisplayName("una scheda che cambia lo sport dell'orologio arrivato prima lo annuncia")
+    void aSchedaThatChangesTheSportAnnouncesIt() {
+        NewActivity scheda = new NewActivity(START, SportType.HYROX.id(), 3_600, 3_600, 8_000.0,
+                null, null, null, null, null, null, null, 520, 95.0, "session-1", Activity.SOURCE_IN_APP);
+        when(merge.merge(USER, scheda, "Hyrox")).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, true, true, true));
+
+        assertThat(service.createKnownNewWithResult(USER, scheda, "Hyrox").disposition())
+                .isEqualTo(WriteDisposition.MERGED);
+        verify(events).publishEvent(new ActivitySportChanged(USER, ACTIVITY));
+
+        when(merge.merge(USER, scheda, "Hyrox")).thenReturn(new DuplicateWorkoutMerge.Merged(ACTIVITY, true, true, false));
+        org.mockito.Mockito.clearInvocations(events);
+        service.createKnownNewWithResult(USER, scheda, "Hyrox");
+        verify(events, never()).publishEvent(new ActivitySportChanged(USER, ACTIVITY));
     }
 
     @Test

@@ -72,6 +72,11 @@
                 <th:block th:replace="~{fragments/icons :: icon('trash')}"></th:block>
             </button>
         </div>
+        <!--/* L'orologio insieme alla scheda (10/10), come sotto «Esegui» della palestra: solo quando si puo' eseguire, cioe'
+             con dei blocchi salvati (la riga vuota di una scheda nuova non e' un blocco: «Esegui» la rifiuterebbe). */-->
+        <th:block th:unless="${plan.blocks().isEmpty()}">
+            <p th:replace="~{fragments/plan-builder :: watchTip}">Start your watch with Run.</p>
+        </th:block>
 
         <section class="plan-read" id="plan-read">
             <div class="plan-exercise-list-head">
