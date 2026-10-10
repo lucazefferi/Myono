@@ -64,7 +64,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + (String) read("JUDGE_BY_EXERCISES")
                 + EnergyBalanceFacts.INSTRUCTIONS
                 + RecoveryFacts.INSTRUCTIONS
-                + SecureCoachPrompt.HEALTH_BOUNDARY);
+                + SecureCoachPrompt.HEALTH_BOUNDARY
+                + DashboardCommentService.SPLIT_IS_THE_PLAN + DashboardCommentService.NO_HEADING
+                + DashboardCommentService.TALK_ABOUT_WHAT_WAS_RUN);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

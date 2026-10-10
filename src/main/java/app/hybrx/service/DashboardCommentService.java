@@ -606,6 +606,20 @@ public class DashboardCommentService {
     }
 
     /**
+     * Le tre frasi del 10/10 che non stanno in {@code COMMENT_RULES}, scritte una volta e messe nell'impronta.
+     *
+     * <p>Luca, 10/10: <i>«far riscrivere i commenti con le nuove logiche»</i>. Una frase che dice al modello come
+     * rispondere e' un'istruzione anche se viaggia nella riga di una seduta o nella forma di un riquadro; fuori
+     * dall'impronta, i commenti scritti con «1+4+1» e con «Lettura della settimana» sarebbero rimasti finche' non si
+     * muoveva un fatto. Dentro, il rilascio li ritira: una riscrittura per riquadro per atleta che apre la home.
+     */
+    static final String SPLIT_IS_THE_PLAN = " - that is the PLAN, not what they ran)";
+    static final String NO_HEADING = "NO heading or title (never write \"Lettura della settimana\" or any label above"
+            + " the points - Luca, 10/10: \"togli sempre la frase\"), just two or three";
+    static final String TALK_ABOUT_WHAT_WAS_RUN = " km they ran, and do NOT describe the session with the plan's"
+            + " figures or its split as if that were what happened";
+
+    /**
      * L'impronta del testo del prompt, e quindi la generazione del consiglio. <b>Si calcola da sé.</b>
      *
      * <p>L'impronta dei fatti risponde a una domanda sola — <i>«i fatti si sono mossi da quando
@@ -636,7 +650,9 @@ public class DashboardCommentService {
      * <p><b>Copre le istruzioni, non tutto.</b> {@code COMMENT_RULES} è il prompt di sistema e
      * {@code JUDGE_BY_EXERCISES} è la regola che viaggia dentro al contesto; a queste si aggiungono
      * le istruzioni dei blocchi condivisi, che sono istruzioni a tutti gli effetti e stanno solo in
-     * un altro file. Il tono, che è dell'atleta e non del codice, resta fuori — come prima.
+     * un altro file, il confine della salute, e le tre frasi del 10/10 che viaggiano nella riga di una
+     * seduta e nella forma del riquadro del carico. Il tono, che è dell'atleta e non del codice, resta
+     * fuori — come prima.
      *
      * <p><b>I blocchi condivisi ci sono entrati quando è servito, e il motivo vale la pena
      * scriverlo.</b> {@code EnergyBalanceFacts} è nato perché il coach aveva le calorie bruciate
@@ -655,7 +671,9 @@ public class DashboardCommentService {
                     + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it.
-                    + SecureCoachPrompt.HEALTH_BOUNDARY);
+                    + SecureCoachPrompt.HEALTH_BOUNDARY
+                    // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
+                    + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -951,8 +969,7 @@ public class DashboardCommentService {
                         + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
                         + " the verdict and can stand alone - it is all the athlete sees until they"
                         + " expand, so it must be worth the tap. Then a blank line, then the reading"
-                        + " itself, and here you HAVE room: NO heading or title (never write \"Lettura della settimana\" or"
-                        + " any label above the points - Luca, 10/10: \"togli sempre la frase\"), just two or three"
+                        + " itself, and here you HAVE room: " + NO_HEADING
                         + " NAMED points - each one a bold label and then the explanation, not a"
                         + " bare bullet - and a closing line. Around two hundred words.\n"
                         + "  WHAT EACH POINT IS FOR: one says what their figures MEAN (rule 1d -"
@@ -2561,7 +2578,7 @@ public class DashboardCommentService {
                 text.append(" PLANNED in total (the plan was ").append(session.warmUpKmLabel(Locale.ROOT))
                         .append(" km warm-up, ").append(session.intervalKmLabel(Locale.ROOT))
                         .append(" km of intervals, ").append(session.warmUpKmLabel(Locale.ROOT))
-                        .append(" km cool-down - that is the PLAN, not what they ran)");
+                        .append(" km cool-down").append(SPLIT_IS_THE_PLAN);
             } else if (session.hasSplit()) {
                 String total = session.distanceLabel(Locale.ROOT);
                 String warmUp = session.warmUpKmLabel(Locale.ROOT);
@@ -2667,8 +2684,7 @@ public class DashboardCommentService {
         if (ratio > 1.05 || ratio < 0.95) {
             text.append(" - they ran ").append(session.actualDistanceLabel(Locale.ROOT)).append(" km, not the ")
                     .append(session.distanceLabel(Locale.ROOT)).append(" km planned: talk about the ")
-                    .append(session.actualDistanceLabel(Locale.ROOT)).append(" km they ran, and do NOT describe the session"
-                            + " with the plan's figures or its split as if that were what happened");
+                    .append(session.actualDistanceLabel(Locale.ROOT)).append(TALK_ABOUT_WHAT_WAS_RUN);
         }
     }
 

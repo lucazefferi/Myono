@@ -32969,9 +32969,13 @@ defaticamento, con 7,2 km registrati». E il riquadro sotto l'anello chiedeva «
   da solo - in un tag suo, fra due tag, o su una riga a sé - mai le stesse parole dentro a una frase. Anche nelle forme inglesi («Week
   reading», «Reading of the week»).
 
-**Cosa non cambia da solo.** I commenti già scritti con «1+4+1» restano finché i fatti dell'atleta non cambiano (la chiave della cache
-sono i fatti, non il testo del prompt): alla prossima seduta registrata o al prossimo check-up si riscrivono. Riscriverli tutti subito
-costerebbe una chiamata per riquadro per atleta, per una frase.
+**E i commenti già scritti si riscrivono tutti.** Luca, lo stesso giorno: *«far riscrivere i commenti con le nuove logiche e la nuova
+intelligenza che abbiamo implementato»*. Le tre frasi nuove non stavano in `COMMENT_RULES` - viaggiano nella riga della seduta e nella
+forma del riquadro del carico - e quindi non nell'impronta del prompt (`PROMPT_FINGERPRINT`): i commenti con «1+4+1» sarebbero rimasti
+finché non si muoveva un fatto dell'atleta. Ora sono tre costanti (`SPLIT_IS_THE_PLAN`, `NO_HEADING`, `TALK_ABOUT_WHAT_WAS_RUN`) e
+entrano nell'impronta: il rilascio ritira tutti i commenti salvati, e ciascuno si riscrive la prima volta che l'atleta apre la home -
+una chiamata per riquadro per atleta, una volta, dentro ai tetti di `AiBudgetGuard`. La regola che ne esce: **una frase che dice al
+modello come rispondere è un'istruzione anche fuori dal prompt di sistema, ed entra nell'impronta** (`service/CLAUDE.md`).
 
 `AnIntervalSessionSaysItsTotalTest` (la seduta fatta con più km, e 6,1 contro 6 che non è uno scarto) e `TheWeekHeadingIsDroppedTest`
 (le forme in cui il titolo arriva, e la frase dentro a una frase che resta), viste rosse senza la correzione.

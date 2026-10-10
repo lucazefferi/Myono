@@ -151,15 +151,19 @@ as "lo vedo sempre uguale" about a fix that had been live for hours.
 For fourteen generations the answer was `ADVICE_GENERATION = "g14"`, raised by hand, with a test to
 remind you. It was forgotten anyway, twice — **a manual step defended by a reminder is still a
 manual step, and the reminder is the proof it should not exist.** The generation is now the prompt
-itself: `PROMPT_FINGERPRINT` is eight hex digits of `COMMENT_RULES + JUDGE_BY_EXERCISES`, computed
-once at start-up. Reword an instruction and the key moves in the same commit; rename a method or
+itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMMENT_RULES`,
+`JUDGE_BY_EXERCISES`, the shared blocks' instructions, the health boundary), computed once at start-up.
+**Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
+rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
+aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano
+finché non si muoveva un fatto). Reword an instruction and the key moves in the same commit; rename a method or
 write a comment and nothing moves, so nobody's advice is rewritten for nothing.
 
 The thing to protect now is the other direction: **the fingerprint must not depend on anything that
 moves.** A date or an athlete id in there and every dashboard visit finds a key that does not match,
 rewrites all five boxes, and the defect is a bill rather than a wrong sentence — invisible on
 screen. `ThePromptDecidesItsOwnGenerationTest` asserts the shape `^p[0-9a-f]{8}$` for exactly that
-reason, and that the value is derived from the two texts rather than written down.
+reason, and that the value is derived from those texts rather than written down.
 
 ## Il dominio
 

@@ -675,7 +675,8 @@ e (7).
 what they ran», e quando i km corsi non sono quelli previsti (oltre il 5%) Java scrive i due numeri e l'ordine di parlare dei km
 corsi; il giudizio su com'è andata rispetto al piano resta della sola carta dell'ultima seduta. Era «1 km di riscaldamento, 4 di ripetute, 1 di defaticamento, con 7,2 km registrati» su
 una seduta da 6. E il riquadro sotto l'anello non mette titoli sopra ai punti: «Lettura della settimana» lo toglie anche il server
-(`BoxAdvice`), dai commenti già salvati. `docs/DECISIONI.md` 2026-10-10 (7).
+(`BoxAdvice`), dai commenti già salvati. Queste frasi entrano nell'impronta del prompt, quindi il rilascio fa
+riscrivere tutti i commenti già salvati, uno per riquadro alla prima visita della home. `docs/DECISIONI.md` 2026-10-10 (7).
 
 **Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
 riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra
