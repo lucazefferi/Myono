@@ -81,6 +81,32 @@ class AnIntervalSessionSaysItsTotalTest {
                 .contains("never \"8 km of intervals\"");
     }
 
+    /**
+     * <b>Fatta, con piu' km del previsto, la seduta e' quella corsa</b> (Luca, 10/10: <i>«ho fatto più km del previsto
+     * e deve considerarlo, non continuare a parlare di 1+4+1»</i>). La riga diceva il programma («Say it that way») e i
+     * 7,2 km registrati in coda; ora la divisione e' detta come il programma, e quale dei due numeri e' la seduta lo scrive Java.
+     */
+    @Test
+    @DisplayName("una seduta fatta con piu' km: il programma e' il programma, si parla dei km corsi")
+    void aDoneSessionTalksAboutWhatWasRun() {
+        PlannedSessionView done = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("6.0"), null, null, null, "Ripetute · 4×1.000 m @ 4:38 · rec 90\"", PlannedStatus.DONE,
+                new BigDecimal("7.2"), 38);
+        StringBuilder text = new StringBuilder();
+        service().appendPlannedLine(text, done, TODAY, Map.of());
+        assertThat(text.toString())
+                .as("la divisione e' il programma, non l'ordine di dirla cosi'")
+                .contains("that is the PLAN, not what they ran").doesNotContain("Say it that way")
+                .contains("they ran 7.2 km, not the 6 km planned: talk about the 7.2 km they ran");
+
+        PlannedSessionView same = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("6.0"), null, null, null, "Ripetute · 4×1.000 m @ 4:38 · rec 90\"", PlannedStatus.DONE,
+                new BigDecimal("6.1"), 32);
+        StringBuilder close = new StringBuilder();
+        service().appendPlannedLine(close, same, TODAY, Map.of());
+        assertThat(close.toString()).as("6,1 contro 6 e' la stessa seduta").doesNotContain("km planned:");
+    }
+
     private static DashboardCommentService service() {
         return new DashboardCommentService(
                 mock(DashboardCommentRepository.class),

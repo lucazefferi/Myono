@@ -670,6 +670,13 @@ pagina dice di riprovare, o, con il modello spento, che per leggerle serve lui (
 diceva che la scrittura delle schede non era attiva, e le regole invece funzionano). `docs/DECISIONI.md` 2026-10-05 (2)
 e (7).
 
+**Una seduta fatta si racconta con i km corsi (10/10).** La riga della seduta nel prompt dice la divisione delle ripetute
+(riscaldamento, ripetute, defaticamento) come un ordine solo per una seduta da fare; a seduta fatta la dice come «the PLAN, not
+what they ran», e quando i km corsi non sono quelli previsti (oltre il 5%) Java scrive i due numeri e l'ordine di parlare dei km
+corsi; il giudizio su com'è andata rispetto al piano resta della sola carta dell'ultima seduta. Era «1 km di riscaldamento, 4 di ripetute, 1 di defaticamento, con 7,2 km registrati» su
+una seduta da 6. E il riquadro sotto l'anello non mette titoli sopra ai punti: «Lettura della settimana» lo toglie anche il server
+(`BoxAdvice`), dai commenti già salvati. `docs/DECISIONI.md` 2026-10-10 (7).
+
 **Riga per riga due settimane, riassunto sei mesi (03/10).** Luca: *«quindi riga per riga solo -14 +14?
 riassunto -180 +180?»*. Il dettaglio - le sedute una per una, le serie, i check-up del mattino - entra
 solo per le due settimane intorno a oggi: quelle fatte, e quelle in agenda. Il passato lungo entra come

@@ -128,6 +128,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-04 (3) — Il coach legge ogni allenamento, dal primo, con tutto quello che mostrano i grafici
 - 2026-10-04 (4) — La chat diceva «non ho accesso» alla frequenza e alla potenza, e dava il passo come cadenza
 - 2026-10-10 (3) — «Contesto usato»: un periodo chiesto oltre i sei mesi prende il posto del riassunto, in testa alla frase
+- 2026-10-10 (7) — Il coach parla dei km corsi, non della divisione del programma; e niente più «Lettura della settimana»
 - 2026-10-04 (6) — Un periodo nominato dall'atleta si legge intero, con i totali contati dal database
 - 2026-10-04 (8) — La chat dice sotto ogni risposta cosa ha guardato, e a «non ho accesso» chiede il periodo
 - 2026-10-04 (10) — Il coach sa com'è andata una gara: il risultato scritto e la corsa dell'orologio collegata
@@ -32944,3 +32945,34 @@ ha. Scritto in `OPERAZIONI.md` §5.
 **Cosa non si fa, e perché.** Gli allegati già salvati restano finché scadono, e fino ad allora lo spazio resta pieno: con
 `continue-on-error` la CI è verde lo stesso, ma un rapporto di una corsa rossa non salirebbe. Cancellarli libera lo spazio
 subito, ed è una cancellazione: la decide Luca. Gli allegati di `mobile.yml` (l'APK e l'IPA del pilota) non cambiano.
+
+## 2026-10-10 (7) — Il coach parla dei km corsi, non della divisione del programma; e niente più «Lettura della settimana»
+
+Luca, 10/10, con due riquadri della home dopo una corsa di ripetute prevista da 6 km e corsa per 7,2: *«ci sono incongruenze, ho fatto
+più km del previsto e deve considerarlo, non continuare a parlare di 1+4+1. Togli sempre la frase "lettura della settimana"»*.
+
+**Prima.** La riga della seduta nel prompt diceva il programma come un ordine - «6 km IN TOTAL: 1 km warm-up, then 4 km of intervals,
+then 1 km cool-down. Say it that way» (la regola del 23/09, nata dalle «ripetute di 8 km») - e anche a seduta fatta, con i 7,2 km
+registrati solo in coda («ALREADY DONE (7.2 km)»). Il modello obbediva all'ordine: «1 km di riscaldamento, 4 km di ripetute e 1 km di
+defaticamento, con 7,2 km registrati». E il riquadro sotto l'anello chiedeva «a short heading» sopra ai punti: il modello scriveva
+«### Lettura della settimana», il titolo non è fra i tag permessi, e restava come testo nudo fra il verdetto e i punti.
+
+**Ora.**
+- **Una seduta fatta con i km registrati** ha la divisione detta come quello che è: «PLANNED in total (the plan was 1 km warm-up, 4 km
+  of intervals, 1 km cool-down - that is the PLAN, not what they ran)», senza «Say it that way». E in coda Java dice quale dei due numeri
+  è la seduta (`DashboardCommentService.appendWhatWasRun`): oltre il 5% di scarto «they ran 7.2 km, not the 6 km planned: talk about the
+  7.2 km they ran, and do NOT describe the session with the plan's figures or its split». Sotto il 5% sono lo stesso numero e non si
+  dice niente. Non è un giudizio su com'è andata rispetto al piano: quello resta della sola carta dell'ultima seduta
+  (`appendAgainstThePlan`, `PostWorkoutAssessmentTest`), perché la stessa frase su cinque carte è la stessa frase scritta cinque volte. Una seduta da fare resta com'era: il programma, detto in quel modo.
+- **Niente titolo** sopra ai punti del riquadro sotto l'anello: il prompt dice «NO heading or title (never "Lettura della settimana")».
+  E siccome i commenti già salvati lo hanno, lo toglie `BoxAdvice` (il record che ogni commento attraversa, salvato o nuovo): il titolo
+  da solo - in un tag suo, fra due tag, o su una riga a sé - mai le stesse parole dentro a una frase. Anche nelle forme inglesi («Week
+  reading», «Reading of the week»).
+
+**Cosa non cambia da solo.** I commenti già scritti con «1+4+1» restano finché i fatti dell'atleta non cambiano (la chiave della cache
+sono i fatti, non il testo del prompt): alla prossima seduta registrata o al prossimo check-up si riscrivono. Riscriverli tutti subito
+costerebbe una chiamata per riquadro per atleta, per una frase.
+
+`AnIntervalSessionSaysItsTotalTest` (la seduta fatta con più km, e 6,1 contro 6 che non è uno scarto) e `TheWeekHeadingIsDroppedTest`
+(le forme in cui il titolo arriva, e la frase dentro a una frase che resta), viste rosse senza la correzione.
+

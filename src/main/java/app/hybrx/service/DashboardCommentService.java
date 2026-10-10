@@ -951,7 +951,8 @@ public class DashboardCommentService {
                         + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
                         + " the verdict and can stand alone - it is all the athlete sees until they"
                         + " expand, so it must be worth the tap. Then a blank line, then the reading"
-                        + " itself, and here you HAVE room: a short heading, then two or three"
+                        + " itself, and here you HAVE room: NO heading or title (never write \"Lettura della settimana\" or"
+                        + " any label above the points - Luca, 10/10: \"togli sempre la frase\"), just two or three"
                         + " NAMED points - each one a bold label and then the explanation, not a"
                         + " bare bullet - and a closing line. Around two hundred words.\n"
                         + "  WHAT EACH POINT IS FOR: one says what their figures MEAN (rule 1d -"
@@ -2553,7 +2554,15 @@ public class DashboardCommentService {
             // aveva "8 km" su questa riga e "4×1.000 m" nella nota, e ha scritto "ripetute di 8 km".
             // I pezzi li calcola la vista, non il modello: e' una sottrazione, e qui le sottrazioni
             // non si chiedono (vedi AthleteMoment).
-            if (session.hasSplit()) {
+            if (session.hasSplit() && session.isDone() && session.actualKm() != null) {
+                // FATTA, CON I KM REGISTRATI (Luca, 10/10: «ho fatto più km del previsto e deve considerarlo, non
+                // continuare a parlare di 1+4+1»): la divisione e' quella del programma, non quello che e' successo.
+                // Detta qui come «the plan» e chiusa, e quello che si e' corso lo dice la fine della riga.
+                text.append(" PLANNED in total (the plan was ").append(session.warmUpKmLabel(Locale.ROOT))
+                        .append(" km warm-up, ").append(session.intervalKmLabel(Locale.ROOT))
+                        .append(" km of intervals, ").append(session.warmUpKmLabel(Locale.ROOT))
+                        .append(" km cool-down - that is the PLAN, not what they ran)");
+            } else if (session.hasSplit()) {
                 String total = session.distanceLabel(Locale.ROOT);
                 String warmUp = session.warmUpKmLabel(Locale.ROOT);
                 text.append(" IN TOTAL for the whole session: ").append(warmUp)
@@ -2626,6 +2635,7 @@ public class DashboardCommentService {
                             .append(session.actualMin()).append(" min");
                 }
                 text.append(')');
+                appendWhatWasRun(text, session);
             }
             text.append(". Do NOT tell them to go and do it, do not call it \"in programma\" or")
                     .append(" \"da fare\", and do not plan the rest of their day around it:")
@@ -2637,6 +2647,29 @@ public class DashboardCommentService {
             return;
         }
         text.append(" -> NOT DONE YET.");
+    }
+
+    /**
+     * I km corsi, quando non sono quelli previsti: si parla di quelli.
+     *
+     * <p>Luca, 10/10, con due riquadri della home che raccontavano «1 km di riscaldamento, 4 di ripetute, 1 di
+     * defaticamento, con 7,2 km registrati» su una seduta prevista da 6: <i>«ho fatto più km del previsto e deve
+     * considerarlo»</i>. Il modello aveva i due numeri, ma la riga gli ordinava di dire la seduta come il programma
+     * («Say it that way»). Qui non si giudica com'e' andata rispetto al piano - quello lo fa una carta sola, l'ultima
+     * seduta ({@code appendAgainstThePlan}) - si dice soltanto quale dei due numeri e' la seduta. Sotto il 5% di scarto
+     * sono lo stesso numero, e non si dice niente.
+     */
+    static void appendWhatWasRun(StringBuilder text, PlannedSessionView session) {
+        if (session.actualKm() == null || !session.hasDistance()) {
+            return;
+        }
+        double ratio = session.actualKm().doubleValue() / session.distanceKm().doubleValue();
+        if (ratio > 1.05 || ratio < 0.95) {
+            text.append(" - they ran ").append(session.actualDistanceLabel(Locale.ROOT)).append(" km, not the ")
+                    .append(session.distanceLabel(Locale.ROOT)).append(" km planned: talk about the ")
+                    .append(session.actualDistanceLabel(Locale.ROOT)).append(" km they ran, and do NOT describe the session"
+                            + " with the plan's figures or its split as if that were what happened");
+        }
     }
 
     /**

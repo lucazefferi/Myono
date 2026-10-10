@@ -21,6 +21,28 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         int writesToday, String factsFingerprint) {
 
     /**
+     * Il titolo «Lettura della settimana», tolto sempre (Luca, 10/10: <i>«togli sempre la frase "lettura della
+     * settimana"»</i>). Il prompt del riquadro sotto l'anello chiedeva «a short heading» sopra ai punti, e il modello
+     * scriveva quello; il titolo in markdown ({@code ###}) non e' fra i tag permessi, quindi restava come testo nudo
+     * fra il verdetto e i punti. Il prompt non lo chiede piu', e qui si toglie da quello gia' salvato: il titolo da
+     * solo, in un suo tag o fra due tag, mai la frase dentro a una frase.
+     */
+    public BoxAdvice {
+        html = withoutWeekHeading(html);
+    }
+
+    private static final String WEEK_HEADING = "(?:lettura della settimana|reading of the week|week(?:ly)? reading)";
+
+    static String withoutWeekHeading(String html) {
+        if (html == null) {
+            return null;
+        }
+        return html
+                .replaceAll("(?i)<(h[1-6]|p|strong)>\\s*" + WEEK_HEADING + "\\s*:?\\s*</\\1>\\s*", "")
+                .replaceAll("(?i)(^|>|\\n|<br\\s*/?>)[ \\t]*" + WEEK_HEADING + "[ \\t]*:?[ \\t]*(?=\\s*<|\\n|$)", "$1");
+    }
+
+    /**
      * What is stored in place of advice the server withheld (scan S-105): the call was paid for, and
      * keeping its facts is what stops the next visit asking - and paying - for the same facts again.
      * A signal for the code, like {@link #CHANGE_MARKER}, never a word on the page:
