@@ -727,12 +727,12 @@ bilanciere 29, corpo libero 21, cavi 19, macchine 19, altro 13, kettlebell 8, el
 medica 2, fitball 1, nessuno 4. Le discipline che ogni esercizio serve (`serves`) si scrivono nel lotto 2, con la
 tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere, correggere un nome italiano.
 
-> **[10/10, Hyrox e CrossFit]** 35 esercizi in più, **204 in tutto (168 da free-exercise-db e 36 nostri)**. Luca: *«prepara
+> **[10/10, Hyrox e CrossFit]** 35 esercizi in più, **204 in tutto (169 da free-exercise-db e 35 nostri)**. Luca: *«prepara
 > l'aggiunta mirata ma che sia comunque completa al 100% per Hyrox e una grande dose per CrossFit»*, *«se qualche esercizio
 > non è presente nel catalogo ma è un esercizio fondamentalmente di Hyrox e CrossFit, mettilo»*, *«assicurati che non ci
 > siano duplicazioni»*, *«fai delle ricerche su internet»*. Le otto stazioni dell'Hyrox c'erano già tutte; entrano la
-> preparazione che le fonti nominano. **Hyrox**: Standing Long Jump, e nostri il traino della slitta all'indietro, il
-> sandbag alla spalla, lo step-down; e l'Hyrox fra le discipline dello stacco a una gamba e della camminata laterale con
+> preparazione che le fonti nominano. **Hyrox**: Standing Long Jump e Backward Drag (la slitta all'indietro), e nostri il
+> sandbag alla spalla e lo step-down; e l'Hyrox fra le discipline dello stacco a una gamba e della camminata laterale con
 > l'elastico. **CrossFit, da free-exercise-db**: Clean (girata completa), Clean and Jerk (slancio), Snatch, Power Snatch,
 > Hang Snatch, Split Jerk, Power Jerk (push jerk), Overhead Squat, Snatch Balance, Clean Pull, Snatch Pull, Muscle Up (agli
 > anelli), Ring Dips, Battling Ropes, Sit-Up. **CrossFit, nostri** (la fonte non li ha): thruster con bilanciere, sumo
@@ -743,7 +743,8 @@ tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere,
 > serve anche il CrossFit; «Air bike» ha l'attrezzo «macchina» (in free-exercise-db quell'id è un crunch a terra). Lasciati
 > fuori perché nessuna fonte li dà come fondamentali: wall sit, trasporti in front rack, suitcase carry, L-sit, V-up; e le
 > varianti con il kettlebell di strappo e tirata alta sumo, già coperte da manubrio e bilanciere. Gli esercizi nuovi sopra la
-> testa sono in `GymCandidates.OVERHEAD`. DECISIONI 2026-10-10.
+> testa sono in `GymCandidates.OVERHEAD`, e le parole dei nomi nuovi in `ExerciseTable` (cosa carica un esercizio, senza
+> chiederlo al modello). DECISIONI 2026-10-10.
 
 > **[05/10, lotto 2]** Due esercizi nostri in più, 169 in tutto (152 e 17): **piegamenti a V** (spinta verticale) e
 > **Y-T-W a terra** (scapole), perché a corpo libero non c'erano una spinta sopra la testa per principianti né una

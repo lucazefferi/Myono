@@ -38,13 +38,14 @@ final class ExerciseTable {
             new Rule(ExerciseLoad.LIGHT_LEGS, null, List.of("goblet", "leg extension", "leg curl",
                     "calf", "calves", "polpacci", "polpaccio", "glute bridge", "ponte glutei",
                     "abductor", "abductors", "adductor", "adductors", "abduttori", "adduttori",
-                    "wall sit")),
+                    "wall sit", "step down")),
             new Rule(ExerciseLoad.CORE, null, List.of("leg raise", "leg raises", "plank", "crunch",
                     "crunches", "addominali", "sit up", "sit ups", "situp", "russian twist",
-                    "hollow", "dead bug", "ab wheel", "core")),
+                    "hollow", "dead bug", "ab wheel", "core", "toes to bar")),
             new Rule(ExerciseLoad.CONDITIONING, null, List.of("vogatore", "rowerg", "row erg",
                     "skierg", "ski erg", "bike", "cyclette", "assault", "corda", "jump rope",
-                    "double under", "double unders", "burpee", "burpees", "farmer", "farmers")),
+                    "double under", "double unders", "burpee", "burpees", "farmer", "farmers",
+                    "battle rope", "battle ropes", "battling ropes")),
             // Gambe pesanti, un gruppo per alternativa.
             new Rule(ExerciseLoad.HEAVY_LEGS, "Leg extension", List.of("leg press", "pressa",
                     "affondi", "affondo", "lunge", "lunges", "bulgarian", "bulgaro", "bulgari",
@@ -53,9 +54,12 @@ final class ExerciseTable {
                     "pistol", "wall ball", "wall balls")),
             new Rule(ExerciseLoad.HEAVY_LEGS, "Glute bridge", List.of("stacco", "stacchi",
                     "deadlift", "deadlifts", "rdl", "romanian", "good morning", "hip thrust",
-                    "clean", "snatch", "strappo", "girata", "slancio")),
+                    "clean", "snatch", "strappo", "girata", "slancio",
+                    // Dal 10/10, i nomi del catalogo per il CrossFit e l'Hyrox: prima di «press» e «shoulder», che
+                    // li leggerebbero come parte alta.
+                    "jerk", "devil press", "sandbag")),
             new Rule(ExerciseLoad.HEAVY_LEGS, "Calf raise", List.of("box jump", "box jumps",
-                    "jump squat")),
+                    "jump squat", "long jump", "broad jump", "salto in lungo")),
             new Rule(ExerciseLoad.HEAVY_LEGS, "Shoulder press", List.of("thruster", "thrusters")),
             new Rule(ExerciseLoad.HEAVY_LEGS, "Bike", List.of("slitta", "sled")),
             new Rule(ExerciseLoad.UPPER, null, List.of("panca", "bench", "trazioni", "pull up",
@@ -63,7 +67,8 @@ final class ExerciseTable {
                     "curl", "press", "military", "shoulder", "spalle", "dip", "dips", "push up",
                     "push ups", "pushup", "piegamenti", "croci", "fly", "alzate", "french",
                     "tricipiti", "bicipiti", "face pull", "chest", "arnold", "shrug", "scrollate",
-                    "bicep", "biceps", "tricep", "triceps", "pullover")));
+                    "bicep", "biceps", "tricep", "triceps", "pullover", "muscle up", "handstand",
+                    "in verticale", "wall walk")));
 
     private ExerciseTable() {
     }

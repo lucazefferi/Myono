@@ -2,6 +2,7 @@ Ab_Roller
 Air_Bike
 Alternating_Renegade_Row
 Arnold_Dumbbell_Press
+Backward_Drag
 Ball_Leg_Curl
 Band_Assisted_Pull-Up
 Band_Pull_Apart
@@ -167,7 +168,6 @@ Underhand_Cable_Pulldowns
 V-Bar_Pulldown
 Wide-Grip_Lat_Pulldown
 hybrx_american_swing
-hybrx_backward_sled_drag
 hybrx_bar_muscle_up
 hybrx_bird_dog
 hybrx_bulgarian_split_squat

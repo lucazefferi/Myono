@@ -62,6 +62,22 @@ class ExerciseTableTest {
             "SkiErg, CONDITIONING",
             "Burpees, CONDITIONING",
             "Farmer carry, CONDITIONING",
+            // I nomi del catalogo del 10/10 (Hyrox e CrossFit): «press» e «shoulder» non devono vincere.
+            "Devil press, HEAVY_LEGS",
+            "Sandbag to shoulder, HEAVY_LEGS",
+            "Push jerk, HEAVY_LEGS",
+            "Jerk in divaricata, HEAVY_LEGS",
+            "Salto in lungo da fermo, HEAVY_LEGS",
+            "Standing long jump, HEAVY_LEGS",
+            "Burpee broad jump, CONDITIONING",
+            "Step-down, LIGHT_LEGS",
+            "Toes to bar, CORE",
+            "Muscle-up alla sbarra, UPPER",
+            "Ring muscle-up, UPPER",
+            "Camminata in verticale, UPPER",
+            "Handstand walk, UPPER",
+            "Wall walk, UPPER",
+            "Battle ropes, CONDITIONING",
     })
     void aCommonNameIsReadWithoutTheModel(String name, ExerciseLoad expected) {
         assertThat(ExerciseTable.read(name)).map(ExerciseTable.Reading::load).contains(expected);
@@ -78,7 +94,8 @@ class ExerciseTableTest {
     @DisplayName("ogni gamba pesante ha un'alternativa, e nessuna alternativa è a sua volta pesante")
     void theAlternativesAreLighter() {
         for (String name : new String[] {"Squat", "Stacco", "Affondi", "Leg press", "Sled push",
-                "Box jump", "Thruster", "Wall ball"}) {
+                "Box jump", "Thruster", "Wall ball", "Devil press", "Push jerk", "Sandbag alla spalla",
+                "Salto in lungo da fermo"}) {
             Optional<ExerciseTable.Reading> reading = ExerciseTable.read(name);
             assertThat(reading).as(name).isPresent();
             String lighter = reading.get().lighterAlternative();

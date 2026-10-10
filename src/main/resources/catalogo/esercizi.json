@@ -5938,8 +5938,8 @@
    "dose": "METRES"
   },
   {
-   "id": "hybrx_backward_sled_drag",
-   "source": "hybrx",
+   "id": "Backward_Drag",
+   "source": "free-exercise-db",
    "nameIt": "Traino della slitta all'indietro",
    "nameEn": "Backward sled drag",
    "aliases": [
