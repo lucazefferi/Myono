@@ -493,6 +493,19 @@ final class PainAdaptation {
     }
 
     /**
+     * Le zone di un esercizio del catalogo: quelle del suo schema e del suo attrezzo, più quelle dei suoi muscoli
+     * principali (10/10; Luca, <i>«così il modello non deve capirlo da sé»</i>). I principali bastano anche al
+     * condizionamento, che dallo schema non sa dire niente: il vogatore carica i quadricipiti, la battle rope le spalle.
+     * I secondari no: sono coinvolti meno, e un dolore in una zona che aiuta soltanto non toglie l'esercizio.
+     */
+    static Optional<Set<BodyArea>> loadedBy(CatalogExercise exercise) {
+        EnumSet<BodyArea> zones = EnumSet.noneOf(BodyArea.class);
+        loadedBy(exercise.pattern(), exercise.equipment()).ifPresent(zones::addAll);
+        exercise.primaryMuscles().forEach(muscle -> zones.addAll(muscle.areas()));
+        return zones.isEmpty() ? Optional.empty() : Optional.of(zones);
+    }
+
+    /**
      * Le zone di un esercizio non collegato al catalogo, dalla lettura grossa di cosa carica ({@link ExerciseLoad}),
      * o vuoto quando non basta: solo «gambe pesanti» e «core» dicono una zona con certezza. «Busto» non distingue una
      * panca da un curl, «gambe leggere» un polpaccio da un ponte: non si sa, e senza sapere non si avvisa.

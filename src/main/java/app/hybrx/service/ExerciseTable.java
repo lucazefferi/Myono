@@ -3,8 +3,12 @@ package app.hybrx.service;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
+import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.ExerciseLoad;
 
 /**
@@ -71,6 +75,37 @@ final class ExerciseTable {
                     "in verticale", "wall walk")));
 
     private ExerciseTable() {
+    }
+
+    /**
+     * L'alternativa leggera di una gamba pesante del catalogo quando i suoi nomi non sono in tabella: quella del gruppo
+     * di regole a cui lo schema somiglia di più.
+     */
+    private static final Map<CatalogExercise.Pattern, String> LIGHTER_BY_PATTERN = Map.of(
+            CatalogExercise.Pattern.SQUAT, "Goblet squat",
+            CatalogExercise.Pattern.HINGE, "Glute bridge",
+            CatalogExercise.Pattern.POWER, "Glute bridge",
+            CatalogExercise.Pattern.CARRY, "Glute bridge",
+            CatalogExercise.Pattern.CONDITIONING, "Bike",
+            CatalogExercise.Pattern.VERTICAL_PUSH, "Shoulder press");
+
+    /**
+     * La lettura di un esercizio del catalogo (dal 10/10): il carico è quello scritto nella voce, mai indovinato dal
+     * nome; l'alternativa leggera, solo per le gambe pesanti, è quella della regola che trova uno dei suoi nomi, o
+     * quella del suo schema ({@link #LIGHTER_BY_PATTERN}, «Leg extension» per gli altri).
+     */
+    static Reading read(CatalogExercise exercise) {
+        if (exercise.load() != ExerciseLoad.HEAVY_LEGS) {
+            return new Reading(exercise.load(), null);
+        }
+        String lighter = Stream.concat(Stream.of(exercise.nameEn(), exercise.nameIt()), exercise.aliases().stream())
+                .map(ExerciseTable::read)
+                .flatMap(Optional::stream)
+                .map(Reading::lighterAlternative)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(LIGHTER_BY_PATTERN.getOrDefault(exercise.pattern(), "Leg extension"));
+        return new Reading(ExerciseLoad.HEAVY_LEGS, lighter);
     }
 
     /** La lettura di un nome comune, o vuoto: vuoto vuol dire «chiedilo al modello». */

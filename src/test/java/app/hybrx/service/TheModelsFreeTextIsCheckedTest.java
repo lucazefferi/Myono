@@ -47,7 +47,7 @@ class TheModelsFreeTextIsCheckedTest {
     void aLighterAlternativeIsChecked() {
         ExerciseReader reader = new ExerciseReader(mock(ExerciseReadingStore.class),
                 mock(CoachClient.class), mock(AiBudgetGuard.class), mock(AthleteLanguage.class),
-                new ObjectMapper(), new CoachTopicPolicy());
+                new ObjectMapper(), new CoachTopicPolicy(), new ExerciseCatalog(new ObjectMapper()));
         List<ExerciseReadingStore.Pending> asked = List.of(
                 new ExerciseReadingStore.Pending(UUID.randomUUID(), "Squat"),
                 new ExerciseReadingStore.Pending(UUID.randomUUID(), "Affondi"));

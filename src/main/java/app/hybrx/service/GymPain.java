@@ -36,8 +36,9 @@ import app.hybrx.repository.TrainingPlanExerciseRepository;
  * lettore degli esercizi o dal check-up: chi chiama questa classe sta sotto gli strumenti del coach, e il cerchio fra
  * bean sarebbe quello di {@code a3a3f44}.
  *
- * <p>Le zone di un esercizio le dice il catalogo ({@link PainAdaptation#loadedBy(app.hybrx.dto.CatalogExercise.Pattern,
- * app.hybrx.dto.CatalogExercise.Equipment)}); per un nome non collegato, solo la lettura «gambe pesanti» o «core».
+ * <p>Le zone di un esercizio le dice il catalogo ({@link PainAdaptation#loadedBy(app.hybrx.dto.CatalogExercise)}: lo
+ * schema, l'attrezzo e dal 10/10 i muscoli principali); per un nome non collegato, solo la lettura «gambe pesanti» o
+ * «core».
  * <b>Uno sconosciuto non è leggero</b>: non fa scattare un avviso, ma non dice nemmeno che la scheda non carica la zona.
  */
 @Service
@@ -98,7 +99,7 @@ public class GymPain {
     Optional<Set<BodyArea>> zonesOf(TrainingPlanExercise exercise) {
         if (exercise.getCatalogId() != null) {
             return catalog.find(exercise.getCatalogId())
-                    .flatMap(known -> PainAdaptation.loadedBy(known.pattern(), known.equipment()));
+                    .flatMap(PainAdaptation::loadedBy);
         }
         return PainAdaptation.loadedBy(exercise.getMuscleLoad());
     }
@@ -281,7 +282,7 @@ public class GymPain {
     }
 
     private Optional<Set<BodyArea>> zonesOfCatalogue(String catalogId) {
-        return catalog.find(catalogId).flatMap(known -> PainAdaptation.loadedBy(known.pattern(), known.equipment()));
+        return catalog.find(catalogId).flatMap(PainAdaptation::loadedBy);
     }
 
     /** Le voci della scheda degli esercizi non collegati, lette una volta per tutto l'allenamento. */

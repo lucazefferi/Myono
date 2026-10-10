@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -40,8 +41,9 @@ import app.hybrx.model.ExerciseLoad;
  * Così una scheda salvata venti volte costa zero chiamate, e una con un esercizio rinominato ne
  * rilegge uno.
  *
- * <p><b>Prima la tabella, poi il modello.</b> I nomi comuni li legge {@link ExerciseTable} gratis;
- * al modello arrivano gli altri, tutti insieme in una chiamata, attraverso {@link AiBudgetGuard}
+ * <p><b>Prima il catalogo, poi la tabella, poi il modello.</b> Un esercizio collegato al catalogo ha già scritto cosa
+ * carica, e si copia (dal 10/10: Luca, <i>«così il modello non deve capirlo da sé»</i>); i nomi liberi comuni li legge
+ * {@link ExerciseTable} gratis; al modello arrivano gli altri, tutti insieme in una chiamata, attraverso {@link AiBudgetGuard}
  * come ogni altra. Quando il budget dice di no non si scrive niente e l'esercizio resta
  * «sconosciuto», che chi lo legge tratta con prudenza: la prossima scrittura ci riprova.
  *
@@ -63,6 +65,7 @@ public class ExerciseReader {
     private final ObjectMapper json;
     /** What checks the alternative before the athlete sees it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+    private final ExerciseCatalog catalog;
 
     /**
      * Gli atleti con una lettura in corso, e se nel frattempo qualcuno ne ha chiesta un'altra
@@ -87,13 +90,14 @@ public class ExerciseReader {
             .build();
 
     public ExerciseReader(ExerciseReadingStore store, CoachClient coach, AiBudgetGuard budget,
-            AthleteLanguage language, ObjectMapper json, CoachTopicPolicy topicPolicy) {
+            AthleteLanguage language, ObjectMapper json, CoachTopicPolicy topicPolicy, ExerciseCatalog catalog) {
         this.store = store;
         this.coach = coach;
         this.budget = budget;
         this.language = language;
         this.json = json;
         this.topicPolicy = topicPolicy;
+        this.catalog = catalog;
     }
 
     /** Dopo ogni scrittura che può aver aggiunto o rinominato un esercizio. */
@@ -165,7 +169,7 @@ public class ExerciseReader {
         }
     }
 
-    /** Un giro: quello che è da leggere adesso, la tabella, e il modello per il resto. */
+    /** Un giro: quello che è da leggere adesso, il catalogo, la tabella, e il modello per il resto. */
     private void readOnce(UUID userId) {
         try {
             List<ExerciseReadingStore.Pending> pending = store.pending(userId);
@@ -175,18 +179,24 @@ public class ExerciseReader {
             List<ExerciseReadingStore.Written> readings = new ArrayList<>();
             List<ExerciseReadingStore.Pending> unknown = new ArrayList<>();
             for (var exercise : pending) {
-                ExerciseTable.read(exercise.name()).ifPresentOrElse(
+                fromTheCatalog(exercise).or(() -> ExerciseTable.read(exercise.name())).ifPresentOrElse(
                         reading -> readings.add(new ExerciseReadingStore.Written(
                                 exercise.id(), exercise.name(), reading)),
                         () -> unknown.add(exercise));
             }
             readings.addAll(askTheModel(userId, unknown));
             int written = store.write(userId, readings);
-            log.info("Exercise loads read for user {}: {} of {} ({} from the table, {} asked)",
+            log.info("Exercise loads read for user {}: {} of {} ({} from the catalogue or the table, {} asked)",
                     userId, written, pending.size(), pending.size() - unknown.size(), unknown.size());
         } catch (RuntimeException e) {
             log.warn("Could not read the exercise loads of user {}: {}", userId, e.toString());
         }
+    }
+
+    /** La lettura scritta nel catalogo, per un esercizio collegato; vuota per un nome libero. */
+    private Optional<ExerciseTable.Reading> fromTheCatalog(ExerciseReadingStore.Pending exercise) {
+        return exercise.catalogId() == null ? Optional.empty()
+                : catalog.find(exercise.catalogId()).map(ExerciseTable::read);
     }
 
     /** I nomi che la tabella non conosce, in una chiamata sola; niente quando il modello non c'è. */

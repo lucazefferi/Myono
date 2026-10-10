@@ -1708,8 +1708,10 @@ informativo senza vendor lock-in.
 > settimana riorganizza. `docs/DECISIONI.md` 2026-10-04 (17).
 > **[v3.22] (2026-09-23)** **La palestra il giorno prima delle ripetute costa solo se carica le
 > gambe.** Ogni esercizio di una scheda sa cosa carica (`training_plan_exercises.muscle_load`, V107),
-> letto una volta dal nome - una tabella in Java per i nomi comuni, il modello per gli altri - e
-> riletto solo quando il nome cambia. Con gambe pesanti oggi e una corsa dura oggi o domani (ripetute,
+> letto una volta dal nome - il catalogo per un esercizio collegato, una tabella in Java per i nomi comuni,
+> il modello per gli altri - e riletto solo quando il nome cambia. **[v4.187] (2026-10-10)** Prima del
+> catalogo ogni nome passava dalla tabella o dal modello; ora un esercizio collegato prende il carico scritto
+> nella sua voce, e le zone del dolore anche dai suoi muscoli principali (`docs/DECISIONI.md` 2026-10-10 (2)). Con gambe pesanti oggi e una corsa dura oggi o domani (ripetute,
 > lungo, corsa compromessa) la home avvisa, e la seduta si apre con un riquadro che propone di
 > togliere per oggi o di sostituire con un'alternativa più leggera; vale per quella seduta e la
 > scheda non cambia (`workout_exercise_notes.left_out`, `replaced_from`).

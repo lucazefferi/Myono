@@ -26,8 +26,16 @@ class ExerciseReadingStore {
     /** Quanti esercizi per giro: una scheda intera e qualcosa, mai una libreria intera in un prompt. */
     static final int MOST_PER_ROUND = 40;
 
-    /** Un esercizio da leggere, per id e con il nome di adesso. */
-    record Pending(UUID id, String name) {
+    /**
+     * Un esercizio da leggere, per id e con il nome di adesso, e l'esercizio del catalogo a cui il nome è collegato
+     * (null se non lo è): quello non si legge, si copia dal catalogo.
+     */
+    record Pending(UUID id, String name, String catalogId) {
+
+        /** Un nome libero, senza catalogo. */
+        Pending(UUID id, String name) {
+            this(id, name, null);
+        }
     }
 
     /** Una lettura da scrivere, per il nome che è stato letto. */
@@ -46,7 +54,7 @@ class ExerciseReadingStore {
     public List<Pending> pending(UUID userId) {
         return exercises.toRead(userId, TrainingPlanService.NEW_EXERCISE_NAME,
                         PageRequest.of(0, MOST_PER_ROUND)).stream()
-                .map(exercise -> new Pending(exercise.getId(), exercise.getName()))
+                .map(exercise -> new Pending(exercise.getId(), exercise.getName(), exercise.getCatalogId()))
                 .toList();
     }
 

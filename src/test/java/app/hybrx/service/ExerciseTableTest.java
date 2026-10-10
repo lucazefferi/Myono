@@ -15,6 +15,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.ExerciseLoad;
 
 /**
@@ -103,6 +106,23 @@ class ExerciseTableTest {
             assertThat(ExerciseTable.read(lighter)).as(lighter)
                     .map(ExerciseTable.Reading::load).isPresent()
                     .get().isNotEqualTo(ExerciseLoad.HEAVY_LEGS);
+        }
+    }
+
+    /** Dal 10/10 un esercizio del catalogo si legge dalla sua voce: il carico è quello scritto, mai indovinato dal nome. */
+    @Test
+    @DisplayName("ogni voce del catalogo si legge dal catalogo, e ogni gamba pesante ha un'alternativa leggera")
+    void everyCatalogueEntryIsRead() {
+        for (CatalogExercise exercise : new ExerciseCatalog(new ObjectMapper()).all()) {
+            ExerciseTable.Reading reading = ExerciseTable.read(exercise);
+            assertThat(reading.load()).as(exercise.id()).isEqualTo(exercise.load());
+            if (exercise.load() == ExerciseLoad.HEAVY_LEGS) {
+                assertThat(reading.lighterAlternative()).as(exercise.id()).isNotBlank();
+                assertThat(ExerciseTable.read(reading.lighterAlternative())).as(exercise.id())
+                        .map(ExerciseTable.Reading::load).get().isNotEqualTo(ExerciseLoad.HEAVY_LEGS);
+            } else {
+                assertThat(reading.lighterAlternative()).as(exercise.id()).isNull();
+            }
         }
     }
 

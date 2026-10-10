@@ -285,12 +285,24 @@ public class GymPlanFromCatalog {
                         .append(", ").append(what.sets()).append(" sets, rest ").append(what.restSeconds())
                         .append("s. Candidates: ")
                         .append(candidates.candidates().stream()
-                                .map(exercise -> exercise.id() + " (" + exercise.name(written.tag()) + ")")
+                                .map(exercise -> exercise.id() + " (" + exercise.name(written.tag()) + "; "
+                                        + mainMuscles(exercise) + ")")
                                 .collect(Collectors.joining(", ")))
                         .append('\n');
             }
         }
         return text.toString();
+    }
+
+    /**
+     * I muscoli principali di un candidato, in inglese come il resto del blocco (10/10): il modello sceglie fra quattro
+     * sapendo cosa lavora ognuno, senza indovinarlo dal nome. Solo i principali: i secondari allungherebbero ogni riga
+     * per una scelta che non li chiede.
+     */
+    private static String mainMuscles(CatalogExercise exercise) {
+        return exercise.primaryMuscles().stream()
+                .map(muscle -> muscle.name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                .collect(Collectors.joining(", "));
     }
 
     /**

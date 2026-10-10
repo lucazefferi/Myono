@@ -155,6 +155,11 @@ public class ExerciseCatalog {
                 || exercise.dose() == null || exercise.technique() < 1 || exercise.technique() > 3) {
             throw new IllegalStateException("catalogo: ruolo, carico, luogo, misura o tecnica sbagliati in " + id);
         }
+        // I muscoli (10/10): almeno un principale, e nessuno due volte, né nella stessa lista né nelle due.
+        List<CatalogExercise.Muscle> muscles = concat(exercise.primaryMuscles(), exercise.secondaryMuscles());
+        if (exercise.primaryMuscles().isEmpty() || muscles.size() != java.util.Set.copyOf(muscles).size()) {
+            throw new IllegalStateException("catalogo: muscoli mancanti o ripetuti in " + id);
+        }
         for (String cue : List.of(text(exercise.cueIt(), id), text(exercise.cueEn(), id))) {
             if (cue.length() > CUE_LENGTH) {
                 throw new IllegalStateException("catalogo: istruzioni troppo lunghe in " + id);
@@ -169,8 +174,8 @@ public class ExerciseCatalog {
         return value;
     }
 
-    private static List<String> concat(List<String> first, List<String> second) {
-        List<String> both = new ArrayList<>(first);
+    private static <T> List<T> concat(List<T> first, List<T> second) {
+        List<T> both = new ArrayList<>(first);
         both.addAll(second);
         return both;
     }

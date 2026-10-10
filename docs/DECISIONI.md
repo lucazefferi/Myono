@@ -324,6 +324,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
 - 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
 - 2026-10-10 — Il catalogo per l'Hyrox e il CrossFit: 35 esercizi in più, 204 in tutto, nessun doppione
+- 2026-10-10 (2) — Ogni esercizio del catalogo con i suoi muscoli, e il carico dal catalogo: il modello non lo indovina più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32698,3 +32699,47 @@ pubblicati, ogni esercizio si trova con i suoi due nomi, nessun sinonimo doppio)
 che ha una prova nuova: **una spalla da proteggere nel CrossFit** (più di due anni di palestra, una gara CrossFit da
 preparare) non riceve niente sopra la testa. La prova della spalla che c'era usa un nuotatore, che strappi e thruster non li
 vedrebbe mai; la nuova, con l'elenco di prima, è rossa: la settimana proponeva esercizi sopra la testa.
+
+## 2026-10-10 (2) — Ogni esercizio del catalogo con i suoi muscoli, e il carico dal catalogo: il modello non lo indovina più
+
+Chiesto da Luca il 10/10, dopo l'aggiunta per Hyrox e CrossFit: *«Ma perché non categorizzare ogni esercizio con i gruppi
+muscolari coinvolti e quanto viene coinvolto? Così il modello non deve capirlo da sé»*, e alla domanda su come procedere
+*«Adesso, tutto»*. E poi: *«il modello ricava da solo che gruppi tocca l'esercizio o lo riceve dal server che lo prende dal
+json?»*. Prima, la risposta era: dipende. Le zone del dolore di un esercizio collegato le diceva già il server, dallo schema
+e dall'attrezzo della voce; ma **cosa carica** un esercizio di una scheda (le gambe pesanti il giorno prima della corsa,
+l'alternativa più leggera) lo leggeva `ExerciseReader` dal nome - la tabella di parole, e il modello per il resto - anche
+quando la voce del catalogo l'aveva già scritto: 204 nomi e sinonimi su 826 andavano al modello. E i muscoli non c'erano da
+nessuna parte.
+
+**Com'è.**
+- **Il carico dal catalogo.** Un esercizio collegato al catalogo (`catalog_id`) non passa né dalla tabella né dal modello:
+  `ExerciseTable.read(CatalogExercise)` copia il carico della voce, e per le gambe pesanti l'alternativa leggera della regola
+  che trova uno dei suoi nomi, o quella del suo schema (squat → goblet squat; hinge, esplosivi e trasporti → glute bridge;
+  condizionamento → bici; spinta verticale → shoulder press; il resto → leg extension). La tabella e il modello restano per i
+  nomi liberi. La riga del registro dice `n from the catalogue or the table` (`OPERAZIONI.md`).
+- **I muscoli, principali e secondari.** Ogni voce ha `primaryMuscles` e `secondaryMuscles` (`CatalogExercise.Muscle`): i
+  diciassette gruppi di free-exercise-db più il tibiale, che la fonte non ha e che serve al «Tibial raise». Due livelli e non
+  percentuali: sono quelli della fonte, e un numero sarebbe inventato. Per le 169 voci della fonte i suoi, tolti i doppioni
+  (due voci avevano lo stesso muscolo principale e secondario); per «Air Bike», che nella fonte è un crunch, e per le 35 voci
+  nostre, scritti da Claude. Il caricamento rifiuta una voce senza principali o con un muscolo ripetuto.
+- **Dove servono.** Le **zone del dolore** di un esercizio del catalogo sono quelle dello schema e dell'attrezzo più quelle
+  dei muscoli principali (`PainAdaptation.loadedBy(CatalogExercise)`): il condizionamento, che dallo schema non sapeva dire
+  niente, ora ne ha (il vogatore i quadricipiti, la battle rope le spalle), e il mountain climber carica anche i
+  quadricipiti. I secondari no: sono coinvolti meno, e un dolore in una zona che aiuta soltanto non toglie l'esercizio. Il
+  **modello che sceglie le schede** riceve accanto a ogni candidato i suoi muscoli principali, in inglese come il resto del
+  blocco (`GymPlanFromCatalog.weekBlock`): una stima di 3-4 token per candidato, poche centinaia per una settimana di sei
+  schede, sui 1.500-3.000 del blocco.
+
+**Provato** con la suite intera da pulito: `OnlyTheChangedExerciseIsReadTest` (tre esercizi del catalogo letti senza tabella
+né modello, «Devil press» condizionamento e non parte alta; rossa con la strada del catalogo spenta), `ExerciseTableTest`
+(ogni voce del catalogo si legge con il suo carico, e ogni gamba pesante ha un'alternativa che non è pesante),
+`PainAdaptationTest` (il vogatore carica i quadricipiti e non la schiena che aiuta, lo stacco non carica il polpaccio
+secondario, ogni voce ha le sue zone; rossa senza i muscoli), `AGymCardIsWrittenFromTheCatalogueTest` (ogni candidato porta i
+suoi principali; rossa prima), `TheExerciseCatalogTest` (una voce senza principali o con un muscolo ripetuto non si carica).
+
+**Cosa non si fa, e perché.** I muscoli non si mostrano all'atleta: nessuno l'ha chiesto, e una pagina nuova si mostra prima
+con un mock. I nomi liberi restano alla tabella e al modello: non hanno una voce da cui copiare. I muscoli della fonte sono
+presi com'erano, tranne gli errori evidenti: alcuni sono discutibili (la girata al petto ha i femorali come principale, lo
+slancio le spalle), e come il resto del catalogo li rivede Davide (`docs/lavoro/DA-FARE.md` §33). Il coach della chat non
+riceve i muscoli: risponde su un esercizio con quello che sa, e metterli in ogni prompt della chat costerebbe a ogni
+messaggio.

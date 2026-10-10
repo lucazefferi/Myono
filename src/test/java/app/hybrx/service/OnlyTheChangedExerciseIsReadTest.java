@@ -41,6 +41,8 @@ class OnlyTheChangedExerciseIsReadTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
 
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+
     // ---------- il segno sull'esercizio ----------
 
     private static TrainingPlanExercise exercise(String name) {
@@ -147,7 +149,8 @@ class OnlyTheChangedExerciseIsReadTest {
         when(budget.reserveService(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
-        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper(), new CoachTopicPolicy());
+        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper(), new CoachTopicPolicy(),
+                CATALOG);
     }
 
     private void modelAnswers(String json) {
@@ -160,6 +163,36 @@ class OnlyTheChangedExerciseIsReadTest {
         verify(store).write(eq(ATHLETE), captor.capture());
         return captor.getValue().stream().collect(Collectors.toMap(
                 ExerciseReadingStore.Written::id, ExerciseReadingStore.Written::reading));
+    }
+
+    /**
+     * Luca, 10/10: <i>«Ma perché non categorizzare ogni esercizio [...]? Così il modello non deve capirlo da sé»</i>. Un
+     * esercizio collegato al catalogo ha già scritto cosa carica: non passa dalla tabella dei nomi né dal modello. «Toes
+     * to bar» la tabella non lo conosceva, e «Devil press» lo leggeva come parte alta per la parola «press».
+     */
+    @Test
+    @DisplayName("un esercizio del catalogo prende il carico dal catalogo: niente tabella dei nomi, niente modello")
+    void theCatalogueSaysWhatItLoads() {
+        UUID toes = UUID.randomUUID();
+        UUID devil = UUID.randomUUID();
+        UUID clean = UUID.randomUUID();
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(toes, "Piedi alla sbarra", "hybrx_toes_to_bar"),
+                new ExerciseReadingStore.Pending(devil, "Devil press", "hybrx_devil_press"),
+                new ExerciseReadingStore.Pending(clean, "Girata completa", "Clean")));
+
+        reader.readPending(ATHLETE);
+
+        verify(coach, never()).withoutTools();
+        verify(budget, never()).reserveService(any(UUID.class), anyString());
+        Map<UUID, ExerciseTable.Reading> readings = written();
+        assertThat(readings.get(toes).load()).isEqualTo(ExerciseLoad.CORE);
+        assertThat(readings.get(devil).load()).as("il catalogo, non «press»").isEqualTo(ExerciseLoad.CONDITIONING);
+        assertThat(readings.get(clean).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        assertThat(readings.get(clean).lighterAlternative()).as("una gamba pesante ha la sua alternativa")
+                .isNotBlank();
+        assertThat(ExerciseTable.read(readings.get(clean).lighterAlternative()))
+                .map(ExerciseTable.Reading::load).get().isNotEqualTo(ExerciseLoad.HEAVY_LEGS);
     }
 
     @Test

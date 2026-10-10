@@ -745,6 +745,10 @@ tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere,
 > varianti con il kettlebell di strappo e tirata alta sumo, già coperte da manubrio e bilanciere. Gli esercizi nuovi sopra la
 > testa sono in `GymCandidates.OVERHEAD`, e le parole dei nomi nuovi in `ExerciseTable` (cosa carica un esercizio, senza
 > chiederlo al modello). DECISIONI 2026-10-10.
+>
+> **[10/10, (2)] I muscoli.** Ogni voce ha anche `primaryMuscles` e `secondaryMuscles`, dai gruppi di free-exercise-db più
+> il tibiale: i principali si aggiungono alle zone del dolore dello schema e arrivano al modello accanto a ogni candidato, e
+> un esercizio collegato prende il carico dalla sua voce invece che dal nome. DECISIONI 2026-10-10 (2).
 
 > **[05/10, lotto 2]** Due esercizi nostri in più, 169 in tutto (152 e 17): **piegamenti a V** (spinta verticale) e
 > **Y-T-W a terra** (scapole), perché a corpo libero non c'erano una spinta sopra la testa per principianti né una

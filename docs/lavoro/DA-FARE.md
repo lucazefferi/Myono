@@ -2626,6 +2626,9 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 > (estensioni dei tricipiti sopra la testa, slam con la palla medica, burpee): vanno in `GymCandidates.OVERHEAD`?; e il
 > sinonimo «girata e slancio» di «Girata e spinta» (Clean and press), che in italiano è un altro esercizio (lo slancio è il
 > clean and jerk).
+> **[10/10, (2)]** *Davide*, anche: i muscoli principali e secondari di ogni voce (DECISIONI 2026-10-10 (2)) - quelli di
+> free-exercise-db per le sue voci, quelli scritti da Claude per «Air Bike» e le 35 nostre; i discutibili della fonte
+> (la girata al petto con i femorali come principale, lo slancio con le spalle).
 
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che

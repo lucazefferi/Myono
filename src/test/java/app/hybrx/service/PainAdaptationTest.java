@@ -375,6 +375,33 @@ class PainAdaptationTest {
                 .doesNotContain(BodyArea.KNEE, BodyArea.QUADS, BodyArea.CALF);
     }
 
+    /**
+     * Dal 10/10 le voci del catalogo hanno i muscoli principali e secondari: i principali aggiungono le loro zone, e il
+     * condizionamento, che dallo schema non sapeva dire niente, ne ha. I secondari non contano.
+     */
+    @Test
+    @DisplayName("un esercizio del catalogo carica anche le zone dei muscoli principali, non quelle dei secondari")
+    void theMainMusclesAddTheirZones() {
+        ExerciseCatalog catalog = new ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper());
+        var rowing = catalog.find("Rowing_Stationary").orElseThrow();
+        assertThat(PainAdaptation.loadedBy(rowing.pattern(), rowing.equipment())).as("lo schema da solo").isEmpty();
+        assertThat(PainAdaptation.loadedBy(rowing)).as("il vogatore: i quadricipiti, non la schiena che aiuta")
+                .hasValueSatisfying(zones -> assertThat(zones).contains(BodyArea.QUADS)
+                        .doesNotContain(BodyArea.LOWER_BACK));
+        assertThat(PainAdaptation.loadedBy(catalog.find("Battling_Ropes").orElseThrow()))
+                .hasValueSatisfying(zones -> assertThat(zones).contains(BodyArea.SHOULDER));
+        assertThat(PainAdaptation.loadedBy(catalog.find("Mountain_Climbers").orElseThrow()))
+                .as("il core, e i quadricipiti che lavorano").hasValueSatisfying(zones -> assertThat(zones)
+                        .contains(BodyArea.CORE, BodyArea.QUADS));
+        var deadlift = catalog.find("Barbell_Deadlift").orElseThrow();
+        assertThat(deadlift.secondaryMuscles()).contains(app.hybrx.dto.CatalogExercise.Muscle.CALVES);
+        assertThat(PainAdaptation.loadedBy(deadlift)).as("un secondario non toglie l'esercizio")
+                .hasValueSatisfying(zones -> assertThat(zones).doesNotContain(BodyArea.CALF));
+        for (var exercise : catalog.all()) {
+            assertThat(PainAdaptation.loadedBy(exercise)).as(exercise.id() + ": ogni voce ha le sue zone").isPresent();
+        }
+    }
+
     @Test
     @DisplayName("l'attrezzo aggiunge il polso, il collo e la zona lombare dove lo schema non li dice")
     void theEquipmentAddsWhatThePatternDoesNotSay() {

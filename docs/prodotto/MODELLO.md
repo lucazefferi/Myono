@@ -16,7 +16,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta; solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 09/10 sera anche il commento di un blocco** («Chiedi al coach» sotto il blocco, V155, etichetta `block-feedback` nel registro): le stesse regole con lo sport al posto di «gym» e la ripetuta al posto della serie (il testo della palestra resta parola per parola), lo stesso controllo, gli infortuni e le note in fondo; il contesto lo scrive Java - ogni ripetuta con il tempo, il passo già calcolato e il recupero, quelle non fatte, e la volta prima sullo stesso blocco della stessa scheda con la differenza già fatta (`GymCoachPrompt.blockContext`); dal V157, con le serie diverse, ogni ripetuta dice anche il piano della sua serie, e la media di oggi e quella della volta prima contano le sole ripetute della misura della prima serie. Chiesto una volta, resta scritto sul blocco | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
-| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati, il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
+| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10) | `GymPlanFromCatalog`; `GymPlanWriter` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10 | `MealEstimateService` |
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
@@ -24,7 +24,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
-esercizio, la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
+esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i
+muscoli e le zone che lavora sono scritti lì), la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
 05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6).
 
 **Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due

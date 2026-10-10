@@ -348,7 +348,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         CatalogExercise both = new CatalogExercise(row.id() + "_both", row.source(), row.nameIt(), row.nameEn(),
                 row.aliases(), row.searchWords(), row.pattern(), row.equipment(), row.level(), row.role(),
                 row.technique(), false, row.load(), row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(),
-                false);
+                row.primaryMuscles(), row.secondaryMuscles(), false);
         GymSkeleton.Slot pull = new GymSkeleton.Slot(Pattern.HORIZONTAL_PULL, row.role(), null, 3, "8-10", 60, false);
         assertThat(GymCandidates.score(both, pull, plain)).isGreaterThan(GymCandidates.score(row, pull, plain));
 

@@ -375,7 +375,9 @@ NULL DEFAULT FALSE`, `replaced_from`). No backfill in SQL: existing exercises st
 are read on the next write of their plan or the first time the home or a workout looks at them - a
 name the table in `ExerciseTable` knows costs nothing, the others go to the model in one call per
 athlete, through `AiBudgetGuard` under the feature name `exercise-load`. **To watch after the
-deploy:** the log line `Exercise loads read for user … (n from the table, m asked)`, and the ledger
+deploy:** the log line `Exercise loads read for user … (n from the catalogue or the table, m asked)` (until 10/10 it
+said `n from the table`: since then an exercise linked to the catalogue takes its load from the catalogue and is never
+asked), and the ledger
 rows for `exercise-load` - the first day after the deploy carries the backlog of every existing
 plan, bounded to forty exercises per athlete per round and to one page-triggered round per athlete
 every thirty minutes. `ExerciseTableTest` keeps the enum and the constraint in step.

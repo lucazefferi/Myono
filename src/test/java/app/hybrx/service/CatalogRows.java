@@ -17,6 +17,6 @@ public final class CatalogRows {
         return new CatalogExercise(id, "hybrx", it, en, aliases, words, CatalogExercise.Pattern.CORE,
                 CatalogExercise.Equipment.BODY_ONLY, CatalogExercise.Level.BEGINNER, CatalogExercise.Role.ACCESSORY, 1,
                 false, ExerciseLoad.CORE, GymPlace.BODYWEIGHT, List.of(), CatalogExercise.Dose.REPS, "Come si fa.",
-                "How it is done.", retired);
+                "How it is done.", List.of(CatalogExercise.Muscle.ABDOMINALS), List.of(), retired);
     }
 }

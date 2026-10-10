@@ -89,6 +89,26 @@ class TheExerciseCatalogTest {
                 .hasMessageContaining("markup");
     }
 
+    /** Dal 10/10 ogni voce ha i suoi muscoli: almeno un principale, e nessuno ripetuto né nelle due liste. */
+    @Test
+    @DisplayName("una voce senza muscoli principali, o con un muscolo ripetuto, non si carica")
+    void everyEntryHasItsMuscles() {
+        CatalogExercise plain = row("a", "Uno", "One", List.of());
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(withMuscles(plain, List.of(), List.of()))))
+                .hasMessageContaining("muscoli");
+        assertThatThrownBy(() -> ExerciseCatalog.of(List.of(withMuscles(plain,
+                List.of(CatalogExercise.Muscle.QUADRICEPS), List.of(CatalogExercise.Muscle.QUADRICEPS)))))
+                .hasMessageContaining("muscoli");
+        assertThat(CATALOG.all()).allMatch(exercise -> !exercise.primaryMuscles().isEmpty());
+    }
+
+    private static CatalogExercise withMuscles(CatalogExercise row, List<CatalogExercise.Muscle> primary,
+            List<CatalogExercise.Muscle> secondary) {
+        return new CatalogExercise(row.id(), row.source(), row.nameIt(), row.nameEn(), row.aliases(), row.searchWords(),
+                row.pattern(), row.equipment(), row.level(), row.role(), row.technique(), row.unilateral(), row.load(),
+                row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(), primary, secondary, row.retired());
+    }
+
     /** Luca, 04/10: «la ricerca deve funzionare a prescindere dalla lingua». */
     @Test
     @DisplayName("ogni esercizio si trova con il suo nome italiano e con quello inglese")

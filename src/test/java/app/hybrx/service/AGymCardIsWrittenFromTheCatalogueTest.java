@@ -174,6 +174,31 @@ class AGymCardIsWrittenFromTheCatalogueTest {
      * Il passo E: il modello sceglie fra i candidati, e il server tiene la scelta solo se è fra quelli dello spazio. Il
      * nome e il perché sono del modello; la riga del ripiego non c'è.
      */
+    /**
+     * Luca, 10/10: <i>«categorizzare ogni esercizio con i gruppi muscolari coinvolti [...] così il modello non deve
+     * capirlo da sé»</i>. Il modello sceglie fra quattro candidati: accanto a ognuno, i suoi muscoli principali, scritti
+     * nel catalogo. Solo i principali: i secondari allungherebbero ogni riga, e la scelta non li chiede.
+     */
+    @Test
+    @DisplayName("ogni candidato arriva al modello con i suoi muscoli principali")
+    void everyCandidateCarriesItsMainMuscles() {
+        List<GymCandidates.CardCandidates> week = CANDIDATES.week(NEEDS);
+        String block = GymPlanFromCatalog.weekBlock(week, SupportedLanguage.ITALIAN);
+
+        for (GymCandidates.CardCandidates card : week) {
+            for (GymCandidates.SlotCandidates slot : card.slots()) {
+                for (CatalogExercise exercise : slot.candidates()) {
+                    String muscles = exercise.primaryMuscles().stream()
+                            .map(muscle -> muscle.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '))
+                            .collect(java.util.stream.Collectors.joining(", "));
+                    assertThat(block).contains(exercise.id() + " (" + exercise.nameIt() + "; " + muscles + ")");
+                }
+            }
+        }
+        assertThat(block).as("i secondari dello squat non ci sono")
+                .doesNotContain("calves, glutes, hamstrings, lower back");
+    }
+
     @Test
     @DisplayName("la scelta del modello vale fra i candidati dello spazio, e un id inventato prende il primo")
     void theModelChoosesAmongTheCandidates() {
