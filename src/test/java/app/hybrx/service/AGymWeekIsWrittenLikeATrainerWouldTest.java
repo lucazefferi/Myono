@@ -237,6 +237,30 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 .isEqualTo(count(week, EnumSet.of(Pattern.HORIZONTAL_PULL)));
     }
 
+    /**
+     * Lo stesso per chi fa CrossFit da più di due anni e prepara una gara: dal 10/10 il catalogo ha gli strappi, il
+     * thruster, i toes to bar e gli altri movimenti che finiscono sopra la testa con uno schema che non è una spinta o
+     * una tirata verticale. Il nuotatore qui sopra non li vedrebbe mai: non servono il suo sport.
+     */
+    @Test
+    @DisplayName("spalla da proteggere anche nel CrossFit: niente strappi, thruster o toes to bar")
+    void aShoulderToProtectInCrossfit() {
+        GymNeeds shoulder = new GymNeeds(List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY), false,
+                GymSplit.COACH_DECIDES, 75, GymFocus.COACH_DECIDES, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM,
+                Map.of(SportType.CROSSFIT, 4), SportType.CROSSFIT, false, Set.of(), false, false, Set.of(), true,
+                Set.of(), Set.of());
+        List<ChosenCard> week = first(shoulder);
+
+        assertThat(week.stream().flatMap(card -> exercises(card).stream()))
+                .noneMatch(exercise -> exercise.pattern() == Pattern.VERTICAL_PUSH
+                        || exercise.pattern() == Pattern.VERTICAL_PULL
+                        || GymCandidates.OVERHEAD.contains(exercise.id()))
+                .noneMatch(exercise -> List.of("Snatch", "Power_Snatch", "Hang_Snatch", "Clean_and_Jerk",
+                        "Overhead_Squat", "Snatch_Balance", "hybrx_thruster", "hybrx_devil_press",
+                        "hybrx_dumbbell_snatch", "hybrx_dumbbell_clean_to_overhead", "hybrx_american_swing",
+                        "hybrx_overhead_walking_lunge", "hybrx_toes_to_bar").contains(exercise.id()));
+    }
+
     /** Le regole della settimana: lo stesso esercizio non torna in due giorni, e ogni schema principale due volte. */
     @Test
     @DisplayName("la settimana: nessun esercizio in due giorni, squat e stacco due volte, spinta e tirata pari")

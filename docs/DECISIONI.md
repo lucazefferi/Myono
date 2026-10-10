@@ -323,6 +323,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (16) — «Riordina» anche sui blocchi delle schede degli altri sport, come sugli esercizi della palestra
 - 2026-10-09 (17) — I giri dell'orologio riempiono le ripetute di una seduta a blocchi, e la carta «Dall'orologio» dice quante nel passo (V156)
 - 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
+- 2026-10-10 — Il catalogo per l'Hyrox e il CrossFit: 35 esercizi in più, 204 in tutto, nessun doppione
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32630,3 +32631,57 @@ togliendo la sua correzione. Le catture accanto al mock, e la creazione provata 
 un blocco in più lì). Il trend di un blocco con serie diverse confronta le ripetute della prima misura e non le altre: un
 trend per ogni misura è un'altra pagina, da chiedere. Le colonne vecchie si tolgono in un rilascio a parte.
 
+## 2026-10-10 — Il catalogo per l'Hyrox e il CrossFit: 35 esercizi in più, 204 in tutto, nessun doppione
+
+Chiesto da Luca il 10/10, dopo il confronto fra free-exercise-db e un secondo dataset: *«prepara l'aggiunta mirata ma che
+sia comunque completa al 100% per Hyrox e una grande dose per CrossFit»*, poi *«se qualche esercizio non è presente nel
+catalogo ma è un esercizio fondamentalmente di Hyrox e CrossFit, mettilo»*, *«assicurati ovviamente che non ci siano
+duplicazioni»* e *«fai delle ricerche su internet»*. Prima il catalogo aveva le otto stazioni dell'Hyrox ma niente del
+sollevamento olimpico oltre a girata al petto e dalla sospensione, e della ginnastica del CrossFit solo trazioni, dip,
+verticale e fune: a un atleta CrossFit il builder proponeva sempre gli stessi pochi esercizi.
+
+**Com'è.** 35 voci nuove in `src/main/resources/catalogo/esercizi.json`, 204 in tutto: 16 da free-exercise-db (lo stesso
+commit del 04/10, `f00c92c7`) e 19 nostre, ognuna con i campi di tutte le altre (nomi nelle due lingue, sinonimi, schema,
+attrezzo, livello, ruolo, tecnica, carico, luogo, discipline, misura, come si esegue). L'elenco per nome è in
+`docs/lavoro/CATALOGO-ESERCIZI.md`, appendice A (nota del 10/10). Ogni voce sta dopo l'ultima del suo schema, così a pari
+merito il più comune resta il primo candidato. Le sette voci di prima toccate: «thruster» passa dal kettlebell al bilanciere
+(il thruster del CrossFit), «box jump over» al box jump e «bar facing burpee», «burpee over the bar», «lateral burpee» al
+burpee (varianti dello stesso esercizio, non voci nuove), l'Hyrox fra le discipline dello stacco a una gamba e della
+camminata laterale con l'elastico, il CrossFit fra quelle dello SkiErg, e «Air bike» con l'attrezzo «macchina»: l'id è
+quello di free-exercise-db, dove `Air_Bike` è un crunch a terra, e la voce era nata con l'attrezzo del crunch.
+
+**Le fonti.** Le stazioni e i pesi dell'Hyrox 2025/26 ([fitnessvolt](https://fitnessvolt.com/roxrace/weights/), [il
+regolamento](https://hyroxdach.com/wp-content/uploads/2025/06/25_26-Singles-Rulebook_en_R1.pdf)) confermano che le otto
+c'erano già; la preparazione la danno gli allenatori: la slitta all'indietro
+([REVIVAL](https://www.revivalptstudio.co.uk/post/top-5-accessory-exercises-for-hyrox-success)), stacco a una gamba,
+step-down e passi laterali ([Loon State PT](https://www.loonstatephysicaltherapy.com/movebetterblog/how-to-program-accessory-work-for-hyrox-training-the-key-to-performance-pain-relief-and-injury-prevention)),
+la presa e i trasporti ([CoachWay](https://coachway.io/articles/how-to-coach-hyrox-athletes/)). Per il CrossFit, i
+movimenti che tornano nelle Open: double under, toes to bar, chest to bar, thruster, muscle-up alla sbarra e agli anelli,
+verticale, wall walk, pistol ([BarBend](https://barbend.com/common-crossfit-open-movement-combinations/)), e le girate e
+gli strappi con il manubrio della 25.1 e della 25.3 ([Fitness Volt](https://fitnessvolt.com/2025-crossfit-open-workout-25-3-announced/)).
+
+**Nessun doppione, controllato due volte.** Lo script che ha scritto le voci rifiuta un nome o un sinonimo che porta già a
+un altro esercizio, con la stessa normalizzazione di `ExerciseCatalog` (che al caricamento fa lo stesso): ha fermato
+«girata e slancio» sullo slancio, perché è già il sinonimo di «Girata e spinta». E a mano, esercizio per esercizio: una
+variante che il CrossFit chiama per nome ma che è lo stesso esercizio è un sinonimo, non una voce.
+
+**Sopra la testa.** `GymCandidates.OVERHEAD` è l'elenco a mano degli esercizi sopra la testa fuori dalle spinte e tirate
+verticali, che si tolgono a chi ha una spalla da proteggere: entrano strappi, slancio, overhead squat, snatch balance,
+thruster con bilanciere, devil press, strappo e girata e spinta con manubrio, swing americano, affondi sopra la testa, e i
+toes to bar (appesi alla sbarra come il sollevamento delle gambe). Jerk, wall walk, camminata in verticale e muscle-up sono
+spinte e tirate verticali, già tolte per schema.
+
+**Cosa non si fa, e perché.** Fuori i movimenti che nessuna fonte dà come fondamentali (wall sit, trasporti in front rack,
+suitcase carry, L-sit, V-up) e le varianti con il kettlebell di strappo e tirata alta sumo, coperte da manubrio e
+bilanciere. Una prova che trovi da sola un esercizio sopra la testa non c'è: provata sulle parole delle indicazioni,
+sbagliava in tutte e due le direzioni. Ha trovato però tre voci di prima che portano le braccia sopra la testa e non sono
+nell'elenco - le estensioni dei tricipiti sopra la testa (cavo e manubrio), lo slam con la palla medica e il burpee - e
+restano come sono: è una regola di allenamento, la decide Davide (`docs/lavoro/DA-FARE.md` §33). Lo stesso per i
+livelli, la tecnica e i nomi italiani delle voci nuove («Slancio», «Strappo», «Girata completa», «Push jerk»): scritti
+da Claude, da rivedere come le prime 169.
+
+**Provato** con la suite intera, verde: `TheExerciseCatalogTest` (il file si legge, ogni id nuovo è nell'elenco dei
+pubblicati, ogni esercizio si trova con i suoi due nomi, nessun sinonimo doppio) e `AGymWeekIsWrittenLikeATrainerWouldTest`,
+che ha una prova nuova: **una spalla da proteggere nel CrossFit** (più di due anni di palestra, una gara CrossFit da
+preparare) non riceve niente sopra la testa. La prova della spalla che c'era usa un nuotatore, che strappi e thruster non li
+vedrebbe mai; la nuova, con l'elenco di prima, è rossa: la settimana proponeva esercizi sopra la testa.
