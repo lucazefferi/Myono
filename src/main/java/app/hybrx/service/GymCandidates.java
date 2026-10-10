@@ -48,14 +48,18 @@ public class GymCandidates {
      * Gli esercizi che portano il braccio sopra la testa fuori dalle spinte e dalle tirate verticali: si tolgono con
      * quelle a chi ha una spalla da proteggere. Chi aggiunge al catalogo un esercizio sopra la testa con un altro
      * schema lo scrive qui: dal 10/10 gli strappi, lo slancio, l'overhead squat e i movimenti del CrossFit che finiscono
-     * a braccia tese sopra la testa, e i toes to bar, appesi alla sbarra come il sollevamento delle gambe.
+     * a braccia tese sopra la testa, e i toes to bar, appesi alla sbarra come il sollevamento delle gambe. E dal 10/10 (2)
+     * le estensioni dei tricipiti sopra la testa e lo slam con la palla medica: la spalla in flessione completa sotto
+     * carico, che il protocollo per il dolore subacromiale toglie nella prima fase. Il burpee no: le braccia salgono solo
+     * nel salto, senza carico.
      */
     static final Set<String> OVERHEAD = Set.of("Kettlebell_Thruster", "Clean_and_Press", "hybrx_wall_ball",
             "Kettlebell_Turkish_Get-Up_Squat_style", "Hanging_Leg_Raise", "hybrx_dead_hang", "hybrx_skierg",
             "Push_Press", "Clean_and_Jerk", "Snatch", "Power_Snatch", "Hang_Snatch", "Overhead_Squat",
             "Snatch_Balance", "hybrx_thruster", "hybrx_devil_press", "hybrx_dumbbell_snatch",
             "hybrx_dumbbell_clean_to_overhead", "hybrx_american_swing", "hybrx_overhead_walking_lunge",
-            "hybrx_toes_to_bar");
+            "hybrx_toes_to_bar", "Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
+            "One-Arm_Medicine_Ball_Slam");
 
     /**
      * Lo schema che prende il posto di uno senza candidati, come farebbe un trainer: a casa senza sbarra la tirata

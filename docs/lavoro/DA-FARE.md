@@ -2620,6 +2620,9 @@ testi fissi del ripiego (`plan.fixed.*`), le sedute tipo per chi scrive solo i c
 rimetti un esercizio già fatto - l'ultima seduta, serie per serie, senza gli zeri (DECISIONI 2026-10-05 (17)): una regola
 scritta da Claude con l'architetto, da confermare. Contano solo le serie spuntate e con un carico: se l'ultima volta la
 seconda serie non era spuntata (o era a corpo libero), il carico della terza finisce nella seconda casella. *Luca*: i due punti lasciati dallo scan, qui sopra.
+> **[10/10 (4)]** ~~Le tre domande qui sotto~~ (la spalla, i muscoli discutibili, «girata e slancio»): decise da Claude su
+> delega di Luca (*«Decidi tu sulla base di ragionamenti sulla base della letteratura sportiva»*), DECISIONI 2026-10-10 (4).
+> Restano a Davide, se vuole, la rilettura delle 35 voci nuove e dei muscoli.
 > **[10/10]** *Davide*, in più: le 35 voci aggiunte per l'Hyrox e il CrossFit (DECISIONI 2026-10-10; l'elenco nella nota
 > del 10/10 di `CATALOGO-ESERCIZI.md`, appendice A) - nomi italiani, livello, tecnica, ruolo e discipline, scritti da Claude
 > dalle fonti; tre voci di prima che portano le braccia sopra la testa e non si tolgono a chi ha una spalla da proteggere

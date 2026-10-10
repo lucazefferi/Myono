@@ -326,6 +326,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-09 (18) — Le serie dentro ai blocchi, come la palestra: ogni serie con la sua misura, il suo passo e il suo recupero (V157)
 - 2026-10-10 — Il catalogo per l'Hyrox e il CrossFit: 35 esercizi in più, 204 in tutto, nessun doppione
 - 2026-10-10 (2) — Ogni esercizio del catalogo con i suoi muscoli, e il carico dal catalogo: il modello non lo indovina più
+- 2026-10-10 (4) — Le tre domande del catalogo decise dalle fonti: la spalla, i muscoli dei sollevamenti, «girata e slancio»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -32771,3 +32772,58 @@ storico, e i periodi dentro i sei mesi che restano in coda al riassunto; la prov
 **Cosa non si fa, e perché.** Il riassunto che il modello riceve resta di sei mesi: il periodo più lungo lo legge lo
 strumento, allenamento per allenamento, che è più del riassunto. La frase non dice «il riassunto degli ultimi 12 mesi»,
 perché un riassunto di dodici mesi non c'è: dice gli allenamenti letti, che è quello che è successo.
+
+## 2026-10-10 (4) — Le tre domande del catalogo decise dalle fonti: la spalla, i muscoli dei sollevamenti, «girata e slancio»
+
+Erano tre domande per Davide (`docs/lavoro/DA-FARE.md` §33). Luca, il 10/10: *«Decidi tu sulla base di ragionamenti sulla base
+della letteratura sportiva»*. Decise da Claude su delega di Luca, come le regole della §5 del piano del catalogo; Davide può
+rivederle quando vuole, e la correzione è una riga.
+
+**1. La spalla da proteggere.** Le estensioni dei tricipiti sopra la testa (al cavo e con il manubrio) e lo slam con la palla
+medica entrano in `GymCandidates.OVERHEAD`, e a chi ha una spalla da proteggere non si propongono più: portano la spalla in
+flessione completa sotto carico, ed è il lavoro che i protocolli per il dolore subacromiale tolgono nella prima fase - quello
+registrato da Cools e colleghi chiede di evitare *«overhead activity, reaching, and lifting»* finché il dolore non cala e
+l'arco doloroso non sparisce ([NCT02695524](https://clinicaltrials.gov/study/NCT02695524)). **Il burpee resta**: le braccia
+salgono sopra la testa solo nel salto, senza carico, e la parte a terra è un piegamento, che a una spalla da proteggere si
+propone già. Lo stesso per la Y dei Y-T-W e la tenuta a corpo cavo, che portano le braccia in alto senza peso e sono esercizi
+da riabilitazione. Prima la settimana di un atleta con la spalla da proteggere poteva proporre l'estensione sopra la testa
+fra i tricipiti, e lo slam fra gli esplosivi: la prova nuova lo trovava.
+
+**2. I muscoli discutibili della fonte.** Si correggono dove gli studi la smentiscono, e solo lì:
+- **Girate, strappi e le loro tirate** (girata al petto, dalla sospensione, completa, con manubrio; strappo, power, dalla
+  sospensione, con manubrio; tirate di girata e di strappo): principali **glutei, quadricipiti, femorali**, secondari lombari,
+  trapezi, polpacci e quello che serve alla ricezione. La fonte dava un muscolo solo, i femorali o i quadricipiti a seconda
+  della voce. Gli studi elettromiografici sulle girate misurano come muscoli del gesto vasto laterale, grande gluteo,
+  erettori e trapezio, e il vasto laterale cresce con il carico ([JSSM 2023](https://jssm.org/jssm-22-778.xml-abst),
+  [2016](https://www.ingentaconnect.com/content/uwic/ujpa/2016/00000016/00000002/art00006)): l'estensione di anca e
+  ginocchio è il lavoro, e la tirata la fa anche il femorale.
+- **Lo slancio**: principali le tre di sopra **e le spalle** (la fonte: le spalle sole); la spinta sopra la testa c'è, ma
+  il gesto è delle gambe.
+- **Lo swing con kettlebell e lo swing americano**: principale il **gluteo** (la fonte: i femorali). McGill e Marshall (2012)
+  misurano i glutei intorno all'80% della contrazione massima e i lombari al 50%
+  ([l'articolo](https://www.backfitpro.com/medical-scientific-articles/2012/[63]McGill,S.(2012)Kettlebell-swing-snatch-and-bottoms-up-carry[J.Strength-Condit.Res.].pdf)).
+- **Lo stacco**: principali **glutei, femorali, lombari** (la fonte: i lombari soli); **lo stacco sumo** glutei, quadricipiti,
+  femorali, con gli adduttori fra i secondari. Escamilla (2002) misura sedici muscoli e trova quadricipiti, femorali e
+  gastrocnemio che lavorano insieme nei due stili ([lo studio](https://scholars.duke.edu/publication/670149)).
+- **Il box jump**: principali **quadricipiti e glutei** (la fonte: i femorali): il salto è l'estensione di ginocchio e anca.
+- **Il mountain climber**: principale gli **addominali** (la fonte: i quadricipiti). Uno studio sul solo mountain climber non
+  l'abbiamo trovato; la posizione è quella del plank, dove addome ed erettori fanno il lavoro, e la voce sta fra gli esercizi
+  di core. I quadricipiti restano fra i secondari.
+
+Il resto della fonte resta com'è: dove non c'è uno studio che la smentisce, la fonte vale più di un'opinione.
+
+**3. «Girata e slancio».** In pesistica lo **slancio** è l'alzata in due tempi: la *girata* porta il bilanciere alle
+spalle, la *spinta* lo porta sopra la testa ([Esercito, sollevamento pesi](https://www.esercito.difesa.it/en/organization/Military-Sport/Sollevamento-Pesi);
+[Varalda, FIPAV](https://www.federvolley.it/sites/default/files/Settore%20Tecnico%20%2B%20Scuola%20%2B%20Antidoping/Prep-Fis-2019_Carlo%20Varalda-Apprendimento%20tecniche%20pesistica.pdf)).
+Quindi «girata e slancio» è il clean and jerk: il sinonimo passa da «Girata e spinta» (clean and press, con la distensione
+senza la spinta delle gambe) a «Slancio». Un nome già collegato resta collegato dov'era, perché il collegamento è nella
+scheda, per id; da adesso «girata e slancio» scritto a mano porta allo slancio.
+
+**Provato** con la suite intera da pulito: `AGymWeekIsWrittenLikeATrainerWouldTest` ha una prova nuova (fra i candidati dei
+tricipiti e degli esplosivi di una spalla da proteggere non ci sono le estensioni sopra la testa né lo slam; il burpee resta),
+rossa con l'elenco di prima; `PainAdaptationTest` guarda la bici ad aria al posto del mountain climber, che ora ha gli
+addominali come principale.
+
+**Cosa non si fa, e perché.** I livelli delle voci restano quelli della fonte (il campo lo dice: è il livello della
+sorgente); la difficoltà che filtra i candidati è la tecnica, scritta da noi. I nomi italiani restano («Slancio», «Strappo»,
+«Girata completa», «Push jerk», «Jerk in divaricata»): sono quelli della pesistica o quelli che si usano in palestra.

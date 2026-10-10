@@ -390,9 +390,9 @@ class PainAdaptationTest {
                         .doesNotContain(BodyArea.LOWER_BACK));
         assertThat(PainAdaptation.loadedBy(catalog.find("Battling_Ropes").orElseThrow()))
                 .hasValueSatisfying(zones -> assertThat(zones).contains(BodyArea.SHOULDER));
-        assertThat(PainAdaptation.loadedBy(catalog.find("Mountain_Climbers").orElseThrow()))
-                .as("il core, e i quadricipiti che lavorano").hasValueSatisfying(zones -> assertThat(zones)
-                        .contains(BodyArea.CORE, BodyArea.QUADS));
+        assertThat(PainAdaptation.loadedBy(catalog.find("Air_Bike").orElseThrow()))
+                .as("la bici ad aria: i quadricipiti, non gli addominali del crunch della fonte")
+                .hasValueSatisfying(zones -> assertThat(zones).contains(BodyArea.QUADS).doesNotContain(BodyArea.CORE));
         var deadlift = catalog.find("Barbell_Deadlift").orElseThrow();
         assertThat(deadlift.secondaryMuscles()).contains(app.hybrx.dto.CatalogExercise.Muscle.CALVES);
         assertThat(PainAdaptation.loadedBy(deadlift)).as("un secondario non toglie l'esercizio")

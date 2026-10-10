@@ -261,6 +261,34 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                         "hybrx_overhead_walking_lunge", "hybrx_toes_to_bar").contains(exercise.id()));
     }
 
+    /**
+     * Le estensioni dei tricipiti sopra la testa e lo slam con la palla medica portano la spalla in flessione completa
+     * sotto carico: fuori, per chi ha una spalla da proteggere (deciso il 10/10, su delega di Luca, dal protocollo per
+     * il dolore subacromiale che toglie il lavoro sopra la testa nella prima fase). Il burpee resta: le braccia vanno su
+     * solo nel salto, senza carico, e la parte a terra è un piegamento, che a una spalla da proteggere si propone già.
+     */
+    @Test
+    @DisplayName("spalla da proteggere: fra i candidati né le estensioni dei tricipiti sopra la testa né lo slam")
+    void noOverheadTricepsOrSlamForAShoulder() {
+        GymNeeds shoulder = new GymNeeds(List.of(DayOfWeek.MONDAY), false, GymSplit.COACH_DECIDES, 60,
+                GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(), null, false, Set.of(),
+                false, false, Set.of(), true, Set.of(), Set.of());
+        Set<String> overhead = Set.of("Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
+                "One-Arm_Medicine_Ball_Slam");
+        for (Pattern pattern : List.of(Pattern.TRICEPS, Pattern.POWER)) {
+            GymSkeleton.Slot slot = new GymSkeleton.Slot(pattern, CatalogExercise.Role.ACCESSORY, null, 3, "10-12", 60,
+                    false);
+            assertThat(CANDIDATES.forSlot(slot, shoulder, Set.of())).as(pattern.name())
+                    .extracting(CatalogExercise::id).doesNotContainAnyElementsOf(overhead);
+        }
+        GymNeeds atHome = new GymNeeds(List.of(DayOfWeek.MONDAY), false, GymSplit.COACH_DECIDES, 60,
+                GymFocus.CONDITIONING, GymExperience.OVER_TWO_YEARS, GymPlace.BODYWEIGHT, Map.of(), null, false,
+                Set.of(), false, false, Set.of(), true, Set.of(), Set.of());
+        assertThat(CANDIDATES.forSlot(new GymSkeleton.Slot(Pattern.CONDITIONING, CatalogExercise.Role.ACCESSORY, null, 3,
+                "10-12", 60, false), atHome, Set.of())).extracting(CatalogExercise::id)
+                .as("il burpee resta, anche con la spalla da proteggere").contains("hybrx_burpee");
+    }
+
     /** Le regole della settimana: lo stesso esercizio non torna in due giorni, e ogni schema principale due volte. */
     @Test
     @DisplayName("la settimana: nessun esercizio in due giorni, squat e stacco due volte, spinta e tirata pari")

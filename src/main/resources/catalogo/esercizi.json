@@ -503,17 +503,17 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
     "LOWER_BACK"
    ],
    "secondaryMuscles": [
-    "CALVES",
+    "QUADRICEPS",
+    "TRAPS",
     "FOREARMS",
-    "GLUTES",
-    "HAMSTRINGS",
     "LATS",
     "MIDDLE_BACK",
-    "QUADRICEPS",
-    "TRAPS"
+    "CALVES"
    ],
    "cueIt": "Bilanciere sopra la metà del piede, schiena neutra: spingi il pavimento con le gambe e porta il bilanciere su vicino al corpo.",
    "cueEn": "Bar over mid-foot, neutral back: push the floor away with your legs and keep the bar close as it rises.",
@@ -656,16 +656,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
     "ADDUCTORS",
-    "FOREARMS",
-    "GLUTES",
     "LOWER_BACK",
-    "MIDDLE_BACK",
-    "QUADRICEPS",
-    "TRAPS"
+    "TRAPS",
+    "FOREARMS",
+    "MIDDLE_BACK"
    ],
    "cueIt": "Piedi larghi e punte in fuori, mani dentro le gambe: spingi le ginocchia in fuori e alzati con la schiena neutra.",
    "cueEn": "Wide stance, toes out, hands inside your legs: push your knees out and stand up with a neutral back.",
@@ -5444,12 +5444,13 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "QUADRICEPS"
+    "ABDOMINALS"
    ],
    "secondaryMuscles": [
+    "QUADRICEPS",
+    "SHOULDERS",
     "CHEST",
-    "HAMSTRINGS",
-    "SHOULDERS"
+    "HAMSTRINGS"
    ],
    "cueIt": "In posizione di piegamento, porta le ginocchia al petto una dopo l'altra veloce tenendo il bacino basso.",
    "cueEn": "In a push-up position, drive your knees to your chest one after the other, fast, with your hips low.",
@@ -5941,12 +5942,12 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "HAMSTRINGS"
+    "GLUTES"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "GLUTES",
+    "HAMSTRINGS",
     "LOWER_BACK",
+    "CALVES",
     "SHOULDERS"
    ],
    "cueIt": "Porta il kettlebell indietro tra le gambe con un movimento d'anca e spingilo avanti all'altezza del petto con i glutei.",
@@ -5983,14 +5984,14 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "HAMSTRINGS"
+    "QUADRICEPS",
+    "GLUTES"
    ],
    "secondaryMuscles": [
-    "ABDUCTORS",
-    "ADDUCTORS",
+    "HAMSTRINGS",
     "CALVES",
-    "GLUTES",
-    "QUADRICEPS"
+    "ABDUCTORS",
+    "ADDUCTORS"
    ],
    "cueIt": "Salta sul box atterrando morbido con le ginocchia piegate, alzati in piedi e scendi con un passo.",
    "cueEn": "Jump onto the box landing softly with bent knees, stand up and step down.",
@@ -6165,16 +6166,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "FOREARMS",
-    "GLUTES",
     "LOWER_BACK",
-    "QUADRICEPS",
+    "TRAPS",
+    "CALVES",
     "SHOULDERS",
-    "TRAPS"
+    "FOREARMS"
    ],
    "cueIt": "Manubri davanti alle ginocchia, estendi con forza anche e gambe e portali sulle spalle piegando i gomiti.",
    "cueEn": "Dumbbells at your knees, extend your hips and legs explosively and catch them on your shoulders.",
@@ -6204,18 +6205,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "FOREARMS",
-    "GLUTES",
     "LOWER_BACK",
-    "MIDDLE_BACK",
-    "QUADRICEPS",
-    "SHOULDERS",
     "TRAPS",
-    "TRICEPS"
+    "CALVES",
+    "SHOULDERS",
+    "FOREARMS"
    ],
    "cueIt": "Dal pavimento, tira il bilanciere con le gambe, estendi con forza l'anca e ricevilo sulle spalle in mezzo squat.",
    "cueEn": "From the floor, pull with your legs, extend your hips explosively and catch the bar on your shoulders in a half squat.",
@@ -6245,16 +6244,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "QUADRICEPS"
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "FOREARMS",
-    "GLUTES",
-    "HAMSTRINGS",
     "LOWER_BACK",
+    "TRAPS",
+    "CALVES",
     "SHOULDERS",
-    "TRAPS"
+    "FOREARMS"
    ],
    "cueIt": "Bilanciere alle cosce, estendi con forza l'anca e ricevilo sulle spalle con i gomiti alti.",
    "cueEn": "Bar at your thighs, extend your hips explosively and catch it on your shoulders with your elbows high.",
@@ -6265,9 +6264,7 @@
    "source": "free-exercise-db",
    "nameIt": "Girata e spinta",
    "nameEn": "Clean and press",
-   "aliases": [
-    "girata e slancio"
-   ],
+   "aliases": [],
    "searchWords": [
     "girata",
     "esplosivo"
@@ -6410,16 +6407,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "FOREARMS",
-    "GLUTES",
     "LOWER_BACK",
-    "QUADRICEPS",
+    "TRAPS",
+    "CALVES",
     "SHOULDERS",
-    "TRAPS"
+    "FOREARMS"
    ],
    "cueIt": "Dal pavimento tira il bilanciere con le gambe, estendi l'anca con forza e scendi a riceverlo sulle spalle in squat completo; risali.",
    "cueEn": "From the floor, pull with your legs, extend your hips hard and drop to catch the bar on your shoulders in a full squat; stand up.",
@@ -6433,7 +6430,8 @@
    "aliases": [
     "clean and jerk",
     "clean & jerk",
-    "c&j"
+    "c&j",
+    "girata e slancio"
    ],
    "searchWords": [
     "slancio",
@@ -6452,16 +6450,17 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS",
     "SHOULDERS"
    ],
    "secondaryMuscles": [
-    "ABDOMINALS",
-    "GLUTES",
-    "HAMSTRINGS",
-    "LOWER_BACK",
-    "QUADRICEPS",
     "TRAPS",
-    "TRICEPS"
+    "TRICEPS",
+    "LOWER_BACK",
+    "ABDOMINALS",
+    "CALVES"
    ],
    "cueIt": "Girata al petto, poi un piccolo piegamento delle gambe e spinta esplosiva: ricevi il bilanciere a braccia tese sopra la testa e chiudi i piedi.",
    "cueEn": "Clean the bar to your shoulders, then dip and drive: catch it locked out overhead and bring your feet together.",
@@ -6494,15 +6493,15 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "QUADRICEPS"
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "BICEPS",
-    "GLUTES",
-    "HAMSTRINGS",
     "LOWER_BACK",
-    "SHOULDERS",
     "TRAPS",
+    "CALVES",
+    "SHOULDERS",
     "TRICEPS"
    ],
    "cueIt": "Presa larga, tira il bilanciere da terra con le gambe, estendi l'anca e scendi a riceverlo a braccia tese sopra la testa in squat; risali.",
@@ -6535,15 +6534,15 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "GLUTES",
     "LOWER_BACK",
-    "QUADRICEPS",
-    "SHOULDERS",
     "TRAPS",
+    "CALVES",
+    "SHOULDERS",
     "TRICEPS"
    ],
    "cueIt": "Come lo strappo, ma ricevi il bilanciere sopra la testa con le gambe appena piegate, sopra il parallelo.",
@@ -6576,17 +6575,16 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "ABDOMINALS",
-    "CALVES",
-    "FOREARMS",
-    "GLUTES",
     "LOWER_BACK",
-    "QUADRICEPS",
+    "TRAPS",
+    "CALVES",
     "SHOULDERS",
-    "TRAPS"
+    "TRICEPS"
    ],
    "cueIt": "Bilanciere alle cosce, busto inclinato: estendi l'anca con forza e ricevilo a braccia tese sopra la testa.",
    "cueEn": "Bar at your thighs, torso leaning forward: extend your hips hard and catch it locked out overhead.",
@@ -6655,14 +6653,15 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "QUADRICEPS"
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "FOREARMS",
-    "GLUTES",
-    "HAMSTRINGS",
     "LOWER_BACK",
-    "TRAPS"
+    "TRAPS",
+    "CALVES",
+    "FOREARMS"
    ],
    "cueIt": "Presa da girata, tira da terra con la schiena neutra ed estendi con forza anca, ginocchia e caviglie alzando le spalle; non ricevere.",
    "cueEn": "Clean grip, pull from the floor with a neutral back and extend hips, knees and ankles hard, shrugging at the top; no catch.",
@@ -6693,14 +6692,15 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
     "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "CALVES",
-    "GLUTES",
     "LOWER_BACK",
-    "QUADRICEPS",
-    "TRAPS"
+    "TRAPS",
+    "CALVES",
+    "FOREARMS"
    ],
    "cueIt": "Presa da strappo, tira da terra con la schiena neutra ed estendi con forza anca, ginocchia e caviglie alzando le spalle; non ricevere.",
    "cueEn": "Snatch grip, pull from the floor with a neutral back and extend hips, knees and ankles hard, shrugging at the top; no catch.",
@@ -6853,11 +6853,11 @@
     "CROSSFIT"
    ],
    "primaryMuscles": [
-    "GLUTES"
+    "GLUTES",
+    "QUADRICEPS",
+    "HAMSTRINGS"
    ],
    "secondaryMuscles": [
-    "HAMSTRINGS",
-    "QUADRICEPS",
     "SHOULDERS",
     "TRAPS",
     "LOWER_BACK"
@@ -6934,12 +6934,12 @@
     "HYROX"
    ],
    "primaryMuscles": [
-    "GLUTES",
-    "HAMSTRINGS"
+    "GLUTES"
    ],
    "secondaryMuscles": [
-    "SHOULDERS",
+    "HAMSTRINGS",
     "LOWER_BACK",
+    "SHOULDERS",
     "ABDOMINALS"
    ],
    "cueIt": "Kettlebell a due mani, slancia con la spinta dell'anca fino sopra la testa a braccia tese, schiena neutra e glutei contratti.",
