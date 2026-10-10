@@ -627,9 +627,10 @@ wrong is not a red test — it is an application that will not boot.
 **The test reports are uploaded only when the build fails** (since 2026-10-10), kept seven days, and the
 upload can never fail the job. Until then they went up on every push - about 1,900 files, kept 90 days -
 and the account's artifact storage filled: the CI on `main` was red with "Build and test" green, on
-"Artifact storage quota has been hit" (run 1796). What is already stored still counts until it expires;
-deleting old artifacts (GitHub, Actions, the repository's artifacts) frees the space at once, and is the
-owner's call.
+"Artifact storage quota has been hit" (run 1796). On the same day Luca had all 1,297 stored reports
+deleted (2.4 GB); GitHub recalculates the usage within six to twelve hours. If the quota ever fills again,
+the artifacts can be listed and deleted from the repository's Actions page or with the REST API
+(`DELETE /repos/{owner}/{repo}/actions/artifacts/{id}`) - deleting is the owner's call.
 
 ---
 

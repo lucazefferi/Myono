@@ -32946,6 +32946,11 @@ ha. Scritto in `OPERAZIONI.md` §5.
 `continue-on-error` la CI è verde lo stesso, ma un rapporto di una corsa rossa non salirebbe. Cancellarli libera lo spazio
 subito, ed è una cancellazione: la decide Luca. Gli allegati di `mobile.yml` (l'APK e l'IPA del pilota) non cambiano.
 
+> **[10/10]** Luca, lo stesso giorno: *«Cancella allegati»*, e alla domanda se servissero, *«se lo sono e non danno fastidio
+> tienili»*. Non servivano - rapporti di corse già chiuse, quasi tutte verdi - e davano fastidio: **cancellati tutti e
+> 1.297** (`test-results`, 2,4 GB, dal 25/07 al 10/10), con l'API di GitHub. Nessuno era dell'APK o dell'IPA del pilota. Lo
+> spazio torna libero quando GitHub ricalcola l'uso (da sei a dodici ore).
+
 ## 2026-10-10 (7) — Il coach parla dei km corsi, non della divisione del programma; e niente più «Lettura della settimana»
 
 Luca, 10/10, con due riquadri della home dopo una corsa di ripetute prevista da 6 km e corsa per 7,2: *«ci sono incongruenze, ho fatto
