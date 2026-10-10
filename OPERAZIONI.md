@@ -857,6 +857,27 @@ vuoto. Niente da fare su Railway. Dopo, in sola lettura (le serie copiate, e nes
     SELECT count(*) FROM training_plan_blocks b
      WHERE NOT EXISTS (SELECT 1 FROM training_plan_block_sets s WHERE s.block_id = b.id);
 
+**V158: la corsa dal vivo** (10/10, DECISIONI 2026-10-10 (11)). Aggiunge a `workout_sessions` quattro colonne vuote
+(`moving_s`, `distance_m`, `pauses`, `client_key`) con i loro `CHECK`, un indice unico parziale `(user_id, client_key)` su
+righe che non ci sono ancora (istantaneo), e rifà `chk_workout_sessions_sport` con CYCLING: quello rilegge la tabella delle
+sedute, poche migliaia di righe, sotto il `lock_timeout`. Si annulla senza danni: un'immagine di prima parte, e le corse
+salvate restano sedute finite che quell'immagine mostra senza la loro carta. Niente da fare su Railway: la pagina della corsa
+non chiede variabili. **Dopo il rilascio:**
+- **Un'app nuova da pubblicare** (`docs/prodotto/APP-MOBILE.md`, «The live run»): il permesso della posizione, solo davanti, e
+  il comando che tiene acceso lo schermo. Con l'app di prima la corsa nell'app misura solo il tempo, e lo schermo si spegne;
+  nel browser del telefono funziona da subito. Nelle schede privacy degli store la posizione resta **non raccolta**: non lascia
+  il telefono.
+- **L'informativa è alla versione 1.15** (la posizione della corsa e la bozza nella memoria del browser): vale per chi si
+  registra da oggi, chi c'è già non deve riaccettare (non cambia una base giuridica, aggiunge una funzione che si usa solo
+  scegliendola).
+- In sola lettura, le corse salvate e quante senza GPS:
+
+      SELECT count(*), count(*) FILTER (WHERE distance_m IS NULL) FROM workout_sessions WHERE moving_s IS NOT NULL;
+
+- La **Permissions-Policy** ora cambia con la pagina: `geolocation=(self)` sulla sola `/allenamento/corsa`. Per controllarla
+  in produzione: `curl -sI https://<dominio>/login | grep -i permissions-policy` (la regola di sempre) e lo stesso su
+  `/allenamento/corsa` (il rimando all'accesso porta già quella della corsa).
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

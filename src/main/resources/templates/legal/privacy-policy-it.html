@@ -62,7 +62,7 @@
             teniamo e cosa puoi chiederci in qualsiasi momento. È scritta per essere letta, non per essere
             spuntata.
         </p>
-        <p class="lp-legal__updated">Ultimo aggiornamento: 9 ottobre 2026 · versione 1.14</p>
+        <p class="lp-legal__updated">Ultimo aggiornamento: 10 ottobre 2026 · versione 1.15</p>
 
         <section>
             <h2>1. Chi tratta i tuoi dati</h2>
@@ -179,6 +179,16 @@
                 orologio contiene anche la traccia GPS: l'applicazione non la usa, nessuna posizione finisce
                 nel database, e dopo l'importazione non resta nemmeno il file. Restano l'attività e la sua
                 telemetria, con i tempi di conservazione scritti più sotto.
+            </p>
+            <p>
+                Se registri una corsa, un trail o un giro in bici nell'applicazione, il telefono legge la tua
+                <strong>posizione</strong> solo mentre la pagina della corsa è aperta, da quando la apri fino a
+                STOP, con lo schermo acceso, e solo se gli hai dato il permesso. Serve al telefono per calcolare distanza e passo:
+                <strong>non viene inviata a Hybrx e non viene salvata</strong>, né sul server né nella memoria
+                del browser. Quando premi «Salva allenamento» arrivano a Hybrx solo lo sport, l'ora di inizio
+                e di fine, il tempo in movimento, la distanza e il numero di pause, e diventano un allenamento
+                come gli altri, conservato come scritto più sotto. Puoi togliere il permesso quando vuoi dalle
+                impostazioni del telefono o del browser: l'allenamento misurerà solo il tempo.
             </p>
 
             <h3>Alimentazione</h3>
@@ -403,9 +413,13 @@
             </p>
             <p>
                 Oltre ai cookie, nella memoria locale del browser Hybrx tiene soltanto quali sezioni hai
-                lasciato aperte o chiuse e, per la durata della visita, il punto della pagina in cui eri:
-                niente dati dell'allenamento e niente che dica chi sei. Quando esci, Hybrx chiede al
-                browser di cancellarla.
+                lasciato aperte o chiuse, per la durata della visita il punto della pagina in cui eri e,
+                mentre registri un allenamento dal vivo, una bozza con i soli numeri (inizio, pause,
+                distanza, stato) e un codice ricavato dal tuo account, che non contiene il tuo nome né la
+                tua email, perché una pagina ricaricata riprenda da dov'era. Nessuna posizione. La bozza si
+                cancella quando salvi o elimini l'allenamento, e la prima volta che riapri la corsa quando ha
+                più di 48 ore. Quando esci, Hybrx chiede al browser di cancellare tutta la memoria locale, bozza
+                compresa.
             </p>
         </section>
 

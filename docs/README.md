@@ -39,6 +39,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
 | [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
 | [`APP-MOBILE.md`](prodotto/APP-MOBILE.md) | l'app mobile (Capacitor) e i dati di salute letti dal telefono |
+| [`ALLENAMENTI-IN-ESECUZIONE.md`](prodotto/ALLENAMENTI-IN-ESECUZIONE.md) | le sedute registrate dal vivo nell'app: la corsa, il trail e la bici col GPS del telefono (lotto 1), poi ripetute, Hyrox e CrossFit |
 | [`maschere/`](prodotto/maschere/README.md) | le maschere della cartolina da condividere, e come si rigenerano |
 | [`pitch/`](prodotto/pitch/README.md) | il deck di presentazione |
 

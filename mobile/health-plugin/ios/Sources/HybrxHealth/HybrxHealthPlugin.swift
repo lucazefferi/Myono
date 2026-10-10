@@ -14,7 +14,8 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readSleep", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var pending: CAPPluginCall?
@@ -34,7 +35,11 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// privacy notice gives for exercising the GDPR rights (scan S-033).
     override public func shouldOverrideLoad(_ action: WKNavigationAction) -> NSNumber? {
         guard let url = action.request.url else { return true }
-        if action.targetFrame?.isMainFrame != false { cancelRead("NAVIGATED") }
+        if action.targetFrame?.isMainFrame != false {
+            cancelRead("NAVIGATED")
+            // Lo schermo acceso e' della pagina della corsa: lasciandola, si spegne come sempre.
+            DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = false }
+        }
         if url.scheme == "capacitor", url.host == "localhost", url.path == "/offline.html" { return false }
         if trusted(url) { return false }
         if action.targetFrame?.isMainFrame != false, url.scheme == "https" || url.scheme == "mailto",
@@ -42,6 +47,17 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
         return true
+    }
+
+    /// Lo schermo acceso mentre si corre (lotto 1 dei moduli in esecuzione, 10/10): WKWebView ha il Wake Lock solo da
+    /// iOS 18.4, e a schermo spento la pagina si ferma con il suo GPS. Solo il timer dello spegnimento: nessun permesso,
+    /// niente in secondo piano, nessuna posizione passa da qui.
+    @objc func keepScreenOn(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            UIApplication.shared.isIdleTimerDisabled = call.getBool("on") ?? false
+            call.resolve()
+        }
     }
 
     @objc func status(_ call: CAPPluginCall) {

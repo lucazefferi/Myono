@@ -1,0 +1,340 @@
+/*
+  La corsa dal vivo e la sua scelta (lotto 1 dei moduli in esecuzione, 10/10). Un foglio suo, caricato solo dalle due
+  pagine (training/live-choice.html, training/live-run.html), come health-sync.css per le connessioni: chi non corre non lo
+  scarica.
+
+  I COLORI SONO FISSI, ED E' L'ECCEZIONE SCRITTA ALL'ACCENTO (Luca, 10/10, approvando i mock con gli adattamenti): verde per
+  partire e riprendere, arancione per la pausa, rosso per fermare e buttare, in ogni tavolozza - un semaforo che cambia
+  colore con il tema dell'atleta non e' un semaforo, e sotto il sole si legge il colore prima della parola. L'inchiostro sui
+  tre pieni e' scuro, come sui pieni dell'accento. La materia resta quella dei bottoni di casa: bombata, con il taglio e il
+  fianco, cambia solo --solid.
+
+  LA CORSA E' NERA, a schermo intero e senza barre (fullScreen nel layout): e' la pagina che si guarda correndo, e il nero
+  e' quello che costa meno allo schermo acceso.
+*/
+
+.live-shell {
+  --live-go: #2fd170;
+  --live-flow: #ff9f1c;
+  --live-stop: #ff4d5e;
+  --live-ink: #06150c;
+  --live-black: #000;
+}
+
+/* ---------- i tre pieni ---------- */
+
+button.live-go,
+.btn.live-go,
+button.live-flow,
+button.live-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  border: 0;
+  color: var(--live-ink);
+  font-family: var(--cond);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+button.live-go,
+.btn.live-go { --solid: var(--live-go); }
+button.live-flow { --solid: var(--live-flow); }
+button.live-stop { --solid: var(--live-stop); }
+.live-go .ico,
+.live-flow .ico,
+.live-stop .ico { width: 22px; height: 22px; }
+
+/* «Elimina»: il rosso nel bordo e nella parola, non una lastra rossa - come i distruttivi di casa. */
+button.live-stop-line {
+  --solid: color-mix(in srgb, var(--live-stop) 12%, var(--surface-2));
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  border: 1.5px solid var(--live-stop);
+  color: var(--live-stop);
+  font-family: var(--cond);
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ---------- «Che allenamento fai?» ---------- */
+
+.live-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.live-top-text { min-width: 0; }
+.live-close { flex: 0 0 auto; }
+
+.live-draft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.live-draft-text { display: flex; flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; }
+.live-draft-title { font-weight: 700; }
+.live-draft-sub { color: var(--mut); font-size: 13px; }
+.live-draft-cta {
+  flex: 0 0 auto;
+  color: var(--live-go);
+  font-family: var(--cond);
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.live-today { margin: 0 0 14px; padding: 14px 16px; }
+.live-today-kicker {
+  margin: 0 0 6px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.live-today-title { margin: 0; font-size: 17px; font-weight: 700; }
+
+.live-modes { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* INIZIA in fondo, fermo sopra il bordo dello schermo, come nel mock: con quattro righe a 360 punti sta gia' tutto. */
+.live-foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: 18px;
+  padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--bg) 30%);
+}
+
+/* ---------- la corsa ---------- */
+
+.live-run {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--live-black);
+  color: #fff;
+}
+
+.live-run-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.live-run-heading { min-width: 0; }
+.live-run-kicker {
+  margin: 0 0 4px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .7);
+}
+.live-run-state { color: #fff; }
+.live-run-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-run-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.live-run-gps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .72);
+}
+.live-run-gps-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live-flow);
+}
+.live-run-gps[data-gps="ready"] .live-run-gps-dot,
+.live-run-gps[data-gps="on"] .live-run-gps-dot { background: var(--live-go); }
+.live-run-gps[data-gps="paused"] .live-run-gps-dot { background: rgba(255, 255, 255, .45); }
+.live-run-gps[data-gps="lost"] .live-run-gps-dot,
+.live-run-gps[data-gps="none"] .live-run-gps-dot { background: var(--live-stop); }
+
+.live-run-sports { justify-content: center; margin: 14px 0 0; }
+.live-run-sports .programme-pill { text-decoration: none; }
+.live-run-sports .programme-pill.is-on {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* L'anello: bianco su nero, grigio in pausa, verde al bersaglio. Il tracciato parte da mezzogiorno. */
+.live-ring {
+  position: relative;
+  width: min(76vw, 300px);
+  aspect-ratio: 1;
+  margin: 22px auto 0;
+}
+.live-ring-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.live-ring-track,
+.live-ring-arc {
+  fill: none;
+  stroke-width: 10;
+}
+.live-ring-track { stroke: rgba(255, 255, 255, .14); }
+.live-ring-arc {
+  stroke: #fff;
+  stroke-linecap: round;
+}
+.live-run[data-run-state="paused"] .live-ring-arc,
+.live-run[data-run-state="done"] .live-ring-arc { stroke: rgba(255, 255, 255, .45); }
+.live-ring.is-target-done .live-ring-arc { stroke: var(--live-go); }
+.live-ring-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.live-clock {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(54px, 17vw, 80px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.live-run[data-run-state="paused"] .live-clock { color: rgba(255, 255, 255, .55); }
+.live-ring-label {
+  margin: 10px 0 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .7);
+}
+
+.live-paused-tag {
+  align-self: center;
+  margin: 16px 0 0;
+  padding: 4px 12px;
+  border: 1.5px solid var(--live-flow);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--live-flow);
+}
+
+.live-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 22px;
+}
+.live-figure { --solid: #121318; }
+.live-figure-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.live-figure-value b { font-size: 34px; font-weight: 800; letter-spacing: -.5px; line-height: 1.05; }
+.live-figure-value small { font-size: 14px; color: rgba(255, 255, 255, .7); }
+.live-run[data-run-state="paused"] .live-figure-value { opacity: .55; }
+
+.live-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(255, 255, 255, .78);
+}
+.live-watch-tip {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(255, 255, 255, .6);
+}
+
+.live-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+/* Uno stato alla volta: un comando o una riga che non e' dello stato della corsa non c'e'. Nel riepilogo non c'e' nessun
+   comando dietro al foglio, come nel mock. */
+.live-run:not([data-run-state="ready"]) [data-run-only="ready"],
+.live-run:not([data-run-state="running"]) [data-run-only="running"],
+.live-run:not([data-run-state="paused"]) [data-run-only="paused"] { display: none; }
+
+/* ---------- il riepilogo ---------- */
+
+/* Tre caselle a 360 punti: l'etichetta su una riga, come nel mock, e il numero grande. */
+.live-summary-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.live-summary-figures .metric { padding: 10px; }
+.live-summary-figures .metric-label {
+  overflow: hidden;
+  font-size: 10.5px;
+  letter-spacing: .5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-summary-figures .metric-value { font-size: 22px; }
+.live-summary-note { margin: 14px 0 0; }
+.live-summary-error { margin: 12px 0 0; }
+.live-summary-signin,
+.live-summary-without { margin-top: 10px; }
+.live-summary-foot {
+  display: grid;
+  gap: 10px;
+}
+.live-discard { margin: 0; }
+.live-save-busy { display: none; }
+.is-saving .live-save-word { display: none; }
+.is-saving .live-save-busy { display: inline; }

@@ -28,12 +28,15 @@ import java.util.UUID;
  * @param label     the schedule's name, or the athlete's title for the activity, or the sport
  * @param sport     the sport for an imported activity or a block workout done here (V154), null for a gym session
  * @param distanceKm  distance where there is one
- * @param durationMin duration where there is one, and it is ELAPSED time — pauses included
- * @param paceSecondsPerKm the measured pace, for an imported activity that has one; null otherwise.
- *     It is here because the two fields above cannot produce it: the duration is elapsed and the
- *     pace is measured moving, so dividing one by the other gives a figure that is nowhere on the
- *     athlete's screen. The coach's prompt did exactly that and told an athlete they had raced at
- *     5:11 when they had run 4:49 — see DashboardCommentService.appendThisWeek
+ * @param durationMin duration where there is one: for an activity its working time ({@code ActivityTime}: the athlete's
+ *     own, else the moving time, else the elapsed); for a gym session the elapsed time, pauses included; for a live run
+ *     (10/10) the working time of the workout it wrote - the watch's, if one joined -, else the session's moving time
+ * @param paceSecondsPerKm the pace, for an activity that has one and for a live run (the workout's, or the session's
+ *     within an hour a kilometre, {@code Pace.SLOWEST_S_PER_KM}); null otherwise. Distance, duration and pace come
+ *     from one source per row, never column by column (10/10). It is here because the two fields above cannot always
+ *     produce it: a gym duration is elapsed while a pace is measured moving, and dividing one by the other gives a
+ *     figure that is nowhere on the athlete's screen. The coach's prompt did exactly that and told an athlete they had
+ *     raced at 5:11 when they had run 4:49 — see DashboardCommentService.appendThisWeek
  * @param setsDone    sets completed, gym only
  * @param setsTotal   sets planned, gym only
  * @param inProgress  a gym session started and never finished
@@ -41,6 +44,9 @@ import java.util.UUID;
  *     {@code "10k"}, {@code "half"} or {@code "marathon"} — or null, which is almost every row. Filled
  *     in by the service from one query over the account, not by the query that built the row: it is a
  *     fact about a workout's place among all the others, which no single row can know
+ * @param workoutId the workout behind the row, where the records are: the row's own id for an imported activity, the
+ *     companion activity for a live run (10/10), null otherwise. A 10 km record run with the phone never had its crown,
+ *     because the crown was looked up on the session's id
  */
 public record HistoryRow(
         Kind kind,
@@ -54,7 +60,16 @@ public record HistoryRow(
         Integer setsDone,
         Integer setsTotal,
         boolean inProgress,
-        String personalBest) {
+        String personalBest,
+        UUID workoutId) {
+
+    /** A row whose workout is itself, for an imported activity, or none: every row but a live run's. */
+    public HistoryRow(Kind kind, UUID id, Instant when, String label, String sport, Double distanceKm,
+            Integer durationMin, Double paceSecondsPerKm, Integer setsDone, Integer setsTotal, boolean inProgress,
+            String personalBest) {
+        this(kind, id, when, label, sport, distanceKm, durationMin, paceSecondsPerKm, setsDone, setsTotal, inProgress,
+                personalBest, kind == Kind.ACTIVITY ? id : null);
+    }
 
     /** Where a row came from, which is the only thing the template branches on. */
     public enum Kind {
@@ -142,7 +157,7 @@ public record HistoryRow(
      */
     public HistoryRow withPersonalBest(String distance) {
         return new HistoryRow(kind, id, when, label, sport, distanceKm, durationMin,
-                paceSecondsPerKm, setsDone, setsTotal, inProgress, distance);
+                paceSecondsPerKm, setsDone, setsTotal, inProgress, distance, workoutId);
     }
 
     /** "4:49" — minutes and seconds per kilometre, or null when this row has no measured pace. */

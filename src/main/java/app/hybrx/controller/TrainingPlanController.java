@@ -171,6 +171,9 @@ public class TrainingPlanController {
      * <p>The photo is not read from here any more: it is the third way of {@code /plans/new}, and
      * this page has no row for it (decisions of 26/09, D3: the mock does not have one, and at 360
      * points it did not fit).
+     *
+     * @param sport il filtro di uno sport; uno sport delle schede che la libreria non ha porta alla scheda nuova di
+     *              quello sport (10/10), uno che non e' delle schede e' «Tutte»
      */
     @GetMapping("/plans")
     public String list(@RequestParam(name = "sport", required = false) String sport, Model model) {
@@ -180,6 +183,13 @@ public class TrainingPlanController {
         List<SportType> present = SportType.forSchedules().stream()
                 .filter(choice -> library.stream().anyMatch(plan -> plan.sport() == choice)).toList();
         SportType chosen = present.stream().filter(choice -> choice.id().equals(sport)).findFirst().orElse(null);
+        // Uno sport delle schede che la libreria non ha, da «Che allenamento fai?» (Ripetute, Hyrox, CrossFit): la scheda
+        // nuova di quello sport. «Tutte» in silenzio mostrava la palestra a chi cercava un Hyrox (scan del lotto 1).
+        Optional<SportType> missing = chosen != null ? Optional.empty()
+                : SportType.forSchedules().stream().filter(choice -> choice.id().equals(sport)).findFirst();
+        if (missing.isPresent()) {
+            return "redirect:/plans/new?sport=" + missing.get().id();
+        }
         model.addAttribute("sportsInLibrary", present.size() > 1 ? present : List.of());
         model.addAttribute("sportFilter", chosen);
         model.addAttribute("plans", chosen == null ? library

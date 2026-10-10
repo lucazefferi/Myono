@@ -333,7 +333,13 @@ class LastSessionLayoutTest {
                 ".metric-value",
                 ".metric-value.metric-missing",
                 ".metric-grid .metric-label, .tile .tile-label",
-                ".metric-label > .ico, .tile-label > .ico");
+                ".metric-label > .ico, .tile-label > .ico",
+                // La carta della corsa dal vivo nella pagina della seduta (10/10): tre caselle strette a 360, e solo dentro
+                // .live-recap-figures - la home non le vede.
+                ".live-recap-figures .metric",
+                ".live-recap-figures .metric-label",
+                ".live-recap-figures .metric-value",
+                ".live-recap-figures .metric-value small");
     }
 
     /**

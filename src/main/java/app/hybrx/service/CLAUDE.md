@@ -179,6 +179,14 @@ alto che si unisce a una riga di uno più in basso porta tutte le sue cifre, non
 e i giri di una foto lasciano il posto a quelli di un dispositivo (`ActivityLapRepository.writeIfNone`). Luca: *«se arriva
 allenamento da fonte esterna vince lui»*. Una fonte nuova si mette in quest'ordine, e nella qualità di `ActivitySourceRepository`.
 
+**I numeri che misura il telefono non sono fidati** (10/10, la corsa dal vivo). `LiveWorkoutService` controlla tempi, data,
+distanza e velocità per sport prima di scrivere, sposta gli istanti sull'orologio del server (il telefono manda il suo
+«adesso»), e passo, calorie e carico li calcola il server (`ManualEffort`, sul tempo in movimento). Una seduta dell'app che
+non è palestra - a blocchi o dal vivo - si unisce a un dispositivo dello stesso sport solo se hanno in comune metà della
+registrazione più corta (`DuplicateWorkoutMerge`): con lo sport e i venti minuti soltanto, un riscaldamento registrato a parte
+prendeva il posto della corsa; con metà della più lunga, le ripetute chiuse con «Termina» un'ora dopo l'orologio restavano
+due. E la posizione non arriva mai qui: al server vanno solo i totali.
+
 **Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, Strava, e domani il telefono
 (DA-FARE §22): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un

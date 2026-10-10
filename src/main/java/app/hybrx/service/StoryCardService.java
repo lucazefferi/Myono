@@ -65,7 +65,9 @@ public class StoryCardService {
 
         return new StoryCard(
                 found.gym() ? gymStats(found, locale) : activityStats(found, locale),
-                !found.gym() && isPersonalBest(id, userId));
+                // L'allenamento, non l'id che e' arrivato: una riga dello storico passa quello della seduta, e i record
+                // sono degli allenamenti - un 10 km da record corso col telefono non aveva mai la corona.
+                !found.gym() && isPersonalBest(found.activityId(), userId));
     }
 
     /**

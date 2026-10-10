@@ -808,7 +808,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 30** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 13 · altre 5
+**Aperte: 34** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 16 · altre 6
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -2854,7 +2854,8 @@ stato di ogni seduta. Ogni lotto li rifà sui dati veri e li mostra prima di `ma
    un elenco chiuso. Ordine: corsa, nuoto, Hyrox, il resto. La palestra resta a esercizi e serie.
 4. **«Esegui» su una corsa:** la scheda si legge, la chiude l'orologio come oggi, e c'è «Fatta» a mano. Il confronto
    blocco per blocco con i giri del `.FIT` è un lotto dopo; niente tracker GPS. *Cambiata il 09/10: «Esegui» apre il
-   tracker delle schede a blocchi, e «Fatta» se n'e' andato (DECISIONI 2026-10-09 (12)).*
+   tracker delle schede a blocchi, e «Fatta» se n'e' andato (DECISIONI 2026-10-09 (12)). E il 10/10: il GPS nell'app c'è,
+   per la corsa dal vivo, per chi non ha un orologio (§40, DECISIONI 2026-10-10 (11)).*
 5. **La settimana tipo**, ripetuta: ogni giorno zero, una o due schede. Settimane A/B e rotazioni dopo.
 6. **«Sempre» è una finestra mobile:** quattro settimane scritte in calendario, le successive aggiunte all'apertura
    dell'app e di notte, a fette, senza modello; il piano si ferma da solo dopo qualche settimana senza sedute fatte.
@@ -2926,7 +2927,7 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   da solo la seduta riempita dai giri e la carta «Dall'orologio», senza aprire il tracker; «Esegui» resta per palestra,
   Hyrox, CrossFit e OCR, dove l'orologio non misura le stazioni. Il codice c'è quasi tutto (`WatchLaps`): cambia chi apre
   la seduta. Se non si fa, il confronto con i giri c'è solo per chi ha premuto «Esegui scheda». Il GPS nell'app non serve
-  a questo (DECISIONI 2026-10-09 (17)).
+  a questo (DECISIONI 2026-10-09 (17)); dal 10/10 c'è per la corsa dal vivo, e le ripetute dal vivo sono il lotto 2 della §40.
 - ~~**Le serie dentro ai blocchi**~~ *Fatto (09/10, V157): ogni blocco ha le pastiglie «Distanza | Tempo» e una riga per
   serie con i metri o il tempo, il passo e il recupero, «+ Aggiungi serie» e la X; «Esegui» scrive una ripetuta per serie con
   il suo piano, e trend, giri, storico e coach lo leggono (DECISIONI 2026-10-09 (18)).*
@@ -3018,6 +3019,50 @@ scrivere codice: un Hyrox in multisport di un Forerunner, caricato come `.FIT` e
 **Se non si fa.** Chi registra l'Hyrox in multisport continua a vederlo come cinque minuti di corsa (dal `.FIT`) o come
 quindici attività (da Strava), con la scheda Hyrox accanto, separata.
 
+## 40. Gli allenamenti in esecuzione: i moduli dal vivo — *deciso (10/10), lotto 1 fatto*
+
+**Stato:** il «Documento Funzionale Allenamenti» di Luca e i suoi mockup (10/10), in sei lotti; ognuno con l'analisi della
+squadra (architetto, funzionale, sicurezza), le prove, lo scan e le correzioni prima del rilascio. Le regole e il lotto 1
+in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI.md` 2026-10-10 (11).
+
+- ~~**Lotto 1: corsa, trail e bici dal vivo**~~ *Fatto (10/10): il GPS del telefono a schermo acceso, la posizione che non
+  lascia il telefono, «Salva» o «Elimina», la seduta finita con i suoi totali (V158), lo schermo acceso nell'app. Lo scan
+  della squadra e le sue correzioni lo stesso giorno (DECISIONI 2026-10-10 (11), «Lo scan del lotto 1»).*
+- **Lotto 2: le ripetute dal vivo.** La scheda di corsa a blocchi eseguita con il GPS: il blocco in corso, il tempo e il passo
+  della serie, il recupero che parte da solo, il passaggio alla serie dopo. Il tracker delle schede c'è già (V154-V157):
+  cambia chi misura la ripetuta. *Da decidere con Davide:* il passaggio alla serie dopo (a mano, ai metri, al tempo).
+- **Lotto 3: Hyrox dal vivo.** Corsa e stazioni, una transizione alla volta, al chiuso senza GPS. Manca la misura delle
+  ripetizioni nelle stazioni (i wall ball, i burpee). *Da decidere:* le transizioni, se si contano a parte.
+- **Lotto 4: CrossFit e circuiti.** AMRAP, EMOM e For Time: la scheda CrossFit oggi non ha né il formato né i movimenti.
+  Prima del codice, il mock dell'editor della scheda e della pagina dal vivo.
+- **Lotto 5: lo schermo spento.** Un pezzo nativo dell'app che segue il GPS anche a schermo spento: su Android un servizio in
+  primo piano senza `ACCESS_BACKGROUND_LOCATION`, su iPhone «mentre la usi» con la modalità in secondo piano, che chiede
+  l'Apple Developer Program: Luca ce l'ha (10/10), quindi il lotto si fa per Android e iPhone.
+- **Lotto 6: la fusione, rivista per famiglie.** «Solo Hybrx: alcuni dati mancano; Hybrx e un dispositivo: si fondono; solo il
+  dispositivo: i suoi dati». L'analisi del 10/10 ha trovato otto difetti della fusione di oggi, da chiudere con una regola
+  sola: il passo di un Hyrox unito a un dispositivo di un altro sport; le calorie fra fusione e ricostruzione; il pareggio
+  sull'ora d'osservazione; l'etichetta «Stima/Misurato» del monitor; il passo di una seduta a blocchi (metri spuntati su
+  tutta la durata); trail ed escursione contro corsa e camminata, che restano due (vale anche per la corsa dal vivo: un trail
+  sul telefono e una corsa dell'orologio); i giri dell'orologio che spuntano ripetute non corse; una serie del telefono che
+  bloccherebbe quella dell'orologio.
+
+- **Lotto 1b: tre aggiunte alla corsa dal vivo**, decise da Luca il 10/10 dopo lo scan: una vibrazione a PAUSA e due a
+  RIPRENDI, dove il telefono sa farlo (un tocco in tasca fermava il tempo in silenzio; niente audio, che in cuffia si
+  mescola alla musica); una riga «Corsa in corso · Torna alla corsa» sulla home quando sul telefono c'è una corsa non
+  salvata (la legge lo script dalla copia; oggi sono tre tocchi, anche dopo «Rientra»); «Inizia» nel pannello di oggi della
+  home per una corsa in programma senza scheda, che apre la corsa con il bersaglio della seduta. Mock o catture prima.
+
+**Deciso da Luca dopo lo scan del lotto 1** (10/10, alle domande; DECISIONI 2026-10-10 (11)): niente riga «Palestra» fra le
+modalità; la seduta di qualità senza scheda resta la corsa libera fino al lotto 2; in bici la velocità in km/h; la
+precisione del GPS a 50 m come le altre app, le soglie di velocità come sono; un orologio dimenticato acceso si unisce alla
+corsa; la foto di un orologio in chat vince sul GPS del telefono.
+
+**Ancora da decidere:** la voce del menu «Inizia un allenamento»; i km del tapis roulant scritti a mano in una corsa senza
+GPS. Davide può rivedere le soglie (oggi quelle delle altre app).
+
+**Se non si fa.** Le ripetute, l'Hyrox e il CrossFit si eseguono con il tracker di oggi, spuntando a mano; la corsa a schermo
+spento si registra con un orologio.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3047,6 +3092,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
+| **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie | lotto 1 fatto (10/10); il lotto 1b è il prossimo |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |

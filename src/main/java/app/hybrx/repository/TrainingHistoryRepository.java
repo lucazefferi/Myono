@@ -87,25 +87,33 @@ public class TrainingHistoryRepository {
         String paging = since ? "LIMIT ?" : "LIMIT ? OFFSET ?";
         return """
             WITH page AS (
-                SELECT kind, id, started_at, label, sport, distance_km, duration_min, pace_s_km,
-                       in_progress
+                SELECT kind, id, user_id, started_at, label, sport, distance_km, duration_min, pace_s_km,
+                       in_progress, live
                 FROM (
                     SELECT 'GYM' AS kind,
                            s.id,
+                           s.user_id,
                            s.started_at,
                            s.plan_name AS label,
                            -- La palestra non scrive lo sport; una seduta a blocchi (V154) si', e si legge come
                            -- l'attivita' di quello sport.
                            CASE WHEN s.sport = 'STRENGTH' THEN NULL ELSE s.sport END AS sport,
-                           NULL::numeric AS distance_km,
+                           -- I metri e il tempo in movimento di una corsa dal vivo (V158), nulli su ogni altra: il
+                           -- ripiego se l'allenamento che ha scritto non si trova (canon, sotto).
+                           (s.distance_m / 1000.0) AS distance_km,
                            CASE WHEN s.finished_at IS NULL THEN NULL
+                                WHEN s.moving_s IS NOT NULL THEN s.moving_s / 60
                                 ELSE (EXTRACT(EPOCH FROM (s.finished_at - s.started_at)) / 60)::int
                            END AS duration_min,
                            -- Una seduta di palestra non ha un passo, e la colonna deve esserci lo
                            -- stesso: le due meta' di una UNION hanno le stesse colonne nello stesso
-                           -- ordine, e una in meno qui sposterebbe tutte quelle dopo di uno.
-                           NULL::numeric AS pace_s_km,
-                           (s.finished_at IS NULL) AS in_progress
+                           -- ordine, e una in meno qui sposterebbe tutte quelle dopo di uno. Quello di una corsa dal
+                           -- vivo entro l'ora al chilometro, come Pace.SLOWEST_S_PER_KM: dieci metri in mezz'ora non
+                           -- sono un passo.
+                           CASE WHEN s.distance_m > 0 AND s.moving_s / (s.distance_m / 1000.0) <= %6$s
+                                THEN s.moving_s / (s.distance_m / 1000.0) END AS pace_s_km,
+                           (s.finished_at IS NULL) AS in_progress,
+                           (s.moving_s IS NOT NULL) AS live
                       FROM workout_sessions s
                      WHERE s.user_id = ?%3$s
 
@@ -113,13 +121,15 @@ public class TrainingHistoryRepository {
 
                     SELECT 'ACTIVITY' AS kind,
                            a.id,
+                           a.user_id,
                            a.start_time AS started_at,
                            a.title AS label,
                            a.sport_type AS sport,
                            (a.distance_m / 1000.0) AS distance_km,
                            (%1$s / 60) AS duration_min,
                            a.avg_pace_s_km AS pace_s_km,
-                           false AS in_progress
+                           false AS in_progress,
+                           false AS live
                       FROM activities a
                      WHERE a.user_id = ?
                        AND NOT EXISTS (%2$s)%4$s
@@ -128,8 +138,14 @@ public class TrainingHistoryRepository {
                 %5$s
             )
             SELECT p.kind, p.id, p.started_at, p.label, p.sport,
-                   COALESCE(p.distance_km, covered.km) AS distance_km, p.duration_min,
-                   p.pace_s_km,
+                   -- Una fonte per riga, non una per colonna: con l'allenamento, i suoi tre numeri, anche quelli che
+                   -- non ha; senza, quelli della seduta. Colonna per colonna un orologio senza passo prendeva quello del
+                   -- telefono accanto ai suoi metri (scan del lotto 1).
+                   CASE WHEN canon.activity_id IS NOT NULL THEN canon.km
+                        ELSE COALESCE(p.distance_km, covered.km) END AS distance_km,
+                   CASE WHEN canon.activity_id IS NOT NULL THEN canon.minutes ELSE p.duration_min END AS duration_min,
+                   CASE WHEN canon.activity_id IS NOT NULL THEN canon.pace ELSE p.pace_s_km END AS pace_s_km,
+                   CASE WHEN p.kind = 'ACTIVITY' THEN p.id ELSE canon.activity_id END AS workout_id,
                    CASE WHEN p.kind = 'GYM' THEN sets.done END AS sets_done,
                    CASE WHEN p.kind = 'GYM' THEN sets.total END AS sets_total,
                    p.in_progress
@@ -148,9 +164,23 @@ public class TrainingHistoryRepository {
                       JOIN workout_block_reps r ON r.block_id = b.id AND r.completed
                      WHERE p.kind = 'GYM' AND p.sport IS NOT NULL AND b.session_id = p.id
               ) covered ON true
+              -- Una corsa dal vivo (V158) si legge come l'allenamento che ha scritto, quello che la pagina
+              -- dell'attivita', la settimana e il coach leggono: i metri, il tempo in movimento (non la durata con
+              -- le pause) e il passo - quelli dell'orologio, se si e' unito. Prima la seduta diceva «Corsa · 47 min»
+              -- senza km, nello storico, sulla home e nel prompt (revisione del lotto 1, 10/10). Un numero solo
+              -- dappertutto. Dopo il LIMIT, sull'indice delle osservazioni per fonte.
+              LEFT JOIN LATERAL (
+                    SELECT a.id AS activity_id, a.distance_m / 1000.0 AS km, (%1$s / 60) AS minutes,
+                           a.avg_pace_s_km AS pace
+                      FROM activity_sources src
+                      JOIN activities a ON a.id = src.activity_id AND a.user_id = src.user_id
+                     WHERE p.live AND src.user_id = p.user_id AND src.provider = 'IN_APP'
+                       AND src.external_id = p.id::text
+                     LIMIT 1
+              ) canon ON true
              ORDER BY p.started_at DESC, p.id DESC
             """.formatted(app.hybrx.model.ActivityTime.sql("a"), HAS_A_SESSION_BEHIND_IT,
-                gymSince, activitySince, paging);
+                gymSince, activitySince, paging, (int) app.hybrx.dto.Pace.SLOWEST_S_PER_KM);
     }
 
     private static final String COUNT = """
@@ -195,7 +225,8 @@ public class TrainingHistoryRepository {
                 rs.getBoolean("in_progress"),
                 // Records are a fact about a workout's place among all the others, which this row
                 // cannot know. TrainingHistoryService fills them in from one query over the account.
-                null);
+                null,
+                rs.getObject("workout_id", UUID.class));
     }
 
     private static Double nullableDouble(ResultSet rs, String column) throws SQLException {

@@ -106,7 +106,7 @@ public class TrainingHistoryService {
         }
         return rows.stream()
                 .map(row -> {
-                    String best = records.get(row.id());
+                    String best = row.workoutId() == null ? null : records.get(row.workoutId());
                     return best == null ? row : row.withPersonalBest(best);
                 })
                 .toList();

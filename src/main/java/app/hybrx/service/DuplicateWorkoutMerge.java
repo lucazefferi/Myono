@@ -48,7 +48,9 @@ import app.hybrx.repository.ActivitySourceRepository;
  * dispositivo che arriva dopo sostituisce tutti i suoi numeri, e una foto quelli scritti a mano ({@link #outranks}).
  * <b>E una seduta a blocchi del tracker</b> (09/10): i suoi
  * metri, la durata, il passo e il carico sono stime anche loro, e l'orologio che si unisce li sostituisce tutti; la sua
- * durata e i suoi metri non vetano la fusione, perche' contano le sole ripetute spuntate fino a «Termina».
+ * durata e i suoi metri non vetano la fusione, perche' contano le sole ripetute spuntate fino a «Termina». Decide il tratto
+ * in comune, metà della registrazione più corta (10/10): una seduta chiusa con «Termina» un'ora dopo l'orologio è la
+ * stessa corsa, e il riscaldamento registrato a parte non si sovrappone alla corsa.
  *
  * <p><b>What this deliberately does not do: collapse two workouts of one sport on one day.</b> It
  * was tried, for a real reason — a hand-written entry is stamped when it was typed, so a run done at
@@ -127,9 +129,10 @@ public class DuplicateWorkoutMerge {
     static final Duration SCHEDA_AND_DEVICE_WINDOW = Duration.ofMinutes(30);
 
     /**
-     * Quanto devono avere in comune una scheda eseguita e un dispositivo: metà della registrazione più lunga (10/10).
+     * Quanto devono avere in comune una scheda eseguita e un dispositivo: metà della registrazione più lunga (10/10). E una
+     * seduta dell'app che non è palestra e il suo orologio: metà della più corta ({@link #shareHalfOfTheShorter}).
      *
-     * <p>Della più lunga, non della più corta come per due app del telefono: la prima frazione di cinque minuti di un
+     * <p>Per una scheda della più lunga, non della più corta come per due app del telefono: la prima frazione di cinque minuti di un
      * multisport sta tutta dentro a un Hyrox di ottanta, e la seduta avrebbe preso la sua durata. Così restano due la corsa
      * di riscaldamento registrata a parte, la frazione e l'orologio dimenticato acceso tre ore; si uniscono l'orologio
      * acceso un quarto d'ora prima di «Esegui» e quello fermato dopo il defaticamento.
@@ -282,7 +285,9 @@ public class DuplicateWorkoutMerge {
      *
      * <p><b>Una scheda eseguita e il suo dispositivo</b> hanno la regola loro (10/10, {@link #aSchedaAndItsDevice}): lo
      * sport è uno dei nomi con cui il dispositivo la registra, partono entro trenta minuti e hanno in comune metà della
-     * più lunga; la durata non veta, perché la sovrapposizione dice già quanto si somigliano.
+     * più lunga; la durata non veta, perché la sovrapposizione dice già quanto si somigliano. <b>Una seduta dell'app che
+     * non è palestra</b> (a blocchi, o dal vivo) e un dispositivo dello stesso sport: entro venti minuti, e con metà della
+     * più corta in comune al posto del veto di durata e distanza ({@link #shareHalfOfTheShorter}).
      *
      * <p>A record from a source that already saw this workout is not a merge candidate: two Strava
      * activities twenty minutes apart are two activities Strava knows about separately, and their own
@@ -308,13 +313,18 @@ public class DuplicateWorkoutMerge {
             }
             // Time and sport find candidates; duration and distance veto contradictions. Missing data
             // never vetoes, because gym sessions commonly have neither distance nor moving time.
-            // Tranne per una seduta a blocchi del tracker (09/10): i suoi metri sono le ripetute spuntate e la sua durata va
-            // fino a «Termina», quindi l'orologio della stessa corsa - con il riscaldamento e i recuperi corsi - li
-            // contraddice sempre. Lo sport e i venti minuti bastano: Luca, «stesso sport con un arco di tempo simile».
-            if (!blockSession(candidate.getSource(), candidate.getSportType())
-                    && !blockSession(incoming.source(), incoming.sportType())
-                    && (!compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
-                    || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15))) {
+            // Tranne per una seduta dell'app che non e' palestra - a blocchi (09/10) o dal vivo (10/10): i metri di una
+            // seduta a blocchi sono le ripetute spuntate e la sua durata va fino a «Termina», quindi l'orologio della
+            // stessa corsa - con il riscaldamento e i recuperi corsi - li contraddice sempre. Li' decide il tratto in
+            // comune: solo lo sport e i venti minuti univano anche un riscaldamento registrato a parte sull'orologio, e i
+            // suoi 2 km prendevano il posto dei 10 del telefono (revisione dell'architetto del lotto 1). Metà della più
+            // corta e non della più lunga, come per una scheda: il tempo del telefono si allunga fino a «Termina» o allo
+            // STOP, e le ripetute chiuse un'ora dopo l'orologio restavano due (scan del lotto 1).
+            boolean fromTheAppNotTheGym = blockSession(candidate.getSource(), candidate.getSportType())
+                    || blockSession(incoming.source(), incoming.sportType());
+            if (fromTheAppNotTheGym ? !shareHalfOfTheShorter(candidate, incoming)
+                    : !compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                    || !compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15)) {
                 return Match.NONE;
             }
         }
@@ -368,6 +378,17 @@ public class DuplicateWorkoutMerge {
                 * Math.max(candidate.getDurationSeconds(), incoming.durationSeconds());
     }
 
+    /**
+     * Una seduta dell'app che non è palestra e un dispositivo della stessa corsa: il tratto in comune è almeno metà della
+     * più corta ({@link #SAME_SESSION_SHARE}). Della più corta perché la durata del telefono arriva fino a «Termina» o allo
+     * STOP, che si premono anche un'ora dopo; un riscaldamento registrato a parte non si sovrappone, e resta suo.
+     */
+    private static boolean shareHalfOfTheShorter(Activity candidate, NewActivity incoming) {
+        long shared = sharedSeconds(candidate, incoming);
+        return shared > 0 && shared >= SAME_SESSION_SHARE
+                * Math.min(candidate.getDurationSeconds(), incoming.durationSeconds());
+    }
+
     /** I secondi che le due registrazioni hanno in comune; zero senza una durata, perché non si sa dove finisce. */
     private static long sharedSeconds(Activity candidate, NewActivity incoming) {
         Integer mine = candidate.getDurationSeconds();
@@ -393,9 +414,9 @@ public class DuplicateWorkoutMerge {
     }
 
     /**
-     * Una seduta a blocchi chiusa nel tracker (V154): fatta qui e non in palestra. I suoi numeri sono una stima - i metri
-     * delle ripetute spuntate, il tempo fino a «Termina», il passo e il carico calcolati da quelli - e non contraddicono
-     * l'orologio della stessa corsa.
+     * Una seduta dell'app che non e' palestra: a blocchi, chiusa nel tracker (V154), o registrata dal vivo (V158). I suoi
+     * numeri sono del telefono - i metri delle ripetute spuntate o del GPS, il tempo fino a «Termina» o allo STOP, il passo
+     * e il carico calcolati da quelli - e l'orologio della stessa corsa li sostituisce invece di contraddirli.
      */
     private static boolean blockSession(String source, String sport) {
         return Activity.SOURCE_IN_APP.equalsIgnoreCase(String.valueOf(source)) && sport != null
@@ -498,7 +519,7 @@ public class DuplicateWorkoutMerge {
         return !handWritten(source) && !fromTheApp(source);
     }
 
-    /** Una seduta fatta qui, con «Esegui»: di palestra o a blocchi. */
+    /** Una seduta fatta qui: di palestra o a blocchi, con «Esegui», o dal vivo, con START. */
     static boolean fromTheApp(String source) {
         return Activity.SOURCE_IN_APP.equalsIgnoreCase(String.valueOf(source));
     }

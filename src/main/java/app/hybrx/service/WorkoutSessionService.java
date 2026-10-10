@@ -1926,10 +1926,14 @@ public class WorkoutSessionService {
         List<WorkoutBlockLogView> blocks = session.usesBlocks()
                 ? session.getBlocks().stream().map(block -> toView(block, session.getSport())).toList()
                 : List.of();
+        WorkoutSessionView.LiveTotals live = session.isRecordedLive()
+                ? new WorkoutSessionView.LiveTotals(session.getDistanceM(), session.getMovingS(), session.getPauses(),
+                        session.getDistanceM() != null)
+                : null;
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList(), session.getStatedMinutes(),
-                session.getSport(), blocks);
+                session.getSport(), blocks, live);
     }
 
     /** Un blocco come il tracker lo disegna; lo legge anche {@link WatchLaps}, che ci appoggia i giri. */

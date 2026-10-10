@@ -545,6 +545,57 @@ class DuplicateWorkoutMergeTest {
                 .isNull();
     }
 
+    /**
+     * La corsa dal vivo (10/10) e l'orologio della stessa corsa: uno solo, con i metri dell'orologio, che vince sui numeri
+     * del telefono. L'orologio acceso due minuti prima, fermato un minuto dopo.
+     */
+    @Test
+    @DisplayName("la corsa dal vivo e l'orologio della stessa corsa sono una, con i metri dell'orologio")
+    void aLiveRunAndItsWatchAreOne() {
+        Activity live = schedaRow(SportType.RUNNING, EIGHT_AM, 50 * 60, 9_800);
+        onFile(live);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(120), 53 * 60, 10_020.0)))
+                .isEqualTo(live.getId());
+        assertThat(live.getDistanceMeters().intValue()).isEqualTo(10_020);
+    }
+
+    /**
+     * Restano due: il riscaldamento registrato a parte sull'orologio, partito un quarto d'ora prima della corsa dal vivo.
+     * Lo sport e i venti minuti bastavano, e i suoi 2 km prendevano il posto dei 10 del telefono (revisione
+     * dell'architetto del lotto 1): decide il tratto in comune, metà della più lunga.
+     */
+    @Test
+    @DisplayName("il riscaldamento registrato a parte non si unisce alla corsa dal vivo")
+    void aWarmUpApartDoesNotJoinTheLiveRun() {
+        Activity live = schedaRow(SportType.RUNNING, EIGHT_AM, 50 * 60, 10_000);
+        onFile(live);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.minusSeconds(15 * 60), 12 * 60, 2_000.0)))
+                .isNull();
+        assertThat(live.getDistanceMeters().intValue()).isEqualTo(10_000);
+    }
+
+    /**
+     * Le ripetute chiuse con «Termina» un'ora dopo l'orologio, perché l'atleta se n'è ricordato a casa: la seduta dura
+     * 110 minuti, l'orologio 50, e sono la stessa corsa. Con metà della più lunga restavano due allenamenti, e prima del
+     * lotto 1 si univano (revisione dell'architetto dello scan): il tempo di una seduta del telefono si allunga fino a
+     * «Termina» o allo STOP, e quello che dice se sono una è la registrazione più corta.
+     */
+    @Test
+    @DisplayName("le ripetute chiuse con «Termina» un'ora dopo l'orologio sono un allenamento solo")
+    void aBlockSessionClosedAnHourLateJoinsItsWatch() {
+        Activity intervals = schedaRow(SportType.RUNNING, EIGHT_AM, 110 * 60, 4_000);
+        onFile(intervals);
+
+        assertThat(merge.mergeInto(ATHLETE,
+                device("strava", SportType.RUNNING, EIGHT_AM.plusSeconds(60), 50 * 60, 9_100.0)))
+                .isEqualTo(intervals.getId());
+        assertThat(intervals.getDurationSeconds()).as("la durata dell'orologio").isEqualTo(50 * 60);
+    }
+
     // ---------- fixtures ----------
 
     /**

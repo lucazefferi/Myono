@@ -386,8 +386,9 @@ again - see the consent paragraph above.
    `truncated` instead of silently presenting an incomplete import as success.
 2. HealthKit requests workout, energy, distance, heart-rate, step/stroke and supported running or
    cycling metric types. Health Connect requests exercise plus summary metric types. Neither platform
-   requests routes, location, write or background permissions. Optional denials result in missing
-   fields rather than fabricated zeros.
+   requests routes, write or background permissions, and the health reads ask for no location. Optional
+   denials result in missing fields rather than fabricated zeros. (Since 2026-10-10 the app declares the
+   foreground location for a different feature, the live run: see «The live run» below.)
 3. Each result contains the provider record ID, start/end, normalized sport and
    the available summary metrics: active duration, distance, average/max heart rate, average/max
    power, cadence, elevation and calories - and, since 2026-09-25, the laps (point 7). On iOS 15 the deprecated workout totals still provide
@@ -492,7 +493,7 @@ whole application and native app (including MASVS). Existing authentication and 
 | A03 Supply chain | Exact Capacitor versions, npm lockfile/audit and scoped UUID override; native build/lint workflow. CI and dependency updates remain required. |
 | A04 Cryptography | HTTPS with normal OS certificate verification, existing server session cookie; no embedded credentials or native token store. Database/backups encryption is an operator responsibility. |
 | A05 Injection | Parameterised SQL, bean/domain validation and text-only DOM updates; external scripts/styles respect the existing CSP. |
-| A06 Insecure design | Read-only, separate explicit actions, native confirmation for every read, bounded windows/counts, no routes/background worker. A compromised trusted origin can provoke a native prompt but cannot silently reuse an existing OS grant; the origin remains trusted after the user confirms. |
+| A06 Insecure design | Read-only, separate explicit actions, native confirmation for every read, bounded windows/counts, no routes/background worker; the live run's location stays on the phone and is asked in the foreground only. A compromised trusted origin can provoke a native prompt but cannot silently reuse an existing OS grant; the origin remains trusted after the user confirms. |
 | A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. The OAuth return is a verified App Link where the signing fingerprint is published, and a custom scheme otherwise; the code it carries is useless without the client secret and the session that started the flow. Actual login/logout/expiry on both WebViews is a release gate. |
 | A08 Integrity | Versioned native contract, server-owned windows, uniqueness and newer-observation upsert. This is not device attestation; these counts must not support rewards or medical decisions. |
 | A09 Logging | No health payloads, tickets or tokens are logged; malformed JSON has a bounded generic error. Existing infrastructure must exclude request bodies; alert on aggregate error/rate-limit counts without payloads. |
@@ -515,6 +516,31 @@ counted whether or not it succeeds, so a denied permission cannot make every ret
 foreground read again. These are resource bounds, not measured
 latency claims; measure staging before raising them.
 
+## The live run (2026-10-10)
+
+The live run (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`) is a web page, `/allenamento/corsa`, that reads the browser's
+GPS while the screen is on and sends the server only totals. Inside the app two native pieces make it work:
+
+- **The location permission, in the foreground only.** Android declares `ACCESS_FINE_LOCATION` and
+  `ACCESS_COARSE_LOCATION` in the plugin's manifest (the WebView passes a position only when the app declares them), with
+  `android.hardware.location.gps` not required, so Play does not hide the app from phones without a GPS. iOS gets
+  `NSLocationWhenInUseUsageDescription` from `prepare.mjs`. No `ACCESS_BACKGROUND_LOCATION`, no location foreground
+  service, no `NSLocationAlways*`, no `UIBackgroundModes`: `mobile/tests/run-native.test.mjs` refuses them. A screen-off
+  run is lot 5 and needs its own decision (and, on iPhone, the Apple Developer Program).
+- **Keeping the screen on** (`HybrxHealth.keepScreenOn({on})`): the Android WebView has no Screen Wake Lock and WKWebView
+  only from iOS 18.4, and a page whose screen goes off stops with its GPS. `FLAG_KEEP_SCREEN_ON` on the window on
+  Android, `isIdleTimerDisabled` on iOS; the trusted page only, and released on every navigation away. It is not a
+  permission and keeps nothing running behind.
+
+**Store disclosures.** The location is not collected: it never leaves the phone, and only the totals of a run the
+athlete saves reach the account, as a workout like any other (already declared as fitness data). So
+`PrivacyInfo.xcprivacy` and Play's Data Safety form do not gain a location type; the usage string and the privacy notice
+(version 1.15) say why. Check this answer again on the signed release, against the stores' current wording.
+
+**Builds already installed** do not have the permission or the screen command: the page says the location is denied
+(and to allow it, which on an old build cannot be done) and that the screen may turn off. A new build is needed
+(`OPERAZIONI.md`, V158).
+
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.
@@ -522,6 +548,9 @@ latency claims; measure staging before raising them.
   it was added until 2026-09-21 — `HybrxHealthPlugin.swift` did not compile at all — while the
   Android leg passed and the JavaScript tests passed. Nothing else in this repository can say
   whether the Swift half builds.
+- On signed iPhone and Android devices verify the live run: the location prompt on the first START page, a denial and
+  a revocation (the page says it times only), the screen kept on for a whole run and let go after «Salva», a phone
+  call in the middle (the page resumes, and says how long the screen was off), and the precise-location switch off.
 - On signed iPhone and Android devices verify login, logout, session expiry, account switching,
   explicit permission grant/denial/revocation, missing provider, no records vs explicit zero,
   DST/time zones, repeated sync, erasure and offline/reconnect behaviour.

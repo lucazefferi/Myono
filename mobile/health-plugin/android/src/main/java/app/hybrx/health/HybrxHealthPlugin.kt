@@ -3,6 +3,7 @@ package app.hybrx.health
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
+import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -86,6 +87,8 @@ class HybrxHealthPlugin : Plugin() {
 
     override fun shouldOverrideLoad(url: Uri): Boolean? {
         cancel("NAVIGATED")
+        // Lo schermo acceso e' della pagina della corsa: lasciandola, si spegne come sempre.
+        screenOn(false)
         if (url.scheme == "https" && url.host == "localhost" && url.port == -1 && url.path == "/offline.html") return false
         if (trusted(url)) return false
         if (url.scheme == "https" && trustedPage()) {
@@ -149,6 +152,28 @@ class HybrxHealthPlugin : Plugin() {
         require(end > start && Duration.between(start, end) <= Duration.ofDays(31))
         require(start >= now.minus(Duration.ofDays(31)) && end <= now.plusSeconds(300))
         return WorkoutWindow(start, end)
+    }
+
+    /**
+     * Lo schermo acceso mentre si corre (lotto 1 dei moduli in esecuzione, 10/10). La WebView di Android non ha il Wake
+     * Lock del browser, e a schermo spento la pagina si ferma con il suo GPS: la corsa smetteva di misurare dopo il minuto
+     * dello spegnimento. Solo la finestra dell'app e solo finche' e' davanti: FLAG_KEEP_SCREEN_ON non e' un permesso, e
+     * non tiene niente acceso dietro. Nessuna posizione passa da qui.
+     */
+    @PluginMethod
+    fun keepScreenOn(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            screenOn(call.getBoolean("on") ?: false)
+            call.resolve()
+        }
+    }
+
+    private fun screenOn(on: Boolean) {
+        activity.runOnUiThread {
+            if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
     }
 
     /**

@@ -64,7 +64,9 @@
       chiesta, e la pillola del recupero sta in basso, lontana. A seduta finita e' la testata di sempre.
     */-->
     <!--/* La festa dell'allenamento chiuso: la prima volta che si vede il riepilogo, entro sei ore dalla fine (fragments/fest). */-->
-    <th:block th:if="${workout.isFinished()}">
+    <th:block th:if="${workout.isFinished()}"
+              th:with="festGlyph=${workout.usesBlocks() and T(app.hybrx.model.SportType).hasSilhouette(workout.sport().name().toLowerCase())}
+                                 ? ${'sport-' + workout.sport().name().toLowerCase()} : null">
         <span th:replace="~{fragments/fest :: mark('seduta', 'seduta-' + ${workout.id()}, ${workout.finishedAt().toEpochMilli()}, 21600000)}"></span>
     </th:block>
     <div class="card session-top" th:classappend="${workout.isFinished()} ? '' : 'is-running'">
@@ -105,14 +107,20 @@
                       data-session-running=${workout.isFinished()} ? null : 'yes'">
             <!--/* Il valore stampato dal server e' quello che si vede prima che lo script parta, e
                  quello che resta se non parte affatto. */-->
+            <!--/* Una corsa dal vivo (10/10) dice il tempo in movimento, quello che contava l'orologio della corsa e che il
+                 riepilogo chiamava «Tempo»: la durata con le pause sarebbe un secondo numero per la stessa cosa. E niente
+                 serie: non ne ha. */-->
             <span class="session-counter-time" data-session-clock
-                  th:text="${workout.elapsedLabel()}">0:00:00</span>
-            <th:block th:replace="~{fragments/workout-tracker :: setsCounter(false)}"></th:block>
+                  th:text="${workout.isRecordedLive()} ? ${workout.live().timeLabel()} : ${workout.elapsedLabel()}">0:00:00</span>
+            <th:block th:unless="${workout.isRecordedLive()}">
+                <th:block th:replace="~{fragments/workout-tracker :: setsCounter(false)}"></th:block>
+            </th:block>
             <!--/* Mentre corre la riga non c'e', a meno che la durata non sia scritta: «Da quando hai
                  iniziato» se n'e' andata con la carta bassa (29/09), e una riga vuota era altezza. */-->
             <span class="session-counter-hint"
                   th:if="${workout.isFinished() or workout.statedMinutes() != null}">
-                <span th:if="${workout.isFinished()}" th:text="#{session.counter.done}">Duration</span>
+                <span th:if="${workout.isFinished()}"
+                      th:text="${workout.isRecordedLive()} ? #{live.recap.time} : #{session.counter.done}">Duration</span>
                 <!--/* Con una durata scritta l'orologio non e' piu' la durata registrata, e la riga sopra
                      lo direbbe (S-080). */-->
                 <span th:if="${!workout.isFinished() and workout.statedMinutes() != null}"
@@ -389,6 +397,31 @@
          la prima con qualcosa da fare e quella appena toccata. Restano anche a seduta finita, chiuse e da leggere: una
          seduta a blocchi non ha un riepilogo suo. E aperta quella con il suo rifiuto: senza script il redirect porta alla
          frase, che in una carta chiusa non si vede (09/10). */-->
+    <!--/* LA CORSA DAL VIVO (10/10): i suoi totali, come il riepilogo della pagina della corsa - distanza, passo medio (la
+         velocita' per la bici) e pause - e come sono stati misurati. Non ha blocchi, e niente da spuntare. */-->
+    <section class="card live-recap" th:if="${workout.isRecordedLive()}"
+             th:with="live=${workout.live()}, bike=${workout.sport().name() == 'CYCLING'}">
+        <h2 class="live-recap-title" th:text="#{live.recap.title}">What you did</h2>
+        <div class="metric-grid live-recap-figures">
+            <div class="metric">
+                <span class="metric-label" th:text="#{live.run.distance}">Distance</span>
+                <span class="metric-value" th:if="${live.gps()}"><span th:text="${live.kmLabel(#locale)}">8,02</span> <small>km</small></span>
+                <span class="metric-value metric-missing" th:unless="${live.gps()}" th:text="#{live.recap.noGps}">No GPS</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
+                <span class="metric-value" th:if="${live.gps() and !bike}"><span th:text="${live.paceLabel()}">5:01</span> <small>/km</small></span>
+                <span class="metric-value" th:if="${live.gps() and bike}"><span th:text="${live.speedLabel(#locale)}">24,6</span> <small>km/h</small></span>
+                <span class="metric-value metric-missing" th:unless="${live.gps()}" th:text="#{live.recap.noGps}">No GPS</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
+                <span class="metric-value" th:text="${live.pauses()}">1</span>
+            </div>
+        </div>
+        <p class="muted live-recap-how" th:text="${live.gps()} ? #{live.recap.gps} : #{live.recap.clock}">Measured with the phone's GPS.</p>
+    </section>
+
     <!--/* «Dall'orologio» sopra le carte, come nel mock: solo a seduta finita e unita all'orologio. */-->
     <th:block th:if="${watch != null}">
         <section th:replace="~{fragments/workout-blocks :: watchCard}"></section>

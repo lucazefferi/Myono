@@ -1,0 +1,1101 @@
+/*
+ * La corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10): corsa, trail e bici con il GPS del telefono.
+ * docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md.
+ *
+ * LA POSIZIONE NON LASCIA IL TELEFONO (Luca, 10/10: «resta sul telefono»). Le coordinate stanno in una variabile finche'
+ * servono a misurare il tratto dopo, e basta: non vanno nella copia sul telefono, non vanno nella richiesta, non vanno
+ * nella console. Al server arrivano solo i numeri finali, con «Salva allenamento».
+ *
+ * NIENTE SI SALVA DA SOLO: allo STOP il riepilogo, e l'allenamento entra nello storico solo con «Salva allenamento».
+ *
+ * Le funzioni pure stanno in cima e si provano con node (mobile/tests/run.test.mjs), come health-sync.js; sotto, la pagina.
+ * Ogni testo viene dalla pagina (data-run-texts) e si scrive con textContent: niente HTML dallo script, su una pagina a
+ * cui il telefono da' la posizione.
+ */
+(function (root) {
+  'use strict';
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Le funzioni pure
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /** Il raggio medio della Terra, in metri: la distanza fra due punti e' un arco di cerchio massimo. */
+  var EARTH_M = 6371008.8;
+
+  /**
+   * Il filtro del GPS, per sport. Un punto con una precisione peggiore di worstAccuracy si scarta: 50 metri, come
+   * OpenTracks e l'esempio di Apple (Luca, 10/10: «tienile se sono coerenti con lo standard delle altre app»). Erano 25
+   * (35 nel trail), piu' severi di tutti: in una via fra i palazzi buttavano punti buoni, e i chilometri con loro. Il
+   * tremolio di un punto largo lo tiene fermo step(), che conta solo un passo piu' lungo della sua precisione. Un salto
+   * piu' veloce di fastest metri al secondo e' un GPS impazzito, non un atleta: largo uguale per tutti e tre, perche' uno
+   * sport sbagliato non deve buttare i chilometri - li giudica il server, che sa offrire di salvare senza distanza.
+   */
+  var RULES = {
+    RUNNING: { worstAccuracy: 50, fastest: 30 },
+    TRAIL: { worstAccuracy: 50, fastest: 30 },
+    CYCLING: { worstAccuracy: 50, fastest: 30 }
+  };
+
+  /** Sotto questo passo un movimento e' il tremolio del GPS da fermi, e non si conta. */
+  var JITTER_M = 10;
+
+  /**
+   * Oltre questo silenzio fra due punti il telefono non stava misurando: lo schermo si e' spento, o la pagina era dietro a
+   * un'altra. Il tratto si conta in linea retta, se la velocita' che ne esce e' possibile, e la pagina lo dice.
+   */
+  var GAP_MS = 60000;
+
+  /** Tre salti di fila non sono un salto: e' il punto di prima a essere sbagliato, e si riparte da qui. */
+  var JUMPS_BEFORE_REANCHOR = 3;
+
+  /** Quanto vive la copia sul telefono: quanto il server accetta l'inizio di una corsa (LiveWorkoutService.OLDEST_START). */
+  var DRAFT_LIFE_MS = 48 * 3600 * 1000;
+
+  /** Oltre questo silenzio una corsa «in corso» alla riapertura si e' interrotta: riparte in pausa, dall'ultima volta. */
+  var STALE_RUN_MS = 60000;
+
+  /**
+   * Un'altra scheda che ha scritto la copia da meno di questo e' viva: questa resta ferma. Ogni scheda con una corsa la
+   * riscrive ogni cinque secondi, anche in pausa e sul riepilogo (DRAFT_EVERY_MS).
+   */
+  var OTHER_TAB_FRESH_MS = 10000;
+
+  /** Ogni quanto la scheda con la corsa riscrive la copia: e' anche il segno che e' viva. */
+  var DRAFT_EVERY_MS = 5000;
+
+  /**
+   * Dopo un gesto i comandi tacciono per questo: START, PAUSA e STOP stanno nello stesso posto, e il secondo tocco di un
+   * doppio tocco cadeva sul comando appena comparso - una pausa subito dopo START, uno STOP dopo PAUSA (scan del lotto 1).
+   */
+  var GESTURE_QUIET_MS = 400;
+
+  /** Il minimo per salvare: sotto, solo «Elimina» (LiveWorkoutService.SHORTEST_MOVING_S). */
+  var SHORTEST_MOVING_MS = 60000;
+
+  /** La finestra del passo istantaneo: la media degli ultimi secondi, non l'ultimo punto. */
+  var PACE_WINDOW_MS = 15000;
+
+  /** Senza un metro in piu' da tanto, si e' fermi: il passo non c'e'. */
+  var STILL_MS = 45000;
+
+  /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione (regola 1). */
+  var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'sport', 'phase', 'startedAt', 'stoppedAt', 'movingMs', 'segmentStart',
+    'pausedAt', 'pauses', 'meters', 'lastSeen', 'targetM', 'targetS'];
+
+  /**
+   * Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.RunBody). owner e' l'impronta
+   * dell'atleta che ha fatto la corsa: il server non la salva nell'account di un altro entrato da un'altra scheda.
+   */
+  var SAVE_KEYS = ['key', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters', 'pauses', 'sentAt',
+    'owner'];
+
+  /** Il gettone si rinnova al piu' per un giorno dall'inizio: una pagina dimenticata non tiene viva la sessione. */
+  var KEEP_ALIVE_MS = 24 * 3600 * 1000;
+
+  function radians(degrees) {
+    return degrees * Math.PI / 180;
+  }
+
+  /** I metri fra due punti {lat, lon}, sul cerchio massimo (haversine). */
+  function metersBetween(a, b) {
+    var dLat = radians(b.lat - a.lat);
+    var dLon = radians(b.lon - a.lon);
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * EARTH_M * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  /**
+   * Un punto del GPS nel tratto. Prende l'ancora (l'ultimo punto contato, o null) e il punto nuovo {lat, lon, accuracy, t},
+   * e dice cosa farne: la nuova ancora, i metri da aggiungere, e i millisecondi non misurati se c'e' stato un buco.
+   *
+   * <ul>
+   *   <li>precisione peggiore della regola: scartato, l'ancora resta;</li>
+   *   <li>nessuna ancora: diventa l'ancora, zero metri;</li>
+   *   <li>dopo un buco oltre GAP_MS: la linea retta se possibile, altrimenti si riparte da qui;</li>
+   *   <li>un salto oltre fastest: scartato, e dopo tre di fila si riparte da qui (era l'ancora a essere sbagliata);</li>
+   *   <li>sotto il tremolio (il piu' grande fra JITTER_M e la precisione): l'ancora resta, cosi' i passi piccoli si
+   *       sommano finche' non superano la soglia invece di perdersi uno a uno.</li>
+   * </ul>
+   */
+  function step(track, fix, rules) {
+    var anchor = track.anchor;
+    if (!fix || !(fix.accuracy >= 0) || fix.accuracy > rules.worstAccuracy) {
+      return { anchor: anchor, jumps: track.jumps, add: 0, gapMs: 0, used: false };
+    }
+    if (!anchor) {
+      return { anchor: fix, jumps: 0, add: 0, gapMs: 0, used: true };
+    }
+    var elapsed = fix.t - anchor.t;
+    if (!(elapsed > 0)) {
+      return { anchor: anchor, jumps: track.jumps, add: 0, gapMs: 0, used: false };
+    }
+    var meters = metersBetween(anchor, fix);
+    var speed = meters / (elapsed / 1000);
+    if (elapsed > GAP_MS) {
+      return { anchor: fix, jumps: 0, add: speed <= rules.fastest ? meters : 0, gapMs: elapsed, used: true };
+    }
+    if (speed > rules.fastest) {
+      var jumps = track.jumps + 1;
+      return jumps >= JUMPS_BEFORE_REANCHOR
+        ? { anchor: fix, jumps: 0, add: 0, gapMs: 0, used: true }
+        : { anchor: anchor, jumps: jumps, add: 0, gapMs: 0, used: false };
+    }
+    if (meters < Math.max(JITTER_M, fix.accuracy)) {
+      return { anchor: anchor, jumps: 0, add: 0, gapMs: 0, used: true };
+    }
+    return { anchor: fix, jumps: 0, add: meters, gapMs: 0, used: true };
+  }
+
+  /** Il tempo in movimento di una corsa, in millisecondi, all'istante now: quello chiuso piu' il tratto in corso. */
+  function movingMs(run, now) {
+    var open = run.phase === 'running' && run.segmentStart ? Math.max(0, now - run.segmentStart) : 0;
+    return run.movingMs + open;
+  }
+
+  /** «32:14», o «1:02:05» oltre l'ora. */
+  function clockLabel(ms) {
+    var total = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return h > 0 ? h + ':' + two(m) + ':' + two(s) : two(m) + ':' + two(s);
+  }
+
+  /** «5:01» al chilometro, o null quando non c'e' un passo (troppo pochi metri, o oltre un'ora al chilometro). */
+  function paceLabel(meters, ms) {
+    if (!(meters >= 20) || !(ms > 0)) {
+      return null;
+    }
+    var perKm = Math.round(ms / 1000 / (meters / 1000));
+    if (perKm > 3600) {
+      return null;
+    }
+    return Math.floor(perKm / 60) + ':' + (perKm % 60 < 10 ? '0' : '') + (perKm % 60);
+  }
+
+  /** La velocita' in km/h, un numero, o null. */
+  function kmPerHour(meters, ms) {
+    if (!(meters >= 20) || !(ms > 0)) {
+      return null;
+    }
+    return meters / (ms / 1000) * 3.6;
+  }
+
+  /**
+   * Quanto dell'anello e' pieno, da 0 a 1: verso il bersaglio della seduta (i metri, o i secondi), e senza un bersaglio
+   * a ogni chilometro. Senza GPS e senza un bersaglio di tempo, vuoto.
+   */
+  function ringShare(run, now) {
+    if (run.targetM > 0) {
+      return Math.min(1, run.meters / run.targetM);
+    }
+    if (run.targetS > 0) {
+      return Math.min(1, movingMs(run, now) / 1000 / run.targetS);
+    }
+    return run.meters > 0 ? (run.meters % 1000) / 1000 : 0;
+  }
+
+  /**
+   * Il bersaglio della seduta in parole, «8 km» o «45 min», o null: dalla corsa e non dalla pagina, perche' una corsa
+   * ripresa da «Riprendi» arriva su una pagina senza la seduta e porta il bersaglio nella copia (scan del lotto 1).
+   */
+  function targetText(run, language) {
+    if (run.targetM > 0) {
+      return new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(run.targetM / 1000) + ' km';
+    }
+    return run.targetS > 0 ? Math.round(run.targetS / 60) + ' min' : null;
+  }
+
+  /** Quanto del bersaglio e' fatto, nella sua unita': «6,42» (km) o «32» (minuti), o null senza bersaglio. */
+  function doneText(run, now, language) {
+    if (run.targetM > 0) {
+      return new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        .format(Math.floor(run.meters / 10) / 100);
+    }
+    return run.targetS > 0 ? String(Math.floor(movingMs(run, now) / 60000)) : null;
+  }
+
+  /** Se il bersaglio della seduta e' raggiunto. */
+  function targetReached(run, now) {
+    return (run.targetM > 0 && run.meters >= run.targetM) ||
+      (run.targetS > 0 && movingMs(run, now) / 1000 >= run.targetS);
+  }
+
+  /**
+   * La copia da scrivere sul telefono: solo le chiavi di DRAFT_KEYS, qualunque cosa ci sia nella corsa. Una posizione
+   * aggiunta un giorno alla corsa per sbaglio non arriva nella memoria del browser (regola 1, provata da node).
+   */
+  function draftOf(run) {
+    var draft = {};
+    DRAFT_KEYS.forEach(function (key) {
+      if (run[key] !== undefined) {
+        draft[key] = run[key];
+      }
+    });
+    return draft;
+  }
+
+  /**
+   * La copia letta dal telefono, o null quando non va ripresa: di un altro atleta, scaduta, o malformata. «Da cancellare»
+   * dice se va anche tolta: quella di un altro atleta si cancella, non si ignora (revisione di sicurezza del lotto 1).
+   */
+  function readDraft(text, owner, now) {
+    var draft;
+    try {
+      draft = JSON.parse(text);
+    } catch (unreadable) {
+      return { draft: null, forget: true };
+    }
+    if (!draft || draft.v !== 1 || typeof draft.key !== 'string' || !RULES[draft.sport] ||
+        ['running', 'paused', 'done'].indexOf(draft.phase) < 0 || !(draft.startedAt > 0)) {
+      return { draft: null, forget: true };
+    }
+    if (draft.owner !== owner || now - draft.startedAt > DRAFT_LIFE_MS) {
+      return { draft: null, forget: true };
+    }
+    return { draft: draftOf(draft), forget: false };
+  }
+
+  /**
+   * La corsa ripresa da una copia. Una corsa «in corso» che il telefono non ha toccato da piu' di STALE_RUN_MS si era
+   * interrotta - il telefono spento, il browser chiuso: riparte in pausa, all'ultima volta che il telefono l'ha vista, e
+   * non conta le ore morte (revisione funzionale del lotto 1). resumedAt dice quando, per la frase.
+   */
+  function resume(draft, now) {
+    var run = draftOf(draft);
+    run.resumedAt = null;
+    if (run.phase === 'running' && now - run.lastSeen > STALE_RUN_MS) {
+      run.movingMs = run.movingMs + Math.max(0, run.lastSeen - run.segmentStart);
+      run.segmentStart = null;
+      run.phase = 'paused';
+      run.pausedAt = run.lastSeen;
+      run.pauses = run.pauses + 1;
+      run.resumedAt = run.lastSeen;
+    }
+    return run;
+  }
+
+  /**
+   * La fine di una corsa fermata con STOP, che si preme dalla pausa: l'istante della pausa, non quello del tocco. Una corsa
+   * ripresa il giorno dopo da «Riprendi» finiva il giorno dopo - con una durata di ore, un orologio che non si univa piu',
+   * e oltre le 24 ore un salvataggio rifiutato (scan del lotto 1).
+   */
+  function endOf(run, now) {
+    return run.phase === 'paused' && run.pausedAt > 0 ? run.pausedAt : now;
+  }
+
+  /**
+   * Se un'altra scheda ha la corsa: ha scritto la copia da meno di OTHER_TAB_FRESH_MS, in qualunque fase. La scheda che
+   * se ne va scrive tab null (pagehide), cosi' la stessa pagina ricaricata non si crede un'altra (scan del lotto 1).
+   */
+  function anotherTabHasIt(draft, tab, now) {
+    return !!draft && !!draft.tab && draft.tab !== tab && now - draft.lastSeen < OTHER_TAB_FRESH_MS;
+  }
+
+  /**
+   * Se la copia e' passata a un'altra scheda dopo l'ultima scrittura di questa: un browser che ferma i timer di una scheda
+   * dietro le altre la fa sembrare chiusa, e una seconda scheda riprende la corsa. Quella di prima, tornando, la lascia.
+   */
+  function takenOver(draft, run) {
+    return !!draft && !!draft.tab && draft.tab !== run.tab && draft.lastSeen > run.lastSeen;
+  }
+
+  /**
+   * Il corpo di «Salva allenamento», con le sole chiavi che il server legge (SAVE_KEYS): interi, la distanza in metri o
+   * null senza GPS (zero metri sono null: solo il tempo).
+   */
+  function saveBody(run, now, withoutDistance) {
+    var meters = Math.round(run.meters);
+    var body = {
+      key: run.key,
+      sport: run.sport,
+      startedAt: Math.round(run.startedAt),
+      stoppedAt: Math.round(run.stoppedAt),
+      // Per difetto: il server tronca la durata, e un tempo in movimento arrotondato per eccesso la superava - uno STOP
+      // mezzo secondo dopo la pausa era un 400 (scan del lotto 1).
+      movingSeconds: Math.floor(run.movingMs / 1000),
+      distanceMeters: withoutDistance || !(meters > 0) ? null : meters,
+      pauses: run.pauses,
+      sentAt: Math.round(now),
+      owner: run.owner
+    };
+    var only = {};
+    SAVE_KEYS.forEach(function (key) { only[key] = body[key]; });
+    return only;
+  }
+
+  /** Se la risposta del server e' una seduta salvata: un indirizzo nostro, e solo quello. */
+  function savedRedirect(json) {
+    return json && typeof json.redirect === 'string' && /^\/sessions\/[0-9a-f-]{36}$/.test(json.redirect)
+      ? json.redirect : null;
+  }
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
+      paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
+      targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, endOf: endOf,
+      anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
+      RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
+      STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS };
+    return;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // La pagina
+  // ---------------------------------------------------------------------------------------------------------------
+
+  var doc = root.document;
+  var DRAFT_STORE = 'hybrx.corsa';
+
+  /** La memoria del browser puo' mancare o rifiutare (privata, piena): una corsa senza copia funziona lo stesso. */
+  function storedDraft() {
+    try {
+      return root.localStorage.getItem(DRAFT_STORE);
+    } catch (unavailable) {
+      return null;
+    }
+  }
+  function storeDraft(run) {
+    try {
+      root.localStorage.setItem(DRAFT_STORE, JSON.stringify(draftOf(run)));
+    } catch (unavailable) { /* la corsa continua, senza copia */ }
+  }
+  function forgetDraft() {
+    try {
+      root.localStorage.removeItem(DRAFT_STORE);
+    } catch (unavailable) { /* niente da togliere */ }
+  }
+
+  function textsOf(page) {
+    var texts = {};
+    var list = page.querySelector('[data-run-texts]');
+    if (list) {
+      Array.prototype.forEach.call(list.querySelectorAll('[data-k]'), function (item) {
+        texts[item.getAttribute('data-k')] = item.textContent.trim();
+      });
+    }
+    return texts;
+  }
+
+  var language = doc.documentElement.getAttribute('lang') || 'it';
+  function decimals(value, digits) {
+    return new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      .format(value);
+  }
+
+  // ---------- «Che allenamento fai?»: la corsa non salvata ----------
+
+  var choice = doc.querySelector('[data-live-choice]');
+  if (choice) {
+    var row = choice.querySelector('[data-live-draft]');
+    var stored = storedDraft();
+    if (row && stored) {
+      var seen = Date.now();
+      var read = readDraft(stored, choice.getAttribute('data-draft-owner'), seen);
+      if (read.forget) {
+        forgetDraft();
+      } else if (read.draft) {
+        var texts = textsOf(choice);
+        var bits = [texts['sport.' + read.draft.sport] || ''];
+        if (read.draft.meters > 0) {
+          bits.push(decimals(read.draft.meters / 1000, 2) + ' km');
+        }
+        // Il tempo della corsa com'e' adesso: una copia «in corso» ha il tratto aperto fuori da movingMs (scan del lotto 1).
+        bits.push(clockLabel(movingMs(resume(read.draft, seen), seen)));
+        row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
+        // La pagina della corsa dello sport della copia: in bici la velocita', non il passo.
+        row.setAttribute('href', row.getAttribute('href') + '?sport=' + encodeURIComponent(read.draft.sport));
+        row.hidden = false;
+      }
+    }
+    return;
+  }
+
+  var page = doc.querySelector('[data-run]');
+  if (!page) {
+    return;
+  }
+  var t = textsOf(page);
+  function el(selector) {
+    return page.querySelector(selector);
+  }
+  var ui = {
+    title: el('[data-run-title]'),
+    stateLabel: el('[data-run-state-label]'),
+    gps: el('[data-run-gps]'),
+    gpsLabel: el('[data-run-gps-label]'),
+    clock: el('[data-run-clock]'),
+    arc: el('[data-run-arc]'),
+    ring: el('[data-run-ring]'),
+    of: el('[data-run-of]'),
+    distance: el('[data-run-distance]'),
+    pace: el('[data-run-pace]'),
+    note: el('[data-run-note]'),
+    summary: el('[data-run-summary]'),
+    summaryTitle: el('[data-run-summary-title]'),
+    summaryTime: el('[data-run-summary-time]'),
+    summaryPace: el('[data-run-summary-pace]'),
+    summaryPauses: el('[data-run-summary-pauses]'),
+    summaryNote: el('[data-run-summary-note]'),
+    error: el('[data-run-error]'),
+    signIn: el('[data-run-signin]'),
+    saveWithout: el('[data-run-save-without]'),
+    save: el('[data-run-save]'),
+    discard: el('[data-run-discard]')
+  };
+  var bike = page.getAttribute('data-bike') === 'yes';
+  var owner = page.getAttribute('data-draft-owner');
+  var tab = Math.random().toString(36).slice(2);
+  var ARC = 628.32;
+
+  function newKey() {
+    if (root.crypto && typeof root.crypto.randomUUID === 'function') {
+      return root.crypto.randomUUID();
+    }
+    var bytes = new Uint8Array(16);
+    root.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' +
+      hex.slice(20);
+  }
+
+  function numberOrZero(value) {
+    var number = Number(value);
+    return number > 0 ? number : 0;
+  }
+
+  var run = {
+    v: 1, owner: owner, tab: tab, key: null, sport: page.getAttribute('data-sport'), phase: 'ready',
+    startedAt: 0, stoppedAt: 0, movingMs: 0, segmentStart: null, pauses: 0, meters: 0, lastSeen: 0,
+    targetM: numberOrZero(page.getAttribute('data-target-m')), targetS: numberOrZero(page.getAttribute('data-target-s'))
+  };
+  // Le coordinate, solo qui: l'ultimo punto contato, e i metri degli ultimi secondi per il passo.
+  var track = { anchor: null, jumps: 0 };
+  var recent = [];
+  var lastGoodFix = 0;
+  // L'ultimo punto buono da pronta: a START diventa l'ancora, o il primo tratto della corsa si perdeva.
+  var readyFix = null;
+  var watchId = null;
+  var watchingSince = 0;
+  var gpsState = 'waiting';
+  var gpsProblem = null;
+  // La riga sotto i numeri, in quest'ordine: un'altra scheda ha la corsa; la ripresa, il bersaglio, il buco (per un po');
+  // il GPS che manca, perche' dice cosa fare; lo schermo che puo' spegnersi, che resta. La nota dello schermo copriva il
+  // GPS per sempre, dove il Wake Lock non c'e' (scan del lotto 1).
+  var note = null;
+  var noteUntil = 0;
+  var screenWarning = false;
+  var passive = false;
+  var otherTab = false;
+  var targetDone = false;
+  var lastGesture = 0;
+  // Il passo dell'ultimo istante prima di PAUSA: in pausa resta li', fermo, come nel mock 1c.
+  var pausedPace = null;
+
+  /** Una frase per la riga: per forMs millisecondi, o finche' la corsa riparte. */
+  function say(text, forMs) {
+    note = text || null;
+    noteUntil = forMs ? Date.now() + forMs : Infinity;
+  }
+
+  // ---------- la copia sul telefono ----------
+
+  (function resumeIfThereIsOne() {
+    var stored = storedDraft();
+    if (!stored) {
+      return;
+    }
+    var now = Date.now();
+    var read = readDraft(stored, owner, now);
+    if (read.forget) {
+      forgetDraft();
+      return;
+    }
+    var draft = read.draft;
+    if (anotherTabHasIt(draft, tab, now)) {
+      // Un'altra scheda ha la corsa, anche in pausa: due GPS sulla stessa copia, e la seconda poteva eliminare la corsa
+      // della prima, o riscriverla dopo il suo «Salva».
+      passive = true;
+      otherTab = true;
+      return;
+    }
+    if (draft.sport !== page.getAttribute('data-sport')) {
+      // La pagina e' disegnata per uno sport (il passo o la velocita', il filtro del GPS): si riapre quella della copia.
+      root.location.replace(root.location.pathname + '?sport=' + encodeURIComponent(draft.sport));
+      passive = true;
+      return;
+    }
+    var pageTargetM = run.targetM;
+    var pageTargetS = run.targetS;
+    run = resume(draft, now);
+    run.tab = tab;
+    if ((run.targetM || 0) !== pageTargetM || (run.targetS || 0) !== pageTargetS) {
+      // La pagina e' stata disegnata per un'altra seduta, o per nessuna (la riga «Riprendi» porta solo lo sport): il
+      // titolo dice la corsa della copia.
+      var target = targetText(run, language);
+      ui.title.textContent = (t['sport.' + run.sport] || '') + (target ? ' · ' + target : '');
+    }
+    if (run.resumedAt) {
+      var at = new Date(run.resumedAt);
+      say((t.resumed || '').replace('{0}', (at.getHours() < 10 ? '0' : '') + at.getHours() + ':' +
+        (at.getMinutes() < 10 ? '0' : '') + at.getMinutes()));
+    }
+  })();
+
+  /** La copia letta adesso, o null. */
+  function currentDraft() {
+    return readDraft(storedDraft(), owner, Date.now()).draft;
+  }
+
+  /**
+   * Scrive la copia, e il segno che questa scheda e' viva. Se un'altra scheda l'ha presa nel frattempo, questa si ferma
+   * invece di riscriverla.
+   */
+  function saveDraft() {
+    if (passive || run.phase === 'ready') {
+      return;
+    }
+    if (takenOver(currentDraft(), run)) {
+      yieldToTheOtherTab();
+      return;
+    }
+    run.lastSeen = Date.now();
+    storeDraft(run);
+  }
+
+  function yieldToTheOtherTab() {
+    passive = true;
+    otherTab = true;
+    stopWatching();
+    keepScreenOn(false);
+    if (ui.summary.open) {
+      ui.summary.close();
+    }
+    render();
+  }
+
+  // ---------- lo schermo acceso ----------
+
+  var wakeLock = null;
+  function nativeScreen() {
+    var capacitor = root.Capacitor;
+    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+    return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
+  }
+  /**
+   * Lo schermo resta acceso mentre si corre: una pagina non riceve posizioni a schermo spento. Nell'app con il pezzo
+   * nativo (la WebView di Android non ha il Wake Lock, quella di iPhone solo da iOS 18.4: revisione dell'architetto), nel
+   * browser con il Wake Lock, che il browser toglie da solo quando la pagina va dietro: si richiede al ritorno.
+   */
+  function keepScreenOn(on) {
+    var native = nativeScreen();
+    if (native) {
+      native.keepScreenOn({ on: on }).catch(function () { if (on) { showScreenWarning(); } });
+      return;
+    }
+    if (on) {
+      if (!root.navigator.wakeLock || typeof root.navigator.wakeLock.request !== 'function') {
+        showScreenWarning();
+        return;
+      }
+      root.navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+      }).catch(showScreenWarning);
+    } else if (wakeLock) {
+      wakeLock.release().catch(function () {});
+      wakeLock = null;
+    }
+  }
+  function showScreenWarning() {
+    screenWarning = true;
+    render();
+  }
+
+  // ---------- il GPS ----------
+
+  function rules() {
+    return RULES[run.sport] || RULES.RUNNING;
+  }
+
+  function onFix(position) {
+    var coords = position.coords;
+    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now() };
+    if (fix.accuracy > 500) {
+      // Una posizione approssimativa (il permesso «approssimativo» di Android e di iPhone): metri di centinaia di
+      // metri non sono una distanza.
+      gpsProblem = 'noGps.coarse';
+      gpsState = 'none';
+      render();
+      return;
+    }
+    if (fix.accuracy <= rules().worstAccuracy) {
+      lastGoodFix = fix.t;
+      gpsProblem = null;
+    }
+    if (run.phase === 'running') {
+      var next = step(track, fix, rules());
+      track = { anchor: next.anchor, jumps: next.jumps };
+      if (next.add > 0) {
+        run.meters += next.add;
+        recent.push({ t: fix.t, meters: run.meters });
+      }
+      if (next.gapMs > 0) {
+        // Lo schermo spento, la pagina dietro a un'altra, una galleria: il tratto in linea retta se era possibile, o niente.
+        say((t[next.add > 0 ? 'gap.straight' : 'gap.dropped'] || '')
+          .replace('{0}', String(Math.max(1, Math.round(next.gapMs / 60000)))), 30000);
+      }
+      if (fix.accuracy <= rules().worstAccuracy) {
+        // Verde solo con un punto che conta: con tutti i punti scartati per la precisione «GPS» restava verde (scan).
+        gpsState = 'on';
+      }
+    } else if (run.phase === 'ready') {
+      gpsState = fix.accuracy <= rules().worstAccuracy ? 'ready' : 'waiting';
+      readyFix = gpsState === 'ready' ? fix : readyFix;
+    }
+    render();
+  }
+
+  function onGpsError(error) {
+    if (error && error.code === 1) {
+      gpsProblem = 'noGps.denied';
+      gpsState = 'none';
+      stopWatching();
+    } else if (!lastGoodFix) {
+      gpsProblem = 'noGps.missing';
+      gpsState = 'none';
+    }
+    render();
+  }
+
+  function startWatching() {
+    if (watchId !== null || passive) {
+      return;
+    }
+    if (!root.navigator.geolocation) {
+      gpsProblem = 'noGps.unsupported';
+      gpsState = 'none';
+      render();
+      return;
+    }
+    watchingSince = Date.now();
+    watchId = root.navigator.geolocation.watchPosition(onFix, onGpsError,
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  }
+
+  function stopWatching() {
+    if (watchId !== null && root.navigator.geolocation) {
+      root.navigator.geolocation.clearWatch(watchId);
+    }
+    watchId = null;
+    // Le coordinate se ne vanno con il GPS: la ripresa riparte da un punto nuovo, e il tratto della pausa non si conta.
+    track = { anchor: null, jumps: 0 };
+    recent = [];
+  }
+
+  // ---------- i gesti ----------
+
+  /**
+   * Un gesto, se i comandi non tacciono: dopo ognuno GESTURE_QUIET_MS di silenzio, perche' il comando dopo compare sotto
+   * lo stesso dito.
+   */
+  function gesture(action) {
+    return function () {
+      var now = Date.now();
+      if (passive || now - lastGesture < GESTURE_QUIET_MS) {
+        return;
+      }
+      lastGesture = now;
+      action();
+    };
+  }
+
+  function start() {
+    if (currentDraft()) {
+      // Una copia comparsa mentre questa pagina era pronta e' la corsa di un'altra scheda: si riapre quella, non la si
+      // sovrascrive con una nuova.
+      root.location.reload();
+      return;
+    }
+    var now = Date.now();
+    run.key = newKey();
+    run.startedAt = now;
+    run.segmentStart = now;
+    run.phase = 'running';
+    if (readyFix && now - readyFix.t < 15000) {
+      track = { anchor: readyFix, jumps: 0 };
+      recent = [{ t: now, meters: 0 }];
+    }
+    readyFix = null;
+    if (gpsState === 'ready') {
+      gpsState = 'on';
+    }
+    keepScreenOn(true);
+    startWatching();
+    saveDraft();
+    render();
+  }
+
+  function pause() {
+    var now = Date.now();
+    pausedPace = currentPace(now);
+    run.movingMs = movingMs(run, now);
+    run.segmentStart = null;
+    run.phase = 'paused';
+    run.pausedAt = now;
+    run.pauses += 1;
+    keepScreenOn(false);
+    stopWatching();
+    saveDraft();
+    render();
+  }
+
+  function resumeRun() {
+    run.segmentStart = Date.now();
+    run.phase = 'running';
+    run.pausedAt = null;
+    say(null);
+    keepScreenOn(true);
+    startWatching();
+    saveDraft();
+    render();
+  }
+
+  function stop() {
+    run.stoppedAt = endOf(run, Date.now());
+    run.phase = 'done';
+    saveDraft();
+    render();
+    openSummary();
+  }
+
+  /** La X del riepilogo, ed Escape: si torna alla pausa, e lo STOP non c'e' stato. */
+  function backToPause() {
+    if (run.phase !== 'done') {
+      return;
+    }
+    run.phase = 'paused';
+    run.stoppedAt = 0;
+    saveDraft();
+    render();
+  }
+
+  function discard() {
+    forgetDraft();
+    stopWatching();
+    keepScreenOn(false);
+    run.phase = 'ready';
+    root.location.replace(page.getAttribute('data-leave-url'));
+  }
+
+  // ---------- il riepilogo e il salvataggio ----------
+
+  function openSummary() {
+    // Un salvataggio lasciato a meta' dalla X non lascia «Salva» spento alla riapertura: la chiave rende innocuo un secondo
+    // invio.
+    busy(false);
+    var time = clockLabel(run.movingMs);
+    var name = t['sport.' + run.sport] || '';
+    ui.summaryTitle.textContent = name + ' · ' + (run.meters > 0 ? decimals(run.meters / 1000, 2) + ' km' : time);
+    ui.summaryTime.textContent = time;
+    var speed = kmPerHour(run.meters, run.movingMs);
+    ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1) + ' km/h')
+      : (paceLabel(run.meters, run.movingMs) || '-:--');
+    ui.summaryPauses.textContent = String(run.pauses);
+    var tooShort = run.movingMs < SHORTEST_MOVING_MS;
+    ui.summaryNote.textContent = tooShort ? t.tooShort : t.notSaved;
+    ui.save.hidden = tooShort;
+    showError(null);
+    if (typeof ui.summary.showModal === 'function' && !ui.summary.open) {
+      ui.summary.showModal();
+    }
+  }
+
+  function showError(key, offerWithout, offerSignIn) {
+    ui.error.hidden = !key;
+    ui.error.textContent = key ? (t[key] || '') : '';
+    ui.saveWithout.hidden = !offerWithout;
+    ui.signIn.hidden = !offerSignIn;
+  }
+
+  function busy(on) {
+    ui.save.classList.toggle('is-saving', on);
+    ui.save.disabled = on;
+    ui.saveWithout.disabled = on;
+  }
+
+  function csrf() {
+    var token = doc.querySelector('meta[name="_csrf"]');
+    var header = doc.querySelector('meta[name="_csrf_header"]');
+    return token && header && token.content && header.content ? { header: header.content, token: token.content } : null;
+  }
+
+  /** Quanto si aspetta il server prima di dire «nessuna connessione»: con poco campo «Salvataggio…» restava per minuti. */
+  var SAVE_TIMEOUT_MS = 20000;
+  function timeLimit() {
+    return root.AbortSignal && typeof root.AbortSignal.timeout === 'function'
+      ? root.AbortSignal.timeout(SAVE_TIMEOUT_MS) : undefined;
+  }
+
+  /**
+   * Un gettone nuovo, per una sessione scaduta (trenta minuti senza richieste, o un rilascio). Con «Mantieni l'accesso»
+   * la richiesta rientra da sola; senza, risponde con un rimando, e lo script lo legge come «rientra». Il gettone
+   * va nel meta della pagina, dove lo legge chi lo usa dopo.
+   */
+  function refreshToken() {
+    return root.fetch(page.getAttribute('data-token-url'), {
+      method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', signal: timeLimit(),
+      headers: { Accept: 'application/json' }
+    }).then(function (response) {
+      if (response.type === 'opaqueredirect' || !response.ok) {
+        return false;
+      }
+      return response.json().then(function (json) {
+        if (!json || typeof json.token !== 'string' || typeof json.header !== 'string') {
+          return false;
+        }
+        doc.querySelector('meta[name="_csrf"]').setAttribute('content', json.token);
+        doc.querySelector('meta[name="_csrf_header"]').setAttribute('content', json.header);
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
+  /**
+   * «Salva allenamento». Una richiesta sola; la copia sul telefono si cancella solo quando il server risponde con la
+   * seduta salvata - un 200 con l'indirizzo giusto - e mai su un rimando, che fetch seguirebbe fino alla pagina
+   * d'accesso con un 200 (revisione di sicurezza del lotto 1: redirect 'manual').
+   */
+  function save(withoutDistance, retried) {
+    var token = csrf();
+    if (!token) {
+      showError('error.session', false, true);
+      return;
+    }
+    busy(true);
+    var headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    headers[token.header] = token.token;
+    root.fetch(page.getAttribute('data-save-url'), {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', headers: headers,
+      signal: timeLimit(), body: JSON.stringify(saveBody(run, Date.now(), withoutDistance))
+    }).then(function (response) {
+      if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
+        if (retried) {
+          busy(false);
+          showError('error.session', false, true);
+          return null;
+        }
+        return refreshToken().then(function (fresh) {
+          if (fresh) {
+            return save(withoutDistance, true);
+          }
+          busy(false);
+          showError('error.session', false, true);
+          return null;
+        });
+      }
+      if (response.status === 422) {
+        busy(false);
+        showError('error.implausible', true, false);
+        return null;
+      }
+      if (response.status === 409) {
+        // La sessione e' di un altro atleta, entrato da un'altra scheda: la corsa non va nel suo storico.
+        busy(false);
+        showError('error.owner', false, true);
+        return null;
+      }
+      if (response.status === 429) {
+        busy(false);
+        showError('error.limit');
+        return null;
+      }
+      if (response.status === 400 || response.status === 413) {
+        busy(false);
+        showError('error.invalid');
+        return null;
+      }
+      if (!response.ok) {
+        busy(false);
+        showError('error.server');
+        return null;
+      }
+      return response.json().then(function (json) {
+        var to = savedRedirect(json);
+        if (!to) {
+          busy(false);
+          showError('error.server');
+          return;
+        }
+        forgetDraft();
+        stopWatching();
+        keepScreenOn(false);
+        run.phase = 'ready';
+        // replace: il tasto indietro non torna a una corsa gia' salvata.
+        root.location.replace(to);
+      });
+    }).catch(function () {
+      busy(false);
+      showError('error.network');
+    });
+  }
+
+  // ---------- disegnare ----------
+
+  function render() {
+    var now = Date.now();
+    page.setAttribute('data-run-state', run.phase);
+    if (ui.stateLabel) {
+      ui.stateLabel.textContent = t['state.' + run.phase] || '';
+    }
+    var moving = movingMs(run, now);
+    ui.clock.textContent = clockLabel(moving);
+    ui.distance.textContent = decimals(run.meters / 1000, 2);
+    ui.pace.textContent = run.phase === 'paused' && pausedPace ? pausedPace : currentPace(now);
+    ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - ringShare(run, now))));
+    // «Tempo · 6,42 di 8 km», come il mock 1b; da pronta solo «Tempo», come l'1a. Il bersaglio e' quello della corsa.
+    var target = targetText(run, language);
+    ui.of.hidden = run.phase === 'ready' || !target;
+    ui.of.textContent = ui.of.hidden ? ''
+      : ' · ' + (t.of || '').replace('{0}', doneText(run, now, language)).replace('{1}', target);
+    if (!targetDone && run.phase === 'running' && targetReached(run, now)) {
+      targetDone = true;
+      ui.ring.classList.add('is-target-done');
+      say((t['targetDone.line'] || '').replace('{0}', target || ''), 30000);
+      if (root.navigator.vibrate) {
+        root.navigator.vibrate([200, 100, 200]);
+      }
+    }
+    var shown = gpsState;
+    if (run.phase === 'paused' || run.phase === 'done') {
+      shown = gpsState === 'none' ? 'none' : 'paused';
+    } else if (run.phase === 'running' && gpsState !== 'none' && now - Math.max(lastGoodFix, watchingSince) > 30000) {
+      // Mezzo minuto senza un punto buono, anche senza averne mai avuto uno: la distanza e' ferma, e la riga lo dice.
+      shown = 'lost';
+    }
+    ui.gps.setAttribute('data-gps', shown);
+    ui.gpsLabel.textContent = t['gps.' + shown] || '';
+    var gpsLine = gpsProblem ? t[gpsProblem] : (shown === 'lost' ? t['noGps.lost'] : null);
+    var line = (otherTab ? t.otherTab : null) || (now < noteUntil ? note : null) || gpsLine ||
+      (screenWarning ? t['screen.off'] : null);
+    ui.note.hidden = !line;
+    ui.note.textContent = line || '';
+    Array.prototype.forEach.call(page.querySelectorAll('[data-run-start], [data-run-pause], [data-run-resume], [data-run-stop]'),
+      function (button) { button.disabled = passive; });
+  }
+
+  /**
+   * Il passo (o la velocita', in bici) degli ultimi secondi: la media su PACE_WINDOW_MS, non l'ultimo punto. La finestra
+   * parte dall'ultimo punto prima di lei, cosi' un GPS che manda un punto ogni mezzo minuto ha lo stesso un passo; e
+   * fermi da piu' di STILL_MS il passo non c'e'.
+   */
+  function currentPace(now) {
+    var none = bike ? '--' : '-:--';
+    if (run.phase !== 'running') {
+      return none;
+    }
+    while (recent.length > 2 && now - recent[1].t > PACE_WINDOW_MS) {
+      recent.shift();
+    }
+    var first = recent[0];
+    var last = recent[recent.length - 1];
+    if (!first || !last || now - last.t > STILL_MS) {
+      return none;
+    }
+    var meters = last.meters - first.meters;
+    var ms = last.t - first.t;
+    if (ms < 5000) {
+      return none;
+    }
+    if (bike) {
+      var speed = kmPerHour(meters, ms);
+      return speed === null ? none : decimals(speed, 1);
+    }
+    return paceLabel(meters, ms) || none;
+  }
+
+  // ---------- gli ascolti ----------
+
+  el('[data-run-start]').addEventListener('click', gesture(start));
+  el('[data-run-pause]').addEventListener('click', gesture(pause));
+  el('[data-run-resume]').addEventListener('click', gesture(resumeRun));
+  el('[data-run-stop]').addEventListener('click', gesture(stop));
+  el('[data-run-back]').addEventListener('click', function () { ui.summary.close(); });
+  ui.summary.addEventListener('close', backToPause);
+  ui.save.addEventListener('click', function () { save(false, false); });
+  ui.saveWithout.addEventListener('click', function () { save(true, false); });
+  // Dopo il «si'» della conferma della casa (data-confirm): il modulo non va da nessuna parte, butta la copia.
+  ui.discard.addEventListener('submit', function (event) {
+    event.preventDefault();
+    discard();
+  });
+
+  root.setInterval(function () {
+    if (run.phase === 'running') {
+      render();
+    }
+  }, 250);
+  // La copia, e il segno che questa scheda e' viva: anche in pausa e sul riepilogo, o una seconda scheda la prendeva.
+  root.setInterval(function () {
+    if (run.phase !== 'ready') {
+      saveDraft();
+    }
+  }, DRAFT_EVERY_MS);
+  // Una scheda ferma riparte da sola quando l'altra se ne va: prima restava ferma fino a una seconda ricarica.
+  root.setInterval(function () {
+    if (otherTab && !anotherTabHasIt(currentDraft(), tab, Date.now())) {
+      root.location.reload();
+    }
+  }, 2000);
+  // La sessione non scade a meta' corsa: un gettone ogni dieci minuti mentre la corsa c'e', al piu' per un giorno.
+  root.setInterval(function () {
+    if (run.phase !== 'ready' && Date.now() - run.startedAt < KEEP_ALIVE_MS) {
+      refreshToken();
+    }
+  }, 10 * 60 * 1000);
+
+  doc.addEventListener('visibilitychange', function () {
+    if (doc.visibilityState === 'visible' && run.phase === 'running') {
+      keepScreenOn(true);
+      render();
+    }
+    if (doc.visibilityState === 'hidden') {
+      saveDraft();
+    }
+  });
+  // Uscendo dalla pagina, le coordinate se ne vanno con il GPS; tornando dalla cache del browser, si riparte dalla copia.
+  // La copia resta senza scheda: la stessa pagina ricaricata (Indietro e «Riprendi», il trascinamento in giu') si credeva
+  // un'altra scheda viva, e restava ferma su «aperta in un'altra scheda» (scan del lotto 1).
+  root.addEventListener('pagehide', function () {
+    if (!passive && run.phase !== 'ready') {
+      if (takenOver(currentDraft(), run)) {
+        passive = true;
+      } else {
+        run.tab = null;
+        run.lastSeen = Date.now();
+        storeDraft(run);
+      }
+    }
+    stopWatching();
+    keepScreenOn(false);
+  });
+  root.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      root.location.reload();
+    }
+  });
+
+  if (run.phase === 'running') {
+    keepScreenOn(true);
+  }
+  if (!passive && run.phase !== 'paused' && run.phase !== 'done') {
+    startWatching();
+  }
+  render();
+  if (run.phase === 'done') {
+    openSummary();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

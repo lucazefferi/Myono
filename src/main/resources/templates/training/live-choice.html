@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{live.choice.pageTitle}">Start a workout</title>
+</head>
+<body>
+<!--/*
+  «Che allenamento fai?» (lotto 1 dei moduli in esecuzione, 10/10; mock 0 di Luca, approvato con gli adattamenti della casa).
+
+  COME NEL MOCK: a schermo intero, senza le barre (fullScreen), la seduta di oggi in cima, le quattro modalita' come righe da
+  scegliere e un INIZIA solo, verde, in fondo. La modalita' della seduta di oggi e' gia' scelta. Un modulo GET senza script
+  che lo serva: le righe sono radio, INIZIA manda la modalita' (e la seduta di oggi, che il server tiene solo se e' di quella
+  modalita') a /allenamento, che porta dove la modalita' si fa.
+
+  SCOSTAMENTI DAL MOCK, detti a Luca prima delle catture: la X in alto a destra (senza barre, era un vicolo cieco); ripetute,
+  Hyrox e CrossFit portano per ora alle schede di quello sport, e le loro righe lo dicono (i sottotitoli del mock vengono da
+  una seduta in programma); la riga «Hai un allenamento non salvato», che scrive run.js dalla copia sul telefono - l'unica
+  cosa della pagina che non scrive il server, perche' la copia non esce dal telefono.
+
+  Le righe sono le carte di scelta di «Nuova scheda» (.plan-create-choice-card), per classe: una copia si aggiorna solo dove
+  qualcuno si ricorda che esiste.
+*/-->
+<main class="app-shell live-shell live-choice" data-live-choice
+      th:attr="data-draft-owner=${draftOwner}">
+    <header class="page-top live-top">
+        <div class="live-top-text">
+            <p class="eyebrow" th:text="#{live.choice.kicker}">New session</p>
+            <h1 class="page-title" th:text="#{live.choice.title}">What are you training?</h1>
+        </div>
+        <a class="orb-x live-close" th:href="@{/dashboard}" th:attr="aria-label=#{live.choice.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </a>
+    </header>
+
+    <!--/* La corsa non salvata: la mostra run.js quando sul telefono c'e' una copia di questo atleta. Nasce nascosta, e
+         senza script resta cosi': senza script non c'e' nemmeno una corsa da riprendere. */-->
+    <a class="card live-draft" data-live-draft hidden th:href="@{/allenamento/corsa}">
+        <span class="live-draft-text">
+            <span class="live-draft-title" th:text="#{live.choice.draft}">You have an unsaved workout</span>
+            <span class="live-draft-sub" data-live-draft-sub></span>
+        </span>
+        <span class="live-draft-cta" th:text="#{live.choice.draft.resume}">Resume</span>
+    </a>
+
+    <form class="live-choice-form" th:action="@{/allenamento}" method="get">
+        <!--/* Il titolo della seduta e' testo libero (scritto dall'atleta o dal coach): solo th:text, su una pagina a cui
+             la posizione puo' essere concessa dalla pagina dopo (revisione di sicurezza del lotto 1). */-->
+        <section class="card live-today" th:if="${todaySession != null}" th:with="today=${todaySession}">
+            <input type="hidden" name="seduta" th:value="${today.id()}">
+            <p class="live-today-kicker" th:text="#{live.choice.today}">On the plan today</p>
+            <p class="live-today-title">
+                <span th:text="${today.kindKey() != null} ? #{${today.kindKey()}} : #{'sport.' + ${today.sportSuffix()}}">Easy run</span><th:block
+                      th:if="${today.hasPlan()}"> · <span th:text="${today.planName()}">Intervals 6×1000</span></th:block><th:block
+                      th:if="${!today.hasPlan() and today.hasDistance()}"> · <span th:text="${today.distanceLabel(#locale)} + ' km'">8 km</span></th:block><th:block
+                      th:if="${!today.hasPlan() and !today.hasDistance() and today.hasDuration()}"> · <span th:text="${today.durationMin()} + ' min'">45 min</span></th:block>
+            </p>
+        </section>
+
+        <fieldset class="live-modes">
+            <legend class="sr-only" th:text="#{live.choice.mode}">Mode</legend>
+            <div class="plan-create-choice">
+                <label class="plan-create-choice-card" th:each="mode : ${modes}">
+                    <input type="radio" name="modo" th:value="${mode.key()}" th:checked="${mode == chosenMode}">
+                    <span class="plan-create-choice-ico" aria-hidden="true">
+                        <th:block th:with="glyph=${mode.icon()}">
+                            <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
+                        </th:block>
+                    </span>
+                    <span class="plan-create-choice-body">
+                        <span class="plan-create-choice-title" th:text="#{'live.mode.' + ${mode.key()}}">Run, trail, ride</span>
+                        <span class="plan-create-choice-copy" th:text="#{'live.mode.' + ${mode.key()} + '.copy'}">
+                            Time, distance and pace with the phone's GPS</span>
+                    </span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="live-foot">
+            <button class="btn live-go" type="submit">
+                <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                <span th:text="#{live.choice.start}">Start</span>
+            </button>
+        </div>
+    </form>
+
+    <!--/* Le parole della riga della corsa non salvata, che scrive run.js: dal server, non nello script. */-->
+    <ul class="live-texts" hidden data-run-texts>
+        <li data-k="sport.RUNNING" th:text="#{live.sport.running}">Run</li>
+        <li data-k="sport.TRAIL" th:text="#{live.sport.trail}">Trail</li>
+        <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
+    </ul>
+    <link rel="stylesheet" th:href="@{/css/live.css}">
+    <script th:src="@{/js/run.js}" defer></script>
+</main>
+</body>
+</html>

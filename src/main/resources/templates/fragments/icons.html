@@ -563,6 +563,15 @@
         <path d="M8 5.5v13l10.5-6.5z"/>
     </svg>
 
+    <!--/* PAUSA e STOP della corsa dal vivo (10/10): le due barre e il quadrato, pieni come il «play», per la stessa
+         ragione - dentro a un bottone pieno, a venti pixel, un tratto sottile sparisce. */-->
+    <svg th:case="'pause'" class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>
+    </svg>
+    <svg th:case="'stop'" class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+    </svg>
+
     <!--/* Elimina: il cestino, con il coperchio e le due righe. Accanto a «Esegui scheda» sta da solo,
          senza parola: la parola la porta l'etichetta, e il colore del pericolo la sagoma. */-->
     <svg th:case="'trash'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"

@@ -71,7 +71,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 public class SecurityConfig {
 
     /**
-     * CSP mirrors spec §7.5. {@code microphone=(self)} in Permissions-Policy enables voice dictation.
+     * CSP mirrors spec §7.5. The Permissions-Policy is {@link PagePermissions}: the microphone for dictation, the
+     * location only on the live run (10/10).
      *
      * <p>{@code object-src 'none'} was added after a scan of production asked for it, and it is
      * worth having even though {@code default-src 'self'} already covers it: {@code object-src} is
@@ -91,8 +92,6 @@ public class SecurityConfig {
             "default-src 'self'; script-src 'self'; style-src 'self'; "
                     + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
-
-    private static final String PERMISSIONS_POLICY = "microphone=(self), geolocation=(), camera=()";
 
     /**
      * The management port, and only the management port.
@@ -343,7 +342,9 @@ public class SecurityConfig {
                                 .maxAgeInSeconds(31_536_000)
                                 .includeSubDomains(true))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
-                        .permissionsPolicy(permissions -> permissions.policy(PERMISSIONS_POLICY)))
+                        // La posizione solo alla corsa dal vivo, il resto come sempre: PagePermissions sceglie dal
+                        // percorso, un'intestazione sola per risposta (10/10).
+                        .addHeaderWriter(new PagePermissions()))
                 // Throttle runs before authentication so brute-force attempts never reach BCrypt.
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

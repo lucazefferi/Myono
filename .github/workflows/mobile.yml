@@ -3,9 +3,9 @@ on:
   pull_request:
     branches: [main]
     # native-oauth.js lives with the web assets, and mobile/tests read it: without it here its own
-    # test did not run when it changed (scan S-020).
+    # test did not run when it changed (scan S-020). run.js the same, since the live run (10/10).
     paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/native-oauth.js',
-            '.github/workflows/mobile.yml']
+            'src/main/resources/static/js/run.js', '.github/workflows/mobile.yml']
   workflow_dispatch:
 
 permissions:

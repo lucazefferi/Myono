@@ -179,6 +179,22 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(header().string("Permissions-Policy", "microphone=(self), geolocation=(), camera=()"));
     }
 
+    /**
+     * La posizione solo alla corsa dal vivo (10/10), sulla catena vera: uno scrittore accanto a quello di Spring non
+     * avrebbe scritto niente, e la corsa sarebbe uscita con {@code geolocation=()} (revisione di sicurezza del lotto 1).
+     * Il rimando all'accesso porta la regola del suo indirizzo: non ha un documento, e conta che l'intestazione sia una.
+     */
+    @Test
+    @DisplayName("the live run's address may ask for the location, and every response carries one policy only")
+    void onlyTheRunMayAskForTheLocation() throws Exception {
+        var run = mockMvc.perform(get("/allenamento/corsa").param("sport", "TRAIL")).andReturn().getResponse();
+        assertThat(run.getHeaders("Permissions-Policy")).containsExactly("geolocation=(self), microphone=(), camera=()");
+        var login = mockMvc.perform(get("/login")).andReturn().getResponse();
+        assertThat(login.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
+        var choice = mockMvc.perform(get("/allenamento")).andReturn().getResponse();
+        assertThat(choice.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
+    }
+
     @Test
     @DisplayName("the CSP allows no unsafe-inline: templates must not carry inline scripts or styles")
     void contentSecurityPolicyForbidsInlineCode() throws Exception {

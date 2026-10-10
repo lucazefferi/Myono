@@ -63,6 +63,10 @@ public class InAppWorkoutHistory {
 
         int durationSeconds = (int) Duration.between(
                 session.getStartedAt(), session.getFinishedAt()).toSeconds();
+        if (session.isRecordedLive()) {
+            recordLive(userId, session, externalId, durationSeconds);
+            return;
+        }
         if (session.usesBlocks()) {
             recordBlocks(userId, session, externalId, durationSeconds);
             return;
@@ -108,8 +112,36 @@ public class InAppWorkoutHistory {
         write(userId, session, workout);
     }
 
+    /**
+     * Una seduta registrata dal vivo (V158, 10/10): i metri del GPS e il tempo in movimento misurati sul telefono, e da
+     * quelli il passo, le calorie e il carico, come per un allenamento scritto a mano ({@link ManualEffort}) - sul tempo
+     * in movimento e non sulla durata, perche' le pause non sono corsa. Senza GPS solo il tempo, e un passo non c'e'.
+     *
+     * <p>Senza titolo: il nome della seduta e' lo sport, e un orologio che si unisce tiene il suo; lo storico ripiega sullo
+     * sport. L'orologio vince sui numeri (la regola delle sedute a blocchi in
+     * {@code DuplicateWorkoutMerge}), Hybrx sullo sport.
+     */
+    private void recordLive(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
+        Integer meters = session.getDistanceM();
+        int moving = session.getMovingS();
+        ManualEffort.Effort cost = effort.of(session.getSport(),
+                meters == null ? null : java.math.BigDecimal.valueOf(meters), moving, profileOf(userId), null);
+        NewActivity workout = new NewActivity(session.getStartedAt(), session.getSport().id(),
+                durationSeconds > 0 ? durationSeconds : moving, moving, meters == null ? null : meters.doubleValue(),
+                // Pace.storable: cinquanta metri in un'ora sono un passo che la colonna non tiene, e l'allenamento non si
+                // salvava affatto (S-065, lo stesso caso del telefono).
+                null, null, cost.paceSecondsPerKm() == null ? null
+                        : app.hybrx.dto.Pace.storable(cost.paceSecondsPerKm().doubleValue()), null, null,
+                null, null, cost.kcal(), cost.trainingLoad(), externalId, Activity.SOURCE_IN_APP);
+        write(userId, workout, null, session.getId());
+    }
+
     private void write(UUID userId, WorkoutSession session, NewActivity workout) {
-        var written = activityService.createWithResult(userId, workout, session.getPlanName());
+        write(userId, workout, session.getPlanName(), session.getId());
+    }
+
+    private void write(UUID userId, NewActivity workout, String title, UUID sessionId) {
+        var written = activityService.createWithResult(userId, workout, title);
         switch (written.disposition()) {
             case CREATED -> events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
             case MERGED -> events.publishEvent(new ActivityChangedEvent(userId, written.activityId()));
@@ -117,8 +149,7 @@ public class InAppWorkoutHistory {
                 return;
             }
         }
-        log.info("Recorded in-app workout {} in the activity history for user {}",
-                session.getId(), userId);
+        log.info("Recorded in-app workout {} in the activity history for user {}", sessionId, userId);
     }
 
     /**

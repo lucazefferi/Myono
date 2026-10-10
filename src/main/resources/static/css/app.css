@@ -8040,6 +8040,21 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: -.3px;
   font-variant-numeric: tabular-nums;
 }
+/* La carta di una corsa registrata dal vivo, nella pagina della seduta (10/10): distanza, passo e pause in tre caselle,
+   come il riepilogo della corsa. Qui e non in live.css: la pagina della seduta quel foglio non lo carica. */
+.live-recap-title { margin: 0; font-size: 17px; }
+.live-recap-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.live-recap-figures .metric { padding: 10px; }
+.live-recap-figures .metric-label {
+  overflow: hidden;
+  font-size: 10.5px;
+  letter-spacing: .5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-recap-figures .metric-value { font-size: 18px; white-space: nowrap; }
+.live-recap-figures .metric-value small { font-size: 12px; font-weight: 600; color: var(--mut); }
+.live-recap-how { margin: 12px 0 0; font-size: 13px; }
 /* Il riquadro che c'e' anche senza un valore: la griglia della palestra ha sempre quattro riquadri
    allo stesso posto, e dove manca un numero scrive che manca. Tenue, e non in grassetto: e' uno
    stato, non una misura, e letto accanto a tre cifre non deve sembrare la quarta. */

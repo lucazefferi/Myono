@@ -11,6 +11,13 @@ sono quelli del mock; quello che non si puo' fare uguale - una regola della casa
 360 non ci sta - si dice **prima** di mostrare le catture, una voce per scostamento, e le catture si mettono accanto al
 mock.
 
+**La corsa dal vivo e la sua scelta sono a schermo intero, con tre colori fissi** (10/10, mock di Luca con gli adattamenti):
+`fullScreen` nel modello toglie dal guscio la barra in alto, il cassetto, gli avvisi e la barra in basso (il pie' di pagina
+resta, e sulla corsa lo copre la pagina); si esce con la X della pagina. Verde per partire e riprendere, arancione per la
+pausa, rosso per fermare e buttare, in ogni tavolozza (`static/css/live.css`): e' l'eccezione scritta all'accento - un
+semaforo che cambia col tema non e' un semaforo - e la materia resta quella dei bottoni di casa, cambia solo `--solid`.
+La pagina della corsa scrive solo testo (`th:text`, e `textContent` nello script) e si apre con un caricamento intero.
+
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
 bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,

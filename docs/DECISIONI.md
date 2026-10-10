@@ -330,6 +330,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (2) — Ogni esercizio del catalogo con i suoi muscoli, e il carico dal catalogo: il modello non lo indovina più
 - 2026-10-10 (4) — Le tre domande del catalogo decise dalle fonti: la spalla, i muscoli dei sollevamenti, «girata e slancio»
 - 2026-10-10 (5) — Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo, anche se il dispositivo la chiama in un altro modo; vince la scheda, e un avviso sotto «Esegui»
+- 2026-10-10 (11) — La corsa dal vivo nell'app: corsa, trail e bici con il GPS del telefono, la posizione che non lascia il telefono, e niente che si salvi da solo (lotto 1 dei moduli in esecuzione)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33091,3 +33092,174 @@ una quarta. Ora sono cinque; la frase del rifiuto lo dice («Al massimo cinque i
 servlet e alla memoria di Railway, S-241). Cinque screen sono pochi megabyte; cinque foto della fotocamera a piena
 risoluzione possono superarlo, e l'atleta legge il nostro «troppo grandi». E il costo: ogni immagine è nel prompt, quindi
 una domanda con cinque costa di più - resta una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`).
+
+## 2026-10-10 (11) — La corsa dal vivo nell'app: corsa, trail e bici con il GPS del telefono, la posizione che non lascia il telefono, e niente che si salvi da solo (lotto 1 dei moduli in esecuzione)
+
+Luca, 10/10, con il «Documento Funzionale Allenamenti» e cinque mockup: *«Dobbiamo rivedere la parte di schede diverse da
+palestra, poi alla fine rivedere la logica di merge: in linea generale se uno si allena solo con Hybrx senza fare partire
+dispositivi esterni non avrà alcuni dati ovviamente, se uno usa Hybrx + dispositivo esterno si fa merge, se usa solo
+dispositivo esterno avrà solo dati dispositivo esterno»*. Il documento chiede quattro moduli da fare dal vivo - Endurance
+(corsa, trail, bici col GPS), Ripetute, Hyrox, CrossFit - e una regola per tutti: niente si salva da solo, «Salva» o
+«Elimina». Diviso in sei lotti (`docs/lavoro/DA-FARE.md` §40); questo è il primo, Endurance e le fondamenta, il resto dopo,
+ognuno con analisi della squadra, prove, scan e correzioni (*«Parti con lotto 1 poi, una volta fatto fai dei test, e uno
+Scan per trovare errori e risolvi, poi vai avanti con gli altri lotti sempre nello stesso modo»*).
+
+**Le decisioni di Luca (10/10), alle domande.**
+- **Il GPS: prima a schermo acceso, poi nativo.** Una pagina web non riceve posizioni a schermo spento, ed è una regola
+  dei browser: il lotto 1 tiene lo schermo acceso; lo schermo spento arriva con un pezzo nativo dell'app (lotto 5), che su
+  iPhone chiede l'Apple Developer Program.
+- **La posizione resta sul telefono.** Al server arrivano solo numeri: inizio, fine, tempo in movimento, metri, pause. Le
+  coordinate stanno in una variabile dello script finché servono a misurare il tratto dopo, e basta: né nel database, né
+  nella memoria del browser, né nella richiesta. **Questa decisione cambia la decisione 4 di DA-FARE §37** («niente
+  tracker GPS»): quella era sulle schede, e diceva che il GPS nell'app non serviva perché c'è l'orologio; Luca lo vuole
+  per chi non ha un orologio.
+- **I mockup, con gli adattamenti della casa**: i colori fissi (verde per partire e riprendere, arancione per la pausa,
+  rosso per fermare e buttare, in ogni tavolozza: un semaforo che cambia colore col tema non è un semaforo), il fondo nero,
+  lo schermo intero senza barre, le etichette in condensato, la materia dei bottoni di casa con l'inchiostro scuro, la
+  conferma su «Elimina», la X del riepilogo che torna alla pausa, le icone al posto delle emoji.
+
+**Com'è fatta** (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md` per intero).
+- **Una seduta già finita** (`workout_sessions`, V158: `moving_s`, `distance_m`, `pauses`, `client_key`), scritta da
+  `LiveWorkoutService` con «Salva», e da lì l'allenamento dello storico come per ogni seduta dell'app
+  (`InAppWorkoutHistory`), con la fusione con l'orologio di sempre. Una tabella nuova avrebbe voluto una seconda strada per
+  lo storico, la fusione, la cancellazione e la data da correggere: la seduta le ha già tutte.
+- **I numeri del telefono non sono fidati.** Il server controlla i tempi (almeno un minuto, al più dodici ore in movimento,
+  il movimento dentro la durata), la data (al più 48 ore fa), la distanza (300 km) e la velocità per sport su ogni
+  distanza (6,7 m/s per corsa e trail, 22 per la bici; oltre, 422 e il telefono offre di salvare senza la distanza), e
+  calcola lui passo, calorie e carico (`ManualEffort`) sul tempo in movimento. L'orologio del telefono che sbaglia non
+  ferma il salvataggio: il telefono manda anche il suo «adesso», e gli istanti si spostano della differenza (al più un
+  giorno).
+- **Un doppio «Salva» fa una corsa sola**: la chiave del telefono e l'indice unico `(user_id, client_key)`. Il secondo
+  invio che urta l'indice rilegge in una transazione nuova invece di `INSERT … ON CONFLICT` (`src/main/java/app/hybrx/repository/CLAUDE.md`):
+  seduta e allenamento si scrivono insieme con l'entità e la fusione, che un `INSERT` a mano salterebbe
+  (`TwoSavesOfOneLiveRunIT`, due thread veri).
+- **La posizione solo alla pagina della corsa** (`PagePermissions`): `geolocation=(self)` sul solo `GET
+  /allenamento/corsa`, la regola di sempre su ogni altra risposta, un'intestazione sola. È difesa in profondità e non il
+  confine: il permesso del telefono vale per l'origine, e WebKit l'intestazione non la applica; la barriera vera è la CSP,
+  e la pagina della corsa scrive solo testo.
+- **Lo schermo acceso**: nel browser il Wake Lock, richiesto di nuovo al ritorno sulla pagina; nell'app un comando nativo
+  del plugin di casa (`keepScreenOn`: `FLAG_KEEP_SCREEN_ON` su Android, il timer dello spegnimento su iPhone), perché la
+  WebView di Android il Wake Lock non lo ha e quella di iPhone solo da iOS 18.4. Si spegne lasciando la pagina.
+- **Una copia dei soli numeri sul telefono** (`localStorage`; una di più di 48 ore si butta alla riapertura), così una
+  pagina ricaricata riprende: una corsa «in corso» che il telefono non ha toccato da più di un minuto riparte **in
+  pausa** all'ultima volta che l'ha vista, e non conta le ore morte. Porta un'impronta dell'atleta (SHA-256 di una costante e dell'id, tagliato), e una
+  copia di un altro atleta si cancella: su un telefono condiviso la seconda vedeva, e poteva salvare, la corsa della prima.
+- **Una corsa si salva solo nell'account di chi l'ha fatta**: il salvataggio porta l'impronta, e il server risponde 409 se
+  la sessione è di un altro atleta (scan del lotto 1: su un browser condiviso, B entrata da un'altra scheda riceveva la
+  corsa di A, perché la pagina di A prendeva il gettone di B e riprovava).
+- **La sessione non scade a metà corsa**: la pagina chiede un gettone ogni dieci minuti mentre la corsa c'è, al più per un
+  giorno dall'inizio (una pagina dimenticata non la tiene viva per sempre). Senza, una corsa più lunga di trenta minuti
+  arrivava al salvataggio con la sessione scaduta, e senza «Mantieni l'accesso» bisognava rientrare. Se succede lo stesso (un rilascio), il salvataggio chiede un gettone e riprova una volta, con `redirect:
+  'manual'`: un rimando seguito fino alla pagina d'accesso era un 200, e la copia si sarebbe cancellata con la corsa.
+
+**Le revisioni della squadra, prima del codice** (architetto, funzionale, sicurezza). Hanno cambiato il progetto in
+questi punti, tutti dentro al lotto:
+- la Permissions-Policy per percorso, scritta come nel piano, non avrebbe mai acceso il GPS (lo scrittore di Spring viene
+  prima e non scrive due volte);
+- su `/api` una sessione scaduta non risponde 401 ma con un rimando (`redirect: 'manual'` nello script);
+- lo storico, la home e il prompt del coach avrebbero visto «Corsa · 47 min» senza km: la riga della seduta ora legge
+  l'allenamento che ha scritto (`TrainingHistoryRepository`, `canon`), con i metri e il passo dell'orologio quando si
+  unisce, e la corona del record si cerca su quello (`HistoryRow.workoutId`);
+- la cartolina da condividere trattava la corsa come una palestra: palestra ora è «seduta dietro e sport STRENGTH»
+  (`StoryFactsRepository`);
+- la fusione univa alla corsa un riscaldamento registrato a parte, e i suoi 2 km prendevano il posto dei 10: per una
+  seduta dell'app che non è palestra decide il tratto in comune (`DuplicateWorkoutMerge`, vale anche per le sedute a
+  blocchi) - metà della più corta, dopo lo scan qui sotto;
+- la pagina della seduta salvata diceva «0 / 0 parti» e «i giri non hanno riempito niente»: ha la sua carta;
+- un lettore JSON severo (campi in più, chiavi doppie, decimali, null), un tetto al giorno (20) oltre a quello dei dieci
+  minuti, il gettone in un secchio suo, zero metri come «senza GPS» invece di un rifiuto.
+
+**Cosa non fa, di proposito.**
+- **Non salva una traccia, e non c'è una mappa** (DA-FARE §13.2): la posizione non arriva al server.
+- **Non segue il GPS a schermo spento** (lotto 5).
+- **Non salva i parziali al chilometro**, né una serie secondo per secondo.
+- **La bici è solo una corsa libera**: non ha schede né piani (DA-FARE §37, decisione 10), e non conta negli obiettivi
+  della settimana. In bici la velocità in km/h al posto del passo: è come la legge chi va in bici.
+- **Trail e corsa non si fondono**: un trail scelto sul telefono e una corsa dell'orologio restano due allenamenti, come
+  oggi due dispositivi di sport diversi. Da decidere con Luca (DA-FARE §40).
+- **Non c'è la palestra fra le modalità**: si fa dalle schede, come sempre (il documento chiede quattro moduli). Luca,
+  dopo lo scan: niente riga.
+
+**Lo scan del lotto 1, dopo il codice** (architetto, funzionale, sicurezza; le correzioni di sicurezza sono già sopra:
+l'impronta nel salvataggio, il gettone al più per un giorno). Cosa non andava, e cosa fa adesso:
+- **La fusione, metà della più corta.** Con metà della più lunga, le ripetute chiuse con «Termina» un'ora dopo l'orologio
+  - 110 minuti di seduta, 50 di orologio - restavano due allenamenti, e prima del lotto si univano: il tempo di una seduta
+  del telefono si allunga fino a «Termina» o allo STOP. Il riscaldamento registrato a parte resta suo, perché non si
+  sovrappone alla corsa. Una scheda di palestra o a stazioni e il suo dispositivo restano a metà della più lunga.
+- **Una pagina ricaricata restava ferma su «La corsa è aperta in un'altra scheda»**, con un'altra scheda che non c'era:
+  l'id della scheda nasce a ogni caricamento, e la pagina che se ne andava riscriveva la copia con il suo e con
+  «adesso». Ora uscendo la scrive senza scheda; una scheda ferma riparte da sola quando l'altra smette di scrivere; ogni
+  scheda con una corsa scrive la copia anche in pausa e sul riepilogo, così anche una prima scheda in pausa ferma la
+  seconda; e una scheda che trova la copia riscritta da un'altra dopo di lei si ferma.
+- **STOP chiude all'istante della pausa** (`pausedAt` nella copia): una corsa dimenticata e ripresa il giorno dopo con
+  «Riprendi» finiva il giorno dopo, con una durata di ore (l'orologio non si univa più) e oltre le 24 ore un salvataggio
+  rifiutato.
+- **Il tempo in movimento si manda per difetto**: il server tronca la durata, e uno STOP mezzo secondo dopo PAUSA (il
+  doppio tocco) era un 400 una volta su quattro. E dopo ogni gesto i comandi tacciono 400 ms: START, PAUSA e STOP stanno
+  sotto lo stesso dito, e un doppio tocco su START metteva subito in pausa.
+- **L'anello e il bersaglio dalla corsa, non dalla pagina**: «Tempo · 6,42 di 8 km» come il mock 1b (diceva «Tempo · di 8
+  km»), solo «Tempo» da pronta; una corsa ripresa da «Riprendi», che non porta la seduta, perdeva il bersaglio nel titolo
+  e nella riga del bersaglio raggiunto, e lo teneva nell'anello.
+- **La riga sotto i numeri ha un ordine**: un'altra scheda; la ripresa, il bersaglio raggiunto e il buco del GPS (per
+  mezzo minuto); il GPS che manca; lo schermo che può spegnersi. La nota dello schermo, dove il Wake Lock non c'è,
+  copriva per sempre «Senza posizione…» e «Segnale GPS perso». «GPS» è verde solo con un punto che conta (con tutti i
+  punti scartati per la precisione restava verde), e mezzo minuto senza un punto buono è «GPS perso» anche senza averne
+  mai avuto uno. Il buco ha due frasi: in linea retta, o non contato quando la linea retta era impossibile.
+- **Lo storico prende i numeri di una riga da una fonte sola**: l'allenamento quando c'è, tutti e tre; la seduta quando non
+  c'è, con il passo entro l'ora al chilometro (`Pace.SLOWEST_S_PER_KM`), come la carta della seduta. Colonna per colonna,
+  un orologio senza passo prendeva quello del telefono accanto ai suoi metri.
+- **Il salvataggio ha un tempo massimo** (20 secondi, poi «nessuna connessione»; la chiave rende innocuo il secondo
+  invio), e il riepilogo riaperto ha «Salva» acceso. La riga «Allenamento non salvato» conta il tratto aperto di una corsa
+  «in corso» (diceva 00:00).
+- **V158 tiene insieme tempo in movimento, pause e chiave**: una seduta dal vivo senza pause entrava.
+- **Ripetute, Hyrox e CrossFit senza schede di quello sport** portano alla scheda nuova di quello sport: la libreria
+  ripiegava su «Tutte» in silenzio, e chi cercava un Hyrox vedeva la palestra.
+- **Testi**: l'avviso dell'orologio non promette più una fascia cardio; il 422 non dà la colpa solo al GPS (può essere lo
+  sport sbagliato, una bici registrata come corsa) e non mescola «la salvo» con «eliminala»; «Rientra» dice dove si
+  ritrova la corsa (Aggiungi attività › Inizia un allenamento › Riprendi: dopo l'accesso si arriva alla home); gli stati
+  «Al via» e «All'arrivo» vanno bene per corsa, trail e bici («Trail · Pronta» no); il titolo della pagina è
+  «Allenamento dal vivo»; la carta «Dall'orologio» dice che nello storico valgono i numeri dell'orologio e sopra quelli
+  del telefono; via «con il tracker» e due testi che nessuno leggeva.
+
+**Gli scostamenti dal mock, oltre agli adattamenti della casa** (lo scan li ha contati; la regola li vuole detti prima
+delle catture): la X e le pastiglie Corsa · Trail · Bici sulla corsa pronta (senza barre la pagina era un vicolo cieco, e
+lo sport si sceglie prima di START); l'avviso dell'orologio e la riga «La posizione resta sul telefono» sopra START;
+«Ferma anche l'orologio» nel riepilogo; gli stati «Al via» e «All'arrivo» al posto di «Pronta» e «Finita»; il piede
+della pagina sotto la scelta; per Ripetute, Hyrox e CrossFit la frase onesta («Da una tua scheda…») finché i loro lotti
+non arrivano; la riga «Allenamento non salvato · Riprendi» in cima alla scelta. Il passo in pausa resta quello di prima
+della pausa, fermo, come il mock 1c (diventava «-:--»).
+
+**E di proposito, dopo lo scan.** Un orologio dimenticato acceso per tre ore e una corsa dal vivo di un'ora dentro quelle
+tre ore si uniscono, e vincono le tre ore dell'orologio: con metà della più corta è il prezzo delle ripetute chiuse
+tardi, che sono il caso frequente. «Rientra» porta alla pagina d'accesso e poi alla home, non di nuovo alla corsa: la
+riga sulla home è il lotto 1b (DA-FARE §40).
+
+**Le risposte di Luca dopo lo scan** (10/10, alle domande):
+- **Le catture e gli scostamenti vanno bene**: si rilascia, dopo il rebase su `main`.
+- **L'orologio dimenticato acceso si unisce** alla corsa, con il suo tempo: come sopra.
+- **La foto di un orologio in chat vince sul GPS del telefono** (arrivata su `main` con l'allenamento da uno screen,
+  2026-10-10 (8)): è l'orologio letto da uno screen, coerente con «l'orologio vince».
+- **Niente riga «Palestra»** fra le modalità: la palestra si fa da «Esegui» sulla scheda.
+- **Sì** a una vibrazione a PAUSA e RIPRENDI, alla riga «Corsa in corso» sulla home e a «Inizia» nel pannello di oggi per
+  una corsa senza scheda: sono il lotto 1b (DA-FARE §40). La seduta di qualità senza scheda aspetta il lotto 2.
+- **In bici la velocità** in km/h, come ora. **Luca ha l'Apple Developer Program**: il lotto 5 si fa anche su iPhone.
+- **Le soglie: «tienile se sono coerenti con lo standard delle altre app, altrimenti modifica».** La precisione del GPS non
+  lo era: OpenTracks scarta per default i punti peggiori di 50 m (`recordingGpsAccuracy`), l'esempio di Apple 50 m, Avenza
+  Maps 32 m; i nostri 25 m (35 nel trail) erano più severi di tutti, e in una via fra i palazzi buttavano punti buoni.
+  Adesso 50 m per corsa, trail e bici; il tremolio di un punto largo lo tiene fermo il filtro, che conta solo un passo più
+  lungo della precisione. Le soglie di velocità restano: nessuna app pubblica le sue, e 6,7 m/s è il passo del record del
+  mondo dei 5000 m (12:35), che ferma anche una bici registrata come corsa sopra i 24 km/h; 22 m/s in bici sono 79 km/h di
+  media, oltre il record dell'ora (56,8 km/h).
+- **Le quattro voci basse dello scan di sicurezza si registrano aperte** (S-271…S-274 in `SCAN-PRODUZIONE.md`): nessuna
+  tocca la corsa dal vivo.
+
+`LiveWorkoutServiceTest` (ogni bordo dei controlli, l'orologio del telefono, la stessa chiave),
+`ALiveRunSavesOnlyWhatThePageSendsTest` (il lettore severo, visto rosso con il lettore di sempre),
+`TheLocationIsOnlyForTheRunTest` e `WebSecurityIT` (l'intestazione), `ALiveRunIsInTheHistoryIT` (i km nello storico,
+l'orologio che si unisce, la corona: rossa senza `canon`; una fonte per riga e il vincolo di V158, rosse sulla query e sulla
+migrazione di prima), `TwoSavesOfOneLiveRunIT`, `DuplicateWorkoutMergeTest` (il riscaldamento a parte, rosso senza il tratto
+in comune; le ripetute chiuse un'ora dopo, rosse con metà della più lunga), `ALiveRunHasItsCardOnTheSessionTest`,
+`TheLiveRunPagesRenderTest` (ogni parola che lo script chiede, la pagina ce l'ha), `AScheduleOfEverySportTest` (uno sport
+senza schede), e in `mobile/tests` le funzioni pure dello script (la copia e il salvataggio senza posizione; la fine alla
+pausa, la scheda ricaricata, la scheda in pausa, il tempo per difetto, l'anello: rosse sullo script di prima) e i permessi
+dell'app (niente posizione in secondo piano).

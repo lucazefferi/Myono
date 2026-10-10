@@ -1,5 +1,7 @@
 package app.hybrx.dto;
 
+import java.util.UUID;
+
 /**
  * The handful of figures a shareable card puts on a photograph, for one workout of either kind.
  *
@@ -12,9 +14,12 @@ package app.hybrx.dto;
  * <p>Nulls are expected rather than exceptional: a gym session has no pace, a walk may have no
  * calories, and the card draws the columns it actually has.
  *
+ * @param activityId       the workout the card is about, whichever id arrived: a row of the history passes the id of
+ *                         the session behind it, and a record belongs to the workout (10/10)
  * @param gym              which of the two kinds this is, and therefore which figures the card
  *                         shows — a gym session gets time, sets and the tonnage it lifted,
- *                         everything else gets distance, time and pace
+ *                         everything else gets distance, time and pace. A session of another sport
+ *                         - a live run, a block schedule - is everything else (10/10)
  * @param distanceMeters   distance, where the workout has one
  * @param durationSeconds  elapsed seconds, pauses included: the figure the athlete watched climb
  * @param paceSecondsPerKm the <b>measured</b> average pace, never distance divided by duration. The
@@ -31,6 +36,7 @@ package app.hybrx.dto;
  *                         {@code StoryCardService}
  */
 public record StoryFacts(
+        UUID activityId,
         boolean gym,
         Double distanceMeters,
         Integer durationSeconds,

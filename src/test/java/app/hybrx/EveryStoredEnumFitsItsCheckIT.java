@@ -75,8 +75,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "training_plans.sport=CYCLING", SCHEDULES_ARE_PLANNABLE,
             "training_plans.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
             "training_plans.sport=OTHER", SCHEDULES_ARE_PLANNABLE,
-            // Una seduta prende lo sport della sua scheda (WorkoutSessionService.start, V154): gli stessi valori.
-            "workout_sessions.sport=CYCLING", SCHEDULES_ARE_PLANNABLE,
+            // Una seduta prende lo sport della sua scheda (WorkoutSessionService.start, V154): gli stessi valori. La bici
+            // no: dal 10/10 la scrive la corsa dal vivo (LiveWorkoutService, V158), anche senza schede di bici.
             "workout_sessions.sport=TRAINING", SCHEDULES_ARE_PLANNABLE,
             "workout_sessions.sport=OTHER", SCHEDULES_ARE_PLANNABLE);
 

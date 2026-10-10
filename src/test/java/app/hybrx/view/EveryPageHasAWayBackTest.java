@@ -69,6 +69,8 @@ class EveryPageHasAWayBackTest {
             "error/404",
             "error/413",
             "error/500",
+            "training/live-choice", // a schermo intero, come il mock (10/10): la X in alto torna alla home
+            "training/live-run",    // a schermo intero: la X da pronta, poi si esce con STOP e il riepilogo
             "layout");           // non è una pagina, è il guscio di tutte
 
     @Test

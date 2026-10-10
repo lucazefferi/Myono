@@ -13,17 +13,79 @@ import java.util.UUID;
  *                  null when the clock decides (S-080)
  * @param sport     lo sport della seduta: la palestra, o quello di una scheda a blocchi (V154, 09/10)
  * @param blocks    i blocchi di una seduta a blocchi; vuoto per la palestra
+ * @param live      i totali di una corsa registrata dal vivo (V158, 10/10); null su ogni altra seduta
  */
 public record WorkoutSessionView(UUID id, String planName,
         Instant startedAt, Instant finishedAt, String notes, String aiSummary,
         List<WorkoutExerciseLogView> exercises, Integer statedMinutes, app.hybrx.model.SportType sport,
-        List<WorkoutBlockLogView> blocks) {
+        List<WorkoutBlockLogView> blocks, LiveTotals live) {
+
+    /** Una seduta di uno sport, senza i totali dal vivo: tutte tranne la corsa dal vivo. */
+    public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
+            String aiSummary, List<WorkoutExerciseLogView> exercises, Integer statedMinutes,
+            app.hybrx.model.SportType sport, List<WorkoutBlockLogView> blocks) {
+        this(id, planName, startedAt, finishedAt, notes, aiSummary, exercises, statedMinutes, sport, blocks, null);
+    }
+
+    /**
+     * I totali di una corsa dal vivo, come li ha misurati il telefono.
+     *
+     * @param distanceM i metri del GPS, o null senza GPS
+     * @param movingS   il tempo senza le pause: il «Tempo» del riepilogo, quello che l'orologio della corsa contava
+     */
+    public record LiveTotals(Integer distanceM, int movingS, int pauses, boolean gps) {
+
+        /** «8,02», due decimali come l'anello della corsa; null senza GPS. */
+        public String kmLabel(java.util.Locale locale) {
+            if (distanceM == null) {
+                return null;
+            }
+            java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(locale);
+            format.setMinimumFractionDigits(2);
+            format.setMaximumFractionDigits(2);
+            return format.format(distanceM / 1000.0);
+        }
+
+        /** «40:12», o «1:02:05» oltre l'ora. */
+        public String timeLabel() {
+            return movingS >= 3600
+                    ? "%d:%02d:%02d".formatted(movingS / 3600, (movingS % 3600) / 60, movingS % 60)
+                    : "%02d:%02d".formatted(movingS / 60, movingS % 60);
+        }
+
+        /**
+         * Il passo medio al chilometro sul tempo in movimento, «5:01»; null senza distanza, o oltre l'ora al chilometro
+         * ({@link Pace#storable}), come nello storico: dieci metri in cinquanta minuti scrivevano «5000:00».
+         */
+        public String paceLabel() {
+            if (distanceM == null || distanceM <= 0) {
+                return null;
+            }
+            return Pace.perKm(Pace.storable(movingS * 1000.0 / distanceM));
+        }
+
+        /** La velocita' media in km/h, «24,6», per la bici; null senza distanza. */
+        public String speedLabel(java.util.Locale locale) {
+            if (distanceM == null || distanceM <= 0) {
+                return null;
+            }
+            java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(locale);
+            format.setMinimumFractionDigits(1);
+            format.setMaximumFractionDigits(1);
+            return format.format(distanceM / (double) movingS * 3.6);
+        }
+    }
+
+    /** Se e' una corsa registrata dal vivo: ha i suoi totali, e nessun blocco. */
+    public boolean isRecordedLive() {
+        return live != null;
+    }
 
     /** Una seduta di palestra: le viste costruite prima del 09/10, nelle prove. */
     public WorkoutSessionView(UUID id, String planName, Instant startedAt, Instant finishedAt, String notes,
             String aiSummary, List<WorkoutExerciseLogView> exercises, Integer statedMinutes) {
         this(id, planName, startedAt, finishedAt, notes, aiSummary, exercises, statedMinutes,
-                app.hybrx.model.SportType.STRENGTH, List.of());
+                app.hybrx.model.SportType.STRENGTH, List.of(), null);
     }
 
     /** Se si disegna il tracker a blocchi: lo sport non e' la palestra. */

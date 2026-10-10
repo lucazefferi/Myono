@@ -13,6 +13,14 @@
     <uses-permission android:name="android.permission.health.READ_CYCLING_PEDALING_CADENCE" />
     <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <!-- La corsa dal vivo (10/10): la pagina chiede la posizione con il GPS del browser, e la WebView la passa solo
+         se l'app la dichiara. Solo davanti, con la pagina aperta: niente ACCESS_BACKGROUND_LOCATION, niente servizio in
+         primo piano di posizione (mobile/tests/run-native.test.mjs). La posizione resta sul telefono: al server vanno
+         solo i totali. E il GPS non e' richiesto per installare l'app: senza, Play la nasconderebbe ai telefoni che non
+         ce l'hanno, che possono comunque usare tutto il resto e correre misurando il tempo. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries><package android:name="com.google.android.apps.healthdata" /></queries>
     <application>
         <activity android:name="app.hybrx.health.HealthPrivacyActivity" android:exported="true">

@@ -158,3 +158,4 @@ V154__a_workout_of_every_sport.sql 1825799568
 V155__a_block_has_its_coach.sql -1239169329
 V156__a_repeat_remembers_its_lap.sql 463628646
 V157__a_block_has_its_sets.sql 1761650964
+V158__a_workout_recorded_live.sql 213465728

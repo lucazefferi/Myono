@@ -72,11 +72,9 @@ public class HealthRequestFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        int maxBytes = workouts ? MAX_WORKOUT_BYTES : MAX_BYTES;
-        if (request.getContentLengthLong() > maxBytes) { response.setStatus(413); return; }
-        // A byte limit is enforced even for chunked requests with no Content-Length.
-        byte[] body = request.getInputStream().readNBytes(maxBytes + 1);
-        if (body.length > maxBytes) { response.setStatus(413); return; }
+        // A byte limit is enforced even for chunked requests with no Content-Length (BoundedBody).
+        byte[] body = app.hybrx.util.BoundedBody.read(request, workouts ? MAX_WORKOUT_BYTES : MAX_BYTES);
+        if (body == null) { response.setStatus(413); return; }
         chain.doFilter(new HttpServletRequestWrapper(request) {
             @Override public ServletInputStream getInputStream() {
                 var input = new ByteArrayInputStream(body);

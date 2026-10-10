@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{live.run.pageTitle}">Live run</title>
+</head>
+<body>
+<!--/*
+  La corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10; mock 1a-1d di Luca, approvati con gli adattamenti della casa:
+  colori fissi verde, arancione e rosso con l'inchiostro scuro, fondo nero, schermo intero senza barre, etichette in
+  condensato, icone al posto delle emoji, conferma su Elimina, la X del riepilogo che torna alla pausa). Gli scostamenti dal
+  mock oltre a questi - la X e le pastiglie da pronta, l'avviso dell'orologio e la riga della posizione, «Ferma anche
+  l'orologio», gli stati «Al via» e «All'arrivo» - sono uno per uno in docs/DECISIONI.md 2026-10-10 (11).
+
+  QUATTRO STATI, uno alla volta, su data-run-state: pronta (START), in corso (PAUSA), in pausa (RIPRENDI e STOP), finita (il
+  riepilogo dal basso, con «Salva allenamento» ed «Elimina»). Lo stato lo cambia run.js; il foglio di stile mostra i comandi
+  di quello stato. Il server disegna «pronta», e niente di quello che succede dopo passa da lui fino a «Salva».
+
+  LA POSIZIONE NON LASCIA IL TELEFONO (Luca, 10/10): run.js la legge, ne fa dei metri, e al server manda solo i numeri
+  finali. La pagina e' la sola dell'applicazione che puo' chiedere la posizione (PagePermissions, GET /allenamento/corsa), e
+  si apre e si chiude con un caricamento intero: un collegamento htmx qui la lascerebbe con le regole della pagina di prima.
+
+  Ogni testo che lo script scrive sta qui sotto, nell'elenco nascosto, e lo script lo mette con textContent: niente HTML
+  dallo script, su una pagina con la posizione.
+*/-->
+<main class="app-shell live-shell live-run" data-run data-run-state="ready"
+      th:with="sportKey=${'live.sport.' + runSport.name().toLowerCase()},
+               bike=${runSport.name() == 'CYCLING'},
+               targetLabel=${targetMeters != null} ? ${runSession.distanceLabel(#locale) + ' km'}
+                          : (${targetSeconds != null} ? ${runSession.durationMin() + ' min'} : null)"
+      th:attr="data-sport=${runSport.name()}, data-bike=${bike} ? 'yes' : null,
+               data-target-m=${targetMeters}, data-target-s=${targetSeconds},
+               data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/corsa},
+               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{/allenamento}">
+
+    <header class="live-run-top">
+        <div class="live-run-heading">
+            <p class="live-run-kicker">
+                <span th:text="#{${sportKey}}">Run</span> ·
+                <span class="live-run-state" data-run-state-label th:text="#{live.run.state.ready}">Ready</span>
+            </p>
+            <!--/* Il titolo: la seduta di oggi da cui si parte («Fondo · 8 km»), o lo sport. Un <h1> solo. Una corsa ripresa
+                 dalla copia per un'altra seduta, o da «Riprendi», che non porta la seduta: run.js scrive lo sport e il
+                 bersaglio della copia. */-->
+            <h1 class="live-run-title" data-run-title><span
+                th:text="${runSession != null and runSession.kindKey() != null} ? #{${runSession.kindKey()}} : #{${sportKey}}">Run</span><th:block
+                th:if="${targetLabel != null}"> · <span th:text="${targetLabel}">8 km</span></th:block></h1>
+        </div>
+        <div class="live-run-side">
+            <p class="live-run-gps" data-run-gps data-gps="waiting">
+                <span class="live-run-gps-dot" aria-hidden="true"></span>
+                <span data-run-gps-label th:text="#{live.run.gps.waiting}">Finding GPS</span>
+            </p>
+            <!--/* Solo da pronta: senza barre era un vicolo cieco (revisione funzionale del lotto 1). Dopo START si esce
+                 con STOP e il riepilogo. */-->
+            <a class="orb-x live-run-leave" data-run-only="ready" th:href="@{/allenamento}"
+               th:attr="aria-label=#{live.run.leave}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </div>
+    </header>
+
+    <!--/* Le tre pastiglie dello sport, da pronta e senza una seduta di oggi: partendo da «Fondo 8 km» lo sport e' quello
+         della seduta, che si chiude per giorno e sport. Dopo START si bloccano: il filtro del GPS e il controllo del server
+         sono dello sport scelto. Collegamenti, caricamento intero. */-->
+    <nav class="programme-kinds live-run-sports" data-run-only="ready" th:if="${runSession == null}"
+         th:attr="aria-label=#{live.run.sports}">
+        <a class="programme-pill" th:each="choice : ${runSports}"
+           th:classappend="${choice == runSport} ? 'is-on' : ''"
+           th:attr="aria-current=${choice == runSport} ? 'true' : null"
+           th:href="@{/allenamento/corsa(sport=${choice.name()})}"
+           th:text="#{'live.sport.' + ${choice.name().toLowerCase()}}">Run</a>
+    </nav>
+
+    <!--/* L'anello: si riempie verso il bersaglio della seduta, o a ogni chilometro. L'arco lo muove run.js con un attributo
+         del tracciato, non con uno stile in linea (la CSP). */-->
+    <div class="live-ring" data-run-ring>
+        <svg class="live-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="live-ring-track" cx="110" cy="110" r="100"></circle>
+            <circle class="live-ring-arc" data-run-arc cx="110" cy="110" r="100"
+                    stroke-dasharray="628.32" stroke-dashoffset="628.32"></circle>
+        </svg>
+        <div class="live-ring-face">
+            <p class="live-clock" data-run-clock role="timer" aria-live="off">00:00</p>
+            <!--/* «Tempo», e in corsa quanto del bersaglio e' fatto («· 6,42 di 8 km», mock 1b): lo scrive run.js. */-->
+            <p class="live-ring-label">
+                <span th:text="#{live.run.time}">Time</span><span class="live-ring-of" data-run-of hidden></span>
+            </p>
+        </div>
+    </div>
+
+    <p class="live-paused-tag" data-run-only="paused" th:text="#{live.run.pausedTag}">Paused</p>
+
+    <div class="live-figures">
+        <div class="metric live-figure">
+            <span class="metric-label" th:text="#{live.run.distance}">Distance</span>
+            <span class="live-figure-value"><b data-run-distance>0,00</b><small>km</small></span>
+        </div>
+        <div class="metric live-figure">
+            <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
+            <span class="live-figure-value"><b data-run-pace>-:--</b><small th:text="${bike} ? 'km/h' : '/km'">/km</small></span>
+        </div>
+    </div>
+
+    <!--/* La riga di quello che non va: il GPS che manca, lo schermo, la ripresa. Una sola, e la scrive run.js. */-->
+    <p class="live-note" data-run-note role="status" hidden></p>
+
+    <p class="live-watch-tip" data-run-only="ready" th:text="#{live.run.watchTip}">
+        Using a watch or a heart-rate strap? Start it with START and stop it with STOP.</p>
+    <!--/* Il permesso del telefono si chiede aprendo questa pagina (il GPS deve essere pronto prima di START): la riga dice
+         a cosa serve, e che la posizione resta qui (revisione di sicurezza del lotto 1). */-->
+    <p class="live-watch-tip" data-run-only="ready" th:text="#{live.run.privacy}">
+        Your location stays on the phone: Hybrx only gets the totals, when you save.</p>
+
+    <div class="live-controls">
+        <button class="btn live-go" type="button" data-run-start data-run-only="ready">
+            <span th:replace="~{fragments/icons :: icon('play')}"></span><span th:text="#{live.run.start}">Start</span>
+        </button>
+        <button class="btn live-flow" type="button" data-run-pause data-run-only="running">
+            <span th:replace="~{fragments/icons :: icon('pause')}"></span><span th:text="#{live.run.pause}">Pause</span>
+        </button>
+        <button class="btn live-go" type="button" data-run-resume data-run-only="paused">
+            <span th:replace="~{fragments/icons :: icon('play')}"></span><span th:text="#{live.run.resume}">Resume</span>
+        </button>
+        <button class="btn live-stop" type="button" data-run-stop data-run-only="paused">
+            <span th:replace="~{fragments/icons :: icon('stop')}"></span><span th:text="#{live.run.stop}">Stop</span>
+        </button>
+    </div>
+
+    <noscript><p class="live-note" th:text="#{live.run.noScript}">Recording a live workout needs JavaScript.</p></noscript>
+
+    <!--/*
+      IL RIEPILOGO, dal basso: il foglio della casa (<dialog> con le classi del check-up). Niente si salva da solo: «Salva
+      allenamento» o «Elimina», e la X - come Escape - torna alla pausa. «Elimina» chiede con la conferma della casa
+      (data-confirm), e dopo il «si'» run.js butta la copia: un modulo perche' la conferma e' dei moduli, ma non va da nessuna
+      parte.
+    */-->
+    <dialog class="checkin-dialog live-summary" id="live-summary" data-run-summary
+            th:attr="aria-label=#{live.run.done.kicker}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{live.run.done.kicker}">Workout finished</p>
+                    <h2 data-run-summary-title>Run</h2>
+                </div>
+                <button class="orb-x" type="button" data-run-back th:attr="aria-label=#{live.run.done.back}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+            <div class="record-sheet-body">
+                <div class="metric-grid live-summary-figures">
+                    <div class="metric">
+                        <span class="metric-label" th:text="#{live.run.time}">Time</span>
+                        <span class="metric-value" data-run-summary-time>00:00</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label" th:text="${bike} ? #{live.run.speedAvg} : #{live.run.paceAvg}">Avg pace</span>
+                        <span class="metric-value" data-run-summary-pace>-:--</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
+                        <span class="metric-value" data-run-summary-pauses>0</span>
+                    </div>
+                </div>
+                <p class="muted live-summary-note" data-run-summary-note th:text="#{live.run.done.notSaved}">
+                    It isn't saved yet.</p>
+                <p class="field-error live-summary-error" data-run-error role="alert" hidden></p>
+                <a class="btn btn-secondary live-summary-signin" data-run-signin hidden th:href="@{/login}"
+                   th:text="#{live.run.error.signIn}">Sign in</a>
+                <button class="btn btn-secondary live-summary-without" type="button" data-run-save-without hidden
+                        th:text="#{live.run.error.saveWithout}">Save without distance</button>
+            </div>
+            <div class="checkin-save-row live-summary-foot">
+                <button class="btn live-go checkin-submit" type="button" data-run-save>
+                    <span class="live-save-word" th:text="#{live.run.save}">Save workout</span>
+                    <span class="live-save-busy" th:text="#{live.run.saving}">Saving…</span>
+                </button>
+                <form class="live-discard" data-run-discard>
+                    <button class="btn live-stop-line" type="submit"
+                            th:attr="data-confirm=#{live.run.delete.confirm}, data-confirm-yes=#{live.run.delete.yes},
+                                     data-confirm-no=#{live.run.delete.no}"
+                            th:text="#{live.run.delete}">Delete</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!--/* Le parole che run.js scrive, dal server. Una chiave per riga; lo script le legge una volta. */-->
+    <ul class="live-texts" hidden data-run-texts>
+        <li data-k="state.ready" th:text="#{live.run.state.ready}">Ready</li>
+        <li data-k="state.running" th:text="#{live.run.state.running}">Running</li>
+        <li data-k="state.paused" th:text="#{live.run.state.paused}">Paused</li>
+        <li data-k="state.done" th:text="#{live.run.state.done}">Finished</li>
+        <li data-k="gps.waiting" th:text="#{live.run.gps.waiting}">Finding GPS</li>
+        <li data-k="gps.ready" th:text="#{live.run.gps.ready}">GPS ready</li>
+        <li data-k="gps.on" th:text="#{live.run.gps.on}">GPS</li>
+        <li data-k="gps.paused" th:text="#{live.run.gps.paused}">GPS paused</li>
+        <li data-k="gps.lost" th:text="#{live.run.gps.lost}">GPS lost</li>
+        <li data-k="gps.none" th:text="#{live.run.gps.none}">No GPS</li>
+        <li data-k="sport.RUNNING" th:text="#{live.sport.running}">Run</li>
+        <li data-k="sport.TRAIL" th:text="#{live.sport.trail}">Trail</li>
+        <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
+        <li data-k="of" th:text="#{live.run.of('{0}', '{1}')}">{0} of {1}</li>
+        <li data-k="targetDone.line" th:text="#{live.run.targetDone.line('{0}')}">{0} done: you can keep going.</li>
+        <li data-k="screen.off" th:text="#{live.run.screen.off}">The screen may turn off.</li>
+        <li data-k="gap.straight" th:text="#{live.run.gap.straight('{0}')}">No GPS for {0} min: a straight line.</li>
+        <li data-k="gap.dropped" th:text="#{live.run.gap.dropped('{0}')}">No GPS for {0} min: not counted.</li>
+        <li data-k="noGps.denied" th:text="#{live.run.noGps.denied}">Without location I'll time it only.</li>
+        <li data-k="noGps.coarse" th:text="#{live.run.noGps.coarse}">The location is approximate.</li>
+        <li data-k="noGps.missing" th:text="#{live.run.noGps.missing}">I can't find the GPS.</li>
+        <li data-k="noGps.lost" th:text="#{live.run.noGps.lost}">GPS signal lost.</li>
+        <li data-k="noGps.unsupported" th:text="#{live.run.noGps.unsupported}">This browser doesn't share a location.</li>
+        <li data-k="resumed" th:text="#{live.run.resumed('{0}')}">The run stopped at {0}.</li>
+        <li data-k="otherTab" th:text="#{live.run.otherTab}">The run is open in another tab.</li>
+        <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>
+        <li data-k="tooShort" th:text="#{live.run.done.tooShort}">Less than a minute.</li>
+        <li data-k="error.implausible" th:text="#{live.run.error.implausible}">That distance isn't possible.</li>
+        <li data-k="error.session" th:text="#{live.run.error.session}">You've been signed out.</li>
+        <li data-k="error.network" th:text="#{live.run.error.network}">No connection.</li>
+        <li data-k="error.server" th:text="#{live.run.error.server}">I couldn't save it.</li>
+        <li data-k="error.limit" th:text="#{live.run.error.limit}">Too many attempts.</li>
+        <li data-k="error.invalid" th:text="#{live.run.error.invalid}">These figures can't be saved.</li>
+        <li data-k="error.owner" th:text="#{live.run.error.owner}">This run belongs to another account.</li>
+    </ul>
+    <link rel="stylesheet" th:href="@{/css/live.css}">
+    <script th:src="@{/js/run.js}" defer></script>
+</main>
+</body>
+</html>

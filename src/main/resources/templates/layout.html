@@ -90,7 +90,14 @@
   is no account to record it against otherwise, and the attribute's absence is what tells the script
   not to try.
 */-->
-<body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null">
+<!--/*
+  chrome: la cornice di un atleta che e' entrato - la barra in alto, il cassetto, gli avvisi e la barra in basso. Non sulle
+  pagine a schermo intero (fullScreen: la scelta dell'allenamento e la corsa dal vivo, LiveWorkoutController, 10/10), come
+  nei mock: un tocco sulla barra mentre si corre porterebbe via la pagina che sta misurando. Si esce con la X della pagina,
+  o con STOP e il riepilogo. Il pie' di pagina resta su ogni pagina (BottomBarTest), e sulla corsa lo copre la pagina.
+*/-->
+<body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null"
+      th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}">
 <!--/*
   The menu's open/closed state.
 
@@ -102,7 +109,7 @@
   and the menu has to stay reachable by keyboard. CSS parks it off-screen instead.
 */-->
 <input type="checkbox" id="menu-toggle" class="menu-toggle"
-       th:if="${#authorization.expression('isAuthenticated()')}">
+       th:if="${chrome}">
 
 <!--/*
   Top bar: il marchio, il tema e il profilo. Il cassetto delle destinazioni si apre dalla barra in
@@ -114,7 +121,7 @@
   Content-Security-Policy. La casella sta in cima al documento e si apre da una <label for> che
   puo' vivere ovunque, che e' anche il motivo per cui spostarla in fondo non ha toccato niente.
 */-->
-<nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
+<nav class="top" th:if="${chrome}">
     <!--/*
       The logo, from fragments/brand - the same fragment the sign-in page renders large. It used to be
       drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
@@ -255,9 +262,9 @@
   outside closes the drawer - no JavaScript, no inline handler.
 */-->
 <label for="menu-toggle" class="menu-scrim" aria-hidden="true"
-       th:if="${#authorization.expression('isAuthenticated()')}"></label>
+       th:if="${chrome}"></label>
 
-<aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
+<aside class="menu-panel" th:if="${chrome}">
     <!--/* Il nome dal profilo, o dal principal quando il profilo non si legge: la pagina del 500 non
          chiede niente al database (taglio 9, D1), e il cassetto diceva «MENU». */-->
     <div class="menu-head" th:with="shownName=${athlete != null} ? ${athlete.displayName()} : ${drawerName}">
@@ -589,7 +596,7 @@
   th:each sul th:block e non sull'<a>: qui non c'e' inclusione da far correre prima, ma il ciclo
   resta fuori dall'elemento cosi' come sta nelle altre liste di questo file.
 */-->
-<div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}">
+<div class="setup-banners" th:if="${fullScreen == null and !#lists.isEmpty(setupBanners)}">
     <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
         <!--/* msgWithParams e non #{...(...)}: gli argomenti sono gia' testo (il nome di una scheda)
              e un #{} dentro agli argomenti di un altro #{} tronca la pagina a meta'. */-->
@@ -674,7 +681,7 @@
   variabile step": un nome generico letto dal guscio e' una condizione che si accende il giorno che
   una pagina qualunque mette nel modello una variabile chiamata allo stesso modo.
 */-->
-<nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()') and duringSetup == null}">
+<nav class="bottom-bar" th:if="${chrome == true and duringSetup == null}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -1,0 +1,237 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import app.hybrx.model.SportType;
+import app.hybrx.model.WorkoutSession;
+import app.hybrx.repository.WorkoutSessionRepository;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * La corsa registrata dal vivo (lotto 1 dei moduli in esecuzione, 10/10): corsa, trail e bici misurati con il GPS del
+ * telefono, che con «Salva allenamento» diventano una seduta gia' finita e un allenamento dello storico.
+ *
+ * <p>Una classe sua perche' e' la sola porta da cui un telefono scrive una seduta intera in una richiesta, e i numeri che
+ * porta li ha misurati lui: <b>non sono fidati</b>. Qui si controlla che siano possibili - i tempi, la distanza, la velocita'
+ * per sport - e il resto (passo, calorie, carico) lo calcola il server ({@link InAppWorkoutHistory}). La posizione non
+ * arriva mai: al server vanno solo numeri (Luca, 10/10: «resta sul telefono»).
+ *
+ * <p>Niente si salva da solo: questa e' chiamata solo da «Salva allenamento». Un doppio tocco, o un secondo invio dopo una
+ * rete caduta, porta la stessa chiave del telefono e ritrova la seduta gia' scritta ({@code uq_workout_sessions_client_key},
+ * V158).
+ */
+@Service
+public class LiveWorkoutService {
+
+    private static final Logger log = LoggerFactory.getLogger(LiveWorkoutService.class);
+
+    /** Gli sport che si registrano dal vivo nel lotto 1. Ripetute, Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). */
+    public static final Set<SportType> LIVE_SPORTS = Set.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING);
+
+    /** Il tempo in movimento piu' lungo: dodici ore, come il {@code CHECK} di {@code moving_s} in V158. */
+    static final int LONGEST_MOVING_S = 43_200;
+
+    /**
+     * Il piu' corto: un minuto. Sotto, il telefono offre solo «Elimina» - un tocco su START e uno su STOP non sono un
+     * allenamento, e nello storico sarebbero una riga da togliere a mano (revisione funzionale del lotto 1).
+     */
+    static final int SHORTEST_MOVING_S = 60;
+
+    /** Dall'inizio alla fine, pause comprese: un giorno. Un ultra con le soste dentro, non una pagina dimenticata. */
+    static final Duration LONGEST_ELAPSED = Duration.ofHours(24);
+
+    /**
+     * Quanto indietro puo' essere iniziata una corsa che si salva adesso: quanto vive la copia sul telefono
+     * ({@code run.js}, {@code DRAFT_LIFE_MS}), cosi' una corsa che il telefono offre di salvare il server la prende. Lascia
+     * il posto a una corsa finita in montagna senza campo e salvata la sera dopo, e rifiuta una data inventata.
+     */
+    static final Duration OLDEST_START = Duration.ofHours(48);
+
+    /**
+     * Quanto puo' sbagliare l'orologio del telefono. Il telefono manda anche il suo «adesso» al momento dell'invio, e
+     * gli istanti si spostano della differenza prima di ogni controllo: un telefono avanti di dieci minuti faceva una
+     * corsa che non si salvava mai, e nel giorno sbagliato (revisione del lotto 1). Oltre un giorno non e' un orologio
+     * sbagliato, e' un numero inventato.
+     */
+    static final Duration MOST_CLOCK_ERROR = Duration.ofHours(24);
+
+    /** Quanto avanti puo' stare la fine, dopo lo spostamento: il viaggio della richiesta. */
+    static final Duration CLOCK_SKEW = Duration.ofMinutes(2);
+
+    /** Trecento chilometri, come il {@code CHECK} di {@code distance_m}. */
+    static final int LONGEST_DISTANCE_M = 300_000;
+
+    /** Cinquecento pause, come il {@code CHECK} di {@code pauses}. */
+    static final int MOST_PAUSES = 500;
+
+    /**
+     * La velocita' media oltre la quale una corsa non e' una corsa: 6,7 m/s sono 2:29 al chilometro, piu' veloce del
+     * record del mondo sui 1500 metri tenuto per tutta la distanza. Oltre, e' un'auto o un GPS impazzito. Giudicata su
+     * ogni distanza: «400 m in un secondo» passava, e un passo da 0:02 al chilometro finiva nei record e nel prompt
+     * (revisione di sicurezza del lotto 1).
+     */
+    static final double FASTEST_RUN_MPS = 6.7;
+
+    /** Per la bici, 22 m/s di media: 79 km/h, una discesa intera. Oltre, e' un'auto. */
+    static final double FASTEST_RIDE_MPS = 22.0;
+
+    private final WorkoutSessionRepository sessions;
+    private final InAppWorkoutHistory history;
+    private final IdGenerator ids;
+    private final TransactionTemplate transactions;
+    private final MessageSource messages;
+
+    public LiveWorkoutService(WorkoutSessionRepository sessions, InAppWorkoutHistory history, IdGenerator ids,
+            TransactionTemplate transactions, MessageSource messages) {
+        this.sessions = sessions;
+        this.history = history;
+        this.ids = ids;
+        this.transactions = transactions;
+        this.messages = messages;
+    }
+
+    /**
+     * Quello che il telefono manda con «Salva allenamento».
+     *
+     * @param key            la chiave dell'allenamento, generata sul telefono alla partenza
+     * @param startedAt      START
+     * @param stoppedAt      STOP
+     * @param movingSeconds  il tempo senza le pause
+     * @param distanceMeters i metri del GPS, o null senza GPS (si e' misurato solo il tempo)
+     * @param pauses         quante volte si e' premuto PAUSA
+     * @param phoneNow       l'«adesso» del telefono al momento dell'invio, per riportare gli istanti sull'orologio del
+     *                       server ({@link #MOST_CLOCK_ERROR})
+     */
+    public record LiveRun(UUID key, SportType sport, Instant startedAt, Instant stoppedAt, int movingSeconds,
+            Integer distanceMeters, int pauses, Instant phoneNow) {
+
+        /** Gli stessi numeri, con gli istanti spostati di quanto sbaglia l'orologio del telefono. */
+        LiveRun onTheServerClock(Duration phoneBehind) {
+            return new LiveRun(key, sport, startedAt.plus(phoneBehind), stoppedAt.plus(phoneBehind), movingSeconds,
+                    distanceMeters, pauses, phoneNow.plus(phoneBehind));
+        }
+    }
+
+    /** Com'e' andata: salvata (con la seduta da aprire), o rifiutata con il perche'. */
+    public record Saved(UUID sessionId, Refusal refusal) {
+
+        static Saved as(UUID sessionId) {
+            return new Saved(sessionId, null);
+        }
+
+        static Saved refused(Refusal why) {
+            return new Saved(null, why);
+        }
+
+        public boolean ok() {
+            return refusal == null;
+        }
+    }
+
+    /**
+     * Perche' un salvataggio e' rifiutato. {@code IMPLAUSIBLE} e' il solo che il telefono sa correggere: la distanza non e'
+     * possibile per lo sport, e offre di salvare senza; gli altri sono numeri che una pagina vera non manda.
+     */
+    public enum Refusal {
+        INVALID,
+        IMPLAUSIBLE
+    }
+
+    /**
+     * Salva la corsa, se i numeri sono possibili: una seduta finita, e da li' l'allenamento dello storico.
+     *
+     * <p>Due transazioni e non una: se un altro invio con la stessa chiave arriva nello stesso istante, l'indice unico
+     * rifiuta il secondo, e la seduta del primo si rilegge in una transazione nuova (quella fallita non legge piu'
+     * niente).
+     *
+     * @param locale la lingua dell'atleta, per il nome della seduta («Corsa»)
+     */
+    public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale) {
+        if (sent == null || sent.phoneNow() == null || sent.startedAt() == null || sent.stoppedAt() == null) {
+            return Saved.refused(Refusal.INVALID);
+        }
+        Duration phoneBehind = Duration.between(sent.phoneNow(), now);
+        if (phoneBehind.abs().compareTo(MOST_CLOCK_ERROR) > 0) {
+            return Saved.refused(Refusal.INVALID);
+        }
+        LiveRun run = sent.onTheServerClock(phoneBehind);
+        Optional<Refusal> refused = check(run, now);
+        if (refused.isPresent()) {
+            return Saved.refused(refused.get());
+        }
+        Optional<UUID> already = alreadySaved(userId, run.key());
+        if (already.isPresent()) {
+            return Saved.as(already.get());
+        }
+        try {
+            return Saved.as(transactions.execute(status -> write(userId, run, locale)));
+        } catch (DataIntegrityViolationException sameKeyAtOnce) {
+            return alreadySaved(userId, run.key()).map(Saved::as).orElseThrow(() -> sameKeyAtOnce);
+        }
+    }
+
+    private Optional<UUID> alreadySaved(UUID userId, UUID key) {
+        return transactions.execute(status -> sessions.findByUserIdAndClientKey(userId, key).map(WorkoutSession::getId));
+    }
+
+    private UUID write(UUID userId, LiveRun run, Locale locale) {
+        WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), nameOf(run.sport(), locale),
+                new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
+                        run.pauses(), run.key()));
+        sessions.saveAndFlush(session);
+        history.record(userId, session);
+        log.info("Live {} workout {} saved for user {} (GPS: {})", run.sport(), session.getId(), userId,
+                run.distanceMeters() != null);
+        return session.getId();
+    }
+
+    /**
+     * Il nome della seduta: lo sport come lo dicono le pastiglie della pagina («Corsa», «Trail», «Bici»), nella lingua
+     * dell'atleta. Anche quando si parte dalla seduta di oggi: la chiude lo sport del giorno, e un orologio che si unisce
+     * tiene il suo titolo.
+     */
+    private String nameOf(SportType sport, Locale locale) {
+        return messages.getMessage("live.sport." + sport.id().toLowerCase(Locale.ROOT), null, sport.id(), locale);
+    }
+
+    /**
+     * Se i numeri sono possibili. Ogni controllo ha il suo perche' nella costante che usa; la velocita' per ultima, perche'
+     * e' la sola che il telefono sa correggere (salvando senza la distanza).
+     */
+    static Optional<Refusal> check(LiveRun run, Instant now) {
+        if (run == null || run.key() == null || run.sport() == null || !LIVE_SPORTS.contains(run.sport())
+                || run.startedAt() == null || run.stoppedAt() == null) {
+            return Optional.of(Refusal.INVALID);
+        }
+        Duration elapsed = Duration.between(run.startedAt(), run.stoppedAt());
+        boolean times = run.movingSeconds() >= SHORTEST_MOVING_S && run.movingSeconds() <= LONGEST_MOVING_S
+                && elapsed.toSeconds() >= run.movingSeconds() && elapsed.compareTo(LONGEST_ELAPSED) <= 0
+                && !run.startedAt().isBefore(now.minus(OLDEST_START)) && !run.stoppedAt().isAfter(now.plus(CLOCK_SKEW));
+        boolean counts = run.pauses() >= 0 && run.pauses() <= MOST_PAUSES
+                && (run.distanceMeters() == null
+                        || run.distanceMeters() >= 1 && run.distanceMeters() <= LONGEST_DISTANCE_M);
+        if (!times || !counts) {
+            return Optional.of(Refusal.INVALID);
+        }
+        if (run.distanceMeters() != null) {
+            double metersPerSecond = run.distanceMeters() / (double) run.movingSeconds();
+            double fastest = run.sport() == SportType.CYCLING ? FASTEST_RIDE_MPS : FASTEST_RUN_MPS;
+            if (metersPerSecond > fastest) {
+                return Optional.of(Refusal.IMPLAUSIBLE);
+            }
+        }
+        return Optional.empty();
+    }
+}

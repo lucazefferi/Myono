@@ -11,10 +11,12 @@
 */-->
 <!--/* Dentro, nascosta con il segno, l'icona della festa (Luca, 03/10: «un'icona per ogni festa dentro il disco»): il
      manubrio per l'allenamento chiuso, la coppa del record, il calendario della settimana, la bandiera della gara.
-     app.js la copia nel disco: le sagome stanno qui, nei template, e lo script non sa disegnarle. */-->
+     app.js la copia nel disco: le sagome stanno qui, nei template, e lo script non sa disegnarle. Un allenamento chiuso
+     che non e' palestra - una corsa dal vivo, una scheda a blocchi (10/10) - porta la sagoma del suo sport in festGlyph,
+     scritto da chi include il segno: il manubrio su una corsa diceva una cosa falsa. */-->
 <th:block th:fragment="mark(kind, key, since, within)"><span th:replace="~{fragments/fest :: drawn(${kind}, ${key},
-      ${since}, ${within}, ${kind == 'seduta' ? 'sport-strength' : (kind == 'record' ? 'record'
-      : (kind == 'settimana' ? 'calendar' : 'race-flag'))})}"></span></th:block>
+      ${since}, ${within}, ${festGlyph != null ? festGlyph : (kind == 'seduta' ? 'sport-strength' : (kind == 'record'
+      ? 'record' : (kind == 'settimana' ? 'calendar' : 'race-flag')))})}"></span></th:block>
 <!--/* «Allenamento completato!» (Luca, 10/10: «se inserisco o arriva da fuori un allenamento della stessa disciplina in
      programma per il giorno, alla prossima riapertura deve apparire in animazione festosa»): la seduta di oggi chiusa da un
      allenamento scritto a mano, letto da una foto o arrivato da un dispositivo, con la sagoma della sua disciplina. Una volta

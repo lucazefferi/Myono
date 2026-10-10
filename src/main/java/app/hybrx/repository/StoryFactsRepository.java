@@ -63,7 +63,11 @@ public class StoryFactsRepository {
      * watch's workout it was merged into, where the row itself says HEALTH_CONNECT (round 3, C-1).
      */
     private static final String ONE = """
-            SELECT (%1$s) IS NOT NULL AS gym,
+            SELECT a.id AS activity_id,
+                   -- La palestra e' una seduta dietro E lo sport della palestra: una corsa dal vivo (10/10) o una scheda a
+                   -- blocchi hanno la seduta dietro anche loro, e uscivano con tempo e calorie al posto di km e passo,
+                   -- senza la corona (revisione dell'architetto del lotto 1).
+                   ((%1$s) IS NOT NULL AND a.sport_type = 'STRENGTH') AS gym,
                    a.distance_m,
                    %2$s AS duration_s,
                    a.avg_pace_s_km,
@@ -100,6 +104,7 @@ public class StoryFactsRepository {
      */
     public Optional<StoryFacts> find(UUID id, UUID userId) {
         List<StoryFacts> rows = jdbc.query(ONE, (rs, row) -> new StoryFacts(
+                rs.getObject("activity_id", UUID.class),
                 rs.getBoolean("gym"),
                 nullableDouble(rs, "distance_m"),
                 nullableInt(rs, "duration_s"),

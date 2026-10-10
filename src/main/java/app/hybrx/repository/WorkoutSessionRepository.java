@@ -22,6 +22,12 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * La seduta dal vivo gia' salvata con questa chiave del telefono (V158): un doppio «Salva», o un secondo invio dopo una
+     * rete caduta, la ritrova invece di scriverne un'altra. Sull'indice unico {@code (user_id, client_key)}.
+     */
+    Optional<WorkoutSession> findByUserIdAndClientKey(UUID userId, UUID clientKey);
+
+    /**
      * Newest first, so the coach can summarise recent training without seeing everyone's - of one sport: the gym's
      * readers ask for STRENGTH, and a block workout done here (V154) is not a gym session to them.
      */

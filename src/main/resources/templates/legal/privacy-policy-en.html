@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 9 October 2026 · version 1.14</p>
+        <p class="lp-legal__updated">Last updated: 10 October 2026 · version 1.15</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -154,6 +154,16 @@
                 watch also contains the GPS track: the application does not use it, no position is written
                 to the database, and after the import the file is gone too. The activity and its telemetry
                 remain, kept for the periods listed below.
+            </p>
+            <p>
+                If you record a run, a trail run or a ride in the application, your phone reads your
+                <strong>location</strong> only while the run page is open, from when you open it until STOP,
+                with the screen on, and only with your permission. It is used on the phone to work out distance and pace:
+                <strong>it is not sent to Hybrx and not stored</strong>, neither on our servers nor in the
+                browser. When you tap «Save workout», Hybrx receives only the sport, the start and end time,
+                the moving time, the distance and the number of pauses, which become a workout like any
+                other, kept as described below. You can withdraw the permission at any time from the phone's
+                or the browser's settings: the workout will then measure time only.
             </p>
 
             <h3>Food</h3>
@@ -370,9 +380,12 @@
             </p>
             <p>
                 Besides the cookies, Hybrx keeps in the browser's local storage only which sections you
-                left open or closed and, for the length of the visit, where you were on the page: no
-                training data and nothing that says who you are. When you sign out, Hybrx asks the
-                browser to clear it.
+                left open or closed, for the length of the visit where you were on the page and, while you
+                record a live workout, a draft holding only numbers (start, pauses, distance, state) and a
+                code derived from your account that contains neither your name nor your email, so that a
+                reloaded page picks up where it was. No location. The draft is deleted when you save or
+                delete the workout, and the first time you reopen the run once it is older than 48 hours. When
+                you sign out, Hybrx asks the browser to clear the whole local storage, the draft included.
             </p>
         </section>
 

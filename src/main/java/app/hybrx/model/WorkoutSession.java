@@ -83,6 +83,27 @@ public class WorkoutSession {
     @Column(name = "stated_minutes")
     private Short statedMinutes;
 
+    /**
+     * I totali di una seduta registrata dal vivo (V158, 10/10: corsa, trail e bici con il GPS del telefono), nulli su ogni
+     * altra. Arrivano dal telefono con «Salva allenamento», controllati dal server ({@code LiveWorkoutService}), e non
+     * cambiano piu': la seduta nasce finita. La posizione non c'e', di proposito: al server arrivano solo numeri.
+     *
+     * <p>{@code movingS} e' il tempo senza le pause, e non nullo e' il segno di una seduta dal vivo; la durata resta fra
+     * inizio e fine. {@code distanceM} e' nullo quando il GPS non c'era (solo il tempo); {@code clientKey} e' la chiave del
+     * telefono, che fa di un doppio «Salva» una seduta sola.
+     */
+    @Column(name = "distance_m", updatable = false)
+    private Integer distanceM;
+
+    @Column(name = "moving_s", updatable = false)
+    private Integer movingS;
+
+    @Column(name = "pauses", updatable = false)
+    private Short pauses;
+
+    @Column(name = "client_key", updatable = false)
+    private UUID clientKey;
+
     @Column(name = "notes", length = 2000)
     private String notes;
 
@@ -134,6 +155,31 @@ public class WorkoutSession {
         this.planId = planId;
         this.planName = planName;
         this.sport = sport;
+    }
+
+    /** I numeri di una seduta registrata dal vivo, gia' controllati dal server; {@code distanceM} nullo senza GPS. */
+    public record Live(Instant startedAt, Instant finishedAt, int movingS, Integer distanceM, int pauses,
+            UUID clientKey) {
+    }
+
+    /**
+     * Una seduta registrata dal vivo (V158), che nasce finita: «Salva allenamento» arriva dopo STOP, e niente si salva da
+     * solo (Luca, 10/10). Senza scheda, e con il nome dello sport ({@code LiveWorkoutService}).
+     */
+    public static WorkoutSession recordedLive(UUID id, UUID userId, SportType sport, String name, Live live) {
+        WorkoutSession session = new WorkoutSession(id, userId, null, name, sport);
+        session.startedAt = live.startedAt();
+        session.finishedAt = live.finishedAt();
+        session.movingS = live.movingS();
+        session.distanceM = live.distanceM();
+        session.pauses = (short) live.pauses();
+        session.clientKey = live.clientKey();
+        return session;
+    }
+
+    /** Se e' una seduta registrata dal vivo: ha il suo tempo in movimento, e nessun blocco. */
+    public boolean isRecordedLive() {
+        return movingS != null;
     }
 
     /** Un blocco in fondo, con il piano copiato dalla scheda; {@code fromPlan} falso per uno aggiunto in seduta. */
@@ -336,6 +382,18 @@ public class WorkoutSession {
 
     public SportType getSport() {
         return sport;
+    }
+
+    public Integer getDistanceM() {
+        return distanceM;
+    }
+
+    public Integer getMovingS() {
+        return movingS;
+    }
+
+    public Integer getPauses() {
+        return pauses == null ? null : pauses.intValue();
     }
 
     public List<WorkoutBlockLog> getBlocks() {

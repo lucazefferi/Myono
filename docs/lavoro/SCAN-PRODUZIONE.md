@@ -4372,6 +4372,44 @@ di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` c
   doppie sedute perde dai «7 giorni» della home le più vecchie.
 - **Correzione**: una query per intervallo di date, con l'owner dentro, e il tetto scritto come tetto.
 
+### S-271 — Su `/api` una sessione scaduta ha tre risposte diverse, secondo la porta
+**BASSO · VERIFICATO (scan di sicurezza del lotto 1 dei moduli in esecuzione, 10/10) · APERTO**
+
+- **Dove**: le richieste a `/api/**` senza una sessione valida rispondono con un rimando alla pagina d'accesso (302, che
+  seguito è un 200 con una pagina HTML), con un altro 302 o con un 401, secondo la strada (la sessione non valida, quella
+  chiusa dal registro, il filtro della salute).
+- **Scenario**: uno script che chiama l'API e segue i rimandi prende la pagina d'accesso per una risposta riuscita. La
+  corsa dal vivo (`run.js`) e `health-sync.js` reggono perché usano `redirect: 'manual'`; uno script nuovo che se ne
+  dimentica no.
+- **Correzione**: su `/api/**` una risposta sola per la sessione che manca (401 JSON), da tutte e tre le porte, con la
+  prova sulla catena vera (`WebSecurityIT`). Registrata aperta: Luca, 10/10. **Sforzo**: M.
+
+### S-272 — Il 401 di `HealthRequestFilter` non si raggiunge mai
+**MORTO · VERIFICATO (scan di sicurezza del lotto 1, 10/10) · APERTO**
+
+- **Dove**: `HealthRequestFilter.java:61`, `if (user.isEmpty()) { response.setStatus(401); return; }`: il filtro gira
+  dopo Spring Security, che una richiesta senza sessione l'ha già fermata prima.
+- **Correzione**: togliere il ramo, o farne la risposta della S-271 se si decide che il 401 lo scrive lui. **Sforzo**: S.
+
+### S-273 — Gli errori di un JSON di `/api` senza gestore suo arrivano come pagina HTML
+**BASSO · VERIFICATO (scan di sicurezza del lotto 1, 10/10) · APERTO**
+
+- **Dove**: gli endpoint JSON di `/api` che non hanno un `@ExceptionHandler` loro rispondono a un'eccezione con la pagina
+  d'errore di `GlobalMvcExceptionHandler`, HTML. La corsa dal vivo ha il suo (`LiveWorkoutController`).
+- **Scenario**: uno script che si aspetta un JSON legge una pagina, e non sa dire all'atleta cosa è successo. Niente di
+  personale esce: la pagina d'errore è quella di sempre.
+- **Correzione**: un gestore per `/api/**` che risponde JSON, accanto a quello delle pagine. **Sforzo**: S.
+
+### S-274 — Su iPhone la `Permissions-Policy` non vale
+**BASSO · PLAUSIBILE (scan di sicurezza del lotto 1, 10/10: WebKit non applica l'intestazione) · APERTO**
+
+- **Dove**: `PagePermissions` scrive `geolocation=(self)` sulla sola pagina della corsa e `geolocation=()` su ogni altra;
+  Safari e la WebView dell'app su iPhone l'intestazione la ignorano, quindi lì una pagina qualunque dell'origine potrebbe
+  chiedere la posizione.
+- **Scenario**: serve una XSS su una pagina di Hybrx; la barriera vera è la CSP senza script in linea. La voce c'è perché
+  la regola non venga presentata come un confine: `PagePermissions` e `src/main/java/CLAUDE.md` lo dicono già.
+- **Correzione**: nessuna lato server; da riverificare quando WebKit la applicherà. **Sforzo**: S.
+
 ## Codice morto (giro 1)
 
 Dal subagente, con un grafo delle chiamate sul bytecode (chiamate dirette, riferimenti a metodo,

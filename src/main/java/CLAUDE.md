@@ -154,6 +154,16 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   dell'atleta non parte, e un `Set-Cookie: JSESSIONID` nella risposta sostituiva il suo - una pagina qualunque
   la faceva uscire. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è.
   Si prova contando le sessioni sulla catena vera (`ASessionOpensOnlyWhereItIsCountedIT`).
+- **La posizione si chiede da una pagina sola** (10/10): `PagePermissions` scrive la `Permissions-Policy` scegliendo dal
+  percorso, `geolocation=(self)` sul solo `GET /allenamento/corsa`. Un secondo scrittore accanto a quello di Spring non scrive
+  niente (Spring scrive per primo, e solo se l'intestazione non c'è): una pagina nuova che chiede un permesso del telefono va
+  lì, con la sua prova (`TheLocationIsOnlyForTheRunTest`, `WebSecurityIT`). È difesa in profondità, non il confine: WebKit
+  non la applica, e la barriera è la CSP.
+- **Un corpo JSON che scrive dati si legge con un tetto e un lettore severo** (10/10, la corsa dal vivo): `BoundedBody` prima di
+  Jackson - un `@RequestBody` legge tutto quello che arriva -, e un `ObjectReader` suo che rifiuta campi in più o in meno,
+  chiavi doppie, decimali e null (`LiveWorkoutController.RUN_READER`): l'ObjectMapper di Spring Boot li accetta tutti. E su
+  `/api` una sessione scaduta risponde con un **rimando**, non con un 401: lo script usa `redirect: 'manual'`, o il rimando
+  seguito fino alla pagina d'accesso è un 200 (`health-sync.js`, `run.js`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to
