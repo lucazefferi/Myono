@@ -414,6 +414,26 @@ class DuplicateWorkoutMergeTest {
     }
 
     /**
+     * L'OCR si corre all'aperto (Luca: «metri dall'orologio per l'OCR»): il trail dell'orologio misura la strada fatta,
+     * e i suoi metri sono quelli della seduta, nei due ordini. L'Hyrox no: vedi sopra.
+     */
+    @Test
+    @DisplayName("un OCR con il trail dell'orologio prende i metri dell'orologio, nei due ordini")
+    void anOcrTakesTheTrailsMetres() {
+        Activity ocr = schedaRow(SportType.OCR, EIGHT_AM, 5400, 5_000);
+        onFile(ocr);
+        merge.mergeInto(ATHLETE, device("strava", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800.0));
+        assertThat(ocr.getDistanceMeters()).isEqualByComparingTo("7800");
+        assertThat(ocr.getSportType()).isEqualTo(SportType.OCR.id());
+
+        Activity trail = deviceRow("strava", SportType.TRAIL, EIGHT_AM.minusSeconds(5 * 60), 5700, 7_800);
+        onFile(trail);
+        merge.merge(ATHLETE, scheda(SportType.OCR, EIGHT_AM, 5400, 5_000), "Spartan Sprint");
+        assertThat(trail.getDistanceMeters()).isEqualByComparingTo("7800");
+        assertThat(trail.getSportType()).isEqualTo(SportType.OCR.id());
+    }
+
+    /**
      * La palestra «c'era già», ma il limite sulla durata la teneva in due: 45 minuti da «Esegui» a «Termina» e 65
      * sull'orologio acceso al riscaldamento sono 20 minuti di differenza, oltre il 25%. In comune hanno il 69% della
      * più lunga, e sono una.

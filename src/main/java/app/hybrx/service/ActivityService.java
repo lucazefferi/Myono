@@ -8,6 +8,7 @@ import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.event.ActivitySportChanged;
 import app.hybrx.model.Activity;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityLapRepository;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.ActivitySourceRepository;
@@ -542,9 +543,10 @@ public class ActivityService {
         // o togliere Strava da un Hyrox gli ridava lo sport del telefono.
         remaining.stream().filter(row -> DuplicateWorkoutMerge.fromTheApp(row.activity().source())).findFirst()
                 .ifPresent(scheda -> {
-                    boolean sameSport = remaining.stream().filter(row -> row != scheda)
-                            .anyMatch(row -> Objects.equals(row.activity().sportType(), scheda.activity().sportType()));
-                    DuplicateWorkoutMerge.schedaDecides(activity, scheda.activity(), sameSport);
+                    SportType discipline = SportType.normalize(scheda.activity().sportType());
+                    boolean measured = remaining.stream().filter(row -> row != scheda).anyMatch(row ->
+                            discipline.takesTheDistanceOf(SportType.normalize(row.activity().sportType())));
+                    DuplicateWorkoutMerge.schedaDecides(activity, scheda.activity(), measured);
                     String name = cleanTitle(scheda.title());
                     if (name != null) {
                         activity.setTitle(name);

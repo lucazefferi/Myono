@@ -2995,6 +2995,29 @@ peso e check-up). **Per Davide:** quali valori contano per un atleta e ogni quan
 **Se non si fa.** Le analisi restano fuori dall'app, in una cartella o nelle foto del telefono, e l'andamento di un
 valore si ricostruisce a mano confrontando i referti.
 
+## 39. Il multisport del `.FIT` di Garmin, letto tutto — *in lista (10/10)*
+
+**Stato:** messo in lista il 10/10, alle domande dopo la fusione della scheda con l'orologio (`docs/DECISIONI.md`,
+2026-10-10 (5)): Luca ha lasciato scegliere, e delle tre letture dei dispositivi le due piccole sono state fatte subito
+(l'HIIT e il trail del `.FIT`); questa è la grande.
+
+**Cosa sarebbe.** Un file multisport ha una sessione per frazione (corsa, cambio, cardio, corsa…), e
+`GarminFitParser` legge solo la prima, con la sua sola durata. Si leggerebbe la sessione intera: l'inizio della prima, la
+fine dell'ultima, la durata e la distanza sommate, il battito su tutte, lo sport della frazione più lunga o un sport per
+il multisport. Su Garmin un Hyrox si registra così (corsa e cardio ripetuti; dal 2026 i Forerunner 970/570 accettano
+anche forza e cardio come frazioni), e così un duathlon.
+
+**Perché.** Oggi un Hyrox in multisport caricato come `.FIT` arriva come cinque minuti di corsa: nello storico è una corsa
+corta, il carico e le calorie dell'ora intera si perdono, e con la scheda Hyrox non si unisce (la frazione ha in comune un
+sedicesimo della seduta, sotto la metà). Da Strava invece arriva come un'attività per frazione: una quindicina di righe.
+
+**Da decidere.** Che sport ha l'allenamento intero; se le frazioni restano come giri (`activity_laps`); cosa fare delle
+attività per frazione che manda Strava (unirle è una regola nuova della fusione). **Da provare su un file vero** prima di
+scrivere codice: un Hyrox in multisport di un Forerunner, caricato come `.FIT` e passato da Strava.
+
+**Se non si fa.** Chi registra l'Hyrox in multisport continua a vederlo come cinque minuti di corsa (dal `.FIT`) o come
+quindici attività (da Strava), con la scheda Hyrox accanto, separata.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3024,6 +3047,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
+| **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
 | **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |

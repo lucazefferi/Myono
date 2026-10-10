@@ -44,7 +44,7 @@ class SportTypeTest {
         "RUNNING,RUNNING", "CYCLING,CYCLING", "SWIMMING,SWIMMING",
         "WALKING,WALKING", "HIKING,HIKING", "TRAINING,TRAINING",
         "E_BIKING,CYCLING", "FITNESS_EQUIPMENT,TRAINING",
-        "ROWING,OTHER", "TENNIS,OTHER", "GENERIC,OTHER"
+        "ROWING,OTHER", "TENNIS,OTHER", "GENERIC,OTHER", "HIIT,TRAINING"
     })
     void mapsGarminSports(String raw, SportType expected) {
         assertThat(SportType.normalize(raw)).isEqualTo(expected);
@@ -103,6 +103,15 @@ class SportTypeTest {
     })
     void howADeviceNamesADiscipline(SportType discipline, SportType device, boolean same) {
         assertThat(discipline.recordedAs(device)).isEqualTo(same);
+    }
+
+    /** I metri di un dispositivo sono quelli della seduta: lo stesso sport, e l'OCR all'aperto con corsa o trail. */
+    @ParameterizedTest
+    @DisplayName("di quali dispositivi una scheda prende i metri")
+    @CsvSource({"OCR, TRAIL, true", "OCR, RUNNING, true", "OCR, STRENGTH, false", "HYROX, RUNNING, false",
+            "RUNNING, RUNNING, true", "STRENGTH, TRAINING, false"})
+    void whoseMetresASessionTakes(SportType discipline, SportType device, boolean takes) {
+        assertThat(discipline.takesTheDistanceOf(device)).isEqualTo(takes);
     }
 
     /**

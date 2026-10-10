@@ -225,11 +225,12 @@ public class DuplicateWorkoutMerge {
         // La scheda, letta prima che l'orologio riempia la riga: quello che decide lei, lo decide su di sé.
         NewActivity scheda = fromTheApp(incoming.source()) ? incoming
                 : fromTheApp(existing.getSource()) ? NewActivity.of(existing) : null;
-        boolean sameSport = Objects.equals(existing.getSportType(), incoming.sportType());
+        String deviceSport = scheda == incoming ? existing.getSportType() : incoming.sportType();
         String sportBefore = existing.getSportType();
         enrich(existing, incoming);
         if (scheda != null) {
-            schedaDecides(existing, scheda, sameSport);
+            schedaDecides(existing, scheda, SportType.normalize(scheda.sportType())
+                    .takesTheDistanceOf(SportType.normalize(deviceSport)));
         }
         String name = scheda == incoming ? ActivityService.cleanTitle(title) : null;
         if (name != null) {
@@ -486,9 +487,12 @@ public class DuplicateWorkoutMerge {
      * restava da fare. <b>La durata della palestra</b>, che è il suo tempo da «Esegui» a «Termina» e che la palestra
      * arrivata per prima già teneva; una seduta a blocchi la lascia al dispositivo (09/10). <b>Metri e passo</b> quando il
      * dispositivo ha registrato un altro sport: quello che ha misurato non è la seduta - al chiuso il GPS di un Hyrox non
-     * sa dove sei (Luca: «metri dalla scheda»). Un valore che la seduta non ha non cancella quello del dispositivo.
+     * sa dove sei (Luca: «metri dalla scheda»). Tranne l'OCR con una corsa o un trail, che si corre all'aperto
+     * ({@link SportType#takesTheDistanceOf}). Un valore che la seduta non ha non cancella quello del dispositivo.
+     *
+     * @param deviceMeasuredTheDistance se metri e passo del dispositivo sono quelli della seduta
      */
-    static void schedaDecides(Activity row, NewActivity scheda, boolean deviceOfTheSameSport) {
+    static void schedaDecides(Activity row, NewActivity scheda, boolean deviceMeasuredTheDistance) {
         row.setSportType(scheda.sportType());
         if (!blockSession(scheda.source(), scheda.sportType())) {
             if (scheda.durationSeconds() != null) {
@@ -498,7 +502,7 @@ public class DuplicateWorkoutMerge {
                 row.setMovingTimeSeconds(scheda.movingTimeSeconds());
             }
         }
-        if (!deviceOfTheSameSport) {
+        if (!deviceMeasuredTheDistance) {
             if (scheda.distanceMeters() != null) {
                 row.setDistanceMeters(ActivityService.scale(scheda.distanceMeters(), 1));
             }

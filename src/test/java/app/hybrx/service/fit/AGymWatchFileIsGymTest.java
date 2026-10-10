@@ -27,6 +27,9 @@ import com.garmin.fit.SubSport;
  * orologio diventava «allenamento» generico, non contava come palestra nella settimana, non chiudeva
  * la seduta in programma e non si fondeva con quella fatta nell'app. Il file qui è scritto con l'SDK
  * FIT, come lo scrive un orologio.
+ *
+ * <p><b>E il trail e l'HIIT</b> (10/10): il trail è una corsa con il sottotipo {@code TRAIL}, e l'HIIT uno sport suo che
+ * il nostro vocabolario non nominava; erano una corsa e un «altro».
  */
 class AGymWatchFileIsGymTest {
 
@@ -44,6 +47,19 @@ class AGymWatchFileIsGymTest {
         ParsedSport read = readSport(dir, Sport.TRAINING, SubSport.CARDIO_TRAINING);
 
         assertThat(read.sport()).isEqualTo("TRAINING");
+    }
+
+    @Test
+    @DisplayName("RUNNING con sottosport TRAIL è un trail; una corsa su strada resta una corsa")
+    void aTrailIsATrail(@TempDir Path dir) throws IOException {
+        assertThat(readSport(dir, Sport.RUNNING, SubSport.TRAIL).sport()).isEqualTo("TRAIL");
+        assertThat(readSport(dir, Sport.RUNNING, SubSport.STREET).sport()).isEqualTo("RUNNING");
+    }
+
+    @Test
+    @DisplayName("HIIT, anche AMRAP o EMOM, è un allenamento, non «altro»")
+    void hiitIsTraining(@TempDir Path dir) throws IOException {
+        assertThat(readSport(dir, Sport.HIIT, SubSport.AMRAP).sport()).isEqualTo("TRAINING");
     }
 
     private record ParsedSport(String sport) {

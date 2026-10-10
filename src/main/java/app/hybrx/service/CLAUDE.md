@@ -164,7 +164,7 @@ reason, and that the value is derived from the two texts rather than written dow
 ## Il dominio
 
 **Una seduta fatta con «Esegui» decide lo sport dell'allenamento a cui si unisce un dispositivo** (10/10). Lo sport, il
-nome, la durata della palestra e - fra sport diversi - metri e passo li decide `DuplicateWorkoutMerge.schedaDecides`, una
+nome, la durata della palestra e - fra sport diversi, tranne l'OCR all'aperto - metri e passo li decide `DuplicateWorkoutMerge.schedaDecides`, una
 regola per la fusione e per la ricostruzione dopo aver tolto una fonte (`ActivityService`): scritta in una strada sola,
 togliere Strava da un Hyrox gli ridava lo sport del telefono. Con quali nomi un dispositivo registra una disciplina lo dice
 `SportType.recordedAs`, che leggono anche le gare. Chi cambia lo sport di una riga pubblica `ActivitySportChanged`, o la

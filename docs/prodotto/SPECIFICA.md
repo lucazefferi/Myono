@@ -1560,7 +1560,8 @@ informativo senza vendor lock-in.
 > corsa, l'OCR anche corsa e trail: `SportType.recordedAs`), quando partono entro trenta minuti e hanno in comune metà della
 > registrazione più lunga; per la palestra questo sostituisce il confronto delle durate. **Vince la scheda**, in qualunque
 > ordine arrivino e quando la riga si ricostruisce: lo sport, il nome, la durata della palestra, e metri e passo se il
-> dispositivo ha registrato un altro sport; l'orologio dà battito, calorie e carico. Quando lo sport cambia, la seduta in
+> dispositivo ha registrato un altro sport (tranne l'OCR con una corsa o un trail, all'aperto); l'orologio dà battito,
+> calorie e carico. Il `.FIT` di Garmin legge il trail dal sottotipo della corsa, e l'HIIT come allenamento. Quando lo sport cambia, la seduta in
 > programma che l'allenamento chiude si rifà. Una stazione Hyrox non prende un giro dell'orologio. Sotto «Esegui» (pagina
 > della scheda e seduta di oggi sulla home) l'avviso di avviare l'orologio con «Esegui» e fermarlo con «Termina», e la
 > conferma di «Termina» ricorda di fermarlo. Estende il [v4.182], che per la corsa a blocchi resta com'è

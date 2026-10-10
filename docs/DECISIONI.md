@@ -32849,7 +32849,10 @@ restavano due. Due allenamenti nello storico: calorie, fatica e sedute contate d
 **Decisioni di Luca**, alle domande prima di scrivere codice (analisi dell'architetto e funzionale, con le fonti):
 *«vince la scheda»*; Hyrox, OCR e CrossFit, *«ovviamente anche palestra»*; l'Hyrox anche con la corsa dell'orologio, con
 **i metri della scheda**; per sport diversi **metà della registrazione più lunga in comune, con l'orologio partito fino a
-trenta minuti prima**; l'avviso sotto «Esegui» con il testo A, **per tutti e sempre**.
+trenta minuti prima**; l'avviso sotto «Esegui» con il testo A, **per tutti e sempre**. E alle domande dopo le catture:
+**i metri dell'orologio per l'OCR** (all'aperto il GPS è buono), il nome della scheda sull'allenamento unito, e sulle
+letture dei dispositivi *«scegli l'opzione migliore»*: le due piccole subito (l'HIIT e il trail del `.FIT`), il multisport
+in lista.
 
 **Le fonti.** Un Hyrox sono 8 × 1 km di corsa e 8 stazioni; per un amatore 60-120 minuti, la mediana 86,5 di cui 51 di
 corsa (Brandt et al., https://pmc.ncbi.nlm.nih.gov/articles/PMC11994925/), e chi lo registra spesso lo registra come
@@ -32879,7 +32882,9 @@ palestra fatta qui non ha proprio carico, finché l'orologio non si unisce.
 - **La scheda decide**, in qualunque ordine arrivino e quando la riga si ricostruisce dopo aver tolto una fonte
   (`DuplicateWorkoutMerge.schedaDecides`, una regola per le due strade): **lo sport e il nome**; la **durata della
   palestra**, da «Esegui» a «Termina» (una seduta a blocchi la lascia all'orologio, 2026-10-09 (15)); e **metri e passo**
-  quando il dispositivo ha registrato un altro sport. L'orologio dà quello che misura: battito, calorie, carico, potenza.
+  quando il dispositivo ha registrato un altro sport (al chiuso il GPS di un Hyrox non sa dove sei), **tranne l'OCR con
+  una corsa o un trail**, che si corre all'aperto (`SportType.takesTheDistanceOf`). L'orologio dà quello che misura:
+  battito, calorie, carico, potenza.
   La riga tiene la sua identità (fonte e id), e le osservazioni in `activity_sources` restano come le ha dette ogni fonte.
 - **La seduta in programma segue lo sport.** Quando lo sport di un allenamento cambia - la scheda unita all'orologio
   arrivato prima, la riga ricostruita senza la scheda - parte `ActivitySportChanged`, e `PlannedSessionService` rifà la
@@ -32887,6 +32892,10 @@ palestra fatta qui non ha proprio carico, finché l'orologio non si unisce.
   programma, quello arrivato come corsa chiudeva la corsa del giorno. Il giudizio dell'allenamento si azzera, perché
   paragonava la seduta con lo storico di un altro sport.
 - **Una stazione Hyrox non prende un giro** (`WatchLaps`): lo SkiErg da 1000 metri trovava il giro di corsa dopo di lui.
+- **Il `.FIT` di Garmin dice il trail e l'HIIT.** Il trail è una corsa con il sottotipo `TRAIL` (`GarminFitParser.mapSport`),
+  e letto dal solo sport era una corsa - quello che la decisione del 09/10 (15) indicava come la strada per il trail;
+  l'HIIT è uno sport suo nel file, e `SportType.normalize` lo faceva «altro»: ora è un allenamento, come da Strava. Vale
+  per i file caricati da adesso; quelli già salvati restano come sono.
 - **`Activity` ha `@DynamicUpdate`**: il telefono riempie i buchi della stessa riga a ogni sincronizzazione, e riscritta
   intera la sincronizzazione letta prima della scheda rimetteva lo sport del telefono.
 - **L'avviso sotto «Esegui»**, sulla pagina della scheda (palestra e a blocchi) e sulla seduta di oggi della home: *«Usi un
@@ -32899,7 +32908,8 @@ metri della scheda, la palestra con il riscaldamento, l'HIIT di Strava, l'orolog
 app del telefono; e i casi che restano due: l'orologio dimenticato, il riscaldamento a parte, la frazione, la corsa con il
 CrossFit, due dispositivi senza scheda), `ActivityServiceSourcesTest` (la ricostruzione tiene lo sport della scheda; senza
 la scheda torna quello dell'orologio, e lo annuncia), `TheSessionFollowsTheWorkoutsSportTest`, `SportTypeTest`,
-`ARaceFindsItsRunTest`, `TheWatchLapsFillTheRepeatsTest`, `TheWatchTipIsUnderRunTest` (le tre pagine vere), e su PostgreSQL
+`ARaceFindsItsRunTest`, `TheWatchLapsFillTheRepeatsTest`, `AGymWatchFileIsGymTest` (il trail e l'HIIT in un `.FIT` scritto con
+l'SDK), `TheWatchTipIsUnderRunTest` (le tre pagine vere), e su PostgreSQL
 `AStationScheduleAndTheWatchAreOneWorkoutIT` (i due ordini, la seduta in programma, il telefono che non rimette il suo sport).
 Ognuna vista rossa togliendo la regola; sul banco PostgreSQL di 2026-09-24 (14) tre copie rotte di proposito (senza
 `@DynamicUpdate`, senza il riallineamento della seduta, senza la regola nuova) fanno rossa ciascuna la sua prova - compilate
@@ -32909,10 +32919,9 @@ tranne le tre di `SchemaMigrationIT` che cercano TimescaleDB. L'avviso guardato 
 **Cosa non si fa, e perché.**
 - **Due dispositivi fra loro restano a sport identico**, e così una riga scritta a mano: Strava «Crossfit» e la palestra
   del telefono senza una scheda dietro restano due. Senza «Esegui» non c'è niente che dica cosa era la seduta.
-- **I metri restano della scheda anche per l'OCR all'aperto**, dove il GPS del trail sarebbe buono: una regola sola per
-  gli sport diversi. Se serve, è una riga in `schedaDecides`.
-- **Le mappature dei dispositivi non cambiano qui**: l'HIIT del `.FIT` che diventa «altro», il trail del `.FIT` letto come
-  corsa (il sottotipo non si legge), il multisport del `.FIT` di cui si legge solo la prima frazione. Proposte in lista.
+- **Il multisport del `.FIT`**, di cui si legge solo la prima frazione con la sua durata: un Hyrox registrato in multisport
+  arriva come cinque minuti di corsa, e la regola della metà lo tiene separato dalla scheda. Più grande, e da provare su
+  un file vero: `docs/lavoro/DA-FARE.md` §39.
 - **I doppioni già salvati non si toccano** (`OPERAZIONI.md`): l'atleta cancella il secondo.
 - **Una seduta dimenticata senza nessuna spunta si cancella ancora** dopo due ore, anche con un orologio sovrapposto: è
   una regola di Davide.

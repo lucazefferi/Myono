@@ -273,6 +273,16 @@ public enum SportType {
         };
     }
 
+    /**
+     * Se i metri e il passo che un dispositivo ha registrato come {@code device} sono quelli di una seduta di questa
+     * disciplina: lo stesso sport, e l'OCR con una corsa o un trail (10/10, Luca: «metri dall'orologio per l'OCR»), che si
+     * corre all'aperto e il GPS segue. Un Hyrox registrato come corsa no: al chiuso il GPS non sa dove sei, e i metri
+     * giusti sono quelli delle ripetute spuntate. Lo legge {@code DuplicateWorkoutMerge.schedaDecides}.
+     */
+    public boolean takesTheDistanceOf(SportType device) {
+        return device == this || (this == OCR && (device == RUNNING || device == TRAIL));
+    }
+
     /** Se un dispositivo registra questa disciplina anche con altri nomi: la palestra e le tre a stazioni. */
     public boolean recordedUnderOtherNames() {
         return GYM_FAMILY.contains(this);
@@ -387,7 +397,8 @@ public enum SportType {
         if (token.contains("WEIGHT") || token.contains("STRENGTH")) {
             return STRENGTH;
         }
-        // Strava «TrailRun», Garmin «TRAIL»: il trail running, prima della corsa (03/10).
+        // Strava «TrailRun»: il trail running, prima della corsa (03/10). Il .FIT di Garmin lo dice con il sottotipo di una
+        // corsa, e lo legge GarminFitParser.mapSport.
         if (token.contains("TRAIL")) {
             return TRAIL;
         }
@@ -408,7 +419,8 @@ public enum SportType {
         if (token.contains("HIK")) {
             return HIKING;
         }
-        if (token.contains("TRAINING") || token.contains("WORKOUT") || token.contains("FITNESS")) {
+        // «HIIT» e' uno sport suo nel .FIT di Garmin, e un allenamento come lo chiama Strava (10/10): era «altro».
+        if (token.contains("TRAINING") || token.contains("WORKOUT") || token.contains("FITNESS") || token.equals("HIIT")) {
             return TRAINING;
         }
         return OTHER;

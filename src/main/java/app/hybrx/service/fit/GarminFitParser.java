@@ -274,11 +274,18 @@ public class GarminFitParser implements FitParser {
      * sub-sport {@code STRENGTH_TRAINING}. Read by the sport alone, every gym session from a watch
      * was a generic workout - it did not count as gym in the week, did not close the planned
      * session and did not merge with the one logged in the app (scan S-071).
+     *
+     * <p><b>E il trail</b> (10/10): Garmin lo scrive come {@code RUNNING} con il sottotipo {@code TRAIL}, e letto dal solo
+     * sport era una corsa - non contava come trail nella settimana e non trovava la scheda di trail. Solo sotto la corsa:
+     * il sottotipo vale anche per altro.
      */
     private String mapSport(Sport sport, SubSport subSport) {
         if (subSport != null && subSport != SubSport.INVALID
                 && SportType.normalize(subSport.name()) == SportType.STRENGTH) {
             return SportType.STRENGTH.id();
+        }
+        if (sport == Sport.RUNNING && subSport == SubSport.TRAIL) {
+            return SportType.TRAIL.id();
         }
         if (sport == null || sport == Sport.INVALID) {
             return UNKNOWN_SPORT;
