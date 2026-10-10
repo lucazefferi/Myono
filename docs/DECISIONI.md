@@ -554,6 +554,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (17) — Le colonne dei sette giorni hanno il colore della disciplina, una fascia per sport
 - 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
 - 2026-10-10 (9) — Una seduta di oggi chiusa da fuori: «Allenamento completato!» e la sua carta esce da «In programma»
+- 2026-10-10 (10) — Cinque foto per messaggio in chat, non più tre
 
 ### Mobile e integrazioni
 
@@ -33078,3 +33079,15 @@ feste), e il disegno resta quello in CSS delle feste del 02/10.
 
 `ADoneSessionIsCelebratedTest` (la carta che esce e la festa che arriva, la carta che resta sotto la settimana, niente
 doppia festa dopo «Esegui», un «Esegui» di ieri che non conta), vista rossa senza la modifica.
+
+## 2026-10-10 (10) — Cinque foto per messaggio in chat, non più tre
+
+Luca, 10/10: *«porta a 5 il limite delle foto caricabili in chat»*. Il tetto era tre (`PhotoReadingService.MAX_PHOTOS`,
+dal 24/09: «guarda questa» è una cosa fotografata una volta), e da oggi la chat legge gli allenamenti dagli screen
+(2026-10-10 (8)): il riepilogo dell'orologio, i giri e il battito sono tre schermate di un allenamento solo, e i parziali
+una quarta. Ora sono cinque; la frase del rifiuto lo dice («Al massimo cinque immagini per volta»).
+
+*Non cambia, di proposito*: il tetto in byte della richiesta (`PhotoLimits.maxBytesPerRequest`, 40 MiB, sotto ai 48 MB del
+servlet e alla memoria di Railway, S-241). Cinque screen sono pochi megabyte; cinque foto della fotocamera a piena
+risoluzione possono superarlo, e l'atleta legge il nostro «troppo grandi». E il costo: ogni immagine è nel prompt, quindi
+una domanda con cinque costa di più - resta una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`).

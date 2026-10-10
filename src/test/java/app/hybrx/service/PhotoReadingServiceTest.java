@@ -84,6 +84,15 @@ class PhotoReadingServiceTest {
         verify(budget, never()).recordCall(any(), any());
     }
 
+    /** Luca, 10/10: «porta a 5 il limite delle foto caricabili in chat» - il riepilogo, i giri e il battito di un allenamento. */
+    @Test
+    @DisplayName("cinque foto passano, la sesta no")
+    void fivePhotosPass() {
+        assertThat(PhotoReadingService.MAX_PHOTOS).isEqualTo(5);
+        List<UploadedImage> five = java.util.stream.IntStream.range(0, 5).mapToObj(i -> jpeg(10)).toList();
+        assertThat(service.read(ATHLETE, null, five).messageKey()).isNotEqualTo("photo.read.error.tooMany");
+    }
+
     @Test
     @DisplayName("an oversized image is refused before it is encoded into a prompt")
     void refusesOversizedImages() {

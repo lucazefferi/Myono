@@ -47,13 +47,15 @@ public class PhotoReadingService {
     private static final Logger log = LoggerFactory.getLogger(PhotoReadingService.class);
 
     /**
-     * How many images one reading may carry.
+     * How many images one message to the coach may carry.
      *
-     * <p>Three, not the ten a schedule scan allows. A schedule is genuinely several pages of one
-     * document; "look at this" is one thing photographed once, occasionally from two angles, and
-     * every image is base64 in a prompt somebody pays for.
+     * <p>Five, not the ten a schedule scan allows: every image is base64 in a prompt somebody pays for. It was three
+     * until 10/10, when the chat began to read workouts from screenshots (Luca: <i>«porta a 5 il limite delle foto
+     * caricabili in chat»</i>) - a watch's summary, its laps and its heart rate are three screens of one workout, and
+     * one more for the splits did not fit. The request still has its ceiling in bytes ({@code PhotoLimits}): five
+     * screenshots are a few megabytes, five full-size camera photos may not pass it.
      */
-    public static final int MAX_PHOTOS = 3;
+    public static final int MAX_PHOTOS = 5;
 
     /**
      * Enough for a technical reading of a workout screenshot, and not enough for an essay.

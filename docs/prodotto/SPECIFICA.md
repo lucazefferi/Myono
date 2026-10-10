@@ -585,6 +585,9 @@ informativo senza vendor lock-in.
   non si legge non si indovina: un passo inventato dentro una risposta che sembra tecnica è il modo
   più rapido di far allenare male qualcuno. Le immagini **non vengono salvate** (§7.12) e il testo
   dentro un'immagine resta dato, mai istruzione (§7.8).
+  > **[v4.192] (2026-10-10)** **Fino a cinque immagini** per messaggio, non più tre: lo screen di un allenamento è spesso
+  > tre o quattro schermate (il riepilogo, i giri, il battito). Il tetto in byte della richiesta resta quello di sempre
+  > (`docs/DECISIONI.md`, 2026-10-10 (10)).
 - **[v1.1]** La dettatura trascrive mentre si parla (`continuous` + `interimResults`):
   il testo provvisorio compare nella casella e viene riscritto quando il riconoscitore
   si corregge, così un nome capito male si vede subito invece che alla fine. Mentre
