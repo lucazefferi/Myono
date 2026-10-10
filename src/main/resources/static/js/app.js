@@ -6573,7 +6573,8 @@ window.hybrxPagina = (function () {
 /* ---------------------------------------------------------------------------
  * Le feste (Luca, 02/10, il quinto gruppo dei mock «Hybrx in movimento»).
  *
- * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e ognuna una volta per
+ * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e dal 10/10 la quinta, una
+ * seduta di oggi completata da un allenamento scritto a mano o arrivato da fuori (sulla home); ognuna una volta per
  * evento: la pagina che sa che e' successo scrive un segno (fragments/fest :: mark) con una chiave, e qui la festa parte
  * solo se quella chiave non e' gia' stata festeggiata su questo telefono (localStorage). Un evento troppo vecchio
  * (data-fest-since + data-fest-within) si segna senza festa. Una festa per pagina, anche se i segni sono due.

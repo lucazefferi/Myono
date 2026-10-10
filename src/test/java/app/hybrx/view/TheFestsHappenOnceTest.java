@@ -45,6 +45,9 @@ class TheFestsHappenOnceTest {
         assertThat(read("src/main/resources/templates/history/races.html"))
                 .contains("done.saysAnything() and race.days() <= 14")
                 .contains("mark('gara', 'gara-' + ${race.id()}, null, null)");
+        assertThat(read("src/main/resources/templates/fragments/week-strip.html"))
+                .contains("th:each=\"done : ${completedToday}\"")
+                .contains("done('completato-' + ${done.id()},");
     }
 
     @Test

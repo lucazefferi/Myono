@@ -1424,6 +1424,11 @@ informativo senza vendor lock-in.
 > **[v4.105] (2026-10-04)** **Il giorno nell'accento**: l'occhiello resta «In programma · Domani», ma il giorno è nel
 > colore dell'accento e «In programma» in quello del dettaglio; la seduta fatta resta «Fatta · Oggi», tutta nel dettaglio
 > (`docs/DECISIONI.md`, 2026-10-04 (25)).
+> **[v4.191] (2026-10-10)** **In «In programma» una seduta fatta non c'è più**, e corregge il [v4.69] lì: chiusa da un
+> allenamento scritto a mano, letto da una foto o arrivato da un dispositivo, alla prossima apertura della home fa la festa
+> «Allenamento completato!», con la sagoma della disciplina, una volta per seduta. Sotto la settimana la carta resta con
+> «Fatta». Una seduta chiusa con «Esegui» non fa la seconda festa: l'ha fatta il riepilogo (`docs/DECISIONI.md`,
+> 2026-10-10 (9)).
 > **[v4.106] (2026-10-04)** **Il giorno toccato si apre sotto la settimana**: in «In programma» restano sempre le carte del
 > giorno programmato più vicino; toccando una colonna della settimana le carte di quel giorno compaiono subito sotto le
 > colonne, dentro «Piano di allenamento» (`docs/DECISIONI.md`, 2026-10-04 (26)).

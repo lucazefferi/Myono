@@ -553,6 +553,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (3) — La campana sotto la Home è identica alle altre: le icone agli estremi si spostano verso il centro
 - 2026-10-06 (17) — Le colonne dei sette giorni hanno il colore della disciplina, una fascia per sport
 - 2026-10-06 (25) — Un bottone spento non sembra premibile: «Avanti» dell'ingresso non resta pieno nell'accento
+- 2026-10-10 (9) — Una seduta di oggi chiusa da fuori: «Allenamento completato!» e la sua carta esce da «In programma»
 
 ### Mobile e integrazioni
 
@@ -33048,3 +33049,32 @@ del dubbio), `AScreenshotsReadingStaysAboveTheQuestionTest` (la lettura sopra al
 finto), `DuplicateWorkoutMergeTest` (chi vince) e, su PostgreSQL, `AWorkoutFromAPhotoGivesWayToTheWatchIT` (la foto sullo
 scritto a mano con l'ora e i giri, il record dei 5 km, Strava che arriva dopo e vince numeri e giri): viste rosse senza le
 regole nuove.
+
+## 2026-10-10 (9) — Una seduta di oggi chiusa da fuori: «Allenamento completato!» e la sua carta esce da «In programma»
+
+Luca, 10/10, con la carta «In programma» aperta: *«se inserisco o arriva da fuori un allenamento della stessa disciplina in
+programma per il giorno, alla prossima riapertura deve apparire in animazione festosa "allenamento completato!" e sparire la
+scheda dell'attività prevista quel giorno»*.
+
+**Prima.** Un allenamento scritto a mano, letto da una foto o arrivato da un dispositivo chiudeva già la seduta in
+programma della sua disciplina (`SportType.closes`), e una giornata tutta fatta usciva già da «In programma»: la carta
+passava al prossimo giorno con qualcosa da fare. Ma con due sedute nello stesso giorno - corsa fatta, palestra da fare -
+la corsa restava in alto con «Fatta» (la scelta del 02/10, 2026-10-02 (6)), e nessuna festa diceva che era successo: le
+feste del 02/10 erano quattro, e quella dell'allenamento la faceva solo il riepilogo di «Esegui».
+
+**Ora.**
+- **La festa nuova, «Allenamento completato!»**, con la sagoma della disciplina nel disco (`fragments/fest :: done`): la
+  home la scrive per ogni seduta di oggi fatta (`DashboardController.completedToday`), e `app.js` la fa una volta per
+  seduta su questo telefono, alla prima apertura dopo - la regola di tutte le feste. Senza freschezza: la home la scrive
+  solo per le sedute di oggi.
+- **In «In programma» una seduta fatta non c'è più**; restano quelle da fare di quel giorno. Sotto la settimana, toccando il
+  giorno, la carta resta con «Fatta»: lì è la storia della settimana.
+- **Non dopo «Esegui»**: il riepilogo ha già fatto «Allenamento chiuso!», e due feste per la stessa seduta sono una di
+  troppo. La seduta chiusa da un allenamento fatto qui, oggi, della sua disciplina non ha la seconda festa: si guarda fra
+  gli allenamenti recenti che la home ha già letto, senza una query in più.
+
+*Non fatto, di proposito*: la festa su un altro telefono torna una volta (la memoria è del browser, come per le altre
+feste), e il disegno resta quello in CSS delle feste del 02/10.
+
+`ADoneSessionIsCelebratedTest` (la carta che esce e la festa che arriva, la carta che resta sotto la settimana, niente
+doppia festa dopo «Esegui», un «Esegui» di ieri che non conta), vista rossa senza la modifica.

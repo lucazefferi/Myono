@@ -161,7 +161,8 @@ class OneDayOnePillTest {
         // entrambe senza metterle sulla stessa riga.
         assertThat(card)
                 .as("e il ciclo delle sedute e' dentro, non intorno al riquadro")
-                .contains("<th:block th:each=\"booked : ${plan.sessions()}\">")
+                // Dal 10/10 con la condizione accanto: in «In programma» una seduta fatta non c'e' piu'.
+                .contains("<th:block th:each=\"booked : ${plan.sessions()}\" th:unless=\"${lead and booked.isDone()}\">")
                 // Dal 04/10 ogni seduta apre i dettagli dell'agenda, dallo stesso frammento del pannello: dal 06/10 le
                 // sue caselle.
                 .contains("~{fragments/planned-actions :: cells(${booked})}");

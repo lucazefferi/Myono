@@ -305,6 +305,11 @@
   e solo uno si vede: avanzando su quelli la carta in alto e la sua copia sotto finivano su foto diverse).
 */-->
 <th:block th:fragment="today">
+<!--/* La festa di una seduta di oggi chiusa da un allenamento scritto a mano o arrivato da fuori (10/10): fuori dalla carta,
+     perche' la carta non c'e' piu' - una seduta fatta non resta in «In programma». Le sedute le sceglie il controller
+     (DashboardController.completedToday); una festa per pagina, una volta per seduta su questo telefono. */-->
+<th:block th:each="done : ${completedToday}"><span th:replace="~{fragments/fest :: done('completato-' + ${done.id()},
+      'sport-' + ${done.sportSuffix()})}"></span></th:block>
 <div class="week-today" th:if="${weekPlans != null and openDay != null}">
     <th:block th:each="plan : ${weekPlans}" th:if="${openDay.equals(plan.day())}">
         <div class="week-plan-day">
@@ -375,8 +380,10 @@
             <a class="next-planned-edit" th:href="@{/planned} + '#settimana'" th:text="#{next.planned.edit}">Move or change it</a>
         </div>
 
-        <th:block th:each="booked : ${plan.sessions()}">
-        <!--/* Una seduta gia' fatta resta la carta del giorno, ma lo dice (Luca, 02/10: «La camminata l'ho fatta quindi
+        <!--/* In «In programma» (lead) una seduta fatta non c'e' piu' (Luca, 10/10: «deve [...] sparire la scheda
+             dell'attività prevista quel giorno»), e al suo posto la festa (today); sotto la settimana resta, con «Fatta». */-->
+        <th:block th:each="booked : ${plan.sessions()}" th:unless="${lead and booked.isDone()}">
+        <!--/* Sotto la settimana una seduta gia' fatta resta la carta del giorno, ma lo dice (Luca, 02/10: «La camminata l'ho fatta quindi
              "in programma oggi" deve far capire quella attività era in programma ed è stata fatta», mock C): l'occhiello
              «Fatta», occhiello e bordo nel colore del dettaglio, e la spunta piena al posto della freccia della piega. */-->
         <div class="card next-planned week-plan"

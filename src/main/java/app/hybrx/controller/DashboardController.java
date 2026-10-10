@@ -377,6 +377,8 @@ public class DashboardController {
                         byDay.getOrDefault(column.day(), List.of())))
                 .toList();
         model.addAttribute("weekPlans", weekPlans);
+        model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
+                summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         trace.mark("planned");
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
         model.addAttribute("heavyLegsToday",
@@ -633,5 +635,29 @@ public class DashboardController {
         } catch (IllegalArgumentException notAnId) {
             return null;
         }
+    }
+
+    /**
+     * Le sedute di oggi chiuse da un allenamento scritto a mano, letto da una foto o arrivato da un dispositivo: la festa
+     * «Allenamento completato!» alla prossima apertura della home, e la loro carta esce da «In programma» (Luca, 10/10:
+     * <i>«se inserisco o arriva da fuori un allenamento della stessa disciplina in programma per il giorno, alla prossima
+     * riapertura deve apparire in animazione festosa "allenamento completato!" e sparire la scheda dell'attività prevista
+     * quel giorno»</i>).
+     *
+     * <p>Non quelle chiuse con «Esegui»: il loro riepilogo ha già fatto «Allenamento chiuso!», e due feste per la stessa
+     * seduta sono una di troppo. Si riconoscono da un allenamento fatto qui, di oggi, della disciplina che chiude la
+     * seduta, fra quelli che la home ha già letto: nessuna query in più.
+     */
+    public static List<app.hybrx.dto.PlannedSessionView> completedToday(List<app.hybrx.dto.PlannedSessionView> today,
+            List<app.hybrx.dto.ActivitySummary> recent, java.time.ZoneId zone, java.time.LocalDate day) {
+        List<app.hybrx.dto.ActivitySummary> doneHere = recent == null ? List.of() : recent.stream()
+                .filter(activity -> app.hybrx.model.Activity.SOURCE_IN_APP.equals(activity.source())
+                        && activity.startTime() != null && activity.startTime().atZone(zone).toLocalDate().equals(day))
+                .toList();
+        return today.stream()
+                .filter(app.hybrx.dto.PlannedSessionView::isDone)
+                .filter(session -> doneHere.stream().noneMatch(activity -> app.hybrx.model.SportType
+                        .normalize(activity.sportType()).closes(session.sport())))
+                .toList();
     }
 }
