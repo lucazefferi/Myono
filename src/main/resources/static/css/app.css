@@ -5131,7 +5131,6 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 .memory-row-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .6em; }
 .memory-row-sub > * { flex: none; }
 .memory-row-when::before { content: "\00b7\00a0"; }
-.memory-row-anchor { display: block; height: 0; scroll-margin-top: 90px; }
 .record-tile.memory-row > .record-erase { align-self: flex-start; padding: 6px 4px 0 0; }
 .record-tile.memory-row .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 /*

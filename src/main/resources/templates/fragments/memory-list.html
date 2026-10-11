@@ -17,8 +17,9 @@
   THE NOTE IS NOT CUT WITH DOTS, and goes to a second line: it is the content, not a name, and this page is
   the transparency the athlete is owed - a note cut with dots is a note nobody reads. The declared
   exception to «niente dentro a una tessera va a capo», like the import rows (T7-D9). Since 04/10 a long
-  one folds to four lines and opens whole at a touch. Oldest first, as before (T7-D15): the newest is the
-  last one, and the page lands on it (#nota-ultima).
+  one folds to four lines and opens whole at a touch. Since 11/10 newest first, ten to a page (Luca: «in
+  alto le più recenti in basso le più vecchie, paginazione a 10»): oldest first had the composer at the
+  bottom, and the composer left on 03/10 (MemoryController.putSummaryPage).
 */-->
 <div th:fragment="memoryList" id="memory-list">
 
@@ -36,7 +37,6 @@
     <th:block th:unless="${#lists.isEmpty(memories)}"
               th:with="habits=${memories.?[isHabit() and !isHidden()]},
                        hidden=${memories.?[isHabit() and isHidden()]},
-                       summaries=${memories.?[!isHabit() and isOpen()]},
                        closed=${memories.?[!isHabit() and !isOpen()]}">
 
         <!--/*
@@ -68,6 +68,7 @@
                     <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/hide'}" method="post"
                           th:hx-post="@{'/memory/' + ${entry.id()} + '/hide'}"
                           hx-target="#memory-list" hx-swap="outerHTML">
+                        <input type="hidden" name="p" th:value="${summaryPage}">
                         <button class="link-button" type="submit" th:text="#{memory.hide}">Not true</button>
                     </form>
                 </li>
@@ -84,6 +85,7 @@
                         <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/unhide'}" method="post"
                               th:hx-post="@{'/memory/' + ${entry.id()} + '/unhide'}"
                               hx-target="#memory-list" hx-swap="outerHTML">
+                            <input type="hidden" name="p" th:value="${summaryPage}">
                             <button class="link-button" type="submit" th:text="#{memory.unhide}">Bring it back</button>
                         </form>
                     </li>
@@ -97,10 +99,18 @@
              nei riassunti sopra» - «deve finire tutto nei riassunti». It was a heading over an empty list
              for most athletes. Each row still says where it comes from in its small line («Riassunto»,
              «Hai scritto»). Only when there is one. */-->
-        <section class="memory-summaries" th:unless="${#lists.isEmpty(summaries)}">
+        <section class="memory-summaries" id="riassunti" th:unless="${#lists.isEmpty(summaries)}">
             <h2 class="page-section-h" th:text="#{memory.summaries.heading}">Chat summaries</h2>
             <p class="muted memory-habits-intro" th:text="#{memory.summaries.intro}">How they are made.</p>
             <th:block th:replace="~{:: rows(${summaries})}"></th:block>
+            <!--/* Dieci per pagina, il pager di tutti gli elenchi; le parole risolte qui sopra (CLAUDE.md). */-->
+            <th:block th:with="quante=#{memory.summaries.count(${summaryCount})},
+                               indietro=#{pager.newer}, avanti=#{pager.older}">
+                <div th:replace="~{fragments/pager :: pager(
+                        back=${summaryPage > 0} ? @{/memory(p=${summaryPage - 1})} + '#riassunti' : null,
+                        forward=${summaryPage < summaryLast} ? @{/memory(p=${summaryPage + 1})} + '#riassunti' : null,
+                        count=${quante}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+            </th:block>
         </section>
 
         <!--/*
@@ -122,6 +132,7 @@
                         <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/reopen'}" method="post"
                               th:hx-post="@{'/memory/' + ${entry.id()} + '/reopen'}"
                               hx-target="#memory-list" hx-swap="outerHTML">
+                            <input type="hidden" name="p" th:value="${summaryPage}">
                             <button class="link-button" type="submit" th:text="#{memory.reopen}">Reopen</button>
                         </form>
                     </li>
@@ -134,7 +145,7 @@
 </html>
 
 <!--/* The rows of the list (03/10): the house's tiles without a card around them (a card around tiles was a
-     frame inside a frame, seen at 360 on 27/09). id="nota-ultima" on the last row, once per page.
+     frame inside a frame, seen at 360 on 27/09).
 
      Since 04/10 the row is not a link any more. Luca, with a summary under the pen at 360: «il testo del
      riassunto non deve toccare le icone cancella e modo a destra, e il testo deve essere espandibile». The
@@ -145,9 +156,8 @@
      inside a link is not valid markup, which is why the link had to go. A short note is just the text. */-->
 <th:block th:fragment="rows(entries)">
     <ul class="record-list" th:unless="${#lists.isEmpty(entries)}">
-            <li class="record-tile memory-row has-edit" th:each="entry, state : ${entries}"
+            <li class="record-tile memory-row has-edit" th:each="entry : ${entries}"
                 th:id="'nota-' + ${entry.id()}">
-                <span id="nota-ultima" class="memory-row-anchor" th:if="${state.last}"></span>
                 <div class="record-open">
                     <!--/* Where it comes from, as a sign: what the athlete said or wrote, what the coach
                          noticed, the profile. Three icons that exist; no new ones (T7-D5). */-->
@@ -172,13 +182,15 @@
                         </th:block>
                     </span>
                 </div>
-                <a class="memory-row-edit" th:href="@{/memory(nota=${entry.id()})} + '#nota-modifica'"
+                <a class="memory-row-edit" th:href="(${summaryPage > 0} ? @{/memory(nota=${entry.id()}, p=${summaryPage})}
+                        : @{/memory(nota=${entry.id()})}) + '#nota-modifica'"
                    th:text="#{memory.edit}">Edit</a>
                 <!--/* The X: swaps the list in place, so forgetting a note leaves the athlete exactly
                      where they were; th:action stays as the no-JavaScript fallback. Asks first. */-->
                 <form class="record-erase" th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
                       hx-target="#memory-list" hx-swap="outerHTML">
+                    <input type="hidden" name="p" th:value="${summaryPage}">
                     <button class="orb-x" type="submit" th:attr="aria-label=#{memory.delete},data-confirm=#{memory.deleteConfirm}">
                         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>

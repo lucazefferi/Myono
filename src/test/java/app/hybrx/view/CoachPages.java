@@ -155,7 +155,7 @@ public final class CoachPages {
         public final MockMvc mvc;
 
         public Memory() {
-            when(memory.listOldestFirst(ATHLETE)).thenReturn(List.of());
+            when(memory.listAll(ATHLETE)).thenReturn(List.of());
             mvc = MockMvcBuilders.standaloneSetup(new MemoryController(memory, BodyPages.signedIn())).build();
         }
 

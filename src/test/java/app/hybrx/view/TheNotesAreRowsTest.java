@@ -50,7 +50,8 @@ class TheNotesAreRowsTest {
                 .contains("<a class=\"memory-row-edit\" href=\"/memory?nota=" + MINE + "#nota-modifica\"")
                 .doesNotContain("<a class=\"record-open\"");
         assertThat(row).contains("data-confirm=\"Sei sicuro di voler eliminare questa nota?");
-        assertThat(list).as("la più recente è l'ultima, e la pagina ci arriva").contains("id=\"nota-ultima\"")
+        assertThat(list).as("dall'11/10 la più recente è in alto, e nessuna ancora porta in fondo")
+                .doesNotContain("id=\"nota-ultima\"")
                 .as("un'abitudine non porta l'etichetta della fonte: la sezione lo dice").doesNotContain("Osservato");
         assertThat(list).as("nessuna nota chiusa, nessuna sezione").doesNotContain("Non più vere");
     }
@@ -62,7 +63,7 @@ class TheNotesAreRowsTest {
         CoachPages.Memory page = new CoachPages.Memory();
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
         UUID counted = UUID.randomUUID();
-        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+        when(page.memory.listAll(CoachPages.ATHLETE)).thenReturn(List.of(
                 new MemoryEntry(counted, "Tende a saltare circa una seduta di forza su tre.", MemorySource.INSIGHT,
                         at, at, null, null, "7 sedute di forza saltate su 12 in agenda, ultime 4 settimane"),
                 new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null)));
@@ -100,7 +101,7 @@ class TheNotesAreRowsTest {
         CoachPages.Memory page = new CoachPages.Memory();
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
         UUID summary = UUID.randomUUID();
-        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+        when(page.memory.listAll(CoachPages.ATHLETE)).thenReturn(List.of(
                 new MemoryEntry(MINE, LONG, MemorySource.SELF_REPORT, at, at, null),
                 new MemoryEntry(summary, "A settembre ha chiesto tre volte come gestire il ginocchio nelle ripetute.",
                         MemorySource.CHAT_SUMMARY, at, at, null)));
@@ -112,9 +113,8 @@ class TheNotesAreRowsTest {
                 .contains("id=\"nota-" + summary + "\"").contains("id=\"nota-" + MINE + "\"")
                 .contains("Riassunto").contains("Hai scritto");
         assertThat(list).doesNotContain("Cosa gli hai detto");
-        assertThat(TheCheckUpPageReadsLikeTheMockTest.count(list, "id=\"nota-ultima\"")).as("un'ancora sola").isEqualTo(1);
 
-        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+        when(page.memory.listAll(CoachPages.ATHLETE)).thenReturn(List.of(
                 new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null)));
         assertThat(CoachPages.render(page.get(Map.of()))).as("solo abitudini: niente sezione, e nessun titolo vuoto")
                 .doesNotContain("memory-summaries").doesNotContain("Cosa gli hai detto");
@@ -163,7 +163,7 @@ class TheNotesAreRowsTest {
     static String page(Map<String, Object> flash, String... params) {
         CoachPages.Memory page = new CoachPages.Memory();
         Instant at = Instant.parse("2026-09-20T08:00:00Z");
-        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(List.of(
+        when(page.memory.listAll(CoachPages.ATHLETE)).thenReturn(List.of(
                 new MemoryEntry(MINE, LONG, MemorySource.SELF_REPORT, at, at, null),
                 new MemoryEntry(HABIT, "Corre al mattino", MemorySource.INSIGHT, at, at, null),
                 new MemoryEntry(UUID.randomUUID(), "Prima Hyrox a Milano", MemorySource.CHAT_NOTE, at, at, null)));

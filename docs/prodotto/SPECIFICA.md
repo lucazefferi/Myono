@@ -741,6 +741,9 @@ informativo senza vendor lock-in.
   > **[v4.96] (2026-10-04)** C'era una terza sezione, «Cosa gli hai detto», con le note dell'atleta:
   > per quasi tutti un titolo su un elenco vuoto, e Luca: «sta tutto nei riassunti sopra». E il testo di
   > un riassunto passava sotto la penna (DECISIONI 2026-10-04 (9)).
+- **[v4.200] (2026-10-11)** **Le note sono dalla più recente**, in ogni sezione, e **«Riassunti chat» va a pagine di dieci**
+  (`?p=`, «Più recenti» / «Più vecchi»); un gesto su una riga resta sulla pagina. Sostituisce «dalla più vecchia» e la nota
+  salvata che portava all'ultima riga (DECISIONI 2026-10-11 (5)).
 
 ### RF-12 — Export e cancellazione dati (GDPR)
 

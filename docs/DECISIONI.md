@@ -145,6 +145,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-05 (26) — Un giorno della settimana ha sempre la sua data, e la data la scrive Java
 - 2026-10-06 (2) — Mai «Questa risposta toccava diete…» sulla home: la risposta si riscrive, e il controllo senza verdetto si richiede
 - 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
+- 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -33509,3 +33510,24 @@ domenica. E lunedì la settimana nuova riportava il tetto a 100 di colpo: un sal
 **Non fatto, di proposito.** Il pavimento a 10 resta; lo si tocca ancora nelle ore subito dopo due sedute dure, e da lì si
 risale. Il dimezzamento in 24 ore è la scelta A di Davide; è una costante, e si ritocca lì se a schermo sale troppo piano o
 troppo in fretta.
+
+## 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
+
+Luca, 11/10, sulla pagina delle note con «Riassunti chat» che partiva dal 30/07: *«Le osservazioni AI devono essere in ordine
+cronologico, in alto le più recenti in basso le più vecchie, paginazione a 10»*.
+
+**Cosa non andava.** La pagina leggeva le note dalla più vecchia (`listOldestFirst`, T7-D15), perché la casella per scrivere una
+nota stava in fondo e la nota appena scritta doveva starle sopra; un'ancora (`#nota-ultima`) portava in fondo. La casella non c'è
+più dal 03/10, e restava una pagina in cui ieri stava sotto mesi di note.
+
+**Cosa fa ora.**
+- **Tutte le sezioni dalla più recente**: l'ordine del repository (`findAll`, aperte prima e poi dalla più nuova), senza rovesciarlo;
+  `listOldestFirst` e l'ancora in fondo sono tolti.
+- **«Riassunti chat» a pagine di dieci**, con il pager di tutti gli elenchi (`fragments/pager`, `A_PAGE`, «Più recenti» e «Più
+  vecchi», «12 note»), `?p=` e l'ancora `#riassunti`. Il numero si legge con `Pages.read`: illeggibile è la prima, oltre la fine
+  l'ultima (`MemoryController.putSummaryPage`).
+- **Una X, «Non è così», «Rimettila» o «È tornato» restano sulla pagina in cui si è**: ogni modulo rimanda `p`, e la risposta
+  (l'elenco scambiato, o il redirect senza script) è quella pagina. Anche «Modifica»: il foglio si apre sulla pagina della
+  nota, e salvato o rifiutato torna lì.
+- Le abitudini restano tutte insieme: al più venti, una per chiave, contate ogni notte.
+- `TheNotesAreNewestFirstTest`, vista rossa sul codice di prima; `TheNotesAreRowsTest` ora chiede che l'ancora in fondo non ci sia.

@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.MemoryEntry;
+import app.hybrx.dto.Pages;
 import app.hybrx.dto.TextLimits;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.HistoryAndRecordsService;
 import app.hybrx.service.MemoryService;
 
 /**
@@ -65,8 +67,9 @@ public class MemoryController {
      *     Read as text, so a malformed value is not a 400 page
      */
     @GetMapping("/memory")
-    public String memoryPage(@RequestParam(required = false) String nota, Model model) {
-        putListOnModel(model, currentUserProvider.get(), null);
+    public String memoryPage(@RequestParam(required = false) String nota,
+            @RequestParam(required = false) String p, Model model) {
+        putListOnModel(model, currentUserProvider.get(), null, p);
         @SuppressWarnings("unchecked")
         List<MemoryEntry> notes = (List<MemoryEntry>) model.getAttribute("memories");
         MemoryEntry editing = notes == null || nota == null ? null : notes.stream()
@@ -90,9 +93,28 @@ public class MemoryController {
      * empty box (taglio 7, D7). Since the redesign no route hands the list a refusal at all, and the
      * parameter that carried one is gone (verifica del server, D7, 27/09).
      */
-    private void putListOnModel(Model model, CurrentUser user, String successKey) {
-        model.addAttribute("memories", memory.listOldestFirst(user.id()));
+    private void putListOnModel(Model model, CurrentUser user, String successKey, String asked) {
+        List<MemoryEntry> notes = memory.listAll(user.id());
+        model.addAttribute("memories", notes);
         model.addAttribute("memorySuccess", successKey);
+        putSummaryPage(model, notes, asked);
+    }
+
+    /**
+     * «Riassunti chat» a pagine di dieci, le più recenti in alto (Luca, 11/10: <i>«in ordine cronologico, in alto le più
+     * recenti in basso le più vecchie, paginazione a 10»</i>). Fino ad allora la pagina era dalla più vecchia, con il
+     * campo per scrivere in fondo: il campo non c'è più dal 03/10, e si arrivava al 30/07 prima di vedere ieri.
+     * Il numero lo scrive chi vuole: illeggibile è la prima pagina, oltre la fine è l'ultima ({@link Pages}).
+     */
+    static void putSummaryPage(Model model, List<MemoryEntry> notes, String asked) {
+        List<MemoryEntry> summaries = notes.stream().filter(note -> !note.isHabit() && note.isOpen()).toList();
+        int size = HistoryAndRecordsService.A_PAGE;
+        int last = summaries.isEmpty() ? 0 : (summaries.size() - 1) / size;
+        int page = Math.min(Pages.read(asked), last);
+        model.addAttribute("summaries", summaries.subList(page * size, Math.min(summaries.size(), (page + 1) * size)));
+        model.addAttribute("summaryCount", summaries.size());
+        model.addAttribute("summaryPage", page);
+        model.addAttribute("summaryLast", last);
     }
 
     /**
@@ -109,6 +131,7 @@ public class MemoryController {
      */
     @PostMapping("/memory/{id}")
     public String edit(@PathVariable UUID id, @RequestParam(required = false) String content,
+            @RequestParam(required = false) String p,
             RedirectAttributes redirectAttributes, HttpServletRequest request, HttpServletResponse response) {
 
         CurrentUser user = currentUserProvider.get();
@@ -118,10 +141,10 @@ public class MemoryController {
             return answer("/memory", reply);
         }
         if (errorKey != null) {
-            return refused(errorKey, content, id, reply);
+            return refused(errorKey, content, id, p, reply);
         }
         redirectAttributes.addFlashAttribute("successKey", "memory.saved");
-        return answer("/memory#nota-" + id, reply);
+        return answer(onPage(p) + "#nota-" + id, reply);
     }
 
     /**
@@ -132,14 +155,15 @@ public class MemoryController {
      * the box came back empty and the sentence stood above the list; and the photograph's two refusals
      * answered htmx with a {@code redirect:}, which put the whole page inside the list.
      */
-    private String refused(String errorKey, String typed, UUID editing, Reply reply) {
+    private String refused(String errorKey, String typed, UUID editing, String p, Reply reply) {
         reply.redirectAttributes().addFlashAttribute("memoryError", errorKey);
         String draft = draftOf(typed);
         if (draft != null) {
             reply.redirectAttributes().addFlashAttribute("memoryDraft", draft);
         }
         // Only the edit sheet is left to come back to: nothing writes a note by hand since 03/10.
-        return answer("/memory?nota=" + editing + "#" + EDIT_SHEET, reply);
+        int page = Pages.read(p);
+        return answer("/memory?nota=" + editing + (page == 0 ? "" : "&p=" + page) + "#" + EDIT_SHEET, reply);
     }
 
     /** What a writing route needs to answer in the terms of whoever asked. */
@@ -181,12 +205,13 @@ public class MemoryController {
     public String hide(
             @PathVariable UUID id,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            @RequestParam(required = false) String p,
             Model model,
             RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
         boolean hidden = memory.hideHabit(id, user.id());
-        return answer(htmxRequest, model, redirectAttributes, user, hidden ? "memory.hidden" : null);
+        return answer(htmxRequest, p, model, redirectAttributes, user, hidden ? "memory.hidden" : null);
     }
 
     /** The reverse of {@link #hide}: the coach reads the habit again. */
@@ -194,25 +219,37 @@ public class MemoryController {
     public String unhide(
             @PathVariable UUID id,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            @RequestParam(required = false) String p,
             Model model,
             RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
         boolean shown = memory.unhideHabit(id, user.id());
-        return answer(htmxRequest, model, redirectAttributes, user, shown ? "memory.unhidden" : null);
+        return answer(htmxRequest, p, model, redirectAttributes, user, shown ? "memory.unhidden" : null);
     }
 
     /** The list alone for HTMX, a redirect for a plain form post: the pact of every X on this page. */
-    private String answer(String htmxRequest, Model model, RedirectAttributes redirectAttributes,
+    private String answer(String htmxRequest, String p, Model model, RedirectAttributes redirectAttributes,
             CurrentUser user, String successKey) {
         if (htmxRequest != null) {
-            putListOnModel(model, user, successKey);
+            putListOnModel(model, user, successKey, p);
             return "fragments/memory-list :: memoryList";
         }
         if (successKey != null) {
             redirectAttributes.addFlashAttribute("successKey", successKey);
         }
-        return "redirect:/memory";
+        return backTo(p);
+    }
+
+    /** Senza script, di nuovo sulla pagina dei riassunti da cui è partito il gesto (11/10). */
+    private static String backTo(String p) {
+        return Pages.read(p) == 0 ? "redirect:/memory" : "redirect:" + onPage(p) + "#riassunti";
+    }
+
+    /** La pagina dei riassunti da cui si è partiti, senza {@code ?p=0}. */
+    private static String onPage(String p) {
+        int page = Pages.read(p);
+        return page == 0 ? "/memory" : "/memory?p=" + page;
     }
 
     /**
@@ -233,6 +270,7 @@ public class MemoryController {
     public String reopen(
             @PathVariable UUID id,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            @RequestParam(required = false) String p,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -240,13 +278,13 @@ public class MemoryController {
         boolean reopened = memory.reopen(id, user.id());
 
         if (htmxRequest != null) {
-            putListOnModel(model, user, reopened ? "memory.reopened" : null);
+            putListOnModel(model, user, reopened ? "memory.reopened" : null, p);
             return "fragments/memory-list :: memoryList";
         }
         if (reopened) {
             redirectAttributes.addFlashAttribute("successKey", "memory.reopened");
         }
-        return "redirect:/memory";
+        return backTo(p);
     }
 
     /**
@@ -259,6 +297,7 @@ public class MemoryController {
     public String forget(
             @PathVariable UUID id,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            @RequestParam(required = false) String p,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -266,13 +305,13 @@ public class MemoryController {
         boolean forgotten = memory.forget(id, user.id());
 
         if (htmxRequest != null) {
-            putListOnModel(model, user, forgotten ? "memory.deleted" : null);
+            putListOnModel(model, user, forgotten ? "memory.deleted" : null, p);
             return "fragments/memory-list :: memoryList";
         }
 
         if (forgotten) {
             redirectAttributes.addFlashAttribute("successKey", "memory.deleted");
         }
-        return "redirect:/memory";
+        return backTo(p);
     }
 }

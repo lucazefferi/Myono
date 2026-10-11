@@ -30,7 +30,7 @@ class AnOldNotesPageGetsNoWholePageTest {
     @DisplayName("una correzione, con htmx: 204 e HX-Redirect alla nota")
     void aCorrectionFromAnOldPage() {
         CoachPages.Memory page = ARefusedNoteKeepsItsWordsTest.withNotes();
-        UUID first = page.memory.listOldestFirst(CoachPages.ATHLETE).get(0).id();
+        UUID first = page.memory.listAll(CoachPages.ATHLETE).get(0).id();
 
         sameWayThroughHtmx(page.post("/memory/" + first, false, "content", "Prima nota, corretta"),
                 page.post("/memory/" + first, true, "content", "Prima nota, corretta"));

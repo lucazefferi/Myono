@@ -42,7 +42,7 @@ class ARefusedNoteKeepsItsWordsTest {
     @DisplayName("una correzione rifiutata riapre «Modifica la nota», con quello che era stato scritto e la frase")
     void aRefusedEditReopensItsSheet() {
         CoachPages.Memory page = withNotes();
-        UUID second = page.memory.listOldestFirst(CoachPages.ATHLETE).get(1).id();
+        UUID second = page.memory.listAll(CoachPages.ATHLETE).get(1).id();
         when(page.memory.editNote(any(), eq(second), any())).thenReturn("memory.error.tooLong");
 
         BodyPages.Answer refused = page.post("/memory/" + second, false, "content", "Seconda nota, corretta");
@@ -97,7 +97,7 @@ class ARefusedNoteKeepsItsWordsTest {
                 new MemoryEntry(UUID.randomUUID(), "Prima nota", MemorySource.SELF_REPORT, at, at, null),
                 new MemoryEntry(UUID.randomUUID(), "Seconda nota", MemorySource.CHAT_NOTE, at, at, null),
                 new MemoryEntry(UUID.randomUUID(), "Terza nota", MemorySource.INSIGHT, at, at, null));
-        when(page.memory.listOldestFirst(CoachPages.ATHLETE)).thenReturn(notes);
+        when(page.memory.listAll(CoachPages.ATHLETE)).thenReturn(notes);
         return page;
     }
 }
