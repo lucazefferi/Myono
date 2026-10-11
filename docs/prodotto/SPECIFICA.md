@@ -497,6 +497,10 @@ informativo senza vendor lock-in.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
+> **[v4.198] (2026-10-11)** **La condizione fisica risale ora per ora col riposo**: quello che la settimana ha sopra il 130%
+> si dimezza ogni 24 ore dalla fine dell'ultima seduta, in modo continuo, invece di pesare intero fino a lunedì. La fatica dei
+> tre giorni resta com'era. `docs/DECISIONI.md`, 2026-10-11 (3).
+
 > **[v4.196] (2026-10-11)** **La lettura del coach è piena nell'accento**, con l'inchiostro sopra l'accento (testo, «Leggi
 > tutto», l'ora, e da aperta la casella «Chiedi…» con la freccia): era una scatola scura col filo. **L'avviso rosso del carico**
 > («Hai già superato le sedute…», «Il carico è salito…») resta com'era, e ha **«Ho capito»**, che lo chiude fino alla

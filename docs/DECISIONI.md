@@ -333,6 +333,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (11) — La corsa dal vivo nell'app: corsa, trail e bici con il GPS del telefono, la posizione che non lascia il telefono, e niente che si salvi da solo (lotto 1 dei moduli in esecuzione)
 - 2026-10-10 (13) — La corsa dal vivo dalla home, la vibrazione a pausa e ripresa, e i km del tapis roulant scritti a mano (lotto 1b dei moduli in esecuzione)
 - 2026-10-11 (2) — Chiudere un piano toglie le sue sedute da fare, e un piano chiuso si può eliminare
+- 2026-10-11 (3) — La condizione fisica risale ora per ora col riposo: il di più della settimana si dimezza ogni 24 ore
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33481,3 +33482,30 @@ di un piano di gara mostrava i comandi solo da aperto), quindi le sue sedute res
 
 **Non fatto, di proposito.** Le sedute dei piani **già chiusi** prima di oggi restano in calendario: toglierle a tutti al rilascio
 è cancellare dati in produzione, e Luca ha scelto di no. Si tolgono aprendo il piano chiuso e toccando «Elimina il piano».
+
+## 2026-10-11 (3) — La condizione fisica risale ora per ora col riposo: il di più della settimana si dimezza ogni 24 ore
+
+Davide, 11/10 alle 19:57, con l'anello a 10 «Riposo assoluto» e «Questa settimana» al 175% di carico totale: *«La condizione
+fisica è ferma a 10 da ieri, perché? Dovrebbe salire gradualmente»*. Fra le tre strade proposte: *«A ma la condizione deve
+salire ogni ora»*.
+
+**Cosa non andava.** L'anello è il tetto della settimana meno la fatica degli ultimi tre giorni, con il pavimento a 10. Il tetto
+viene dalla settimana del **calendario**, che non perde le sedute fatte finché non finisce: al 175% restava a 33 per tutta la
+domenica di riposo. La fatica calava ora per ora, ma 33 meno la fatica stava sotto il 10, e lo schermo diceva 10 sabato e
+domenica. E lunedì la settimana nuova riportava il tetto a 100 di colpo: un salto, non una risalita.
+
+**Cosa fa ora.**
+- **Il di più della settimana sopra il 130% si dimezza ogni 24 ore di riposo**, contate dalla fine dell'ultima seduta (inizio più
+  durata), in modo continuo: il tetto sale un po' ogni ora (`DashboardSummary.ceilingOf`, `REST_HALF_LIFE_HOURS`). Al 175%: 33
+  appena finita la seduta, 66 dopo un giorno intero di riposo, 83 dopo due. Con una seduta nuova si riparte dal tetto intero.
+- La percentuale di «Questa settimana» e l'avviso del carico restano quelli della settimana: il riposo cambia la condizione,
+  non quello che si è fatto.
+- **Il commento del coach prende l'anello a decine** nella sua impronta (`factsFingerprint`): con il numero esatto, un anello
+  che sale ogni ora avrebbe fatto riscrivere il commento a ogni visita, fino al tetto di riscritture del giorno.
+- Il «?» dell'anello lo dice: *«e risale ora per ora mentre riposi»*.
+- `ReadinessFatigueTest`: l'anello sale a ogni ora per dodici ore dopo una settimana al 175%, un giorno di riposo dimezza il di
+  più, e l'impronta cambia solo con la decina - viste rosse senza la regola.
+
+**Non fatto, di proposito.** Il pavimento a 10 resta; lo si tocca ancora nelle ore subito dopo due sedute dure, e da lì si
+risale. Il dimezzamento in 24 ore è la scelta A di Davide; è una costante, e si ritocca lì se a schermo sale troppo piano o
+troppo in fretta.

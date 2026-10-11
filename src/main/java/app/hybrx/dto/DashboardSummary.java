@@ -57,6 +57,11 @@ public record DashboardSummary(
      * @return 0-100, or {@code null} when there is not enough history to say anything honest
      */
     public Integer readiness() {
+        return readinessAt(Instant.now());
+    }
+
+    /** {@link #readiness()} a un'ora data: le prove guardano lo stesso atleta un'ora dopo l'altra. */
+    Integer readinessAt(Instant now) {
         // The same ratio the tile prints, so the ring and the percentage under it cannot disagree.
         // When the athlete has a plan that is progress against the plan, which is also the reading
         // that stops a return from injury being scored 10/100 for having trained twice.
@@ -64,7 +69,7 @@ public record DashboardSummary(
         if (effective == null) {
             return null;
         }
-        double ceiling = ceilingOf(effective);
+        double ceiling = ceilingOf(effective, hoursOfRest(now));
 
         // And then the last three days, which the week could not see.
         //
@@ -77,7 +82,7 @@ public record DashboardSummary(
         // So the week sets the ceiling and recent fatigue pulls it down. An athlete who ran two days
         // ago and has rested since keeps a high number, which is correct and is what the old curve
         // got right. One who trained yesterday, and again the day before, does not.
-        return (int) Math.round(Math.max(10, Math.min(100, ceiling - recentFatigue())));
+        return (int) Math.round(Math.max(10, Math.min(100, ceiling - recentFatigue(now))));
     }
 
     /**
@@ -85,10 +90,42 @@ public record DashboardSummary(
      * well-matched weeks are both states in which an athlete can train hard. Past it the ceiling falls
      * steeply, so the conventional warning line (1.5) lands clearly inside "caution" rather than still
      * reading as "ready".
+     *
+     * <p><b>E il riposo lo rialza, ora per ora</b> (Davide, 11/10: <i>«la condizione fisica è ferma a 10 da ieri,
+     * dovrebbe salire gradualmente»</i>, e poi <i>«deve salire ogni ora»</i>). La settimana del calendario non perde le
+     * sedute fatte finché non finisce: al 175% il tetto restava a 33 tutta la domenica di riposo, la fatica che calava
+     * finiva sotto al 10, e lunedì l'anello saltava a 100 di colpo. Ora quello che la settimana ha sopra il 130% si
+     * dimezza ogni {@link #REST_HALF_LIFE_HOURS} ore dalla fine dell'ultima seduta, senza scalini.
      */
-    private static double ceilingOf(double ratio) {
-        return ratio <= ADAPTED_MAX ? 100 : 100 - (ratio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
+    private static double ceilingOf(double ratio, double hoursOfRest) {
+        if (ratio <= ADAPTED_MAX) {
+            return 100;
+        }
+        double excess = (ratio - ADAPTED_MAX) * Math.pow(0.5, hoursOfRest / REST_HALF_LIFE_HOURS);
+        return 100 - excess * FALL_PER_UNIT_OVER;
     }
+
+    /**
+     * Le ore dalla fine dell'ultima seduta: l'inizio più la durata. Zero senza sedute recenti, che lascia il tetto della
+     * settimana com'è - senza una seduta da cui contare, il riposo non si sa.
+     */
+    private double hoursOfRest(Instant now) {
+        Instant lastEnd = null;
+        for (ActivitySummary workout : recentActivities()) {
+            if (workout.startTime() == null) {
+                continue;
+            }
+            Instant end = workout.durationSeconds() == null ? workout.startTime()
+                    : workout.startTime().plusSeconds(workout.durationSeconds());
+            if (lastEnd == null || end.isAfter(lastEnd)) {
+                lastEnd = end;
+            }
+        }
+        return lastEnd == null ? 0 : Math.max(0, Duration.between(lastEnd, now).toMinutes() / 60.0);
+    }
+
+    /** In quante ore di riposo si dimezza quello che la settimana ha sopra il 130% (Davide, 11/10: un giorno). */
+    private static final double REST_HALF_LIFE_HOURS = 24;
 
     /**
      * The two halves of {@link #readiness()}, rounded, for whoever has to say why: the week's ceiling and
@@ -105,7 +142,9 @@ public record DashboardSummary(
         if (effective == null) {
             return null;
         }
-        return new ReadinessParts((int) Math.round(ceilingOf(effective)), (int) Math.round(recentFatigue()));
+        Instant now = Instant.now();
+        return new ReadinessParts((int) Math.round(ceilingOf(effective, hoursOfRest(now))),
+                (int) Math.round(recentFatigue(now)));
     }
 
     /**
@@ -157,8 +196,7 @@ public record DashboardSummary(
      * days take enough to put the ring into the range where the label says recover. That is the
      * behaviour that was asked for, and the two constants below are where to change it.
      */
-    private double recentFatigue() {
-        Instant now = Instant.now();
+    private double recentFatigue(Instant now) {
         double fatigue = 0;
         for (ActivitySummary workout : recentActivities()) {
             if (workout.startTime() == null) {
@@ -431,10 +469,19 @@ public record DashboardSummary(
      * <p>The percentage and the basis stay in front of it. They are the two things worth being able
      * to read straight off a row when working out why a sentence was rewritten, and they cost eight
      * characters.
+     *
+     * <p>L'anello entra a decine (11/10): dal riposo sale ogni ora, e il numero esatto avrebbe fatto riscrivere il commento
+     * a ogni visita, finché il tetto di riscritture del giorno non lo fermava su un numero vecchio.
      */
     public String factsFingerprint() {
+        return factsFingerprintAt(Instant.now());
+    }
+
+    /** {@link #factsFingerprint()} a un'ora data, come {@link #readinessAt}. */
+    String factsFingerprintAt(Instant now) {
+        Integer ring = readinessAt(now);
         String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
-                + "/" + readiness()
+                + "/" + (ring == null ? null : ring / 10)
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
                 + "/" + trainingFingerprint();
         return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);

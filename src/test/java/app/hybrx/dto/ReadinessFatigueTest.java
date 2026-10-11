@@ -158,4 +158,75 @@ class ReadinessFatigueTest {
         assertThat(summary.readinessParts().fatigue()).isZero();
         assertThat(summary.readinessNote()).isEqualTo("caution");
     }
+
+    /**
+     * Davide, 11/10, con l'anello a 10 da sabato a domenica sera dopo una settimana al 175%: <i>«La condizione fisica è
+     * ferma a 10 da ieri, perché? Dovrebbe salire gradualmente»</i>, e scelta la strada: <i>«A ma la condizione deve
+     * salire ogni ora»</i>. Il tetto della settimana non scendeva col riposo, e la fatica che calava stava sotto al 10.
+     */
+    @Test
+    @DisplayName("una settimana al 175% e poi riposo: l'anello sale ogni ora, e non resta fermo a 10")
+    void restRaisesTheRingEveryHour() {
+        Integer before = null;
+        for (int hour = 0; hour <= 12; hour++) {
+            DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
+                    List.of(session(Duration.ofHours(30 + hour), 100.0, 3600),
+                            session(Duration.ofHours(54 + hour), 100.0, 3600)),
+                    List.of(), DashboardSummary.PlannedWeek.none());
+            Integer now = summary.readiness();
+            assertThat(now).as("ora %d", hour).isGreaterThan(10);
+            if (before != null) {
+                assertThat(now).as("ora %d dopo %d", hour, before).isGreaterThan(before);
+            }
+            before = now;
+        }
+    }
+
+    /** Appena finito, la settimana pesa tutta: il riposo si conta dalla fine dell'ultima seduta. */
+    @Test
+    @DisplayName("appena finita una seduta il tetto della settimana è intero")
+    void justAfterASessionTheWeekWeighsInFull() {
+        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
+                List.of(session(Duration.ofHours(1), 100.0, 3600)), List.of(),
+                DashboardSummary.PlannedWeek.none());
+
+        assertThat(summary.readinessParts().ceiling()).isEqualTo(33);
+    }
+
+    /** Un giorno intero di riposo dimezza quello che la settimana ha sopra il 130%. */
+    @Test
+    @DisplayName("un giorno di riposo dimezza il di più della settimana")
+    void aDayOfRestHalvesTheExcess() {
+        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
+                List.of(session(Duration.ofHours(25), 100.0, 3600)), List.of(),
+                DashboardSummary.PlannedWeek.none());
+
+        assertThat(summary.readinessParts().ceiling()).as("100 - 67,5 / 2").isEqualTo(66);
+    }
+
+    /** Un anello che sale ogni ora non fa riscrivere il commento del coach ogni ora: l'impronta lo prende a decine. */
+    @Test
+    @DisplayName("un'ora di riposo in più, nella stessa decina: il commento del coach non si riscrive")
+    void theCoachIsNotRewrittenEveryHour() {
+        DashboardSummary summary = new DashboardSummary(175, 1.75, List.of(),
+                List.of(session(Duration.ofHours(30), 100.0, 3600)), List.of(), DashboardSummary.PlannedWeek.none());
+        Instant now = Instant.now();
+        int same = 0;
+        int moved = 0;
+        for (int hour = 0; hour < 12; hour++) {
+            Instant one = now.plus(Duration.ofHours(hour));
+            Instant next = one.plus(Duration.ofHours(1));
+            assertThat(summary.readinessAt(next)).isGreaterThan(summary.readinessAt(one));
+            boolean sameTen = summary.readinessAt(one) / 10 == summary.readinessAt(next) / 10;
+            assertThat(summary.factsFingerprintAt(next).equals(summary.factsFingerprintAt(one)))
+                    .as("ora %d: stessa decina, stessa impronta", hour).isEqualTo(sameTen);
+            if (sameTen) {
+                same++;
+            } else {
+                moved++;
+            }
+        }
+        assertThat(same).as("ore nella stessa decina").isPositive();
+        assertThat(moved).as("una decina nuova cambia l'impronta").isPositive();
+    }
 }
