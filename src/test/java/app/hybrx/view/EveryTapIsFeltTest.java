@@ -109,7 +109,6 @@ class EveryTapIsFeltTest {
         model.put("fullScreen", true);
         model.put("draftOwner", "0123456789abcdef0123456789abcdef");
         model.put("runSport", app.hybrx.model.SportType.RUNNING);
-        model.put("runSports", java.util.List.of(app.hybrx.model.SportType.RUNNING));
         String page = TemplatePages.main("training/live-run", model);
         assertThat(TemplatePages.element(page, "data-run-pause")).contains("data-haptic-own");
         assertThat(TemplatePages.element(page, "data-run-resume")).contains("data-haptic-own");

@@ -33,7 +33,10 @@
   var RULES = {
     RUNNING: { worstAccuracy: 50, fastest: 30 },
     TRAIL: { worstAccuracy: 50, fastest: 30 },
-    CYCLING: { worstAccuracy: 50, fastest: 30 }
+    CYCLING: { worstAccuracy: 50, fastest: 30 },
+    // Camminata e trekking (11/10): lo stesso filtro, e lo stesso salto massimo, largo per tutti.
+    WALKING: { worstAccuracy: 50, fastest: 30 },
+    HIKING: { worstAccuracy: 50, fastest: 30 }
   };
 
   /**
@@ -352,12 +355,14 @@
 
   /**
    * Se il riepilogo chiede i km a mano: il GPS non ha misurato una corsa - zero metri, o solo il tremolio di un telefono
-   * al chiuso, sotto i 3 km/h di media (lotto 1b, Luca: «anche col tremolio»). Non nel trail: li' sotto i 3 km/h c'e' una
-   * salita ripida, e i metri sono del GPS (scan del lotto 1b); un trail chiede i km solo senza distanza.
+   * al chiuso, sotto i 3 km/h di media (lotto 1b, Luca: «anche col tremolio»). Non nel trail ne' nel trekking: li' sotto
+   * i 3 km/h c'e' una salita ripida, e i metri sono del GPS (scan del lotto 1b; il trekking dall'11/10); chiedono i km solo
+   * senza distanza. La camminata si': al chiuso e' il tapis roulant.
    */
   function asksForTypedKm(run) {
     var speed = kmPerHour(run.meters, run.movingMs);
-    return speed === null || (run.sport !== 'TRAIL' && speed < TYPED.slowJitterKmh);
+    var climbs = run.sport === 'TRAIL' || run.sport === 'HIKING';
+    return speed === null || (!climbs && speed < TYPED.slowJitterKmh);
   }
 
   /**
@@ -1242,6 +1247,15 @@
   ui.summary.addEventListener('close', backToPause);
   ui.save.addEventListener('click', function () { save(false, false); });
   ui.typedKm.addEventListener('input', readTyped);
+
+  // La X degli avvisi della corsa pronta (11/10): li chiude per questa corsa, senza ricordarsene - alla corsa dopo tornano.
+  // Nasce nascosta: senza script non chiuderebbe niente.
+  Array.prototype.forEach.call(page.querySelectorAll('[data-run-tips-close]'), function (close) {
+    close.hidden = false;
+    close.addEventListener('click', function () {
+      close.closest('[data-run-tips]').hidden = true;
+    });
+  });
   ui.saveWithout.addEventListener('click', function () { save(true, false); });
   // Dopo il «si'» della conferma della casa (data-confirm): il modulo non va da nessuna parte, butta la copia.
   ui.discard.addEventListener('submit', function (event) {

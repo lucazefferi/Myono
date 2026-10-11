@@ -2,9 +2,9 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -37,8 +37,13 @@ public class LiveWorkoutService {
 
     private static final Logger log = LoggerFactory.getLogger(LiveWorkoutService.class);
 
-    /** Gli sport che si registrano dal vivo nel lotto 1. Ripetute, Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). */
-    public static final Set<SportType> LIVE_SPORTS = Set.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING);
+    /**
+     * Gli sport che si registrano dal vivo col GPS del telefono: corsa, trail e bici dal lotto 1, camminata e trekking
+     * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Ripetute, Hyrox e CrossFit sono i
+     * lotti dopo (DA-FARE §40). Un elenco, nell'ordine di «Che disciplina fai?», che lo legge cosi' com'e'.
+     */
+    public static final List<SportType> LIVE_SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
+            SportType.WALKING, SportType.HIKING);
 
     /** Il tempo in movimento piu' lungo: dodici ore, come il {@code CHECK} di {@code moving_s} in V158. */
     static final int LONGEST_MOVING_S = 43_200;

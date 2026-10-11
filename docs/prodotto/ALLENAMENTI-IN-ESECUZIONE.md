@@ -26,16 +26,20 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 ### Per chi si allena
 
 - **«Che allenamento fai?»** (`/allenamento`), dalla riga «Inizia un allenamento», la prima del foglio «Aggiungi attività»
-  della home. A schermo intero come nel mock, con la X in alto che torna alla home. In cima la seduta di oggi ancora da
-  fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; una scheda di corsa, Hyrox o CrossFit), già
-  scelta; sotto le quattro modalità e INIZIA, verde. «Corsa, trail, bici» apre la corsa dal vivo; Ripetute, Hyrox e
-  CrossFit portano per ora alla scheda della seduta di oggi o alle schede di quello sport, che si eseguono con «Esegui»,
+  della home, e dall'11/10 dal bottone grande «Inizia un allenamento» fra la carta «Oggi» e «In programma». A schermo intero come nel mock, con la X in alto che torna alla home. In cima la seduta di oggi ancora da
+  fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; una scheda di corsa, Hyrox o CrossFit; la palestra), già
+  scelta; sotto le quattro modalità (dall'11/10 cinque, con la palestra in fondo) e INIZIA, verde. «Corsa, trail, bici»
+  (dall'11/10 «Corsa, bici, camminata, trekking») apre la corsa dal vivo - senza una seduta di oggi, dall'11/10, passando
+  da «Che disciplina fai?» (`/allenamento/disciplina`: Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro icona); Ripetute, Hyrox,
+  CrossFit e Palestra portano per ora alla scheda della seduta di oggi o alle schede di quello sport, che si eseguono con «Esegui»,
   finché i loro lotti non arrivano; senza nessuna scheda di quello sport, alla scheda nuova di quello sport. Una corsa non
   salvata sul telefono compare in cima, «Allenamento non salvato · Riprendi», con lo sport, i km e il tempo di adesso.
 - **La corsa** (`/allenamento/corsa`), a schermo intero, senza la barra in alto e quella in basso:
-  - *al via*: 00:00, «GPS pronto» quando il primo punto è buono, START verde, la X per uscire, e senza una seduta di oggi
-    le pastiglie Corsa · Trail · Bici; sopra START l'avviso dell'orologio («Avvialo con START e fermalo con STOP: Hybrx
-    unisce le due registrazioni») e la riga «La posizione resta sul telefono». Il GPS parte, e il telefono chiede il
+  - *al via*: 00:00, «GPS pronto» quando il primo punto è buono, START verde, la X per uscire (le pastiglie Corsa · Trail ·
+    Bici, che c'erano senza una seduta di oggi, sono uscite l'11/10: la schermata è pulita, la disciplina si sceglie prima);
+    sopra START l'avviso dell'orologio («Avvialo con START e fermalo con STOP: Hybrx
+    unisce le due registrazioni») e la riga «La posizione resta sul telefono», dall'11/10 in un riquadro col bordo e la X,
+    che lo chiude per quella corsa (alla corsa dopo torna). Il GPS parte, e il telefono chiede il
     permesso, quando si apre la pagina: il primo punto buono deve esserci prima di START;
   - *in corso*: l'anello bianco su nero che si riempie verso il bersaglio della seduta (i metri, o i minuti) o a ogni
     chilometro, con dentro il tempo in movimento e sotto quanto del bersaglio è fatto («Tempo · 6,42 di 8 km»; al via
@@ -111,7 +115,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - La bici è solo una corsa libera: le schede e i piani di bici restano il loro lotto (DA-FARE §37, decisione 10), e non
   conta negli obiettivi della settimana.
 - Un trail scelto sul telefono e una corsa dell'orologio restano due allenamenti (DA-FARE §40, da decidere).
-- La palestra non è fra le modalità: si fa dalle schede, come sempre.
+- ~~La palestra non è fra le modalità: si fa dalle schede, come sempre.~~ Dall'11/10 c'è, in fondo (DECISIONI 2026-10-11 (6)).
 - Un orologio dimenticato acceso per ore e una corsa dal vivo dentro quelle ore si uniscono, con il tempo dell'orologio: è
   il prezzo di unire le sedute chiuse tardi, che sono il caso frequente.
 - «Rientra», dopo una sessione scaduta, porta all'accesso e poi alla home: la frase dice di toccare «Torna alla corsa»
@@ -135,7 +139,8 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
   partita prima di oggi, nell'occhiello («Corsa in pausa · ieri»: in fondo alle cifre a 360 punti finiva nei puntini). Una
   corsa fermata sotto il minuto non c'e': non ha niente da salvare (la scelta la mostra, per «Elimina»). Il tocco riapre la
   corsa, che torna alla home.
-- **«Inizia» nella carta di oggi** della home, aperta, dove la palestra ha «Esegui», su una corsa, un trail o una bici in
+- **«Inizia» nella carta di oggi** della home, aperta (dall'11/10 si chiama «Inizia l'attività», piccolo, lo stesso per ogni
+  sport: con la scheda la esegue, senza scheda apre le schede di quello sport; DECISIONI 2026-10-11 (6)), su una corsa, un trail o una bici in
   programma senza scheda (un fondo, un lungo, o senza tipo): apre la corsa con il nome e il bersaglio della seduta. Non sulle
   sedute di qualita' (il lotto 2) ne' sulle gare. Con due corse oggi, solo sulla prima ancora da fare: e' quella che la corsa
   salvata chiude; fatta quella, compare sulla seconda. Per lo stesso motivo, se la prima corsa ancora da fare oggi e' di

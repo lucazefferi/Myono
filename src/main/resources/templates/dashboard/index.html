@@ -150,6 +150,17 @@
     */-->
     <div th:replace="~{fragments/home-today :: today}"></div>
     </section>
+    <!--/* «INIZIA UN ALLENAMENTO», GRANDE, FRA «OGGI» E «IN PROGRAMMA» (Luca, 11/10, cerchiando il posto: «inizia un
+         allenamento grosso in home per qualsiasi attivita' autonoma scelta da un utente, rimanda all'azione rapida»): la
+         stessa scelta della voce del menu e di «Aggiungi attivita'», per un allenamento che non e' in programma. Quello in
+         programma si inizia dalla sua carta, «Inizia l'attivita'». Un collegamento normale: la scelta si apre intera, e la
+         sua X torna qui. */-->
+    <div class="home-start-workout">
+        <a class="btn btn-primary" th:href="@{/allenamento}">
+            <span th:replace="~{fragments/icons :: icon('play')}"></span>
+            <span th:text="#{home.startWorkout}">Start a workout</span>
+        </a>
+    </div>
     <!--/* «In programma · oggi» e gli altri giorni: una carta a se' (Luca, 29/09), dal 30/09 subito sotto «Oggi» - e' l'azione del
          giorno, si tocca per partire (vedi l'ordine, sotto).
          I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->

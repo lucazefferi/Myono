@@ -322,3 +322,14 @@ test('a finished run under a minute is not a run to go back to from the home', (
   assert.equal(run.worthGoingBackTo({ state: 'paused', movingMs: 12000 }), true);
   assert.equal(run.worthGoingBackTo({ state: 'done', movingMs: 120000 }), true);
 });
+
+/*
+ * Camminata e trekking col GPS del telefono (Luca, 11/10): lo stesso filtro della corsa; il trekking, come il trail, sotto
+ * i 3 km/h e' una salita e tiene i metri del GPS; la camminata lenta al chiuso e' il tapis roulant.
+ */
+test('walking and hiking are recorded live; a slow hike keeps its GPS metres', () => {
+  assert.ok(run.RULES.WALKING && run.RULES.HIKING);
+  const half = 30 * 60 * 1000;
+  assert.equal(run.asksForTypedKm({ sport: 'HIKING', meters: 1000, movingMs: half }), false);
+  assert.equal(run.asksForTypedKm({ sport: 'WALKING', meters: 1000, movingMs: half }), true);
+});

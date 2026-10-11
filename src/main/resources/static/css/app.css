@@ -16771,11 +16771,16 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    pseudo-elemento trasparente, come i comandi delle righe). */
 .week-plan .next-planned-schedule { position: relative; }
 .week-plan .next-planned-schedule::after { content: ""; position: absolute; inset: -9px 0; }
-/* «Esegui scheda», il primo della piega: pieno nell'accento e a tutta riga, la cosa che si fa aprendo la palestra di
-   oggi (Luca, sul mock: «esegui del due»). */
+/* «Inizia l'attivita'», il primo della piega: pieno nell'accento, la cosa che si fa aprendo la carta di oggi. Piccolo
+   dall'11/10, largo quanto la sua scritta e alto 44 (Luca: «Inizia attivita' piccola nella carta, inizia un allenamento
+   grosso in home»); era «Esegui scheda» a tutta riga. */
 .next-planned-run { margin: 0 0 12px; }
-.next-planned-run .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; }
-.next-planned-run .btn .ico { width: 16px; height: 16px; }
+.next-planned-run .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.next-planned-run .btn .ico { width: 14px; height: 14px; }
+/* «Inizia un allenamento», il grande della home, fra la carta «Oggi» e «In programma» (11/10): a tutta riga. */
+.home-start-workout { margin: 0 0 8px; }
+.home-start-workout .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; }
+.home-start-workout .btn .ico { width: 16px; height: 16px; }
 .week-plan .next-planned-plan {
   margin-top: 6px;
   padding: 8px 12px;

@@ -887,7 +887,8 @@ fare su Railway. **Dopo il rilascio:**
   lotto 1b; con la prova `theBodyOfBeforeStillSaves` e la riga del registro. Promemoria in `docs/lavoro/DA-FARE.md` §40.
 - **Un'app nuova da pubblicare** (`docs/prodotto/APP-MOBILE.md`, «The live run»): Android dichiara `VIBRATE` (senza, nell'app non
   vibrava niente, nemmeno il tic dei bottoni) e iPhone ha il comando `haptic`. Con l'app di prima la corsa funziona, senza vibrare.
-- **L'informativa è alla versione 1.16**: fra i dati della corsa che arrivano a Hybrx, se la distanza l'ha scritta l'atleta. Vale
+- **L'informativa è alla versione 1.17** (11/10: la posizione anche per una camminata o un trekking; DECISIONI 2026-10-11
+  (6)); la 1.16: fra i dati della corsa che arrivano a Hybrx, se la distanza l'ha scritta l'atleta. Vale
   per chi si registra da oggi; chi c'è già non deve riaccettare.
 - In sola lettura, le corse salvate e quante senza GPS:
 

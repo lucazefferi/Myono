@@ -106,6 +106,14 @@ class LiveWorkoutServiceTest {
     }
 
     @Test
+    @DisplayName("camminata e trekking si registrano dal vivo, con i limiti della corsa (Luca, 11/10)")
+    void walkingAndHikingAreLive() {
+        assertThat(check(run(SportType.WALKING, 3600, 5_000))).isEmpty();
+        assertThat(check(run(SportType.HIKING, 7200, 9_000))).isEmpty();
+        assertThat(check(run(SportType.WALKING, 1500, 10_100))).contains(LiveWorkoutService.Refusal.IMPLAUSIBLE);
+    }
+
+    @Test
     @DisplayName("km scritti a mano senza i km: rifiutata qui, una regola sola (scan del lotto 1b)")
     void typedWithoutKilometres() {
         // Era un 400 nel controller e, nel servizio, il segno tolto in silenzio: due posti per una regola (architetto).

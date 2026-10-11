@@ -28,7 +28,7 @@ import app.hybrx.model.SportType;
 /**
  * Le due pagine della corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10), rese con i template e i messaggi veri.
  *
- * <p>La scelta come il mock 0: la seduta di oggi, le quattro modalita' con quella di oggi gia' scelta, INIZIA, la X. La
+ * <p>La scelta come il mock 0: la seduta di oggi, le modalita' (le quattro del mock e la palestra) con quella di oggi gia' scelta, INIZIA, la X. La
  * corsa come i mock 1a-1d: uno stato alla volta, il bersaglio della seduta, le pastiglie dello sport solo senza seduta. E
  * il legame fra i due file della corsa: ogni parola che run.js chiede la pagina ce l'ha (un legame si prova sui due lati,
  * {@code src/test/CLAUDE.md}), su una pagina a cui il telefono da' la posizione e che quindi scrive solo testo.
@@ -48,7 +48,6 @@ class TheLiveRunPagesRenderTest {
         model.put("fullScreen", true);
         model.put("draftOwner", "0123456789abcdef0123456789abcdef");
         model.put("runSport", sport);
-        model.put("runSports", List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING));
         model.put("runSession", session);
         model.put("targetMeters", session == null ? null : 8000);
         model.put("targetSeconds", null);
@@ -56,7 +55,7 @@ class TheLiveRunPagesRenderTest {
     }
 
     @Test
-    @DisplayName("la corsa pronta: lo sport, START, le tre pastiglie, l'anello vuoto, un titolo solo")
+    @DisplayName("la corsa pronta: lo sport, START, l'anello vuoto, un titolo solo, e nessuna pastiglia dello sport")
     void theRunIsReady() {
         String page = runPage(SportType.RUNNING, null);
 
@@ -66,12 +65,26 @@ class TheLiveRunPagesRenderTest {
         assertThat(page.split("<h1", -1).length - 1).isEqualTo(1);
         assertThat(page).contains(">Corsa</span></h1>").contains("data-run-start").contains("data-run-pause")
                 .contains("data-run-resume").contains("data-run-stop").contains(">00:00<");
-        assertThat(TemplatePages.element(page, "class=\"programme-kinds live-run-sports\""))
-                .contains("href=\"/allenamento/corsa?sport=TRAIL\"").contains(">Bici<").contains("is-on");
+        assertThat(page).as("la schermata della corsa e' pulita: la disciplina si sceglie prima (Luca, 11/10)")
+                .doesNotContain("live-run-sports").doesNotContain("programme-pill");
         assertThat(page).as("una fascia cardio Hybrx non la unisce").contains("Usi un orologio?")
                 .doesNotContain("fascia cardio");
         assertThat(page).as("una pagina con la posizione si apre e si chiude intera: nessun collegamento htmx")
                 .doesNotContain("hx-get").doesNotContain("hx-post").doesNotContain("hx-boost");
+    }
+
+    /**
+     * Gli avvisi della corsa pronta in un riquadro con il bordo e la X (Luca, 11/10: «Aggiungi x qua che elimina il
+     * messaggio scritto, il messaggio appare sempre all'avvio di una nuova seduta. Contorna il messaggio e la X»). La X
+     * nasce nascosta: la mostra run.js, che la fa funzionare; e non si ricorda niente, alla corsa dopo il riquadro torna.
+     */
+    @Test
+    @DisplayName("gli avvisi della corsa pronta: un riquadro con l'orologio, la posizione e la X che lo chiude")
+    void theTipsCloseWithTheirX() {
+        String box = TemplatePages.element(runPage(SportType.RUNNING, null), "data-run-tips");
+        assertThat(box).contains("Usi un orologio?").contains("La posizione resta sul telefono")
+                .contains("data-run-tips-close").containsPattern("data-run-tips-close[^>]*hidden|hidden[^>]*data-run-tips-close")
+                .as("la X dei segni, con la tessera (Luca: «Vabbè lascia bottone anche lì»)").contains("orb-x");
     }
 
     @Test
@@ -83,6 +96,30 @@ class TheLiveRunPagesRenderTest {
         assertThat(page).as("«6,42 di 8 km» lo scrive run.js dal bersaglio della corsa; da pronta solo «Tempo», mock 1a")
                 .contains("data-run-of hidden></span>").contains("data-run-title");
         assertThat(page).doesNotContain("live-run-sports");
+    }
+
+    @Test
+    @DisplayName("«Che disciplina fai?»: le cinque discipline grandi, con l'icona, verso la corsa di quella disciplina")
+    void theDisciplineStep() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("fullScreen", true);
+        model.put("liveSports", List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING, SportType.WALKING,
+                SportType.HIKING));
+        String page = TemplatePages.main("training/live-sport", model);
+
+        assertThat(page).contains("Che disciplina fai?");
+        String previous = "";
+        int at = -1;
+        for (String sport : List.of("RUNNING", "TRAIL", "CYCLING", "WALKING", "HIKING")) {
+            String href = "href=\"/allenamento/corsa?sport=" + sport + "\"";
+            assertThat(page.indexOf(href)).as(sport + " dopo " + previous).isGreaterThan(at);
+            at = page.indexOf(href);
+            previous = sport;
+        }
+        assertThat(page).contains(">Corsa<").contains(">Trail<").contains(">Bici<").contains(">Camminata<")
+                .contains(">Trekking<");
+        assertThat(page.split("class=\"plan-create-choice-ico\"", -1).length - 1).as("un'icona per riga").isEqualTo(5);
+        assertThat(page).as("la X torna alla scelta").contains("class=\"orb-x live-close\" href=\"/allenamento\"");
     }
 
     @Test
@@ -156,7 +193,7 @@ class TheLiveRunPagesRenderTest {
     }
 
     @Test
-    @DisplayName("la scelta: la seduta di oggi in cima e gia' scelta, le quattro modalita', INIZIA e la X")
+    @DisplayName("la scelta: la seduta di oggi in cima e gia' scelta, le cinque modalita', INIZIA e la X")
     void theChoice() {
         Map<String, Object> model = new HashMap<>();
         PlannedSessionView today = easyRun();
@@ -169,8 +206,11 @@ class TheLiveRunPagesRenderTest {
 
         assertThat(page).contains("Che allenamento fai?").contains("In programma oggi").contains("Fondo lento")
                 .contains("8 km").contains("name=\"seduta\" value=\"" + today.id() + "\"");
-        assertThat(page).contains("Corsa, trail, bici").contains("Ripetute").contains("Hyrox")
+        assertThat(page).contains("Corsa, bici, camminata, trekking").contains("Ripetute").contains("Hyrox")
                 .contains("CrossFit e circuiti").contains(">Inizia<").contains("action=\"/allenamento\"");
+        assertThat(page).as("la palestra, ultima (Luca, 11/10: «Aggiungi anche palestra qui»)").contains(">Palestra<")
+                .contains("value=\"palestra\"");
+        assertThat(page.indexOf("value=\"palestra\"")).isGreaterThan(page.indexOf("value=\"crossfit\""));
         assertThat(page).containsPattern("value=\"corsa\"\\s+checked=\"checked\"");
         assertThat(page).contains("class=\"orb-x live-close\" href=\"/dashboard\"");
         assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");

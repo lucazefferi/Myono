@@ -111,9 +111,12 @@ public class LiveWorkoutController {
         this.rateLimiter = rateLimiter;
     }
 
-    /** Le quattro modalita' della scelta, nell'ordine del mock: la parola e' quella dell'indirizzo. Pubblica: la legge la pagina. */
+    /** Le modalita' della scelta, nell'ordine del mock e poi la palestra (11/10): la parola e' quella dell'indirizzo. Pubblica: la legge la pagina. */
     public enum Mode {
-        CORSA("sport-running"), RIPETUTE("clock"), HYROX("sport-hyrox"), CROSSFIT("sport-crossfit");
+        CORSA("sport-running"), RIPETUTE("clock"), HYROX("sport-hyrox"), CROSSFIT("sport-crossfit"),
+        // La palestra, ultima (Luca, 11/10, cerchiando il posto sotto CrossFit: «Aggiungi anche palestra qui»; il 10/10 era
+        // «resta dalle schede»).
+        PALESTRA("sport-strength");
 
         private final String icon;
 
@@ -139,20 +142,21 @@ public class LiveWorkoutController {
             return Optional.empty();
         }
 
-        /** La modalita' di una seduta in programma, o niente quando nessuna la fa (la palestra ha le sue schede). */
+        /** La modalita' di una seduta in programma, o niente quando nessuna la fa (il nuoto, la camminata...). */
         static Optional<Mode> of(PlannedSessionView session) {
             return switch (session.sport()) {
                 case RUNNING, TRAIL -> Optional.of(session.hasPlan() ? RIPETUTE : CORSA);
-                case CYCLING -> session.hasPlan() ? Optional.empty() : Optional.of(CORSA);
+                case CYCLING, WALKING, HIKING -> session.hasPlan() ? Optional.empty() : Optional.of(CORSA);
                 case HYROX -> Optional.of(HYROX);
                 case CROSSFIT -> Optional.of(CROSSFIT);
+                case STRENGTH -> Optional.of(PALESTRA);
                 default -> Optional.empty();
             };
         }
     }
 
     /**
-     * «Che allenamento fai?»: la seduta di oggi ancora da fare, se una modalita' la fa, gia' scelta; sotto le quattro
+     * «Che allenamento fai?»: la seduta di oggi ancora da fare, se una modalita' la fa, gia' scelta; sotto le
      * modalita'. Con {@code modo} e' «Inizia»: porta dove quella modalita' si fa.
      *
      * @param modo   la modalita' scelta, dal modulo; senza, la pagina
@@ -181,19 +185,24 @@ public class LiveWorkoutController {
     }
 
     /**
-     * Dove si fa una modalita'. La corsa e' la pagina dal vivo, con il bersaglio della seduta di oggi; ripetute, Hyrox e
-     * CrossFit, finche' i loro lotti non arrivano (DA-FARE §40), la scheda della seduta di oggi o la libreria di quello
-     * sport, che si esegue con il tracker di oggi; senza schede di quello sport la libreria apre la scheda nuova.
+     * Dove si fa una modalita'. La corsa e' la pagina dal vivo, con il bersaglio della seduta di oggi, o senza una seduta
+     * «Che disciplina fai?» ({@link #discipline}); ripetute, Hyrox e
+     * CrossFit, finche' i loro lotti non arrivano (DA-FARE §40), e la palestra (11/10) la scheda della seduta di oggi o la
+     * libreria di quello sport, che si esegue con il tracker di oggi; senza schede di quello sport la libreria apre la
+     * scheda nuova.
      */
     static String whereToStart(Mode mode, PlannedSessionView session) {
         return switch (mode) {
-            case CORSA -> "/allenamento/corsa?sport=" + (session == null ? SportType.RUNNING : session.sport()).id()
-                    + (session == null ? "" : "&seduta=" + session.id());
+            // Senza una seduta, prima la disciplina (11/10): la pagina della corsa non ha piu' le pastiglie dello sport.
+            case CORSA -> session == null ? "/allenamento/disciplina"
+                    : "/allenamento/corsa?sport=" + session.sport().id() + "&seduta=" + session.id();
             case RIPETUTE -> session != null ? "/plans/" + session.planId() : "/plans?sport=" + SportType.RUNNING.id();
             case HYROX -> session != null && session.hasPlan() ? "/plans/" + session.planId()
                     : "/plans?sport=" + SportType.HYROX.id();
             case CROSSFIT -> session != null && session.hasPlan() ? "/plans/" + session.planId()
                     : "/plans?sport=" + SportType.CROSSFIT.id();
+            case PALESTRA -> session != null && session.hasPlan() ? "/plans/" + session.planId()
+                    : "/plans?sport=" + SportType.STRENGTH.id();
         };
     }
 
@@ -210,6 +219,39 @@ public class LiveWorkoutController {
                     .ifPresent(found -> starts.put(found.id(), whereToStart(Mode.CORSA, found) + "&da=home"));
         }
         return starts;
+    }
+
+    /**
+     * Dove porta «Inizia l'attivita'» nella carta di oggi (Luca, 11/10: «apre direttamente l'attivita' programmata, se non
+     * c'e' programma correlato apre la sezione di selezione»): una corsa, un trail o una bici libera la corsa dal vivo
+     * ({@link #liveStartsOf}); una seduta senza scheda di uno sport delle schede - palestra, nuoto, Hyrox... - la scelta
+     * delle schede di quello sport, che senza schede apre la scheda nuova ({@code TrainingPlanController.list}). Una seduta
+     * con la sua scheda non sta qui: la esegue il modulo della carta. Niente su una gara, e niente sulle corse di qualita'
+     * finche' il loro lotto non arriva.
+     */
+    static Map<UUID, String> startsOf(List<PlannedSessionView> today) {
+        Map<UUID, String> starts = liveStartsOf(today);
+        for (PlannedSessionView session : today) {
+            if (session.isOpen() && !session.hasPlan() && session.kind() != SessionKind.RACE
+                    && !LiveWorkoutService.LIVE_SPORTS.contains(session.sport())
+                    && SportType.forSchedules().contains(session.sport())) {
+                starts.put(session.id(), "/plans?sport=" + session.sport().id());
+            }
+        }
+        return starts;
+    }
+
+    /**
+     * «Che disciplina fai?», il passaggio fra la scelta e la corsa (Luca, 11/10: «La schermata di esecuzione deve essere
+     * pulita, metti in passaggi intermedi che disciplina fa (elenco discipline grossi con icona affianco)»): le cinque
+     * discipline col GPS, ognuna un collegamento alla corsa dal vivo di quella disciplina. Ci si arriva dalla riga del GPS
+     * senza una seduta; con la seduta di oggi, da «Inizia l'attivita'» o da «Torna alla corsa» la disciplina e' gia' nota.
+     */
+    @GetMapping("/allenamento/disciplina")
+    public String discipline(Model model) {
+        model.addAttribute("fullScreen", true);
+        model.addAttribute("liveSports", LiveWorkoutService.LIVE_SPORTS);
+        return "training/live-sport";
     }
 
     /**
@@ -235,7 +277,6 @@ public class LiveWorkoutController {
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("runSport", chosen);
-        model.addAttribute("runSports", List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING));
         model.addAttribute("runSession", session.orElse(null));
         model.addAttribute("targetMeters", session.map(PlannedSessionView::distanceKm)
                 .map(km -> km.multiply(BigDecimal.valueOf(1000)).intValue()).orElse(null));

@@ -335,6 +335,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (13) — La corsa dal vivo dalla home, la vibrazione a pausa e ripresa, e i km del tapis roulant scritti a mano (lotto 1b dei moduli in esecuzione)
 - 2026-10-11 (2) — Chiudere un piano toglie le sue sedute da fare, e un piano chiuso si può eliminare
 - 2026-10-11 (3) — La condizione fisica risale ora per ora col riposo: il di più della settimana si dimezza ogni 24 ore
+- 2026-10-11 (6) — «Inizia l'attività» nella carta di oggi, per ogni sport, «Inizia un allenamento» grande sulla home, la palestra fra le modalità, camminata e trekking col GPS
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33559,3 +33560,69 @@ più dal 03/10, e restava una pagina in cui ieri stava sotto mesi di note.
   allenarti meglio. Se qualcosa non è giusto, correggilo o eliminalo.»* I cento messaggi, i sessanta tenuti e il controllo del
   server restano qui e in `MemoryService`, non sulla pagina.
 - `TheNotesAreNewestFirstTest`, vista rossa sul codice di prima; `TheNotesAreRowsTest` ora chiede che l'ancora in fondo non ci sia.
+
+## 2026-10-11 (6) — «Inizia l'attività» nella carta di oggi, per ogni sport, «Inizia un allenamento» grande sulla home, la palestra fra le modalità, camminata e trekking col GPS
+
+Luca, 11/10, con due catture della home cerchiate: sotto la carta «Oggi» *«un bottone qua di collegamenti rapidi a inizia
+un allenamento»*, e nella carta aperta della seduta, sopra Giorno e Ora, *«un bottone "inizia l'attività" che apre
+direttamente l'attività programmata, se non c'è programma correlato apre la sezione di selezione dell'attività (scegli
+scheda per palestra, scegli tipo di allenamento per corsa ecc)»*. Alle domande: *«Inizia attività piccola nella carta,
+inizia un allenamento grosso in home per qualsiasi attività autonoma scelta da un utente, rimanda all'azione rapida»*; solo
+sulla seduta di oggi; «Inizia l'attività» per ogni sport.
+
+**Cosa non andava.** Iniziare quello che c'era in programma dipendeva dallo sport: «Esegui scheda» a tutta riga sulla
+palestra con la sua scheda, «Inizia» sulla corsa libera, e niente su una palestra senza scheda, un nuoto o un Hyrox senza
+scheda. E per un allenamento fuori programma la strada era «Aggiungi attività» o il menu, due tocchi lontano.
+
+**Com'è fatta.**
+- **Nella carta di oggi aperta**, prima delle caselle, «Inizia l'attività», piccolo (largo quanto la scritta, alto 44):
+  con una scheda la esegue (il modulo della libreria); su una corsa, un trail o una bici libera apre la corsa dal vivo
+  (lotto 1b); su una seduta senza scheda di uno sport delle schede apre la scelta delle schede di quello sport, che senza
+  schede porta alla scheda nuova. Dove porta lo dice `LiveWorkoutController.startsOf`, dalle sedute che la home ha già
+  letto. L'avviso dell'orologio sotto il bottone ne dice il nome («Avvialo quando premi «Inizia l'attività»»).
+- **Sulla home**, fra la carta «Oggi» e «In programma», «Inizia un allenamento» grande, a tutta riga: la stessa scelta
+  della voce del menu e di «Aggiungi attività», per un allenamento che non è in programma. La X della scelta torna alla
+  home.
+- **«Palestra» fra le modalità di «Che allenamento fai?»**, l'ultima (Luca, sulla cattura della scelta, cerchiando sotto
+  CrossFit: *«Aggiungi anche palestra qui»*). Cambia la decisione del 10/10 (11), *«No, resta dalle schede»*: come Hyrox e
+  CrossFit porta alla scheda della palestra di oggi o alle schede di palestra (la scheda nuova se non ce ne sono), che si
+  eseguono con «Esegui»; la palestra di oggi ancora da fare è già scelta. A 390 le cinque righe e INIZIA stanno nello
+  schermo; a 360, con il titolo e la prima riga su due righe, «Palestra» si raggiunge scorrendo un poco, e INIZIA resta
+  fermo in fondo.
+- **Camminata e trekking col GPS del telefono** (Luca, subito dopo: *«Aggiungi anche camminata trekking»*, e *«Trail
+  no»*: il trail c'era già). Nella riga del GPS, che diventa «Corsa, bici, camminata, trekking», e fra le discipline del
+  passaggio qui sotto (`LiveWorkoutService.LIVE_SPORTS`, `run.js` `RULES`). Gli stessi controlli della
+  corsa sul server (velocità a piedi, 300 km); il passo al chilometro come la corsa. Il trekking, come il trail, sotto i 3
+  km/h è una salita e tiene i metri del GPS; la camminata lenta al chiuso è il tapis roulant e chiede i km. «Inizia
+  l'attività» apre la camminata e il trekking di oggi dal vivo. Nei record non entrano: i record sono solo della corsa.
+  L'informativa è alla 1.17: la posizione si legge anche per una camminata o un trekking.
+- **«Che disciplina fai?», e la corsa senza pastiglie** (Luca, sulla cattura della corsa con le cinque pastiglie
+  cerchiate: *«La schermata di esecuzione deve essere pulita, metti in passaggi intermedi che disciplina fa (elenco
+  discipline grossi con icona affianco)»*). La riga del GPS, senza una seduta di oggi, porta a `/allenamento/disciplina`:
+  Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro sagoma, ognuna un collegamento alla corsa di quella
+  disciplina (le carte di scelta della pagina prima, senza il radio: il tocco apre). La X torna alla scelta. La pagina
+  della corsa non ha più le pastiglie: lo sport lo dice il titolo. Dove la disciplina è già nota il passaggio si salta: la
+  seduta di oggi, «Inizia l'attività», «Torna alla corsa». `LIVE_SPORTS` è un elenco, nell'ordine della pagina.
+- **Gli avvisi della corsa pronta in un riquadro con la X** (Luca, sulla cattura della corsa: *«Aggiungi x qua che elimina
+  il messaggio scritto, il messaggio appare sempre all'avvio di una nuova seduta. Contorna il messaggio e la X»*):
+  l'orologio e la posizione in un riquadro col bordo, il testo a sinistra che lo riempie (*«Riempi meglio il box col
+  testo»*), la X della casa con la sua tessera nell'angolo in alto a destra (chiesta la sola icona, poi *«Vabbè lascia
+  bottone anche lì»*). La X lo chiude per
+  quella corsa e non si ricorda niente: alla corsa dopo torna. Nasce nascosta e la mostra `run.js`: senza script una X
+  non chiuderebbe niente.
+
+**Cosa non fa, di proposito.**
+- Solo sulla seduta di oggi: quella di domani si inizia domani. Fatta oggi lascerebbe aperta quella di domani e
+  chiuderebbe, se c'è, quella di oggi dello stesso sport.
+- Niente su una gara, e niente su una corsa di qualità senza scheda finché il lotto 2 non arriva (Luca, 10/10: *«Aspetta
+  il lotto 2»*; l'11/10 ha chiesto perché il lotto 2 non c'è: si va in ordine, ed è il prossimo).
+- Su una seconda corsa di oggi ancora da fare, niente finché la prima non è fatta o saltata: la corsa salvata chiuderebbe
+  la prima (lotto 1b).
+- Nella libreria delle schede il comando resta «Esegui».
+
+`TheRunStartsFromTodaysCardTest` (dove porta, per ogni tipo di seduta, e la modalità palestra; rossa senza `startsOf` e
+senza `PALESTRA`), `TheRunStartsFromTheHomeTest` (la palestra senza scheda verso le sue schede, il nome nella carta, il
+bottone grande fra «Oggi» e il piano: rosse prima), `TheLiveRunPagesRenderTest` (la riga «Palestra», ultima; la riga del
+GPS con camminata e trekking), `LiveWorkoutServiceTest.walkingAndHikingAreLive`, `mobile/tests/run.test.mjs` (il
+trekking lento tiene il GPS) e la disciplina prima della corsa (`theRunAsksForTheDisciplineFirst`, `theDisciplineStep`, e
+la corsa senza pastiglie in `theRunIsReady`; il riquadro con la X in `theTipsCloseWithTheirX`): rosse prima.

@@ -110,7 +110,8 @@ button.live-stop-line {
 
 .live-modes { margin: 0; padding: 0; border: 0; min-width: 0; }
 
-/* INIZIA in fondo, fermo sopra il bordo dello schermo, come nel mock: con quattro righe a 360 punti sta gia' tutto. */
+/* INIZIA in fondo, fermo sopra il bordo dello schermo, come nel mock. Con quattro righe a 360 punti stava tutto; con la
+   palestra e la prima riga su due (11/10) a 360 l'ultima si raggiunge scorrendo, e INIZIA resta qui. */
 .live-foot {
   position: sticky;
   bottom: 0;
@@ -192,12 +193,10 @@ button.live-stop-line {
 .live-run-gps[data-gps="lost"] .live-run-gps-dot,
 .live-run-gps[data-gps="none"] .live-run-gps-dot { background: var(--live-stop); }
 
-.live-run-sports { justify-content: center; margin: 14px 0 0; }
-.live-run-sports .programme-pill { text-decoration: none; }
-.live-run-sports .programme-pill.is-on {
-  border-color: #fff;
-  color: #fff;
-}
+/* «Che disciplina fai?» (11/10): le carte di scelta della pagina prima, grandi, ognuna un collegamento alla corsa di
+   quella disciplina; niente radio, il tocco apre. */
+.live-sport-list a.plan-create-choice-card { text-decoration: none; color: inherit; }
+.live-sport-list .plan-create-choice-title { font-size: 22px; }
 
 /* L'anello: bianco su nero, grigio in pausa, verde al bersaglio. Il tracciato parte da mezzogiorno. */
 .live-ring {
@@ -299,6 +298,20 @@ button.live-stop-line {
   text-align: center;
   color: rgba(255, 255, 255, .6);
 }
+/* Gli avvisi della corsa pronta in un riquadro con il bordo, e la X in alto a destra (11/10). Il testo riempie il
+   riquadro, allineato a sinistra, e lascia alla X solo l'angolo (Luca: «Riempi meglio il box col testo»). */
+.live-tips {
+  position: relative;
+  margin: 14px 0 0;
+  padding: 12px 44px 12px 16px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 16px;
+}
+.live-tips .live-watch-tip { margin: 0; text-align: left; }
+.live-tips .live-watch-tip + .live-watch-tip { margin-top: 8px; }
+/* La X dei segni, con la sua tessera, nell'angolo (Luca: «Vabbè lascia bottone anche lì»). Due classi: `.orb-x` della casa
+   da' posizione e margini suoi, e una classe sola perdeva (la X finiva sotto al testo). */
+.live-tips .live-tips-close { position: absolute; top: 0; right: 0; margin: 0; }
 
 .live-controls {
   display: flex;

@@ -1606,6 +1606,13 @@ informativo senza vendor lock-in.
 > anche un riscaldamento registrato a parte sull'orologio, e i suoi 2 km prendevano il posto dei 10 del telefono. Della
 > più corta perché il tempo del telefono arriva fino a «Termina» o allo STOP, che si premono anche un'ora dopo. Corregge il
 > [v4.182] (`docs/DECISIONI.md`, 2026-10-10 (11)).
+> **[v4.201] (2026-10-11)** **«Inizia l'attività» nella carta di oggi, per ogni sport**: con la scheda la esegue, su una
+> corsa, un trail, una bici, una camminata o un trekking liberi apre la corsa dal vivo, su una seduta senza scheda apre le schede del suo sport (o la
+> scheda nuova). Sostituisce «Esegui scheda» e «Inizia» nella carta. Sulla home, fra «Oggi» e «In programma», «Inizia un
+> allenamento» porta alla scelta di un allenamento fuori programma, che ha anche la palestra fra le modalità: la scheda
+> di oggi o le schede di palestra. La corsa dal vivo registra anche camminata e trekking (`workout_sessions.sport` li
+> aveva già, V158); senza una seduta si passa da «Che disciplina fai?», e la pagina della corsa non ha più le pastiglie
+> dello sport (`docs/DECISIONI.md`, 2026-10-11 (6)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine

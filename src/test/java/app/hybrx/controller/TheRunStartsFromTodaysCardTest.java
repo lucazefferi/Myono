@@ -68,6 +68,65 @@ class TheRunStartsFromTodaysCardTest {
         }
     }
 
+    /**
+     * «Inizia l'attivita'» (Luca, 11/10): una seduta di oggi senza scheda che non e' una corsa apre la scelta delle schede
+     * del suo sport - la libreria, o la scheda nuova se non ce n'e' -, «scegli scheda per palestra». La scheda la esegue
+     * il modulo della carta, non questa mappa; la qualita' e la gara aspettano il lotto 2.
+     */
+    @Test
+    @DisplayName("una seduta di oggi senza scheda apre le schede del suo sport; con la scheda, una gara o fatta no")
+    void aSessionWithoutAPlanOpensItsLibrary() {
+        PlannedSessionView gym = session(SportType.STRENGTH, null, null, PlannedStatus.PLANNED);
+        PlannedSessionView swim = session(SportType.SWIMMING, null, null, PlannedStatus.PLANNED);
+        PlannedSessionView run = easy(SportType.RUNNING);
+
+        assertThat(LiveWorkoutController.startsOf(List.of(gym, swim, run))).containsExactlyInAnyOrderEntriesOf(
+                java.util.Map.of(gym.id(), "/plans?sport=STRENGTH", swim.id(), "/plans?sport=SWIMMING",
+                        run.id(), "/allenamento/corsa?sport=RUNNING&seduta=" + run.id() + "&da=home"));
+        for (PlannedSessionView other : List.of(session(SportType.STRENGTH, null, UUID.randomUUID(), PlannedStatus.PLANNED),
+                session(SportType.HYROX, SessionKind.RACE, null, PlannedStatus.PLANNED),
+                session(SportType.STRENGTH, null, null, PlannedStatus.DONE),
+                session(SportType.RUNNING, SessionKind.QUALITY, null, PlannedStatus.PLANNED))) {
+            assertThat(LiveWorkoutController.startsOf(List.of(other))).as(other.toString()).isEmpty();
+        }
+    }
+
+    /** «Palestra» fra le modalita' di «Che allenamento fai?» (Luca, 11/10): la scheda di oggi, o le schede di palestra. */
+    @Test
+    @DisplayName("la palestra nella scelta: la scheda di oggi, o le schede di palestra; la palestra di oggi gia' scelta")
+    void theGymIsAMode() {
+        PlannedSessionView withPlan = session(SportType.STRENGTH, null, UUID.randomUUID(), PlannedStatus.PLANNED);
+        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.PALESTRA, withPlan))
+                .isEqualTo("/plans/" + withPlan.planId());
+        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.PALESTRA, null))
+                .isEqualTo("/plans?sport=STRENGTH");
+        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.PALESTRA,
+                session(SportType.STRENGTH, null, null, PlannedStatus.PLANNED))).isEqualTo("/plans?sport=STRENGTH");
+        assertThat(LiveWorkoutController.Mode.of(withPlan)).contains(LiveWorkoutController.Mode.PALESTRA);
+    }
+
+    /**
+     * La corsa senza una seduta passa da «Che disciplina fai?» (Luca, 11/10: «la schermata di esecuzione deve essere pulita,
+     * metti in passaggi intermedi che disciplina fa»): le cinque del GPS, nell'ordine; con la seduta di oggi si salta.
+     */
+    @Test
+    @DisplayName("la corsa senza seduta chiede la disciplina; con la seduta di oggi va diritta alla corsa")
+    void theRunAsksForTheDisciplineFirst() {
+        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.CORSA, null))
+                .isEqualTo("/allenamento/disciplina");
+        PlannedSessionView walk = session(SportType.WALKING, null, null, PlannedStatus.PLANNED);
+        assertThat(LiveWorkoutController.whereToStart(LiveWorkoutController.Mode.CORSA, walk))
+                .isEqualTo("/allenamento/corsa?sport=WALKING&seduta=" + walk.id());
+
+        LiveWorkoutController controller = new LiveWorkoutController(mock(CurrentUserProvider.class),
+                mock(CurrentAthlete.class), mock(PlannedSessionService.class), mock(LiveWorkoutService.class),
+                mock(RateLimiter.class));
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(controller.discipline(model)).isEqualTo("training/live-sport");
+        assertThat(model.get("liveSports")).isEqualTo(List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
+                SportType.WALKING, SportType.HIKING));
+    }
+
     @Test
     @DisplayName("due corse oggi: «Inizia» solo sulla prima ancora da fare, quella che la corsa salvata chiude")
     void onlyTheFirstOpenRunStarts() {
@@ -84,6 +143,12 @@ class TheRunStartsFromTodaysCardTest {
 
         PlannedSessionView ride = easy(SportType.CYCLING);
         assertThat(LiveWorkoutController.liveStartsOf(List.of(morning, ride))).containsOnlyKeys(morning.id(), ride.id());
+
+        PlannedSessionView walk = session(SportType.WALKING, null, null, PlannedStatus.PLANNED);
+        PlannedSessionView hike = session(SportType.HIKING, null, null, PlannedStatus.PLANNED);
+        assertThat(LiveWorkoutController.liveStartsOf(List.of(walk, hike))).as("camminata e trekking dal vivo (11/10)")
+                .containsEntry(walk.id(), "/allenamento/corsa?sport=WALKING&seduta=" + walk.id() + "&da=home")
+                .containsKey(hike.id());
     }
 
     /**

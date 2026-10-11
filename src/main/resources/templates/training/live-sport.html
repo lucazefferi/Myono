@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{live.sport.pageTitle}">Which discipline?</title>
+</head>
+<body>
+<!--/*
+  «Che disciplina fai?» (Luca, 11/10: «La schermata di esecuzione deve essere pulita, metti in passaggi intermedi che
+  disciplina fa (elenco discipline grossi con icona affianco)»): fra la riga del GPS di «Che allenamento fai?» e la corsa
+  dal vivo, che non ha piu' le pastiglie dello sport. Le discipline col GPS (LiveWorkoutService.LIVE_SPORTS, in ordine),
+  grandi, con la loro sagoma: un tocco apre la corsa di quella disciplina, con un caricamento intero (la pagina della corsa
+  chiede la posizione). A schermo intero come la scelta, e la X torna alla scelta.
+
+  Le righe sono le carte di scelta della pagina prima (.plan-create-choice-card), per classe, senza il radio: qui il tocco
+  porta, non sceglie.
+*/-->
+<main class="app-shell live-shell live-choice live-sport">
+    <header class="page-top live-top">
+        <div class="live-top-text">
+            <p class="eyebrow" th:text="#{live.choice.kicker}">New session</p>
+            <h1 class="page-title" th:text="#{live.sport.title}">Which discipline?</h1>
+        </div>
+        <a class="orb-x live-close" th:href="@{/allenamento}" th:attr="aria-label=#{live.sport.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </a>
+    </header>
+
+    <nav class="plan-create-choice live-sport-list" th:attr="aria-label=#{live.sport.title}">
+        <a class="plan-create-choice-card" th:each="sport : ${liveSports}"
+           th:href="@{/allenamento/corsa(sport=${sport.name()})}">
+            <span class="plan-create-choice-ico" aria-hidden="true">
+                <th:block th:with="glyph=${'sport-' + sport.name().toLowerCase()}">
+                    <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
+                </th:block>
+            </span>
+            <span class="plan-create-choice-body">
+                <span class="plan-create-choice-title" th:text="#{'live.sport.' + ${sport.name().toLowerCase()}}">Run</span>
+            </span>
+        </a>
+    </nav>
+    <link rel="stylesheet" th:href="@{/css/live.css}">
+</main>
+</body>
+</html>

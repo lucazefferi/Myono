@@ -61,17 +61,9 @@
         </div>
     </header>
 
-    <!--/* Le tre pastiglie dello sport, da pronta e senza una seduta di oggi: partendo da «Fondo 8 km» lo sport e' quello
-         della seduta, che si chiude per giorno e sport. Dopo START si bloccano: il filtro del GPS e il controllo del server
-         sono dello sport scelto. Collegamenti, caricamento intero. */-->
-    <nav class="programme-kinds live-run-sports" data-run-only="ready" th:if="${runSession == null}"
-         th:attr="aria-label=#{live.run.sports}">
-        <a class="programme-pill" th:each="choice : ${runSports}"
-           th:classappend="${choice == runSport} ? 'is-on' : ''"
-           th:attr="aria-current=${choice == runSport} ? 'true' : null"
-           th:href="@{/allenamento/corsa(sport=${choice.name()})}"
-           th:text="#{'live.sport.' + ${choice.name().toLowerCase()}}">Run</a>
-    </nav>
+    <!--/* LA SCHERMATA E' PULITA (Luca, 11/10: «La schermata di esecuzione deve essere pulita»): niente pastiglie dello
+         sport. La disciplina si sceglie prima, in «Che disciplina fai?» (training/live-sport.html), o la porta la seduta di
+         oggi; quella che c'e' la dice il titolo. */-->
 
     <!--/* L'anello: si riempie verso il bersaglio della seduta, o a ogni chilometro. L'arco lo muove run.js con un attributo
          del tracciato, non con uno stile in linea (la CSP). */-->
@@ -106,12 +98,23 @@
     <!--/* La riga di quello che non va: il GPS che manca, lo schermo, la ripresa. Una sola, e la scrive run.js. */-->
     <p class="live-note" data-run-note role="status" hidden></p>
 
-    <p class="live-watch-tip" data-run-only="ready" th:text="#{live.run.watchTip}">
-        Using a watch or a heart-rate strap? Start it with START and stop it with STOP.</p>
-    <!--/* Il permesso del telefono si chiede aprendo questa pagina (il GPS deve essere pronto prima di START): la riga dice
-         a cosa serve, e che la posizione resta qui (revisione di sicurezza del lotto 1). */-->
-    <p class="live-watch-tip" data-run-only="ready" th:text="#{live.run.privacy}">
-        Your location stays on the phone: Hybrx only gets the totals, when you save.</p>
+    <!--/* GLI AVVISI DELLA CORSA PRONTA, IN UN RIQUADRO CON LA X (Luca, 11/10: «Aggiungi x qua che elimina il messaggio
+         scritto, il messaggio appare sempre all'avvio di una nuova seduta. Contorna il messaggio e la X»). La X chiude il
+         riquadro per questa corsa e non si ricorda niente: alla corsa dopo torna. Nasce nascosta e la mostra run.js, che
+         la fa funzionare: senza script una X che non chiude niente. La X dei segni, con la sua tessera (Luca aveva chiesto
+         la sola icona, poi: «Vabbè lascia bottone anche lì»). */-->
+    <div class="live-tips" data-run-only="ready" data-run-tips>
+        <p class="live-watch-tip" th:text="#{live.run.watchTip}">
+            Using a watch or a heart-rate strap? Start it with START and stop it with STOP.</p>
+        <!--/* Il permesso del telefono si chiede aprendo questa pagina (il GPS deve essere pronto prima di START): la riga
+             dice a cosa serve, e che la posizione resta qui (revisione di sicurezza del lotto 1). */-->
+        <p class="live-watch-tip" th:text="#{live.run.privacy}">
+            Your location stays on the phone: Hybrx only gets the totals, when you save.</p>
+        <button class="orb-x live-tips-close" type="button" data-run-tips-close hidden
+                th:attr="aria-label=#{live.run.tips.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </div>
 
     <div class="live-controls">
         <button class="btn live-go" type="button" data-run-start data-run-only="ready">
@@ -215,6 +218,8 @@
         <li data-k="sport.RUNNING" th:text="#{live.sport.running}">Run</li>
         <li data-k="sport.TRAIL" th:text="#{live.sport.trail}">Trail</li>
         <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
+        <li data-k="sport.WALKING" th:text="#{live.sport.walking}">Walk</li>
+        <li data-k="sport.HIKING" th:text="#{live.sport.hiking}">Hike</li>
         <li data-k="of" th:text="#{live.run.of('{0}', '{1}')}">{0} of {1}</li>
         <li data-k="targetDone.line" th:text="#{live.run.targetDone.line('{0}')}">{0} done: you can keep going.</li>
         <li data-k="screen.off" th:text="#{live.run.screen.off}">The screen may turn off.</li>

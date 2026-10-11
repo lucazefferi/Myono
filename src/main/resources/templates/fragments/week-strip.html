@@ -432,31 +432,34 @@
                      Giorno, e ogni casella apre il suo foglio qui, sulla home (i fogli: sessionSheets, una volta per seduta).
                      Salta ed Elimina tornano alla home (back=dashboard), come i fogli.
 
-                     «ESEGUI SCHEDA» PRIMA DI TUTTO, sulla seduta di oggi con una scheda e ancora da fare: e' la cosa che si fa
-                     aprendo la palestra di oggi. Lo stesso modulo della libreria; un altro giorno no, quella scheda tocca a
-                     quel giorno. Dal 09/10 anche per una scheda a blocchi (il suo tracker, V154), e il «Fatta» che la
-                     chiudeva a mano se n'e' andato (Luca: «Solo "Esegui"»): la chiude il tracker, o l'orologio. */-->
+                     «INIZIA L'ATTIVITA'» PRIMA DI TUTTO, sulla seduta di oggi ancora da fare: e' la cosa che si fa aprendo la
+                     carta di oggi. Un bottone piccolo, lo stesso nome per ogni sport (Luca, 11/10: «Inizia attivita' piccola
+                     nella carta»; era «Esegui scheda» per la palestra e «Inizia» per la corsa). Con una scheda e' il modulo
+                     della libreria che la esegue; un altro giorno no, quella scheda tocca a quel giorno. Dal 09/10 anche per
+                     una scheda a blocchi (il suo tracker, V154), e il «Fatta» che la chiudeva a mano se n'e' andato (Luca:
+                     «Solo "Esegui"»): la chiude il tracker, o l'orologio. */-->
                 <div class="agenda-sheet next-planned-sheet">
                     <th:block th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())}">
                         <form class="next-planned-run" th:action="@{'/plans/' + ${booked.planId()} + '/execute'}"
                               method="post">
-                            <button class="btn btn-primary" type="submit">
+                            <button class="btn btn-primary btn-small" type="submit">
                                 <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                                <span th:text="#{plan.execute}">Run plan</span>
+                                <span th:text="#{next.planned.start}">Start the activity</span>
                             </button>
                         </form>
                         <!--/* L'orologio insieme alla scheda (10/10): sotto «Esegui», con la sua stessa condizione. */-->
-                        <p th:replace="~{fragments/plan-builder :: watchTip}">Start your watch with Run.</p>
+                        <p th:replace="~{fragments/plan-builder :: watchTipStart}">Start your watch with Start.</p>
                     </th:block>
-                    <!--/* «INIZIA» SU UNA CORSA LIBERA DI OGGI (lotto 1b, Luca 10/10): apre la corsa dal vivo con il bersaglio della
-                         seduta, e la X ed «Elimina» tornano qui. Su quale seduta lo dice il server (liveStarts, una regola sola
-                         con la pagina della corsa): la prima corsa, trail o bici ancora da fare di oggi, senza scheda, non di
-                         qualita' ne' una gara. Un collegamento normale: la pagina della corsa si apre intera, con il permesso
-                         della posizione. Niente avviso dell'orologio: lo dice la corsa, sopra START. */-->
-                    <div class="next-planned-run" th:if="${liveStarts != null and liveStarts.get(booked.id()) != null}">
-                        <a class="btn btn-primary" th:href="@{${liveStarts.get(booked.id())}}">
+                    <!--/* «INIZIA L'ATTIVITA'» SENZA UNA SCHEDA (startsToday, LiveWorkoutController.startsOf): su una corsa, un
+                         trail o una bici libera la corsa dal vivo con il bersaglio della seduta, e la X ed «Elimina» tornano
+                         qui (lotto 1b, 10/10; la prima ancora da fare di oggi, non di qualita' ne' una gara: una regola sola con
+                         la pagina della corsa); su una seduta senza scheda di uno sport delle schede la scelta delle schede di
+                         quello sport (Luca, 11/10: «se non c'e' programma correlato apre la sezione di selezione»). Un
+                         collegamento normale: la pagina si apre intera, la corsa con il permesso della posizione. */-->
+                    <div class="next-planned-run" th:if="${startsToday != null and startsToday.get(booked.id()) != null}">
+                        <a class="btn btn-primary btn-small" th:href="@{${startsToday.get(booked.id())}}">
                             <span th:replace="~{fragments/icons :: icon('play')}"></span>
-                            <span th:text="#{next.planned.liveStart}">Start</span>
+                            <span th:text="#{next.planned.start}">Start the activity</span>
                         </a>
                     </div>
                     <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>

@@ -48,9 +48,18 @@ class TheRunStartsFromTheHomeTest {
 
         String card = TemplatePages.element(main, "class=\"week-today\"");
         assertThat(card).contains("href=\"/allenamento/corsa?sport=RUNNING&amp;seduta=" + easy.id() + "&amp;da=home\"")
-                .contains(">Inizia<");
+                .contains("Inizia l&#39;attività");
         assertThat(card).as("un collegamento normale: la corsa si apre intera, con il permesso della posizione")
                 .doesNotContain("hx-get=\"/allenamento");
+    }
+
+    @Test
+    @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» verso le schede della palestra")
+    void todaysGymWithoutAPlanOpensTheLibrary() throws Exception {
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(),
+                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null);
+        String card = TemplatePages.element(home(gym), "class=\"week-today\"");
+        assertThat(card).contains("href=\"/plans?sport=STRENGTH\"").contains("Inizia l&#39;attività");
     }
 
     @Test
@@ -58,6 +67,19 @@ class TheRunStartsFromTheHomeTest {
     void notOnQualityNorTomorrow() throws Exception {
         assertThat(home(run(BodyPages.NOW.today(), SessionKind.QUALITY))).doesNotContain("da=home");
         assertThat(home(run(BodyPages.NOW.today().plusDays(1), SessionKind.EASY_RUN))).doesNotContain("da=home");
+    }
+
+    @Test
+    @DisplayName("«Inizia un allenamento» fra la carta di oggi e «In programma», verso la scelta")
+    void theHomeStartsAWorkout() throws Exception {
+        // Luca, 11/10, cerchiando il posto sulla home: «un bottone qua di collegamenti rapidi a inizia un allenamento».
+        String main = home();
+
+        String start = TemplatePages.element(main, "class=\"home-start-workout\"");
+        assertThat(start).contains("href=\"/allenamento\"").contains(">Inizia un allenamento<");
+        assertThat(main.indexOf("class=\"home-start-workout\"")).as("sotto la carta di oggi")
+                .isGreaterThan(main.indexOf("id=\"sezione-oggi\""))
+                .isLessThan(main.indexOf("id=\"sezione-programma\""));
     }
 
     @Test

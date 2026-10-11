@@ -8,7 +8,7 @@
 <!--/*
   «Che allenamento fai?» (lotto 1 dei moduli in esecuzione, 10/10; mock 0 di Luca, approvato con gli adattamenti della casa).
 
-  COME NEL MOCK: a schermo intero, senza le barre (fullScreen), la seduta di oggi in cima, le quattro modalita' come righe da
+  COME NEL MOCK: a schermo intero, senza le barre (fullScreen), la seduta di oggi in cima, le modalita' (le quattro del mock e la palestra, 11/10) come righe da
   scegliere e un INIZIA solo, verde, in fondo. La modalita' della seduta di oggi e' gia' scelta. Un modulo GET senza script
   che lo serva: le righe sono radio, INIZIA manda la modalita' (e la seduta di oggi, che il server tiene solo se e' di quella
   modalita') a /allenamento, che porta dove la modalita' si fa.
@@ -89,6 +89,8 @@
         <li data-k="sport.RUNNING" th:text="#{live.sport.running}">Run</li>
         <li data-k="sport.TRAIL" th:text="#{live.sport.trail}">Trail</li>
         <li data-k="sport.CYCLING" th:text="#{live.sport.cycling}">Ride</li>
+        <li data-k="sport.WALKING" th:text="#{live.sport.walking}">Walk</li>
+        <li data-k="sport.HIKING" th:text="#{live.sport.hiking}">Hike</li>
     </ul>
     <link rel="stylesheet" th:href="@{/css/live.css}">
     <script th:src="@{/js/run.js}" defer></script>
