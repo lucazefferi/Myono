@@ -33530,4 +33530,8 @@ più dal 03/10, e restava una pagina in cui ieri stava sotto mesi di note.
   (l'elenco scambiato, o il redirect senza script) è quella pagina. Anche «Modifica»: il foglio si apre sulla pagina della
   nota, e salvato o rifiutato torna lì.
 - Le abitudini restano tutte insieme: al più venti, una per chiave, contate ogni notte.
+- **La spiegazione sotto «Riassunti chat» è per chi usa l'app** (Luca, sulla stessa pagina: *«questo messaggio più sintetico e
+  meno tecnico, spiega solo ciò che interessa all'utente»*): *«Quello che Hybrx ricorda delle tue chat e dei tuoi check-up, per
+  allenarti meglio. Se qualcosa non è giusto, correggilo o eliminalo.»* I cento messaggi, i sessanta tenuti e il controllo del
+  server restano qui e in `MemoryService`, non sulla pagina.
 - `TheNotesAreNewestFirstTest`, vista rossa sul codice di prima; `TheNotesAreRowsTest` ora chiede che l'ancora in fondo non ci sia.

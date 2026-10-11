@@ -109,7 +109,9 @@ class TheNotesAreRowsTest {
         String list = TemplatePages.element(main, "id=\"memory-list\"");
 
         String summaries = TemplatePages.element(list, "class=\"memory-summaries\"");
-        assertThat(summaries).contains("Riassunti chat").contains("supera i 100 messaggi")
+        assertThat(summaries).contains("Riassunti chat")
+                .as("la spiegazione per chi usa l'app, senza i 100 messaggi né il controllo del server (Luca, 11/10)")
+                .contains("Quello che Hybrx ricorda delle tue chat e dei tuoi check-up").doesNotContain("100 messaggi")
                 .contains("id=\"nota-" + summary + "\"").contains("id=\"nota-" + MINE + "\"")
                 .contains("Riassunto").contains("Hai scritto");
         assertThat(list).doesNotContain("Cosa gli hai detto");
