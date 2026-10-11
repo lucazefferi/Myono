@@ -25,7 +25,7 @@ RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=layertools -jar target/*.jar extract
 
 # ---------- runtime stage ----------
-FROM eclipse-temurin:21-jre-jammy@sha256:61d6c7b34d36aee3f45d043101259f97f3c6d428dc2a6f75513789983c5e254f
+FROM eclipse-temurin:21-jre-jammy@sha256:f04fb34e053148344e83317976114ec3f37e4b830ec8bdab5a2fe3cecd7d010b
 
 # Non-root user: a compromised process should not own the filesystem.
 RUN useradd -r -u 1001 -m appuser
