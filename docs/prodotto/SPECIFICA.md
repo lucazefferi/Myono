@@ -815,6 +815,9 @@ informativo senza vendor lock-in.
   > barre**, sulla home e su `/diet`, e apre il foglio degli obiettivi. Dal 30/09 sulla home era nella piega chiusa di
   > «Dettagli alimentazione», e su `/diet` in fondo alla pagina, sotto i pasti. **Nel foglio, «Obiettivo di peso»** porta
   > alla carta del peso della pagina degli obiettivi, dove il peso target si scrive (`docs/DECISIONI.md`, 2026-10-06 (16)).
+  > **[v4.199] (2026-10-11)** **Sulla home, nella piega «Dettagli alimentazione», sotto i pasti di oggi: «Dal tuo piano»**, i
+  > pasti che il piano alimentare caricato prevede per oggi (come «Oggi mangi» su `/diet`); con un piano senza pasti per oggi,
+  > «Nessuna ricetta per oggi»; senza piano, niente (`docs/DECISIONI.md`, 2026-10-11 (4)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.

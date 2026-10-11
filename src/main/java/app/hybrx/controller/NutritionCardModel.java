@@ -66,14 +66,17 @@ public class NutritionCardModel {
     private final DailyEnergyService dailyEnergy;
     private final CurrentAthlete athlete;
     private final DashboardCommentService comments;
+    private final app.hybrx.service.DietPlanStore dietPlans;
 
     public NutritionCardModel(NutritionService nutrition, UserService users,
-            DailyEnergyService dailyEnergy, CurrentAthlete athlete, DashboardCommentService comments) {
+            DailyEnergyService dailyEnergy, CurrentAthlete athlete, DashboardCommentService comments,
+            app.hybrx.service.DietPlanStore dietPlans) {
         this.nutrition = nutrition;
         this.users = users;
         this.dailyEnergy = dailyEnergy;
         this.athlete = athlete;
         this.comments = comments;
+        this.dietPlans = dietPlans;
     }
 
     /**
@@ -168,6 +171,26 @@ public class NutritionCardModel {
         // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
         model.addAttribute("nutritionBalance", new CalorieBalance(today.totalKcal(), trainedKcal));
         model.addAttribute("foodPage", page);
+        if (HOME.equals(page)) {
+            model.addAttribute("dietToday", dietToday(userId));
+        }
+    }
+
+    /**
+     * Il promemoria del piano alimentare sulla home (Luca, 11/10: <i>«aggiungi il reminder della dieta prevista in base al
+     * piano alimentare caricato, come era prima. Se non c'è nessun piano non mostrare reminder, se c'è ma non per quel
+     * giorno indica "nessuna ricetta per oggi"»</i>): i pasti del piano per la giornata alimentare dell'atleta, come
+     * «Oggi mangi» su {@code /diet}, che resta la sua. Null senza un piano: la carta non dice niente; vuoto con un
+     * piano che oggi non ha pasti.
+     */
+    private app.hybrx.dto.DietToday dietToday(UUID userId) {
+        app.hybrx.dto.WrittenDiet plan = dietPlans.current(userId);
+        if (plan == null || !plan.exists()) {
+            return null;
+        }
+        app.hybrx.dto.AthleteNow now = athlete.now();
+        return app.hybrx.dto.DietToday.of(plan,
+                app.hybrx.service.AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time());
     }
 
     /** The coach's reading of the food, as stored: the one box this card draws. */

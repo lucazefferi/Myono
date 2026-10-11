@@ -16877,6 +16877,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    (18) il nome dei sette giorni si tagliava a 390 («I 7 giorni ...»). Le righe una sotto l'altra, con lo stacco delle righe. */
 .nutrition-details .nutrition-meals { padding: 4px 0 0; }
 .nutrition-details .nutrition-more { margin-top: 12px; }
+/* «Dal tuo piano» (11/10): i pasti del piano per oggi, sotto i pasti registrati, staccati come le righe. */
+.nutrition-details .nutrition-plan-today { margin-top: 18px; }
 .nutrition-details .nutrition-more .record-list { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .nutrition-details .nutrition-more .record-tile { margin: 0; padding: 6px; }
 /* E le regole delle due righe e dei pasti che valevano per i figli diretti del contenitore (`.nutrition-today > ...`): il nome

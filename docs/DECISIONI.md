@@ -372,6 +372,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-30 (13) — «Programmazione» nel menu, il bordo e il segno del tocco sulla griglia, e l'onda che il telefono teneva in cache
 - 2026-10-02 — Nessun commento del coach dopo un pasto registrato: costava a ogni pasto, e c'è già il bottone
 - 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
+- 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 
 ### Interfaccia e marchio
 
@@ -33510,6 +33511,29 @@ domenica. E lunedì la settimana nuova riportava il tetto a 100 di colpo: un sal
 **Non fatto, di proposito.** Il pavimento a 10 resta; lo si tocca ancora nelle ore subito dopo due sedute dure, e da lì si
 risale. Il dimezzamento in 24 ore è la scelta A di Davide; è una costante, e si ritocca lì se a schermo sale troppo piano o
 troppo in fretta.
+
+## 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
+
+Luca, 11/10, con «Dettagli alimentazione» aperto sulla home e una riga sotto i pasti di oggi: *«Aggiungi il reminder della
+dieta prevista in base al piano alimentare caricato, come era prima. Se non c'è nessun piano non mostrare reminder, se c'è ma
+non per quel giorno indica "nessuna ricetta per oggi"»*.
+
+**Cosa mancava.** I pasti del piano per oggi («Oggi mangi», `DietToday`) stavano solo su «Alimentazione», accanto al piano del
+nutrizionista; la carta del cibo della home, la stessa delle due pagine, non li aveva.
+
+**Cosa fa ora.**
+- **Nella piega «Dettagli alimentazione» della home, sotto i pasti registrati, «Dal tuo piano»**: i pasti che il piano caricato
+  prevede per la giornata alimentare (che gira alle 04:00), con il nome, l'ora, i piatti e il prossimo segnato, le righe e le
+  classi di «Oggi mangi».
+- **Con un piano che oggi non ha pasti** (un piano settimanale senza il giorno): «Nessuna ricetta per oggi», le parole di Luca.
+- **Senza un piano, niente**: nessun titolo, nessuna frase. Un piano lo scrive un professionista; l'applicazione non dice cosa
+  mangiare di testa sua.
+- Lo legge il riempitore della carta (`NutritionCardModel.dietToday`), solo per la home e i suoi scambi: una lettura del piano in
+  più per pagina. Su «Alimentazione» resta la carta «Oggi mangi» di sempre, che lì sta accanto al piano.
+- `TheHomeRemindsThePlannedMealsTest`: il piano con il giorno, senza il giorno, nessun piano; vista rossa senza il blocco.
+
+**Non fatto, di proposito.** Il promemoria non è una notifica: sta nella carta, e si vede aprendo la piega. «Adesso» segna il
+prossimo pasto anche quando è fra qualche ora, come su «Alimentazione».
 
 ## 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
 

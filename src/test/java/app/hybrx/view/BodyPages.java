@@ -225,6 +225,7 @@ public final class BodyPages {
         public final UserService users = mock(UserService.class);
         public final app.hybrx.service.DashboardCommentService comments =
                 mock(app.hybrx.service.DashboardCommentService.class);
+        public final app.hybrx.service.DietPlanStore dietPlans = mock(app.hybrx.service.DietPlanStore.class);
         public final app.hybrx.controller.NutritionController controller;
         public final app.hybrx.controller.NutritionCardModel filler;
         public final app.hybrx.controller.PhotoIntake photos = mock(app.hybrx.controller.PhotoIntake.class);
@@ -246,7 +247,7 @@ public final class BodyPages {
                     .thenReturn(new app.hybrx.dto.DailyEnergy(0, false, false));
             CurrentAthlete athlete = athlete();
             when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
-            filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments);
+            filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments, dietPlans);
             controller = new app.hybrx.controller.NutritionController(nutrition, users, filler, signedIn(),
                     mock(app.hybrx.controller.PhotoUploadLimit.class), photos);
             mvc = MockMvcBuilders.standaloneSetup(controller).build();

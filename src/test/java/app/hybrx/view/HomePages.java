@@ -67,6 +67,7 @@ final class HomePages {
     final UserService users = mock(UserService.class);
     final WeightLogService weights = mock(WeightLogService.class);
     final DashboardCommentService comments = mock(DashboardCommentService.class);
+    final app.hybrx.service.DietPlanStore dietPlans = mock(app.hybrx.service.DietPlanStore.class);
     final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
     final app.hybrx.service.PainFollowUp painFollowUp = mock(app.hybrx.service.PainFollowUp.class);
     final TrainingPlanService plans = mock(TrainingPlanService.class);
@@ -99,7 +100,7 @@ final class HomePages {
         when(nutrition.estimatedTargets(BodyPages.ATHLETE)).thenReturn(targets);
         when(nutrition.recentDays(BodyPages.ATHLETE)).thenReturn(List.of());
         controller = new DashboardController(dashboard, mock(MemoryService.class),
-                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments), nextWorkout, planned,
+                new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, weights, users, plans, workouts,
