@@ -84,7 +84,10 @@ prove guardavano un lato solo: rinominare l'id nel template spegneva il rifiuto 
 12 September and asked the prompt for "the seven days ending today": green until the 18th, red on the
 19th, on a Saturday, over a commit that never touched it. The rule the code follows — *one reference
 moment, read once and passed down* — is a rule for tests too: a fake date and a real clock are two
-times in the same room.
+times in the same room. **Two instants from the real clock are two days for a couple of hours a night**: «adesso» e «due ore
+fa» cadevano su giorni diversi fra mezzanotte e le 2 di Roma, e la foto non trovava la corsa dello stesso giorno -
+`main` rosso alle 00:08 dell'11/10 su un commit che non la toccava (`AWorkoutFromAPhotoGivesWayToTheWatchIT`). Quando
+una prova confronta giorni, si fissa l'ora: ieri alle 20, non «adesso».
 
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —

@@ -64,9 +64,11 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
     @Test
     @DisplayName("la foto su una corsa scritta a mano: i numeri, l'ora, i giri; e un record dei 5 km")
     void thePhotoGoesOnTheOneWrittenByHand() {
-        Instant typedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        // Ieri alle 20 e alle 18, ora di Roma: con «adesso» e «due ore fa», fra mezzanotte e le 2 i due cadevano su giorni
+        // diversi, la foto non trovava la corsa dello stesso giorno, e la CI di main era rossa alle 00:08 dell'11/10.
+        Instant typedAt = today.minusDays(1).atTime(20, 0).atZone(ZoneId.of("Europe/Rome")).toInstant();
         UUID typed = handWritten(typedAt, 5_000.0, 1_380);
-        Instant ran = typedAt.minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MINUTES);
+        Instant ran = typedAt.minus(2, ChronoUnit.HOURS);
 
         assertThat(photos.find(athlete, theScreen(ran)).where()).isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
         assertThat(photos.attach(athlete, typed, theScreen(ran))).isTrue();
