@@ -14,7 +14,6 @@ import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
-import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.ProgrammeService;
 
 import java.time.LocalDate;
@@ -49,7 +48,6 @@ class WhatIsAheadIsRecappedTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 19);
 
     private final ProgrammeService programme = mock(ProgrammeService.class);
-    private final MacroCycleService cycles = mock(MacroCycleService.class);
     private final CurrentAthlete athlete = mock(CurrentAthlete.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final AthleteEventService events = mock(AthleteEventService.class);
@@ -72,7 +70,7 @@ class WhatIsAheadIsRecappedTest {
         when(programme.view(any(), any())).thenReturn(Optional.empty());
 
         Model model = new ExtendedModelMap();
-        new ProgrammeController(programme, cycles, athlete, currentUser, events,
+        new ProgrammeController(programme, athlete, currentUser, events,
                 mock(app.hybrx.service.AthleteResultService.class), mock(app.hybrx.service.RaceRuns.class),
                 mock(app.hybrx.service.PlanBookService.class))
                 .page(null, null, null, null, model);

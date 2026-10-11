@@ -102,17 +102,24 @@ class EveryPlanLandsOnTheCalendarIT extends DatabaseIntegrationTestBase {
         assertThat(daysOf(half.planId())).isNotEmpty();
     }
 
+    /** Luca, 11/10: «piani di allenamento eliminati rimangono memorizzati nel calendario». */
     @Test
-    @DisplayName("chiudere un piano lascia le sue sedute, e un piano nuovo non ci scrive sopra")
-    void closingKeepsTheSessions() {
+    @DisplayName("chiudere un piano toglie le sue sedute da fare da oggi, e tiene il piano e le fatte")
+    void closingForgetsWhatIsAhead() {
         UUID athlete = ItUsers.insert(jdbc, "plan-close");
         var first = book.create(athlete, plan(PlanPurpose.IMPROVE_SPORT, SportType.WALKING, 4, 3));
-        int before = daysOf(first.planId()).size();
+        assertThat(daysOf(first.planId())).isNotEmpty();
+        jdbc.update("UPDATE planned_sessions SET status = 'DONE' WHERE id = (SELECT id FROM planned_sessions "
+                + "WHERE macro_cycle_id = ? ORDER BY planned_on LIMIT 1)", first.planId());
 
         assertThat(book.close(athlete, first.planId())).isTrue();
-        var second = book.create(athlete, plan(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, 4, 3));
 
-        assertThat(daysOf(first.planId())).as("chiudere non e' eliminare (V84)").hasSize(before);
-        assertThat(daysOf(second.planId())).doesNotContainAnyElementsOf(daysOf(first.planId()));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? "
+                + "AND planned_on >= ? AND status <> 'DONE'", Integer.class, first.planId(), TODAY))
+                .as("le sedute ancora da fare escono dal calendario").isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? "
+                + "AND status = 'DONE'", Integer.class, first.planId())).as("la fatta resta").isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT status FROM macro_cycles WHERE id = ?", String.class, first.planId()))
+                .as("chiuso, non eliminato").isEqualTo("ABANDONED");
     }
 }

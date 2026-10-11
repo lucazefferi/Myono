@@ -16,7 +16,6 @@ import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.AthleteResultService;
-import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.ProgrammeService;
 
 import java.math.BigDecimal;
@@ -79,7 +78,7 @@ class AWeekTooFarGivesTheFirstOrTheLastTest {
         when(programme.weekNumberOn(ATHLETE, TODAY)).thenReturn(THIS_WEEK);
 
         Model model = new ExtendedModelMap();
-        new ProgrammeController(programme, mock(MacroCycleService.class), athlete, currentUser,
+        new ProgrammeController(programme, athlete, currentUser,
                 mock(AthleteEventService.class), mock(AthleteResultService.class),
                 mock(app.hybrx.service.RaceRuns.class), mock(app.hybrx.service.PlanBookService.class))
                 .page(settimana, null, null, null, model);

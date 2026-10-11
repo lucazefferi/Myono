@@ -414,16 +414,28 @@ public class PlanBookService {
 
     /**
      * Chiude un piano. Finito se la sua fine e' passata, lasciato a meta' se era ancora davanti: le
-     * due cose sono diverse per il coach, come per il blocco ({@link MacroCycleService#abandon}).
-     * Le sedute che aveva scritto restano: chiudere non e' eliminare.
+     * due cose sono diverse per il coach.
+     *
+     * <p>Le sedute che doveva ancora fare escono dal calendario, come con «Sostituisci»; le fatte e le
+     * passate restano. Fino all'11/10 restavano tutte (V84), e un piano
+     * chiuso non aveva piu' «Elimina»: cinque piani chiusi lasciavano palestra e corsa su ogni giorno del
+     * mese, due sedute sullo stesso martedi' (Luca: <i>«piani di allenamento eliminati rimangono
+     * memorizzati nel calendario»</i>).
      */
     @Transactional
     public boolean close(UUID userId, UUID planId) {
         LocalDate today = userId == null ? null : clock.now(userId).today();
         return openPlan(userId, planId).map(plan -> {
             plan.close(plan.getRaceOn().isBefore(today) ? CycleStatus.FINISHED : CycleStatus.ABANDONED);
+            calendar.forgetTheRest(userId, planId);
             return true;
         }).orElse(false);
+    }
+
+    /** Chiude il blocco verso una gara, se ce n'e' uno aperto: «Chiudi questo programma» su {@code /programma}. */
+    @Transactional
+    public boolean closeTheBlock(UUID userId) {
+        return cycles.current(userId).map(block -> close(userId, block.getId())).orElse(false);
     }
 
     /** I piani della pagina: gli aperti, e una pagina dei chiusi. Mai i fusi, che vivono nell'altro. */

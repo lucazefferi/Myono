@@ -323,9 +323,9 @@ public class PlanCalendar {
     /**
      * Toglie dal calendario le sedute che un piano doveva ancora fare, e tiene quelle fatte.
      *
-     * <p>Per «Sostituisci il piano»: chi sostituisce un blocco non vuole due programmi sullo stesso mese,
-     * che e' il difetto di sempre (<i>«piu' piani di allenamento generano piu' allenamenti che si
-     * sovrappongono»</i>). Chiudere un piano invece le lascia: chiudere non e' eliminare (V84).
+     * <p>Per «Sostituisci il piano» e per «Chiudi il piano» (dall'11/10): chi sostituisce o chiude un piano non
+     * vuole due programmi sullo stesso mese, che e' il difetto di sempre (<i>«piu' piani di allenamento generano
+     * piu' allenamenti che si sovrappongono»</i>).
      */
     @Transactional
     public int forgetTheRest(UUID userId, UUID planId) {

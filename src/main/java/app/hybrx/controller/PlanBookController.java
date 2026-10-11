@@ -271,7 +271,7 @@ public class PlanBookController {
         return "redirect:/piani/" + planId;
     }
 
-    /** Chiude il piano. Le sedute che aveva scritto restano: chiudere non e' eliminare. */
+    /** Chiude il piano: le sedute che doveva ancora fare escono dal calendario ({@code PlanBookService.close}). */
     @PostMapping("/piani/{planId}/chiudi")
     public String close(@PathVariable UUID planId, RedirectAttributes redirect) {
         boolean closed = book.close(currentUser.get().id(), planId);

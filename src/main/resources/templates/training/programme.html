@@ -390,6 +390,9 @@
 
         <form th:action="@{/programma/chiudi}" method="post" class="programme-close">
             <button class="btn btn-quiet" type="submit"
+                    th:attr="data-confirm=#{trainingPlan.detail.close.confirm},
+                             data-confirm-yes=#{trainingPlan.detail.close.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
                     th:text="#{programme.close}">Close this programme</button>
         </form>
     </th:block>

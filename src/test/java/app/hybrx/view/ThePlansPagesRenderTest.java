@@ -259,7 +259,7 @@ class ThePlansPagesRenderTest {
     }
 
     @Test
-    @DisplayName("un blocco chiuso con le sue date: nessun comando, e la X per scollegare non c'e'")
+    @DisplayName("un blocco chiuso con le sue date: niente «Chiudi» né X per scollegare, ma «Elimina» sì")
     void aClosedPlanOnlyReads() {
         PlanCard closed = new PlanCard(MARATHON, "Maratona di Roma", List.of("race"), null, null, "1 lug 2026",
                 "14 set 2026", false, true, false, false, 11, 11, List.of(race()));
@@ -272,6 +272,8 @@ class ThePlansPagesRenderTest {
         assertThat(html).doesNotContain("??").endsWith("</main>");
         assertThat(html).contains("Questo piano è chiuso.")
                 .doesNotContain("/scollega").doesNotContain("/chiudi").doesNotContain("id=\"collega\"");
+        assertThat(html).as("chiuso non toglieva le sue sedute, e senza «Elimina» restavano per sempre (11/10)")
+                .contains("/piani/" + MARATHON + "/elimina").contains("Elimina il piano");
     }
 
     private static final app.hybrx.dto.TrainingPlanView LEGS = new app.hybrx.dto.TrainingPlanView(UUID.randomUUID(),

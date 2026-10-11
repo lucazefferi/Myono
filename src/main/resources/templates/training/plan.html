@@ -153,9 +153,15 @@
            th:text="#{trainingPlan.detail.link}">Link an event or a plan</a>
     </section>
 
-    <section class="card plan-actions" th:if="${plan.open()}">
-        <form th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
-            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
+    <!--/* «Elimina» anche su un piano chiuso (11/10): chiuso prima di quel giorno, le sue sedute da fare erano rimaste in
+         calendario e non c'era modo di toglierle tutte insieme (Luca: «piani eliminati rimangono nel calendario»). */-->
+    <section class="card plan-actions">
+        <form th:if="${plan.open()}" th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{trainingPlan.detail.close.confirm},
+                             data-confirm-yes=#{trainingPlan.detail.close.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
+                    th:text="#{trainingPlan.detail.close}">Close the plan</button>
         </form>
         <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
             <button class="btn btn-secondary" type="submit"

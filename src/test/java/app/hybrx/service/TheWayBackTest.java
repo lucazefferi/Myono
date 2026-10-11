@@ -103,18 +103,6 @@ class TheWayBackTest {
                 });
     }
 
-    /**
-     * Spegnere non cancella. Le righe restano dove sono e tornano visibili riaccendendo: è la
-     * differenza fra una prova che si può interrompere e una che si può solo subire.
-     */
-    @Test
-    @DisplayName("spegnere non cancella niente")
-    void offDoesNotDelete() {
-        service(false).abandon(ATHLETE);
-        verify(cycles, never()).delete(any());
-        verify(cycles, never()).deleteAll();
-    }
-
     @Test
     @DisplayName("un blocco alla volta: aprirne uno chiude il precedente, non lo cancella")
     void onlyOneBlockAtATime() {

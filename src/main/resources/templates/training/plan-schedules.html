@@ -110,7 +110,11 @@
         The sessions are on your calendar too: move them and skip them from there.</p>
     <div class="schedule-plan-more">
         <form th:if="${plan.open()}" th:action="@{'/piani/' + ${plan.id()} + '/chiudi'}" method="post">
-            <button class="schedule-plan-quiet" type="submit" th:text="#{trainingPlan.detail.close}">Close the plan</button>
+            <button class="schedule-plan-quiet" type="submit"
+                    th:attr="data-confirm=#{trainingPlan.detail.close.confirm},
+                             data-confirm-yes=#{trainingPlan.detail.close.confirm.yes},
+                             data-confirm-no=#{programme.plans.confirm.no}"
+                    th:text="#{trainingPlan.detail.close}">Close the plan</button>
         </form>
         <form th:action="@{'/piani/' + ${plan.id()} + '/elimina'}" method="post">
             <button class="schedule-plan-quiet" type="submit"

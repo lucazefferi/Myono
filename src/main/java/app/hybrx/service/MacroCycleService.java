@@ -163,24 +163,4 @@ public class MacroCycleService {
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
         return Optional.of(cycles.save(cycle));
     }
-
-    /**
-     * Chiude il blocco aperto come lasciato a metà: l'atleta ha smesso di prepararsi.
-     *
-     * <p>{@code ABANDONED} e non {@code FINISHED}: una gara corsa e una preparazione lasciata a metà
-     * sono due fatti diversi, e leggerli insieme direbbe al coach che l'atleta ha corso gare che non
-     * ha corso. Un blocco finisce da solo quando se ne apre uno nuovo dopo la gara ({@link #open}).
-     */
-    @Transactional
-    public boolean abandon(UUID userId) {
-        if (userId == null) {
-            return false;
-        }
-        return cycles.findByUserIdAndStatusAndGoalIsNotNull(userId, CycleStatus.ACTIVE)
-                .map(cycle -> {
-                    cycle.close(CycleStatus.ABANDONED);
-                    return true;
-                })
-                .orElse(false);
-    }
 }

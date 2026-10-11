@@ -19,7 +19,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
-import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.ProgrammeService;
 
 /**
@@ -44,7 +43,6 @@ import app.hybrx.service.ProgrammeService;
 public class ProgrammeController {
 
     private final ProgrammeService programme;
-    private final MacroCycleService cycles;
     private final CurrentAthlete athlete;
     private final CurrentUserProvider currentUser;
     private final AthleteEventService events;
@@ -53,12 +51,10 @@ public class ProgrammeController {
     /** I piani aperti, per il foglio «Vuoi collegarlo a un piano?» dopo una data salvata. */
     private final app.hybrx.service.PlanBookService planBook;
 
-    public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
-            CurrentAthlete athlete, CurrentUserProvider currentUser, AthleteEventService events,
+    public ProgrammeController(ProgrammeService programme, CurrentAthlete athlete, CurrentUserProvider currentUser, AthleteEventService events,
             app.hybrx.service.AthleteResultService results, app.hybrx.service.RaceRuns raceRuns,
             app.hybrx.service.PlanBookService planBook) {
         this.programme = programme;
-        this.cycles = cycles;
         this.athlete = athlete;
         this.currentUser = currentUser;
         this.events = events;
@@ -250,10 +246,13 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
-    /** Chiude il blocco. Abbandonato e non cancellato: resta uno storico, non una gara corsa. */
+    /**
+     * Chiude il blocco: resta uno storico, e le sedute che doveva ancora fare escono dal calendario
+     * ({@link app.hybrx.service.PlanBookService#close}).
+     */
     @PostMapping("/programma/chiudi")
     public String close(RedirectAttributes redirect) {
-        cycles.abandon(currentUser.get().id());
+        planBook.closeTheBlock(currentUser.get().id());
         redirect.addFlashAttribute("successKey", "programme.closed");
         return "redirect:/programma";
     }

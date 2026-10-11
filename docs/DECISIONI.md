@@ -332,6 +332,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (5) — Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo, anche se il dispositivo la chiama in un altro modo; vince la scheda, e un avviso sotto «Esegui»
 - 2026-10-10 (11) — La corsa dal vivo nell'app: corsa, trail e bici con il GPS del telefono, la posizione che non lascia il telefono, e niente che si salvi da solo (lotto 1 dei moduli in esecuzione)
 - 2026-10-10 (13) — La corsa dal vivo dalla home, la vibrazione a pausa e ripresa, e i km del tapis roulant scritti a mano (lotto 1b dei moduli in esecuzione)
+- 2026-10-11 (2) — Chiudere un piano toglie le sue sedute da fare, e un piano chiuso si può eliminare
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33457,3 +33458,26 @@ era una scatola scura col filo, uguale alle altre carte.
 **Non fatto, di proposito.** «Ho capito» non si ricorda sul server: chiuso sul telefono, sul computer l'avviso c'è ancora.
 Una colonna per un avviso che vive una settimana non vale la migrazione; se Luca lo vuole uguale su tutti i dispositivi, è
 una riga per atleta e settimana. E la soglia dell'avviso non cambia.
+
+## 2026-10-11 (2) — Chiudere un piano toglie le sue sedute da fare, e un piano chiuso si può eliminare
+
+Luca, 11/10, con il calendario di ottobre pieno (palestra quasi ogni giorno, due sedute di palestra lo stesso martedì) e la
+pagina dei piani con un aperto e cinque chiusi: *«Piani di allenamento eliminati rimangono memorizzati nel calendario»*.
+
+**Cosa non andava.** I piani in «Chiusi» non erano eliminati: erano chiusi, con «Chiudi il piano» o aprendone uno nuovo prima
+del 03/10, quando «Sostituisci» non toglieva ancora niente. E chiudere lasciava in calendario tutte le sedute da fare, per una
+scelta di V84 (*un piano che finisce non deve svuotare la settimana*). Un piano chiuso poi non aveva più «Elimina» (la pagina
+di un piano di gara mostrava i comandi solo da aperto), quindi le sue sedute restavano lì per sempre, da togliere una a una.
+
+**Cosa fa ora.** Scelto da Luca fra tre strade (*«Chiudere toglie il futuro»*):
+- **«Chiudi il piano» toglie dal calendario le sue sedute da fare, da oggi in avanti** (`PlanBookService.close`, con
+  `PlanCalendar.forgetTheRest`, la stessa regola di «Sostituisci»). Le fatte e le passate restano; il piano resta in
+  «Chiusi», con il suo stato (finito o lasciato a metà). Vale per i piani di gara, quelli senza gara, quelli di schede e
+  «Chiudi questo programma» su `/programma` (`closeTheBlock`; `MacroCycleService.abandon`, che chiudeva senza togliere niente,
+  è tolto). Siccome ora toglie delle sedute, «Chiudi» chiede conferma.
+- **«Elimina il piano» anche su un piano chiuso**, come c'era già sui piani di schede: toglie il piano e le sue sedute da fare.
+- `EveryPlanLandsOnTheCalendarIT.closingForgetsWhatIsAhead` (era `closingKeepsTheSessions`, che diceva il contrario) e
+  `ThePlansPagesRenderTest.aClosedPlanOnlyReads`, viste rosse senza la correzione.
+
+**Non fatto, di proposito.** Le sedute dei piani **già chiusi** prima di oggi restano in calendario: toglierle a tutti al rilascio
+è cancellare dati in produzione, e Luca ha scelto di no. Si tolgono aprendo il piano chiuso e toccando «Elimina il piano».

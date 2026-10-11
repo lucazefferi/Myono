@@ -3658,6 +3658,11 @@ modifica di dipendenza+config, non di codice.
 > delle date segnate, qui sopra, l'ora e la durata c'erano dalla migrazione `V98`: la riga diceva
 > ancora «solo il giorno».
 
+> **[v4.197] (2026-10-11)** **«Chiudi il piano» toglie dal calendario le sue sedute da fare**, da oggi in avanti, come
+> «Sostituisci» (prima restavano: V84); le fatte e le passate restano, il piano resta fra i chiusi, e «Chiudi» chiede
+> conferma. **Un piano chiuso ha «Elimina il piano»**, che toglie il piano e le sue sedute da fare. Le sedute dei piani chiusi
+> prima di oggi restano finché non si elimina il piano. `docs/DECISIONI.md`, 2026-10-11 (2).
+
 > **[v4.88] (2026-10-03)** **Ogni piano ha tutte le sue settimane nel calendario appena nasce** (sostituisce, in
 > [v4.85] qui sotto, «gli altri piani si riempiono con "Proponi la settimana"», e il blocco che aspettava «Metti in
 > calendario»). Dopo «Crea il piano» le sedute di tutte le settimane sono nel calendario, ognuna con la disciplina e la

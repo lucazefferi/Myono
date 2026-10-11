@@ -253,7 +253,9 @@ the bug it fixed: opening a plan closes the previous one but leaves its sessions
 closed plan anywhere, so two programmes on the same month looked like one crowded month. Closed as
 `FINISHED` when its race has passed and `ABANDONED` when it was still ahead: a race run is not a
 plan given up (scan S-142). **Dal 03/10 «Sostituisci il piano» toglie le sedute ancora da fare del blocco
-sostituito** (`PlanCalendar.forgetTheRest`): sostituire non è finire. Chiudere le lascia ancora.
+sostituito** (`PlanCalendar.forgetTheRest`): sostituire non è finire. **Dall'11/10 anche chiudere** (`PlanBookService.close`):
+cinque piani chiusi lasciavano palestra e corsa su ogni giorno del mese, e un piano chiuso non aveva «Elimina» - ora
+ce l'ha. Le sedute fatte e quelle passate restano sempre.
 
 **Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
