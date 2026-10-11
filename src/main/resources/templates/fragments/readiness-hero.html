@@ -299,10 +299,7 @@
             </a>
         </p>
 
-        <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
-           th:text="${summary.isAgainstPlan()}
-                    ? #{dashboard.load.spikeWarning.plan}
-                    : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+        <th:block th:replace="~{fragments/readiness-hero :: loadSpike}"></th:block>
     </th:block>
 
     <!--/*
@@ -698,5 +695,19 @@
           th:text="${#strings.substring(text, #strings.length(done))}"> / 3 gym</span></span>
 </th:block>
 
+<th:block th:fragment="loadSpike">
+        <!--/* «Ho capito» lo chiude per la settimana in corso, su questo telefono (Luca, 11/10: «consiglio di fermarsi metti un
+             comando "ho capito" che lo chiude»; il rosso resta com'era). Lo ricorda app.js («Un avviso che si chiude»), come
+             le feste; il bottone nasce nascosto e lo scopre lo script, perche' senza script non chiuderebbe niente. La
+             settimana dopo, se il carico e' di nuovo sopra, l'avviso torna. */-->
+        <div class="alert alert-error load-spike" th:if="${summary.isLoadSpiking()}"
+             th:attr="data-dismiss-key='carico-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}">
+            <p class="load-spike-text" th:text="${summary.isAgainstPlan()}
+                    ? #{dashboard.load.spikeWarning.plan}
+                    : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+            <button type="button" class="btn btn-secondary btn-small load-spike-ok" data-dismiss hidden
+                    th:text="#{dashboard.load.spikeWarning.ok}">Got it</button>
+        </div>
+</th:block>
 </body>
 </html>

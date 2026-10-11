@@ -558,6 +558,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (9) — Una seduta di oggi chiusa da fuori: «Allenamento completato!» e la sua carta esce da «In programma»
 - 2026-10-10 (10) — Cinque foto per messaggio in chat, non più tre
 - 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
+- 2026-10-11 (1) — La lettura del coach piena nell'accento, e «Ho capito» sull'avviso del carico
 
 ### Mobile e integrazioni
 
@@ -33429,3 +33430,30 @@ di V159: rosse prima).
   torna vuoto, e vuoto ora si salva senza distanza; la copia resta fatta dei soli numeri della corsa. **«Inizia» sta nella
   carta aperta**, come «Esegui» della palestra (funzionale): con la carta chiusa non si vede. Luca, l'11/10, viste le
   catture: *«Carta aperta»*; e le soglie dei km a mano (6,7 m/s, 22 m/s, 300 km, 3 km/h) *«vanno bene così»*.
+
+## 2026-10-11 (1) — La lettura del coach piena nell'accento, e «Ho capito» sull'avviso del carico
+
+Luca, 11/10, con due catture della home: *«Consiglio di fermarsi metti un comando "ho capito" che lo chiude. I box del
+commento del coach falli color accento, quello dell'avviso color dettaglio col bordo rosso acceso, con colore del testo
+dentro adeguato. Fai mockup»*; visto il mock, *«Avviso rosso lascialo come prima»*.
+
+**Cosa non andava.** L'avviso del carico («Hai già superato le sedute che ti eri dato per questa settimana…») non si
+poteva chiudere: letto una volta, restava in cima alla home a ogni apertura per tutta la settimana. E la lettura del coach
+era una scatola scura col filo, uguale alle altre carte.
+
+**Cosa fa ora.**
+- **La lettura del coach è piena nell'accento** (`.ai-feedback-box`), con `--on-accent` per il testo, «Leggi tutto» e l'ora;
+  da aperta la riga «Chiedi…» entra nella stessa scatola, anche lei nell'accento, con la freccia e la casella
+  nell'inchiostro sopra l'accento. Vale per ogni riquadro del coach che usa quella classe, non solo per la home: è la stessa
+  voce ovunque. Guardato a schermo su tre accenti (volt, atomic, tiffany): con il fondo e il segnaposto di casa la scritta
+  «Chiedi…» spariva sull'accento, e ha una regola sua.
+- **L'avviso rosso resta com'era** (il secondo accento col bordo rosso del mock è scartato) **e ha «Ho capito»**, a destra
+  sotto la frase. Lo chiude, e lo ricorda su quel telefono (`localStorage`, `hybrxDismiss:carico-<lunedì>`), come le feste:
+  la chiave porta il lunedì della settimana, quindi la settimana dopo, se il carico è ancora sopra, l'avviso torna. Il
+  bottone nasce `hidden` e lo scopre `app.js` («Un avviso che si chiude»): senza script non chiuderebbe niente.
+- `TheCoachSpeaksInTheAccentTest` chiede l'accento alla cascata (la scatola, la riga aperta, la freccia, la casella) e rende
+  l'avviso con la sua chiave e il bottone.
+
+**Non fatto, di proposito.** «Ho capito» non si ricorda sul server: chiuso sul telefono, sul computer l'avviso c'è ancora.
+Una colonna per un avviso che vive una settimana non vale la migrazione; se Luca lo vuole uguale su tutti i dispositivi, è
+una riga per atleta e settimana. E la soglia dell'avviso non cambia.

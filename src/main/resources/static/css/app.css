@@ -3578,13 +3578,29 @@ label.session-keep {
   qui dentro: le altre tre schede che usano .ai-feedback-body - la lettura di una foto, il riassunto
   di una seduta, il commento su un esercizio - non hanno un'ora da mettere e restano come sono.
 */
+/*
+  Pieno nell'accento, con il testo nel colore che l'accento vuole sopra (11/10, Luca, con il mock: «i box del commento
+  del coach falli color accento»). Era il velo dell'accento, lo stesso della bolla della chat, e sulla home il commento si
+  confondeva con la carta sotto. Il comando «Leggi tutto», l'ora e la riga della domanda quando il commento e' aperto
+  prendono lo stesso fondo e lo stesso inchiostro: sono una scatola sola.
+*/
 .ai-feedback-box {
   margin-top: 8px;
   padding: 13px 16px;
   border-radius: 14px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--on-accent);
 }
+.ai-feedback-box .advice-more > summary,
+.ai-feedback-box .advice-more > summary:hover { color: var(--on-accent); }
+.ai-feedback-box .box-advice-when { color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
+/* Un collegamento nel testo del coach e' nell'accento per la regola di casa: sul fondo pieno sparirebbe. */
+.ai-feedback-box a { color: var(--on-accent); text-decoration: underline; }
+/* L'avviso del carico con «Ho capito» in basso a destra (11/10): il rosso di sempre, il bottone di casa. */
+.load-spike { display: flex; flex-direction: column; gap: 12px; }
+.load-spike > .load-spike-text { margin: 0; }
+.load-spike > .load-spike-ok { align-self: flex-end; }
 .ai-feedback-box > .ai-feedback-body {
   margin-top: 0;
   padding: 0;
@@ -10630,11 +10646,24 @@ body.is-dragging-session * {
 .box-comment.is-advice-open .box-chat-ask {
   margin: calc(-1 * var(--box-comment-gap)) 0 0;
   padding: 0 16px 13px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border: 1px solid var(--accent);
   border-top: none;
   border-radius: 0 0 14px 14px;
-  background: var(--accent-soft);
+  background: var(--accent);
 }
+/* Sul fondo pieno dell'accento la freccia nell'accento sparirebbe: prende l'inchiostro sopra l'accento (11/10). */
+.box-comment.is-advice-open .box-chat-ask-send {
+  border-color: var(--on-accent);
+  background: transparent;
+  color: var(--on-accent);
+}
+/* E la casella: con il fondo e il segnaposto di casa, sull'accento la scritta «Chiedi…» spariva (visto a schermo, 11/10). */
+.box-comment.is-advice-open .box-chat-ask-input {
+  background: color-mix(in srgb, var(--on-accent) 8%, var(--accent));
+  border-color: color-mix(in srgb, var(--on-accent) 35%, transparent);
+  color: var(--on-accent);
+}
+.box-comment.is-advice-open .box-chat-ask-input::placeholder { color: color-mix(in srgb, var(--on-accent) 65%, transparent); }
 /* La stessa riga in fondo all'allenamento, con la sua etichetta sopra.
 
    L'etichetta c'e' perche' li' la riga non segue nessun consiglio: sulla home sta sotto al commento

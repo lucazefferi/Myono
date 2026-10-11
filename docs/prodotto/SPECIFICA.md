@@ -497,6 +497,11 @@ informativo senza vendor lock-in.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import.
 
+> **[v4.196] (2026-10-11)** **La lettura del coach è piena nell'accento**, con l'inchiostro sopra l'accento (testo, «Leggi
+> tutto», l'ora, e da aperta la casella «Chiedi…» con la freccia): era una scatola scura col filo. **L'avviso rosso del carico**
+> («Hai già superato le sedute…», «Il carico è salito…») resta com'era, e ha **«Ho capito»**, che lo chiude fino alla
+> settimana dopo su quel telefono; la settimana dopo, se il carico è ancora sopra, torna. `docs/DECISIONI.md`, 2026-10-11 (1).
+
 > **[v4.80] (2026-10-03)** Sostituisce «i volumi settimanali (grafico a barre)» fra il contenuto della home: la
 > carta è uscita il 28/09, e il 03/10 anche la lettura che ogni apertura faceva per lei. I volumi delle settimane
 > restano per il coach (`getWeeklyVolumes`, il prompt, i pareri). `docs/DECISIONI.md`, 2026-10-03 (9).
