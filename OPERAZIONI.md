@@ -881,8 +881,8 @@ un'immagine di prima ignora la colonna, e una corsa con i km a mano vi si vede c
 corsa aperta col lotto 1b manda `distanceTyped`, che il lettore severo di prima rifiuta (400, «eliminalo e riprova»): chi ha
 una corsa a metà la perde. Si annulla quindi solo se serve davvero, e chi corre ricarica la pagina prima di salvare. Niente da
 fare su Railway. **Dopo il rilascio:**
-- **Il corpo di prima del salvataggio si toglie 48 ore dopo il deploy `SUCCESS`** (la vita della copia sul telefono; la data
-  si scrive qui al rilascio), e quando nel registro non compare piu' `Live run sent with the body of before lot 1b`:
+- **Il corpo di prima del salvataggio si toglie dal 13/10 alle 02:08** (48 ore dopo il deploy `SUCCESS` dell'11/10 alle 02:08,
+  ora italiana: la vita della copia sul telefono), e quando nel registro non compare piu' `Live run sent with the body of before lot 1b`:
   `LiveWorkoutController.RunBodyBefore` e `RUN_READER_BEFORE`, che leggono «Salva allenamento» da una pagina aperta prima del
   lotto 1b; con la prova `theBodyOfBeforeStillSaves` e la riga del registro. Promemoria in `docs/lavoro/DA-FARE.md` §40.
 - **Un'app nuova da pubblicare** (`docs/prodotto/APP-MOBILE.md`, «The live run»): Android dichiara `VIBRATE` (senza, nell'app non

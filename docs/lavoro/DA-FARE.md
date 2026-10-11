@@ -3050,7 +3050,7 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
   una vibrazione a PAUSA, due a RIPRENDI, tre al bersaglio; «Corsa in corso · Torna alla corsa» sulla home; «Inizia» nella
   carta di oggi; la voce del menu verso la scelta; i km del tapis roulant, dei rulli o della cyclette scritti a mano (V159);
   la pagina di prova della vibrazione tolta (S-266).*
-  - **Promemoria, 48 ore dopo il deploy del lotto 1b** (la data si scrive al rilascio): togliere il corpo di prima del
+  - **Promemoria, dal 13/10 alle 02:08** (48 ore dopo il deploy del lotto 1b, l'11/10 alle 02:08): togliere il corpo di prima del
     salvataggio (`LiveWorkoutController.RunBodyBefore`, `RUN_READER_BEFORE`, la riga del registro e la prova
     `theBodyOfBeforeStillSaves`), quando il registro non mostra piu' `Live run sent with the body of before lot 1b`: legge
     le pagine aperte prima del lotto 1b, e dopo 48 ore una copia di prima non c'è piu' (`OPERAZIONI.md`, V159).
