@@ -96,6 +96,41 @@ class EveryTapIsFeltTest {
                 .doesNotContain("querySelectorAll('button");
     }
 
+    /**
+     * Le vibrazioni che dicono qualcosa (lotto 1b dei moduli in esecuzione, 10/10): una a PAUSA, due a RIPRENDI, tre al
+     * bersaglio della corsa dal vivo - Luca: «un tocco in tasca ferma il tempo in silenzio». PAUSA e RIPRENDI vibrano da
+     * se', dal cambio di stato, e il tic di casa li salta: su iPhone i due si sommavano, e un tocco nei 400 ms di quiete
+     * della corsa avrebbe vibrato senza che succedesse niente. La pagina resa, e i due script.
+     */
+    @Test
+    @DisplayName("PAUSA e RIPRENDI vibrano da se', una e due volte, il bersaglio tre, e il tic di casa li salta")
+    void theRunSaysWhatHappenedWithAVibration() throws IOException {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("fullScreen", true);
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("runSport", app.hybrx.model.SportType.RUNNING);
+        model.put("runSports", java.util.List.of(app.hybrx.model.SportType.RUNNING));
+        String page = TemplatePages.main("training/live-run", model);
+        assertThat(TemplatePages.element(page, "data-run-pause")).contains("data-haptic-own");
+        assertThat(TemplatePages.element(page, "data-run-resume")).contains("data-haptic-own");
+        assertThat(TemplatePages.element(page, "data-run-start")).doesNotContain("data-haptic-own");
+
+        String js = js();
+        int click = js.indexOf("document.addEventListener('click'");
+        assertThat(js.substring(click, js.indexOf("}, true);", click))).contains("el.closest('[data-haptic-own]')");
+        assertThat(js).contains("window.hybrxVibra = function (times)")
+                .contains("var PATTERNS = { 1: [220], 2: [70, 120, 70], 3: [70, 100, 70, 100, 70] };")
+                .contains("plugin.haptic({ style: STYLES[times] })");
+
+        String run = Files.readString(Path.of("src/main/resources/static/js/run.js"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(run.substring(run.indexOf("function pause()"), run.indexOf("function resumeRun()")))
+                .contains("vibrate(1);");
+        assertThat(run.substring(run.indexOf("function resumeRun()"), run.indexOf("function stop()")))
+                .contains("vibrate(2);");
+        assertThat(run).contains("vibrate(3);").doesNotContain("navigator.vibrate");
+    }
+
     @Test
     @DisplayName("sono comandi: i bottoni, i segni, le frecce, le pieghe, i fogli e le righe che aprono qualcosa")
     void whatCountsAsAButton() throws IOException {

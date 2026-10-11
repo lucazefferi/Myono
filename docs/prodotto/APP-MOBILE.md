@@ -532,6 +532,13 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
   Android, `isIdleTimerDisabled` on iOS; the trusted page only, and released on every navigation away. It is not a
   permission and keeps nothing running behind.
 
+- **Vibrating** (lotto 1b, 10/10: one buzz on PAUSE, two on RESUME, three when the session's target is reached, so a tap in
+  a pocket is felt). Android declares `android.permission.VIBRATE` in the plugin's manifest: a normal permission, granted on
+  install without asking, and without it the WebView silently ignored `navigator.vibrate` - no buzz at all in the app, not
+  even the tap tick. WKWebView has no `navigator.vibrate`, so iOS gets `HybrxHealth.haptic({style})`: the style comes from a
+  closed list (`pause`, `resume`, `target`), never a duration or a rhythm from the page, and only for the trusted page
+  (`UIImpactFeedbackGenerator`). `mobile/tests/run-native.test.mjs` holds both.
+
 **Store disclosures.** The location is not collected: it never leaves the phone, and only the totals of a run the
 athlete saves reach the account, as a workout like any other (already declared as fitness data). So
 `PrivacyInfo.xcprivacy` and Play's Data Safety form do not gain a location type; the usage string and the privacy notice

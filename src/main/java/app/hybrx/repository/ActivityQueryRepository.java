@@ -754,8 +754,16 @@ public class ActivityQueryRepository {
                 WITH every_effort AS (
                     SELECT a.duration_s, a.distance_m,
                            (a.start_time AT TIME ZONE ?)::date AS on_day,
-                           -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170).
-                           CASE WHEN a.source = 'MANUAL' THEN ? ELSE ? END AS origin
+                           -- Un allenamento scritto a mano non e' «rilevato» (scan, giro 3, S-170). E nemmeno una corsa dal
+                           -- vivo con i km del tapis roulant scritti a mano (lotto 1b, 10/10): lo dice la seduta dietro
+                           -- all'allenamento, finche' l'allenamento ha i suoi km - un orologio che si unisce porta i suoi,
+                           -- e il record torna rilevato senza una copia del segno da tenere allineata.
+                           CASE WHEN a.source = 'MANUAL' OR EXISTS (
+                                    SELECT 1 FROM workout_sessions typed
+                                     WHERE typed.user_id = a.user_id AND typed.distance_typed
+                                       AND typed.distance_m = a.distance_m
+                                       AND typed.id::text = %1$s)
+                                THEN ? ELSE ? END AS origin
                       FROM activities a
                      WHERE a.user_id = ?
                        AND a.sport_type = 'RUNNING'
@@ -790,7 +798,7 @@ public class ActivityQueryRepository {
                   FROM ranked WHERE place = 1
                  ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
                                       WHEN 'half' THEN 4 ELSE 5 END
-                """,
+                """.formatted(ActivitySourceRepository.SESSION_BEHIND_A),
                 (rs, row) -> new app.hybrx.dto.PersonalRecord(
                         rs.getString("bucket"),
                         rs.getInt("duration_s"),

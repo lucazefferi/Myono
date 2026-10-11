@@ -46,7 +46,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     @Query("""
             select p from PlannedSession p
             where p.userId = :userId and p.plannedOn between :from and :to
-            order by p.plannedOn asc, p.plannedAt asc nulls first
+            order by p.plannedOn asc, p.plannedAt asc nulls first, p.id asc
             """)
     List<PlannedSession> between(UUID userId, LocalDate from, LocalDate to);
 
@@ -95,7 +95,16 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
      * a workout that happens to share its day, and one already fulfilled must not be fulfilled again
      * by a second workout — that second workout is training on top of the plan, which is a different
      * fact and one the coach should be able to see as such.
+     *
+     * <p><b>Nell'ordine della home</b> (lotto 1b, 10/10), come {@link #between}: ora e id. La prima di questa lista e' quella
+     * che un allenamento chiude, e «Inizia» sulla home sta sulla prima della sua; senza un ordine per lo stesso giorno le
+     * due liste potevano non coincidere, e una corsa partita dalla seduta del mattino chiudeva quella della sera.
      */
+    @Query("""
+            select p from PlannedSession p
+            where p.userId = :userId and p.plannedOn = :day and p.sport = :sport and p.status = :status
+            order by p.plannedAt asc nulls first, p.id asc
+            """)
     List<PlannedSession> findByUserIdAndPlannedOnAndSportAndStatus(
             UUID userId, LocalDate day, SportType sport, PlannedStatus status);
 

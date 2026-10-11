@@ -104,6 +104,13 @@ public class WorkoutSession {
     @Column(name = "client_key", updatable = false)
     private UUID clientKey;
 
+    /**
+     * Se {@code distanceM} l'ha scritta l'atleta - i km del tapis roulant, dei rulli, della cyclette - e non l'ha misurata
+     * il GPS (V159, lotto 1b, 10/10): la seduta salvata dice «Km scritti a mano», e i record li contano come scritti a mano.
+     */
+    @Column(name = "distance_typed", updatable = false, nullable = false)
+    private boolean distanceTyped;
+
     @Column(name = "notes", length = 2000)
     private String notes;
 
@@ -157,9 +164,12 @@ public class WorkoutSession {
         this.sport = sport;
     }
 
-    /** I numeri di una seduta registrata dal vivo, gia' controllati dal server; {@code distanceM} nullo senza GPS. */
+    /**
+     * I numeri di una seduta registrata dal vivo, gia' controllati dal server; {@code distanceM} nullo senza GPS e senza
+     * km scritti a mano, {@code distanceTyped} vero quando li ha scritti l'atleta.
+     */
     public record Live(Instant startedAt, Instant finishedAt, int movingS, Integer distanceM, int pauses,
-            UUID clientKey) {
+            UUID clientKey, boolean distanceTyped) {
     }
 
     /**
@@ -174,6 +184,7 @@ public class WorkoutSession {
         session.distanceM = live.distanceM();
         session.pauses = (short) live.pauses();
         session.clientKey = live.clientKey();
+        session.distanceTyped = live.distanceTyped();
         return session;
     }
 
@@ -390,6 +401,11 @@ public class WorkoutSession {
 
     public Integer getMovingS() {
         return movingS;
+    }
+
+    /** Se i km di questa corsa li ha scritti l'atleta (V159). */
+    public boolean isDistanceTyped() {
+        return distanceTyped;
     }
 
     public Integer getPauses() {

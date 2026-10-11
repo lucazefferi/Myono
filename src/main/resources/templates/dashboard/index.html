@@ -439,6 +439,9 @@
     */-->
     <div id="story-slot"></div>
     <script th:src="@{/js/story.js}" defer></script>
+    <!--/* La riga della corsa non salvata (lotto 1b): run.js e' il solo che legge la copia sul telefono, e qui non chiede
+         la posizione - quel pezzo parte solo sulla pagina della corsa. Si carica una volta per documento (SCRIPT_NOTI). */-->
+    <script th:src="@{/js/run.js}" defer></script>
 
     <!--/* ---------- food ---------- */-->
 

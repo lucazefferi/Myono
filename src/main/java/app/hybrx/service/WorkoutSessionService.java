@@ -1928,7 +1928,7 @@ public class WorkoutSessionService {
                 : List.of();
         WorkoutSessionView.LiveTotals live = session.isRecordedLive()
                 ? new WorkoutSessionView.LiveTotals(session.getDistanceM(), session.getMovingS(), session.getPauses(),
-                        session.getDistanceM() != null)
+                        session.isDistanceTyped())
                 : null;
         return new WorkoutSessionView(session.getId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),

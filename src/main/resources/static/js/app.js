@@ -6268,6 +6268,14 @@ window.hybrxPagina = (function () {
  *    c'e': l'app nativa non lo include (`mobile/scripts/configure.mjs`), e il suo ramo e' uscito il 03/10. Va sul
  *    `click` e non sul `pointerdown`: uno script puo' far scattare l'interruttore solo dentro a un gesto
  *    dell'utente.
+ *  - LE VIBRAZIONI CHE DICONO QUALCOSA (lotto 1b dei moduli in esecuzione, 10/10): `window.hybrxVibra(volte)`, una per
+ *    PAUSA, due per RIPRENDI, tre per il bersaglio raggiunto della corsa dal vivo - Luca: «un tocco in tasca ferma il
+ *    tempo in silenzio». Su Android `navigator.vibrate` con il suo ritmo (l'app dichiara VIBRATE: senza, la WebView
+ *    non vibrava mai, nemmeno il tic); nell'app su iPhone il comando `haptic` del plugin di casa, con lo stile da un
+ *    elenco chiuso; nel browser dell'iPhone il tic dell'interruttore, una volta e solo dentro a un tocco - PAUSA e
+ *    RIPRENDI; il bersaglio arriva senza un tocco e li' non vibra (scan del lotto 1b) -, mai verificato su un telefono. Un
+ *    bottone che vibra da se' porta `data-haptic-own`, e il tic di casa lo salta: su iPhone i due si sommavano, e un
+ *    tocco nei 400 ms di quiete della corsa avrebbe vibrato senza che succedesse niente.
  *  - COSA E' UN COMANDO: i bottoni, i comandi a forma di bottone, i segni (+, x, condividi), le frecce, le pieghe
  *    (`summary`) e i fogli, le righe che aprono qualcosa; non i campi. Una riga che apre un foglio e' un comando anche
  *    quando e' un collegamento: «Sostituisci» lo e' (senza script porta al foglio aperto dal server) e batte come
@@ -6369,16 +6377,51 @@ window.hybrxPagina = (function () {
     tickLabel.click();
   }
 
+  function iPhoneBrowser() {
+    return window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent);
+  }
+
   function tick() {
     if (navigator.vibrate) {
       navigator.vibrate(8);
-    } else if (window.matchMedia('(pointer: coarse)').matches && /AppleWebKit/.test(navigator.userAgent)) {
+    } else if (iPhoneBrowser()) {
       iosTick();
     }
   }
 
+  /* I ritmi delle vibrazioni che dicono qualcosa: una lunga, due corte, tre corte. E i nomi per il plugin, un elenco
+     chiuso: dalla pagina non arriva mai una durata. */
+  var PATTERNS = { 1: [220], 2: [70, 120, 70], 3: [70, 100, 70, 100, 70] };
+  var STYLES = { 1: 'pause', 2: 'resume', 3: 'target' };
+
+  window.hybrxVibra = function (times) {
+    // Un elenco chiuso anche qui: un nome che ogni oggetto eredita non e' un ritmo (revisione di sicurezza del lotto 1b).
+    if (!Object.prototype.hasOwnProperty.call(PATTERNS, times)) {
+      return;
+    }
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(PATTERNS[times]);
+        return;
+      }
+      var capacitor = window.Capacitor;
+      var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+      if (plugin && typeof plugin.haptic === 'function') {
+        /* Un'app installata prima del comando lo rifiuta (il ponte risponde a qualunque nome): niente vibrazione. */
+        plugin.haptic({ style: STYLES[times] }).catch(function () {});
+        return;
+      }
+      if (iPhoneBrowser()) {
+        iosTick();
+      }
+    } catch (ignored) {
+      /* un telefono che non vibra non e' un errore */
+    }
+  };
+
   document.addEventListener('click', function (event) {
-    if (!event.isTrusted || !tappable(event)) {
+    var el = event.isTrusted ? tappable(event) : null;
+    if (!el || el.closest('[data-haptic-own]')) {
       return;
     }
     var now = Date.now();
@@ -6972,7 +7015,7 @@ document.addEventListener('toggle', function (event) {
 
   var PAGINE = ['/dashboard', '/planned', '/chat'];
   // Gli script che possono arrivare dentro al contenuto e che si sanno caricare una volta sola.
-  var SCRIPT_NOTI = ['/js/story.js'];
+  var SCRIPT_NOTI = ['/js/story.js', '/js/run.js'];
   var inCorso = null;
 
   /*

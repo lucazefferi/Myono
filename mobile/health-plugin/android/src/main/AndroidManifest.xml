@@ -21,6 +21,10 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- La vibrazione (lotto 1b, 10/10): la WebView fa vibrare navigator.vibrate solo se l'app dichiara VIBRATE, e
+         senza non vibrava niente - ne' il tic dei bottoni, ne' PAUSA e RIPRENDI della corsa, ne' il recupero. Un permesso
+         normale: Android lo concede installando, senza chiedere niente all'atleta. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <queries><package android:name="com.google.android.apps.healthdata" /></queries>
     <application>
         <activity android:name="app.hybrx.health.HealthPrivacyActivity" android:exported="true">

@@ -109,18 +109,20 @@ public class LiveWorkoutService {
      * @param startedAt      START
      * @param stoppedAt      STOP
      * @param movingSeconds  il tempo senza le pause
-     * @param distanceMeters i metri del GPS, o null senza GPS (si e' misurato solo il tempo)
+     * @param distanceMeters i metri del GPS, o quelli scritti dall'atleta, o null (si e' misurato solo il tempo)
      * @param pauses         quante volte si e' premuto PAUSA
      * @param phoneNow       l'«adesso» del telefono al momento dell'invio, per riportare gli istanti sull'orologio del
      *                       server ({@link #MOST_CLOCK_ERROR})
+     * @param distanceTyped  se i metri li ha scritti l'atleta - il tapis roulant, i rulli, la cyclette (lotto 1b) -: i
+     *                       controlli sono gli stessi, velocita' per sport compresa
      */
     public record LiveRun(UUID key, SportType sport, Instant startedAt, Instant stoppedAt, int movingSeconds,
-            Integer distanceMeters, int pauses, Instant phoneNow) {
+            Integer distanceMeters, int pauses, Instant phoneNow, boolean distanceTyped) {
 
         /** Gli stessi numeri, con gli istanti spostati di quanto sbaglia l'orologio del telefono. */
         LiveRun onTheServerClock(Duration phoneBehind) {
             return new LiveRun(key, sport, startedAt.plus(phoneBehind), stoppedAt.plus(phoneBehind), movingSeconds,
-                    distanceMeters, pauses, phoneNow.plus(phoneBehind));
+                    distanceMeters, pauses, phoneNow.plus(phoneBehind), distanceTyped);
         }
     }
 
@@ -189,11 +191,11 @@ public class LiveWorkoutService {
     private UUID write(UUID userId, LiveRun run, Locale locale) {
         WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), nameOf(run.sport(), locale),
                 new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
-                        run.pauses(), run.key()));
+                        run.pauses(), run.key(), run.distanceTyped()));
         sessions.saveAndFlush(session);
         history.record(userId, session);
-        log.info("Live {} workout {} saved for user {} (GPS: {})", run.sport(), session.getId(), userId,
-                run.distanceMeters() != null);
+        log.info("Live {} workout {} saved for user {} (distance: {})", run.sport(), session.getId(), userId,
+                run.distanceMeters() == null ? "none" : run.distanceTyped() ? "typed" : "GPS");
         return session.getId();
     }
 
@@ -219,9 +221,12 @@ public class LiveWorkoutService {
         boolean times = run.movingSeconds() >= SHORTEST_MOVING_S && run.movingSeconds() <= LONGEST_MOVING_S
                 && elapsed.toSeconds() >= run.movingSeconds() && elapsed.compareTo(LONGEST_ELAPSED) <= 0
                 && !run.startedAt().isBefore(now.minus(OLDEST_START)) && !run.stoppedAt().isAfter(now.plus(CLOCK_SKEW));
+        // Km scritti a mano vogliono dei km: una regola sola, qui (scan del lotto 1b; era un 400 nel controller e il segno
+        // tolto in silenzio nel salvataggio).
         boolean counts = run.pauses() >= 0 && run.pauses() <= MOST_PAUSES
                 && (run.distanceMeters() == null
-                        || run.distanceMeters() >= 1 && run.distanceMeters() <= LONGEST_DISTANCE_M);
+                        || run.distanceMeters() >= 1 && run.distanceMeters() <= LONGEST_DISTANCE_M)
+                && !(run.distanceTyped() && run.distanceMeters() == null);
         if (!times || !counts) {
             return Optional.of(Refusal.INVALID);
         }

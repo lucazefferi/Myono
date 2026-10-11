@@ -66,7 +66,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - **La copia sul telefono** (`localStorage`, `hybrx.corsa`): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
   una costante e dell'id, tagliato a 128 bit, scritta dal server sulla pagina). Si aggiorna ogni cinque secondi; si
   cancella a «Salva», a «Elimina», all'uscita dall'account (Clear-Site-Data), e quando ha più di 48 ore la prima volta che
-  si riapre la corsa o la scelta (solo quelle due pagine leggono la copia). Una copia di un altro atleta si
+  si riapre la corsa o la scelta (solo quelle due pagine la cancellano; la home, dal lotto 1b, la legge e non la tocca). Una copia di un altro atleta si
   cancella. Una corsa «in corso» non toccata da più di un minuto riparte in pausa all'ultima volta che il telefono l'ha
   vista, e STOP la chiude lì (`pausedAt`). **Una scheda sola ha la corsa**: la scheda con una corsa riscrive la copia
   ogni cinque secondi, anche in pausa e sul riepilogo, e una seconda scheda aperta mentre la prima scrive resta ferma, lo
@@ -114,4 +114,73 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - La palestra non è fra le modalità: si fa dalle schede, come sempre.
 - Un orologio dimenticato acceso per ore e una corsa dal vivo dentro quelle ore si uniscono, con il tempo dell'orologio: è
   il prezzo di unire le sedute chiuse tardi, che sono il caso frequente.
-- «Rientra», dopo una sessione scaduta, porta all'accesso e poi alla home: la frase dice da dove si ritrova la corsa.
+- «Rientra», dopo una sessione scaduta, porta all'accesso e poi alla home: la frase dice di toccare «Torna alla corsa»
+  (lotto 1b).
+
+## Lotto 1b: la corsa dalla home, la vibrazione, i km del tapis roulant
+
+Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI.md` 2026-10-10 (13)).
+
+### Per chi si allena
+
+- **La vibrazione**: una a PAUSA (lunga), due a RIPRENDI (corte), tre quando il bersaglio della seduta e' raggiunto, dove il
+  telefono sa vibrare - un tocco in tasca fermava il tempo in silenzio. Niente audio, che in cuffia si mescola alla musica.
+  Parte dal cambio di stato, non dal tocco: un tocco nei 400 ms di quiete non fa niente, e non vibra (STOP, che non porta una
+  vibrazione sua, ha il tic di ogni bottone). Nel browser dell'iPhone un tic solo, e solo dentro a un tocco - PAUSA e
+  RIPRENDI; il bersaglio arriva senza un tocco e li' non vibra -, mai verificato su un telefono; nell'app su iPhone e su
+  Android vibra (con l'app nuova). Una corsa ripresa dopo una ricarica con il bersaglio gia' passato non lo rifesteggia.
+- **«Corsa in corso · Torna alla corsa»** sulla home, nella carta di oggi sotto l'anello, quando sul telefono c'e' una
+  corsa non salvata: «Corsa in corso», «in pausa» (anche una corsa «in corso» che il telefono non tocca da piu' di un
+  minuto) o «da salvare» (STOP premuto); Trail o Bici al posto di Corsa; i km e il tempo, fermi; «ieri» o il giorno, se e'
+  partita prima di oggi, nell'occhiello («Corsa in pausa · ieri»: in fondo alle cifre a 360 punti finiva nei puntini). Una
+  corsa fermata sotto il minuto non c'e': non ha niente da salvare (la scelta la mostra, per «Elimina»). Il tocco riapre la
+  corsa, che torna alla home.
+- **«Inizia» nella carta di oggi** della home, aperta, dove la palestra ha «Esegui», su una corsa, un trail o una bici in
+  programma senza scheda (un fondo, un lungo, o senza tipo): apre la corsa con il nome e il bersaglio della seduta. Non sulle
+  sedute di qualita' (il lotto 2) ne' sulle gare. Con due corse oggi, solo sulla prima ancora da fare: e' quella che la corsa
+  salvata chiude; fatta quella, compare sulla seconda. Per lo stesso motivo, se la prima corsa ancora da fare oggi e' di
+  qualita' o una gara, la corsa libera dopo non ha «Inizia» finche' la prima non e' fatta o saltata. La X (prima di START)
+  ed «Elimina» tornano alla home, anche quando sul telefono c'era una corsa non salvata di un altro sport e «Inizia» ha
+  riaperto quella.
+- **Il menu**: «Azioni rapide › Inizia un allenamento» porta a «Che allenamento fai?», come il foglio della home (portava
+  alle schede).
+- **I km del tapis roulant, dei rulli o della cyclette** nel riepilogo, «Km fatti», quando il GPS non ha misurato una
+  corsa: zero metri, o il tremolio di un telefono al chiuso (sotto i 3 km/h di media; non nel trail, dove sotto i 3 km/h
+  c'e' una salita ripida e i metri sono del GPS). Si scrivono con la virgola o il punto; titolo e passo medio si aggiornano;
+  vuoto, o zero, si salva senza distanza, mai con i metri del tremolio. Km impossibili in quel tempo per lo sport lo dicono
+  sotto il campo, con le soglie del server, e «Salva» resta spento; quello che non e' un numero ha la sua frase («Scrivi i
+  km in cifre, come 8,5.»). La seduta salvata dice «Km scritti a mano, senza GPS.»; nei record sono «scritto a mano»,
+  finche' un orologio non porta i suoi.
+
+### Come funziona
+
+- **La vibrazione** passa da `window.hybrxVibra(volte)` in `app.js`: su Android `navigator.vibrate` con il suo ritmo (l'app
+  dichiara `VIBRATE`), nell'app su iPhone il comando `haptic` del plugin di casa (stile da un elenco chiuso, solo per la
+  pagina fidata), nel browser dell'iPhone il tic dell'interruttore, che scatta solo dentro a un gesto. PAUSA e RIPRENDI
+  portano `data-haptic-own`, e il tic di casa li salta.
+- **La riga della home** la scrive `run.js`, caricato anche sulla home (una volta per documento, `SCRIPT_NOTI`; la parte
+  che chiede la posizione parte solo sulla pagina della corsa). L'impronta dell'atleta sta dentro al contenuto della pagina,
+  non nella testata: uno scambio senza ricarica cambia il contenuto, e dopo un cambio d'account la testata avrebbe portato
+  l'impronta di prima. Senza impronta non legge e non cancella niente. Si riguarda a ogni scambio e tornando dalla cache.
+- **«Inizia»** viene da una regola sola (`PlannedSessionService.closedByALiveRun`, accanto a `openSessionClosedBy` che
+  chiude la seduta al salvataggio; gli indirizzi li scrive `LiveWorkoutController.liveStartsOf`), la stessa che la pagina
+  della corsa usa per tenere la seduta: la prima seduta ancora da fare di quello sport, nell'ordine in cui la corsa salvata
+  la chiude. Le due query hanno lo stesso ordine (ora, poi id): prima, per lo stesso giorno, non ne avevano uno, e la corsa
+  partita da una seduta poteva chiuderne un'altra. Il ritorno e' `da=home`, un valore chiuso e mai un indirizzo.
+- **I km scritti a mano** viaggiano nel salvataggio con `distanceTyped` e si salvano in `workout_sessions.distance_typed`
+  (V159). Il server non sa se il GPS c'era: controlla i km come quelli del GPS (velocita' per sport sui secondi interi, 300
+  km), e «scritti a mano» senza km lo rifiuta `LiveWorkoutService.check`, in un posto solo. I record li riconoscono dalla
+  seduta dietro all'allenamento, finche' l'allenamento ha ancora quei km (un indice parziale, `idx_workout_sessions_typed`,
+  tiene la domanda corta): un orologio che si unisce porta i suoi e il record torna rilevato, senza una copia del segno da
+  tenere allineata. Il corpo di prima (senza `distanceTyped`) si legge ancora, per le pagine aperte prima del rilascio, e
+  ogni volta lo dice una riga nel registro; si toglie 48 ore dopo il deploy, quando la riga non compare piu'
+  (`OPERAZIONI.md`).
+
+### Cosa non fa, di proposito
+
+- La home non cancella la copia della corsa: ne' una di un altro atleta, ne' una scaduta. La cancellano la scelta e la corsa.
+- Il tempo della riga sulla home non cammina: li' non misura nessuno.
+- Nessun bip: solo la vibrazione.
+- I km a mano non si scrivono su una corsa con il GPS: si correggono, se servono, unendo l'orologio.
+- I km scritti non stanno nella copia sul telefono: ricaricando la pagina il campo torna vuoto, e vuoto si salva senza
+  distanza. Riscriverli costa un numero; la copia resta fatta dei soli numeri della corsa.

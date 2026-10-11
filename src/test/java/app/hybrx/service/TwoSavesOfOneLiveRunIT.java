@@ -46,7 +46,7 @@ class TwoSavesOfOneLiveRunIT extends DatabaseIntegrationTestBase {
     private static LiveWorkoutService.LiveRun run(UUID key) {
         Instant start = Instant.now().minus(70, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
         return new LiveWorkoutService.LiveRun(key, SportType.RUNNING, start, start.plusSeconds(3600), 3000, 10_000, 1,
-                Instant.now());
+                Instant.now(), false);
     }
 
     private int count(String table, UUID athlete) {

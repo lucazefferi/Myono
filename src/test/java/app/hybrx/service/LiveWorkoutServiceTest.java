@@ -53,7 +53,7 @@ class LiveWorkoutServiceTest {
     private static LiveWorkoutService.LiveRun run(SportType sport, int movingSeconds, Integer meters) {
         Instant stop = NOW.minusSeconds(300);
         return new LiveWorkoutService.LiveRun(UUID.randomUUID(), sport, stop.minusSeconds(movingSeconds + 240), stop,
-                movingSeconds, meters, 2, NOW);
+                movingSeconds, meters, 2, NOW, false);
     }
 
     private static Optional<LiveWorkoutService.Refusal> check(LiveWorkoutService.LiveRun run) {
@@ -75,10 +75,10 @@ class LiveWorkoutServiceTest {
         assertThat(check(run(SportType.RUNNING, 60, null))).isEmpty();
         assertThat(check(run(SportType.RUNNING, 43_201, null))).contains(LiveWorkoutService.Refusal.INVALID);
         LiveWorkoutService.LiveRun moreMovingThanElapsed = new LiveWorkoutService.LiveRun(UUID.randomUUID(),
-                SportType.RUNNING, NOW.minusSeconds(1000), NOW.minusSeconds(500), 600, null, 0, NOW);
+                SportType.RUNNING, NOW.minusSeconds(1000), NOW.minusSeconds(500), 600, null, 0, NOW, false);
         assertThat(check(moreMovingThanElapsed)).contains(LiveWorkoutService.Refusal.INVALID);
         LiveWorkoutService.LiveRun overADay = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
-                NOW.minus(Duration.ofHours(25)), NOW.minusSeconds(60), 3600, null, 0, NOW);
+                NOW.minus(Duration.ofHours(25)), NOW.minusSeconds(60), 3600, null, 0, NOW, false);
         assertThat(check(overADay)).contains(LiveWorkoutService.Refusal.INVALID);
     }
 
@@ -86,10 +86,10 @@ class LiveWorkoutServiceTest {
     @DisplayName("quando: al piu' quarantotto ore fa, e non dopo adesso piu' il viaggio della richiesta")
     void howLongAgo() {
         LiveWorkoutService.LiveRun old = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
-                NOW.minus(Duration.ofHours(49)), NOW.minus(Duration.ofHours(48)), 3000, null, 0, NOW);
+                NOW.minus(Duration.ofHours(49)), NOW.minus(Duration.ofHours(48)), 3000, null, 0, NOW, false);
         assertThat(check(old)).contains(LiveWorkoutService.Refusal.INVALID);
         LiveWorkoutService.LiveRun future = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
-                NOW.minusSeconds(3000), NOW.plusSeconds(180), 3000, null, 0, NOW);
+                NOW.minusSeconds(3000), NOW.plusSeconds(180), 3000, null, 0, NOW, false);
         assertThat(check(future)).contains(LiveWorkoutService.Refusal.INVALID);
     }
 
@@ -99,10 +99,22 @@ class LiveWorkoutServiceTest {
         assertThat(check(run(SportType.CYCLING, 43_000, 300_001))).contains(LiveWorkoutService.Refusal.INVALID);
         assertThat(check(run(SportType.RUNNING, 3000, 0))).contains(LiveWorkoutService.Refusal.INVALID);
         LiveWorkoutService.LiveRun pauses = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
-                NOW.minusSeconds(4000), NOW.minusSeconds(60), 3000, null, 501, NOW);
+                NOW.minusSeconds(4000), NOW.minusSeconds(60), 3000, null, 501, NOW, false);
         assertThat(check(pauses)).contains(LiveWorkoutService.Refusal.INVALID);
         assertThat(check(run(SportType.STRENGTH, 3000, null))).contains(LiveWorkoutService.Refusal.INVALID);
         assertThat(check(run(SportType.SWIMMING, 3000, 2_000))).contains(LiveWorkoutService.Refusal.INVALID);
+    }
+
+    @Test
+    @DisplayName("km scritti a mano senza i km: rifiutata qui, una regola sola (scan del lotto 1b)")
+    void typedWithoutKilometres() {
+        // Era un 400 nel controller e, nel servizio, il segno tolto in silenzio: due posti per una regola (architetto).
+        LiveWorkoutService.LiveRun typed = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
+                NOW.minusSeconds(4000), NOW.minusSeconds(60), 3000, null, 1, NOW, true);
+        assertThat(check(typed)).contains(LiveWorkoutService.Refusal.INVALID);
+        LiveWorkoutService.LiveRun withKm = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
+                NOW.minusSeconds(4000), NOW.minusSeconds(60), 3000, 8_500, 1, NOW, true);
+        assertThat(check(withKm)).isEmpty();
     }
 
     @Test
@@ -147,7 +159,7 @@ class LiveWorkoutServiceTest {
         Duration ahead = Duration.ofMinutes(10);
         LiveWorkoutService.LiveRun sent = new LiveWorkoutService.LiveRun(onTheServer.key(), SportType.RUNNING,
                 onTheServer.startedAt().plus(ahead), onTheServer.stoppedAt().plus(ahead), 3000, 10_000, 2,
-                NOW.plus(ahead));
+                NOW.plus(ahead), false);
 
         assertThat(live.save(ATHLETE, sent, NOW, Locale.ITALIAN).ok()).isTrue();
         ArgumentCaptor<WorkoutSession> written = ArgumentCaptor.forClass(WorkoutSession.class);
@@ -160,7 +172,7 @@ class LiveWorkoutServiceTest {
     @DisplayName("un orologio sbagliato di piu' di un giorno non e' un orologio: un numero inventato")
     void aClockOffByMoreThanADayIsRefused() {
         LiveWorkoutService.LiveRun sent = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
-                NOW.minusSeconds(3600), NOW.minusSeconds(300), 3000, null, 0, NOW.minus(Duration.ofDays(2)));
+                NOW.minusSeconds(3600), NOW.minusSeconds(300), 3000, null, 0, NOW.minus(Duration.ofDays(2)), false);
 
         assertThat(live.save(ATHLETE, sent, NOW, Locale.ITALIAN).refusal())
                 .isEqualTo(LiveWorkoutService.Refusal.INVALID);

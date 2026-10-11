@@ -167,7 +167,7 @@ test('the save carries the server\'s keys only, whole numbers, and no distance w
   const body = run.saveBody(finished, 3605000, false);
   assert.deepEqual(Object.keys(body), run.SAVE_KEYS);
   assert.deepEqual(body, { key: 'k', sport: 'TRAIL', startedAt: 1000, stoppedAt: 3601001, movingSeconds: 3000,
-    distanceMeters: 8022, pauses: 2, sentAt: 3605000, owner: 'impronta' });
+    distanceMeters: 8022, pauses: 2, sentAt: 3605000, owner: 'impronta', distanceTyped: false });
   assert.equal(run.saveBody({ ...finished, movingMs: 3000900 }, 0, false).movingSeconds, 3000,
     'the server truncates the duration: rounded up, the moving time could pass it');
   assert.equal(run.saveBody({ ...finished, meters: 0 }, 0, false).distanceMeters, null);
@@ -180,4 +180,145 @@ test('only a session of ours counts as saved', () => {
   assert.equal(run.savedRedirect({ redirect: 'https://elsewhere.example/sessions/x' }), null);
   assert.equal(run.savedRedirect({ redirect: '/login' }), null);
   assert.equal(run.savedRedirect(null), null);
+});
+
+/*
+ * La riga della corsa non salvata (lotto 1b, 10/10): in cima a «Che allenamento fai?» e sulla home. Dice lo stato che la
+ * corsa avra' riaprendola, e il tempo di adesso, fermo. Senza impronta non legge e non cancella niente: una home resa
+ * senza l'attributo avrebbe cancellato la corsa.
+ */
+test('the unsaved run says the state it will have when reopened, and its time now', () => {
+  const now = 10 * 3600 * 1000;
+  const base = { v: 1, owner: 'mine', key: 'k', sport: 'TRAIL', startedAt: now - 1800000, movingMs: 600000,
+    segmentStart: null, pauses: 1, meters: 5200 };
+  const running = JSON.stringify({ ...base, phase: 'running', segmentStart: now - 120000, lastSeen: now - 3000 });
+  assert.equal(run.unsavedRun(running, 'mine', now).state, 'running');
+  assert.equal(run.unsavedRun(running, 'mine', now).movingMs, 720000, 'the open stretch counts');
+  const left = JSON.stringify({ ...base, phase: 'running', segmentStart: now - 900000, lastSeen: now - 600000 });
+  assert.equal(run.unsavedRun(left, 'mine', now).state, 'paused', 'left running and not seen: it reopens paused');
+  assert.equal(run.unsavedRun(JSON.stringify({ ...base, phase: 'paused', lastSeen: now - 5000 }), 'mine', now).state,
+    'paused');
+  assert.equal(run.unsavedRun(JSON.stringify({ ...base, phase: 'done', lastSeen: now - 5000 }), 'mine', now).state,
+    'done');
+});
+
+test('without an owner the row reads nothing and forgets nothing; another athlete\'s copy is not shown', () => {
+  const now = 10 * 3600 * 1000;
+  const copy = JSON.stringify({ v: 1, owner: 'mine', key: 'k', sport: 'RUNNING', phase: 'paused', startedAt: now - 1000,
+    movingMs: 500, pauses: 1, meters: 10, lastSeen: now - 900 });
+  assert.deepEqual(run.unsavedRun(copy, '', now), { draft: null, forget: false });
+  assert.deepEqual(run.unsavedRun(copy, null, now), { draft: null, forget: false });
+  assert.equal(run.unsavedRun(copy, 'someone-else', now).draft, null);
+  assert.equal(run.unsavedRun(copy, 'someone-else', now).forget, true, 'the choice page deletes it, the home does not');
+  assert.deepEqual(run.unsavedRun(null, 'mine', now), { draft: null, forget: false });
+});
+
+/*
+ * Lo sport di una copia viene dall'elenco chiuso, e un nome che ogni oggetto eredita non e' uno sport (revisione di
+ * sicurezza del lotto 1b): «constructor» passava, la home la mostrava, e la pagina della corsa si ricaricava verso
+ * ?sport=constructor senza fine.
+ */
+test('a copy whose sport is a name every object inherits is not a run', () => {
+  const now = 10 * 3600 * 1000;
+  for (const sport of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    const copy = JSON.stringify({ v: 1, owner: 'mine', key: 'k', sport, phase: 'paused', startedAt: now - 1000,
+      movingMs: 500, pauses: 1, meters: 10, lastSeen: now - 900 });
+    assert.equal(run.unsavedRun(copy, 'mine', now).draft, null, sport);
+  }
+});
+
+/*
+ * I km del tapis roulant, dei rulli o della cyclette scritti a mano (lotto 1b, 10/10): il campo compare quando il GPS non
+ * ha misurato una corsa - zero metri, o il tremolio sotto i 3 km/h -, e i km devono essere possibili per lo sport, con le
+ * soglie del server.
+ */
+test('the summary asks for typed kilometres when the GPS measured nothing, or only the jitter indoors', () => {
+  assert.equal(run.asksForTypedKm({ meters: 0, movingMs: 1800000 }), true);
+  assert.equal(run.asksForTypedKm({ meters: 300, movingMs: 1800000 }), true, '0.6 km/h is a phone standing still');
+  assert.equal(run.asksForTypedKm({ meters: 5000, movingMs: 1800000 }), false);
+});
+
+test('typed kilometres are read with a comma or a dot, and must be possible in that time for the sport', () => {
+  const treadmill = { sport: 'RUNNING', movingMs: 3000000 };
+  assert.equal(run.typedMeters('8,5', treadmill), 8500);
+  assert.equal(run.typedMeters('8.5', treadmill), 8500);
+  assert.equal(run.typedMeters(' 10 ', treadmill), 10000);
+  assert.equal(run.typedMeters('', treadmill), null, 'empty saves without distance');
+  assert.ok(Number.isNaN(run.typedMeters('otto', treadmill)));
+  assert.ok(Number.isNaN(run.typedMeters('8,555', treadmill)));
+  assert.ok(Number.isNaN(run.typedMeters('25', treadmill)), '25 km in 50 minutes is not a run');
+  assert.equal(run.typedMeters('0', treadmill), null, 'zero is an empty field (scan del lotto 1b)');
+  assert.equal(run.typedMeters('50', { sport: 'CYCLING', movingMs: 7200000 }), 50000, 'on the rollers it is a ride');
+  assert.ok(Number.isNaN(run.typedMeters('301', { sport: 'CYCLING', movingMs: 36000000 })));
+});
+
+test('the save carries the typed kilometres as such, and never the jitter beside them', () => {
+  const finished = { key: 'k', sport: 'RUNNING', startedAt: 0, stoppedAt: 3000000, movingMs: 3000000, pauses: 0,
+    meters: 240, owner: 'o' };
+  const typed = run.saveBody(finished, 0, false, 8500);
+  assert.equal(typed.distanceMeters, 8500);
+  assert.equal(typed.distanceTyped, true);
+  const without = run.saveBody(finished, 0, true, 8500);
+  assert.equal(without.distanceMeters, null);
+  assert.equal(without.distanceTyped, false);
+  assert.equal(run.saveBody(finished, 0, false, null).distanceTyped, false);
+  // Il campo vuoto al chiuso: senza distanza, come dice la frase sotto il campo, non i 240 metri del tremolio come se li
+  // avesse misurati il GPS (scan del lotto 1b).
+  assert.equal(run.saveBody(finished, 0, false, null).distanceMeters, null);
+  // Una corsa che il GPS ha misurato davvero porta i suoi metri.
+  const outside = { ...finished, meters: 9000 };
+  assert.equal(run.saveBody(outside, 0, false, null).distanceMeters, 9000);
+  assert.equal(run.distanceOf(finished, null), null);
+  assert.equal(run.distanceOf(outside, null), 9000);
+});
+
+test('the limits of the typed kilometres are the server\'s', () => {
+  assert.deepEqual(run.TYPED, { fastestRun: 6.7, fastestRide: 22.0, longest: 300000, slowJitterKmh: 3 });
+});
+
+/*
+ * La copia di un altro sport riapre la pagina del suo sport, e chi era partito dalla home ci torna (lotto 1b, scan): con
+ * una corsa non salvata, «Inizia» sulla bici di oggi riapriva la corsa senza «da=home», e la X portava a /allenamento.
+ * La seduta della pagina no: la corsa ripresa e' quella della copia.
+ */
+test('the page of the copy\'s sport keeps the way home, and only that', () => {
+  assert.equal(run.reopenedFor('/allenamento/corsa', '?sport=CYCLING&seduta=abc&da=home', 'RUNNING'),
+    '/allenamento/corsa?sport=RUNNING&da=home');
+  assert.equal(run.reopenedFor('/allenamento/corsa', '?sport=CYCLING', 'TRAIL'), '/allenamento/corsa?sport=TRAIL');
+  assert.equal(run.reopenedFor('/allenamento/corsa', '?da=altrove', 'RUNNING'), '/allenamento/corsa?sport=RUNNING');
+});
+
+/*
+ * Lo scan del lotto 1b. Un trail sotto i 3 km/h e' una salita ripida misurata dal GPS, non un tapis roulant: chiede i km
+ * solo senza distanza (architetto). «0» e' un campo vuoto; quello che non e' un numero ha la sua frase, e il tempo si
+ * conta in secondi interi come il server, o km al limite accendevano «Salva» e prendevano un 422 (funzionale, architetto).
+ */
+test('a steep trail keeps its GPS kilometres; a treadmill run asks for them', () => {
+  const half = 30 * 60 * 1000;
+  assert.equal(run.asksForTypedKm({ sport: 'TRAIL', meters: 1000, movingMs: half }), false);
+  assert.equal(run.asksForTypedKm({ sport: 'TRAIL', meters: 0, movingMs: half }), true);
+  assert.equal(run.asksForTypedKm({ sport: 'RUNNING', meters: 1000, movingMs: half }), true);
+  assert.equal(run.asksForTypedKm({ sport: 'CYCLING', meters: 1000, movingMs: half }), true);
+  assert.equal(run.distanceOf({ sport: 'TRAIL', meters: 1000, movingMs: half }, null), 1000);
+});
+
+test('zero is an empty field, words have their own sentence, and the time counts in whole seconds', () => {
+  const fifty = { sport: 'RUNNING', movingMs: 50 * 60 * 1000 };
+  for (const zero of ['0', '0,0', '0.00']) {
+    assert.equal(run.typedMeters(zero, fifty), null, zero);
+    assert.equal(run.typedProblem(zero, fifty), null, zero);
+  }
+  assert.equal(run.typedProblem('', fifty), null);
+  assert.equal(run.typedProblem('8,5', fifty), null);
+  assert.equal(run.typedProblem('otto', fifty), 'format');
+  assert.equal(run.typedProblem('-3', fifty), 'format');
+  assert.equal(run.typedProblem('25', fifty), 'impossible');
+  // 6,71 km in 1001,9 secondi: 6,697 m/s al millisecondo, 6,703 sui 1001 secondi che legge il server, oltre i 6,7.
+  assert.ok(Number.isNaN(run.typedMeters('6,71', { sport: 'RUNNING', movingMs: 1001900 })));
+});
+
+test('a finished run under a minute is not a run to go back to from the home', () => {
+  assert.equal(run.worthGoingBackTo({ state: 'done', movingMs: 12000 }), false);
+  assert.equal(run.worthGoingBackTo({ state: 'paused', movingMs: 12000 }), true);
+  assert.equal(run.worthGoingBackTo({ state: 'done', movingMs: 120000 }), true);
 });

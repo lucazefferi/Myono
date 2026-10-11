@@ -41,10 +41,13 @@ class EveryTextFieldIsBoundOnBothSidesTest {
      * I limiti di un campo che non parte mai verso il server, con il perche'. Il nome
      * dell'allenamento sulla cartolina (Luca, 01/10) si disegna sulla tela e resta sul telefono come
      * la foto: non ha un {@code name} e non sta in un modulo, quindi non c'e' un lato server che lo
-     * possa applicare. La prova qui sotto controlla che resti cosi'.
+     * possa applicare. I km del tapis roulant nel riepilogo della corsa dal vivo (lotto 1b, 10/10): il
+     * testo resta sul telefono, e al server parte un numero che controlla da se'. La prova qui sotto
+     * controlla che restino cosi'.
      */
     private static final Map<String, String> NEVER_SENT = Map.of(
-            "STORY_NAME", "fragments/story.html");
+            "STORY_NAME", "fragments/story.html",
+            "TYPED_KM", "training/live-run.html");
 
     /** I tipi di input in cui si scrive testo. Numeri, date e caselle hanno i loro controlli. */
     private static final Pattern TEXT_FIELD = Pattern.compile(
@@ -146,7 +149,9 @@ class EveryTextFieldIsBoundOnBothSidesTest {
             assertThat(field.find()).as(limit.getKey() + " si legge in " + limit.getValue()).isTrue();
             assertThat(field.group()).as("senza name non parte con nessun modulo")
                     .doesNotContainPattern("(?<![-\\w])name=");
-            assertThat(html).as(limit.getValue() + " non ha moduli").doesNotContain("<form");
+            String before = html.substring(0, field.start());
+            assertThat(before.lastIndexOf("<form") < 0 || before.lastIndexOf("</form>") > before.lastIndexOf("<form"))
+                    .as(limit.getKey() + " non sta dentro a un modulo, in " + limit.getValue()).isTrue();
         }
     }
 

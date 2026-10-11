@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +31,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletRequest;
 
 import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.LiveWorkoutService;
@@ -44,6 +47,8 @@ import app.hybrx.util.RateLimiter;
  */
 @Controller
 public class LiveWorkoutController {
+
+    private static final Logger log = LoggerFactory.getLogger(LiveWorkoutController.class);
 
     /** Il corpo di un salvataggio: sette numeri e una chiave stanno in duecento byte; quattro KiB sono il tetto. */
     static final int MOST_BYTES = 4096;
@@ -76,14 +81,26 @@ public class LiveWorkoutController {
      * di due chiavi uguali; qui ognuna di queste e' un 400 (revisione di sicurezza del lotto 1). Suo e non quello di
      * Spring, perche' le regole di un corpo che arriva da un telefono non devono cambiare quelle di tutta l'applicazione.
      */
-    static final ObjectReader RUN_READER = JsonMapper.builder()
-            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
-                    DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
-                    DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
-            .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-            .build().readerFor(RunBody.class);
+    static final ObjectReader RUN_READER = strictReaderFor(RunBody.class);
+
+    /**
+     * Il corpo del lotto 1, senza il segno dei km a mano, con lo stesso lettore: lo manda una pagina aperta prima del
+     * rilascio del lotto 1b, con una corsa a meta'. Da togliere quando una copia sul telefono di prima non puo' piu'
+     * esistere - 48 ore dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra piu' la riga
+     * di {@link #parse}, come dice OPERAZIONI.md.
+     */
+    private static final ObjectReader RUN_READER_BEFORE = strictReaderFor(RunBodyBefore.class);
+
+    private static ObjectReader strictReaderFor(Class<?> type) {
+        return JsonMapper.builder()
+                .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
+                        DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+                        DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+                .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+                .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+                .build().readerFor(type);
+    }
 
     public LiveWorkoutController(CurrentUserProvider currentUser, CurrentAthlete athlete, PlannedSessionService planned,
             LiveWorkoutService live, RateLimiter rateLimiter) {
@@ -181,19 +198,40 @@ public class LiveWorkoutController {
     }
 
     /**
+     * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni
+     * sport della corsa quella di {@link PlannedSessionService#closedByALiveRun}, se e' una corsa libera - non di qualita', che aspetta il
+     * lotto 2, ne' una gara. Il ritorno e' la home ({@code da=home}). Calcolato dalle sedute che la home ha gia' letto.
+     */
+    static Map<UUID, String> liveStartsOf(List<PlannedSessionView> today) {
+        Map<UUID, String> starts = new java.util.LinkedHashMap<>();
+        for (SportType sport : LiveWorkoutService.LIVE_SPORTS) {
+            PlannedSessionService.closedByALiveRun(today, sport)
+                    .filter(found -> found.kind() != SessionKind.QUALITY && found.kind() != SessionKind.RACE)
+                    .ifPresent(found -> starts.put(found.id(), whereToStart(Mode.CORSA, found) + "&da=home"));
+        }
+        return starts;
+    }
+
+    /**
      * La corsa, a schermo intero (niente barre: {@code fullScreen}). Lo sport che non si registra dal vivo e' la corsa; la
-     * seduta, se e' di oggi, ancora da fare e senza scheda, da' il nome e il bersaglio - i metri o i minuti.
+     * seduta, se e' quella di oggi che la corsa chiude ({@link PlannedSessionService#closedByALiveRun}), da' il nome e il bersaglio - i metri o
+     * i minuti.
+     *
+     * @param da {@code home} quando si parte da «Inizia» sulla home: la X e «Elimina» tornano li'; ogni altro valore, o
+     *           nessuno, torna a «Che allenamento fai?». Un valore chiuso, mai un indirizzo: un parametro che porta un
+     *           indirizzo sarebbe un rimando verso qualunque sito
      */
     @GetMapping("/allenamento/corsa")
     public String run(@RequestParam(name = "sport", required = false) String sport,
-            @RequestParam(name = "seduta", required = false) UUID seduta, Model model) {
+            @RequestParam(name = "seduta", required = false) UUID seduta,
+            @RequestParam(name = "da", required = false) String da, Model model) {
         UUID userId = currentUser.get().id();
         SportType chosen = LiveWorkoutService.LIVE_SPORTS.stream().filter(live -> live.id().equals(sport)).findFirst()
                 .orElse(SportType.RUNNING);
         Optional<PlannedSessionView> session = seduta == null ? Optional.empty()
-                : planned.plannedFor(userId, athlete.now().today()).stream()
-                        .filter(candidate -> candidate.id().equals(seduta)).filter(PlannedSessionView::isOpen)
-                        .filter(candidate -> !candidate.hasPlan() && candidate.sport() == chosen).findFirst();
+                : PlannedSessionService.closedByALiveRun(planned.plannedFor(userId, athlete.now().today()), chosen)
+                        .filter(candidate -> candidate.id().equals(seduta));
+        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/allenamento");
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("runSport", chosen);
@@ -214,9 +252,22 @@ public class LiveWorkoutController {
      * @param owner  l'impronta dell'atleta che ha fatto la corsa ({@link #draftOwnerOf}), scritta dalla pagina quando e'
      *               nata: su un browser condiviso un'altra atleta puo' essere entrata da un'altra scheda, e la sessione e'
      *               la sua (revisione di sicurezza del lotto 1)
+     * @param distanceTyped se {@code distanceMeters} l'ha scritta l'atleta: i km del tapis roulant, dei rulli, della
+     *               cyclette, in una corsa senza GPS (lotto 1b, 10/10). Il server non sa se il GPS c'era: controlla i km
+     *               come gli altri, e la seduta li dice scritti a mano
      */
     record RunBody(UUID key, String sport, long startedAt, long stoppedAt, int movingSeconds, Integer distanceMeters,
-            int pauses, long sentAt, String owner) {
+            int pauses, long sentAt, String owner, boolean distanceTyped) {
+    }
+
+    /** Il corpo del lotto 1, letto da {@link #RUN_READER_BEFORE}: una corsa senza km scritti a mano. */
+    record RunBodyBefore(UUID key, String sport, long startedAt, long stoppedAt, int movingSeconds,
+            Integer distanceMeters, int pauses, long sentAt, String owner) {
+
+        RunBody withoutTypedDistance() {
+            return new RunBody(key, sport, startedAt, stoppedAt, movingSeconds, distanceMeters, pauses, sentAt, owner,
+                    false);
+        }
     }
 
     /**
@@ -303,14 +354,25 @@ public class LiveWorkoutController {
     }
 
     /**
-     * Il corpo letto, o niente: malformato, o con un campo in piu' o in meno. Nel registro non va niente: i messaggi di
-     * Jackson contengono i valori.
+     * Il corpo letto, o niente: malformato, o con un campo in piu' o in meno. Quello di adesso, o quello di una pagina
+     * aperta prima del lotto 1b ({@link #RUN_READER_BEFORE}); tutti e due con il lettore severo. Nel registro una riga
+     * quando passa il corpo di prima, senza valori - dice quando si puo' togliere (scan del lotto 1b) -; e nient'altro:
+     * i messaggi di Jackson contengono i valori.
      */
     static Optional<RunBody> parse(byte[] body) {
         try {
             return Optional.ofNullable(RUN_READER.readValue(body));
-        } catch (IOException | RuntimeException malformed) {
-            return Optional.empty();
+        } catch (IOException | RuntimeException notTheBodyOfNow) {
+            try {
+                RunBodyBefore before = RUN_READER_BEFORE.readValue(body);
+                if (before == null) {
+                    return Optional.empty();
+                }
+                log.info("Live run sent with the body of before lot 1b");
+                return Optional.of(before.withoutTypedDistance());
+            } catch (IOException | RuntimeException malformed) {
+                return Optional.empty();
+            }
         }
     }
 
@@ -329,7 +391,7 @@ public class LiveWorkoutController {
         Integer meters = parsed.distanceMeters() != null && parsed.distanceMeters() == 0 ? null : parsed.distanceMeters();
         return Optional.of(new LiveWorkoutService.LiveRun(parsed.key(), sport, Instant.ofEpochMilli(parsed.startedAt()),
                 Instant.ofEpochMilli(parsed.stoppedAt()), parsed.movingSeconds(), meters, parsed.pauses(),
-                Instant.ofEpochMilli(parsed.sentAt())));
+                Instant.ofEpochMilli(parsed.sentAt()), parsed.distanceTyped()));
     }
 
     /**
@@ -340,7 +402,8 @@ public class LiveWorkoutController {
      *
      * <p>Un SHA-256 di una costante e dell'id, tagliato a 128 bit: l'id e' un UUID casuale e non si ricava, quindi un sale
      * non serve; una chiave generata all'avvio cambierebbe a ogni rilascio, e una corsa a meta' sembrerebbe di un altro.
-     * Non torna mai al server e non va nel registro.
+     * Torna al server solo nel corpo del salvataggio, per il 409 ({@link RunBody#owner}); non si salva e non va nel
+     * registro (era scritto «non torna mai al server»: S-275).
      */
     static String draftOwnerOf(UUID userId) {
         try {

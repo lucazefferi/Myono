@@ -4309,7 +4309,7 @@ Nessuna voce CRITICA, ALTA, MEDIA o MORTA in quest'area.
   due pacchetti hanno le stesse 2.118 chiavi. **Righe**: 4. **Sforzo**: S.
 
 ### S-266 — La pagina di prova della vibrazione è ancora pubblicata, e nessuna voce la ricorda
-**MORTO · VERIFICATO (giro 10, 03/10) · IN SOSPESO (Luca: toglierla o tenerla)**
+**MORTO · VERIFICATO (giro 10, 03/10) · CORRETTO (lotto 1b dei moduli in esecuzione, 10/10: haptic-test.html, haptic-test.js e le loro regole in app.css tolti, senza la prova sull'iPhone (Luca non l'aveva fatta); NoPageIsPublishedFromTheStaticFolderTest tiene static/ senza pagine. Il tic dell'iPhone nel browser resta non verificato)**
 
 - `static/js/haptic-test.html` (30 righe), `haptic-test.js` (91), `app.css:17433-17436`: «provvisoria, si toglie
   quando la vibrazione va» (`docs/DECISIONI.md:24806-24813`, 29/09). Raggiungibile senza accesso in produzione
@@ -4409,6 +4409,24 @@ di `dashboard/index.html:249,295-305` e di `DashboardSummary/DashboardService` c
 - **Scenario**: serve una XSS su una pagina di Hybrx; la barriera vera è la CSP senza script in linea. La voce c'è perché
   la regola non venga presentata come un confine: `PagePermissions` e `src/main/java/CLAUDE.md` lo dicono già.
 - **Correzione**: nessuna lato server; da riverificare quando WebKit la applicherà. **Sforzo**: S.
+
+### S-275 — Il javadoc dell'impronta della corsa diceva che non torna mai al server
+**BASSO · VERIFICATO (scan di sicurezza del lotto 1b, 10/10) · CORRETTO (lotto 1b, 10/10: il javadoc di `draftOwnerOf` dice che torna solo nel corpo del salvataggio, per il 409, e non si salva ne' va nel registro)**
+
+- **Dove**: `LiveWorkoutController.draftOwnerOf`: «Non torna mai al server», mentre `RunBody.owner` la riporta indietro
+  con «Salva allenamento» e il server la confronta (il 409 `OWNER`). Un commento che dice il falso sulla sicurezza e' il
+  primo che il prossimo prende per vero. **Sforzo**: S.
+
+### S-276 — I metri di una seduta a blocchi entrano nei record come «rilevati»
+**BASSO · PLAUSIBILE (scan di sicurezza del lotto 1b, 10/10: codice letto, non riprodotto) · APERTO**
+
+- **Dove**: i metri di una seduta a blocchi sono una stima - le ripetute spuntate (`WorkoutSession.coveredMeters`) -, e
+  l'allenamento che scrive ha la fonte `IN_APP`: `ActivityQueryRepository.records` lo conta «rilevato», con il tempo
+  totale della seduta.
+- **Scenario**: una 5×1000 m chiusa in 35 minuti puo' diventare il «record dei 5 km», rilevato, di chi non ha altre corse
+  di quella distanza; e il coach lo legge.
+- **Correzione**: lo stesso segno dei km scritti a mano del lotto 1b, letto dalla seduta dietro all'allenamento: «metri non
+  misurati» finche' un orologio non porta i suoi. **Sforzo**: M.
 
 ## Codice morto (giro 1)
 

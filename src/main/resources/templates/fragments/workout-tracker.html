@@ -405,21 +405,23 @@
         <div class="metric-grid live-recap-figures">
             <div class="metric">
                 <span class="metric-label" th:text="#{live.run.distance}">Distance</span>
-                <span class="metric-value" th:if="${live.gps()}"><span th:text="${live.kmLabel(#locale)}">8,02</span> <small>km</small></span>
-                <span class="metric-value metric-missing" th:unless="${live.gps()}" th:text="#{live.recap.noGps}">No GPS</span>
+                <span class="metric-value" th:if="${live.hasDistance()}"><span th:text="${live.kmLabel(#locale)}">8,02</span> <small>km</small></span>
+                <span class="metric-value metric-missing" th:unless="${live.hasDistance()}" th:text="#{live.recap.noGps}">No GPS</span>
             </div>
             <div class="metric">
                 <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
-                <span class="metric-value" th:if="${live.gps() and !bike}"><span th:text="${live.paceLabel()}">5:01</span> <small>/km</small></span>
-                <span class="metric-value" th:if="${live.gps() and bike}"><span th:text="${live.speedLabel(#locale)}">24,6</span> <small>km/h</small></span>
-                <span class="metric-value metric-missing" th:unless="${live.gps()}" th:text="#{live.recap.noGps}">No GPS</span>
+                <span class="metric-value" th:if="${live.hasDistance() and !bike}"><span th:text="${live.paceLabel()}">5:01</span> <small>/km</small></span>
+                <span class="metric-value" th:if="${live.hasDistance() and bike}"><span th:text="${live.speedLabel(#locale)}">24,6</span> <small>km/h</small></span>
+                <span class="metric-value metric-missing" th:unless="${live.hasDistance()}" th:text="#{live.recap.noGps}">No GPS</span>
             </div>
             <div class="metric">
                 <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
                 <span class="metric-value" th:text="${live.pauses()}">1</span>
             </div>
         </div>
-        <p class="muted live-recap-how" th:text="${live.gps()} ? #{live.recap.gps} : #{live.recap.clock}">Measured with the phone's GPS.</p>
+        <!--/* Come e' stata misurata: il GPS, i km scritti a mano (tapis roulant, rulli, cyclette: lotto 1b), o solo il tempo. */-->
+        <p class="muted live-recap-how"
+           th:text="${live.gps()} ? #{live.recap.gps} : (${live.typed()} ? #{live.recap.typed} : #{live.recap.clock})">Measured with the phone's GPS.</p>
     </section>
 
     <!--/* «Dall'orologio» sopra le carte, come nel mock: solo a seduta finita e unita all'orologio. */-->

@@ -1542,7 +1542,8 @@ public class PlannedSessionService {
      * who planned 07:00 and ran at 09:30 did the session; requiring the hour to agree would leave the
      * plan permanently unfulfilled and teach the athlete to stop planning.
      *
-     * <p>The oldest open match, one workout to one session. Two runs on a day with two planned close
+     * <p>The first open match by planned time and then id - the order of the home's list, where «Inizia» sits on that
+     * same session (lotto 1b, 10/10) - one workout to one session. Two runs on a day with two planned close
      * one each; two runs on a day with one planned close it once, and the second run is training on
      * top of the plan — which is a fact worth keeping distinct rather than double-counting. A workout
      * that already closed a session closes no other: the event comes again when a watch joins it.
@@ -1629,7 +1630,8 @@ public class PlannedSessionService {
      * The open session a workout of this discipline closes on that day: the same discipline first,
      * then what else it closes ({@link SportType#closes()} - a strength workout closes a METCON,
      * scan S-073). One rule for both directions, the workout arriving and the session written
-     * after it, so they cannot disagree about what counts.
+     * after it, so they cannot disagree about what counts. Its twin on the screen is
+     * {@link #closedByALiveRun}, right below: who changes the order here changes it there.
      */
     private Optional<PlannedSession> openSessionClosedBy(UUID userId, LocalDate day, SportType sport) {
         for (SportType planned : sport.closes()) {
@@ -1640,6 +1642,22 @@ public class PlannedSessionService {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * La seduta di oggi che una corsa dal vivo di questo sport chiude, se non ha una scheda: la prima ancora da fare di
+     * quello sport, nell'ordine in cui la corsa salvata la cerca ({@link #openSessionClosedBy}, qui sopra, e la lista di
+     * {@link #plannedFor}, tutte e due per ora e id). Un'altra seduta dello stesso sport non si apre dal vivo: la corsa
+     * avrebbe il suo bersaglio e ne chiuderebbe una diversa (revisione funzionale del lotto 1b, 10/10). Sta qui, accanto
+     * alla gemella, e la usano la pagina della corsa, «Inizia» sulla home e la IT che la confronta con il salvataggio
+     * (scan del lotto 1b: stava in un controller, e un altro controller la chiamava).
+     *
+     * @param today le sedute di oggi dell'atleta, come le da' {@link #plannedFor}
+     * @param sport lo sport della corsa
+     */
+    public static Optional<PlannedSessionView> closedByALiveRun(List<PlannedSessionView> today, SportType sport) {
+        return today.stream().filter(PlannedSessionView::isOpen).filter(candidate -> candidate.sport() == sport)
+                .findFirst().filter(candidate -> !candidate.hasPlan());
     }
 
     /**

@@ -26,6 +26,7 @@ import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
 import app.hybrx.dto.HistoryRow;
 import app.hybrx.dto.NewActivity;
+import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
@@ -61,7 +62,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
     private UUID tenKilometres(Instant start) {
         Instant stop = start.plusSeconds(3600);
         LiveWorkoutService.Saved saved = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
-                SportType.RUNNING, start, stop, 3000, 10_020, 2, Instant.now()), Instant.now(), Locale.ITALIAN);
+                SportType.RUNNING, start, stop, 3000, 10_020, 2, Instant.now(), false), Instant.now(), Locale.ITALIAN);
         assertThat(saved.ok()).isTrue();
         return saved.sessionId();
     }
@@ -164,6 +165,11 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
                     .as(broken).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
                     .hasMessageContaining("chk_workout_sessions_live");
         }
+        // V159: km scritti a mano vuol dire che ci sono dei km.
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE workout_sessions SET distance_typed = true, distance_m = NULL WHERE id = ?", session))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .hasMessageContaining("chk_workout_sessions_typed");
     }
 
     @Test
@@ -192,5 +198,67 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
 
         assertThat(jdbc.queryForObject("SELECT done_activity_id FROM planned_sessions WHERE id = ?", UUID.class, planned))
                 .isEqualTo(jdbc.queryForObject("SELECT id FROM activities WHERE user_id = ?", UUID.class, athlete));
+    }
+
+    @Autowired private PlannedSessionService plannedSessions;
+    @Autowired private app.hybrx.repository.ActivityQueryRepository queries;
+
+    /**
+     * I km del tapis roulant scritti a mano (lotto 1b, Luca 10/10: «Sì, come scritto a mano»): un record dei 5 km fatto
+     * cosi' e' «scritto a mano», non «rilevato», anche per il coach. Se poi l'orologio della stessa corsa si unisce,
+     * porta i suoi metri e il record torna rilevato: il segno si legge dalla seduta finche' l'allenamento ha i suoi km.
+     */
+    @Test
+    @DisplayName("un record con i km scritti a mano e' «scritto a mano»; con l'orologio unito torna «rilevato»")
+    void typedKilometresMakeAHandWrittenRecord() {
+        Instant start = Instant.now().minus(40, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LiveWorkoutService.Saved saved = live.save(athlete, new LiveWorkoutService.LiveRun(UUID.randomUUID(),
+                SportType.RUNNING, start, start.plusSeconds(1560), 1500, 5_000, 1, Instant.now(), true), Instant.now(),
+                Locale.ITALIAN);
+        assertThat(saved.ok()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT distance_typed FROM workout_sessions WHERE id = ?", Boolean.class,
+                saved.sessionId())).isTrue();
+
+        java.time.ZoneId zone = clock.zoneOf(athlete);
+        assertThat(queries.records(athlete, zone)).filteredOn(record -> record.distance().equals("5k"))
+                .extracting(app.hybrx.dto.PersonalRecord::origin).containsExactly(app.hybrx.dto.PersonalRecord.MANUAL);
+
+        NewActivity watch = new NewActivity(start.minusSeconds(30), "RUNNING", 1600, 1520, 5_040.0, 160, 178,
+                301.6, null, null, null, null, 420, 70.0, "strava-" + UUID.randomUUID(), "strava");
+        transactions.executeWithoutResult(status -> {
+            UUID id = activities.createWithResult(athlete, watch, "Tapis roulant").activityId();
+            events.publishEvent(new ActivityImportedEvent(athlete, id));
+        });
+        assertThat(queries.records(athlete, zone)).filteredOn(record -> record.distance().equals("5k"))
+                .extracting(app.hybrx.dto.PersonalRecord::origin).containsExactly(app.hybrx.dto.PersonalRecord.DETECTED);
+    }
+
+    /**
+     * Due corse in programma oggi, senza ora: la corsa salvata chiude la prima della lista della home, quella su cui c'e'
+     * «Inizia» (lotto 1b). Prima le due query non avevano un ordine per lo stesso giorno, e la corsa poteva chiudere
+     * l'altra: qui la seconda e' scritta per prima, cosi' l'ordine di scrittura non basta a far tornare i conti.
+     */
+    @Test
+    @DisplayName("due corse oggi: la corsa salvata chiude la prima della home, sempre la stessa")
+    void twoRunsTodayCloseTheFirstOfTheHome() {
+        Instant start = Instant.now().minus(65, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LocalDate day = start.atZone(clock.zoneOf(athlete)).toLocalDate();
+        String tail = UUID.randomUUID().toString().substring(8);
+        UUID first = UUID.fromString("00000000" + tail);
+        UUID second = UUID.fromString("ffffffff" + tail);
+        for (UUID id : List.of(second, first)) {
+            jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES (?, ?, 'RUNNING', ?)",
+                    id, athlete, Date.valueOf(day));
+        }
+        // La stessa regola della home e della pagina della corsa, non la sola posizione nella lista (scan del lotto 1b).
+        assertThat(PlannedSessionService.closedByALiveRun(plannedSessions.plannedFor(athlete, day), SportType.RUNNING))
+                .as("la seduta di «Inizia»").map(PlannedSessionView::id).contains(first);
+
+        tenKilometres(start);
+
+        assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, first))
+                .isEqualTo("DONE");
+        assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, second))
+                .isEqualTo("PLANNED");
     }
 }

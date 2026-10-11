@@ -26,12 +26,13 @@
 <main class="app-shell live-shell live-run" data-run data-run-state="ready"
       th:with="sportKey=${'live.sport.' + runSport.name().toLowerCase()},
                bike=${runSport.name() == 'CYCLING'},
+               leave=${leaveUrl != null ? leaveUrl : '/allenamento'},
                targetLabel=${targetMeters != null} ? ${runSession.distanceLabel(#locale) + ' km'}
                           : (${targetSeconds != null} ? ${runSession.durationMin() + ' min'} : null)"
       th:attr="data-sport=${runSport.name()}, data-bike=${bike} ? 'yes' : null,
                data-target-m=${targetMeters}, data-target-s=${targetSeconds},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/corsa},
-               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{/allenamento}">
+               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}}">
 
     <header class="live-run-top">
         <div class="live-run-heading">
@@ -52,8 +53,8 @@
                 <span data-run-gps-label th:text="#{live.run.gps.waiting}">Finding GPS</span>
             </p>
             <!--/* Solo da pronta: senza barre era un vicolo cieco (revisione funzionale del lotto 1). Dopo START si esce
-                 con STOP e il riepilogo. */-->
-            <a class="orb-x live-run-leave" data-run-only="ready" th:href="@{/allenamento}"
+                 con STOP e il riepilogo. Torna da dove si e' partiti: la scelta, o la home con «Inizia» (lotto 1b). */-->
+            <a class="orb-x live-run-leave" data-run-only="ready" th:href="@{${leave}}"
                th:attr="aria-label=#{live.run.leave}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </a>
@@ -116,10 +117,11 @@
         <button class="btn live-go" type="button" data-run-start data-run-only="ready">
             <span th:replace="~{fragments/icons :: icon('play')}"></span><span th:text="#{live.run.start}">Start</span>
         </button>
-        <button class="btn live-flow" type="button" data-run-pause data-run-only="running">
+        <!--/* PAUSA e RIPRENDI vibrano da se' (una e due volte, run.js): data-haptic-own toglie il tic di casa. */-->
+        <button class="btn live-flow" type="button" data-run-pause data-run-only="running" data-haptic-own>
             <span th:replace="~{fragments/icons :: icon('pause')}"></span><span th:text="#{live.run.pause}">Pause</span>
         </button>
-        <button class="btn live-go" type="button" data-run-resume data-run-only="paused">
+        <button class="btn live-go" type="button" data-run-resume data-run-only="paused" data-haptic-own>
             <span th:replace="~{fragments/icons :: icon('play')}"></span><span th:text="#{live.run.resume}">Resume</span>
         </button>
         <button class="btn live-stop" type="button" data-run-stop data-run-only="paused">
@@ -161,6 +163,19 @@
                         <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
                         <span class="metric-value" data-run-summary-pauses>0</span>
                     </div>
+                </div>
+                <!--/* I km del tapis roulant, dei rulli o della cyclette (lotto 1b, Luca 10/10): solo quando il GPS non ha
+                     misurato una corsa - zero metri, o il tremolio di un telefono al chiuso -, lo decide run.js. Vuoto
+                     e' «salva senza distanza»; scritti, prendono il posto del GPS e la seduta li dice scritti a mano. */-->
+                <div class="live-typed" data-run-typed hidden>
+                    <label class="live-typed-label" for="live-typed-km" th:text="#{live.run.typed.label}">Km done</label>
+                    <input class="live-typed-field" id="live-typed-km" type="text" inputmode="decimal" autocomplete="off"
+                           th:maxlength="${T(app.hybrx.dto.TextLimits).TYPED_KM}" data-run-typed-km>
+                    <p class="muted live-typed-hint"
+                       th:text="${bike} ? #{live.run.typed.hintBike} : #{live.run.typed.hint}">From the treadmill: without
+                        GPS I only measured the time.</p>
+                    <p class="field-error live-typed-error" data-run-typed-error role="alert" hidden
+                       th:text="#{live.run.typed.impossible}">These kilometres aren't possible in this time.</p>
                 </div>
                 <p class="muted live-summary-note" data-run-summary-note th:text="#{live.run.done.notSaved}">
                     It isn't saved yet.</p>
@@ -215,6 +230,8 @@
         <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>
         <li data-k="tooShort" th:text="#{live.run.done.tooShort}">Less than a minute.</li>
         <li data-k="error.implausible" th:text="#{live.run.error.implausible}">That distance isn't possible.</li>
+        <li data-k="error.typedImpossible" th:text="#{live.run.typed.impossible}">These kilometres aren't possible.</li>
+        <li data-k="error.typedFormat" th:text="#{live.run.typed.format}">Write the km in figures, like 8.5.</li>
         <li data-k="error.session" th:text="#{live.run.error.session}">You've been signed out.</li>
         <li data-k="error.network" th:text="#{live.run.error.network}">No connection.</li>
         <li data-k="error.server" th:text="#{live.run.error.server}">I couldn't save it.</li>

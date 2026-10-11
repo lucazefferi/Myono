@@ -331,6 +331,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (4) — Le tre domande del catalogo decise dalle fonti: la spalla, i muscoli dei sollevamenti, «girata e slancio»
 - 2026-10-10 (5) — Una scheda di palestra, Hyrox, OCR o CrossFit e il suo orologio sono un allenamento solo, anche se il dispositivo la chiama in un altro modo; vince la scheda, e un avviso sotto «Esegui»
 - 2026-10-10 (11) — La corsa dal vivo nell'app: corsa, trail e bici con il GPS del telefono, la posizione che non lascia il telefono, e niente che si salvi da solo (lotto 1 dei moduli in esecuzione)
+- 2026-10-10 (13) — La corsa dal vivo dalla home, la vibrazione a pausa e ripresa, e i km del tapis roulant scritti a mano (lotto 1b dei moduli in esecuzione)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33304,3 +33305,127 @@ potenza e cadenza) e la pagina dell'attività dopo la conferma: *«non ha carica
 `WorkoutFromPhotoTest` (la potenza nella riga e nel riepilogo, una massima sotto la media rifiutata, la seconda lettura su
 quella di prima) e, su PostgreSQL, `AWorkoutFromAPhotoGivesWayToTheWatchIT` (massima, calorie e potenza nel database; la
 seconda lettura che sostituisce numeri e giri in un'osservazione sola): viste rosse senza la correzione.
+
+## 2026-10-10 (13) — La corsa dal vivo dalla home, la vibrazione a pausa e ripresa, e i km del tapis roulant scritti a mano (lotto 1b dei moduli in esecuzione)
+
+Luca, 10/10, alle domande dopo lo scan del lotto 1: *«Prima il lotto 1b»*, e sì a una vibrazione a PAUSA e RIPRENDI, alla
+riga «Corsa in corso» sulla home, a «Inizia» nel pannello di oggi, alla voce del menu e ai km del tapis roulant scritti a mano;
+e poi, alle domande della squadra: i km a mano nei record *«come scritto a mano»*, anche in bici sui rulli, anche quando al
+chiuso il GPS ha raccolto solo il tremolio; pausa una vibrazione, ripresa due, bersaglio tre; la riga con tre stati; da
+«Inizia» si torna alla home; un'app nuova per la vibrazione va bene; la pagina di prova si toglie (non l'aveva provata).
+
+**Cosa non andava.**
+- **Un tocco in tasca fermava il tempo in silenzio**: PAUSA aveva solo il tic di casa da 8 ms, e il bersaglio raggiunto
+  vibrava due volte, come avrebbe vibrato RIPRENDI. **E nell'app Android non vibrava niente**, nemmeno il tic dei bottoni:
+  la WebView ignora `navigator.vibrate` se l'app non dichiara `VIBRATE`, e non la dichiarava.
+- **Tornare a una corsa non salvata erano tre tocchi** (Aggiungi attività › Inizia un allenamento › Riprendi), anche dopo
+  «Rientra»; e la seduta di oggi non apriva la corsa, solo la scelta.
+- **La voce del menu «Inizia un allenamento» portava alle schede**, e la stessa parola nel foglio della home alla scelta.
+- **Al chiuso la corsa misurava solo il tempo**, e i km del tapis roulant non avevano dove andare.
+- **Con due corse in programma oggi** la corsa salvata chiudeva «la più vecchia aperta» di quello sport, ma le due query - la
+  lista della home e la chiusura - non avevano un ordine per lo stesso giorno: la corsa partita da una seduta poteva
+  chiuderne un'altra (revisione funzionale del lotto 1b).
+- **La pagina di prova della vibrazione era pubblicata da dodici giorni**, sotto `/js/`, che si apre senza accesso (S-266).
+
+**Com'è fatta** (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, «Lotto 1b»).
+- **La vibrazione** ha un posto solo, `window.hybrxVibra(volte)` in `app.js`: su Android `navigator.vibrate` con il suo
+  ritmo (e l'app dichiara `VIBRATE`, un permesso normale); nell'app su iPhone il comando nativo `haptic` del plugin di casa,
+  con lo stile da un elenco chiuso e solo per la pagina fidata, come `keepScreenOn`; nel browser dell'iPhone il tic
+  dell'interruttore, che resta non verificato e scatta solo dentro a un tocco (PAUSA e RIPRENDI, non il bersaglio). Parte dal cambio di stato (`pause()`, `resumeRun()`, il bersaglio), non dal
+  tocco; PAUSA e RIPRENDI portano `data-haptic-own` e il tic di casa li salta, o su iPhone i due si sommavano.
+- **La riga della home** la scrive `run.js`, il solo che legge la copia della corsa, caricato anche sulla home una volta per
+  documento (`SCRIPT_NOTI`); la parte che chiede la posizione parte solo sulla pagina della corsa. L'impronta dell'atleta sta
+  dentro al contenuto della pagina e non nella testata (revisione di sicurezza: uno scambio senza ricarica cambia il
+  contenuto, e dopo un cambio d'account la testata avrebbe mostrato la corsa di un'altra). La home non cancella mai la copia,
+  e senza impronta non la legge: una pagina resa senza l'attributo l'avrebbe cancellata (revisione dell'architetto).
+- **«Inizia»** e la pagina della corsa usano una regola sola (`PlannedSessionService.closedByALiveRun`, `liveStartsOf`): la
+  prima seduta ancora da fare di quello sport, senza scheda, e per «Inizia» non di qualità né una gara. Le due query hanno ora
+  lo stesso ordine, ora e poi id (`PlannedSessionRepository`), così la seduta di «Inizia» è quella che la corsa chiude. Il
+  ritorno è `da=home`, un valore chiuso e mai un indirizzo (un parametro con un indirizzo sarebbe un rimando verso qualunque
+  sito).
+- **I km scritti a mano** (V159, `workout_sessions.distance_typed`): il campo «Km fatti» nel riepilogo quando il GPS non ha
+  misurato una corsa (zero metri, o sotto i 3 km/h di media); km impossibili per lo sport lo dicono sotto il campo, con le
+  soglie del server tenute uguali da una prova. Il server non sa se il GPS c'era, e li controlla come gli altri. La seduta
+  dice «Km scritti a mano»; i record li riconoscono dalla seduta dietro all'allenamento finché l'allenamento ha ancora quei
+  km, così un orologio che si unisce li rende «rilevati» senza un segno copiato da tenere allineato.
+- **Il corpo di prima si legge ancora**: il lettore severo rifiutava il corpo senza `distanceTyped`, e una corsa a metà
+  durante il rilascio avrebbe preso un 400, «eliminalo e riprova» (architetto e funzionale). Un secondo lettore, altrettanto
+  severo, fino a 48 ore dopo il deploy e finché il registro ne mostra l'uso (`OPERAZIONI.md`, V159).
+- **L'informativa è alla 1.16**: fra i dati della corsa che arrivano a Hybrx, se la distanza l'ha scritta l'atleta.
+- **La pagina di prova è tolta** con le sue regole, senza la prova sull'iPhone; `NoPageIsPublishedFromTheStaticFolderTest`
+  tiene `static/` senza pagine.
+
+**Cosa non fa, di proposito.**
+- La home non cancella la copia della corsa, nemmeno di un altro atleta o scaduta: la pagina più aperta non decide la vita
+  della copia, e l'informativa dice che la cancellano il salvataggio, l'eliminazione e la riapertura dopo 48 ore.
+- Il tempo della riga sulla home è fermo: lì non misura nessuno, e riaprendo la corsa tornerebbe indietro.
+- Nessun bip; e nessun «Inizia» sulle sedute di qualità (il lotto 2) o sulle gare.
+- **S-276 resta aperta**: i metri stimati di una seduta a blocchi entrano ancora nei record come «rilevati»; la correzione è
+  lo stesso segno dei km a mano, in un lotto suo.
+
+**Le revisioni della squadra** (architetto, funzionale, sicurezza) hanno portato dentro al lotto: il permesso VIBRATE, il
+comando `haptic` con l'elenco chiuso, `data-haptic-own`, l'impronta nel contenuto e la home che non cancella, l'ordine delle
+due query, il corpo di prima, la colonna e non un segno nel solo corpo, il record «scritto a mano», la frase dei km
+impossibili (non quella del GPS saltato), l'informativa, e due voci dello scan: S-275 (il javadoc dell'impronta che diceva
+«non torna mai al server», corretto) e S-276.
+
+`EveryTapIsFeltTest` (PAUSA e RIPRENDI vibrano da sé, rossa senza l'attributo), `mobile/tests/run-native.test.mjs` (VIBRATE e
+`haptic` con il controllo d'origine, rosse prima), `mobile/tests/run.test.mjs` (la riga della corsa non salvata, i km a mano,
+le soglie), `TheRunStartsFromTodaysCardTest` e `TheRunStartsFromTheHomeTest` («Inizia», il ritorno alla home, la riga
+nascosta con l'impronta; rosse senza il modello), `TheDrawerHasTheMockGroupsTest` (il menu), `ALiveRunSavesOnlyWhatThePageSendsTest`
+(il corpo nuovo, quello di prima, i km a mano senza km), `ALiveRunHasItsCardOnTheSessionTest` («Km scritti a mano»),
+`TheTypedKilometresHaveTheServersLimitsTest` (rossa con una soglia diversa), `NoPageIsPublishedFromTheStaticFolderTest`, e su
+PostgreSQL `ALiveRunIsInTheHistoryIT` (due corse oggi, il record scritto a mano che con l'orologio torna rilevato, il vincolo
+di V159: rosse prima).
+
+**Lo scan del lotto 1b** (la squadra sul lavoro finito, prima delle catture) ha trovato e corretto:
+- **Lo sport di una copia passava con un nome che ogni oggetto eredita** (sicurezza): `RULES["constructor"]` è vero, e una
+  copia scritta così sul telefono si mostrava sulla home e mandava la pagina della corsa a ricaricarsi senza fine verso
+  `?sport=constructor`. `isSport` chiede l'elenco con `hasOwnProperty`, in un punto solo; lo stesso per i ritmi di
+  `hybrxVibra`. `mobile/tests/run.test.mjs`, rossa prima.
+- **Con una corsa non salvata, «Inizia» sulla carta di un altro sport perdeva la strada di casa** (sicurezza, girato al
+  funzionale): la pagina riapre quella dello sport della copia, e il nuovo indirizzo non portava `da=home`, così la X andava a
+  `/allenamento`. `reopenedFor` lo tiene, e non tiene la seduta, perché la corsa ripresa è quella della copia.
+- **L'informativa diceva «solo» e il salvataggio porta tre controlli in più** (sicurezza): il codice a caso dell'allenamento,
+  che resta con lui (V158, `client_key`), l'impronta dell'account e l'ora del telefono, che non si salvano. La 1.16 li nomina.
+- **La prova della cartella statica guardava solo `.html`** (sicurezza): la stessa pagina come `.htm` o `.xhtml` passava. Ora
+  è un elenco dei tipi che la cartella porta, e un SVG con uno script, un gestore di evento o un `foreignObject` è rosso, con la
+  prova che la guardia vede ogni grafia.
+- **OPERAZIONI diceva che V159 rilegge le sedute «sotto il `lock_timeout`»**, che limita solo l'attesa del blocco. La frase è
+  corretta; il vincolo resta senza `NOT VALID`, come quelli di V158: alle misure di oggi la lettura dura millisecondi, e un
+  vincolo mai convalidato è uno stato da spiegare per sempre.
+- **Al chiuso, con il campo dei km vuoto, si salvavano i metri del tremolio come una distanza del GPS** (architetto e
+  funzionale, l'unico rilievo alto): sotto la frase «Vuoto, si salva senza distanza» il corpo portava i 240 metri raccolti
+  sul tapis roulant, la seduta diceva «Misurato con il GPS», e il passo e le calorie venivano da lì. `distanceOf` è la
+  regola sola per il corpo e per il riepilogo: dove il riepilogo chiede i km, o quelli scritti o nessuno. **Non nel trail**
+  (architetto): sotto i 3 km/h un trail è una salita ripida, e quei metri sono del GPS; un trail chiede i km solo senza
+  distanza. Proposta dalla squadra, confermata da Luca l'11/10 (*«No, tiene il GPS»*).
+- **RIPRENDI dopo una ricarica, a bersaglio passato, vibrava due volte e poi tre** (funzionale): il bersaglio raggiunto non
+  stava nella copia. Alla ripresa si ricalcola (`targetReached`), e un bersaglio passato non torna.
+- **«ieri» sulla riga della home finiva nei puntini a 360 punti** con una corsa lunga («21,10 km · 1:45:00…», funzionale):
+  il giorno va nell'occhiello, «Corsa in pausa · ieri». **E una corsa fermata sotto il minuto era «da salvare»**, e
+  riaprendola non si poteva salvare: la home non la mostra (`worthGoingBackTo`); la scelta sì, per «Elimina».
+- **Il campo dei km**: «0» diceva «non sono possibili», ed è un campo vuoto; «otto» o «-3» hanno la loro frase («Scrivi i km
+  in cifre»); e la velocità si conta sui secondi interi che legge il server, o km al limite accendevano «Salva» e prendevano
+  un 422 (funzionale, architetto). La forma dei km e il `maxlength` del campo li tiene insieme una prova.
+- **I record facevano una lettura di tutte le sedute dell'atleta per ogni corsa** (architetto): l'`EXISTS` dei km a mano
+  non aveva un indice. V159, non ancora in produzione, ha l'indice parziale `idx_workout_sessions_typed` (solo le righe con i
+  km a mano), e la sua riga nel registro delle migrazioni è aggiornata.
+- **«Scritti a mano senza km» era una regola in due posti** (architetto): un 400 nel controller e, nel servizio, il segno
+  tolto in silenzio. Sta in `LiveWorkoutService.check`, e il costruttore corto di `LiveRun`, che usavano solo le prove, è
+  tolto. **E la regola di quale seduta chiude una corsa** stava in un controller chiamato da un altro: `closedByALiveRun` è
+  in `PlannedSessionService`, accanto a `openSessionClosedBy`, e la IT delle due corse chiama lei. Gli indirizzi di
+  «Inizia» e l'impronta restano nel livello web: sono il contratto della pagina.
+- **Il corpo di prima si toglieva «dal 12/10»**, 48 ore da oggi e non dal rilascio, che aspetta Luca (architetto,
+  funzionale): ora è «48 ore dopo il deploy», con una riga nel registro ogni volta che il corpo di prima arriva, senza
+  valori, e si toglie quando la riga non compare più. OPERAZIONI dice anche che annullare non è senza danni: una pagina
+  del lotto 1b manda `distanceTyped` al lettore di prima, che la rifiuta.
+- **Commenti che dicevano il falso**: la prova delle soglie in `run.js`, i totali della corsa in `WorkoutSessionView`
+  («come li ha misurati il telefono»), `PersonalRecord.MANUAL` (ora anche la corsa con i km a mano), e il tic dell'iPhone
+  nel browser, che non può scattare al bersaglio, fuori da un tocco (architetto, funzionale).
+- **Non corretto, di proposito**: il confronto `typed.id::text` nei record non usa la chiave primaria, ma con l'indice
+  parziale l'`EXISTS` legge solo le sedute con i km a mano; il cast al contrario (`::uuid`) farebbe cadere i record su una
+  `external_id` che non è un UUID. **I km scritti non stanno nella copia sul telefono** (funzionale): ricaricando il campo
+  torna vuoto, e vuoto ora si salva senza distanza; la copia resta fatta dei soli numeri della corsa. **«Inizia» sta nella
+  carta aperta**, come «Esegui» della palestra (funzionale): con la carta chiusa non si vede. Luca, l'11/10, viste le
+  catture: *«Carta aperta»*; e le soglie dei km a mano (6,7 m/s, 22 m/s, 300 km, 3 km/h) *«vanno bene così»*.

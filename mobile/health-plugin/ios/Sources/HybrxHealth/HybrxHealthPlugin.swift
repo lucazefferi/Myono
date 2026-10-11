@@ -15,7 +15,8 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var pending: CAPPluginCall?
@@ -56,6 +57,28 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
             UIApplication.shared.isIdleTimerDisabled = call.getBool("on") ?? false
+            call.resolve()
+        }
+    }
+
+    /// Una vibrazione della corsa dal vivo (lotto 1b, 10/10): una a PAUSA, due a RIPRENDI, tre al bersaglio, con il
+    /// telefono in tasca. WKWebView non ha navigator.vibrate. Lo stile viene da un elenco chiuso: dalla pagina non arriva
+    /// mai una durata ne' un ritmo, e niente vibra per una pagina che non e' la nostra.
+    @objc func haptic(_ call: CAPPluginCall) {
+        let times: Int
+        switch call.getString("style") {
+        case "pause": times = 1
+        case "resume": times = 2
+        case "target": times = 3
+        default: call.reject("Unknown style", "STYLE"); return
+        }
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            let generator = UIImpactFeedbackGenerator(style: times == 1 ? .heavy : .medium)
+            generator.prepare()
+            for beat in 0..<times {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18 * Double(beat)) { generator.impactOccurred() }
+            }
             call.resolve()
         }
     }

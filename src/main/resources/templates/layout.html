@@ -446,7 +446,9 @@
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <span class="menu-label" th:text="#{menu.group.quick}">Quick actions</span>
         </summary>
-        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
+        <!--/* «Che allenamento fai?», come la riga del foglio «Aggiungi attività» della home (lotto 1b, 10/10): portava alle
+             schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la corsa si aprono intere. */-->
+        <a th:href="@{/allenamento}" th:text="#{menu.plan.start}">Start a workout</a>
         <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
         <a th:href="@{/check-up}"
            th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"

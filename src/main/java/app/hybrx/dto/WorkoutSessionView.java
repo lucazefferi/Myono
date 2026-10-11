@@ -28,14 +28,25 @@ public record WorkoutSessionView(UUID id, String planName,
     }
 
     /**
-     * I totali di una corsa dal vivo, come li ha misurati il telefono.
+     * I totali di una corsa dal vivo: il tempo che ha contato il telefono, e i metri del GPS o quelli scritti dall'atleta.
      *
-     * @param distanceM i metri del GPS, o null senza GPS
+     * @param distanceM i metri del GPS o quelli scritti dall'atleta, o null: solo il tempo
      * @param movingS   il tempo senza le pause: il «Tempo» del riepilogo, quello che l'orologio della corsa contava
+     * @param typed     se i metri li ha scritti l'atleta - il tapis roulant, i rulli, la cyclette (V159, lotto 1b)
      */
-    public record LiveTotals(Integer distanceM, int movingS, int pauses, boolean gps) {
+    public record LiveTotals(Integer distanceM, int movingS, int pauses, boolean typed) {
 
-        /** «8,02», due decimali come l'anello della corsa; null senza GPS. */
+        /** Se c'e' una distanza: del GPS o scritta a mano. */
+        public boolean hasDistance() {
+            return distanceM != null;
+        }
+
+        /** Se la distanza l'ha misurata il GPS del telefono. */
+        public boolean gps() {
+            return distanceM != null && !typed;
+        }
+
+        /** «8,02», due decimali come l'anello della corsa; null senza distanza (del GPS o scritta a mano). */
         public String kmLabel(java.util.Locale locale) {
             if (distanceM == null) {
                 return null;

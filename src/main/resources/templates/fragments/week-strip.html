@@ -448,6 +448,17 @@
                         <!--/* L'orologio insieme alla scheda (10/10): sotto «Esegui», con la sua stessa condizione. */-->
                         <p th:replace="~{fragments/plan-builder :: watchTip}">Start your watch with Run.</p>
                     </th:block>
+                    <!--/* «INIZIA» SU UNA CORSA LIBERA DI OGGI (lotto 1b, Luca 10/10): apre la corsa dal vivo con il bersaglio della
+                         seduta, e la X ed «Elimina» tornano qui. Su quale seduta lo dice il server (liveStarts, una regola sola
+                         con la pagina della corsa): la prima corsa, trail o bici ancora da fare di oggi, senza scheda, non di
+                         qualita' ne' una gara. Un collegamento normale: la pagina della corsa si apre intera, con il permesso
+                         della posizione. Niente avviso dell'orologio: lo dice la corsa, sopra START. */-->
+                    <div class="next-planned-run" th:if="${liveStarts != null and liveStarts.get(booked.id()) != null}">
+                        <a class="btn btn-primary" th:href="@{${liveStarts.get(booked.id())}}">
+                            <span th:replace="~{fragments/icons :: icon('play')}"></span>
+                            <span th:text="#{next.planned.liveStart}">Start</span>
+                        </a>
+                    </div>
                     <th:block th:replace="~{fragments/planned-actions :: state(${booked})}"></th:block>
                     <th:block th:replace="~{fragments/planned-actions :: cells(${booked})}"></th:block>
                     <div class="agenda-panel-controls">

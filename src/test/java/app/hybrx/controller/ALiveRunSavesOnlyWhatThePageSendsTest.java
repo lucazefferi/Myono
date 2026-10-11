@@ -36,7 +36,9 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
     private static final String GOOD = """
             {"key":"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b","sport":"RUNNING","startedAt":1760100000000,
              "stoppedAt":1760103300000,"movingSeconds":3000,"distanceMeters":10020,"pauses":2,"sentAt":1760103310000,
-             "owner":"%s"}""".formatted(LiveWorkoutController.draftOwnerOf(ATHLETE));
+             "owner":"%s","distanceTyped":false}""".formatted(LiveWorkoutController.draftOwnerOf(ATHLETE));
+    /** Il corpo del lotto 1, senza i km a mano: lo manda una pagina aperta prima del rilascio del lotto 1b. */
+    private static final String BEFORE = GOOD.replace(",\"distanceTyped\":false", "");
 
     private final LiveWorkoutService live = mock(LiveWorkoutService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
@@ -120,6 +122,47 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         assertThat(fresh().save(post(GOOD.replaceAll(",\\s*\"owner\":\"[0-9a-f]+\"", ""))).getStatusCode().value())
                 .as("senza impronta, un campo che manca").isEqualTo(400);
         verify(live, never()).save(any(), any(), any(), any());
+    }
+
+    /**
+     * I km del tapis roulant scritti a mano (lotto 1b, 10/10): si salvano come tali, con gli stessi controlli. Un segno
+     * che non e' un booleano e' un corpo che la pagina non manda; «scritto a mano» senza i km lo rifiuta il servizio, una
+     * regola sola (LiveWorkoutServiceTest.typedWithoutKilometres, scan del lotto 1b).
+     */
+    @Test
+    @DisplayName("i km scritti a mano si salvano come tali; con un segno che non e' un booleano, 400")
+    void typedKilometres() throws Exception {
+        String typed = GOOD.replace("\"distanceTyped\":false", "\"distanceTyped\":true");
+        assertThat(status(typed)).isEqualTo(200);
+        ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        assertThat(sent.getValue().distanceTyped()).isTrue();
+        assertThat(sent.getValue().distanceMeters()).isEqualTo(10_020);
+
+        String[] refused = {
+            GOOD.replace("\"distanceTyped\":false", "\"distanceTyped\":\"true\""),
+            GOOD.replace("\"distanceTyped\":false", "\"distanceTyped\":1"),
+            GOOD.replace("\"distanceTyped\":false", "\"distanceTyped\":null")
+        };
+        for (String body : refused) {
+            assertThat(fresh().save(post(body)).getStatusCode().value()).as(body).isEqualTo(400);
+        }
+    }
+
+    /**
+     * Una pagina aperta prima del rilascio del lotto 1b manda il corpo di prima, senza il segno dei km a mano: una corsa a
+     * meta' durante il rilascio prendeva un 400, «eliminalo e riprova». Si legge come una corsa senza km a mano, finche' la
+     * copia sul telefono di prima puo' esistere (48 ore).
+     */
+    @Test
+    @DisplayName("il corpo di una pagina aperta prima del lotto 1b si salva ancora, senza km a mano")
+    void theBodyOfBeforeStillSaves() throws Exception {
+        assertThat(status(BEFORE)).isEqualTo(200);
+        ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        assertThat(sent.getValue().distanceTyped()).isFalse();
+        assertThat(fresh().save(post(BEFORE.replace("\"pauses\":2", "\"pauses\":2,\"lat\":45.4")))
+                .getStatusCode().value()).as("lo stesso lettore severo").isEqualTo(400);
     }
 
     @Test

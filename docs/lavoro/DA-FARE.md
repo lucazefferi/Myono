@@ -808,7 +808,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 34** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 16 · altre 6
+**Aperte: 34** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 17 · altre 5
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -1075,8 +1075,8 @@ sparse in quaranta voci non si vedono.
   - **S-002, «Wait for CI»**: la CI è di nuovo verde dal 02/10, si può riaccendere su Railway;
   - **S-249, Dependabot**: accendere gli avvisi di sicurezza su GitHub (`OPERAZIONI.md` §6.3bis) e chiudere o unire le
     cinque richieste ferme dal 20/09;
-  - ~~**S-243, `SUPPORT_EMAIL`** da impostare su Railway~~: **impostata da Luca il 03/10**; **S-246**, l'informativa che non nomina gli orari; **S-266**, la
-    pagina di prova della vibrazione da togliere o tenere;
+  - ~~**S-243, `SUPPORT_EMAIL`** da impostare su Railway~~: **impostata da Luca il 03/10**; **S-246**, l'informativa che non nomina gli orari; ~~**S-266**, la
+    pagina di prova della vibrazione da togliere o tenere~~: **tolta nel lotto 1b (10/10)**;
   - **il lotto 2** (il costo del modello), in lista più sotto: il tetto in token per atleta e il valore del fusibile.
 - **Le domande dei tagli** (S5-D, S6-D, T7-D, S8-D, T9-D, T10-D) hanno già il loro default,
   preso senza fermarsi: vale finché Luca non dice altro.
@@ -2558,8 +2558,8 @@ voce sono elencate con il rimando, così da qui si vede tutto.
 - **L'onboarding**: §29, il mock aspetta il via di Luca, la migrazione del ramo va rinumerata a V131 o dopo.
 - **Il lotto 2** (il costo del modello: il tetto in token per atleta, il fusibile) e **i crediti del fornitore** (S-239,
   la soglia d'avviso sulla console): voci dello scan, giro 10, qui sopra.
-- **Strava «Inactive»** (S-240), **Dependabot** (S-249), **l'informativa sugli orari** (S-246), **la pagina di prova della
-  vibrazione** (S-266): stesse voci, qui sopra.
+- **Strava «Inactive»** (S-240), **Dependabot** (S-249), **l'informativa sugli orari** (S-246): stesse voci, qui sopra. La
+  pagina di prova della vibrazione (S-266) è tolta (lotto 1b, 10/10).
 
 **Se non si fa.** Le cose decise a voce il 03/10 si perdono fra una sessione e l'altra.
 
@@ -3019,7 +3019,7 @@ scrivere codice: un Hyrox in multisport di un Forerunner, caricato come `.FIT` e
 **Se non si fa.** Chi registra l'Hyrox in multisport continua a vederlo come cinque minuti di corsa (dal `.FIT`) o come
 quindici attività (da Strava), con la scheda Hyrox accanto, separata.
 
-## 40. Gli allenamenti in esecuzione: i moduli dal vivo — *deciso (10/10), lotto 1 fatto*
+## 40. Gli allenamenti in esecuzione: i moduli dal vivo — *deciso (10/10), lotti 1 e 1b fatti*
 
 **Stato:** il «Documento Funzionale Allenamenti» di Luca e i suoi mockup (10/10), in sei lotti; ognuno con l'analisi della
 squadra (architetto, funzionale, sicurezza), le prove, lo scan e le correzioni prima del rilascio. Le regole e il lotto 1
@@ -3046,19 +3046,23 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
   sul telefono e una corsa dell'orologio); i giri dell'orologio che spuntano ripetute non corse; una serie del telefono che
   bloccherebbe quella dell'orologio.
 
-- **Lotto 1b: tre aggiunte alla corsa dal vivo**, decise da Luca il 10/10 dopo lo scan: una vibrazione a PAUSA e due a
-  RIPRENDI, dove il telefono sa farlo (un tocco in tasca fermava il tempo in silenzio; niente audio, che in cuffia si
-  mescola alla musica); una riga «Corsa in corso · Torna alla corsa» sulla home quando sul telefono c'è una corsa non
-  salvata (la legge lo script dalla copia; oggi sono tre tocchi, anche dopo «Rientra»); «Inizia» nel pannello di oggi della
-  home per una corsa in programma senza scheda, che apre la corsa con il bersaglio della seduta. Mock o catture prima.
+- ~~**Lotto 1b: la corsa dalla home, la vibrazione, i km del tapis roulant**~~ *Fatto (10/10, DECISIONI 2026-10-10 (13)):
+  una vibrazione a PAUSA, due a RIPRENDI, tre al bersaglio; «Corsa in corso · Torna alla corsa» sulla home; «Inizia» nella
+  carta di oggi; la voce del menu verso la scelta; i km del tapis roulant, dei rulli o della cyclette scritti a mano (V159);
+  la pagina di prova della vibrazione tolta (S-266).*
+  - **Promemoria, 48 ore dopo il deploy del lotto 1b** (la data si scrive al rilascio): togliere il corpo di prima del
+    salvataggio (`LiveWorkoutController.RunBodyBefore`, `RUN_READER_BEFORE`, la riga del registro e la prova
+    `theBodyOfBeforeStillSaves`), quando il registro non mostra piu' `Live run sent with the body of before lot 1b`: legge
+    le pagine aperte prima del lotto 1b, e dopo 48 ore una copia di prima non c'è piu' (`OPERAZIONI.md`, V159).
+  - **Un'app nuova da pubblicare** per la vibrazione nell'app (VIBRATE su Android, `haptic` su iPhone): Luca.
 
 **Deciso da Luca dopo lo scan del lotto 1** (10/10, alle domande; DECISIONI 2026-10-10 (11)): niente riga «Palestra» fra le
 modalità; la seduta di qualità senza scheda resta la corsa libera fino al lotto 2; in bici la velocità in km/h; la
 precisione del GPS a 50 m come le altre app, le soglie di velocità come sono; un orologio dimenticato acceso si unisce alla
 corsa; la foto di un orologio in chat vince sul GPS del telefono.
 
-**Ancora da decidere:** la voce del menu «Inizia un allenamento»; i km del tapis roulant scritti a mano in una corsa senza
-GPS. Davide può rivedere le soglie (oggi quelle delle altre app).
+**Ancora da decidere:** niente per il lotto 1b (il menu e i km a mano sono decisi e fatti). Davide può rivedere le soglie
+(oggi quelle delle altre app).
 
 **Se non si fa.** Le ripetute, l'Hyrox e il CrossFit si eseguono con il tracker di oggi, spuntando a mano; la corsa a schermo
 spento si registra con un orologio.
@@ -3092,7 +3096,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
-| **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie | lotto 1 fatto (10/10); il lotto 1b è il prossimo |
+| **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10); il lotto 2 è il prossimo |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |

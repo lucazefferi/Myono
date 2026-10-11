@@ -11,7 +11,8 @@ import app.hybrx.service.Durations;
  * @param seconds il tempo
  * @param when il giorno
  * @param origin da dove viene: {@link #DETECTED} l'orologio, {@link #RACE} un risultato di gara
- *     dichiarato dall'atleta, {@link #MANUAL} un allenamento scritto a mano. <b>È una distinzione che
+ *     dichiarato dall'atleta, {@link #MANUAL} un allenamento scritto a mano, o una corsa dal vivo con i km
+ *     scritti a mano finché un orologio non porta i suoi (V159, lotto 1b). <b>È una distinzione che
  *     si vede</b>: il tempo ufficiale di una gara e quello che segna il GPS non coincidono quasi
  *     mai, e un record che non dice da dove viene è un record che qualcuno contesterà guardando
  *     l'orologio. Era un sì/no, e una corsa scritta a mano risultava «Rilevato» (scan, giro 3,

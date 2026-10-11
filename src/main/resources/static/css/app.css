@@ -3407,6 +3407,16 @@ label.session-keep {
   letter-spacing: .5px;
   color: var(--accent-text);
 }
+/* La corsa dal vivo non salvata sul telefono (lotto 1b, 10/10): la stessa carta, sotto l'allenamento aperto. I km e il
+   tempo stanno in una riga: nel carattere del cronometro «5,20 km · 27:00» andava a capo a 360 punti, e con «· ieri» di
+   piu'. Il tempo e' fermo, non un cronometro: piu' piccolo. */
+.live-home-draft { margin-top: 10px; }
+.live-home-draft .live-home-draft-figures {
+  font-size: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Il giorno in cui e' cominciato, al posto dell'orologio, quando l'orologio non ha piu' senso. */
 .running-workout-since {
   font-size: 20px;
@@ -16994,12 +17004,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   .is-tapped-icon { animation: tap-beat .28s ease-in-out; }
   .is-tapped { animation: tap-beat-soft .28s ease-in-out; }
 }
-
-/* La pagina di prova della vibrazione (`/js/haptic-test.html`, 29/09): provvisoria, si toglie quando la vibrazione va. */
-.haptic-test-buttons { display: grid; gap: 10px; margin: 14px 0; }
-.haptic-test-invisible { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
-.haptic-test-switch { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
-#haptic-report { white-space: pre-wrap; font-size: 12px; }
 
 /* ---------- LA SETTIMANA IN BENTO (Luca, 29/09) ----------
    «Modifica la sezione della settimana cosi', il piu' simile possibile, tranne le icone: voglio le nostre originali. Applica

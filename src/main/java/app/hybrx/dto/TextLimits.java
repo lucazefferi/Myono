@@ -65,6 +65,13 @@ public final class TextLimits {
      */
     public static final int STORY_NAME = 22;
 
+    /**
+     * I km del tapis roulant scritti nel riepilogo della corsa dal vivo (lotto 1b, 10/10): «300,00» al piu'. Il testo resta
+     * sul telefono - run.js ne fa i metri, e al server parte un numero, che controlla da se' (1-300 km, la velocita' per
+     * sport) -, quindi non c'e' un lato server che legga questo limite.
+     */
+    public static final int TYPED_KM = 6;
+
     // ---------- alimentazione ----------
 
     /** Un pasto scritto a parole, e la sua correzione. */

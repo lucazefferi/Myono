@@ -39,3 +39,24 @@ test('both bridges can keep the screen on, for the trusted page only, and let it
   assert.match(swift.split('override public func shouldOverrideLoad')[1].slice(0, 500),
     /isIdleTimerDisabled = false/);
 });
+
+/*
+ * Lotto 1b (10/10): una vibrazione a PAUSA, due a RIPRENDI, tre al bersaglio. Su Android la WebView vibra solo se l'app
+ * dichiara VIBRATE (un permesso normale, senza domanda all'atleta): senza, nell'app non vibrava niente, nemmeno il tic
+ * dei bottoni. Su iPhone la WebView non ha navigator.vibrate: il comando nativo haptic, solo per la pagina fidata, con
+ * lo stile da un elenco chiuso e mai una durata dalla pagina.
+ */
+test('Android declares VIBRATE, so the WebView vibrates at all', () => {
+  assert.match(pluginManifest, /android:name="android\.permission\.VIBRATE"/);
+});
+
+test('iOS vibrates through haptic, for the trusted page only, with a closed list of styles', () => {
+  assert.match(swift, /CAPPluginMethod\(name: "haptic"/);
+  const body = swift.split('@objc func haptic')[1].split('@objc func')[0];
+  assert.match(body, /self\.trusted\(/);
+  assert.match(body, /case "pause": times = 1/);
+  assert.match(body, /case "resume": times = 2/);
+  assert.match(body, /case "target": times = 3/);
+  assert.match(body, /default: call\.reject/);
+  assert.doesNotMatch(body, /getInt|getDouble|getFloat/, 'no duration or rhythm comes from the page');
+});

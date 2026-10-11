@@ -26,10 +26,28 @@ class ALiveRunHasItsCardOnTheSessionTest {
 
     /** 10,02 km in 50:12 di movimento, con le pause la seduta e' durata un'ora. */
     private static WorkoutSessionView run(SportType sport, Integer meters) {
+        return run(sport, meters, false);
+    }
+
+    private static WorkoutSessionView run(SportType sport, Integer meters, boolean typed) {
         Instant start = Instant.now().minusSeconds(7200);
         return new WorkoutSessionView(UUID.randomUUID(), sport == SportType.CYCLING ? "Bici" : "Corsa", start,
                 start.plusSeconds(3600), null, null, List.of(), null, sport, List.of(),
-                new WorkoutSessionView.LiveTotals(meters, 3012, 2, meters != null));
+                new WorkoutSessionView.LiveTotals(meters, 3012, 2, typed));
+    }
+
+    /**
+     * I km del tapis roulant scritti a mano (lotto 1b, 10/10): la carta ha i km e il passo, e dice che sono scritti a mano.
+     * Prima «Misurato con il GPS» si deduceva dall'esserci una distanza, e con i km a mano avrebbe detto il falso.
+     */
+    @Test
+    @DisplayName("i km scritti a mano: la distanza e il passo, e la carta dice che sono scritti a mano, non del GPS")
+    void typedKilometresSayWhatTheyAre() {
+        WorkoutSessionView treadmill = run(SportType.RUNNING, 8_000, true);
+        String card = app.hybrx.view.TemplatePages.element(
+                new TrackerPages().with(treadmill).open(treadmill.id()).page(), "class=\"card live-recap\"");
+        assertThat(card).contains("8,00").contains("6:17").contains("Km scritti a mano, senza GPS.")
+                .doesNotContain("Misurato con il GPS");
     }
 
     @Test
@@ -76,8 +94,8 @@ class ALiveRunHasItsCardOnTheSessionTest {
     @Test
     @DisplayName("il passo medio della carta e' un passo: oltre l'ora al chilometro non c'e', come nello storico")
     void thePaceIsAPace() {
-        assertThat(new WorkoutSessionView.LiveTotals(10_020, 3012, 2, true).paceLabel()).isEqualTo("5:01");
-        assertThat(new WorkoutSessionView.LiveTotals(10, 3000, 0, true).paceLabel()).isNull();
+        assertThat(new WorkoutSessionView.LiveTotals(10_020, 3012, 2, false).paceLabel()).isEqualTo("5:01");
+        assertThat(new WorkoutSessionView.LiveTotals(10, 3000, 0, false).paceLabel()).isNull();
         assertThat(new WorkoutSessionView.LiveTotals(null, 3000, 0, false).paceLabel()).isNull();
     }
 }

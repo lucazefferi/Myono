@@ -870,6 +870,25 @@ non chiede variabili. **Dopo il rilascio:**
 - **L'informativa è alla versione 1.15** (la posizione della corsa e la bozza nella memoria del browser): vale per chi si
   registra da oggi, chi c'è già non deve riaccettare (non cambia una base giuridica, aggiunge una funzione che si usa solo
   scegliendola).
+
+**V159: i km scritti a mano della corsa dal vivo** (10/10, lotto 1b, DECISIONI 2026-10-10 (13)). Aggiunge a `workout_sessions`
+`distance_typed BOOLEAN NOT NULL DEFAULT false` (su PostgreSQL tocca solo il catalogo, la tabella non si riscrive) e il vincolo
+`chk_workout_sessions_typed`, che rilegge le sedute una volta tenendo il blocco preso dall'aggiunta: alle misure di oggi
+millisecondi, e il `lock_timeout` limita solo l'attesa del blocco, non la lettura (oltre i 30 secondi dello `statement_timeout`
+la migrazione fallirebbe e l'applicazione non partirebbe; come i vincoli di V158, senza `NOT VALID`), e l'indice parziale
+`idx_workout_sessions_typed` (solo le righe con i km a mano: oggi vuoto), che tiene corta la domanda dei record. **Annullare**:
+un'immagine di prima ignora la colonna, e una corsa con i km a mano vi si vede come una corsa con il GPS; ma una pagina della
+corsa aperta col lotto 1b manda `distanceTyped`, che il lettore severo di prima rifiuta (400, «eliminalo e riprova»): chi ha
+una corsa a metà la perde. Si annulla quindi solo se serve davvero, e chi corre ricarica la pagina prima di salvare. Niente da
+fare su Railway. **Dopo il rilascio:**
+- **Il corpo di prima del salvataggio si toglie 48 ore dopo il deploy `SUCCESS`** (la vita della copia sul telefono; la data
+  si scrive qui al rilascio), e quando nel registro non compare piu' `Live run sent with the body of before lot 1b`:
+  `LiveWorkoutController.RunBodyBefore` e `RUN_READER_BEFORE`, che leggono «Salva allenamento» da una pagina aperta prima del
+  lotto 1b; con la prova `theBodyOfBeforeStillSaves` e la riga del registro. Promemoria in `docs/lavoro/DA-FARE.md` §40.
+- **Un'app nuova da pubblicare** (`docs/prodotto/APP-MOBILE.md`, «The live run»): Android dichiara `VIBRATE` (senza, nell'app non
+  vibrava niente, nemmeno il tic dei bottoni) e iPhone ha il comando `haptic`. Con l'app di prima la corsa funziona, senza vibrare.
+- **L'informativa è alla versione 1.16**: fra i dati della corsa che arrivano a Hybrx, se la distanza l'ha scritta l'atleta. Vale
+  per chi si registra da oggi; chi c'è già non deve riaccettare.
 - In sola lettura, le corse salvate e quante senza GPS:
 
       SELECT count(*), count(*) FILTER (WHERE distance_m IS NULL) FROM workout_sessions WHERE moving_s IS NOT NULL;

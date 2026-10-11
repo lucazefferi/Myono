@@ -36,6 +36,15 @@
     CYCLING: { worstAccuracy: 50, fastest: 30 }
   };
 
+  /**
+   * Uno sport dell'elenco qui sopra, e nient'altro. Non RULES[sport]: un nome che ogni oggetto eredita («constructor»,
+   * «__proto__») passava, e una copia scritta cosi' sul telefono mandava la pagina della corsa a ricaricarsi senza fine
+   * (revisione di sicurezza del lotto 1b).
+   */
+  function isSport(sport) {
+    return typeof sport === 'string' && Object.prototype.hasOwnProperty.call(RULES, sport);
+  }
+
   /** Sotto questo passo un movimento e' il tremolio del GPS da fermi, e non si conta. */
   var JITTER_M = 10;
 
@@ -87,7 +96,17 @@
    * dell'atleta che ha fatto la corsa: il server non la salva nell'account di un altro entrato da un'altra scheda.
    */
   var SAVE_KEYS = ['key', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters', 'pauses', 'sentAt',
-    'owner'];
+    'owner', 'distanceTyped'];
+
+  /**
+   * I km scritti a mano (lotto 1b, 10/10): le soglie del server (LiveWorkoutService.FASTEST_RUN_MPS, FASTEST_RIDE_MPS,
+   * LONGEST_DISTANCE_M), qui per dire «non e' possibile» sotto il campo prima dell'invio. Le tiene uguali una prova
+   * (TheTypedKilometresHaveTheServersLimitsTest); a decidere resta il server.
+   */
+  var TYPED = { fastestRun: 6.7, fastestRide: 22.0, longest: 300000, slowJitterKmh: 3 };
+
+  /** La forma dei km scritti: al piu' tre cifre e due decimali, sei caratteri come TextLimits.TYPED_KM (la stessa prova). */
+  var TYPED_SHAPE = /^\d{1,3}([.,]\d{1,2})?$/;
 
   /** Il gettone si rinnova al piu' per un giorno dall'inizio: una pagina dimenticata non tiene viva la sessione. */
   var KEEP_ALIVE_MS = 24 * 3600 * 1000;
@@ -248,7 +267,7 @@
     } catch (unreadable) {
       return { draft: null, forget: true };
     }
-    if (!draft || draft.v !== 1 || typeof draft.key !== 'string' || !RULES[draft.sport] ||
+    if (!draft || draft.v !== 1 || typeof draft.key !== 'string' || !isSport(draft.sport) ||
         ['running', 'paused', 'done'].indexOf(draft.phase) < 0 || !(draft.startedAt > 0)) {
       return { draft: null, forget: true };
     }
@@ -278,6 +297,35 @@
   }
 
   /**
+   * La corsa non salvata, per la riga che la riapre (in cima a «Che allenamento fai?» e sulla home, lotto 1b): la copia
+   * letta, lo stato che la corsa avra' riaprendola - in corso, in pausa (anche «in corso» ma non toccata da piu' di
+   * STALE_RUN_MS), da salvare - e il tempo di adesso. Senza impronta non legge e non cancella niente: una pagina resa senza
+   * l'attributo avrebbe cancellato la corsa. «forget» dice se la copia andrebbe tolta; lo fa solo la scelta.
+   */
+  function unsavedRun(stored, owner, now) {
+    if (!owner || !stored) {
+      return { draft: null, forget: false };
+    }
+    var read = readDraft(stored, owner, now);
+    if (!read.draft) {
+      return { draft: null, forget: read.forget };
+    }
+    var draft = read.draft;
+    var state = draft.phase === 'done' ? 'done'
+      : (draft.phase === 'running' && now - draft.lastSeen <= STALE_RUN_MS ? 'running' : 'paused');
+    return { draft: draft, forget: false, state: state, movingMs: movingMs(resume(draft, now), now) };
+  }
+
+  /**
+   * Se la home mostra la corsa non salvata: non una corsa finita sotto il minuto, che riaprendola dice «niente da
+   * salvare» - sulla home era «Corsa da salvare · 00:12» (scan del lotto 1b). La scelta la mostra lo stesso: li' «Riprendi»
+   * porta a «Elimina».
+   */
+  function worthGoingBackTo(found) {
+    return !(found.state === 'done' && found.movingMs < SHORTEST_MOVING_MS);
+  }
+
+  /**
    * La fine di una corsa fermata con STOP, che si preme dalla pausa: l'istante della pausa, non quello del tocco. Una corsa
    * ripresa il giorno dopo da «Riprendi» finiva il giorno dopo - con una durata di ore, un orologio che non si univa piu',
    * e oltre le 24 ore un salvataggio rifiutato (scan del lotto 1).
@@ -303,11 +351,68 @@
   }
 
   /**
-   * Il corpo di «Salva allenamento», con le sole chiavi che il server legge (SAVE_KEYS): interi, la distanza in metri o
-   * null senza GPS (zero metri sono null: solo il tempo).
+   * Se il riepilogo chiede i km a mano: il GPS non ha misurato una corsa - zero metri, o solo il tremolio di un telefono
+   * al chiuso, sotto i 3 km/h di media (lotto 1b, Luca: «anche col tremolio»). Non nel trail: li' sotto i 3 km/h c'e' una
+   * salita ripida, e i metri sono del GPS (scan del lotto 1b); un trail chiede i km solo senza distanza.
    */
-  function saveBody(run, now, withoutDistance) {
+  function asksForTypedKm(run) {
+    var speed = kmPerHour(run.meters, run.movingMs);
+    return speed === null || (run.sport !== 'TRAIL' && speed < TYPED.slowJitterKmh);
+  }
+
+  /**
+   * I metri da salvare e da mostrare nel riepilogo: quelli scritti, o - dove il riepilogo li chiede - nessuno. Non il
+   * tremolio che ha fatto comparire il campo: con il campo vuoto si salvava come una distanza del GPS, sotto la frase
+   * «vuoto, si salva senza distanza» (scan del lotto 1b).
+   */
+  function distanceOf(run, typed) {
+    if (typed > 0) {
+      return typed;
+    }
     var meters = Math.round(run.meters);
+    return asksForTypedKm(run) || !(meters > 0) ? null : meters;
+  }
+
+  /**
+   * I km scritti nel campo, in metri: «8», «8,5», «8.5»; null per un campo vuoto o zero (si salva senza distanza), NaN
+   * per qualcosa che non e' un numero o non e' possibile in quel tempo per lo sport - le soglie del server, sui secondi
+   * interi che legge lui (movingSeconds e' troncato).
+   */
+  function typedMeters(text, run) {
+    var value = String(text || '').trim();
+    if (!value) {
+      return null;
+    }
+    if (!TYPED_SHAPE.test(value)) {
+      return NaN;
+    }
+    var meters = Math.round(Number(value.replace(',', '.')) * 1000);
+    if (meters === 0) {
+      return null;
+    }
+    var fastest = run.sport === 'CYCLING' ? TYPED.fastestRide : TYPED.fastestRun;
+    if (meters > TYPED.longest || meters / Math.floor(run.movingMs / 1000) > fastest) {
+      return NaN;
+    }
+    return meters;
+  }
+
+  /** Cosa non va nel campo dei km, per la frase sotto: 'format' (non e' un numero), 'impossible', o null. */
+  function typedProblem(text, run) {
+    var value = String(text || '').trim();
+    if (value && !TYPED_SHAPE.test(value)) {
+      return 'format';
+    }
+    return Number.isNaN(typedMeters(value, run)) ? 'impossible' : null;
+  }
+
+  /**
+   * Il corpo di «Salva allenamento», con le sole chiavi che il server legge (SAVE_KEYS): interi, la distanza in metri o
+   * null (distanceOf: senza GPS, zero metri, o il tremolio dove il riepilogo chiede i km). Con i km scritti a mano
+   * (typed, in metri) quelli al posto del GPS, e distanceTyped vero.
+   */
+  function saveBody(run, now, withoutDistance, typed) {
+    var meters = distanceOf(run, typed);
     var body = {
       key: run.key,
       sport: run.sport,
@@ -316,14 +421,25 @@
       // Per difetto: il server tronca la durata, e un tempo in movimento arrotondato per eccesso la superava - uno STOP
       // mezzo secondo dopo la pausa era un 400 (scan del lotto 1).
       movingSeconds: Math.floor(run.movingMs / 1000),
-      distanceMeters: withoutDistance || !(meters > 0) ? null : meters,
+      distanceMeters: withoutDistance ? null : meters,
       pauses: run.pauses,
       sentAt: Math.round(now),
-      owner: run.owner
+      owner: run.owner,
+      distanceTyped: !withoutDistance && typed > 0
     };
     var only = {};
     SAVE_KEYS.forEach(function (key) { only[key] = body[key]; });
     return only;
+  }
+
+  /**
+   * La pagina della corsa per lo sport della copia, quando quella aperta e' di un altro sport. Tiene il ritorno alla home
+   * (lotto 1b: «Inizia» sulla bici di oggi, con una corsa non salvata, riapriva la corsa senza «da=home», e la X portava a
+   * /allenamento); non la seduta, perche' la corsa ripresa e' quella della copia.
+   */
+  function reopenedFor(pathname, search, sport) {
+    var home = /(?:^\?|&)da=home(?:&|$)/.test(search || '');
+    return pathname + '?sport=' + encodeURIComponent(sport) + (home ? '&da=home' : '');
   }
 
   /** Se la risposta del server e' una seduta salvata: un indirizzo nostro, e solo quello. */
@@ -335,8 +451,12 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
       paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
-      targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, endOf: endOf,
+      asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
+      worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
+      targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
+      endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
+      reopenedFor: reopenedFor,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
       STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS };
     return;
@@ -385,33 +505,80 @@
       .format(value);
   }
 
-  // ---------- «Che allenamento fai?»: la corsa non salvata ----------
+  // ---------- La corsa non salvata: in cima a «Che allenamento fai?» e sulla home ----------
 
-  var choice = doc.querySelector('[data-live-choice]');
-  if (choice) {
-    var row = choice.querySelector('[data-live-draft]');
-    var stored = storedDraft();
-    if (row && stored) {
-      var seen = Date.now();
-      var read = readDraft(stored, choice.getAttribute('data-draft-owner'), seen);
-      if (read.forget) {
-        forgetDraft();
-      } else if (read.draft) {
-        var texts = textsOf(choice);
-        var bits = [texts['sport.' + read.draft.sport] || ''];
-        if (read.draft.meters > 0) {
-          bits.push(decimals(read.draft.meters / 1000, 2) + ' km');
-        }
-        // Il tempo della corsa com'e' adesso: una copia «in corso» ha il tratto aperto fuori da movingMs (scan del lotto 1).
-        bits.push(clockLabel(movingMs(resume(read.draft, seen), seen)));
-        row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
-        // La pagina della corsa dello sport della copia: in bici la velocita', non il passo.
-        row.setAttribute('href', row.getAttribute('href') + '?sport=' + encodeURIComponent(read.draft.sport));
-        row.hidden = false;
-      }
+  /** «ieri», o il giorno e il mese, per una corsa partita prima di oggi; niente per una di oggi. */
+  function dayOf(startedAt, now, texts) {
+    var started = new Date(startedAt);
+    var today = new Date(now);
+    if (started.toDateString() === today.toDateString()) {
+      return null;
     }
-    return;
+    var yesterday = new Date(now - 24 * 3600 * 1000);
+    if (started.toDateString() === yesterday.toDateString()) {
+      return texts['home.yesterday'] || null;
+    }
+    return (started.getDate() < 10 ? '0' : '') + started.getDate() + '/' +
+      (started.getMonth() < 9 ? '0' : '') + (started.getMonth() + 1);
   }
+
+  /**
+   * Le righe della corsa non salvata, dalla copia sul telefono (unsavedRun). Sulla scelta: «Allenamento non salvato», lo
+   * sport, i km e il tempo, e una copia di un altro atleta, scaduta o rotta si cancella (come sulla corsa). Sulla home
+   * (lotto 1b): lo stato - «Corsa in corso», «in pausa», «da salvare» - e i km e il tempo, e non si cancella niente: la
+   * pagina piu' aperta non decide la vita della copia. L'indirizzo e' fisso, con lo sport dall'elenco chiuso degli sport,
+   * mai letto dalla copia; dalla home la corsa torna alla home. Si riguarda a ogni scambio (la home arriva senza
+   * ricaricare) e tornando dalla cache del browser, dove una corsa appena salvata lascerebbe la sua riga.
+   */
+  function showUnsavedRuns(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-live-draft]'), function (row) {
+      var holder = row.closest('[data-draft-owner]');
+      var home = row.hasAttribute('data-live-draft-home');
+      var now = Date.now();
+      var found = unsavedRun(storedDraft(), holder ? holder.getAttribute('data-draft-owner') : null, now);
+      row.hidden = !found.draft || (home && !worthGoingBackTo(found));
+      if (row.hidden) {
+        if (found.forget && !home) {
+          forgetDraft();
+        }
+        return;
+      }
+      var draft = found.draft;
+      var texts = textsOf(row.querySelector('[data-run-texts]') ? row : holder);
+      var sport = texts['sport.' + draft.sport] || '';
+      var bits = home ? [] : [sport];
+      if (draft.meters > 0) {
+        bits.push(decimals(draft.meters / 1000, 2) + ' km');
+      }
+      bits.push(clockLabel(found.movingMs));
+      row.querySelector('[data-live-draft-sub]').textContent = bits.join(' · ');
+      if (home) {
+        // «ieri» nell'occhiello e non accanto alle cifre: in fondo a «21,10 km · 1:45:00» a 360 punti finiva nei puntini
+        // (scan del lotto 1b).
+        var day = dayOf(draft.startedAt, now, texts);
+        row.querySelector('[data-live-draft-state]').textContent =
+          (texts['home.' + found.state] || '').replace('{0}', sport) + (day ? ' · ' + day : '');
+      }
+      var base = row.getAttribute('data-base') || row.getAttribute('href');
+      row.setAttribute('data-base', base);
+      row.setAttribute('href', base + '?sport=' + encodeURIComponent(isSport(draft.sport) ? draft.sport : 'RUNNING') +
+        (home ? '&da=home' : ''));
+    });
+  }
+
+  // Una volta per documento: la home arriva anche senza ricaricare (app.js, SCRIPT_NOTI), e questo file con lei.
+  if (!root.hybrxUnsavedRuns) {
+    root.hybrxUnsavedRuns = true;
+    doc.addEventListener('htmx:afterSwap', function () { showUnsavedRuns(doc); });
+    root.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        showUnsavedRuns(doc);
+      }
+    });
+  }
+  showUnsavedRuns(doc);
+
+  // ---------- La corsa ----------
 
   var page = doc.querySelector('[data-run]');
   if (!page) {
@@ -439,6 +606,9 @@
     summaryPace: el('[data-run-summary-pace]'),
     summaryPauses: el('[data-run-summary-pauses]'),
     summaryNote: el('[data-run-summary-note]'),
+    typed: el('[data-run-typed]'),
+    typedKm: el('[data-run-typed-km]'),
+    typedError: el('[data-run-typed-error]'),
     error: el('[data-run-error]'),
     signIn: el('[data-run-signin]'),
     saveWithout: el('[data-run-save-without]'),
@@ -495,6 +665,8 @@
   var lastGesture = 0;
   // Il passo dell'ultimo istante prima di PAUSA: in pausa resta li', fermo, come nel mock 1c.
   var pausedPace = null;
+  // I km scritti a mano nel riepilogo, in metri (lotto 1b): null finche' il campo e' vuoto, o non c'e'.
+  var typed = null;
 
   /** Una frase per la riga: per forMs millisecondi, o finche' la corsa riparte. */
   function say(text, forMs) {
@@ -525,7 +697,7 @@
     }
     if (draft.sport !== page.getAttribute('data-sport')) {
       // La pagina e' disegnata per uno sport (il passo o la velocita', il filtro del GPS): si riapre quella della copia.
-      root.location.replace(root.location.pathname + '?sport=' + encodeURIComponent(draft.sport));
+      root.location.replace(reopenedFor(root.location.pathname, root.location.search, draft.sport));
       passive = true;
       return;
     }
@@ -533,6 +705,9 @@
     var pageTargetS = run.targetS;
     run = resume(draft, now);
     run.tab = tab;
+    // Un bersaglio gia' passato prima della ricarica non torna a vibrare: con RIPRENDI partivano due vibrazioni e poi tre
+    // (scan del lotto 1b), e la riga «8 km fatti» tornava.
+    targetDone = targetReached(run, now);
     if ((run.targetM || 0) !== pageTargetM || (run.targetS || 0) !== pageTargetS) {
       // La pagina e' stata disegnata per un'altra seduta, o per nessuna (la riga «Riprendi» porta solo lo sport): il
       // titolo dice la corsa della copia.
@@ -618,7 +793,7 @@
   // ---------- il GPS ----------
 
   function rules() {
-    return RULES[run.sport] || RULES.RUNNING;
+    return isSport(run.sport) ? RULES[run.sport] : RULES.RUNNING;
   }
 
   function onFix(position) {
@@ -713,6 +888,17 @@
     };
   }
 
+  /**
+   * Una vibrazione che dice cosa e' successo, con il telefono in tasca: una a PAUSA, due a RIPRENDI, tre al bersaglio
+   * (lotto 1b, Luca 10/10). La fa app.js (hybrxVibra), che sa quale strada ha il telefono; PAUSA e RIPRENDI portano
+   * data-haptic-own, e il tic di casa li salta. Parte dal cambio di stato, non dal tocco: un tocco nella quiete non vibra.
+   */
+  function vibrate(times) {
+    if (typeof root.hybrxVibra === 'function') {
+      root.hybrxVibra(times);
+    }
+  }
+
   function start() {
     if (currentDraft()) {
       // Una copia comparsa mentre questa pagina era pronta e' la corsa di un'altra scheda: si riapre quella, non la si
@@ -747,6 +933,7 @@
     run.phase = 'paused';
     run.pausedAt = now;
     run.pauses += 1;
+    vibrate(1);
     keepScreenOn(false);
     stopWatching();
     saveDraft();
@@ -758,6 +945,7 @@
     run.phase = 'running';
     run.pausedAt = null;
     say(null);
+    vibrate(2);
     keepScreenOn(true);
     startWatching();
     saveDraft();
@@ -797,21 +985,46 @@
     // Un salvataggio lasciato a meta' dalla X non lascia «Salva» spento alla riapertura: la chiave rende innocuo un secondo
     // invio.
     busy(false);
-    var time = clockLabel(run.movingMs);
-    var name = t['sport.' + run.sport] || '';
-    ui.summaryTitle.textContent = name + ' · ' + (run.meters > 0 ? decimals(run.meters / 1000, 2) + ' km' : time);
-    ui.summaryTime.textContent = time;
-    var speed = kmPerHour(run.meters, run.movingMs);
-    ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1) + ' km/h')
-      : (paceLabel(run.meters, run.movingMs) || '-:--');
-    ui.summaryPauses.textContent = String(run.pauses);
     var tooShort = run.movingMs < SHORTEST_MOVING_MS;
+    // I km a mano solo se il GPS non ha misurato una corsa (lotto 1b); il campo tiene quello che c'era scritto.
+    ui.typed.hidden = tooShort || !asksForTypedKm(run);
+    readTyped();
+    ui.summaryPauses.textContent = String(run.pauses);
     ui.summaryNote.textContent = tooShort ? t.tooShort : t.notSaved;
     ui.save.hidden = tooShort;
     showError(null);
     if (typeof ui.summary.showModal === 'function' && !ui.summary.open) {
       ui.summary.showModal();
     }
+  }
+
+  /** Il titolo, il tempo e il passo del riepilogo, con i km scritti a mano al posto del GPS quando ci sono. */
+  function paintSummary() {
+    var meters = distanceOf(run, typed);
+    var time = clockLabel(run.movingMs);
+    var name = t['sport.' + run.sport] || '';
+    ui.summaryTitle.textContent = name + ' · ' + (meters > 0 ? decimals(meters / 1000, 2) + ' km' : time);
+    ui.summaryTime.textContent = time;
+    var speed = kmPerHour(meters, run.movingMs);
+    ui.summaryPace.textContent = bike ? (speed === null ? '--' : decimals(speed, 1) + ' km/h')
+      : (paceLabel(meters, run.movingMs) || '-:--');
+  }
+
+  /**
+   * Il campo dei km a mano: vuoto (o zero) vuol dire senza distanza, un numero possibile prende il posto del GPS, e uno
+   * che non lo e' lo dice sotto il campo e tiene spento «Salva» - le soglie del server, che decide comunque. Quello che
+   * non e' un numero ha la sua frase: «otto» non e' «impossibile in questo tempo» (scan del lotto 1b).
+   */
+  function readTyped() {
+    var problem = ui.typed.hidden ? null : typedProblem(ui.typedKm.value, run);
+    var wrong = problem !== null;
+    var meters = ui.typed.hidden || wrong ? null : typedMeters(ui.typedKm.value, run);
+    typed = meters > 0 ? meters : null;
+    ui.typedError.textContent = problem === 'format' ? (t['error.typedFormat'] || '') : (t['error.typedImpossible'] || '');
+    ui.typedError.hidden = !wrong;
+    ui.save.disabled = wrong || ui.save.classList.contains('is-saving');
+    paintSummary();
+    return !wrong;
   }
 
   function showError(key, offerWithout, offerSignIn) {
@@ -870,6 +1083,9 @@
    * d'accesso con un 200 (revisione di sicurezza del lotto 1: redirect 'manual').
    */
   function save(withoutDistance, retried) {
+    if (!withoutDistance && !readTyped()) {
+      return;
+    }
     var token = csrf();
     if (!token) {
       showError('error.session', false, true);
@@ -880,7 +1096,7 @@
     headers[token.header] = token.token;
     root.fetch(page.getAttribute('data-save-url'), {
       method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', headers: headers,
-      signal: timeLimit(), body: JSON.stringify(saveBody(run, Date.now(), withoutDistance))
+      signal: timeLimit(), body: JSON.stringify(saveBody(run, Date.now(), withoutDistance, typed))
     }).then(function (response) {
       if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
         if (retried) {
@@ -899,7 +1115,8 @@
       }
       if (response.status === 422) {
         busy(false);
-        showError('error.implausible', true, false);
+        // Con i km scritti a mano la frase e' sui km, non sul GPS saltato (revisione funzionale del lotto 1b).
+        showError(typed > 0 ? 'error.typedImpossible' : 'error.implausible', true, false);
         return null;
       }
       if (response.status === 409) {
@@ -965,9 +1182,7 @@
       targetDone = true;
       ui.ring.classList.add('is-target-done');
       say((t['targetDone.line'] || '').replace('{0}', target || ''), 30000);
-      if (root.navigator.vibrate) {
-        root.navigator.vibrate([200, 100, 200]);
-      }
+      vibrate(3);
     }
     var shown = gpsState;
     if (run.phase === 'paused' || run.phase === 'done') {
@@ -1026,6 +1241,7 @@
   el('[data-run-back]').addEventListener('click', function () { ui.summary.close(); });
   ui.summary.addEventListener('close', backToPause);
   ui.save.addEventListener('click', function () { save(false, false); });
+  ui.typedKm.addEventListener('input', readTyped);
   ui.saveWithout.addEventListener('click', function () { save(true, false); });
   // Dopo il «si'» della conferma della casa (data-confirm): il modulo non va da nessuna parte, butta la copia.
   ui.discard.addEventListener('submit', function (event) {

@@ -379,6 +379,12 @@ public class DashboardController {
         model.addAttribute("weekPlans", weekPlans);
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
+        // La corsa dal vivo dalla home (lotto 1b, 10/10): «Inizia» sulla corsa di oggi che la corsa salvata chiude, dalle
+        // sedute gia' lette; e l'impronta dell'atleta per la riga della corsa non salvata, dentro al contenuto della pagina,
+        // che uno scambio senza ricarica sostituisce (la testata no: dopo un cambio d'account restava quella di prima).
+        model.addAttribute("liveStarts",
+                LiveWorkoutController.liveStartsOf(byDay.getOrDefault(athlete.now().today(), List.of())));
+        model.addAttribute("draftOwner", LiveWorkoutController.draftOwnerOf(user.id()));
         trace.mark("planned");
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
         model.addAttribute("heavyLegsToday",

@@ -163,7 +163,10 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   Jackson - un `@RequestBody` legge tutto quello che arriva -, e un `ObjectReader` suo che rifiuta campi in più o in meno,
   chiavi doppie, decimali e null (`LiveWorkoutController.RUN_READER`): l'ObjectMapper di Spring Boot li accetta tutti. E su
   `/api` una sessione scaduta risponde con un **rimando**, non con un 401: lo script usa `redirect: 'manual'`, o il rimando
-  seguito fino alla pagina d'accesso è un 200 (`health-sync.js`, `run.js`).
+  seguito fino alla pagina d'accesso è un 200 (`health-sync.js`, `run.js`). **Un campo nuovo in quel corpo rompe le pagine già
+  aperte**: il lettore severo rifiuta il corpo di prima, e una corsa a metà durante il rilascio prendeva un 400. Il corpo di
+  prima si legge con un secondo lettore, altrettanto severo, finché una pagina di prima può esistere, e poi si toglie
+  (`RunBodyBefore`, lotto 1b; `OPERAZIONI.md`).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to
