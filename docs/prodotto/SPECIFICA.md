@@ -1483,6 +1483,9 @@ informativo senza vendor lock-in.
 > stimata dalla scheda non si fa (Luca: «Non serve») (`docs/DECISIONI.md`, 2026-10-06 (27)).
 > **[v4.126] (2026-10-05)** **La chat è una schermata ferma**: sotto la casella non c'è più il piè di pagina, e quando tutto
 > sta nello schermo la pagina non scorre; scorre solo il riquadro della conversazione (`docs/DECISIONI.md`, 2026-10-05 (23)).
+> **[v4.210] (2026-10-12)** **Dopo l'invio la tastiera del telefono si chiude**: la casella lascia il fuoco quando la domanda
+> parte, e la conversazione si riprende lo schermo; sul computer il cursore resta nella casella (`docs/DECISIONI.md`,
+> 2026-10-12 (11)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
 > calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, «1 Camminata in più», e alza la
 > percentuale (sostituito dal [v4.150]: era una riga «fatte su fatte», «Camminata 1/1», dentro la media). Prima restava

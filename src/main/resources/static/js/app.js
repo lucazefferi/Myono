@@ -593,6 +593,13 @@ window.hybrxPagina = (function () {
         form.scrollIntoView({ block: "end" });
       }
     }
+    // La tastiera giu' dopo l'invio, sul telefono (Luca, 12/10: «una volta che ho finito di scrivere e premo invio la
+    // tastiera deve sparire così libera spazio alla chat e vedo più messaggi»). Safari non da' il fuoco al bottone
+    // toccato: la casella lo teneva, e la tastiera restava aperta sopra la conversazione. Sul computer il cursore
+    // resta nella casella, dove si scrive la domanda dopo.
+    if (input && window.matchMedia("(pointer: coarse)").matches) {
+      input.blur();
+    }
     if (input && input.value) {
       input.value = "";
       // The box grows with its content, and shrinks back only on an input event (taglio 7, E5).

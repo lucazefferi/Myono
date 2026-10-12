@@ -572,6 +572,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (8) — Anche la foto della cartolina si sposta e si ingrandisce, su una tela sua sotto alla cartolina
 - 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
 - 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
+- 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 
 ### Mobile e integrazioni
 
@@ -33921,3 +33922,21 @@ l'utente può creare la scheda come quando avvia un'attività non programmata. M
 - Le prove della libreria guardano le carte: `AScheduleOfEverySportTest` (l'ordine, «Nuova …» per sport, la carta vuota; e il
   primo passo: righe nell'ordine delle carte, niente radio, la disciplina di prima segnata), `TheLibraryRowsTest`,
   `PlanLibraryOrderTest`, `TheDrawerHasTheMockGroupsTest` (la voce del menu).
+
+## 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
+
+Luca, 12/10, con le catture di un'altra app di chat: *«La chat deve essere così. Tastiera aperta mentre scrivo, e una volta
+che ho finito di scrivere e premo invio la tastiera deve sparire, così libera spazio alla chat e vedo più messaggi»*.
+
+**Cosa non andava.** Niente toglieva il fuoco alla casella dopo l'invio, e Safari non dà il fuoco al bottone toccato: la
+casella lo teneva, la tastiera restava su, e sopra di lei si vedevano due o tre messaggi. Visto in Chromium con il tocco e il
+bottone che non prende il fuoco, come su iPhone: dopo l'invio l'elemento attivo era ancora `#chat-input`.
+
+**Cosa fa ora.** Alla partenza della domanda (`htmx:beforeRequest` della chat, dove la casella si svuota) la casella perde il
+fuoco **solo con un dito** (`pointer: coarse`): la tastiera scende, il riquadro si rimisura da solo (`resize`) e la
+conversazione torna alta quanto lo schermo. Verificato nel browser: sul telefono il fuoco esce, sul computer resta.
+
+**Cosa non si fa, apposta.** Sul computer il cursore resta nella casella: lì non c'è una tastiera che copre la conversazione,
+e si scrive la domanda dopo senza cliccare. Mentre il coach risponde la casella si riapre toccandola, come sempre, e quello
+che si scrive resta (2026-09-26, taglio 7). Il tasto a capo della tastiera del telefono continua ad andare a capo: «invio» è la
+freccia. La guardia è sul sorgente, detta tale (`TheKeyboardGoesDownAfterSendingTest`); la prova vera è quella col browser.
