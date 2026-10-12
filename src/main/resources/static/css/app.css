@@ -17984,6 +17984,9 @@ h2.home-heading {
 
 /* Il primo passo di «Nuovo allenamento», le discipline come righe (12/10): la sagoma nell'accento, il nome, cosa si crea. */
 .plan-sport-rows { margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
-.plan-sport-rows .record-tile { margin: 0; }
+/* Il margine sul collegamento, non sulla tessera (lezione del 26/09): con i 12 e 14 della tessera il
+   collegamento era alto 41 su una riga di 67, e lo sfondo di «Indietro» copriva solo quei 41 (12/10). */
+.plan-sport-rows .record-tile { margin: 0; padding: 0; }
+.plan-sport-rows .record-tile > .record-open { align-self: stretch; padding: 12px 14px; }
 .plan-sport-rows .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
-.plan-sport-rows .record-open[aria-current="true"] { background: var(--accent-soft); border-radius: 12px; }
+.plan-sport-rows .record-open[aria-current="true"] { background: var(--accent-soft); border-radius: 11px; }

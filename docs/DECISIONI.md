@@ -33913,6 +33913,9 @@ l'utente può creare la scheda come quando avvia un'attività non programmata. M
   quelle della libreria: la sagoma, il nome della disciplina e sotto «Nuova scheda / Nuovo WOD / …», nello stesso ordine delle
   carte (`LIBRARY_ORDER`, che ora vale per tutte e due le pagine); toccarne una apre il secondo passo, senza «Avanti». Da
   «Indietro» la disciplina di prima ha lo sfondo dell'accento (`aria-current`). Le regole `.plan-sport-tiles` escono dal foglio.
+  Il margine sta sul collegamento, non sulla tessera: la prima versione aveva il collegamento alto 41 su una riga di 67, la
+  misura della lezione del 26/09, e il controllo col dito a 360 l'ha ritrovata (`TheLibraryTakesAFingerTest.theSportRowIsAllLink`;
+  dopo, nove righe su nove rispondono in ogni punto).
 - **Il menu «Crea un allenamento» apre `/plans/new`**: portava a `/plans#nuova`, in fondo alla libreria, a un bottone che apriva
   la stessa pagina. L'ancora `#nuova` è uscita con il suo collegamento; resta `#schede`, di «I tuoi allenamenti».
 - Le prove della libreria guardano le carte: `AScheduleOfEverySportTest` (l'ordine, «Nuova …» per sport, la carta vuota; e il
