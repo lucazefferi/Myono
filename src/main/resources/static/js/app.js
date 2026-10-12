@@ -3508,9 +3508,12 @@ window.hybrxPagina = (function () {
   var startBox = null;
   var listBox = null;
 
+  /* Solo una riga della stessa carta (12/10, una carta per disciplina): una scheda di palestra lasciata fra le corse
+     finirebbe in una disciplina che non e' la sua. */
   function rowUnder(x, y) {
     var element = document.elementFromPoint(x, y);
-    return element ? element.closest('.plan-card-row') : null;
+    var row = element ? element.closest('.plan-card-row') : null;
+    return row && dragging && row.parentNode !== dragging.parentNode ? null : row;
   }
 
   function highlight(row) {
@@ -3561,7 +3564,7 @@ window.hybrxPagina = (function () {
     dragging.dataset.startY = String(event.clientY);
     // Misurate ADESSO: durante il trascinamento la riga e' gia' spostata dalla trasformazione.
     startBox = dragging.getBoundingClientRect();
-    listBox = library.getBoundingClientRect();
+    listBox = dragging.parentNode.getBoundingClientRect();
     document.body.classList.add('is-dragging-session');
     var selection = window.getSelection();
     if (selection) {

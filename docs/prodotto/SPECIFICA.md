@@ -1627,6 +1627,10 @@ informativo senza vendor lock-in.
 > di oggi o le schede di palestra. La corsa dal vivo registra anche camminata e trekking (`workout_sessions.sport` li
 > aveva già, V158); senza una seduta si passa da «Che disciplina fai?», e la pagina della corsa non ha più le pastiglie
 > dello sport (`docs/DECISIONI.md`, 2026-10-11 (6)).
+> **[v4.209] (2026-10-12)** **«I tuoi allenamenti» è una carta per disciplina**, tutte, nell'ordine Palestra, Corsa, Hyrox e
+> poi le altre: la sagoma, il nome, gli allenamenti di quella disciplina, e in fondo «+ Nuova scheda / attività / circuito / WOD»
+> verso la scheda nuova di quello sport. Toglie il filtro a pastiglie del [v4.202] qui sotto; le schede si riordinano dentro
+> alla loro carta (`docs/DECISIONI.md`, 2026-10-12 (10)).
 > **[v4.202] (2026-10-12)** **Un allenamento salvato si chiama come il suo sport**: la **scheda** è della palestra, il
 > **WOD** del CrossFit, il **circuito** di Hyrox e OCR, l'**attività** di corsa, trail, nuoto, camminata e trekking. La
 > libreria è «I tuoi allenamenti» con «+ Nuovo allenamento»; con uno sport acceso il titolo e il bottone prendono il suo nome

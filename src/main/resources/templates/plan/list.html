@@ -47,21 +47,46 @@
     </a>
 
 
-    <!--/*
-      Il filtro degli sport (V149, mock A dell'08/10): «Tutte» e una pastiglia per ogni sport che la libreria ha, quando
-      sono almeno due. Collegamenti (?sport=): il server filtra, e funziona senza script. Con un filtro acceso le schede
-      non si riordinano - le posizioni sono di tutta la libreria, e spostarne una fra quelle visibili la scambierebbe
-      con una nascosta - quindi prese, frecce e salva si nascondono (filtered).
-    */-->
-    <nav class="plan-filter" th:unless="${#lists.isEmpty(sportsInLibrary)}" th:attr="aria-label=#{plan.filter}">
-        <a class="programme-pill" th:href="@{/plans}" th:attr="aria-current=${sportFilter == null} ? 'page' : null"
-           th:text="#{plan.filter.all}">All</a>
-        <a class="programme-pill" th:each="choice : ${sportsInLibrary}" th:href="@{/plans(sport=${choice.id()})}"
-           th:attr="aria-current=${choice == sportFilter} ? 'page' : null"
-           th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</a>
-    </nav>
 
-    <p class="muted plan-empty" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
+    <!--/*
+      ---------- una carta per disciplina (Luca, 12/10) ----------
+
+      «Crea card con tutte le discipline (palestra, corsa, Hyrox e poi tutte le altre sotto) e in ognuna metti le schede fatte
+      per ogni disciplina, e aggiungi la voce "crea un nuovo allenamento" per ogni disciplina dove l'utente può creare la
+      scheda come quando avvia un'attività non programmata. Metti icone delle discipline.» Al posto delle pastiglie del filtro:
+      ogni disciplina e' gia' la sua carta. In testa la sagoma e il nome, poi le righe di sempre (presa, nome, «Esegui»), e in
+      fondo «Nuova scheda», «Nuova attività», «Nuovo circuito», «Nuovo WOD» - il nome dell'allenamento di quello sport
+      (SportType.planNoun) - verso la scheda nuova di quello sport, la stessa strada di «Che allenamento fai?» senza una scheda
+      (/plans/new?sport=). Le righe si riordinano dentro alla loro carta: la presa e le frecce non passano da una disciplina
+      all'altra (app.js, TrainingPlanService.movePlan). I posti restano quelli di tutta la libreria, dall'ordine nel documento.
+    */-->
+    <div class="plan-cards plan-disciplines" th:if="${sportFilter == null}"
+         th:with="ordering=${plans.size() > 1}">
+        <section class="card plan-discipline" th:each="group : ${groups}" th:id="'sport-' + ${group.sport().id()}">
+            <header class="plan-discipline-head">
+                <span class="plan-discipline-ico" aria-hidden="true"
+                      th:with="glyph=${'sport-' + group.sport().name().toLowerCase()}"><span
+                      th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
+                <h2 class="plan-discipline-name" th:text="#{'sport.' + ${group.sport().name().toLowerCase()}}">Palestra</h2>
+                <span class="plan-discipline-count" th:unless="${#lists.isEmpty(group.plans())}"
+                      th:text="${group.plans().size()}">3</span>
+            </header>
+            <ul class="record-list plan-discipline-list" th:unless="${#lists.isEmpty(group.plans())}">
+                <th:block th:each="plan, row : ${group.plans()}">
+                    <li th:replace="~{plan/list :: planRow(${plan}, ${row.first}, ${row.last}, ${plans.indexOf(plan)},
+                                     ${ordering}, ${ordering and group.plans().size() > 1})}"></li>
+                </th:block>
+            </ul>
+            <a class="plan-discipline-new" th:href="@{/plans/new(sport=${group.sport().id()})}">
+                <span class="plan-discipline-plus" aria-hidden="true">+</span>
+                <span th:text="#{${'plan.noun.new.' + group.sport().planNoun()}}">New</span>
+            </a>
+        </section>
+        <form id="plan-order" th:action="@{/plans/order}" method="post" th:if="${ordering}"></form>
+        <th:block th:if="${ordering}">
+            <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
+        </th:block>
+    </div>
 
     <!--/*
       ---------- le schede: una carta di righe ----------
@@ -77,99 +102,11 @@
       sulla carta e .plan-card-link sul collegamento non le leggeva nessuno, e sono uscite (26/09).
     */-->
     <!--/* Le righe sono tessere sole, una sotto l'altra, senza una carta intorno (mock A dell'08/10). */-->
-    <div class="plan-library" th:unless="${#lists.isEmpty(plans)}" th:with="ordering=${sportFilter == null and plans.size() > 1}">
+    <div class="plan-library" th:if="${sportFilter != null and !#lists.isEmpty(plans)}" th:with="ordering=false">
         <ul class="record-list plan-cards">
-            <li th:each="plan, row : ${plans}" class="record-tile plan-row plan-card-row">
-                <!--/*
-                  La stessa presa che aveva la settimana proposta da Hybrx (tolta il 09/10, L7), chiesta per
-                  nome: "la sezione schede deve avere icona per spostare le schede uguale a quella nella
-                  programmazione settimanale". A SINISTRA - "l'icona per spostare le schede deve
-                  stare a sinistra" - e per prima nel markup, cosi' ci sta senza un order. E' aria-
-                  hidden: per chi legge con la voce la riga comincia dal nome.
-
-                  C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche quando
-                  c'e' solo una scheda". Una presa che non ha niente da riordinare non fa danni; una
-                  riga che cambia forma da sola quando ne nasce una seconda si nota. Manca solo con il filtro di
-                  uno sport acceso (V149), dove le schede non si riordinano (vedi la nav del filtro).
-                */-->
-                <!--/* La sagoma dello sport (mock A dell'08/10) e' anche la presa: con lo script si trascina da qui, e la
-                     riga non ha un secondo segno a sinistra. Con il filtro acceso non si riordina, e resta la sagoma. */-->
-                <span class="record-ico plan-sport-ico" aria-hidden="true"
-                      th:classappend="${sportFilter == null} ? 'plan-grip'"
-                      th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}"><span
-                      th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
-                <!--/*
-                  Il collegamento e' la riga: apre la scheda in lettura. Niente aria-label - il nome
-                  e' gia' qui dentro, e un'etichetta sostituirebbe anche la riga piccola; «Modifica
-                  {nome}» diceva il falso, perche' la scheda si apre da leggere.
-
-                  NIENTE ANTEPRIMA DEI NOMI, chiesto cosi': "togli le anteprime degli esercizi".
-                  Erano i primi tre nomi con i puntini, tre mezze parole che non riconoscevano la
-                  scheda e toglievano aria al nome. Il conto dice gia' quanto e' grossa; su una
-                  scheda vuota la riga piccola dice cosa fare, ed e' il perche' di «Esegui» spento.
-
-                  Un nome lungo si taglia con i puntini (a 360 punti «Spinta e trazioni lunga» non
-                  sta accanto a «Esegui»): si puo' perche' toccando si apre la pagina della scheda,
-                  che ha il nome intero nel titolo (decisioni del 26/09).
-                */-->
-                <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
-                    <span class="record-head">
-                        <span class="record-what" th:text="${plan.name()}">Push Day</span>
-                        <!--/* Lo sport per primo, poi i conti (mock A): «PALESTRA · 6 ESERCIZI · 24 SERIE», «CORSA · 10 KM ·
-                             ~55 MIN». Quelli di una scheda a blocchi li fa Java (BlockSummary). Ci stanno a 360 perche' le
-                             righe sono tessere sole, senza la carta intorno (misurato il 09/10). */-->
-                        <span class="record-sub"><th:block
-                              th:replace="~{fragments/plan-blocks :: scheduleLine(${plan})}">Corsa · 10 km</th:block></span>
-                    </span>
-                </a>
-                <!--/*
-                  Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
-                  nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
-                  ogni riga ha gia' i propri moduli.
-                */-->
-                <input type="hidden" class="plan-place-field" form="plan-order" th:if="${ordering}"
-                       th:name="'place-' + ${plan.id()}" th:value="${row.index}">
-                <!--/*
-                  Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
-                  trascinamento: app.js le nasconde quando la presa funziona, e finche' ci sono
-                  prendono il posto della presa, a sinistra (app.css): chi non trascina sposta lo
-                  stesso.
-
-                  Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
-                  ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
-                  bottone che fa un giro sul server per non muovere niente.
-                */-->
-                <span class="plan-move" th:if="${ordering}">
-                    <form th:if="${!row.first}" method="post"
-                          th:action="@{'/plans/' + ${plan.id()} + '/move'}">
-                        <input type="hidden" name="direction" value="up">
-                        <button class="btn btn-quiet exercise-move-btn" type="submit"
-                                th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
-                    </form>
-                    <form th:if="${!row.last}" method="post"
-                          th:action="@{'/plans/' + ${plan.id()} + '/move'}">
-                        <input type="hidden" name="direction" value="down">
-                        <button class="btn btn-quiet exercise-move-btn" type="submit"
-                                th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
-                    </form>
-                </span>
-                <!--/*
-                  «Esegui», in coda alla riga: il ponte verso l'allenamento, ed e' la ragione per cui
-                  la libreria esiste - "metti esegui scheda piu' a destra". Il mock lo toglieva dalla
-                  riga; il default del piano lo tiene ("«Esegui scheda» resta anche sulla riga
-                  dell'elenco"). FRATELLO del collegamento e mai dentro: un <form> dentro a un <a>
-                  non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
-                  prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
-                */-->
-                <!--/* Anche su una scheda a blocchi, dal 09/10: il tracker suo (V154). Spento su una scheda senza esercizi o
-                     senza blocchi. */-->
-                <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
-                    <button class="btn btn-primary plan-row-go" type="submit"
-                            th:disabled="${plan.usesBlocks() ? plan.blocks().isEmpty() : plan.isEmpty()}"
-                            th:attr="aria-label=#{plan.run.named(${plan.name()})}"
-                            th:text="#{plan.run.short}">Run</button>
-                </form>
-            </li>
+            <th:block th:each="plan, row : ${plans}">
+                <li th:replace="~{plan/list :: planRow(${plan}, ${row.first}, ${row.last}, ${row.index}, ${ordering}, ${ordering})}"></li>
+            </th:block>
         </ul>
         <!--/*
           Il modulo del salva, vuoto: i posti sono i campi nascosti dentro alle righe. A spedirlo e'
@@ -199,5 +136,101 @@
        th:text="${sportFilter == null} ? #{plan.new} : '+ ' + #{${'plan.noun.new.' + sportFilter.planNoun()}}">+ New workout</a>
 
 </main>
+
+<!--/* La riga di un allenamento: nelle carte delle discipline e nella vista di uno sport (?sport=). Fuori dal <main>:
+     un frammento con parametri dentro al <main> passato al layout si rende con i parametri vuoti (src/main/resources/templates/CLAUDE.md). */-->
+<ul>
+    <li th:fragment="planRow(plan, first, last, place, ordering, movable)" class="record-tile plan-row plan-card-row">
+        <!--/*
+          La stessa presa che aveva la settimana proposta da Hybrx (tolta il 09/10, L7), chiesta per
+          nome: "la sezione schede deve avere icona per spostare le schede uguale a quella nella
+          programmazione settimanale". A SINISTRA - "l'icona per spostare le schede deve
+          stare a sinistra" - e per prima nel markup, cosi' ci sta senza un order. E' aria-
+          hidden: per chi legge con la voce la riga comincia dal nome.
+
+          C'E' SEMPRE, anche con una scheda sola: "deve essere sempre presente anche quando
+          c'e' solo una scheda". Una presa che non ha niente da riordinare non fa danni; una
+          riga che cambia forma da sola quando ne nasce una seconda si nota. Manca solo con il filtro di
+          uno sport acceso (V149), dove le schede non si riordinano (vedi la nav del filtro).
+        */-->
+        <!--/* La sagoma dello sport (mock A dell'08/10) e' anche la presa: con lo script si trascina da qui, e la
+             riga non ha un secondo segno a sinistra. Con il filtro acceso non si riordina, e resta la sagoma. */-->
+        <span class="record-ico plan-sport-ico" aria-hidden="true"
+              th:classappend="${sportFilter == null} ? 'plan-grip'"
+              th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}"><span
+              th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
+        <!--/*
+          Il collegamento e' la riga: apre la scheda in lettura. Niente aria-label - il nome
+          e' gia' qui dentro, e un'etichetta sostituirebbe anche la riga piccola; «Modifica
+          {nome}» diceva il falso, perche' la scheda si apre da leggere.
+
+          NIENTE ANTEPRIMA DEI NOMI, chiesto cosi': "togli le anteprime degli esercizi".
+          Erano i primi tre nomi con i puntini, tre mezze parole che non riconoscevano la
+          scheda e toglievano aria al nome. Il conto dice gia' quanto e' grossa; su una
+          scheda vuota la riga piccola dice cosa fare, ed e' il perche' di «Esegui» spento.
+
+          Un nome lungo si taglia con i puntini (a 360 punti «Spinta e trazioni lunga» non
+          sta accanto a «Esegui»): si puo' perche' toccando si apre la pagina della scheda,
+          che ha il nome intero nel titolo (decisioni del 26/09).
+        */-->
+        <a class="record-open" th:href="@{'/plans/' + ${plan.id()}}">
+            <span class="record-head">
+                <span class="record-what" th:text="${plan.name()}">Push Day</span>
+                <!--/* Lo sport per primo, poi i conti (mock A): «PALESTRA · 6 ESERCIZI · 24 SERIE», «CORSA · 10 KM ·
+                     ~55 MIN». Quelli di una scheda a blocchi li fa Java (BlockSummary). Ci stanno a 360 perche' le
+                     righe sono tessere sole, senza la carta intorno (misurato il 09/10). */-->
+                <span class="record-sub"><th:block
+                      th:replace="~{fragments/plan-blocks :: scheduleLine(${plan})}">Corsa · 10 km</th:block></span>
+            </span>
+        </a>
+        <!--/*
+          Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
+          nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
+          ogni riga ha gia' i propri moduli.
+        */-->
+        <input type="hidden" class="plan-place-field" form="plan-order" th:if="${ordering}"
+               th:name="'place-' + ${plan.id()}" th:value="${place}">
+        <!--/*
+          Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
+          trascinamento: app.js le nasconde quando la presa funziona, e finche' ci sono
+          prendono il posto della presa, a sinistra (app.css): chi non trascina sposta lo
+          stesso.
+
+          Queste si' che restano condizionate: con una scheda sola non c'e' ne' un sopra
+          ne' un sotto dove mandarla, e una freccia che punta fuori dalla lista e' un
+          bottone che fa un giro sul server per non muovere niente.
+        */-->
+        <span class="plan-move" th:if="${movable}">
+            <form th:if="${!first}" method="post"
+                  th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                <input type="hidden" name="direction" value="up">
+                <button class="btn btn-quiet exercise-move-btn" type="submit"
+                        th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
+            </form>
+            <form th:if="${!last}" method="post"
+                  th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                <input type="hidden" name="direction" value="down">
+                <button class="btn btn-quiet exercise-move-btn" type="submit"
+                        th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
+            </form>
+        </span>
+        <!--/*
+          «Esegui», in coda alla riga: il ponte verso l'allenamento, ed e' la ragione per cui
+          la libreria esiste - "metti esegui scheda piu' a destra". Il mock lo toglieva dalla
+          riga; il default del piano lo tiene ("«Esegui scheda» resta anche sulla riga
+          dell'elenco"). FRATELLO del collegamento e mai dentro: un <form> dentro a un <a>
+          non e' markup valido. La parola corta perche' a 360 punti «Esegui scheda» si
+          prendeva il nome; il nome intero lo dice l'etichetta, per chi legge con la voce.
+        */-->
+        <!--/* Anche su una scheda a blocchi, dal 09/10: il tracker suo (V154). Spento su una scheda senza esercizi o
+             senza blocchi. */-->
+        <form class="plan-row-run" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+            <button class="btn btn-primary plan-row-go" type="submit"
+                    th:disabled="${plan.usesBlocks() ? plan.blocks().isEmpty() : plan.isEmpty()}"
+                    th:attr="aria-label=#{plan.run.named(${plan.name()})}"
+                    th:text="#{plan.run.short}">Run</button>
+        </form>
+    </li>
+</ul>
 </body>
 </html>

@@ -91,12 +91,14 @@ class PlanLibraryOrderTest {
                 .contains("<input type=\"hidden\" name=\"direction\" value=\"down\">");
         assertThat(list)
                 .as("la freccia che punta fuori dalla lista non viene disegnata")
-                .contains("th:if=\"${!row.first}\"")
-                .contains("th:if=\"${!row.last}\"");
+                .contains("th:if=\"${!first}\"")
+                .contains("th:if=\"${!last}\"");
         assertThat(list)
-                .as("con una scheda sola non c'e' niente da riordinare, e con il filtro di uno sport nemmeno (V149)")
-                .contains("ordering=${sportFilter == null and plans.size() > 1}")
-                .contains("th:if=\"${ordering}\"");
+                .as("con una scheda sola non c'e' niente da riordinare, e con il filtro di uno sport nemmeno (V149); dal 12/10 le"
+                        + " frecce solo in una carta con due schede o piu'")
+                .contains("ordering=${plans.size() > 1}")
+                .contains("${ordering and group.plans().size() > 1}")
+                .contains("th:if=\"${movable}\"");
 
         assertThat(read(CONTROLLER)).contains("@PostMapping(\"/plans/{planId}/move\")");
     }

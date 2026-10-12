@@ -83,9 +83,11 @@ class TheLibraryRowsTest {
         for (String page : List.of(page(new GymPages.Server()), page(new GymPages.Server(), GymPages.forzaA()))) {
             assertThat(page).contains("id=\"schede\"").contains("id=\"nuova\"");
         }
-        assertThat(page(new GymPages.Server())).as("la frase del vuoto dice cosa fare")
-                .contains("Nessun allenamento.")
-                .doesNotContain("plan-cards");
+        // Dal 12/10 il vuoto sono le carte delle discipline, ognuna con la sua voce per creare (Luca: «aggiungi voce crea un
+        // nuovo allenamento per ogni disciplina»): la pagina dice cosa fare in ogni carta.
+        assertThat(page(new GymPages.Server())).as("senza schede, ogni disciplina dice come crearne una")
+                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda")
+                .doesNotContain("plan-card-row");
     }
 
     /**
@@ -117,7 +119,8 @@ class TheLibraryRowsTest {
         TrainingPlanView lunga = GymPages.lunga();
         TrainingPlanView vuota = GymPages.vuota();
         String page = page(new GymPages.Server(), forza, lunga, vuota);
-        assertThat(page).containsPattern("<ul class=\"[^\"]*\\brecord-list\\b[^\"]*\\bplan-cards\\b");
+        assertThat(page).containsPattern("<div class=\"[^\"]*\\bplan-cards\\b")
+                .containsPattern("<ul class=\"[^\"]*\\brecord-list\\b[^\"]*\\bplan-discipline-list\\b");
 
         List<String> rows = rows(page);
         assertThat(rows).hasSize(3);

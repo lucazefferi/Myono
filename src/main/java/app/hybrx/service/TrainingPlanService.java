@@ -775,6 +775,9 @@ public class TrainingPlanService {
      * zeroes would be a move that changes nothing, which is worse than an error: the athlete presses
      * the arrow and the page comes back identical.
      *
+     * <p>The neighbour is the next schedule <b>of the same sport</b> (12/10): the library is one card per discipline, and the
+     * arrows move a row inside its card.
+     *
      * <p>At the end of the library in the direction asked for, nothing happens. Deliberately not an
      * error: pressing "up" on the first schedule is a normal thing to do with a thumb.
      */
@@ -790,8 +793,16 @@ public class TrainingPlanService {
             // athlete was looking at instead of shuffling it.
             library.get(at).setPosition((short) (at + 1));
         }
+        if (here < 0) {
+            return;
+        }
+        // Il vicino della stessa disciplina (12/10): la libreria e' una carta per disciplina, e una freccia che scambiasse con
+        // una scheda di un'altra carta non muoverebbe niente sotto agli occhi di chi l'ha premuta.
         int there = up ? here - 1 : here + 1;
-        if (here < 0 || there < 0 || there >= library.size()) {
+        while (there >= 0 && there < library.size() && library.get(there).getSport() != library.get(here).getSport()) {
+            there = up ? there - 1 : there + 1;
+        }
+        if (there < 0 || there >= library.size()) {
             return;
         }
         TrainingPlan moving = library.get(here);

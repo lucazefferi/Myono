@@ -339,6 +339,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (1) — La corsa dal vivo con l'anello grande, distanza e passo impilati, la distanza di 10 in 10 metri, il passo a piedi
 - 2026-10-12 (2) — Un allenamento si chiama come il suo sport: scheda la palestra, WOD il CrossFit, circuito Hyrox e OCR, attività il resto; la libreria è «I tuoi allenamenti»
 - 2026-10-12 (3) — Le ripetute dal vivo: un'attività di corsa o di trail si esegue serie per serie col GPS, con i bottoni dei mock (lotto 2 dei moduli in esecuzione)
+- 2026-10-12 (10) — «I tuoi allenamenti» è una carta per disciplina: palestra, corsa e Hyrox in cima, e in ognuna «Nuovo …»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33886,3 +33887,26 @@ tutta la scheda»*.
   dentro, centrata, con il fondo, il bordo e la larghezza di prima. Un dito sul bordo, fuori dalla carta, scorre il foglio:
   provato a 360 punti con un trascinamento vero (CDP), 451 punti di scorrimento dal bordo destro
   (`TheShareSheetScrollsFromItsEdgesTest`). `overscroll-behavior: contain`: arrivato in fondo, la pagina dietro non si muove.
+
+## 2026-10-12 (10) — «I tuoi allenamenti» è una carta per disciplina: palestra, corsa e Hyrox in cima, e in ognuna «Nuovo …»
+
+Luca, 12/10, con la libreria in una colonna sola di schede di palestra: *«I tuoi allenamenti crea card con tutte le discipline
+(palestra, corsa, Hyrox e poi tutte le altre sotto) e in ognuna metti le schede fatte per ogni disciplina (palestra tutte le
+schede, corsa i vari set di ripetute, Hyrox i circuiti ecc) e aggiungi voce "crea un nuovo allenamento" per ogni disciplina dove
+l'utente può creare la scheda come quando avvia un'attività non programmata. Metti icone delle discipline»*.
+
+**Cosa fa ora.**
+- **Una carta per disciplina, tutte**, anche quelle senza allenamenti: Palestra, Corsa, Hyrox, poi Nuoto, Trail running,
+  Camminata, Trekking, Gare a ostacoli, CrossFit (l'ordine di «Nuovo allenamento» per il resto,
+  `TrainingPlanController.LIBRARY_ORDER`). In testa la sagoma della disciplina nell'accento, il nome e quanti allenamenti ha.
+- **Dentro, le righe di sempre** (la presa, il nome, «Esegui»), e **in fondo «+ Nuova scheda / Nuova attività / Nuovo circuito /
+  Nuovo WOD»** - il nome dell'allenamento di quello sport, per la regola del 12/10 (`SportType.planNoun`) e non «Crea un nuovo
+  allenamento» alla lettera - verso `/plans/new?sport=`, la stessa strada di «Che allenamento fai?» per uno sport senza schede.
+- **Il filtro a pastiglie non c'è più**: ogni disciplina è la sua carta. `?sport=` resta (lo usano «Che allenamento fai?» e il
+  menu) e mostra solo quello sport, come prima; la frase del vuoto («Nessun allenamento.») e il filtro escono dai messaggi.
+- **Si riordina dentro alla carta**: la presa trascina solo fra le righe della stessa disciplina (`app.js`), e le frecce di chi non
+  ha lo script scambiano con la scheda vicina dello stesso sport (`TrainingPlanService.movePlan`); i posti restano quelli di
+  tutta la libreria. La presa c'è anche con una scheda sola, com'era chiesto; le frecce solo con due o più nella carta.
+- «+ Nuovo allenamento» in fondo alla pagina resta, con l'ancora del menu.
+- Le prove della libreria guardano le carte: `AScheduleOfEverySportTest` (l'ordine, «Nuova …» per sport, la carta vuota),
+  `TheLibraryRowsTest`, `PlanLibraryOrderTest`.

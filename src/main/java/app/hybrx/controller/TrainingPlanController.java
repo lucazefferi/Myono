@@ -190,11 +190,37 @@ public class TrainingPlanController {
         if (missing.isPresent()) {
             return "redirect:/plans/new?sport=" + missing.get().id();
         }
-        model.addAttribute("sportsInLibrary", present.size() > 1 ? present : List.of());
         model.addAttribute("sportFilter", chosen);
         model.addAttribute("plans", chosen == null ? library
                 : library.stream().filter(plan -> plan.sport() == chosen).toList());
+        model.addAttribute("groups", chosen == null ? groupsOf(library) : List.of());
         return "plan/list";
+    }
+
+    /**
+     * Una carta per disciplina, con i suoi allenamenti e «Nuovo …» di quella disciplina (Luca, 12/10: «crea card con tutte
+     * le discipline - palestra, corsa, Hyrox e poi tutte le altre sotto - e in ognuna metti le schede fatte per ogni
+     * disciplina, e aggiungi la voce crea un nuovo allenamento per ogni disciplina»). Tutte le discipline delle schede,
+     * anche quelle che non ne hanno ancora una: la carta vuota e' il posto dove si crea la prima.
+     */
+    static List<PlanGroup> groupsOf(List<app.hybrx.dto.TrainingPlanView> library) {
+        return LIBRARY_ORDER.stream()
+                .map(sport -> new PlanGroup(sport, library.stream().filter(plan -> plan.sport() == sport).toList()))
+                .toList();
+    }
+
+    /** Palestra, corsa e Hyrox in cima (12/10), poi le altre nell'ordine di «Nuovo allenamento» ({@link SportType#forSchedules}). */
+    static final List<SportType> LIBRARY_ORDER = libraryOrder();
+
+    private static List<SportType> libraryOrder() {
+        List<SportType> first = List.of(SportType.STRENGTH, SportType.RUNNING, SportType.HYROX);
+        List<SportType> order = new java.util.ArrayList<>(first);
+        SportType.forSchedules().stream().filter(sport -> !first.contains(sport)).forEach(order::add);
+        return List.copyOf(order);
+    }
+
+    /** Una disciplina della libreria e i suoi allenamenti, nell'ordine della libreria. */
+    public record PlanGroup(SportType sport, List<app.hybrx.dto.TrainingPlanView> plans) {
     }
 
     /**

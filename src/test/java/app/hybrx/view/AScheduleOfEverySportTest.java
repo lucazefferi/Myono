@@ -155,16 +155,31 @@ class AScheduleOfEverySportTest {
     }
 
     @Test
-    @DisplayName("la libreria: il filtro con gli sport che ha, la riga di una scheda a blocchi, «Esegui» su ogni scheda")
+    @DisplayName("la libreria: una carta per disciplina, palestra, corsa e Hyrox in cima, «Nuova …» in ognuna, «Esegui» su ogni scheda")
     void theLibraryFiltersBySport() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView gym = GymPages.forzaA();
         List<TrainingPlanView> library = List.of(gym, intervals());
 
         String all = TemplatePages.main("plan/list", server.list(library));
-        String filter = TemplatePages.element(all, "class=\"plan-filter\"");
-        assertThat(filter).contains(">Tutte<").contains(">Palestra<").contains(">Corsa<").doesNotContain(">Nuoto<")
-                .contains("href=\"/plans?sport=RUNNING\"");
+        // Luca, 12/10: «crea card con tutte le discipline (palestra, corsa, Hyrox e poi tutte le altre sotto)», ognuna con le
+        // sue schede e la voce per crearne una nuova, come quando si avvia un'attivita' non programmata. Il filtro non c'e' piu'.
+        assertThat(all).doesNotContain("plan-filter");
+        int gymCard = all.indexOf("id=\"sport-STRENGTH\""), runCard = all.indexOf("id=\"sport-RUNNING\""),
+                hyroxCard = all.indexOf("id=\"sport-HYROX\""), swimCard = all.indexOf("id=\"sport-SWIMMING\"");
+        assertThat(gymCard).isPositive().isLessThan(runCard);
+        assertThat(runCard).isLessThan(hyroxCard);
+        assertThat(hyroxCard).as("il nuoto dopo Hyrox, con le altre").isLessThan(swimCard);
+        String gymSection = TemplatePages.element(all, "id=\"sport-STRENGTH\"");
+        String runSection = TemplatePages.element(all, "id=\"sport-RUNNING\"");
+        String swimSection = TemplatePages.element(all, "id=\"sport-SWIMMING\"");
+        assertThat(gymSection).contains(">Palestra<").contains(gym.name()).doesNotContain("Ripetute 6×1000")
+                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda");
+        assertThat(runSection).contains(">Corsa<").contains("Ripetute 6×1000").doesNotContain(gym.name())
+                .contains("href=\"/plans/new?sport=RUNNING\"").contains("Nuova attività");
+        assertThat(swimSection).as("una disciplina senza schede ha la sua carta, con la voce per crearne una")
+                .contains(">Nuoto<").contains("href=\"/plans/new?sport=SWIMMING\"").doesNotContain("plan-card-row");
+        assertThat(TemplatePages.element(all, "id=\"sport-HYROX\"")).contains("Nuovo circuito");
         assertThat(all).contains("Corsa · 8 km · ~57 min").contains("Palestra · 5 esercizi");
         assertThat(all).contains("/plans/" + gym.id() + "/execute")
                 .as("«Esegui» su ogni riga, dal 09/10 anche su una scheda a blocchi: il tracker suo (V154)")
@@ -175,8 +190,6 @@ class AScheduleOfEverySportTest {
         String running = TemplatePages.main("plan/list", server.list(library, "RUNNING"));
         assertThat(running).contains("Ripetute 6×1000").doesNotContain(gym.name());
         assertThat(running).as("filtrata non si riordina").doesNotContain("plan-grip").doesNotContain("plan-order");
-        assertThat(TemplatePages.main("plan/list", server.list(List.of(GymPages.forzaA()))))
-                .as("uno sport solo: niente filtro").doesNotContain("plan-filter");
     }
 
     /**

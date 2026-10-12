@@ -17958,3 +17958,38 @@ h2.home-heading {
 .schedule-plan-switch:has(input:checked) i { transform: translateX(20px); background: #fff; }
 .schedule-plan-switch:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .schedule-plan-switch i { transition: none; } }
+
+/* ---------- «I tuoi allenamenti», una carta per disciplina (12/10) ----------
+   Luca: «crea card con tutte le discipline [...] e in ognuna metti le schede fatte per ogni disciplina [...] metti icone delle
+   discipline». La carta di casa; dentro, le righe di sempre a sei punti dal bordo come le carte dello storico (le tessere
+   dentro a una carta hanno un filo), e in fondo la riga del nuovo allenamento di quella disciplina, nel colore dell'accento. */
+.plan-disciplines { display: flex; flex-direction: column; gap: 14px; }
+.plan-discipline { padding: 14px 6px 6px; }
+.plan-discipline-head { display: flex; align-items: center; gap: 10px; padding: 0 10px 10px; }
+.plan-discipline-ico { display: inline-flex; color: var(--accent-text); }
+.plan-discipline-ico .ico { --ico-tint: var(--accent-text); width: 26px; height: 26px; }
+.plan-discipline-name { margin: 0; font-size: 18px; line-height: 1.2; flex: 1 1 auto; min-width: 0; }
+.plan-discipline-count {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--mut2);
+}
+.plan-discipline-list { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.plan-discipline-list .record-tile { margin: 0; }
+.plan-discipline-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 12px;
+  margin-top: 6px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 12px;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.plan-discipline-new:hover { text-decoration: none; border-color: var(--accent-line); }
+.plan-discipline-plus { font-size: 22px; line-height: 1; width: 40px; text-align: center; }
+
