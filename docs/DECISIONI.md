@@ -567,6 +567,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (10) — Cinque foto per messaggio in chat, non più tre
 - 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
 - 2026-10-11 (1) — La lettura del coach piena nell'accento, e «Ho capito» sull'avviso del carico
+- 2026-10-12 (5) — Due difetti visti sul telefono: «NaN VAI» a fine recupero, e il nome scelto dall'elenco che restava a metà su iPhone
 
 ### Mobile e integrazioni
 
@@ -33782,3 +33783,31 @@ sopra restano quelli del telefono» sulle ripetute, dove i giri li sostituiscono
 non alla home. **Lasciato, apposta:** una scheda tolta proprio mentre si salva da' un errore una volta (la seconda prova salva i
 totali), e «Esegui» non chiede di chiudere un allenamento aperto, come la corsa libera: le ripetute non aprono una seduta finche'
 non si salvano.
+
+## 2026-10-12 (5) — Due difetti visti sul telefono: «NaN VAI» a fine recupero, e il nome scelto dall'elenco che restava a metà su iPhone
+
+Luca, 12/10, con due catture del tracker della palestra.
+
+**«A fine riposo appare scritto nan vai sul timer.»** La pillola del recupero, a zero, scrive il tempo e «VAI»: usciva «NaN».
+La causa era in `app.js`, nel modulo della pillola: due funzioni con lo stesso nome, `orologio`. La prima formatta i secondi
+(«1:27»), la seconda legge un recupero scritto nella casella («1:30», «90»); in JavaScript la seconda dichiarazione vince
+anche dove si voleva la prima, quindi la pillola scriveva «87» invece di «1:27» per tutto il recupero, e a zero la funzione che legge
+riceveva 0, lo prendeva per una casella vuota e rispondeva `NaN`. La seconda ora si chiama `secondiDi`. E perché non torni: una funzione
+dichiarata due volte allo stesso livello dello stesso modulo è rossa in `NoScriptDeclaresAFunctionTwiceTest`, che legge ogni
+script a moduli (le `(function () { ... })()` di `app.js`) e ha la sua prova del pattern.
+
+**«Se cambio macchinario e seleziono un esercizio consigliato dopo solo una parte di inserimento del nome, anziché tutto il
+nome dell'esercizio appare solo la porzione scritta da me.»** Nel foglio «Sostituisci per oggi», scritto «Chest» e toccato
+«Chest press alla macchina» nell'elenco, la carta diceva «Chest». Il server era giusto (salva quello che riceve, e collega al
+catalogo l'id se il nome è suo); il nome non cambiava nel campo. Su iPhone un tocco su un elemento che non prende il fuoco
+toglie il fuoco al campo **prima** del click: WebKit manda il `mousedown` anche se il `pointerdown` è stato fermato, e
+Chromium no. L'uscita dal campo chiudeva l'elenco sotto al dito e azzerava lo stato del menu, il click arrivava su un elenco
+che non c'era più, e restava il nome scritto - con «Intendevi…?» sotto. Vale per ogni campo col menu del catalogo, non solo
+per quel foglio. Ora il dito sull'elenco lo segna, l'uscita dal campo aspetta il click (al più 600 ms: se il dito ha fatto
+scorrere l'elenco si chiude come prima, con «Intendevi…?»), e la scelta legge l'elenco toccato e non lo stato generale.
+
+**Come è provato.** Il menu con il dito vero di Chromium (CDP) sceglieva già: il banco che conta è quello di Playwright che
+rifà l'ordine di WebKit (pointerdown, pointerup, il campo che perde il fuoco, click), rosso sul codice di prima («Chest», con
+«Intendevi…?») e verde ora su tutte e due le voci dell'elenco; e senza il click l'elenco si chiude dopo l'attesa. Nella suite,
+`ANameFieldOffersTheCatalogueTest` tiene i due fatti del sorgente (l'uscita aspetta il dito, la scelta non legge `open`): un
+motore JavaScript la suite non ce l'ha. **Non verificato su un iPhone vero**: va riprovato da Luca dopo il rilascio.

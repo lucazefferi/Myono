@@ -6072,7 +6072,7 @@ window.hybrxPagina = (function () {
     // (data-rest-plan) quando il campo e' vuoto.
     if (!campo && modulo) {
       var recupero = modulo.querySelector('[name="rec-' + premuto.value + '"]');
-      secondi = recupero ? (orologio(recupero.value) || parseInt(recupero.dataset.restPlan, 10)) : NaN;
+      secondi = recupero ? (secondiDi(recupero.value) || parseInt(recupero.dataset.restPlan, 10)) : NaN;
     }
     if (isNaN(secondi)) {
       return;
@@ -6081,8 +6081,12 @@ window.hybrxPagina = (function () {
       modulo ? modulo.dataset.restPattern : null);
   }, true);
 
-  /* «1:30» in secondi, «90» in secondi; NaN per quello che non si legge. */
-  function orologio(testo) {
+  /*
+   * «1:30» in secondi, «90» in secondi; NaN per quello che non si legge. Si chiamava orologio, come la funzione che scrive
+   * «1:27» qui sopra, e in JavaScript la seconda dichiarazione vince sulla prima: la pillola contava «87» invece di «1:27»,
+   * e a zero scriveva «NaN VAI» (Luca, 12/10; dal 09/10, con le ripetute delle sedute a blocchi).
+   */
+  function secondiDi(testo) {
     var parti = String(testo || '').trim().match(/^(?:(\d{1,2}):)?(\d{1,3})$/);
     if (!parti) {
       return NaN;
@@ -7512,6 +7516,7 @@ document.addEventListener('toggle', function (event) {
 
   function close() {
     if (!open) return;
+    clearTimeout(open.waiting);
     open.field.setAttribute('aria-expanded', 'false');
     open.field.removeAttribute('aria-activedescendant');
     if (open.list.parentNode) open.list.parentNode.removeChild(open.list);
@@ -7558,17 +7563,27 @@ document.addEventListener('toggle', function (event) {
       list.className = 'catalog-list';
       list.setAttribute('role', 'listbox');
       if (field.getAttribute('aria-label')) list.setAttribute('aria-label', field.getAttribute('aria-label'));
-      list.addEventListener('pointerdown', function (event) { event.preventDefault(); });
+      var state = { field: field, list: list, hits: [], active: -1, pressed: false };
+      // Il dito sull'elenco: su iPhone il tocco toglie il fuoco al campo PRIMA del click (il pointerdown fermato non
+      // ferma il mousedown di WebKit), e l'uscita dal campo chiudeva l'elenco sotto al dito: la scelta non arrivava, e
+      // restava il nome scritto a meta' («Chest», 12/10). Il segno dice all'uscita dal campo di aspettare il click.
+      list.addEventListener('pointerdown', function (event) {
+        event.preventDefault();
+        state.pressed = true;
+      });
+      list.addEventListener('pointercancel', function () { state.pressed = false; });
+      // La scelta legge l'elenco suo, non `open`: quello che e' stato toccato e' questo elenco.
       list.addEventListener('click', function (event) {
         var option = event.target.closest('[role="option"]');
-        if (option && open) pick(open.field, open.hits[Number(option.dataset.index)].row);
+        state.pressed = false;
+        if (option && state.hits[Number(option.dataset.index)]) pick(state.field, state.hits[Number(option.dataset.index)].row);
       });
       var anchor = anchorOf(field);
       anchor.parentNode.insertBefore(list, anchor.nextSibling);
       field.setAttribute('role', 'combobox');
       field.setAttribute('aria-autocomplete', 'list');
       field.setAttribute('aria-controls', list.id);
-      open = { field: field, list: list, hits: [], active: -1 };
+      open = state;
     }
     var lang = language();
     var other = lang === 'en' ? 'it' : 'en';
@@ -7670,9 +7685,24 @@ document.addEventListener('toggle', function (event) {
     if (document.activeElement === field && !stillPicked) show(field);
   });
 
+  /* All'uscita dal campo l'elenco si chiude, e arriva «Intendevi…?». Non se il dito e' sull'elenco: su iPhone l'uscita
+     viene da quel tocco, e il click che sceglie arriva dopo (sopra, nell'elenco). Se non arriva - il dito ha fatto scorrere
+     l'elenco - si chiude poco dopo, come sempre. */
+  var CLICK_WAIT = 600;
+  function leave(field) {
+    if (document.activeElement === field) return;
+    if (open && open.field === field) close();
+    suggest(field);
+  }
+
   document.addEventListener('focusout', function (event) {
     var field = event.target.closest && event.target.closest('[data-catalog-field]');
     if (!field) return;
+    if (open && open.field === field && open.pressed) {
+      clearTimeout(open.waiting);
+      open.waiting = setTimeout(function () { leave(field); }, CLICK_WAIT);
+      return;
+    }
     close();
     suggest(field);
   });

@@ -196,4 +196,29 @@ class ANameFieldOffersTheCatalogueTest {
         assertThat(js).as("la rinumerazione della scheda nuova porta anche l'id")
                 .contains("catalog.name = 'exercises[' + exerciseIndex + '].catalogId';");
     }
+
+    /**
+     * Un nome scelto dall'elenco col dito arriva intero anche su iPhone (12/10, Luca, nel foglio «Sostituisci per oggi»:
+     * <i>«seleziono un esercizio consigliato dopo solo una parte di inserimento del nome [...] appare solo la porzione
+     * scritta da me»</i>). Su WebKit il tocco toglie il fuoco al campo prima del click, e l'uscita dal campo chiudeva
+     * l'elenco - e azzerava {@code open} - sotto al dito: la scelta non arrivava. Chromium non lo fa (il pointerdown
+     * fermato sopprime il mousedown), quindi la prova a runtime è il banco di Playwright che rifà l'ordine di WebKit
+     * (DECISIONI 2026-10-12 (5)); qui i due fatti del sorgente che la tengono: l'uscita aspetta il click se il dito è
+     * sull'elenco, e la scelta legge l'elenco suo, non {@code open}.
+     */
+    @Test
+    @DisplayName("il dito sull'elenco: l'uscita dal campo aspetta il click, e la scelta non legge open")
+    void aTouchOnTheListIsNotLostToTheFieldLeft() throws Exception {
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        String module = js.substring(js.indexOf("Il menu a tendina degli esercizi (04/10"));
+        int click = module.indexOf("list.addEventListener('click'");
+        String onClick = module.substring(click, module.indexOf("});", click));
+        assertThat(onClick).as("la scelta legge l'elenco toccato").contains("pick(state.field, state.hits[")
+                .doesNotContain("open");
+        assertThat(module).as("il dito sull'elenco lo segna").contains("state.pressed = true;");
+        int out = module.indexOf("document.addEventListener('focusout'");
+        String onLeave = module.substring(out, module.indexOf("\n  });", out));
+        assertThat(onLeave).as("l'uscita dal campo non chiude l'elenco sotto al dito")
+                .contains("if (open && open.field === field && open.pressed) {");
+    }
 }

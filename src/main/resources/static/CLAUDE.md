@@ -274,3 +274,13 @@ campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolt
 `data-catalog-suggest` porta la frase di «Intendevi…?». Chi rinumera i nomi dei campi (`reindex`, `renumber`)
 rinumera anche l'id, o la scelta finisce sulla riga accanto; il server decide comunque (`CatalogLink`). Lo tiene
 `ANameFieldOffersTheCatalogueTest`.
+
+**Su iPhone un tocco toglie il fuoco al campo prima del click.** WebKit manda il `mousedown` anche dopo un `pointerdown`
+fermato, Chromium no: un elenco che si chiude all'uscita dal campo si chiudeva sotto al dito, e il nome scelto restava
+quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `focusout` guarda se il dito è lì sopra e
+aspetta il click; e il banco rifà l'ordine di WebKit, perché il dito vero di Chromium sceglie anche sul codice rotto
+(DECISIONI 2026-10-12 (5)).
+
+**Due `function` con lo stesso nome nello stesso modulo: vince la seconda, anche dove si voleva la prima.** La pillola del
+recupero aveva `orologio` per scrivere «1:27» e `orologio` per leggere «1:30»: contava «87» e a zero scriveva «NaN VAI»
+(12/10). `NoScriptDeclaresAFunctionTwiceTest` lo rifiuta.
