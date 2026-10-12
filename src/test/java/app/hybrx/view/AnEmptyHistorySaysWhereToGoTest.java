@@ -34,7 +34,7 @@ class AnEmptyHistorySaysWhereToGoTest {
         // E la porta: «Schede» stava nella testata e faceva da collegamento per il vuoto. Uscita dalla
         // testata (taglio 5), la schermata vuota lo porta lei - la regola della schermata vuota.
         String empty = TemplatePages.element(page, "Nessun allenamento registrato");
-        assertThat(empty).containsPattern("<a[^>]*href=\"/plans\"[^>]*>Vai alle schede</a>");
+        assertThat(empty).containsPattern("<a[^>]*href=\"/plans\"[^>]*>Vai ai tuoi allenamenti</a>");
     }
 
     @Test

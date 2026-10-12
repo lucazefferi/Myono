@@ -337,6 +337,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-11 (3) — La condizione fisica risale ora per ora col riposo: il di più della settimana si dimezza ogni 24 ore
 - 2026-10-11 (6) — «Inizia l'attività» nella carta di oggi, per ogni sport, «Inizia un allenamento» grande sulla home, la palestra fra le modalità, camminata e trekking col GPS
 - 2026-10-12 (1) — La corsa dal vivo con l'anello grande, distanza e passo impilati, la distanza di 10 in 10 metri, il passo a piedi
+- 2026-10-12 (2) — Un allenamento si chiama come il suo sport: scheda la palestra, WOD il CrossFit, circuito Hyrox e OCR, attività il resto; la libreria è «I tuoi allenamenti»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33663,3 +33664,40 @@ abbassarla per contare a pezzi più piccoli avrebbe contato il tremolio da fermi
 di 10 in 10, mai oltre il tratto non contato, mai indietro, ferma da fermi (rosse prima). Nel browser, con un GPS che si
 muove a 3 m/s con 30 metri di precisione: con il codice nuovo la cifra sale di 0,01 in 0,01, con quello di prima a salti
 di 0,03-0,04.
+
+## 2026-10-12 (2) — Un allenamento si chiama come il suo sport: scheda la palestra, WOD il CrossFit, circuito Hyrox e OCR, attività il resto; la libreria è «I tuoi allenamenti»
+
+**Cosa non andava.** Luca, il 12/10, con le catture di una seduta di ripetute: *«rinominare in attività non scheda, scheda
+solo per palestra, wod per CrossFit e circuito per Hyrox e ocr»*. Dall'08/10 (V149) ogni sport ha i suoi allenamenti
+salvati, e tutti si chiamavano «scheda»: le ripetute dicevano «Scheda corsa», «Esegui scheda», «Scheda salvata», come un
+foglio di palestra, e la libreria era «Le tue schede» anche per chi ci tiene solo corse.
+
+**Cosa si fa adesso.**
+
+- **Una regola sola, `SportType.planNoun()`**: `scheda` la palestra, `wod` il CrossFit, `circuito` Hyrox e OCR,
+  `attivita` tutto il resto (corsa, trail, nuoto, camminata, trekking).
+- **Una frase per nome, non un nome dentro una frase**: il genere cambia l'articolo e i pronomi («Nuova scheda», «Nuovo
+  WOD»; «Come vuoi farla?», «Come vuoi farlo?»; «Me la scrive Hybrx», «Me lo scrive Hybrx»). Le chiavi sono
+  `plan.noun.<frase>.<nome>`, nelle due lingue, e `APlanIsCalledByItsSportTest` chiede che ogni frase abbia i quattro nomi
+  (un nome senza la sua frase stamperebbe la chiave).
+- **La libreria è «I tuoi allenamenti»**, con «+ Nuovo allenamento» (scelta di Luca fra «Allenamenti» e gli altri nomi).
+  Con uno sport acceso il titolo e il bottone prendono il suo nome: «Le tue attività», «I tuoi WOD», «I tuoi circuiti»,
+  «Le tue schede»; il bottone apre il primo passo con lo sport già scelto (`scelto=`, come «Indietro»).
+- **La pagina di un allenamento a blocchi** dice il suo nome nell'occhiello («Attività di corsa», «WOD», «Circuito
+  Hyrox»), in «Esegui», nel cestino e nella sua conferma, in «… salvata/o» e nel limite dei blocchi; **il modulo nuovo**
+  nell'occhiello («Nuovo circuito»), nel passo, in «Lo scrivo io», nella foto, nel nome e in «Crea il circuito». Il primo
+  passo, quando lo sport non c'è ancora, dice «Nuovo allenamento».
+- **La carta della settimana e il pannello della seduta** mettono davanti al nome dell'allenamento il nome del suo sport
+  («WOD **Fran**»), con «Nessuno»/«Nessuna» accordato.
+- **Le frasi che valgono per tutti** dicono «allenamento»: lo storico vuoto («Premi «Esegui» su uno dei tuoi allenamenti»),
+  il menu («I tuoi allenamenti», «Crea un allenamento»), la scelta di un allenamento per una seduta, «Sto leggendo il tuo
+  allenamento…», «Che allenamento fai?» («Da una tua attività di corsa», «Da un tuo circuito Hyrox», «Da un tuo WOD»).
+
+**Cosa non si fa, apposta.**
+
+- **La palestra resta «scheda» ovunque**, anche nelle chiavi di sempre (`plan.execute`, `saved.plan`, `plan.deleteConfirm`):
+  le pagine della palestra non cambiano.
+- **Il piano di schede (`/piano`, «Un piano sono le tue schede»)** resta con quel nome: tiene allenamenti di ogni sport, e
+  rinominarlo è una scelta a parte, da fare con Luca. Così la landing.
+- **Il codice, le tabelle e gli indirizzi restano `plan`, `training_plans`, `/plans`**: il nome cambia per chi legge, non
+  per il database.

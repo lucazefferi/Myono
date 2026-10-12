@@ -27,7 +27,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 
 - **«Che allenamento fai?»** (`/allenamento`), dalla riga «Inizia un allenamento», la prima del foglio «Aggiungi attività»
   della home, e dall'11/10 dal bottone grande «Inizia un allenamento» fra la carta «Oggi» e «In programma». A schermo intero come nel mock, con la X in alto che torna alla home. In cima la seduta di oggi ancora da
-  fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; una scheda di corsa, Hyrox o CrossFit; la palestra), già
+  fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; un'attività di corsa, un circuito Hyrox o un WOD - i nomi dal 12/10, DECISIONI 2026-10-12 (2); la palestra), già
   scelta; sotto le quattro modalità (dall'11/10 cinque, con la palestra in fondo) e INIZIA, verde. «Corsa, trail, bici»
   (dall'11/10 «Corsa, bici, camminata, trekking») apre la corsa dal vivo - senza una seduta di oggi, dall'11/10, passando
   da «Che disciplina fai?» (`/allenamento/disciplina`: Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro icona); Ripetute, Hyrox,

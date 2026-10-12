@@ -349,6 +349,23 @@ public enum SportType {
         return this != STRENGTH;
     }
 
+    /**
+     * Come si chiama un allenamento salvato di questo sport (Luca, 12/10: «rinominare in attività non scheda, scheda solo
+     * per palestra, wod per CrossFit e circuito per Hyrox e ocr»): la scheda e' della palestra, il WOD del CrossFit, il
+     * circuito di Hyrox e OCR, l'attivita' di tutto il resto. Prima ogni allenamento era una «scheda», e una seduta di
+     * ripetute si chiamava come un foglio di palestra. E' l'ultima parola delle chiavi {@code plan.noun.*}: il genere
+     * cambia l'articolo («Nuova scheda», «Nuovo WOD»), quindi una frase per nome, non un nome dentro una frase. La
+     * libreria che li tiene tutti si chiama «I tuoi allenamenti».
+     */
+    public String planNoun() {
+        return switch (this) {
+            case STRENGTH -> "scheda";
+            case CROSSFIT -> "wod";
+            case HYROX, OCR -> "circuito";
+            default -> "attivita";
+        };
+    }
+
     /** Le stazioni: Hyrox, e nessun'altra. Vedi {@link #asksDistance}. */
     public boolean asksStations() {
         return this == HYROX;

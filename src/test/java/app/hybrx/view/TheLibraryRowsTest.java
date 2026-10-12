@@ -63,8 +63,8 @@ class TheLibraryRowsTest {
     void theHeadAndTheCommand() {
         String page = page(new GymPages.Server(), GymPages.forzaA());
         String head = TemplatePages.element(page, "class=\"page-top\"");
-        assertThat(head).contains("Allenamento").contains("<h1").contains(">Le tue schede<")
-                .contains("Una scheda è una seduta che ripeti: in palestra, in pista, in vasca.");
+        assertThat(head).contains("Allenamento").contains("<h1").contains(">I tuoi allenamenti<")
+                .contains("Un allenamento è una seduta che ripeti: la scheda in palestra, l&#39;attività in pista o in vasca, il WOD, il circuito.");
         assertThat(page.split("<h1", -1)).as("un titolo solo").hasSize(2);
         assertThat(page).containsPattern("<a[^>]*class=\"btn btn-primary plan-new-bottom\"[^>]*href=\"/plans/new\"");
         assertThat(page).as("la foto non sta più qui: è la terza strada di /plans/new")
@@ -84,7 +84,7 @@ class TheLibraryRowsTest {
             assertThat(page).contains("id=\"schede\"").contains("id=\"nuova\"");
         }
         assertThat(page(new GymPages.Server())).as("la frase del vuoto dice cosa fare")
-                .contains("Nessuna scheda.")
+                .contains("Nessun allenamento.")
                 .doesNotContain("plan-cards");
     }
 

@@ -1499,9 +1499,10 @@ informativo senza vendor lock-in.
 > palestra ha esercizi e serie come prima, ogni altro sport programmabile (corsa, nuoto, Hyrox, trail, camminata, trekking, OCR,
 > CrossFit; non la bici) è fatto di **blocchi** - riscaldamento, lavoro, recupero, defaticamento, con le loro **serie** (dal
 > [v4.185]: prima ripetizioni e una distanza o un tempo per tutto il blocco), ognuna con i metri o il tempo, il passo o la zona e
-> il recupero, e per Hyrox la stazione; al più 20. La libreria si chiama «Le tue schede»: filtra per sport, ogni
+> il recupero, e per Hyrox la stazione; al più 20. La libreria si chiama ~~«Le tue schede»~~ **[v4.202]** «I tuoi
+> allenamenti»: filtra per sport, ogni
 > riga ha la sagoma dello sport, lo sport e i conti («CORSA · 10 KM · ~55 MIN», calcolati da Java) e «Esegui» (su una scheda a
-> blocchi apre la scheda: il tracker è della palestra); «+ Nuova scheda» è in fondo. Una scheda a blocchi, nuova o salvata, è una
+> blocchi apre la scheda: il tracker è della palestra); ~~«+ Nuova scheda»~~ **[v4.202]** «+ Nuovo allenamento» è in fondo. Una scheda a blocchi, nuova o salvata, è una
 > pagina sola: lo sport, il nome, la seduta a blocchi, il totale. Non si lega ancora a una seduta: è il passo dopo, con «Fatta» a
 > mano (`docs/DECISIONI.md`, 2026-10-08 (19)).
 > **[v4.166] (2026-10-09)** **Una seduta di ogni disciplina prende una scheda del suo sport** (non più la palestra sola): la
@@ -1613,6 +1614,14 @@ informativo senza vendor lock-in.
 > di oggi o le schede di palestra. La corsa dal vivo registra anche camminata e trekking (`workout_sessions.sport` li
 > aveva già, V158); senza una seduta si passa da «Che disciplina fai?», e la pagina della corsa non ha più le pastiglie
 > dello sport (`docs/DECISIONI.md`, 2026-10-11 (6)).
+> **[v4.202] (2026-10-12)** **Un allenamento salvato si chiama come il suo sport**: la **scheda** è della palestra, il
+> **WOD** del CrossFit, il **circuito** di Hyrox e OCR, l'**attività** di corsa, trail, nuoto, camminata e trekking. La
+> libreria è «I tuoi allenamenti» con «+ Nuovo allenamento»; con uno sport acceso il titolo e il bottone prendono il suo nome
+> («Le tue attività», «+ Nuova attività», che apre il primo passo con lo sport già scelto). La pagina di un allenamento a
+> blocchi dice «Attività di corsa», «Esegui l'attività», «Attività salvata»; il modulo nuovo «Nuovo circuito», «Lo scrivo io»,
+> «Crea il circuito»; la carta della settimana e il pannello della seduta «Attività», «WOD», «Circuito» davanti al nome.
+> Sostituisce «scheda» per tutto quello che non è palestra; il piano di schede (`/piano`) resta con quel nome
+> (`docs/DECISIONI.md`, 2026-10-12 (2)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine

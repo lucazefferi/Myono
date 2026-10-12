@@ -407,11 +407,12 @@
                     th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span><th:block
                     th:if="${booked.kindKey() != null}"> · <span th:text="#{${booked.kindKey()}}">Ripetute</span></th:block></h3>
                 <!--/* LA SCHEDA, SOTTO IL TITOLO E FUORI DALLA PIEGA (Luca, 06/10, sul mock: «voglio vedere che scheda ho
-                     oggi»): si legge a carta chiusa e porta alla scheda. Il conto degli esercizi quando la home ha letto le
+                     oggi»): si legge a carta chiusa e porta alla scheda. Dal 12/10 col nome del suo sport: «Scheda», «WOD», «Circuito»,
+                     «Attività» (SportType.planNoun). Il conto degli esercizi quando la home ha letto le
                      schede (planSizes); fuori dal summary, che apre la piega e non porta da nessuna parte. */-->
                 <a class="next-planned-schedule" th:if="${booked.hasPlan()}"
                    th:href="@{/plans/{id}(id=${booked.planId()})}">
-                    <span th:text="#{next.planned.plan}">Plan</span>
+                    <span th:text="#{${'plan.noun.one.' + booked.sport().planNoun()}}">Plan</span>
                     <b th:text="${booked.planName()}">Legs</b>
                     <span class="plan-entry-count" th:if="${planSizes != null and planSizes.get(booked.planId()) != null}"
                           th:text="#{plan.exerciseCount(${planSizes.get(booked.planId())})}">6 exercises</span>

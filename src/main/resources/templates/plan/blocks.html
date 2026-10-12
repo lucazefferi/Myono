@@ -5,7 +5,7 @@
     <title th:text="${plan.name()}">Ripetute</title>
 </head>
 <body>
-<main class="app-shell">
+<main class="app-shell" th:with="noun=${plan.sport().planNoun()}">
     <div th:replace="~{fragments/back-link :: back(@{/plans})}">Back.</div>
 
     <!--/*
@@ -13,12 +13,12 @@
 
       DAL 09/10 SI LEGGE E SI MODIFICA COME LA SCHEDA DELLA PALESTRA (Luca, con le due catture accanto: «la visualizzazione
       è diversa rispetto a quando salvo la scheda di qualsiasi altro sport, devi adattarle tutte alla visualizzazione
-      attuale di palestra»): la testata con l'occhiello dello sport, il nome e il conto, «Esegui scheda» e il cestino (dal
+      attuale di palestra»): la testata con l'occhiello dello sport, il nome e il conto, «Esegui» e il cestino (dal
       09/10 una scheda a blocchi ha il suo tracker), «Blocchi» con una carta per blocco - il numero, il tipo, i campi - e «+ Aggiungi blocco». Prima era il mock
       B dell'08/10: il tipo e la misura in grande, le pieghe, le tessere dello sport, il totale e «Salva la scheda».
 
       UN MODULO SOLO, e si salva da solo: uscendo da un campo (hx-trigger change) parte tutta la scheda, come la carta della
-      palestra, e torna «Scheda salvata» (app.js, form[data-plan-blocks]) con il conto nuovo fuori banda. Un valore che il
+      palestra, e torna «Attività salvata» (app.js, form[data-plan-blocks]) con il conto nuovo fuori banda. Un valore che il
       server non prende torna in #plan-blocks-error, con i campi come sono. Senza script il salva in fondo resta
       (data-autosave-fallback), e un rifiuto torna alla pagina com'era scritta.
 
@@ -30,6 +30,10 @@
       blocco. Il cestino e' un modulo suo, dopo questo (un <form> dentro a un <form> il browser lo butta): il bottone sta
       qui, al posto della palestra, e lo nomina con form=.
 
+      I NOMI (Luca, 12/10): una scheda e' della palestra; qui si legge «attività», «WOD» (CrossFit) o «circuito» (Hyrox,
+      OCR), da SportType.planNoun, che sceglie l'ultima parola delle chiavi plan.noun.* - una frase per nome, perche' il
+      genere cambia l'articolo.
+
       Lo sport non si cambia qui, come la palestra: lo dice l'occhiello, e il salva non lo manda (resta quello della scheda).
     */-->
     <form class="plan-blocks" id="blocchi" method="post" data-plan-blocks data-autosave
@@ -39,17 +43,17 @@
           hx-trigger="change" hx-swap="none" hx-sync="this:queue all" hx-disabled-elt="unset"
           th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}">
         <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
-                th:text="#{plan.blocks.save}">Save</button>
+                th:text="#{${'plan.noun.save.' + noun}}">Save</button>
 
         <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
              th:text="#{${builderError}}">This block cannot take that.</div>
 
         <header class="page-top">
-            <p class="eyebrow" th:text="#{plan.blocks.eyebrowOf(${#strings.toLowerCase(sportName)})}">Scheda corsa</p>
+            <p class="eyebrow" th:text="#{${'plan.noun.eyebrow.' + noun}(${#strings.toLowerCase(sportName)}, ${sportName})}">Attività di corsa</p>
             <h1 class="page-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
-                          th:attr="aria-label=#{plan.field.name}"
+                          th:attr="aria-label=#{${'plan.noun.name.' + noun}}"
                           th:placeholder="#{plan.new.blocks.placeholder}"
                           th:text="${blocksTyped.name}">Ripetute 6×1000</textarea>
             </h1>
@@ -57,18 +61,18 @@
             <p th:replace="~{fragments/plan-blocks :: count(false)}">3 blocchi · 10 km · ~55 min</p>
         </header>
 
-        <!--/* «Esegui scheda» e il cestino, come la palestra (plan-builder :: builder): dal 09/10 una scheda a blocchi ha il suo
+        <!--/* «Esegui» e il cestino, come la palestra (plan-builder :: builder): dal 09/10 una scheda a blocchi ha il suo
              tracker (V154). I due moduli sono dopo questo, per id: un <form> dentro a un <form> il browser lo butta. */-->
         <div class="plan-actions plan-actions-row">
             <span class="plan-run">
                 <button class="btn btn-primary" type="submit" form="plan-blocks-execute" formnovalidate
                         th:disabled="${blocksTyped.blocks.isEmpty()}">
                     <th:block th:replace="~{fragments/icons :: icon('play')}"></th:block>
-                    <span th:text="#{plan.execute}">Esegui scheda</span>
+                    <span th:text="#{${'plan.noun.execute.' + noun}}">Esegui l'attività</span>
                 </button>
             </span>
             <button class="btn btn-secondary plan-delete-button" type="submit" form="plan-blocks-delete"
-                    th:attr="aria-label=#{plan.deleteSchedule}">
+                    th:attr="aria-label=#{${'plan.noun.delete.' + noun}}">
                 <th:block th:replace="~{fragments/icons :: icon('trash')}"></th:block>
             </button>
         </div>
@@ -132,12 +136,12 @@
                 <span class="plan-add-title" th:text="#{plan.createWizard.addBlock}">Add block</span>
             </button>
             <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
-               th:text="#{plan.blocks.full(${mostBlocks})}">At most 20 blocks.</p>
+               th:text="#{${'plan.noun.full.' + noun}(${mostBlocks})}">At most 20 blocks.</p>
             </th:block>
         </section>
 
         <button class="btn btn-primary plan-blocks-save" type="submit" data-autosave-fallback
-                th:unless="${reordering == true}" th:text="#{plan.blocks.save}">Save</button>
+                th:unless="${reordering == true}" th:text="#{${'plan.noun.save.' + noun}}">Save</button>
     </form>
 
     <!--/*
@@ -187,17 +191,17 @@
         <div th:replace="~{fragments/save-bar :: floating('plan-blocks-order')}"></div>
     </th:block>
 
-    <!--/* Il modulo di «Esegui scheda»: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
+    <!--/* Il modulo di «Esegui»: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
     <form id="plan-blocks-execute" th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post"></form>
 
     <!--/* Il modulo del cestino: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
     <form id="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
-          th:attr="data-confirm=#{plan.deleteConfirm}"></form>
+          th:attr="data-confirm=#{${'plan.noun.deleteConfirm.' + noun}}"></form>
 
-    <!--/* «Scheda salvata», come la palestra: dopo un invio senza script (blocksSaved), e dopo ogni salvataggio da
+    <!--/* «Attività salvata», come la palestra: dopo un invio senza script (blocksSaved), e dopo ogni salvataggio da
          solo (app.js, data-plan-saved). */-->
-    <span class="saved-flash" th:if="${blocksSaved == true}" role="status" th:text="#{saved.plan}">Schedule saved</span>
-    <span class="saved-flash" data-plan-saved hidden role="status" th:text="#{saved.plan}">Schedule saved</span>
+    <span class="saved-flash" th:if="${blocksSaved == true}" role="status" th:text="#{${'plan.noun.saved.' + noun}}">Activity saved</span>
+    <span class="saved-flash" data-plan-saved hidden role="status" th:text="#{${'plan.noun.saved.' + noun}}">Activity saved</span>
 </main>
 </body>
 </html>

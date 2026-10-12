@@ -31,7 +31,7 @@
       dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
     <header class="page-top">
-        <p class="eyebrow" th:text="#{plan.createWizard.kicker}">New schedule</p>
+        <p class="eyebrow" th:text="${sportStep == null} ? #{${'plan.noun.new.' + scheduleSport.planNoun()}} : #{plan.createWizard.kicker}">New workout</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
         <p class="muted" th:text="#{plan.createWizard.intro}">
             Choose how to build it, then the name and the exercises.
@@ -76,7 +76,8 @@
          esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Hybrx» e' una carta
          spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Hybrx, una foto letta o un rifiuto
          riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
-    <section class="card plan-create" th:if="${sportStep == null and scheduleSport.usesBlocks()}">
+    <section class="card plan-create" th:if="${sportStep == null and scheduleSport.usesBlocks()}"
+             th:with="noun=${scheduleSport.planNoun()}">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
               th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
@@ -86,12 +87,12 @@
                 th:attr="aria-label=#{plan.createWizard.progress}">
                 <li class="is-done" data-plan-create-progress-before><span class="sr-only" th:text="#{plan.createWizard.stepSport}">Sport</span></li>
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
-                <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
+                <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{${'plan.noun.one.' + noun}}">Activity</span></li>
             </ol>
             <fieldset class="plan-create-step" data-plan-create-step="1">
-                <legend class="plan-create-step-title" th:text="#{plan.createWizard.howTitle}">How do you want to build it?</legend>
+                <legend class="plan-create-step-title" th:text="#{${'plan.noun.how.' + noun}}">How do you want to build it?</legend>
                 <p class="plan-create-step-copy"
-                   th:text="${scanAvailable} ? #{plan.createWizard.howCopy.blocks} : #{plan.createWizard.howCopy.blocksOwn}">
+                   th:text="${scanAvailable} ? #{${'plan.noun.howCopy.' + noun}} : #{${'plan.noun.howCopyOwn.' + noun}}">
                     Write it block by block, or photograph one you already have.
                 </p>
                 <div class="plan-create-choice">
@@ -99,7 +100,7 @@
                         <input type="radio" name="how" value="own" data-plan-create-how th:checked="${how == 'own'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
                         <span class="plan-create-choice-body">
-                            <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.own}">I write it</span>
+                            <span class="plan-create-choice-title" th:text="#{${'plan.noun.own.' + noun}}">I write it</span>
                             <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.own.blocks}">
                                 Block by block: distances, times, paces and rests.
                             </span>
@@ -109,7 +110,7 @@
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
-                                <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.hybrx}">Hybrx writes it</span>
+                                <span class="plan-create-choice-title" th:text="#{${'plan.noun.hybrx.' + noun}}">Hybrx writes it</span>
                                 <span class="soon-card-chip" th:text="#{plan.createWizard.how.soon}">Soon</span>
                             </span>
                             <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.hybrx.soon}">
@@ -121,7 +122,7 @@
                         <input type="radio" name="how" value="photo" data-plan-create-how th:checked="${how == 'photo'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
                         <span class="plan-create-choice-body">
-                            <span class="plan-create-choice-title" th:text="#{plan.createWizard.how.photo}">Photograph a schedule</span>
+                            <span class="plan-create-choice-title" th:text="#{${'plan.noun.photo.' + noun}}">Photograph an activity</span>
                             <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.photo.blocks}">
                                 Photo or screenshot, one session at a time.
                             </span>
@@ -138,7 +139,8 @@
 
             <!--/*
               Il passo «Scheda»: il nome e i blocchi, con la grafica della palestra (fragments/plan-create :: steps) - una
-              carta che si apre per blocco, «+ Aggiungi blocco» pieno, «Indietro» e «Crea scheda». I campi di un blocco
+              carta che si apre per blocco, «+ Aggiungi blocco» pieno, «Indietro» e «Crea l'attività» (dal 12/10 i nomi
+              sono dello sport, SportType.planNoun: attività, WOD, circuito). I campi di un blocco
               sono quelli della scheda salvata (plan-blocks :: blockFields). Aggiungere e togliere un blocco o una serie lo
               fa lo script (app.js, «I blocchi di una scheda nuova»); senza, la scheda nasce con i blocchi e le serie che
               ci sono e il resto si aggiunge sulla scheda.
@@ -148,12 +150,12 @@
                 <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
                      th:text="#{${builderError}}">This block cannot take that.</div>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
-                   th:text="#{plan.blocks.scanned}">Read from the photo: check the blocks and create it.</p>
+                   th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">
-                    <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
+                    <span class="plan-field-label" th:text="#{${'plan.noun.name.' + noun}}">Name</span>
                     <input type="text" name="name" th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}" required
                            autocomplete="off" th:value="${blocksTyped.name}"
-                           th:attr="placeholder=#{plan.new.blocks.placeholder}, aria-label=#{plan.field.name}">
+                           th:attr="placeholder=#{plan.new.blocks.placeholder}, aria-label=#{${'plan.noun.name.' + noun}}">
                 </label>
                 <p class="plan-create-field-hint" th:text="#{plan.createWizard.nameCopy}">
                     Give this workout a name you will recognise in the library.
@@ -193,7 +195,7 @@
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>
                     <button class="btn btn-primary" type="submit"
-                            th:text="#{plan.createWizard.finish}">Create schedule</button>
+                            th:text="#{${'plan.noun.create.' + noun}}">Create the activity</button>
                 </div>
             </fieldset>
         </form>
@@ -545,7 +547,7 @@
     */-->
     <section class="card plan-create-photo" id="foto" data-plan-create-photo
              th:if="${sportStep == null and scanAvailable}" th:with="blocks=${scheduleSport.usesBlocks()}">
-        <h2 class="plan-create-photo-title" th:text="#{plan.createWizard.how.photo}">Photograph a schedule</h2>
+        <h2 class="plan-create-photo-title" th:text="#{${'plan.noun.photo.' + scheduleSport.planNoun()}}">Photograph a schedule</h2>
 
         <div class="alert alert-error" data-arrive-here
              th:if="${scanError}" th:text="#{${scanError}}">

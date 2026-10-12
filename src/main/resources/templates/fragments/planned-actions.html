@@ -148,8 +148,8 @@
             ${entry.hasDistance()} ? ${entry.distanceLabel(#locale)} + ' km' : ${unset}, ${!entry.hasDistance()}, false)}"></li>
     </th:block>
     <th:block th:if="${asksPlan}">
-    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.plan},
-            ${entry.hasPlan()} ? ${entry.planName()} : #{planned.field.noPlan}, ${!entry.hasPlan()}, false)}"></li>
+    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{${'plan.noun.one.' + entry.sport().planNoun()}},
+            ${entry.hasPlan()} ? ${entry.planName()} : #{${'plan.noun.none.' + entry.sport().planNoun()}}, ${!entry.hasPlan()}, false)}"></li>
     </th:block>
     <th:block th:if="${entry.sport().asksStations()}">
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.stations},

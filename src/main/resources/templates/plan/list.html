@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{plan.title}">Gym schedules</title>
+    <title th:text="${sportFilter == null} ? #{plan.title} : #{${'plan.noun.mine.' + sportFilter.planNoun()}}">Your workouts</title>
 </head>
 <body>
 <main class="app-shell">
@@ -16,10 +16,13 @@
       #schede sta qui e non sulla carta dell'elenco: il menu porta a /plans#schede («Le tue schede»,
       «Inizia un allenamento»), e con zero schede la carta non c'e'. Un'ancora sta su un elemento
       che c'e' sempre (la lezione di #oggi sulla home).
+
+      Il titolo e' «I tuoi allenamenti» (Luca, 12/10), e con uno sport acceso prende il nome dei suoi: «Le tue schede» per
+      la palestra, «I tuoi WOD», «I tuoi circuiti», «Le tue attività» (SportType.planNoun).
     */-->
     <header class="page-top" id="schede">
         <p class="eyebrow" th:text="#{plan.list.eyebrow}">Training</p>
-        <h1 class="page-title" th:text="#{plan.heading}">Your schedules</h1>
+        <h1 class="page-title" th:text="${sportFilter == null} ? #{plan.heading} : #{${'plan.noun.mine.' + sportFilter.planNoun()}}">Your workouts</h1>
         <p class="muted" th:text="#{plan.intro}">What you have planned, one schedule per session.</p>
     </header>
 
@@ -187,10 +190,13 @@
     </div>
 
     <!--/*
-      «+ Nuova scheda», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). #nuova e'
-      l'ancora del menu («Crea una scheda» porta a /plans#nuova): atterra sul comando.
+      «+ Nuovo allenamento», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). #nuova
+      e' l'ancora del menu (porta a /plans#nuova): atterra sul comando. Con uno sport acceso dice il suo nome («+ Nuova
+      attività») e apre il primo passo con quello sport gia' scelto (scelto=, come «Indietro»).
     */-->
-    <a class="btn btn-primary plan-new-bottom" id="nuova" th:href="@{/plans/new}" th:text="#{plan.new}">+ New schedule</a>
+    <a class="btn btn-primary plan-new-bottom" id="nuova"
+       th:href="${sportFilter == null} ? @{/plans/new} : @{/plans/new(scelto=${sportFilter.id()})}"
+       th:text="${sportFilter == null} ? #{plan.new} : '+ ' + #{${'plan.noun.new.' + sportFilter.planNoun()}}">+ New workout</a>
 
 </main>
 </body>

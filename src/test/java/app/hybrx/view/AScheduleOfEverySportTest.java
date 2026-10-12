@@ -77,7 +77,7 @@ class AScheduleOfEverySportTest {
     @DisplayName("la scheda a blocchi salvata si legge come quella della palestra: testata, conto, carte, cestino")
     void theSavedBlocksLookLikeTheGym() {
         String page = blocksPage(new GymPages.Server(), intervals(), Map.of());
-        assertThat(page).as("l'occhiello dice lo sport").contains(">Scheda corsa<")
+        assertThat(page).as("l'occhiello dice lo sport, col nome dei suoi (12/10)").contains(">Attività di corsa<")
                 .as("il conto sotto al nome, da Java").contains("3 blocchi · 8 km · ~57 min")
                 .as("il cestino della palestra, con il suo modulo dopo").contains("form=\"plan-blocks-delete\"")
                 .contains("id=\"plan-blocks-delete\"").contains("plan-delete-button")
@@ -282,7 +282,7 @@ class AScheduleOfEverySportTest {
                 .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].sets[0].amount\"")
                 .contains("name=\"blocks[0].measure\"").contains("data-plan-create-add-set")
                 .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
-                .contains("data-plan-create-back").contains(">Crea scheda<")
+                .contains("data-plan-create-back").contains(">Crea l&#39;attività<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
         assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))

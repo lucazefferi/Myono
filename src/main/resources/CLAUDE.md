@@ -547,3 +547,9 @@ count reaches 1 on somebody's screen, and the agreement belongs in the bundle
 renders them for real — a malformed choice format throws at render time and looks fine in a diff.
 When the sentence it guards is deleted, **move the test to another counted key** rather than deleting
 it with the keys.
+
+**Un allenamento salvato si chiama come il suo sport, e il nome e' una frase intera.** «Scheda» e' solo la palestra; il
+CrossFit ha il WOD, Hyrox e OCR il circuito, il resto l'attivita' (Luca, 12/10: le ripetute dicevano «Esegui scheda»
+come un foglio di palestra). Il nome lo da' `SportType.planNoun()`, e una pagina che nomina un allenamento di uno sport
+qualsiasi usa `#{${'plan.noun.<frase>.' + sport.planNoun()}}`, non «scheda» e non un `{0}` con il nome dentro: il genere
+cambia l'articolo e i pronomi («Nuovo WOD», «Lo scrivo io»). Dove lo sport non c'e' ancora si dice «allenamento».
