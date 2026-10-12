@@ -1,7 +1,7 @@
 /*
-  La corsa dal vivo e la sua scelta (lotto 1 dei moduli in esecuzione, 10/10). Un foglio suo, caricato solo dalle due
-  pagine (training/live-choice.html, training/live-run.html), come health-sync.css per le connessioni: chi non corre non lo
-  scarica.
+  La corsa dal vivo e la sua scelta (lotto 1 dei moduli in esecuzione, 10/10), e le ripetute dal vivo (lotto 2, 12/10). Un
+  foglio suo, caricato solo dalle loro pagine (training/live-choice.html, training/live-run.html, training/live-sport.html,
+  training/live-intervals.html), come health-sync.css per le connessioni: chi non corre non lo scarica.
 
   I COLORI SONO FISSI, ED E' L'ECCEZIONE SCRITTA ALL'ACCENTO (Luca, 10/10, approvando i mock con gli adattamenti): verde per
   partire e riprendere, arancione per la pausa, rosso per fermare e buttare, in ogni tavolozza - un semaforo che cambia
@@ -367,3 +367,130 @@ button.live-stop-line {
 .live-save-busy { display: none; }
 .is-saving .live-save-word { display: none; }
 .is-saving .live-save-busy { display: inline; }
+
+/* ---------- le ripetute dal vivo (lotto 2, 12/10; mock 2a-2f) ---------- */
+/* La stessa pagina nera della corsa, con le parti della seduta in cima e il comando che cambia colore: verde per partire,
+   arancione per chiudere una serie, rosso per fermare (data-iv-kind, lo sceglie intervals.js). */
+.live-iv .live-ring { width: min(84vw, 380px, calc(100svh - 495px)); }
+/* Il tag e la classe: `button.live-stop`, la regola dei pieni, ha la stessa forza e lo faceva alto 64. */
+button.live-iv-stop-top {
+  width: auto;
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+}
+.live-iv-stop-top .ico { width: 12px; height: 12px; }
+.live-iv-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.live-iv-tab {
+  overflow: hidden;
+  padding: 6px 4px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 8px;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .72);
+}
+.live-iv-tab.is-current { border-color: #fff; background: #fff; color: #000; }
+/* Una tacca per ripetuta: fatte bianche, quella in corso piu' larga, le altre grigie. */
+.live-iv-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.live-iv-dot { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); }
+.live-iv-dot.is-done { background: rgba(255, 255, 255, .7); }
+.live-iv-dot.is-current { width: 34px; background: #fff; }
+/* La cifra dell'anello con la sua unita' piccola accanto: «720 m», «2,00 km». Grande quanto l'anello e non quanto lo
+   schermo (cqi): a 360 per 740 l'anello e' al minimo, e «0,00 km» con la cifra della corsa andava a capo. Oltre cinque
+   segni («1:05:00») piu' piccola, la classe la mette intervals.js. */
+.live-iv .live-ring { container-type: inline-size; }
+.live-iv-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 26cqi;
+  white-space: nowrap;
+}
+.live-iv-value.is-long { font-size: 19cqi; }
+.live-iv-unit { margin-left: 4px; font-size: .32em; font-weight: 700; color: rgba(255, 255, 255, .8); }
+/* Il recupero (mock 2c): il fondo blu e l'anello arancione che si svuota; la parte della seduta arancione. */
+.live-iv[data-iv-state="recovery"] { background: #0b1f73; }
+.live-iv[data-iv-state="recovery"] .live-ring-arc { stroke: var(--live-flow); }
+.live-iv[data-iv-state="recovery"] .live-ring-track { stroke: rgba(255, 255, 255, .2); }
+.live-iv[data-iv-state="recovery"] .live-iv-tab.is-current {
+  border-color: var(--live-flow);
+  background: var(--live-flow);
+  color: var(--live-ink);
+}
+.live-iv-recovery { margin-top: 18px; text-align: center; }
+.live-iv-rec-last { margin: 0; font-size: 18px; font-weight: 800; }
+.live-iv-rec-next {
+  margin: 8px 0 0;
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .8);
+}
+/* Fra due serie (mock 2a): la carta bianca «fatto», con la serie dopo sotto. */
+.live-iv-notice {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #000;
+  text-align: center;
+}
+.live-iv-notice-title { margin: 0; font-size: 16px; font-weight: 800; }
+.live-iv-notice-sub { margin: 4px 0 0; font-size: 13px; color: #333; }
+.live-iv-treadmill { margin: 8px 0 0; }
+.live-iv-treadmill button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Il comando grande ha tre segni, e mostra quello del suo colore. */
+.live-iv-ico { display: none; }
+.live-iv-main[data-iv-kind="go"] .live-iv-ico-go,
+.live-iv-main[data-iv-kind="flow"] .live-iv-ico-flow,
+.live-iv-main[data-iv-kind="stop"] .live-iv-ico-stop { display: inline-flex; }
+/* Uno stato alla volta, come la corsa. Nel recupero e fra due serie, al posto delle cifre, le righe di quella fase; da
+   pronte niente cifre, che sarebbero zeri: gli avvisi e la strada del tapis roulant (a 360 per 740 non stava). */
+.live-iv:not([data-iv-state="ready"]) [data-iv-only="ready"],
+.live-iv:not([data-iv-state="recovery"]) [data-iv-only="recovery"],
+.live-iv:not([data-iv-state="between"]) [data-iv-only="between"],
+.live-iv[data-iv-state="ready"] [data-iv-not~="ready"],
+.live-iv[data-iv-state="done"] [data-iv-not~="done"],
+.live-iv[data-iv-state="ready"] [data-iv-figures],
+.live-iv[data-iv-state="recovery"] [data-iv-figures],
+.live-iv[data-iv-state="between"] [data-iv-figures] { display: none; }
+/* Il riepilogo (mock 2f): le serie una per riga, i numeri allineati. */
+.live-iv-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.live-iv-table th,
+.live-iv-table td { padding: 7px 4px; text-align: right; font-size: 15px; }
+.live-iv-table thead th {
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.live-iv-table tbody th { text-align: left; font-weight: 700; color: var(--mut); }
+.live-iv-table tbody tr + tr { border-top: 1px solid var(--line, rgba(255, 255, 255, .1)); }
+.live-iv-table .is-not-run { opacity: .5; }

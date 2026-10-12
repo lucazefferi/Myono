@@ -117,8 +117,8 @@ public class InAppWorkoutHistory {
      * quelli il passo, le calorie e il carico, come per un allenamento scritto a mano ({@link ManualEffort}) - sul tempo
      * in movimento e non sulla durata, perche' le pause non sono corsa. Senza GPS solo il tempo, e un passo non c'e'.
      *
-     * <p>Senza titolo: il nome della seduta e' lo sport, e un orologio che si unisce tiene il suo; lo storico ripiega sullo
-     * sport. L'orologio vince sui numeri (la regola delle sedute a blocchi in
+     * <p>Senza titolo la corsa libera: il nome della seduta e' lo sport, e un orologio che si unisce tiene il suo; lo storico
+     * ripiega sullo sport. Le ripetute dal vivo (lotto 2) hanno il nome della loro scheda. L'orologio vince sui numeri (la regola delle sedute a blocchi in
      * {@code DuplicateWorkoutMerge}), Hybrx sullo sport.
      */
     private void recordLive(UUID userId, WorkoutSession session, String externalId, int durationSeconds) {
@@ -133,7 +133,8 @@ public class InAppWorkoutHistory {
                 null, null, cost.paceSecondsPerKm() == null ? null
                         : app.hybrx.dto.Pace.storable(cost.paceSecondsPerKm().doubleValue()), null, null,
                 null, null, cost.kcal(), cost.trainingLoad(), externalId, Activity.SOURCE_IN_APP);
-        write(userId, workout, null, session.getId());
+        // Le ripetute dal vivo (lotto 2) portano il nome della scheda, come una seduta a blocchi; la corsa libera nessuno.
+        write(userId, workout, session.getPlanId() != null ? session.getPlanName() : null, session.getId());
     }
 
     private void write(UUID userId, WorkoutSession session, NewActivity workout) {

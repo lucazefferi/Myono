@@ -38,7 +38,6 @@ import app.hybrx.event.PlanExercisesWritten;
 import app.hybrx.model.SportType;
 import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.TrainingPlanBlock;
-import app.hybrx.model.TrainingPlanBlockSet;
 import app.hybrx.model.WorkoutBlockLog;
 import app.hybrx.model.WorkoutBlockRep;
 import app.hybrx.model.WorkoutExerciseLog;
@@ -276,7 +275,7 @@ public class WorkoutSessionService {
                 }
                 WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName(),
                         plan.getSport());
-                copyBlocksInto(session, plan);
+                session.copyBlocksFrom(plan, ids::newId);
                 sessions.save(session);
                 return WorkoutStart.started(session.getId());
             }
@@ -290,28 +289,6 @@ public class WorkoutSessionService {
             sessions.save(session);
             return WorkoutStart.started(session.getId());
         }).orElseGet(WorkoutStart::noSuchPlan);
-    }
-
-    /**
-     * I blocchi della scheda nella seduta, con il piano copiato e una riga per serie (09/10; le serie da V157): quattro
-     * serie sono quattro righe da spuntare, ognuna con il piano della sua serie scritto piccolo sopra la casella. I campi
-     * partono vuoti, a differenza delle serie della palestra: il tempo di una ripetuta non c'e' finche' non la si corre.
-     *
-     * <p>Il blocco tiene il piano della prima serie che ne ha uno: la misura del blocco (metri o tempo) decide le caselle,
-     * e il trend e i giri dell'orologio confrontano le ripetute con la distanza della loro serie.
-     */
-    private void copyBlocksInto(WorkoutSession session, TrainingPlan plan) {
-        plan.getBlocks().forEach(planned -> {
-            List<TrainingPlanBlock.SetPlan> sets = planned.getSets().stream().map(TrainingPlanBlockSet::plan).toList();
-            TrainingPlanBlock.SetPlan first = sets.stream()
-                    .filter(set -> set.distanceM() != null || set.durationS() != null).findFirst()
-                    .orElse(sets.isEmpty() ? new TrainingPlanBlock.SetPlan(null, null, null, null) : sets.get(0));
-            WorkoutBlockLog block = session.addBlock(ids.newId(), planned.getKind(), first.distanceM(),
-                    first.durationS(), first.target(), first.recoveryS(), planned.getStation(), true);
-            for (TrainingPlanBlock.SetPlan set : sets) {
-                block.addRep(ids.newId(), set);
-            }
-        });
     }
 
     private void copyInto(WorkoutSession session, TrainingPlan plan) {

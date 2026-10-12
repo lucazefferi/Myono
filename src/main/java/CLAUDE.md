@@ -154,8 +154,8 @@ constructors and the `@Bean` methods and prints the whole circle when there is o
   dell'atleta non parte, e un `Set-Cookie: JSESSIONID` nella risposta sostituiva il suo - una pagina qualunque
   la faceva uscire. `StaleVisit` lo riconosce da `Sec-Fetch-Site` (o dall'`Origin`) e risponde 403 dov'è.
   Si prova contando le sessioni sulla catena vera (`ASessionOpensOnlyWhereItIsCountedIT`).
-- **La posizione si chiede da una pagina sola** (10/10): `PagePermissions` scrive la `Permissions-Policy` scegliendo dal
-  percorso, `geolocation=(self)` sul solo `GET /allenamento/corsa`. Un secondo scrittore accanto a quello di Spring non scrive
+- **La posizione si chiede solo dalle pagine della corsa** (10/10): `PagePermissions` scrive la `Permissions-Policy` scegliendo dal
+  percorso, `geolocation=(self)` sui soli `GET /allenamento/corsa` e, dal 12/10, `GET /allenamento/ripetute`. Un secondo scrittore accanto a quello di Spring non scrive
   niente (Spring scrive per primo, e solo se l'intestazione non c'è): una pagina nuova che chiede un permesso del telefono va
   lì, con la sua prova (`TheLocationIsOnlyForTheRunTest`, `WebSecurityIT`). È difesa in profondità, non il confine: WebKit
   non la applica, e la barriera è la CSP.

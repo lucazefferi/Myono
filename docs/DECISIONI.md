@@ -338,6 +338,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-11 (6) — «Inizia l'attività» nella carta di oggi, per ogni sport, «Inizia un allenamento» grande sulla home, la palestra fra le modalità, camminata e trekking col GPS
 - 2026-10-12 (1) — La corsa dal vivo con l'anello grande, distanza e passo impilati, la distanza di 10 in 10 metri, il passo a piedi
 - 2026-10-12 (2) — Un allenamento si chiama come il suo sport: scheda la palestra, WOD il CrossFit, circuito Hyrox e OCR, attività il resto; la libreria è «I tuoi allenamenti»
+- 2026-10-12 (3) — Le ripetute dal vivo: un'attività di corsa o di trail si esegue serie per serie col GPS, con i bottoni dei mock (lotto 2 dei moduli in esecuzione)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33701,3 +33702,67 @@ foglio di palestra, e la libreria era «Le tue schede» anche per chi ci tiene s
   rinominarlo è una scelta a parte, da fare con Luca. Così la landing.
 - **Il codice, le tabelle e gli indirizzi restano `plan`, `training_plans`, `/plans`**: il nome cambia per chi legge, non
   per il database.
+
+## 2026-10-12 (3) — Le ripetute dal vivo: un'attività di corsa o di trail si esegue serie per serie col GPS, con i bottoni dei mock (lotto 2 dei moduli in esecuzione)
+
+**Cosa non andava.** Luca, il 12/10, con quattro catture: *«Quando creo una scheda per ripetute [...] non mi rimanda alla
+corretta schermata di esecuzione ma me la fa eseguire come una scheda palestra. Risolvi.»* Dal 09/10 (V154) ogni scheda a
+blocchi si eseguiva con il tracker della palestra: una riga per serie da riempire a mano, senza GPS. Poi i mock 2a-2f, rimandati
+lo stesso giorno: *«Le schermate dinamiche di esecuzione delle attività devono essere così con le modifiche che abbiamo scelto
+per colori e disposizione anello e box»*.
+
+**Deciso da Luca, alle domande (12/10).**
+
+- **Solo corsa e trail** dal vivo; il tracker resta per il tapis roulant («Senza GPS»), e per nuoto, Hyrox, OCR e CrossFit.
+- **Dentro l'anello il blocco**, come i mock: i metri verso il bersaglio, il tempo della serie, il recupero che scende. Sotto,
+  centrati e impilati, il passo arancione e - quando l'anello è a tempo - la distanza azzurra: le scelte della corsa del 12/10.
+- **I bottoni come i mock**: START verde a ogni serie, FINE RIPETUTA arancione che scatta comunque da sola ai metri o al tempo,
+  START verde a fine recupero. Avevamo deciso, poco prima, i passaggi tutti automatici con «Salta» sopra PAUSA: i mock vincono,
+  e «Salta» non c'è (FINE è il «salta» della serie, START quello del recupero).
+- **Le vibrazioni**: due quando parte una serie, tre quando finisce (con il suono), due a cinque secondi dalla fine del recupero
+  (il bip-bip del mock 2c).
+- **Le serie a metri finiscono sempre ai metri del GPS**, e FINE c'è.
+- **Hyrox (lotto 3) e CrossFit (lotto 4) dopo**, con i loro mock 3a-3d e 4a-4d; il CrossFit prima vuole l'editor del WOD.
+
+**Cosa si fa adesso.** La pagina `/allenamento/ripetute` e `intervals.js` sopra il nucleo di `run.js` (una copia sola del filtro
+del GPS, del passo, dello schermo acceso e del gettone: il nucleo si espone come `window.hybrxRunCore`, e la corsa usa le stesse
+funzioni); i passi li scrive il server (`RunSteps`) con un'impronta; il salvataggio `POST /api/allenamento/ripetute` legge un
+corpo severo come quello della corsa e `LiveWorkoutService.saveIntervals` controlla ogni serie con la corsa intera, rilegge la
+scheda dell'atleta e scrive una seduta dal vivo con i blocchi della scheda (`WorkoutSession.copyBlocksFrom`, spostato dal
+servizio delle sedute perché lo usano in due) e i numeri del telefono sulle righe. «Esegui» porta lì le attività di corsa e di
+trail, e lo storico ha il nome dell'attività. Il dettaglio per chi si allena e il come in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`.
+
+**Le regole che il codice ora fa rispettare.**
+
+- **Il telefono manda solo misure**: la forma della seduta - i blocchi, le distanze, i recuperi previsti - la decide il server
+  dalla scheda di adesso. Una scheda cambiata mentre si correva (un'altra impronta, un altro numero di serie) o tolta salva la
+  corsa con i soli totali: un tempo sulla serie sbagliata è peggio di nessun tempo, e la corsa non si perde.
+- **Ogni serie dentro la sua colonna e dentro la corsa** (`checkSteps`): i limiti dei `CHECK` di V154, la somma dei tempi e dei
+  recuperi entro il tempo, quella dei metri entro la distanza, con due secondi e un metro di arrotondamento per serie. Una serie
+  oltre 10,5 m/s (100 metri in 9,5 secondi) perde i suoi metri e tiene il tempo: un rifiuto faceva salvare senza distanza tutto
+  l'allenamento per un allungo misurato col GPS largo (scan del lotto 2).
+- **Lo sport della seduta è quello della scheda**, quando le serie sono sue: quello del corpo è del telefono.
+- **L'orologio vince sul telefono anche sulle serie** (V160, `from_phone`): i giri riempivano solo le righe vuote, e una riga
+  misurata dal telefono non è vuota; ora la sostituiscono. Quello scritto a mano resta.
+- **La posizione resta sul telefono**: al server, per ogni serie, tre numeri. L'informativa sale alla 1.18 per dirlo.
+
+**Cosa non si fa, apposta.**
+
+- **Niente pausa**: il recupero è il riposo; un'interruzione lunga chiude le ripetute dove si erano fermate, e il riepilogo lo dice.
+- **Le ripetute non salvate non stanno sulla home**: la riga «Corsa in corso» legge la copia della corsa; per le ripetute basta
+  premere di nuovo «Esegui».
+- **Il passo obiettivo non si confronta col passo corso a schermo** (nessun verde o rosso): lo dice la riga sotto la cifra.
+- **La soglia di 10,5 m/s e il resto delle regole delle ripetute** (una serie saltata conta come fatta?) le rivede Davide.
+
+**Lo scan del lotto 2** (squadra: sicurezza, funzionale, architetto; corretto prima del commit). Una copia di ripetute non
+salvate di una scheda poi tolta rimandava alla scheda per 48 ore, senza poter salvare ne' correre: ora rimanda una volta, e al
+secondo arrivo le ripetute si riprendono con i soli totali. La frase dell'ultima serie usciva con i segnaposto («{0} di {1}
+fatto»). Un tocco su FINE a 990 metri cadeva sullo START comparso sotto, e la ripetuta dopo partiva senza recupero: un secondo e
+mezzo di quiete dopo ogni serie chiusa da sola. Dopo un'interruzione la X del riepilogo lasciava una pagina senza comandi. Una
+serie a tempo vista a schermo spento valeva il tempo della riaccensione. Le righe del GPS dicevano di scrivere i km, che qui non
+si scrivono. Sulla seduta salvata «Pause 0» e un «Passo» che era la media coi recuperi: via le pause, «Passo medio». Il giro
+dell'orologio su una serie a metri lasciava i metri del telefono accanto al suo tempo. La carta «Dall'orologio» diceva «qui
+sopra restano quelli del telefono» sulle ripetute, dove i giri li sostituiscono. Dalla carta di oggi la X tornava alla scheda e
+non alla home. **Lasciato, apposta:** una scheda tolta proprio mentre si salva da' un errore una volta (la seconda prova salva i
+totali), e «Esegui» non chiede di chiudere un allenamento aperto, come la corsa libera: le ripetute non aprono una seduta finche'
+non si salvano.

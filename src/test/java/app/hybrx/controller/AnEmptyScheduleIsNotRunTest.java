@@ -35,7 +35,7 @@ class AnEmptyScheduleIsNotRunTest {
         when(server.sessions.start(GymPages.ATHLETE, empty.id())).thenReturn(WorkoutStart.emptyPlan());
 
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.execute(empty.id(), flash)).isEqualTo("redirect:/plans/" + empty.id());
+        assertThat(server.controller.execute(empty.id(), null, null, flash)).isEqualTo("redirect:/plans/" + empty.id());
         Map<String, Object> carried = new HashMap<>(flash.getFlashAttributes());
         assertThat(carried).containsEntry("builderError", "plan.run.empty");
 
@@ -52,7 +52,7 @@ class AnEmptyScheduleIsNotRunTest {
         UUID gone = UUID.randomUUID();
         when(server.sessions.start(GymPages.ATHLETE, gone)).thenReturn(WorkoutStart.noSuchPlan());
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        assertThat(server.controller.execute(gone, flash)).isEqualTo("redirect:/plans");
+        assertThat(server.controller.execute(gone, null, null, flash)).isEqualTo("redirect:/plans");
         assertThat(flash.getFlashAttributes()).isEmpty();
     }
 }

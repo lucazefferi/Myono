@@ -1,0 +1,197 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const iv = require('../../src/main/resources/static/js/intervals.js');
+
+/*
+ * Le ripetute dal vivo (lotto 2 dei moduli in esecuzione, 12/10; mock 2a-2f): le fasi di intervals.js. Una serie finisce al
+ * bersaglio o con FINE, il recupero conta quanto e' durato davvero, la serie dopo parte con START; lo STOP tiene quello che
+ * c'era; e la posizione non va ne' nella copia ne' nel salvataggio.
+ */
+
+const PLAN = { planId: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b', planPrint: 'abcdef0123456789', sport: 'RUNNING' };
+const OWNER = '0123456789abcdef0123456789abcdef';
+const T0 = Date.parse('2026-10-12T18:00:00Z');
+
+/** Riscaldamento 2 km, quattro ripetute da 1000 m con 90 s di recupero (l'ultima senza), defaticamento 2 km: il mock 2. */
+const STEPS = [
+  { kind: 'WARMUP', work: 0, distanceM: 2000, durationS: null, recoveryS: null },
+  { kind: 'WORK', work: 1, distanceM: 1000, durationS: null, recoveryS: 90 },
+  { kind: 'WORK', work: 2, distanceM: 1000, durationS: null, recoveryS: 90 },
+  { kind: 'WORK', work: 3, distanceM: 1000, durationS: null, recoveryS: 90 },
+  { kind: 'WORK', work: 4, distanceM: 1000, durationS: null, recoveryS: null },
+  { kind: 'COOLDOWN', work: 0, distanceM: 2000, durationS: null, recoveryS: null }
+];
+
+function started() {
+  const s = iv.fresh(OWNER, PLAN);
+  iv.begin(s, T0, 'b5b0e2c4-9a8f-4c3d-8e2f-1a2b3c4d5e6f');
+  return s;
+}
+
+test('a set reaches its target in metres, and one in time', () => {
+  const s = started();
+  s.meters = 1999;
+  assert.equal(iv.progress(s, STEPS[0], T0 + 700000).reached, false);
+  s.meters = 2000;
+  const done = iv.progress(s, STEPS[0], T0 + 708000);
+  assert.equal(done.reached, true);
+  assert.equal(done.share, 1);
+  const timed = { kind: 'WORK', work: 1, distanceM: null, durationS: 180, recoveryS: 60 };
+  assert.equal(iv.progress(s, timed, T0 + 179000).reached, false);
+  assert.equal(iv.progress(s, timed, T0 + 180000).reached, true);
+  const open = { kind: 'WORK', work: 1, distanceM: null, durationS: null, recoveryS: null };
+  assert.equal(iv.progress(s, open, T0 + 3600000).reached, false, 'senza misura la chiude l\'atleta');
+});
+
+test('the warm-up ends at its metres and waits for START; a repeat goes to its recovery', () => {
+  const s = started();
+  s.meters = 2003;
+  iv.endStep(s, STEPS, T0 + 708000);
+  assert.equal(s.phase, 'between', 'il riscaldamento non ha recupero: la carta «fatto» e START');
+  assert.deepEqual(s.results[0], { t: 708, m: 2003, r: null });
+  iv.next(s, STEPS, T0 + 720000);
+  assert.equal(s.phase, 'step');
+  assert.equal(s.index, 1);
+  assert.equal(s.stepStartM, 2003, 'la serie conta i metri dal suo inizio');
+  s.meters = 3004;
+  iv.endStep(s, STEPS, T0 + 720000 + 274000);
+  assert.equal(s.phase, 'recovery');
+  assert.deepEqual(s.results[1], { t: 274, m: 1001, r: null });
+});
+
+test('the recovery counts how long it really lasted, past its time too', () => {
+  const s = started();
+  iv.endStep(s, STEPS, T0 + 600000);
+  iv.next(s, STEPS, T0 + 610000);
+  iv.endStep(s, STEPS, T0 + 880000);
+  assert.equal(iv.recoveryLeftMs(s, STEPS[1], T0 + 880000 + 85000), 5000, 'il bip-bip a cinque secondi');
+  assert.equal(iv.recoveryLeftMs(s, STEPS[1], T0 + 880000 + 94000), -4000, 'oltre il recupero, quanto e\' andato oltre');
+  iv.next(s, STEPS, T0 + 880000 + 94000);
+  assert.equal(s.results[1].r, 94);
+  assert.equal(s.index, 2);
+});
+
+test('STOP keeps the set it stopped, and the X of the summary goes back to it', () => {
+  const s = started();
+  s.meters = 800;
+  iv.stop(s, STEPS, T0 + 240000);
+  assert.equal(s.phase, 'done');
+  assert.deepEqual(s.results[0], { t: 240, m: 800, r: null });
+  assert.equal(iv.elapsedMs(s, T0 + 999999), 240000, 'finite, il tempo e\' quello dello STOP');
+  assert.equal(iv.undoStop(s), true);
+  assert.equal(s.phase, 'step');
+  assert.equal(s.results[0], null, 'la serie torna in corso, senza un risultato');
+  assert.equal(iv.elapsedMs(s, T0 + 300000), 300000, 'il tempo non si e\' mai fermato');
+});
+
+test('a STOP in the recovery keeps the repeat and the recovery so far', () => {
+  const s = started();
+  iv.endStep(s, STEPS, T0 + 600000);
+  iv.next(s, STEPS, T0 + 610000);
+  iv.endStep(s, STEPS, T0 + 880000);
+  iv.stop(s, STEPS, T0 + 880000 + 30000);
+  assert.equal(s.results[1].r, 30);
+  assert.equal(s.results[1].t, 270);
+});
+
+test('the save body has the keys the server reads, a row per set, and no position', () => {
+  const s = started();
+  s.meters = 2400.4;
+  s.lat = 45.43;
+  iv.endStep(s, STEPS, T0 + 600000);
+  iv.stop(s, STEPS, T0 + 700000);
+  const body = iv.saveBody(s, STEPS, T0 + 701000, false);
+  assert.deepEqual(Object.keys(body).sort(), [...iv.SAVE_KEYS].sort());
+  assert.equal(body.steps.length, STEPS.length);
+  assert.deepEqual(body.steps[2], { t: null, m: null, r: null }, 'una serie non arrivata e\' vuota');
+  assert.equal(body.distanceMeters, 2400);
+  assert.equal(body.movingSeconds, 700);
+  assert.equal(JSON.stringify(body).includes('45.43'), false);
+  const without = iv.saveBody(s, STEPS, T0 + 701000, true);
+  assert.equal(without.distanceMeters, null);
+  assert.ok(without.steps.every((step) => step.m === null), 'senza distanza, nessuna serie ha metri');
+});
+
+test('the draft keeps only numbers and state, and is refused for another athlete or when broken', () => {
+  const s = started();
+  s.anchor = { lat: 45.43, lon: 10.99 };
+  const draft = iv.draftOf(s);
+  assert.deepEqual(Object.keys(draft).filter((key) => !iv.DRAFT_KEYS.includes(key)), []);
+  assert.equal(JSON.stringify(draft).includes('45.43'), false);
+  s.lastSeen = T0 + 1000;
+  const text = JSON.stringify(iv.draftOf(s));
+  assert.ok(iv.readDraft(text, OWNER, PLAN, STEPS.length, T0 + 2000).draft);
+  assert.equal(iv.readDraft(text, 'someone-else', PLAN, STEPS.length, T0 + 2000).forget, true);
+  assert.equal(iv.readDraft('{oops', OWNER, PLAN, STEPS.length, T0).forget, true);
+  assert.equal(iv.readDraft(text, OWNER, PLAN, STEPS.length, T0 + 49 * 3600 * 1000).forget, true, 'scaduta');
+  const other = iv.readDraft(text, OWNER, { ...PLAN, planId: '0190a1b2-c3d4-7e5f-8a9b-000000000000' }, STEPS.length, T0 + 2000);
+  assert.equal(other.forget, false, 'le ripetute di un\'altra scheda non si buttano');
+  assert.equal(other.otherPlan, PLAN.planId);
+  assert.ok(other.draft, 'e si possono riprendere, coi soli totali, se la loro scheda non si apre piu\'');
+  const forged = JSON.parse(text);
+  forged.planId = '../../logout';
+  assert.equal(iv.readDraft(JSON.stringify(forged), OWNER, PLAN, STEPS.length, T0 + 2000).forget, true,
+    'un id che non e\' un id non diventa un indirizzo');
+  const broken = JSON.parse(text);
+  broken.results = [{ t: -3, m: null, r: null }];
+  assert.equal(iv.readDraft(JSON.stringify(broken), OWNER, PLAN, STEPS.length, T0 + 2000).forget, true);
+});
+
+test('a draft left running and untouched stops where the phone last saw it', () => {
+  const s = started();
+  s.meters = 900;
+  s.lastSeen = T0 + 300000;
+  const back = iv.resume(iv.draftOf(s), STEPS, T0 + 3600000, false);
+  assert.equal(back.phase, 'done');
+  assert.equal(back.stoppedAt, T0 + 300000);
+  assert.equal(back.interruptedAt, T0 + 300000);
+  assert.deepEqual(back.results[0], { t: 300, m: 900, r: null });
+});
+
+test('a plan changed while running saves the totals and no sets', () => {
+  const s = started();
+  iv.endStep(s, STEPS, T0 + 600000);
+  s.lastSeen = T0 + 610000;
+  const text = JSON.stringify(iv.draftOf(s));
+  const read = iv.readDraft(text, OWNER, { ...PLAN, planPrint: 'ffffffffffffffff' }, STEPS.length, T0 + 611000);
+  assert.equal(read.planChanged, true);
+  const back = iv.resume(read.draft, STEPS, T0 + 611000, true);
+  assert.equal(back.phase, 'done');
+  assert.deepEqual(back.results, []);
+});
+
+test('the measures read as in the mocks', () => {
+  assert.equal(iv.measureText({ kind: 'WORK', distanceM: 1000 }, 'it'), '1000 m'.replace('1000', new Intl.NumberFormat('it').format(1000)));
+  assert.equal(iv.measureText({ kind: 'WARMUP', distanceM: 2000 }, 'it'), '2 km');
+  assert.equal(iv.measureText({ kind: 'WORK', durationS: 180 }, 'it'), '3:00');
+  assert.equal(iv.shortClock(274000), '4:34');
+  assert.equal(iv.shortClock(3900000), '1:05:00');
+});
+
+test('a timed set ends at its time, even when the script notices it later', () => {
+  const timed = [{ kind: 'WORK', work: 1, distanceM: null, durationS: 180, recoveryS: 60 },
+    { kind: 'WORK', work: 2, distanceM: null, durationS: 180, recoveryS: null }];
+  const s = started();
+  iv.endStep(s, timed, T0 + 220000);
+  assert.equal(s.results[0].t, 180, 'lo schermo spento non allunga la serie');
+  assert.equal(s.recStartMs, T0 + 180000, 'e il recupero parte dalla fine vera');
+});
+
+test('the core run.js gives the browser has everything intervals.js reads from it', async () => {
+  const fs = await import('node:fs');
+  const vm = await import('node:vm');
+  const runSource = fs.readFileSync(new URL('../../src/main/resources/static/js/run.js', import.meta.url), 'utf8');
+  const ivSource = fs.readFileSync(new URL('../../src/main/resources/static/js/intervals.js', import.meta.url), 'utf8');
+  const noop = () => {};
+  const doc = { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop,
+    documentElement: { getAttribute: () => 'it' } };
+  const window = { document: doc, addEventListener: noop, setInterval: noop, localStorage: { getItem: () => null } };
+  vm.runInNewContext(runSource, { window, globalThis: window });
+  const core = window.hybrxRunCore;
+  assert.ok(core, 'run.js espone il nucleo nel browser');
+  const used = new Set([...ivSource.matchAll(/core\.([A-Za-z_]+)/g)].map((m) => m[1]));
+  const missing = [...used].filter((name) => !(name in core));
+  assert.deepEqual(missing, [], 'ogni core.X letto da intervals.js');
+});

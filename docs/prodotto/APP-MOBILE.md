@@ -518,7 +518,7 @@ latency claims; measure staging before raising them.
 
 ## The live run (2026-10-10)
 
-The live run (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`) is a web page, `/allenamento/corsa`, that reads the browser's
+The live run (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`) is a web page, `/allenamento/corsa` (and, since 12/10, the live intervals at `/allenamento/ripetute`), that reads the browser's
 GPS while the screen is on and sends the server only totals. Inside the app two native pieces make it work:
 
 - **The location permission, in the foreground only.** Android declares `ACCESS_FINE_LOCATION` and

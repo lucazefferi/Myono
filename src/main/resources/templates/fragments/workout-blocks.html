@@ -236,9 +236,10 @@
     <h2 class="watch-card-title" th:text="#{watch.card.title}">From the watch</h2>
     <p th:text="${watch.title() != null} ? #{watch.card.matched(${watch.title()}, ${where})} : #{watch.card.matchedUntitled(${where})}">
         Matched to «Friday run» (Garmin, 10,1 km).</p>
-    <!--/* Una corsa dal vivo non ha ripetute da riempire: l'orologio porta i suoi numeri, che vincono (10/10). */-->
-    <p th:if="${workout.isRecordedLive()}" th:text="#{watch.card.live}">Time, distance, heart rate and calories come from the watch.</p>
-    <p th:unless="${workout.isRecordedLive()}" th:text="#{watch.card.filled(${watch.filled()})}">The laps filled 4 repeats you had not written.</p>
+    <!--/* Una corsa dal vivo senza blocchi non ha ripetute da riempire: l'orologio porta i suoi numeri, che vincono (10/10). Le
+         ripetute dal vivo (lotto 2) si', e i giri sostituiscono i tempi del telefono: dicono quante, come una seduta a blocchi. */-->
+    <p th:if="${workout.isRecordedLive() and #lists.isEmpty(workout.blocks())}" th:text="#{watch.card.live}">Time, distance, heart rate and calories come from the watch.</p>
+    <p th:unless="${workout.isRecordedLive() and #lists.isEmpty(workout.blocks())}" th:text="#{watch.card.filled(${watch.filled()})}">The laps filled 4 repeats you had not written.</p>
     <p th:if="${watch.measured() > 0}">
         <strong th:text="#{watch.card.pace(${watch.onPace()}, ${watch.measured()})}">5 of 6 repeats on pace</strong><span
               th:unless="${watch.over().isEmpty()}" th:text="#{watch.card.over(${watch.overList()})}">; above: 4 (+9″).</span>

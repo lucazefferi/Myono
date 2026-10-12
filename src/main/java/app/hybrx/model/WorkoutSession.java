@@ -177,7 +177,16 @@ public class WorkoutSession {
      * solo (Luca, 10/10). Senza scheda, e con il nome dello sport ({@code LiveWorkoutService}).
      */
     public static WorkoutSession recordedLive(UUID id, UUID userId, SportType sport, String name, Live live) {
-        WorkoutSession session = new WorkoutSession(id, userId, null, name, sport);
+        return recordedLive(id, userId, sport, name, null, live);
+    }
+
+    /**
+     * Una seduta registrata dal vivo da una scheda: le ripetute dal vivo (lotto 2, 12/10), con il nome e l'id della scheda;
+     * i blocchi li copia {@link #copyBlocksFrom}, e i numeri delle serie {@link WorkoutBlockRep#measuredByPhone}.
+     */
+    public static WorkoutSession recordedLive(UUID id, UUID userId, SportType sport, String name, UUID planId,
+            Live live) {
+        WorkoutSession session = new WorkoutSession(id, userId, planId, name, sport);
         session.startedAt = live.startedAt();
         session.finishedAt = live.finishedAt();
         session.movingS = live.movingS();
@@ -188,7 +197,10 @@ public class WorkoutSession {
         return session;
     }
 
-    /** Se e' una seduta registrata dal vivo: ha il suo tempo in movimento, e nessun blocco. */
+    /**
+     * Se e' una seduta registrata dal vivo: ha il suo tempo in movimento. Senza blocchi la corsa libera (lotto 1); con i
+     * blocchi della scheda, le ripetute dal vivo (lotto 2).
+     */
     public boolean isRecordedLive() {
         return movingS != null;
     }
@@ -201,6 +213,30 @@ public class WorkoutSession {
                 station, !fromPlan);
         blocks.add(block);
         return block;
+    }
+
+    /**
+     * I blocchi della scheda nella seduta, con il piano copiato e una riga per serie (09/10; le serie da V157): quattro
+     * serie sono quattro righe da spuntare, ognuna con il piano della sua serie scritto piccolo sopra la casella. I campi
+     * partono vuoti, a differenza delle serie della palestra: il tempo di una ripetuta non c'e' finche' non la si corre.
+     * La usano «Esegui» (il tracker) e le ripetute dal vivo, che poi riempiono le righe con quello che il telefono ha
+     * misurato: per questo sta qui e non in uno dei due servizi.
+     *
+     * <p>Il blocco tiene il piano della prima serie che ne ha uno: la misura del blocco (metri o tempo) decide le caselle,
+     * e il trend e i giri dell'orologio confrontano le ripetute con la distanza della loro serie.
+     */
+    public void copyBlocksFrom(TrainingPlan plan, java.util.function.Supplier<UUID> ids) {
+        plan.getBlocks().forEach(planned -> {
+            List<TrainingPlanBlock.SetPlan> sets = planned.getSets().stream().map(TrainingPlanBlockSet::plan).toList();
+            TrainingPlanBlock.SetPlan first = sets.stream()
+                    .filter(set -> set.distanceM() != null || set.durationS() != null).findFirst()
+                    .orElse(sets.isEmpty() ? new TrainingPlanBlock.SetPlan(null, null, null, null) : sets.get(0));
+            WorkoutBlockLog block = addBlock(ids.get(), planned.getKind(), first.distanceM(),
+                    first.durationS(), first.target(), first.recoveryS(), planned.getStation(), true);
+            for (TrainingPlanBlock.SetPlan set : sets) {
+                block.addRep(ids.get(), set);
+            }
+        });
     }
 
     /** Il blocco con questo id, o niente quando e' di un'altra seduta. */

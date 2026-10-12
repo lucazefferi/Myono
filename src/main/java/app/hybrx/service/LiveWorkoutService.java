@@ -14,14 +14,21 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import app.hybrx.dto.RunSteps;
 import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.WorkoutBlockLog;
+import app.hybrx.model.WorkoutBlockRep;
 import app.hybrx.model.WorkoutSession;
+import app.hybrx.repository.TrainingPlanRepository;
 import app.hybrx.repository.WorkoutSessionRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
  * La corsa registrata dal vivo (lotto 1 dei moduli in esecuzione, 10/10): corsa, trail e bici misurati con il GPS del
- * telefono, che con «Salva allenamento» diventano una seduta gia' finita e un allenamento dello storico.
+ * telefono, che con «Salva allenamento» diventano una seduta gia' finita e un allenamento dello storico. Dal lotto 2 (12/10)
+ * anche le ripetute dal vivo: un'attivita' di corsa o di trail a blocchi, con i numeri del telefono serie per serie
+ * ({@link #saveIntervals}).
  *
  * <p>Una classe sua perche' e' la sola porta da cui un telefono scrive una seduta intera in una richiesta, e i numeri che
  * porta li ha misurati lui: <b>non sono fidati</b>. Qui si controlla che siano possibili - i tempi, la distanza, la velocita'
@@ -39,8 +46,8 @@ public class LiveWorkoutService {
 
     /**
      * Gli sport che si registrano dal vivo col GPS del telefono: corsa, trail e bici dal lotto 1, camminata e trekking
-     * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Ripetute, Hyrox e CrossFit sono i
-     * lotti dopo (DA-FARE §40). Un elenco, nell'ordine di «Che disciplina fai?», che lo legge cosi' com'e'.
+     * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Le ripetute dal vivo
+     * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Un elenco, nell'ordine di «Che disciplina fai?», che lo legge cosi' com'e'.
      */
     public static final List<SportType> LIVE_SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
             SportType.WALKING, SportType.HIKING);
@@ -92,15 +99,30 @@ public class LiveWorkoutService {
     /** Per la bici, 22 m/s di media: 79 km/h, una discesa intera. Oltre, e' un'auto. */
     static final double FASTEST_RIDE_MPS = 22.0;
 
+    /**
+     * La velocita' di una ripetuta oltre la quale i metri del GPS non sono veri: 10,5 m/s sono 100 metri in 9,5 secondi, il
+     * record del mondo. Una serie corta misurata col GPS largo puo' sembrare piu' veloce di cosi': perde i suoi metri, e
+     * tiene il tempo. Solo lei: con un rifiuto, «salva senza distanza» toglieva i metri a tutto l'allenamento per un allungo
+     * da 100 metri (scan del lotto 2; la soglia la rivede Davide).
+     */
+    static final double FASTEST_REP_MPS = 10.5;
+
+    /** I secondi di una serie e i metri, come i {@code CHECK} di {@code workout_block_reps} (V154). */
+    static final int LONGEST_REP_S = 36_000;
+    static final int LONGEST_REP_M = 100_000;
+    static final int LONGEST_RECOVERY_S = 3_600;
+
     private final WorkoutSessionRepository sessions;
+    private final TrainingPlanRepository plans;
     private final InAppWorkoutHistory history;
     private final IdGenerator ids;
     private final TransactionTemplate transactions;
     private final MessageSource messages;
 
-    public LiveWorkoutService(WorkoutSessionRepository sessions, InAppWorkoutHistory history, IdGenerator ids,
-            TransactionTemplate transactions, MessageSource messages) {
+    public LiveWorkoutService(WorkoutSessionRepository sessions, TrainingPlanRepository plans, InAppWorkoutHistory history,
+            IdGenerator ids, TransactionTemplate transactions, MessageSource messages) {
         this.sessions = sessions;
+        this.plans = plans;
         this.history = history;
         this.ids = ids;
         this.transactions = transactions;
@@ -157,15 +179,62 @@ public class LiveWorkoutService {
     }
 
     /**
-     * Salva la corsa, se i numeri sono possibili: una seduta finita, e da li' l'allenamento dello storico.
-     *
-     * <p>Due transazioni e non una: se un altro invio con la stessa chiave arriva nello stesso istante, l'indice unico
-     * rifiuta il secondo, e la seduta del primo si rilegge in una transazione nuova (quella fallita non legge piu'
-     * niente).
+     * Salva la corsa, se i numeri sono possibili: una seduta finita, e da li' l'allenamento dello storico
+     * ({@link #saveChecked}).
      *
      * @param locale la lingua dell'atleta, per il nome della seduta («Corsa»)
      */
     public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale) {
+        return saveChecked(userId, sent, now, run -> Optional.empty(), run -> write(userId, run, locale));
+    }
+
+    /**
+     * I numeri di una serie delle ripetute dal vivo, misurati sul telefono: tutti null per una serie non arrivata (STOP
+     * prima). I metri null anche senza GPS.
+     */
+    public record StepMeasure(Integer timeS, Integer distanceM, Integer recoveryS) {
+    }
+
+    /**
+     * Le ripetute dal vivo (lotto 2, 12/10): la corsa, con la scheda da cui e' partita, la sua impronta come l'ha vista la
+     * pagina ({@link RunSteps#print}) e un numero per serie, nell'ordine dei passi.
+     */
+    public record IntervalsRun(LiveRun run, UUID planId, String planPrint, List<StepMeasure> steps) {
+    }
+
+    /**
+     * Salva le ripetute: i controlli della corsa, poi quelli delle serie, e la seduta con i blocchi della scheda e i numeri
+     * del telefono serie per serie.
+     *
+     * <p>La scheda si legge di nuovo, dell'atleta ({@code findByIdAndUserId}): il telefono manda solo misure, e la forma
+     * della seduta - i blocchi, le distanze, i recuperi previsti - la decide il server. Una scheda tolta o cambiata mentre si
+     * correva non fa perdere la corsa: si salva con i totali e senza le serie (il nome della scheda, se c'e' ancora), perche'
+     * un tempo sulla serie sbagliata sarebbe peggio di nessun tempo.
+     */
+    public Saved saveIntervals(UUID userId, IntervalsRun sent, Instant now, Locale locale) {
+        if (sent == null || sent.planId() == null || sent.steps() == null || sent.steps().size() > RunSteps.MOST_STEPS
+                || sent.steps().stream().anyMatch(java.util.Objects::isNull)) {
+            return Saved.refused(Refusal.INVALID);
+        }
+        // Un nullo prima di contains: List.of(...).contains(null) lancia (src/main/java/CLAUDE.md).
+        if (sent.run() != null && (sent.run().sport() == null || !RunSteps.SPORTS.contains(sent.run().sport()))) {
+            return Saved.refused(Refusal.INVALID);
+        }
+        return saveChecked(userId, sent.run(), now, run -> checkSteps(run, sent.steps()),
+                run -> writeIntervals(userId, run, sent, locale));
+    }
+
+    /**
+     * Il cammino di ogni salvataggio: l'orologio del telefono riportato su quello del server, i controlli della corsa e
+     * quelli in piu' ({@code extra}), la chiave gia' vista, e la scrittura.
+     *
+     * <p>Due transazioni e non una: se un altro invio con la stessa chiave arriva nello stesso istante, l'indice unico
+     * rifiuta il secondo, e la seduta del primo si rilegge in una transazione nuova (quella fallita non legge piu'
+     * niente).
+     */
+    private Saved saveChecked(UUID userId, LiveRun sent, Instant now,
+            java.util.function.Function<LiveRun, Optional<Refusal>> extra,
+            java.util.function.Function<LiveRun, UUID> writer) {
         if (sent == null || sent.phoneNow() == null || sent.startedAt() == null || sent.stoppedAt() == null) {
             return Saved.refused(Refusal.INVALID);
         }
@@ -175,6 +244,11 @@ public class LiveWorkoutService {
         }
         LiveRun run = sent.onTheServerClock(phoneBehind);
         Optional<Refusal> refused = check(run, now);
+        if (refused.isEmpty() || refused.get() == Refusal.IMPLAUSIBLE) {
+            // Una serie che non torna e' INVALID e vince su una velocita' impossibile: il telefono non sa correggerla.
+            Optional<Refusal> steps = extra.apply(run);
+            refused = steps.isPresent() && (refused.isEmpty() || steps.get() == Refusal.INVALID) ? steps : refused;
+        }
         if (refused.isPresent()) {
             return Saved.refused(refused.get());
         }
@@ -183,10 +257,40 @@ public class LiveWorkoutService {
             return Saved.as(already.get());
         }
         try {
-            return Saved.as(transactions.execute(status -> write(userId, run, locale)));
+            return Saved.as(transactions.execute(status -> writer.apply(run)));
         } catch (DataIntegrityViolationException sameKeyAtOnce) {
             return alreadySaved(userId, run.key()).map(Saved::as).orElseThrow(() -> sameKeyAtOnce);
         }
+    }
+
+    /**
+     * Se i numeri delle serie sono possibili, con la corsa intera: ognuno nei limiti della sua colonna, i metri solo se la
+     * corsa ne ha, la somma dei tempi e dei recuperi dentro il tempo in movimento (due secondi per serie: il tempo e il
+     * recupero si arrotondano ognuno, e il tempo in movimento si tronca) e quella dei metri dentro la distanza (un metro per
+     * serie). La velocita' di una serie non si giudica qui: una troppo veloce perde i suoi metri
+     * ({@link #credibleMeters}).
+     */
+    static Optional<Refusal> checkSteps(LiveRun run, List<StepMeasure> steps) {
+        long seconds = 0;
+        long meters = 0;
+        for (StepMeasure step : steps) {
+            boolean time = step.timeS() == null || step.timeS() >= 1 && step.timeS() <= LONGEST_REP_S;
+            boolean distance = step.distanceM() == null || step.distanceM() >= 1 && step.distanceM() <= LONGEST_REP_M;
+            boolean recovery = step.recoveryS() == null || step.recoveryS() >= 0 && step.recoveryS() <= LONGEST_RECOVERY_S;
+            // Una serie non corsa non ha metri ne' recupero; i metri vogliono la distanza della corsa.
+            boolean shape = step.timeS() != null || step.distanceM() == null && step.recoveryS() == null;
+            boolean gps = step.distanceM() == null || run.distanceMeters() != null;
+            if (!time || !distance || !recovery || !shape || !gps) {
+                return Optional.of(Refusal.INVALID);
+            }
+            seconds += (step.timeS() == null ? 0 : step.timeS()) + (step.recoveryS() == null ? 0 : step.recoveryS());
+            meters += step.distanceM() == null ? 0 : step.distanceM();
+        }
+        if (seconds > run.movingSeconds() + 2L * steps.size()
+                || run.distanceMeters() != null && meters > run.distanceMeters() + steps.size()) {
+            return Optional.of(Refusal.INVALID);
+        }
+        return Optional.empty();
     }
 
     private Optional<UUID> alreadySaved(UUID userId, UUID key) {
@@ -202,6 +306,45 @@ public class LiveWorkoutService {
         log.info("Live {} workout {} saved for user {} (distance: {})", run.sport(), session.getId(), userId,
                 run.distanceMeters() == null ? "none" : run.distanceTyped() ? "typed" : "GPS");
         return session.getId();
+    }
+
+    /**
+     * Le ripetute salvate: la seduta dal vivo con il nome e l'id della scheda, i suoi blocchi e i numeri del telefono serie
+     * per serie, quando la scheda e' ancora quella della pagina (la stessa impronta, lo stesso numero di serie); altrimenti
+     * i soli totali.
+     */
+    private UUID writeIntervals(UUID userId, LiveRun run, IntervalsRun sent, Locale locale) {
+        Optional<TrainingPlan> plan = plans.findByIdAndUserId(sent.planId(), userId);
+        Optional<RunSteps> steps = plan.flatMap(RunSteps::of)
+                .filter(now -> now.print().equals(sent.planPrint()) && now.steps().size() == sent.steps().size());
+        // Lo sport della scheda quando le serie sono sue: quello del corpo e' del telefono (scan del lotto 2).
+        WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId,
+                steps.isPresent() ? plan.get().getSport() : run.sport(),
+                plan.map(TrainingPlan::getName).orElseGet(() -> nameOf(run.sport(), locale)),
+                plan.map(TrainingPlan::getId).orElse(null),
+                new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
+                        run.pauses(), run.key(), run.distanceTyped()));
+        if (steps.isPresent()) {
+            session.copyBlocksFrom(plan.get(), ids::newId);
+            int index = 0;
+            for (WorkoutBlockLog block : session.getBlocks()) {
+                for (WorkoutBlockRep rep : block.getReps()) {
+                    StepMeasure measure = sent.steps().get(index++);
+                    rep.measuredByPhone(measure.timeS(), credibleMeters(measure), measure.recoveryS());
+                }
+            }
+        }
+        sessions.saveAndFlush(session);
+        history.record(userId, session);
+        log.info("Live intervals {} saved for user {} ({}, distance: {})", session.getId(), userId,
+                steps.isPresent() ? "with the sets" : "totals only", run.distanceMeters() == null ? "none" : "GPS");
+        return session.getId();
+    }
+
+    /** I metri di una serie, o null quando sono piu' veloci di {@link #FASTEST_REP_MPS}: il GPS largo, non l'atleta. */
+    static Integer credibleMeters(StepMeasure step) {
+        return step.distanceM() == null || step.timeS() == null
+                || step.distanceM() / (double) step.timeS() > FASTEST_REP_MPS ? null : step.distanceM();
     }
 
     /**

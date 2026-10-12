@@ -36,10 +36,18 @@ class TheLocationIsOnlyForTheRunTest {
     }
 
     @Test
+    @DisplayName("la pagina delle ripetute dal vivo (lotto 2) chiede la posizione come la corsa")
+    void theIntervalsPageMayAskForTheLocation() {
+        assertThat(policyFor("GET", "/allenamento/ripetute", "scheda=0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"))
+                .isEqualTo(PagePermissions.DURING_A_RUN);
+    }
+
+    @Test
     @DisplayName("ogni altra risposta, la scelta e il salvataggio compresi, ha la regola di sempre")
     void everythingElseKeepsTheRuleOfAlways() {
         for (String[] request : new String[][] {{"GET", "/dashboard"}, {"GET", "/allenamento"},
-                {"POST", "/api/allenamento/corsa"}, {"POST", "/allenamento/corsa"}, {"GET", "/allenamento/corsa/x"},
+                {"POST", "/api/allenamento/corsa"}, {"POST", "/allenamento/corsa"},
+                {"POST", "/api/allenamento/ripetute"}, {"GET", "/allenamento/ripetute/x"}, {"GET", "/allenamento/corsa/x"},
                 {"GET", "/error/404"}}) {
             assertThat(policyFor(request[0], request[1], null)).as(request[1])
                     .isEqualTo("microphone=(self), geolocation=(), camera=()");

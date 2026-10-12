@@ -898,6 +898,22 @@ fare su Railway. **Dopo il rilascio:**
   in produzione: `curl -sI https://<dominio>/login | grep -i permissions-policy` (la regola di sempre) e lo stesso su
   `/allenamento/corsa` (il rimando all'accesso porta già quella della corsa).
 
+**V160: le ripetute dal vivo** (12/10, lotto 2, DECISIONI 2026-10-12 (3)). Aggiunge a `workout_block_reps`
+`from_phone BOOLEAN NOT NULL DEFAULT false` (su PostgreSQL tocca solo il catalogo, la tabella non si riscrive): vero quando i
+numeri della ripetuta li ha misurati il telefono, e i giri di un orologio li sostituiscono. **Annullare**: un'immagine di prima
+ignora la colonna; le ripetute dal vivo salvate restano sedute con le loro serie, e «Esegui» torna ad aprire il tracker. Una
+pagina delle ripetute aperta in quel momento manda il suo salvataggio a un indirizzo che non c'è più (404, «non sono riuscito a
+salvare»): le ripetute restano sul telefono finché non si eliminano. Niente da fare su Railway. **Dopo il rilascio:**
+- **L'informativa è alla versione 1.18**: fra i dati che arrivano a Hybrx con le ripetute, l'attività e i tempi, i metri e i
+  recuperi di ogni serie. Vale per chi si registra da oggi; chi c'è già non deve riaccettare (aggiunge una funzione che si usa
+  solo scegliendola).
+- La **Permissions-Policy** con `geolocation=(self)` vale ora anche su `/allenamento/ripetute`: si controlla con lo stesso
+  `curl -sI` su quell'indirizzo.
+- In sola lettura, le ripetute salvate e quante serie misurate dal telefono:
+
+      SELECT count(DISTINCT b.session_id), count(*) FILTER (WHERE r.from_phone)
+        FROM workout_block_reps r JOIN workout_blocks b ON b.id = r.block_id;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

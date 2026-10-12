@@ -72,6 +72,7 @@ class EveryPageHasAWayBackTest {
             "training/live-choice", // a schermo intero, come il mock (10/10): la X in alto torna alla home
             "training/live-run",    // a schermo intero: la X da pronta, poi si esce con STOP e il riepilogo
             "training/live-sport",  // a schermo intero, fra la scelta e la corsa (11/10): la X in alto torna alla scelta
+            "training/live-intervals", // a schermo intero, come la corsa (lotto 2): la X da pronte, poi STOP e il riepilogo
             "layout");           // non è una pagina, è il guscio di tutte
 
     @Test

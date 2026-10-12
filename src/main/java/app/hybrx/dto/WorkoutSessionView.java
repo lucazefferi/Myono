@@ -87,7 +87,10 @@ public record WorkoutSessionView(UUID id, String planName,
         }
     }
 
-    /** Se e' una corsa registrata dal vivo: ha i suoi totali, e nessun blocco. */
+    /**
+     * Se e' una seduta registrata dal vivo: ha i suoi totali. La corsa libera nessun blocco, le ripetute dal vivo (lotto 2)
+     * quelli della scheda.
+     */
     public boolean isRecordedLive() {
         return live != null;
     }

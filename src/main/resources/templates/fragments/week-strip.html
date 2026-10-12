@@ -443,6 +443,8 @@
                     <th:block th:if="${booked.hasPlan() and booked.isOpen() and today != null and today.equals(plan.day())}">
                         <form class="next-planned-run" th:action="@{'/plans/' + ${booked.planId()} + '/execute'}"
                               method="post">
+                            <!--/* Le ripetute dal vivo (lotto 2) partite da qui tornano qui, con la X ed «Elimina». */-->
+                            <input type="hidden" name="da" value="home">
                             <button class="btn btn-primary btn-small" type="submit">
                                 <span th:replace="~{fragments/icons :: icon('play')}"></span>
                                 <span th:text="#{next.planned.start}">Start the activity</span>

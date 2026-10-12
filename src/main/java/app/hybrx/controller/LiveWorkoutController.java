@@ -36,6 +36,7 @@ import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.LiveWorkoutService;
 import app.hybrx.service.PlannedSessionService;
+import app.hybrx.service.TrainingPlanService;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -52,6 +53,12 @@ public class LiveWorkoutController {
 
     /** Il corpo di un salvataggio: sette numeri e una chiave stanno in duecento byte; quattro KiB sono il tetto. */
     static final int MOST_BYTES = 4096;
+
+    /**
+     * Il corpo delle ripetute (lotto 2): i numeri della corsa e tre per serie, al piu' {@code RunSteps.MOST_STEPS} serie -
+     * duecento serie da una trentina di byte stanno in sei KiB; sedici sono il tetto.
+     */
+    static final int MOST_INTERVALS_BYTES = 16_384;
 
     /** Dieci salvataggi in dieci minuti per atleta: un doppio tocco e qualche riprova, non un ciclo. */
     static final int SAVES_PER_WINDOW = 10;
@@ -74,6 +81,7 @@ public class LiveWorkoutController {
     private final CurrentAthlete athlete;
     private final PlannedSessionService planned;
     private final LiveWorkoutService live;
+    private final TrainingPlanService plans;
     private final RateLimiter rateLimiter;
     /**
      * Il lettore del corpo, severo: un salvataggio porta quello che la pagina manda, e niente di diverso. L'ObjectMapper
@@ -82,6 +90,9 @@ public class LiveWorkoutController {
      * Spring, perche' le regole di un corpo che arriva da un telefono non devono cambiare quelle di tutta l'applicazione.
      */
     static final ObjectReader RUN_READER = strictReaderFor(RunBody.class);
+
+    /** Il lettore delle ripetute (lotto 2), severo come quello della corsa. */
+    static final ObjectReader INTERVALS_READER = strictReaderFor(IntervalsBody.class);
 
     /**
      * Il corpo del lotto 1, senza il segno dei km a mano, con lo stesso lettore: lo manda una pagina aperta prima del
@@ -103,11 +114,12 @@ public class LiveWorkoutController {
     }
 
     public LiveWorkoutController(CurrentUserProvider currentUser, CurrentAthlete athlete, PlannedSessionService planned,
-            LiveWorkoutService live, RateLimiter rateLimiter) {
+            LiveWorkoutService live, TrainingPlanService plans, RateLimiter rateLimiter) {
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.planned = planned;
         this.live = live;
+        this.plans = plans;
         this.rateLimiter = rateLimiter;
     }
 
@@ -186,17 +198,20 @@ public class LiveWorkoutController {
 
     /**
      * Dove si fa una modalita'. La corsa e' la pagina dal vivo, con il bersaglio della seduta di oggi, o senza una seduta
-     * «Che disciplina fai?» ({@link #discipline}); ripetute, Hyrox e
-     * CrossFit, finche' i loro lotti non arrivano (DA-FARE §40), e la palestra (11/10) la scheda della seduta di oggi o la
-     * libreria di quello sport, che si esegue con il tracker di oggi; senza schede di quello sport la libreria apre la
-     * scheda nuova.
+     * «Che disciplina fai?» ({@link #discipline}); le ripetute dal vivo con la scheda della seduta di oggi (lotto 2,
+     * {@link #intervals}), senza le attivita' di corsa della libreria; Hyrox e CrossFit, finche' i loro lotti non arrivano
+     * (DA-FARE §40), e la palestra (11/10) la scheda della seduta di oggi o la libreria di quello sport, che si esegue con il
+     * tracker; senza schede di quello sport la libreria apre la scheda nuova.
      */
     static String whereToStart(Mode mode, PlannedSessionView session) {
         return switch (mode) {
             // Senza una seduta, prima la disciplina (11/10): la pagina della corsa non ha piu' le pastiglie dello sport.
             case CORSA -> session == null ? "/allenamento/disciplina"
                     : "/allenamento/corsa?sport=" + session.sport().id() + "&seduta=" + session.id();
-            case RIPETUTE -> session != null ? "/plans/" + session.planId() : "/plans?sport=" + SportType.RUNNING.id();
+            // Le ripetute dal vivo (lotto 2): la scheda della seduta di oggi si corre col GPS; se non si corre dal vivo (un
+            // altro sport, vuota) la pagina rimanda alla scheda.
+            case RIPETUTE -> session != null ? "/allenamento/ripetute?scheda=" + session.planId()
+                    : "/plans?sport=" + SportType.RUNNING.id();
             case HYROX -> session != null && session.hasPlan() ? "/plans/" + session.planId()
                     : "/plans?sport=" + SportType.HYROX.id();
             case CROSSFIT -> session != null && session.hasPlan() ? "/plans/" + session.planId()
@@ -208,8 +223,9 @@ public class LiveWorkoutController {
 
     /**
      * Le sedute di oggi che «Inizia» apre dalla carta della home (lotto 1b, Luca 10/10), con il loro indirizzo: per ogni
-     * sport della corsa quella di {@link PlannedSessionService#closedByALiveRun}, se e' una corsa libera - non di qualita', che aspetta il
-     * lotto 2, ne' una gara. Il ritorno e' la home ({@code da=home}). Calcolato dalle sedute che la home ha gia' letto.
+     * sport della corsa quella di {@link PlannedSessionService#closedByALiveRun}, se e' una corsa libera - non di qualita',
+     * che senza una scheda non ha le serie da correre (con la scheda la apre il modulo della carta, che porta alle ripetute
+     * dal vivo), ne' una gara. Il ritorno e' la home ({@code da=home}). Calcolato dalle sedute che la home ha gia' letto.
      */
     static Map<UUID, String> liveStartsOf(List<PlannedSessionView> today) {
         Map<UUID, String> starts = new java.util.LinkedHashMap<>();
@@ -226,8 +242,8 @@ public class LiveWorkoutController {
      * c'e' programma correlato apre la sezione di selezione»): una corsa, un trail o una bici libera la corsa dal vivo
      * ({@link #liveStartsOf}); una seduta senza scheda di uno sport delle schede - palestra, nuoto, Hyrox... - la scelta
      * delle schede di quello sport, che senza schede apre la scheda nuova ({@code TrainingPlanController.list}). Una seduta
-     * con la sua scheda non sta qui: la esegue il modulo della carta. Niente su una gara, e niente sulle corse di qualita'
-     * finche' il loro lotto non arriva.
+     * con la sua scheda non sta qui: la esegue il modulo della carta («Esegui», che per un'attivita' di corsa o di trail apre
+     * le ripetute dal vivo, lotto 2). Niente su una gara, e niente su una corsa di qualita' senza scheda: non ha le serie.
      */
     static Map<UUID, String> startsOf(List<PlannedSessionView> today) {
         Map<UUID, String> starts = liveStartsOf(today);
@@ -286,6 +302,33 @@ public class LiveWorkoutController {
     }
 
     /**
+     * Le ripetute dal vivo (lotto 2, 12/10; mock 2a-2f di Luca): un'attivita' di corsa o di trail a blocchi, eseguita col GPS
+     * del telefono, una serie alla volta. Ci si arriva da «Esegui» sulla scheda, da «Inizia l'attivita'» sulla carta di oggi,
+     * o da «Che allenamento fai?»; una scheda che non si corre dal vivo - di un altro, di un altro sport, vuota - torna alla
+     * scheda. Solo lettura: la seduta nasce con «Salva allenamento».
+     *
+     * @param scheda la scheda da correre, dell'atleta ({@link TrainingPlanService#liveIntervals})
+     * @param da     {@code home} quando si parte dalla home: la X e «Elimina» tornano li'; altrimenti alla scheda
+     */
+    @GetMapping("/allenamento/ripetute")
+    public String intervals(@RequestParam(name = "scheda", required = false) UUID scheda,
+            @RequestParam(name = "da", required = false) String da, Model model) {
+        if (scheda == null) {
+            return "redirect:/plans?sport=" + SportType.RUNNING.id();
+        }
+        UUID userId = currentUser.get().id();
+        Optional<app.hybrx.dto.LiveIntervals> intervals = plans.liveIntervals(userId, scheda);
+        if (intervals.isEmpty()) {
+            return "redirect:/plans/" + scheda;
+        }
+        model.addAttribute("leaveUrl", "home".equals(da) ? "/dashboard" : "/plans/" + scheda);
+        model.addAttribute("fullScreen", true);
+        model.addAttribute("draftOwner", draftOwnerOf(userId));
+        model.addAttribute("intervals", intervals.get());
+        return "training/live-intervals";
+    }
+
+    /**
      * Il corpo di «Salva allenamento». Gli istanti in millisecondi, come li conta il telefono ({@code Date.now()}); solo
      * interi. Tutti i campi ci sono, anche la distanza ({@code null} senza GPS).
      *
@@ -317,20 +360,65 @@ public class LiveWorkoutController {
      * senza), 409 {@code OWNER} quando la corsa e' di un altro atleta, 400 per un corpo che una pagina vera non manda, 413
      * oltre {@value #MOST_BYTES} byte, 429 oltre il tetto.
      *
-     * <p>Il corpo si legge a mano e con un tetto, prima di Jackson: un {@code @RequestBody} leggerebbe tutto quello che
-     * arriva. Il CSRF c'e', come su ogni {@code /api/**}: lo porta l'intestazione presa dal {@code meta} della pagina.
+     * <p>La strada del corpo, dell'impronta e delle risposte e' quella di tutti i salvataggi dal vivo ({@link #saveFrom}).
+     */
+    @PostMapping("/api/allenamento/corsa")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> save(HttpServletRequest request) throws IOException {
+        return saveFrom(request, MOST_BYTES, (userId, body) -> parse(body)
+                .map(parsed -> new Sent(parsed.owner(), () -> runOf(parsed)
+                        .map(run -> live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale())))));
+    }
+
+    /**
+     * Il corpo delle ripetute dal vivo (lotto 2, 12/10): i numeri della corsa - senza pause, che le ripetute non hanno, e
+     * senza km scritti a mano -, la scheda e la sua impronta come le ha viste la pagina, e una riga per serie
+     * ({@link StepBody}), nell'ordine dei passi della scheda.
+     */
+    record IntervalsBody(UUID key, UUID planId, String planPrint, String sport, long startedAt, long stoppedAt,
+            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBody> steps) {
+    }
+
+    /**
+     * Una serie: i secondi corsi, i metri del GPS, i secondi del recupero dopo; tutti null per una serie non arrivata.
+     * Nomi di una lettera: duecento serie stanno nel tetto del corpo.
+     */
+    record StepBody(Integer t, Integer m, Integer r) {
+    }
+
+    /**
+     * «Salva allenamento» delle ripetute dal vivo: come {@link #save}, con i controlli delle serie
+     * ({@link LiveWorkoutService#saveIntervals}). Le stesse risposte: 422 {@code IMPLAUSIBLE} quando una distanza non e'
+     * possibile (il telefono offre di salvare senza), 409 {@code OWNER}, 400, 413 oltre {@value #MOST_INTERVALS_BYTES} byte,
+     * 429 oltre il tetto, che e' lo stesso della corsa: un allenamento e' un allenamento.
+     */
+    @PostMapping("/api/allenamento/ripetute")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> saveIntervals(HttpServletRequest request) throws IOException {
+        return saveFrom(request, MOST_INTERVALS_BYTES, (userId, body) -> parseIntervals(body)
+                .map(parsed -> new Sent(parsed.owner(), () -> intervalsOf(parsed)
+                        .map(run -> live.saveIntervals(userId, run, Instant.now(), LocaleContextHolder.getLocale())))));
+    }
+
+    /** Un corpo letto: l'impronta dell'atleta che l'ha mandato, e il salvataggio, che non parte prima del controllo. */
+    private record Sent(String owner, java.util.function.Supplier<Optional<LiveWorkoutService.Saved>> save) {
+    }
+
+    /**
+     * La strada comune dei salvataggi dal vivo: il tetto, il tipo, il corpo letto con un tetto, l'impronta dell'atleta, e la
+     * risposta. Il corpo si legge a mano e con un tetto, prima di Jackson: un {@code @RequestBody} leggerebbe tutto quello
+     * che arriva. Il CSRF c'e', come su ogni {@code /api/**}: lo porta l'intestazione presa dal {@code meta} della pagina.
      *
-     * <p><b>Una corsa si salva solo nell'account di chi l'ha fatta.</b> Su un browser condiviso l'atleta A lascia la corsa
-     * aperta, B entra da un'altra scheda, e il cookie della sessione e' lo stesso per tutte: «Salva» nella scheda di A
+     * <p><b>Un allenamento si salva solo nell'account di chi l'ha fatto.</b> Su un browser condiviso l'atleta A lascia la
+     * corsa aperta, B entra da un'altra scheda, e il cookie della sessione e' lo stesso per tutte: «Salva» nella scheda di A
      * prendeva un 403, chiedeva un gettone - quello di B - e la corsa di A finiva nello storico di B. L'impronta della
      * pagina viaggia nel corpo, e quella diversa dall'atleta della sessione e' un 409, senza scrivere niente.
      *
      * <p>Il tipo del corpo si guarda qui e non con {@code consumes}: un tipo sbagliato fermato prima dell'handler non
      * passa dai gestori di questo controller, e tornava la pagina HTML d'errore (revisione di sicurezza del lotto 1).
      */
-    @PostMapping("/api/allenamento/corsa")
-    @ResponseBody
-    public ResponseEntity<Map<String, String>> save(HttpServletRequest request) throws IOException {
+    private ResponseEntity<Map<String, String>> saveFrom(HttpServletRequest request, int mostBytes,
+            java.util.function.BiFunction<UUID, byte[], Optional<Sent>> reader) throws IOException {
         UUID userId = currentUser.get().id();
         if (!rateLimiter.tryConsumeFor(userId, "live-save", SAVES_PER_WINDOW, SAVE_WINDOW)
                 || !rateLimiter.tryConsumeFor(userId, "live-save-day", SAVES_PER_DAY, Duration.ofDays(1))) {
@@ -340,28 +428,27 @@ public class LiveWorkoutController {
         if (!isJson(request.getContentType())) {
             return invalid();
         }
-        byte[] body = app.hybrx.util.BoundedBody.read(request, MOST_BYTES);
+        byte[] body = app.hybrx.util.BoundedBody.read(request, mostBytes);
         if (body == null) {
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("code", "TOO_LARGE"));
         }
-        Optional<RunBody> parsed = parse(body);
-        if (parsed.isEmpty()) {
+        Optional<Sent> sent = reader.apply(userId, body);
+        if (sent.isEmpty()) {
             return invalid();
         }
-        if (!draftOwnerOf(userId).equals(parsed.get().owner())) {
+        if (!draftOwnerOf(userId).equals(sent.get().owner())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "OWNER"));
         }
-        Optional<LiveWorkoutService.LiveRun> run = runOf(parsed.get());
-        if (run.isEmpty()) {
+        Optional<LiveWorkoutService.Saved> saved = sent.get().save().get();
+        if (saved.isEmpty()) {
             return invalid();
         }
-        LiveWorkoutService.Saved saved = live.save(userId, run.get(), Instant.now(), LocaleContextHolder.getLocale());
-        if (!saved.ok()) {
-            return saved.refusal() == LiveWorkoutService.Refusal.IMPLAUSIBLE
+        if (!saved.get().ok()) {
+            return saved.get().refusal() == LiveWorkoutService.Refusal.IMPLAUSIBLE
                     ? ResponseEntity.unprocessableEntity().body(Map.of("code", "IMPLAUSIBLE"))
                     : invalid();
         }
-        return ResponseEntity.ok(Map.of("redirect", "/sessions/" + saved.sessionId()));
+        return ResponseEntity.ok(Map.of("redirect", "/sessions/" + saved.get().sessionId()));
     }
 
     /**
@@ -433,6 +520,43 @@ public class LiveWorkoutController {
         return Optional.of(new LiveWorkoutService.LiveRun(parsed.key(), sport, Instant.ofEpochMilli(parsed.startedAt()),
                 Instant.ofEpochMilli(parsed.stoppedAt()), parsed.movingSeconds(), meters, parsed.pauses(),
                 Instant.ofEpochMilli(parsed.sentAt()), parsed.distanceTyped()));
+    }
+
+    /** Il corpo delle ripetute letto, o niente: malformato, o con un campo in piu' o in meno (il lettore severo). */
+    static Optional<IntervalsBody> parseIntervals(byte[] body) {
+        try {
+            return Optional.ofNullable(INTERVALS_READER.readValue(body));
+        } catch (IOException | RuntimeException malformed) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Le ripetute del corpo, o niente senza una chiave, una scheda, le serie, o con uno sport che non e' corsa o trail. Zero
+     * metri sono un GPS che non ha misurato niente, come per la corsa ({@link #runOf}); uno zero in una serie, lo stesso.
+     */
+    static Optional<LiveWorkoutService.IntervalsRun> intervalsOf(IntervalsBody parsed) {
+        if (parsed.key() == null || parsed.planId() == null || parsed.planPrint() == null || parsed.sport() == null
+                || parsed.steps() == null) {
+            return Optional.empty();
+        }
+        SportType sport = app.hybrx.dto.RunSteps.SPORTS.stream().filter(one -> one.id().equals(parsed.sport()))
+                .findFirst().orElse(null);
+        if (sport == null || parsed.steps().stream().anyMatch(java.util.Objects::isNull)) {
+            return Optional.empty();
+        }
+        Integer meters = parsed.distanceMeters() != null && parsed.distanceMeters() == 0 ? null : parsed.distanceMeters();
+        LiveWorkoutService.LiveRun run = new LiveWorkoutService.LiveRun(parsed.key(), sport,
+                Instant.ofEpochMilli(parsed.startedAt()), Instant.ofEpochMilli(parsed.stoppedAt()), parsed.movingSeconds(),
+                meters, 0, Instant.ofEpochMilli(parsed.sentAt()), false);
+        List<LiveWorkoutService.StepMeasure> steps = parsed.steps().stream()
+                .map(step -> new LiveWorkoutService.StepMeasure(zeroIsNone(step.t()), zeroIsNone(step.m()), step.r()))
+                .toList();
+        return Optional.of(new LiveWorkoutService.IntervalsRun(run, parsed.planId(), parsed.planPrint(), steps));
+    }
+
+    private static Integer zeroIsNone(Integer value) {
+        return value != null && value == 0 ? null : value;
     }
 
     /**

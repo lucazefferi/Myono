@@ -235,6 +235,21 @@
     return Math.max(Math.min(before || 0, Math.floor((counted + cap) / 10) * 10), meters);
   }
 
+  /**
+   * I metri e i millisecondi della finestra del passo (trimPace) all'istante now, o null: meno di cinque secondi di punti, o
+   * fermi da piu' di STILL_MS. La finestra parte dall'ultimo punto prima di lei, cosi' un GPS che manda un punto ogni mezzo
+   * minuto ha lo stesso un passo. La leggono il passo, la velocita' e la cifra della distanza, della corsa e delle ripetute.
+   */
+  function paceWindow(points, now) {
+    trimPace(points, now);
+    var first = points[0];
+    var last = points[points.length - 1];
+    if (!first || !last || now - last.t > STILL_MS || last.t - first.t < 5000) {
+      return null;
+    }
+    return { meters: last.meters - first.meters, ms: last.t - first.t };
+  }
+
   /** Ogni quanto si riscrive il passo (Luca, 12/10: «aggiornamento passo ogni 2 secondi»): ogni 250 ms ballava. */
   var PACE_EVERY_MS = 2000;
 
@@ -494,19 +509,132 @@
       ? json.redirect : null;
   }
 
+  // ---------------------------------------------------------------------------------------------------------------
+  // Gli attrezzi del browser, comuni alla corsa e alle ripetute (intervals.js, lotto 2): li usa solo una pagina, mai node.
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /** La chiave dell'allenamento, generata alla partenza: un doppio «Salva» ritrova la stessa seduta. */
+  function newKey() {
+    if (root.crypto && typeof root.crypto.randomUUID === 'function') {
+      return root.crypto.randomUUID();
+    }
+    var bytes = new Uint8Array(16);
+    root.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' +
+      hex.slice(20);
+  }
+
+  function csrf() {
+    var doc = root.document;
+    var token = doc.querySelector('meta[name="_csrf"]');
+    var header = doc.querySelector('meta[name="_csrf_header"]');
+    return token && header && token.content && header.content ? { header: header.content, token: token.content } : null;
+  }
+
+  /** Quanto si aspetta il server prima di dire «nessuna connessione»: con poco campo «Salvataggio…» restava per minuti. */
+  var SAVE_TIMEOUT_MS = 20000;
+  function timeLimit() {
+    return root.AbortSignal && typeof root.AbortSignal.timeout === 'function'
+      ? root.AbortSignal.timeout(SAVE_TIMEOUT_MS) : undefined;
+  }
+
+  /**
+   * Un gettone nuovo, per una sessione scaduta (trenta minuti senza richieste, o un rilascio). Con «Mantieni l'accesso»
+   * la richiesta rientra da sola; senza, risponde con un rimando, e lo script lo legge come «rientra». Il gettone
+   * va nel meta della pagina, dove lo legge chi lo usa dopo.
+   */
+  function refreshToken(tokenUrl) {
+    var doc = root.document;
+    return root.fetch(tokenUrl, {
+      method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', signal: timeLimit(),
+      headers: { Accept: 'application/json' }
+    }).then(function (response) {
+      if (response.type === 'opaqueredirect' || !response.ok) {
+        return false;
+      }
+      return response.json().then(function (json) {
+        if (!json || typeof json.token !== 'string' || typeof json.header !== 'string') {
+          return false;
+        }
+        doc.querySelector('meta[name="_csrf"]').setAttribute('content', json.token);
+        doc.querySelector('meta[name="_csrf_header"]').setAttribute('content', json.header);
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
+  /**
+   * Lo schermo acceso mentre si corre: una pagina non riceve posizioni a schermo spento. Nell'app con il pezzo nativo (la
+   * WebView di Android non ha il Wake Lock, quella di iPhone solo da iOS 18.4: revisione dell'architetto), nel browser con
+   * il Wake Lock, che il browser toglie da solo quando la pagina va dietro: si richiede al ritorno. Restituisce la funzione
+   * che lo accende e lo spegne; onFail si chiama quando non si puo' (la riga «lo schermo puo' spegnersi»).
+   */
+  function screenKeeper(onFail) {
+    var wakeLock = null;
+    function nativeScreen() {
+      var capacitor = root.Capacitor;
+      var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+      return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
+    }
+    return function keepScreenOn(on) {
+      var native = nativeScreen();
+      if (native) {
+        native.keepScreenOn({ on: on }).catch(function () { if (on) { onFail(); } });
+        return;
+      }
+      if (on) {
+        if (!root.navigator.wakeLock || typeof root.navigator.wakeLock.request !== 'function') {
+          onFail();
+          return;
+        }
+        root.navigator.wakeLock.request('screen').then(function (lock) {
+          wakeLock = lock;
+        }).catch(onFail);
+      } else if (wakeLock) {
+        wakeLock.release().catch(function () {});
+        wakeLock = null;
+      }
+    };
+  }
+
+  /**
+   * Una vibrazione che dice cosa e' successo, con il telefono in tasca. La fa app.js (hybrxVibra), che sa quale strada ha
+   * il telefono; i bottoni che vibrano da se' portano data-haptic-own, e il tic di casa li salta.
+   */
+  function vibrate(times) {
+    if (typeof root.hybrxVibra === 'function') {
+      root.hybrxVibra(times);
+    }
+  }
+
   if (typeof module === 'object' && module.exports) {
     module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
       paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
-      trimPace: trimPace, shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
+      trimPace: trimPace, paceWindow: paceWindow, shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor,
       RULES: RULES, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS,
-      STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS };
+      STALE_RUN_MS: STALE_RUN_MS, OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, JITTER_M: JITTER_M, STILL_MS: STILL_MS,
+      isSport: isSport };
     return;
   }
+
+  // Il nucleo, per le ripetute dal vivo (intervals.js, lotto 2): il filtro del GPS, il passo, la cifra di 10 in 10, e gli
+  // attrezzi del browser. Una copia sola di ognuno, qui.
+  root.hybrxRunCore = { step: step, metersBetween: metersBetween, clockLabel: clockLabel, paceLabel: paceLabel,
+    trimPace: trimPace, paceWindow: paceWindow, shownMeters: shownMeters, savedRedirect: savedRedirect,
+    isSport: isSport, RULES: RULES, anotherTabHasIt: anotherTabHasIt, takenOver: takenOver,
+    JITTER_M: JITTER_M, STILL_MS: STILL_MS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS, STALE_RUN_MS: STALE_RUN_MS,
+    OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, DRAFT_EVERY_MS: DRAFT_EVERY_MS, GESTURE_QUIET_MS: GESTURE_QUIET_MS,
+    SHORTEST_MOVING_MS: SHORTEST_MOVING_MS, PACE_EVERY_MS: PACE_EVERY_MS, KEEP_ALIVE_MS: KEEP_ALIVE_MS,
+    newKey: newKey, csrf: csrf, timeLimit: timeLimit, refreshToken: refreshToken, screenKeeper: screenKeeper,
+    vibrate: vibrate };
 
   // ---------------------------------------------------------------------------------------------------------------
   // La pagina
@@ -666,19 +794,6 @@
   var tab = Math.random().toString(36).slice(2);
   var ARC = 628.32;
 
-  function newKey() {
-    if (root.crypto && typeof root.crypto.randomUUID === 'function') {
-      return root.crypto.randomUUID();
-    }
-    var bytes = new Uint8Array(16);
-    root.crypto.getRandomValues(bytes);
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    var hex = Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
-    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' +
-      hex.slice(20);
-  }
-
   function numberOrZero(value) {
     var number = Number(value);
     return number > 0 ? number : 0;
@@ -718,6 +833,9 @@
   var pausedPace = null;
   // I km scritti a mano nel riepilogo, in metri (lotto 1b): null finche' il campo e' vuoto, o non c'e'.
   var typed = null;
+
+  // Lo schermo acceso (screenKeeper): prima della ripresa della copia, che un giorno potrebbe chiamarlo (scan del lotto 2).
+  var keepScreenOn = screenKeeper(function () { showScreenWarning(); });
 
   /** Una frase per la riga: per forMs millisecondi, o finche' la corsa riparte. */
   function say(text, forMs) {
@@ -806,36 +924,6 @@
 
   // ---------- lo schermo acceso ----------
 
-  var wakeLock = null;
-  function nativeScreen() {
-    var capacitor = root.Capacitor;
-    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
-    return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
-  }
-  /**
-   * Lo schermo resta acceso mentre si corre: una pagina non riceve posizioni a schermo spento. Nell'app con il pezzo
-   * nativo (la WebView di Android non ha il Wake Lock, quella di iPhone solo da iOS 18.4: revisione dell'architetto), nel
-   * browser con il Wake Lock, che il browser toglie da solo quando la pagina va dietro: si richiede al ritorno.
-   */
-  function keepScreenOn(on) {
-    var native = nativeScreen();
-    if (native) {
-      native.keepScreenOn({ on: on }).catch(function () { if (on) { showScreenWarning(); } });
-      return;
-    }
-    if (on) {
-      if (!root.navigator.wakeLock || typeof root.navigator.wakeLock.request !== 'function') {
-        showScreenWarning();
-        return;
-      }
-      root.navigator.wakeLock.request('screen').then(function (lock) {
-        wakeLock = lock;
-      }).catch(showScreenWarning);
-    } else if (wakeLock) {
-      wakeLock.release().catch(function () {});
-      wakeLock = null;
-    }
-  }
   function showScreenWarning() {
     screenWarning = true;
     render();
@@ -940,16 +1028,8 @@
     };
   }
 
-  /**
-   * Una vibrazione che dice cosa e' successo, con il telefono in tasca: una a PAUSA, due a RIPRENDI, tre al bersaglio
-   * (lotto 1b, Luca 10/10). La fa app.js (hybrxVibra), che sa quale strada ha il telefono; PAUSA e RIPRENDI portano
-   * data-haptic-own, e il tic di casa li salta. Parte dal cambio di stato, non dal tocco: un tocco nella quiete non vibra.
-   */
-  function vibrate(times) {
-    if (typeof root.hybrxVibra === 'function') {
-      root.hybrxVibra(times);
-    }
-  }
+  // Le vibrazioni della corsa (vibrate, sopra): una a PAUSA, due a RIPRENDI, tre al bersaglio (lotto 1b, Luca 10/10).
+  // Partono dal cambio di stato, non dal tocco: un tocco nella quiete non vibra. PAUSA e RIPRENDI portano data-haptic-own.
 
   function start() {
     if (currentDraft()) {
@@ -1092,43 +1172,6 @@
     ui.saveWithout.disabled = on;
   }
 
-  function csrf() {
-    var token = doc.querySelector('meta[name="_csrf"]');
-    var header = doc.querySelector('meta[name="_csrf_header"]');
-    return token && header && token.content && header.content ? { header: header.content, token: token.content } : null;
-  }
-
-  /** Quanto si aspetta il server prima di dire «nessuna connessione»: con poco campo «Salvataggio…» restava per minuti. */
-  var SAVE_TIMEOUT_MS = 20000;
-  function timeLimit() {
-    return root.AbortSignal && typeof root.AbortSignal.timeout === 'function'
-      ? root.AbortSignal.timeout(SAVE_TIMEOUT_MS) : undefined;
-  }
-
-  /**
-   * Un gettone nuovo, per una sessione scaduta (trenta minuti senza richieste, o un rilascio). Con «Mantieni l'accesso»
-   * la richiesta rientra da sola; senza, risponde con un rimando, e lo script lo legge come «rientra». Il gettone
-   * va nel meta della pagina, dove lo legge chi lo usa dopo.
-   */
-  function refreshToken() {
-    return root.fetch(page.getAttribute('data-token-url'), {
-      method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'manual', signal: timeLimit(),
-      headers: { Accept: 'application/json' }
-    }).then(function (response) {
-      if (response.type === 'opaqueredirect' || !response.ok) {
-        return false;
-      }
-      return response.json().then(function (json) {
-        if (!json || typeof json.token !== 'string' || typeof json.header !== 'string') {
-          return false;
-        }
-        doc.querySelector('meta[name="_csrf"]').setAttribute('content', json.token);
-        doc.querySelector('meta[name="_csrf_header"]').setAttribute('content', json.header);
-        return true;
-      });
-    }).catch(function () { return false; });
-  }
-
   /**
    * «Salva allenamento». Una richiesta sola; la copia sul telefono si cancella solo quando il server risponde con la
    * seduta salvata - un 200 con l'indirizzo giusto - e mai su un rimando, che fetch seguirebbe fino alla pagina
@@ -1156,7 +1199,7 @@
           showError('error.session', false, true);
           return null;
         }
-        return refreshToken().then(function (fresh) {
+        return refreshToken(page.getAttribute('data-token-url')).then(function (fresh) {
           if (fresh) {
             return save(withoutDistance, true);
           }
@@ -1269,41 +1312,25 @@
 
   /**
    * Il passo (o la velocita', in bici) degli ultimi secondi: la media sui punti di trimPace (PACE_WINDOW_MS e almeno
-   * PACE_MIN_M), non l'ultimo punto. La finestra parte dall'ultimo punto prima di lei, cosi' un GPS che manda un punto
-   * ogni mezzo minuto ha lo stesso un passo; e fermi da piu' di STILL_MS il passo non c'e'.
+   * PACE_MIN_M), non l'ultimo punto (paceWindow). Fermi da piu' di STILL_MS il passo non c'e'.
    */
   function currentPace(now) {
     var none = bike ? '--' : '-:--';
-    if (run.phase !== 'running') {
-      return none;
-    }
-    trimPace(recent, now);
-    var first = recent[0];
-    var last = recent[recent.length - 1];
-    if (!first || !last || now - last.t > STILL_MS) {
-      return none;
-    }
-    var meters = last.meters - first.meters;
-    var ms = last.t - first.t;
-    if (ms < 5000) {
+    var span = run.phase === 'running' ? paceWindow(recent, now) : null;
+    if (!span) {
       return none;
     }
     if (bike) {
-      var speed = kmPerHour(meters, ms);
+      var speed = kmPerHour(span.meters, span.ms);
       return speed === null ? none : decimals(speed, 1);
     }
-    return paceLabel(meters, ms) || none;
+    return paceLabel(span.meters, span.ms) || none;
   }
 
   /** La velocita' degli ultimi secondi in metri al secondo, sulla finestra del passo; 0 da fermi o senza punti. */
   function currentSpeed(now) {
-    trimPace(recent, now);
-    var first = recent[0];
-    var last = recent[recent.length - 1];
-    if (!first || !last || now - last.t > STILL_MS || last.t - first.t < 5000) {
-      return 0;
-    }
-    return (last.meters - first.meters) / ((last.t - first.t) / 1000);
+    var span = paceWindow(recent, now);
+    return span ? span.meters / (span.ms / 1000) : 0;
   }
 
   // ---------- gli ascolti ----------
@@ -1352,7 +1379,7 @@
   // La sessione non scade a meta' corsa: un gettone ogni dieci minuti mentre la corsa c'e', al piu' per un giorno.
   root.setInterval(function () {
     if (run.phase !== 'ready' && Date.now() - run.startedAt < KEEP_ALIVE_MS) {
-      refreshToken();
+      refreshToken(page.getAttribute('data-token-url'));
     }
   }, 10 * 60 * 1000);
 

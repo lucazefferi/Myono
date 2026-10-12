@@ -38,7 +38,7 @@ class LiveWorkoutServiceTest {
 
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
     private final InAppWorkoutHistory history = mock(InAppWorkoutHistory.class);
-    private final LiveWorkoutService live = new LiveWorkoutService(sessions, history, new IdGenerator(),
+    private final LiveWorkoutService live = new LiveWorkoutService(sessions, mock(app.hybrx.repository.TrainingPlanRepository.class), history, new IdGenerator(),
             new TransactionTemplate(mock(PlatformTransactionManager.class)), bundle());
 
     private static ReloadableResourceBundleMessageSource bundle() {

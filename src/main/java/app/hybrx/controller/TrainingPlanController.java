@@ -1163,7 +1163,9 @@ public class TrainingPlanController {
     }
 
     /**
-     * "Esegui Scheda": copies the template into a fresh session and opens the Tracker on it.
+     * "Esegui Scheda": copies the template into a fresh session and opens the Tracker on it - or, for an activity of
+     * running or trail in blocks, opens the live intervals ({@code LiveWorkoutController.intervals}), unless
+     * {@code tracker=1} asks for the tracker (the treadmill, without GPS).
      *
      * <p>Always a full navigation, even from HTMX: this one leaves the builder for a different
      * page, which is a redirect's job and not a swap's.
@@ -1179,9 +1181,19 @@ public class TrainingPlanController {
      * avviato" is only useful if it also says which one and how to reach it.
      */
     @PostMapping("/plans/{planId}/execute")
-    public String execute(@PathVariable UUID planId, RedirectAttributes redirect) {
+    public String execute(@PathVariable UUID planId,
+            @RequestParam(name = "tracker", required = false) String tracker,
+            @RequestParam(name = "da", required = false) String da, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        // Un'attivita' di corsa o di trail si corre dal vivo, col GPS (lotto 2, 12/10: le ripetute aprivano il tracker della
+        // palestra). Il tracker resta per chi corre senza GPS, sul tapis roulant: «Senza GPS» sulla pagina dal vivo manda
+        // tracker=1. Niente si scrive qui: la seduta nasce con «Salva allenamento».
+        if (!"1".equals(tracker) && plans.liveIntervals(userId, planId).isPresent()) {
+            // Dalla carta di oggi si torna alla home (da=home, un valore chiuso, mai un indirizzo).
+            return "redirect:/allenamento/ripetute?scheda=" + planId + ("home".equals(da) ? "&da=home" : "");
+        }
         // Anche una scheda a blocchi si esegue, dal 09/10: il tracker suo, una riga per ripetuta (V154).
-        WorkoutStart start = sessions.start(currentUser.get().id(), planId);
+        WorkoutStart start = sessions.start(userId, planId);
         if (start.started()) {
             return "redirect:/sessions/" + start.sessionId();
         }

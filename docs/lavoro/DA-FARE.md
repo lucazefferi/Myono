@@ -3019,7 +3019,7 @@ scrivere codice: un Hyrox in multisport di un Forerunner, caricato come `.FIT` e
 **Se non si fa.** Chi registra l'Hyrox in multisport continua a vederlo come cinque minuti di corsa (dal `.FIT`) o come
 quindici attività (da Strava), con la scheda Hyrox accanto, separata.
 
-## 40. Gli allenamenti in esecuzione: i moduli dal vivo — *deciso (10/10), lotti 1 e 1b fatti*
+## 40. Gli allenamenti in esecuzione: i moduli dal vivo — *deciso (10/10), lotti 1, 1b e 2 fatti*
 
 **Stato:** il «Documento Funzionale Allenamenti» di Luca e i suoi mockup (10/10), in sei lotti; ognuno con l'analisi della
 squadra (architetto, funzionale, sicurezza), le prove, lo scan e le correzioni prima del rilascio. Le regole e il lotto 1
@@ -3028,13 +3028,16 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
 - ~~**Lotto 1: corsa, trail e bici dal vivo**~~ *Fatto (10/10): il GPS del telefono a schermo acceso, la posizione che non
   lascia il telefono, «Salva» o «Elimina», la seduta finita con i suoi totali (V158), lo schermo acceso nell'app. Lo scan
   della squadra e le sue correzioni lo stesso giorno (DECISIONI 2026-10-10 (11), «Lo scan del lotto 1»).*
-- **Lotto 2: le ripetute dal vivo.** La scheda di corsa a blocchi eseguita con il GPS: il blocco in corso, il tempo e il passo
-  della serie, il recupero che parte da solo, il passaggio alla serie dopo. Il tracker delle schede c'è già (V154-V157):
-  cambia chi misura la ripetuta. *Da decidere con Davide:* il passaggio alla serie dopo (a mano, ai metri, al tempo).
-- **Lotto 3: Hyrox dal vivo.** Corsa e stazioni, una transizione alla volta, al chiuso senza GPS. Manca la misura delle
+- ~~**Lotto 2: le ripetute dal vivo.**~~ *Fatto il 12/10, da rilasciare insieme all'anello grande e ai nomi (DECISIONI
+  2026-10-12 (3)): un'attività di corsa o di trail serie per serie col GPS, con i bottoni dei mock 2a-2f. **Per Davide:** la
+  soglia di 10,5 m/s oltre la quale i metri di una serie non sono veri, e se una serie saltata conta come fatta.*
+- **Lotto 3: Hyrox dal vivo.** Corsa e stazioni, una transizione alla volta, al chiuso senza GPS. I mock 3a-3d di Luca
+  (12/10: «devono essere così», con l'anello e le caselle della corsa): la corsa col GPS e il passo, la stazione a tempo con il
+  GPS fermo, la stazione a ripetizioni con l'anello verso le ripetizioni, TRANSIZIONE arancione, STOP rosso sempre. Manca la misura delle
   ripetizioni nelle stazioni (i wall ball, i burpee). *Da decidere:* le transizioni, se si contano a parte.
 - **Lotto 4: CrossFit e circuiti.** AMRAP, EMOM e For Time: la scheda CrossFit oggi non ha né il formato né i movimenti.
-  Prima del codice, il mock dell'editor della scheda e della pagina dal vivo.
+  Prima del codice, il mock dell'editor della scheda; la pagina dal vivo ha i mock 4a-4d di Luca (12/10): AMRAP con GIRO
+  COMPLETATO, tempo scaduto, la frazione di corsa col GPS (Murph), For Time con TERMINA WOD.
 - **Lotto 5: lo schermo spento.** Un pezzo nativo dell'app che segue il GPS anche a schermo spento: su Android un servizio in
   primo piano senza `ACCESS_BACKGROUND_LOCATION`, su iPhone «mentre la usi» con la modalità in secondo piano, che chiede
   l'Apple Developer Program: Luca ce l'ha (10/10), quindi il lotto si fa per Android e iPhone.
@@ -3096,7 +3099,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
-| **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10); il lotto 2 è il prossimo |
+| **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10 (da rilasciare); il lotto 3, Hyrox, è il prossimo |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |

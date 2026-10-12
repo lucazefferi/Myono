@@ -109,7 +109,7 @@
                  quello che resta se non parte affatto. */-->
             <!--/* Una corsa dal vivo (10/10) dice il tempo in movimento, quello che contava l'orologio della corsa e che il
                  riepilogo chiamava «Tempo»: la durata con le pause sarebbe un secondo numero per la stessa cosa. E niente
-                 serie: non ne ha. */-->
+                 contatore delle serie: la corsa libera non ne ha, e le ripetute dal vivo (lotto 2) le mostrano nelle carte. */-->
             <span class="session-counter-time" data-session-clock
                   th:text="${workout.isRecordedLive()} ? ${workout.live().timeLabel()} : ${workout.elapsedLabel()}">0:00:00</span>
             <th:block th:unless="${workout.isRecordedLive()}">
@@ -398,7 +398,8 @@
          seduta a blocchi non ha un riepilogo suo. E aperta quella con il suo rifiuto: senza script il redirect porta alla
          frase, che in una carta chiusa non si vede (09/10). */-->
     <!--/* LA CORSA DAL VIVO (10/10): i suoi totali, come il riepilogo della pagina della corsa - distanza, passo medio (la
-         velocita' per la bici) e pause - e come sono stati misurati. Non ha blocchi, e niente da spuntare. */-->
+         velocita' per la bici) e pause - e come sono stati misurati. Le ripetute dal vivo (lotto 2) hanno anche le carte dei
+         blocchi, sotto: qui «Passo medio», che e' di tutta la seduta coi recuperi, e niente pause, che non hanno (scan). */-->
     <section class="card live-recap" th:if="${workout.isRecordedLive()}"
              th:with="live=${workout.live()}, bike=${workout.sport().name() == 'CYCLING'}">
         <h2 class="live-recap-title" th:text="#{live.recap.title}">What you did</h2>
@@ -409,12 +410,13 @@
                 <span class="metric-value metric-missing" th:unless="${live.hasDistance()}" th:text="#{live.recap.noGps}">No GPS</span>
             </div>
             <div class="metric">
-                <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
+                <span class="metric-label"
+                      th:text="${bike} ? #{live.run.speed} : (${#lists.isEmpty(workout.blocks())} ? #{live.run.pace} : #{live.run.paceAvg})">Pace</span>
                 <span class="metric-value" th:if="${live.hasDistance() and !bike}"><span th:text="${live.paceLabel()}">5:01</span> <small>/km</small></span>
                 <span class="metric-value" th:if="${live.hasDistance() and bike}"><span th:text="${live.speedLabel(#locale)}">24,6</span> <small>km/h</small></span>
                 <span class="metric-value metric-missing" th:unless="${live.hasDistance()}" th:text="#{live.recap.noGps}">No GPS</span>
             </div>
-            <div class="metric">
+            <div class="metric" th:if="${#lists.isEmpty(workout.blocks())}">
                 <span class="metric-label" th:text="#{live.run.pauses}">Pauses</span>
                 <span class="metric-value" th:text="${live.pauses()}">1</span>
             </div>

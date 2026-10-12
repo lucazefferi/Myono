@@ -8,7 +8,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 ## Le regole
 
 1. **La posizione non lascia il telefono.** Distanza e passo si calcolano sul telefono; al server arrivano solo numeri
-   (inizio, fine, tempo in movimento, metri, pause). Le coordinate stanno in una variabile dello script finché servono a
+   (inizio, fine, tempo in movimento, metri, pause; con le ripetute anche il tempo, i metri e il recupero di ogni serie). Le coordinate stanno in una variabile dello script finché servono a
    misurare il tratto dopo, e non si scrivono da nessuna parte: né nel database, né nei log, né nella memoria del browser.
    Luca, 10/10: «resta sul telefono». Le prove in `mobile/tests/run.test.mjs` la fanno rispettare sulle due uscite che lo
    script ha, la copia e il salvataggio.
@@ -30,9 +30,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   fare, se una modalità la fa (la corsa, il trail, la bici senza scheda; un'attività di corsa, un circuito Hyrox o un WOD - i nomi dal 12/10, DECISIONI 2026-10-12 (2); la palestra), già
   scelta; sotto le quattro modalità (dall'11/10 cinque, con la palestra in fondo) e INIZIA, verde. «Corsa, trail, bici»
   (dall'11/10 «Corsa, bici, camminata, trekking») apre la corsa dal vivo - senza una seduta di oggi, dall'11/10, passando
-  da «Che disciplina fai?» (`/allenamento/disciplina`: Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro icona); Ripetute, Hyrox,
-  CrossFit e Palestra portano per ora alla scheda della seduta di oggi o alle schede di quello sport, che si eseguono con «Esegui»,
-  finché i loro lotti non arrivano; senza nessuna scheda di quello sport, alla scheda nuova di quello sport. Una corsa non
+  da «Che disciplina fai?» (`/allenamento/disciplina`: Corsa, Trail, Bici, Camminata, Trekking, grandi, con la loro icona); Ripetute porta
+  dal 12/10 alle ripetute dal vivo della seduta di oggi (lotto 2, sotto), o alle attività di corsa; Hyrox, CrossFit e Palestra
+  alla scheda della seduta di oggi o alle schede di quello sport, che si eseguono con «Esegui», finché i loro lotti non arrivano; senza nessuna scheda di quello sport, alla scheda nuova di quello sport. Una corsa non
   salvata sul telefono compare in cima, «Allenamento non salvato · Riprendi», con lo sport, i km e il tempo di adesso.
 - **La corsa** (`/allenamento/corsa`), a schermo intero, senza la barra in alto e quella in basso:
   dal 12/10 l'anello grande col tempo, e sotto distanza e passo impilati, centrati, grandi; la distanza sale di 10 in 10
@@ -192,3 +192,65 @@ Deciso da Luca il 10/10, dopo lo scan del lotto 1, alle domande (`docs/DECISIONI
 - I km a mano non si scrivono su una corsa con il GPS: si correggono, se servono, unendo l'orologio.
 - I km scritti non stanno nella copia sul telefono: ricaricando la pagina il campo torna vuoto, e vuoto si salva senza
   distanza. Riscriverli costa un numero; la copia resta fatta dei soli numeri della corsa.
+
+## Lotto 2: le ripetute dal vivo
+
+Fatto il 12/10 sui mock 2a-2f di Luca, con le scelte della corsa dal vivo (l'anello grande, le caselle centrate e impilate,
+il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2026-10-12 (3).
+
+### Per chi si allena
+
+- **Ci si arriva da «Esegui»** su un'attività di corsa o di trail a blocchi (prima apriva il tracker della palestra: *«me la
+  fa eseguire come una scheda palestra»*), da «Inizia l'attività» sulla carta di oggi che ha quell'attività, e da «Che
+  allenamento fai?» › Ripetute con la seduta di oggi. Gli altri sport a blocchi (nuoto, Hyrox, OCR, CrossFit) restano al
+  tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
+- **Una serie alla volta**, nell'ordine della scheda: il riscaldamento, le ripetute, il defaticamento, ogni serie con la sua
+  misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**.
+- **L'anello conta il blocco** (Luca: «Come i mock»): i metri verso il bersaglio della serie («720 m di 1.000 m»; il
+  riscaldamento e il defaticamento in km, «1,70 km di 2 km · 10:12»), o il tempo di una serie a tempo («2:26 di 3:00»), o il
+  recupero che scende. Sotto, centrati: il passo istantaneo arancione («Passo · obiettivo 4:38/km» quando la serie ne scrive
+  uno), e la distanza azzurra quando l'anello è a tempo.
+- **I bottoni come nei mock**: START verde fa partire ogni serie; FINE RIPETUTA (o FINE RISCALDAMENTO) arancione la chiude, e
+  scatta da sola quando la serie arriva ai suoi metri o al suo tempo, con il suono e tre vibrazioni. L'ultima serie non si
+  chiude da sola: al bersaglio lo dice, e il bottone grande è STOP.
+- **Il recupero** (mock 2c): il fondo diventa blu, l'anello arancione si svuota, sotto «Ripetuta 2 · 1.000 m in 4:34» e
+  «Prossima · 3 di 4». A cinque secondi dalla fine bip-bip e due vibrazioni; la ripetuta dopo parte con START verde («Start ·
+  3»), anche prima della fine. Il recupero si salva quanto è durato davvero, anche oltre.
+- **Fra due serie senza recupero** (mock 2a): la carta bianca «Riscaldamento fatto · Quando sei pronto, parte la ripetuta 1»
+  e START RIPETUTA 1.
+- **Il riepilogo** (mock 2f): le serie una per riga, con il tempo, il passo e il recupero; il totale; «Salva allenamento» o
+  «Elimina». La X torna alla serie dov'eri: lo STOP non c'è stato, e il tempo non si è mai fermato. Dopo un'interruzione o con
+  l'attività cambiata non c'è una serie a cui tornare: la X lascia il riepilogo aperto, con la frase che dice perché.
+- **Lo storico** ha l'allenamento con i km del GPS e il nome dell'attività; la seduta ha le serie con i loro numeri, come
+  quelle del tracker. Un orologio che si unisce dopo sostituisce i tempi del telefono con i suoi giri.
+
+### Come funziona
+
+- **La pagina** è `GET /allenamento/ripetute?scheda=<id>` (`LiveWorkoutController.intervals`), solo lettura: la scheda
+  dell'atleta (`TrainingPlanService.liveIntervals`), corsa o trail, con almeno una serie e al più duecento. I passi li scrive
+  il server (`RunSteps`), con un'impronta di tipo, misura e recupero di ogni serie.
+- **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.hybrxRunCore`: il filtro del GPS, la finestra del
+  passo, la cifra di 10 in 10, lo schermo acceso, il gettone), una copia sola di ognuno. Le fasi sono funzioni pure, provate
+  da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `hybrx.ripetute`, con l'impronta della scheda; una copia
+  ferma da più di un minuto si chiude dove il telefono l'ha vista l'ultima volta (le ripetute non hanno pausa), e una copia
+  di un'altra scheda riapre quella.
+- **Il salvataggio** è `POST /api/allenamento/ripetute` (`LiveWorkoutController.saveIntervals`): il lettore severo della
+  corsa, sedici KiB, gli stessi limiti e la stessa impronta dell'atleta. `LiveWorkoutService.saveIntervals` fa i controlli
+  della corsa, poi quelli delle serie (`checkSteps`: ogni numero nei limiti della sua colonna, la somma dei tempi e dei
+  recuperi dentro il tempo, quella dei metri dentro la distanza); rilegge la scheda e, se è
+  ancora quella della pagina, copia i suoi blocchi (`WorkoutSession.copyBlocksFrom`, lo stesso di «Esegui») e mette i numeri
+  sulle righe (`WorkoutBlockRep.measuredByPhone`, `from_phone`, V160); una serie oltre 10,5 m/s (il GPS largo su un allungo)
+  perde i suoi metri e tiene il tempo. Una scheda cambiata o tolta salva la corsa con i soli totali. Lo sport della seduta è
+  quello della scheda.
+
+### Cosa non fa, di proposito
+
+- **Niente pausa**: il recupero è il riposo delle ripetute, e STOP chiude. Un'interruzione lunga (telefono spento) chiude le
+  ripetute dove si erano fermate.
+- **Le ripetute non salvate non compaiono sulla home** come la corsa: si riaprono premendo di nuovo «Esegui» sulla stessa
+  attività.
+- **Una serie a metri senza GPS non finisce da sola**: la chiude FINE, e la riga sotto lo dice. Il tapis roulant ha il tracker.
+- **Un tocco subito dopo una serie chiusa da sola non fa niente** per un secondo e mezzo: il dito che andava su FINE cadeva
+  sullo START comparso sotto, e la ripetuta dopo partiva senza recupero.
+- **Il passo obiettivo non si confronta col passo corso** a schermo: lo dice la riga sotto la cifra, e il confronto resta del
+  trend dei tempi della seduta salvata.

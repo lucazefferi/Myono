@@ -10,14 +10,15 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * La {@code Permissions-Policy}: cosa la pagina puo' chiedere al telefono. Il microfono ovunque (la dettatura), la
- * posizione solo sulla corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10), la fotocamera da nessuna parte (le foto
+ * posizione solo sulla corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10) e sulle ripetute dal vivo (lotto 2, 12/10),
+ * la fotocamera da nessuna parte (le foto
  * passano dal selettore dei file, che non la chiede).
  *
  * <p><b>Uno scrittore solo, che sceglie dal percorso.</b> Quello di Spring ({@code permissionsPolicy(...)}) scrive un
  * valore per tutte le risposte e solo se l'intestazione non c'e' ancora, e gli scrittori aggiunti accanto vengono dopo:
  * un secondo scrittore per la pagina della corsa non avrebbe scritto niente, e la corsa sarebbe uscita con
  * {@code geolocation=()} - ogni corsa «senza GPS» (revisione di sicurezza del lotto 1). Qui ogni risposta ha
- * un'intestazione sola, quella restrittiva tranne il {@code GET} dell'indirizzo della corsa: anche il rimando
+ * un'intestazione sola, quella restrittiva tranne il {@code GET} degli indirizzi della corsa e delle ripetute: anche il rimando
  * all'accesso o una pagina d'errore usciti da quell'indirizzo portano la sua, e non chiedono niente perche' non hanno un
  * documento che la usi; ogni altra pagina, rimando e API prende la regola di sempre.
  *
@@ -40,10 +41,15 @@ final class PagePermissions implements HeaderWriter {
     static final RequestMatcher RUN_PAGE =
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/allenamento/corsa");
 
+    /** La pagina delle ripetute dal vivo (lotto 2, 12/10): misura col GPS come la corsa. */
+    static final RequestMatcher INTERVALS_PAGE =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/allenamento/ripetute");
+
     @Override
     public void writeHeaders(HttpServletRequest request, HttpServletResponse response) {
         if (!response.containsHeader(HEADER)) {
-            response.setHeader(HEADER, RUN_PAGE.matches(request) ? DURING_A_RUN : EVERYWHERE);
+            boolean gps = RUN_PAGE.matches(request) || INTERVALS_PAGE.matches(request);
+            response.setHeader(HEADER, gps ? DURING_A_RUN : EVERYWHERE);
         }
     }
 }

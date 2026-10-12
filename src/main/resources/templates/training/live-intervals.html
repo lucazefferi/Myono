@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{live.iv.pageTitle}">Live intervals</title>
+</head>
+<body>
+<!--/*
+  LE RIPETUTE DAL VIVO (lotto 2 dei moduli in esecuzione, 12/10; mock 2a-2f di Luca, con le scelte della corsa dal vivo:
+  l'anello grande, le caselle centrate e impilate sotto, il passo arancione e la distanza azzurra). Un'attivita' di corsa o
+  di trail a blocchi, una serie alla volta, col GPS del telefono. docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md.
+
+  LE FASI, su data-iv-state: pronte (START), una serie in corso (FINE arancione; STOP rosso sull'ultima), il recupero dopo una
+  serie (il fondo blu, l'anello arancione che si svuota, START verde per la serie dopo), fra due serie senza recupero (la
+  carta «fatto» e START verde), finite (il riepilogo dal basso). I bottoni come nei mock (Luca, 12/10): START verde a ogni
+  serie, FINE arancione, che scatta da sola al bersaglio - i metri o il tempo -, START verde a fine recupero; STOP rosso in
+  alto sempre. Lo stato lo cambia intervals.js; il foglio di stile mostra i comandi di quello stato.
+
+  DENTRO L'ANELLO IL BLOCCO (Luca, 12/10, «Come i mock»): i metri verso il bersaglio della serie, o il tempo della serie, o il
+  recupero che scende. Sotto, centrati e impilati: il passo arancione, e la distanza azzurra quando l'anello e' a tempo.
+
+  LA POSIZIONE NON LASCIA IL TELEFONO (Luca, 10/10), come nella corsa: intervals.js la legge con il nucleo di run.js, ne fa dei
+  metri, e al server manda solo i numeri, una riga per serie. La pagina e' fra le due che possono chiedere la posizione
+  (PagePermissions).
+
+  I PASSI li scrive il server (RunSteps), in un elenco nascosto che lo script legge: una riga per serie, con la misura, il
+  passo e il recupero. Ogni testo che lo script scrive sta nell'elenco dei testi, e lo script lo mette con textContent.
+*/-->
+<main class="app-shell live-shell live-run live-iv" data-iv data-iv-state="ready"
+      th:with="leave=${leaveUrl != null ? leaveUrl : '/plans'},
+               sportKey=${'live.sport.' + intervals.sport().name().toLowerCase()}"
+      th:attr="data-sport=${intervals.sport().name()}, data-plan-id=${intervals.planId()},
+               data-plan-print=${intervals.steps().print()}, data-work-count=${intervals.steps().workCount()},
+               data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/ripetute},
+               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}}">
+
+    <header class="live-run-top">
+        <div class="live-run-heading">
+            <p class="live-run-kicker" data-iv-kicker
+               th:text="#{live.iv.kicker} + ' · ' + #{live.iv.state.ready}">Intervals · Ready</p>
+            <h1 class="live-run-title" th:text="${intervals.name()}">4 × 1.000 m</h1>
+        </div>
+        <div class="live-run-side">
+            <!--/* STOP rosso in alto, sempre, dopo START (mock 2a-2e): chiude e porta al riepilogo. */-->
+            <button class="btn live-stop live-iv-stop-top" type="button" data-iv-stop-top data-iv-not="ready done">
+                <span th:replace="~{fragments/icons :: icon('stop')}"></span><span th:text="#{live.iv.stop}">Stop</span>
+            </button>
+            <p class="live-run-gps" data-iv-gps data-gps="waiting" data-iv-only="ready">
+                <span class="live-run-gps-dot" aria-hidden="true"></span>
+                <span data-iv-gps-label th:text="#{live.run.gps.waiting}">Finding GPS</span>
+            </p>
+            <a class="orb-x live-run-leave" data-iv-only="ready" th:href="@{${leave}}"
+               th:attr="aria-label=#{live.run.leave}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </div>
+    </header>
+
+    <!--/* Le tre parti della seduta, e una tacca per ripetuta (mock 2a-2e): la parte in corso piena, le tacche fatte bianche. */-->
+    <nav class="live-iv-tabs" aria-hidden="true">
+        <span class="live-iv-tab" data-iv-tab="WARMUP" th:text="#{live.iv.tab.warmup}">Warm-up</span>
+        <span class="live-iv-tab" data-iv-tab="SESSION" th:text="#{live.iv.tab.session}">Session</span>
+        <span class="live-iv-tab" data-iv-tab="COOLDOWN" th:text="#{live.iv.tab.cooldown}">Cool-down</span>
+    </nav>
+    <div class="live-iv-dots" aria-hidden="true"
+         th:if="${intervals.steps().workCount() > 1 and intervals.steps().workCount() <= 20}">
+        <span class="live-iv-dot" th:each="n : ${#numbers.sequence(1, intervals.steps().workCount())}"
+              th:attr="data-iv-dot=${n}"></span>
+    </div>
+
+    <div class="live-ring" data-iv-ring>
+        <svg class="live-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="live-ring-track" cx="110" cy="110" r="100"></circle>
+            <circle class="live-ring-arc" data-iv-arc cx="110" cy="110" r="100"
+                    stroke-dasharray="628.32" stroke-dashoffset="628.32"></circle>
+        </svg>
+        <div class="live-ring-face">
+            <p class="live-clock live-iv-value" role="timer" aria-live="off"><span data-iv-value>0,00</span><small
+                class="live-iv-unit" data-iv-unit>km</small></p>
+            <p class="live-ring-label" data-iv-label></p>
+        </div>
+    </div>
+
+    <!--/* Sotto l'anello, centrati e impilati: la distanza azzurra (solo quando l'anello e' a tempo) e il passo arancione. */-->
+    <div class="live-figures" data-iv-figures>
+        <div class="metric live-figure live-figure-distance" data-iv-distance-box hidden>
+            <span class="metric-label" th:text="#{live.iv.distance}">Distance</span>
+            <span class="live-figure-value"><b data-iv-distance>0</b><small data-iv-distance-unit>m</small></span>
+        </div>
+        <div class="metric live-figure live-figure-pace" data-iv-pace-box>
+            <span class="metric-label" data-iv-pace-label th:text="#{live.iv.paceNow}">Current pace</span>
+            <span class="live-figure-value"><b data-iv-pace>-:--</b><small>/km</small></span>
+        </div>
+    </div>
+
+    <!--/* Il recupero (mock 2c): la ripetuta appena fatta e la prossima. */-->
+    <div class="live-iv-recovery" data-iv-only="recovery">
+        <p class="live-iv-rec-last" data-iv-rec-last></p>
+        <p class="live-iv-rec-next" data-iv-rec-next></p>
+    </div>
+
+    <!--/* Fra due serie senza recupero (mock 2a): la carta bianca «fatto», e START verde sotto. */-->
+    <div class="live-iv-notice" data-iv-only="between" role="status">
+        <p class="live-iv-notice-title" data-iv-notice-title></p>
+        <p class="live-iv-notice-sub" data-iv-notice-sub></p>
+    </div>
+
+    <p class="live-note" data-iv-note role="status" hidden></p>
+
+    <div class="live-tips" data-iv-only="ready" data-iv-tips>
+        <p class="live-watch-tip" th:text="#{live.run.watchTip}">
+            Using a watch? Start it with START and stop it with STOP.</p>
+        <p class="live-watch-tip" th:text="#{live.iv.privacy}">
+            Your location stays on the phone: Hybrx only gets the times and metres of the sets, when you save.</p>
+        <!--/* Senza GPS, il tracker di sempre (12/10, Luca: «resta, Senza GPS (tapis roulant)»): «Esegui» con tracker=1. */-->
+        <form class="live-iv-treadmill" method="post" th:action="@{'/plans/' + ${intervals.planId()} + '/execute'}">
+            <input type="hidden" name="tracker" value="1">
+            <button class="link-button" type="submit" th:text="#{live.iv.treadmill}">No GPS? Open the tracker</button>
+        </form>
+        <button class="orb-x live-tips-close" type="button" data-iv-tips-close hidden
+                th:attr="aria-label=#{live.run.tips.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </div>
+
+    <!--/* Il comando grande, uno alla volta: il suo colore e la sua parola li sceglie intervals.js (data-iv-kind). */-->
+    <div class="live-controls">
+        <button class="btn live-go live-iv-main" type="button" data-iv-main data-iv-kind="go" data-haptic-own>
+            <span class="live-iv-ico live-iv-ico-go"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
+            <span class="live-iv-ico live-iv-ico-flow"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+            <span class="live-iv-ico live-iv-ico-stop"><span th:replace="~{fragments/icons :: icon('stop')}"></span></span>
+            <span data-iv-main-text th:text="#{live.iv.start}">Start</span>
+        </button>
+    </div>
+
+    <noscript><p class="live-note" th:text="#{live.iv.noScript}">Live intervals need JavaScript.</p></noscript>
+
+    <!--/* I PASSI, dal server (RunSteps): una riga per serie, nell'ordine della scheda. */-->
+    <ol class="live-texts" hidden data-iv-steps>
+        <li th:each="step : ${intervals.steps().steps()}"
+            th:attr="data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
+                     data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},
+                     data-duration=${step.durationS()}, data-recovery=${step.recoveryS()}"
+            th:text="${step.target()}"></li>
+    </ol>
+
+    <!--/* IL RIEPILOGO (mock 2f), dal basso: le serie una per una, poi «Salva allenamento» o «Elimina». */-->
+    <dialog class="checkin-dialog live-summary" id="live-summary" data-iv-summary
+            th:attr="aria-label=#{live.run.done.kicker}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{live.run.done.kicker}">Workout finished</p>
+                    <h2 th:text="#{live.iv.kicker} + ' · ' + ${intervals.name()}">Intervals · 4 × 1.000 m</h2>
+                </div>
+                <button class="orb-x" type="button" data-iv-back th:attr="aria-label=#{live.run.done.back}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+            <div class="record-sheet-body">
+                <table class="live-iv-table">
+                    <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only" th:text="#{live.iv.col.step}">Set</span></th>
+                        <th scope="col" th:text="#{live.iv.col.time}">Time</th>
+                        <th scope="col" th:text="#{live.iv.col.pace}">Pace</th>
+                        <th scope="col" th:text="#{live.iv.col.rec}">Rec.</th>
+                    </tr>
+                    </thead>
+                    <tbody data-iv-rows></tbody>
+                </table>
+                <p class="muted live-summary-note" data-iv-total></p>
+                <p class="field-error live-summary-error" data-iv-error role="alert" hidden></p>
+                <a class="btn btn-secondary live-summary-signin" data-iv-signin hidden th:href="@{/login}"
+                   th:text="#{live.run.error.signIn}">Sign in</a>
+                <button class="btn btn-secondary live-summary-without" type="button" data-iv-save-without hidden
+                        th:text="#{live.run.error.saveWithout}">Save without distance</button>
+            </div>
+            <div class="checkin-save-row live-summary-foot">
+                <button class="btn live-go checkin-submit" type="button" data-iv-save>
+                    <span class="live-save-word" th:text="#{live.run.save}">Save workout</span>
+                    <span class="live-save-busy" th:text="#{live.run.saving}">Saving…</span>
+                </button>
+                <form class="live-discard" data-iv-discard>
+                    <button class="btn live-stop-line" type="submit"
+                            th:attr="data-confirm=#{live.run.delete.confirm}, data-confirm-yes=#{live.run.delete.yes},
+                                     data-confirm-no=#{live.run.delete.no}"
+                            th:text="#{live.run.delete}">Delete</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!--/* Le parole che intervals.js scrive, dal server. Una chiave per riga; lo script le legge una volta. */-->
+    <ul class="live-texts" hidden data-iv-texts>
+        <li data-k="kicker" th:text="#{live.iv.kicker}">Intervals</li>
+        <li data-k="state.ready" th:text="#{live.iv.state.ready}">Ready</li>
+        <li data-k="state.WARMUP" th:text="#{live.iv.state.warmup}">Warm-up</li>
+        <li data-k="state.COOLDOWN" th:text="#{live.iv.state.cooldown}">Cool-down</li>
+        <li data-k="state.RECOVERY" th:text="#{live.iv.state.block}">Recovery</li>
+        <li data-k="state.WORK" th:text="#{live.iv.state.work('{0}', '{1}')}">{0} of {1}</li>
+        <li data-k="state.recovery" th:text="#{live.iv.state.recovery('{0}')}">Recovery · after {0}</li>
+        <li data-k="state.done" th:text="#{live.iv.state.done}">Finished</li>
+        <li data-k="of" th:text="#{live.iv.of('{0}')}">of {0}</li>
+        <li data-k="ofTime" th:text="#{live.iv.ofTime('{0}', '{1}')}">of {0} · {1}</li>
+        <li data-k="time" th:text="#{live.iv.time}">Time</li>
+        <li data-k="recoveryOf" th:text="#{live.iv.recoveryOf('{0}')}">Recovery of {0}</li>
+        <li data-k="paceTarget" th:text="#{live.iv.paceTarget('{0}')}">Pace · target {0}</li>
+        <li data-k="paceNow" th:text="#{live.iv.paceNow}">Current pace</li>
+        <li data-k="recLast" th:text="#{live.iv.recLast('{0}', '{1}', '{2}')}">Repeat {0} · {1} in {2}</li>
+        <li data-k="recLastTime" th:text="#{live.iv.recLastTime('{0}', '{1}')}">Repeat {0} · {1}</li>
+        <li data-k="recNext" th:text="#{live.iv.recNext('{0}', '{1}')}">Next · {0} of {1}</li>
+        <li data-k="recNextCooldown" th:text="#{live.iv.recNextCooldown}">Next · cool-down</li>
+        <li data-k="recNextBlock" th:text="#{live.iv.recNextBlock}">Next · the following block</li>
+        <li data-k="done.WARMUP" th:text="#{live.iv.done.warmup}">Warm-up done</li>
+        <li data-k="done.WORK" th:text="#{live.iv.done.work('{0}')}">Repeat {0} done</li>
+        <li data-k="done.RECOVERY" th:text="#{live.iv.done.block}">Block done</li>
+        <li data-k="done.COOLDOWN" th:text="#{live.iv.done.cooldown}">Cool-down done</li>
+        <li data-k="ready.WORK" th:text="#{live.iv.ready.work('{0}')}">When you are ready, repeat {0} starts</li>
+        <li data-k="ready.COOLDOWN" th:text="#{live.iv.ready.cooldown}">When you are ready, the cool-down starts</li>
+        <li data-k="ready.other" th:text="#{live.iv.ready.block}">When you are ready, the next block starts</li>
+        <li data-k="lastDone" th:text="#{live.iv.lastDone('{0}')}">{0} done: press STOP to finish.</li>
+        <li data-k="start" th:text="#{live.iv.start}">Start</li>
+        <li data-k="startWork" th:text="#{live.iv.startWork('{0}')}">Start repeat {0}</li>
+        <li data-k="startNext" th:text="#{live.iv.startNext('{0}')}">Start · {0}</li>
+        <li data-k="startCooldown" th:text="#{live.iv.startCooldown}">Start cool-down</li>
+        <li data-k="end.WARMUP" th:text="#{live.iv.endWarmup}">End warm-up</li>
+        <li data-k="end.WORK" th:text="#{live.iv.endWork}">End repeat</li>
+        <li data-k="end.other" th:text="#{live.iv.endBlock}">End block</li>
+        <li data-k="stop" th:text="#{live.iv.stop}">Stop</li>
+        <li data-k="row.WARMUP" th:text="#{live.iv.row.warmup}">W-up</li>
+        <li data-k="row.COOLDOWN" th:text="#{live.iv.row.cooldown}">C-down</li>
+        <li data-k="row.RECOVERY" th:text="#{live.iv.row.block}">Rec.</li>
+        <li data-k="total" th:text="#{live.iv.total('{0}', '{1}')}">Total {0} in {1}.</li>
+        <li data-k="totalTime" th:text="#{live.iv.totalTime('{0}')}">Total {0}.</li>
+        <li data-k="interrupted" th:text="#{live.iv.interrupted('{0}')}">The intervals stopped at {0}.</li>
+        <li data-k="planChanged" th:text="#{live.iv.planChanged}">The activity changed while you were running.</li>
+        <li data-k="otherTab" th:text="#{live.iv.otherTab}">The intervals are open in another tab.</li>
+        <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>
+        <li data-k="tooShort" th:text="#{live.run.done.tooShort}">Less than a minute.</li>
+        <li data-k="gps.waiting" th:text="#{live.run.gps.waiting}">Finding GPS</li>
+        <li data-k="gps.ready" th:text="#{live.run.gps.ready}">GPS ready</li>
+        <li data-k="gps.none" th:text="#{live.run.gps.none}">No GPS</li>
+        <li data-k="screen.off" th:text="#{live.run.screen.off}">The screen may turn off.</li>
+        <li data-k="noGps.denied" th:text="#{live.run.noGps.denied}">Without location I'll time it only.</li>
+        <li data-k="noGps.coarse" th:text="#{live.run.noGps.coarse}">The location is approximate.</li>
+        <li data-k="noGps.missing" th:text="#{live.run.noGps.missing}">I can't find the GPS.</li>
+        <li data-k="iv.noGps.missing" th:text="#{live.iv.noGps.missing}">I can't find the GPS.</li>
+        <li data-k="iv.noGps.denied" th:text="#{live.iv.noGps.denied}">Without location I'll time it only.</li>
+        <li data-k="iv.noGps.unsupported" th:text="#{live.iv.noGps.denied}">Without location I'll time it only.</li>
+        <li data-k="noGps.lost" th:text="#{live.run.noGps.lost}">GPS signal lost.</li>
+        <li data-k="noGps.unsupported" th:text="#{live.run.noGps.unsupported}">This browser doesn't share a location.</li>
+        <li data-k="error.implausible" th:text="#{live.run.error.implausible}">That distance isn't possible.</li>
+        <li data-k="error.session" th:text="#{live.run.error.session}">You've been signed out.</li>
+        <li data-k="error.network" th:text="#{live.run.error.network}">No connection.</li>
+        <li data-k="error.server" th:text="#{live.run.error.server}">I couldn't save it.</li>
+        <li data-k="error.limit" th:text="#{live.run.error.limit}">Too many attempts.</li>
+        <li data-k="error.invalid" th:text="#{live.run.error.invalid}">These figures can't be saved.</li>
+        <li data-k="error.owner" th:text="#{live.run.error.owner}">This workout belongs to another account.</li>
+    </ul>
+    <link rel="stylesheet" th:href="@{/css/live.css}">
+    <script th:src="@{/js/run.js}" defer></script>
+    <script th:src="@{/js/intervals.js}" defer></script>
+</main>
+</body>
+</html>

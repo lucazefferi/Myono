@@ -60,6 +60,13 @@ public class WorkoutBlockRep {
     @Column(name = "from_lap")
     private Short fromLap;
 
+    /**
+     * Se i numeri li ha misurati il telefono, con le ripetute dal vivo (V160, lotto 2): un giro dell'orologio li sostituisce
+     * ({@link #fillFromLap}), perche' l'orologio misura meglio. Si toglie quando l'orologio ha dato il suo tempo.
+     */
+    @Column(name = "from_phone", nullable = false)
+    private boolean fromPhone;
+
     @Column(name = "plan_distance_m", updatable = false)
     private Integer planDistanceM;
 
@@ -106,24 +113,49 @@ public class WorkoutBlockRep {
     }
 
     /**
+     * Quello che il telefono ha misurato con le ripetute dal vivo (V160, lotto 2, 12/10): il tempo, i metri del GPS e il
+     * recupero, e la spunta se la serie e' stata corsa. Una serie non arrivata (STOP prima) resta vuota e senza spunta.
+     *
+     * @param timeS     i secondi della serie, o null se non e' stata corsa
+     * @param distanceM i metri del GPS, o null senza GPS
+     * @param recoveryS i secondi del recupero dopo, o null
+     */
+    public void measuredByPhone(Integer timeS, Integer distanceM, Integer recoveryS) {
+        this.timeS = timeS;
+        this.distanceM = distanceM;
+        this.recoveryS = recoveryS;
+        this.fromPhone = timeS != null;
+        this.completed = timeS != null;
+        this.completedAt = timeS != null ? Instant.now() : null;
+    }
+
+    /**
      * I giri dell'orologio (V156, 09/10): riempiono quello che l'atleta non ha scritto - il tempo, la distanza su un blocco
      * a tempo, il recupero - e spuntano la ripetuta, che l'orologio dice fatta. Quello scritto resta: Luca, «i tempi
-     * scritti restano». Il giro si ricorda solo quando ha dato il tempo.
+     * scritti restano». Il giro si ricorda solo quando ha dato il tempo. Quello misurato dal telefono (V160) invece lo
+     * sostituiscono: l'orologio vince sul telefono, come su ogni numero di una seduta dell'app.
      *
      * @return se qualcosa e' cambiato: rifatto con gli stessi giri, niente
      */
     public boolean fillFromLap(int lap, Integer timeS, Integer distanceM, Integer recoveryS) {
         boolean changed = false;
-        if (this.timeS == null && timeS != null) {
+        boolean phone = fromPhone;
+        if ((this.timeS == null || phone) && timeS != null && !timeS.equals(this.timeS)) {
             this.timeS = timeS;
             this.fromLap = (short) lap;
+            this.fromPhone = false;
             changed = true;
         }
-        if (this.distanceM == null && distanceM != null) {
+        if ((this.distanceM == null || phone) && distanceM != null && !distanceM.equals(this.distanceM)) {
             this.distanceM = distanceM;
             changed = true;
+        } else if (phone && distanceM == null && this.distanceM != null && planDistanceM != null && timeS != null) {
+            // Una serie a metri: il giro da' il tempo e non i metri (sono quelli della serie). Tenere i metri del GPS del
+            // telefono faceva un passo col tempo dell'orologio e i metri del telefono (scan del lotto 2).
+            this.distanceM = null;
+            changed = true;
         }
-        if (this.recoveryS == null && recoveryS != null) {
+        if ((this.recoveryS == null || phone) && recoveryS != null && !recoveryS.equals(this.recoveryS)) {
             this.recoveryS = recoveryS;
             changed = true;
         }
@@ -171,6 +203,10 @@ public class WorkoutBlockRep {
 
     public Short getFromLap() {
         return fromLap;
+    }
+
+    public boolean isFromPhone() {
+        return fromPhone;
     }
 
     public boolean isAddedDuringSession() {

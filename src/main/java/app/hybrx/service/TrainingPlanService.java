@@ -257,6 +257,17 @@ public class TrainingPlanService {
         return plans.countByUserId(userId);
     }
 
+    /**
+     * Una scheda di questo atleta che si esegue con le ripetute dal vivo (lotto 2, 12/10): corsa o trail, con le serie
+     * ({@link app.hybrx.dto.RunSteps#of}). Niente per una scheda di un altro, di un altro sport, vuota o troppo lunga: quelle
+     * si eseguono con il tracker. Solo lettura: la pagina dal vivo non scrive niente finche' non si salva.
+     */
+    @Transactional(readOnly = true)
+    public Optional<app.hybrx.dto.LiveIntervals> liveIntervals(UUID userId, UUID planId) {
+        return plans.findByIdAndUserId(planId, userId).flatMap(plan -> app.hybrx.dto.RunSteps.of(plan)
+                .map(steps -> new app.hybrx.dto.LiveIntervals(plan.getId(), plan.getName(), plan.getSport(), steps)));
+    }
+
     /** Una scheda, con i blocchi quando e' fatta di blocchi. */
     @Transactional(readOnly = true)
     public Optional<TrainingPlanView> find(UUID userId, UUID planId) {

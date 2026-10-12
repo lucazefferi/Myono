@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.UUID;
 
 import app.hybrx.model.HyroxStation;
+import app.hybrx.model.SportType;
+import app.hybrx.model.TrainingPlan;
 import app.hybrx.model.TrainingPlanBlock;
 
 /**
@@ -44,5 +46,20 @@ public final class UniformBlocks {
         block.update(kind, distanceM == null && durationS != null ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE, station, sets(repeats, distanceM, durationS, target, recoveryS),
                 UUID::randomUUID);
+    }
+
+    /**
+     * La seduta del mock 2 delle ripetute dal vivo (lotto 2): riscaldamento 2 km, 4 × 1000 m a 4:38/km con 90 secondi di
+     * recupero (l'ultima senza), defaticamento 2 km: sei serie.
+     */
+    public static TrainingPlan fourByThousand(UUID userId, SportType sport) {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), userId, "4 × 1.000 m", sport);
+        write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WARMUP), TrainingPlanBlock.Kind.WARMUP, 1, 2000,
+                null, "6:00/km", null, null);
+        write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK), TrainingPlanBlock.Kind.WORK, 4, 1000, null,
+                "4:38/km", 90, null);
+        write(plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.COOLDOWN), TrainingPlanBlock.Kind.COOLDOWN, 1, 2000,
+                null, null, null, null);
+        return plan;
     }
 }
