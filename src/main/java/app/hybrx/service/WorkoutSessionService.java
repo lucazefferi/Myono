@@ -1463,6 +1463,40 @@ public class WorkoutSessionService {
                 .orElse(null);
     }
 
+    // ---------- «Come si esegue» nell'esecuzione ----------
+
+    /**
+     * La spiegazione di ogni esercizio della seduta, quella che la scheda ha sotto «Come si esegue»: la stessa, letta
+     * dalla scheda (Luca, 12/10: <i>«inserisci un comando rapido per ottenere la stessa identica spiegazione anche nella
+     * sezione per l'esecuzione»</i>). Letta e non copiata nella seduta: una correzione sulla scheda arriva anche alla
+     * seduta aperta, e niente si scrive due volte.
+     *
+     * <p>Solo per un esercizio della scheda che oggi è ancora lui: uno sostituito per oggi si fa in un altro modo, e la
+     * spiegazione dello squat sopra al goblet squat sarebbe sbagliata. Né per uno aggiunto in palestra, che una voce
+     * della scheda non ce l'ha. Seduta e scheda dell'atleta: la proprietà sta nelle due query.
+     *
+     * @return per id della riga della seduta, solo le spiegazioni non vuote
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> howTo(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId).map(plan -> {
+                    Map<UUID, String> how = new java.util.HashMap<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        if (exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null) {
+                            continue;
+                        }
+                        plan.exercise(exercise.getPlanExerciseId())
+                                .map(app.hybrx.model.TrainingPlanExercise::getNotes)
+                                .filter(notes -> !notes.isBlank())
+                                .ifPresent(notes -> how.put(exercise.getId(), notes));
+                    }
+                    return Map.copyOf(how);
+                }))
+                .orElseGet(Map::of);
+    }
+
     // ---------- gambe pesanti prima di una corsa dura ----------
 
     /**

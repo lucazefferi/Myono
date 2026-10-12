@@ -6718,6 +6718,16 @@ body.has-save-float .site-footer {
 .plan-read-how > summary > .ico { width: 13px; height: 13px; }
 .plan-read-how > summary::-webkit-details-marker { display: none; }
 .plan-read-how > summary::marker { content: ""; }
+/* La stessa piega nell'esecuzione (12/10): al centro della carta come «Sostituisci per oggi», e il testo della scheda
+   da leggere, con i suoi a capo. */
+.session-exercise > .session-how > summary { justify-content: center; }
+.session-how-text {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .plan-line-notes { display: block; width: 100%; margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
 
 /* «Aggiungi esercizio» in fondo alle carte, e «Aggiungi un esercizio» nel tracker: lo stesso bottone pieno (.plan-new),

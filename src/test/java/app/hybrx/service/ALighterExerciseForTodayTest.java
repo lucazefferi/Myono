@@ -150,6 +150,28 @@ class ALighterExerciseForTodayTest {
         assertThat(todaySquat.isLeftOut()).isFalse();
     }
 
+    /**
+     * «Come si esegue» della scheda arriva nell'esecuzione, uguale (Luca, 12/10: <i>«durante la creazione di una scheda
+     * di allenamento c'è la spiegazione di come eseguire l'allenamento. Inserisci un comando rapido per ottenere la
+     * stessa identica spiegazione anche nella sezione per l'esecuzione»</i>). Non su un esercizio sostituito per oggi:
+     * la spiegazione è dell'esercizio della scheda, non di quello che si fa al suo posto.
+     */
+    @Test
+    @DisplayName("la spiegazione della scheda arriva nell'esecuzione, e non su un esercizio sostituito")
+    void theHowToComesFromThePlan() {
+        squat.update("Squat", "Piedi alla larghezza delle spalle.\nScendi sotto il parallelo.");
+        WorkoutExerciseLog added = session.addExercise(UUID.randomUUID(), null, "Crunch");
+
+        assertThat(service.howTo(athlete, sessionId))
+                .containsExactly(java.util.Map.entry(todaySquat.getId(),
+                        "Piedi alla larghezza delle spalle.\nScendi sotto il parallelo."))
+                .doesNotContainKey(added.getId());
+
+        act(HeavyLegsAction.LIGHTEN);
+        assertThat(service.howTo(athlete, sessionId)).as("il goblet squat non si esegue come lo squat").isEmpty();
+        assertThat(service.howTo(UUID.randomUUID(), sessionId)).as("la seduta di un altro").isEmpty();
+    }
+
     @Test
     @DisplayName("a seduta chiusa non si cambia più niente")
     void aFinishedSessionIsNotTouched() {

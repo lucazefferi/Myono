@@ -916,6 +916,25 @@
         </summary>
 
         <!--/*
+          ---------- «Come si esegue» (12/10) ----------
+
+          Luca: «durante la creazione di una scheda di allenamento c'è la spiegazione di come eseguire l'allenamento.
+          Inserisci un comando rapido per ottenere la stessa identica spiegazione anche nella sezione per l'esecuzione».
+          La stessa piega della scheda (plan-read-how: l'icona, «Come si esegue», chiusa), con il testo della scheda da
+          leggere e non da scrivere. La porta il server (howTo, WorkoutSessionService.howTo) solo per un esercizio della
+          scheda che oggi e' ancora lui; non su uno tolto per oggi. Fuori dal summary, come «Sostituisci».
+        */-->
+        <th:block th:with="how=${howTo?.get(exercise.id())}">
+        <details class="plan-read-how session-how" th:if="${how != null and !exercise.leftOut()}">
+            <summary>
+                <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                <span th:text="#{plan.read.how}">Come si esegue</span>
+            </summary>
+            <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+        </details>
+        </th:block>
+
+        <!--/*
           ---------- «Sostituisci per oggi con un altro esercizio» + «?» ----------
 
           Luca, 08/10, sotto il titolo di ogni esercizio in esecuzione: una scritta piccola, nell'accento, e un «?» che dice

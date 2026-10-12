@@ -1117,6 +1117,10 @@ informativo senza vendor lock-in.
     > **[v4.29] (2026-09-26)** Diceva «un'azione su un esercizio»: «Rimuovi esercizio» e le gambe pesanti
     > mostravano il riepilogo senza la frase, la durata diceva «da 1 a 600 minuti» sopra un valore giusto,
     > e la frase restava fuori dallo schermo.
+  - **Sotto il titolo di ogni esercizio della scheda, «Come si esegue»**, sopra a «Sostituisci per oggi».
+    > **[v4.206]** (2026-10-12) La stessa piega della scheda (l'icona, «Come si esegue», chiusa) con lo stesso testo, letto dalla
+    > scheda e non modificabile qui. Solo se la scheda ha una spiegazione per quell'esercizio, e non su uno tolto o sostituito per
+    > oggi, né su uno aggiunto in palestra (`docs/DECISIONI.md`, 2026-10-12 (7)).
   - **Sotto il titolo di ogni esercizio, «Sostituisci per oggi con un altro esercizio»** e un «?».
     > **[v4.154]** (2026-10-08) Nell'esecuzione, in ogni carta aperta (non in una tolta per oggi), una scritta piccola
     > nell'accento sotto il titolo, con il «?» che dice a cosa serve: cambiare l'esercizio solo per questa volta con un'altra
@@ -1630,6 +1634,9 @@ informativo senza vendor lock-in.
 > «Elimina». `POST /api/allenamento/ripetute` scrive una seduta dal vivo con i blocchi della scheda e i numeri del telefono
 > serie per serie (`workout_block_reps.from_phone`, V160), che i giri di un orologio sostituiscono. Sostituisce, per corsa e
 > trail, il [v4.179] (`docs/DECISIONI.md`, 2026-10-12 (3)).
+>
+> **[v4.206] (2026-10-12)** **«Come si esegue» anche nell'esecuzione**: la spiegazione che la scheda ha per un esercizio si apre,
+> uguale, dalla carta dell'esercizio in esecuzione (`docs/DECISIONI.md`, 2026-10-12 (7)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine

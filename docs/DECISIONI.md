@@ -568,6 +568,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
 - 2026-10-11 (1) — La lettura del coach piena nell'accento, e «Ho capito» sull'avviso del carico
 - 2026-10-12 (5) — Due difetti visti sul telefono: «NaN VAI» a fine recupero, e il nome scelto dall'elenco che restava a metà su iPhone
+- 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
 
 ### Mobile e integrazioni
 
@@ -33811,3 +33812,24 @@ rifà l'ordine di WebKit (pointerdown, pointerup, il campo che perde il fuoco, c
 «Intendevi…?») e verde ora su tutte e due le voci dell'elenco; e senza il click l'elenco si chiude dopo l'attesa. Nella suite,
 `ANameFieldOffersTheCatalogueTest` tiene i due fatti del sorgente (l'uscita aspetta il dito, la scelta non legge `open`): un
 motore JavaScript la suite non ce l'ha. **Non verificato su un iPhone vero**: va riprovato da Luca dopo il rilascio.
+
+## 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
+
+Luca, 12/10, con la cattura di una seduta aperta: *«durante la creazione di una scheda di allenamento c'è la spiegazione di
+come eseguire l'allenamento. Inserisci un comando rapido per ottenere la stessa identica spiegazione anche nella sezione per
+l'esecuzione»*. La spiegazione è la nota dell'esercizio della scheda, quella sotto «Come si esegue» (la scrive Hybrx quando
+propone una scheda, o l'atleta); in palestra, dove serve, non c'era.
+
+**Ora** la carta di ogni esercizio in esecuzione ha, sotto il titolo e sopra «Sostituisci per oggi», la stessa piega della
+scheda: l'icona, «Come si esegue», chiusa; aperta, il testo con i suoi a capo. **Letta dalla scheda** e non copiata nella
+seduta (`WorkoutSessionService.howTo`): una correzione sulla scheda arriva anche alla seduta aperta, e niente si scrive due
+volte. Viaggia nel modello con ogni carta, come le miniature dei carichi, o sparirebbe dalla carta che torna dopo una spunta.
+
+**Cosa non si fa, apposta.** Qui non si modifica: si legge mentre ci si allena, e si scrive sulla scheda. Non compare su un
+esercizio **sostituito per oggi** (la spiegazione dello squat sopra al goblet squat sarebbe sbagliata), né su uno **tolto per
+oggi**, né su uno **aggiunto in palestra**, che una voce della scheda non ce l'ha; e non c'è se la scheda non ha una
+spiegazione per quell'esercizio.
+
+**Come è provato.** `TheHowToTravelsWithTheWorkoutTest` rende la pagina della seduta e la carta sola dopo una spunta: rossa
+senza la piega e senza la riga del modello nella carta sola. `ALighterExerciseForTodayTest` guarda il servizio (lo stesso
+testo, niente per un sostituito, un aggiunto o la seduta di un altro). Catture a 360 e 390, aperta col dito.

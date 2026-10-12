@@ -196,6 +196,7 @@ public class WorkoutSessionController {
                 .map(workout -> {
                     model.addAttribute("workout", workout);
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
+                    model.addAttribute("howTo", sessions.howTo(userId, sessionId));
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
@@ -958,12 +959,15 @@ public class WorkoutSessionController {
             // Una seduta a blocchi non ha miniature dei carichi, gambe pesanti o avvisi sugli esercizi (09/10).
             model.addAttribute("trends", Map.of());
             model.addAttribute("painAdvice", Map.of());
+            model.addAttribute("howTo", Map.of());
             return;
         }
         // Le miniature dei carichi viaggiano con la schermata: una lettura sola, la stessa che fa la
         // pagina intera. Senza, una spunta rimanderebbe indietro carte senza curva - e l'andamento
         // sparirebbe a meta' seduta senza che nessuno sappia perche'.
         model.addAttribute("trends", sessions.loadTrends(reader, workout.id()));
+        // «Come si esegue» della scheda (12/10): viaggia con ogni carta, come le miniature, o sparirebbe dopo una spunta.
+        model.addAttribute("howTo", sessions.howTo(reader, workout.id()));
         addHeavyLegs(model, reader, workout.id());
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));
