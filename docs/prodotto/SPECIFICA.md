@@ -501,6 +501,10 @@ informativo senza vendor lock-in.
 > si dimezza ogni 24 ore dalla fine dell'ultima seduta, in modo continuo, invece di pesare intero fino a lunedì. La fatica dei
 > tre giorni resta com'era. `docs/DECISIONI.md`, 2026-10-11 (3).
 
+> **[v4.208] (2026-10-12)** **Sulla home «Dettagli alimentazione» è la prima carta sotto il titolo «Alimentazione»**, sopra
+> le calorie e le barre. **Il foglio «Condividi questo allenamento» scorre anche toccando i bordi** ai lati della carta: il foglio
+> è tutto lo schermo. `docs/DECISIONI.md`, 2026-10-12 (9).
+
 > **[v4.196] (2026-10-11)** **La lettura del coach è piena nell'accento**, con l'inchiostro sopra l'accento (testo, «Leggi
 > tutto», l'ora, e da aperta la casella «Chiedi…» con la freccia): era una scatola scura col filo. **L'avviso rosso del carico**
 > («Hai già superato le sedute…», «Il carico è salito…») resta com'era, e ha **«Ho capito»**, che lo chiude fino alla

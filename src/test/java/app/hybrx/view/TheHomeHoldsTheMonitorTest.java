@@ -188,9 +188,19 @@ class TheHomeHoldsTheMonitorTest {
         String details = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
         assertThat(details).contains("Dettagli alimentazione").contains("id=\"pasti\"").contains("data-sheet-open=\"settimana\"");
         String inside = details.substring(details.indexOf("</summary>") + "</summary>".length(), details.lastIndexOf("</details>"));
-        assertThat(flat(withoutBlankLines(home.replace(fold, "").replace(details, inside).replace("\"/dashboard\"", "\"/diet\"")
-                .replace("\"/dashboard?", "\"/diet?").replace("\"/dashboard#", "\"/diet#"))))
-                .isEqualTo(flat(withoutBlankLines(diet.replace(sheet, ""))));
+        // Dal 12/10 la carta dei dettagli è in cima alla sezione, sotto il titolo (Luca: «spostalo sotto al titolo»), e su
+        // /diet i pasti restano in fondo: il contenuto della piega è quello di /diet, e tolto lui il resto è lo stesso.
+        String flatDiet = flat(withoutBlankLines(diet.replace(sheet, "")));
+        String flatInside = flat(withoutBlankLines(toTheFoodPage(inside))).strip();
+        assertThat(flatDiet).contains(flatInside);
+        assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(details, "")))))
+                .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "")));
+    }
+
+    /** I collegamenti della home scritti come quelli di /diet. */
+    private static String toTheFoodPage(String markup) {
+        return markup.replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
+                .replace("\"/dashboard#", "\"/diet#");
     }
 
     /** Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. */

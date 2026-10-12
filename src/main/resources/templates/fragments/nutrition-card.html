@@ -48,6 +48,26 @@
             That could not be read.
         </div>
 
+        <!--/* «Dettagli alimentazione» in cima, subito sotto il titolo della home (Luca, 12/10: «Dettagli alimentazione spostalo
+             sotto al titolo»); era l'ultima carta, sotto le cifre e i due comandi. Il perché della carta è più giù, dove
+             stanno i pasti di /diet. */-->
+        <div class="card next-planned week-plan nutrition-details" data-photo="food" th:if="${foodPage == '/dashboard'}">
+            <div class="card-head">
+                <span class="card-eyebrow next-planned-head">
+                    <span class="next-planned-eyebrow" th:text="#{nutrition.details.eyebrow}">Today</span>
+                    <span class="next-planned-when"
+                          th:text="#{nutrition.details.count(${nutrition.entries().size()})}">2 meals</span>
+                </span>
+                <h3 class="next-planned-title" th:text="#{nutrition.details.title}">Food details</h3>
+            </div>
+            <details class="next-planned-more">
+                <summary th:attr="aria-label=#{next.planned.details}">
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </summary>
+                <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
+            </details>
+        </div>
+
         <!--/*
           ---------- tolto: il nome del giorno sopra ai numeri ----------
 
@@ -347,22 +367,6 @@
         <th:block th:unless="${foodPage == '/dashboard'}">
             <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
         </th:block>
-        <div class="card next-planned week-plan nutrition-details" data-photo="food" th:if="${foodPage == '/dashboard'}">
-            <div class="card-head">
-                <span class="card-eyebrow next-planned-head">
-                    <span class="next-planned-eyebrow" th:text="#{nutrition.details.eyebrow}">Today</span>
-                    <span class="next-planned-when"
-                          th:text="#{nutrition.details.count(${nutrition.entries().size()})}">2 meals</span>
-                </span>
-                <h3 class="next-planned-title" th:text="#{nutrition.details.title}">Food details</h3>
-            </div>
-            <details class="next-planned-more">
-                <summary th:attr="aria-label=#{next.planned.details}">
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                </summary>
-                <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            </details>
-        </div>
     </section>
 
     <!--/* ---------- the sheets, inside the container: a swap that went through draws them closed ----------

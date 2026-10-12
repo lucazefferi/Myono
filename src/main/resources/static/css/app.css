@@ -14378,21 +14378,34 @@ button.plan-create-remove-exercise.badge-delete {
    prima decide la qualita' del file, la seconda quanto spazio occupa sullo schermo. */
 
 .story-dialog {
-  /* Centrata a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene
-     disposto dal browser come inset:0 con margin:auto, a meno che qualcosa nel foglio non gli abbia
-     gia' dato una posizione - e allora finisce in un angolo. */
+  /* Il foglio e' tutto lo schermo, trasparente, e scorre lui; la carta (.story-card) sta dentro, centrata (12/10). Luca:
+     «toccando le sezioni laterali fuori dal box non scorre niente ma solo lo sfondo nero» - con la foto che si sposta sotto
+     il dito, i bordi ai lati della carta sono il solo posto da cui scorrere, ed erano lo sfondo del dialogo, che non scorre.
+     Posizionato a mano, per la stessa ragione della finestra di conferma: un <dialog> modale viene disposto dal browser
+     come inset:0 con margin:auto, a meno che qualcosa nel foglio non gli abbia gia' dato una posizione. */
   position: fixed;
   inset: 0;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+}
+/* Aperto, una colonna: con margin:auto la carta sta al centro quando ci sta, e in alto quando e' piu' alta dello schermo. */
+.story-dialog[open] { display: flex; }
+.story-card {
+  width: min(420px, 100%);
   margin: auto;
-  height: fit-content;
-  max-height: calc(100dvh - 32px);
-  width: min(420px, calc(100vw - 32px));
-  overflow: auto;
   padding: 18px;
   border: 1px solid var(--accent-line);
   border-radius: 18px;
   background: var(--panel);
-  color: var(--ink);
   box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
 }
 .story-dialog::backdrop { background: rgba(0, 0, 0, .6); }

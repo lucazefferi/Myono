@@ -570,6 +570,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (5) — Due difetti visti sul telefono: «NaN VAI» a fine recupero, e il nome scelto dall'elenco che restava a metà su iPhone
 - 2026-10-12 (8) — Anche la foto della cartolina si sposta e si ingrandisce, su una tela sua sotto alla cartolina
 - 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
+- 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
 
 ### Mobile e integrazioni
 
@@ -33862,3 +33863,26 @@ ingrandiscono, il tocco a sinistra cambia maschera, l'immagine salvata ha la fot
 la rimette. Sullo `story.js` di prima la foto restava ferma. Nella suite `TheStoryPiecesMoveOnTheirOwnLayersTest` tiene la tela
 della foto sotto alla cartolina, il dito che ridisegna solo lei, e la foto sotto alla cartolina nell'immagine composta: rossa sul
 codice di prima.
+## 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
+
+Luca, 12/10, con due catture: sulla home una freccia da «Dettagli alimentazione» al titolo «Alimentazione» - *«Dettagli
+alimentazione spostalo sotto al titolo»* - e sul foglio «Condividi questo allenamento» i due bordi segnati: *«Toccando le
+sezioni laterali fuori dal box nella schermata di condivisione non scorre niente ma solo lo sfondo nero. Siccome ora toccando
+la foto si muove quella, per scorrere la schermata si deve toccare fuori dalla foto: voglio che anche toccando i bordi scorra
+tutta la scheda»*.
+
+**Cosa non andava.**
+- **«Dettagli alimentazione»** era l'ultima carta della sezione, sotto le calorie, le quattro barre, «Imposta i miei obiettivi» e i
+  due comandi.
+- **Il foglio della condivisione** era un `<dialog>` largo al più 420 punti, e scorreva lui; i bordi ai suoi lati erano lo sfondo
+  del dialogo (`::backdrop`), che non scorre. La foto prende il dito (la sposta, la ingrandisce), quindi restavano solo i
+  sedici punti di margine dentro alla carta per scorrere.
+
+**Cosa fa ora.**
+- **La carta dei dettagli è la prima sotto il titolo**, sulla home; su «Alimentazione» i pasti restano in fondo
+  (`TheFoodDetailsComeFirstTest`; `TheHomeHoldsTheMonitorTest` confronta ora il contenuto della piega con quello di `/diet` a
+  prescindere dal punto in cui sta).
+- **Il dialogo della condivisione è largo e alto quanto lo schermo, trasparente, e scorre lui**; la carta (`.story-card`) sta
+  dentro, centrata, con il fondo, il bordo e la larghezza di prima. Un dito sul bordo, fuori dalla carta, scorre il foglio:
+  provato a 360 punti con un trascinamento vero (CDP), 451 punti di scorrimento dal bordo destro
+  (`TheShareSheetScrollsFromItsEdgesTest`). `overscroll-behavior: contain`: arrivato in fondo, la pagina dietro non si muove.

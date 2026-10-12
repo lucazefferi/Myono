@@ -24,6 +24,8 @@
         th:data-broken="#{story.noLogo}"
         th:attr="data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">
+    <!--/* La carta: il dialogo intorno e' tutto lo schermo e scorre lui, anche toccando i bordi ai lati (12/10). */-->
+    <div class="story-card">
 
     <div class="story-head">
         <h2 class="story-title" th:text="#{story.title}">Share</h2>
@@ -218,6 +220,7 @@
         The photo never leaves this device.
     </p>
 
+    </div>
 </dialog>
 
 </body>
