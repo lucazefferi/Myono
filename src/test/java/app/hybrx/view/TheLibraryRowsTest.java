@@ -73,15 +73,15 @@ class TheLibraryRowsTest {
     }
 
     /**
-     * Le due voci del menu che portano qui ({@code /plans#schede}, {@code /plans#nuova}) trovano la
-     * loro ancora anche quando le schede sono zero: {@code #schede} stava sulla carta dell'elenco, e
-     * {@code #nuova} sulla carta che il ridisegno toglie (critiche P 13 e S E14).
+     * La voce del menu che porta qui ({@code /plans#schede}) trova la sua ancora anche quando le schede
+     * sono zero: stava sulla carta dell'elenco (critiche P 13 e S E14). L'altra, {@code #nuova}, e' uscita
+     * il 12/10: «Crea un allenamento» apre {@code /plans/new} direttamente.
      */
     @Test
-    @DisplayName("le ancore del menu ci sono sempre, anche senza schede")
+    @DisplayName("l'ancora del menu c'è sempre, anche senza schede")
     void theMenuAnchorsAreAlwaysThere() {
         for (String page : List.of(page(new GymPages.Server()), page(new GymPages.Server(), GymPages.forzaA()))) {
-            assertThat(page).contains("id=\"schede\"").contains("id=\"nuova\"");
+            assertThat(page).contains("id=\"schede\"");
         }
         // Dal 12/10 il vuoto sono le carte delle discipline, ognuna con la sua voce per creare (Luca: «aggiungi voce crea un
         // nuovo allenamento per ogni disciplina»): la pagina dice cosa fare in ogni carta.
@@ -91,14 +91,14 @@ class TheLibraryRowsTest {
     }
 
     /**
-     * <b>E ci atterrano sotto la barra, non dietro</b> (verifiche del taglio 4a, 26/09): lo scarto per
-     * la barra appiccicata l'aveva solo {@code section[id]}, e le due ancore non stanno più su una
-     * sezione. Misurato con otto schede: #nuova finiva a 0, sotto una barra alta 69; con lo scarto a 90.
+     * <b>E ci atterra sotto la barra, non dietro</b> (verifiche del taglio 4a, 26/09): lo scarto per
+     * la barra appiccicata l'aveva solo {@code section[id]}, e l'ancora non sta più su una sezione.
+     * Misurato con otto schede: l'ancora di allora finiva a 0, sotto una barra alta 69; con lo scarto a 90.
      */
     @Test
-    @DisplayName("le due ancore hanno lo scarto per la barra appiccicata")
+    @DisplayName("l'ancora ha lo scarto per la barra appiccicata")
     void theAnchorsLandBelowTheBar() throws IOException {
-        for (String anchor : List.of("#nuova", "#schede")) {
+        for (String anchor : List.of("#schede")) {
             Matcher rule = Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css());
             boolean found = false;
             while (rule.find()) {

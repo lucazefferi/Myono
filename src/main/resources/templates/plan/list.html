@@ -127,11 +127,11 @@
     </div>
 
     <!--/*
-      «+ Nuovo allenamento», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). #nuova
-      e' l'ancora del menu (porta a /plans#nuova): atterra sul comando. Con uno sport acceso dice il suo nome («+ Nuova
+      «+ Nuovo allenamento», in fondo all'elenco e pieno nell'accento (mock A dell'08/10; era in cima, sotto al titolo). Il menu
+      non ci porta piu': «Crea un allenamento» apre /plans/new direttamente (12/10). Con uno sport acceso dice il suo nome («+ Nuova
       attività») e apre il primo passo con quello sport gia' scelto (scelto=, come «Indietro»).
     */-->
-    <a class="btn btn-primary plan-new-bottom" id="nuova"
+    <a class="btn btn-primary plan-new-bottom"
        th:href="${sportFilter == null} ? @{/plans/new} : @{/plans/new(scelto=${sportFilter.id()})}"
        th:text="${sportFilter == null} ? #{plan.new} : '+ ' + #{${'plan.noun.new.' + sportFilter.planNoun()}}">+ New workout</a>
 

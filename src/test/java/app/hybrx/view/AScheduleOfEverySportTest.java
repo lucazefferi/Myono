@@ -212,27 +212,36 @@ class AScheduleOfEverySportTest {
     }
 
     /**
-     * Luca, 09/10: <i>«quando clicco nuova scheda, la selezione dello sport deve essere lo step 1»</i>. Il primo passo e'
-     * un modulo che manda lo sport al passo «Come»; «Indietro» da li' ci torna con lo sport scelto.
+     * Luca, 09/10: <i>«quando clicco nuova scheda, la selezione dello sport deve essere lo step 1»</i>; e dal 12/10 il passo 1
+     * e' l'elenco delle discipline come le carte della libreria (Luca: «idem su azioni rapide > crea un allenamento»): Palestra,
+     * Corsa, Hyrox e poi le altre, ognuna una riga con la sua sagoma che porta al passo «Come» di quello sport. «Indietro» da li'
+     * ci torna con lo sport scelto segnato.
      */
     @Test
-    @DisplayName("«Nuova scheda»: il passo 1 e' lo sport, un modulo che lo manda al passo «Come»")
+    @DisplayName("«Nuovo allenamento»: il passo 1 e' l'elenco delle discipline, palestra, corsa e Hyrox in cima, ognuna verso il suo «Come»")
     void aNewScheduleStartsFromTheSport() {
         GymPages.Server server = new GymPages.Server();
         Map<String, Object> first = new HashMap<>();
         assertThat(server.sportStep(null, first)).isEqualTo("plan/new");
         String page = TemplatePages.main("plan/new", first);
         String step = TemplatePages.element(page, "class=\"plan-create-sport-step\"");
-        assertThat(step).contains("action=\"/plans/new\"").contains("method=\"get\"").contains("Passo 1 di 3 · Sport")
-                .contains("Che sport è?").containsPattern("value=\"STRENGTH\"\\s+checked")
-                .contains("value=\"RUNNING\"").doesNotContain("CYCLING").contains("type=\"submit\"");
+        assertThat(step).contains("Passo 1 di 3 · Sport").contains("Che sport è?").doesNotContain("CYCLING")
+                .as("righe che portano, non radio con «Avanti»").doesNotContain("type=\"radio\"").doesNotContain("type=\"submit\"");
+        int gym = step.indexOf("href=\"/plans/new?sport=STRENGTH\""), run = step.indexOf("href=\"/plans/new?sport=RUNNING\""),
+                hyrox = step.indexOf("href=\"/plans/new?sport=HYROX\""), swim = step.indexOf("href=\"/plans/new?sport=SWIMMING\"");
+        assertThat(gym).isPositive().isLessThan(run);
+        assertThat(run).isLessThan(hyrox);
+        assertThat(hyrox).isLessThan(swim);
+        assertThat(step).contains("Nuova scheda").contains("Nuovo circuito").contains("Nuovo WOD").contains("Nuova attività");
+        assertThat(TemplatePages.element(step, "href=\"/plans/new?sport=STRENGTH\"")).as("la sagoma della disciplina")
+                .contains("<svg").contains(">Palestra<");
         assertThat(page).as("il passo dello sport non ha ancora le strade").doesNotContain("plan-create-choice-card")
                 .doesNotContain("id=\"foto\"");
 
         Map<String, Object> back = new HashMap<>();
         server.sportStep("RUNNING", back);
-        assertThat(TemplatePages.main("plan/new", back)).as("«Indietro» ritrova lo sport scelto")
-                .containsPattern("value=\"RUNNING\"\\s+checked");
+        assertThat(TemplatePages.element(TemplatePages.main("plan/new", back), "href=\"/plans/new?sport=RUNNING\""))
+                .as("«Indietro» ritrova lo sport scelto").contains("aria-current=\"true\"");
         assertThat(server.newPlan("CYCLING", new HashMap<>())).as("la bici non ha schede: e' la palestra")
                 .isEqualTo("plan/new");
     }

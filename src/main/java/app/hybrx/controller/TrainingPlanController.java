@@ -279,8 +279,11 @@ public class TrainingPlanController {
         // Il primo passo (09/10, Luca: «la selezione dello sport deve essere lo step 1»): lo sport, e «Avanti» porta
         // al passo «Come» di quello sport. «Indietro» da li' torna qui con lo sport scelto (scelto=).
         model.addAttribute("sportStep", true);
-        model.addAttribute("scheduleSports", SportType.forSchedules());
+        // L'ordine della libreria (12/10): palestra, corsa e Hyrox in cima, poi le altre.
+        model.addAttribute("scheduleSports", LIBRARY_ORDER);
         model.addAttribute("scheduleSport", scheduleSport(scelto));
+        // Lo sport da segnare tornando con «Indietro»; nessuno la prima volta (i collegamenti non hanno una scelta di partenza).
+        model.addAttribute("chosenSport", scelto == null ? null : scheduleSport(scelto));
         return "plan/new";
     }
 

@@ -449,7 +449,9 @@
         <!--/* «Che allenamento fai?», come la riga del foglio «Aggiungi attività» della home (lotto 1b, 10/10): portava alle
              schede, e la stessa parola apriva due posti. Un collegamento normale: la scelta e la corsa si aprono intere. */-->
         <a th:href="@{/allenamento}" th:text="#{menu.plan.start}">Start a workout</a>
-        <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
+        <!--/* «Crea un allenamento» apre la creazione, il cui primo passo sono le discipline (12/10): portava in fondo alla
+             libreria, a un bottone che apriva la stessa pagina. */-->
+        <a th:href="@{/plans/new}" th:text="#{menu.plan.create}">Create a schedule</a>
         <a th:href="@{/check-up}"
            th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
            th:text="#{menu.checkIn}">Daily check-up</a>

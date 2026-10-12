@@ -1550,7 +1550,7 @@ informativo senza vendor lock-in.
 > «Proponi la settimana». Le settimane le scrivono i piani; una seduta sola si scrive nel foglio, o la propone il coach. Le
 > tabelle delle proposte restano, non lette, finché Luca non decide (`docs/DECISIONI.md`, 2026-10-09 (7)).
 > **[v4.174] (2026-10-09)** **«Nuova scheda» comincia dallo sport.** `/plans/new` è il passo 1 («Che sport è?», «Passo 1 di 3
-> · Sport»); «Avanti» va a `/plans/new?sport=`, il passo «Come». La palestra ha le tre strade di sempre; ogni altro sport ha
+> · Sport»); la riga di uno sport va a `/plans/new?sport=`, il passo «Come» (fino al [v4.209] era «Avanti», sotto le pastiglie). La palestra ha le tre strade di sempre; ogni altro sport ha
 > «La scrivo io» (porta a `/plans/new/blocks?sport=`, la pagina dei blocchi senza id, con i modelli di Hybrx) e «Fotografa una
 > scheda» (`POST /plans/import/blocks`: la foto riempie la pagina dei blocchi, non salvata), e «Me la scrive Hybrx» spenta, «A
 > breve». «Indietro» torna allo sport (`?scelto=`); la pagina dei blocchi nuova dice lo sport nell'occhiello e torna al passo
@@ -1630,7 +1630,9 @@ informativo senza vendor lock-in.
 > **[v4.209] (2026-10-12)** **«I tuoi allenamenti» è una carta per disciplina**, tutte, nell'ordine Palestra, Corsa, Hyrox e
 > poi le altre: la sagoma, il nome, gli allenamenti di quella disciplina, e in fondo «+ Nuova scheda / attività / circuito / WOD»
 > verso la scheda nuova di quello sport. Toglie il filtro a pastiglie del [v4.202] qui sotto; le schede si riordinano dentro
-> alla loro carta (`docs/DECISIONI.md`, 2026-10-12 (10)).
+> alla loro carta. Il primo passo di «Nuovo allenamento» è lo stesso elenco, nello stesso ordine: una riga per disciplina con
+> la sagoma e «Nuova scheda / WOD / …», che apre il secondo passo senza «Avanti» (erano pastiglie in griglia); e il menu
+> «Crea un allenamento» apre quel passo, non più il fondo della libreria (`docs/DECISIONI.md`, 2026-10-12 (10)).
 > **[v4.202] (2026-10-12)** **Un allenamento salvato si chiama come il suo sport**: la **scheda** è della palestra, il
 > **WOD** del CrossFit, il **circuito** di Hyrox e OCR, l'**attività** di corsa, trail, nuoto, camminata e trekking. La
 > libreria è «I tuoi allenamenti» con «+ Nuovo allenamento»; con uno sport acceso il titolo e il bottone prendono il suo nome

@@ -38,37 +38,41 @@
         </p>
     </header>
 
-    <!--/* IL PRIMO PASSO, LO SPORT. Un modulo GET senza script che lo serva: le tessere sono radio, «Avanti» li manda. La
-         barra e la frase «Passo 1 di 3» le scrive il server - i passi dopo dipendono dallo sport e dalla strada, e
-         contano da li'. */-->
+    <!--/* IL PRIMO PASSO, LO SPORT. Dal 12/10 l'elenco delle discipline come le carte della libreria (Luca: «idem su azioni
+         rapide > crea un allenamento»): Palestra, Corsa, Hyrox e poi le altre, una riga per disciplina con la sua sagoma e il
+         nome di quello che si crea («Nuova scheda», «Nuovo circuito»…), che porta al passo «Come» di quello sport
+         (/plans/new?sport=). Collegamenti: funzionano senza script, e un tocco basta - erano pastiglie radio con «Avanti».
+         La barra e la frase «Passo 1 di 3» le scrive il server; «Indietro» dal passo dopo torna qui con lo sport segnato
+         (scelto=, aria-current). */-->
     <section class="card plan-create" th:if="${sportStep}">
-        <form class="plan-create-sport-step" th:action="@{/plans/new}" method="get"
-              th:with="stepName=#{plan.createWizard.stepSport}">
+        <div class="plan-create-sport-step" th:with="stepName=#{plan.createWizard.stepSport}">
             <p class="dash-progress-count" th:text="#{plan.createWizard.stepCount(1, 3, ${stepName})}">Step 1 of 3 · Sport</p>
             <ol class="dash-progress plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
                 <li class="is-current" aria-current="step"><span class="sr-only" th:text="${stepName}">Sport</span></li>
                 <li><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
                 <li><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
             </ol>
-            <fieldset class="plan-create-step">
-                <legend class="plan-create-step-title" th:text="#{plan.createWizard.sportTitle}">Which sport?</legend>
-                <p class="plan-create-step-copy" th:text="#{plan.createWizard.sportCopy}">
-                    The gym is written exercise by exercise; the other sports in blocks.
-                </p>
-                <div class="programme-kinds agenda-new-sports plan-sport-tiles">
-                    <label class="programme-pill" th:each="choice : ${scheduleSports}">
-                        <input type="radio" name="sport" th:value="${choice.id()}" th:checked="${choice == scheduleSport}">
-                        <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
-                            <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
-                        </th:block>
-                        <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
-                    </label>
-                </div>
-                <div class="plan-create-nav">
-                    <button class="btn btn-primary" type="submit" th:text="#{plan.add.next}">Next</button>
-                </div>
-            </fieldset>
-        </form>
+            <h2 class="plan-create-step-title" th:text="#{plan.createWizard.sportTitle}">Which sport?</h2>
+            <p class="plan-create-step-copy" th:text="#{plan.createWizard.sportCopy}">
+                The gym is written exercise by exercise; the other sports in blocks.
+            </p>
+            <ul class="record-list plan-sport-rows">
+                <li class="record-tile plan-sport-row" th:each="choice : ${scheduleSports}">
+                    <a class="record-open" th:href="@{/plans/new(sport=${choice.id()})}"
+                       th:attr="aria-current=${choice == chosenSport} ? 'true' : null">
+                        <span class="record-ico" aria-hidden="true"
+                              th:with="glyph=${'sport-' + choice.name().toLowerCase()}"><span
+                              th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
+                            <span class="record-sub" th:text="#{${'plan.noun.new.' + choice.planNoun()}}">New activity</span>
+                        </span>
+                        <span class="nutrition-row-go" aria-hidden="true"><span
+                              th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
     </section>
 
     <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:

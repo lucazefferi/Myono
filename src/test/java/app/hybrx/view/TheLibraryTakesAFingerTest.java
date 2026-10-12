@@ -74,7 +74,7 @@ class TheLibraryTakesAFingerTest {
         while (rule.find()) {
             for (String one : rule.group(1).split(",")) {
                 String part = one.strip();
-                if ((part.matches(".*\\.plan-new-bottom(?:[.:][\\w-]+)*$") || part.contains("#nuova"))
+                if (part.matches(".*\\.plan-new-bottom(?:[.:][\\w-]+)*$")
                         && !part.equals(".plan-new-bottom")
                         && rule.group(2).matches("(?s).*(?:^|[;\\s])(?:height|min-height|max-height)\\s*:.*")) {
                     others.add(part);

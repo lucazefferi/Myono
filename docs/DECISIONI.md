@@ -33907,6 +33907,14 @@ l'utente può creare la scheda come quando avvia un'attività non programmata. M
 - **Si riordina dentro alla carta**: la presa trascina solo fra le righe della stessa disciplina (`app.js`), e le frecce di chi non
   ha lo script scambiano con la scheda vicina dello stesso sport (`TrainingPlanService.movePlan`); i posti restano quelli di
   tutta la libreria. La presa c'è anche con una scheda sola, com'era chiesto; le frecce solo con due o più nella carta.
-- «+ Nuovo allenamento» in fondo alla pagina resta, con l'ancora del menu.
-- Le prove della libreria guardano le carte: `AScheduleOfEverySportTest` (l'ordine, «Nuova …» per sport, la carta vuota),
-  `TheLibraryRowsTest`, `PlanLibraryOrderTest`.
+- «+ Nuovo allenamento» in fondo alla pagina resta.
+- **E il primo passo di «Nuovo allenamento» è fatto allo stesso modo** (Luca, subito dopo: *«Idem su "azioni rapide" > "crea un
+  allenamento"»*, e fra le due letture *«il passo 1 come le carte»*). Le pastiglie in griglia con «Avanti» diventano righe come
+  quelle della libreria: la sagoma, il nome della disciplina e sotto «Nuova scheda / Nuovo WOD / …», nello stesso ordine delle
+  carte (`LIBRARY_ORDER`, che ora vale per tutte e due le pagine); toccarne una apre il secondo passo, senza «Avanti». Da
+  «Indietro» la disciplina di prima ha lo sfondo dell'accento (`aria-current`). Le regole `.plan-sport-tiles` escono dal foglio.
+- **Il menu «Crea un allenamento» apre `/plans/new`**: portava a `/plans#nuova`, in fondo alla libreria, a un bottone che apriva
+  la stessa pagina. L'ancora `#nuova` è uscita con il suo collegamento; resta `#schede`, di «I tuoi allenamenti».
+- Le prove della libreria guardano le carte: `AScheduleOfEverySportTest` (l'ordine, «Nuova …» per sport, la carta vuota; e il
+  primo passo: righe nell'ordine delle carte, niente radio, la disciplina di prima segnata), `TheLibraryRowsTest`,
+  `PlanLibraryOrderTest`, `TheDrawerHasTheMockGroupsTest` (la voce del menu).

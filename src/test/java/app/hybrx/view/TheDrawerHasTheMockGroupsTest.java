@@ -75,7 +75,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Azioni rapide"))
                 .as("«Inizia un allenamento» porta a «Che allenamento fai?» come il foglio della home (lotto 1b, 10/10): "
                         + "portava alle schede, e la stessa parola apriva due posti")
-                .containsExactly("/allenamento", "/plans#nuova", "/check-up");
+                .as("«Crea un allenamento» apre la creazione, con le discipline al primo passo (12/10)")
+                .containsExactly("/allenamento", "/plans/new", "/check-up");
         assertThat(groups.get("Biometria e nutrizione")).containsExactly("/diet", "/weight", "/storico/infortuni");
         assertThat(groups.get("Analisi e prestazioni")).containsExactly("/storico/gare", "/storico/record");
         // «Osservazioni AI» ha la sua voce dal 03/10 (Luca: «metti una sezione ad hoc per raggiungerle»).
