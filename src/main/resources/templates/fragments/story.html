@@ -57,6 +57,9 @@
       Sopra la tela e non disegnato dentro: quello che sta sulla tela finisce nell'immagine salvata.
     */-->
     <div class="story-frame">
+        <!--/* La foto, su una tela sua SOTTO alla cartolina (12/10): il dito la sposta e la ingrandisce come le scritte, e
+             ridisegna solo lei. La cartolina sopra e' trasparente dove c'e' la foto, con i veli e il marchio. */-->
+        <canvas class="story-photo-layer" width="1080" height="1920" data-story-photo-layer aria-hidden="true" hidden></canvas>
         <canvas class="story-canvas" width="1080" height="1920"
                 data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
         <!--/* Le due scritte, ognuna su una tela sua sopra alla cartolina (08/10): il dito sposta e ingrandisce queste, con un

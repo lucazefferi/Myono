@@ -14421,7 +14421,7 @@ button.plan-create-remove-exercise.badge-delete {
 }
 .story-fact-value { font-weight: 700; }
 
-.story-frame { position: relative; margin: 12px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
+.story-frame { position: relative; isolation: isolate; margin: 12px 0; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
    «+» del vuoto e non alla sua altezza, o la frase gli finisce sopra. Non prende il dito: il tocco lo ascolta la cornice
    intera (story.js, tocco). Un'ombra sotto, perche' una foto chiara lo spegnerebbe. */
@@ -14465,6 +14465,18 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 14px;
   background: var(--surface-2);
 }
+/* La foto sotto alla cartolina (12/10): la cornice e' un contesto suo (isolation, nella sua regola), la tela della foto ci sta
+   dietro, e la cartolina perde il fondo quando c'e' la foto - sopra restano solo i veli, gli aloni e il marchio. */
+.story-photo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.story-canvas.has-photo { background: none; }
 /*
   Le due scritte sopra alla cartolina, ognuna su una tela sua (08/10, «rendi tutto fluido»): il dito le sposta e le ingrandisce
   con un transform che scrive story.js, e il telefono le muove da se' senza ridisegnare niente. Non prendono il dito: lo

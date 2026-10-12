@@ -1248,6 +1248,11 @@ informativo senza vendor lock-in.
   > cifre sono grandi come il titolo (80 su 1080), cifre, etichette e titolo del carattere pulito sono in Inter Tight (il
   > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%).
   > `docs/DECISIONI.md`, 2026-10-08 (2).
+  > **[v4.207]** (2026-10-12) **Anche la foto si sposta e si ingrandisce**: un dito che parte fuori dalle scritte la sposta, due
+  > la ingrandiscono o la stringono attorno al punto fra le dita (da metà a quattro volte la misura che riempie la cartolina);
+  > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel
+  > cestino; «Rimetti tutto com'era» la rimette, e una foto nuova riparte com'era. L'immagine salvata la ha dove l'ha
+  > lasciata il dito. Con una foto il foglio scorre da sopra e da sotto la cartolina. `docs/DECISIONI.md`, 2026-10-12 (8).
 > **[v4.152]** (2026-10-08) **Una piega che si apre si fa vedere tutta**, in tutta l'applicazione: toccata la riga di una piega, la
 > pagina scorre da sola finché la scatola sta fra la testata e la barra in basso, allineata sopra la barra; se è più alta
 > dello spazio, la cima va sotto la testata. Non si muove al caricamento né per le pieghe ricordate (`docs/DECISIONI.md`,
@@ -1634,6 +1639,8 @@ informativo senza vendor lock-in.
 > «Elimina». `POST /api/allenamento/ripetute` scrive una seduta dal vivo con i blocchi della scheda e i numeri del telefono
 > serie per serie (`workout_block_reps.from_phone`, V160), che i giri di un orologio sostituiscono. Sostituisce, per corsa e
 > trail, il [v4.179] (`docs/DECISIONI.md`, 2026-10-12 (3)).
+>
+> **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >
 > **[v4.206] (2026-10-12)** **«Come si esegue» anche nell'esecuzione**: la spiegazione che la scheda ha per un esercizio si apre,
 > uguale, dalla carta dell'esercizio in esecuzione (`docs/DECISIONI.md`, 2026-10-12 (7)).

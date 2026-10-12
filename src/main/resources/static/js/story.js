@@ -179,7 +179,21 @@
    * zero a ogni foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
    */
   var PEZZI = ["info", "titolo"];
+  /* Il nome della foto quando e' lei sotto al dito, e quanto si stringe e si ingrandisce. */
+  var FOTO = "foto";
+  var FOTO_MIN = 0.5;
+  var FOTO_MAX = 4;
   var spostamenti = nuoviSpostamenti();
+  /*
+   * La foto si sposta e si ingrandisce come le scritte (Luca, 12/10, cerchiandosi nella foto: «anche le foto della card devono
+   * essere spostabili e ridimensionabili come i dati»). Uno scarto dal centro, in pixel della tela, e una misura rispetto a
+   * quella che riempie la cartolina: 1 e' la foto che la copre tutta, da 0,5 a 4. Sta su una tela sua SOTTO alla cartolina
+   * (fotoTela): il dito ridisegna solo quella, una drawImage per fotogramma, e i veli, gli aloni e il marchio restano dove
+   * sono. I veli si dipingono sopra con la composizione normale, quindi l'immagine composta e' la stessa di quando la foto
+   * stava nella cartolina. Riparte da zero a ogni foto scelta, e come la foto resta su questo telefono.
+   */
+  var fotoPosa = { x: 0, y: 0, s: 1 };
+  var fotoTela = null;
   /*
    * Ogni pezzo e' una tela sua sopra alla cartolina, e il dito muove la tela, non il disegno (08/10: «ora il movimento delle
    * informazioni e' poco fluido e molto grezzo»). Fino ad allora ogni movimento del dito ridisegnava tutta la cartolina -
@@ -254,7 +268,9 @@
     }
     canvas = sheet.querySelector("[data-story-canvas]");
     ctx = canvas.getContext("2d");
+    fotoTela = sheet.querySelector("[data-story-photo-layer]");
     photo = null;
+    fotoPosa = { x: 0, y: 0, s: 1 };
     // Quale maschera e' accesa lo dice il markup, non questo file: il foglio arriva gia' con una
     // scelta, e ripartire da un valore scritto qui significa disegnare una variante diversa da
     // quella che ha il pallino - cosa che si vede solo guardando l'immagine.
@@ -305,6 +321,8 @@
     if (daCapo) {
       daCapo.addEventListener("click", function () {
         PEZZI.forEach(function (nome) { spostamenti[nome] = { x: 0, y: 0, s: 1, via: false }; });
+        fotoPosa = { x: 0, y: 0, s: 1 };
+        disegnaFoto();
         PEZZI.forEach(disegnaPezzo);
         assesta();
         cestinati();
@@ -659,11 +677,31 @@
       qualcuno = qualcuno || via;
     });
     if (riga) {
-      riga.hidden = !qualcuno && !PEZZI.some(function (n) {
+      riga.hidden = !qualcuno && !fotoMossa() && !PEZZI.some(function (n) {
         var o = spostamenti[n];
         return o.x || o.y || o.s !== 1;
       });
     }
+  }
+
+  function fotoMossa() {
+    return !!photo && (fotoPosa.x !== 0 || fotoPosa.y !== 0 || fotoPosa.s !== 1);
+  }
+
+  /*
+   * La foto alla sua posa tiene sempre almeno un quarto della cartolina, per lato: spostata o stretta, non se ne va del tutto
+   * fuori, dove il dito non la ritroverebbe piu'.
+   */
+  function tieniLaFoto() {
+    if (!photo) {
+      return;
+    }
+    fotoPosa.s = Math.max(FOTO_MIN, Math.min(FOTO_MAX, fotoPosa.s));
+    var m = misuraFoto();
+    var dx = G.W / 4 + m.w / 2;
+    var dy = G.H / 4 + m.h / 2;
+    fotoPosa.x = Math.max(-dx, Math.min(dx, fotoPosa.x));
+    fotoPosa.y = Math.max(-dy, Math.min(dy, fotoPosa.y));
   }
 
   /*
@@ -674,7 +712,8 @@
    * prende con i touch e non con i pointer: e' l'unico modo di fermare lo scorrimento della pagina SOLO quando il dito e'
    * partito su un pezzo (preventDefault sul primo touchmove); un touch-action sulla cornice lo fermerebbe ovunque, anche per
    * chi vuole solo scorrere il foglio. Il movimento si scrive una volta per fotogramma (requestAnimationFrame), e sposta solo
-   * la tela del pezzo.
+   * la tela del pezzo. Dal 12/10 un dito che parte fuori dalle scritte prende la foto, se c'e' (muoviFoto): senza foto la
+   * pagina scorre come prima, con la foto il foglio scorre da sopra e da sotto la cartolina.
    */
   function trascina(cornice) {
     if (!cornice) {
@@ -717,7 +756,13 @@
       var p = punto(clientX, clientY);
       var nome = pezzoSotto(p);
       if (!nome) {
-        return false;
+        // Fuori dalle scritte il dito prende la foto, se c'e'. Senza foto la pagina scorre, come prima.
+        if (!photo) {
+          return false;
+        }
+        preso = { nome: FOTO, da: p, o: { x: fotoPosa.x, y: fotoPosa.y, s: fotoPosa.s }, mosso: false, dito: p,
+                  pizzico: null, agganciato: false, sopraCestino: false };
+        return true;
       }
       var o = spostamenti[nome];
       preso = { nome: nome, da: p, o: { x: o.x, y: o.y, s: o.s }, mosso: false, dito: p, pizzico: null,
@@ -731,15 +776,18 @@
       }
       var pa = punto(a.clientX, a.clientY);
       var pb = punto(b.clientX, b.clientY);
-      var o = spostamenti[preso.nome];
+      var o = preso.nome === FOTO ? fotoPosa : spostamenti[preso.nome];
       preso.pizzico = { d0: Math.hypot(pa.x - pb.x, pa.y - pb.y) || 1, s0: o.s,
                         m0: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }, o0: { x: o.x, y: o.y } };
       preso.mosso = true;
       tieni();
     }
 
-    /* Il pezzo preso si alza un poco, e compare il cestino. */
+    /* Il pezzo preso si alza un poco, e compare il cestino. La foto no: non va nel cestino, la cambia «Cambia foto». */
     function tieni() {
+      if (preso.nome === FOTO) {
+        return;
+      }
       cornice.classList.add("is-dragging");
       if (strati[preso.nome]) {
         strati[preso.nome].classList.add("is-held");
@@ -752,6 +800,9 @@
       }
       var p = punto(clientX, clientY);
       preso.dito = p;
+      if (preso.nome === FOTO) {
+        return muoviFoto(p, secondo);
+      }
       var o = spostamenti[preso.nome];
       if (preso.pizzico && secondo) {
         var q2 = punto(secondo.clientX, secondo.clientY);
@@ -816,6 +867,39 @@
       return true;
     }
 
+    /*
+     * La foto sotto al dito: un dito la sposta, due la ingrandiscono attorno al punto fra le dita - quello che sta sotto alle
+     * dita resta sotto alle dita, come in una galleria di foto. Si ridisegna una volta per fotogramma, e solo la sua tela.
+     */
+    function muoviFoto(p, secondo) {
+      if (preso.pizzico && secondo) {
+        var q2 = punto(secondo.clientX, secondo.clientY);
+        var m = { x: (p.x + q2.x) / 2, y: (p.y + q2.y) / 2 };
+        var z = preso.pizzico;
+        fotoPosa.s = Math.max(FOTO_MIN, Math.min(FOTO_MAX, z.s0 * Math.hypot(p.x - q2.x, p.y - q2.y) / z.d0));
+        var k = fotoPosa.s / z.s0;
+        fotoPosa.x = m.x - G.W / 2 - (z.m0.x - G.W / 2 - z.o0.x) * k;
+        fotoPosa.y = m.y - G.H / 2 - (z.m0.y - G.H / 2 - z.o0.y) * k;
+      } else {
+        var dx = p.x - preso.da.x;
+        var dy = p.y - preso.da.y;
+        if (!preso.mosso && Math.hypot(dx, dy) < 6 * p.scala) {
+          return false;
+        }
+        preso.mosso = true;
+        fotoPosa.x = preso.o.x + dx;
+        fotoPosa.y = preso.o.y + dy;
+      }
+      tieniLaFoto();
+      if (!fotogramma) {
+        fotogramma = requestAnimationFrame(function () {
+          fotogramma = 0;
+          disegnaFoto();
+        });
+      }
+      return true;
+    }
+
     function centroDelCestino() {
       if (!cestino) {
         return null;
@@ -840,6 +924,16 @@
         return;
       }
       var nome = preso.nome;
+      if (nome === FOTO) {
+        if (preso.mosso) {
+          appenaTrascinato = true;
+          setTimeout(function () { appenaTrascinato = false; }, 400);
+          disegnaFoto();
+          cestinati();
+        }
+        preso = null;
+        return;
+      }
       cornice.classList.remove("is-dragging");
       if (guida) {
         guida.classList.remove("is-on");
@@ -886,7 +980,7 @@
     cornice.addEventListener("touchend", function (e) {
       if (preso && preso.pizzico && e.touches.length === 1) {
         // Dal pizzico a un dito senza salti: il dito rimasto riparte da dove sta.
-        var o = spostamenti[preso.nome];
+        var o = preso.nome === FOTO ? fotoPosa : spostamenti[preso.nome];
         preso.pizzico = null;
         preso.da = punto(e.touches[0].clientX, e.touches[0].clientY);
         preso.o = { x: o.x, y: o.y, s: o.s };
@@ -916,7 +1010,21 @@
     window.addEventListener("mouseup", lascia);
     // Sul computer la rotella sopra a un pezzo lo ingrandisce o lo stringe: le due dita del mouse.
     cornice.addEventListener("wheel", function (e) {
-      var nome = pezzoSotto(punto(e.clientX, e.clientY));
+      var sotto = punto(e.clientX, e.clientY);
+      var nome = pezzoSotto(sotto);
+      if (!nome && photo) {
+        // Fuori dalle scritte la rotella ingrandisce la foto, attorno al puntatore.
+        e.preventDefault();
+        var prima = fotoPosa.s;
+        fotoPosa.s = Math.max(FOTO_MIN, Math.min(FOTO_MAX, prima * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
+        var k = fotoPosa.s / prima;
+        fotoPosa.x = sotto.x - G.W / 2 - (sotto.x - G.W / 2 - fotoPosa.x) * k;
+        fotoPosa.y = sotto.y - G.H / 2 - (sotto.y - G.H / 2 - fotoPosa.y) * k;
+        tieniLaFoto();
+        disegnaFoto();
+        cestinati();
+        return;
+      }
       if (!nome) {
         return;
       }
@@ -948,7 +1056,9 @@
       var img = new Image();
       img.addEventListener("load", function () {
         photo = img;
+        fotoPosa = { x: 0, y: 0, s: 1 };
         disegna();
+        cestinati();
       });
       img.src = lettore.result;
     });
@@ -965,6 +1075,7 @@
     }
     ctx.clearRect(0, 0, G.W, G.H);
     sfondo();
+    disegnaFoto();
     if (maschera === "aloni") {
       veli();
       aloni();
@@ -1001,17 +1112,47 @@
     });
   }
 
-  /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
+  /*
+   * Il fondo della cartolina senza foto. Con la foto la cartolina resta trasparente, e sotto si vede la sua tela (disegnaFoto):
+   * i veli e gli aloni le si dipingono sopra.
+   */
   function sfondo() {
     if (!photo) {
-      ctx.fillStyle = inchiostro === "nero" ? "#e9ebf2" : "#0b0f1d";
+      ctx.fillStyle = fondoColore();
       ctx.fillRect(0, 0, G.W, G.H);
+    }
+  }
+
+  function fondoColore() {
+    return inchiostro === "nero" ? "#e9ebf2" : "#0b0f1d";
+  }
+
+  /* La foto alla sua misura: 1 la fa riempire il riquadro, ritagliata e mai deformata. */
+  function misuraFoto() {
+    var scala = Math.max(G.W / photo.width, G.H / photo.height) * fotoPosa.s;
+    return { w: photo.width * scala, h: photo.height * scala };
+  }
+
+  /* La foto sulla sua tela, alla sua posa; dove una foto stretta o spostata non arriva, il fondo della cartolina. */
+  function dipingiFoto(c) {
+    c.fillStyle = fondoColore();
+    c.fillRect(0, 0, G.W, G.H);
+    if (!photo) {
       return;
     }
-    var scala = Math.max(G.W / photo.width, G.H / photo.height);
-    var w = photo.width * scala;
-    var h = photo.height * scala;
-    ctx.drawImage(photo, (G.W - w) / 2, (G.H - h) / 2, w, h);
+    var m = misuraFoto();
+    c.drawImage(photo, (G.W - m.w) / 2 + fotoPosa.x, (G.H - m.h) / 2 + fotoPosa.y, m.w, m.h);
+  }
+
+  function disegnaFoto() {
+    if (!fotoTela) {
+      return;
+    }
+    var c = fotoTela.getContext("2d");
+    c.clearRect(0, 0, G.W, G.H);
+    dipingiFoto(c);
+    fotoTela.hidden = !photo;
+    canvas.classList.toggle("has-photo", !!photo);
   }
 
   function veli() {
@@ -1623,6 +1764,8 @@
     tela.width = G.W;
     tela.height = G.H;
     var c = tela.getContext("2d");
+    // La foto alla sua posa sotto, poi la cartolina con i veli e il marchio, poi le scritte.
+    dipingiFoto(c);
     c.drawImage(canvas, 0, 0);
     PEZZI.forEach(function (nome) {
       var o = spostamenti[nome];

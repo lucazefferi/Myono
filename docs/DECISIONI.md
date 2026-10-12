@@ -568,6 +568,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-10 (12) — L'allenamento da una foto prende tutti i numeri: la potenza, l'ora, e la pagina che dice la massima e le calorie
 - 2026-10-11 (1) — La lettura del coach piena nell'accento, e «Ho capito» sull'avviso del carico
 - 2026-10-12 (5) — Due difetti visti sul telefono: «NaN VAI» a fine recupero, e il nome scelto dall'elenco che restava a metà su iPhone
+- 2026-10-12 (8) — Anche la foto della cartolina si sposta e si ingrandisce, su una tela sua sotto alla cartolina
 - 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
 
 ### Mobile e integrazioni
@@ -33833,3 +33834,31 @@ spiegazione per quell'esercizio.
 **Come è provato.** `TheHowToTravelsWithTheWorkoutTest` rende la pagina della seduta e la carta sola dopo una spunta: rossa
 senza la piega e senza la riga del modello nella carta sola. `ALighterExerciseForTodayTest` guarda il servizio (lo stesso
 testo, niente per un sostituito, un aggiunto o la seduta di un altro). Catture a 360 e 390, aperta col dito.
+
+## 2026-10-12 (8) — Anche la foto della cartolina si sposta e si ingrandisce, su una tela sua sotto alla cartolina
+
+Luca, 12/10, con la cattura della cartolina di una palestra e se stesso cerchiato nella foto: *«anche le foto della card devono
+essere spostabili e ridimensionabili come i dati»*. Dal 08/10 le scritte si spostano con un dito e si ingrandiscono con due
+(2026-10-08 (2)); la foto no: la riempiva sempre allo stesso modo, centrata, e chi stava a lato della foto finiva tagliato.
+
+**Ora** un dito che parte fuori dalle scritte prende la foto e la sposta; due dita la ingrandiscono o la stringono **attorno al
+punto fra le dita** (quello che sta sotto alle dita resta lì, come in una galleria di foto), da metà a quattro volte la misura
+che riempie la cartolina; sul computer la rotella fa lo stesso attorno al puntatore. Dove una foto stretta o spostata non arriva
+resta il fondo scuro, con sopra i veli. La foto tiene sempre almeno un quarto di cartolina per lato, così il dito la ritrova.
+Non va nel cestino (si cambia con «Cambia foto»), «Rimetti tutto com'era» la rimette com'era, e una foto nuova riparte da
+capo. Il tocco su un fianco cambia ancora maschera: sotto i sei punti di movimento è un tocco, come per le scritte.
+
+**Come, e perché così.** La foto sta su una **tela sua sotto alla cartolina** (`data-story-photo-layer`), e il dito ridisegna
+solo quella, una `drawImage` per fotogramma. Ridisegnare la cartolina intera a ogni movimento - veli, aloni, marchio, scritte - è
+quello che il 08/10 non stava in un fotogramma («poco fluido e molto grezzo»). La cartolina sopra resta trasparente dove c'è la
+foto: i veli e gli aloni si dipingono con la composizione normale, quindi l'immagine salvata, che compone foto, cartolina e
+scritte in quest'ordine (`composta`), è la stessa di quando la foto stava nella cartolina.
+
+**Cosa cambia per il dito.** Prima un dito fuori dalle scritte faceva scorrere il foglio; con una foto ora la sposta, e il foglio
+scorre da sopra e da sotto la cartolina. Senza foto, come prima.
+
+**Come è provato.** Un banco in Chromium col dito vero (CDP), sul foglio reso dal template: un dito sposta la foto, due la
+ingrandiscono, il tocco a sinistra cambia maschera, l'immagine salvata ha la foto dove l'ha lasciata il dito, «Rimetti tutto»
+la rimette. Sullo `story.js` di prima la foto restava ferma. Nella suite `TheStoryPiecesMoveOnTheirOwnLayersTest` tiene la tela
+della foto sotto alla cartolina, il dito che ridisegna solo lei, e la foto sotto alla cartolina nell'immagine composta: rossa sul
+codice di prima.

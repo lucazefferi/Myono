@@ -70,4 +70,29 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
                 .as("riscritto, non ingrandito: ingrandita tre volte la tela del pezzo era sfocata")
                 .doesNotContain("drawImage(strati[");
     }
+
+    /**
+     * La foto si sposta e si ingrandisce come le scritte (Luca, 12/10: <i>«anche le foto della card devono essere spostabili e
+     * ridimensionabili come i dati»</i>). Sta su una tela sua sotto alla cartolina, e il dito ridisegna solo quella: la
+     * cartolina intera a ogni movimento non stava in un fotogramma (08/10). Il gesto e l'immagine salvata sono stati guardati
+     * in Chromium col dito vero, rosso sullo story.js di prima (DECISIONI 2026-10-12 (8)).
+     */
+    @Test
+    @DisplayName("la foto su una tela sua: il dito la sposta e la ingrandisce, e l'immagine la compone sotto alla cartolina")
+    void thePhotoMovesOnItsOwnLayer() throws IOException {
+        String sheet = read(SHEET);
+        assertThat(sheet.indexOf("data-story-photo-layer")).as("la tela della foto, prima della cartolina")
+                .isPositive().isLessThan(sheet.indexOf("data-story-canvas"));
+        String script = read(SCRIPT);
+        String muoviFoto = script.substring(script.indexOf("function muoviFoto("), script.indexOf("function centroDelCestino("));
+        assertThat(muoviFoto).contains("requestAnimationFrame").contains("disegnaFoto()")
+                .as("non ridisegna la cartolina").doesNotContain("disegna()");
+        assertThat(function(script, "inizia")).as("fuori dalle scritte il dito prende la foto").contains("nome: FOTO");
+        String composta = function(script, "composta");
+        assertThat(composta.indexOf("dipingiFoto(c)")).as("la foto sotto alla cartolina nell'immagine salvata")
+                .isPositive().isLessThan(composta.indexOf("c.drawImage(canvas, 0, 0)"));
+        assertThat(function(script, "sfondo")).as("la cartolina non ridipinge la foto").doesNotContain("drawImage(photo");
+        assertThat(script).as("«Rimetti tutto com'era» rimette anche la foto")
+                .contains("fotoPosa = { x: 0, y: 0, s: 1 };\n        disegnaFoto();");
+    }
 }
