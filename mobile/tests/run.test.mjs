@@ -333,3 +333,42 @@ test('walking and hiking are recorded live; a slow hike keeps its GPS metres', (
   assert.equal(run.asksForTypedKm({ sport: 'HIKING', meters: 1000, movingMs: half }), false);
   assert.equal(run.asksForTypedKm({ sport: 'WALKING', meters: 1000, movingMs: half }), true);
 });
+
+/*
+ * Il passo camminando (Luca, 12/10, due catture della camminata con «-:--» a 1,53 km): la finestra di 15 secondi a piedi
+ * copre 15-18 metri, sotto i 20 il passo non c'e'. La finestra tiene anche almeno 40 metri, fino a un minuto.
+ */
+test('a walking pace is shown: the window keeps forty metres, up to a minute', () => {
+  const now = 120000;
+  const walk = [];
+  for (let t = 0; t <= now; t += 2000) {
+    walk.push({ t, meters: t / 1000 * 1.25 });
+  }
+  const kept = run.trimPace(walk.slice(), now);
+  const first = kept[0];
+  const last = kept[kept.length - 1];
+  assert.ok(last.meters - first.meters >= 40, 'at least forty metres');
+  assert.ok(now - first.t <= 60000, 'never older than a minute');
+  assert.equal(run.paceLabel(last.meters - first.meters, last.t - first.t), '13:20');
+  // Correndo resta la finestra corta: 15 secondi bastano, e il passo segue i cambi di ritmo.
+  const runPoints = [];
+  for (let t = 0; t <= now; t += 1000) {
+    runPoints.push({ t, meters: t / 1000 * 3.5 });
+  }
+  const short = run.trimPace(runPoints.slice(), now);
+  assert.ok(now - short[0].t <= 16000, 'running keeps the fifteen-second window');
+});
+
+/*
+ * La distanza sale di 10 in 10 metri (Luca, 12/10: «Incremento distanza ogni 10m»): il GPS conta un tratto solo oltre la
+ * sua precisione, e con 30 m di precisione la cifra saltava di 30 in 30. Fra un punto e l'altro la cifra avanza col passo
+ * del momento, mai oltre il tratto non ancora contato e mai indietro; da fermi non si muove. Si salva solo quello contato.
+ */
+test('the distance shown climbs ten metres at a time, never past what the GPS has not counted yet', () => {
+  assert.equal(run.shownMeters(1000, 3, 5000, 30, 0), 1010);
+  assert.equal(run.shownMeters(1000, 3, 60000, 30, 0), 1030, 'never past the chunk the GPS has not counted');
+  assert.equal(run.shownMeters(1000, 0, 5000, 30, 0), 1000, 'standing still it does not move');
+  assert.equal(run.shownMeters(1000, 3, 1000, 30, 1020), 1020, 'never back');
+  assert.equal(run.shownMeters(1000, 0, 1000, 30, 1090), 1030, 'and never further than the chunk past what is counted');
+  assert.equal(run.shownMeters(1047, 0, 0, 30, 0), 1040);
+});

@@ -87,6 +87,13 @@
   /** La finestra del passo istantaneo: la media degli ultimi secondi, non l'ultimo punto. */
   var PACE_WINDOW_MS = 15000;
 
+  /**
+   * E almeno questi metri, fino a PACE_LONGEST_MS: a piedi in 15 secondi si fanno 15-18 metri, sotto i 20 di paceLabel, e
+   * camminando il passo restava «-:--» (Luca, 12/10, con la camminata a 1,53 km).
+   */
+  var PACE_MIN_M = 40;
+  var PACE_LONGEST_MS = 60000;
+
   /** Senza un metro in piu' da tanto, si e' fermi: il passo non c'e'. */
   var STILL_MS = 45000;
 
@@ -196,6 +203,40 @@
     }
     return Math.floor(perKm / 60) + ':' + (perKm % 60 < 10 ? '0' : '') + (perKm % 60);
   }
+
+  /**
+   * I punti del passo istantaneo, dal piu' vecchio che serve: si toglie il primo finche' quelli che restano coprono ancora
+   * PACE_WINDOW_MS e PACE_MIN_M, o quando e' piu' vecchio di PACE_LONGEST_MS. Correndo la finestra resta di 15 secondi
+   * e segue i cambi di ritmo; camminando si allunga quanto serve ai 40 metri. Ne restano sempre almeno due.
+   */
+  function trimPace(points, now) {
+    while (points.length > 2) {
+      var last = points[points.length - 1];
+      var tooOld = now - points[0].t > PACE_LONGEST_MS;
+      var enoughWithout = now - points[1].t > PACE_WINDOW_MS && last.meters - points[1].meters >= PACE_MIN_M;
+      if (!tooOld && !enoughWithout) {
+        break;
+      }
+      points.shift();
+    }
+    return points;
+  }
+
+  /**
+   * I metri da mostrare, di 10 in 10 (Luca, 12/10: «Incremento distanza ogni 10m»). Il GPS conta un tratto solo oltre la
+   * sua precisione (step), e con 30 m di precisione la cifra saltava di 30 in 30: fra un punto e l'altro avanza col passo
+   * del momento (speedMps, da sinceMs dall'ultimo punto contato), mai oltre cap - il tratto non ancora contato -, mai
+   * indietro rispetto a before e mai piu' di cap oltre quelli contati. Da fermi (speedMps 0) non si muove. Solo la cifra:
+   * si salvano i metri contati.
+   */
+  function shownMeters(counted, speedMps, sinceMs, cap, before) {
+    var ahead = speedMps > 0 && sinceMs > 0 ? Math.min(cap, speedMps * sinceMs / 1000) : 0;
+    var meters = Math.floor((counted + ahead) / 10) * 10;
+    return Math.max(Math.min(before || 0, Math.floor((counted + cap) / 10) * 10), meters);
+  }
+
+  /** Ogni quanto si riscrive il passo (Luca, 12/10: «aggiornamento passo ogni 2 secondi»): ogni 250 ms ballava. */
+  var PACE_EVERY_MS = 2000;
 
   /** La velocita' in km/h, un numero, o null. */
   function kmPerHour(meters, ms) {
@@ -456,7 +497,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
       paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
-      asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
+      trimPace: trimPace, shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
       endOf: endOf,
@@ -667,6 +708,11 @@
   var passive = false;
   var otherTab = false;
   var targetDone = false;
+  // La cifra della distanza (shownMeters) e la precisione dell'ultimo punto, che dice quanto puo' avanzare fra due punti.
+  var shown = 0;
+  var lastAccuracy = JITTER_M;
+  // Quando si e' scritto il passo: si riscrive ogni PACE_EVERY_MS.
+  var paceAt = 0;
   var lastGesture = 0;
   // Il passo dell'ultimo istante prima di PAUSA: in pausa resta li', fermo, come nel mock 1c.
   var pausedPace = null;
@@ -815,6 +861,7 @@
     if (fix.accuracy <= rules().worstAccuracy) {
       lastGoodFix = fix.t;
       gpsProblem = null;
+      lastAccuracy = fix.accuracy;
     }
     if (run.phase === 'running') {
       var next = step(track, fix, rules());
@@ -1174,9 +1221,22 @@
       ui.stateLabel.textContent = t['state.' + run.phase] || '';
     }
     var moving = movingMs(run, now);
-    ui.clock.textContent = clockLabel(moving);
-    ui.distance.textContent = decimals(run.meters / 1000, 2);
-    ui.pace.textContent = run.phase === 'paused' && pausedPace ? pausedPace : currentPace(now);
+    var clock = clockLabel(moving);
+    ui.clock.textContent = clock;
+    ui.clock.classList.toggle('is-hours', clock.length > 5);
+    // Di 10 in 10 metri mentre si corre; ferma, i metri contati (quelli che si salvano).
+    var since = recent.length ? now - recent[recent.length - 1].t : 0;
+    shown = run.phase === 'running'
+      ? shownMeters(run.meters, currentSpeed(now), since, Math.max(JITTER_M, lastAccuracy), shown)
+      : shownMeters(run.meters, 0, 0, 0, 0);
+    ui.distance.textContent = decimals(shown / 1000, 2);
+    if (run.phase !== 'running') {
+      paceAt = 0;
+      ui.pace.textContent = run.phase === 'paused' && pausedPace ? pausedPace : currentPace(now);
+    } else if (now - paceAt >= PACE_EVERY_MS) {
+      paceAt = now;
+      ui.pace.textContent = currentPace(now);
+    }
     ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - ringShare(run, now))));
     // «Tempo · 6,42 di 8 km», come il mock 1b; da pronta solo «Tempo», come l'1a. Il bersaglio e' quello della corsa.
     var target = targetText(run, language);
@@ -1208,18 +1268,16 @@
   }
 
   /**
-   * Il passo (o la velocita', in bici) degli ultimi secondi: la media su PACE_WINDOW_MS, non l'ultimo punto. La finestra
-   * parte dall'ultimo punto prima di lei, cosi' un GPS che manda un punto ogni mezzo minuto ha lo stesso un passo; e
-   * fermi da piu' di STILL_MS il passo non c'e'.
+   * Il passo (o la velocita', in bici) degli ultimi secondi: la media sui punti di trimPace (PACE_WINDOW_MS e almeno
+   * PACE_MIN_M), non l'ultimo punto. La finestra parte dall'ultimo punto prima di lei, cosi' un GPS che manda un punto
+   * ogni mezzo minuto ha lo stesso un passo; e fermi da piu' di STILL_MS il passo non c'e'.
    */
   function currentPace(now) {
     var none = bike ? '--' : '-:--';
     if (run.phase !== 'running') {
       return none;
     }
-    while (recent.length > 2 && now - recent[1].t > PACE_WINDOW_MS) {
-      recent.shift();
-    }
+    trimPace(recent, now);
     var first = recent[0];
     var last = recent[recent.length - 1];
     if (!first || !last || now - last.t > STILL_MS) {
@@ -1235,6 +1293,17 @@
       return speed === null ? none : decimals(speed, 1);
     }
     return paceLabel(meters, ms) || none;
+  }
+
+  /** La velocita' degli ultimi secondi in metri al secondo, sulla finestra del passo; 0 da fermi o senza punti. */
+  function currentSpeed(now) {
+    trimPace(recent, now);
+    var first = recent[0];
+    var last = recent[recent.length - 1];
+    if (!first || !last || now - last.t > STILL_MS || last.t - first.t < 5000) {
+      return 0;
+    }
+    return (last.meters - first.meters) / ((last.t - first.t) / 1000);
   }
 
   // ---------- gli ascolti ----------

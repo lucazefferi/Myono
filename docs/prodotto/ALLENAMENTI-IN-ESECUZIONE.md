@@ -35,6 +35,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   finché i loro lotti non arrivano; senza nessuna scheda di quello sport, alla scheda nuova di quello sport. Una corsa non
   salvata sul telefono compare in cima, «Allenamento non salvato · Riprendi», con lo sport, i km e il tempo di adesso.
 - **La corsa** (`/allenamento/corsa`), a schermo intero, senza la barra in alto e quella in basso:
+  dal 12/10 l'anello grande col tempo, e sotto distanza e passo impilati, centrati, grandi; la distanza sale di 10 in 10
+  metri fra un punto del GPS e l'altro (si salvano i metri contati) e il passo si riscrive ogni 2 secondi, anche a piedi
+  (DECISIONI 2026-10-12 (1));
   - *al via*: 00:00, «GPS pronto» quando il primo punto è buono, START verde, la X per uscire (le pastiglie Corsa · Trail ·
     Bici, che c'erano senza una seduta di oggi, sono uscite l'11/10: la schermata è pulita, la disciplina si sceglie prima);
     sopra START l'avviso dell'orologio («Avvialo con START e fermalo con STOP: Hybrx

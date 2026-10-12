@@ -85,11 +85,11 @@
     <p class="live-paused-tag" data-run-only="paused" th:text="#{live.run.pausedTag}">Paused</p>
 
     <div class="live-figures">
-        <div class="metric live-figure">
+        <div class="metric live-figure live-figure-distance">
             <span class="metric-label" th:text="#{live.run.distance}">Distance</span>
             <span class="live-figure-value"><b data-run-distance>0,00</b><small>km</small></span>
         </div>
-        <div class="metric live-figure">
+        <div class="metric live-figure live-figure-pace">
             <span class="metric-label" th:text="${bike} ? #{live.run.speed} : #{live.run.pace}">Pace</span>
             <span class="live-figure-value"><b data-run-pace>-:--</b><small th:text="${bike} ? 'km/h' : '/km'">/km</small></span>
         </div>

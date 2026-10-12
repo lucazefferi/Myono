@@ -336,6 +336,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-11 (2) — Chiudere un piano toglie le sue sedute da fare, e un piano chiuso si può eliminare
 - 2026-10-11 (3) — La condizione fisica risale ora per ora col riposo: il di più della settimana si dimezza ogni 24 ore
 - 2026-10-11 (6) — «Inizia l'attività» nella carta di oggi, per ogni sport, «Inizia un allenamento» grande sulla home, la palestra fra le modalità, camminata e trekking col GPS
+- 2026-10-12 (1) — La corsa dal vivo con l'anello grande, distanza e passo impilati, la distanza di 10 in 10 metri, il passo a piedi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -33626,3 +33627,39 @@ bottone grande fra «Oggi» e il piano: rosse prima), `TheLiveRunPagesRenderTest
 GPS con camminata e trekking), `LiveWorkoutServiceTest.walkingAndHikingAreLive`, `mobile/tests/run.test.mjs` (il
 trekking lento tiene il GPS) e la disciplina prima della corsa (`theRunAsksForTheDisciplineFirst`, `theDisciplineStep`, e
 la corsa senza pastiglie in `theRunIsReady`; il riquadro con la X in `theTipsCloseWithTheirX`): rosse prima.
+
+## 2026-10-12 (1) — La corsa dal vivo con l'anello grande, distanza e passo impilati, la distanza di 10 in 10 metri, il passo a piedi
+
+Luca, 12/10, con le catture di una camminata vera: *«deve mostrare anello col tempo grande in mega alta, i due box con
+distanza e passo mettili sotto, con distanza sopra e passo sotto, più grandi»*, poi *«Distanza e passo centrati»* e
+*«Incremento distanza ogni 10m e aggiornamento passo ogni 2 secondi»*, e i colori delle due cifre.
+
+**Cosa non andava.**
+- **Camminando il passo restava «-:--»** (a 1,53 km dopo 20:55): il passo istantaneo è la media degli ultimi 15 secondi,
+  e sotto i 20 metri non si scrive; a piedi in 15 secondi se ne fanno 15-18.
+- **La distanza saltava di 30-40 metri**: il GPS conta un tratto solo quando è più lungo della sua precisione (lotto 1, il
+  tremolio da fermi), e con un segnale da 30 metri la cifra avanzava a pezzi.
+- **Il passo si riscriveva ogni quarto di secondo**, e ballava.
+- L'anello era piccolo, e distanza e passo stavano affiancati, in cifre piccole.
+
+**Com'è fatta.**
+- **L'anello** è grande quanto lo schermo lascia: quasi tutta la larghezza, e mai tanto alto da mandare sotto il bordo
+  distanza, passo e PAUSA (a 360×740 sta tutto, anche con la riga «GPS perso»). Il tempo è in cifre grandi; oltre l'ora
+  («1:05:12») più piccole, o escono dall'anello.
+- **Distanza sopra e passo sotto**, a tutta riga, centrati; il passo in cifre da 48 e arancioni, la distanza da 40 e
+  azzurre (Luca: *«Passo numeri arancioni, distanza fallo un po più piccolo e con numeri azzurri»*). L'azzurro
+  (`--live-sky`) è un quarto colore fisso della corsa, solo per quella cifra; l'arancione è quello della pausa.
+- **La finestra del passo** tiene anche almeno 40 metri, fino a un minuto (`trimPace`): correndo resta di 15 secondi e
+  segue i cambi di ritmo, camminando si allunga quanto serve.
+- **La distanza mostrata** avanza di 10 in 10 metri fra un punto del GPS e l'altro, col passo del momento, mai oltre il
+  tratto non ancora contato e mai indietro; da fermi non si muove (`shownMeters`). **Si salvano solo i metri contati**:
+  quella che avanza è la cifra, non la misura.
+- **Il passo si riscrive ogni 2 secondi.**
+
+**Cosa non fa, di proposito.** La soglia del tremolio resta quella del lotto 1 (la precisione del punto, almeno 10 metri):
+abbassarla per contare a pezzi più piccoli avrebbe contato il tremolio da fermi come distanza.
+
+`mobile/tests/run.test.mjs`: il passo a piedi (13:20 al chilometro a 1,25 m/s) e la finestra corta correndo; la distanza
+di 10 in 10, mai oltre il tratto non contato, mai indietro, ferma da fermi (rosse prima). Nel browser, con un GPS che si
+muove a 3 m/s con 30 metri di precisione: con il codice nuovo la cifra sale di 0,01 in 0,01, con quello di prima a salti
+di 0,03-0,04.

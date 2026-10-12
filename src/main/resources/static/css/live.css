@@ -17,6 +17,9 @@
   --live-go: #2fd170;
   --live-flow: #ff9f1c;
   --live-stop: #ff4d5e;
+  /* L'azzurro della distanza (Luca, 12/10: «distanza fallo un po' più piccolo e con numeri azzurri»): il quarto colore
+     fisso della corsa, solo per quella cifra. */
+  --live-sky: #4fc3f7;
   --live-ink: #06150c;
   --live-black: #000;
 }
@@ -198,12 +201,15 @@ button.live-stop-line {
 .live-sport-list a.plan-create-choice-card { text-decoration: none; color: inherit; }
 .live-sport-list .plan-create-choice-title { font-size: 22px; }
 
-/* L'anello: bianco su nero, grigio in pausa, verde al bersaglio. Il tracciato parte da mezzogiorno. */
+/* L'anello: bianco su nero, grigio in pausa, verde al bersaglio. Il tracciato parte da mezzogiorno. Grande quanto lo
+   schermo lascia (Luca, 12/10: «anello col tempo grande»): quasi tutta la larghezza, e mai tanto alto da mandare sotto il
+   bordo distanza, passo e PAUSA - a 360 per 740 sta tutto, correndo. */
 .live-ring {
   position: relative;
-  width: min(76vw, 300px);
+  width: min(90vw, 420px, calc(100svh - 470px));
+  min-width: 220px;
   aspect-ratio: 1;
-  margin: 22px auto 0;
+  margin: 12px auto 0;
 }
 .live-ring-svg {
   display: block;
@@ -235,13 +241,15 @@ button.live-stop-line {
 .live-clock {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(54px, 17vw, 80px);
+  font-size: clamp(64px, 23vw, 120px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
 }
 .live-run[data-run-state="paused"] .live-clock { color: rgba(255, 255, 255, .55); }
+/* Oltre l'ora le cifre sono sette («1:05:12»): piu' piccole, o escono dall'anello. La classe la mette run.js. */
+.live-clock.is-hours { font-size: clamp(48px, 16vw, 86px); }
 .live-ring-label {
   margin: 10px 0 0;
   font-family: var(--cond);
@@ -266,22 +274,30 @@ button.live-stop-line {
   color: var(--live-flow);
 }
 
+/* Distanza sopra e passo sotto, a tutta riga e grandi (Luca, 12/10: «i due box con distanza e passo mettili sotto, con
+   distanza sopra e passo sotto, più grandi»). */
 .live-figures {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
 }
-.live-figure { --solid: #121318; }
+.live-figure { --solid: #121318; padding-top: 10px; padding-bottom: 10px; text-align: center; }
+/* Centrati, l'etichetta e la cifra (Luca, 12/10: «Distanza e passo centrati»). */
 .live-figure-value {
   display: flex;
+  justify-content: center;
   align-items: baseline;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 6px;
+  margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
-.live-figure-value b { font-size: 34px; font-weight: 800; letter-spacing: -.5px; line-height: 1.05; }
-.live-figure-value small { font-size: 14px; color: rgba(255, 255, 255, .7); }
+.live-figure-value b { font-size: 48px; font-weight: 800; letter-spacing: -.5px; line-height: 1.05; }
+.live-figure-value small { font-size: 18px; color: rgba(255, 255, 255, .7); }
+/* La distanza un poco piu' piccola e azzurra, il passo arancione (Luca, 12/10: «Passo numeri arancioni»). Un colore
+   fisso, in ogni tavolozza, come il semaforo dei comandi. */
+.live-figure-distance .live-figure-value b { font-size: 40px; color: var(--live-sky); }
+.live-figure-pace .live-figure-value b { color: var(--live-flow); }
 .live-run[data-run-state="paused"] .live-figure-value { opacity: .55; }
 
 .live-note {
