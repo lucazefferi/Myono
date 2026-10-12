@@ -205,7 +205,9 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   allenamento fai?» › Ripetute con la seduta di oggi. Gli altri sport a blocchi (nuoto, Hyrox, OCR, CrossFit) restano al
   tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
 - **Una serie alla volta**, nell'ordine della scheda: il riscaldamento, le ripetute, il defaticamento, ogni serie con la sua
-  misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**.
+  misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**. Sopra il comando, grande,
+  la parte in corso: «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO» (Luca, 12/10: «scritto grosso che sezione
+  è»).
 - **L'anello conta il blocco** (Luca: «Come i mock»): i metri verso il bersaglio della serie («720 m di 1.000 m»; il
   riscaldamento e il defaticamento in km, «1,70 km di 2 km · 10:12»), o il tempo di una serie a tempo («2:26 di 3:00»), o il
   recupero che scende. Sotto, centrati: il passo istantaneo arancione («Passo · obiettivo 4:38/km» quando la serie ne scrive
@@ -229,6 +231,9 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 - **La pagina** è `GET /allenamento/ripetute?scheda=<id>` (`LiveWorkoutController.intervals`), solo lettura: la scheda
   dell'atleta (`TrainingPlanService.liveIntervals`), corsa o trail, con almeno una serie e al più duecento. I passi li scrive
   il server (`RunSteps`), con un'impronta di tipo, misura e recupero di ogni serie.
+- **Da fermi niente metri** (12/10, anche nella corsa libera): quando la velocità che il telefono misura da sé (`coords.speed`)
+  è sotto la soglia dello sport, il GPS non conta tratti, la cifra della distanza non avanza e il passo sparisce. Senza quella
+  velocità resta il filtro di prima (la precisione del punto).
 - **Lo script** è `intervals.js`, sopra il nucleo di `run.js` (`window.hybrxRunCore`: il filtro del GPS, la finestra del
   passo, la cifra di 10 in 10, lo schermo acceso, il gettone), una copia sola di ognuno. Le fasi sono funzioni pure, provate
   da `mobile/tests/intervals.test.mjs`. La copia sul telefono sta in `hybrx.ripetute`, con l'impronta della scheda; una copia

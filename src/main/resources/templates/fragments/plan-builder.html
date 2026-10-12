@@ -68,11 +68,14 @@
             <!--/* Il primo bottone d'invio del modulo e' quello che preme l'Invio: il salva, nascosto. */-->
             <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
                     th:text="#{plan.line.save}">Save</button>
-            <h1 class="page-title">
+            <h1 class="page-title plan-title">
                 <textarea class="plan-title-input" name="name" rows="1" required data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).PLAN_NAME}"
                           th:attr="aria-label=#{plan.field.name}"
                           th:text="${sheet.name()}">Push Day</textarea>
+                <!--/* La penna dice che il titolo si cambia (Luca, 12/10: «Visto che il titolo è modificabile metti l'icona
+                     della penna a destra nel box»): sopra il campo, e il tocco passa al campo (pointer-events). */-->
+                <span class="plan-title-pen" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
             </h1>
             <p class="alert alert-error plan-line-error" id="plan-title-error" role="alert"
                th:text="${builderError != null and refusedExerciseId == null and typedSheet != null}

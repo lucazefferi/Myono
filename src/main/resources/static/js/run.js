@@ -31,13 +31,24 @@
    * sport sbagliato non deve buttare i chilometri - li giudica il server, che sa offrire di salvare senza distanza.
    */
   var RULES = {
-    RUNNING: { worstAccuracy: 50, fastest: 30 },
-    TRAIL: { worstAccuracy: 50, fastest: 30 },
-    CYCLING: { worstAccuracy: 50, fastest: 30 },
-    // Camminata e trekking (11/10): lo stesso filtro, e lo stesso salto massimo, largo per tutti.
-    WALKING: { worstAccuracy: 50, fastest: 30 },
-    HIKING: { worstAccuracy: 50, fastest: 30 }
+    RUNNING: { worstAccuracy: 50, fastest: 30, still: 0.5 },
+    TRAIL: { worstAccuracy: 50, fastest: 30, still: 0.5 },
+    CYCLING: { worstAccuracy: 50, fastest: 30, still: 1.0 },
+    // Camminata e trekking (11/10): lo stesso filtro, e lo stesso salto massimo, largo per tutti. Fermi sotto i 0,3 m/s:
+    // una salita ripida a piedi va a 0,4.
+    WALKING: { worstAccuracy: 50, fastest: 30, still: 0.3 },
+    HIKING: { worstAccuracy: 50, fastest: 30, still: 0.3 }
   };
+
+  /**
+   * Fermi, secondo il telefono: la velocita' che misura da se' (coords.speed, dall'effetto Doppler: giusta anche quando la
+   * posizione balla) sotto la soglia dello sport (rules.still, in m/s). Null quando il telefono non la da' - certi browser,
+   * o da fermo su iPhone -: allora decide il filtro di sempre. Luca, 12/10: «il gps segna incrementi di 10 metri a volte
+   * anche restando fermi».
+   */
+  function standingStill(fix, rules) {
+    return !!fix && typeof fix.speed === 'number' && fix.speed >= 0 && fix.speed < rules.still;
+  }
 
   /**
    * Uno sport dell'elenco qui sopra, e nient'altro. Non RULES[sport]: un nome che ogni oggetto eredita («constructor»,
@@ -144,7 +155,9 @@
    *   <li>dopo un buco oltre GAP_MS: la linea retta se possibile, altrimenti si riparte da qui;</li>
    *   <li>un salto oltre fastest: scartato, e dopo tre di fila si riparte da qui (era l'ancora a essere sbagliata);</li>
    *   <li>sotto il tremolio (il piu' grande fra JITTER_M e la precisione): l'ancora resta, cosi' i passi piccoli si
-   *       sommano finche' non superano la soglia invece di perdersi uno a uno.</li>
+   *       sommano finche' non superano la soglia invece di perdersi uno a uno;</li>
+   *   <li>fermi per il telefono (standingStill): l'ancora resta e niente si conta, anche se il punto e' saltato oltre il
+   *       tremolio. Ripartendo, il tratto dall'ancora si conta tutto: un passo lento non si perde.</li>
    * </ul>
    */
   function step(track, fix, rules) {
@@ -170,7 +183,7 @@
         ? { anchor: fix, jumps: 0, add: 0, gapMs: 0, used: true }
         : { anchor: anchor, jumps: jumps, add: 0, gapMs: 0, used: false };
     }
-    if (meters < Math.max(JITTER_M, fix.accuracy)) {
+    if (meters < Math.max(JITTER_M, fix.accuracy) || standingStill(fix, rules)) {
       return { anchor: anchor, jumps: 0, add: 0, gapMs: 0, used: true };
     }
     return { anchor: fix, jumps: 0, add: meters, gapMs: 0, used: true };
@@ -248,6 +261,18 @@
       return null;
     }
     return { meters: last.meters - first.meters, ms: last.t - first.t };
+  }
+
+  /** Quanto vale l'ultima velocita' del telefono: oltre, e' vecchia, e decide la finestra del passo. */
+  var STILL_FIX_MS = 5000;
+
+  /**
+   * Se si e' fermi adesso, secondo l'ultimo punto del telefono (standingStill, da meno di STILL_FIX_MS). Ferma la cifra
+   * della distanza, che fra due punti avanzava col passo di prima - la finestra del passo resta viva fino a STILL_MS dopo
+   * l'ultimo tratto, e da fermi la cifra saliva ancora di 10 in 10 (Luca, 12/10) -, e toglie il passo.
+   */
+  function stoppedNow(fix, rules, now) {
+    return !!fix && now - fix.t < STILL_FIX_MS && standingStill(fix, rules);
   }
 
   /** Ogni quanto si riscrive il passo (Luca, 12/10: «aggiornamento passo ogni 2 secondi»): ogni 250 ms ballava. */
@@ -613,7 +638,8 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
       paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
-      trimPace: trimPace, paceWindow: paceWindow, shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
+      trimPace: trimPace, paceWindow: paceWindow, standingStill: standingStill, stoppedNow: stoppedNow,
+      shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
       endOf: endOf,
@@ -628,7 +654,8 @@
   // Il nucleo, per le ripetute dal vivo (intervals.js, lotto 2): il filtro del GPS, il passo, la cifra di 10 in 10, e gli
   // attrezzi del browser. Una copia sola di ognuno, qui.
   root.hybrxRunCore = { step: step, metersBetween: metersBetween, clockLabel: clockLabel, paceLabel: paceLabel,
-    trimPace: trimPace, paceWindow: paceWindow, shownMeters: shownMeters, savedRedirect: savedRedirect,
+    trimPace: trimPace, paceWindow: paceWindow, stoppedNow: stoppedNow, shownMeters: shownMeters,
+    savedRedirect: savedRedirect,
     isSport: isSport, RULES: RULES, anotherTabHasIt: anotherTabHasIt, takenOver: takenOver,
     JITTER_M: JITTER_M, STILL_MS: STILL_MS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS, STALE_RUN_MS: STALE_RUN_MS,
     OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, DRAFT_EVERY_MS: DRAFT_EVERY_MS, GESTURE_QUIET_MS: GESTURE_QUIET_MS,
@@ -826,6 +853,8 @@
   // La cifra della distanza (shownMeters) e la precisione dell'ultimo punto, che dice quanto puo' avanzare fra due punti.
   var shown = 0;
   var lastAccuracy = JITTER_M;
+  // L'ultimo punto buono, per la sua velocita' (stoppedNow): mai salvato, e se ne va con la pagina.
+  var lastFix = null;
   // Quando si e' scritto il passo: si riscrive ogni PACE_EVERY_MS.
   var paceAt = 0;
   var lastGesture = 0;
@@ -937,7 +966,8 @@
 
   function onFix(position) {
     var coords = position.coords;
-    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now() };
+    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now(),
+      speed: coords.speed };
     if (fix.accuracy > 500) {
       // Una posizione approssimativa (il permesso «approssimativo» di Android e di iPhone): metri di centinaia di
       // metri non sono una distanza.
@@ -950,6 +980,7 @@
       lastGoodFix = fix.t;
       gpsProblem = null;
       lastAccuracy = fix.accuracy;
+      lastFix = fix;
     }
     if (run.phase === 'running') {
       var next = step(track, fix, rules());
@@ -1316,7 +1347,7 @@
    */
   function currentPace(now) {
     var none = bike ? '--' : '-:--';
-    var span = run.phase === 'running' ? paceWindow(recent, now) : null;
+    var span = run.phase === 'running' && !stoppedNow(lastFix, rules(), now) ? paceWindow(recent, now) : null;
     if (!span) {
       return none;
     }
@@ -1329,7 +1360,7 @@
 
   /** La velocita' degli ultimi secondi in metri al secondo, sulla finestra del passo; 0 da fermi o senza punti. */
   function currentSpeed(now) {
-    var span = paceWindow(recent, now);
+    var span = stoppedNow(lastFix, rules(), now) ? null : paceWindow(recent, now);
     return span ? span.meters / (span.ms / 1000) : 0;
   }
 

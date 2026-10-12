@@ -371,7 +371,7 @@ button.live-stop-line {
 /* ---------- le ripetute dal vivo (lotto 2, 12/10; mock 2a-2f) ---------- */
 /* La stessa pagina nera della corsa, con le parti della seduta in cima e il comando che cambia colore: verde per partire,
    arancione per chiudere una serie, rosso per fermare (data-iv-kind, lo sceglie intervals.js). */
-.live-iv .live-ring { width: min(84vw, 380px, calc(100svh - 495px)); }
+.live-iv .live-ring { width: min(84vw, 380px, calc(100svh - 520px)); }
 /* Il tag e la classe: `button.live-stop`, la regola dei pieni, ha la stessa forza e lo faceva alto 64. */
 button.live-iv-stop-top {
   width: auto;
@@ -394,7 +394,7 @@ button.live-iv-stop-top {
   border: 1px solid rgba(255, 255, 255, .28);
   border-radius: 8px;
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: min(10.5px, 2.8vw);
   font-weight: 700;
   letter-spacing: .4px;
   text-align: center;
@@ -432,11 +432,10 @@ button.live-iv-stop-top {
   color: var(--live-ink);
 }
 .live-iv-recovery { margin-top: 18px; text-align: center; }
-.live-iv-rec-last { margin: 0; font-size: 18px; font-weight: 800; }
+.live-iv-rec-last { margin: 0; font-weight: 800; }
 .live-iv-rec-next {
   margin: 8px 0 0;
   font-family: var(--cond);
-  font-size: 15px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -464,6 +463,37 @@ button.live-iv-stop-top {
   text-decoration: underline;
   cursor: pointer;
 }
+/* LA PARTE IN CORSO, grande e in condensato, nello spazio sopra il comando (Luca, 12/10: «scritto grosso che sezione e'»):
+   si legge correndo, con il telefono al braccio. Solo durante una serie e nel recupero; da pronte ci sono gli avvisi, fra
+   due serie la carta «fatto», finite il riepilogo. */
+.live-iv-phase {
+  margin: 16px 0 0;
+  font-family: var(--cond);
+  font-size: min(40px, 8.6vw);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+}
+.live-iv[data-iv-state="recovery"] .live-iv-phase { color: var(--live-flow); }
+.live-iv:not([data-iv-state="step"]):not([data-iv-state="recovery"]) .live-iv-phase { display: none; }
+/* Le caselle un poco piu' basse che nella corsa: con la parte in corso sotto, la ripetuta a tempo (distanza e passo)
+   scorreva a 360 per 740. */
+.live-iv .live-figure { padding-top: 6px; padding-bottom: 6px; }
+.live-iv .live-figure-value b { font-size: 42px; }
+.live-iv .live-figure-distance .live-figure-value b { font-size: 36px; }
+.live-iv .live-figures { margin-top: 10px; }
+/* Le righe che contano, piu' grandi delle etichette della corsa libera: la misura sotto la cifra e la serie dopo. */
+.live-iv .live-ring-label { font-size: 15px; letter-spacing: 1.4px; }
+.live-iv-rec-last { font-size: 20px; }
+.live-iv-rec-next { font-size: 17px; }
+
+/* Il comando grande delle ripetute porta parole lunghe («FINE RISCALDAMENTO»): a 360 punti, con la spaziatura della corsa,
+   andava su due righe. */
+button.live-iv-main { font-size: min(20px, 5vw); letter-spacing: min(2.4px, .35vw); white-space: nowrap; }
 /* Il comando grande ha tre segni, e mostra quello del suo colore. */
 .live-iv-ico { display: none; }
 .live-iv-main[data-iv-kind="go"] .live-iv-ico-go,

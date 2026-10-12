@@ -105,6 +105,12 @@
         <p class="live-iv-notice-sub" data-iv-notice-sub></p>
     </div>
 
+    <!--/* LA PARTE IN CORSO, GRANDE (Luca, 12/10, provandole sul telefono: «Deve esserci scritto grosso che sezione è
+         (riscaldamento, riposo, ripetuta 1 di 4 ecc). Utente deve avere tutte le informazioni importanti sottocchio e grosse
+         senza dover impazzire a leggere mentre corre»): «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO»,
+         nello spazio sopra il comando. La scrive intervals.js. */-->
+    <p class="live-iv-phase" data-iv-phase aria-live="polite"></p>
+
     <p class="live-note" data-iv-note role="status" hidden></p>
 
     <div class="live-tips" data-iv-only="ready" data-iv-tips>
@@ -200,6 +206,7 @@
         <li data-k="state.RECOVERY" th:text="#{live.iv.state.block}">Recovery</li>
         <li data-k="state.WORK" th:text="#{live.iv.state.work('{0}', '{1}')}">{0} of {1}</li>
         <li data-k="state.recovery" th:text="#{live.iv.state.recovery('{0}')}">Recovery · after {0}</li>
+        <li data-k="phase.WORK" th:text="#{live.iv.phase.work('{0}', '{1}')}">Repeat {0} of {1}</li>
         <li data-k="state.done" th:text="#{live.iv.state.done}">Finished</li>
         <li data-k="of" th:text="#{live.iv.of('{0}')}">of {0}</li>
         <li data-k="ofTime" th:text="#{live.iv.ofTime('{0}', '{1}')}">of {0} · {1}</li>

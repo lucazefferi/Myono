@@ -346,7 +346,7 @@
   var tab = Math.random().toString(36).slice(2);
 
   var ui = {
-    kicker: el('[data-iv-kicker]'), gps: el('[data-iv-gps]'), gpsLabel: el('[data-iv-gps-label]'),
+    kicker: el('[data-iv-kicker]'), phase: el('[data-iv-phase]'), gps: el('[data-iv-gps]'), gpsLabel: el('[data-iv-gps-label]'),
     ring: el('[data-iv-ring]'), arc: el('[data-iv-arc]'), value: el('[data-iv-value]'), unit: el('[data-iv-unit]'),
     label: el('[data-iv-label]'), distanceBox: el('[data-iv-distance-box]'), distance: el('[data-iv-distance]'),
     distanceUnit: el('[data-iv-distance-unit]'), paceBox: el('[data-iv-pace-box]'), pace: el('[data-iv-pace]'),
@@ -365,6 +365,8 @@
   var readyFix = null;
   var lastGoodFix = 0;
   var lastAccuracy = core.JITTER_M;
+  // L'ultimo punto buono, per la velocita' del telefono (core.stoppedNow): mai salvato.
+  var lastFix = null;
   var watchId = null;
   var gpsState = 'waiting';
   var gpsProblem = null;
@@ -536,7 +538,8 @@
   }
   function onFix(position) {
     var coords = position.coords;
-    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now() };
+    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now(),
+      speed: coords.speed };
     if (fix.accuracy > 500) {
       gpsProblem = 'noGps.coarse';
       gpsState = 'none';
@@ -547,6 +550,7 @@
       lastGoodFix = fix.t;
       gpsProblem = null;
       lastAccuracy = fix.accuracy;
+      lastFix = fix;
     }
     if (moving()) {
       var step = core.step(track, fix, rules());
@@ -797,11 +801,11 @@
 
   /** Il passo degli ultimi secondi (il nucleo: paceWindow), o «-:--». */
   function currentPace(now) {
-    var span = moving() ? core.paceWindow(recent, now) : null;
+    var span = moving() && !core.stoppedNow(lastFix, rules(), now) ? core.paceWindow(recent, now) : null;
     return (span && core.paceLabel(span.meters, span.ms)) || '-:--';
   }
   function currentSpeed(now) {
-    var span = core.paceWindow(recent, now);
+    var span = core.stoppedNow(lastFix, rules(), now) ? null : core.paceWindow(recent, now);
     return span ? span.meters / (span.ms / 1000) : 0;
   }
 
@@ -885,6 +889,9 @@
     page.setAttribute('data-iv-state', s.phase);
     page.setAttribute('data-iv-step-kind', step.kind);
     ui.kicker.textContent = kicker(step);
+    // La parte in corso, grande: la serie, o il recupero (Luca, 12/10, «scritto grosso che sezione è»).
+    ui.phase.textContent = s.phase === 'recovery' ? (t['state.RECOVERY'] || '')
+      : (step.work > 0 ? say('phase.WORK', [String(step.work), String(workCount)]) : (t['state.' + step.kind] || ''));
 
     // Il bersaglio: una serie che non e' l'ultima finisce da sola; l'ultima lo dice, e aspetta STOP.
     if (s.phase === 'step' && !passive && progress(s, step, now).reached) {

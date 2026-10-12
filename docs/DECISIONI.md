@@ -33754,6 +33754,22 @@ trail, e lo storico ha il nome dell'attività. Il dettaglio per chi si allena e 
 - **Il passo obiettivo non si confronta col passo corso a schermo** (nessun verde o rosso): lo dice la riga sotto la cifra.
 - **La soglia di 10,5 m/s e il resto delle regole delle ripetute** (una serie saltata conta come fatta?) le rivede Davide.
 
+**Dopo la prova sul telefono** (Luca, 12/10, con tre catture). *«Deve esserci scritto grosso che sezione è (riscaldamento,
+riposo, ripetuta 1 di 4 ecc). Utente deve avere tutte le informazioni importanti sottocchio e grosse senza dover impazzire a
+leggere mentre corre»*: nello spazio vuoto sopra il comando ora c'è, grande e su una riga, «RISCALDAMENTO», «RIPETUTA 2 DI 4»,
+«RECUPERO» (arancione) o «DEFATICAMENTO»; la riga sotto la cifra, la ripetuta appena fatta e la prossima sono più grandi, le
+caselle un poco più basse perché la ripetuta a tempo stia a 360 per 740. «Recupero» e non «riposo»: è la parola delle schede,
+dei mock e del resto della pagina. *«Il gps segna incrementi di 10 metri a volte anche restando fermi»*: due cause, corrette
+tutte e due nel nucleo di `run.js`, quindi anche nella corsa libera. La cifra di 10 in 10 avanzava fra due punti col passo
+degli ultimi secondi, che restava vivo fino a 45 secondi dopo l'ultimo tratto: fermandosi, saliva ancora di 10-30 metri. E un
+salto del GPS oltre la precisione dichiarata si contava come un tratto. Ora decide la velocità che il telefono misura da sé
+(`coords.speed`, dall'effetto Doppler, giusta anche quando la posizione balla): sotto la soglia dello sport (0,5 m/s la corsa e
+il trail, 1 la bici, 0,3 camminata e trekking, dove una salita ripida va a 0,4) non si conta niente, la cifra non avanza e il
+passo sparisce; ripartendo, il tratto dall'ultimo punto contato si conta tutto. Dove il telefono non dà la velocità (certi
+browser) resta il filtro di prima. *«Visto che il titolo è modificabile metti l'icona della penna a destra nel box»*: la penna,
+nell'accento, nel titolo che si scrive della scheda a blocchi, di quella della palestra e del piano di schede; è un segno, il
+tocco passa al campo.
+
 **Lo scan del lotto 2** (squadra: sicurezza, funzionale, architetto; corretto prima del commit). Una copia di ripetute non
 salvate di una scheda poi tolta rimandava alla scheda per 48 ore, senza poter salvare ne' correre: ora rimanda una volta, e al
 secondo arrivo le ripetute si riprendono con i soli totali. La frase dell'ultima serie usciva con i segnaposto («{0} di {1}

@@ -372,3 +372,28 @@ test('the distance shown climbs ten metres at a time, never past what the GPS ha
   assert.equal(run.shownMeters(1000, 0, 1000, 30, 1090), 1030, 'and never further than the chunk past what is counted');
   assert.equal(run.shownMeters(1047, 0, 0, 30, 0), 1040);
 });
+
+test('standing still for the phone, a jump past the jitter does not count, and starting again counts it all', () => {
+  const rules = run.RULES.RUNNING;
+  const anchor = north(0, 0, 5);
+  const drift = Object.assign(north(14, 5000, 5), { speed: 0.1 });
+  const still = run.step({ anchor, jumps: 0 }, drift, rules);
+  assert.equal(still.add, 0, 'fermi, 14 metri di tremolio non si contano');
+  assert.equal(still.anchor, anchor, 'l\'ancora resta');
+  const moving = Object.assign(north(30, 15000, 5), { speed: 3 });
+  assert.equal(Math.round(run.step({ anchor, jumps: 0 }, moving, rules).add), 30, 'ripartendo, il tratto si conta tutto');
+  const unknown = north(14, 5000, 5);
+  assert.equal(Math.round(run.step({ anchor, jumps: 0 }, unknown, rules).add), 14, 'senza la velocita\' del telefono, il filtro di sempre');
+  const hiking = Object.assign(north(12, 30000, 5), { speed: 0.4 });
+  assert.equal(Math.round(run.step({ anchor, jumps: 0 }, hiking, run.RULES.HIKING).add), 12, 'una salita a 0,4 m/s si conta');
+});
+
+test('the shown distance and the pace stop when the phone says still', () => {
+  const rules = run.RULES.RUNNING;
+  assert.equal(run.stoppedNow({ t: 1000, speed: 0.2 }, rules, 3000), true);
+  assert.equal(run.stoppedNow({ t: 1000, speed: 0.2 }, rules, 7000), false, 'una velocita\' vecchia non decide');
+  assert.equal(run.stoppedNow({ t: 1000, speed: 3 }, rules, 2000), false);
+  assert.equal(run.stoppedNow({ t: 1000, speed: null }, rules, 2000), false);
+  assert.equal(run.stoppedNow(null, rules, 2000), false);
+  assert.equal(run.shownMeters(500, 0, 20000, 30, 500), 500, 'a velocita\' zero la cifra non sale');
+});

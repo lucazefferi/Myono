@@ -41,12 +41,15 @@
 
         <header class="page-top">
             <p class="eyebrow" th:text="${editing == null} ? #{schedulePlan.new.eyebrow} : #{schedulePlan.edit.title}">New plan</p>
-            <h1 class="page-title">
+            <h1 class="page-title plan-title">
                 <textarea class="plan-title-input" name="titolo" rows="1" data-plan-autogrow
                           th:maxlength="${T(app.hybrx.dto.TextLimits).TRAINING_PLAN_TITLE}"
                           th:attr="aria-label=#{schedulePlan.new.name}"
                           th:placeholder="#{schedulePlan.new.name.hint}"
                           th:text="${draft.title()}">Verso Hyrox Milano</textarea>
+                <!--/* La penna dice che il titolo si cambia (Luca, 12/10: «Visto che il titolo è modificabile metti l'icona
+                     della penna a destra nel box»): sopra il campo, e il tocco passa al campo (pointer-events). */-->
+                <span class="plan-title-pen" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
             </h1>
             <p class="muted" th:text="${editing == null} ? #{schedulePlan.new.lead} : #{schedulePlan.edit.lead}">A plan is your schedules, repeated every week.</p>
         </header>

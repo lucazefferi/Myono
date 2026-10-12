@@ -56,7 +56,11 @@ class TheLiveIntervalsPageTest {
                 .contains("data-iv-stop-top").contains("data-iv-main").contains("live-iv-table")
                 .contains("data-iv-save").contains("data-iv-discard").contains("<h1 class=\"live-run-title\">4 × 1.000 m</h1>");
         assertThat(TemplatePages.element(page, "data-iv-texts")).contains("data-k=\"startWork\">Start ripetuta {0}<")
-                .contains("data-k=\"end.WORK\">Fine ripetuta<").contains("data-k=\"recNext\">Prossima · {0} di {1}<");
+                .contains("data-k=\"end.WORK\">Fine ripetuta<").contains("data-k=\"recNext\">Prossima · {0} di {1}<")
+                .contains("data-k=\"phase.WORK\">Ripetuta {0} di {1}<");
+        assertThat(page).as("la parte in corso, grande, sopra il comando (Luca, 12/10)")
+                .containsPattern("class=\"live-iv-phase\" data-iv-phase");
+        assertThat(page.indexOf("data-iv-phase")).isLessThan(page.indexOf("data-iv-main"));
     }
 
     @Test
