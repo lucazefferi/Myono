@@ -322,49 +322,25 @@
 
       Lo decide HeavyLegs (via WorkoutSessionService.heavyLegsBrief); qui si disegna e basta.
     */-->
-    <th:block th:if="${heavyLegs != null and !workout.isFinished()}"
-              th:with="titleKey=${heavyLegs.keySuffix() != null ? 'session.heavyLegs.title.' + heavyLegs.keySuffix() : 'session.heavyLegs.title.none'}">
+    <th:block th:if="${heavyLegs != null and !workout.isFinished()}">
     <section class="card heavy-legs" id="heavy-legs">
+        <th:block th:unless="${#lists.isEmpty(heavyLegs.rows())}">
         <p class="card-eyebrow" th:text="#{session.heavyLegs.eyebrow}">Gambe pesanti</p>
-        <h2 class="heavy-legs-title" th:text="#{${titleKey}}">Domani hai le ripetute</h2>
+        <h2 class="heavy-legs-title" th:text="#{${'session.heavyLegs.title.' + heavyLegs.keySuffix()}}">Domani hai le ripetute</h2>
         <p class="heavy-legs-lead muted" th:text="#{session.heavyLegs.lead}">
             Questi esercizi caricano le gambe.
         </p>
-        <ul class="heavy-legs-list">
-            <li class="heavy-legs-row" th:each="row : ${heavyLegs.rows()}">
-                <span class="heavy-legs-what">
-                    <span class="heavy-legs-name" th:text="${row.name()}" th:title="${row.name()}">Squat</span>
-                    <span class="heavy-legs-state" th:if="${row.leftOut()}"
-                          th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</span>
-                    <span class="heavy-legs-state" th:if="${!row.leftOut() and row.replaced()}"
-                          th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</span>
-                    <span class="heavy-legs-state" th:if="${!row.leftOut() and !row.replaced()}"
-                          th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</span>
-                </span>
-                <span class="heavy-legs-actions">
-                    <th:block th:if="${row.leftOut()}"
-                              th:with="label=#{session.heavyLegs.putBack}">
-                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'PUT_BACK', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
-                    </th:block>
-                    <th:block th:if="${!row.leftOut() and row.replaced()}"
-                              th:with="label=#{session.heavyLegs.undoLighten(${row.replacedFrom()})}">
-                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'UNDO_LIGHTEN', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
-                    </th:block>
-                    <th:block th:if="${!row.leftOut() and !row.replaced() and row.lighter() != null}"
-                              th:with="label=#{session.heavyLegs.lighten(${row.lighter()})}">
-                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LIGHTEN', ${label}, 'btn btn-primary btn-sm')}"></th:block>
-                    </th:block>
-                    <th:block th:if="${!row.leftOut()}"
-                              th:with="label=#{session.heavyLegs.leaveOut}">
-                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LEAVE_OUT', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
-                    </th:block>
-                    <th:block th:if="${!row.leftOut() and !row.replaced()}"
-                              th:with="label=#{session.heavyLegs.notHeavy}">
-                        <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'NOT_HEAVY', ${label}, 'btn btn-quiet btn-sm')}"></th:block>
-                    </th:block>
-                </span>
-            </li>
-        </ul>
+        <ul th:replace="~{fragments/workout-tracker :: legsRows(${heavyLegs.rows()})}"></ul>
+        </th:block>
+        <!--/* Quello che l'atleta ha cambiato o tolto per conto suo (12/10, Luca: «questo l'ho cambiato io ma messo così
+             sembra combaciato da Hybrx per alleggerire le gambe»): sotto, con un titolo suo, e senza le gambe. */-->
+        <th:block th:unless="${#lists.isEmpty(heavyLegs.own())}">
+        <h2 class="heavy-legs-title"
+            th:classappend="${#lists.isEmpty(heavyLegs.rows())} ? '' : 'heavy-legs-own'"
+            th:text="#{session.heavyLegs.own.title}">Cambiati o tolti da te</h2>
+        <p class="heavy-legs-lead muted" th:text="#{session.heavyLegs.own.lead}">Solo per oggi.</p>
+        <ul th:replace="~{fragments/workout-tracker :: legsRows(${heavyLegs.own()})}"></ul>
+        </th:block>
     </section>
     </th:block>
 
@@ -794,6 +770,48 @@
     <input type="hidden" name="action" th:value="${action}">
     <button th:class="${buttonClass}" type="submit" th:text="${label}">Togli per oggi</button>
 </form>
+
+<!--/*
+  Le righe del riquadro, una per esercizio: il nome, sotto com'e' adesso (carica le gambe / tolto / al posto di...), e i
+  comandi. Le stesse per le gambe pesanti e per quello che l'atleta ha cambiato da se': le azioni sono le stesse, e un
+  esercizio sostituito o tolto ha sempre e solo «Torna a» o «Rimetti», e «Togli per oggi». Ha parametri, quindi fuori dal
+  frammento "tracker".
+*/-->
+<ul th:fragment="legsRows(rows)" class="heavy-legs-list">
+    <li class="heavy-legs-row" th:each="row : ${rows}">
+        <span class="heavy-legs-what">
+            <span class="heavy-legs-name" th:text="${row.name()}" th:title="${row.name()}">Squat</span>
+            <span class="heavy-legs-state" th:if="${row.leftOut()}"
+                  th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</span>
+            <span class="heavy-legs-state" th:if="${!row.leftOut() and row.replaced()}"
+                  th:text="#{session.heavyLegs.state.replaced(${row.replacedFrom()})}">Al posto di Squat</span>
+            <span class="heavy-legs-state" th:if="${!row.leftOut() and !row.replaced()}"
+                  th:text="#{session.heavyLegs.state.heavy}">Carica le gambe</span>
+        </span>
+        <span class="heavy-legs-actions">
+            <th:block th:if="${row.leftOut()}"
+                      th:with="label=#{session.heavyLegs.putBack}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'PUT_BACK', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+            </th:block>
+            <th:block th:if="${!row.leftOut() and row.replaced()}"
+                      th:with="label=#{session.heavyLegs.undoLighten(${row.replacedFrom()})}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'UNDO_LIGHTEN', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+            </th:block>
+            <th:block th:if="${!row.leftOut() and !row.replaced() and row.lighter() != null}"
+                      th:with="label=#{session.heavyLegs.lighten(${row.lighter()})}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LIGHTEN', ${label}, 'btn btn-primary btn-sm')}"></th:block>
+            </th:block>
+            <th:block th:if="${!row.leftOut()}"
+                      th:with="label=#{session.heavyLegs.leaveOut}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'LEAVE_OUT', ${label}, 'btn btn-secondary btn-sm')}"></th:block>
+            </th:block>
+            <th:block th:if="${!row.leftOut() and !row.replaced()}"
+                      th:with="label=#{session.heavyLegs.notHeavy}">
+                <th:block th:replace="~{fragments/workout-tracker :: legsAction(${row}, 'NOT_HEAVY', ${label}, 'btn btn-quiet btn-sm')}"></th:block>
+            </th:block>
+        </span>
+    </li>
+</ul>
 
 <th:block th:fragment="exerciseCard">
 <!--/* APERTA A MENO CHE NON SI DICA DI NO. cardOpen arriva dalla lista, dove vale solo per il

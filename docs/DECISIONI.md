@@ -594,6 +594,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 - 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
 - 2026-10-16 (5) — «Beta» accanto al logo, nella barra dell'app e in cima alla vetrina
+- 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 
 ### Mobile e integrazioni
 
@@ -34818,3 +34819,29 @@ di sistema; rossa prima), `WorkoutFromPhotoTest.aStandingLapStaysAndAnUnreadable
 `TenScreenshotsArriveOneByOneTest.theWaitForTheCoachIsNotAStall` (rossa sullo script di prima). Il timer provato in
 Chromium su un server vero che legge la foto e trattiene la risposta: prima l'ultima foto partiva due volte, ora una.
 Catture del foglio a 360 e 390 con l'omino.
+## 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
+
+Luca, 12/10, con la cattura di una seduta aperta: in cima, sotto «GAMBE PESANTI», il titolo «Tolti o alleggeriti per oggi», la
+frase «Questi esercizi caricano le gambe» e la riga «Pec fly, al posto di Chest». *«Questo l'ho cambiato io ma messo così sembra
+combaciato da Hybrx per alleggerire le gambe e non c'era nulla con le gambe, metti sezione sotto "cambiati o tolti da te"»*.
+
+**Cosa non andava.** Il riquadro delle gambe pesanti (`WorkoutSessionService.heavyLegsBrief`) metteva nelle sue righe gli
+esercizi pesanti dell'avviso di oggi **e** ogni esercizio tolto o sostituito: era pensato perché uno squat tolto per le ripetute
+di domani restasse rimettibile anche se le ripetute si spostavano. Dal 08/10 «Sostituisci per oggi» scrive anche lui
+`replaced_from`, e così ogni cambio di macchina finiva lì, sotto una frase sulle gambe e un titolo («Tolti o alleggeriti per
+oggi») che li faceva sembrare decisi da Hybrx.
+
+**Ora** il riquadro ha due parti. **«Gambe pesanti»** ha solo gli esercizi che l'avviso di oggi dice pesanti, comunque siano
+adesso (alleggeriti, tolti o no), e c'è solo con una corsa dura oggi o domani. Sotto, **«Cambiati o tolti da te»** con «Solo per
+questa seduta: la scheda resta com'è.»: ogni altro esercizio sostituito o tolto, con gli stessi comandi («Torna a …», «Rimetti»,
+«Togli per oggi»). Con tutte e due, un filo le separa; senza corsa, la carta ha solo la seconda. Il titolo «Tolti o alleggeriti
+per oggi» non c'è più: era quello di una carta di gambe pesanti senza gambe pesanti.
+
+**Lasciato, apposta.** Uno squat tolto per le ripetute di domani, se le ripetute si spostano, passa sotto «Cambiati o tolti da
+te»: è vero, l'ha tolto l'atleta, e resta rimettibile. Un esercizio pesante cambiato con «Sostituisci per oggi» resta fra le
+gambe pesanti, con «Al posto di …»: con una corsa dura domani è la cosa che conta. Gli esercizi alleggeriti per un dolore non
+sono in questo riquadro, come prima.
+
+**Come è provato.** `TheHeavyLegsCardRendersTest` rende il riquadro con le due parti e con la sola seconda, nelle due lingue:
+rossa sul template di prima. `ALighterExerciseForTodayTest` guarda chi va dove nel servizio, con e senza avviso. Catture a 360 e
+390.

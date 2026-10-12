@@ -44,6 +44,7 @@ class ALighterExerciseForTodayTest {
     private final UUID sessionId = UUID.randomUUID();
 
     private WorkoutSessionService service;
+    private HeavyLegs heavyLegs;
     private WorkoutSession session;
     private TrainingPlanExercise squat;
     private WorkoutExerciseLog todaySquat;
@@ -65,7 +66,7 @@ class ALighterExerciseForTodayTest {
         service = new WorkoutSessionService(sessions, plans, ids, coach,
                 mock(InAppWorkoutHistory.class), TestClocks.utc(), transactions,
                 new LoadProgression(), mock(SelfReportNotes.class),
-                mock(DailyCheckInService.class), mock(HeavyLegs.class),
+                mock(DailyCheckInService.class), heavyLegs = mock(HeavyLegs.class),
                 mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, org.mockito.Mockito.mock(GymPain.class), mock(app.hybrx.service.GymCandidates.class));
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Gambe A");
@@ -170,6 +171,36 @@ class ALighterExerciseForTodayTest {
         act(HeavyLegsAction.LIGHTEN);
         assertThat(service.howTo(athlete, sessionId)).as("il goblet squat non si esegue come lo squat").isEmpty();
         assertThat(service.howTo(UUID.randomUUID(), sessionId)).as("la seduta di un altro").isEmpty();
+    }
+
+    /**
+     * Le gambe pesanti hanno solo gli esercizi che l'avviso di oggi dice pesanti; un esercizio cambiato dall'atleta con
+     * «Sostituisci per oggi» sta nella sua sezione (Luca, 12/10: «Pec fly al posto di Chest» sotto «Tolti o alleggeriti
+     * per oggi» sembrava un alleggerimento di Hybrx, e con le gambe non c'entrava niente).
+     */
+    @Test
+    @DisplayName("il riquadro: le gambe pesanti dall'avviso, i cambi dell'atleta a parte")
+    void theAthletesOwnChangesStandApart() {
+        WorkoutExerciseLog chest = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Chest");
+        chest.replaceWith("Pec fly");
+        when(heavyLegs.forSession(any(), any(), any())).thenReturn(Optional.empty());
+
+        var alone = service.heavyLegsBrief(athlete, sessionId).orElseThrow();
+        assertThat(alone.keySuffix()).as("senza corsa non ci sono gambe pesanti").isNull();
+        assertThat(alone.rows()).isEmpty();
+        assertThat(alone.own()).extracting(WorkoutSessionService.HeavyLegsBrief.Row::name).containsExactly("Pec fly");
+
+        when(heavyLegs.forSession(any(), any(), any())).thenReturn(Optional.of(new HeavyLegs.Warning(planId, "Gambe A",
+                app.hybrx.model.SessionKind.QUALITY, false,
+                List.of(new HeavyLegs.Exercise(squat.getId(), "Squat", "Goblet squat")))));
+        var both = service.heavyLegsBrief(athlete, sessionId).orElseThrow();
+        assertThat(both.rows()).extracting(WorkoutSessionService.HeavyLegsBrief.Row::name).containsExactly("Squat");
+        assertThat(both.own()).extracting(WorkoutSessionService.HeavyLegsBrief.Row::name).containsExactly("Pec fly");
+
+        act(HeavyLegsAction.LIGHTEN);
+        assertThat(service.heavyLegsBrief(athlete, sessionId).orElseThrow().rows())
+                .as("alleggerito per le gambe, resta fra le gambe").extracting(WorkoutSessionService.HeavyLegsBrief.Row::name)
+                .containsExactly("Goblet squat");
     }
 
     @Test

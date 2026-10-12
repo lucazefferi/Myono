@@ -1501,11 +1501,15 @@ public class WorkoutSessionService {
 
     /**
      * Il riquadro in cima alla seduta: gli esercizi di gambe pesanti, con cosa si può fare di
-     * ciascuno oggi. Vuoto quando non c'è niente da dire.
+     * ciascuno oggi, e sotto quelli che l'atleta ha cambiato o tolto per conto suo. Vuoto quando non
+     * c'è niente da dire.
      *
-     * <p>Le righe sono gli esercizi pesanti della scheda <b>e</b> quelli già tolti o sostituiti: un
-     * esercizio tolto per le ripetute di domani deve restare rimettibile anche se nel frattempo le
-     * ripetute sono state spostate e l'avviso non c'è più.
+     * <p>Le gambe pesanti sono gli esercizi che l'avviso di oggi dice pesanti, comunque siano adesso.
+     * Gli altri tolti o sostituiti - con «Sostituisci per oggi», o tolti per una corsa che nel
+     * frattempo si è spostata - stanno nella sezione dell'atleta, dove restano rimettibili. Fino al
+     * 12/10 stavano tutti sotto «Gambe pesanti», e un «Pec fly al posto di Chest» scelto dall'atleta
+     * sembrava un alleggerimento deciso da Hybrx (Luca: <i>«metti sezione sotto "cambiati o tolti da
+     * te"»</i>).
      */
     @Transactional(readOnly = true)
     public Optional<HeavyLegsBrief> heavyLegsBrief(UUID userId, UUID sessionId) {
@@ -1517,17 +1521,23 @@ public class WorkoutSessionService {
                     Map<UUID, String> lighter = new java.util.HashMap<>();
                     warning.ifPresent(w -> w.heavy().forEach(h ->
                             lighter.put(h.planExerciseId(), h.lighter())));
-                    List<HeavyLegsBrief.Row> rows = session.getExercises().stream()
-                            .filter(e -> e.getPlanExerciseId() != null
-                                    && (lighter.containsKey(e.getPlanExerciseId())
-                                            || e.isLeftOut() || e.getReplacedFrom() != null))
-                            .map(e -> new HeavyLegsBrief.Row(e.getId(), e.getExerciseName(),
-                                    lighter.get(e.getPlanExerciseId()), e.isLeftOut(),
-                                    e.getReplacedFrom()))
-                            .toList();
-                    return rows.isEmpty() ? Optional.empty()
+                    List<HeavyLegsBrief.Row> rows = new java.util.ArrayList<>();
+                    List<HeavyLegsBrief.Row> own = new java.util.ArrayList<>();
+                    session.getExercises().stream()
+                            .filter(e -> e.getPlanExerciseId() != null)
+                            .forEach(e -> {
+                                HeavyLegsBrief.Row row = new HeavyLegsBrief.Row(e.getId(), e.getExerciseName(),
+                                        lighter.get(e.getPlanExerciseId()), e.isLeftOut(), e.getReplacedFrom());
+                                if (lighter.containsKey(e.getPlanExerciseId())) {
+                                    rows.add(row);
+                                } else if (e.isLeftOut() || e.getReplacedFrom() != null) {
+                                    own.add(row);
+                                }
+                            });
+                    return rows.isEmpty() && own.isEmpty() ? Optional.empty()
                             : Optional.of(new HeavyLegsBrief(
-                                    warning.map(HeavyLegs.Warning::keySuffix).orElse(null), rows));
+                                    warning.map(HeavyLegs.Warning::keySuffix).orElse(null), List.copyOf(rows),
+                                    List.copyOf(own)));
                 });
     }
 
@@ -1627,10 +1637,12 @@ public class WorkoutSessionService {
     /**
      * Il riquadro delle gambe pesanti.
      *
-     * @param keySuffix {@code tomorrow.quality} e simili, o null quando la corsa non c'è più ma
-     *                  qualcosa resta tolto o sostituito
+     * @param keySuffix {@code tomorrow.quality} e simili, o null quando oggi non c'è una corsa che
+     *                  chieda gambe fresche
+     * @param rows      gli esercizi che l'avviso di oggi dice pesanti; vuoto senza avviso
+     * @param own       quelli che l'atleta ha cambiato o tolto per conto suo, fuori dalle gambe pesanti
      */
-    public record HeavyLegsBrief(String keySuffix, List<Row> rows) {
+    public record HeavyLegsBrief(String keySuffix, List<Row> rows, List<Row> own) {
 
         /** Un esercizio: com'è adesso, e l'alternativa della scheda quando ce n'è una. */
         public record Row(UUID exerciseLogId, String name, String lighter, boolean leftOut,

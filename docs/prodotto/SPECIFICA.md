@@ -1158,6 +1158,10 @@ informativo senza vendor lock-in.
     > con fino a quattro alternative dello stesso movimento; scelta una, la carta mostra «Al posto di …» e i chili si
     > inseriscono da capo. La scheda non cambia; «Rimetti» torna all'esercizio della scheda. Un esercizio scritto a mano, senza
     > movimento noto, ha il foglio con la frase che lo dice (`docs/DECISIONI.md`, 2026-10-08 (6)).
+    > **[v4.205]** (2026-10-12) Un esercizio cambiato o tolto così sta, in cima alla seduta, sotto **«Cambiati o tolti da te»**, con
+    > «Torna a …» e «Togli per oggi», e non più sotto «Gambe pesanti»: lì restano solo gli esercizi che l'avviso di oggi dice
+    > pesanti, e la sezione c'è solo con una corsa dura oggi o domani. Prima un «Pec fly al posto di Chest» stava sotto «Tolti o
+    > alleggeriti per oggi» con «Questi esercizi caricano le gambe» (`docs/DECISIONI.md`, 2026-10-12 (6)).
   - **Una serie aggiunta per sbaglio si toglie.**
     > **[v4.159]** (2026-10-08) Al posto del suo numero, una «×» rossa che la toglie (e il totale delle serie scende), finché la serie
     > non è spuntata: poi torna il numero. Solo per le serie aggiunte in seduta, non per quelle della scheda, e mai per l'ultima
@@ -1744,6 +1748,10 @@ informativo senza vendor lock-in.
 >
 > **[v4.206] (2026-10-12)** **«Come si esegue» anche nell'esecuzione**: la spiegazione che la scheda ha per un esercizio si apre,
 > uguale, dalla carta dell'esercizio in esecuzione (`docs/DECISIONI.md`, 2026-10-12 (7)).
+>
+> **[v4.205] (2026-10-12)** **Le gambe pesanti hanno solo le gambe pesanti**: in cima alla seduta, gli esercizi che l'atleta ha
+> cambiato («Sostituisci per oggi») o tolto per conto suo stanno sotto «Cambiati o tolti da te», separati dalle gambe pesanti, che
+> si vedono solo con una corsa dura oggi o domani (`docs/DECISIONI.md`, 2026-10-12 (6)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine
