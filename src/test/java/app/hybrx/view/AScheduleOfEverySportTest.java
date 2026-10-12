@@ -88,7 +88,8 @@ class AScheduleOfEverySportTest {
                 .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
-                .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set");
+                .contains(">Passo<").contains("session-grid session-grid-kg plan-set-grid").contains("session-add-set")
+                .as("come si recupera (V165)").contains("name=\"blocks[1].recovery\"").contains(">Camminando<");
         String form = TemplatePages.element(page, "id=\"blocchi\"");
         assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
                 .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")

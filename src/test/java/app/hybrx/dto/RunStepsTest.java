@@ -37,6 +37,19 @@ class RunStepsTest {
     }
 
     @Test
+    @DisplayName("ogni serie porta come si recupera nel suo blocco (V165), e l'impronta non cambia")
+    void theRecoveryModeTravels() {
+        TrainingPlan plan = UniformBlocks.fourByThousand(ATHLETE, SportType.RUNNING);
+        String before = RunSteps.of(plan).orElseThrow().print();
+        plan.getBlocks().get(1).recoverBy(TrainingPlanBlock.Recovery.JOGGING);
+        RunSteps steps = RunSteps.of(plan).orElseThrow();
+        assertThat(steps.steps()).extracting(RunSteps.Step::recovery).containsExactly(null,
+                TrainingPlanBlock.Recovery.JOGGING, TrainingPlanBlock.Recovery.JOGGING, TrainingPlanBlock.Recovery.JOGGING,
+                TrainingPlanBlock.Recovery.JOGGING, null);
+        assertThat(steps.print()).as("non sposta dove va un numero").isEqualTo(before);
+    }
+
+    @Test
     @DisplayName("l'impronta cambia con la misura o il recupero, non con il passo scritto")
     void thePrintFollowsWhatMoves() {
         TrainingPlan plan = UniformBlocks.fourByThousand(ATHLETE, SportType.RUNNING);

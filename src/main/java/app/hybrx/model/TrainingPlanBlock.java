@@ -59,6 +59,14 @@ public class TrainingPlanBlock {
     }
 
     /**
+     * Come si fa il recupero del blocco (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): da
+     * fermo, camminando, di corsa lenta. Null quando la scheda non lo dice. Solo corsa e trail (TrainingPlanService).
+     */
+    public enum Recovery {
+        STANDING, WALKING, JOGGING
+    }
+
+    /**
      * Una serie come piano: i metri o i secondi (uno solo, secondo la misura del blocco), il passo, il recupero dopo. La
      * seduta la copia a «Esegui» su una ripetuta; il servizio la legge dal modulo ({@code TrainingPlanService}).
      */
@@ -95,6 +103,10 @@ public class TrainingPlanBlock {
     @Enumerated(EnumType.STRING)
     @Column(name = "station", length = 17)
     private HyroxStation station;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recovery_mode", length = 8)
+    private Recovery recoveryMode;
 
     @OneToMany(mappedBy = "block", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
@@ -180,6 +192,15 @@ public class TrainingPlanBlock {
 
     public Measure getMeasure() {
         return measure;
+    }
+
+    /** Come si fa il recupero: lo scrive il salvataggio del blocco, con i suoi campi. */
+    public void recoverBy(Recovery mode) {
+        this.recoveryMode = mode;
+    }
+
+    public Recovery getRecoveryMode() {
+        return recoveryMode;
     }
 
     public HyroxStation getStation() {

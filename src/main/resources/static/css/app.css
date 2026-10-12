@@ -17902,7 +17902,13 @@ h2.home-heading {
 .plan-block-target { display: block; margin-top: 12px; }
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
-.plan-block-station { display: none; }
+.plan-block-station,
+.plan-block-recovery { display: none; }
+/* Come si recupera: solo corsa e trail (V165), come la stazione solo Hyrox. */
+.plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
+.plan-blocks[data-sport="TRAIL"] .plan-block-recovery,
+.plan-create-wizard:has(> input[name="sport"][value="RUNNING"]) .plan-block-recovery,
+.plan-create-wizard:has(> input[name="sport"][value="TRAIL"]) .plan-block-recovery { display: block; }
 .plan-blocks[data-sport="HYROX"] .plan-block-station,
 .plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
 .plan-blocks-save { width: 100%; margin-top: 14px; }

@@ -338,6 +338,7 @@
       set: number(item.getAttribute('data-set')), sets: number(item.getAttribute('data-sets')),
       work: number(item.getAttribute('data-work')) || 0, distanceM: number(item.getAttribute('data-distance')),
       durationS: number(item.getAttribute('data-duration')), recoveryS: number(item.getAttribute('data-recovery')),
+      recoveryMode: item.getAttribute('data-recovery-mode'),
       target: item.textContent.trim() || null };
   });
   var workCount = steps.filter(function (step) { return step.work > 0; }).length;
@@ -347,11 +348,11 @@
   var tab = Math.random().toString(36).slice(2);
 
   var ui = {
-    kicker: el('[data-iv-kicker]'), phase: el('[data-iv-phase]'), gps: el('[data-iv-gps]'), gpsLabel: el('[data-iv-gps-label]'),
+    kicker: el('[data-iv-kicker]'), phase: el('[data-iv-phase]'), phaseHow: el('[data-iv-phase-how]'),
+    gps: el('[data-iv-gps]'), gpsLabel: el('[data-iv-gps-label]'),
     ring: el('[data-iv-ring]'), arc: el('[data-iv-arc]'), value: el('[data-iv-value]'), unit: el('[data-iv-unit]'),
-    label: el('[data-iv-label]'), distanceBox: el('[data-iv-distance-box]'), distance: el('[data-iv-distance]'),
-    distanceUnit: el('[data-iv-distance-unit]'), paceBox: el('[data-iv-pace-box]'), pace: el('[data-iv-pace]'),
-    paceLabel: el('[data-iv-pace-label]'), recLast: el('[data-iv-rec-last]'), recNext: el('[data-iv-rec-next]'),
+    label: el('[data-iv-label]'), targetBox: el('[data-iv-target-box]'), target: el('[data-iv-target]'),
+    targetUnit: el('[data-iv-target-unit]'), pace: el('[data-iv-pace]'), recLast: el('[data-iv-rec-last]'), recNext: el('[data-iv-rec-next]'),
     noticeTitle: el('[data-iv-notice-title]'), noticeSub: el('[data-iv-notice-sub]'), note: el('[data-iv-note]'),
     main: el('[data-iv-main]'), mainText: el('[data-iv-main-text]'), stopTop: el('[data-iv-stop-top]'),
     summary: el('[data-iv-summary]'), rows: el('[data-iv-rows]'), total: el('[data-iv-total]'),
@@ -920,18 +921,27 @@
       ui.unit.textContent = inKm(step) ? 'km' : 'm';
       var of = say('of', [measureText(step, language)]);
       ui.label.textContent = inKm(step) ? of + ' · ' + shortClock(ms) : of;
-      ui.distanceBox.hidden = true;
     } else {
+      // A tempo la distanza va nella riga sotto la cifra, come nel mock 2d: «di 3:00 · 540 m».
       ui.value.textContent = shortClock(ms);
       ui.unit.textContent = '';
-      var label = step.durationS > 0 ? say('of', [measureText(step, language)]) : (t.time || '');
-      ui.label.textContent = label;
-      ui.distanceBox.hidden = false;
-      ui.distance.textContent = new Intl.NumberFormat(language).format(Math.floor(meters / 10) * 10);
-      ui.distanceUnit.textContent = 'm';
+      var metres = new Intl.NumberFormat(language).format(Math.floor(meters / 10) * 10) + ' m';
+      ui.label.textContent = step.durationS > 0 ? say('ofTime', [measureText(step, language), metres])
+        : (t.time || '') + ' · ' + metres;
     }
     ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - share)));
-    ui.paceLabel.textContent = step.target ? say('paceTarget', [step.target]) : (t.paceNow || '');
+    paintTarget(step);
+  }
+
+  /**
+   * Il passo obiettivo della serie, nella sua casella bianca (Luca, 12/10): «4:50 /km». Un passo scritto con «/km» perde il
+   * suffisso, che la casella ha gia'; una zona («Z2») si scrive com'e', senza «/km». Senza obiettivo la casella non c'e'.
+   */
+  function paintTarget(step) {
+    var target = (step.target || '').replace(/\s*\/\s*km\s*$/i, '').trim();
+    ui.targetBox.hidden = !target;
+    ui.target.textContent = target;
+    ui.targetUnit.hidden = !/^\d{1,2}:\d{2}$/.test(target);
   }
 
   function render() {
@@ -944,6 +954,11 @@
     // La parte in corso, grande: la serie, o il recupero (Luca, 12/10, «scritto grosso che sezione è»).
     ui.phase.textContent = s.phase === 'recovery' ? (t['state.RECOVERY'] || '')
       : (step.work > 0 ? say('phase.WORK', [String(step.work), String(workCount)]) : (t['state.' + step.kind] || ''));
+    // E come si recupera, sotto, quando la scheda lo dice (V165): nel recupero dopo una serie e in un blocco di recupero.
+    var how = (s.phase === 'recovery' || (s.phase === 'step' && step.kind === 'RECOVERY')) && step.recoveryMode
+      ? t['how.' + step.recoveryMode] : null;
+    ui.phaseHow.hidden = !how;
+    ui.phaseHow.textContent = how || '';
 
     // Il bersaglio: una serie che non e' l'ultima finisce da sola; l'ultima lo dice, e aspetta STOP.
     if (s.phase === 'step' && !passive && progress(s, step, now).reached) {

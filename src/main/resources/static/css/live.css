@@ -467,7 +467,7 @@ button.live-iv-stop-top {
    si legge correndo, con il telefono al braccio. Solo durante una serie e nel recupero; da pronte ci sono gli avvisi, fra
    due serie la carta «fatto», finite il riepilogo. */
 .live-iv-phase {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   font-family: var(--cond);
   font-size: min(40px, 8.6vw);
   font-weight: 800;
@@ -479,13 +479,25 @@ button.live-iv-stop-top {
   color: #fff;
 }
 .live-iv[data-iv-state="recovery"] .live-iv-phase { color: var(--live-flow); }
+/* Come si recupera, sotto la parte in corso: bianco, grande, una riga («CAMMINANDO», «DA FERMO», «CORSA LENTA»). */
+.live-iv-phase-how {
+  margin: 2px 0 0;
+  font-family: var(--cond);
+  font-size: min(30px, 7.4vw);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+}
 .live-iv:not([data-iv-state="step"]):not([data-iv-state="recovery"]) .live-iv-phase { display: none; }
-/* Le caselle un poco piu' basse che nella corsa: con la parte in corso sotto, la ripetuta a tempo (distanza e passo)
-   scorreva a 360 per 740. */
+/* I due passi sotto la parte in corso (Luca, 12/10): l'obiettivo bianco e un poco piu' piccolo, il passo effettivo
+   arancione e grosso. Caselle basse, perche' anello, scritta e due caselle stiano a 360 per 740. */
 .live-iv .live-figure { padding-top: 6px; padding-bottom: 6px; }
-.live-iv .live-figure-value b { font-size: 42px; }
-.live-iv .live-figure-distance .live-figure-value b { font-size: 36px; }
 .live-iv .live-figures { margin-top: 10px; }
+.live-iv .live-figure-pace .live-figure-value b { font-size: 50px; }
+.live-iv-target .live-figure-value b { font-size: 36px; color: #fff; }
 /* Le righe che contano, piu' grandi delle etichette della corsa libera: la misura sotto la cifra e la serie dopo. */
 .live-iv .live-ring-label { font-size: 15px; letter-spacing: 1.4px; }
 .live-iv-rec-last { font-size: 20px; }

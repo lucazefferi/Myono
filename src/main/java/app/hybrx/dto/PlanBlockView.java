@@ -9,14 +9,21 @@ import app.hybrx.model.TrainingPlanBlock;
 
 /**
  * Un blocco di una scheda a blocchi, come la pagina lo legge e lo riscrive nei campi (V149, DA-FARE §37 L1): il tipo, il
- * modo delle serie ({@code mode}, le pastiglie «Distanza | Tempo»), la stazione di Hyrox e le serie (V157).
+ * modo delle serie ({@code mode}, le pastiglie «Distanza | Tempo»), la stazione di Hyrox, le serie (V157) e come si fa il
+ * recupero (V165).
  *
  * <p>I numeri come sono salvati - metri e secondi - e le forme per i campi accanto, scritte come si leggono («1000»,
  * «45:00», «1:30»), perche' salvare senza toccare niente non cambi niente: la regola del carico con la virgola, sui
  * blocchi.
  */
 public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode,
-        HyroxStation station, List<SetView> sets) {
+        HyroxStation station, List<SetView> sets, TrainingPlanBlock.Recovery recovery) {
+
+    /** Un blocco senza il modo del recupero (V165): ogni sport tranne corsa e trail, e le schede di prima. */
+    public PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode, HyroxStation station,
+            List<SetView> sets) {
+        this(id, kind, mode, station, sets, null);
+    }
 
     /** Una serie del blocco: i metri o i secondi, il passo, il recupero dopo. */
     public record SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS) {

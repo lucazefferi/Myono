@@ -50,9 +50,10 @@ public record RunSteps(List<Step> steps, String print) {
      * @param durationS i secondi della serie, o null; con nessuno dei due la serie finisce quando lo dice l'atleta
      * @param target    il passo o la zona scritti, o null
      * @param recoveryS il recupero dopo la serie, in secondi, o null
+     * @param recovery  come si recupera, dal blocco (V165), o null quando la scheda non lo dice
      */
     public record Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
-            Integer durationS, String target, Integer recoveryS) {
+            Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery) {
     }
 
     /** Quante sono le ripetute di lavoro: «2 di 4». */
@@ -78,7 +79,7 @@ public record RunSteps(List<Step> steps, String print) {
                 TrainingPlanBlock.SetPlan set = sets.get(index).plan();
                 boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK;
                 steps.add(new Step(planned.getKind(), block, index + 1, sets.size(), isWork ? ++work : 0,
-                        set.distanceM(), set.durationS(), set.target(), set.recoveryS()));
+                        set.distanceM(), set.durationS(), set.target(), set.recoveryS(), planned.getRecoveryMode()));
             }
         }
         if (steps.isEmpty() || steps.size() > MOST_STEPS) {

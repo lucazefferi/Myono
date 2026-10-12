@@ -429,10 +429,11 @@ public class TrainingPlanService {
 
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
-            List<TrainingPlanBlock.SetPlan> sets) {
+            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Recovery recovery) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
+            block.recoverBy(recovery);
         }
     }
 
@@ -486,7 +487,11 @@ public class TrainingPlanService {
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        return new ParsedBlock(kind, measure, station, sets);
+        // Come si recupera (V165): solo corsa e trail, che lo dicono nelle ripetute dal vivo; un valore fuori dall'elenco e'
+        // «non detto», come una stazione che non c'e'.
+        TrainingPlanBlock.Recovery recovery = app.hybrx.dto.RunSteps.SPORTS.contains(sport)
+                ? recoveryOf(row.getRecovery()) : null;
+        return new ParsedBlock(kind, measure, station, sets, recovery);
     }
 
     private static TrainingPlanBlock.Kind kindOf(String value) {
@@ -496,6 +501,15 @@ public class TrainingPlanService {
             }
         }
         throw new BlockFields.Unreadable("plan.blocks.error.kind");
+    }
+
+    private static TrainingPlanBlock.Recovery recoveryOf(String value) {
+        for (TrainingPlanBlock.Recovery mode : TrainingPlanBlock.Recovery.values()) {
+            if (mode.name().equals(value)) {
+                return mode;
+            }
+        }
+        return null;
     }
 
     private static HyroxStation stationOf(String value) {
@@ -1323,7 +1337,7 @@ public class TrainingPlanService {
                 plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
-                                        set.getTarget(), set.getRecoveryS())).toList())).toList());
+                                        set.getTarget(), set.getRecoveryS())).toList(), block.getRecoveryMode())).toList());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {

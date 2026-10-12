@@ -231,9 +231,11 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   la parte in corso: «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO» (Luca, 12/10: «scritto grosso che sezione
   è»).
 - **L'anello conta il blocco** (Luca: «Come i mock»): i metri verso il bersaglio della serie («720 m di 1.000 m»; il
-  riscaldamento e il defaticamento in km, «1,70 km di 2 km · 10:12»), o il tempo di una serie a tempo («2:26 di 3:00»), o il
-  recupero che scende. Sotto, centrati: il passo istantaneo arancione («Passo · obiettivo 4:38/km» quando la serie ne scrive
-  uno), e la distanza azzurra quando l'anello è a tempo.
+  riscaldamento e il defaticamento in km, «1,70 km di 2 km · 10:12»), o il tempo di una serie a tempo con i metri fatti
+  («2:26 · di 3:00 · 540 m»), o il recupero che scende. Sotto la parte in corso, due caselle grandi (12/10): il passo
+  obiettivo in bianco, quando la serie ne scrive uno, e il passo effettivo arancione, più grosso.
+- **Come si recupera** (12/10, V161): la scheda di corsa o di trail lo dice per blocco - da fermo, camminando, corsa lenta -
+  e nel recupero la pagina lo scrive grande sotto «RECUPERO».
 - **I bottoni come nei mock**: START verde fa partire ogni serie; FINE RIPETUTA (o FINE RISCALDAMENTO) arancione la chiude, e
   scatta da sola quando la serie arriva ai suoi metri o al suo tempo, con il suono e tre vibrazioni. L'ultima serie non si
   chiude da sola: al bersaglio lo dice, e il bottone grande è STOP.

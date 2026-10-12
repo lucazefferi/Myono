@@ -23,6 +23,7 @@ class TheLiveIntervalsPageTest {
 
     private static String page() {
         TrainingPlan plan = UniformBlocks.fourByThousand(UUID.randomUUID(), SportType.RUNNING);
+        plan.getBlocks().get(1).recoverBy(app.hybrx.model.TrainingPlanBlock.Recovery.WALKING);
         RunSteps steps = RunSteps.of(plan).orElseThrow();
         Map<String, Object> model = new HashMap<>();
         model.put("intervals", new LiveIntervals(plan.getId(), plan.getName(), SportType.RUNNING, steps));
@@ -41,7 +42,8 @@ class TheLiveIntervalsPageTest {
         assertThat(list.split("<li", -1)).hasSize(7);
         assertThat(list).contains("data-kind=\"WARMUP\"").contains("data-kind=\"COOLDOWN\"")
                 .containsPattern("data-kind=\"WORK\"[^>]*data-work=\"4\"[^>]*data-distance=\"1000\"")
-                .contains("data-recovery=\"90\"").contains(">4:38/km<");
+                .contains("data-recovery=\"90\"").contains(">4:38/km<")
+                .as("come si recupera, per lo script (V165)").contains("data-recovery-mode=\"WALKING\"");
         assertThat(page).contains("data-plan-print=\"PRINT\"").contains("data-save-url=\"/api/allenamento/ripetute\"")
                 .contains("data-iv-state=\"ready\"").contains("data-sport=\"RUNNING\"");
         assertThat(TemplatePages.element(page, "class=\"live-iv-dots\"").split("data-iv-dot=", -1))
@@ -61,6 +63,10 @@ class TheLiveIntervalsPageTest {
         assertThat(page).as("la parte in corso, grande, sopra il comando (Luca, 12/10)")
                 .containsPattern("class=\"live-iv-phase\" data-iv-phase");
         assertThat(page.indexOf("data-iv-phase")).isLessThan(page.indexOf("data-iv-main"));
+        assertThat(page.indexOf("data-iv-phase")).as("i due passi sotto la parte in corso (Luca, 12/10)")
+                .isLessThan(page.indexOf("data-iv-target-box"));
+        assertThat(page).contains(">Passo obiettivo<").contains("data-iv-phase-how")
+                .contains("data-k=\"how.WALKING\">Camminando<");
     }
 
     @Test

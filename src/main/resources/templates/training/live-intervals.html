@@ -81,18 +81,6 @@
         </div>
     </div>
 
-    <!--/* Sotto l'anello, centrati e impilati: la distanza azzurra (solo quando l'anello e' a tempo) e il passo arancione. */-->
-    <div class="live-figures" data-iv-figures>
-        <div class="metric live-figure live-figure-distance" data-iv-distance-box hidden>
-            <span class="metric-label" th:text="#{live.iv.distance}">Distance</span>
-            <span class="live-figure-value"><b data-iv-distance>0</b><small data-iv-distance-unit>m</small></span>
-        </div>
-        <div class="metric live-figure live-figure-pace" data-iv-pace-box>
-            <span class="metric-label" data-iv-pace-label th:text="#{live.iv.paceNow}">Current pace</span>
-            <span class="live-figure-value"><b data-iv-pace>-:--</b><small>/km</small></span>
-        </div>
-    </div>
-
     <!--/* Il recupero (mock 2c): la ripetuta appena fatta e la prossima. */-->
     <div class="live-iv-recovery" data-iv-only="recovery">
         <p class="live-iv-rec-last" data-iv-rec-last></p>
@@ -108,8 +96,25 @@
     <!--/* LA PARTE IN CORSO, GRANDE (Luca, 12/10, provandole sul telefono: «Deve esserci scritto grosso che sezione è
          (riscaldamento, riposo, ripetuta 1 di 4 ecc). Utente deve avere tutte le informazioni importanti sottocchio e grosse
          senza dover impazzire a leggere mentre corre»): «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO»,
-         nello spazio sopra il comando. La scrive intervals.js. */-->
+         sotto l'anello, sopra i due passi. La scrive intervals.js. */-->
     <p class="live-iv-phase" data-iv-phase aria-live="polite"></p>
+    <!--/* Come si recupera, sotto «RECUPERO» (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»). */-->
+    <p class="live-iv-phase-how" data-iv-phase-how hidden></p>
+
+    <!--/* I DUE PASSI, sotto la parte in corso (Luca, 12/10, sul telefono: «Due bottoni grossi. Passo target in bianco, un po'
+         piu' piccolo. Passo effettivo in arancione grosso»): l'obiettivo della serie, quando la scheda ne scrive uno, e il
+         passo degli ultimi secondi. La distanza di una serie a tempo sta nella riga sotto l'anello («di 3:00 · 540 m»), come
+         nel mock 2d: due caselle, non tre. */-->
+    <div class="live-figures" data-iv-figures>
+        <div class="metric live-figure live-iv-target" data-iv-target-box hidden>
+            <span class="metric-label" th:text="#{live.iv.paceTargetLabel}">Target pace</span>
+            <span class="live-figure-value"><b data-iv-target>4:50</b><small data-iv-target-unit>/km</small></span>
+        </div>
+        <div class="metric live-figure live-figure-pace" data-iv-pace-box>
+            <span class="metric-label" th:text="#{live.iv.paceLabel}">Pace</span>
+            <span class="live-figure-value"><b data-iv-pace>-:--</b><small>/km</small></span>
+        </div>
+    </div>
 
     <p class="live-note" data-iv-note role="status" hidden></p>
 
@@ -146,7 +151,8 @@
         <li th:each="step : ${intervals.steps().steps()}"
             th:attr="data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
                      data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},
-                     data-duration=${step.durationS()}, data-recovery=${step.recoveryS()}"
+                     data-duration=${step.durationS()}, data-recovery=${step.recoveryS()},
+                     data-recovery-mode=${step.recovery() == null} ? null : ${step.recovery().name()}"
             th:text="${step.target()}"></li>
     </ol>
 
@@ -207,13 +213,14 @@
         <li data-k="state.WORK" th:text="#{live.iv.state.work('{0}', '{1}')}">{0} of {1}</li>
         <li data-k="state.recovery" th:text="#{live.iv.state.recovery('{0}')}">Recovery · after {0}</li>
         <li data-k="phase.WORK" th:text="#{live.iv.phase.work('{0}', '{1}')}">Repeat {0} of {1}</li>
+        <li data-k="how.STANDING" th:text="#{plan.blocks.recovery.STANDING}">Standing</li>
+        <li data-k="how.WALKING" th:text="#{plan.blocks.recovery.WALKING}">Walking</li>
+        <li data-k="how.JOGGING" th:text="#{plan.blocks.recovery.JOGGING}">Easy jog</li>
         <li data-k="state.done" th:text="#{live.iv.state.done}">Finished</li>
         <li data-k="of" th:text="#{live.iv.of('{0}')}">of {0}</li>
         <li data-k="ofTime" th:text="#{live.iv.ofTime('{0}', '{1}')}">of {0} · {1}</li>
         <li data-k="time" th:text="#{live.iv.time}">Time</li>
         <li data-k="recoveryOf" th:text="#{live.iv.recoveryOf('{0}')}">Recovery of {0}</li>
-        <li data-k="paceTarget" th:text="#{live.iv.paceTarget('{0}')}">Pace · target {0}</li>
-        <li data-k="paceNow" th:text="#{live.iv.paceNow}">Current pace</li>
         <li data-k="recLast" th:text="#{live.iv.recLast('{0}', '{1}', '{2}')}">Repeat {0} · {1} in {2}</li>
         <li data-k="recLastTime" th:text="#{live.iv.recLastTime('{0}', '{1}')}">Repeat {0} · {1}</li>
         <li data-k="recNext" th:text="#{live.iv.recNext('{0}', '{1}')}">Next · {0} of {1}</li>

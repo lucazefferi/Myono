@@ -56,6 +56,7 @@ public class PlanBlocksForm {
         private String kind;
         private String measure;
         private String station;
+        private String recovery;
         private List<SetRow> sets = new ArrayList<>();
 
         /**
@@ -111,6 +112,15 @@ public class PlanBlocksForm {
         /** Se le serie si misurano a tempo: la colonna «Tempo» al posto di «Metri». */
         public boolean byTime() {
             return "TIME".equals(measure);
+        }
+
+        /** Come si recupera (V165): STANDING, WALKING, JOGGING, o vuoto per «non detto». */
+        public String getRecovery() {
+            return recovery;
+        }
+
+        public void setRecovery(String recovery) {
+            this.recovery = recovery;
         }
 
         public String getStation() {

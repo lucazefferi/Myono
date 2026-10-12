@@ -178,6 +178,30 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(sled.getStation()).isEqualTo(HyroxStation.SLED_PUSH);
     }
 
+    /** Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165). */
+    @Test
+    @DisplayName("come si recupera si scrive su un blocco di corsa, e non su Hyrox; un valore fuori elenco e' «non detto»")
+    void theRecoveryModeIsKeptForRunning() {
+        PlanBlocksForm.BlockRow walking = row(work.getId(), "WORK", "DISTANCE", null, set("1000", "4:30", "1:30"));
+        walking.setRecovery("WALKING");
+        service.saveBlocks(ATHLETE, PLAN, form(null, walking), null);
+        assertThat(work.getRecoveryMode()).isEqualTo(TrainingPlanBlock.Recovery.WALKING);
+        assertThat(service.find(ATHLETE, PLAN).orElseThrow().blocks().get(1).recovery())
+                .as("la scheda lo rilegge").isEqualTo(TrainingPlanBlock.Recovery.WALKING);
+
+        walking.setRecovery("SWIMMING");
+        service.saveBlocks(ATHLETE, PLAN, form(null, walking), null);
+        assertThat(work.getRecoveryMode()).isNull();
+
+        TrainingPlan hyrox = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Stazioni", SportType.HYROX);
+        TrainingPlanBlock sled = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
+        PlanBlocksForm.BlockRow jogging = row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH", set("50", "", "60"));
+        jogging.setRecovery("JOGGING");
+        service.saveBlocks(ATHLETE, hyrox.getId(), form(null, jogging), null);
+        assertThat(sled.getRecoveryMode()).as("solo corsa e trail").isNull();
+    }
+
     @Test
     @DisplayName("una scheda si crea dello sport chiesto, con un blocco; uno sport che non e' di una scheda e' palestra")
     void aScheduleIsBornOfItsSport() {

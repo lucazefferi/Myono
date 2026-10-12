@@ -965,6 +965,11 @@ lettura:
              count(*) FILTER (WHERE avg_ground_contact_ms IS NOT NULL) AS con_dinamica
         FROM activities WHERE start_time > now() - interval '30 days';
 
+**V165: come si recupera** (12/10, DECISIONI 2026-10-12 (4)). Aggiunge a `training_plan_blocks` `recovery_mode VARCHAR(8)`,
+nullable e senza default (tocca solo il catalogo), con `chk_training_plan_blocks_recovery_mode` (STANDING, WALKING, JOGGING),
+che rilegge le righe una volta: tutte nulle, millisecondi. **Annullare**: un'immagine di prima ignora la colonna, e chi
+aveva scelto come recuperare non lo vede più finché non si torna avanti; niente si rompe. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

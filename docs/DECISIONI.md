@@ -356,6 +356,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-14 (6) — «Come va?» ogni giorno, al posto di «Hybrx dice» e prima di ogni consiglio del coach, con la zona nell'accento; e il numero toccato sulla home che dal 13/10 non si segnava
 - 2026-10-15 (2) — I dolori di oggi uno dopo l'altro sulla home, e la chat solo alla fine con il quadro
 - 2026-10-14 (5) — I grafici dagli screenshot come dai .FIT, e l'oscillazione, il rapporto verticale e il tempo di contatto
+- 2026-10-12 (4) — Le ripetute dal vivo con i due passi grandi sotto la parte in corso, e come si recupera scritto nella scheda
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34845,3 +34846,32 @@ sono in questo riquadro, come prima.
 **Come è provato.** `TheHeavyLegsCardRendersTest` rende il riquadro con le due parti e con la sola seconda, nelle due lingue:
 rossa sul template di prima. `ALighterExerciseForTodayTest` guarda chi va dove nel servizio, con e senza avviso. Catture a 360 e
 390.
+
+## 2026-10-12 (4) — Le ripetute dal vivo con i due passi grandi sotto la parte in corso, e come si recupera scritto nella scheda
+
+**Cosa non andava.** Luca, il 12/10 alle 14:40, con la cattura della quarta ripetuta: *«Due bottoni grossi. Passo target in
+bianco, un po' più piccolo. Passo effettivo in arancione grosso. Ripetuta 3 di 4 in bianco»*, e subito dopo *«Idem in
+riscaldamento e defaticamento. Nei riposi deve dire se sono camminati, fermi o jogging»*. L'obiettivo stava scritto piccolo
+nell'etichetta della casella del passo («PASSO · OBIETTIVO 4:50»), e la scheda non sapeva come si fa un recupero: teneva solo
+i secondi.
+
+**Cosa si fa adesso.**
+
+- **Sotto l'anello, nell'ordine:** la parte in corso in bianco («RIPETUTA 3 DI 4»), poi due caselle grandi: il passo
+  obiettivo in bianco, un poco più piccolo, e il passo effettivo in arancione, grosso. Lo stesso nel riscaldamento e nel
+  defaticamento; senza un obiettivo scritto la casella bianca non c'è. Un obiettivo scritto «4:50/km» perde il suffisso, che
+  la casella ha già; una zona («Z2») si scrive com'è.
+- **La distanza di una serie a tempo** va nella riga sotto la cifra, «di 3:00 · 540 m», come nel mock 2d: due caselle, non
+  tre (la casella azzurra delle serie a tempo se ne va dalle ripetute; resta nella corsa libera).
+- **Come si recupera** (V165, `training_plan_blocks.recovery_mode`): «Da fermo», «Camminando», «Corsa lenta», o «Non detto»;
+  uno per blocco, nella carta del blocco della scheda di corsa o di trail (come la stazione di Hyrox, che c'è solo lì). Nel
+  recupero la pagina dal vivo lo scrive grande sotto «RECUPERO» («CORSA LENTA»), e lo stesso in un blocco di recupero. Uno
+  per blocco e non per serie: «6 × 1000, recupero 90″ di corsa lenta» è una scelta del blocco.
+
+**Cosa non si fa, apposta.**
+
+- **Il modo del recupero non va nella seduta salvata** (`workout_blocks`): la seduta tiene quanto è durato il recupero, non
+  come; quando servirà allo storico o al coach, è una colonna in più.
+- **La foto di una scheda e i modelli di Hybrx non lo scrivono**: «rec. jogging» su un foglio fotografato resta da scegliere a
+  mano.
+- **Non cambia l'impronta della scheda** (`RunSteps.print`): non sposta dove va un numero.

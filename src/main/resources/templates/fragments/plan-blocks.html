@@ -40,7 +40,8 @@
 <!--/*
   I campi di un blocco (09/10; le serie dal V157, mock approvato da Luca: «ogni blocco deve essere suddiviso in serie come
   succede per palestra»): le pastiglie «Distanza | Tempo», poi la griglia delle serie come quella della palestra - il
-  numero, i metri o il tempo, il passo, il recupero e la X - e «+ Aggiungi serie»; sotto, la stazione di Hyrox. Due pagine
+  numero, i metri o il tempo, il passo, il recupero e la X - e «+ Aggiungi serie»; sotto, come si recupera (corsa e trail,
+  V165) e la stazione di Hyrox. Due pagine
   li scrivono, la scheda salvata (plan/blocks) e il passo «Scheda» della creazione guidata (plan/new), e sono lo stesso
   markup: una copia si aggiorna solo dove qualcuno si ricorda che esiste.
 
@@ -117,6 +118,19 @@
             th:attr="data-most=${mostSets}">
         <span aria-hidden="true">+</span><span th:text="#{plan.set.add}">Add set</span>
     </button>
+    <!--/* Come si recupera (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): uno per blocco, solo
+         per corsa e trail - il foglio di stile lo mostra a loro, come la stazione a Hyrox -; le ripetute dal vivo lo dicono
+         grande nel recupero. */-->
+    <span class="planned-field plan-block-target plan-block-recovery">
+        <label th:attr="for=${index == null} ? null : ${'recovery-' + index}" th:text="#{plan.blocks.field.recovery}">Recovery</label>
+        <select data-block-field="recovery"
+                th:attr="id=${index == null} ? null : ${'recovery-' + index}, name=${base == null} ? null : ${base + 'recovery'}">
+            <option value="" th:text="#{plan.blocks.recovery.none}">Not said</option>
+            <option th:each="mode : ${T(app.hybrx.model.TrainingPlanBlock.Recovery).values()}" th:value="${mode.name()}"
+                    th:selected="${row != null and mode.name() == row.recovery}"
+                    th:text="#{'plan.blocks.recovery.' + ${mode.name()}}">Walking</option>
+        </select>
+    </span>
     <span class="planned-field plan-block-target plan-block-station">
         <label th:attr="for=${index == null} ? null : ${'station-' + index}" th:text="#{plan.blocks.field.station}">Station</label>
         <select data-block-field="station"

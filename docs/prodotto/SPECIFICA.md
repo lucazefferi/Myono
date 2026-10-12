@@ -1752,6 +1752,11 @@ informativo senza vendor lock-in.
 > **[v4.205] (2026-10-12)** **Le gambe pesanti hanno solo le gambe pesanti**: in cima alla seduta, gli esercizi che l'atleta ha
 > cambiato («Sostituisci per oggi») o tolto per conto suo stanno sotto «Cambiati o tolti da te», separati dalle gambe pesanti, che
 > si vedono solo con una corsa dura oggi o domani (`docs/DECISIONI.md`, 2026-10-12 (6)).
+>
+> **[v4.204] (2026-10-12)** **Come si recupera**: un blocco di una scheda di corsa o di trail dice se il recupero è da fermo,
+> camminando o di corsa lenta (`training_plan_blocks.recovery_mode`, V165), e le ripetute dal vivo lo scrivono grande nel
+> recupero; sotto la parte in corso, il passo obiettivo bianco e il passo effettivo arancione in due caselle grandi
+> (`docs/DECISIONI.md`, 2026-10-12 (4)).
 > **[v4.195] (2026-10-10)** **La corsa dal vivo dalla home, e i km del tapis roulant.** «Inizia» nella carta di oggi apre
 > la corsa dal vivo su una corsa, un trail o una bici in programma senza scheda (non di qualità né una gara), solo sulla prima
 > ancora da fare di quello sport: un allenamento chiude la prima seduta aperta del suo sport **per ora e id**, lo stesso ordine
