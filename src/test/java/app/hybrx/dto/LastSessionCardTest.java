@@ -66,12 +66,18 @@ class LastSessionCardTest {
                 .isFalse();
     }
 
+    /**
+     * Luca, 13/10, con la carta della corsa dal vivo: «Perché dice 33min se si sa che il tempo è 33:49?». La carta tagliava
+     * i secondi («48min», «1h 30min»), e la pagina dell'allenamento diceva 33:49: due numeri per la stessa corsa. Ora la
+     * carta scrive come la pagina, a orologio.
+     */
     @Test
-    @DisplayName("minutes under the hour, hours and minutes past it")
-    void durationReadsLikeAPersonWouldSayIt() {
-        assertThat(card(inAppGym(2880), null, 12).describeDuration()).isEqualTo("48min");
-        assertThat(card(inAppGym(5400), null, 12).describeDuration()).isEqualTo("1h 30min");
-        assertThat(card(inAppGym(7380), null, 12).describeDuration()).isEqualTo("2h 3min");
+    @DisplayName("la durata a orologio, come la pagina dell'allenamento: 33:50, e 1:30:00 oltre l'ora")
+    void durationReadsLikeTheWorkoutPage() {
+        assertThat(card(inAppGym(2030), null, 12).describeDuration()).isEqualTo("33:50");
+        assertThat(card(inAppGym(2880), null, 12).describeDuration()).isEqualTo("48:00");
+        assertThat(card(inAppGym(5400), null, 12).describeDuration()).isEqualTo("1:30:00");
+        assertThat(card(inAppGym(7385), null, 12).describeDuration()).isEqualTo("2:03:05");
     }
 
     /**
@@ -80,10 +86,10 @@ class LastSessionCardTest {
      * right, and it reads as a broken card rather than as a short workout.
      */
     @Test
-    @DisplayName("a workout that happened never reads as zero minutes")
+    @DisplayName("a workout that happened never reads as zero")
     void aShortSessionIsNotZero() {
-        assertThat(card(inAppGym(40), null, 8).describeDuration()).isEqualTo("1min");
-        assertThat(card(inAppGym(59), null, 8).describeDuration()).isEqualTo("1min");
+        assertThat(card(inAppGym(40), null, 8).describeDuration()).isEqualTo("0:40");
+        assertThat(card(inAppGym(59), null, 8).describeDuration()).isEqualTo("0:59");
     }
 
     @Test

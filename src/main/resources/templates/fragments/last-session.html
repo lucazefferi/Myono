@@ -245,7 +245,7 @@
         <li class="metric">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
             <span class="metric-value" th:if="${block.showsDuration()}"
-                  th:text="${block.describeDuration()}">1h 12min</span>
+                  th:text="${block.describeDuration()}">1:12:05</span>
             <span class="metric-value metric-missing" th:unless="${block.showsDuration()}"
                   th:text="#{lastSession.missing.duration}">Not recorded</span>
         </li>
@@ -290,7 +290,7 @@
         </li>
         <li class="metric" th:if="${block.showsDuration()}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
-            <span class="metric-value" th:text="${block.describeDuration()}">1h 12min</span>
+            <span class="metric-value" th:text="${block.describeDuration()}">1:12:05</span>
         </li>
         <li class="metric" th:if="${block.activity().describePace() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
