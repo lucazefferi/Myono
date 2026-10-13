@@ -279,7 +279,7 @@ mandare a capo.
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 13/10 i comandi sono condividi e i grafici con un piccolo «+»**, che apre «Grafici e dati», **e
-  la X sta sopra di loro**, in colonna con i grafici: sulla riga dell'occhiello per il primo allenamento della carta
+  la X sta sopra di loro**, in colonna con i grafici: nell'angolo della carta, appena sopra l'occhiello, per il primo allenamento della carta
   (`.is-card-first`, dal template), nella riga vuota sopra alla propria per gli altri (lo stacco fra i blocchi è di 40).
   Luca: *«sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X»*, dopo un
   giro a quattro comandi in fila che non andava. Colonne da 30 alte almeno 65 (più di un 44 per 44, come la presa della

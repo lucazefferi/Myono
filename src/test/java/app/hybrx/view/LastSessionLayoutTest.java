@@ -251,7 +251,7 @@ class LastSessionLayoutTest {
      * alla piega, che fratello di un blocco non e'.
      *
      * <p>Dal 13/10 lo stacco e' di quaranta, anche sopra al primo blocco nella piega: la X di un allenamento sta sopra
-     * alla sua riga, in quello spazio (per il primo della carta, sulla riga dell'occhiello).
+     * alla sua riga, in quello spazio (per il primo della carta, nell'angolo sopra all'occhiello).
      */
     @Test
     @DisplayName("consecutive sessions are separated wherever they are drawn")

@@ -34154,7 +34154,8 @@ in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il
 **Cosa fa ora.**
 - **La riga, com'è finita la sera.** Due comandi in coda: **condividi** a sinistra, poi **i grafici con un piccolo «+»**
   (un disco nell'accento sull'angolo della tessera). **La X è salita sopra di loro**, in colonna con i grafici: per il primo
-  allenamento della carta sulla riga dell'occhiello («ULTIMA SESSIONE martedì 13 ottobre»), per gli altri - un secondo
+  allenamento della carta nell'angolo in alto a destra, appena sopra la riga «ULTIMA SESSIONE martedì 13 ottobre» (dove
+  Luca l'ha disegnata sulla cattura del telefono, quindici punti più su del mock), per gli altri - un secondo
   allenamento nello stesso giorno, quelli del giorno prima - nella riga vuota sopra alla loro, che lo stacco fra due blocchi
   (da 18 a 40 punti) lascia apposta. L'occhiello lascia il posto alla X, e un giorno lungo («mercoledì 30 settembre», che a
   360 arrivava sotto la X) va a capo. Le colonne sono larghe 30 e alte quanto la riga (almeno 65: 30 per 65 è più di un 44

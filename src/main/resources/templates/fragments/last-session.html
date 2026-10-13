@@ -57,7 +57,7 @@
             <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
         </th:block>
     </th:block>
-    <!--/* cardFirst: il primo blocco sotto all'occhiello, la cui X sta sulla riga dell'occhiello (13/10). */-->
+    <!--/* cardFirst: il primo blocco sotto all'occhiello, la cui X sta nell'angolo della carta, sopra all'occhiello (13/10). */-->
     <th:block th:each="done, at : ${latest.sessions()}">
         <th:block th:with="block=${done}, withDate=false, cardFirst=${at.first and #lists.isEmpty(latest.races())}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
@@ -216,7 +216,8 @@
       ---------- la X, in alto a destra, sopra ai grafici (Luca, 13/10) ----------
 
       «Sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X», e fra i due mock
-      quello con la X sulla riga di «Ultima sessione». Per il primo allenamento della carta e' la riga dell'occhiello; per
+      quello con la X sulla riga di «Ultima sessione», alzata nell'angolo come Luca l'ha disegnata. Per il primo allenamento
+      della carta e' l'angolo sopra all'occhiello; per
       gli altri - un secondo allenamento nello stesso giorno, quelli del giorno prima - la riga vuota sopra alla loro riga,
       che il foglio di stile lascia apposta. La posizione e' nel foglio di stile (.last-session-block > .session-delete):
       qui la X e' sorella della riga, non dentro alla colonna dei comandi.

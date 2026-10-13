@@ -15350,7 +15350,7 @@ button.plan-create-remove-exercise.badge-delete {
    dx allineata orizzontalmente alla X», sulla riga di «Ultima sessione» (mock A). E' sorella della riga, posata sopra di
    lei: il centro della tessera e' quello dei grafici sotto (la colonna da 30 esce di sei oltre il bordo, e la tessera
    rientra di sette: diciassette punti dal bordo destro della riga, misurati), e il bersaglio e' quello di ogni X, 44 con il
-   ritaglio di tre (29/09). Per il primo allenamento della carta cade sulla riga dell'occhiello; per gli altri - un
+   ritaglio di tre (29/09). Per il primo allenamento della carta cade nell'angolo sopra all'occhiello; per gli altri - un
    secondo allenamento nello stesso giorno, quelli del giorno prima - sulla riga che il margine qui sotto lascia vuota
    sopra alla loro. Cancellare chiede sempre prima: ADestructiveIconHasAirAroundItTest. */
 .last-session-block { position: relative; }
@@ -15370,13 +15370,15 @@ button.plan-create-remove-exercise.badge-delete {
 }
 /* Per gli altri allenamenti la X sta nello spazio vuoto sopra alla loro riga (quaranta di stacco piu'
    dodici di margine della riga), con il bersaglio che si ferma dove comincia la riga. Per il primo della carta, subito
-   sotto all'occhiello (.is-card-first, lo mette il template), la X si misura dalla carta e non dal blocco: sta sulla
-   PRIMA riga dell'occhiello, il cui centro e' a tredici punti dalla cima, anche quando il giorno va a capo - «mercoledì 30 settembre» a 360 arriva a 312, e la tessera della X comincia a 299 (misurati). L'occhiello lascia
+   sotto all'occhiello (.is-card-first, lo mette il template), la X si misura dalla carta e non dal blocco: sta
+   nell'angolo in alto a destra della carta, quindici punti sopra al centro della prima riga dell'occhiello e trenta
+   sotto al bordo della carta - dove Luca l'ha disegnata sulla cattura del telefono (13/10) - anche quando il giorno va
+   a capo - «mercoledì 30 settembre» a 360 arriva a 312, e la tessera della X comincia a 299 (misurati). L'occhiello lascia
    alla X il suo posto a destra, cosi' il giorno va a capo invece di passarci sotto. */
 .last-session { --last-session-x-top: -40px; }
 .last-session > .card-eyebrow { padding-right: 38px; }
 .last-session-block.is-card-first { position: static; }
-.last-session-block.is-card-first > .session-delete { top: -9px; right: -1px; }
+.last-session-block.is-card-first > .session-delete { top: -23px; right: -1px; }
 /* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,

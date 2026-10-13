@@ -1228,7 +1228,7 @@ informativo senza vendor lock-in.
   > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
   >
   > **[v4.219] (2026-10-13)** In coda alla riga **condividi e i grafici con un piccolo «+»**, colonne larghe 30 e alte
-  > quanto la riga, tessere da 22; **la X sta sopra ai grafici**, sulla riga di «Ultima sessione» per il primo allenamento
+  > quanto la riga, tessere da 22; **la X sta sopra ai grafici**, nell'angolo della carta sopra a «Ultima sessione» per il primo allenamento
   > e sopra alla propria riga per gli altri. I grafici aprono «Grafici e dati»: la pagina dell'allenamento («Grafici e
   > dettagli») e «Aggiungi i dati dell'orologio», un file .FIT o uno screenshot legati a quell'allenamento così che il coach
   > lo valuti con i numeri veri. Il file si unisce a lui quando è letto, anche se l'ora o lo sport non tornano; lo screenshot va in

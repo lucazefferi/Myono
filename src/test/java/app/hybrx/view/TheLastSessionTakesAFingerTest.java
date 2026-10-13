@@ -170,7 +170,7 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>La X sta sopra ai grafici</b> (13/10, mock A): fuori dalla riga, posata sopra di lei - sulla riga dell'occhiello
+     * <b>La X sta sopra ai grafici</b> (13/10, mock A): fuori dalla riga, posata sopra di lei - nell'angolo della carta, sopra all'occhiello,
      * per il primo allenamento della carta, sulla riga vuota sopra alla sua per gli altri - con un bersaglio da 44 e la
      * tessera da 22 come i comandi sotto. Che sia in colonna con i grafici lo dice la misura nel browser (DECISIONI
      * 2026-10-13 (9)); qui la cascata tiene la forma.
@@ -189,7 +189,7 @@ class TheLastSessionTakesAFingerTest {
             }
             List<El> first = with(CARD, El.of("div.last-session-block.is-card-first"));
             assertThat(value(css, first, "position", context))
-                    .as("il primo della carta lascia misurare la X dalla carta, sulla riga dell'occhiello").isEqualTo("static");
+                    .as("il primo della carta lascia misurare la X dalla carta, nel suo angolo").isEqualTo("static");
         }
     }
 
