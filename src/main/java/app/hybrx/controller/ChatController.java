@@ -523,7 +523,10 @@ public class ChatController {
         model.addAttribute("messages", shown);
         var live = conversationId == null ? java.util.Optional.<app.hybrx.service.CoachPendingActions.Pending>empty()
                 : actionTurns.current(userId, conversationId);
-        model.addAttribute("hasPendingAction", live.isPresent());
+        // I bottoni solo sotto la domanda della proposta: dopo un'altra risposta del coach un «Sì» o un «No» risponderebbe
+        // a lei, non alla proposta (13/10). La proposta resta aperta, e un sì scritto la fa ripetere.
+        model.addAttribute("hasPendingAction", live.isPresent()
+                && actionTurns.answerable(userId, conversationId, live.get()));
         // Quali bottoni sotto: le undici pillole del dolore, le sue due strade, o Sì e No (05/10).
         model.addAttribute("pendingAsksARating", live.map(app.hybrx.service.CoachPendingActions.Pending::asksARating)
                 .orElse(false));

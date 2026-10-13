@@ -47,11 +47,12 @@ class ChatActionButtonsTest {
     }
 
     @Test
-    @DisplayName("buttons appear only while this athlete conversation has a live proposal")
+    @DisplayName("buttons appear only while this athlete conversation has a live proposal, and it was the coach's last word")
     void controllerUsesTheBoundPendingAction() throws IOException {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
         assertThat(controller)
-                .contains("model.addAttribute(\"hasPendingAction\", live.isPresent())")
+                .containsPattern("model\\.addAttribute\\(\"hasPendingAction\", live\\.isPresent\\(\\)\\s*"
+                        + "&& actionTurns\\.answerable\\(userId, conversationId, live\\.get\\(\\)\\)\\)")
                 .contains("actionTurns.current(userId, conversationId)");
     }
 

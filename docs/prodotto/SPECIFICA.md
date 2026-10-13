@@ -1489,6 +1489,10 @@ informativo senza vendor lock-in.
 > **[v4.210] (2026-10-12)** **Dopo l'invio la tastiera del telefono si chiude**: la casella lascia il fuoco quando la domanda
 > parte, e la conversazione si riprende lo schermo; sul computer il cursore resta nella casella (`docs/DECISIONI.md`,
 > 2026-10-12 (11)).
+> **[v4.212] (2026-10-13)** **Un sì o un no vale per la proposta aperta solo se è l'ultima cosa che il coach ha detto**:
+> dopo un'altra risposta del coach il server ripete la proposta con la sua domanda invece di applicarla o annullarla, e i
+> bottoni Sì/No compaiono solo sotto la domanda della proposta. E una seduta accorciata scrive i km nuovi anche nella
+> nota («Fondo lento · 4 km», non più 5 sopra a «Chilometri 4 km») (`docs/DECISIONI.md`, 2026-10-13 (2)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
 > calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, «1 Camminata in più», e alza la
 > percentuale (sostituito dal [v4.150]: era una riga «fatte su fatte», «Camminata 1/1», dentro la media). Prima restava

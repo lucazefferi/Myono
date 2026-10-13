@@ -146,6 +146,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (2) — Mai «Questa risposta toccava diete…» sulla home: la risposta si riscrive, e il controllo senza verdetto si richiede
 - 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
 - 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
+- 2026-10-13 (2) — Un «no» vale per la proposta solo se è l'ultima cosa che il coach ha detto, e una seduta accorciata lo dice anche nella nota
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -33961,3 +33962,44 @@ dettagli»*. Cinque pasti con i loro piatti allungavano la carta di mezzo scherm
 **Cosa non si fa, apposta.** Il prossimo pasto («Adesso») parte chiuso come gli altri: la richiesta era comprimere, e il
 segno nell'accento dice già quale è. Si apre da solo se Luca lo chiede. La prova rende le due pagine e chiede una piega
 chiusa per pasto, il nome fuori e i piatti dentro (`TheHomeRemindsThePlannedMealsTest.everyMealIsAClosedFold`).
+
+## 2026-10-13 (2) — Un «no» vale per la proposta solo se è l'ultima cosa che il coach ha detto, e una seduta accorciata lo dice anche nella nota
+
+Luca, 13/10, con tre catture e *«Non ci siamo proprio»*. Sulla home la corsa di oggi diceva «Fondo lento · 5 km @ 5:48»
+sopra e «Chilometri 4 km» sotto. In chat il coach rispondeva «La corsa di oggi è già prevista: 4 km di fondo lento, non
+5 km» e chiudeva con *«La proposta precedente non è stata applicata. Vuoi che lasciamo la seduta com'è, senza
+sostituirla?»*. Luca ha risposto «No», cioè sostituiscila, e il server ha scritto *«Va bene, ho annullato la modifica
+proposta»*: il contrario.
+
+**Perché il «No» faceva il contrario.** Con una proposta aperta il server legge un sì o un no scritto, e i due bottoni,
+come la risposta a lei (`CoachActionTurns`), qualunque cosa il coach abbia detto dopo. La proposta di Luca era aperta da
+prima. Una proposta nuova non la sostituisce (`CoachPendingActions.propose`): il modello riceve «pending_proposal_exists»
+con il riepilogo di quella vecchia, e ha scritto una domanda sua, con il sì e il no rovesciati. Lo stesso difetto era
+già stato chiuso il 06/10 per i tocchi sulla home, dove il server ripete la proposta aperta; in chat la risposta la
+scriveva il modello.
+
+**Cosa fa ora.**
+- **Un sì o un no vale per la proposta solo se l'ultima cosa che il coach ha detto è lei.** Ogni domanda che il server
+  scrive su una proposta ne porta il riepilogo intero (il «Confermi?», la lettura di una foto con la domanda sotto,
+  «quanto fa male?», «prima c'è da chiudere…»); una risposta del modello scritta dopo no
+  (`CoachPendingActions.spokenSince`). Se il coach ha detto altro dopo, il server non applica e non annulla: ripete la
+  proposta con la sua domanda, «È ancora aperta questa proposta, e il sì o il no vale per lei, non per la mia ultima
+  risposta». Il sì o il no dopo quella vale per lei. Nessuna chiamata al modello.
+- **E i bottoni**: compaiono solo sotto la domanda della proposta; una pagina rimasta aperta che li manda dopo un'altra
+  risposta riceve la stessa ripetizione (`CoachActionTurns.decide`).
+- **Una seduta accorciata dice i chilometri nuovi anche nella nota** (`PlannedSession.resize`): accorciare (un dolore,
+  «Riducile», o la settimana riorganizzata) cambiava solo la colonna dei km, e la nota del piano restava con il numero
+  di allora. Ora il primo numero seguito da «km» uguale ai km di prima diventa quello nuovo, con la virgola della
+  lingua dell'atleta («3,5 km»), e niente altro della nota cambia: «5:48/km» resta, «gli ultimi 2 km» di un lungo
+  restano. Tornando indietro torna il numero di prima.
+
+**Cosa non si fa, apposta.**
+- **La seduta di oggi in produzione resta con «5 km» nella nota**: è stata accorciata prima di questa correzione. Si
+  corregge dalla sua casella «Nota», o la riscrive il prossimo accorciamento. Una migrazione che riscrive le note di
+  tutti non si fa: non sappiamo quali note gli atleti hanno cambiato a mano.
+- **Il modello resta libero di dire che una proposta è aperta, e di chiedere a parole.** Quello che cambia è che la sua
+  domanda non decide più niente: decide solo la domanda del server. La regola è nel server e non nel prompt, perché è
+  una regola che deve reggere.
+- **Non si è riprodotta in locale la conversazione esatta**: le prove fanno la stessa sequenza con le classi vere e i
+  messaggi finti (`TheLastWordIsTheProposalTest`, `CoachActionTurnsTest`, `ThePainIsAnsweredWithButtonsTest`,
+  `AShorterSessionSaysItsKmTest`), e sono state viste fallire prima della correzione.

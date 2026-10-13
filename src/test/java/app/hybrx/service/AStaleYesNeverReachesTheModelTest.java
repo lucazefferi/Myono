@@ -150,7 +150,7 @@ class AStaleYesNeverReachesTheModelTest {
                 Instant.now().minus(CoachPendingActions.LIFETIME).minusSeconds(3600));
         ChatRepository rows = mock(ChatRepository.class);
         when(rows.findByIdAndUserId(conversationId, athlete)).thenReturn(Optional.of(old));
-        CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows), operations, language, bundle());
+        CoachActionTurns real = new CoachActionTurns(new CoachPendingActions(rows, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class)), operations, language, bundle());
 
         assertThat(real.decide(athlete, conversationId, "yes")).isEmpty();
         verify(operations, never()).confirmPendingChange(any());

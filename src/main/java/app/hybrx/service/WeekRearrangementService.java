@@ -407,6 +407,9 @@ public class WeekRearrangementService {
             }
         }
         Map<UUID, Ease> known = eases.of(userId, rows.keySet());
+        // La lingua delle note, per la virgola dei km che una seduta accorciata riscrive (13/10).
+        app.hybrx.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
+        java.util.Locale notes = speaks == null ? java.util.Locale.ITALIAN : speaks.toLocale();
         for (Step step : steps) {
             PlannedSession row = rows.get(step.sessionId());
             BigDecimal kmWas = row.getDistanceKm();
@@ -414,7 +417,7 @@ public class WeekRearrangementService {
             switch (step.op()) {
                 case "MOVE", "CARRY" -> row.moveTo(LocalDate.parse(step.toDay()));
                 case "SHORTEN", "RESIZE" -> {
-                    row.resize(step.km());
+                    row.resize(step.km(), notes);
                     remember(userId, row, known.get(row.getId()), kmWas, minWas);
                 }
                 case "SHORTEN_MIN", "RESIZE_MIN" -> {

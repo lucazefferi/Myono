@@ -88,6 +88,8 @@ class OneTapOneQuestionTest {
         UUID thread = UUID.randomUUID();
         when(chat.actionTurns.current(ArgumentMatchers.any(), ArgumentMatchers.any()))
                 .thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
+        when(chat.actionTurns.answerable(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+                .thenReturn(true);
         when(chat.history.hasEarlierThan(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyInt()))
                 .thenReturn(true);
         BodyPages.Answer answer = chat.get("/chat/" + thread,

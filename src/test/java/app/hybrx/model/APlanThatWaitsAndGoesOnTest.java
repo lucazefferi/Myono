@@ -57,7 +57,7 @@ class APlanThatWaitsAndGoesOnTest {
         assertThat(moved.isTouched()).isTrue();
 
         PlannedSession eased = loaded();
-        eased.resize(new BigDecimal("8.0"));
+        eased.resize(new BigDecimal("8.0"), java.util.Locale.ITALIAN);
         assertThat(eased.isTouched()).isTrue();
 
         PlannedSession shorter = loaded();

@@ -86,7 +86,7 @@ class CoachOperationsTest {
         when(conversations.findByIdAndUserId(conversationId, athlete))
                 .thenReturn(java.util.Optional.of(conversation));
 
-        CoachPendingActions pending = new CoachPendingActions(conversations);
+        CoachPendingActions pending = new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class));
         operations = new CoachOperations(
                 conversations,
                 pending,

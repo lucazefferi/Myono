@@ -745,6 +745,14 @@ una proposta che non c'era più «Sì» diventava una domanda: il confine, il bu
 parola (sul banco con il fornitore finto, la domanda e il secondo controllo). «Sì» scritto nella casella resta
 com'era: si risolve con una proposta viva, altrimenti è una domanda, e l'ha scritta l'atleta.
 
+**Un sì o un no vale per la proposta solo se è l'ultima cosa che il coach ha detto (13/10).** Con una proposta aperta il
+modello aveva chiesto a parole sue «Vuoi che lasciamo la seduta com'è, senza sostituirla?», l'atleta aveva risposto «No»,
+e il server aveva annullato la proposta: il contrario di quello che voleva. Ora, se dopo la proposta il coach ha
+scritto altro (l'ultimo messaggio del coach non ne contiene il riepilogo, `CoachPendingActions.spokenSince`), il sì o il
+no scritto, e i bottoni di una pagina rimasta aperta, non applicano e non annullano: il server ripete la proposta con la
+sua domanda, senza il modello. I bottoni compaiono solo sotto la domanda della proposta (`docs/DECISIONI.md`,
+2026-10-13 (2)).
+
 **Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
 `reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
 l'elenco. Il resto lo fa il server, senza il modello:

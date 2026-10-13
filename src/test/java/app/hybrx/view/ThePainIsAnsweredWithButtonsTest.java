@@ -27,11 +27,17 @@ class ThePainIsAnsweredWithButtonsTest {
     private static final Pattern DECISION = Pattern.compile("name=\"decision\" value=\"([^\"]+)\"");
 
     private static List<String> decisionsUnder(String type) {
+        return decisionsUnder(type, true);
+    }
+
+    /** @param askedLast se l'ultima cosa che il coach ha detto è la proposta ({@code CoachActionTurns.answerable}) */
+    private static List<String> decisionsUnder(String type, boolean askedLast) {
         CoachPages.Chat chat = new CoachPages.Chat();
         UUID thread = UUID.randomUUID();
         when(chat.history.mostRecentConversationId(any())).thenReturn(Optional.of(thread));
         when(chat.actionTurns.current(any(), any()))
                 .thenReturn(Optional.of(new CoachPendingActions.Pending(type, "polpaccio: quanto?", Instant.now())));
+        when(chat.actionTurns.answerable(any(), any(), any())).thenReturn(askedLast);
         String page = CoachPages.render(chat.get("/chat", Map.of()));
         Matcher values = DECISION.matcher(page);
         List<String> found = new java.util.ArrayList<>();
@@ -66,6 +72,18 @@ class ThePainIsAnsweredWithButtonsTest {
     @DisplayName("sotto ogni altra proposta, Sì e No come prima")
     void everyOtherProposalKeepsYesAndNo() {
         assertThat(decisionsUnder("WEEK_REARRANGE")).containsExactly("yes", "no");
+    }
+
+    /**
+     * Luca, 13/10: sotto «Vuoi che lasciamo la seduta com'è, senza sostituirla?», una domanda del modello scritta dopo la
+     * proposta, «No» annullava la proposta. I bottoni stanno sotto la domanda della proposta e basta: dopo un'altra
+     * risposta del coach non ci sono, e un sì o un no scritto fa ripetere la proposta (CoachActionTurns).
+     */
+    @Test
+    @DisplayName("dopo un'altra risposta del coach, niente bottoni: risponderebbero a lei")
+    void noButtonsUnderAnotherAnswer() {
+        assertThat(decisionsUnder("WEEK_REARRANGE", false)).isEmpty();
+        assertThat(decisionsUnder("PAIN_RATE", false)).isEmpty();
     }
 
     /**

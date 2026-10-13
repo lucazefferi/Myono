@@ -115,7 +115,7 @@ class TheSundayEveningReachesNextWeekTest {
         messages.setBasename("messages");
         messages.setDefaultEncoding("UTF-8");
 
-        operations = new CoachOperations(conversations, new CoachPendingActions(conversations), users,
+        operations = new CoachOperations(conversations, new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class)), users,
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
                 new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),

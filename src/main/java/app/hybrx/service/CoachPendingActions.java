@@ -5,10 +5,13 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.model.ChatConversation;
+import app.hybrx.model.ChatMessage;
+import app.hybrx.repository.ChatMessageRepository;
 import app.hybrx.repository.ChatRepository;
 
 /**
@@ -23,10 +26,38 @@ public class CoachPendingActions {
     static final Duration LIFETIME = Duration.ofHours(24);
 
     private final ChatRepository conversations;
+    private final ChatMessageRepository messages;
 
-    public CoachPendingActions(ChatRepository conversations) {
+    public CoachPendingActions(ChatRepository conversations, ChatMessageRepository messages) {
         this.conversations = conversations;
+        this.messages = messages;
     }
+
+    /**
+     * Se il coach ha detto altro dopo la proposta: l'ultima cosa che ha scritto non la contiene (13/10).
+     *
+     * <p>Ogni domanda che il server scrive su una proposta porta il suo riepilogo intero (il «Confermi?», la lettura di
+     * una foto con la domanda sotto, «quanto fa male?», «prima c'è da chiudere la proposta ancora aperta»). Una risposta
+     * del modello scritta dopo no, e un sì o un no detto lì risponde a lei: con una proposta aperta il coach aveva
+     * chiesto «Vuoi che lasciamo la seduta com'è, senza sostituirla?», Luca aveva risposto «No», e il server aveva
+     * annullato la proposta - il contrario di quello che voleva. Senza un messaggio del coach fra gli ultimi letti,
+     * niente da dire: falso, e vale com'era.
+     */
+    @Transactional(readOnly = true)
+    public boolean spokenSince(UUID userId, UUID conversationId, Pending proposal) {
+        if (proposal == null || proposal.summary() == null || proposal.summary().isBlank()) {
+            return false;
+        }
+        return messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(conversationId, userId,
+                        PageRequest.of(0, LOOK_BACK)).stream()
+                .filter(said -> said.getRole() == ChatMessage.Role.ASSISTANT)
+                .findFirst()
+                .map(last -> last.getContent() == null || !last.getContent().contains(proposal.summary()))
+                .orElse(false);
+    }
+
+    /** Quanti messaggi si leggono per trovare l'ultimo del coach: il suo, e la domanda dell'atleta prima. */
+    private static final int LOOK_BACK = 4;
 
     @Transactional(readOnly = true)
     public Optional<Pending> current(UUID userId, UUID conversationId, Instant now) {

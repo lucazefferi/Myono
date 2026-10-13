@@ -77,6 +77,13 @@ public class CoachActionTurns {
         if (live.isEmpty()) {
             return Optional.empty();
         }
+        // Una risposta per la proposta, dopo che il coach ha detto altro: vale per l'ultima domanda, non per lei, e il
+        // server la ripete invece di applicarla o annullarla (13/10, il «No» che annullava).
+        boolean answersIt = live.get().asksARating() && rating != null || live.get().offersTwoWays() && drop != null
+                || live.get().offersAWorkoutChoice() && attach != null || decision != CoachOperations.PendingDecision.NONE;
+        if (answersIt && pending.spokenSince(userId, conversationId, live.get())) {
+            return Optional.of(restated(userId, live.get()));
+        }
         // Un dolore: la risposta è un numero, o una delle due strade. Un «sì» lì non vuol dire niente, e non chiude
         // la domanda; un numero sotto un'altra proposta è una domanda qualunque.
         if (live.get().asksARating() && rating != null) {
@@ -126,6 +133,10 @@ public class CoachActionTurns {
                 : pending.current(userId, conversationId, Instant.now());
         if (live.isEmpty()) {
             return Optional.empty();
+        }
+        // Un bottone di una pagina rimasta aperta, dopo che il coach ha detto altro: la proposta si ripete (13/10).
+        if (pending.spokenSince(userId, conversationId, live.get())) {
+            return Optional.of(restated(userId, live.get()));
         }
         Map<String, Object> result;
         if (TAP_DROP.equals(tap) || TAP_REDUCE.equals(tap)) {
@@ -252,6 +263,20 @@ public class CoachActionTurns {
         // La domanda del dolore è già una domanda, e non chiede «Confermi?»; il dubbio di una foto nemmeno.
         return proposal.asksARating() || proposal.offersAWorkoutChoice() ? proposal.summary()
                 : message(userId, "chat.action.confirmation", proposal.summary());
+    }
+
+    /**
+     * Se un sì o un no varrebbe per questa proposta: solo se l'ultima cosa che il coach ha detto è lei
+     * ({@link CoachPendingActions#spokenSince}). La chat mette i bottoni sotto solo allora.
+     */
+    public boolean answerable(UUID userId, UUID conversationId, CoachPendingActions.Pending proposal) {
+        return !pending.spokenSince(userId, conversationId, proposal);
+    }
+
+    /** La proposta ancora aperta, ripetuta con la sua domanda: il prossimo sì o no vale per lei. */
+    private ResolvedAction restated(UUID userId, CoachPendingActions.Pending proposal) {
+        return new ResolvedAction(message(userId, "chat.action.stillOpen") + "\n\n" + confirmationPrompt(userId, proposal),
+                List.of());
     }
 
     /** Removes a proposal created by a provider turn whose output had to be rejected. */

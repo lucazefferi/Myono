@@ -185,6 +185,49 @@ class CoachActionTurnsTest {
         assertThat(new CoachPendingActions.Pending("GOALS_UPDATE", "x", Instant.now()).keepsTheReading()).isFalse();
     }
 
+    // ---------- un sì o un no detto dopo un'altra domanda (13/10) ----------
+
+    /**
+     * Luca, 13/10, in chat: con una proposta aperta il coach ha chiesto a parole sue «Vuoi che lasciamo la seduta com'è,
+     * senza sostituirla?», Luca ha risposto «No» - cioè sostituiscila - e il server ha annullato la proposta: «Va bene,
+     * ho annullato la modifica proposta». Il contrario. Un sì o un no vale per la proposta solo se l'ultima cosa che il
+     * coach ha detto è la proposta; altrimenti il server la ripete, e chiede.
+     */
+    @Test
+    @DisplayName("«No» scritto dopo un'altra domanda del coach non annulla: la proposta si ripete")
+    void aNoAfterAnotherQuestionDoesNotCancel() {
+        CoachPendingActions.Pending action = new CoachPendingActions.Pending(
+                "SESSION_CHANGE", "Accorciare la corsa di oggi a 4 km.", Instant.now());
+        when(operations.pendingDecision("No")).thenReturn(CoachOperations.PendingDecision.CANCEL);
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(action));
+        when(pending.spokenSince(athlete, conversation, action)).thenReturn(true);
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+
+        CoachActionTurns.ResolvedAction resolved = turns.resolve(athlete, conversation, "No").orElseThrow();
+
+        assertThat(resolved.markdown()).startsWith("È ancora aperta questa proposta.")
+                .contains("Accorciare la corsa di oggi a 4 km.").endsWith("Confermi?");
+        verify(operations, never()).cancelPendingChange(any());
+        verify(operations, never()).confirmPendingChange(any());
+    }
+
+    @Test
+    @DisplayName("e i bottoni nemmeno: «Sì» o «No» sotto un'altra domanda ripetono la proposta")
+    void theButtonsNeither() {
+        CoachPendingActions.Pending action = new CoachPendingActions.Pending(
+                "SESSION_CHANGE", "Accorciare la corsa di oggi a 4 km.", Instant.now());
+        when(pending.current(eq(athlete), eq(conversation), any(Instant.class))).thenReturn(Optional.of(action));
+        when(pending.spokenSince(athlete, conversation, action)).thenReturn(true);
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+
+        for (String tap : java.util.List.of(CoachActionTurns.TAP_YES, CoachActionTurns.TAP_NO)) {
+            assertThat(turns.decide(athlete, conversation, tap).orElseThrow().markdown())
+                    .contains("Accorciare la corsa di oggi a 4 km.").endsWith("Confermi?");
+        }
+        verify(operations, never()).cancelPendingChange(any());
+        verify(operations, never()).confirmPendingChange(any());
+    }
+
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
         source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
@@ -197,6 +240,7 @@ class CoachActionTurnsTest {
         source.addMessage("workout.photo.pick", java.util.Locale.ITALIAN, "Tocca una delle due strade.");
         source.addMessage("chat.action.workoutSaved", java.util.Locale.ITALIAN, "Fatto: nel tuo storico.");
         source.addMessage("chat.action.workoutAttached", java.util.Locale.ITALIAN, "Fatto: sullo scritto a mano.");
+        source.addMessage("chat.action.stillOpen", java.util.Locale.ITALIAN, "È ancora aperta questa proposta.");
         return source;
     }
 }

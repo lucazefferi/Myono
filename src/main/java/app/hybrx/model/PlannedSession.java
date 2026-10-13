@@ -219,15 +219,40 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     }
 
     /**
-     * La stessa seduta, piu' corta.
+     * La stessa seduta, piu' corta (o di nuovo com'era, tornando indietro).
      *
-     * <p>Solo i chilometri, come {@link #moveTo} tocca solo il giorno: e' quello che fa una
-     * riorganizzazione della settimana quando un lento finisce il giorno prima delle ripetute.
+     * <p>I chilometri, come {@link #moveTo} tocca solo il giorno: e' quello che fa una riorganizzazione della settimana
+     * quando un lento finisce il giorno prima delle ripetute, o un dolore che la riduce. E la nota li segue (13/10): il
+     * piano l'ha scritta con il numero di allora, e la carta diceva «Fondo lento · 5 km @ 5:48» sopra a «Chilometri 4
+     * km», con il coach che rispondeva «4 km, non 5». Il primo numero seguito da «km» uguale ai chilometri di prima
+     * diventa quello nuovo - il primo e' quello del titolo; «gli ultimi 2 km» di un lungo restano - e niente altro.
+     *
+     * @param locale la lingua della nota, per la virgola di un mezzo chilometro («3,5 km», «3.5 km»)
      */
-    public void resize(BigDecimal km) {
+    public void resize(BigDecimal km, java.util.Locale locale) {
         this.touched = true;
+        this.note = kmInNote(note, distanceKm, km, locale);
         this.distanceKm = km;
         this.updatedAt = Instant.now();
+    }
+
+    /** La nota con {@code before} km scritti {@code after}, la prima volta che compaiono; com'era se non ci sono. */
+    static String kmInNote(String note, BigDecimal before, BigDecimal after, java.util.Locale locale) {
+        if (note == null || before == null || after == null || before.signum() <= 0) {
+            return note;
+        }
+        String plain = before.stripTrailingZeros().toPlainString();
+        // Il numero intero, non la coda di un altro (15 non e' 5) ne' un passo («5:48/km» non e' «48/km»).
+        java.util.regex.Matcher found = java.util.regex.Pattern.compile("(?<![\\d.,:/])("
+                + java.util.regex.Pattern.quote(plain) + "|" + java.util.regex.Pattern.quote(plain.replace('.', ','))
+                + ")(?=\\s?km\\b)").matcher(note);
+        if (!found.find()) {
+            return note;
+        }
+        char separator = java.text.DecimalFormatSymbols.getInstance(locale == null ? java.util.Locale.ITALIAN : locale)
+                .getDecimalSeparator();
+        String written = after.stripTrailingZeros().toPlainString().replace('.', separator);
+        return note.substring(0, found.start(1)) + written + note.substring(found.end(1));
     }
 
     /** La durata nuova, per una seduta che si accorcia senza km (un dolore, 05/10). */
