@@ -3070,6 +3070,23 @@ corsa; la foto di un orologio in chat vince sul GPS del telefono.
 **Se non si fa.** Le ripetute, l'Hyrox e il CrossFit si eseguono con il tracker di oggi, spuntando a mano; la corsa a schermo
 spento si registra con un orologio.
 
+## 41. Dieci screenshot dai grafici di un allenamento: solo per chi ha l'abbonamento — *deciso (13/10), in attesa dell'abbonamento vero*
+
+**Chiesto da Luca il 13/10:** *«Alza limite upload foto nei grafici a 10 ma segnati che sta solo per utenti premium»*.
+
+**Oggi.** Dal «+» dei grafici di un allenamento (il foglio «Carica i dati dell'allenamento») si caricano fino a dieci
+screenshot, **per tutti** (`PhotoReadingService.MAX_WORKOUT_PHOTOS`); in chat restano cinque (`MAX_PHOTOS`). Per tutti
+perché gli abbonamenti sono un segnaposto, e la regola della casa è che non si presentano come funzionanti: legare i dieci a
+un piano che nessuno può comprare vorrebbe dire darli solo a chi ha `users.plan = PAID` scritto a mano.
+
+**Da fare quando l'abbonamento è vero.** Chi non ce l'ha torna a cinque anche dal «+»; il controllo è in un punto solo,
+`ChatService.ask`, dove il tetto si sceglie da `onto`, e il piano dell'atleta si legge da lì (o lo passa il controller).
+La frase del rifiuto per chi non è premium dice che con l'abbonamento sono dieci, e porta all'abbonamento.
+
+**Se non si fa.** Dieci immagini per tutti dal «+»: costano di più nel prompt (ogni immagine è nella richiesta al
+modello), ma restano una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`), quindi i tetti del giorno
+reggono.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -3100,6 +3117,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10 (da rilasciare); il lotto 3, Hyrox, è il prossimo |
+| **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |

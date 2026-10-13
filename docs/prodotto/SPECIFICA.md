@@ -1634,7 +1634,9 @@ informativo senza vendor lock-in.
 > coach chiede lo screen (`docs/DECISIONI.md`, 2026-10-10 (8)).
 > **[v4.219] (2026-10-13)** **Uno screen per un allenamento scelto**: dal «+» della sua riga sulla home lo screen arriva in
 > chat già legato a quell'allenamento, e la proposta va su di lui senza cercarlo per giorno e orario, se è scritto a mano o
-> letto da una foto; un dispositivo vince come sempre. Lo stesso per un file .FIT dal «+» (`docs/DECISIONI.md`, 2026-10-13 (9)).
+> letto da una foto; un dispositivo vince come sempre. Lo stesso per un file .FIT dal «+». Dal «+» gli screen sono fino a
+> dieci (in chat cinque), per tutti finché l'abbonamento non è vero, poi solo con l'abbonamento (`docs/DECISIONI.md`,
+> 2026-10-13 (9); `docs/lavoro/DA-FARE.md` §41).
 > **[v4.194] (2026-10-10)** **Tutti i numeri dello screen**: anche la potenza media e massima, e l'ora d'inizio, che il coach
 > cerca per nome. Rimandare gli screen di una corsa già letta da una foto la aggiorna, invece di rispondere che c'è già.
 > E **la pagina dell'attività dice la frequenza massima, le calorie e il dislivello**, per ogni allenamento; le calorie

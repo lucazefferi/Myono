@@ -58,6 +58,15 @@ public class PhotoReadingService {
     public static final int MAX_PHOTOS = 5;
 
     /**
+     * Quante immagini porta uno screenshot caricato dal «+» dei grafici di un allenamento (13/10, Luca: <i>«Alza limite
+     * upload foto nei grafici a 10 ma segnati che sta solo per utenti premium»</i>). Dieci per tutti finche' gli
+     * abbonamenti sono segnaposto: «solo premium» e' in {@code docs/lavoro/DA-FARE.md} §41, e il giorno che l'abbonamento
+     * e' vero chi non l'ha torna a {@link #MAX_PHOTOS}. Il tetto in byte della richiesta resta quello
+     * ({@code PhotoLimits}): dieci screenshot ridisegnati dal telefono sono pochi megabyte.
+     */
+    public static final int MAX_WORKOUT_PHOTOS = 10;
+
+    /**
      * Enough for a technical reading of a workout screenshot, and not enough for an essay.
      *
      * <p>Era 500, tarato su due frasi: "vedo lo screenshot di una corsa". Uno screenshot di

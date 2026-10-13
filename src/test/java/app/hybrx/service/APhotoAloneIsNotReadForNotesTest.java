@@ -48,6 +48,14 @@ class APhotoAloneIsNotReadForNotesTest {
 
     private final UUID athlete = UUID.randomUUID();
     private final UUID conversationId = UUID.randomUUID();
+
+    UUID athlete() {
+        return athlete;
+    }
+
+    UUID conversationId() {
+        return conversationId;
+    }
     private final SelfReportNotes selfReports = mock(SelfReportNotes.class);
     private final TheRecentTrainingIsTheAthletesDataTest.Captured model =
             new TheRecentTrainingIsTheAthletesDataTest.Captured();
@@ -70,8 +78,8 @@ class APhotoAloneIsNotReadForNotesTest {
                 eq("chat"));
     }
 
-    /** La chat vera fino al modello, con il fornitore finto che tiene la richiesta. */
-    private ChatService service() {
+    /** La chat vera fino al modello, con il fornitore finto che tiene la richiesta; la usa anche {@link TenScreenshotsForOneWorkoutTest}. */
+    ChatService service() {
         CoachClient coach = mock(CoachClient.class);
         when(coach.get()).thenReturn(Optional.of(ChatClient.builder(model).build()));
         ChatRepository conversations = mock(ChatRepository.class);
@@ -81,7 +89,9 @@ class APhotoAloneIsNotReadForNotesTest {
         when(messages.save(any(ChatMessage.class))).thenAnswer(call -> call.getArgument(0));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);
-        when(budget.reserve(athlete, "chat")).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        // Ogni corsia, e quella delle foto (TenScreenshotsForOneWorkoutTest).
+        when(budget.reserve(eq(athlete), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        when(budget.reservePhoto(eq(athlete), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
         AthleteClock clock = mock(AthleteClock.class);

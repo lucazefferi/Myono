@@ -278,7 +278,8 @@ public class ChatService {
      * to a question nobody can read is not a conversation.
      *
      * @param conversationId the thread to continue, or null to start a new one
-     * @param images at most {@link PhotoReadingService#MAX_PHOTOS}, each checked against the same
+     * @param images at most {@link PhotoReadingService#MAX_PHOTOS} (from the «+» of a workout's charts,
+     *     {@link PhotoReadingService#MAX_WORKOUT_PHOTOS}), each checked against the same
      *     type and size rules every other image in the application passes; empty when none
      * @param coachQuestion what the card asked, already read from the athlete's own stored advice by
      *     the caller, or null for an ordinary question. Never taken from the request: a sentence
@@ -320,8 +321,9 @@ public class ChatService {
         if (cleaned.length() > MAX_QUESTION_LENGTH) {
             return ChatReply.unavailable("chat.error.tooLong");
         }
-        if (photos.size() > PhotoReadingService.MAX_PHOTOS) {
-            return ChatReply.unavailable("photo.read.error.tooMany");
+        // Dal «+» dei grafici di un allenamento (onto) dieci, in chat cinque: vedi MAX_WORKOUT_PHOTOS.
+        if (photos.size() > (onto != null ? PhotoReadingService.MAX_WORKOUT_PHOTOS : PhotoReadingService.MAX_PHOTOS)) {
+            return ChatReply.unavailable(onto != null ? "photo.read.error.tooManyWorkout" : "photo.read.error.tooMany");
         }
         for (UploadedImage photo : photos) {
             String rejection = AiPhotoRules.reject(photo);

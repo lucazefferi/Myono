@@ -34180,6 +34180,11 @@ in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il
 - **I grafici con il «+» aprono «Carica i dati dell'allenamento»**: la frase *«Un file .FIT o uno screenshot dell'orologio
   su questo allenamento: il coach lo valuta con i numeri veri.»* e le due righe. Per un giro il foglio si è chiamato «Grafici
   e dati» e aveva in cima una riga verso la pagina dei grafici: è andata quando i grafici sono tornati un'icona loro.
+- **Dieci screenshot dal «+»**, cinque in chat: *«Alza limite upload foto nei grafici a 10 ma segnati che sta solo per
+  utenti premium»* (Luca). Per tutti finché l'abbonamento è un segnaposto - non si presenta come funzionante -, e «solo
+  premium» è in `docs/lavoro/DA-FARE.md` §41. Il tetto in byte della richiesta resta (40 MiB): dieci screenshot ridisegnati
+  dal telefono sono pochi megabyte. Rifiutato l'undicesimo con *«Al massimo dieci screenshot per volta.»*
+  (`TenScreenshotsForOneWorkoutTest`).
 - **Il foglio** è uno per allenamento, fuori dalla piega del giorno prima, con sport, giorno e ora in cima. Le due righe dei
   dati - «Carica file .FIT» e «Carica screenshot dei dati» - sono l'etichetta del loro campo file, e scelto il file il modulo
   parte da solo (`data-send-on-choose`); senza script c'è «Invia», e il foglio arriva aperto da `?dati=id`.

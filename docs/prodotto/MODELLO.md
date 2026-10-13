@@ -807,7 +807,9 @@ riga di un allenamento sulla home arriva in chat con una riga scritta dal server
 l'allenamento di Trail running: uniscili a quello.», non letta per le note), e lo strumento riceve l'id di quell'allenamento
 nel contesto (`CoachTools.ONTO_KEY`), mai dal modello: la lettura va su di lui se è scritto a mano o letto da una foto,
 senza cercarlo per giorno e orario; se l'ha misurato un dispositivo vince lui, e un id che non è dell'atleta non conta. Il
-modello non sa niente di nuovo e non ha istruzioni nuove: il prompt e la sua impronta non cambiano (2026-10-13 (9)).
+modello non sa niente di nuovo e non ha istruzioni nuove: il prompt e la sua impronta non cambiano (2026-10-13 (9)). Da lì
+gli screen sono fino a dieci (`MAX_WORKOUT_PHOTOS`; in chat cinque): una richiesta più pesante, ma una domanda sola nel
+conto delle foto. Solo per l'abbonamento quando sarà vero (DA-FARE §41).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
