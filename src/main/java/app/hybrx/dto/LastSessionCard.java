@@ -144,17 +144,18 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
     }
 
     /**
-     * "1h 12min", or "48min" under the hour. Minutes alone read badly past ninety of them.
+     * «33:50», o «1:12:05» oltre l'ora: a orologio, come la pagina dell'allenamento (Luca, 13/10: «Perché dice 33min se si
+     * sa che il tempo è 33:49?»). Scriveva i soli minuti interi, «33min» e «1h 12min», e la stessa corsa aveva due tempi.
      *
-     * <p>Never "0min". A workout that was started and finished lasted some time, and a zero on the
-     * card reads as a fault rather than as a short session — the same rule the calorie estimate
-     * follows, and the one that keeps the sets tile away when nothing was ticked off.
+     * <p>Mai zero: un allenamento di 40 secondi e' «0:40», non «0min», che sulla carta si leggeva come un guasto. La
+     * casella c'e' solo con una durata ({@link #showsDuration}).
      */
     public String describeDuration() {
-        int minutes = Math.max(activity.durationSeconds() / 60, 1);
-        if (minutes < 60) {
-            return minutes + "min";
-        }
-        return minutes / 60 + "h " + minutes % 60 + "min";
+        int seconds = Math.max(activity.durationSeconds(), 1);
+        int h = seconds / 3600;
+        int m = seconds % 3600 / 60;
+        int s = seconds % 60;
+        return h > 0 ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, m, s)
+                : String.format(java.util.Locale.ROOT, "%d:%02d", m, s);
     }
 }

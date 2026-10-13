@@ -57,7 +57,7 @@ class TheGymCardAlwaysHasFourTilesTest {
 
         assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
-        assertThat(html).contains("1h 23min").contains("520 kcal").contains("7.082 kg")
+        assertThat(html).contains("1:23:00").contains("520 kcal").contains("7.082 kg")
                 .contains("BUONA")
                 .as("le serie sono nella cartolina e nei dati dei coach, non qui")
                 .doesNotContain("Serie");

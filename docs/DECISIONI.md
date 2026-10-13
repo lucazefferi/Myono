@@ -574,6 +574,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (8) — Anche la foto della cartolina si sposta e si ingrandisce, su una tela sua sotto alla cartolina
 - 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
 - 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
+- 2026-10-13 (5) — La durata sulla carta dell'ultima sessione a orologio: 33:50, non 33min
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 
 ### Mobile e integrazioni
@@ -34003,3 +34004,16 @@ scriveva il modello.
 - **Non si è riprodotta in locale la conversazione esatta**: le prove fanno la stessa sequenza con le classi vere e i
   messaggi finti (`TheLastWordIsTheProposalTest`, `CoachActionTurnsTest`, `ThePainIsAnsweredWithButtonsTest`,
   `AShorterSessionSaysItsKmTest`), e sono state viste fallire prima della correzione.
+
+## 2026-10-13 (5) — La durata sulla carta dell'ultima sessione a orologio: 33:50, non 33min
+
+Luca, 13/10, con la carta «Ultima sessione» della home accanto alla pagina dell'allenamento: *«Perché dice 33min se si sa
+che il tempo è 33:49?»*. La casella «Durata» della carta scriveva i soli minuti interi («33min», «1h 12min»: «come lo
+direbbe una persona»), la pagina dell'allenamento a orologio («33:49»): due tempi per la stessa corsa.
+
+**Cosa fa ora.** La carta scrive come la pagina: «33:50», e «1:12:05» oltre l'ora (`LastSessionCard.describeDuration`).
+Mai zero: un allenamento di 40 secondi è «0:40». La casella c'è dove c'era, quando la carta non ha la distanza (la
+palestra, una corsa senza GPS).
+
+*Non toccato*: le altre durate in minuti tondi - lo storico («44 min»), le sedute in programma («~55 min») - dicono una
+durata prevista o una riga di elenco, e non stanno accanto a un tempo a orologio dello stesso allenamento.
