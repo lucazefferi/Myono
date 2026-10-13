@@ -205,7 +205,7 @@
         </a>
 
         <div class="last-session-tools">
-            <!--/* Condividi, i grafici, e i grafici con il «+» che apre il caricamento (13/10): sotto, in shareAndCharts. */-->
+            <!--/* I grafici, condividi, e i grafici con il «+» che apre il caricamento (13/10): sotto, in shareAndCharts. */-->
             <th:block th:with="dataSheet=true">
                 <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
             </th:block>
@@ -362,10 +362,18 @@
   Il frammento legge `block`, l'allenamento (LastSessionCard), dal contesto di chi lo include.
 */-->
 <th:block th:fragment="shareAndCharts">
+            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca - tre barre - per chi
+                 non sa che il nome si tocca. Dal 13/10 la prima a sinistra, prima di condividi: Luca l'ha disegnata li',
+                 un riquadro vuoto davanti a condividi sulla cattura del mock. */-->
+            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
+               th:attr="aria-label=#{lastSession.charts}">
+                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
+            </a>
+
             <!--/*
               ---------- condividi ----------
 
-              Il primo, a sinistra (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              Il secondo, dopo i grafici (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
               e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
               passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
               anche qui l'id e' sempre un id di attivita'.
@@ -383,13 +391,6 @@
                     th:attr="aria-label=#{story.share}">
                 <span th:replace="~{fragments/icons :: icon('share')}"></span>
             </button>
-
-            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca - tre barre - per chi
-                 non sa che il nome si tocca. */-->
-            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
-               th:attr="aria-label=#{lastSession.charts}">
-                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
-            </a>
 
             <!--/* E sulla riga di un allenamento (dataSheet), l'ultima a destra, le stesse barre con un piccolo «+», che
                  aprono il foglio del caricamento - Luca, 13/10: «Le icone grafici devono essere due, una senza + che porta

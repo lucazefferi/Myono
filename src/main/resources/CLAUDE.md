@@ -278,7 +278,7 @@ mandare a capo.
 - **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A): la riga dello
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
-  prende il posto). **Dal 13/10 i comandi sono condividi, i grafici (dritti alla pagina) e i grafici con un piccolo «+»**,
+  prende il posto). **Dal 13/10 i comandi sono i grafici (dritti alla pagina), condividi e i grafici con un piccolo «+»**,
   che aprono il caricamento, **e la X sta sopra all'ultimo**, in colonna con lui: nell'angolo della carta, appena sopra l'occhiello, per il primo allenamento della carta
   (`.is-card-first`, dal template), nella riga vuota sopra alla propria per gli altri (lo stacco fra i blocchi è di 40).
   Luca: *«sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X»*, dopo un

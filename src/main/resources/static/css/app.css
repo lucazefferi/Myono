@@ -15230,7 +15230,7 @@ button.plan-create-remove-exercise.badge-delete {
    «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
    grafici, x» (Luca, 27/09). In cima a ogni allenamento una riga della casa, come quelle dello
    storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i comandi in una colonna
-   SORELLA del collegamento (dal 13/10 condividi, i grafici e i grafici con il «+», e la X sopra all'ultimo: in
+   SORELLA del collegamento (dal 13/10 i grafici, condividi e i grafici con il «+», e la X sopra all'ultimo: in
    fondo alla sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
    riga della data: le loro regole (.last-session-open, .last-session-actions, .last-session-when,
    a.session-title-link, il condividi da 34) sono andate con loro.
@@ -15305,7 +15305,7 @@ button.plan-create-remove-exercise.badge-delete {
    della riga. Si sposta il bottone intero - tessera e icona insieme - verso l'interno con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente.
 
-   TRE COMANDI DAL 13/10, sera: condividi, i grafici, e i grafici con un piccolo «+» che apre il caricamento - «Le icone
+   TRE COMANDI DAL 13/10, sera: i grafici, condividi, e i grafici con un piccolo «+» che apre il caricamento - «Le icone
    grafici devono essere due, una senza + che porta direttamente alla schermata dei grafici, una con + che apre opzioni di
    caricamento» (Luca); la X e' salita sopra all'ultima (sotto). Prima, nello stesso giorno, erano quattro - il «+», condividi, grafici, X - e Luca sulla
    cattura: «il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi». Le misure di quel
