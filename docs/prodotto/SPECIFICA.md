@@ -1602,6 +1602,10 @@ informativo senza vendor lock-in.
 > due volte nello storico, e la settimana contava il doppio dei chilometri. Un allenamento che ha già chiuso una seduta
 > programmata non ne chiude una seconda quando l'orologio ci si unisce. Corregge il [v4.179] (`docs/DECISIONI.md`,
 > 2026-10-09 (15)).
+> **[v4.213] (2026-10-13)** **Un trail chiude la corsa in programma, un trekking la camminata, e al contrario**, con lo
+> sport esatto per primo; e la settimana conta l'allenamento con lo sport della seduta che ha chiuso, chilometri compresi,
+> invece di una corsa fatta e «1 Trail running in più». Per i record, le gare e gli obiettivi restano due sport
+> (`docs/DECISIONI.md`, 2026-10-13 (3)).
 > **[v4.190] (2026-10-10)** **Un allenamento da uno screen in chat.** Mandato lo screen di un orologio o di un'app, il coach
 > lo legge e propone di metterlo nell'app con i numeri letti (distanza, tempo, passo, battito, cadenza, dislivello, calorie,
 > giri): su un allenamento dello stesso giorno scritto a mano, se i numeri tornano; con due strade («Aggiungili a quello»,

@@ -48,8 +48,9 @@ public class WeekProgressRepository {
      * and not the one being compared.
      *
      * <p><b>A day at a time, and unioned here.</b> The grouping is by the provider's own word for the
-     * sport, and {@link SportType#normalize} can land two of those on the same value - "Run" and
-     * "TrailRun" are both running. Adding their day counts would make one Tuesday into two, so the
+     * sport - or, for a workout that closed a planned session, by that session's sport (13/10: a trail
+     * that closed the run is the run, not a run done plus «1 Trail running in più») - and
+     * {@link SportType#normalize} can land two of those on the same value - "Run" and "running". Adding their day counts would make one Tuesday into two, so the
      * days themselves come back and are put into a set. Counting in SQL would have been shorter and
      * would have reintroduced the bug it is here to fix, one level up.
      *
@@ -63,13 +64,18 @@ public class WeekProgressRepository {
     public Map<SportType, WeekTotals> since(UUID userId, Instant weekStart, ZoneId zone) {
         Map<SportType, Set<LocalDate>> daysBySport = new EnumMap<>(SportType.class);
         Map<SportType, Double> metersBySport = new EnumMap<>(SportType.class);
+        // Un allenamento che ha chiuso una seduta conta con lo sport della seduta, chilometri compresi (13/10): un trail che
+        // chiude la corsa in programma (SportType.closes) e' la corsa di quel giorno, non la corsa fatta e «1 Trail running
+        // in piu'». La seduta e' una per allenamento; la prima per ora e id, come quella che un allenamento chiude.
         jdbc.query("""
-                SELECT sport_type,
-                       (start_time AT TIME ZONE ?)::date AS trained_on,
-                       COALESCE(sum(distance_m), 0)      AS meters
-                FROM activities
-                WHERE user_id = ? AND start_time >= ?
-                GROUP BY sport_type, trained_on
+                SELECT COALESCE((SELECT p.sport_type FROM planned_sessions p
+                                 WHERE p.done_activity_id = a.id AND p.user_id = a.user_id
+                                 ORDER BY p.planned_at NULLS FIRST, p.id LIMIT 1), a.sport_type) AS sport_type,
+                       (a.start_time AT TIME ZONE ?)::date AS trained_on,
+                       COALESCE(sum(a.distance_m), 0)      AS meters
+                FROM activities a
+                WHERE a.user_id = ? AND a.start_time >= ?
+                GROUP BY 1, trained_on
                 """,
                 (java.sql.ResultSet rs) -> {
                     SportType sport = SportType.normalize(rs.getString("sport_type"));
@@ -92,7 +98,7 @@ public class WeekProgressRepository {
      *
      * <p><b>Oggi aggiunge di rado qualcosa.</b> E' nato per le sedute spuntate a mano dall'agenda,
      * e la spunta a mano non esiste piu': una seduta diventa {@code DONE} solo quando un
-     * allenamento dello stesso giorno e della stessa disciplina la chiude ({@code
+     * allenamento dello stesso giorno, della stessa disciplina o di una che la chiude, la chiude ({@code
      * PlannedSessionService.onWorkoutRecorded}), e quell'allenamento e' gia' nel conto di {@code
      * activities}. Le giornate sono un insieme, quindi il doppione non conta due volte. I paragrafi
      * qui sotto raccontano il caso per cui e' nato.

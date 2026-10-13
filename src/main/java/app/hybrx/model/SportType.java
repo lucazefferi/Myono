@@ -224,8 +224,23 @@ public enum SportType {
      * settimana. E un orologio impostato su «CrossFit» ora registra CROSSFIT ({@link #normalize}), che deve
      * continuare a chiudere la palestra e il METCON come faceva quando arrivava come STRENGTH. Proposta approvata da
      * Luca il 03/10.
+     *
+     * <p><b>Corsa e trail si chiudono a vicenda, camminata e trekking anche</b> (13/10, Luca: <i>«io oggi ho in programma
+     * la corsa, ma faccio trail running e deve comunque considerarla come eseguita nel programma. Stesso discorso per
+     * trekking e camminata normale»</i>). Solo per il programma: restano due sport per tutto il resto - i record, le
+     * gare, come li chiama un dispositivo ({@link #recordedAs}, decisione del 09/10).
      */
     public List<SportType> closes() {
+        SportType twin = switch (this) {
+            case RUNNING -> TRAIL;
+            case TRAIL -> RUNNING;
+            case WALKING -> HIKING;
+            case HIKING -> WALKING;
+            default -> null;
+        };
+        if (twin != null) {
+            return List.of(this, twin);
+        }
         if (!GYM_FAMILY.contains(this)) {
             return List.of(this);
         }

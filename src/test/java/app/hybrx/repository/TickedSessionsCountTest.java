@@ -67,7 +67,9 @@ class TickedSessionsCountTest {
     void tickedSessionsBringNoDistance() throws IOException {
         String source = source();
 
-        int ticked = source.indexOf("FROM planned_sessions");
+        // Dal metodo delle sedute spuntate: dal 13/10 la query degli allenamenti legge anche lei planned_sessions, per lo
+        // sport della seduta che un allenamento ha chiuso, e i suoi metri sono quelli dell'allenamento.
+        int ticked = source.indexOf("private void addTickedByHand");
         assertThat(ticked).as("la query sulle sedute spuntate esiste").isGreaterThan(-1);
         assertThat(source.substring(ticked))
                 .as("da qui in poi non si tocca il conto dei metri: di una seduta spuntata non si"

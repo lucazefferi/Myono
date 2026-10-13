@@ -93,7 +93,7 @@ class AMetconClosesWithTheGymTest {
     void aGenericWorkoutDoesNotCloseStrength() {
         assertThat(SportType.TRAINING.closes(SportType.STRENGTH)).isFalse();
         assertThat(SportType.STRENGTH.closes(SportType.TRAINING)).isTrue();
-        assertThat(SportType.RUNNING.closes()).containsExactly(SportType.RUNNING);
+        assertThat(SportType.SWIMMING.closes()).containsExactly(SportType.SWIMMING);
     }
 
     private PlannedSession plannedAs(SportType sport) {

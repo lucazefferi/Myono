@@ -1646,8 +1646,8 @@ public class PlannedSessionService {
 
     /**
      * La seduta di oggi che una corsa dal vivo di questo sport chiude, se non ha una scheda: la prima ancora da fare di
-     * quello sport, nell'ordine in cui la corsa salvata la cerca ({@link #openSessionClosedBy}, qui sopra, e la lista di
-     * {@link #plannedFor}, tutte e due per ora e id). Un'altra seduta dello stesso sport non si apre dal vivo: la corsa
+     * quello sport, o di quello che chiude (un trail, la corsa: 13/10), nell'ordine in cui la corsa salvata la cerca
+     * ({@link #openSessionClosedBy}, qui sopra, e la lista di {@link #plannedFor}, tutte e due per ora e id). Un'altra seduta dello stesso sport non si apre dal vivo: la corsa
      * avrebbe il suo bersaglio e ne chiuderebbe una diversa (revisione funzionale del lotto 1b, 10/10). Sta qui, accanto
      * alla gemella, e la usano la pagina della corsa, «Inizia» sulla home e la IT che la confronta con il salvataggio
      * (scan del lotto 1b: stava in un controller, e un altro controller la chiamava).
@@ -1656,8 +1656,16 @@ public class PlannedSessionService {
      * @param sport lo sport della corsa
      */
     public static Optional<PlannedSessionView> closedByALiveRun(List<PlannedSessionView> today, SportType sport) {
-        return today.stream().filter(PlannedSessionView::isOpen).filter(candidate -> candidate.sport() == sport)
-                .findFirst().filter(candidate -> !candidate.hasPlan());
+        // Lo sport esatto, poi quello che chiude ({@link SportType#closes()}: un trail prende la corsa di oggi, 13/10),
+        // nello stesso ordine di openSessionClosedBy.
+        for (SportType planned : sport.closes()) {
+            Optional<PlannedSessionView> first = today.stream().filter(PlannedSessionView::isOpen)
+                    .filter(candidate -> candidate.sport() == planned).findFirst();
+            if (first.isPresent()) {
+                return first.filter(candidate -> !candidate.hasPlan());
+            }
+        }
+        return Optional.empty();
     }
 
     /**

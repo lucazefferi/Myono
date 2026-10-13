@@ -31,7 +31,7 @@ class EveryDisciplineEverywhereTest {
                     SportType.HYROX, SportType.OCR, SportType.CROSSFIT);
         }
         assertThat(SportType.TRAINING.closes()).containsExactly(SportType.TRAINING);
-        assertThat(SportType.RUNNING.closes()).containsExactly(SportType.RUNNING);
+        assertThat(SportType.SWIMMING.closes()).containsExactly(SportType.SWIMMING);
         assertThat(SportType.normalize("Crossfit")).as("Strava").isEqualTo(SportType.CROSSFIT);
     }
 

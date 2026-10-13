@@ -341,6 +341,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (2) — Un allenamento si chiama come il suo sport: scheda la palestra, WOD il CrossFit, circuito Hyrox e OCR, attività il resto; la libreria è «I tuoi allenamenti»
 - 2026-10-12 (3) — Le ripetute dal vivo: un'attività di corsa o di trail si esegue serie per serie col GPS, con i bottoni dei mock (lotto 2 dei moduli in esecuzione)
 - 2026-10-12 (10) — «I tuoi allenamenti» è una carta per disciplina: palestra, corsa e Hyrox in cima, e in ognuna «Nuovo …»
+- 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34003,3 +34004,34 @@ scriveva il modello.
 - **Non si è riprodotta in locale la conversazione esatta**: le prove fanno la stessa sequenza con le classi vere e i
   messaggi finti (`TheLastWordIsTheProposalTest`, `CoachActionTurnsTest`, `ThePainIsAnsweredWithButtonsTest`,
   `AShorterSessionSaysItsKmTest`), e sono state viste fallire prima della correzione.
+
+## 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
+
+Luca, 13/10: *«Fa in modo che un allenamento di trail running sia equiparato a un allenamento di corsa. Io oggi ho in
+programma la corsa, ma faccio trail running e deve comunque considerarla come eseguita nel programma di allenamento.
+Stesso discorso per trekking e camminata normale»*.
+
+**Cosa non andava.** Una seduta in programma si chiude con un allenamento dello stesso giorno e della stessa disciplina
+(`SportType.closes`), e corsa e trail erano due discipline: un trail lasciava la corsa del giorno da fare, e la settimana
+la contava saltata. Lo stesso per una camminata in programma e un trekking fatto.
+
+**Cosa fa ora.**
+- **Corsa e trail si chiudono a vicenda, camminata e trekking anche**, con lo sport esatto per primo: con una corsa e un
+  trail in programma lo stesso giorno, un trail chiude il trail e la corsa resta da fare. È la stessa regola che dal
+  03/10 fa chiudere a vicenda palestra, Hyrox, OCR e CrossFit, e vale ovunque si decide se una seduta è fatta: quando
+  l'allenamento arriva, quando la seduta si scrive dopo, la striscia della settimana, la home.
+- **Dal vivo uguale** (`PlannedSessionService.closedByALiveRun`): un trail fatto con la corsa dal vivo, senza un trail in
+  programma, prende come bersaglio la corsa di oggi, la stessa che chiuderà salvando.
+- **E la settimana lo conta una volta** (`WeekProgressRepository.since`): un allenamento che ha chiuso una seduta conta
+  con lo sport della seduta, chilometri compresi. Senza, «Questa settimana» avrebbe detto «Corsa 1/1» e sotto «1 Trail
+  running in più», oltre il 100% per una corsa sola - e succedeva già con la palestra che chiudeva un Hyrox. Un trail che
+  non ha chiuso niente resta un trail.
+
+**Cosa non si fa, apposta.** Restano due sport per tutto il resto: i record (un 10 km di trail non è il record dei 10 km su
+strada), le gare, lo storico, le foto delle carte, come li chiama un dispositivo (`SportType.recordedAs`, decisione del
+09/10). Gli obiettivi dichiarati («3 corse a settimana», i km settimanali) contano ancora per sport
+(`ActivityQueryRepository.weekTotalsBySportSince`): non li ha chiesti nessuno, e cambiarli è una decisione a parte.
+
+Prove: `ATrailClosesTheRunTest` (vista rossa prima), `ATrailThatClosedTheRunIsCountedOnceIT` (eseguita sul banco con
+PostgreSQL, vista rossa prima: 0 km di corsa e due giorni di trail), e tutte le IT del banco verdi tranne le tre di
+TimescaleDB.

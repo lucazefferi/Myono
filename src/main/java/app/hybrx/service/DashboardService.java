@@ -384,7 +384,8 @@ public class DashboardService {
         // allenamento di quello sport ({@code WeekProgressRepository.since}, che conta i giorni e ci mette
         // anche le sedute chiuse). Un giorno in piu' alza il conto; due sedute chiuse nello stesso
         // giorno restano due.
-        // Normalizzato: «Run» e «TrailRun» sono la stessa corsa, e un giorno con tutte e due e' un giorno.
+        // Normalizzato: «Run» e «running» sono la stessa corsa, e un giorno con tutte e due e' un giorno; un trail che ha chiuso
+        // la corsa in programma conta come corsa (13/10, WeekProgressRepository.since).
         var trained = weekProgress.since(userId, monday.atStartOfDay(zone).toInstant(), zone);
         List<DashboardSummary.DisciplineProgress> rows = new ArrayList<>();
         java.util.Set<SportType> inCalendar = java.util.EnumSet.noneOf(SportType.class);
