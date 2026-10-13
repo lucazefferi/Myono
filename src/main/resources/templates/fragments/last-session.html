@@ -205,7 +205,7 @@
         </a>
 
         <div class="last-session-tools">
-            <!--/* Condividi, e i grafici con il «+» che apre «Grafici e dati» (13/10): sotto, in shareAndCharts. */-->
+            <!--/* Condividi, i grafici, e i grafici con il «+» che apre il caricamento (13/10): sotto, in shareAndCharts. */-->
             <th:block th:with="dataSheet=true">
                 <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
             </th:block>
@@ -365,7 +365,7 @@
             <!--/*
               ---------- condividi ----------
 
-              Il primo dei due, a sinistra (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              Il primo, a sinistra (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
               e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
               passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
               anche qui l'id e' sempre un id di attivita'.
@@ -385,18 +385,21 @@
             </button>
 
             <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca - tre barre - per chi
-                 non sa che il nome si tocca. Sulla riga di un allenamento (dataSheet) dal 13/10 le barre hanno un piccolo
-                 «+» e aprono «Grafici e dati»: i grafici, e i dati dell'orologio da aggiungere - «quell'icona apre i grafici
-                 disponibili e dentro c'è anche opzioni per fit e screenshot» (Luca). Senza script e' un collegamento a
-                 ?dati=id, che il server manda aperto. Sulla riga di una gara resta la porta ai grafici della corsa. */-->
-            <a class="orb-x last-session-charts" th:unless="${dataSheet == true}" th:href="@{${block.detailsHref()}}"
+                 non sa che il nome si tocca. */-->
+            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
                th:attr="aria-label=#{lastSession.charts}">
                 <span th:replace="~{fragments/icons :: icon('bars')}"></span>
             </a>
+
+            <!--/* E sulla riga di un allenamento (dataSheet), l'ultima a destra, le stesse barre con un piccolo «+», che
+                 aprono il foglio del caricamento - Luca, 13/10: «Le icone grafici devono essere due, una senza + che porta
+                 direttamente alla schermata dei grafici, una con + che apre opzioni di caricamento». Sopra di lei, in
+                 colonna, la X. Senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla riga di una
+                 gara non c'e': la corsa collegata ha gia' i suoi dati. */-->
             <a class="orb-x last-session-charts has-data-plus" th:if="${dataSheet == true}"
                th:with="sheet=${'carica-' + block.activity().id()}"
                th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
-               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.data}">
+               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
                 <span th:replace="~{fragments/icons :: icon('bars')}"></span>
                 <span class="data-plus" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('plus')}"></span></span>
             </a>
@@ -404,13 +407,12 @@
 
 
 <!--/*
-  ---------- il foglio «Grafici e dati» (Luca, 13/10) ----------
+  ---------- il foglio del caricamento: «Carica i dati dell'allenamento» (Luca, 13/10) ----------
 
-  Lo apre l'icona dei grafici con il «+». In cima una riga sola verso la pagina dell'allenamento, con i grafici, i giri e
-  le zone (Luca: una riga sola, non una per grafico). Sotto, «Aggiungi i dati dell'orologio»: «metti due opzione "carica
+  Lo apre l'icona dei grafici con il «+» (quella senza porta dritta alla pagina dei grafici): «metti due opzione "carica
   file fit" e "carica screenshot dei dati" con una spiegazione breve e concisa che spiega che serve a caricare file fit o
   screen dell'orologio associandoli a quell'allenamento così che coach possa valutarli». Il foglio della casa, con le
-  righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, poi le righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo
+  righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, una riga di spiegazione, le due righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo
   (data-send-on-choose, app.js); senza script parte con «Invia», che c'e' solo allora.
 
   - Il .FIT va a /import/onto/{id}: le regole di ogni caricamento, e il file si unisce a questo allenamento quando e'
@@ -438,19 +440,6 @@
             </a>
         </header>
         <div class="record-sheet-body">
-            <ul class="record-list add-data-charts">
-                <li class="record-tile">
-                    <a class="record-open" th:href="@{${block.detailsHref()}}">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('bars')}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what" th:text="#{lastSession.data.charts}">Charts and details</span>
-                            <span class="record-sub"
-                                  th:text="${block.isGym()} ? #{lastSession.data.charts.gym} : #{lastSession.data.charts.sub}">Heart rate, pace, altitude and laps</span>
-                        </span>
-                    </a>
-                </li>
-            </ul>
-            <p class="record-sub add-data-kicker" th:text="#{lastSession.addData.kicker}">Add the watch's data</p>
             <p class="muted add-data-lead" th:text="#{lastSession.addData.lead}">Your watch's data on this workout.</p>
             <ul class="record-list">
                 <li class="record-tile">

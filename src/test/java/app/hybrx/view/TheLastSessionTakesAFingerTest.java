@@ -55,7 +55,12 @@ class TheLastSessionTakesAFingerTest {
     }
 
     private static List<El> charts(List<El> row) {
-        return with(tools(row), El.of("a.orb-x.last-session-charts").at(false, false));
+        return with(tools(row), El.of("a.orb-x.last-session-charts"));
+    }
+
+    /** I grafici con il «+», l'ultimo a destra (13/10): apre il caricamento. */
+    private static List<El> plus(List<El> row) {
+        return with(tools(row), El.of("a.orb-x.last-session-charts.has-data-plus").at(false, true));
     }
 
     /** La X e' sorella della riga, nel blocco dell'allenamento (13/10): sopra alla riga, non nella colonna dei comandi. */
@@ -120,7 +125,8 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>Due comandi nella riga dal 13/10 sera</b>, condividi e i grafici con il «+», e la X sopra di loro. Quel giorno
+     * <b>Tre comandi nella riga dal 13/10 sera</b>, condividi, i grafici e i grafici con il «+» (<i>«una senza + che porta
+     * direttamente alla schermata dei grafici, una con + che apre opzioni di caricamento»</i>), e la X sopra all'ultimo. Quel giorno
      * erano stati quattro - <i>«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
      * eguagliando l'area di clic»</i>, poi <i>«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora
      * troppo grossi»</i> - e la sera Luca li ha ridisegnati: <i>«sposta la X [...] in alto a dx della card [...] ultima
@@ -129,7 +135,7 @@ class TheLastSessionTakesAFingerTest {
      * la tessera da 22.
      */
     @Test
-    @DisplayName("condividi e i grafici: colonne uguali, alte quanto la riga, ognuna piu' di un 44 per 44, tessere da 22")
+    @DisplayName("condividi, i grafici e i grafici con il «+»: colonne uguali, alte quanto la riga, piu' di un 44 per 44, tessere da 22")
     void theCommandsTakeTheWholeHeightAndTheSameArea() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
@@ -140,7 +146,7 @@ class TheLastSessionTakesAFingerTest {
                 assertThat(value(css, tools(row), "align-items", context))
                         .as("e stende i comandi per tutta l'altezza").isEqualTo("stretch");
 
-                List<List<El>> commands = new ArrayList<>(List.of(charts(row)));
+                List<List<El>> commands = new ArrayList<>(List.of(charts(row), plus(row)));
                 if (context.script()) {
                     commands.add(0, share(row));
                 }
@@ -185,7 +191,7 @@ class TheLastSessionTakesAFingerTest {
                 assertThat(px(css, x(row), "min-width", context)).isGreaterThanOrEqualTo(44);
                 assertThat(px(css, x(row), "min-height", context)).isGreaterThanOrEqualTo(44);
                 assertThat(Cascade.px(css.winner(x(row), "width", context, "::before"))).as("la tessera della X")
-                        .isEqualTo(Cascade.px(css.winner(charts(row), "width", context, "::before")));
+                        .isEqualTo(Cascade.px(css.winner(plus(row), "width", context, "::before")));
             }
             List<El> first = with(CARD, El.of("div.last-session-block.is-card-first"));
             assertThat(value(css, first, "position", context))
@@ -212,16 +218,18 @@ class TheLastSessionTakesAFingerTest {
         }
     }
 
-    /** I grafici sono una porta, come condividi: nel colore dell'accento da leggere, anche sotto al dito. */
+    /** I grafici sono una porta, come condividi, e quelli con il «+» anche: nell'accento da leggere, anche sotto al dito. */
     @Test
-    @DisplayName("l'icona dei grafici e' nell'accento da leggere, da ferma e sotto al dito")
+    @DisplayName("le due icone dei grafici sono nell'accento da leggere, da ferme e sotto al dito")
     void theChartsWearTheAccent() throws IOException {
         Cascade css = Cascade.app();
         for (List<El> row : rows()) {
             for (boolean hover : new boolean[] {false, true}) {
                 Context where = new Context(360, true, hover);
-                assertThat(value(css, charts(row), "color", where)).as(hover ? "sotto al dito" : "da ferma")
-                        .isEqualTo("var(--accent-text)");
+                for (List<El> door : List.of(charts(row), plus(row))) {
+                    assertThat(value(css, door, "color", where)).as(hover ? "sotto al dito" : "da ferma")
+                            .isEqualTo("var(--accent-text)");
+                }
             }
         }
     }

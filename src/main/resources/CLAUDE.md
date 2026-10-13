@@ -278,13 +278,13 @@ mandare a capo.
 - **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A): la riga dello
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
-  prende il posto). **Dal 13/10 i comandi sono condividi e i grafici con un piccolo «+»**, che apre «Grafici e dati», **e
-  la X sta sopra di loro**, in colonna con i grafici: nell'angolo della carta, appena sopra l'occhiello, per il primo allenamento della carta
+  prende il posto). **Dal 13/10 i comandi sono condividi, i grafici (dritti alla pagina) e i grafici con un piccolo «+»**,
+  che aprono il caricamento, **e la X sta sopra all'ultimo**, in colonna con lui: nell'angolo della carta, appena sopra l'occhiello, per il primo allenamento della carta
   (`.is-card-first`, dal template), nella riga vuota sopra alla propria per gli altri (lo stacco fra i blocchi è di 40).
   Luca: *«sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X»*, dopo un
   giro a quattro comandi in fila che non andava. Colonne da 30 alte almeno 65 (più di un 44 per 44, come la presa della
   libreria), tessere da 22 - *«i bottoni sono ancora troppo grossi»* sulle 26 -: è l'eccezione scritta ai 44 di larghezza,
-  e vale solo qui. La X tiene i 44 e il ritaglio di ogni X. **I comandi a 360 costano al nome**: gli restano 206 punti
+  e vale solo qui. La X tiene i 44 e il ritaglio di ogni X. **I comandi a 360 costano al nome**: gli restano 176 punti
   («Altro allenamento» nel corpo 15 ne chiede 119,7). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il
   conto (`TheLastSessionTakesAFingerTest`).
 - **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga

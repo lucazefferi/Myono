@@ -62,21 +62,28 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     @Test
-    @DisplayName("l'icona dei grafici apre «Grafici e dati» di quell'allenamento, e ha un nome; il nome porta a detailsHref")
+    @DisplayName("l'icona dei grafici porta a detailsHref, quella con il «+» apre il caricamento; tutte e due hanno un nome")
     void theChartsOpenTheDetails() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(run(id), 4, WorkoutRating.none(), null)));
 
         String charts = element(row, "a", "last-session-charts");
-        // Dal 13/10 i grafici hanno il «+» e aprono il foglio «Grafici e dati», la cui prima riga e' la pagina
-        // dell'allenamento (AWorkoutTakesItsWatchDataTest); senza script e' ?dati, che il server manda aperto.
         assertThat(charts)
-                .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
-                .contains("data-sheet-open=\"carica-" + id + "\"")
-                .contains("aria-label=\"Grafici e dati di questo allenamento\"")
+                .contains("href=\"/activities/" + id + "\"")
+                .contains("aria-label=\"Grafici e dettagli\"")
+                .doesNotContain("data-plus")
                 .as("le tre barre, disegnate: nessuna parola accanto")
                 .contains("<rect");
+        // E l'ultima a destra, le stesse barre con il «+» (13/10, Luca: «una senza + che porta direttamente alla
+        // schermata dei grafici, una con + che apre opzioni di caricamento»): apre il foglio, o ?dati senza script.
+        String plus = element(row, "a", "has-data-plus");
+        assertThat(plus)
+                .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
+                .contains("data-sheet-open=\"carica-" + id + "\"")
+                .contains("aria-label=\"Carica i dati di questo allenamento\"")
+                .contains("data-plus");
+        assertThat(row.indexOf("has-data-plus")).as("dopo i grafici senza «+»").isGreaterThan(row.indexOf("last-session-charts\""));
         // Il nome resta il collegamento al dettaglio, e alla stessa pagina.
         assertThat(element(row, "a", "record-open"))
                 .contains("href=\"/activities/" + id + "\"")
@@ -92,7 +99,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
      * porta per il nome e per l'icona.
      */
     @Test
-    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, dal nome e dal foglio dei grafici")
+    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, dal nome e dai grafici")
     void aGymSessionOpensItsSessionPage() {
         UUID session = UUID.randomUUID();
         ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T15:41:00Z"),
@@ -102,12 +109,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(gym, null, WorkoutRating.none(), 1440)));
 
-        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(new app.hybrx.dto.TrainingDay(
-                java.time.LocalDate.parse("2026-09-25"), List.of(new LastSessionCard(gym, null, WorkoutRating.none(), 1440)),
-                List.of())));
-        String sheet = card.substring(card.indexOf("id=\"carica-" + gym.id() + "\""));
-        assertThat(sheet.substring(0, sheet.indexOf("Grafici e dettagli")))
-                .as("la prima riga del foglio porta alla pagina della seduta").contains("href=\"/sessions/" + session + "\"");
+        assertThat(element(row, "a", "last-session-charts")).contains("href=\"/sessions/" + session + "\"");
         assertThat(element(row, "a", "record-open")).contains("href=\"/sessions/" + session + "\"");
         assertThat(row).doesNotContain("href=\"/activities/" + gym.id() + "\"");
         // La riga piccola: l'ora e l'origine, «17:41 · HYBRX» (maiuscolo lo fa il foglio di stile).

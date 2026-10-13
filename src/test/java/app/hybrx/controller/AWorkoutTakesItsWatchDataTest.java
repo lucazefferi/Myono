@@ -100,7 +100,7 @@ class AWorkoutTakesItsWatchDataTest {
     }
 
     @Test
-    @DisplayName("ogni allenamento ha i grafici con il «+» e il suo foglio, fuori dalla piega, con le strade verso il suo id")
+    @DisplayName("ogni allenamento ha i grafici con il «+» e il suo foglio, fuori dalla piega, con le due strade verso il suo id")
     void everyWorkoutHasItsPlusAndItsSheet() {
         UUID today = UUID.randomUUID();
         UUID before = UUID.randomUUID();
@@ -124,13 +124,13 @@ class AWorkoutTakesItsWatchDataTest {
                     .contains("hx-post=\"/chat/onto/" + id + "\"")
                     .contains("name=\"photo\"").contains("accept=\"image/*\"")
                     .contains("data-photo-watch")
-                    .contains("Grafici e dati").contains("Grafici e dettagli")
                     .contains("Carica file .FIT").contains("Carica screenshot dei dati")
                     .as("chiuso, se il server non l'ha scelto").doesNotContain(" open=\"open\"");
             assertThat(one.split("data-send-on-choose", -1)).as("tutti e due partono alla scelta").hasSize(3);
         }
         int plus = html.indexOf("has-data-plus");
-        assertThat(plus).as("i grafici con il «+», dopo condividi").isGreaterThan(html.indexOf("session-share"));
+        assertThat(plus).as("i grafici con il «+», ultimi, dopo condividi e i grafici")
+                .isGreaterThan(html.indexOf("last-session-charts\""));
         assertThat(html).as("una X per allenamento, fuori dalla colonna dei comandi")
                 .doesNotContain("session-add-data");
         assertThat(html.indexOf("<form class=\"session-delete\"")).as("la X dopo la riga, sua sorella")

@@ -34152,15 +34152,18 @@ eguagliando l'area di clic»*; e lo screenshot si conferma *«In chat»*.
 in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il file diventava un secondo allenamento. Il «+» dice quale, e il server lo prende per buono solo se l'allenamento è dell'atleta.
 
 **Cosa fa ora.**
-- **La riga, com'è finita la sera.** Due comandi in coda: **condividi** a sinistra, poi **i grafici con un piccolo «+»**
-  (un disco nell'accento sull'angolo della tessera). **La X è salita sopra di loro**, in colonna con i grafici: per il primo
+- **La riga, com'è finita la sera.** Tre comandi in coda: **condividi**, **i grafici**, che portano dritti alla pagina
+  dell'allenamento, e ultimi a destra **i grafici con un piccolo «+»** (un disco nell'accento sull'angolo della tessera),
+  che aprono il caricamento - *«Le icone grafici devono essere due, una senza + che porta direttamente alla schermata dei
+  grafici, una con + che apre opzioni di caricamento»*. **La X è salita sopra all'ultimo**, in colonna con lui: per il primo
   allenamento della carta nell'angolo in alto a destra, appena sopra la riga «ULTIMA SESSIONE martedì 13 ottobre» (dove
   Luca l'ha disegnata sulla cattura del telefono, quindici punti più su del mock), per gli altri - un secondo
   allenamento nello stesso giorno, quelli del giorno prima - nella riga vuota sopra alla loro, che lo stacco fra due blocchi
   (da 18 a 40 punti) lascia apposta. L'occhiello lascia il posto alla X, e un giorno lungo («mercoledì 30 settembre», che a
   360 arrivava sotto la X) va a capo. Le colonne sono larghe 30 e alte quanto la riga (almeno 65: 30 per 65 è più di un 44
   per 44, come la presa della libreria), le tessere da 22 con il glifo da 13; la X ha il bersaglio da 44 con il ritaglio di
-  tre di ogni X (29/09). A 360 al nome restano 206 punti.
+  tre di ogni X (29/09). A 360 al nome restano 176 punti: «Altro allenamento» ne chiede 119,7, «Gare a ostacoli (OCR)»
+  148 e ci sta anche lui.
   Ci si è arrivati in tre giri, tutti il 13/10. Prima quattro comandi in fila - il «+», condividi, grafici, X - con la X alla
   stessa distanza degli altri: *«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
   eguagliando l'area di clic»*. Sulla cattura: *«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora
@@ -34174,11 +34177,9 @@ in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il
   e un allenamento cancellato resta comunque la conferma che nomina la cosa (`ADestructiveIconHasAirAroundItTest`). Sulle
   date l'aria resta. Nel primo commit la regola dei dieci punti era ancora scritta, battuta da una regola dopo, e la prova
   che la chiedeva passava sul codice morto: ora c'è una regola sola.
-- **I grafici con il «+» aprono «Grafici e dati»**: in cima una riga sola, «Grafici e dettagli», verso la pagina
-  dell'allenamento (Luca: una riga sola, non una per grafico); sotto, l'occhiello «Aggiungi i dati dell'orologio» con la
-  frase *«Un file .FIT o uno screenshot su questo allenamento: il coach lo valuta con i numeri veri.»* e le due righe. La riga
-  dei grafici dice cosa c'è nella pagina, «Battito, passo, altitudine e giri» o, per la palestra, «Serie, carichi e tempi»,
-  senza guardare se i campioni ci sono: costerebbe una lettura per riga, e la pagina dice da sé quando mancano.
+- **I grafici con il «+» aprono «Carica i dati dell'allenamento»**: la frase *«Un file .FIT o uno screenshot dell'orologio
+  su questo allenamento: il coach lo valuta con i numeri veri.»* e le due righe. Per un giro il foglio si è chiamato «Grafici
+  e dati» e aveva in cima una riga verso la pagina dei grafici: è andata quando i grafici sono tornati un'icona loro.
 - **Il foglio** è uno per allenamento, fuori dalla piega del giorno prima, con sport, giorno e ora in cima. Le due righe dei
   dati - «Carica file .FIT» e «Carica screenshot dei dati» - sono l'etichetta del loro campo file, e scelto il file il modulo
   parte da solo (`data-send-on-choose`); senza script c'è «Invia», e il foglio arriva aperto da `?dati=id`.

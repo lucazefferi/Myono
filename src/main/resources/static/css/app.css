@@ -15230,8 +15230,8 @@ button.plan-create-remove-exercise.badge-delete {
    «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
    grafici, x» (Luca, 27/09). In cima a ogni allenamento una riga della casa, come quelle dello
    storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i comandi in una colonna
-   SORELLA del collegamento (dal 13/10 condividi e i grafici con il «+», e la X sopra di loro: in fondo alla
-   sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
+   SORELLA del collegamento (dal 13/10 condividi, i grafici e i grafici con il «+», e la X sopra all'ultimo: in
+   fondo alla sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
    riga della data: le loro regole (.last-session-open, .last-session-actions, .last-session-when,
    a.session-title-link, il condividi da 34) sono andate con loro.
 
@@ -15245,7 +15245,7 @@ button.plan-create-remove-exercise.badge-delete {
 
    IL NOME NON SI TAGLIA A 360 (dall'OCR, «Gare a ostacoli (OCR)», 148 punti, si': con i puntini): misurato
    il 27/09, la riga e' larga 290 e al nome restano 130 punti con tre comandi, 174 senza script (due);
-   misurato il 13/10, 206 con condividi e grafici da 30, e «Altro allenamento» nel corpo 15 ne chiede 119,7.
+   misurato il 13/10, 176 con i tre comandi da 30, e «Altro allenamento» nel corpo 15 ne chiede 119,7.
    Nel corpo 16, «Altro allenamento»
    ne chiede 127,7, «Trail and hiking» 111,4, «Trail e trekking» 108,3; nel 17 delle righe dello storico
    «Altro allenamento» ne chiedeva 135,7, e con la casella da 40 attorno alla sagoma ne restavano 108.
@@ -15305,8 +15305,9 @@ button.plan-create-remove-exercise.badge-delete {
    della riga. Si sposta il bottone intero - tessera e icona insieme - verso l'interno con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente.
 
-   DUE COMANDI DAL 13/10, sera: condividi a sinistra, poi i grafici con un piccolo «+», che apre «Grafici e dati»; la X e'
-   salita sopra di loro (sotto). Prima, nello stesso giorno, erano quattro - il «+», condividi, grafici, X - e Luca sulla
+   TRE COMANDI DAL 13/10, sera: condividi, i grafici, e i grafici con un piccolo «+» che apre il caricamento - «Le icone
+   grafici devono essere due, una senza + che porta direttamente alla schermata dei grafici, una con + che apre opzioni di
+   caricamento» (Luca); la X e' salita sopra all'ultima (sotto). Prima, nello stesso giorno, erano quattro - il «+», condividi, grafici, X - e Luca sulla
    cattura: «il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi». Le misure di quel
    giro restano:
    - ogni comando e' una colonna larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un bersaglio piu' grande di un
@@ -15393,9 +15394,6 @@ button.plan-create-remove-exercise.badge-delete {
    non si vede: scelto il file il modulo parte da solo (app.js, data-send-on-choose). Senza script il campo resta
    nascosto e il file scelto si manda con «Invia», che c'e' solo allora. */
 .add-data-lead { margin: 0 0 12px; }
-/* «Grafici e dettagli» in cima, poi «Aggiungi i dati dell'orologio» come un occhiello: lo stacco dice che sono due cose. */
-.add-data-sheet .record-list.add-data-charts { margin-bottom: 20px; }
-.add-data-kicker { display: block; margin: 0 0 6px; }
 .add-data-form { display: contents; }
 .add-data-input {
   position: absolute;
