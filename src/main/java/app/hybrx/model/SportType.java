@@ -231,15 +231,8 @@ public enum SportType {
      * gare, come li chiama un dispositivo ({@link #recordedAs}, decisione del 09/10).
      */
     public List<SportType> closes() {
-        SportType twin = switch (this) {
-            case RUNNING -> TRAIL;
-            case TRAIL -> RUNNING;
-            case WALKING -> HIKING;
-            case HIKING -> WALKING;
-            default -> null;
-        };
-        if (twin != null) {
-            return List.of(this, twin);
+        if (twin() != null) {
+            return List.of(this, twin());
         }
         if (!GYM_FAMILY.contains(this)) {
             return List.of(this);
@@ -251,6 +244,22 @@ public enum SportType {
             }
         }
         return List.copyOf(closes);
+    }
+
+    /**
+     * Lo sport che vale questo, per il programma e per il voto (13/10, Luca: «un allenamento di trail running sia
+     * equiparato a un allenamento di corsa [...] stesso discorso per trekking e camminata normale»): la corsa e il trail,
+     * la camminata e il trekking. Null per gli altri. Lo leggono {@link #closes()} e il paragone della qualità
+     * ({@code WorkoutEffectivenessService}); i record, le gare e i dispositivi li tengono due ({@link #recordedAs}).
+     */
+    public SportType twin() {
+        return switch (this) {
+            case RUNNING -> TRAIL;
+            case TRAIL -> RUNNING;
+            case WALKING -> HIKING;
+            case HIKING -> WALKING;
+            default -> null;
+        };
     }
 
     /** La palestra e le tre discipline a stazioni, che si chiudono a vicenda ({@link #closes()}). */

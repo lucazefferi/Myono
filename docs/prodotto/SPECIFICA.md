@@ -1495,6 +1495,9 @@ informativo senza vendor lock-in.
 > nota («Fondo lento · 4 km», non più 5 sopra a «Chilometri 4 km») (`docs/DECISIONI.md`, 2026-10-13 (2)).
 > **[v4.215] (2026-10-13)** **La durata sulla carta «Ultima sessione» è a orologio**, «33:50» e «1:12:05», come la pagina
 > dell'allenamento: era in minuti interi, «33min» (`docs/DECISIONI.md`, 2026-10-13 (5)).
+> **[v4.216] (2026-10-13)** **Sulla carta «Ultima sessione» una corsa ha distanza, durata, passo e qualità**: la durata non è
+> più un'alternativa a distanza e passo, e la qualità che non c'è ancora dice «Dopo qualche seduta». Il voto di un trail si
+> paragona anche con le corse, quello di un trekking con le camminate (`docs/DECISIONI.md`, 2026-10-13 (6)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
 > calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, «1 Camminata in più», e alza la
 > percentuale (sostituito dal [v4.150]: era una riga «fatte su fatte», «Camminata 1/1», dentro la media). Prima restava

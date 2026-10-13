@@ -222,10 +222,27 @@ class WorkoutEffectivenessServiceTest {
         service.grade(ATHLETE, WORKOUT);
 
         ArgumentCaptor<ActivityFilter> filter = ArgumentCaptor.forClass(ActivityFilter.class);
-        verify(history).findNewest(eq(ATHLETE), filter.capture(), anyInt());
-        assertThat(filter.getValue().sportType())
-                .as("a gym session is no evidence about a run")
-                .isEqualTo(SportType.RUNNING.id());
+        verify(history, times(2)).findNewest(eq(ATHLETE), filter.capture(), anyInt());
+        assertThat(filter.getAllValues()).extracting(ActivityFilter::sportType)
+                .as("a gym session is no evidence about a run; a trail is (13/10)")
+                .containsExactly(SportType.RUNNING.id(), SportType.TRAIL.id());
+    }
+
+    /**
+     * Luca, 13/10, con un trail scritto a mano senza la casella della qualità: di trail ne aveva pochi, e il voto si
+     * chiede solo con due allenamenti dello stesso sport prima. Il trail si paragona anche con le corse, e il trekking con
+     * le camminate - lo stesso giorno in cui si chiudono a vicenda nel programma.
+     */
+    @Test
+    @DisplayName("a trail is graded against the runs before it too")
+    void aTrailHasTheRunsAsItsHistory() {
+        ActivitySummary trail = new ActivitySummary(WORKOUT, WHEN, SportType.TRAIL.id(), null,
+                2029, 6000.0, 338.0, null, null, null, null, null, null, "MANUAL", null, null, null, null);
+        when(history.findNewest(eq(ATHLETE), any(ActivityFilter.class), anyInt())).thenAnswer(asked ->
+                SportType.RUNNING.id().equals(asked.<ActivityFilter>getArgument(1).sportType())
+                        ? List.of(earlierRun(1), earlierRun(3)) : List.of());
+
+        assertThat(service.ratingFor(ATHLETE, trail).pending()).isTrue();
     }
 
     /** 6 km at 6:32/km, which is the run on the athlete's own screenshot. */

@@ -60,10 +60,9 @@ class LastSessionCardTest {
     void aRunShowsDistanceAndPace() {
         LastSessionCard run = card(syncedRun(), 4, null);
 
-        assertThat(run.showsDuration())
-                .as("a run's duration is its distance divided by its pace: printing all three is "
-                        + "printing the same fact twice and pushes the grade onto a third row")
-                .isFalse();
+        // Fino al 13/10 no: «distanza e passo dicono gia' il tempo». Luca, con un trail scritto a mano: «perché non mostra il
+        // tempo totale?». Il tempo si legge, non si ricava.
+        assertThat(run.showsDuration()).as("a run shows its time beside distance and pace").isTrue();
     }
 
     /**

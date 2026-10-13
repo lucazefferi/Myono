@@ -313,6 +313,13 @@
         <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
             <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
         </th:block>
+        <!--/* E quando un voto non c'e' ancora, come nella palestra: la casella resta e dice come si riempie (13/10, un trail
+             scritto a mano senza la qualita', e niente che dicesse perche'). */-->
+        <li class="metric"
+            th:if="${block.rating() == null or (!block.rating().exists() and !block.rating().pending())}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{lastSession.effectiveness}">Session quality</span></span>
+            <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.later}">After a few sessions</span>
+        </li>
     </ul>
 </div>
 

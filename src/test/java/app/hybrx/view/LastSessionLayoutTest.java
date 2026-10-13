@@ -328,6 +328,8 @@ class LastSessionLayoutTest {
                 "(la regola delle cifre tabulari)",
                 "(la regola delle etichette)",
                 ".metric-grid",
+                // 13/10: la quinta casella di una corsa con il battito (la qualita') prende tutta la riga, solo sulla home.
+                ".last-session-block > .metric-grid > .metric:last-child:nth-child(odd)",
                 ".metric",
                 ".metric-label",
                 ".metric-value",

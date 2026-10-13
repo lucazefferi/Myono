@@ -131,16 +131,15 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
     }
 
     /**
-     * Whether to print the duration instead of distance and pace.
+     * Se la carta scrive la durata: sempre, quando ce n'e' una.
      *
-     * <p>The two are alternatives, not additions, and that is what keeps the grid at four tiles for
-     * every kind of workout. A run says how far and how fast, and its duration is the two divided; a
-     * session in the weights room has no distance at all, and how long it took is the only thing left
-     * that says how much of it there was.
+     * <p>Fino al 13/10 era un'alternativa a distanza e passo («la durata di una corsa e' le due divise»), per tenere la
+     * griglia a quattro caselle. Luca, con un trail scritto a mano che diceva solo 6,0 km e 5:38/km: «perché non mostra il
+     * tempo totale?». Il tempo si legge, non si ricava: una corsa ha distanza, durata, passo e qualita'; con il battito
+     * dell'orologio sono cinque, e la qualita' prende tutta la riga in fondo (app.css, .last-session-block).
      */
     public boolean showsDuration() {
-        return activity.durationSeconds() != null && activity.durationSeconds() > 0
-                && (activity.distanceMeters() == null || activity.distanceMeters() <= 0);
+        return activity.durationSeconds() != null && activity.durationSeconds() > 0;
     }
 
     /**

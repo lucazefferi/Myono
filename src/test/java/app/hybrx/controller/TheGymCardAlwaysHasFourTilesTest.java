@@ -101,6 +101,11 @@ class TheGymCardAlwaysHasFourTilesTest {
                 .doesNotContain("attive");
     }
 
+    /** Le etichette delle caselle, in ordine: le legge anche {@link ARunCardHasItsTimeAndGradeTest}. */
+    static List<String> labelsOf(String html) {
+        return labels(html);
+    }
+
     private static List<String> labels(String html) {
         String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
                 html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));

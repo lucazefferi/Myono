@@ -8041,6 +8041,9 @@ input, select, textarea { color-scheme: inherit; }
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* Nella carta dell'ultima sessione una corsa con il battito ha cinque caselle (13/10: la durata c'e' sempre): l'ultima,
+   la qualita', prende tutta la riga invece di restare sola su mezza. */
+.last-session-block > .metric-grid > .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* La tessera: la faccia della pagina, il fianco del suo stesso colore, l'ombra corta di una
    casella appoggiata sulla carta.
 

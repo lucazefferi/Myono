@@ -229,9 +229,19 @@ public class WorkoutEffectivenessService {
      * to ask a question about a row already in hand.
      */
     private List<ActivitySummary> comparableTo(UUID userId, String sportType, Instant startTime) {
-        return history.findNewest(userId, new ActivityFilter(sportType, null, null, null),
-                        COMPARISON_SESSIONS + 1).stream()
+        // Lo sport e il suo gemello (13/10): un trail si paragona anche con le corse, un trekking con le camminate. Di
+        // trail Luca ne aveva pochi, e il voto non arrivava mai. Due letture limitate, unite per data.
+        List<String> sports = new java.util.ArrayList<>(List.of(sportType));
+        app.hybrx.model.SportType twin = app.hybrx.model.SportType.normalize(sportType).twin();
+        if (twin != null) {
+            sports.add(twin.id());
+        }
+        return sports.stream()
+                .flatMap(sport -> history.findNewest(userId, new ActivityFilter(sport, null, null, null),
+                        COMPARISON_SESSIONS + 1).stream())
                 .filter(row -> row.startTime().isBefore(startTime))
+                .distinct()
+                .sorted(java.util.Comparator.comparing(ActivitySummary::startTime).reversed())
                 .limit(COMPARISON_SESSIONS)
                 .toList();
     }

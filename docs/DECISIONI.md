@@ -576,6 +576,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (7) — «Come si esegue» anche nell'esecuzione: la spiegazione della scheda nella carta dell'esercizio
 - 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
 - 2026-10-13 (5) — La durata sulla carta dell'ultima sessione a orologio: 33:50, non 33min
+- 2026-10-13 (6) — Una corsa sulla carta ha sempre la durata, e il trail ha il suo voto: si paragona anche con le corse
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 
 ### Mobile e integrazioni
@@ -34049,3 +34050,25 @@ palestra, una corsa senza GPS).
 
 *Non toccato*: le altre durate in minuti tondi - lo storico («44 min»), le sedute in programma («~55 min») - dicono una
 durata prevista o una riga di elenco, e non stanno accanto a un tempo a orologio dello stesso allenamento.
+
+## 2026-10-13 (6) — Una corsa sulla carta ha sempre la durata, e il trail ha il suo voto: si paragona anche con le corse
+
+Luca, 13/10, con il trail scritto a mano sulla carta «Ultima sessione» (6,0 km e 5:38/km, nient'altro): *«perché non
+mostra il tempo totale e non dice la qualità dell'allenamento? Si è sputtanato qualcosa, indaga e risolvi»*.
+
+**Non si era rotto niente: erano due regole.**
+- **La durata** la carta di una corsa la toglieva apposta: «distanza e passo dicono già il tempo», per tenere la griglia a
+  quattro caselle (`LastSessionCard.showsDuration`).
+- **La qualità** si chiede solo con almeno due allenamenti dello stesso sport prima (`WorkoutEffectivenessService`,
+  `MIN_HISTORY`), e il trail è uno sport a parte dal 03/10: di trail Luca ne aveva pochi. Senza voto, per corsa e trail la
+  casella spariva senza una parola; la palestra invece scrive «Dopo qualche seduta».
+
+**Cosa fa ora.**
+- **La durata c'è sempre**, a orologio (2026-10-13 (5)): una corsa ha distanza, durata, passo e qualità. Con il battito
+  dall'orologio le caselle sono cinque, e la qualità prende tutta la riga in fondo (`.last-session-block`, app.css).
+- **Il trail si paragona anche con le corse, il trekking con le camminate** (`SportType.twin`, la stessa coppia che
+  chiude le sedute in programma, 2026-10-13 (3)): due letture limitate, unite per data, senza doppioni.
+- **Una corsa senza voto dice «Dopo qualche seduta»**, come la palestra.
+
+Visto a 360 punti con un trail e una corsa con il battito nel database locale (tolti dopo). Prove: `ARunCardHasItsTimeAndGradeTest`,
+`LastSessionCardTest`, `WorkoutEffectivenessServiceTest` (`aTrailHasTheRunsAsItsHistory`), viste rosse prima.
