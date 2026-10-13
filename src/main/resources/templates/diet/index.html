@@ -116,8 +116,9 @@
       selected on the server before the sheet is rendered. What somebody wants at eleven in the morning is not the whole
       plan but the next thing on it, which is the one meal marked here.
 
-      One line per meal, not the list of dishes with their grammages: that is the card immediately
-      below, and drawing it twice would make the page a scroll of the same thing. This answers "what
+      One line per meal - the name and the hour - and the dishes open under it with a tap (13/10): the
+      full list with its grammages is the card immediately below, and drawing it twice would make the
+      page a scroll of the same thing. This answers "what
       am I eating at one o'clock"; the plan answers "how much of it".
 
       Only when a plan exists, which after the generator was removed means only when a professional
@@ -133,18 +134,8 @@
         </div>
         <p class="muted diet-lead" th:text="#{diet.today.lead}">What your plan says for today.</p>
 
-        <ul class="diet-today-list">
-            <li th:each="meal : ${dietToday.meals()}" class="diet-today-meal"
-                th:classappend="${meal.next()} ? 'is-next'">
-                <span class="diet-today-when">
-                    <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
-                    <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
-                    <span class="diet-today-now" th:if="${meal.next()}"
-                          th:text="#{diet.today.next}">now</span>
-                </span>
-                <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
-            </li>
-        </ul>
+        <!--/* Le righe della home, un frammento solo: ogni pasto una piega chiusa, il nome fuori e i piatti dentro (13/10). */-->
+        <ul th:replace="~{fragments/nutrition-card :: dietTodayList}"></ul>
     </section>
 
     <!--/* ---------- the plan ---------- */-->

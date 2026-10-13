@@ -822,6 +822,9 @@ informativo senza vendor lock-in.
   > **[v4.199] (2026-10-11)** **Sulla home, nella piega «Dettagli alimentazione», sotto i pasti di oggi: «Dal tuo piano»**, i
   > pasti che il piano alimentare caricato prevede per oggi (come «Oggi mangi» su `/diet`); con un piano senza pasti per oggi,
   > «Nessuna ricetta per oggi»; senza piano, niente (`docs/DECISIONI.md`, 2026-10-11 (4)).
+  > **[v4.211] (2026-10-13)** **Ogni pasto del piano è una piega chiusa**, sulla home e in «Oggi mangi» di `/diet`: fuori il
+  > nome, l'ora e «Adesso» con la V a destra, dentro i piatti, che prima stavano sempre aperti sotto ogni pasto
+  > (`docs/DECISIONI.md`, 2026-10-13 (1)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.

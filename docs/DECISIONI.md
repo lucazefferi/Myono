@@ -378,6 +378,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-02 — Nessun commento del coach dopo un pasto registrato: costava a ogni pasto, e c'è già il bottone
 - 2026-10-06 (16) — «Imposta i miei obiettivi» torna in vista, subito sotto le quattro barre, e dentro porta all'obiettivo di peso
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
+- 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
 
 ### Interfaccia e marchio
 
@@ -33940,3 +33941,23 @@ conversazione torna alta quanto lo schermo. Verificato nel browser: sul telefono
 e si scrive la domanda dopo senza cliccare. Mentre il coach risponde la casella si riapre toccandola, come sempre, e quello
 che si scrive resta (2026-09-26, taglio 7). Il tasto a capo della tastiera del telefono continua ad andare a capo: «invio» è la
 freccia. La guardia è sul sorgente, detta tale (`TheKeyboardGoesDownAfterSendingTest`); la prova vera è quella col browser.
+
+## 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
+
+Luca, 13/10, con la carta «Dettagli alimentazione» della home aperta e i nomi dei pasti sottolineati: *«Comprimi e lascia
+solo il nome del pasto (colazione pranzo ecc) con V affianco a far capire che è espandibile e cliccandolo apre i
+dettagli»*. Cinque pasti con i loro piatti allungavano la carta di mezzo schermo.
+
+**Cosa fa ora.**
+- **Ogni pasto di «Dal tuo piano» è una piega chiusa**: fuori il nome, l'ora e «Adesso» sul prossimo pasto, e a destra la V
+  di tutte le altre pieghe (la regola condivisa di `.advice-more` e `.last-session-more`, che ruota aprendo); toccando la
+  riga si aprono i piatti. La riga è alta 44 e si tocca tutta: il margine sta sul titolo della piega.
+- **Anche «Oggi mangi» di `/diet`**, che erano le stesse righe scritte due volte: ora sono un frammento solo
+  (`fragments/nutrition-card :: dietTodayList`), e la home e `/diet` non possono più divergere. Le grammature intere restano
+  nella carta del piano sotto, su `/diet`.
+- Senza il binario delle pieghe: sono righe della stessa lista, e il binario sposterebbe i piatti fuori colonna.
+- Senza script è una `<details>` del browser: si apre lo stesso.
+
+**Cosa non si fa, apposta.** Il prossimo pasto («Adesso») parte chiuso come gli altri: la richiesta era comprimere, e il
+segno nell'accento dice già quale è. Si apre da solo se Luca lo chiede. La prova rende le due pagine e chiede una piega
+chiusa per pasto, il nome fuori e i piatti dentro (`TheHomeRemindsThePlannedMealsTest.everyMealIsAClosedFold`).

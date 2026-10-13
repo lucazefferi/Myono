@@ -58,4 +58,37 @@ class TheHomeRemindsThePlannedMealsTest {
 
         assertThat(reminderOn(home)).isNull();
     }
+
+    /**
+     * Luca, 13/10, con la carta della home e le righe sottolineate: <i>«Comprimi e lascia solo il nome del pasto (colazione
+     * pranzo ecc) con V affianco a far capire che è espandibile e cliccandolo apre i dettagli»</i>. Ogni pasto è una piega
+     * chiusa: nel titolo il nome, l'ora e «Adesso», i piatti dentro. Sulla home e in «Oggi mangi» di /diet, che sono le
+     * stesse righe (un frammento solo).
+     */
+    @Test
+    @DisplayName("ogni pasto del piano è una piega chiusa: il nome e l'ora fuori, i piatti dentro")
+    void everyMealIsAClosedFold() throws Exception {
+        HomePages home = new HomePages();
+        when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+        BodyPages.Diet diet = new BodyPages.Diet();
+        when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+
+        for (String list : List.of(reminderOn(home),
+                TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()), "class=\"card diet-today\""))) {
+            java.util.regex.Matcher fold = java.util.regex.Pattern.compile(
+                    "<details class=\"diet-today-fold\"( open)?>\\s*<summary class=\"diet-today-when\">(.*?)</summary>(.*?)</details>",
+                    java.util.regex.Pattern.DOTALL).matcher(list);
+            int folds = 0;
+            while (fold.find()) {
+                folds++;
+                assertThat(fold.group(1)).as("chiusa").isNull();
+                assertThat(fold.group(2)).as("nel titolo il nome, non i piatti").contains("diet-today-name")
+                        .doesNotContain("diet-today-dishes");
+                assertThat(fold.group(3)).as("i piatti dentro").contains("diet-today-dishes");
+            }
+            assertThat(folds).as("una piega per pasto").isPositive();
+            assertThat(list.replaceAll("(?s)<details class=\"diet-today-fold\".*?</details>", ""))
+                    .as("nessun piatto fuori da una piega").doesNotContain("diet-today-dishes");
+        }
+    }
 }

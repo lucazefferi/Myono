@@ -825,7 +825,7 @@
 
           Luca, 11/10: «aggiungi il reminder della dieta prevista in base al piano alimentare caricato, come era prima. Se
           non c'è nessun piano non mostrare reminder, se c'è ma non per quel giorno indica "nessuna ricetta per oggi"». Le
-          righe di «Oggi mangi» di /diet, con le sue classi: il nome e l'ora, il prossimo pasto segnato, i piatti sotto.
+          righe di «Oggi mangi» di /diet, lo stesso frammento (dietTodayList): il nome e l'ora, il prossimo pasto segnato.
           Su /diet non c'è: la pagina ha la sua carta, accanto al piano. dietToday è null senza un piano
           (NutritionCardModel.dietToday), vuoto con un piano che oggi non ha pasti.
         */-->
@@ -833,18 +833,26 @@
             <h3 class="nutrition-meals-h" th:text="#{diet.today.eyebrow}">From your plan</h3>
             <p class="muted nutrition-meals-empty" th:if="${dietToday.isEmpty()}"
                th:text="#{diet.today.none}">No recipe for today</p>
-            <ul class="diet-today-list" th:unless="${dietToday.isEmpty()}">
+            <th:block th:unless="${dietToday.isEmpty()}">
+            <!--/* Ogni pasto è una piega chiusa, con la V a destra: fuori il nome, l'ora e «Adesso», dentro i piatti (Luca,
+                 13/10: «Comprimi e lascia solo il nome del pasto con V affianco a far capire che è espandibile e cliccandolo
+                 apre i dettagli»). Erano cinque righe di piatti sempre aperte, e la carta della home si allungava di mezzo
+                 schermo. Le righe della stessa lista, quindi senza il binario delle pieghe. */-->
+            <ul class="diet-today-list" th:fragment="dietTodayList">
                 <li th:each="meal : ${dietToday.meals()}" class="diet-today-meal"
                     th:classappend="${meal.next()} ? 'is-next'">
-                    <span class="diet-today-when">
-                        <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
-                        <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
-                        <span class="diet-today-now" th:if="${meal.next()}"
-                              th:text="#{diet.today.next}">now</span>
-                    </span>
-                    <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
+                    <details class="diet-today-fold">
+                        <summary class="diet-today-when">
+                            <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
+                            <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
+                            <span class="diet-today-now" th:if="${meal.next()}"
+                                  th:text="#{diet.today.next}">now</span>
+                        </summary>
+                        <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
+                    </details>
                 </li>
             </ul>
+            </th:block>
         </div>
 
         <!--/*
