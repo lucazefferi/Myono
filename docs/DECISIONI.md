@@ -343,6 +343,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (10) — «I tuoi allenamenti» è una carta per disciplina: palestra, corsa e Hyrox in cima, e in ognuna «Nuovo …»
 - 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
 - 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
+- 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34109,3 +34110,30 @@ probabile, non vista**: della corsa al server arrivano solo i totali, e non c'è
 - **Il riepilogo che butta i metri del GPS sotto i 3 km/h** resta com'è: si potrebbero mettere nel campo i km contati, da
   correggere, invece del campo vuoto. È una regola del lotto 1b, «anche col tremolio».
 - I metri persi di questa corsa non si recuperano: non sono mai stati contati.
+
+## 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
+
+Luca, 13/10 sera, con «Questa settimana» che diceva «0 / 3 Corsa» e sotto «1 Trail running in più», e il coach che dava
+la corsa di oggi «ancora da fare»: *«Non considera il trail running come corsa»*.
+
+**Perché.** La regola del pomeriggio (2026-10-13 (3)) chiude una seduta quando arriva l'allenamento, o quando la seduta si
+scrive o si sposta (`PlannedSessionService.closeIfAlreadyDone`). Il trail di Luca era stato salvato alle 18:33, prima del
+rilascio: la corsa di oggi è rimasta aperta, e niente ricontrolla un allenamento già salvato. E un trail in un giorno senza
+corsa in programma restava «in più» accanto a una corsa da fare.
+
+**Cosa fa ora.**
+- **V161, una volta, all'avvio**: le sedute di corsa, trail, camminata e trekking ancora da fare delle ultime due
+  settimane, con un allenamento dello sport gemello nello stesso giorno dell'atleta che non ha già chiuso una seduta,
+  diventano fatte con quell'allenamento. Le stesse regole del codice: lo sport esatto prima (con una seduta aperta del suo
+  sport esatto quel giorno, l'allenamento la lascia a lei), un allenamento per seduta, la prima per ora e id; una saltata
+  resta saltata. Il fuso dell'account, o Europe/Rome come `AthleteClock`. Prima delle due settimane non si tocca niente:
+  erano settimane chiuse con la regola di allora. `OPERAZIONI.md` ha la query per vedere cosa ha chiuso.
+- **Nella settimana un trail conta come corsa** quando la corsa è in calendario e il trail no (`DashboardService.calendarWeek`),
+  e il trekking come camminata: i giorni si uniscono (`WeekProgressRepository.WeekTotals.on`), e un lunedì con una corsa e un
+  trail è un giorno. Il trail non è più «in più». Con il trail anche in calendario restano due righe, ognuna con le sue.
+
+Prove: `TheWeekCountsTheCalendarTest.aTrailCountsAsARunWhenTheRunIsPlanned`, `TheTrailAlreadyDoneClosesTheRunIT` (eseguita sul
+banco con PostgreSQL, vista rossa togliendo la coppia corsa-trail dalla migrazione), viste rosse prima.
+
+*Non fatto, di proposito*: gli obiettivi dichiarati («3 corse a settimana», i km) contano ancora per sport, come detto in
+2026-10-13 (3): non c'è un calendario lì, e la domanda resta aperta.

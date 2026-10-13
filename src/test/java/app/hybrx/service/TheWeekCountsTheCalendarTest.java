@@ -130,6 +130,28 @@ class TheWeekCountsTheCalendarTest {
     }
 
     /**
+     * Luca, 13/10, con «0 / 3 Corsa» e sotto «1 Trail running in più»: «Non considera il trail running come corsa». Con la
+     * corsa in calendario e il trail no, i giorni di trail sono giorni di corsa, e un giorno con tutte e due ne fa uno.
+     */
+    @Test
+    @DisplayName("con la corsa in calendario, un trail è una corsa fatta, non «1 Trail running in più»")
+    void aTrailCountsAsARunWhenTheRunIsPlanned() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(ATHLETE, lunedi, lunedi.plusDays(6))).thenReturn(List.of(
+                new PlannedWeekCount(SportType.RUNNING, 3, 0)));
+        when(weekProgress.since(eq(ATHLETE), any(), any())).thenReturn(java.util.Map.of(
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 5000,
+                        java.util.Set.of(lunedi)),
+                SportType.TRAIL, new app.hybrx.repository.WeekProgressRepository.WeekTotals(2, 12000,
+                        java.util.Set.of(lunedi, lunedi.plusDays(1)))));
+
+        assertThat(settimana().counters())
+                .extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .as("lunedì una corsa e un trail, martedì un trail: due giorni di corsa, e il trail non è «in più»")
+                .containsExactly("RUNNING 2/3");
+    }
+
+    /**
      * Uno sport fatto che il calendario non ha entra lo stesso, e si aggiunge alle fatte (Luca, 08/10: «Il fatto
      * conta sempre e alza la media, se faccio più del previsto supero il 100%»). Due corse in calendario, fatte,
      * e una nuotata che nessuno aveva programmato: «Nuoto 1 in più» accanto a «Corsa 2/2», e il 150%. Dal 05/10

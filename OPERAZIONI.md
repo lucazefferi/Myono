@@ -914,6 +914,20 @@ salvare»): le ripetute restano sul telefono finché non si eliminano. Niente da
       SELECT count(DISTINCT b.session_id), count(*) FILTER (WHERE r.from_phone)
         FROM workout_block_reps r JOIN workout_blocks b ON b.id = r.block_id;
 
+**V161: il trail già fatto chiude la corsa** (13/10, DECISIONI 2026-10-13 (8)). Una volta sola, all'avvio: le sedute di corsa,
+trail, camminata e trekking ancora da fare (`PLANNED`) delle ultime due settimane, con un allenamento dello sport gemello nello
+stesso giorno dell'atleta che non ha già chiuso una seduta, diventano fatte (`DONE`, `done_activity_id`). Il fuso è quello
+dell'account, o Europe/Rome se manca o non è valido (mai un errore: una migrazione che fallisce ferma l'avvio). Tocca poche
+righe, con l'indice `idx_planned_sessions_user_day`. **Annullare**: un'immagine di prima lascia le sedute come sono (fatte, e
+con il loro allenamento); per riaprirle a mano, `UPDATE planned_sessions SET status = 'PLANNED', done_activity_id = NULL
+WHERE ...` sulle righe che si vogliono, non su tutte. Niente da fare su Railway. **Dopo il rilascio**, in sola lettura, le
+sedute chiuse da un gemello nelle ultime due settimane:
+
+      SELECT p.sport_type, a.sport_type, count(*)
+        FROM planned_sessions p JOIN activities a ON a.id = p.done_activity_id
+       WHERE p.status = 'DONE' AND p.planned_on >= CURRENT_DATE - 14 AND p.sport_type <> a.sport_type
+       GROUP BY 1, 2;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

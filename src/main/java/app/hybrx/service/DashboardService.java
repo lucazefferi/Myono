@@ -389,13 +389,22 @@ public class DashboardService {
         var trained = weekProgress.since(userId, monday.atStartOfDay(zone).toInstant(), zone);
         List<DashboardSummary.DisciplineProgress> rows = new ArrayList<>();
         java.util.Set<SportType> inCalendar = java.util.EnumSet.noneOf(SportType.class);
+        programmed.stream().filter(count -> count.total() > 0).forEach(count -> inCalendar.add(count.sport()));
+        // Il gemello che il calendario non ha conta per lo sport che ce l'ha (13/10, Luca: «Non considera il trail running
+        // come corsa», con «0 / 3 Corsa» e «1 Trail running in più»): la corsa in calendario prende i giorni di trail, la
+        // camminata quelli di trekking. Giorni uniti, non sommati: corsa e trail lo stesso lunedì sono un giorno.
+        java.util.Set<SportType> absorbed = java.util.EnumSet.noneOf(SportType.class);
         for (var count : programmed) {
             if (count.total() <= 0) {
                 continue;
             }
-            inCalendar.add(count.sport());
+            SportType twin = count.sport().twin();
             var days = trained.get(count.sport());
-            long done = Math.max(count.done(), days == null ? 0 : days.days());
+            var twinDays = twin != null && !inCalendar.contains(twin) ? trained.get(twin) : null;
+            if (twinDays != null) {
+                absorbed.add(twin);
+            }
+            long done = Math.max(count.done(), daysTogether(days, twinDays));
             rows.add(new DashboardSummary.DisciplineProgress(count.sport(),
                     DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, count.total()));
         }
@@ -408,7 +417,7 @@ public class DashboardService {
         // percentuale del calendario e' la media degli sport in calendario piu' le sedute in piu' sulle programmate
         // (PlannedWeek.ratio, pooled).
         trained.forEach((sport, days) -> {
-            if (!inCalendar.contains(sport) && days.days() > 0) {
+            if (!inCalendar.contains(sport) && !absorbed.contains(sport) && days.days() > 0) {
                 rows.add(new DashboardSummary.DisciplineProgress(sport,
                         DashboardSummary.DisciplineProgress.Unit.SESSIONS, days.days(), 0));
             }
@@ -422,6 +431,26 @@ public class DashboardService {
                         DashboardSummary.DisciplineProgress::planned).reversed())
                 .thenComparing(row -> row.sport().id()));
         return new DashboardSummary.PlannedWeek(rows, true);
+    }
+
+    /**
+     * I giorni di uno sport e del gemello che conta con lui, uniti: un giorno con tutte e due e' un giorno. Senza i giorni
+     * (chi ha contato soltanto) la somma, che al piu' conta due volte un giorno con tutte e due.
+     */
+    private static int daysTogether(app.hybrx.repository.WeekProgressRepository.WeekTotals days,
+            app.hybrx.repository.WeekProgressRepository.WeekTotals twinDays) {
+        if (twinDays == null) {
+            return days == null ? 0 : days.days();
+        }
+        if (days == null) {
+            return twinDays.days();
+        }
+        if (days.on().isEmpty() || twinDays.on().isEmpty()) {
+            return days.days() + twinDays.days();
+        }
+        java.util.Set<java.time.LocalDate> together = new java.util.HashSet<>(days.on());
+        together.addAll(twinDays.on());
+        return together.size();
     }
 
     /**

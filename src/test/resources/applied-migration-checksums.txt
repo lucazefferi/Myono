@@ -161,3 +161,4 @@ V157__a_block_has_its_sets.sql 1761650964
 V158__a_workout_recorded_live.sql 213465728
 V159__a_live_run_with_typed_distance.sql 1542143571
 V160__a_repeat_measured_by_the_phone.sql 325871090
+V161__a_trail_closes_the_run_already_done.sql -1278859692

@@ -89,7 +89,7 @@ public class WeekProgressRepository {
         Map<SportType, WeekTotals> bySport = new EnumMap<>(SportType.class);
         daysBySport.forEach((sport, days) ->
                 bySport.put(sport, new WeekTotals(days.size(),
-                        metersBySport.getOrDefault(sport, 0.0))));
+                        metersBySport.getOrDefault(sport, 0.0), Set.copyOf(days))));
         return bySport;
     }
 
@@ -155,8 +155,15 @@ public class WeekProgressRepository {
      *
      * @param days on how many of the athlete's own days it was trained - not how many rows exist,
      *     which is the distinction this name is here to keep visible at every call site
+     * @param on those days, so that two sports counted as one (a trail where a run is planned, 13/10) are a union of
+     *     days and not a sum: a Monday with a run and a trail is one day
      */
-    public record WeekTotals(int days, double distanceMeters) {
+    public record WeekTotals(int days, double distanceMeters, Set<LocalDate> on) {
+
+        /** Senza i giorni: chi conta soltanto, e le prove di prima. */
+        public WeekTotals(int days, double distanceMeters) {
+            this(days, distanceMeters, Set.of());
+        }
     }
 
     /**

@@ -1614,6 +1614,9 @@ informativo senza vendor lock-in.
 > sport esatto per primo; e la settimana conta l'allenamento con lo sport della seduta che ha chiuso, chilometri compresi,
 > invece di una corsa fatta e «1 Trail running in più». Per i record, le gare e gli obiettivi restano due sport
 > (`docs/DECISIONI.md`, 2026-10-13 (3)).
+> **[v4.218] (2026-10-13)** **Nella settimana un trail conta come corsa** quando la corsa è in calendario e il trail no (i
+> giorni si uniscono), e il trekking come camminata; e V161 chiude una volta le sedute delle ultime due settimane che un
+> gemello già salvato avrebbe chiuso (`docs/DECISIONI.md`, 2026-10-13 (8)).
 > **[v4.190] (2026-10-10)** **Un allenamento da uno screen in chat.** Mandato lo screen di un orologio o di un'app, il coach
 > lo legge e propone di metterlo nell'app con i numeri letti (distanza, tempo, passo, battito, cadenza, dislivello, calorie,
 > giri): su un allenamento dello stesso giorno scritto a mano, se i numeri tornano; con due strade («Aggiungili a quello»,
