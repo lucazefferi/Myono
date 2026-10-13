@@ -993,6 +993,7 @@ class CoachOperationsTest {
 
     private void theReadingSays(WorkoutFromPhoto.Where where, app.hybrx.model.Activity which) {
         when(photos.find(eq(athlete), any())).thenReturn(new WorkoutFromPhoto.Found(where, which));
+        when(photos.find(eq(athlete), any(), any())).thenReturn(new WorkoutFromPhoto.Found(where, which));
         when(photos.describe(any(WorkoutFromPhoto.Read.class), any())).thenReturn("Corsa del 26/8: 7,47 km in 38:12");
         when(photos.describe(any(app.hybrx.model.Activity.class), any())).thenReturn("«Corsa» delle 21:29, 7,5 km");
         when(photos.origin(any(app.hybrx.model.Activity.class), any())).thenReturn("che avevi scritto a mano");
@@ -1011,6 +1012,7 @@ class CoachOperationsTest {
         assertThat(proposeTheRun(context("ho fatto 7,5 km"))).containsEntry("reason", "no_photo_in_this_message");
         assertThat(conversation.getPendingActionType()).isNull();
         verify(photos, never()).find(any(), any());
+        verify(photos, never()).find(any(), any(), any());
     }
 
     @Test
@@ -1093,5 +1095,21 @@ class CoachOperationsTest {
         assertThat(CoachOperations.typedWorkoutWay("Aggiungili a quello")).isTrue();
         assertThat(CoachOperations.typedWorkoutWay("è un altro allenamento")).isFalse();
         assertThat(CoachOperations.typedWorkoutWay("sì")).isNull();
+    }
+
+    @Test
+    @DisplayName("dal «+» di un allenamento la lettura cerca quello, e senza il «+» nessuno")
+    void theChosenWorkoutGoesToTheReading() {
+        app.hybrx.model.Activity typed = typedRun();
+        theReadingSays(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN, typed);
+        UUID chosen = UUID.randomUUID();
+        Map<String, Object> keys = new java.util.HashMap<>(withAPhoto("").getContext());
+        keys.put(CoachTools.ONTO_KEY, chosen);
+
+        proposeTheRun(new ToolContext(keys));
+        verify(photos).find(eq(athlete), any(), eq(chosen));
+
+        proposeTheRun(withAPhoto("guarda"));
+        verify(photos).find(eq(athlete), any(), org.mockito.ArgumentMatchers.isNull());
     }
 }

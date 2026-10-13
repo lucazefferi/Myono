@@ -928,6 +928,15 @@ sedute chiuse da un gemello nelle ultime due settimane:
        WHERE p.status = 'DONE' AND p.planned_on >= CURRENT_DATE - 14 AND p.sport_type <> a.sport_type
        GROUP BY 1, 2;
 
+**V162: un file per un allenamento scelto** (13/10, DECISIONI 2026-10-13 (9)). Aggiunge a `import_jobs` la colonna
+`onto_activity_id` (nullable, `ON DELETE SET NULL`) e il suo indice parziale: nessuna riga riscritta, un'operazione sul
+catalogo, istantanea. La scrivono i caricamenti dal «+» di un allenamento sulla home; tutti gli altri la lasciano vuota.
+Niente da fare su Railway, nessuna variabile nuova. **Durante il rilascio** il container vecchio non conosce la colonna e
+non la scrive: un file caricato dal «+» su una pagina di prima va in coda senza legame, e si unisce come sempre, per sport e
+orario. **Dopo il rilascio**, in sola lettura, i file legati a un allenamento e come sono finiti:
+
+      SELECT status, count(*) FROM import_jobs WHERE onto_activity_id IS NOT NULL GROUP BY 1;
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

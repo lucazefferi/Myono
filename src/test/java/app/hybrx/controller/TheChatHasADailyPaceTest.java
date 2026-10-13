@@ -46,7 +46,7 @@ class TheChatHasADailyPaceTest {
             last = chat.send(true, null, "message", "Chi era Napoleone?");
         }
 
-        verify(chat.chat, times((int) PER_DAY)).ask(any(), any(), any(), any(), any(), anyBoolean());
+        verify(chat.chat, times((int) PER_DAY)).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
         assertThat(last.model().get("errorKey")).isEqualTo("chat.error.dailyLimit");
     }
 
@@ -60,7 +60,7 @@ class TheChatHasADailyPaceTest {
             last = chat.send(false, null, "message", "Chi era Napoleone?");
         }
 
-        verify(chat.chat, times((int) PER_DAY)).ask(any(), any(), any(), any(), any(), anyBoolean());
+        verify(chat.chat, times((int) PER_DAY)).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
         assertThat(last.flash()).containsEntry("errorKey", "chat.error.dailyLimit");
     }
 
@@ -77,7 +77,7 @@ class TheChatHasADailyPaceTest {
         }
 
         verify(chat.chat, times((int) PER_DAY)).decide(any(), any(), anyString());
-        verify(chat.chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
+        verify(chat.chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
         assertThat(last.model().get("errorKey")).isEqualTo("chat.error.dailyLimit");
     }
 }

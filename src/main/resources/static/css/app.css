@@ -14916,7 +14916,10 @@ button.plan-create-remove-exercise.badge-delete {
    UN ANTENATO NEL SELETTORE, e non un nome di classe piu' lungo: `button[class]` da' la faccia
    metallica a ogni bottone che abbia una classe e pesa 0-1-1, esattamente quanto
    `button.record-open` - e a parita' vince chi viene dopo, che e' la regola dei bottoni, mille
-   righe piu' in giu'. E' la trappola di CLAUDE.md vista dal lato dei bottoni. */
+   righe piu' in giu'. E' la trappola di CLAUDE.md vista dal lato dei bottoni.
+   Le righe del foglio del «+» di un allenamento (13/10) hanno il modulo in mezzo, che non disegna niente
+   (`display: contents`): l'etichetta e' la riga come il collegamento delle altre. */
+.record-tile > .add-data-form > .record-open,
 .record-tile > .record-open {
   flex: 1 1 0;
   min-width: 0;
@@ -15226,20 +15229,22 @@ button.plan-create-remove-exercise.badge-delete {
 
    «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
    grafici, x» (Luca, 27/09). In cima a ogni allenamento una riga della casa, come quelle dello
-   storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i tre comandi in una colonna
-   SORELLA del collegamento. Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
+   storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i comandi in una colonna
+   SORELLA del collegamento (quattro dal 13/10, con il «+» dei dati dell'orologio: in fondo alla sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
    riga della data: le loro regole (.last-session-open, .last-session-actions, .last-session-when,
    a.session-title-link, il condividi da 34) sono andate con loro.
 
    IL MARGINE SUL COLLEGAMENTO, non sulla tessera: la sagoma, il nome e la riga piccola sono un
-   bersaglio solo, alto quanto la riga. OGNI COMANDO E' LARGO 44 E ALTO QUANTO LA RIGA, come nello
-   storico: alti 44 su una riga di 67 lasciavano due fasce morte. Qui non c'e' una cifra da tenere in
-   colonna, quindi la colonna e' larga quanto quello che ha: tre comandi, o due dove condividi non si
-   disegna (un allenamento senza durata ne' distanza, e senza script), e il nome prende il resto.
+   bersaglio solo, alto quanto la riga. OGNI COMANDO E' ALTO QUANTO LA RIGA, come nello storico: alti
+   44 su una riga di 67 lasciavano due fasce morte; larghi 44 fino al 13/10, 34 da quando sono quattro
+   (sotto). Qui non c'e' una cifra da tenere in colonna, quindi la colonna e' larga quanto quello che
+   ha, un comando in meno dove condividi non si disegna (un allenamento senza durata ne' distanza, e
+   senza script), e il nome prende il resto.
    TheLastSessionTakesAFingerTest fa il conto dalla cascata, in cima e nella piega, con e senza script.
 
-   IL NOME NON SI TAGLIA A 360, per nessuna disciplina: misurato il 27/09, la riga e' larga 290 e al
-   nome restano 130 punti con tre comandi, 174 senza script (due). Nel corpo 16, «Altro allenamento»
+   IL NOME NON SI TAGLIA A 360 (dall'OCR, «Gare a ostacoli (OCR)», 148 punti, si': con i puntini): misurato
+   il 27/09, la riga e' larga 290 e al nome restano 130 punti con tre comandi, 174 senza script (due);
+   misurato il 13/10, 130 con i quattro da 34, e «Altro allenamento» nel corpo 15 ne chiede 119,7. Nel corpo 16, «Altro allenamento»
    ne chiede 127,7, «Trail and hiking» 111,4, «Trail e trekking» 108,3; nel 17 delle righe dello storico
    «Altro allenamento» ne chiedeva 135,7, e con la casella da 40 attorno alla sagoma ne restavano 108.
    Quindi: il corpo 16 (come le righe dell'agenda che portano altrove), niente casella, sei punti fra
@@ -15322,6 +15327,55 @@ button.plan-create-remove-exercise.badge-delete {
 @media (scripting: none) {
   .last-session-tools .session-share { display: none; }
 }
+
+/* QUATTRO COMANDI DAL 13/10: il «+» dei dati dell'orologio, poi condividi, grafici e la X. Luca, sul mock: «Quarto
+   comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone eguagliando l'area di clic». Quindi in
+   questa riga, e solo qui:
+   - ogni comando e' una colonna larga 34 e alta quanto la riga, almeno 57: 34 per 57 e' un bersaglio piu' grande di un
+     44 per 44, come la presa della libreria, e quattro da 44 toglievano al nome 40 punti a 360;
+   - la tessera e' da 26 invece che da 32, con il glifo da 15: «rimpicciolisci»;
+   - la X non ha piu' lo stacco del pericolo (--destructive-gap) ne' il ritaglio di tre punti: stessa colonna, stessa
+     distanza, stesso bersaglio degli altri tre. Il ritaglio delle X (29/09) restava a un bersaglio da 44; qui le
+     colonne sono gia' piu' strette, e quello che Luca chiede e' la stessa area;
+   - lo spostamento verso l'interno resta quasi quello di prima (sette punti invece di otto): la X a quattro misurata
+     a 360 toccava il bordo con quattro.
+   Il conto del nome e' in TheLastSessionTakesAFingerTest. */
+.last-session-tools .orb-x { translate: -7px 0; }
+.last-session-tools > .session-delete { margin: 0; }
+.record-tile.last-session-row .last-session-tools .orb-x {
+  width: 34px;
+  min-width: 34px;
+  min-height: 57px;
+  flex: 0 0 34px;
+}
+.last-session-tools .orb-x::before { width: 26px; height: 26px; border-radius: 8px; }
+.last-session-tools .orb-x .ico { width: 15px; height: 15px; }
+.last-session-tools .delete-x { clip-path: none; }
+.last-session-tools .session-add-data,
+.last-session-tools .session-add-data:hover { color: var(--accent-text); }
+
+/* IL FOGLIO DEL «+» (13/10): le righe della scelta di «Aggiungi attivita'», ognuna l'etichetta del suo campo file. La
+   riga e' un <label> e non un bottone: il campo file si apre toccando la sua etichetta, con o senza script. Il campo
+   non si vede: scelto il file il modulo parte da solo (app.js, data-send-on-choose). Senza script il campo resta
+   nascosto e il file scelto si manda con «Invia», che c'e' solo allora. */
+.add-data-lead { margin: 0 0 12px; }
+.add-data-form { display: contents; }
+.add-data-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.add-data-sheet label.record-open { margin: 0; text-transform: none; letter-spacing: normal; cursor: pointer; }
+.add-data-sheet .record-tile { flex-wrap: wrap; }
+.add-data-sheet .record-tile > form > noscript,
+.add-data-sheet .record-tile [data-photo-lost-here],
+.add-data-sheet .record-tile .waiting-wrap { flex: 1 0 100%; }
+.add-data-sheet .record-tile .waiting-wrap { margin: 0 12px 12px; }
+.add-data-sheet .record-tile .btn { margin: 0 12px 12px; }
+.last-session-data-said { margin: 10px 0 0; }
 
 /* LA PIEGA DEL GIORNO PRIMA E' UNA RIGA: sopra, piccolo, «Il giorno prima»; sotto il giorno e quanti
    allenamenti; una freccia sola in fondo, quella delle pieghe (la disegna ::after nel gruppo delle

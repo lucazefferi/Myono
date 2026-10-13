@@ -113,8 +113,22 @@ public class ActivityService {
         return createWithResult(userId, source, title, false);
     }
 
+    /**
+     * Un file per un allenamento scelto (il «+» della sua riga, 13/10): si unisce a lui, non a quello che l'orario
+     * sceglierebbe ({@link DuplicateWorkoutMerge#mergeOnto}). Se l'allenamento non c'e' piu', come {@link #createWithResult}.
+     */
+    @Transactional
+    public WriteResult createOntoWithResult(UUID userId, NewActivity source, UUID activityId) {
+        return createWithResult(userId, source, null, true, activityId);
+    }
+
     private WriteResult createWithResult(UUID userId, NewActivity source, String title,
             boolean checkExisting) {
+        return createWithResult(userId, source, title, checkExisting, null);
+    }
+
+    private WriteResult createWithResult(UUID userId, NewActivity source, String title,
+            boolean checkExisting, UUID onto) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(source, "source");
         // The source table is now the durable idempotency key. It also covers a provider folded
@@ -128,7 +142,10 @@ public class ActivityService {
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
-        DuplicateWorkoutMerge.Merged merged = merge.merge(userId, source, title);
+        DuplicateWorkoutMerge.Merged merged = onto != null ? merge.mergeOnto(userId, onto, source, title) : null;
+        if (merged == null) {
+            merged = merge.merge(userId, source, title);
+        }
         if (merged != null && !merged.observed()) {
             // Una seconda app dello stesso telefono: nessuna osservazione sua (una per fonte per
             // allenamento, V89), e rimandata uguale a ogni sincronizzazione non e' una novita' da
@@ -399,6 +416,17 @@ public class ActivityService {
     public Activity requireOwned(UUID activityId, UUID userId) {
         return activities.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new NotFoundException("No activity " + activityId + " for this user"));
+    }
+
+    /**
+     * Lo sport di un allenamento dell'atleta, per chi deve solo nominarlo (il «+» di una riga, 13/10): un controller non
+     * tocca l'entità.
+     *
+     * @throws NotFoundException come {@link #requireOwned}
+     */
+    @Transactional(readOnly = true)
+    public String sportOf(UUID activityId, UUID userId) {
+        return requireOwned(activityId, userId).getSportType();
     }
 
     /**

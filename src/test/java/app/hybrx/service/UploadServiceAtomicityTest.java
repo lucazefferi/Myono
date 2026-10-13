@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,7 +37,7 @@ class UploadServiceAtomicityTest {
         Fixture fixture = new Fixture();
         when(fixture.jobs.insertPendingIfAbsent(
                 eq(fixture.jobId), eq(fixture.userId), eq("run.fit"), eq(fixture.path),
-                eq(fixture.hash), any(Instant.class)))
+                eq(fixture.hash), any(Instant.class), isNull()))
                 .thenReturn(0);
 
         UploadResult result = fixture.service.queue(
@@ -53,7 +54,7 @@ class UploadServiceAtomicityTest {
         IllegalStateException failure = new IllegalStateException("database unavailable");
         when(fixture.jobs.insertPendingIfAbsent(
                 eq(fixture.jobId), eq(fixture.userId), eq("run.fit"), eq(fixture.path),
-                eq(fixture.hash), any(Instant.class)))
+                eq(fixture.hash), any(Instant.class), isNull()))
                 .thenThrow(failure);
 
         assertThatThrownBy(() -> fixture.service.queue(

@@ -102,7 +102,10 @@ public class FitImportService {
         Path file = storage.resolve(job.getStoredPath());
         ParsedActivity parsed = parser.parse(file);
 
-        var result = activities.createWithResult(job.getUserId(), toNewActivity(job, parsed), null);
+        // Un file dal «+» di un allenamento si unisce a lui (V162, 13/10); da /import, come sempre.
+        var result = job.getOntoActivityId() != null
+                ? activities.createOntoWithResult(job.getUserId(), toNewActivity(job, parsed), job.getOntoActivityId())
+                : activities.createWithResult(job.getUserId(), toNewActivity(job, parsed), null);
         UUID activityId = result.activityId();
         if (result.disposition() == ActivityService.WriteDisposition.REPLAYED) {
             log.info("Activity {} was already imported from this file for user {}: samples kept as they are",

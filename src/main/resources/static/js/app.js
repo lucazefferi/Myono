@@ -2315,6 +2315,38 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un modulo che parte quando si sceglie il file (13/10, il «+» di un allenamento).
+ *
+ * Le due righe del foglio «Carica i dati dell'allenamento» sono etichette di un campo file: scelto il file non c'e'
+ * altro da chiedere, e un «Invia» dopo la scelta sarebbe un tocco di cerimonia. Il modulo lo dice (data-send-on-choose)
+ * e parte con requestSubmit, cosi' passa da ogni ascolto dell'invio: htmx dove c'e', e prima ancora la foto che si
+ * rimpicciolisce (il blocco qui sopra), che trattiene l'invio finche' non ha finito. Un giro dopo, e non subito: il
+ * blocco della foto prepara il suo lavoro nello stesso evento, e un invio partito prima di lui manderebbe la foto
+ * intera. Senza script il modulo ha il suo «Invia».
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.files || !input.files.length) {
+      return;
+    }
+    var form = input.form;
+    if (!form || !form.hasAttribute('data-send-on-choose')) {
+      return;
+    }
+    setTimeout(function () {
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+    }, 0);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il cibo di oggi dopo uno scambio (26/09, taglio 6).
  *
  * Il pasto, la correzione e gli obiettivi si scrivono in un foglio (il pasto, sulla home, nella piega

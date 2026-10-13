@@ -20,12 +20,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.ChatReply;
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.model.DashboardBox;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.ActivityService;
 import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
@@ -56,6 +60,7 @@ public class ChatController {
     private final CoachActionTurns actionTurns;
     private final RateLimiter rateLimiter;
     private final long messagesPerDay;
+    private final ActivityService activities;
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
@@ -65,7 +70,9 @@ public class ChatController {
             PhotoIntake intake,
             DashboardCommentService comments,
             RateLimiter rateLimiter,
-            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay) {
+            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay,
+            ActivityService activities) {
+        this.activities = activities;
         this.rateLimiter = rateLimiter;
         this.messagesPerDay = messagesPerDay;
         this.comments = comments;
@@ -274,7 +281,7 @@ public class ChatController {
         // used to carry the id back, and with it the only check standing between two athletes.
         UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
         String tap = CoachActionTurns.tapOf(decision);
-        ChatReply reply = answer(user.id(), message, photos, conversationId, box, tap);
+        ChatReply reply = answer(user.id(), message, photos, conversationId, box, tap, null);
 
         // The reply's own id when it has one - it is authoritative, including on failures that
         // happened after the thread was created. Falling back to the incoming id lost the thread
@@ -296,6 +303,35 @@ public class ChatController {
         }
         putThreadOnModel(model, user.id(), thread);
         return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * Lo screenshot dei dati di un allenamento, dal «+» della sua riga sulla home (Luca, 13/10: «carica screenshot dei
+     * dati [...] associandoli a quell'allenamento così che coach possa valutarli»). Si conferma in chat (Luca, «In
+     * chat»): la foto fa il giro di ogni foto della chat - il ritmo dei messaggi, il tetto delle foto, la lettura - e il
+     * coach la legge con lo strumento dell'allenamento da foto, che qui sa già su quale riga scrivere
+     * ({@code CoachTools.ONTO_KEY}). La pagina arriva in chat, dove ci sono la lettura e la proposta.
+     *
+     * <p>L'allenamento deve essere dell'atleta: uno che non lo è risponde come uno che non c'è
+     * ({@link ActivityService#sportOf}), e la lettura lo ricontrolla da sé ({@code WorkoutFromPhoto.find}). La frase
+     * sotto il nome dell'atleta la scrive il server, come per una foto mandata senza parole.
+     */
+    @PostMapping("/chat/onto/{activityId}")
+    public String screenshotOnto(@PathVariable UUID activityId,
+            @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
+            RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        CurrentUser user = currentUserProvider.get();
+        String sportType = activities.sportOf(activityId, user.id());
+        UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
+        Locale locale = LocaleContextHolder.getLocale();
+        String sport = messages.getMessage("sport." + sportType.toLowerCase(Locale.ROOT), null, sportType, locale);
+        String said = messages.getMessage("chat.photo.onto", new Object[] {sport}, locale);
+        ChatReply reply = answer(user.id(), said, photos, conversationId, null, null, activityId);
+        if (!reply.isAnswered()) {
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+        }
+        return HtmxRedirect.answer("redirect:/chat" + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore"),
+                redirect, request, response);
     }
 
     /**
@@ -436,9 +472,12 @@ public class ChatController {
      * <p>A photograph refused, the daily pace, the photo limit: they returned {@code "redirect:/chat"}
      * once, to an htmx post, and the conversation was replaced by a second copy of the application.
      * As replies they are answered the way every other outcome is.
+     *
+     * @param onto l'allenamento scelto con il «+» della sua riga, o null: la foto è la domanda, e la lettura sa già
+     *     su quale riga scrivere
      */
     private ChatReply answer(UUID userId, String message, List<MultipartFile> photos, UUID conversationId,
-            String box, String tap) {
+            String box, String tap, UUID onto) {
         // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
         // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
         // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
@@ -463,15 +502,21 @@ public class ChatController {
             return ChatReply.unavailable(taken.errorKey());
         }
         List<UploadedImage> images = taken.images();
+        // Dal «+» di un allenamento la foto è la domanda: senza, non c'è niente da leggere né da chiedere.
+        if (onto != null && images.isEmpty()) {
+            return ChatReply.unavailable("photo.error.missing");
+        }
         // A photograph with nothing written is a whole turn: "look at this" is what people do with a
         // camera. The thread still needs a line of text under the athlete's name, because the image
         // is not kept - so one is supplied here, in their language, from the bundle. Doing it in the
         // controller rather than in the service keeps interface wording out of the service layer and
         // out of the database's only copy of what they said.
-        boolean written = message != null && !message.isBlank();
-        String said = written || images.isEmpty() ? message
+        // Dal «+» di un allenamento la riga la scrive il server anche lei (screenshotOnto): non sono parole dell'atleta,
+        // e non si leggono per le note.
+        boolean written = onto == null && message != null && !message.isBlank();
+        String said = onto != null || written || images.isEmpty() ? message
                 : messages.getMessage("chat.photo.sent", null, LocaleContextHolder.getLocale());
-        return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written);
+        return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written, onto);
     }
 
     /**

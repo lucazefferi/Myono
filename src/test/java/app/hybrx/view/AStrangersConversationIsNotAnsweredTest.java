@@ -40,9 +40,9 @@ class AStrangersConversationIsNotAnsweredTest {
         assertThat(chat.send(true, strangers, "message", "Quanto ho corso?").status()).isEqualTo(200);
         chat.send(true, strangers, "decision", "yes");
 
-        verify(chat.chat).ask(eq(CoachPages.ATHLETE), eq(mine), any(), any(), any(), anyBoolean());
+        verify(chat.chat).ask(eq(CoachPages.ATHLETE), eq(mine), any(), any(), any(), anyBoolean(), any());
         verify(chat.chat).decide(eq(CoachPages.ATHLETE), eq(mine), eq("yes"));
-        verify(chat.chat, never()).ask(any(), eq(strangers), any(), any(), any(), anyBoolean());
+        verify(chat.chat, never()).ask(any(), eq(strangers), any(), any(), any(), anyBoolean(), any());
         verify(chat.chat, never()).decide(any(), eq(strangers), anyString());
         verify(chat.history, never()).requireOwned(eq(strangers), any());
     }

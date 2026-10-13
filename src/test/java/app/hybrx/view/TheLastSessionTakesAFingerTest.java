@@ -15,8 +15,9 @@ import app.hybrx.view.Cascade.Winner;
 
 /**
  * <b>La riga di un allenamento sulla carta «Ultima sessione» prende il dito</b> (27/09), come quelle
- * dello storico: il margine sta sul collegamento e non sulla tessera, e condividi, i grafici e la X
- * prendono 44 punti di larghezza e tutta l'altezza della riga - ogni punto della riga risponde.
+ * dello storico: il margine sta sul collegamento e non sulla tessera, e i comandi prendono tutta
+ * l'altezza della riga - ogni punto della riga risponde. Erano tre da 44; dal 13/10 sono quattro da 34
+ * (il «+» dei dati dell'orologio), sotto.
  *
  * <p>La scelta di Luca: <i>«A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli.
  * Ordine: condividi, grafici, x»</i>. Tre comandi piccoli in coda a una riga sono tre bersagli da
@@ -47,6 +48,10 @@ class TheLastSessionTakesAFingerTest {
 
     private static List<El> tools(List<El> row) {
         return with(row, El.of("div.last-session-tools").at(false, true));
+    }
+
+    private static List<El> plus(List<El> row) {
+        return with(tools(row), El.of("a.orb-x.session-add-data").at(true, false));
     }
 
     private static List<El> share(List<El> row) {
@@ -117,9 +122,16 @@ class TheLastSessionTakesAFingerTest {
         }
     }
 
+    /**
+     * <b>Quattro comandi dal 13/10</b>, il «+» dei dati dell'orologio in testa: <i>«Quarto comando, rimpicciolisci gli
+     * altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»</i> (Luca). Quattro colonne da 44
+     * toglievano al nome 40 punti a 360, quindi ognuna e' larga 34 e alta quanto la riga, almeno 57: 34 per 57 e' un
+     * bersaglio piu' grande di un 44 per 44, come la presa della libreria. E tutte uguali: la X senza lo stacco del
+     * pericolo e senza il ritaglio, la stessa area degli altri tre.
+     */
     @Test
-    @DisplayName("condividi, i grafici e la X prendono 44 punti e tutta l'altezza della riga")
-    void theCommandsTake44AndTheWholeHeight() throws IOException {
+    @DisplayName("il +, condividi, i grafici e la X: colonne uguali, alte quanto la riga, ognuna piu' di un 44 per 44")
+    void theCommandsTakeTheWholeHeightAndTheSameArea() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
             for (List<El> row : rows()) {
@@ -131,24 +143,33 @@ class TheLastSessionTakesAFingerTest {
                 assertThat(value(css, form(row), "display", context)).isEqualTo("flex");
                 assertThat(value(css, form(row), "align-items", context))
                         .as("il modulo della X stende il bottone").isEqualTo("stretch");
+                assertThat(px(css, form(row), "margin-left", context))
+                        .as("la X alla stessa distanza degli altri, senza lo stacco del pericolo").isZero();
 
-                List<List<El>> commands = new ArrayList<>(List.of(charts(row), x(row)));
+                List<List<El>> commands = new ArrayList<>(List.of(plus(row), charts(row), x(row)));
                 if (context.script()) {
-                    commands.add(0, share(row));
+                    commands.add(1, share(row));
                 }
+                Integer width = null;
                 for (List<El> command : commands) {
                     String name = command.get(command.size() - 1).classes().toString()
                             + (context.script() ? "" : " senza script");
                     assertThat(drawn(css, command, context)).as("%s si disegna", name).isTrue();
-                    assertThat(Math.max(px(css, command, "min-width", context), basis(css, command, context)))
-                            .as("%s: largo 44", name).isGreaterThanOrEqualTo(44);
-                    assertThat(px(css, command, "min-height", context)).as("%s: alto almeno 44", name)
-                            .isGreaterThanOrEqualTo(44);
+                    int wide = Math.max(px(css, command, "min-width", context), basis(css, command, context));
+                    int tall = px(css, command, "min-height", context);
+                    assertThat(wide * tall).as("%s: %d per %d, piu' di un 44 per 44", name, wide, tall)
+                            .isGreaterThanOrEqualTo(44 * 44);
+                    assertThat(wide).as("%s: largo quanto gli altri", name).isEqualTo(width == null ? wide : width);
+                    width = wide;
                     assertThat(value(css, command, "height", context))
                             .as("%s: alto quanto la riga, non una misura", name).isEqualTo("auto");
+                    Winner clip = css.winner(command, "clip-path", context);
+                    assertThat(clip == null || "none".equals(clip.value()))
+                            .as("%s: nessun ritaglio, la stessa area degli altri (%s)", name,
+                                    clip == null ? null : clip.selector()).isTrue();
                     for (String most : List.of("max-width", "max-height")) {
                         Integer cap = Cascade.px(css.winner(command, most, context));
-                        assertThat(cap == null || cap >= 44).as("%s: %s %s", name, most, cap).isTrue();
+                        assertThat(cap == null || cap >= wide).as("%s: %s %s", name, most, cap).isTrue();
                     }
                 }
             }

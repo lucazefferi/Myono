@@ -557,7 +557,11 @@ public class DashboardController {
         // IL PASSO DI SCELTA DOPO «AGGIUNGI ATTIVITA'» (08/10): ?aggiungi lo manda aperto, e ?inserisci manda aperto
         // «Registra un'attivita'» - la seconda riga della scelta e' un collegamento, come il «+» dello storico. Qualunque
         // valore apre, e il foglio del cibo o della seduta, quando c'e', vince: uno per volta.
-        model.addAttribute("openSheet", sheet != null ? sheet : address.containsKey("aggiungi") ? "add-activity" : null);
+        // E ?dati=id il foglio del «+» di un allenamento (13/10, «Carica i dati dell'allenamento»): l'id si legge come id, e
+        // il foglio c'e' solo per un allenamento della carta, che sono dell'atleta; un id che non e' li' non apre niente.
+        model.addAttribute("openSheet", sheet != null ? sheet
+                : address.containsKey("aggiungi") ? "add-activity"
+                : addDataSheet(address.get("dati")));
         // Dice da dove parte il foglio del manuale (come sullo storico): il salvataggio torna sulla home, «Attivita' recenti».
         model.addAttribute("manualBack", "/dashboard");
         model.addAttribute("manualOpen", address.containsKey("inserisci") && sheet == null);
@@ -622,6 +626,21 @@ public class DashboardController {
                     List.of(legs.planName(), legs.names())));
         }
         model.addAttribute("setupBanners", List.copyOf(banners));
+    }
+
+    /**
+     * Il foglio del «+» di un allenamento, da {@code ?dati=id} (13/10): «carica-» e l'id, se l'id e' un id. Che sia
+     * dell'atleta lo dice la pagina, che rende il foglio solo per gli allenamenti della sua carta.
+     */
+    static String addDataSheet(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return "carica-" + java.util.UUID.fromString(id.trim());
+        } catch (IllegalArgumentException notAnId) {
+            return null;
+        }
     }
 
     /**

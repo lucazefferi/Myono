@@ -58,7 +58,7 @@ class TheImportPageTest {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         mvc = MockMvcBuilders.standaloneSetup(new ImportController(mock(UploadService.class), jobs,
-                current, mock(RateLimiter.class), 10)).build();
+                current, mock(RateLimiter.class), 10, mock(app.hybrx.service.ActivityService.class))).build();
     }
 
     private static final List<ImportJobView> RECENT = List.of(

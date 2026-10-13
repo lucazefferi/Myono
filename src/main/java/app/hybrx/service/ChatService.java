@@ -301,6 +301,17 @@ public class ChatService {
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion, boolean theirWords) {
+        return ask(userId, conversationId, question, images, coachQuestion, theirWords, null);
+    }
+
+    /**
+     * The same, for a screenshot sent from the «+» of one workout (13/10): the reading goes onto that workout and not onto
+     * the one the clock would choose ({@code WorkoutFromPhoto.find}, {@link CoachTools#ONTO_KEY}).
+     *
+     * @param onto the workout the athlete chose, already checked as theirs by the caller; null for an ordinary question
+     */
+    public ChatReply ask(UUID userId, UUID conversationId, String question,
+            List<UploadedImage> images, String coachQuestion, boolean theirWords, UUID onto) {
         String cleaned = question == null ? "" : question.strip();
         List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
@@ -438,7 +449,7 @@ public class ChatService {
             AthleteNow now = clock.now(userId);
             DashboardSummary summary = dashboard.summaryFor(userId);
             ChatResponse response = callModel(client, userId, conversation.getId(), turnId, history, cleaned,
-                    photos, offered, read, now, summary, given);
+                    photos, offered, read, now, summary, given, onto);
             List<ChatTurnContext.ToolUse> toolsUsed = toolRounds.toolsUsedBy(turnId);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
@@ -734,7 +745,7 @@ public class ChatService {
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
             String question, List<UploadedImage> images, List<String> offered, List<LookedAt.Days> read,
-            AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given) {
+            AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given, UUID onto) {
 
         var profile = users.getProfile(userId);
         // How they have actually been training, in the prompt rather than behind a tool. Without it
@@ -860,16 +871,29 @@ public class ChatService {
                 // a screenshot needs one, 10/10), and the id of this turn, which is how its tool rounds are bounded and
                 // counted. (Another, the memory ids a search returned, went
                 // with the tool that deleted notes: scan S-100.)
-                .toolContext(Map.of(
-                        CoachTools.TURN_KEY, turnId,
-                        CoachTools.USER_ID_KEY, userId,
-                        CoachOperations.CONVERSATION_ID_KEY, conversationId,
-                        CoachTools.USER_MESSAGE_KEY, question,
-                        CoachTools.SECTIONS_KEY, offered,
-                        CoachTools.READ_KEY, read,
-                        CoachTools.PHOTOS_KEY, images.size()))
+                .toolContext(toolContext(turnId, userId, conversationId, question, offered, read, images.size(), onto))
                 .call()
                 .chatResponse();
+    }
+
+    /**
+     * The values the tools read from the turn, none of them a model argument (see {@link #callModel}); the chosen workout
+     * only when there is one, since a map of the JDK holds no null.
+     */
+    private static Map<String, Object> toolContext(UUID turnId, UUID userId, UUID conversationId, String question,
+            List<String> offered, List<LookedAt.Days> read, int photos, UUID onto) {
+        Map<String, Object> context = new java.util.HashMap<>(Map.of(
+                CoachTools.TURN_KEY, turnId,
+                CoachTools.USER_ID_KEY, userId,
+                CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                CoachTools.USER_MESSAGE_KEY, question,
+                CoachTools.SECTIONS_KEY, offered,
+                CoachTools.READ_KEY, read,
+                CoachTools.PHOTOS_KEY, photos));
+        if (onto != null) {
+            context.put(CoachTools.ONTO_KEY, onto);
+        }
+        return context;
     }
 
     /**

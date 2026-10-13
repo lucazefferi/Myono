@@ -212,6 +212,22 @@ public class WorkoutFromPhoto {
     }
 
     /**
+     * Dove va la lettura, con l'allenamento che l'atleta ha scelto dal «+» della sua riga (13/10): su di lui, senza
+     * cercarlo per giorno e orario, se e' scritto a mano o letto da una foto; se l'ha misurato un dispositivo, quello
+     * vince ({@link Where#ALREADY_RECORDED}). Una seduta dell'app, o un allenamento che non c'e', fanno come {@link #find}.
+     */
+    public Found find(UUID userId, Read read, UUID chosen) {
+        Activity activity = chosen == null ? null : activities.findByIdAndUserId(chosen, userId).orElse(null);
+        if (activity == null || Activity.SOURCE_IN_APP.equals(activity.getSource())) {
+            return find(userId, read);
+        }
+        boolean byHand = (Activity.SOURCE_MANUAL.equals(activity.getSource())
+                || Activity.SOURCE_PHOTO.equals(activity.getSource()))
+                && !writer.measuredBySomething(userId, activity.getId());
+        return new Found(byHand ? Where.ON_THE_ONE_WRITTEN : Where.ALREADY_RECORDED, activity);
+    }
+
+    /**
      * Dove va la foto, fra gli allenamenti di quel giorno dello stesso sport. Uno che un dispositivo ha misurato con gli
      * stessi numeri vince, anche se accanto ce n'è uno scritto a mano; uno con numeri diversi è un altro allenamento (i
      * 15 km del mattino con l'orologio, i 7 della sera senza) e non conta. Uno letto da una foto di prima è come uno

@@ -61,7 +61,7 @@ class HomeAnswerOpensTheChatTest {
                 mock(MessageSource.class), mock(PhotoReadingService.class),
                 mock(CoachActionTurns.class), mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class), mock(DashboardCommentService.class, RETURNS_DEEP_STUBS),
-                new app.hybrx.util.RateLimiter(), 300);
+                new app.hybrx.util.RateLimiter(), 300, mock(app.hybrx.service.ActivityService.class));
     }
 
     @Test
@@ -71,7 +71,7 @@ class HomeAnswerOpensTheChatTest {
 
         String view = controller.askFromDashboard("Le mie schede non sono per gambe", "LOAD", redirect);
 
-        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
+        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
         assertThat(view)
                 .as("si arriva sulla chat: una conversazione sola per atleta (04/10)")
                 .isEqualTo("redirect:/chat");
@@ -99,7 +99,7 @@ class HomeAnswerOpensTheChatTest {
 
         assertThat(view).isEqualTo("redirect:/chat");
         assertThat(redirect.getFlashAttributes()).doesNotContainKey("pendingAsk");
-        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean());
+        verify(chat, never()).ask(any(), any(), any(), any(), any(), anyBoolean(), any());
     }
 
     /** Senza thread precedente si arriva comunque sulla chat, con la domanda in mano. */

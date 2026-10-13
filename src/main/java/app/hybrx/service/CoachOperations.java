@@ -1236,7 +1236,9 @@ public class CoachOperations {
             return Map.of("status", "rejected", "reason", checked.reason());
         }
         WorkoutFromPhoto.Read read = checked.read();
-        WorkoutFromPhoto.Found found = photos.find(userId, read);
+        // L'allenamento scelto dal «+» della sua riga, quando la foto arriva da li' (13/10): la lettura va su di lui.
+        UUID chosen = context.getContext().get(CoachTools.ONTO_KEY) instanceof UUID onto ? onto : null;
+        WorkoutFromPhoto.Found found = photos.find(userId, read, chosen);
         Locale locale = localeFor(userId);
         String figures = photos.describe(read, locale);
         return switch (found.where()) {

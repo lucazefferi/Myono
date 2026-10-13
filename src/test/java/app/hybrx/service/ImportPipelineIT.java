@@ -236,6 +236,52 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 "SELECT avg_power_w FROM activities WHERE user_id = ?", Integer.class, athleteId)).isNull();
     }
 
+    /**
+     * <b>Un file dal «+» di un allenamento si unisce a lui</b> (13/10), anche quando i due non si cercherebbero da soli:
+     * un trail scritto a mano adesso, e un {@code .FIT} di un altro giorno. Senza il legame il file diventava un secondo
+     * allenamento; con il legame la riga resta quella, con i numeri dell'orologio e la sua telemetria. E un id che non
+     * e' dell'atleta non lega niente: il file fa la sua strada di sempre.
+     */
+    @Test
+    @DisplayName("un file caricato dal «+» di un allenamento si unisce a quello, anche in un altro giorno")
+    void aFileForOneWorkoutJoinsIt() throws IOException {
+        UUID written = UUID.randomUUID();
+        jdbc.update("INSERT INTO activities (id, user_id, source, start_time, sport_type, duration_s, distance_m)"
+                + " VALUES (?, ?, 'MANUAL', now() - interval '1 hour', 'TRAIL', 2029, 6000)", written, athleteId);
+
+        assertThat(uploadService.queueOnto(athleteId, new UploadedFile("running.fit",
+                Files.readAllBytes(FIXTURES.resolve("running.fit"))), written).outcome())
+                .isEqualTo(UploadResult.Outcome.QUEUED);
+        runPipelineUntilSettled();
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athleteId))
+                .as("un allenamento solo").isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT avg_hr FROM activities WHERE id = ?", Integer.class, written))
+                .as("con il battito dell'orologio").isEqualTo(155);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM telemetry_samples WHERE activity_id = ?", Integer.class,
+                written)).as("e la sua telemetria").isEqualTo(1800);
+    }
+
+    @Test
+    @DisplayName("un id che non e' dell'atleta non lega il file a niente")
+    void aStrangersWorkoutTakesNothing() throws IOException {
+        UUID stranger = users.createAccount("other-" + UUID.randomUUID() + "@example.com",
+                passwordEncoder.encode("correct horse battery staple"), "Other", Instant.now(), Accent.DEFAULT,
+                LocalDate.of(1990, 4, 2));
+        UUID theirs = UUID.randomUUID();
+        jdbc.update("INSERT INTO activities (id, user_id, source, start_time, sport_type, duration_s)"
+                + " VALUES (?, ?, 'MANUAL', now() - interval '1 hour', 'TRAIL', 2029)", theirs, stranger);
+
+        uploadService.queueOnto(athleteId, new UploadedFile("running.fit",
+                Files.readAllBytes(FIXTURES.resolve("running.fit"))), theirs);
+        runPipelineUntilSettled();
+
+        assertThat(jdbc.queryForObject("SELECT avg_hr FROM activities WHERE id = ?", Integer.class, theirs))
+                .as("l'allenamento dell'altro non cambia").isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athleteId))
+                .as("il file e' un allenamento dell'atleta, come sempre").isEqualTo(1);
+    }
+
     private List<UploadResult> upload(String... fixtureNames) throws IOException {
         List<UploadedFile> files = new ArrayList<>();
         for (String name : fixtureNames) {

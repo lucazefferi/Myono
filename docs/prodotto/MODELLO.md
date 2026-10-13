@@ -802,7 +802,12 @@ l'eccezione al riepilogo che prende il posto del testo**: qui la lettura del coa
 2026-10-10 (8). **Tutti i numeri, da tutti gli screen** (10/10, *«non ha caricato tutti i dati che gli ho dato»*): lo
 strumento prende anche la potenza, chiede l'ora d'inizio con un esempio («6 ott @ 18:41»), dice di raccogliere in una
 chiamata i numeri di ogni schermata dello stesso allenamento e di non chiedere la conferma da sé; una seconda lettura
-della stessa corsa va sopra alla prima (2026-10-10 (12)).
+della stessa corsa va sopra alla prima (2026-10-10 (12)). **Dal «+» di un allenamento** (13/10): lo screen caricato dalla
+riga di un allenamento sulla home arriva in chat con una riga scritta dal server («Ecco i dati del mio orologio per
+l'allenamento di Trail running: uniscili a quello.», non letta per le note), e lo strumento riceve l'id di quell'allenamento
+nel contesto (`CoachTools.ONTO_KEY`), mai dal modello: la lettura va su di lui se è scritto a mano o letto da una foto,
+senza cercarlo per giorno e orario; se l'ha misurato un dispositivo vince lui, e un id che non è dell'atleta non conta. Il
+modello non sa niente di nuovo e non ha istruzioni nuove: il prompt e la sua impronta non cambiano (2026-10-13 (9)).
 
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo

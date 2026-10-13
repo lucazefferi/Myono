@@ -91,6 +91,9 @@ public class CoachTools {
      */
     public static final String PHOTOS_KEY = "photos";
 
+    /** L'allenamento scelto dal «+» della sua riga per uno screenshot (13/10): la lettura va su di lui. */
+    public static final String ONTO_KEY = "onto";
+
     /**
      * Most links offered under one reply.
      *

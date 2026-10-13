@@ -125,7 +125,8 @@ class ARefusedQuestionComesBackTest {
         // E la riga del server va al servizio detta tale: non si legge per le note (verifica del server, D4).
         org.mockito.Mockito.verify(chat.chat, org.mockito.Mockito.times(3)).ask(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(false));
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(false),
+                org.mockito.ArgumentMatchers.isNull());
     }
 
     @Test
@@ -140,7 +141,7 @@ class ARefusedQuestionComesBackTest {
 
         org.mockito.Mockito.verify(chat.chat).ask(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.eq("Il ginocchio dopo il lungo"), org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(true));
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(true), org.mockito.ArgumentMatchers.isNull());
     }
 
     @Test

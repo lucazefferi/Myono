@@ -6,6 +6,7 @@ import app.hybrx.dto.UploadResult;
 import app.hybrx.dto.UploadedFile;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.ActivityService;
 import app.hybrx.service.ImportJobService;
 import app.hybrx.service.UploadService;
 import app.hybrx.util.RateLimiter;
@@ -15,11 +16,13 @@ import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,13 +47,16 @@ public class ImportController {
     private final CurrentUserProvider currentUserProvider;
     private final RateLimiter rateLimiter;
     private final long uploadsPerHour;
+    private final ActivityService activities;
 
     public ImportController(
             UploadService uploadService,
             ImportJobService importJobs,
             CurrentUserProvider currentUserProvider,
             RateLimiter rateLimiter,
-            @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
+            @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour,
+            ActivityService activities) {
+        this.activities = activities;
         this.uploadService = uploadService;
         this.importJobs = importJobs;
         this.currentUserProvider = currentUserProvider;
@@ -102,6 +108,41 @@ public class ImportController {
         }
         redirectAttributes.addFlashAttribute("results", results);
         return "redirect:/import";
+    }
+
+    /**
+     * Un file .FIT per un allenamento scelto, dal «+» della sua riga sulla home (Luca, 13/10: «carica file fit [...]
+     * associandoli a quell'allenamento così che coach possa valutarli»). Le regole di ogni caricamento - il ritmo
+     * all'ora, la misura letta prima del file, il tetto del giorno, il file buttato dopo la lettura - e in più la riga:
+     * il lavoro porta l'allenamento, e la lettura unisce il file a lui anche fuori dalla finestra di tempo in cui due
+     * registrazioni si cercano da sole ({@code DuplicateWorkoutMerge.mergeOnto}).
+     *
+     * <p>L'allenamento deve essere dell'atleta ({@link ActivityService#requireOwned}: uno che non lo è risponde come
+     * uno che non c'è), e la lettura lo ricontrolla da sé. La risposta torna sulla home, sotto la riga di
+     * quell'allenamento ({@code dataFor}, {@code dataKey}): in cima alla pagina non la vedeva nessuno, e la pagina
+     * arriva su «Attività recenti».
+     */
+    @PostMapping("/import/onto/{activityId}")
+    public String uploadOnto(@PathVariable UUID activityId,
+            @RequestParam(name = "file", required = false) MultipartFile file, RedirectAttributes redirect) {
+        CurrentUser user = currentUserProvider.get();
+        activities.requireOwned(activityId, user.id());
+        redirect.addFlashAttribute("dataFor", activityId);
+        String back = "redirect:/dashboard#last-session";
+        if (!rateLimiter.tryConsumeFor(user.id(), "upload", uploadsPerHour, Duration.ofHours(1))) {
+            redirect.addFlashAttribute("dataKey", "import.upload.rate-limited");
+            return back;
+        }
+        if (file == null || file.isEmpty()) {
+            redirect.addFlashAttribute("dataKey", "import.upload.none-selected");
+            return back;
+        }
+        UploadResult result = file.getSize() > UploadService.maxFileBytes()
+                ? uploadService.tooLarge(file.getOriginalFilename())
+                : uploadService.queueOnto(user.id(), toUploadedFile(file), activityId);
+        redirect.addFlashAttribute("dataKey", result.outcome() == UploadResult.Outcome.QUEUED
+                ? "activity.addData.fit.queued" : result.messageKey());
+        return back;
     }
 
     /**

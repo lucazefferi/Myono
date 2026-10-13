@@ -276,11 +276,15 @@ mandare a capo.
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
 - **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A): la riga dello
-  storico in cima a ogni allenamento, con **tre comandi - condividi, grafici, X - in una colonna sorella**, ognuno
-  44 e alto quanto la riga. Qui non c'è una cifra da incolonnare, quindi la colonna è larga quanto quello che ha
-  (senza script due comandi, e il nome prende il posto). **Tre comandi a 360 costano al nome**: 130 punti, e il nome
-  sta nel corpo 16 senza casella attorno alla sagoma perché «Altro allenamento» ne chiede 127,7 (a 17, 135,7). Chi
-  aggiunge un quarto comando o una disciplina dal nome più lungo rifà il conto (`TheLastSessionTakesAFingerTest`).
+  storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
+  cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
+  prende il posto). **Dal 13/10 i comandi sono quattro - «+», condividi, grafici, X** (Luca: *«Quarto comando,
+  rimpicciolisci gli altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»*): colonne uguali
+  da 34, alte almeno 57 (più di un 44 per 44, come la presa della libreria), tessera da 26, e la X senza stacco né
+  ritaglio. È l'eccezione scritta ai 44 di larghezza e al ritaglio delle X, e vale solo qui. **I comandi a 360
+  costano al nome**: 130 punti, e il nome sta nel corpo 15 senza casella attorno alla sagoma perché «Altro allenamento»
+  ne chiede 119,7 (misurato il 13/10; «Gare a ostacoli (OCR)» ne chiede 148 e si taglia, come con tre). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il conto
+  (`TheLastSessionTakesAFingerTest`).
 - **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga
   sta 1,2em a sinistra della sua colonna, ogni pezzo ha 1,2em di margine, il punto lo scrive `::before` in quel
   margine, e la colonna taglia (`overflow: hidden`). Sulla stessa riga il punto sta fra i due pezzi; a capo resta

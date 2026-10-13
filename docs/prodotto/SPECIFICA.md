@@ -1226,6 +1226,12 @@ informativo senza vendor lock-in.
   > grafici (tre barre) porta alla stessa pagina del nome, la X elimina con la conferma. Il giorno prima
   > sta in una riga-piega, «Il giorno prima» e «Giovedì 24 settembre · 1 allenamento», con una freccia sola
   > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
+  >
+  > **[v4.219] (2026-10-13)** I comandi in coda sono **quattro: «+», condividi, grafici, X**, colonne uguali larghe 34 e
+  > alte quanto la riga (la X senza lo stacco e senza il ritaglio delle altre X). Il «+» apre «Carica i dati
+  > dell'allenamento»: un file .FIT o uno screenshot dell'orologio, legati a quell'allenamento così che il coach lo valuti
+  > con i numeri veri. Il file si unisce a lui quando è letto, anche se l'ora o lo sport non tornano; lo screenshot va in
+  > chat, dove il coach lo legge e propone di scriverlo su quella riga. `docs/DECISIONI.md`, 2026-10-13 (9).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -1625,6 +1631,9 @@ informativo senza vendor lock-in.
 > ha già quell'allenamento la foto non serve, e se arriva dopo i suoi numeri e i suoi giri prendono il posto di quelli della
 > foto - e, da oggi, anche di quelli scritti a mano, che prima restavano. A un allenamento con solo distanza e tempo il
 > coach chiede lo screen (`docs/DECISIONI.md`, 2026-10-10 (8)).
+> **[v4.219] (2026-10-13)** **Uno screen per un allenamento scelto**: dal «+» della sua riga sulla home lo screen arriva in
+> chat già legato a quell'allenamento, e la proposta va su di lui senza cercarlo per giorno e orario, se è scritto a mano o
+> letto da una foto; un dispositivo vince come sempre. Lo stesso per un file .FIT dal «+» (`docs/DECISIONI.md`, 2026-10-13 (9)).
 > **[v4.194] (2026-10-10)** **Tutti i numeri dello screen**: anche la potenza media e massima, e l'ora d'inizio, che il coach
 > cerca per nome. Rimandare gli screen di una corsa già letta da una foto la aggiorna, invece di rispondere che c'è già.
 > E **la pagina dell'attività dice la frequenza massima, le calorie e il dislivello**, per ogni allenamento; le calorie

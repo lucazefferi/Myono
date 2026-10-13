@@ -184,6 +184,26 @@ class WorkoutFromPhotoTest {
         assertThat(photos.find(ATHLETE, theRun()).where()).isEqualTo(WorkoutFromPhoto.Where.ALREADY_RECORDED);
     }
 
+    /**
+     * Il «+» di un allenamento (13/10, Luca: «carica screenshot dei dati [...] associandoli a quell'allenamento»): lo
+     * screen va su quello scelto, anche se il giorno e i km non sono quelli che la ricerca avrebbe trovato.
+     */
+    @Test
+    @DisplayName("dal + di un allenamento la lettura va su quello, anche un altro giorno; un dispositivo vince ancora")
+    void theChosenWorkoutTakesTheReading() {
+        Activity typed = row(Activity.SOURCE_MANUAL, SportType.TRAIL, 6_000, 2029);
+        when(activities.findByIdAndUserId(typed.getId(), ATHLETE)).thenReturn(java.util.Optional.of(typed));
+
+        WorkoutFromPhoto.Found found = photos.find(ATHLETE, theRun(), typed.getId());
+        assertThat(found.where()).isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(found.activity()).isSameAs(typed);
+
+        when(writer.measuredBySomething(ATHLETE, typed.getId())).thenReturn(true);
+        assertThat(photos.find(ATHLETE, theRun(), typed.getId()).where()).isEqualTo(WorkoutFromPhoto.Where.ALREADY_RECORDED);
+        assertThat(photos.find(ATHLETE, theRun(), UUID.randomUUID()).where())
+                .as("un allenamento che non c'e' (o di un altro): come senza scelta").isEqualTo(WorkoutFromPhoto.Where.NEW);
+    }
+
     // ---------- come si scrive e come si legge ----------
 
     @Test

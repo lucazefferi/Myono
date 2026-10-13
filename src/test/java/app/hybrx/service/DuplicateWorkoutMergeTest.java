@@ -108,6 +108,32 @@ class DuplicateWorkoutMergeTest {
                 .isEqualTo(455);
     }
 
+    /**
+     * Il «+» di un allenamento (13/10, Luca: «carica file fit [...] associandoli a quell'allenamento»): un trail scritto a
+     * mano alle 18:33 e il file del suo orologio, partito alle 17:43. Per orario non si trovano; scelto, il file si unisce
+     * a lui, e i numeri dell'orologio prendono il posto di quelli scritti.
+     */
+    @Test
+    @DisplayName("un file scelto dal + si unisce a quell'allenamento anche cinquanta minuti lontano")
+    void aFileForTheChosenWorkout() {
+        Instant typedAt = Instant.parse("2026-10-13T16:33:00Z");
+        Activity written = manual(typedAt, 6000);
+        written.setSportType(SportType.TRAIL.id());
+        when(activities.findByIdAndUserId(written.getId(), ATHLETE)).thenReturn(java.util.Optional.of(written));
+        NewActivity watch = device("fit_upload", SportType.TRAIL, typedAt.minusSeconds(50 * 60), 2029, 6120.0);
+
+        assertThat(merge.mergeInto(ATHLETE, watch)).as("per orario non si trovano").isNull();
+        DuplicateWorkoutMerge.Merged merged = merge.mergeOnto(ATHLETE, written.getId(), watch, null);
+
+        assertThat(merged).isNotNull();
+        assertThat(merged.activityId()).isEqualTo(written.getId());
+        assertThat(written.getAvgHr()).as("il battito dell'orologio").isEqualTo((short) 150);
+        assertThat(written.getDistanceMeters()).as("i metri dell'orologio vincono su quelli scritti")
+                .isEqualByComparingTo("6120");
+        assertThat(merge.mergeOnto(ATHLETE, UUID.randomUUID(), watch, null))
+                .as("un allenamento che non c'e' (o di un altro) non si tocca").isNull();
+    }
+
     // ---------- what is not one workout ----------
 
     /**

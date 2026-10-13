@@ -56,9 +56,9 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
     @Transactional
     @Query(value = """
             INSERT INTO import_jobs
-                (id, user_id, original_filename, stored_path, file_sha256, status, attempts, created_at)
+                (id, user_id, original_filename, stored_path, file_sha256, status, attempts, created_at, onto_activity_id)
             VALUES
-                (:id, :userId, :originalFilename, :storedPath, :fileSha256, 'PENDING', 0, :createdAt)
+                (:id, :userId, :originalFilename, :storedPath, :fileSha256, 'PENDING', 0, :createdAt, :onto)
             ON CONFLICT (user_id, file_sha256) DO NOTHING
             """, nativeQuery = true)
     int insertPendingIfAbsent(
@@ -67,7 +67,8 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
             @Param("originalFilename") String originalFilename,
             @Param("storedPath") String storedPath,
             @Param("fileSha256") String fileSha256,
-            @Param("createdAt") Instant createdAt);
+            @Param("createdAt") Instant createdAt,
+            @Param("onto") UUID onto);
 
     boolean existsByUserIdAndFileSha256(UUID userId, String fileSha256);
 

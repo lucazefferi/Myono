@@ -41,7 +41,7 @@ class TheUploadsHaveADailyLimitTest {
         when(storage.sha256(bytes)).thenReturn("a".repeat(64));
         when(jobs.countByUserIdAndCreatedAtAfter(eq(athlete), any(Instant.class))).thenReturn(alreadyToday);
         when(storage.store(eq(athlete), any(), eq(bytes))).thenReturn("path.fit");
-        when(jobs.insertPendingIfAbsent(any(), any(), any(), any(), any(), any())).thenReturn(1);
+        when(jobs.insertPendingIfAbsent(any(), any(), any(), any(), any(), any(), any())).thenReturn(1);
         return service.queue(athlete, List.of(new UploadedFile("run.fit", bytes))).getFirst();
     }
 

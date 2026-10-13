@@ -344,6 +344,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
 - 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
 - 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
+- 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34137,3 +34138,46 @@ banco con PostgreSQL, vista rossa togliendo la coppia corsa-trail dalla migrazio
 
 *Non fatto, di proposito*: gli obiettivi dichiarati («3 corse a settimana», i km) contano ancora per sport, come detto in
 2026-10-13 (3): non c'è un calendario lì, e la domanda resta aperta.
+
+## 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
+
+Luca, 13/10, con la carta di un trail scritto a mano e un segno rosso accanto ai comandi: *«Aggiungi un + per caricare i
+dati dell'allenamento, metti due opzione "carica file fit" e "carica screenshot dei dati" con una spiegazione breve e
+concisa che spiega che serve a caricare file fit o screen dell'orologio associandoli a quell'allenamento così che coach
+possa valutarli»*. Sul mock: *«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
+eguagliando l'area di clic»*; e lo screenshot si conferma *«In chat»*.
+
+**Perché serviva un legame.** Un file e una foto si cercavano già un allenamento da soli, per sport, giorno e orario
+(`DuplicateWorkoutMerge`, `WorkoutFromPhoto.find`). Non trovano quando l'allenamento scritto a mano porta un'altra ora - quella
+in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il file diventava un secondo allenamento. Il «+» dice quale, e il server lo prende per buono solo se l'allenamento è dell'atleta.
+
+**Cosa fa ora.**
+- **La riga ha quattro comandi**: il «+», condividi, grafici, la X. Ogni comando è una colonna larga 34 e alta quanto la
+  riga (almeno 57: 34 per 57 è più di un 44 per 44, come la presa della libreria), la tessera è da 26 e il glifo da 15. La X
+  non ha più lo stacco del pericolo né il ritaglio di tre punti delle X (29/09): stessa colonna e stessa area degli altri,
+  come chiesto. Il nome a 360 resta largo 130: «Altro allenamento» ne chiede 119,7 e ci sta; «Gare a ostacoli (OCR)» ne
+  chiede 148 e si taglia con i puntini, come già con tre comandi.
+- **Il foglio «Carica i dati dell'allenamento»** (uno per allenamento, fuori dalla piega del giorno prima): l'occhiello con
+  sport, giorno e ora, la frase *«I dati del tuo orologio su questo allenamento: il coach lo valuta con i numeri veri.»*, e
+  due righe - «Carica file .FIT» e «Carica screenshot dei dati». Ogni riga è l'etichetta del suo campo file, e scelto il file
+  il modulo parte da solo (`data-send-on-choose`); senza script c'è «Invia», e il foglio arriva aperto da `?dati=id`.
+- **Il .FIT** va a `/import/onto/{id}` con le regole di ogni caricamento (il ritmo all'ora, la misura letta prima del file, il
+  tetto del giorno, il file buttato dopo la lettura). Il lavoro porta l'allenamento (`import_jobs.onto_activity_id`, V162), e
+  la lettura lo unisce a lui con le regole di sempre - il dispositivo vince, la qualità si rifà se cambia lo sport
+  (`DuplicateWorkoutMerge.mergeOnto`). Si torna sulla home, con la risposta sotto la riga di quell'allenamento.
+- **Lo screenshot** va in chat (`/chat/onto/{id}`), con i tetti di ogni foto della chat, e la riga sotto il nome dell'atleta
+  la scrive il server («Ecco i dati del mio orologio per l'allenamento di Trail running: uniscili a quello.»), non letta per
+  le note. Il coach lo legge con lo strumento dell'allenamento da foto, che riceve l'id (`CoachTools.ONTO_KEY`) e va su
+  quella riga se è scritta a mano o letta da una foto; se l'ha misurata un dispositivo, quella vince, come sempre.
+- **Un id che non è dell'atleta** risponde come uno che non c'è, alle due porte (`ActivityService.requireOwned`,
+  `sportOf`), e la lettura lo ricontrolla da sé: un id d'altri non lega niente.
+
+Prove: `AWorkoutTakesItsWatchDataTest` (la carta resa, le due porte, `?dati`), `ImportPipelineIT.aFileForOneWorkoutJoinsIt` e
+`aStrangersWorkoutTakesNothing` (sul banco con PostgreSQL), `DuplicateWorkoutMergeTest.aFileForTheChosenWorkout`,
+`WorkoutFromPhotoTest.theChosenWorkoutTakesTheReading`, `CoachOperationsTest.theChosenWorkoutGoesToTheReading`,
+`TheLastSessionTakesAFingerTest.theCommandsTakeTheWholeHeightAndTheSameArea`; tutte viste rosse togliendo il pezzo che
+provano.
+
+*Non fatto, di proposito*: il «+» non c'è sulla riga di una gara (porta al risultato, e la corsa collegata ha già i suoi
+dati), né nello storico allenamenti: la richiesta era sulla carta. Uno screenshot di una seduta fatta con «Esegui» non si
+lega a lei (la lettura fa la sua ricerca di sempre): la palestra fatta qui ha già i suoi numeri.

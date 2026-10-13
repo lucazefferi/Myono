@@ -54,9 +54,17 @@ public class UploadService {
     public List<UploadResult> queue(UUID userId, List<UploadedFile> files) {
         List<UploadResult> results = new ArrayList<>(files.size());
         for (UploadedFile file : files) {
-            results.add(queueOne(userId, file));
+            results.add(queueOne(userId, file, null));
         }
         return results;
+    }
+
+    /**
+     * Un file per un allenamento scelto, dal «+» della sua riga (13/10): si unira' a lui quando sara' letto
+     * ({@code FitImportService}). Chi chiama ha gia' controllato che l'allenamento sia dell'atleta.
+     */
+    public UploadResult queueOnto(UUID userId, UploadedFile file, UUID activityId) {
+        return queueOne(userId, file, activityId);
     }
 
     /**
@@ -75,7 +83,7 @@ public class UploadService {
         return FitFileValidator.MAX_SIZE;
     }
 
-    private UploadResult queueOne(UUID userId, UploadedFile file) {
+    private UploadResult queueOne(UUID userId, UploadedFile file, UUID onto) {
         String originalName = sanitizeForDisplay(file.filename());
         byte[] content = file.content();
 
@@ -108,7 +116,7 @@ public class UploadService {
         final int inserted;
         try {
             inserted = jobs.insertPendingIfAbsent(
-                    jobId, userId, originalName, storedPath, hash, Instant.now());
+                    jobId, userId, originalName, storedPath, hash, Instant.now(), onto);
         } catch (RuntimeException databaseFailure) {
             // Filesystem and PostgreSQL cannot share one transaction. Compensate the file write so
             // a failed DB insert does not leave unreferenced health data on disk. Preserve the DB

@@ -93,13 +93,13 @@ public final class CoachPages {
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
             ChatController controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
                     photos, actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
-                    new RateLimiter(), messagesPerDay);
+                    new RateLimiter(), messagesPerDay, mock(app.hybrx.service.ActivityService.class));
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 
         /** Il servizio risponde così a ogni domanda. */
         public Chat answering(ChatReply reply) {
-            when(chat.ask(any(), any(), any(), any(), any(), anyBoolean())).thenReturn(reply);
+            when(chat.ask(any(), any(), any(), any(), any(), anyBoolean(), any())).thenReturn(reply);
             return this;
         }
 

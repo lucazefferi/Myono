@@ -222,7 +222,25 @@ public class DuplicateWorkoutMerge {
         if (how == Match.ANOTHER_APP_ON_THE_PHONE) {
             return absorb(userId, existing, incoming);
         }
+        return fold(userId, existing, incoming, title);
+    }
 
+    /**
+     * Unisce un file a un allenamento scelto dall'atleta, senza cercarlo per orario (13/10, il «+» della sua riga: «carica
+     * file fit [...] associandoli a quell'allenamento»). Un trail scritto a mano alle 18:33 e il suo orologio partito alle
+     * 17:43 non si sarebbero mai trovati con {@link #merge}. Le regole dell'unione sono quelle di sempre ({@link #fold}):
+     * il dispositivo vince sui numeri scritti a mano, e il giudizio si rifa' se lo sport cambia.
+     *
+     * @return l'allenamento unito, o null quando non c'e' piu' (cancellato prima dell'import): allora il file fa come un
+     *         caricamento qualunque
+     */
+    public Merged mergeOnto(UUID userId, UUID activityId, NewActivity incoming, String title) {
+        Activity chosen = activityId == null ? null : activities.findByIdAndUserId(activityId, userId).orElse(null);
+        return chosen == null ? null : fold(userId, chosen, incoming, title);
+    }
+
+    /** L'unione di un allenamento nuovo in uno che c'e': la parte di {@link #merge} dopo la scelta. */
+    private Merged fold(UUID userId, Activity existing, NewActivity incoming, String title) {
         // Only the selected row needs a legacy primary snapshot. Doing this for every nearby
         // candidate multiplied writes and introduced count-then-insert races on irrelevant rows.
         sources.ensurePrimary(existing);

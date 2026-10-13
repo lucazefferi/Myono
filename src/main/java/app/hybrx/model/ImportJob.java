@@ -77,6 +77,13 @@ public class ImportJob {
     @Column(name = "activity_id")
     private UUID activityId;
 
+    /**
+     * L'allenamento a cui il file va, scelto dal «+» della sua riga (V162, 13/10): il file si unisce a lui e non a quello
+     * che l'orario sceglierebbe. Nullo per un caricamento da /import.
+     */
+    @Column(name = "onto_activity_id", updatable = false)
+    private UUID ontoActivityId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -182,6 +189,8 @@ public class ImportJob {
     public String getErrorMessage() { return errorMessage; }
     public short getAttempts() { return attempts; }
     public UUID getActivityId() { return activityId; }
+
+    public UUID getOntoActivityId() { return ontoActivityId; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getStartedAt() { return startedAt; }
 }

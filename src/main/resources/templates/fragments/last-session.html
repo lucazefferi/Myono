@@ -113,6 +113,21 @@
            th:text="#{lastSession.allHistory}">All workouts</a>
     </details>
 
+    <!--/* I fogli del «+», uno per allenamento, FUORI dalla piega: un foglio dentro a un <details> chiuso non si
+         disegna, e senza script ?dati=id di un allenamento del giorno prima arriverebbe aperto in una piega chiusa. */-->
+    <th:block th:each="done : ${latest.sessions()}">
+        <th:block th:with="block=${done}">
+            <th:block th:replace="~{fragments/last-session :: addDataSheet}"></th:block>
+        </th:block>
+    </th:block>
+    <th:block th:if="${earlier != null}">
+        <th:block th:each="done : ${earlier.sessions()}">
+            <th:block th:with="block=${done}">
+                <th:block th:replace="~{fragments/last-session :: addDataSheet}"></th:block>
+            </th:block>
+        </th:block>
+    </th:block>
+
     <!--/*
       The coach on this workout. Not a reading of what happened - the nightly job writes one of those
       as memory, in the third person, and printing it here made the card say "the athlete has
@@ -137,7 +152,7 @@
 
       «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
       grafici, x» (Luca, 27/09). Una riga come quelle dello storico allenamenti: la sagoma della
-      disciplina, il nome, sotto la riga piccola con l'ora e l'origine, e in coda i tre comandi, in
+      disciplina, il nome, sotto la riga piccola con l'ora e l'origine, e in coda i comandi (dal 13/10 il «+» per primo), in
       quest'ordine, in una colonna SORELLA del collegamento - un modulo dentro a un'ancora non e'
       markup valido, e un collegamento steso sotto ai comandi sarebbe un velo.
 
@@ -189,6 +204,21 @@
         </a>
 
         <div class="last-session-tools">
+            <!--/*
+              ---------- il «+»: i dati dell'orologio su questo allenamento (Luca, 13/10) ----------
+
+              «Aggiungi un + per caricare i dati dell'allenamento, metti due opzione "carica file fit" e "carica
+              screenshot dei dati"». Il primo dei quattro, come nel mock; apre il foglio di questo allenamento
+              (addDataSheet, in fondo alla carta). Senza script e' un collegamento a ?dati=id, che il server manda
+              aperto. Quattro comandi a 360: le colonne sono piu' strette e alte quanto la riga (la regola nel foglio
+              di stile, e il conto in TheLastSessionTakesAFingerTest).
+            */-->
+            <a class="orb-x session-add-data"
+               th:with="sheet=${'carica-' + block.activity().id()}"
+               th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
+               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
+                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+            </a>
             <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
 
             <!--/*
@@ -210,6 +240,13 @@
             </form>
         </div>
     </div>
+
+    <!--/* La risposta a un file caricato dal «+», sotto la riga del suo allenamento: in cima alla pagina non la vedeva
+         nessuno, e la pagina torna su «Attività recenti» (ImportController.uploadOnto). Lo screenshot risponde in chat. */-->
+    <p class="alert last-session-data-said" role="status" data-arrive-here
+       th:if="${dataFor != null and dataKey != null and dataFor == block.activity().id()}"
+       th:classappend="${dataKey == 'activity.addData.fit.queued'} ? 'alert-success' : 'alert-error'"
+       th:text="#{${dataKey}}">File received.</p>
 
     <!--/*
       Four tiles, two by two, and which four depends on what was done.
@@ -333,7 +370,7 @@
             <!--/*
               ---------- condividi ----------
 
-              Il primo dei tre. Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              Il secondo dei quattro, dopo il «+» (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
               e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
               passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
               anche qui l'id e' sempre un id di attivita'.
@@ -359,6 +396,83 @@
                 <span th:replace="~{fragments/icons :: icon('bars')}"></span>
             </a>
 </th:block>
+
+
+<!--/*
+  ---------- il foglio del «+»: carica i dati dell'allenamento (Luca, 13/10) ----------
+
+  «metti due opzione "carica file fit" e "carica screenshot dei dati" con una spiegazione breve e concisa che spiega che
+  serve a caricare file fit o screen dell'orologio associandoli a quell'allenamento così che coach possa valutarli». Il
+  foglio della casa, con le righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, una riga di
+  spiegazione, due righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo
+  (data-send-on-choose, app.js); senza script parte con «Invia», che c'e' solo allora.
+
+  - Il .FIT va a /import/onto/{id}: le regole di ogni caricamento, e il file si unisce a questo allenamento quando e'
+    letto (ImportController.uploadOnto). Si torna qui, con la risposta sotto la riga.
+  - Lo screenshot va in chat (Luca: «In chat»), con HTMX perche' l'invio si veda (data-photo-watch): il coach lo legge
+    gia' legato a questa riga e propone, e la pagina arriva sulla risposta (ChatController.screenshotOnto).
+
+  Il server lo manda aperto con ?dati=id; la X e' un collegamento alla home senza il parametro.
+*/-->
+<dialog th:fragment="addDataSheet" class="checkin-dialog add-data-sheet"
+        th:with="sid=${block.activity().id()}, apre=${openSheet == 'carica-' + sid}"
+        th:id="${'carica-' + sid}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'dati' : null,
+                 aria-label=#{lastSession.addData.heading}">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow"
+                   th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}} + ' · ' + ${when.format(block.activity().startTime(), 'd/MM HH:mm')}">Trail running · 13/10 18:33</p>
+                <h2 th:text="#{lastSession.addData.heading}">Upload the workout's data</h2>
+            </div>
+            <a class="orb-x" data-sheet-close th:href="@{/dashboard} + '#last-session'" th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body">
+            <p class="muted add-data-lead" th:text="#{lastSession.addData.lead}">Your watch's data on this workout.</p>
+            <ul class="record-list">
+                <li class="record-tile">
+                    <form class="add-data-form" method="post" enctype="multipart/form-data" data-send-on-choose
+                          th:action="@{'/import/onto/' + ${sid}}">
+                        <label class="record-open" th:for="${'carica-fit-' + sid}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{lastSession.addData.fit}">Upload a .FIT file</span>
+                                <span class="record-sub" th:text="#{lastSession.addData.fit.sub}">From Garmin, Coros, Suunto</span>
+                            </span>
+                        </label>
+                        <input type="file" name="file" accept=".fit" class="add-data-input" th:id="${'carica-fit-' + sid}">
+                        <noscript><button class="btn btn-primary" type="submit" th:text="#{lastSession.addData.send}">Send</button></noscript>
+                    </form>
+                </li>
+                <li class="record-tile">
+                    <form class="add-data-form" method="post" enctype="multipart/form-data" data-send-on-choose
+                          th:action="@{'/chat/onto/' + ${sid}}"
+                          th:hx-post="@{'/chat/onto/' + ${sid}}" hx-encoding="multipart/form-data" hx-swap="none"
+                          th:hx-indicator="${'#carica-wait-' + sid}"
+                          data-photo-watch th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+                        <label class="record-open" th:for="${'carica-foto-' + sid}">
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
+                            <span class="record-head">
+                                <span class="record-what" th:text="#{lastSession.addData.screenshot}">Upload a screenshot of the data</span>
+                                <span class="record-sub" th:text="#{lastSession.addData.screenshot.sub}">From the watch or its app</span>
+                            </span>
+                        </label>
+                        <input type="file" name="photo" accept="image/*" multiple class="add-data-input" th:id="${'carica-foto-' + sid}">
+                        <noscript><button class="btn btn-primary" type="submit" th:text="#{lastSession.addData.send}">Send</button></noscript>
+                        <div data-photo-lost-here></div>
+                        <p class="muted waiting-wrap htmx-indicator" th:id="${'carica-wait-' + sid}">
+                            <span class="waiting-label" th:text="#{lastSession.addData.reading}">Reading the screenshot…</span>
+                        </p>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</dialog>
 
 
 <!--/*

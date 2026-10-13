@@ -46,7 +46,7 @@ class AnOversizedFitIsNeverReadTest {
         RateLimiter limiter = mock(RateLimiter.class);
         when(limiter.tryConsumeFor(any(), anyString(), anyLong(), any())).thenReturn(true);
         ImportController controller = new ImportController(uploads, mock(ImportJobService.class),
-                users, limiter, 10);
+                users, limiter, 10, mock(app.hybrx.service.ActivityService.class));
 
         MultipartFile huge = new MockMultipartFile("files", "enorme.fit", "application/octet-stream",
                 new byte[1]) {
