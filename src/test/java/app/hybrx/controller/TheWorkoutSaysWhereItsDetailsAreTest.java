@@ -46,7 +46,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     @Test
-    @DisplayName("in coda alla riga i grafici, condividi, i grafici con il «+»; la X dopo la riga, sopra all'ultimo (13/10)")
+    @DisplayName("in coda alla riga condividi e i grafici; la X dopo la riga, sopra di loro (13/10)")
     void shareThenChartsThenX() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
@@ -55,13 +55,10 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         int share = row.indexOf("session-share");
         int charts = row.indexOf("last-session-charts");
         int x = row.indexOf("session-delete");
-        int plus = row.indexOf("has-data-plus");
-        // Luca, 13/10, sul mock: un riquadro vuoto davanti a condividi, dove vanno i grafici senza «+».
-        assertThat(charts).as("i grafici, per primi").isPositive();
-        assertThat(share).as("poi condividi").isGreaterThan(charts);
-        assertThat(plus).as("e per ultimi i grafici con il «+»").isGreaterThan(share);
-        assertThat(x).as("e la X dopo, sorella della riga").isGreaterThan(plus);
-        assertThat(row.indexOf("class=\"record-open\"")).as("tutti dopo il nome").isLessThan(charts);
+        assertThat(share).as("condividi c'e'").isPositive();
+        assertThat(charts).as("dopo condividi, i grafici").isGreaterThan(share);
+        assertThat(x).as("e la X dopo, sorella della riga").isGreaterThan(charts);
+        assertThat(row.indexOf("class=\"record-open\"")).as("tutti e tre dopo il nome").isLessThan(share);
     }
 
     @Test

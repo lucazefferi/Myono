@@ -1227,7 +1227,7 @@ informativo senza vendor lock-in.
   > sta in una riga-piega, «Il giorno prima» e «Giovedì 24 settembre · 1 allenamento», con una freccia sola
   > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
   >
-  > **[v4.219] (2026-10-13)** In coda alla riga **i grafici, condividi e i grafici con un piccolo «+»**, colonne larghe 30
+  > **[v4.219] (2026-10-13)** In coda alla riga **condividi, i grafici e i grafici con un piccolo «+»**, colonne larghe 30
   > e alte quanto la riga, tessere da 22; **la X sta sopra all'ultimo**, nell'angolo della carta sopra a «Ultima sessione»
   > per il primo allenamento e sopra alla propria riga per gli altri. I grafici portano alla pagina dell'allenamento; quelli
   > con il «+» aprono «Carica i dati dell'allenamento»: un file .FIT o uno screenshot legati a quell'allenamento così che il

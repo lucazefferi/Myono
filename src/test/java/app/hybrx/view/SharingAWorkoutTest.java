@@ -219,7 +219,7 @@ class SharingAWorkoutTest {
      * grafici, x»</i> - e non piu' accanto al nome, con il badge a destra.
      */
     @Test
-    @DisplayName("il tasto sta nella carta dell'ultima sessione, dopo la disciplina e dopo i grafici")
+    @DisplayName("il tasto sta nella carta dell'ultima sessione, primo dei comandi dopo la disciplina")
     void theButtonSitsBesideTheDiscipline() throws IOException {
         String markup = withoutComments(read(CARTA));
 
@@ -229,11 +229,9 @@ class SharingAWorkoutTest {
         int grafici = markup.indexOf("fragments/icons :: icon('bars')");
         int tasto = markup.indexOf("fragments/icons :: icon('share')");
         assertThat(titolo).isGreaterThan(0);
-        // Dal 13/10 dopo i grafici: Luca li ha voluti per primi, davanti a condividi.
         assertThat(tasto)
-                .as("dopo il nome della disciplina e dopo i grafici")
-                .isGreaterThan(titolo).isGreaterThan(grafici);
-        assertThat(grafici).isGreaterThan(titolo);
+                .as("dopo il nome della disciplina, e prima dei grafici")
+                .isGreaterThan(titolo).isLessThan(grafici);
         assertThat(markup)
                 .contains("hx-target=\"#story-slot\"")
                 .as("l'id e' sempre un id di attivita': anche la palestra ne ha uno")

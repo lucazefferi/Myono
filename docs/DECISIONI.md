@@ -34152,8 +34152,8 @@ eguagliando l'area di clic»*; e lo screenshot si conferma *«In chat»*.
 in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il file diventava un secondo allenamento. Il «+» dice quale, e il server lo prende per buono solo se l'allenamento è dell'atleta.
 
 **Cosa fa ora.**
-- **La riga, com'è finita la sera.** Tre comandi in coda: **i grafici**, che portano dritti alla pagina
-  dell'allenamento, **condividi** (Luca ha disegnato i grafici in un riquadro vuoto davanti a condividi), e ultimi a destra **i grafici con un piccolo «+»** (un disco nell'accento sull'angolo della tessera),
+- **La riga, com'è finita la sera.** Tre comandi in coda: **condividi**, **i grafici**, che portano dritti alla pagina
+  dell'allenamento, e ultimi a destra **i grafici con un piccolo «+»** (un disco nell'accento sull'angolo della tessera),
   che aprono il caricamento - *«Le icone grafici devono essere due, una senza + che porta direttamente alla schermata dei
   grafici, una con + che apre opzioni di caricamento»*. **La X è salita sopra all'ultimo**, in colonna con lui: per il primo
   allenamento della carta nell'angolo in alto a destra, appena sopra la riga «ULTIMA SESSIONE martedì 13 ottobre» (dove

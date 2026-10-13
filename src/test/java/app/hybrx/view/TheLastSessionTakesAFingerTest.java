@@ -125,7 +125,7 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>Tre comandi nella riga dal 13/10 sera</b>, i grafici, condividi e i grafici con il «+» (<i>«una senza + che porta
+     * <b>Tre comandi nella riga dal 13/10 sera</b>, condividi, i grafici e i grafici con il «+» (<i>«una senza + che porta
      * direttamente alla schermata dei grafici, una con + che apre opzioni di caricamento»</i>), e la X sopra all'ultimo. Quel giorno
      * erano stati quattro - <i>«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
      * eguagliando l'area di clic»</i>, poi <i>«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora
@@ -135,7 +135,7 @@ class TheLastSessionTakesAFingerTest {
      * la tessera da 22.
      */
     @Test
-    @DisplayName("i grafici, condividi e i grafici con il «+»: colonne uguali, alte quanto la riga, piu' di un 44 per 44, tessere da 22")
+    @DisplayName("condividi, i grafici e i grafici con il «+»: colonne uguali, alte quanto la riga, piu' di un 44 per 44, tessere da 22")
     void theCommandsTakeTheWholeHeightAndTheSameArea() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
