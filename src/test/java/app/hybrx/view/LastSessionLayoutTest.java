@@ -249,6 +249,9 @@ class LastSessionLayoutTest {
      * filo sopra a una cornice erano due righe, e sotto alla riga-piega un filo, trentatre punti vuoti e
      * la riga. Resta lo stacco fra due blocchi, e la riga ha il suo margine sopra - anche la prima dentro
      * alla piega, che fratello di un blocco non e'.
+     *
+     * <p>Dal 13/10 lo stacco e' di quaranta, anche sopra al primo blocco nella piega: la X di un allenamento sta sopra
+     * alla sua riga, in quello spazio (per il primo della carta, sulla riga dell'occhiello).
      */
     @Test
     @DisplayName("consecutive sessions are separated wherever they are drawn")
@@ -259,7 +262,7 @@ class LastSessionLayoutTest {
 
         assertThat(css)
                 .as("two sessions on the newest day are kept apart")
-                .contains(".last-session-block + .last-session-block { margin-top: 18px; }")
+                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 40px; \\}")
                 .as("and the rule over each block went with the framed row")
                 .doesNotContain(".last-session-more .last-session-block");
         java.util.List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell",

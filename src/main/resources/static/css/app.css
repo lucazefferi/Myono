@@ -15230,13 +15230,14 @@ button.plan-create-remove-exercise.badge-delete {
    «A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli. Ordine: condividi,
    grafici, x» (Luca, 27/09). In cima a ogni allenamento una riga della casa, come quelle dello
    storico: la sagoma, il nome, la riga piccola con l'ora e l'origine, e i comandi in una colonna
-   SORELLA del collegamento (quattro dal 13/10, con il «+» dei dati dell'orologio: in fondo alla sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
+   SORELLA del collegamento (dal 13/10 condividi e i grafici con il «+», e la X sopra di loro: in fondo alla
+   sezione). Al posto di titolo, badge, «Vedi dettagli attivita'», «Elimina» e della
    riga della data: le loro regole (.last-session-open, .last-session-actions, .last-session-when,
    a.session-title-link, il condividi da 34) sono andate con loro.
 
    IL MARGINE SUL COLLEGAMENTO, non sulla tessera: la sagoma, il nome e la riga piccola sono un
    bersaglio solo, alto quanto la riga. OGNI COMANDO E' ALTO QUANTO LA RIGA, come nello storico: alti
-   44 su una riga di 67 lasciavano due fasce morte; larghi 44 fino al 13/10, 30 da quando sono quattro
+   44 su una riga di 67 lasciavano due fasce morte; larghi 44 fino al 13/10, 30 dopo
    (sotto). Qui non c'e' una cifra da tenere in colonna, quindi la colonna e' larga quanto quello che
    ha, un comando in meno dove condividi non si disegna (un allenamento senza durata ne' distanza, e
    senza script), e il nome prende il resto.
@@ -15244,7 +15245,8 @@ button.plan-create-remove-exercise.badge-delete {
 
    IL NOME NON SI TAGLIA A 360 (dall'OCR, «Gare a ostacoli (OCR)», 148 punti, si': con i puntini): misurato
    il 27/09, la riga e' larga 290 e al nome restano 130 punti con tre comandi, 174 senza script (due);
-   misurato il 13/10, 146 con i quattro da 30, e «Altro allenamento» nel corpo 15 ne chiede 119,7. Nel corpo 16, «Altro allenamento»
+   misurato il 13/10, 206 con condividi e grafici da 30, e «Altro allenamento» nel corpo 15 ne chiede 119,7.
+   Nel corpo 16, «Altro allenamento»
    ne chiede 127,7, «Trail and hiking» 111,4, «Trail e trekking» 108,3; nel 17 delle righe dello storico
    «Altro allenamento» ne chiedeva 135,7, e con la casella da 40 attorno alla sagoma ne restavano 108.
    Quindi: il corpo 16 (come le righe dell'agenda che portano altrove), niente casella, sei punti fra
@@ -15267,9 +15269,11 @@ button.plan-create-remove-exercise.badge-delete {
    e sopra al primo dentro alla piega («Sistema la spaziatura, non deve sovrapporsi alla scheda sopra»:
    due allenamenti nello stesso pomeriggio sono il caso normale). Dal 27/09 ogni blocco comincia con la
    sua riga incorniciata, che dice gia' dove comincia: un filo sopra a una cornice erano due righe, e
-   sotto alla piega un filo, trentatre punti vuoti e la riga. Il primo blocco nella piega sta sotto
-   alla riga-piega con il solo margine della sua riga. */
-.last-session-block + .last-session-block { margin-top: 18px; }
+   sotto alla piega un filo, trentatre punti vuoti e la riga. Dal 13/10 lo stacco e' di quaranta, anche
+   per il primo blocco nella piega: la X di un allenamento sta sopra alla sua riga, e per il primo della
+   carta cade sull'occhiello, per gli altri in questa riga vuota (la regola della X, piu' in giu'). */
+.last-session-block + .last-session-block,
+.last-session-more > .last-session-block { margin-top: 40px; }
 .last-session-ico .ico { width: 22px; height: 22px; }
 /* La riga di una gara finita (04/10) non ha la X: tutta la riga porta al suo risultato. Senza una corsa
    collegata non ha nessun comando in coda, e il nome si ferma a dieci punti dal bordo, come davanti alla
@@ -15301,23 +15305,16 @@ button.plan-create-remove-exercise.badge-delete {
    della riga. Si sposta il bottone intero - tessera e icona insieme - verso l'interno con `translate`, che non cambia
    l'impaginazione: restano alla stessa distanza fra loro e il nome non perde niente.
 
-   QUATTRO COMANDI DAL 13/10: il «+» dei dati dell'orologio, poi condividi, grafici e la X. Luca, sul mock: «Quarto
-   comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»; e sulla
-   prima versione, con colonne da 34 e tessere da 26: «il bottone elimina è troppo staccato dagli altri e i bottoni sono
-   ancora troppo grossi». Quindi in questa riga, e solo qui:
+   DUE COMANDI DAL 13/10, sera: condividi a sinistra, poi i grafici con un piccolo «+», che apre «Grafici e dati»; la X e'
+   salita sopra di loro (sotto). Prima, nello stesso giorno, erano quattro - il «+», condividi, grafici, X - e Luca sulla
+   cattura: «il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi». Le misure di quel
+   giro restano:
    - ogni comando e' una colonna larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un bersaglio piu' grande di un
-     44 per 44, come la presa della libreria, e quattro da 44 toglievano al nome 40 punti a 360;
-   - la tessera e' da 22, il glifo da 13: fra una tessera e l'altra otto punti, la stessa aria per tutte e quattro;
-   - la X non ha lo stacco del pericolo (--destructive-gap) ne' il ritaglio di tre punti delle X (29/09): stessa colonna,
-     stessa distanza, stesso bersaglio degli altri tre;
-   - sette punti verso l'interno: la X resta dentro al bordo della riga.
+     44 per 44, come la presa della libreria;
+   - la tessera e' da 22, il glifo da 13;
+   - sette punti verso l'interno: i grafici restano dentro al bordo della riga.
    Il conto del nome e' in TheLastSessionTakesAFingerTest. */
 .last-session-tools .orb-x { translate: -7px 0; }
-.last-session-tools > .session-delete {
-  display: flex;
-  align-items: stretch;
-  margin: 0;
-}
 .record-tile.last-session-row .last-session-tools .orb-x {
   width: 30px;
   height: auto;
@@ -15326,15 +15323,64 @@ button.plan-create-remove-exercise.badge-delete {
   flex: 0 0 30px;
   margin: 0;
 }
-.last-session-tools .orb-x::before { width: 22px; height: 22px; border-radius: 7px; }
-.last-session-tools .orb-x .ico { width: 13px; height: 13px; }
-.last-session-tools .delete-x { clip-path: none; }
-/* I grafici e il «+» sono porte, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
+.last-session-tools .orb-x::before,
+.last-session-block > .session-delete .orb-x::before { width: 22px; height: 22px; border-radius: 7px; }
+.last-session-tools .orb-x .ico,
+.last-session-block > .session-delete .orb-x .ico { width: 13px; height: 13px; }
+/* IL «+» DEI GRAFICI: un disco pieno nell'accento sull'angolo in alto a destra della tessera, col segno nel colore che
+   si legge sull'accento. Fuori dal flusso, quindi la tessera e il bersaglio restano quelli. */
+.last-session-charts.has-data-plus .data-plus {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: -16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 2px var(--surface-2);
+  pointer-events: none;
+}
+.last-session-charts.has-data-plus .data-plus .ico { width: 9px; height: 9px; }
+
+/* LA X IN ALTO A DESTRA, SOPRA AI GRAFICI (Luca, 13/10): «Sposta la X [...] in alto a dx della card [...] ultima icona a
+   dx allineata orizzontalmente alla X», sulla riga di «Ultima sessione» (mock A). E' sorella della riga, posata sopra di
+   lei: il centro della tessera e' quello dei grafici sotto (la colonna da 30 esce di sei oltre il bordo, e la tessera
+   rientra di sette: diciassette punti dal bordo destro della riga, misurati), e il bersaglio e' quello di ogni X, 44 con il
+   ritaglio di tre (29/09). Per il primo allenamento della carta cade sulla riga dell'occhiello; per gli altri - un
+   secondo allenamento nello stesso giorno, quelli del giorno prima - sulla riga che il margine qui sotto lascia vuota
+   sopra alla loro. Cancellare chiede sempre prima: ADestructiveIconHasAirAroundItTest. */
+.last-session-block { position: relative; }
+.last-session-block > .session-delete {
+  position: absolute;
+  top: var(--last-session-x-top);
+  right: -5px;
+  margin: 0;
+  display: block;
+  z-index: 1;
+}
+.last-session-block > .session-delete .orb-x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Per gli altri allenamenti la X sta nello spazio vuoto sopra alla loro riga (quaranta di stacco piu'
+   dodici di margine della riga), con il bersaglio che si ferma dove comincia la riga. Per il primo della carta, subito
+   sotto all'occhiello (.is-card-first, lo mette il template), la X si misura dalla carta e non dal blocco: sta sulla
+   PRIMA riga dell'occhiello, il cui centro e' a tredici punti dalla cima, anche quando il giorno va a capo - «mercoledì 30 settembre» a 360 arriva a 312, e la tessera della X comincia a 299 (misurati). L'occhiello lascia
+   alla X il suo posto a destra, cosi' il giorno va a capo invece di passarci sotto. */
+.last-session { --last-session-x-top: -40px; }
+.last-session > .card-eyebrow { padding-right: 38px; }
+.last-session-block.is-card-first { position: static; }
+.last-session-block.is-card-first > .session-delete { top: -9px; right: -1px; }
+/* I grafici sono una porta, come condividi: nell'accento da leggere, anche sotto al dito (.orb-x:hover
    lo porterebbe al riempimento, che sul chiaro con volt non si vede). */
 .last-session-tools .last-session-charts,
-.last-session-tools .last-session-charts:hover,
-.last-session-tools .session-add-data,
-.last-session-tools .session-add-data:hover { color: var(--accent-text); }
+.last-session-tools .last-session-charts:hover { color: var(--accent-text); }
 /* La cartolina e' uno script: senza, condividi non si disegna, e il nome prende il suo posto. */
 @media (scripting: none) {
   .last-session-tools .session-share { display: none; }
@@ -15345,6 +15391,9 @@ button.plan-create-remove-exercise.badge-delete {
    non si vede: scelto il file il modulo parte da solo (app.js, data-send-on-choose). Senza script il campo resta
    nascosto e il file scelto si manda con «Invia», che c'e' solo allora. */
 .add-data-lead { margin: 0 0 12px; }
+/* «Grafici e dettagli» in cima, poi «Aggiungi i dati dell'orologio» come un occhiello: lo stacco dice che sono due cose. */
+.add-data-sheet .record-list.add-data-charts { margin-bottom: 20px; }
+.add-data-kicker { display: block; margin: 0 0 6px; }
 .add-data-form { display: contents; }
 .add-data-input {
   position: absolute;

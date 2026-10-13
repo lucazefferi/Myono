@@ -34152,22 +34152,35 @@ eguagliando l'area di clic»*; e lo screenshot si conferma *«In chat»*.
 in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il file diventava un secondo allenamento. Il «+» dice quale, e il server lo prende per buono solo se l'allenamento è dell'atleta.
 
 **Cosa fa ora.**
-- **La riga ha quattro comandi**: il «+», condividi, grafici, la X. Ogni comando è una colonna larga 30 e alta quanto la
-  riga (almeno 65: 30 per 65 è più di un 44 per 44, come la presa della libreria), la tessera è da 22 e il glifo da 13,
-  con otto punti fra una tessera e l'altra. La X non ha più lo stacco del pericolo né il ritaglio di tre punti delle X
-  (29/09): stessa colonna e stessa area degli altri, come chiesto. La prima versione aveva colonne da 34 e tessere da 26, e
-  Luca sulla cattura: *«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi»*.
+- **La riga, com'è finita la sera.** Due comandi in coda: **condividi** a sinistra, poi **i grafici con un piccolo «+»**
+  (un disco nell'accento sull'angolo della tessera). **La X è salita sopra di loro**, in colonna con i grafici: per il primo
+  allenamento della carta sulla riga dell'occhiello («ULTIMA SESSIONE martedì 13 ottobre»), per gli altri - un secondo
+  allenamento nello stesso giorno, quelli del giorno prima - nella riga vuota sopra alla loro, che lo stacco fra due blocchi
+  (da 18 a 40 punti) lascia apposta. L'occhiello lascia il posto alla X, e un giorno lungo («mercoledì 30 settembre», che a
+  360 arrivava sotto la X) va a capo. Le colonne sono larghe 30 e alte quanto la riga (almeno 65: 30 per 65 è più di un 44
+  per 44, come la presa della libreria), le tessere da 22 con il glifo da 13; la X ha il bersaglio da 44 con il ritaglio di
+  tre di ogni X (29/09). A 360 al nome restano 206 punti.
+  Ci si è arrivati in tre giri, tutti il 13/10. Prima quattro comandi in fila - il «+», condividi, grafici, X - con la X alla
+  stessa distanza degli altri: *«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
+  eguagliando l'area di clic»*. Sulla cattura: *«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora
+  troppo grossi»* (tessere da 26 → 22). Poi, con la cattura del telefono: *«Cambio di programma, sposta la X [...] in alto a
+  dx della card, quelle tre icone diventano sempre prima a sx icona condivisione, poi icona grafici con un piccolo +,
+  quell'icona apre i grafici disponibili e dentro c'è anche opzioni per fit e screenshot [...] (ultimo icona a dx allineata
+  orizzontalmente alla X)»*; fra i due mock (la X sulla riga dell'occhiello, o sul bordo della tessera) Luca ha scelto la
+  riga dell'occhiello, sapendo che per un secondo allenamento la X sta nella riga vuota sopra al suo.
   **Questo supera, su questa carta, i dieci punti d'aria davanti alla X del 29/09** (*«toccando l'icona del grafico per
-  vedere i dettagli pesca invece l'icona elimina»*): fra un tocco sbagliato e un allenamento cancellato resta la conferma
-  che nomina la cosa (`ADestructiveIconHasAirAroundItTest`). Sulle date l'aria resta. Nel primo commit la regola dei dieci
-  punti era ancora scritta, battuta da una regola dopo, e la prova che la chiedeva passava sul codice morto: ora c'è una
-  regola sola. Al nome
-  a 360 restano 146 punti: «Altro allenamento» ne chiede 119,7; «Gare a ostacoli (OCR)» ne chiede 148 e si taglia con i
-  puntini di due punti.
-- **Il foglio «Carica i dati dell'allenamento»** (uno per allenamento, fuori dalla piega del giorno prima): l'occhiello con
-  sport, giorno e ora, la frase *«I dati del tuo orologio su questo allenamento: il coach lo valuta con i numeri veri.»*, e
-  due righe - «Carica file .FIT» e «Carica screenshot dei dati». Ogni riga è l'etichetta del suo campo file, e scelto il file
-  il modulo parte da solo (`data-send-on-choose`); senza script c'è «Invia», e il foglio arriva aperto da `?dati=id`.
+  vedere i dettagli pesca invece l'icona elimina»*): la X non sta più accanto ai grafici ma sopra, e fra un tocco sbagliato
+  e un allenamento cancellato resta comunque la conferma che nomina la cosa (`ADestructiveIconHasAirAroundItTest`). Sulle
+  date l'aria resta. Nel primo commit la regola dei dieci punti era ancora scritta, battuta da una regola dopo, e la prova
+  che la chiedeva passava sul codice morto: ora c'è una regola sola.
+- **I grafici con il «+» aprono «Grafici e dati»**: in cima una riga sola, «Grafici e dettagli», verso la pagina
+  dell'allenamento (Luca: una riga sola, non una per grafico); sotto, l'occhiello «Aggiungi i dati dell'orologio» con la
+  frase *«Un file .FIT o uno screenshot su questo allenamento: il coach lo valuta con i numeri veri.»* e le due righe. La riga
+  dei grafici dice cosa c'è nella pagina, «Battito, passo, altitudine e giri» o, per la palestra, «Serie, carichi e tempi»,
+  senza guardare se i campioni ci sono: costerebbe una lettura per riga, e la pagina dice da sé quando mancano.
+- **Il foglio** è uno per allenamento, fuori dalla piega del giorno prima, con sport, giorno e ora in cima. Le due righe dei
+  dati - «Carica file .FIT» e «Carica screenshot dei dati» - sono l'etichetta del loro campo file, e scelto il file il modulo
+  parte da solo (`data-send-on-choose`); senza script c'è «Invia», e il foglio arriva aperto da `?dati=id`.
 - **Il .FIT** va a `/import/onto/{id}` con le regole di ogni caricamento (il ritmo all'ora, la misura letta prima del file, il
   tetto del giorno, il file buttato dopo la lettura). Il lavoro porta l'allenamento (`import_jobs.onto_activity_id`, V162), e
   la lettura lo unisce a lui con le regole di sempre - il dispositivo vince, la qualità si rifà se cambia lo sport
@@ -34182,9 +34195,10 @@ in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il
 Prove: `AWorkoutTakesItsWatchDataTest` (la carta resa, le due porte, `?dati`), `ImportPipelineIT.aFileForOneWorkoutJoinsIt` e
 `aStrangersWorkoutTakesNothing` (sul banco con PostgreSQL), `DuplicateWorkoutMergeTest.aFileForTheChosenWorkout`,
 `WorkoutFromPhotoTest.theChosenWorkoutTakesTheReading`, `CoachOperationsTest.theChosenWorkoutGoesToTheReading`,
-`TheLastSessionTakesAFingerTest.theCommandsTakeTheWholeHeightAndTheSameArea`; tutte viste rosse togliendo il pezzo che
+`TheLastSessionTakesAFingerTest.theCommandsTakeTheWholeHeightAndTheSameArea` e `theXSitsAboveTheCharts`,
+`TheWorkoutSaysWhereItsDetailsAreTest`; tutte viste rosse togliendo il pezzo che
 provano.
 
-*Non fatto, di proposito*: il «+» non c'è sulla riga di una gara (porta al risultato, e la corsa collegata ha già i suoi
-dati), né nello storico allenamenti: la richiesta era sulla carta. Uno screenshot di una seduta fatta con «Esegui» non si
+*Non fatto, di proposito*: il «+» non c'è sulla riga di una gara - lì l'icona dei grafici resta la porta ai grafici della
+corsa collegata, che ha già i suoi dati - né nello storico allenamenti: la richiesta era sulla carta. Uno screenshot di una seduta fatta con «Esegui» non si
 lega a lei (la lettura fa la sua ricerca di sempre): la palestra fatta qui ha già i suoi numeri.

@@ -46,7 +46,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     @Test
-    @DisplayName("in coda alla riga, in quest'ordine: condividi, grafici, X")
+    @DisplayName("in coda alla riga condividi e i grafici; la X dopo la riga, sopra di loro (13/10)")
     void shareThenChartsThenX() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
@@ -57,21 +57,24 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         int x = row.indexOf("session-delete");
         assertThat(share).as("condividi c'e'").isPositive();
         assertThat(charts).as("dopo condividi, i grafici").isGreaterThan(share);
-        assertThat(x).as("e in fondo la X").isGreaterThan(charts);
+        assertThat(x).as("e la X dopo, sorella della riga").isGreaterThan(charts);
         assertThat(row.indexOf("class=\"record-open\"")).as("tutti e tre dopo il nome").isLessThan(share);
     }
 
     @Test
-    @DisplayName("l'icona dei grafici porta a detailsHref, e ha un nome")
+    @DisplayName("l'icona dei grafici apre «Grafici e dati» di quell'allenamento, e ha un nome; il nome porta a detailsHref")
     void theChartsOpenTheDetails() {
         UUID id = UUID.randomUUID();
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(run(id), 4, WorkoutRating.none(), null)));
 
         String charts = element(row, "a", "last-session-charts");
+        // Dal 13/10 i grafici hanno il «+» e aprono il foglio «Grafici e dati», la cui prima riga e' la pagina
+        // dell'allenamento (AWorkoutTakesItsWatchDataTest); senza script e' ?dati, che il server manda aperto.
         assertThat(charts)
-                .contains("href=\"/activities/" + id + "\"")
-                .contains("aria-label=\"Grafici e dettagli\"")
+                .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
+                .contains("data-sheet-open=\"carica-" + id + "\"")
+                .contains("aria-label=\"Grafici e dati di questo allenamento\"")
                 .as("le tre barre, disegnate: nessuna parola accanto")
                 .contains("<rect");
         // Il nome resta il collegamento al dettaglio, e alla stessa pagina.
@@ -89,7 +92,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
      * porta per il nome e per l'icona.
      */
     @Test
-    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, dal nome e dai grafici")
+    @DisplayName("una seduta di palestra fatta qui apre la pagina della seduta, dal nome e dal foglio dei grafici")
     void aGymSessionOpensItsSessionPage() {
         UUID session = UUID.randomUUID();
         ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-25T15:41:00Z"),
@@ -99,7 +102,12 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         String row = row(TheGymCardAlwaysHasFourTilesTest.render(
                 new LastSessionCard(gym, null, WorkoutRating.none(), 1440)));
 
-        assertThat(element(row, "a", "last-session-charts")).contains("href=\"/sessions/" + session + "\"");
+        String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(new app.hybrx.dto.TrainingDay(
+                java.time.LocalDate.parse("2026-09-25"), List.of(new LastSessionCard(gym, null, WorkoutRating.none(), 1440)),
+                List.of())));
+        String sheet = card.substring(card.indexOf("id=\"carica-" + gym.id() + "\""));
+        assertThat(sheet.substring(0, sheet.indexOf("Grafici e dettagli")))
+                .as("la prima riga del foglio porta alla pagina della seduta").contains("href=\"/sessions/" + session + "\"");
         assertThat(element(row, "a", "record-open")).contains("href=\"/sessions/" + session + "\"");
         assertThat(row).doesNotContain("href=\"/activities/" + gym.id() + "\"");
         // La riga piccola: l'ora e l'origine, «17:41 · HYBRX» (maiuscolo lo fa il foglio di stile).

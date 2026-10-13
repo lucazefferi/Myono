@@ -50,10 +50,6 @@ class TheLastSessionTakesAFingerTest {
         return with(row, El.of("div.last-session-tools").at(false, true));
     }
 
-    private static List<El> plus(List<El> row) {
-        return with(tools(row), El.of("a.orb-x.session-add-data").at(true, false));
-    }
-
     private static List<El> share(List<El> row) {
         return with(tools(row), El.of("button.rbtn.orb-x.session-share").at(true, false));
     }
@@ -62,8 +58,9 @@ class TheLastSessionTakesAFingerTest {
         return with(tools(row), El.of("a.orb-x.last-session-charts").at(false, false));
     }
 
+    /** La X e' sorella della riga, nel blocco dell'allenamento (13/10): sopra alla riga, non nella colonna dei comandi. */
     private static List<El> form(List<El> row) {
-        return with(tools(row), El.of("form.session-delete").at(false, true));
+        return with(row.subList(0, row.size() - 1), El.of("form.session-delete").at(false, true));
     }
 
     private static List<El> x(List<El> row) {
@@ -123,15 +120,16 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>Quattro comandi dal 13/10</b>, il «+» dei dati dell'orologio in testa: <i>«Quarto comando, rimpicciolisci gli
-     * altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»</i> (Luca). Quattro colonne da 44
-     * toglievano al nome 40 punti a 360, quindi ognuna e' larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un
-     * bersaglio piu' grande di un 44 per 44, come la presa della libreria. E tutte uguali: la X senza lo stacco del
-     * pericolo e senza il ritaglio, la stessa area degli altri tre. Le tessere da 26 della prima versione erano
-     * <i>«ancora troppo grosse»</i>, e la X <i>«troppo staccata dagli altri»</i>: da 22, con otto punti fra l'una e l'altra.
+     * <b>Due comandi nella riga dal 13/10 sera</b>, condividi e i grafici con il «+», e la X sopra di loro. Quel giorno
+     * erano stati quattro - <i>«Quarto comando, rimpicciolisci gli altri e metti la X equidistante dalle altre icone
+     * eguagliando l'area di clic»</i>, poi <i>«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora
+     * troppo grossi»</i> - e la sera Luca li ha ridisegnati: <i>«sposta la X [...] in alto a dx della card [...] ultima
+     * icona a dx allineata orizzontalmente alla X»</i>. Delle misure di quel giro restano le colonne: larghe 30 e alte
+     * quanto la riga, almeno 65 (30 per 65 e' un bersaglio piu' grande di un 44 per 44, come la presa della libreria), con
+     * la tessera da 22.
      */
     @Test
-    @DisplayName("il +, condividi, i grafici e la X: colonne uguali, alte quanto la riga, ognuna piu' di un 44 per 44")
+    @DisplayName("condividi e i grafici: colonne uguali, alte quanto la riga, ognuna piu' di un 44 per 44, tessere da 22")
     void theCommandsTakeTheWholeHeightAndTheSameArea() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
@@ -141,15 +139,10 @@ class TheLastSessionTakesAFingerTest {
                         .as("la colonna dei comandi e' alta quanto la riga").isEqualTo("stretch");
                 assertThat(value(css, tools(row), "align-items", context))
                         .as("e stende i comandi per tutta l'altezza").isEqualTo("stretch");
-                assertThat(value(css, form(row), "display", context)).isEqualTo("flex");
-                assertThat(value(css, form(row), "align-items", context))
-                        .as("il modulo della X stende il bottone").isEqualTo("stretch");
-                assertThat(px(css, form(row), "margin-left", context))
-                        .as("la X alla stessa distanza degli altri, senza lo stacco del pericolo").isZero();
 
-                List<List<El>> commands = new ArrayList<>(List.of(plus(row), charts(row), x(row)));
+                List<List<El>> commands = new ArrayList<>(List.of(charts(row)));
                 if (context.script()) {
-                    commands.add(1, share(row));
+                    commands.add(0, share(row));
                 }
                 Integer width = null;
                 for (List<El> command : commands) {
@@ -167,16 +160,36 @@ class TheLastSessionTakesAFingerTest {
                     // «i bottoni sono ancora troppo grossi» (Luca, sulle tessere da 26): la tessera e' da 22 al piu'.
                     Integer tile = Cascade.px(css.winner(command, "width", context, "::before"));
                     assertThat(tile).as("%s: la tessera", name).isNotNull().isLessThanOrEqualTo(22);
-                    Winner clip = css.winner(command, "clip-path", context);
-                    assertThat(clip == null || "none".equals(clip.value()))
-                            .as("%s: nessun ritaglio, la stessa area degli altri (%s)", name,
-                                    clip == null ? null : clip.selector()).isTrue();
                     for (String most : List.of("max-width", "max-height")) {
                         Integer cap = Cascade.px(css.winner(command, most, context));
                         assertThat(cap == null || cap >= wide).as("%s: %s %s", name, most, cap).isTrue();
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * <b>La X sta sopra ai grafici</b> (13/10, mock A): fuori dalla riga, posata sopra di lei - sulla riga dell'occhiello
+     * per il primo allenamento della carta, sulla riga vuota sopra alla sua per gli altri - con un bersaglio da 44 e la
+     * tessera da 22 come i comandi sotto. Che sia in colonna con i grafici lo dice la misura nel browser (DECISIONI
+     * 2026-10-13 (9)); qui la cascata tiene la forma.
+     */
+    @Test
+    @DisplayName("la X sta sopra alla riga, da 44, con la tessera dei comandi sotto")
+    void theXSitsAboveTheCharts() throws IOException {
+        Cascade css = Cascade.app();
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            for (List<El> row : rows()) {
+                assertThat(value(css, form(row), "position", context)).as("posata sopra alla riga").isEqualTo("absolute");
+                assertThat(px(css, x(row), "min-width", context)).isGreaterThanOrEqualTo(44);
+                assertThat(px(css, x(row), "min-height", context)).isGreaterThanOrEqualTo(44);
+                assertThat(Cascade.px(css.winner(x(row), "width", context, "::before"))).as("la tessera della X")
+                        .isEqualTo(Cascade.px(css.winner(charts(row), "width", context, "::before")));
+            }
+            List<El> first = with(CARD, El.of("div.last-session-block.is-card-first"));
+            assertThat(value(css, first, "position", context))
+                    .as("il primo della carta lascia misurare la X dalla carta, sulla riga dell'occhiello").isEqualTo("static");
         }
     }
 

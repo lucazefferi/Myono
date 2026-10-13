@@ -57,8 +57,9 @@
             <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
         </th:block>
     </th:block>
-    <th:block th:each="done : ${latest.sessions()}">
-        <th:block th:with="block=${done}, withDate=false">
+    <!--/* cardFirst: il primo blocco sotto all'occhiello, la cui X sta sulla riga dell'occhiello (13/10). */-->
+    <th:block th:each="done, at : ${latest.sessions()}">
+        <th:block th:with="block=${done}, withDate=false, cardFirst=${at.first and #lists.isEmpty(latest.races())}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
@@ -145,7 +146,7 @@
   inside the fold - and two copies of a block carrying a delete form is two blocks that will
   disagree. `withDate` says which of the two: inside the fold the row says the day too.
 */-->
-<div th:fragment="sessionBlock" class="last-session-block">
+<div th:fragment="sessionBlock" class="last-session-block" th:classappend="${cardFirst == true} ? 'is-card-first' : ''">
 
     <!--/*
       ---------- la riga dell'allenamento (27/09) ----------
@@ -204,42 +205,35 @@
         </a>
 
         <div class="last-session-tools">
-            <!--/*
-              ---------- il «+»: i dati dell'orologio su questo allenamento (Luca, 13/10) ----------
-
-              «Aggiungi un + per caricare i dati dell'allenamento, metti due opzione "carica file fit" e "carica
-              screenshot dei dati"». Il primo dei quattro, come nel mock; apre il foglio di questo allenamento
-              (addDataSheet, in fondo alla carta). Senza script e' un collegamento a ?dati=id, che il server manda
-              aperto. Quattro comandi a 360: le colonne sono piu' strette e alte quanto la riga (la regola nel foglio
-              di stile, e il conto in TheLastSessionTakesAFingerTest).
-            */-->
-            <a class="orb-x session-add-data"
-               th:with="sheet=${'carica-' + block.activity().id()}"
-               th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
-               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.addData}">
-                <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-            </a>
-            <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
-
-            <!--/*
-              ---------- la X ----------
-
-              L'eliminazione di prima, con la conferma che nomina la cosa. "back" dice su quale pagina
-              tornare, e il controller lo confronta con due nomi invece di andarci - vedi
-              ActivityController.returnTo. data-send-once: un doppio tocco sulla conferma manda la
-              richiesta una volta sola.
-            */-->
-            <form class="session-delete" method="post"
-                  th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-                  th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
-                <input type="hidden" name="back" value="/dashboard">
-                <button class="rbtn delete-x orb-x" type="submit"
-                        th:attr="aria-label=#{lastSession.delete}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
-            </form>
+            <!--/* Condividi, e i grafici con il «+» che apre «Grafici e dati» (13/10): sotto, in shareAndCharts. */-->
+            <th:block th:with="dataSheet=true">
+                <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
+            </th:block>
         </div>
     </div>
+
+    <!--/*
+      ---------- la X, in alto a destra, sopra ai grafici (Luca, 13/10) ----------
+
+      «Sposta la X [...] in alto a dx della card [...] ultima icona a dx allineata orizzontalmente alla X», e fra i due mock
+      quello con la X sulla riga di «Ultima sessione». Per il primo allenamento della carta e' la riga dell'occhiello; per
+      gli altri - un secondo allenamento nello stesso giorno, quelli del giorno prima - la riga vuota sopra alla loro riga,
+      che il foglio di stile lascia apposta. La posizione e' nel foglio di stile (.last-session-block > .session-delete):
+      qui la X e' sorella della riga, non dentro alla colonna dei comandi.
+
+      L'eliminazione di prima, con la conferma che nomina la cosa. "back" dice su quale pagina tornare, e il controller lo
+      confronta con due nomi invece di andarci - vedi ActivityController.returnTo. data-send-once: un doppio tocco sulla
+      conferma manda la richiesta una volta sola.
+    */-->
+    <form class="session-delete" method="post"
+          th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+          th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
+        <input type="hidden" name="back" value="/dashboard">
+        <button class="rbtn delete-x orb-x" type="submit"
+                th:attr="aria-label=#{lastSession.delete}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </form>
 
     <!--/* La risposta a un file caricato dal «+», sotto la riga del suo allenamento: in cima alla pagina non la vedeva
          nessuno, e la pagina torna su «Attività recenti» (ImportController.uploadOnto). Lo screenshot risponde in chat. */-->
@@ -370,7 +364,7 @@
             <!--/*
               ---------- condividi ----------
 
-              Il secondo dei quattro, dopo il «+» (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
+              Il primo dei due, a sinistra (13/10). Solo dove c'e' qualcosa da scriverci sopra: un allenamento senza durata
               e senza distanza darebbe una cartolina con la sola cornice. Le sedute di palestra ci
               passano lo stesso - finire un allenamento scrive una riga compagna in activities, quindi
               anche qui l'id e' sempre un id di attivita'.
@@ -389,22 +383,33 @@
                 <span th:replace="~{fragments/icons :: icon('share')}"></span>
             </button>
 
-            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca -
-                 tre barre - per chi non sa che il nome si tocca. */-->
-            <a class="orb-x last-session-charts" th:href="@{${block.detailsHref()}}"
+            <!--/* I grafici e i dettagli: la stessa pagina del nome, con l'icona della foto di Luca - tre barre - per chi
+                 non sa che il nome si tocca. Sulla riga di un allenamento (dataSheet) dal 13/10 le barre hanno un piccolo
+                 «+» e aprono «Grafici e dati»: i grafici, e i dati dell'orologio da aggiungere - «quell'icona apre i grafici
+                 disponibili e dentro c'è anche opzioni per fit e screenshot» (Luca). Senza script e' un collegamento a
+                 ?dati=id, che il server manda aperto. Sulla riga di una gara resta la porta ai grafici della corsa. */-->
+            <a class="orb-x last-session-charts" th:unless="${dataSheet == true}" th:href="@{${block.detailsHref()}}"
                th:attr="aria-label=#{lastSession.charts}">
                 <span th:replace="~{fragments/icons :: icon('bars')}"></span>
+            </a>
+            <a class="orb-x last-session-charts has-data-plus" th:if="${dataSheet == true}"
+               th:with="sheet=${'carica-' + block.activity().id()}"
+               th:href="@{/dashboard(dati=${block.activity().id()})} + '#' + ${sheet}"
+               th:attr="data-sheet-open=${sheet},aria-label=#{lastSession.data}">
+                <span th:replace="~{fragments/icons :: icon('bars')}"></span>
+                <span class="data-plus" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('plus')}"></span></span>
             </a>
 </th:block>
 
 
 <!--/*
-  ---------- il foglio del «+»: carica i dati dell'allenamento (Luca, 13/10) ----------
+  ---------- il foglio «Grafici e dati» (Luca, 13/10) ----------
 
-  «metti due opzione "carica file fit" e "carica screenshot dei dati" con una spiegazione breve e concisa che spiega che
-  serve a caricare file fit o screen dell'orologio associandoli a quell'allenamento così che coach possa valutarli». Il
-  foglio della casa, con le righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, una riga di
-  spiegazione, due righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo
+  Lo apre l'icona dei grafici con il «+». In cima una riga sola verso la pagina dell'allenamento, con i grafici, i giri e
+  le zone (Luca: una riga sola, non una per grafico). Sotto, «Aggiungi i dati dell'orologio»: «metti due opzione "carica
+  file fit" e "carica screenshot dei dati" con una spiegazione breve e concisa che spiega che serve a caricare file fit o
+  screen dell'orologio associandoli a quell'allenamento così che coach possa valutarli». Il foglio della casa, con le
+  righe della scelta di «Aggiungi attività»: la testata dice quale allenamento, poi le righe. Ogni riga e' l'etichetta del suo campo file, e scelto il file il modulo parte da solo
   (data-send-on-choose, app.js); senza script parte con «Invia», che c'e' solo allora.
 
   - Il .FIT va a /import/onto/{id}: le regole di ogni caricamento, e il file si unisce a questo allenamento quando e'
@@ -432,6 +437,19 @@
             </a>
         </header>
         <div class="record-sheet-body">
+            <ul class="record-list add-data-charts">
+                <li class="record-tile">
+                    <a class="record-open" th:href="@{${block.detailsHref()}}">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('bars')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{lastSession.data.charts}">Charts and details</span>
+                            <span class="record-sub"
+                                  th:text="${block.isGym()} ? #{lastSession.data.charts.gym} : #{lastSession.data.charts.sub}">Heart rate, pace, altitude and laps</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+            <p class="record-sub add-data-kicker" th:text="#{lastSession.addData.kicker}">Add the watch's data</p>
             <p class="muted add-data-lead" th:text="#{lastSession.addData.lead}">Your watch's data on this workout.</p>
             <ul class="record-list">
                 <li class="record-tile">
