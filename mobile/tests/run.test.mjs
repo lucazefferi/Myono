@@ -397,3 +397,52 @@ test('the shown distance and the pace stop when the phone says still', () => {
   assert.equal(run.stoppedNow(null, rules, 2000), false);
   assert.equal(run.shownMeters(500, 0, 20000, 30, 500), 500, 'a velocita\' zero la cifra non sale');
 });
+
+/*
+ * Il passo e l'ora dei punti (13/10). Luca, con il Garmin al polso: «il passo istantaneo calcolato in app sballa
+ * totalmente rispetto al mio Garmin. A volte è molto più veloce, a volte è troppo lento». Il passo era la media fra i
+ * pochi punti che superano la precisione del GPS, a istanti irregolari, e l'istante di un punto era quello in cui
+ * arrivava alla pagina. Ora l'istante è quello del telefono (position.timestamp), e il passo viene dalla velocità che il
+ * telefono misura da sé (Doppler, coords.speed), smussata su pochi secondi: è quella che usa l'orologio.
+ */
+
+test('a fix keeps the time the phone measured it, not the time it reached the page', () => {
+  const position = { coords: { latitude: 45.4, longitude: 10.9, accuracy: 8, speed: 3.1 }, timestamp: 1000000 };
+  const fix = run.fixOf(position, 1004000);
+  assert.equal(fix.t, 1000000, 'four seconds late, still its own second');
+  assert.equal(fix.speed, 3.1);
+  assert.equal(run.fixOf({ coords: position.coords }, 1004000).t, 1004000, 'without a timestamp, the arrival');
+  assert.equal(run.fixOf({ coords: position.coords, timestamp: 1009000 }, 1004000).t, 1004000,
+    'a timestamp from the future is not believed');
+});
+
+test('the pace follows the speed the phone measures, smoothed: it does not jump between 4:46 and 6:40', () => {
+  let smooth = null;
+  // Un passo costante di 5:33 (3 m/s), con il Doppler che balla di mezzo metro al secondo a ogni punto.
+  // Venti secondi, guardati dal decimo: il tempo che anche un orologio si prende per assestarsi alla partenza.
+  const speeds = Array.from({ length: 20 }, (_, i) => (i % 2 ? 2.5 : 3.5));
+  const labels = [];
+  speeds.forEach((speed, i) => {
+    smooth = run.doppler(smooth, { accuracy: 8, speed, t: 10000 + i * 1000 }, run.RULES.RUNNING);
+    if (i >= 10) {
+      labels.push(run.paceOfSpeed(run.speedNow(smooth, 10000 + i * 1000)));
+    }
+  });
+  for (const label of labels) {
+    const [m, s] = label.split(':').map(Number);
+    const seconds = m * 60 + s;
+    assert.ok(seconds >= 5 * 60 + 15 && seconds <= 5 * 60 + 52, label + ' is within twenty seconds of 5:33');
+  }
+  assert.equal(run.paceOfSpeed(3), '5:33');
+});
+
+test('a speed the phone did not measure, or measured badly, or long ago, is not a pace', () => {
+  const first = run.doppler(null, { accuracy: 8, speed: 3, t: 0 }, run.RULES.RUNNING);
+  assert.equal(run.doppler(first, { accuracy: 8, speed: null, t: 1000 }, run.RULES.RUNNING), first);
+  assert.equal(run.doppler(first, { accuracy: 8, speed: -1, t: 1000 }, run.RULES.RUNNING), first);
+  assert.equal(run.doppler(first, { accuracy: 80, speed: 9, t: 1000 }, run.RULES.RUNNING), first, 'a fix too vague');
+  assert.equal(run.speedNow(first, 1000), 3);
+  assert.equal(run.speedNow(first, 6000), null, 'five seconds without a speed: the window decides');
+  assert.equal(run.speedNow(null, 0), null);
+  assert.equal(run.paceOfSpeed(0.2), null, 'slower than an hour a kilometre is no pace');
+});

@@ -342,6 +342,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (3) — Le ripetute dal vivo: un'attività di corsa o di trail si esegue serie per serie col GPS, con i bottoni dei mock (lotto 2 dei moduli in esecuzione)
 - 2026-10-12 (10) — «I tuoi allenamenti» è una carta per disciplina: palestra, corsa e Hyrox in cima, e in ognuna «Nuovo …»
 - 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
+- 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34072,3 +34073,39 @@ mostra il tempo totale e non dice la qualità dell'allenamento? Si è sputtanato
 
 Visto a 360 punti con un trail e una corsa con il battito nel database locale (tolti dopo). Prove: `ARunCardHasItsTimeAndGradeTest`,
 `LastSessionCardTest`, `WorkoutEffectivenessServiceTest` (`aTrailHasTheRunsAsItsHistory`), viste rosse prima.
+
+## 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
+
+Luca, 13/10, con il riepilogo di una corsa di 33:50 che diceva «Passo medio -:--» e «Dal tapis roulant: senza GPS ho
+misurato solo il tempo»: *«Voglio sapere per quale motivo non ha calcolato il passo medio, seppur la distanza la calcolava
+anche abbastanza precisa. Inoltre, il passo istantaneo calcolato in app sballa totalmente rispetto al mio Garmin. A volte è
+molto più veloce, a volte è troppo lento»*.
+
+**Perché il passo medio non c'era.** Il riepilogo chiede i km a mano, e non tiene quelli del GPS, quando la media è sotto
+i 3 km/h (lotto 1b: il tremolio di un telefono al chiuso). In 33:50 vuol dire meno di 1,7 km contati. La cifra a schermo
+durante la corsa è fatta degli stessi metri, quindi i metri si sono persi in un tratto in cui la pagina non riceveva
+posizioni. L'app per iPhone chiede la posizione solo davanti (nessuna posizione in background, per scelta: `run-native`),
+quindi con il telefono bloccato o con l'app dietro a un'altra (la musica, nelle catture) non arriva niente. Al ritorno
+il tratto si conta in linea retta, e in un'andata e ritorno la linea retta è quasi niente. **È la ricostruzione più
+probabile, non vista**: della corsa al server arrivano solo i totali, e non c'è un registro dei punti da guardare.
+
+**Cosa non andava nel codice, e cosa fa ora.**
+- **L'ora di un punto era quella in cui arrivava alla pagina** (`Date.now()`), non quella in cui il telefono l'aveva
+  misurato. Punti consegnati insieme avevano lo stesso istante, e sembravano salti impossibili da scartare; il passo fra
+  due punti misurava anche il ritardo della consegna. Ora `fixOf` usa `position.timestamp`, se non è nel futuro.
+- **Il passo istantaneo era la media fra i punti contati**, pochi (un punto conta solo oltre la precisione del GPS, 10-30
+  m) e a istanti irregolari: per questo saltava sopra e sotto il Garmin. Ora è la velocità che il telefono misura da sé
+  (`coords.speed`, effetto Doppler, quella degli orologi), smussata su sei secondi (`doppler`, `speedNow`, `paceOfSpeed`).
+  Dove il telefono non la dà resta la media dei punti. Vale per la corsa e per le ripetute, dal nucleo di `run.js`.
+  Provato in node (una corsa a 5:33 con il Doppler che balla di mezzo metro al secondo resta fra 5:15 e 5:52 dal
+  decimo secondo) e nel browser con un GPS finto: il passo si assesta fra 5:31 e 5:36.
+- **La cifra della distanza poteva tornare indietro**: una `var shown` più in basso in `render()` oscurava la cifra
+  di prima, e il controllo «mai indietro» non vedeva niente. Rinominata.
+
+**Cosa non si fa, apposta, e aspetta Luca.**
+- **La posizione con l'app dietro o lo schermo bloccato** è il lotto 5 (un pezzo nativo, `NSLocationAlways`/
+  `UIBackgroundModes` su iPhone, un servizio in primo piano su Android): cambia cosa chiede l'app, e la regola della
+  posizione solo davanti.
+- **Il riepilogo che butta i metri del GPS sotto i 3 km/h** resta com'è: si potrebbero mettere nel campo i km contati, da
+  correggere, invece del campo vuoto. È una regola del lotto 1b, «anche col tremolio».
+- I metri persi di questa corsa non si recuperano: non sono mai stati contati.

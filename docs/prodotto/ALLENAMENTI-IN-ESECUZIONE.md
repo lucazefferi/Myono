@@ -68,8 +68,12 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   da istanti (`Date.now()`), mai a scatti. Il GPS passa da un filtro: punti con precisione peggiore di 50 m scartati (come
   OpenTracks e l'esempio di Apple; erano 25, e in città buttavano punti buoni), salti oltre 30 m/s scartati e tre di fila che spostano l'ancora, il tremolio sotto il più
   grande fra 10 m e la precisione ignorato; dopo un silenzio di oltre un minuto (lo schermo spento, la pagina dietro a
-  un'altra, una galleria) il tratto si conta in linea retta se è possibile, e la riga dice se l'ha contato o no. Il passo è la media degli ultimi quindici
-  secondi; fermi da più di 45 secondi non c'è.
+  un'altra, una galleria) il tratto si conta in linea retta se è possibile, e la riga dice se l'ha contato o no. **Ogni punto
+  ha l'istante in cui il telefono l'ha misurato** (`position.timestamp`), non quello in cui arriva alla pagina (13/10).
+  **Il passo istantaneo è la velocità del telefono** (`coords.speed`, dall'effetto Doppler, quella degli orologi), smussata
+  su sei secondi (`doppler`); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
+  45 secondi non c'è. Era sempre la media dei punti, e a istanti irregolari: Luca, 13/10, con il Garmin al polso, «a volte
+  è molto più veloce, a volte è troppo lento» (`docs/DECISIONI.md`, 2026-10-13 (7)).
 - **La copia sul telefono** (`localStorage`, `hybrx.corsa`): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
   una costante e dell'id, tagliato a 128 bit, scritta dal server sulla pagina). Si aggiorna ogni cinque secondi; si
   cancella a «Salva», a «Elimina», all'uscita dall'account (Clear-Site-Data), e quando ha più di 48 ore la prima volta che
@@ -113,7 +117,10 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 ### Cosa non fa, di proposito
 
 - Non salva una traccia, e non c'è una mappa (`docs/lavoro/DA-FARE.md` §13.2).
-- Non segue il GPS a schermo spento (lotto 5).
+- Non segue il GPS a schermo spento (lotto 5), **né con l'app dietro a un'altra** (la musica, una notifica): l'app per
+  iPhone chiede la posizione solo davanti. Il tratto senza punti si conta in linea retta, e in un'andata e ritorno la linea
+  retta è quasi niente: il 13/10 una corsa di 33 minuti è arrivata al riepilogo sotto i 3 km/h di media, e il riepilogo ha
+  chiesto i km del tapis roulant (`docs/DECISIONI.md`, 2026-10-13 (7)).
 - Non salva i parziali al chilometro, né una serie secondo per secondo.
 - La bici è solo una corsa libera: le schede e i piani di bici restano il loro lotto (DA-FARE §37, decisione 10), e non
   conta negli obiettivi della settimana.

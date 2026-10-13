@@ -1498,6 +1498,9 @@ informativo senza vendor lock-in.
 > **[v4.216] (2026-10-13)** **Sulla carta «Ultima sessione» una corsa ha distanza, durata, passo e qualità**: la durata non è
 > più un'alternativa a distanza e passo, e la qualità che non c'è ancora dice «Dopo qualche seduta». Il voto di un trail si
 > paragona anche con le corse, quello di un trekking con le camminate (`docs/DECISIONI.md`, 2026-10-13 (6)).
+> **[v4.217] (2026-10-13)** **Il passo dal vivo è la velocità del telefono** (Doppler, smussata su sei secondi), non più
+> la media fra i punti GPS contati, e ogni punto ha l'ora in cui il telefono l'ha misurato; vale per la corsa e per le
+> ripetute (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`; `docs/DECISIONI.md`, 2026-10-13 (7)).
 > **[v4.127] (2026-10-05)** **Quello che è fatto conta sempre**: in «Questa settimana» uno sport allenato che in
 > calendario non c'è (mai stato, o la cui seduta è stata cancellata) ha la sua riga, «1 Camminata in più», e alza la
 > percentuale (sostituito dal [v4.150]: era una riga «fatte su fatte», «Camminata 1/1», dentro la media). Prima restava

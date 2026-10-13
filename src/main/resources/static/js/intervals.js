@@ -367,6 +367,8 @@
   var lastAccuracy = core.JITTER_M;
   // L'ultimo punto buono, per la velocita' del telefono (core.stoppedNow): mai salvato.
   var lastFix = null;
+  // La velocita' del telefono smussata (core.doppler), per il passo: se ne va con i punti.
+  var smooth = null;
   var watchId = null;
   var gpsState = 'waiting';
   var gpsProblem = null;
@@ -537,9 +539,8 @@
     return s.phase === 'step' || s.phase === 'between' || s.phase === 'recovery';
   }
   function onFix(position) {
-    var coords = position.coords;
-    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now(),
-      speed: coords.speed };
+    // L'istante del telefono, non dell'arrivo, e la sua velocita' per il passo: il nucleo (run.js, 13/10).
+    var fix = core.fixOf(position, Date.now());
     if (fix.accuracy > 500) {
       gpsProblem = 'noGps.coarse';
       gpsState = 'none';
@@ -553,6 +554,7 @@
       lastFix = fix;
     }
     if (moving()) {
+      smooth = core.doppler(smooth, fix, rules());
       var step = core.step(track, fix, rules());
       track = { anchor: step.anchor, jumps: step.jumps };
       if (step.add > 0) {
@@ -598,6 +600,7 @@
     watchId = null;
     track = { anchor: null, jumps: 0 };
     recent = [];
+    smooth = null;
   }
 
   // ---------- i gesti ----------
@@ -801,11 +804,26 @@
 
   /** Il passo degli ultimi secondi (il nucleo: paceWindow), o «-:--». */
   function currentPace(now) {
-    var span = moving() && !core.stoppedNow(lastFix, rules(), now) ? core.paceWindow(recent, now) : null;
+    if (!moving() || core.stoppedNow(lastFix, rules(), now)) {
+      return '-:--';
+    }
+    // La velocita' del telefono quando c'e' (13/10, «sballa rispetto al mio Garmin»), o la finestra dei punti.
+    var mps = core.speedNow(smooth, now);
+    if (mps !== null) {
+      return (mps >= rules().still && core.paceOfSpeed(mps)) || '-:--';
+    }
+    var span = core.paceWindow(recent, now);
     return (span && core.paceLabel(span.meters, span.ms)) || '-:--';
   }
   function currentSpeed(now) {
-    var span = core.stoppedNow(lastFix, rules(), now) ? null : core.paceWindow(recent, now);
+    if (core.stoppedNow(lastFix, rules(), now)) {
+      return 0;
+    }
+    var mps = core.speedNow(smooth, now);
+    if (mps !== null) {
+      return mps < rules().still ? 0 : mps;
+    }
+    var span = core.paceWindow(recent, now);
     return span ? span.meters / (span.ms / 1000) : 0;
   }
 

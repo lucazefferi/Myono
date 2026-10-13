@@ -275,6 +275,52 @@
     return !!fix && now - fix.t < STILL_FIX_MS && standingStill(fix, rules);
   }
 
+  /**
+   * Un punto del GPS come la pagina lo usa: le coordinate, la precisione, la velocita' del telefono, e l'istante in cui il
+   * telefono l'ha misurato (position.timestamp), non quello in cui e' arrivato alla pagina (13/10). Con l'arrivo, punti
+   * consegnati insieme dopo un attimo di schermo spento avevano lo stesso istante - salti impossibili, scartati - e il
+   * passo fra due punti misurava il ritardo della consegna. Senza timestamp, o con uno nel futuro, l'arrivo.
+   */
+  function fixOf(position, now) {
+    var coords = position.coords;
+    var t = position.timestamp;
+    return { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy,
+      t: t > 0 && t <= now + 1000 ? Math.min(t, now) : now, speed: coords.speed };
+  }
+
+  /** Su quanti millisecondi si smussa la velocita' del telefono: un passo che segue il ritmo, senza ballare. */
+  var SPEED_SMOOTH_MS = 6000;
+
+  /**
+   * La velocita' del telefono smussata (13/10, Luca: «il passo istantaneo sballa totalmente rispetto al mio Garmin»): il
+   * passo veniva dalla media fra i punti contati, pochi e a istanti irregolari - una corsa a 5:33 leggeva 4:46 e 6:40.
+   * La velocita' che il telefono misura da se' (coords.speed, dall'effetto Doppler, quella degli orologi) balla meno, e
+   * una media esponenziale su SPEED_SMOOTH_MS la tiene ferma. Un punto senza velocita', o troppo vago per contare, lascia
+   * com'era; dopo un silenzio oltre STILL_FIX_MS si riparte dal punto nuovo.
+   *
+   * @return {mps, t}, o prev
+   */
+  function doppler(prev, fix, rules) {
+    if (!fix || typeof fix.speed !== 'number' || !(fix.speed >= 0) || !(fix.accuracy <= rules.worstAccuracy)) {
+      return prev;
+    }
+    if (!prev || !(fix.t > prev.t) || fix.t - prev.t > STILL_FIX_MS) {
+      return { mps: fix.speed, t: fix.t };
+    }
+    var keep = Math.exp(-(fix.t - prev.t) / SPEED_SMOOTH_MS);
+    return { mps: prev.mps * keep + fix.speed * (1 - keep), t: fix.t };
+  }
+
+  /** La velocita' smussata se e' di adesso (meno di STILL_FIX_MS), o null: allora decide la finestra del passo. */
+  function speedNow(smooth, now) {
+    return smooth && now - smooth.t < STILL_FIX_MS ? smooth.mps : null;
+  }
+
+  /** «5:33» al chilometro da una velocita' in metri al secondo, o null (ferma, o oltre un'ora al chilometro). */
+  function paceOfSpeed(mps) {
+    return mps > 0 ? paceLabel(1000, 1000000 / mps) : null;
+  }
+
   /** Ogni quanto si riscrive il passo (Luca, 12/10: «aggiornamento passo ogni 2 secondi»): ogni 250 ms ballava. */
   var PACE_EVERY_MS = 2000;
 
@@ -639,6 +685,7 @@
     module.exports = { metersBetween: metersBetween, step: step, movingMs: movingMs, clockLabel: clockLabel,
       paceLabel: paceLabel, kmPerHour: kmPerHour, ringShare: ringShare, targetText: targetText, doneText: doneText,
       trimPace: trimPace, paceWindow: paceWindow, standingStill: standingStill, stoppedNow: stoppedNow,
+      fixOf: fixOf, doppler: doppler, speedNow: speedNow, paceOfSpeed: paceOfSpeed,
       shownMeters: shownMeters, asksForTypedKm: asksForTypedKm, typedMeters: typedMeters, typedProblem: typedProblem, distanceOf: distanceOf,
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, resume: resume, unsavedRun: unsavedRun,
@@ -655,6 +702,7 @@
   // attrezzi del browser. Una copia sola di ognuno, qui.
   root.hybrxRunCore = { step: step, metersBetween: metersBetween, clockLabel: clockLabel, paceLabel: paceLabel,
     trimPace: trimPace, paceWindow: paceWindow, stoppedNow: stoppedNow, shownMeters: shownMeters,
+    fixOf: fixOf, doppler: doppler, speedNow: speedNow, paceOfSpeed: paceOfSpeed,
     savedRedirect: savedRedirect,
     isSport: isSport, RULES: RULES, anotherTabHasIt: anotherTabHasIt, takenOver: takenOver,
     JITTER_M: JITTER_M, STILL_MS: STILL_MS, GAP_MS: GAP_MS, DRAFT_LIFE_MS: DRAFT_LIFE_MS, STALE_RUN_MS: STALE_RUN_MS,
@@ -855,6 +903,8 @@
   var lastAccuracy = JITTER_M;
   // L'ultimo punto buono, per la sua velocita' (stoppedNow): mai salvato, e se ne va con la pagina.
   var lastFix = null;
+  // La velocita' del telefono smussata (doppler), per il passo: se ne va con la pausa, come i punti.
+  var smooth = null;
   // Quando si e' scritto il passo: si riscrive ogni PACE_EVERY_MS.
   var paceAt = 0;
   var lastGesture = 0;
@@ -965,9 +1015,7 @@
   }
 
   function onFix(position) {
-    var coords = position.coords;
-    var fix = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, t: Date.now(),
-      speed: coords.speed };
+    var fix = fixOf(position, Date.now());
     if (fix.accuracy > 500) {
       // Una posizione approssimativa (il permesso «approssimativo» di Android e di iPhone): metri di centinaia di
       // metri non sono una distanza.
@@ -983,6 +1031,7 @@
       lastFix = fix;
     }
     if (run.phase === 'running') {
+      smooth = doppler(smooth, fix, rules());
       var next = step(track, fix, rules());
       track = { anchor: next.anchor, jumps: next.jumps };
       if (next.add > 0) {
@@ -1040,6 +1089,7 @@
     // Le coordinate se ne vanno con il GPS: la ripresa riparte da un punto nuovo, e il tratto della pausa non si conta.
     track = { anchor: null, jumps: 0 };
     recent = [];
+    smooth = null;
   }
 
   // ---------- i gesti ----------
@@ -1323,16 +1373,18 @@
       say((t['targetDone.line'] || '').replace('{0}', target || ''), 30000);
       vibrate(3);
     }
-    var shown = gpsState;
+    // gpsShown e non shown (13/10): una «var shown» qui oscurava in tutta la funzione la cifra della distanza qui sopra,
+    // che non ricordava piu' quella di prima e poteva tornare indietro di qualche decina di metri.
+    var gpsShown = gpsState;
     if (run.phase === 'paused' || run.phase === 'done') {
-      shown = gpsState === 'none' ? 'none' : 'paused';
+      gpsShown = gpsState === 'none' ? 'none' : 'paused';
     } else if (run.phase === 'running' && gpsState !== 'none' && now - Math.max(lastGoodFix, watchingSince) > 30000) {
       // Mezzo minuto senza un punto buono, anche senza averne mai avuto uno: la distanza e' ferma, e la riga lo dice.
-      shown = 'lost';
+      gpsShown = 'lost';
     }
-    ui.gps.setAttribute('data-gps', shown);
-    ui.gpsLabel.textContent = t['gps.' + shown] || '';
-    var gpsLine = gpsProblem ? t[gpsProblem] : (shown === 'lost' ? t['noGps.lost'] : null);
+    ui.gps.setAttribute('data-gps', gpsShown);
+    ui.gpsLabel.textContent = t['gps.' + gpsShown] || '';
+    var gpsLine = gpsProblem ? t[gpsProblem] : (gpsShown === 'lost' ? t['noGps.lost'] : null);
     var line = (otherTab ? t.otherTab : null) || (now < noteUntil ? note : null) || gpsLine ||
       (screenWarning ? t['screen.off'] : null);
     ui.note.hidden = !line;
@@ -1347,7 +1399,15 @@
    */
   function currentPace(now) {
     var none = bike ? '--' : '-:--';
-    var span = run.phase === 'running' && !stoppedNow(lastFix, rules(), now) ? paceWindow(recent, now) : null;
+    if (run.phase !== 'running' || stoppedNow(lastFix, rules(), now)) {
+      return none;
+    }
+    // La velocita' del telefono, quando c'e' (13/10): e' quella dell'orologio. Senza, la finestra dei punti.
+    var mps = speedNow(smooth, now);
+    if (mps !== null) {
+      return mps < rules().still ? none : bike ? decimals(mps * 3.6, 1) : (paceOfSpeed(mps) || none);
+    }
+    var span = paceWindow(recent, now);
     if (!span) {
       return none;
     }
@@ -1360,7 +1420,14 @@
 
   /** La velocita' degli ultimi secondi in metri al secondo, sulla finestra del passo; 0 da fermi o senza punti. */
   function currentSpeed(now) {
-    var span = stoppedNow(lastFix, rules(), now) ? null : paceWindow(recent, now);
+    if (stoppedNow(lastFix, rules(), now)) {
+      return 0;
+    }
+    var mps = speedNow(smooth, now);
+    if (mps !== null) {
+      return mps < rules().still ? 0 : mps;
+    }
+    var span = paceWindow(recent, now);
     return span ? span.meters / (span.ms / 1000) : 0;
   }
 
