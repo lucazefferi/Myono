@@ -279,10 +279,11 @@ mandare a capo.
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 13/10 i comandi sono quattro - «+», condividi, grafici, X** (Luca: *«Quarto comando,
-  rimpicciolisci gli altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»*): colonne uguali
-  da 34, alte almeno 57 (più di un 44 per 44, come la presa della libreria), tessera da 26, e la X senza stacco né
-  ritaglio. È l'eccezione scritta ai 44 di larghezza e al ritaglio delle X, e vale solo qui. **I comandi a 360
-  costano al nome**: 130 punti, e il nome sta nel corpo 15 senza casella attorno alla sagoma perché «Altro allenamento»
+  rimpicciolisci gli altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»*, e sulla prima
+  versione da 26 *«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi»*): colonne
+  uguali da 30, alte almeno 65 (più di un 44 per 44, come la presa della libreria), tessera da 22 con otto punti fra
+  l'una e l'altra, e la X senza stacco né ritaglio. È l'eccezione scritta ai 44 di larghezza e al ritaglio delle X, e vale solo qui. **I comandi a 360
+  costano al nome**: gli restano 146 punti, e il nome sta nel corpo 15 senza casella attorno alla sagoma perché «Altro allenamento»
   ne chiede 119,7 (misurato il 13/10; «Gare a ostacoli (OCR)» ne chiede 148 e si taglia, come con tre). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il conto
   (`TheLastSessionTakesAFingerTest`).
 - **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga

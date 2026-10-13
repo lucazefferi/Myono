@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
  * Il comando che cancella un allenamento non si prende per sbaglio (Luca, 29/09: <i>«spesso toccando l'icona del
  * grafico per vedere i dettagli pesca invece l'icona elimina, non va bene: non vogliamo che uno per sbaglio elimini un
  * allenamento fatto, azione irreversibile»</i>). Prima i bersagli da 44 punti di grafici e X si toccavano; ora fra la X e
- * il comando accanto ci sono dieci punti dove il dito non prende niente ({@code --destructive-gap}), sulla carta
- * «Ultima sessione» (grafici e X) e sulle date (penna e X). Lo storico allenamenti no: li' condividi e la X, e la colonna
+ * il comando accanto ci sono dieci punti dove il dito non prende niente ({@code --destructive-gap}) sulle date (penna e
+ * X); sulla carta «Ultima sessione» c'erano fino al 13/10, quando i comandi sono diventati quattro e equidistanti (sotto). Lo storico allenamenti no: li' condividi e la X, e la colonna
  * e' piena per prova - vedi {@code TheHistoryTakesAFingerTest} - e si e' lasciata com'e'.
  */
 class ADestructiveIconHasAirAroundItTest {
@@ -26,15 +26,33 @@ class ADestructiveIconHasAirAroundItTest {
     }
 
     @Test
-    @DisplayName("dieci punti fra la X e il comando accanto, sulla carta dell'ultima sessione e sulle date")
+    @DisplayName("dieci punti fra la X e il comando accanto, sulle date")
     void theXHasTenPointsOfAir() throws IOException {
         String css = css();
         assertThat(css).contains("--destructive-gap: 10px;");
-        assertThat(css).as("ultima sessione: l'aria e' davanti al modulo della X")
-                .containsPattern("\\.last-session-tools > \\.session-delete \\{[^}]*margin: 0 0 0 var\\(--destructive-gap\\)");
+        // Sulla carta «Ultima sessione» l'aria non c'e' piu' dal 13/10: quattro comandi, e Luca li vuole equidistanti
+        // («il bottone elimina è troppo staccato dagli altri»). Resta la conferma prima di cancellare, sotto.
         assertThat(css).as("le date: la penna sta dieci punti piu' a sinistra, e il nome le lascia il posto")
                 .contains("right: calc(14px + var(--destructive-gap));")
                 .contains("padding-right: calc(62px + var(--destructive-gap));");
+    }
+
+    /**
+     * <b>Sulla carta «Ultima sessione» la X e' equidistante dal 13/10</b>: col «+» i comandi sono quattro, e Luca, sulla
+     * prima versione, <i>«metti la X equidistante dalle altre icone»</i> e poi <i>«il bottone elimina è troppo staccato dagli
+     * altri»</i>. I dieci punti del 29/09 se ne vanno da li', e quello che resta fra un tocco sbagliato e un allenamento
+     * cancellato e' la conferma che nomina la cosa: il modulo la porta, e la porta il frammento della carta.
+     */
+    @Test
+    @DisplayName("ultima sessione: la X accanto agli altri, e cancellare chiede prima")
+    void onTheLastSessionTheConfirmationGuardsTheX() throws IOException {
+        String card = Files.readString(Path.of("src/main/resources/templates/fragments/last-session.html"),
+                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        int form = card.indexOf("<form class=\"session-delete\"");
+        assertThat(form).isPositive();
+        assertThat(card.substring(form, card.indexOf('>', form)))
+                .contains("data-confirm=#{lastSession.deleteConfirm}").contains("data-send-once");
+        assertThat(css()).doesNotContainPattern("\\.last-session-tools > \\.session-delete \\{[^}]*destructive-gap");
     }
 
     @Test

@@ -16,7 +16,7 @@ import app.hybrx.view.Cascade.Winner;
 /**
  * <b>La riga di un allenamento sulla carta «Ultima sessione» prende il dito</b> (27/09), come quelle
  * dello storico: il margine sta sul collegamento e non sulla tessera, e i comandi prendono tutta
- * l'altezza della riga - ogni punto della riga risponde. Erano tre da 44; dal 13/10 sono quattro da 34
+ * l'altezza della riga - ogni punto della riga risponde. Erano tre da 44; dal 13/10 sono quattro da 30
  * (il «+» dei dati dell'orologio), sotto.
  *
  * <p>La scelta di Luca: <i>«A con aggiunta dell'icona in foto come collegamento ai grafici e dettagli.
@@ -125,9 +125,10 @@ class TheLastSessionTakesAFingerTest {
     /**
      * <b>Quattro comandi dal 13/10</b>, il «+» dei dati dell'orologio in testa: <i>«Quarto comando, rimpicciolisci gli
      * altri e metti la X equidistante dalle altre icone eguagliando l'area di clic»</i> (Luca). Quattro colonne da 44
-     * toglievano al nome 40 punti a 360, quindi ognuna e' larga 34 e alta quanto la riga, almeno 57: 34 per 57 e' un
+     * toglievano al nome 40 punti a 360, quindi ognuna e' larga 30 e alta quanto la riga, almeno 65: 30 per 65 e' un
      * bersaglio piu' grande di un 44 per 44, come la presa della libreria. E tutte uguali: la X senza lo stacco del
-     * pericolo e senza il ritaglio, la stessa area degli altri tre.
+     * pericolo e senza il ritaglio, la stessa area degli altri tre. Le tessere da 26 della prima versione erano
+     * <i>«ancora troppo grosse»</i>, e la X <i>«troppo staccata dagli altri»</i>: da 22, con otto punti fra l'una e l'altra.
      */
     @Test
     @DisplayName("il +, condividi, i grafici e la X: colonne uguali, alte quanto la riga, ognuna piu' di un 44 per 44")
@@ -163,6 +164,9 @@ class TheLastSessionTakesAFingerTest {
                     width = wide;
                     assertThat(value(css, command, "height", context))
                             .as("%s: alto quanto la riga, non una misura", name).isEqualTo("auto");
+                    // «i bottoni sono ancora troppo grossi» (Luca, sulle tessere da 26): la tessera e' da 22 al piu'.
+                    Integer tile = Cascade.px(css.winner(command, "width", context, "::before"));
+                    assertThat(tile).as("%s: la tessera", name).isNotNull().isLessThanOrEqualTo(22);
                     Winner clip = css.winner(command, "clip-path", context);
                     assertThat(clip == null || "none".equals(clip.value()))
                             .as("%s: nessun ritaglio, la stessa area degli altri (%s)", name,

@@ -34152,11 +34152,18 @@ eguagliando l'area di clic»*; e lo screenshot si conferma *«In chat»*.
 in cui lo si è scritto, per esempio - o un altro sport: fuori dalla finestra il file diventava un secondo allenamento. Il «+» dice quale, e il server lo prende per buono solo se l'allenamento è dell'atleta.
 
 **Cosa fa ora.**
-- **La riga ha quattro comandi**: il «+», condividi, grafici, la X. Ogni comando è una colonna larga 34 e alta quanto la
-  riga (almeno 57: 34 per 57 è più di un 44 per 44, come la presa della libreria), la tessera è da 26 e il glifo da 15. La X
-  non ha più lo stacco del pericolo né il ritaglio di tre punti delle X (29/09): stessa colonna e stessa area degli altri,
-  come chiesto. Il nome a 360 resta largo 130: «Altro allenamento» ne chiede 119,7 e ci sta; «Gare a ostacoli (OCR)» ne
-  chiede 148 e si taglia con i puntini, come già con tre comandi.
+- **La riga ha quattro comandi**: il «+», condividi, grafici, la X. Ogni comando è una colonna larga 30 e alta quanto la
+  riga (almeno 65: 30 per 65 è più di un 44 per 44, come la presa della libreria), la tessera è da 22 e il glifo da 13,
+  con otto punti fra una tessera e l'altra. La X non ha più lo stacco del pericolo né il ritaglio di tre punti delle X
+  (29/09): stessa colonna e stessa area degli altri, come chiesto. La prima versione aveva colonne da 34 e tessere da 26, e
+  Luca sulla cattura: *«il bottone elimina è troppo staccato dagli altri e i bottoni sono ancora troppo grossi»*.
+  **Questo supera, su questa carta, i dieci punti d'aria davanti alla X del 29/09** (*«toccando l'icona del grafico per
+  vedere i dettagli pesca invece l'icona elimina»*): fra un tocco sbagliato e un allenamento cancellato resta la conferma
+  che nomina la cosa (`ADestructiveIconHasAirAroundItTest`). Sulle date l'aria resta. Nel primo commit la regola dei dieci
+  punti era ancora scritta, battuta da una regola dopo, e la prova che la chiedeva passava sul codice morto: ora c'è una
+  regola sola. Al nome
+  a 360 restano 146 punti: «Altro allenamento» ne chiede 119,7; «Gare a ostacoli (OCR)» ne chiede 148 e si taglia con i
+  puntini di due punti.
 - **Il foglio «Carica i dati dell'allenamento»** (uno per allenamento, fuori dalla piega del giorno prima): l'occhiello con
   sport, giorno e ora, la frase *«I dati del tuo orologio su questo allenamento: il coach lo valuta con i numeri veri.»*, e
   due righe - «Carica file .FIT» e «Carica screenshot dei dati». Ogni riga è l'etichetta del suo campo file, e scelto il file

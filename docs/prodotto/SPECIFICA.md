@@ -1227,8 +1227,8 @@ informativo senza vendor lock-in.
   > sta in una riga-piega, «Il giorno prima» e «Giovedì 24 settembre · 1 allenamento», con una freccia sola
   > (era «Altri 1»). `docs/DECISIONI.md`, 2026-09-27 (9).
   >
-  > **[v4.219] (2026-10-13)** I comandi in coda sono **quattro: «+», condividi, grafici, X**, colonne uguali larghe 34 e
-  > alte quanto la riga (la X senza lo stacco e senza il ritaglio delle altre X). Il «+» apre «Carica i dati
+  > **[v4.219] (2026-10-13)** I comandi in coda sono **quattro: «+», condividi, grafici, X**, colonne uguali larghe 30 e
+  > alte quanto la riga, tessere da 22 (la X senza lo stacco e senza il ritaglio delle altre X). Il «+» apre «Carica i dati
   > dell'allenamento»: un file .FIT o uno screenshot dell'orologio, legati a quell'allenamento così che il coach lo valuti
   > con i numeri veri. Il file si unisce a lui quando è letto, anche se l'ora o lo sport non tornano; lo screenshot va in
   > chat, dove il coach lo legge e propone di scriverlo su quella riga. `docs/DECISIONI.md`, 2026-10-13 (9).
