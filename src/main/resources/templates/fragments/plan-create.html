@@ -319,18 +319,41 @@
         <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Hybrx si mette anche in calendario,
              nei giorni dei passi prima, che stanno nello stesso modulo. Solo sotto una proposta: la scheda
              scritta a mano non ha giorni. */-->
-        <label class="gym-calendar" th:if="${calendarDays != null}">
+        <label class="gym-calendar" th:if="${calendarDays != null and editingCard == null}">
             <input type="checkbox" name="gymCalendar" value="true" checked>
             <span th:text="#{plan.brief.calendar(${calendarDays}, ${calendarWeeks}, 1)}">
                 Put it on the calendar too: Tuesday, Thursday and Saturday, for 4 weeks from next week</span>
         </label>
 
-        <div class="plan-create-nav">
+        <div class="plan-create-nav" th:if="${editingCard == null}">
             <button class="btn btn-secondary" type="button" data-plan-create-back
                     th:text="#{plan.add.back}">Back</button>
             <button class="btn btn-primary" type="submit"
                     th:text="#{plan.createWizard.finish}">Create schedule</button>
         </div>
+
+        <!--/*
+          Una scheda della proposta nell'editor («Modifica o integra questa scheda», 14/10): non si crea da qui. «Salva questa
+          scheda» la rimette nella proposta, letta dal server (TrainingPlanService.editedCard), e torna alle linguette su di
+          lei; «Torna alla proposta» non cambia niente. Le schede si creano tutte insieme, dalle linguette. hx-validate: il
+          carico e il recupero hanno la forma del server, e uno che non si legge si dice sotto il campo invece di partire.
+        */-->
+        <th:block th:if="${editingCard != null}">
+            <p class="alert alert-error" role="alert" th:if="${proposalError != null}" data-arrive-here="true"
+               th:text="#{${proposalError}}">Nothing was saved.</p>
+            <div class="plan-create-nav">
+                <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab"
+                        th:value="${editingCard}"
+                        th:formaction="@{/plans/new/proposal}"
+                        th:hx-post="@{/plans/new/proposal}" hx-target="#plan-create-steps" hx-swap="outerHTML"
+                        th:text="#{plan.brief.backToProposal}">Back to the proposal</button>
+                <button class="btn btn-primary" type="submit"
+                        th:formaction="@{'/plans/new/proposal/' + ${editingCard}}"
+                        th:hx-post="@{'/plans/new/proposal/' + ${editingCard}}" hx-validate="true"
+                        hx-target="#plan-create-steps" hx-swap="outerHTML"
+                        th:text="#{plan.brief.saveCard}">Save this card</button>
+            </div>
+        </th:block>
     </fieldset>
 
     <!--/*
@@ -350,7 +373,8 @@
 
         <div class="gym-tabs">
             <label class="gym-tab" th:each="card, row : ${proposal}">
-                <input type="radio" name="gymTab" th:value="${row.index}" th:checked="${row.first}">
+                <input type="radio" name="gymTab" th:value="${row.index}"
+                       th:checked="${row.index == (proposalTab ?: 0)}">
                 <small th:if="${cardDays != null}" th:text="${cardDays[row.index]}">Tue</small>
                 <span th:text="${card.name()}">Push</span>
             </label>
@@ -371,6 +395,15 @@
                                    : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
                 </li>
             </ol>
+            <!--/* Luca, 14/10: «comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
+                 quello durante esecuzione per aggiungere esercizi rep e rest». Apre questa scheda nell'editor della
+                 creazione - le serie RIP, KG e SEC dell'esecuzione, il menu del catalogo, «Aggiungi esercizio» - e la
+                 proposta resta in sessione finché non si creano tutte. */-->
+            <button class="btn btn-secondary gym-card-edit" type="submit" formnovalidate
+                    th:formaction="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
+                    th:hx-post="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
+                    hx-target="#plan-create-steps" hx-swap="outerHTML"
+                    th:text="#{plan.brief.editCard}">Change or add to this card</button>
         </div>
 
         <label class="gym-calendar" th:if="${calendarDays != null}">

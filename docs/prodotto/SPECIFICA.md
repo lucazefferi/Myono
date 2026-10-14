@@ -946,7 +946,7 @@ informativo senza vendor lock-in.
   > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
   > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Hybrx era una scheda
   > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
-  > **[v4.208] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
+  > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
   > Hybrx**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto
   > che può allenarsi; la proposta li dice sulle linguette e nella casella del calendario. Le divisioni si chiamano «Full
@@ -955,6 +955,14 @@ informativo senza vendor lock-in.
   > parole dell'atleta decidono anche la forma della seduta**: gli schemi chiesti in ogni seduta (spalle, addome, bicipiti,
   > tricipiti), gli esercizi chiesti per nome alternati da una seduta all'altra, e quanti esercizi almeno, anche oltre i
   > minuti scelti. `docs/DECISIONI.md` 2026-10-14 (1).
+  > **[v4.221] (2026-10-14)** **Ogni scheda proposta si modifica prima di crearle**: sotto gli esercizi di ogni linguetta
+  > «Modifica o integra questa scheda» la apre nell'editor del passo 2 (lo stesso della scheda scritta a mano: esercizi da
+  > aggiungere, serie, ripetizioni, carico, recupero, «Come si esegue»); «Salva questa scheda» la rimette nella proposta, sulla
+  > sua linguetta, «Torna alla proposta» lascia com'era. Il carico che l'atleta scrive resta (prima la proposta non ne
+  > portava). Una carta con un numero illeggibile torna nell'editor com'era scritta, con la frase, e la proposta non cambia.
+  > La proposta vive nella sessione fino a «Crea»: scaduta, si torna al passo 1 con la frase. Gli indirizzi:
+  > `POST /plans/new/proposal/{i}/edit` apre l'editor, `POST /plans/new/proposal/{i}` salva la carta (il modulo del passo 2),
+  > `POST /plans/new/proposal` (`proposalTab`) torna alla proposta. `docs/DECISIONI.md` 2026-10-14 (2).
   > **[v4.105] (2026-10-04)** La barra dei passi è a trattini, come tutte le barre di avanzamento dell'app (onboarding,
   > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Hybrx, con «Passo
   > 2 di 4 · Giorni» sopra. `docs/DECISIONI.md` 2026-10-04 (21).
@@ -1698,9 +1706,12 @@ informativo senza vendor lock-in.
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
 >
-> **[v4.208] (2026-10-14)** **Il builder chiede quante volte a settimana, e le schede seguono le parole dell'atleta**: i
+> **[v4.220] (2026-10-14)** **Il builder chiede quante volte a settimana, e le schede seguono le parole dell'atleta**: i
 > giorni li sceglie Hybrx, ogni domanda in un riquadro, ripetizioni fisse, e gli schemi e il numero di esercizi chiesti a
 > parole in ogni seduta (`docs/DECISIONI.md`, 2026-10-14 (1)).
+>
+> **[v4.221] (2026-10-14)** **«Modifica o integra questa scheda»** su ogni scheda proposta dal builder: la apre nell'editor
+> del passo 2, e salvata torna nella proposta (`docs/DECISIONI.md`, 2026-10-14 (2)).
 >
 > **[v4.206] (2026-10-12)** **«Come si esegue» anche nell'esecuzione**: la spiegazione che la scheda ha per un esercizio si apre,
 > uguale, dalla carta dell'esercizio in esecuzione (`docs/DECISIONI.md`, 2026-10-12 (7)).

@@ -125,7 +125,9 @@ public class TrainingPlanController {
      *
      * <p>In sessione e non nel modulo: le schede da creare sono quelle che Hybrx ha scritto e la pagina ha
      * mostrato, non quelle che un modulo rimandato dice. Una sola per sessione, l'ultima: una proposta
-     * nuova prende il posto della vecchia.
+     * nuova prende il posto della vecchia. Dal 14/10 l'atleta ne cambia una alla volta con «Modifica o integra questa
+     * scheda»: l'editor la rimanda, il server la rilegge ({@link TrainingPlanService#editedCard}) e la rimette qui al
+     * suo posto.
      */
     static final String BUILDER_PROPOSAL = "gymBuilderProposal";
 
@@ -473,20 +475,12 @@ public class TrainingPlanController {
             model.addAttribute("draft", firstDayOf(proposal));
             model.addAttribute("brief", brief);
         } else {
-            session.setAttribute(BUILDER_PROPOSAL, new BuilderProposal(proposal.days(), brief));
-            model.addAttribute("draft", PlanDraftView.blank());
-            model.addAttribute("proposal", proposal.days());
-            model.addAttribute("brief", brief);
+            BuilderProposal stored = new BuilderProposal(proposal.days(), brief);
+            session.setAttribute(BUILDER_PROPOSAL, stored);
+            showProposal(stored, 0, model);
         }
-        if (brief.fitsTheDays(proposal.days().size())) {
-            // La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: la
-            // prima scheda è del primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello
-            // nello stesso ordine). Solo quando le schede sono quante chieste: GymBrief.fitsTheDays.
-            model.addAttribute("calendarDays", dayNames(brief));
-            model.addAttribute("calendarWeeks", GymBuilder.CALENDAR_WEEKS);
-            model.addAttribute("cardDays", brief.days().stream()
-                    .map(day -> day.getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
-                    .toList());
+        if (proposal.days().size() == 1) {
+            calendarOf(brief, 1, model);
         }
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
@@ -495,6 +489,124 @@ public class TrainingPlanController {
         // tre carte, e scelta quella di Hybrx, da cui la proposta e' partita.
         firstStep(userId, "hybrx", model);
         return "plan/new";
+    }
+
+    /** Le schede proposte in linguette, con quella accesa: dopo la proposta, e tornando da «Modifica o integra». */
+    private static void showProposal(BuilderProposal proposal, int tab, Model model) {
+        model.addAttribute("draft", PlanDraftView.blank());
+        model.addAttribute("proposal", proposal.days());
+        model.addAttribute("proposalTab", tab);
+        model.addAttribute("brief", proposal.brief());
+        calendarOf(proposal.brief(), proposal.days().size(), model);
+    }
+
+    /**
+     * La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: la prima scheda è del
+     * primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello nello stesso ordine). Solo quando le
+     * schede sono quante chieste: GymBrief.fitsTheDays.
+     */
+    private static void calendarOf(GymBrief brief, int written, Model model) {
+        if (!brief.fitsTheDays(written)) {
+            return;
+        }
+        model.addAttribute("calendarDays", dayNames(brief));
+        model.addAttribute("calendarWeeks", GymBuilder.CALENDAR_WEEKS);
+        model.addAttribute("cardDays", brief.days().stream()
+                .map(day -> day.getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
+                .toList());
+    }
+
+    // ---------- «Modifica o integra questa scheda» (14/10) ----------
+
+    /**
+     * Apre una scheda della proposta nell'editor della creazione, quello con le serie RIP, KG e SEC come nell'esecuzione
+     * (Luca, 14/10: <i>«comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
+     * quello durante esecuzione per aggiungere esercizi rep e rest»</i>). La proposta resta in sessione: da qui si salva la
+     * scheda o si torna alle linguette, e niente si crea finché non si premono tutte insieme.
+     */
+    @PostMapping("/plans/new/proposal/{index}/edit")
+    public String editProposed(@PathVariable int index,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, HttpSession session,
+            RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)
+                || index < 0 || index >= proposal.days().size()) {
+            return expired(redirect, request, response);
+        }
+        editing(proposal, index, null, model);
+        return answer(userId, htmx, model);
+    }
+
+    /**
+     * Rimette nella proposta la scheda dell'editor, letta dal server ({@link TrainingPlanService#editedCard}), e torna alle
+     * linguette su di lei. Un carico o un recupero che non si legge la lascia nell'editor com'era scritta, con la frase.
+     */
+    @PostMapping("/plans/new/proposal/{index}")
+    public String saveProposed(@PathVariable int index, @ModelAttribute PlanSaveForm form,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, HttpSession session,
+            RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)
+                || index < 0 || index >= proposal.days().size()) {
+            return expired(redirect, request, response);
+        }
+        TrainingPlanService.EditedCard edited = TrainingPlanService.editedCard(form);
+        GymPlanWriter.Day before = proposal.days().get(index);
+        if (edited.refused()) {
+            // Con lo script il carico e il recupero hanno la forma del server, e il browser non manda un valore che non
+            // si legge: questo è l'invio senza script, o uno fatto a mano. La scheda torna com'era, con la frase.
+            editing(proposal, index, edited.errorKey(), model);
+            return answer(userId, htmx, model);
+        }
+        List<GymPlanWriter.Day> days = new java.util.ArrayList<>(proposal.days());
+        days.set(index, new GymPlanWriter.Day(edited.name() == null ? before.name() : edited.name(), before.summary(),
+                edited.exercises()));
+        BuilderProposal changed = new BuilderProposal(List.copyOf(days), proposal.brief());
+        session.setAttribute(BUILDER_PROPOSAL, changed);
+        showProposal(changed, index, model);
+        return answer(userId, htmx, model);
+    }
+
+    /** Torna alle linguette senza cambiare niente. */
+    @PostMapping("/plans/new/proposal")
+    public String backToProposal(@RequestParam(name = "proposalTab", required = false) Integer tab,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, HttpSession session,
+            RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)) {
+            return expired(redirect, request, response);
+        }
+        int at = tab == null || tab < 0 || tab >= proposal.days().size() ? 0 : tab;
+        showProposal(proposal, at, model);
+        return answer(userId, htmx, model);
+    }
+
+    /** L'editor su una scheda della proposta, con la frase di un rifiuto se c'è. */
+    private static void editing(BuilderProposal proposal, int index, String errorKey, Model model) {
+        GymPlanWriter.Day day = proposal.days().get(index);
+        model.addAttribute("draft", new PlanDraftView(day.name(), day.summary(), day.exercises()));
+        model.addAttribute("editingCard", index);
+        model.addAttribute("brief", proposal.brief());
+        model.addAttribute("proposalError", errorKey);
+    }
+
+    /** I passi per HTMX, la pagina intera senza script, sulla strada di Hybrx. */
+    private String answer(UUID userId, String htmx, Model model) {
+        if (htmx != null) {
+            return PLAN_CREATE_STEPS;
+        }
+        firstStep(userId, "hybrx", model);
+        return "plan/new";
+    }
+
+    /**
+     * Una proposta che non c'è più - la sessione scaduta, le schede già create: si torna al builder con la frase. A HTMX con
+     * {@code HX-Redirect}, mai con un {@code redirect:} che l'XHR seguirebbe dentro ai passi.
+     */
+    private static String expired(RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request,
+            HttpServletResponse response) {
+        redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
+        return HtmxRedirect.answer("redirect:/plans/new?strada=hybrx", redirect, request, response);
     }
 
     /** «martedì, giovedì e sabato»: i giorni del brief in una frase, nella lingua di chi guarda. */

@@ -105,7 +105,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .contains("Mettile anche in calendario: martedì, giovedì e sabato, per 4 settimane dalla prossima.")
                 .contains("Crea le 3 schede")
                 .contains("formaction=\"/plans/new/all\"")
-                .as("l'editor della scheda singola non c'è: le schede si correggono dopo, una per una")
+                .as("l'editor della scheda singola non c'è: si apre una scheda alla volta, con «Modifica o integra»")
                 .doesNotContain("data-plan-create-step=\"2\"");
     }
 
@@ -299,5 +299,114 @@ class TheBuilderShowsEveryCardFirstTest {
                 new MockHttpSession(), new MockHttpServletResponse());
 
         assertThat(steps(model)).doesNotContain("alert-notice");
+    }
+
+    // ---------- «Modifica o integra questa scheda» (14/10) ----------
+
+    /** Una proposta di due schede in sessione, come la lascia «Fammi la proposta». */
+    private static MockHttpSession proposed(GymPages.Server server) {
+        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
+                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+        MockHttpSession session = new MockHttpSession();
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true", new ExtendedModelMap(), session,
+                new MockHttpServletResponse());
+        return session;
+    }
+
+    /** L'editor come lo manda il browser: il nome, un esercizio con una serie. */
+    private static PlanSaveForm typed(String name, String exercise, String reps, String kg, String rest) {
+        PlanSaveForm.SetRow set = new PlanSaveForm.SetRow();
+        set.setReps(reps);
+        set.setWeightKg(kg);
+        set.setRestSeconds(rest);
+        PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
+        row.setName(exercise);
+        row.setSets(List.of(set));
+        PlanSaveForm form = new PlanSaveForm();
+        form.setName(name);
+        form.setExercises(List.of(row));
+        return form;
+    }
+
+    /**
+     * Luca, 14/10: <i>«comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a quello
+     * durante esecuzione per aggiungere esercizi rep e rest»</i>. Ogni scheda proposta ha il comando; aprirlo mette quella
+     * scheda nell'editor della creazione, con i comandi per salvarla nella proposta o tornare, e niente si crea.
+     */
+    @Test
+    @DisplayName("ogni scheda proposta si apre nell'editor, e niente si crea")
+    void aProposedCardOpensInTheEditor() {
+        GymPages.Server server = new GymPages.Server();
+        MockHttpSession session = proposed(server);
+        ExtendedModelMap tabs = new ExtendedModelMap();
+        server.controller.backToProposal(null, "true", tabs, session, new RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletRequest(), new MockHttpServletResponse());
+        String page = steps(tabs);
+        assertThat(count(page, "Modifica o integra questa scheda")).isEqualTo(2);
+        assertThat(page).contains("formaction=\"/plans/new/proposal/1/edit\"");
+
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(server.controller.editProposed(1, "true", model, session, new RedirectAttributesModelMap(),
+                new org.springframework.mock.web.MockHttpServletRequest(), new MockHttpServletResponse()))
+                .isEqualTo("fragments/plan-create :: steps");
+        String editor = steps(model);
+        assertThat(editor).contains("data-plan-create-step=\"2\"").contains("value=\"Trazione\"")
+                .contains("value=\"Panca piana\"").contains("formaction=\"/plans/new/proposal/1\"")
+                .contains("Salva questa scheda").contains("Torna alla proposta")
+                .as("da qui non si crea").doesNotContain("Crea scheda").doesNotContain("name=\"gymCalendar\"");
+        verify(server.plans, never()).createStarted(any(), any());
+        verify(server.builder, never()).createAll(any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("salvata, la scheda torna nella proposta al suo posto, e si crea con le altre")
+    void aSavedCardGoesBackIntoTheProposal() {
+        GymPages.Server server = new GymPages.Server();
+        MockHttpSession session = proposed(server);
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        server.controller.saveProposed(1, typed("Trazione e spalle", "Alzate laterali", "12", "8", "60"), "true", model,
+                session, new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletRequest(),
+                new MockHttpServletResponse());
+
+        String page = steps(model);
+        assertThat(page).contains("Trazione e spalle").contains("Alzate laterali")
+                .containsPattern("value=\"1\"[^>]*checked|checked[^>]*value=\"1\"");
+        when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), anyBoolean()))
+                .thenReturn(new GymBuilder.Created(2, 0, null));
+        server.controller.createProposed(new GymBriefForm(), session, new RedirectAttributesModelMap());
+        verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"),
+                new GymPlanWriter.Day("Trazione e spalle", "Perché Trazione.", List.of(new ScannedExercise("Alzate laterali",
+                        List.of(new ScannedSet("12", new java.math.BigDecimal("8"), (short) 60)), null, null))))),
+                any(GymBrief.class), eq(false));
+    }
+
+    @Test
+    @DisplayName("un carico che non si legge non cambia la proposta, e lo dice; una proposta scaduta torna al builder")
+    void aRefusedCardChangesNothing() {
+        GymPages.Server server = new GymPages.Server();
+        MockHttpSession session = proposed(server);
+        Object before = session.getAttribute("gymBuilderProposal");
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        server.controller.saveProposed(0, typed("Spinta", "Panca piana", "8", "5000", "90"), "true", model, session,
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpServletRequest(),
+                new MockHttpServletResponse());
+
+        assertThat(session.getAttribute("gymBuilderProposal")).isSameAs(before);
+        assertThat(steps(model)).contains("Un carico si scrive in chili").contains("Salva questa scheda");
+
+        org.springframework.mock.web.MockHttpServletRequest htmx = new org.springframework.mock.web.MockHttpServletRequest();
+        htmx.addHeader("HX-Request", "true");
+        // Quello che il DispatcherServlet mette su ogni richiesta: il flash in uscita e chi lo salva.
+        htmx.setAttribute(org.springframework.web.servlet.DispatcherServlet.OUTPUT_FLASH_MAP_ATTRIBUTE,
+                new org.springframework.web.servlet.FlashMap());
+        htmx.setAttribute(org.springframework.web.servlet.DispatcherServlet.FLASH_MAP_MANAGER_ATTRIBUTE,
+                new org.springframework.web.servlet.support.SessionFlashMapManager());
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        assertThat(server.controller.editProposed(0, "true", new ExtendedModelMap(), new MockHttpSession(),
+                new RedirectAttributesModelMap(), htmx, response)).isNull();
+        assertThat(response.getHeader("HX-Redirect")).as("a HTMX mai un redirect: seguito dentro ai passi")
+                .isEqualTo("/plans/new?strada=hybrx");
     }
 }

@@ -6,6 +6,7 @@ import app.hybrx.dto.BlockFields;
 import app.hybrx.dto.PlanBlockView;
 import app.hybrx.dto.PlanBlocksForm;
 import app.hybrx.dto.PlanSaveForm;
+import app.hybrx.dto.SetFields;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
@@ -611,6 +612,66 @@ public class TrainingPlanService {
     }
 
     /**
+     * Una scheda proposta, come l'ha lasciata l'editor di «Modifica o integra questa scheda».
+     *
+     * @param name      il nome scritto, o null per tenere quello di prima
+     * @param exercises gli esercizi, con le serie; vuoto con un rifiuto
+     * @param errorKey  null quando si legge, altrimenti perché no
+     */
+    public record EditedCard(String name, List<ScannedExercise> exercises, String errorKey) {
+
+        public boolean refused() {
+            return errorKey != null;
+        }
+    }
+
+    /**
+     * L'editor della creazione letto come una scheda proposta, per «Modifica o integra questa scheda» (Luca, 14/10: <i>«comando
+     * per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a quello durante esecuzione per
+     * aggiungere esercizi rep e rest»</i>). Non scrive niente: la scheda torna nella proposta, e si crea con le altre. Le
+     * regole di {@link #createStarted} e i suoi tetti; in più, come ogni salvataggio di una scheda, un carico o un recupero
+     * che non si legge rifiuta tutto ({@link SetFields}), invece di diventare un vuoto. L'id del catalogo che arriva dal
+     * modulo lo controlla la creazione ({@code CatalogLink}).
+     */
+    public static EditedCard editedCard(PlanSaveForm form) {
+        List<ScannedExercise> exercises = new ArrayList<>();
+        if (form != null && form.getExercises() != null) {
+            for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
+                if (row == null || row.getName() == null || row.getName().isBlank()) {
+                    continue;
+                }
+                if (exercises.size() >= MAX_EXERCISES_PER_PLAN) {
+                    break;
+                }
+                List<ScannedSet> sets = new ArrayList<>();
+                for (PlanSaveForm.SetRow set : row.getSets() == null ? List.<PlanSaveForm.SetRow>of() : row.getSets()) {
+                    if (set == null || sets.size() >= MAX_SETS_PER_EXERCISE) {
+                        continue;
+                    }
+                    if (SetFields.unreadableWeight(set.getWeightKg())) {
+                        return new EditedCard(null, List.of(), "plan.refused.weight");
+                    }
+                    if (SetFields.unreadableRest(set.getRestSeconds())) {
+                        return new EditedCard(null, List.of(), "plan.refused.rest");
+                    }
+                    sets.add(new ScannedSet(clean(set.getReps(), null, TextLimits.SET_REPS),
+                            SetFields.weightKg(set.getWeightKg()), SetFields.restSeconds(set.getRestSeconds())));
+                }
+                if (sets.isEmpty()) {
+                    sets.add(new ScannedSet(null, null, null));
+                }
+                exercises.add(new ScannedExercise(clean(row.getName(), null, TextLimits.EXERCISE_NAME), sets,
+                        clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId()));
+            }
+        }
+        if (exercises.isEmpty()) {
+            return new EditedCard(null, List.of(), "plan.refused.exerciseName");
+        }
+        return new EditedCard(form == null ? null : clean(form.getName(), null, TextLimits.PLAN_NAME),
+                List.copyOf(exercises), null);
+    }
+
+    /**
      * Stores a confirmed coach draft as new gym schedules in one transaction.
      *
      * <p>No partially-created split: capacity and every structural bound are checked before the
@@ -678,7 +739,9 @@ public class TrainingPlanService {
                         continue;
                     }
                     String reps = clean(set.reps(), null, TextLimits.SET_REPS);
-                    added.addSet(ids.newId(), reps, null,
+                    // Il carico c'e' solo dal builder, quando l'atleta l'ha scritto lui con «Modifica o integra questa
+                    // scheda» (14/10): Hybrx non ne propone mai. La chat no, come prima.
+                    added.addSet(ids.newId(), reps, keepTheWords ? set.weightKg() : null,
                             rest.fillIfMissing(reps, set.restSeconds()));
                 }
                 exerciseCount++;

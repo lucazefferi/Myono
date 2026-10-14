@@ -346,6 +346,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
 - 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
 - 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
+- 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34263,3 +34264,36 @@ addome, bicipiti e tricipiti in ogni scheda, dieci esercizi anche oltre l'ora e 
 spazi chiesti e senza l'alternanza -, e ogni dose è un numero solo. `TheAthletesWordsBecomeCatalogueIdsTest`: le parole in
 schemi e numero, escludere vince, il tetto. `TheGymBuilderTest`: i giorni scelti, il modulo da 1 a 7. Catture del builder a
 360 e 390 alla larghezza della carta.
+
+## 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
+
+Luca, 14/10, sulla proposta del builder: *«Comando qua per ogni scheda con scritto "modifica o integra questa scheda" che
+apre form uguale a quello durante esecuzione per aggiungere esercizi rep e rest»*. Fino a qui la proposta si prendeva o si
+lasciava: le schede si correggevano una per una dopo averle create.
+
+**Ora.**
+- Sotto gli esercizi di ogni linguetta, **«Modifica o integra questa scheda»** apre quella scheda **nell'editor del passo 2**,
+  lo stesso della scheda scritta a mano: carte degli esercizi, serie con ripetizioni, carico e recupero, «Aggiungi
+  esercizio», il menu del catalogo, «Come si esegue». Non un modulo nuovo: è quello che l'atleta conosce già, e le sue
+  regole (limiti dei campi, virgola, rifiuti) valgono senza una seconda copia.
+- In fondo, al posto di «Indietro / Avanti», **«Torna alla proposta»** (non salva niente, non valida) e **«Salva questa
+  scheda»**, che la rimette nella proposta e riapre la proposta sulla sua linguetta. Poi «Crea le N schede» come prima.
+- **La proposta vive nella sessione** (`TrainingPlanController.BUILDER_PROPOSAL`) dalla risposta del modello a «Crea»: le
+  linguette, il perché, le note e i giorni restano quelli del modello, cambia solo la carta salvata. L'indice della linguetta
+  è l'unica cosa che arriva dal browser, e fuori dai limiti è una proposta scaduta.
+- **Il server rilegge la carta** (`TrainingPlanService.editedCard`) con le regole del salva di una scheda: i tetti di esercizi
+  e serie, il nome, un carico o un recupero illeggibile **rifiutano la carta intera**, che torna nell'editor com'era scritta con
+  la frase; la proposta non cambia. Una scheda senza esercizi resta com'era.
+- **Il carico scritto resta**: nella scheda creata dalla proposta ora c'è (prima la strada del builder lo buttava, perché il
+  modello non ne scrive; la foto e il testo letti dal modello continuano a non portarlo).
+- **Una proposta scaduta** (sessione nuova, rilascio) torna al passo 1 con «La proposta non c'è più. Chiedila di nuovo: non è stato creato niente.»: con HTMX con
+  `HtmxRedirect.answer`, mai un `redirect:` dentro a uno scambio.
+
+**Cosa resta, apposta.** Si modifica una scheda alla volta, e «Torna alla proposta» butta quello che si è scritto
+nell'editor senza chiedere: è il comando per lasciare com'era. Il perché di una scheda modificata resta quello del modello,
+anche se gli esercizi non sono più i suoi.
+
+**Come è provato.** `TheBuilderShowsEveryCardFirstTest`: il comando su ogni linguetta apre l'editor con gli esercizi della
+scheda (rossa senza il bottone), il salva la rimette nella proposta sulla sua linguetta, un rifiuto non cambia niente.
+`AWrittenNameLinksToTheCatalogueTest.anEditedProposedCardKeepsTheAthletesLoad`: il carico scritto arriva alla scheda creata
+(rossa senza). Catture della proposta e dell'editor a 360 e 390.

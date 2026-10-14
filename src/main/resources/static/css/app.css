@@ -14329,18 +14329,22 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-proposal:has(.gym-tab input[value="2"]:checked) .gym-card:not([data-tab="2"]),
 .gym-proposal:has(.gym-tab input[value="3"]:checked) .gym-card:not([data-tab="3"]),
 .gym-proposal:has(.gym-tab input[value="4"]:checked) .gym-card:not([data-tab="4"]),
-.gym-proposal:has(.gym-tab input[value="5"]:checked) .gym-card:not([data-tab="5"]) { display: none; }
+.gym-proposal:has(.gym-tab input[value="5"]:checked) .gym-card:not([data-tab="5"]),
+.gym-proposal:has(.gym-tab input[value="6"]:checked) .gym-card:not([data-tab="6"]) { display: none; }
 .gym-card-name { margin: 0 0 8px; font-size: 18px; }
 .gym-card-exercises { margin: 0; padding: 0; list-style: none; }
 .gym-card-exercises li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 2px;
   border-top: 1px solid var(--line-soft); font-size: 14.5px; color: var(--ink); }
 .gym-card-exercises li:first-child { border-top: 0; }
 .gym-card-sets { flex: 0 0 auto; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13.5px; }
+/* «Modifica o integra questa scheda» (14/10): sotto gli esercizi della scheda, a tutta larghezza. */
+.gym-card-edit { width: 100%; margin-top: 14px; }
 
 /* «Indietro» stretto e il comando largo, come nel mock: a 360 punti, a metà per uno, «Fammi la proposta»
    andava a capo. */
 .gym-brief > .plan-create-nav [data-plan-create-back],
-.gym-proposal > .plan-create-nav [data-plan-create-back] { flex: 0 0 auto; width: auto; padding-inline: 22px; }
+.gym-proposal > .plan-create-nav [data-plan-create-back],
+.plan-create-nav > button[name="proposalTab"] { flex: 0 0 auto; width: auto; padding-inline: 22px; }
 
 /* I comandi del passo fermi in fondo, sopra la barra: sul telefono il pollice li trova senza scorrere. */
 @media (scripting: enabled) {

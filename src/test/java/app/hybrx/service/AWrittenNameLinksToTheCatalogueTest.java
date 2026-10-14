@@ -339,6 +339,60 @@ class AWrittenNameLinksToTheCatalogueTest {
         return row;
     }
 
+    /**
+     * «Modifica o integra questa scheda» (14/10): l'editor letto come una scheda proposta, con le regole della creazione -
+     * il nome dell'esercizio, il carico con la virgola, il recupero in secondi, un rifiuto per quello che non si legge -, e
+     * il carico scritto dall'atleta arriva sulla scheda creata dal builder. La chat no: Hybrx non propone carichi.
+     */
+    @Test
+    @DisplayName("la scheda modificata nella proposta: letta con le regole della creazione, e il carico dell'atleta resta")
+    void anEditedProposedCardKeepsTheAthletesLoad() {
+        PlanSaveForm.SetRow set = new PlanSaveForm.SetRow();
+        set.setReps("12");
+        set.setWeightKg("8,5");
+        set.setRestSeconds("60");
+        PlanSaveForm.ExerciseRow row = new PlanSaveForm.ExerciseRow();
+        row.setName("  Alzate laterali ai cavi ");
+        row.setSets(List.of(set));
+        PlanSaveForm.ExerciseRow empty = new PlanSaveForm.ExerciseRow();
+        empty.setName(" ");
+        PlanSaveForm form = new PlanSaveForm();
+        form.setName("Spalle");
+        form.setExercises(List.of(row, empty));
+
+        TrainingPlanService.EditedCard edited = TrainingPlanService.editedCard(form);
+        assertThat(edited.refused()).isFalse();
+        assertThat(edited.name()).isEqualTo("Spalle");
+        assertThat(edited.exercises()).singleElement().satisfies(exercise -> {
+            assertThat(exercise.name()).isEqualTo("Alzate laterali ai cavi");
+            assertThat(exercise.sets()).containsExactly(new ScannedSet("12", new java.math.BigDecimal("8.5"), (short) 60));
+        });
+        set.setWeightKg("5000");
+        assertThat(TrainingPlanService.editedCard(form).errorKey()).isEqualTo("plan.refused.weight");
+        set.setWeightKg(null);
+        set.setRestSeconds("1,5");
+        assertThat(TrainingPlanService.editedCard(form).errorKey()).isEqualTo("plan.refused.rest");
+        assertThat(TrainingPlanService.editedCard(new PlanSaveForm()).errorKey()).isEqualTo("plan.refused.exerciseName");
+
+        TrainingPlanRepository drafted = mock(TrainingPlanRepository.class);
+        service(drafted).createBuilderPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spalle", null,
+                edited.exercises())));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TrainingPlan>> written = ArgumentCaptor.forClass(List.class);
+        org.mockito.Mockito.verify(drafted).saveAll(written.capture());
+        assertThat(written.getValue().get(0).getExercises().get(0).getSets().get(0).getWeightKg())
+                .as("il carico scritto dall'atleta").isEqualByComparingTo("8.5");
+
+        TrainingPlanRepository chat = mock(TrainingPlanRepository.class);
+        service(chat).createCoachPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spalle", null,
+                edited.exercises())));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TrainingPlan>> fromChat = ArgumentCaptor.forClass(List.class);
+        org.mockito.Mockito.verify(chat).saveAll(fromChat.capture());
+        assertThat(fromChat.getValue().get(0).getExercises().get(0).getSets().get(0).getWeightKg())
+                .as("la chat: nessun carico").isNull();
+    }
+
     private static TrainingPlanService service(TrainingPlanRepository plans) {
         return new TrainingPlanService(plans, new IdGenerator(), new RestPeriod(),
                 mock(ApplicationEventPublisher.class), LINKS, new GymCandidates(CATALOG), CatalogLinks.NO_HISTORY,
