@@ -937,6 +937,21 @@ orario. **Dopo il rilascio**, in sola lettura, i file legati a un allenamento e 
 
       SELECT status, count(*) FROM import_jobs WHERE onto_activity_id IS NOT NULL GROUP BY 1;
 
+**V163: la dinamica di corsa, e i grafici da uno screenshot** (14/10, DECISIONI 2026-10-14 (5)). Quattro colonne su
+`activities` (tre nullabili e `series_from_photo BOOLEAN NOT NULL DEFAULT FALSE`, che su PostgreSQL 16 non riscrive la
+tabella) e tre nullabili su `telemetry_samples`, la hypertable compressa: TimescaleDB 2.13 aggiunge una colonna nullabile
+senza default anche ai chunk compressi, come operazione sul catalogo. Il `lock_timeout` di 5 secondi vale anche qui: se un
+lavoro di compressione tiene la tabella, la migrazione fallisce e il rilascio non parte - si rilancia. Niente da fare su
+Railway. **Durante il rilascio** il container vecchio non scrive le colonne nuove: un .FIT importato in quei minuti perde
+la sua dinamica, i grafici no. **Una cosa nuova da sapere**: le serie stimate da uno screenshot si **cancellano** quando
+arriva il .FIT o Strava dello stesso allenamento - l'unico `DELETE` su `telemetry_samples` fuori dalla cancellazione di un
+allenamento o di un account, anche su un chunk compresso (supportato da TimescaleDB 2.11). **Dopo il rilascio**, in sola
+lettura:
+
+      SELECT count(*) FILTER (WHERE series_from_photo) AS stimati,
+             count(*) FILTER (WHERE avg_ground_contact_ms IS NOT NULL) AS con_dinamica
+        FROM activities WHERE start_time > now() - interval '30 days';
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

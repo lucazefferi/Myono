@@ -1223,7 +1223,8 @@ public class CoachOperations {
     public Map<String, Object> proposeWorkoutFromPhoto(String sport, String isoDate, String startTime, Double km,
             Integer durationSeconds, Integer avgHeartRate, Integer maxHeartRate, Integer cadence, Integer elevationGainM,
             Integer calories, Integer avgPowerWatts, Integer maxPowerWatts, List<WorkoutFromPhoto.Lap> laps,
-            ToolContext context) {
+            Double verticalOscillationCm, Double verticalRatioPercent, Integer groundContactMs,
+            List<WorkoutFromPhoto.Curve> charts, ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         if (!(context.getContext().get(CoachTools.PHOTOS_KEY) instanceof Integer count) || count < 1) {
@@ -1231,7 +1232,7 @@ public class CoachOperations {
         }
         WorkoutFromPhoto.Checked checked = WorkoutFromPhoto.check(sport, isoDate, startTime, km, durationSeconds,
                 avgHeartRate, maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps,
-                clock.today(userId));
+                verticalOscillationCm, verticalRatioPercent, groundContactMs, charts, clock.today(userId));
         if (checked.read() == null) {
             return Map.of("status", "rejected", "reason", checked.reason());
         }
@@ -1306,18 +1307,19 @@ public class CoachOperations {
      */
     record WorkoutPhotoPayload(UUID activityId, String sport, String day, String start, int durationSeconds,
             BigDecimal km, Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal,
-            Integer avgWatts, Integer maxWatts, List<WorkoutFromPhoto.Lap> laps) {
+            Integer avgWatts, Integer maxWatts, List<WorkoutFromPhoto.Lap> laps, app.hybrx.dto.RunningForm form,
+            List<WorkoutFromPhoto.Curve> curves) {
 
         static WorkoutPhotoPayload of(UUID activityId, WorkoutFromPhoto.Read read) {
             return new WorkoutPhotoPayload(activityId, read.sport().name(), read.day().toString(),
                     read.start() == null ? null : read.start().toString(), read.durationSeconds(), read.km(),
                     read.avgHr(), read.maxHr(), read.cadence(), read.elevationM(), read.kcal(), read.avgWatts(),
-                    read.maxWatts(), read.laps());
+                    read.maxWatts(), read.laps(), read.form(), read.curves());
         }
 
         WorkoutPhotoPayload asNew() {
             return new WorkoutPhotoPayload(null, sport, day, start, durationSeconds, km, avgHr, maxHr, cadence,
-                    elevationM, kcal, avgWatts, maxWatts, laps);
+                    elevationM, kcal, avgWatts, maxWatts, laps, form, curves);
         }
 
         /** I numeri come li ha controllati la proposta; null per un documento che non si legge più. */
@@ -1325,7 +1327,7 @@ public class CoachOperations {
             try {
                 return new WorkoutFromPhoto.Read(app.hybrx.model.SportType.valueOf(sport), LocalDate.parse(day),
                         start == null ? null : java.time.LocalTime.parse(start), durationSeconds, km, avgHr, maxHr,
-                        cadence, elevationM, kcal, avgWatts, maxWatts, laps);
+                        cadence, elevationM, kcal, avgWatts, maxWatts, laps, form, curves);
             } catch (RuntimeException unreadable) {
                 return null;
             }

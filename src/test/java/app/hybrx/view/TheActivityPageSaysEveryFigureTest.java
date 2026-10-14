@@ -46,4 +46,35 @@ class TheActivityPageSaysEveryFigureTest {
     void anEstimateSaysSo() {
         assertThat(figures(theRun("MANUAL", false))).contains("Calorie (stima)");
     }
+
+    @Test
+    @DisplayName("la dinamica di corsa: oscillazione in centimetri, rapporto verticale, tempo di contatto (14/10)")
+    void theRunningFormIsSaid() {
+        ActivityDetail run = theRun("FIT_UPLOAD", true);
+        ActivityPages.Server server = new ActivityPages.Server();
+        org.mockito.Mockito.when(server.queries.runningForm(run.id(), ActivityPages.ATHLETE)).thenReturn(
+                new app.hybrx.dto.RunningForm(new java.math.BigDecimal("84.0"), new java.math.BigDecimal("7.8"), 245));
+
+        String page = ActivityPages.render(server.open(run, Map.of()));
+
+        assertThat(TemplatePages.element(page, "<div class=\"metric-grid\""))
+                .contains("Oscillazione verticale").contains("8,4 cm")
+                .contains("Rapporto verticale").contains("7,8 %")
+                .contains("Tempo di contatto").contains("245 ms");
+        assertThat(figures(run)).as("senza, nessuna casella vuota").doesNotContain("Oscillazione verticale");
+    }
+
+    @Test
+    @DisplayName("i grafici ricostruiti da uno screenshot lo dicono, quelli di un orologio no")
+    void chartsFromAPhotoSaySo() {
+        ActivityDetail run = theRun("PHOTO", true);
+        ActivityPages.Server server = new ActivityPages.Server();
+        org.mockito.Mockito.when(server.telemetry.isEstimate(run.id(), ActivityPages.ATHLETE)).thenReturn(true);
+        assertThat(ActivityPages.render(server.open(run, Map.of(), true, new app.hybrx.dto.ActivityLaps(List.of()))))
+                .contains("Ricostruiti dagli screenshot").contains("id=\"chart-ground-contact\"");
+
+        ActivityPages.Server watch = new ActivityPages.Server();
+        assertThat(ActivityPages.render(watch.open(run, Map.of(), true, new app.hybrx.dto.ActivityLaps(List.of()))))
+                .doesNotContain("Ricostruiti dagli screenshot");
+    }
 }

@@ -2,8 +2,10 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -12,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -45,6 +48,7 @@ class WorkoutFromPhotoTest {
     private ActivityRepository activities;
     private ActivityService writer;
     private WorkoutFromPhoto photos;
+    private TelemetryIntake intake;
 
     @BeforeEach
     void setUp() {
@@ -54,7 +58,7 @@ class WorkoutFromPhotoTest {
         when(clock.zoneOf(any(UUID.class))).thenReturn(ROME);
         photos = new WorkoutFromPhoto(activities, writer, mock(ActivityLapRepository.class),
                 new TrainingLoadCalculator(), new ManualEffort(new TrainingLoadCalculator()), mock(UserService.class),
-                clock, messages(), mock(ApplicationEventPublisher.class));
+                clock, messages(), mock(ApplicationEventPublisher.class), intake = mock(TelemetryIntake.class));
     }
 
     private static ReloadableResourceBundleMessageSource messages() {
@@ -239,5 +243,81 @@ class WorkoutFromPhotoTest {
                 "Corsa del 10/10: 7,47 km in 38:12 (5:07/km), battito medio 158, massimo 176, cadenza 172, 3 giri");
         assertThat(photos.describe(row(Activity.SOURCE_MANUAL, SportType.RUNNING, 7_500, 2280), ITALIAN))
                 .isEqualTo("«Corsa» delle 21:29, 7,5 km in 38:00");
+    }
+
+    // ---------- la dinamica di corsa e i grafici (14/10) ----------
+
+    /** La stessa corsa con tre grafici e la dinamica: «deve ricreare qualsiasi grafico gli venga caricato». */
+    private static WorkoutFromPhoto.Read withCharts(List<WorkoutFromPhoto.Curve> curves) {
+        return WorkoutFromPhoto.check("RUNNING", "2026-10-10", "18:30", 7.47, 2292, 158, 176, 172, null, null, null, null,
+                null, 8.4, 7.8, 245, curves, TODAY).read();
+    }
+
+    @Test
+    @DisplayName("oscillazione, rapporto verticale e tempo di contatto si leggono; uno impossibile si toglie lui solo")
+    void theRunningFormIsRead() {
+        WorkoutFromPhoto.Read read = withCharts(List.of());
+        assertThat(read.form().verticalOscillationMm()).isEqualByComparingTo("84.0");
+        assertThat(read.form().verticalRatioPercent()).isEqualByComparingTo("7.80");
+        assertThat(read.form().groundContactMs()).isEqualTo(245);
+        WorkoutFromPhoto.Read wrong = WorkoutFromPhoto.check("RUNNING", "2026-10-10", null, 7.47, 2292, 158, 176, null,
+                null, null, null, null, null, 40.0, 7.8, 245, null, TODAY).read();
+        assertThat(wrong.form().verticalOscillationMm()).as("40 cm").isNull();
+        assertThat(wrong.form().groundContactMs()).isEqualTo(245);
+        assertThat(photos.describe(read, ITALIAN)).endsWith(
+                "oscillazione verticale 8,4 cm, rapporto verticale 7,8%, tempo di contatto 245 ms");
+    }
+
+    @Test
+    @DisplayName("una curva di una misura che non si legge, o troppo fitta, si toglie lei sola")
+    void aBadCurveGoesAlone() {
+        List<Double> many = java.util.Collections.nCopies(WorkoutFromPhoto.MOST_POINTS + 1, 150.0);
+        WorkoutFromPhoto.Read read = withCharts(List.of(
+                new WorkoutFromPhoto.Curve("heart_rate", List.of(140.0, 160.0)),
+                new WorkoutFromPhoto.Curve("TEMPERATURE", List.of(20.0, 21.0)),
+                new WorkoutFromPhoto.Curve("POWER", many),
+                new WorkoutFromPhoto.Curve("HEART_RATE", List.of(100.0, 110.0))));
+        assertThat(read.curves()).extracting(WorkoutFromPhoto.Curve::metric).containsExactly("HEART_RATE");
+        assertThat(read.curves().get(0).values()).as("la prima, non la doppia").containsExactly(140.0, 160.0);
+    }
+
+    @Test
+    @DisplayName("le curve diventano letture ogni dieci secondi su tutta la durata, nelle unita' del database")
+    void theCurvesBecomeReadings() {
+        WorkoutFromPhoto.Read read = withCharts(List.of(
+                new WorkoutFromPhoto.Curve("HEART_RATE", List.of(140.0, 160.0, 180.0)),
+                new WorkoutFromPhoto.Curve("PACE", List.of(300.0, 300.0)),
+                new WorkoutFromPhoto.Curve("CADENCE", List.of(172.0, 172.0)),
+                new WorkoutFromPhoto.Curve("VERTICAL_OSCILLATION", Arrays.asList(8.0, null, 9.0))));
+        Instant start = Instant.parse("2026-10-10T16:30:00Z");
+
+        List<app.hybrx.dto.ParsedSample> samples = WorkoutFromPhoto.samplesOf(read, start);
+
+        assertThat(samples).hasSize(2292 / WorkoutFromPhoto.GRID_SECONDS + 1);
+        assertThat(samples.get(0).time()).isEqualTo(start);
+        assertThat(samples.get(samples.size() - 1).time()).isEqualTo(start.plusSeconds(2292));
+        int middle = samples.size() / 2;
+        assertThat(samples.get(middle).heartRate()).as("a meta', fra 140, 160 e 180").isBetween(158, 162);
+        assertThat(samples.get(0).speedMs()).as("5:00/km").isCloseTo(1000f / 300f, org.assertj.core.data.Offset.offset(0.01f));
+        assertThat(samples.get(0).cadence()).as("per gamba, come la salva ogni import").isEqualTo(86);
+        assertThat(samples.get(0).verticalOscillationMm()).as("in millimetri").isEqualTo(80f);
+        assertThat(samples.get(middle).verticalOscillationMm()).as("un buco resta un buco").isNull();
+        assertThat(samples.get(0).powerWatts()).as("una curva che non c'e'").isNull();
+    }
+
+    @Test
+    @DisplayName("un allenamento nuovo da una foto porta la sua dinamica e i suoi grafici, come stima")
+    void aNewWorkoutCarriesItsCharts() {
+        UUID created = UUID.randomUUID();
+        when(writer.createWithResult(eq(ATHLETE), any(), any()))
+                .thenReturn(new ActivityService.WriteResult(created, ActivityService.WriteDisposition.CREATED));
+        when(intake.acceptEstimate(any(), any(), any(), any(), anyList()))
+                .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 230));
+        WorkoutFromPhoto.Read read = withCharts(List.of(new WorkoutFromPhoto.Curve("HEART_RATE", List.of(140.0, 160.0))));
+
+        photos.create(ATHLETE, read, ITALIAN);
+
+        verify(writer).recordRunningForm(ATHLETE, created, read.form());
+        verify(intake).acceptEstimate(eq(ATHLETE), eq(created), any(), eq(2292), anyList());
     }
 }

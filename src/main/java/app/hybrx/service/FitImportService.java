@@ -120,6 +120,8 @@ public class FitImportService {
         // And its laps, the watch's own table («Hybrx non mostra i lap», 25/09). The first source
         // wins here too: a workout that came from Strava with its laps keeps them.
         laps.writeIfNone(job.getUserId(), activityId, Activity.SOURCE_FIT_UPLOAD, parsed.laps());
+        // E la dinamica di corsa della sessione (14/10): l'orologio la scrive sopra a quella di uno screenshot.
+        activities.recordRunningForm(job.getUserId(), activityId, parsed.runningForm());
 
         log.info("Imported activity {} with {} samples for user {}", activityId, written, job.getUserId());
 

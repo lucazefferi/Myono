@@ -348,6 +348,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
 - 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
 - 2026-10-14 (6) — «Come va?» ogni giorno, al posto di «Hybrx dice» e prima di ogni consiglio del coach, con la zona nell'accento; e il numero toccato sulla home che dal 13/10 non si segnava
+- 2026-10-14 (5) — I grafici dagli screenshot come dai .FIT, e l'oscillazione, il rapporto verticale e il tempo di contatto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34403,3 +34404,45 @@ con tutte e tre in ordine e il tetto delle foto è contato una volta (rossa con 
 legge; i numeri del modulo si ricontrollano; una raccolta scaduta o sostituita non c'è più. Nel browser, con dieci screenshot da
 7,7 MB l'uno: dieci richieste, l'ultima porta in chat; con la rete a 2 Mbit/s «2 di 10», «6 di 10» e così via fino in fondo; con la
 rete tolta a metà, la frase con il numero della foto e l'attesa spenta.
+
+## 2026-10-14 (5) — I grafici dagli screenshot come dai .FIT, e l'oscillazione, il rapporto verticale e il tempo di contatto
+
+Luca, 14/10, con la pagina di un allenamento caricato da screenshot e la sua chat: *«Prima creava i grafici ora non più,
+deve ricreare qualsiasi grafico gli venga caricato o sincronizzato come coi file fit. E deve anche registrare oscillazione
+e rapporto verticale e tempo di contatto»*. La pagina diceva «Per ora non importiamo i grafici tramite sincronizzazione, ma
+solo tramite file .FIT», e il coach rispondeva che le tre misure non le sapeva salvare.
+
+**Prima.** I grafici venivano solo da un `.FIT` o da Strava (`telemetry_samples`); da uno screenshot si salvavano i numeri
+e i giri, mai le curve. La dinamica di corsa non aveva colonne: il `.FIT` la portava e il lettore la buttava.
+
+**Ora.**
+- **Tre misure in media sull'allenamento** (V163: `avg_vertical_oscillation_mm`, `avg_vertical_ratio`,
+  `avg_ground_contact_ms`) e **lettura per lettura** nelle serie (`vertical_oscillation_mm`, `vertical_ratio`,
+  `ground_contact_ms`). Le legge il `.FIT` (la sessione e ogni record) e lo screenshot; la pagina le dice nella carta dei
+  numeri, dopo la cadenza («Oscillazione verticale 8,4 cm», «Rapporto verticale 7,8 %», «Tempo di contatto 245 ms»), e
+  ha tre grafici in più. Una misura fuori da quello che un corpo fa si toglie lei sola (`RunningForm`, e
+  `TelemetryIntake.plausible` per le letture).
+- **I grafici dagli screenshot.** Il coach passa ogni grafico che vede come curva (la misura e la linea a passi uguali);
+  Java la stende sulla durata, una lettura ogni dieci secondi, e la scrive dalla porta di sempre come **stima**
+  (`TelemetryIntake.acceptEstimate`, `activities.series_from_photo`). Sotto i grafici la pagina dice «Ricostruiti dagli
+  screenshot: forme e valori sono approssimati». **La regola delle serie cambia per le stime**: la serie di un
+  dispositivo resta la prima e non si sostituisce mai, ma una stima lascia il posto al primo `.FIT` o a Strava (che la
+  chiede anche se c'è una stima), e a uno screenshot dopo. Il tempo per zona si conta anche sulle stime.
+- La frase della pagina senza grafici dice da dove arrivano: un `.FIT`, Strava, gli screenshot con il «+».
+
+**Cosa non si fa, apposta.**
+- **La sincronizzazione del telefono** (Apple Salute, Health Connect) porta ancora solo il riepilogo: le serie dal telefono
+  sono DA-FARE §22, e restano lì. «Sincronizzato» oggi vuol dire Strava, che i grafici li porta già.
+- **Il coach non legge ancora le tre misure** nei suoi blocchi sugli allenamenti: sono salvate e mostrate, ma il prompt
+  non cambia in questo giro (cambiarlo riscrive i consigli di tutti, `PROMPT_FINGERPRINT`). Le vede nello screenshot
+  quando lo legge.
+- **Una fonte tolta non porta via la dinamica**: le tre medie stanno sulla riga dell'allenamento e non nelle copie per
+  fonte (`activity_sources`); togliere un `.FIT` lascia le sue. Un `.FIT` che arriva dopo scrive sopra le sue, dove le ha.
+
+**Come è provato.** `AFitFileKeepsHowTheRunWasRunTest` (il `.FIT` scritto con l'SDK: media e letture; rossa con il lettore
+di prima); `TelemetryIntakeTest` (la stima lascia il posto al dispositivo e lo dice, mai il contrario; rossa senza il
+ramo della stima); `WorkoutFromPhotoTest` (le tre misure, la curva sbagliata che si toglie da sola, la griglia ogni dieci
+secondi nelle unità del database, l'allenamento nuovo che porta grafici e dinamica); `AWatchReplacesTheChartsOfAScreenshotIT`
+sul PostgreSQL del banco con V163 applicata (la stima, il `.FIT` che la sostituisce con una serie sola, rossa senza la
+cancellazione: 122 letture invece di 61); `TheActivityPageSaysEveryFigureTest` (le tre caselle e la frase della stima).
+Catture della pagina a 360 e 390 con i sette grafici.

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.ActivityDetail;
+import app.hybrx.dto.RunningForm;
 import app.hybrx.dto.ActivityLaps;
 import app.hybrx.dto.ActivityFilter;
 import app.hybrx.dto.ActivitySummary;
@@ -102,6 +103,17 @@ public class ActivityQueryService {
     @Transactional(readOnly = true)
     public List<ActivityQueryRepository.SportPeriod> periodBySport(UUID userId, Instant from, Instant to) {
         return activityQueries.periodBySport(userId, from, to);
+    }
+
+    /**
+     * La dinamica di corsa di un allenamento, in media (14/10): oscillazione, rapporto verticale, tempo di contatto.
+     * {@link RunningForm#NONE} quando non c'e'. A parte da {@link #detail}, che ha sette chiamanti e ventuno campi.
+     */
+    @Transactional(readOnly = true)
+    public RunningForm runningForm(UUID activityId, UUID userId) {
+        Activity activity = activities.requireOwned(activityId, userId);
+        return new RunningForm(activity.getAvgVerticalOscillationMm(), activity.getAvgVerticalRatio(),
+                activity.getAvgGroundContactMs());
     }
 
     /**

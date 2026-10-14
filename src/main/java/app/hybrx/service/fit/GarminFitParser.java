@@ -3,6 +3,7 @@ package app.hybrx.service.fit;
 
 import app.hybrx.dto.ParsedActivity;
 import app.hybrx.dto.ParsedSample;
+import app.hybrx.dto.RunningForm;
 import app.hybrx.exception.FitParsingException;
 
 import java.io.IOException;
@@ -125,7 +126,10 @@ public class GarminFitParser implements FitParser {
                 toDouble(session.getTotalAscent()),
                 session.getTotalCalories(),
                 collected.samples,
-                collected.laps);
+                collected.laps,
+                // La dinamica di corsa della sessione (14/10): c'e' con un orologio o una fascia che la misura.
+                RunningForm.of(session.getAvgVerticalOscillation(), session.getAvgVerticalRatio(),
+                        session.getAvgStanceTime()));
     }
 
     /**
@@ -219,7 +223,10 @@ public class GarminFitParser implements FitParser {
                     record.getPower(),
                     toInt(record.getCadence()),
                     firstNonNull(record.getEnhancedAltitude(), record.getAltitude()),
-                    record.getDistance()));
+                    record.getDistance(),
+                    record.getVerticalOscillation(),
+                    record.getVerticalRatio(),
+                    record.getStanceTime() == null ? null : Math.round(record.getStanceTime())));
         }
 
         /**

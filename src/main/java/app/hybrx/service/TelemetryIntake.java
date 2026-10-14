@@ -34,7 +34,9 @@ import app.hybrx.repository.TelemetryQueryRepository;
  *   <li><b>le serie di un allenamento si scrivono una volta</b>: vince la prima fonte arrivata. Un
  *       {@code .FIT} che arriva dopo Strava, o Strava dopo un {@code .FIT}, troverebbe i suoi secondi
  *       già scritti, e ogni secondo conterebbe due volte nei grafici e nel tempo per zona - è
- *       successo il 24/09, con lo stesso file riletto.</li>
+ *       successo il 24/09, con lo stesso file riletto. <b>Tranne una stima</b> (14/10): le serie che il
+ *       server ricostruisce dai grafici di uno screenshot ({@link #acceptEstimate}) lasciano il posto alla
+ *       prima serie di un dispositivo, e a quelle di uno screenshot dopo.</li>
  * </ul>
  *
  * <p><b>Solo la dinamica dell'allenamento</b>: battito, velocità e passo, potenza, cadenza, quota,
@@ -85,10 +87,11 @@ public class TelemetryIntake {
     }
 
     /**
-     * Whether this workout still has no series: asked before spending a provider's quota on one.
+     * Whether this workout still has no series of a device: asked before spending a provider's quota on one.
      */
     public boolean needsSeries(UUID userId, UUID activityId) {
-        return !telemetry.hasSamples(activityId, userId);
+        // Una stima da uno screenshot (14/10) aspetta la serie vera: Strava la manda lo stesso.
+        return !telemetry.hasSamples(activityId, userId) || telemetry.isEstimate(activityId, userId);
     }
 
     /**
@@ -106,15 +109,45 @@ public class TelemetryIntake {
     @Transactional
     public Result accept(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
             List<ParsedSample> samples) {
+        return take(userId, activityId, start, durationSeconds, samples, false);
+    }
+
+    /**
+     * Takes the series rebuilt from a screenshot's charts (14/10): the shapes and the values as the model read them
+     * off the image, approximate. Written only where no device has written one; and the first device series to arrive
+     * takes its place, where a device's series is never replaced. A second screenshot replaces the first one's.
+     */
+    @Transactional
+    public Result acceptEstimate(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
+            List<ParsedSample> samples) {
+        return take(userId, activityId, start, durationSeconds, samples, true);
+    }
+
+    private Result take(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
+            List<ParsedSample> samples, boolean estimate) {
         writer.lock(activityId);
         if (telemetry.hasSamples(activityId, userId)) {
-            return new Result(Outcome.ALREADY_THERE, 0);
+            if (!telemetry.isEstimate(activityId, userId)) {
+                return new Result(Outcome.ALREADY_THERE, 0);
+            }
+            List<ParsedSample> better = samplesToKeep(start, durationSeconds, samples);
+            if (better.isEmpty()) {
+                return new Result(Outcome.NOTHING_USABLE, 0);
+            }
+            // The estimate goes, and only once there is something to put in its place.
+            writer.forget(activityId, userId);
+            return write(userId, activityId, better, estimate);
         }
         List<ParsedSample> kept = samplesToKeep(start, durationSeconds, samples);
         if (kept.isEmpty()) {
             return new Result(Outcome.NOTHING_USABLE, 0);
         }
+        return write(userId, activityId, kept, estimate);
+    }
+
+    private Result write(UUID userId, UUID activityId, List<ParsedSample> kept, boolean estimate) {
         int written = writer.write(activityId, userId, kept);
+        writer.markEstimate(activityId, userId, estimate);
         // A chart asked for before the series existed would otherwise stay empty in the cache.
         charts.forget(userId, activityId);
         return new Result(Outcome.WRITTEN, written);
@@ -166,11 +199,16 @@ public class TelemetryIntake {
         Integer cadence = within(sample.cadence(), 0, 300);
         Float altitude = within(sample.altitudeM(), -500f, 9_000f);
         Float distance = within(sample.distanceM(), 0f, 1_000_000f);
+        // La dinamica di corsa (14/10): oltre questi un sensore che ha perso il petto, non un passo.
+        Float oscillation = within(sample.verticalOscillationMm(), 20f, 250f);
+        Float ratio = within(sample.verticalRatio(), 2f, 25f);
+        Integer contact = within(sample.groundContactMs(), 80, 700);
         if (heartRate == null && speed == null && pace == null && power == null && cadence == null
-                && altitude == null && distance == null) {
+                && altitude == null && distance == null && oscillation == null && ratio == null && contact == null) {
             return null;
         }
-        return new ParsedSample(sample.time(), heartRate, speed, pace, power, cadence, altitude, distance);
+        return new ParsedSample(sample.time(), heartRate, speed, pace, power, cadence, altitude, distance,
+                oscillation, ratio, contact);
     }
 
     private static Integer within(Integer value, int low, int high) {

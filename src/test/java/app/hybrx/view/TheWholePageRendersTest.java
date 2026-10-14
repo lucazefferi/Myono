@@ -360,8 +360,8 @@ class TheWholePageRendersTest {
         });
 
         assertThat(main)
-                .contains("Per ora non importiamo i grafici tramite sincronizzazione, ma solo tramite"
-                        + " file .FIT: a breve implementeremo l&#39;importazione automatica dei grafici!")
+                // Dal 14/10 anche dagli screenshot, con il «+» dei grafici: la frase dice da dove arrivano.
+                .contains("Arrivano da un file .FIT, da Strava o dagli screenshot dei grafici dell&#39;orologio")
                 .doesNotContain("non sono più conservati");
     }
 

@@ -94,6 +94,15 @@ public class TelemetryQueryService {
     }
 
     /**
+     * Whether the series of this workout was rebuilt from a screenshot's charts (14/10): the page says the shapes
+     * and the values are approximate.
+     */
+    @Transactional(readOnly = true)
+    public boolean isEstimate(UUID activityId, UUID userId) {
+        return telemetry.isEstimate(activityId, userId);
+    }
+
+    /**
      * Reads and thins one metric. A cadence goes out as the sport reads it, with its unit: a run
      * stored per leg is drawn in steps a minute, like the figure above the chart ({@code Cadence}).
      *

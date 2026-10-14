@@ -389,7 +389,9 @@ public class AiCoachToolCatalog {
             + "Garmin, a treadmill display): pass the figures EXACTLY as the screen shows them, and only those you can "
             + "read clearly - never guess one, never compute one. With several screens of one workout (overview, laps, "
             + "charts) collect every figure from ALL of them into this one call: start time, max heart rate, calories, "
-            + "power and laps are often on different screens, and a figure left out is lost. The server decides whether "
+            + "power and laps are often on different screens, and a figure left out is lost. A screen with CHARTS (heart "
+            + "rate, pace, power, cadence, elevation, vertical oscillation, vertical ratio, ground contact time) is read "
+            + "too: pass each chart as a curve. The server decides whether "
             + "they go on a workout the athlete wrote by hand that day or become a new one, and asks the athlete under "
             + "your reply: write your technical reading of the numbers, never say it is saved and never ask for the "
             + "confirmation yourself - the server's question follows. Not for somebody else's workout, a plan or a "
@@ -416,10 +418,24 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "The laps or splits table, in order, when the screen has one: each with distanceM "
                     + "(metres, null if not shown) and seconds", required = false)
             List<WorkoutFromPhoto.Lap> laps,
+            @ToolParam(description = "Average vertical oscillation in centimetres, as shown (8.4)", required = false)
+            Double verticalOscillationCm,
+            @ToolParam(description = "Average vertical ratio in percent, as shown (7.8)", required = false)
+            Double verticalRatioPercent,
+            @ToolParam(description = "Average ground contact time in milliseconds, as shown (245)", required = false)
+            Integer groundContactMs,
+            @ToolParam(description = "Every chart on the screens, one curve each: metric is one of HEART_RATE (bpm), "
+                    + "PACE (seconds per km: 5:07 is 307), SPEED (km/h), POWER (W), CADENCE (as the chart shows it), "
+                    + "ALTITUDE (m), VERTICAL_OSCILLATION (cm), VERTICAL_RATIO (%), GROUND_CONTACT (ms); values are "
+                    + "the line read from left to right at equal steps across the whole chart, 30 to 60 of them "
+                    + "(at most 120), each read against the chart's own axis - follow the peaks and the dips, "
+                    + "null where the line has a gap. Only charts you can see", required = false)
+            List<WorkoutFromPhoto.Curve> charts,
             ToolContext context) {
         requireAthlete(context);
         return operations.proposeWorkoutFromPhoto(sport, isoDate, startTime, km, durationSeconds, avgHeartRate,
-                maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps, context);
+                maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps,
+                verticalOscillationCm, verticalRatioPercent, groundContactMs, charts, context);
     }
 
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "

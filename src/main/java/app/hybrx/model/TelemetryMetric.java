@@ -25,7 +25,13 @@ public enum TelemetryMetric {
      */
     CADENCE("cadence", "rpm"),
     ALTITUDE("altitude_m", "m"),
-    DISTANCE("distance_m", "m");
+    DISTANCE("distance_m", "m"),
+    /** The running dynamics (V163, 14/10): how far the body rises and falls each step. */
+    VERTICAL_OSCILLATION("vertical_oscillation_mm", "mm"),
+    /** The oscillation over the step length. */
+    VERTICAL_RATIO("vertical_ratio", "%"),
+    /** How long the foot stays on the ground each step. */
+    GROUND_CONTACT("ground_contact_ms", "ms");
 
     private final String column;
     private final String unit;

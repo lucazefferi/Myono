@@ -28,6 +28,7 @@ import java.util.List;
  * @param samples         the per-second telemetry; may be empty for a summary-only file
  * @param laps            the laps the watch marked, by hand or every kilometre, in order; may be
  *                        empty
+ * @param runningForm     the session's running dynamics (14/10), {@link RunningForm#NONE} without them
  */
 public record ParsedActivity(
         Instant startTime,
@@ -43,7 +44,12 @@ public record ParsedActivity(
         Double elevationGainM,
         Integer calories,
         List<ParsedSample> samples,
-        List<ActivityLap> laps) {
+        List<ActivityLap> laps,
+        RunningForm runningForm) {
+
+    public ParsedActivity {
+        runningForm = runningForm == null ? RunningForm.NONE : runningForm;
+    }
 
     /**
      * Average pace derived from distance and moving time, in seconds per kilometre.

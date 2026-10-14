@@ -136,4 +136,57 @@ class TelemetryIntakeTest {
                 .extracting(ParsedSample::time)
                 .isSorted();
     }
+
+    // ---------- le stime dagli screenshot (14/10) ----------
+
+    @Test
+    @DisplayName("una serie ricostruita da uno screenshot lascia il posto a quella del primo dispositivo")
+    void aDeviceReplacesAnEstimate() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isEstimate(WORKOUT, ATHLETE)).thenReturn(true);
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(1739);
+
+        TelemetryIntake.Result result = intake.accept(ATHLETE, WORKOUT, START, 1739, run(1739));
+
+        assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(writer);
+        order.verify(writer).lock(WORKOUT);
+        order.verify(writer).forget(WORKOUT, ATHLETE);
+        order.verify(writer).write(eq(WORKOUT), eq(ATHLETE), anyList());
+        order.verify(writer).markEstimate(WORKOUT, ATHLETE, false);
+        assertThat(intake.needsSeries(ATHLETE, WORKOUT)).as("e Strava la manda lo stesso").isTrue();
+    }
+
+    @Test
+    @DisplayName("la serie di un dispositivo non lascia mai il posto a una stima")
+    void anEstimateNeverReplacesADevice() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+
+        TelemetryIntake.Result result = intake.acceptEstimate(ATHLETE, WORKOUT, START, 1739, run(1739));
+
+        assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.ALREADY_THERE);
+        verify(writer, never()).forget(any(), any());
+        verify(writer, never()).write(any(), any(), anyList());
+    }
+
+    @Test
+    @DisplayName("una stima si scrive dove non c'e' niente, e lo dice")
+    void anEstimateIsMarked() {
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(10);
+
+        intake.acceptEstimate(ATHLETE, WORKOUT, START, 1739, run(1739));
+
+        verify(writer).markEstimate(WORKOUT, ATHLETE, true);
+        verify(writer, never()).forget(any(), any());
+    }
+
+    @Test
+    @DisplayName("la dinamica di corsa passa, un valore impossibile no")
+    void theRunningDynamicsAreChecked() {
+        ParsedSample good = new ParsedSample(START, null, null, null, null, null, null, null, 84f, 7.8f, 245);
+        ParsedSample bad = new ParsedSample(START, null, null, null, null, null, null, null, 400f, 60f, 5);
+
+        assertThat(TelemetryIntake.plausible(good)).isEqualTo(good);
+        assertThat(TelemetryIntake.plausible(bad)).as("un sensore che ha perso il petto").isNull();
+    }
 }

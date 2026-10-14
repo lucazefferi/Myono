@@ -31,9 +31,10 @@ public class TelemetryRestController {
     /**
      * Metrics per request, to keep one call from asking for everything at once. The workout page asks
      * for all its charts in one call, and a seventh would be dropped without a word:
-     * {@code EveryChartOnTheWorkoutPageIsServedTest} keeps the page under it.
+     * {@code EveryChartOnTheWorkoutPageIsServedTest} keeps the page under it. Nine since 14/10: the page has eight
+     * charts, with the three of the running dynamics.
      */
-    public static final int MAX_METRICS = 6;
+    public static final int MAX_METRICS = 9;
 
     private final TelemetryQueryService telemetry;
     private final CurrentUserProvider currentUserProvider;

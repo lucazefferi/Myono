@@ -153,6 +153,19 @@ public class Activity {
     @Column(name = "calories")
     private Integer calories;
 
+    /**
+     * La dinamica di corsa, in media (V163, 14/10): dal .FIT o dallo screenshot dell'orologio
+     * ({@code ActivityService.recordRunningForm}).
+     */
+    @Column(name = "avg_vertical_oscillation_mm", precision = 5, scale = 1)
+    private BigDecimal avgVerticalOscillationMm;
+
+    @Column(name = "avg_vertical_ratio", precision = 4, scale = 2)
+    private BigDecimal avgVerticalRatio;
+
+    @Column(name = "avg_ground_contact_ms")
+    private Short avgGroundContactMs;
+
     /** Banister TRIMP, computed once at import because its inputs never change (spec §9.4). */
     @Column(name = "training_load", precision = 6, scale = 1)
     private BigDecimal trainingLoad;
@@ -352,6 +365,30 @@ public class Activity {
 
     public void setCalories(Integer calories) {
         this.calories = calories;
+    }
+
+    public BigDecimal getAvgVerticalOscillationMm() {
+        return avgVerticalOscillationMm;
+    }
+
+    public void setAvgVerticalOscillationMm(BigDecimal avgVerticalOscillationMm) {
+        this.avgVerticalOscillationMm = avgVerticalOscillationMm;
+    }
+
+    public BigDecimal getAvgVerticalRatio() {
+        return avgVerticalRatio;
+    }
+
+    public void setAvgVerticalRatio(BigDecimal avgVerticalRatio) {
+        this.avgVerticalRatio = avgVerticalRatio;
+    }
+
+    public Integer getAvgGroundContactMs() {
+        return avgGroundContactMs == null ? null : avgGroundContactMs.intValue();
+    }
+
+    public void setAvgGroundContactMs(Integer avgGroundContactMs) {
+        this.avgGroundContactMs = avgGroundContactMs == null ? null : avgGroundContactMs.shortValue();
     }
 
     public BigDecimal getTrainingLoad() {

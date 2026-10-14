@@ -821,6 +821,19 @@ modello non sa niente di nuovo e non ha istruzioni nuove: il prompt e la sua imp
 gli screen sono fino a dieci (`MAX_WORKOUT_PHOTOS`; in chat cinque): una richiesta più pesante, ma una domanda sola nel
 conto delle foto. Solo per l'abbonamento quando sarà vero (DA-FARE §41).
 
+**I grafici e la dinamica di corsa dallo screen (14/10).** Luca: *«deve ricreare qualsiasi grafico gli venga caricato o
+sincronizzato come coi file fit. E deve anche registrare oscillazione e rapporto verticale e tempo di contatto»*. Lo strumento
+prende anche le tre medie della dinamica (l'oscillazione in centimetri, il rapporto in percento, il contatto in millisecondi)
+e **ogni grafico degli screen come curva**: la misura (battito, passo in secondi al km, velocità, potenza, cadenza, quota e le
+tre della dinamica) e i valori della linea da sinistra a destra a passi uguali, 30-60 punti, al più 120, letti sull'asse del
+grafico. **Il modello legge, Java scrive**: le curve si stendono sulla durata dell'allenamento, una lettura ogni dieci secondi,
+nelle unità del database (`WorkoutFromPhoto.samplesOf`), ed entrano dalla porta delle serie come **stima**
+(`TelemetryIntake.acceptEstimate`): mai sopra alla serie di un dispositivo, e la prima serie di un orologio o di Strava le
+sostituisce. Una curva di una misura sconosciuta o troppo fitta si toglie lei sola, e una delle tre medie fuori da quello
+che un corpo fa (`RunningForm`) anche: è una forma approssimata, non un numero che rifiuta la lettura. **Il costo**: la
+risposta con le curve pesa qualche migliaio di token in più, una volta per lettura. Le istruzioni nuove sono nella
+descrizione dello strumento, non nel prompt: l'impronta dei consigli non cambia. `docs/DECISIONI.md` 2026-10-14 (5).
+
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
 scrive solo al sì.

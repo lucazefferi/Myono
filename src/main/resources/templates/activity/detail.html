@@ -100,6 +100,23 @@
                 <span class="metric-value"
                       th:text="${activity.cadenceAsRead()} + ' ' + #{${activity.cadenceUnitKey()}}">176 spm</span>
             </div>
+            <!--/* La dinamica di corsa (14/10, Luca: «deve anche registrare oscillazione e rapporto verticale e tempo di
+                 contatto»): dal .FIT o dallo screenshot dell'orologio. L'oscillazione e' in millimetri, qui in
+                 centimetri come la dice l'orologio. */-->
+            <div class="metric" th:if="${runningForm != null and runningForm.verticalOscillationMm() != null}">
+                <span class="metric-label" th:text="#{metric.verticalOscillation}">Vertical oscillation</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatDecimal(runningForm.verticalOscillationMm().doubleValue() / 10.0, 1, 1)} + ' cm'">8.4 cm</span>
+            </div>
+            <div class="metric" th:if="${runningForm != null and runningForm.verticalRatioPercent() != null}">
+                <span class="metric-label" th:text="#{metric.verticalRatio}">Vertical ratio</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatDecimal(runningForm.verticalRatioPercent(), 1, 1)} + ' %'">7.8 %</span>
+            </div>
+            <div class="metric" th:if="${runningForm != null and runningForm.groundContactMs() != null}">
+                <span class="metric-label" th:text="#{metric.groundContact}">Ground contact time</span>
+                <span class="metric-value" th:text="${runningForm.groundContactMs()} + ' ms'">245 ms</span>
+            </div>
         </div>
 
         <p class="attribution" th:if="${activity.isFromStrava()}">
@@ -168,7 +185,8 @@
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
         <!--/* Perche' non ci sono. Un allenamento di Strava li ha chiesti a Strava (StravaCharts): stanno
              arrivando, o Strava non li ha. Tutto il resto - il telefono, un allenamento scritto a
-             mano, un .FIT piu' vecchio di tredici mesi - ha la frase di Luca del 25/09. */-->
+             mano, un .FIT piu' vecchio di tredici mesi - dice da dove arrivano: dal 14/10 anche dagli
+             screenshot dei grafici, con il «+». */-->
         <p class="muted"
            th:text="${chartsFromStrava != null} ? #{'activity.detail.strava.' + ${#strings.toLowerCase(chartsFromStrava.name())}} : #{activity.detail.noTelemetry}">
             Second-by-second data is not kept for older activities.
@@ -187,6 +205,16 @@
         <div class="chart-box"><canvas id="chart-cadence"
              th:attr="data-label=#{activity.chart.cadence} + ' (' + #{${activity.cadenceUnitKey()}} + ')'"></canvas></div>
         <div class="chart-box"><canvas id="chart-altitude" th:attr="data-label=#{activity.chart.altitude}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-vertical-oscillation"
+             th:attr="data-label=#{activity.chart.verticalOscillation}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-vertical-ratio"
+             th:attr="data-label=#{activity.chart.verticalRatio}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-ground-contact"
+             th:attr="data-label=#{activity.chart.groundContact}"></canvas></div>
+        <!--/* Ricostruiti dai grafici di uno screenshot (14/10): si dice, e si dice chi li sostituisce. */-->
+        <p class="muted chart-hint" th:if="${chartsFromPhoto}" th:text="#{activity.detail.chartsFromPhoto}">
+            Rebuilt from the screenshots: shapes and values are approximate.
+        </p>
         <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
             Series are thinned server-side.
         </p>

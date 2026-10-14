@@ -64,6 +64,17 @@ public class TelemetryQueryRepository {
     }
 
     /**
+     * Whether the series of this workout was rebuilt from a screenshot's charts (V163): approximate, and the first
+     * device series to arrive takes its place.
+     */
+    public boolean isEstimate(UUID activityId, UUID userId) {
+        Boolean estimate = jdbc.query(
+                "SELECT series_from_photo FROM activities WHERE id = ? AND user_id = ?",
+                resultSet -> resultSet.next() ? resultSet.getBoolean(1) : Boolean.FALSE, activityId, userId);
+        return Boolean.TRUE.equals(estimate);
+    }
+
+    /**
      * Whether any samples are still stored for this activity.
      *
      * <p>Needed because they will not be, eventually: samples older than thirteen months are

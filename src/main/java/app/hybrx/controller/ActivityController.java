@@ -72,6 +72,9 @@ public class ActivityController {
         // The page says so rather than showing an empty card.
         boolean detailed = telemetryQueries.hasDetailedData(id, user.id());
         model.addAttribute("hasDetailedData", detailed);
+        // La dinamica di corsa (14/10), e se i grafici li ha ricostruiti il server dagli screenshot: la pagina lo dice.
+        model.addAttribute("runningForm", activityQueries.runningForm(id, user.id()));
+        model.addAttribute("chartsFromPhoto", detailed && telemetryQueries.isEstimate(id, user.id()));
         if (!detailed) {
             // A Strava workout asks Strava for them - once, through the queue (StravaCharts) - and
             // the page says they are on their way, or that Strava had none.

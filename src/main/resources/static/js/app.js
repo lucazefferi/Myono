@@ -799,6 +799,11 @@ window.hybrxPagina = (function () {
     { canvas: 'chart-power', metric: 'power_w', color: '#b06cff' },
     { canvas: 'chart-cadence', metric: 'cadence', color: '#38ff9e' },
     { canvas: 'chart-altitude', metric: 'altitude_m', color: '#ffc233' },
+    // La dinamica di corsa (14/10): l'oscillazione in millimetri nel database, in centimetri qui, come la dice
+    // l'orologio; il rapporto verticale in percento, il tempo di contatto in millisecondi.
+    { canvas: 'chart-vertical-oscillation', metric: 'vertical_oscillation_mm', color: '#ff7a45', scale: 0.1 },
+    { canvas: 'chart-vertical-ratio', metric: 'vertical_ratio', color: '#7aa2ff' },
+    { canvas: 'chart-ground-contact', metric: 'ground_contact_ms', color: '#e8e86a' },
   ];
 
   const metrics = charts.map((c) => c.metric).join(',');
@@ -821,7 +826,9 @@ window.hybrxPagina = (function () {
           canvas.closest('.chart-box').remove();
           return;
         }
-        drawChart(canvas, data, config);
+        drawChart(canvas, config.scale
+          ? { ...data, values: data.values.map((v) => (v === null ? null : Math.round(v * config.scale * 10) / 10)) }
+          : data, config);
       });
     })
     .catch(() => {

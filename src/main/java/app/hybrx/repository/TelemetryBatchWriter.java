@@ -40,8 +40,9 @@ public class TelemetryBatchWriter {
     private static final String INSERT_SQL =
             """
             INSERT INTO telemetry_samples
-                (time, activity_id, user_id, hr, pace_s_km, speed_m_s, power_w, cadence, altitude_m, distance_m)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (time, activity_id, user_id, hr, pace_s_km, speed_m_s, power_w, cadence, altitude_m, distance_m,
+                 vertical_oscillation_mm, vertical_ratio, ground_contact_ms)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -61,6 +62,21 @@ public class TelemetryBatchWriter {
     public void lock(UUID activityId) {
         jdbcTemplate.query("SELECT pg_advisory_xact_lock(?)", resultSet -> null,
                 activityId.getMostSignificantBits() ^ activityId.getLeastSignificantBits());
+    }
+
+    /** Says whether the series now on this workout is an estimate from a screenshot. */
+    public void markEstimate(UUID activityId, UUID userId, boolean estimate) {
+        jdbcTemplate.update("UPDATE activities SET series_from_photo = ? WHERE id = ? AND user_id = ?",
+                estimate, activityId, userId);
+    }
+
+    /**
+     * Drops the series of one workout, to write a better one in its place: only ever an estimate from a screenshot
+     * ({@code TelemetryIntake}). TimescaleDB 2.13 deletes from a compressed chunk too.
+     */
+    public int forget(UUID activityId, UUID userId) {
+        return jdbcTemplate.update("DELETE FROM telemetry_samples WHERE activity_id = ? AND user_id = ?",
+                activityId, userId);
     }
 
     /**
@@ -88,6 +104,9 @@ public class TelemetryBatchWriter {
             setShort(ps, 8, sample.cadence());
             setFloat(ps, 9, sample.altitudeM());
             setFloat(ps, 10, sample.distanceM());
+            setFloat(ps, 11, sample.verticalOscillationMm());
+            setFloat(ps, 12, sample.verticalRatio());
+            setShort(ps, 13, sample.groundContactMs());
         });
 
         return samples.size();

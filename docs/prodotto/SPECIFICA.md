@@ -1255,6 +1255,12 @@ informativo senza vendor lock-in.
   > («Sto inviando le foto… 3 di 10»); il server le tiene in memoria finché arriva l'ultima e le legge insieme. Una foto
   > ferma si rimanda una volta, poi la frase dice quale non è arrivata. Dieci in una richiesta sola si fermavano al 28%.
   > `docs/DECISIONI.md`, 2026-10-14 (4).
+  >
+  > **[v4.223] (2026-10-14)** Lo screenshot porta anche **i grafici**: il coach legge ogni curva e il server la ricostruisce
+  > come serie stimata, che la pagina dell'allenamento disegna con la frase «Ricostruiti dagli screenshot» e che un .FIT o
+  > Strava sostituiscono. E **la dinamica di corsa** - oscillazione verticale, rapporto verticale, tempo di contatto - si
+  > salva in media e lettura per lettura, dal .FIT e dallo screenshot, con tre caselle e tre grafici in più.
+  > `docs/DECISIONI.md`, 2026-10-14 (5).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -2692,6 +2698,11 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > **[v4.193] (2026-10-10)** Lo restano anche con la corsa dal vivo nell'app: il telefono usa la posizione per misurare
 > distanza e passo, e al server arrivano solo i totali (Luca: «resta sul telefono»). Una traccia salvata sarebbe una
 > decisione nuova (`docs/lavoro/DA-FARE.md` §13.2).
+
+> **[v4.223] (2026-10-14)** Tre colonne in più, la dinamica di corsa: `vertical_oscillation_mm` (REAL),
+> `vertical_ratio` (REAL, percento), `ground_contact_ms` (SMALLINT), nullabili (V163). E le serie di un allenamento
+> possono essere una **stima** ricostruita dai grafici di uno screenshot (`activities.series_from_photo`): l'unico caso in
+> cui una serie si cancella per scriverne un'altra, quando arriva quella di un dispositivo.
 
 > **Perché questa scelta.** Una tabella Postgres "liscia" da centinaia di milioni di
 > righe degrada su insert (indici globali sempre più profondi) e su query per

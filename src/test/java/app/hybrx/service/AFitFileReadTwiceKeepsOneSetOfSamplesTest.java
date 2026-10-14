@@ -58,7 +58,7 @@ class AFitFileReadTwiceKeepsOneSetOfSamplesTest {
                 new ParsedSample(START, 140, 3.0f, 333f, 250, 86, 120f, 0f),
                 new ParsedSample(START.plusSeconds(1), 141, 3.0f, 333f, 255, 87, 120f, 3f));
         when(parser.parse(any())).thenReturn(new ParsedActivity(START, "RUNNING", 60, 60, 180.0,
-                140, 141, 252, 255, 86, 0.0, 12, readings, List.of()));
+                140, 141, 252, 255, 86, 0.0, 12, readings, List.of(), null));
         FitFileStorage storage = mock(FitFileStorage.class);
         when(storage.resolve(any())).thenReturn(Path.of("u/corsa.fit"));
         UserService users = mock(UserService.class);

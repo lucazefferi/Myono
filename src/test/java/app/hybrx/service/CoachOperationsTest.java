@@ -988,7 +988,8 @@ class CoachOperationsTest {
     private Map<String, Object> proposeTheRun(ToolContext context) {
         return operations.proposeWorkoutFromPhoto("RUNNING", null, "18:30", 7.47, 2292, 158, 176, 172, null, null,
                 null, null,
-                List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 220)), context);
+                List.of(new WorkoutFromPhoto.Lap(1700, 600), new WorkoutFromPhoto.Lap(800, 220)), null, null, null, null,
+                context);
     }
 
     private void theReadingSays(WorkoutFromPhoto.Where where, app.hybrx.model.Activity which) {

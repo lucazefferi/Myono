@@ -3,6 +3,7 @@ package app.hybrx.service;
 
 
 import app.hybrx.dto.NewActivity;
+import app.hybrx.dto.RunningForm;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
@@ -355,6 +356,33 @@ public class ActivityService {
                 .map(stored -> stored.activity().source())
                 .anyMatch(source -> !Activity.SOURCE_MANUAL.equals(source) && !Activity.SOURCE_IN_APP.equals(source)
                         && !Activity.SOURCE_PHOTO.equals(source));
+    }
+
+    /**
+     * La dinamica di corsa di un allenamento (14/10): l'oscillazione, il rapporto verticale e il tempo di contatto. Ogni
+     * misura che arriva prende il posto di quella di prima, e una che manca lascia quella che c'e'. L'ordine delle fonti
+     * lo tengono i chiamanti: una foto scrive solo su un allenamento che nessun dispositivo ha misurato
+     * ({@link #takeThePhoto}), e un .FIT che si unisce dopo vince sui suoi numeri.
+     */
+    @Transactional
+    public void recordRunningForm(UUID userId, UUID activityId, RunningForm form) {
+        if (form == null || form.isEmpty()) {
+            return;
+        }
+        Activity activity = activities.findByIdAndUserId(activityId, userId).orElse(null);
+        if (activity == null) {
+            return;
+        }
+        if (form.verticalOscillationMm() != null) {
+            activity.setAvgVerticalOscillationMm(form.verticalOscillationMm());
+        }
+        if (form.verticalRatioPercent() != null) {
+            activity.setAvgVerticalRatio(form.verticalRatioPercent());
+        }
+        if (form.groundContactMs() != null) {
+            activity.setAvgGroundContactMs(form.groundContactMs());
+        }
+        activities.save(activity);
     }
 
     private void changed(UUID userId, Activity activity) {

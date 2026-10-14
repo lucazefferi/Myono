@@ -24,6 +24,8 @@ import app.hybrx.dto.ActivityLap;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.dto.Pace;
+import app.hybrx.dto.ParsedSample;
+import app.hybrx.dto.RunningForm;
 import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.event.ActivityLapsWritten;
 import app.hybrx.model.Activity;
@@ -76,6 +78,34 @@ public class WorkoutFromPhoto {
     }
 
     /**
+     * Un grafico letto dallo screen (14/10): la sua misura e i valori della curva da sinistra a destra, a passi uguali
+     * dall'inizio alla fine dell'allenamento; null dove la curva non c'è. Luca: <i>«deve ricreare qualsiasi grafico gli
+     * venga caricato o sincronizzato come coi file fit»</i>.
+     *
+     * @param metric una di {@link #CURVES}
+     */
+    public record Curve(String metric, List<Double> values) {
+
+        public Curve {
+            values = values == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(values));
+        }
+    }
+
+    /**
+     * Le curve che si leggono, con l'unità in cui il modello le passa: il battito, il passo in secondi al km, la
+     * velocità in km/h, la potenza, la cadenza come la mostra lo screen, la quota, e la dinamica di corsa -
+     * l'oscillazione in centimetri, il rapporto in percento, il contatto in millisecondi.
+     */
+    public static final List<String> CURVES = List.of("HEART_RATE", "PACE", "SPEED", "POWER", "CADENCE", "ALTITUDE",
+            "VERTICAL_OSCILLATION", "VERTICAL_RATIO", "GROUND_CONTACT");
+
+    /** I punti di una curva: un grafico su uno screen non ne mostra di più, e una lettura più fitta li inventa. */
+    static final int MOST_POINTS = 120;
+
+    /** Ogni quanto si scrive una lettura delle curve ricostruite: i secondi che il tempo per zona conta per ognuna. */
+    static final int GRID_SECONDS = 10;
+
+    /**
      * Quello che lo screen dice, controllato.
      *
      * @param start l'ora d'inizio quando lo screen la mostra, o null
@@ -83,10 +113,13 @@ public class WorkoutFromPhoto {
      */
     public record Read(SportType sport, LocalDate day, LocalTime start, int durationSeconds, BigDecimal km,
             Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, Integer avgWatts,
-            Integer maxWatts, List<Lap> laps) {
+            Integer maxWatts, List<Lap> laps, RunningForm form, List<Curve> curves) {
 
         public Read {
             laps = laps == null ? List.of() : List.copyOf(laps);
+            // Una proposta salvata prima del 14/10 non ha né la dinamica né le curve.
+            form = form == null ? RunningForm.NONE : form;
+            curves = curves == null ? List.of() : List.copyOf(curves);
         }
     }
 
@@ -123,10 +156,12 @@ public class WorkoutFromPhoto {
     private final AthleteClock clock;
     private final MessageSource messages;
     private final ApplicationEventPublisher events;
+    private final TelemetryIntake intake;
 
     public WorkoutFromPhoto(ActivityRepository activities, ActivityService writer, ActivityLapRepository laps,
             TrainingLoadCalculator load, ManualEffort effort, UserService users, AthleteClock clock,
-            MessageSource messages, ApplicationEventPublisher events) {
+            MessageSource messages, ApplicationEventPublisher events, TelemetryIntake intake) {
+        this.intake = intake;
         this.activities = activities;
         this.writer = writer;
         this.laps = laps;
@@ -148,6 +183,21 @@ public class WorkoutFromPhoto {
     public static Checked check(String sport, String isoDate, String startTime, Double km, Integer seconds,
             Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, Integer avgWatts,
             Integer maxWatts, List<Lap> laps, LocalDate today) {
+        return check(sport, isoDate, startTime, km, seconds, avgHr, maxHr, cadence, elevationM, kcal, avgWatts,
+                maxWatts, laps, null, null, null, null, today);
+    }
+
+    /**
+     * Come sopra, con la dinamica di corsa e i grafici (14/10). Una delle tre misure fuori da quello che un corpo fa si
+     * toglie lei sola ({@link RunningForm}); una curva di una misura che non si legge, o con più punti di
+     * {@link #MOST_POINTS}, si toglie lei sola: è una forma approssimata, e il resto della lettura vale lo stesso.
+     *
+     * @param verticalOscillationCm l'oscillazione verticale come la mostra lo screen, in centimetri
+     */
+    public static Checked check(String sport, String isoDate, String startTime, Double km, Integer seconds,
+            Integer avgHr, Integer maxHr, Integer cadence, Integer elevationM, Integer kcal, Integer avgWatts,
+            Integer maxWatts, List<Lap> laps, Double verticalOscillationCm, Double verticalRatioPercent,
+            Integer groundContactMs, List<Curve> curves, LocalDate today) {
         SportType kind = SportType.normalize(sport);
         if (kind == SportType.OTHER) {
             return Checked.refused("unknown_sport");
@@ -203,8 +253,89 @@ public class WorkoutFromPhoto {
         if (kept.size() > MOST_LAPS) {
             return Checked.refused("too_many_laps");
         }
+        RunningForm form = new RunningForm(
+                verticalOscillationCm == null ? null : BigDecimal.valueOf(verticalOscillationCm * 10.0),
+                verticalRatioPercent == null ? null : BigDecimal.valueOf(verticalRatioPercent), groundContactMs);
+        List<Curve> drawn = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Curve curve : curves == null ? List.<Curve>of() : curves) {
+            String metric = curve == null || curve.metric() == null ? null : curve.metric().strip().toUpperCase(Locale.ROOT);
+            if (metric == null || !CURVES.contains(metric) || !seen.add(metric) || curve.values().size() < 2
+                    || curve.values().size() > MOST_POINTS || curve.values().stream().allMatch(java.util.Objects::isNull)) {
+                continue;
+            }
+            drawn.add(new Curve(metric, curve.values()));
+        }
         return new Checked(new Read(kind, day, start, seconds, distance, avgHr, maxHr, cadence, elevationM, kcal,
-                avgWatts, maxWatts, kept), null);
+                avgWatts, maxWatts, kept, form, drawn), null);
+    }
+
+    /**
+     * Le curve dello screen come letture, una ogni {@link #GRID_SECONDS} dall'inizio alla fine: ogni curva si stende su
+     * tutta la durata e si legge per interpolazione fra i suoi due punti più vicini, così tutte stanno sulle stesse
+     * letture e un grafico non ha buchi dove un altro ha un punto. Un punto vuoto della curva resta vuoto. Le unità
+     * diventano quelle del database: il passo dà anche la velocità, l'oscillazione in millimetri, la cadenza di una
+     * corsa per gamba.
+     */
+    static List<ParsedSample> samplesOf(Read read, Instant start) {
+        if (read.curves().isEmpty()) {
+            return List.of();
+        }
+        int count = Math.min(TelemetryIntake.MOST_SAMPLES_KEPT, read.durationSeconds() / GRID_SECONDS + 1);
+        List<ParsedSample> samples = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            double at = count == 1 ? 0 : i / (double) (count - 1);
+            Double heart = valueAt(read, "HEART_RATE", at);
+            Double pace = valueAt(read, "PACE", at);
+            Double kmh = valueAt(read, "SPEED", at);
+            // Un if e non un ternario: «a ? double : null» spacchetta il null, e la lettura senza velocita' cadeva.
+            Double speed = null;
+            if (kmh != null) {
+                speed = kmh / 3.6;
+            } else if (pace != null && pace > 0) {
+                speed = 1000.0 / pace;
+            }
+            if (pace == null && kmh != null && kmh > 0) {
+                pace = 3600.0 / kmh;
+            }
+            Double cadence = valueAt(read, "CADENCE", at);
+            if (cadence != null && read.sport().cadencePerLeg()) {
+                cadence = cadence / 2.0;
+            }
+            Double oscillation = valueAt(read, "VERTICAL_OSCILLATION", at);
+            samples.add(new ParsedSample(start.plusMillis(Math.round(at * read.durationSeconds() * 1000.0)),
+                    asInt(heart), asFloat(speed), asFloat(pace), asInt(valueAt(read, "POWER", at)), asInt(cadence),
+                    asFloat(valueAt(read, "ALTITUDE", at)), null,
+                    asFloat(oscillation == null ? null : oscillation * 10.0),
+                    asFloat(valueAt(read, "VERTICAL_RATIO", at)), asInt(valueAt(read, "GROUND_CONTACT", at))));
+        }
+        return samples;
+    }
+
+    /** Il valore di una curva a una frazione dell'allenamento, fra i suoi due punti più vicini; null fuori o vuoto. */
+    private static Double valueAt(Read read, String metric, double at) {
+        List<Double> values = read.curves().stream().filter(curve -> curve.metric().equals(metric))
+                .map(Curve::values).findFirst().orElse(null);
+        if (values == null) {
+            return null;
+        }
+        double position = at * (values.size() - 1);
+        int below = (int) Math.floor(position);
+        int above = Math.min(values.size() - 1, below + 1);
+        Double low = values.get(below);
+        Double high = values.get(above);
+        if (low == null || high == null) {
+            return position - below < 0.5 ? low : high;
+        }
+        return low + (high - low) * (position - below);
+    }
+
+    private static Integer asInt(Double value) {
+        return value == null ? null : (int) Math.round(value);
+    }
+
+    private static Float asFloat(Double value) {
+        return value == null ? null : value.floatValue();
     }
 
     private static boolean outside(Integer value, int least, int most) {
@@ -302,6 +433,7 @@ public class WorkoutFromPhoto {
         NewActivity row = asImport(userId, read, start, UUID.randomUUID().toString());
         ActivityService.WriteResult written = writer.createWithResult(userId, row, sportName(read.sport(), locale));
         writeTheLaps(userId, written.activityId(), read);
+        writeTheCharts(userId, written.activityId(), read, start);
         events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
         log.info("Recorded a {} workout read from a photo for user {} ({})", read.sport().id(), userId,
                 written.disposition());
@@ -326,6 +458,7 @@ public class WorkoutFromPhoto {
             return false;
         }
         writeTheLaps(userId, activityId, read);
+        writeTheCharts(userId, activityId, read, start);
         log.info("Put the figures of a photo on hand-written activity {} for user {}", activityId, userId);
         return true;
     }
@@ -402,6 +535,23 @@ public class WorkoutFromPhoto {
         }
     }
 
+    /**
+     * La dinamica di corsa e i grafici dello screen (14/10). Le curve entrano come stima ({@link
+     * TelemetryIntake#acceptEstimate}): su un allenamento che un dispositivo ha già misurato non si scrivono, e la serie
+     * di un orologio o di Strava che arriva dopo le sostituisce. Su un allenamento creato da una foto la dinamica è
+     * della foto; dove si unisce un .FIT, è del .FIT.
+     */
+    private void writeTheCharts(UUID userId, UUID activityId, Read read, Instant start) {
+        writer.recordRunningForm(userId, activityId, read.form());
+        List<ParsedSample> samples = samplesOf(read, start);
+        if (!samples.isEmpty()) {
+            TelemetryIntake.Result taken = intake.acceptEstimate(userId, activityId, start, read.durationSeconds(),
+                    samples);
+            log.info("Charts of a photo on activity {} for user {}: {} ({} readings)", activityId, userId,
+                    taken.outcome(), taken.written());
+        }
+    }
+
     // ---------- le parole ----------
 
     /** «Corsa del 10/10: 7,47 km in 38:12 (5:07/km), battito medio 158, massimo 176, 6 giri». */
@@ -433,6 +583,23 @@ public class WorkoutFromPhoto {
         }
         if (read.laps().size() >= 2) {
             more.add(message(locale, "workout.photo.laps", read.laps().size()));
+        }
+        // La dinamica di corsa e i grafici (14/10): l'atleta vede che sono stati letti prima di dire sì.
+        java.text.NumberFormat one = java.text.NumberFormat.getNumberInstance(locale);
+        one.setMaximumFractionDigits(1);
+        one.setMinimumFractionDigits(1);
+        if (read.form().verticalOscillationMm() != null) {
+            more.add(message(locale, "workout.photo.oscillation",
+                    one.format(read.form().verticalOscillationMm().doubleValue() / 10.0)));
+        }
+        if (read.form().verticalRatioPercent() != null) {
+            more.add(message(locale, "workout.photo.ratio", one.format(read.form().verticalRatioPercent())));
+        }
+        if (read.form().groundContactMs() != null) {
+            more.add(message(locale, "workout.photo.contact", read.form().groundContactMs()));
+        }
+        if (!read.curves().isEmpty()) {
+            more.add(message(locale, "workout.photo.charts", read.curves().size()));
         }
         StringBuilder text = new StringBuilder(message(locale, "workout.photo.head",
                 sportName(read.sport(), locale), dayLabel(read.day(), locale), main));
