@@ -40,28 +40,18 @@ class TheTwoFoodActionsAreOneSizeTest {
 
     /**
      * Luca, 14/10, con la cattura della home: «Bottone come sto andando finora color dettaglio» e «Testo "+ registra un
-     * pasto" in grassetto». La tessera del coach era il nero all'80% delle cifre; ora ha la faccia di «Dettagli
-     * alimentazione», che e' quella di {@code .card}: il velo dell'accento in alto a sinistra sopra al metallo, con il
-     * suo fianco e la sua ombra.
+     * pasto" in grassetto». Il dettaglio e' il secondo colore di ogni tavolozza ({@code --accent-2}, il 10% del
+     * 60/30/10): la tessera del coach e' piena in quello, come quella del pasto e' piena nel principale, e quello che
+     * c'e' scritto dentro e' il fondo scuro della tavolozza.
      */
     @Test
-    @DisplayName("«Come sto andando finora?» ha la faccia di «Dettagli alimentazione», e «Registra un pasto» e' in grassetto")
-    void theCoachWearsTheDetailsFaceAndTheMealIsBold() throws IOException {
+    @DisplayName("«Come sto andando finora?» e' piena nel colore di dettaglio, e «Registra un pasto» e' in grassetto")
+    void theCoachIsInTheDetailColourAndTheMealIsBold() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
-        String card = rule(css, ".card");
         String ask = rule(css, ".nutrition-actions > .nutrition-ask");
 
-        assertThat(ask).contains("--solid: var(--surface);")
-                .contains("box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);");
-        assertThat(ask.replaceAll("\\s+", " "))
-                .contains(background(card));
+        assertThat(ask).contains("--solid: var(--accent-2);").contains("background: var(--accent-2);")
+                .contains("--ink: var(--bg);").contains("--accent-text: var(--bg);").contains("color: var(--bg);");
         assertThat(rule(css, ".nutrition-actions > .meal-log > summary")).contains("font-weight: 700;");
-    }
-
-    /** Lo sfondo di una regola, su una riga sola: la tessera lo deve ripetere uguale. */
-    private static String background(String block) {
-        Matcher m = Pattern.compile("background:([^;]*);").matcher(block);
-        assertThat(m.find()).as("lo sfondo della carta").isTrue();
-        return "background:" + m.group(1).replaceAll("\\s+", " ") + ";";
     }
 }

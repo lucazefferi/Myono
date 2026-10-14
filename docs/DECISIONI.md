@@ -583,7 +583,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (5) — La durata sulla carta dell'ultima sessione a orologio: 33:50, non 33min
 - 2026-10-13 (6) — Una corsa sulla carta ha sempre la durata, e il trail ha il suo voto: si paragona anche con le corse
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
-- 2026-10-14 (3) — «Come sto andando finora?» con la faccia di «Dettagli alimentazione», «Registra un pasto» in grassetto
+- 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
 
 ### Mobile e integrazioni
 
@@ -34299,17 +34299,21 @@ scheda (rossa senza il bottone), il salva la rimette nella proposta sulla sua li
 `AWrittenNameLinksToTheCatalogueTest.anEditedProposedCardKeepsTheAthletesLoad`: il carico scritto arriva alla scheda creata
 (rossa senza). Catture della proposta e dell'editor a 360 e 390.
 
-## 2026-10-14 (3) — «Come sto andando finora?» con la faccia di «Dettagli alimentazione», «Registra un pasto» in grassetto
+## 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
 
 Luca, 14/10, con la cattura della home: *«Bottone come sto andando finora color dettaglio»* e *«Testo "+ registra un pasto"
 in grassetto»*.
 
-**Ora.** La tessera «Come sto andando finora?» ha la faccia di «Dettagli alimentazione», che è quella delle carte: il velo
-dell'accento in alto a sinistra sopra al metallo, con il fianco e l'ombra della carta. Era il nero all'80% delle tessere delle
-cifre, e accanto al pieno di «Registra un pasto» si leggeva come una cifra in più invece che come un comando. Il raggio e il
-filo restano quelli della tessera accanto, e le due tessere restano alte uguali (64 e 64 a 360 e 390). «Registra un pasto» è
-a 700, come la domanda accanto. Vale anche su `/diet`, che ha gli stessi due comandi.
+**Ora.** La tessera «Come sto andando finora?» è **piena nel colore di dettaglio** della tavolozza (`--accent-2`, il 10% del
+60/30/10): il ciano nella rosa e ciano, il ghiaccio nella viola, il blu nella verde fluo, il celeste nell'arancio, il corallo
+nella tiffany. Come «Registra un pasto» accanto è piena nel principale. Era il nero all'80% delle tessere delle cifre, e si
+leggeva come una cifra in più invece che come un comando. Tutto quello che c'è scritto dentro (la domanda, la stella,
+l'attesa) è il fondo scuro della tavolozza: 5:1 sul blu della verde fluo, da 8:1 in su sugli altri. Il raggio, il fianco e
+l'ombra restano quelli della tessera accanto, e le due tessere restano alte uguali (64 e 64 a 360 e 390). «Registra un pasto»
+è a 700, come la domanda accanto. Vale anche su `/diet`, che ha gli stessi due comandi.
 
-**Come è provato.** `TheTwoFoodActionsAreOneSizeTest` chiede alla tessera lo sfondo della regola `.card`, il suo fianco e la
-sua ombra, e il 700 al pasto (rossa prima della modifica); catture a 360 e 390 nelle cinque tavolozze, accanto a quella di
-prima.
+**Il primo giro aveva letto male.** «Color dettaglio» era diventato la faccia della carta «Dettagli alimentazione»; Luca l'ha
+richiesto uguale, e il dettaglio è il nome che il foglio di stile dà al secondo colore di ogni tavolozza (29/09).
+
+**Come è provato.** `TheTwoFoodActionsAreOneSizeTest` chiede alla tessera il pieno e il `--solid` del dettaglio e l'inchiostro
+del fondo, e il 700 al pasto (rossa prima di ognuna delle due versioni); catture a 360 e 390 nelle cinque tavolozze.

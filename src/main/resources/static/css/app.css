@@ -17075,17 +17075,23 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 .nutrition-actions > .nutrition-ask:first-child,
 .nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
-/* «Come sto andando finora?» ha la faccia di «Dettagli alimentazione», cioe' quella delle carte: il velo dell'accento in
-   alto a sinistra sopra al metallo, il fianco e l'ombra della carta (Luca, 14/10, con la cattura della home: «Bottone come
-   sto andando finora color dettaglio»). Era il nero all'80% delle cifre, e accanto al pieno di «Registra un pasto» si leggeva
-   come una cifra in piu'. Il raggio e il filo restano quelli della tessera accanto. */
+/* «Come sto andando finora?» e' piena nel colore di dettaglio della tavolozza (`--accent-2`, il 10% del 60/30/10: il ciano
+   del rosa, il ghiaccio del viola, il blu del verde), come «Registra un pasto» accanto e' piena nel principale (Luca, 14/10,
+   con la cattura della home: «Bottone come sto andando finora color dettaglio», due volte). Era il nero all'80% delle cifre,
+   e si leggeva come una cifra in piu'. Il dettaglio di ogni tavolozza e' chiaro (il blu della neon il piu' scuro), quindi
+   tutto quello che c'e' scritto dentro - la domanda, la stella, l'attesa - e' il fondo scuro della tavolozza: 5:1 sul blu,
+   da 8:1 in su sugli altri. Il fianco e l'ombra restano quelli delle tessere, e partono dal dettaglio (`--solid`). */
 .nutrition-actions > .nutrition-ask {
   padding: 0 16px;
-  --solid: var(--surface);
-  background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--metal-face);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+  --solid: var(--accent-2);
+  --ink: var(--bg);
+  --ink-2: var(--bg);
+  --mut: color-mix(in srgb, var(--bg) 82%, transparent);
+  --mut2: color-mix(in srgb, var(--bg) 82%, transparent);
+  --accent-text: var(--bg);
+  background: var(--accent-2);
+  border-color: transparent;
+  color: var(--bg);
 }
 /* Il parere, sotto ai due comandi e a tutta larghezza: la tessera e' la carta del parere e non il suo contenitore, che resta
    (per `hx-preserve`) ma non disegna niente. Senza niente dentro - nessun parere, nessuna attesa, nessun rifiuto - la carta
