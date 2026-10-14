@@ -17075,7 +17075,18 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 .nutrition-actions > .nutrition-ask:first-child,
 .nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
-.nutrition-actions > .nutrition-ask { padding: 0 16px; }
+/* «Come sto andando finora?» ha la faccia di «Dettagli alimentazione», cioe' quella delle carte: il velo dell'accento in
+   alto a sinistra sopra al metallo, il fianco e l'ombra della carta (Luca, 14/10, con la cattura della home: «Bottone come
+   sto andando finora color dettaglio»). Era il nero all'80% delle cifre, e accanto al pieno di «Registra un pasto» si leggeva
+   come una cifra in piu'. Il raggio e il filo restano quelli della tessera accanto. */
+.nutrition-actions > .nutrition-ask {
+  padding: 0 16px;
+  --solid: var(--surface);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
 /* Il parere, sotto ai due comandi e a tutta larghezza: la tessera e' la carta del parere e non il suo contenitore, che resta
    (per `hx-preserve`) ma non disegna niente. Senza niente dentro - nessun parere, nessuna attesa, nessun rifiuto - la carta
    non c'e' (`is-empty`, scritto dal frammento che la risposta sostituisce; fino al 30/09 era `is-quiet`, scritto dalla pagina,
@@ -17093,6 +17104,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   min-height: var(--azione-cibo);
   padding: 12px 0;
   font-size: 12.5px;
+  /* In grassetto (Luca, 14/10: «Testo "+ registra un pasto" in grassetto»): sul pieno dell'accento il condensato sottile
+     si leggeva meno della domanda accanto, che e' a 700. */
+  font-weight: 700;
   letter-spacing: 1.1px;
   color: var(--on-accent);
 }
