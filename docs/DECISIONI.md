@@ -345,6 +345,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
 - 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
 - 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
+- 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34209,3 +34210,56 @@ provano.
 *Non fatto, di proposito*: il «+» non c'è sulla riga di una gara - lì l'icona dei grafici resta la porta ai grafici della
 corsa collegata, che ha già i suoi dati - né nello storico allenamenti: la richiesta era sulla carta. Uno screenshot di una seduta fatta con «Esegui» non si
 lega a lei (la lettura fa la sua ricerca di sempre): la palestra fatta qui ha già i suoi numeri.
+
+## 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
+
+Luca, 14/10, con tre schede proposte dal builder: *«Creazione schede è da affinare, non rispetta i miei input "Niente dead
+bug né plank, sì esercizi monopodalici per gambe, sì multiarticolari, di spalle ogni giorno con alzate laterali con e
+senza cavo, addome a ogni seduta, sempre un esercizio di bicipiti e uno di tricipiti, 10 esercizi per scheda almeno".
+Non ci sono spalle, non ci sono bicipiti né tricipiti»*. E nello stesso giro, sul builder: *«Togli selezione dei giorni e
+lascia solo selezione quante volte a settimana (box a tendina valori da 1 a 7). Corpo intero rinomina in full body,
+Alto/basso in Upper/Lower. Coach deve sempre incrociare suo database con conoscenza comune nel settore»*; *«Ogni campo
+separato e racchiuso in box a sé con titoletto»*; *«Titoletti bianchi»*; *«Le schede proposte devono avere rep fisse non
+range 6-10 o 10-15»*.
+
+**Perché non rispettava le parole.** Le parole del builder passavano da `GymWordsReader`, che sapeva dirne tre cose:
+esercizi da escludere, «niente sopra la testa», esercizi preferiti. Infatti dead bug e plank erano spariti. «Spalle ogni
+giorno», «bicipiti e tricipiti sempre», «addome a ogni seduta» e «almeno 10» non avevano dove andare: la forma della seduta
+la decideva `GymSkeleton` da solo - tre total body da sei spazi, senza braccia - e i minuti toglievano altri accessori.
+
+**Ora.**
+- **Le parole dicono anche la forma** (`GymWishes`): gli schemi in ogni seduta, quelli voluti di più, quanti esercizi
+  almeno (al più 12). Il lettore le legge con la conoscenza comune del settore («spalle» sono alzate e spinte, «con e senza
+  cavo» due esercizi); il server tiene solo il vocabolario chiuso, e uno schema escluso non si chiede mai.
+- **Lo scheletro le fa**: uno schema chiesto in ogni seduta c'è, prima del core, e non si toglie mai; **gli esercizi chiesti
+  vincono sui minuti** (scelta di Luca: la scheda li ha, e dura di più); se ne mancano, si riempie con gli accessori dei
+  muscoli della seduta (`GymSkeleton.COMPLETES`: la spinta il petto e i tricipiti, la tirata i bicipiti e le spalle dietro,
+  lo squat i quadricipiti e i polpacci, lo stacco i femorali), prima quelli voluti di più.
+- **Gli esercizi chiesti per nome si alternano** (scelta di Luca: un'alzata per seduta, manubri, cavi, manubri): quando
+  sono stati usati tutti tornano, invece di lasciare il posto a uno che non ha chiesto. E **pesano più dello sport**: per chi
+  corre il Y-T-W «serve la corsa» e pareggiava con l'alzata ai cavi chiesta per nome, passandole davanti.
+- **La scelta fra i candidati** (`GymPlanFromCatalog`) giudica anche con la conoscenza comune: le parole dell'atleta, una
+  scheda che allena quello che dice il suo nome, niente doppioni, un ordine sensato.
+- **Ripetizioni fisse**: il centro dell'intervallo della tabella, arrotondato al numero di sala (6-10 è 8, 10-15 è 12, 3-6
+  è 5); i secondi 40″, i metri 25 m.
+- **Il passo dei giorni chiede solo quante volte**, da 1 a 7 (erano i giorni da spuntare, al più sei: «uno deve restare di
+  riposo»). **I giorni li sceglie Hybrx** (`GymBuilder.chooseDays`) con le regole che prima stavano sotto le caselle: un'altra
+  seduta quel giorno costa, il giorno prima delle ripetute o del lungo costa di più, un giorno senza fascia oraria scritta
+  costa, due giorni di fila costano; vince la combinazione che costa meno, e a parità quella che comincia prima. Il resto -
+  gambe leggere, linguette, calendario - lavora come prima sui giorni scelti. L'avviso «Palestra giovedì, ripetute venerdì»
+  se n'è andato con le caselle: il giovedì Hybrx non lo sceglie.
+- **«Full body» e «Upper / Lower»** al posto di «Corpo intero» e «Alto / basso».
+- **Ogni domanda in un riquadro suo con il titoletto bianco**, nei passi 3 e 4, anche gli esercizi che vuoi e le tre domande
+  (che perdono la loro scatola comune). Il riquadro si allarga nel margine della carta invece di stringere le pastiglie, e le
+  pastiglie hanno mezzo punto di spaziatura invece di uno.
+
+**Cosa resta, apposta.** Un esercizio pesante cambiato a parole resta dove lo mette lo scheletro; le regole nuove - le
+ripetizioni, gli accessori di riempimento, i costi dei giorni - sono proposte da rivedere con Davide (DA-FARE §33). A 360
+punti «Dimagrire», «Meno di 2 anni» e «Palestra piccola» finiscono ancora nei puntini, come prima dei riquadri; a 390 solo
+«Palestra piccola».
+
+**Come è provato.** `AGymWeekIsWrittenLikeATrainerWouldTest`: tre giorni da un'ora con le parole di Luca danno spalle,
+addome, bicipiti e tricipiti in ogni scheda, dieci esercizi anche oltre l'ora e le due alzate alternate - rossa senza gli
+spazi chiesti e senza l'alternanza -, e ogni dose è un numero solo. `TheAthletesWordsBecomeCatalogueIdsTest`: le parole in
+schemi e numero, escludere vince, il tetto. `TheGymBuilderTest`: i giorni scelti, il modulo da 1 a 7. Catture del builder a
+360 e 390 alla larghezza della carta.

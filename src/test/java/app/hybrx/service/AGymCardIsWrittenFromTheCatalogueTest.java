@@ -261,7 +261,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
     void theWordsShapeTheCards() {
         when(users.getIntake(ATHLETE)).thenReturn(new AthleteIntake(null, "Spalla destra operata", null, false));
         String squat = first(NEEDS).get(0).exercises().get(0).exercise().id();
-        when(words.read(eq(ATHLETE), any())).thenReturn(new GymWordsReader.Read(Set.of(squat), true, Set.of(), null));
+        when(words.read(eq(ATHLETE), any())).thenReturn(new GymWordsReader.Read(Set.of(squat), true, Set.of(), app.hybrx.dto.GymWishes.NONE, null));
         when(coach.withoutTools()).thenReturn(Optional.empty());
 
         GymPlanWriter.Draft draft = writer.draft(ATHLETE, BRIEF, NEEDS, List.of());

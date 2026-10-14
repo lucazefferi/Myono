@@ -448,7 +448,7 @@ public class TrainingPlanController {
         // provider che va in timeout non deve anche perdere l'infortunio che ha appena scritto.
         users.saveIntake(userId, intake);
 
-        GymBriefForm.Read read = gym.read();
+        GymBriefForm.Read read = gym.read(times -> builder.chooseDays(userId, times));
         if (read.errorKey() != null) {
             model.addAttribute("briefError", read.errorKey());
             if (htmx != null) {
@@ -557,7 +557,8 @@ public class TrainingPlanController {
         UUID userId = currentUser.get().id();
         return plans.createStarted(userId, form)
                 .map(id -> {
-                    GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
+                    GymBrief brief = gym.isGymCalendar()
+                            ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
                     int sessions = brief == null ? 0 : builder.putOnTheCalendar(userId, List.of(id), brief);
                     redirect.addFlashAttribute("savedKey", sessions > 0 ? "saved.plan.calendar" : "saved.plan");
                     return "redirect:/plans/" + id;

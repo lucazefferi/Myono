@@ -946,6 +946,15 @@ informativo senza vendor lock-in.
   > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
   > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Hybrx era una scheda
   > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
+  > **[v4.208] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
+  > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
+  > Hybrx**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto
+  > che può allenarsi; la proposta li dice sulle linguette e nella casella del calendario. Le divisioni si chiamano «Full
+  > body» e «Upper / Lower». Nei passi 3 e 4 **ogni domanda sta in un riquadro suo con il titoletto bianco**, anche gli
+  > esercizi che si vogliono e le tre domande. **Le schede proposte hanno ripetizioni fisse** (8, 12; 40″; 25 m), e **le
+  > parole dell'atleta decidono anche la forma della seduta**: gli schemi chiesti in ogni seduta (spalle, addome, bicipiti,
+  > tricipiti), gli esercizi chiesti per nome alternati da una seduta all'altra, e quanti esercizi almeno, anche oltre i
+  > minuti scelti. `docs/DECISIONI.md` 2026-10-14 (1).
   > **[v4.105] (2026-10-04)** La barra dei passi è a trattini, come tutte le barre di avanzamento dell'app (onboarding,
   > check-up, seduta in corso, fogli a passi): due trattini per la scheda scritta a mano, quattro per Hybrx, con «Passo
   > 2 di 4 · Giorni» sopra. `docs/DECISIONI.md` 2026-10-04 (21).
@@ -1688,6 +1697,10 @@ informativo senza vendor lock-in.
 > trail, il [v4.179] (`docs/DECISIONI.md`, 2026-10-12 (3)).
 >
 > **[v4.207] (2026-10-12)** **La foto della cartolina si sposta e si ingrandisce come le scritte** (`docs/DECISIONI.md`, 2026-10-12 (8)).
+>
+> **[v4.208] (2026-10-14)** **Il builder chiede quante volte a settimana, e le schede seguono le parole dell'atleta**: i
+> giorni li sceglie Hybrx, ogni domanda in un riquadro, ripetizioni fisse, e gli schemi e il numero di esercizi chiesti a
+> parole in ogni seduta (`docs/DECISIONI.md`, 2026-10-14 (1)).
 >
 > **[v4.206] (2026-10-12)** **«Come si esegue» anche nell'esecuzione**: la spiegazione che la scheda ha per un esercizio si apre,
 > uguale, dalla carta dell'esercizio in esecuzione (`docs/DECISIONI.md`, 2026-10-12 (7)).

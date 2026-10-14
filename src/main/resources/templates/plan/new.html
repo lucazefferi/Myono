@@ -317,44 +317,38 @@
             </fieldset>
 
             <!--/*
-              ---------- il builder: i giorni (04/10) ----------
+              ---------- il builder: quante volte a settimana (04/10, dal 14/10 senza i giorni) ----------
 
-              Luca: «Hybrx prima di creare la scheda deve raccogliere più dati; il builder deve permettere
-              di creare o una singola scheda o più schede in base ai giorni selezionati; deve tener conto di
-              stile di vita e orari e del profilo». Sotto ogni giorno della settimana dopo quando si può
-              allenare («Stile di vita e orari») o l'altra seduta che c'è già; spuntati, i giorni con una
-              palestra già in calendario. Un passo della strada di Hybrx soltanto (data-plan-create-only):
-              lo script lo salta per la scheda scritta a mano, e senza script si vede, come tutto.
+              Luca, 04/10: «il builder deve permettere di creare o una singola scheda o più schede»; e il 14/10, con i sette
+              giorni barrati: «togli selezione dei giorni e lascia solo selezione quante volte a settimana (box inserimento a
+              tendina valori da 1 a 7)». I giorni li sceglie Hybrx (GymBuilder.chooseDays): liberi dalle altre sedute,
+              distanziati, mai il giorno prima delle ripetute o del lungo - le regole che prima stavano sotto le caselle - e
+              la proposta li dice, sulle linguette e nella casella del calendario. Già scelto quando la pagina si apre: le
+              palestre in calendario la settimana dopo, o tre. Un passo della strada di Hybrx soltanto
+              (data-plan-create-only): lo script lo salta per la scheda scritta a mano, e senza script si vede, come tutto.
             */-->
             <fieldset class="plan-create-step gym-brief" data-plan-create-step="days" data-plan-create-only="hybrx"
                       th:if="${writeAvailable and gymPage != null}">
-                <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">Which days are you in the gym?</legend>
-                <p class="plan-create-step-copy" th:text="#{plan.brief.daysCopy}">
-                    Under each day, when you can train or what is already planned.</p>
+                <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">How many times a week are you in
+                    the gym?</legend>
+                <p class="plan-create-step-copy" th:text="#{plan.brief.daysCopy}">Hybrx picks the days.</p>
 
-                <div class="gym-days" data-plan-create-days>
-                    <label class="gym-day" th:each="day : ${gymPage.days()}"
-                           th:with="otherKey=${day.other() != null} ? ${'sport.' + #strings.toLowerCase(day.other().name())} : null">
-                        <input type="checkbox" name="gymDays" th:value="${day.id()}"
-                               th:checked="${#lists.isEmpty(gymForm.gymDays)} ? ${day.picked()} : ${#lists.contains(gymForm.gymDays, day.id())}">
-                        <span class="gym-day-name" th:text="${day.label()}">tue</span>
-                        <span class="gym-day-date" th:text="${day.date().dayOfMonth}">6</span>
-                        <span class="gym-day-note" th:if="${otherKey != null}" th:text="#{${otherKey}}">Running</span>
-                        <span class="gym-day-note" th:if="${otherKey == null and day.window() != null}"
-                              th:text="${day.window()}">19–21</span>
-                    </label>
+                <div class="gym-group">
+                    <label class="gym-q gym-label" for="plan-new-times" th:text="#{plan.brief.times}">Times a week</label>
+                    <select id="plan-new-times" name="gymTimes"
+                            th:with="picked=${gymForm.gymTimes ?: '' + gymPage.times()}">
+                        <option th:each="times : ${#numbers.sequence(1, T(app.hybrx.dto.GymBrief).MOST_DAYS)}"
+                                th:value="${times}" th:selected="${'' + times == picked}"
+                                th:text="#{plan.brief.times.value(${times})}">3 volte</option>
+                    </select>
                 </div>
                 <p class="field-error" id="plan-create-days-error" role="alert"
-                   th:attr="data-message=#{plan.brief.error.noDay},data-arrive-here=${briefError != null} ? 'true' : null"
+                   th:attr="data-arrive-here=${briefError != null} ? 'true' : null"
                    th:text="${briefError} ? #{${briefError}} : ''"></p>
 
-                <!--/* La palestra il giorno prima di una seduta dura: si legge quando il giorno e' spuntato
-                     (app.css, :has), ed e' la regola che il server usa gia' per riorganizzare la settimana. */-->
-                <p class="gym-warn" th:each="warning : ${gymPage.warnings()}" th:attr="data-for=${warning.id()}"
-                   th:with="kind=${#strings.toLowerCase(#messages.msg('programme.kind.' + #strings.toLowerCase(warning.kind().name())))}"
-                   th:text="#{plan.brief.warn(${warning.gymDay()}, ${warning.hardDay()}, ${kind})}">
-                    Gym on Thursday, intervals on Friday: Hybrx knows when it writes Thursday's card.</p>
-
+                <!--/* Ogni domanda in un riquadro suo con il titoletto (Luca, 14/10: «ogni campo separato e racchiuso in box a
+                     sé con titoletto»): .gym-group, e nel passo dopo anche gli esercizi e le tre domande. */-->
+                <div class="gym-group">
                 <p class="gym-q" th:text="#{plan.brief.cards}">How many cards?</p>
                 <div class="gym-cards">
                     <label class="plan-create-choice-card">
@@ -363,7 +357,7 @@
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title" th:text="#{plan.brief.cards.day}">One per day</span>
                             <span class="plan-create-choice-copy" th:text="#{plan.brief.cards.day.copy}">
-                                A different card for each day you picked.</span>
+                                A different card each time.</span>
                         </span>
                     </label>
                     <label class="plan-create-choice-card">
@@ -371,9 +365,10 @@
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title" th:text="#{plan.brief.cards.one}">Just one</span>
                             <span class="plan-create-choice-copy" th:text="#{plan.brief.cards.one.copy}">
-                                A complete card, to repeat every day you picked.</span>
+                                A complete card, to repeat every time.</span>
                         </span>
                     </label>
+                </div>
                 </div>
 
                 <div class="gym-group gym-split">
@@ -465,12 +460,14 @@
                        th:text="#{${'gym.place.what.' + choice.id()}}">Barbells, cables and machines.</p>
                 </div>
 
-                <label class="gym-q gym-label" for="plan-new-preferences" th:text="#{plan.brief.preferences}">
-                    Exercises you want or do not want</label>
-                <textarea id="plan-new-preferences" name="gymPreferences" rows="2"
-                          th:maxlength="${T(app.hybrx.dto.TextLimits).GYM_PREFERENCES}"
-                          th:placeholder="#{plan.brief.preferences.hint}"
-                          th:text="${gymForm.gymPreferences}"></textarea>
+                <div class="gym-group">
+                    <label class="gym-q gym-label" for="plan-new-preferences" th:text="#{plan.brief.preferences}">
+                        Exercises you want or do not want</label>
+                    <textarea id="plan-new-preferences" name="gymPreferences" rows="2"
+                              th:maxlength="${T(app.hybrx.dto.TextLimits).GYM_PREFERENCES}"
+                              th:placeholder="#{plan.brief.preferences.hint}"
+                              th:text="${gymForm.gymPreferences}"></textarea>
+                </div>
 
                 <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
 

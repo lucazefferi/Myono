@@ -14,7 +14,8 @@ import app.hybrx.model.GymSplit;
  * schede; il builder deve permettere di creare o una singola scheda o più schede in base ai giorni
  * selezionati»</i>).
  *
- * @param days        i giorni della settimana in palestra, da lunedì a domenica, almeno uno
+ * @param days        i giorni della settimana in palestra, da lunedì a domenica, almeno uno: dal 14/10 li sceglie
+ *                    Hybrx dalle volte a settimana ({@code GymBuilder.chooseDays})
  * @param oneCard     una scheda sola da ripetere in tutti i giorni, invece di una per giorno
  * @param split       come dividere i giorni, quando le schede sono più di una
  * @param minutes     quanto dura una seduta, riscaldamento compreso
@@ -26,8 +27,11 @@ import app.hybrx.model.GymSplit;
 public record GymBrief(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
         GymExperience experience, GymPlace place, String preferences) {
 
-    /** Le schede che una richiesta può chiedere al più: quante ne scrive il modello in una risposta. */
-    public static final int MOST_DAYS = 6;
+    /**
+     * Le volte a settimana che si possono chiedere: sette, tutti i giorni (Luca, 14/10, «valori da 1 a 7»). Erano sei,
+     * «uno deve restare di riposo», quando i giorni si spuntavano.
+     */
+    public static final int MOST_DAYS = 7;
 
     /** Le durate fra cui si sceglie: una pastiglia ciascuna. */
     public static final List<Integer> MINUTES = List.of(30, 45, 60, 75, 90);

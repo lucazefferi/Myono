@@ -343,6 +343,14 @@ Le fonti: per i principianti 1-3 serie da 8-12 ripetizioni, due o tre volte a se
 sui multiarticolari pesanti (ACSM 2009); per tutti, carichi pesanti per la forza e più volume per la massa,
 con un'aderenza che conta più della prescrizione perfetta (ACSM 2026).
 
+> **[14/10]** **Sulla scheda un numero solo, mai un intervallo** (Luca: *«le schede proposte devono avere rep fisse, non
+> range 6-10 o 10-15»*): `GymSkeleton.dosage` scrive il centro dell'intervallo della tabella, arrotondato al numero che si
+> usa in sala - principiante 10 e 12, forza 5 e 8, massa 8 e 12, dimagrire 10 e 15, condizione 8 e 12, rientro 10 e 12 -, i
+> secondi 40″ e i metri 25 m. La tabella sopra resta la fonte. Le parole dell'atleta possono chiedere schemi in ogni seduta e
+> un numero di esercizi: lo scheletro li aggiunge, li tiene anche oltre i minuti, e riempie con gli accessori dei muscoli
+> della seduta (`GymSkeleton.COMPLETES`). I giorni della settimana li sceglie Hybrx dalle volte (`GymBuilder.chooseDays`).
+> Tutte proposte da rivedere con Davide. `docs/DECISIONI.md` 2026-10-14 (1).
+
 ### 5.6 Il volume, e la durata
 
 - **Serie per muscolo alla settimana**: la risposta cresce con le serie, e dieci o più fanno più di cinque-nove

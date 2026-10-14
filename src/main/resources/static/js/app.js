@@ -5442,17 +5442,6 @@ window.hybrxPagina = (function () {
   function validStep(form) {
     var step = parseInt(form.dataset.step || '1', 10);
     var active = stepsOf(form)[step - 1];
-    // I giorni del builder: almeno uno, detto sotto le caselle con la frase del server, prima di andare
-    // avanti - il server lo rifiuta comunque, ma due passi dopo.
-    var days = active && active.querySelector('[data-plan-create-days]');
-    if (days && !days.querySelector('input:checked')) {
-      var error = active.querySelector('#plan-create-days-error');
-      if (error) {
-        error.textContent = error.getAttribute('data-message') || '';
-        error.scrollIntoView({ block: 'center' });
-      }
-      return false;
-    }
     var invalid = active && active.querySelector(':invalid');
     if (!invalid) return true;
 
@@ -5516,15 +5505,6 @@ window.hybrxPagina = (function () {
     document.querySelectorAll('[data-plan-create-wizard]').forEach(prepare);
   }
 
-  // La frase «Scegli almeno un giorno» se ne va con il primo giorno scelto: restava scritta sotto tre
-  // giorni spuntati (catture del 04/10).
-  document.addEventListener('change', function (event) {
-    var day = event.target;
-    if (!day.matches || !day.matches('[data-plan-create-days] input') || !day.checked) return;
-    var error = document.getElementById('plan-create-days-error');
-    if (error) error.textContent = '';
-  });
-
   document.addEventListener('change', function (event) {
     var picked = event.target;
     if (!picked.matches || !picked.matches('[data-plan-create-how]')) return;
@@ -5551,7 +5531,7 @@ window.hybrxPagina = (function () {
     if (!swapped || !swapped.closest) return;
     var form = swapped.closest('[data-plan-create-wizard]');
     if (!form) return;
-    // Il brief rifiutato (nessun giorno): la frase e' arrivata nel passo dei giorni, e si torna li'.
+    // Il brief rifiutato (le volte a settimana): la frase e' arrivata nel passo delle volte, e si torna li'.
     if (swapped.id === 'plan-create-days-error') {
       var steps = stepsOf(form);
       var at = steps.indexOf(swapped.closest('[data-plan-create-step]'));

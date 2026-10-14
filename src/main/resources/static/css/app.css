@@ -14227,37 +14227,25 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-q { margin: 18px 2px 8px; font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: 1.6px;
   text-transform: uppercase; color: var(--mut); }
 .gym-label { display: block; }
+/*
+  Ogni domanda in un riquadro suo, con il titoletto in cima (Luca, 14/10: «ogni campo separato e racchiuso in box a sé
+  con titoletto»): le domande del builder, gli esercizi che vuoi, e le tre domande. Tessere dentro a una carta, quindi un
+  filo e il fondo dei campi, non una faccia (src/main/resources/CLAUDE.md).
+*/
+.gym-brief .gym-group,
+.plan-create-hybrx .intake-field { margin: 12px -9px 0; padding: 12px 8px 14px; border: 1px solid var(--line-soft);
+  border-radius: 14px; background: var(--field-soft); }
+/* Il riquadro si allarga nel margine della carta (18) invece di stringere il contenuto: dentro resta la larghezza di
+   prima, e «Dimagrire» o «Palestra piccola» non finiscono nei puntini a 360. Le tre domande, nel builder, sono già
+   riquadri uno per uno: la loro scatola comune se ne va. */
+.plan-create-hybrx .intake { padding: 0; border: 0; background: none; }
+.gym-brief .gym-group > .gym-q:first-child,
+.plan-create-hybrx .intake-field > label:first-child { margin-top: 0; }
+/* I titoletti bianchi (Luca, 14/10): il grigio delle etichette dentro a un riquadro col fondo dei campi si spegneva. */
+.gym-brief .gym-group > .gym-q,
+.plan-create-hybrx .intake-field > label:first-child { color: var(--ink); }
 .gym-hint { margin: 6px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
 
-/*
-  Sette caselle dentro la carta, allineate a tutto il resto. Uscivano di sedici punti per lato, per
-  tenerle larghe 44 anche a 360, e sul telefono si leggevano come un errore - Luca, 04/10: «sistema, i
-  giorni sbordano». Dentro: 44 punti a 390, 40 a 360, alte 64 - sette in fila larghe 44 a 360 dentro la
-  carta non ci stanno.
-*/
-.gym-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0; }
-.gym-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; min-height: 64px; min-width: 0; margin: 0; padding: 8px 0 7px; border-radius: 10px;
-  border: 1px solid var(--line-soft); background: var(--field-soft); color: var(--ink);
-  font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
-.gym-day input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.gym-day-date { font-size: 15px; font-weight: 700; letter-spacing: 0; }
-.gym-day-note { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px;
-  font-size: 9.5px; letter-spacing: .3px; text-transform: none; color: var(--mut); }
-.gym-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
-.gym-day:has(input:checked) .gym-day-note { color: inherit; opacity: .85; }
-.gym-day:focus-within { outline: 2px solid var(--accent-line); outline-offset: 2px; }
-
-/* L'avviso del giorno prima di una seduta dura: si legge quando quel giorno è spuntato. */
-.gym-warn { display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-soft);
-  background: var(--field-soft); font-size: 13px; line-height: 1.4; color: var(--ink); }
-.gym-brief:has(input[name="gymDays"][value="MONDAY"]:checked) .gym-warn[data-for="MONDAY"],
-.gym-brief:has(input[name="gymDays"][value="TUESDAY"]:checked) .gym-warn[data-for="TUESDAY"],
-.gym-brief:has(input[name="gymDays"][value="WEDNESDAY"]:checked) .gym-warn[data-for="WEDNESDAY"],
-.gym-brief:has(input[name="gymDays"][value="THURSDAY"]:checked) .gym-warn[data-for="THURSDAY"],
-.gym-brief:has(input[name="gymDays"][value="FRIDAY"]:checked) .gym-warn[data-for="FRIDAY"],
-.gym-brief:has(input[name="gymDays"][value="SATURDAY"]:checked) .gym-warn[data-for="SATURDAY"],
-.gym-brief:has(input[name="gymDays"][value="SUNDAY"]:checked) .gym-warn[data-for="SUNDAY"] { display: block; }
 #plan-create-days-error:empty { display: none; }
 
 /* Una o più: due carte. Con una sola scheda la divisione non ha senso, e non si chiede. */
@@ -14271,8 +14259,10 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .gym-grid-5 { grid-template-columns: repeat(5, 1fr); }
 .gym-grid-2 > .programme-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.gym-grid > .programme-pill { width: 100%; min-width: 0; padding: 9px 6px; white-space: nowrap; }
-.gym-grid > .programme-pill span { overflow: hidden; text-overflow: ellipsis; letter-spacing: 1px; }
+.gym-grid > .programme-pill { width: 100%; min-width: 0; padding: 9px 4px; white-space: nowrap; }
+/* Mezzo punto di spaziatura e non uno, e meno margine dentro: a 360 «Dimagrire», «Palestra piccola», «Meno di 2 anni» finivano
+   nei puntini, e a 390 i primi due (misurato il 14/10, alla larghezza della carta). */
+.gym-grid > .programme-pill span { overflow: hidden; text-overflow: ellipsis; letter-spacing: .4px; }
 
 /* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script). */
 .gym-what { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: var(--mut); }

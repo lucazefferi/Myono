@@ -39,11 +39,13 @@ import app.hybrx.model.SportType;
  * @param withALoad      gli id che l'atleta ha già fatto con un carico: la continuità vale qualcosa
  * @param preferred      gli id che l'atleta ha chiesto con le sue parole, letti al passo B: vengono prima, a parità
  *                       di schema
+ * @param wishes         quello che le sue parole chiedono alla forma della seduta: gli schemi di ogni seduta, quelli
+ *                       che vuole di più, quanti esercizi almeno (14/10, {@link GymWishes})
  */
 public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
         GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
         boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
-        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred) {
+        Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred, GymWishes wishes) {
 
     /** Le discipline che la palestra non serve: la palestra stessa, e quelle senza un contenuto. */
     private static final Set<SportType> NOT_SERVED = Set.of(SportType.STRENGTH, SportType.TRAINING, SportType.OTHER);
@@ -62,6 +64,16 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
         focus = focus == null ? GymFocus.COACH_DECIDES : focus;
         experience = experience == null ? GymExperience.COACH_DECIDES : experience;
         place = place == null ? GymPlace.FULL_GYM : place;
+        wishes = wishes == null ? GymWishes.NONE : wishes;
+    }
+
+    /** Senza richieste sulla forma della seduta: chi costruisce i bisogni prima di leggere le parole, e le prove. */
+    public GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
+            GymExperience experience, GymPlace place, Map<SportType, Integer> disciplines, SportType goalSport,
+            boolean raceSoon, Set<DayOfWeek> lightLegsDays, boolean lowAdherence, boolean lowRecovery,
+            Set<String> excluded, boolean avoidOverhead, Set<String> withALoad, Set<String> preferred) {
+        this(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon, lightLegsDays,
+                lowAdherence, lowRecovery, excluded, avoidOverhead, withALoad, preferred, GymWishes.NONE);
     }
 
     /**
@@ -69,13 +81,19 @@ public record GymNeeds(List<DayOfWeek> days, boolean oneCard, GymSplit split, in
      * {@code GymWordsReader}): sommati a quelli che c'erano, mai al loro posto.
      */
     public GymNeeds withWords(Set<String> moreExcluded, boolean overhead, Set<String> morePreferred) {
+        return withWords(moreExcluded, overhead, morePreferred, wishes);
+    }
+
+    /** Gli stessi, e anche quello che le parole chiedono alla forma della seduta ({@link GymWishes}), al posto di prima. */
+    public GymNeeds withWords(Set<String> moreExcluded, boolean overhead, Set<String> morePreferred,
+            GymWishes askedShape) {
         Set<String> allExcluded = new java.util.HashSet<>(excluded);
         allExcluded.addAll(moreExcluded);
         Set<String> allPreferred = new java.util.HashSet<>(preferred);
         allPreferred.addAll(morePreferred);
         return new GymNeeds(days, oneCard, split, minutes, focus, experience, place, disciplines, goalSport, raceSoon,
                 lightLegsDays, lowAdherence, lowRecovery, allExcluded, avoidOverhead || overhead, withALoad,
-                allPreferred);
+                allPreferred, askedShape);
     }
 
     /**

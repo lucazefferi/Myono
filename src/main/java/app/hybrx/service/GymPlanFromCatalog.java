@@ -131,7 +131,7 @@ public class GymPlanFromCatalog {
                 // ignora in silenzio e' una scheda che si rifà a mano.
                 return GymPlanWriter.Draft.problem(read.errorKey());
             }
-            needs = needs.withWords(read.excluded(), read.avoidOverhead(), read.preferred());
+            needs = needs.withWords(read.excluded(), read.avoidOverhead(), read.preferred(), read.wishes());
         }
 
         List<CardCandidates> week = candidates.week(needs);
@@ -228,7 +228,12 @@ public class GymPlanFromCatalog {
         return parse(reply, week.size());
     }
 
-    /** Il contratto: un id per spazio, scelto fra i candidati, il nome e il perché. */
+    /**
+     * Il contratto: un id per spazio, scelto fra i candidati, il nome e il perché. I candidati li dà il catalogo; come
+     * sceglierli lo dice anche quello che sa un personal trainer (Luca, 14/10: «il coach deve sempre incrociare il suo
+     * database con la conoscenza comune nel settore»): il modello sceglie con quella conoscenza, e il server tiene solo
+     * gli id dei candidati.
+     */
     private static String instructions(int cards) {
         return """
                 You are the athlete's coach. The application has already built their gym cards from a personal
@@ -248,6 +253,10 @@ public class GymPlanFromCatalog {
                    better: an exercise they already do with a load, one they asked for, one that suits their sport,
                    or the same exercise on two cards of the week. An id that is not among the slot's candidates is
                    replaced with the first one.
+                   Judge the candidates against what is common knowledge in the field, as an experienced personal
+                   trainer would, not only against the list: what the athlete said they want or do not want, a card
+                   that trains what its name says, no two exercises that do the same job, and an order that makes
+                   sense in the gym.
                 3. "name": a short name saying what the card trains - "Spinta", "Gambe e core", "Total body A". Not
                    "Giorno 1": the athlete picks the card by its name when they walk in.
                 4. "summary": two or three sentences on why this card for THIS athlete: what it trains, why these

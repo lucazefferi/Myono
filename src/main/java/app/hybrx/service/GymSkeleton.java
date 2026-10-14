@@ -8,6 +8,7 @@ import java.util.Set;
 import app.hybrx.dto.CatalogExercise.Pattern;
 import app.hybrx.dto.CatalogExercise.Role;
 import app.hybrx.dto.GymNeeds;
+import app.hybrx.dto.GymWishes;
 import app.hybrx.model.GymExperience;
 import app.hybrx.model.GymFocus;
 import app.hybrx.model.SportType;
@@ -80,20 +81,27 @@ public final class GymSkeleton {
      * @param role          principale, secondario o accessorio: decide serie e ripetizioni, e cosa si toglie per primo
      * @param discipline    la disciplina che lo spazio serve, o null
      * @param sets          le serie
-     * @param reps          le ripetizioni come si scrivono sulla scheda («8-12»), per un esercizio che si conta a
+     * @param reps          le ripetizioni come si scrivono sulla scheda («10»), per un esercizio che si conta a
      *                      ripetizioni; per gli altri {@link #dose}
      * @param restSeconds   il recupero fra le serie
      * @param lightLegsOnly niente gambe pesanti: il giorno prima di una seduta dura
+     * @param asked         chiesto dall'atleta per ogni seduta ({@link GymWishes#everySession}): non si toglie mai
      */
     public record Slot(Pattern pattern, Role role, SportType discipline, int sets, String reps, int restSeconds,
-            boolean lightLegsOnly) {
+            boolean lightLegsOnly, boolean asked) {
+
+        /** Uno spazio dello scheletro, non chiesto dall'atleta. */
+        public Slot(Pattern pattern, Role role, SportType discipline, int sets, String reps, int restSeconds,
+                boolean lightLegsOnly) {
+            this(pattern, role, discipline, sets, reps, restSeconds, lightLegsOnly, false);
+        }
 
         /** Quanto si fa in una serie di questo esercizio: ripetizioni, secondi o metri. */
         public String dose(app.hybrx.dto.CatalogExercise exercise) {
             return switch (exercise.dose()) {
                 case REPS -> reps;
-                case SECONDS -> "30-45\"";
-                case METRES -> "20-30 m";
+                case SECONDS -> "40\"";
+                case METRES -> "25 m";
             };
         }
 
@@ -120,13 +128,15 @@ public final class GymSkeleton {
 
     /**
      * Serie, ripetizioni e recuperi per scopo (§5.5): i principali, e tutto il resto. Un secondario ha le serie dei
-     * principali meno una e le ripetizioni degli accessori.
+     * principali meno una e le ripetizioni degli accessori. **Un numero solo, mai un intervallo** (Luca, 14/10: «le schede
+     * proposte devono avere rep fisse, non range 6-10 o 10-15»): il centro dell'intervallo di prima, arrotondato al numero
+     * che si usa in sala (6-10 è 8, 10-15 è 12); così anche i secondi (40″) e i metri (25 m).
      */
     record Dosage(int mainSets, String mainReps, int mainRest, int otherSets, String otherReps, int otherRest) {
     }
 
-    /** Il principiante, qualunque scopo: 1-3 serie da 8-12, recuperi pieni (ACSM 2009). */
-    static final Dosage BEGINNER = new Dosage(3, "8-12", 90, 2, "10-12", 60);
+    /** Il principiante, qualunque scopo: 1-3 serie da 10 (l'intervallo 8-12 di ACSM 2009), recuperi pieni. */
+    static final Dosage BEGINNER = new Dosage(3, "10", 90, 2, "12", 60);
 
     static Dosage dosage(GymFocus focus, GymExperience experience) {
         if (experience == GymExperience.BEGINNER && focus != GymFocus.COMING_BACK) {
@@ -134,15 +144,15 @@ public final class GymSkeleton {
         }
         return switch (focus) {
             // Carichi pesanti e recuperi lunghi sui principali, pochi accessori (ACSM 2026).
-            case STRENGTH -> new Dosage(4, "3-6", 150, 3, "8-10", 75);
+            case STRENGTH -> new Dosage(4, "5", 150, 3, "8", 75);
             // Piu' volume, ripetizioni medie (Schoenfeld 2017).
-            case HYPERTROPHY -> new Dosage(4, "6-10", 105, 3, "10-15", 60);
+            case HYPERTROPHY -> new Dosage(4, "8", 105, 3, "12", 60);
             // Tenere il muscolo con recuperi corti.
-            case FAT_LOSS -> new Dosage(3, "8-12", 60, 3, "12-15", 45);
+            case FAT_LOSS -> new Dosage(3, "10", 60, 3, "15", 45);
             // Lontano dal cedimento, il volume si ricostruisce piano.
-            case COMING_BACK -> new Dosage(2, "10-12", 75, 2, "12", 60);
+            case COMING_BACK -> new Dosage(2, "10", 75, 2, "12", 60);
             // La palestra al servizio di un altro sport, e Hybrx che decide per chi non ha scelto.
-            case CONDITIONING, COACH_DECIDES -> new Dosage(3, "6-10", 75, 2, "10-15", 60);
+            case CONDITIONING, COACH_DECIDES -> new Dosage(3, "8", 75, 2, "12", 60);
         };
     }
 
@@ -202,10 +212,26 @@ public final class GymSkeleton {
     }
 
     /**
-     * Gli spazi di una seduta: gli schemi del tipo, con il ruolo dal loro posto; lo spazio della disciplina dopo i
-     * multiarticolari e prima del core (due se l'obiettivo è quello sport); le serie dallo scopo, una in meno sui
-     * principali vicino alla gara o con un recupero basso; un accessorio in meno a chi salta spesso o vicino alla
-     * gara; e i minuti, togliendo prima gli accessori e mai un principale.
+     * Gli accessori che completano una seduta quando l'atleta chiede più esercizi di quanti lo scheletro ne mette (14/10,
+     * Luca: «accessori dei muscoli della seduta»): per ogni multiarticolare, gli isolamenti dei muscoli che lavora - la
+     * spinta il petto e i tricipiti, la tirata i bicipiti e le spalle dietro, lo squat i quadricipiti e i polpacci, lo
+     * stacco i femorali. Una proposta da confermare con Davide, come gli altri numeri di questa classe.
+     */
+    static final java.util.Map<Pattern, List<Pattern>> COMPLETES = java.util.Map.of(
+            Pattern.HORIZONTAL_PUSH, List.of(Pattern.CHEST_ISOLATION, Pattern.TRICEPS),
+            Pattern.VERTICAL_PUSH, List.of(Pattern.SHOULDER_ISOLATION, Pattern.TRICEPS),
+            Pattern.HORIZONTAL_PULL, List.of(Pattern.BICEPS, Pattern.SHOULDER_ISOLATION),
+            Pattern.VERTICAL_PULL, List.of(Pattern.BICEPS, Pattern.SHOULDER_ISOLATION),
+            Pattern.SQUAT, List.of(Pattern.KNEE_ISOLATION, Pattern.CALVES),
+            Pattern.HINGE, List.of(Pattern.KNEE_ISOLATION),
+            Pattern.SINGLE_LEG, List.of(Pattern.CALVES));
+
+    /**
+     * Gli spazi di una seduta: gli schemi del tipo, con il ruolo dal loro posto; quelli che l'atleta chiede in ogni seduta
+     * (14/10); lo spazio della disciplina dopo i multiarticolari e prima del core (due se l'obiettivo è quello sport); le
+     * serie dallo scopo, una in meno sui principali vicino alla gara o con un recupero basso; un accessorio in meno a chi
+     * salta spesso o vicino alla gara; i minuti, togliendo prima gli accessori e mai un principale né uno chiesto; e gli
+     * esercizi che l'atleta chiede almeno, che vincono sui minuti (Luca, 14/10).
      */
     static List<Slot> slots(Kind kind, GymNeeds needs, boolean light) {
         Dosage dosage = dosage(needs.focusDecided(), needs.experienceDecided());
@@ -225,6 +251,23 @@ public final class GymSkeleton {
             }
             slots.add(slot(pattern, role, null, dosage, mainSets, light));
         }
+        // Quello che l'atleta vuole in ogni seduta e lo scheletro non ha: un accessorio prima del core, o il core in fondo.
+        GymWishes wishes = needs.wishes();
+        for (Pattern pattern : Pattern.values()) {
+            if (!wishes.everySession().contains(pattern)) {
+                continue;
+            }
+            boolean there = false;
+            for (int i = 0; i < slots.size(); i++) {
+                if (slots.get(i).pattern() == pattern) {
+                    slots.set(i, asked(slots.get(i)));
+                    there = true;
+                }
+            }
+            if (!there) {
+                slots.add(beforeCore(slots, pattern), asked(slot(pattern, Role.ACCESSORY, null, dosage, mainSets, light)));
+            }
+        }
 
         SportType discipline = needs.mainDiscipline();
         if (discipline != null) {
@@ -241,14 +284,68 @@ public final class GymSkeleton {
             }
         }
 
-        if (needs.lowAdherence() || needs.raceSoon()) {
+        int least = wishes.minExercises();
+        if ((needs.lowAdherence() || needs.raceSoon()) && slots.size() > least) {
             dropOneAccessory(slots);
         }
         int budget = Math.max(0, needs.minutes() - WARM_UP_MINUTES) * 60;
-        while (slots.stream().mapToInt(Slot::seconds).sum() > budget && dropOneAccessory(slots)) {
-            // Toglie dal fondo finche' la seduta sta nei minuti.
+        while (slots.stream().mapToInt(Slot::seconds).sum() > budget && slots.size() > least
+                && dropOneAccessory(slots)) {
+            // Toglie dal fondo finche' la seduta sta nei minuti, ma non sotto gli esercizi chiesti.
         }
+        fill(slots, kind, wishes, dosage, mainSets, light);
         return List.copyOf(slots);
+    }
+
+    /**
+     * Gli esercizi chiesti almeno: gli schemi che l'atleta vuole di più, poi gli accessori dei muscoli della seduta
+     * ({@link #COMPLETES}), a giri - prima uno schema che la seduta non ha, poi il secondo dello stesso - prima del core.
+     */
+    static void fill(List<Slot> slots, Kind kind, GymWishes wishes, Dosage dosage, int mainSets, boolean light) {
+        List<Pattern> order = new ArrayList<>(wishes.favoured());
+        for (Pattern pattern : kind.patterns()) {
+            for (Pattern completing : COMPLETES.getOrDefault(pattern, List.of())) {
+                if (!order.contains(completing)) {
+                    order.add(completing);
+                }
+            }
+        }
+        // Una seduta che non ha multiarticolari (le braccia, le spalle) si completa con le braccia e le spalle.
+        for (Pattern pattern : List.of(Pattern.SHOULDER_ISOLATION, Pattern.BICEPS, Pattern.TRICEPS, Pattern.CORE)) {
+            if (!order.contains(pattern)) {
+                order.add(pattern);
+            }
+        }
+        for (int round = 0; slots.size() < wishes.minExercises() && round < GymWishes.MOST_EXERCISES; round++) {
+            for (Pattern pattern : order) {
+                if (slots.size() >= wishes.minExercises()) {
+                    return;
+                }
+                long already = slots.stream().filter(slot -> slot.pattern() == pattern).count();
+                if (already <= round) {
+                    Role role = COMPOUND.contains(pattern) ? Role.ASSISTANCE : Role.ACCESSORY;
+                    slots.add(beforeCore(slots, pattern), slot(pattern, role, null, dosage, mainSets, light));
+                }
+            }
+        }
+    }
+
+    /** Dove va uno spazio nuovo: prima del primo core, perché il core chiude la seduta; il core stesso in fondo. */
+    private static int beforeCore(List<Slot> slots, Pattern pattern) {
+        if (pattern == Pattern.CORE) {
+            return slots.size();
+        }
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).pattern() == Pattern.CORE) {
+                return i;
+            }
+        }
+        return slots.size();
+    }
+
+    private static Slot asked(Slot slot) {
+        return new Slot(slot.pattern(), slot.role(), slot.discipline(), slot.sets(), slot.reps(), slot.restSeconds(),
+                slot.lightLegsOnly(), true);
     }
 
     private static Slot slot(Pattern pattern, Role role, SportType discipline, Dosage dosage, int mainSets,
@@ -265,12 +362,13 @@ public final class GymSkeleton {
     /**
      * Toglie lo spazio che pesa meno: l'ultimo accessorio che non è il core né della disciplina; poi il secondo della
      * disciplina, se ce ne sono due; poi il core; poi l'ultimo secondario; poi l'ultimo della disciplina. Un
-     * principale mai. Chi prepara una gara tiene il suo sport fino in fondo.
+     * principale mai, né uno che l'atleta chiede in ogni seduta. Chi prepara una gara tiene il suo sport fino in fondo.
      *
      * @return false quando non resta niente da togliere
      */
     static boolean dropOneAccessory(List<Slot> slots) {
         long sports = slots.stream().filter(slot -> slot.discipline() != null).count();
+        // Uno spazio chiesto dall'atleta per ogni seduta non si toglie mai (14/10).
         java.util.function.Predicate<Slot> plain = slot -> slot.role() == Role.ACCESSORY && slot.discipline() == null
                 && slot.pattern() != Pattern.CORE;
         java.util.function.Predicate<Slot> secondSport = slot -> slot.discipline() != null && sports > 1;
@@ -279,7 +377,7 @@ public final class GymSkeleton {
         java.util.function.Predicate<Slot> sport = slot -> slot.discipline() != null;
         for (java.util.function.Predicate<Slot> which : List.of(plain, secondSport, core, assistance, sport)) {
             for (int i = slots.size() - 1; i >= 0; i--) {
-                if (which.test(slots.get(i))) {
+                if (!slots.get(i).asked() && which.test(slots.get(i))) {
                     slots.remove(i);
                     return true;
                 }

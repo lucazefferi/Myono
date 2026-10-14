@@ -123,6 +123,14 @@ public class GymCandidates {
         }
         List<CatalogExercise> fresh = fitting.stream().filter(exercise -> !used.contains(exercise.id())).toList();
         List<CatalogExercise> pool = fresh.isEmpty() ? fitting : fresh;
+        // Gli esercizi chiesti dall'atleta tornano quando sono stati usati tutti: si alternano invece di lasciare il posto
+        // a uno che non ha chiesto (14/10, «alzate laterali con e senza cavo», alternate: manubri, cavi, manubri).
+        if (pool.stream().noneMatch(exercise -> needs.preferred().contains(exercise.id()))) {
+            List<CatalogExercise> withAsked = new ArrayList<>(pool);
+            fitting.stream().filter(exercise -> needs.preferred().contains(exercise.id()))
+                    .forEach(withAsked::add);
+            pool = withAsked;
+        }
         // L'ordinamento è stabile e pool è nell'ordine del file: a pari punteggio il più comune, senza una mappa delle
         // posizioni ricostruita a ogni spazio (scan del ramo, 05/10).
         return pool.stream()
@@ -284,9 +292,11 @@ public class GymCandidates {
         if (needs.withALoad().contains(exercise.id())) {
             score += 2;
         }
-        // Chiesto dall'atleta con le sue parole («mi piace lo stacco»): pesa quanto lo sport, perché e' la sua scheda.
+        // Chiesto dall'atleta con le sue parole («mi piace lo stacco»): pesa piu' dello sport, perché e' la sua scheda.
+        // Pesava quanto lo sport, e per chi corre un Y-T-W che «serve la corsa» pareggiava con l'alzata laterale ai cavi
+        // chiesta per nome, e passava prima (14/10).
         if (needs.preferred().contains(exercise.id())) {
-            score += 3;
+            score += 4;
         }
         if (exercise.role() == slot.role()) {
             score += 1;

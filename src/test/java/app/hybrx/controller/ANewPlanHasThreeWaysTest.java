@@ -316,7 +316,7 @@ class ANewPlanHasThreeWaysTest {
         when(server.builder.propose(eq(GymPages.ATHLETE),
                 any())).thenReturn(new GymPlanWriter.Draft(List.of(), "ai.error"));
         GymBriefForm brief = new GymBriefForm();
-        brief.setGymDays(List.of("TUESDAY"));
+        brief.setGymTimes("1");
         ExtendedModelMap model = new ExtendedModelMap();
         assertThat(server.controller.draftPlan(new AthleteIntakeForm(), brief, null, model,
                 new MockHttpSession(), new MockHttpServletResponse())).isEqualTo("plan/new");

@@ -1,8 +1,8 @@
 package app.hybrx.dto;
 
 import java.time.DayOfWeek;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 
 import app.hybrx.model.GymExperience;
 import app.hybrx.model.GymFocus;
@@ -16,13 +16,14 @@ import app.hybrx.model.GymSplit;
  * tutti con {@code gym} perché il modulo è lo stesso dell'editor della scheda (nome, esercizi) e delle tre
  * domande: due campi dello stesso modulo non hanno mai lo stesso nome.
  *
- * <p>Niente si fida di quello che arriva: un giorno che non è un giorno si ignora, una durata che non è
- * fra le cinque torna a un'ora, un'opzione sconosciuta torna a «decide Hybrx». I soli rifiuti sono i due
- * che il modello non può aggiustare: nessun giorno, o più giorni delle schede che si possono chiedere.
+ * <p>Niente si fida di quello che arriva: una durata che non è fra le cinque torna a un'ora, un'opzione sconosciuta
+ * torna a «decide Hybrx». Il solo rifiuto è quello che il modello non può aggiustare: quante volte a settimana, che non
+ * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo: li sceglie chi legge, dalle volte
+ * ({@code GymBuilder.chooseDays}).
  */
 public class GymBriefForm {
 
-    private List<String> gymDays = new ArrayList<>();
+    private String gymTimes;
     private String gymCards;
     private String gymSplit;
     private String gymMinutes;
@@ -41,24 +42,30 @@ public class GymBriefForm {
     public record Read(GymBrief brief, String errorKey) {
     }
 
-    public Read read() {
-        List<DayOfWeek> days = new ArrayList<>();
-        for (DayOfWeek day : DayOfWeek.values()) {
-            if (gymDays != null && gymDays.stream().anyMatch(value -> day.name().equalsIgnoreCase(
-                    value == null ? "" : value.strip()))) {
-                days.add(day);
-            }
+    /**
+     * Il brief letto, con i giorni che {@code chooser} sceglie per le volte a settimana.
+     *
+     * @param chooser i giorni per un numero di volte da 1 a {@link GymBrief#MOST_DAYS}
+     */
+    public Read read(IntFunction<List<DayOfWeek>> chooser) {
+        Integer times = times(gymTimes);
+        if (times == null) {
+            return new Read(null, "plan.brief.error.noTimes");
         }
-        if (days.isEmpty()) {
-            return new Read(null, "plan.brief.error.noDay");
-        }
-        if (days.size() > GymBrief.MOST_DAYS) {
-            return new Read(null, "plan.brief.error.tooManyDays");
-        }
+        List<DayOfWeek> days = chooser.apply(times);
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
         return new Read(new GymBrief(days, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
                 GymFocus.fromId(gymFocus), GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace),
                 preferences(gymPreferences)), null);
+    }
+
+    /** Un numero da 1 a 7, o null. */
+    private static Integer times(String raw) {
+        if (raw == null || !raw.strip().matches("[1-9]")) {
+            return null;
+        }
+        int times = Integer.parseInt(raw.strip());
+        return times <= GymBrief.MOST_DAYS ? times : null;
     }
 
     private static int minutes(String raw) {
@@ -82,12 +89,12 @@ public class GymBriefForm {
                 ? trimmed.substring(0, TextLimits.GYM_PREFERENCES) : trimmed;
     }
 
-    public List<String> getGymDays() {
-        return gymDays;
+    public String getGymTimes() {
+        return gymTimes;
     }
 
-    public void setGymDays(List<String> gymDays) {
-        this.gymDays = gymDays;
+    public void setGymTimes(String gymTimes) {
+        this.gymTimes = gymTimes;
     }
 
     public String getGymCards() {

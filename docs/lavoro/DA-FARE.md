@@ -2633,6 +2633,11 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 > free-exercise-db per le sue voci, quelli scritti da Claude per «Air Bike» e le 35 nostre; i discutibili della fonte
 > (la girata al petto con i femorali come principale, lo slancio con le spalle).
 
+> **[14/10]** *Davide*, in più (DECISIONI 2026-10-14 (1)): le ripetizioni fisse al posto degli intervalli
+> (`GymSkeleton.dosage`), gli accessori che completano una seduta quando l'atleta chiede più esercizi
+> (`GymSkeleton.COMPLETES`), e quanto costa un giorno di palestra quando i giorni li sceglie Hybrx (`GymBuilder.chooseDays`:
+> un'altra seduta lo stesso giorno, il giorno prima delle ripetute o del lungo, nessuna fascia scritta, due giorni di fila).
+
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che
 nessun allenatore ha confermato.

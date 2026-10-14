@@ -279,4 +279,10 @@ atleta tipo in `AGymWeekIsWrittenLikeATrainerWouldTest`, che prova le regole e n
 rivede Davide. **Il modello sceglie, non scrive** (lotto 3): `GymPlanFromCatalog` gli chiede un id per spazio fra i
 candidati, il nome e il perché, e una scelta che non è fra i candidati la sostituisce `GymCandidates.pick`. Una cosa che
 la scheda deve fare - un esercizio da evitare, una dose, un ordine - non va nel suo prompt: va nello scheletro o nei
-candidati, dove vale anche per il ripiego senza modello.
+candidati, dove vale anche per il ripiego senza modello. **E quello che l'atleta chiede alla forma della seduta** («spalle
+ogni giorno», «sempre bicipiti e tricipiti», «almeno 10 esercizi»: 14/10) lo legge `GymWordsReader` in un vocabolario chiuso
+(`GymWishes`) e lo fa lo scheletro: uno schema chiesto in ogni seduta non si toglie, e gli esercizi chiesti vincono sui
+minuti. **Il coach incrocia il catalogo con la conoscenza comune del settore** (Luca, 14/10: *«il coach deve sempre
+incrociare il suo database con la conoscenza comune nel settore»*): chi legge le parole e chi sceglie fra i candidati lo fa
+come un personal trainer esperto, con quello che sa del mestiere; il server tiene comunque solo il vocabolario chiuso e gli
+id dei candidati.

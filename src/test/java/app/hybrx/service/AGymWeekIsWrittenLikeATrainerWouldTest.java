@@ -96,7 +96,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
             assertThat(exercises(card)).as("una tirata, o le scapole dove non c'e' una sbarra")
                     .anyMatch(exercise -> PULLS.contains(exercise.pattern())
                             || exercise.pattern() == Pattern.SHOULDER_ISOLATION);
-            assertThat(card.exercises().get(0).reps()).as("principiante: 8-12 sui principali").isEqualTo("8-12");
+            assertThat(card.exercises().get(0).reps()).as("principiante: 10 sui principali, un numero solo").isEqualTo("10");
         }
     }
 
@@ -144,9 +144,9 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                         && exercise.serves().contains(SportType.SWIMMING)));
     }
 
-    /** Hyrox quattro giorni a tre settimane dalla gara: alto/basso, e due stazioni in ogni seduta, dopo i principali. */
+    /** Hyrox quattro giorni a tre settimane dalla gara: upper/lower, e due stazioni in ogni seduta, dopo i principali. */
     @Test
-    @DisplayName("Hyrox, quattro giorni: alto/basso e due esercizi delle stazioni in ogni seduta; "
+    @DisplayName("Hyrox, quattro giorni: upper/lower e due esercizi delle stazioni in ogni seduta; "
             + "a due settimane dalla gara, mantenimento")
     void aHyroxAthlete() {
         GymNeeds hyrox = needs(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
@@ -212,7 +212,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                 .containsExactly(Kind.UPPER, Kind.LOWER, Kind.PUSH, Kind.PULL, Kind.LEGS);
         assertThat(week.get(0).exercises().get(0)).satisfies(first -> {
             assertThat(first.sets()).isEqualTo(4);
-            assertThat(first.reps()).isEqualTo("6-10");
+            assertThat(first.reps()).as("massa: 8, un numero solo (14/10)").isEqualTo("8");
             assertThat(first.restSeconds()).isEqualTo(105);
         });
         assertThat(count(week, PUSHES)).as("spinta e tirata pari, per le spalle").isEqualTo(count(week, PULLS));
@@ -303,7 +303,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         assertThat(count(week, EnumSet.of(Pattern.HINGE))).isGreaterThanOrEqualTo(2);
         assertThat(count(week, PUSHES)).isEqualTo(count(week, PULLS));
         assertThat(week.get(0).exercises().get(0)).as("forza: pochi, pesanti, recuperi lunghi")
-                .satisfies(first -> assertThat(first.reps()).isEqualTo("3-6"));
+                .satisfies(first -> assertThat(first.reps()).isEqualTo("5"));
     }
 
     @Test
@@ -411,5 +411,59 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
 
         assertThat(CANDIDATES.forSlot(hinge, wanting, Set.of()).get(0).id()).isEqualTo(asked);
         assertThat(before.get(0).id()).isNotEqualTo(asked);
+    }
+
+    /**
+     * Le parole sulla forma della seduta valgono in ogni seduta (Luca, 14/10, con tre schede senza spalle né braccia).
+     * Corre tre volte, palestra tre giorni da un'ora, e chiede spalle, addome, bicipiti e tricipiti a ogni seduta, le
+     * alzate laterali con e senza cavo, e dieci esercizi almeno: ogni scheda li ha, anche oltre l'ora (la richiesta vince
+     * sui minuti), e le due alzate si alternano, una per seduta.
+     */
+    @Test
+    @DisplayName("spalle, addome, bicipiti e tricipiti in ogni seduta, dieci esercizi anche oltre l'ora, alzate alternate")
+    void whatTheAthleteAskedForIsInEverySession() {
+        GymNeeds plain = needs(List.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY), 60,
+                GymFocus.HYPERTROPHY, GymExperience.OVER_TWO_YEARS, GymPlace.FULL_GYM, Map.of(SportType.RUNNING, 3),
+                null);
+        GymNeeds asked = plain.withWords(Set.of(), false, Set.of("Side_Lateral_Raise", "Cable_Seated_Lateral_Raise"),
+                new app.hybrx.dto.GymWishes(EnumSet.of(Pattern.SHOULDER_ISOLATION, Pattern.CORE, Pattern.BICEPS,
+                        Pattern.TRICEPS), List.of(Pattern.SINGLE_LEG), 10));
+
+        List<ChosenCard> week = first(asked);
+        assertThat(week).hasSize(3);
+        List<String> raises = new ArrayList<>();
+        for (ChosenCard card : week) {
+            List<Pattern> patterns = exercises(card).stream().map(CatalogExercise::pattern).toList();
+            assertThat(patterns).as("%s: quello che ha chiesto in ogni seduta", card.kind())
+                    .contains(Pattern.SHOULDER_ISOLATION, Pattern.CORE, Pattern.BICEPS, Pattern.TRICEPS);
+            assertThat(card.exercises()).as("%s: dieci esercizi almeno", card.kind()).hasSizeGreaterThanOrEqualTo(10);
+            assertThat(patterns.get(patterns.size() - 1)).as("il core chiude la seduta").isEqualTo(Pattern.CORE);
+            exercises(card).stream().map(CatalogExercise::id)
+                    .filter(id -> id.equals("Side_Lateral_Raise") || id.equals("Cable_Seated_Lateral_Raise"))
+                    .forEach(raises::add);
+        }
+        assertThat(raises).as("un'alzata laterale per seduta, alternate")
+                .containsExactly("Side_Lateral_Raise", "Cable_Seated_Lateral_Raise", "Side_Lateral_Raise");
+        int seconds = GymSkeleton.of(asked).get(0).slots().stream().mapToInt(GymSkeleton.Slot::seconds).sum();
+        assertThat(seconds).as("oltre l'ora scelta: la richiesta vince sui minuti")
+                .isGreaterThan((60 - GymSkeleton.WARM_UP_MINUTES) * 60);
+        assertThat(first(plain).get(0).exercises()).as("senza parole, lo scheletro di prima").hasSizeLessThan(10);
+    }
+
+    /** Un numero solo, mai un intervallo (Luca, 14/10: «le schede proposte devono avere rep fisse, non range 6-10 o 10-15»). */
+    @Test
+    @DisplayName("ripetizioni, secondi e metri fissi in ogni scopo ed esperienza")
+    void everyDoseIsOneNumber() {
+        for (GymFocus focus : GymFocus.values()) {
+            for (GymExperience experience : GymExperience.values()) {
+                GymSkeleton.Dosage dosage = GymSkeleton.dosage(focus, experience);
+                assertThat(List.of(dosage.mainReps(), dosage.otherReps())).as("%s %s", focus, experience)
+                        .allMatch(reps -> reps.matches("[0-9]+"));
+            }
+        }
+        for (CatalogExercise exercise : new ExerciseCatalog(new ObjectMapper()).all()) {
+            assertThat(new GymSkeleton.Slot(exercise.pattern(), exercise.role(), null, 3, "12", 60, false).dose(exercise))
+                    .as(exercise.id()).doesNotContain("-");
+        }
     }
 }

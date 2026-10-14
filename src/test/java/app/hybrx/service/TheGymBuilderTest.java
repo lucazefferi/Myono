@@ -83,31 +83,46 @@ class TheGymBuilderTest {
      * riorganizza la settimana.
      */
     @Test
-    @DisplayName("la settimana dopo: le ore, l'altra seduta, la palestra già spuntata, l'avviso prima delle ripetute")
-    void thePageShowsNextWeek() {
+    @DisplayName("la pagina propone tante volte quante palestre ci sono già la settimana dopo, o tre")
+    void thePageProposesTheTimes() {
         when(hours.trainingWindows(ATHLETE, MONDAY))
                 .thenReturn(Arrays.asList("19–21", null, null, null, null, null, null));
         when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(
                 session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
-                session(SportType.STRENGTH, MONDAY.plusDays(2), null, null),
-                session(SportType.RUNNING, MONDAY.plusDays(4), SessionKind.QUALITY, "10")));
+                session(SportType.STRENGTH, MONDAY.plusDays(2), null, null)));
 
         GymBuilderPage page = builder.page(ATHLETE, TODAY, Locale.ITALIAN);
-
-        assertThat(page.days()).extracting(GymBuilderPage.Day::id)
-                .containsExactly("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY");
-        assertThat(page.days().get(0).date()).isEqualTo(MONDAY);
-        assertThat(page.days().get(0).window()).isEqualTo("19–21");
-        assertThat(page.days().get(1).other()).isEqualTo(SportType.RUNNING);
-        assertThat(page.days()).extracting(GymBuilderPage.Day::picked)
-                .containsExactly(false, false, true, false, false, false, false);
-        assertThat(page.warnings()).singleElement().satisfies(warning -> {
-            assertThat(warning.id()).isEqualTo("THURSDAY");
-            assertThat(warning.gymDay()).isEqualTo("giovedì");
-            assertThat(warning.hardDay()).isEqualTo("venerdì");
-            assertThat(warning.kind()).isEqualTo(SessionKind.QUALITY);
-        });
+        assertThat(page.times()).as("una palestra già in calendario").isEqualTo(1);
         assertThat(page.facts().hours()).as("gli orari ci sono: una fascia basta").isTrue();
+
+        when(planned.plannedBetween(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of());
+        assertThat(builder.page(ATHLETE, TODAY, Locale.ITALIAN).times()).isEqualTo(GymBuilder.DEFAULT_TIMES);
+    }
+
+    /**
+     * I giorni li sceglie Hybrx dalle volte a settimana (Luca, 14/10: «togli selezione dei giorni e lascia solo quante
+     * volte a settimana»), come li sceglieva l'atleta guardando le caselle: liberi dalle altre sedute, mai il giorno
+     * prima delle ripetute o del lungo, distanziati, dove ha scritto che può allenarsi.
+     */
+    @Test
+    @DisplayName("i giorni scelti da Hybrx: liberi, distanziati, mai il giorno prima delle ripetute o del lungo")
+    void hybrxChoosesTheDays() {
+        List<PlannedSessionView> week = List.of(
+                session(SportType.RUNNING, MONDAY.plusDays(1), SessionKind.EASY_RUN, "8"),
+                session(SportType.RUNNING, MONDAY.plusDays(4), SessionKind.QUALITY, "10"),
+                session(SportType.RUNNING, MONDAY.plusDays(6), SessionKind.LONG_RUN, "18"));
+        List<String> anyHour = Arrays.asList(null, null, null, null, null, null, null);
+
+        assertThat(GymBuilder.chooseDays(3, week, MONDAY, anyHour)).as("liberi e distanziati")
+                .containsExactly(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
+        assertThat(GymBuilder.chooseDays(2, week, MONDAY, anyHour))
+                .as("mai il giovedì prima delle ripetute, né il sabato prima del lungo")
+                .doesNotContain(DayOfWeek.THURSDAY, DayOfWeek.SATURDAY);
+        assertThat(GymBuilder.chooseDays(2, List.of(), MONDAY,
+                Arrays.asList(null, "18–20", null, null, "18–20", null, null)))
+                .as("dove ha scritto che può allenarsi").containsExactly(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY);
+        assertThat(GymBuilder.chooseDays(7, week, MONDAY, anyHour)).hasSize(7);
+        assertThat(GymBuilder.chooseDays(1, List.of(), MONDAY, anyHour)).containsExactly(DayOfWeek.MONDAY);
     }
 
     // ---------- cosa arriva al modello ----------
@@ -142,7 +157,7 @@ class TheGymBuilderTest {
      * pagina avvisava per sabato, e la scheda di sabato aveva le gambe pesanti. Trovato dallo scan del ramo (05/10).
      */
     @Test
-    @DisplayName("il lungo della domenica è lo stesso per l'avviso e per le gambe leggere, con la settimana prima")
+    @DisplayName("il lungo della domenica è lo stesso per la scelta dei giorni e per le gambe leggere, con la settimana prima")
     void theLongRunIsTheSameForTheWarningAndTheLegs() {
         PlannedSessionView longRun = session(SportType.RUNNING, MONDAY.plusDays(6), null, "16");
         PlannedSessionView before = session(SportType.RUNNING, MONDAY.minusDays(1), null, "18");
@@ -154,8 +169,9 @@ class TheGymBuilderTest {
         when(users.getDisciplines(ATHLETE)).thenReturn(List.of());
         when(users.getGoals(ATHLETE)).thenReturn(List.of());
 
-        assertThat(builder.page(ATHLETE, TODAY, Locale.ITALIAN).warnings())
-                .extracting(GymBuilderPage.Warning::id).containsExactly("SATURDAY");
+        assertThat(GymBuilder.chooseDays(6, List.of(before, longRun), MONDAY,
+                Arrays.asList(null, null, null, null, null, null, null)))
+                .as("il sabato prima del lungo è l'ultimo che Hybrx sceglie").doesNotContain(DayOfWeek.SATURDAY);
         assertThat(builder.needs(ATHLETE, TODAY, brief(false, DayOfWeek.SATURDAY)).lightLegsDays())
                 .containsExactly(DayOfWeek.SATURDAY);
     }
@@ -363,25 +379,27 @@ class TheGymBuilderTest {
     // ---------- il modulo ----------
 
     @Test
-    @DisplayName("il modulo: almeno un giorno, al più sei, e quello che non si riconosce torna al suo valore")
+    @DisplayName("il modulo: da 1 a 7 volte, i giorni da chi sceglie, e quello che non si riconosce torna al suo valore")
     void theFormIsReadOnTheServer() {
-        GymBriefForm none = new GymBriefForm();
-        assertThat(none.read().errorKey()).isEqualTo("plan.brief.error.noDay");
-
+        java.util.function.IntFunction<List<DayOfWeek>> chooser = times -> List.of(DayOfWeek.values()).subList(0, times);
+        for (String wrong : new String[] {null, "", "0", "8", "3,5", "tre", "-1"}) {
+            GymBriefForm form = new GymBriefForm();
+            form.setGymTimes(wrong);
+            assertThat(form.read(chooser).errorKey()).as(String.valueOf(wrong)).isEqualTo("plan.brief.error.noTimes");
+        }
         GymBriefForm seven = new GymBriefForm();
-        seven.setGymDays(new ArrayList<>(Arrays.stream(DayOfWeek.values()).map(DayOfWeek::name).toList()));
-        assertThat(seven.read().errorKey()).isEqualTo("plan.brief.error.tooManyDays");
+        seven.setGymTimes("7");
+        assertThat(seven.read(chooser).brief().days()).as("sette volte: tutti i giorni").hasSize(7);
 
         GymBriefForm typed = new GymBriefForm();
-        typed.setGymDays(List.of("SATURDAY", "tuesday", "someday"));
+        typed.setGymTimes(" 2 ");
         typed.setGymCards("one");
         typed.setGymMinutes("1000");
         typed.setGymExperience("<script>");
         typed.setGymPlace("home_dumbbells");
         typed.setGymPreferences("x".repeat(400));
-        GymBrief brief = typed.read().brief();
-        assertThat(brief.days()).as("in ordine di settimana, non di arrivo")
-                .containsExactly(DayOfWeek.TUESDAY, DayOfWeek.SATURDAY);
+        GymBrief brief = typed.read(chooser).brief();
+        assertThat(brief.days()).as("quelli di chi sceglie").containsExactly(DayOfWeek.MONDAY, DayOfWeek.TUESDAY);
         assertThat(brief.oneCard()).isTrue();
         assertThat(brief.cards()).isEqualTo(1);
         assertThat(brief.minutes()).isEqualTo(GymBrief.DEFAULT_MINUTES);

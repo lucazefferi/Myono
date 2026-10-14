@@ -80,6 +80,8 @@ public final class GymPages {
             when(vision.isAvailable()).thenReturn(scanAvailable);
             when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
             when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
+            when(builder.chooseDays(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt()))
+                    .thenAnswer(call -> chosenDays(call.getArgument(1)));
             controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
                     photoLimit, intake, builder, templates);
         }
@@ -184,25 +186,21 @@ public final class GymPages {
     }
 
     /**
-     * La settimana dopo del builder com'era nel mock del 04/10: le ore il lunedì e il mercoledì, la corsa il
-     * martedì, le ripetute il venerdì e il lungo la domenica, una palestra già il mercoledì; e l'avviso del
-     * giovedì, il giorno prima delle ripetute.
+     * La pagina del builder: tre volte a settimana già scelte, e cosa sa già Hybrx. Dal 14/10 i giorni non si spuntano: li
+     * sceglie Hybrx ({@link #chosenDays}).
      */
     public static GymBuilderPage builderPage() {
-        LocalDate monday = LocalDate.of(2026, 10, 5);
-        String[][] names = {{"MONDAY", "lun", "lunedì"}, {"TUESDAY", "mar", "martedì"},
-                {"WEDNESDAY", "mer", "mercoledì"}, {"THURSDAY", "gio", "giovedì"}, {"FRIDAY", "ven", "venerdì"},
-                {"SATURDAY", "sab", "sabato"}, {"SUNDAY", "dom", "domenica"}};
-        String[] windows = {"19–21", null, "18–20", "19–21", null, "9–12", null};
-        SportType[] others = {null, SportType.RUNNING, null, null, SportType.RUNNING, null, SportType.RUNNING};
-        List<GymBuilderPage.Day> days = new ArrayList<>();
-        for (int index = 0; index < 7; index++) {
-            days.add(new GymBuilderPage.Day(names[index][0], names[index][1], names[index][2],
-                    monday.plusDays(index), windows[index], others[index], index == 2));
-        }
-        return new GymBuilderPage(days,
-                List.of(new GymBuilderPage.Warning("THURSDAY", "giovedì", "venerdì", SessionKind.QUALITY)),
+        return new GymBuilderPage(3,
                 new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, true, List.of(SportType.RUNNING), 0, 3));
+    }
+
+    /** I giorni che Hybrx sceglie per una, due o tre volte in questa settimana di prova. */
+    public static List<java.time.DayOfWeek> chosenDays(int times) {
+        return switch (times) {
+            case 1 -> List.of(java.time.DayOfWeek.MONDAY);
+            case 2 -> List.of(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.THURSDAY);
+            default -> List.of(java.time.DayOfWeek.TUESDAY, java.time.DayOfWeek.THURSDAY, java.time.DayOfWeek.SATURDAY);
+        };
     }
 
     /** Una serie come la scrive la colonna: il carico con due decimali. */

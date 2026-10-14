@@ -63,9 +63,10 @@ class TheBuilderShowsEveryCardFirstTest {
                         List.of(new ScannedSet("8", null, null), new ScannedSet("8", null, null)), null)));
     }
 
-    private static GymBriefForm askingFor(String cards, String... days) {
+    /** Il modulo con quante volte a settimana, e una o una scheda per volta; i giorni li sceglie Hybrx (GymPages.chosenDays). */
+    private static GymBriefForm askingFor(String cards, Integer times) {
         GymBriefForm form = new GymBriefForm();
-        form.setGymDays(List.of(days));
+        form.setGymTimes(times == null ? null : String.valueOf(times));
         form.setGymCards(cards);
         return form;
     }
@@ -88,7 +89,7 @@ class TheBuilderShowsEveryCardFirstTest {
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = server.controller.draftPlan(new AthleteIntakeForm(),
-                askingFor("day", "TUESDAY", "THURSDAY", "SATURDAY"), "true", model, session,
+                askingFor("day", 3), "true", model, session,
                 new MockHttpServletResponse());
 
         assertThat(view).isEqualTo("fragments/plan-create :: steps");
@@ -120,7 +121,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", "TUESDAY", "THURSDAY", "SATURDAY"),
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 3),
                 "true", model, new MockHttpSession(), new MockHttpServletResponse());
 
         String page = steps(model);
@@ -137,7 +138,7 @@ class TheBuilderShowsEveryCardFirstTest {
         MockHttpSession session = new MockHttpSession();
         ExtendedModelMap model = new ExtendedModelMap();
 
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", "MONDAY", "THURSDAY"), "true",
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 2), "true",
                 model, session, new MockHttpServletResponse());
 
         assertThat(session.getAttribute("gymBuilderProposal")).isNull();
@@ -148,38 +149,38 @@ class TheBuilderShowsEveryCardFirstTest {
     }
 
     /**
-     * Nessun giorno: il modello non si chiama, e con lo script la frase va nel passo dei giorni. Il legame
+     * Nessuna volta a settimana: il modello non si chiama, e con lo script la frase va nel passo delle volte. Il legame
      * fra i due file si prova sui due lati: l'id che il controller nomina è quello che la pagina ha.
      */
     @Test
-    @DisplayName("nessun giorno: niente modello, e la frase torna nel passo dei giorni")
+    @DisplayName("nessuna volta a settimana: niente modello, e la frase torna nel suo passo")
     void noDayAsksNothing() {
         GymPages.Server server = new GymPages.Server();
         MockHttpServletResponse response = new MockHttpServletResponse();
         ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day"), "true", model,
+        String view = server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", null), "true", model,
                 new MockHttpSession(), response);
 
         verify(server.builder, never()).propose(any(), any());
         assertThat(view).isEqualTo("fragments/plan-create :: daysError");
-        assertThat(TemplatePages.view(view, new HashMap<>(model))).isEqualTo("Scegli almeno un giorno.");
+        assertThat(TemplatePages.view(view, new HashMap<>(model))).isEqualTo("Scegli quante volte a settimana, da 1 a 7.");
         String target = response.getHeader("HX-Retarget");
         assertThat(target).isEqualTo("#plan-create-days-error");
         assertThat(GymPages.newPage(server.newPlan("hybrx"))).contains("id=\"" + target.substring(1) + "\"");
     }
 
     @Test
-    @DisplayName("senza script, nessun giorno ridisegna la pagina con la frase nel passo dei giorni")
+    @DisplayName("senza script, nessuna volta a settimana ridisegna la pagina con la frase nel suo passo")
     void noDayWithoutAScriptRedrawsThePage() {
         GymPages.Server server = new GymPages.Server();
         ExtendedModelMap model = new ExtendedModelMap();
 
-        assertThat(server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day"), null, model,
+        assertThat(server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", null), null, model,
                 new MockHttpSession(), new MockHttpServletResponse())).isEqualTo("plan/new");
 
         String error = TemplatePages.element(GymPages.newPage(new HashMap<>(model)), "id=\"plan-create-days-error\"");
-        assertThat(error).contains("Scegli almeno un giorno.").contains("data-arrive-here=\"true\"");
+        assertThat(error).contains("Scegli quante volte a settimana, da 1 a 7.").contains("data-arrive-here=\"true\"");
     }
 
     @Test
@@ -191,7 +192,7 @@ class TheBuilderShowsEveryCardFirstTest {
         when(server.builder.createAll(eq(GymPages.ATHLETE), any(), any(), eq(true)))
                 .thenReturn(new GymBuilder.Created(2, 8, null));
         MockHttpSession session = new MockHttpSession();
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", "MONDAY", "THURSDAY"), "true",
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true",
                 new ExtendedModelMap(), session, new MockHttpServletResponse());
 
         GymBriefForm calendar = new GymBriefForm();
@@ -226,56 +227,37 @@ class TheBuilderShowsEveryCardFirstTest {
         when(server.plans.createStarted(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of(created));
         when(server.builder.putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)), any())).thenReturn(8);
 
-        GymBriefForm unticked = askingFor("one", "MONDAY", "THURSDAY");
+        GymBriefForm unticked = askingFor("one", 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         server.controller.createStarted(new PlanSaveForm(), unticked, redirect);
         verify(server.builder, never()).putOnTheCalendar(any(), any(), any());
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
 
-        GymBriefForm ticked = askingFor("one", "MONDAY", "THURSDAY");
+        GymBriefForm ticked = askingFor("one", 2);
         ticked.setGymCalendar(true);
         redirect = new RedirectAttributesModelMap();
         server.controller.createStarted(new PlanSaveForm(), ticked, redirect);
         verify(server.builder).putOnTheCalendar(eq(GymPages.ATHLETE), eq(List.of(created)),
-                eq(ticked.read().brief()));
+                eq(ticked.read(GymPages::chosenDays).brief()));
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan.calendar");
-        assertThat(ticked.read().brief().days()).containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
+        assertThat(ticked.read(GymPages::chosenDays).brief().days()).as("i giorni scelti da Hybrx")
+                .containsExactly(DayOfWeek.MONDAY, DayOfWeek.THURSDAY);
     }
 
     /**
-     * Le caselle dei giorni stanno dentro la carta, allineate al resto: uscivano di sedici punti per lato,
-     * e sul telefono si leggeva come un errore (Luca, 04/10: «sistema, i giorni sbordano»). Chiesto alla
-     * cascata, su tre larghezze e senza script: una regola scritta dopo che le rimette fuori va rossa.
+     * Il passo delle volte a settimana: un menu a tendina da 1 a 7, già sulla scelta della pagina, e nessun giorno da
+     * spuntare (Luca, 14/10: «togli selezione dei giorni e lascia solo selezione quante volte a settimana»).
      */
     @Test
-    @DisplayName("le caselle dei giorni non escono dalla carta")
-    void theDaysStayInsideTheCard() throws Exception {
-        Cascade css = Cascade.app();
-        List<Cascade.El> days = Cascade.chain("html", "body", "main.app-shell", "section.card.plan-create",
-                "form.plan-create-wizard.plan-create-wizard-ready", "fieldset.plan-create-step.gym-brief",
-                "div.gym-days");
-        for (Cascade.Context context : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT,
-                new Cascade.Context(412, true, false))) {
-            for (String side : List.of("margin-left", "margin-right")) {
-                Cascade.Winner winner = css.winner(days, side, context);
-                assertThat(winner == null ? null : winner.value()).as("%s a %d punti", side, context.width())
-                        .satisfiesAnyOf(value -> assertThat(value).isNull(),
-                                value -> assertThat(value).doesNotStartWith("-"));
-            }
-        }
-    }
-
-    /** La pagina del builder com'era nel mock: sette giorni, le ore, l'altra seduta, l'avviso. */
-    @Test
-    @DisplayName("il passo dei giorni: sette caselle con la data, le ore o l'altra seduta, e l'avviso del giovedì")
-    void theDaysStepIsDrawn() {
+    @DisplayName("il passo delle volte: un menu da 1 a 7, già su tre, e niente giorni da spuntare")
+    void theTimesStepIsDrawn() {
         String page = GymPages.newPage(new GymPages.Server().newPlan("hybrx"));
         String days = TemplatePages.element(page, "data-plan-create-step=\"days\"");
 
-        assertThat(count(days, "name=\"gymDays\"")).isEqualTo(7);
-        assertThat(days).contains(">19–21<").contains(">Corsa<")
-                .contains("Palestra giovedì, ripetute venerdì: Hybrx lo sa quando scrive la scheda di giovedì.")
-                .containsPattern("value=\"WEDNESDAY\"[^>]*checked|checked[^>]*value=\"WEDNESDAY\"");
+        assertThat(days).contains("name=\"gymTimes\"").doesNotContain("gymDays");
+        assertThat(count(days, "<option")).isEqualTo(7);
+        assertThat(days).containsPattern("value=\"3\"[^>]*selected|selected[^>]*value=\"3\"")
+                .contains(">1 volta<").contains(">7 volte<");
         String brief = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
         assertThat(brief).contains("name=\"gymExperience\"").contains("name=\"gymPlace\"")
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
@@ -296,7 +278,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(new GymPlanWriter.Draft(List.of(day), null, "plan.brief.notice.fixed"));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", "MONDAY"), "true", model,
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 1), "true", model,
                 new MockHttpSession(), new MockHttpServletResponse());
 
         String page = steps(model);
@@ -313,7 +295,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(new GymPlanWriter.Draft(List.of(card("Total body")), null));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", "MONDAY"), "true", model,
+        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 1), "true", model,
                 new MockHttpSession(), new MockHttpServletResponse());
 
         assertThat(steps(model)).doesNotContain("alert-notice");

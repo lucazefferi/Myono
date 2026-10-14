@@ -1,48 +1,21 @@
 package app.hybrx.dto;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
-import app.hybrx.model.SessionKind;
 import app.hybrx.model.SportType;
 
 /**
- * Quello che la pagina del builder delle schede mostra prima di chiedere la proposta (04/10): i sette
- * giorni della settimana dopo, gli avvisi sui giorni prima di una seduta dura, e cosa sa già Hybrx.
+ * Quello che la pagina del builder delle schede mostra prima di chiedere la proposta (04/10): quante volte a settimana
+ * propone, e cosa sa già Hybrx. Fino al 14/10 c'erano i sette giorni della settimana dopo da spuntare, con gli avvisi
+ * sui giorni prima di una seduta dura; Luca li ha tolti (<i>«togli selezione dei giorni e lascia solo quante volte a
+ * settimana»</i>): i giorni li sceglie Hybrx ({@code GymBuilder.chooseDays}), con le stesse regole.
  *
- * @param days     da lunedì a domenica, la settimana dopo
- * @param warnings un avviso per ogni giorno di palestra possibile il giorno prima di una seduta dura
- * @param facts    le righe di «Cosa sa già Hybrx»
+ * @param times quante volte a settimana, già scelto quando la pagina si apre: le palestre già in calendario la
+ *              settimana dopo, o tre
+ * @param facts le righe di «Cosa sa già Hybrx»
  */
-public record GymBuilderPage(List<Day> days, List<Warning> warnings, Facts facts) {
-
-    /**
-     * Un giorno, come lo vede la sua casella.
-     *
-     * @param id      il valore che torna dal modulo ({@code DayOfWeek.name()})
-     * @param label   il nome corto, nella lingua di chi guarda («mar»)
-     * @param name    il nome intero, per le frasi («martedì»)
-     * @param date    la data della settimana dopo
-     * @param window  quando può allenarsi quel giorno, da «Stile di vita e orari» («19–21»), o null
-     * @param other   la disciplina di un'altra seduta già in calendario quel giorno, o null
-     * @param picked  spuntato quando la pagina si apre: c'è già una palestra in calendario quel giorno
-     */
-    public record Day(String id, String label, String name, LocalDate date, String window, SportType other,
-            boolean picked) {
-    }
-
-    /**
-     * La palestra un giorno prima di una seduta dura: la regola che il server usa già per riorganizzare
-     * la settimana ({@code WeekRearranger.GYM_BEFORE_HARD}), detta prima di scegliere.
-     *
-     * @param id       il giorno della palestra, come {@link Day#id}
-     * @param gymDay   il suo nome intero
-     * @param hardDay  il nome intero del giorno dopo
-     * @param kind     che seduta dura è, per la frase (ripetute, lungo)
-     */
-    public record Warning(String id, String gymDay, String hardDay, SessionKind kind) {
-    }
+public record GymBuilderPage(int times, Facts facts) {
 
     /**
      * Le righe di «Cosa sa già Hybrx»: quello che lo scrittore delle schede legge già, detto all'atleta

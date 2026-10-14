@@ -676,6 +676,16 @@ pagina dice di riprovare, o, con il modello spento, che per leggerle serve lui (
 diceva che la scrittura delle schede non era attiva, e le regole invece funzionano). `docs/DECISIONI.md` 2026-10-05 (2)
 e (7).
 
+> **[14/10]** **Le parole dicono anche la forma della seduta**, e il modello le legge con la conoscenza comune del settore
+> (Luca: *«il coach deve sempre incrociare il suo database con la conoscenza comune nel settore»*). Oltre a escludere e
+> preferire, `GymWordsReader` risponde con gli schemi da mettere in **ogni seduta** (`everySession`: «addome a ogni seduta»
+> è CORE), quelli **voluti di più** (`favourPatterns`) e **quanti esercizi almeno** (`minExercises`, al più 12); uno schema
+> escluso non si chiede mai. Il prompt gli dice di leggere le parole come un personal trainer («spalle» sono alzate e spinte
+> sopra la testa, «con e senza cavo» sono due esercizi), e la risposta ha un tetto di 700 token (era 600). Anche la scelta
+> fra i candidati (`GymPlanFromCatalog`) giudica con quello che è conoscenza comune: le parole dell'atleta, una scheda che
+> allena quello che dice il suo nome, niente doppioni, un ordine sensato. Il server tiene sempre e solo il vocabolario chiuso
+> e gli id dei candidati. `docs/DECISIONI.md` 2026-10-14 (1).
+
 **Una seduta fatta si racconta con i km corsi (10/10).** La riga della seduta nel prompt dice la divisione delle ripetute
 (riscaldamento, ripetute, defaticamento) come un ordine solo per una seduta da fare; a seduta fatta la dice come «the PLAN, not
 what they ran», e quando i km corsi non sono quelli previsti (oltre il 5%) Java scrive i due numeri e l'ordine di parlare dei km

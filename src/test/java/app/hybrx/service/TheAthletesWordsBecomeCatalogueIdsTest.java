@@ -164,4 +164,31 @@ class TheAthletesWordsBecomeCatalogueIdsTest {
             verify(BUDGET, times(3)).reserve(any(), eq("gym-words"));
         }
     }
+
+    /**
+     * Le parole sulla forma della seduta diventano schemi e un numero (Luca, 14/10: «spalle ogni giorno con alzate
+     * laterali con e senza cavo, addome a ogni seduta, sempre un esercizio di bicipiti e uno di tricipiti, 10 esercizi per
+     * scheda almeno», e la proposta non aveva né spalle né braccia). Uno schema escluso non si chiede, e un numero fuori
+     * misura si ferma al tetto.
+     */
+    @Test
+    @DisplayName("ogni seduta, gli schemi voluti e quanti esercizi: dalle parole, e escludere vince")
+    void theShapeOfTheSession() {
+        GymWordsReader.Read read = PARSER.parse("""
+                {"exclude":["plank","dead bug"],"excludePatterns":["POWER"],"prefer":["alzate laterali","alzate laterali ai cavi"],
+                 "everySession":["SHOULDER_ISOLATION","CORE","BICEPS","TRICEPS","POWER","NOT_A_PATTERN"],
+                 "favourPatterns":["SINGLE_LEG","POWER"],"minExercises":10}""");
+
+        assertThat(read.failed()).isFalse();
+        assertThat(read.wishes().everySession()).containsExactlyInAnyOrder(Pattern.SHOULDER_ISOLATION, Pattern.CORE,
+                Pattern.BICEPS, Pattern.TRICEPS);
+        assertThat(read.wishes().favoured()).containsExactly(Pattern.SINGLE_LEG);
+        assertThat(read.wishes().minExercises()).isEqualTo(10);
+        assertThat(read.preferred()).contains("Side_Lateral_Raise", "Cable_Seated_Lateral_Raise");
+        assertThat(PARSER.parse("{\"minExercises\":100}").wishes().minExercises()).as("al tetto")
+                .isEqualTo(app.hybrx.dto.GymWishes.MOST_EXERCISES);
+        assertThat(PARSER.parse("{\"exclude\":[]}").wishes().isEmpty()).as("niente chiesto").isTrue();
+        assertThat(GymWordsReader.instructions()).as("letto come lo leggerebbe un personal trainer")
+                .contains("common knowledge in").contains("\"everySession\"").contains("\"minExercises\"");
+    }
 }

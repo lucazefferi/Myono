@@ -111,35 +111,106 @@ public class GymBuilder {
 
     // ---------- la pagina ----------
 
-    /** I giorni della settimana dopo, gli avvisi, e cosa sa già Hybrx, oggi per l'atleta. */
+    /** Quante volte a settimana proporre, e cosa sa già Hybrx, oggi per l'atleta. */
     public GymBuilderPage page(UUID userId, Locale locale) {
         return page(userId, clock.today(userId), locale);
     }
 
     GymBuilderPage page(UUID userId, LocalDate today, Locale locale) {
         TrainingWeek next = TrainingWeek.containing(today).next();
-        List<PlannedSessionView> week = openBetween(userId, next.monday(), next.sunday());
         List<String> windows = hours.trainingWindows(userId, next.monday());
+        long gymDays = openBetween(userId, next.monday(), next.sunday()).stream()
+                .filter(session -> session.sport() == SportType.STRENGTH)
+                .map(PlannedSessionView::plannedOn).distinct().count();
+        int times = gymDays > 0 ? (int) Math.min(GymBrief.MOST_DAYS, gymDays) : DEFAULT_TIMES;
+        return new GymBuilderPage(times, facts(userId, today, windows));
+    }
 
-        List<GymBuilderPage.Day> days = new ArrayList<>();
-        List<GymBuilderPage.Warning> warnings = new ArrayList<>();
+    /** Le volte a settimana proposte a chi non ha palestre in calendario: tre, la frequenza più comune. */
+    static final int DEFAULT_TIMES = 3;
+
+    // ---------- i giorni, scelti da Hybrx ----------
+
+    /*
+     * Quanto costa un giorno di palestra, e una settimana di giorni (14/10, Luca: «togli selezione dei giorni e lascia solo
+     * quante volte a settimana»). I giorni li sceglie Hybrx come li sceglieva l'atleta guardando le caselle: liberi dalle
+     * altre sedute, mai il giorno prima delle ripetute o del lungo (la regola dell'avviso che c'era sotto i giorni,
+     * WeekRearranger.GYM_BEFORE_HARD), dove ha scritto che può allenarsi, uno dei giorni con una palestra già in
+     * calendario, e distanziati: due giorni di fila costano. Proposte da confermare con Davide, come le altre.
+     */
+    static final int COST_OTHER_SESSION = 3;
+    static final int COST_BEFORE_HARD = 4;
+    static final int COST_NO_WINDOW = 2;
+    static final int COST_BACK_TO_BACK = 2;
+    static final int GAIN_GYM_ALREADY = 1;
+
+    /**
+     * I giorni della settimana dopo per {@code count} palestre, in ordine: la combinazione che costa meno, e fra due che
+     * costano uguale quella che comincia prima. Tutti e sette per sette volte.
+     */
+    public List<DayOfWeek> chooseDays(UUID userId, int count) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek next = TrainingWeek.containing(today).next();
+        List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(1), next.sunday().plusDays(1));
+        return chooseDays(count, week, next.monday(), hours.trainingWindows(userId, next.monday()));
+    }
+
+    static List<DayOfWeek> chooseDays(int count, List<PlannedSessionView> week, LocalDate monday, List<String> windows) {
+        int wanted = Math.max(1, Math.min(GymBrief.MOST_DAYS, count));
+        boolean anyWindow = windows != null && windows.stream().anyMatch(window -> window != null);
+        int[] cost = new int[7];
         for (int index = 0; index < 7; index++) {
-            LocalDate date = next.monday().plusDays(index);
-            DayOfWeek day = date.getDayOfWeek();
-            SportType other = week.stream()
-                    .filter(session -> session.plannedOn().equals(date) && session.sport() != SportType.STRENGTH)
-                    .map(PlannedSessionView::sport).findFirst().orElse(null);
-            boolean gym = week.stream()
-                    .anyMatch(session -> session.plannedOn().equals(date) && session.sport() == SportType.STRENGTH);
-            days.add(new GymBuilderPage.Day(day.name(), day.getDisplayName(TextStyle.SHORT, locale),
-                    day.getDisplayName(TextStyle.FULL, locale), date, windows.get(index), other, gym));
-            SessionKind hard = hardOn(week, date.plusDays(1));
-            if (hard != null) {
-                warnings.add(new GymBuilderPage.Warning(day.name(), day.getDisplayName(TextStyle.FULL, locale),
-                        day.plus(1).getDisplayName(TextStyle.FULL, locale), hard));
+            LocalDate date = monday.plusDays(index);
+            boolean other = week.stream().anyMatch(session -> session.plannedOn().equals(date)
+                    && session.sport() != SportType.STRENGTH);
+            boolean gym = week.stream().anyMatch(session -> session.plannedOn().equals(date)
+                    && session.sport() == SportType.STRENGTH);
+            cost[index] = (other ? COST_OTHER_SESSION : 0) + (hardOn(week, date.plusDays(1)) != null ? COST_BEFORE_HARD : 0)
+                    + (anyWindow && windows.get(index) == null ? COST_NO_WINDOW : 0) - (gym ? GAIN_GYM_ALREADY : 0);
+        }
+        // Le combinazioni in ordine (lun-mar-mer, lun-mar-gio, ...): vince la prima che costa meno, cioè fra due che
+        // costano uguale quella che comincia prima.
+        int[] best = null;
+        int bestCost = Integer.MAX_VALUE;
+        int[] chosen = new int[wanted];
+        for (int i = 0; i < wanted; i++) {
+            chosen[i] = i;
+        }
+        while (true) {
+            int total = 0;
+            for (int i = 0; i < wanted; i++) {
+                total += cost[chosen[i]];
+            }
+            for (int i = 0; i < wanted; i++) {
+                // Il giorno dopo, anche la domenica col lunedì della settimana seguente: la stessa palestra torna.
+                int after = (chosen[i] + 1) % 7;
+                for (int j = 0; j < wanted; j++) {
+                    if (chosen[j] == after && wanted < 7) {
+                        total += COST_BACK_TO_BACK;
+                    }
+                }
+            }
+            if (total < bestCost) {
+                bestCost = total;
+                best = chosen.clone();
+            }
+            int i = wanted - 1;
+            while (i >= 0 && chosen[i] == 7 - wanted + i) {
+                i--;
+            }
+            if (i < 0) {
+                break;
+            }
+            chosen[i]++;
+            for (int j = i + 1; j < wanted; j++) {
+                chosen[j] = chosen[j - 1] + 1;
             }
         }
-        return new GymBuilderPage(days, warnings, facts(userId, today, windows));
+        List<DayOfWeek> days = new ArrayList<>();
+        for (int index : best) {
+            days.add(DayOfWeek.of(index + 1));
+        }
+        return List.copyOf(days);
     }
 
     /** La seduta dura di quel giorno - ripetute, lungo, gara, corsa compromessa -, o null. */
@@ -232,7 +303,7 @@ public class GymBuilder {
         return raceSoon ? new GymNeeds(needs.days(), needs.oneCard(), needs.split(), needs.minutes(), needs.focus(),
                 needs.experience(), needs.place(), needs.disciplines(), needs.goalSport(), true, needs.lightLegsDays(),
                 needs.lowAdherence(), needs.lowRecovery(), needs.excluded(), needs.avoidOverhead(), needs.withALoad(),
-                needs.preferred()) : needs;
+                needs.preferred(), needs.wishes()) : needs;
     }
 
     /**

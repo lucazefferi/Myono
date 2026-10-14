@@ -26,17 +26,24 @@
         Three questions before Hybrx writes anything.
     </p>
 
+    <!--/* Una domanda per riquadro (Luca, 14/10, nel builder: «ogni campo separato e racchiuso in box a sé con
+         titoletto»): .intake-field, che il builder disegna come le sue domande. */-->
+    <div class="intake-field">
     <label th:for="${id} + '-intent'" th:text="#{intake.intent}">What do you want out of this?</label>
     <textarea rows="2" name="intent" th:id="${id} + '-intent'" th:maxlength="${T(app.hybrx.dto.TextLimits).INTAKE_TEXT}"
               th:placeholder="#{intake.intent.hint}"
               th:text="${intake?.intent()}"></textarea>
+    </div>
 
+    <div class="intake-field">
     <label th:for="${id} + '-limitations'"
            th:text="#{intake.limitations}">Any injuries or limitations?</label>
     <textarea rows="2" name="limitations" th:id="${id} + '-limitations'" th:maxlength="${T(app.hybrx.dto.TextLimits).INTAKE_TEXT}"
               th:placeholder="#{intake.limitations.hint}"
               th:text="${intake?.limitations()}"></textarea>
+    </div>
 
+    <div class="intake-field">
     <label th:for="${id} + '-diet'" th:text="#{intake.diet}">Food or metabolic conditions?</label>
     <textarea rows="2" name="dietConditions" th:id="${id} + '-diet'" th:maxlength="${T(app.hybrx.dto.TextLimits).INTAKE_TEXT}"
               th:placeholder="#{intake.diet.hint}"
@@ -51,6 +58,7 @@
         <input type="checkbox" name="noDietConditions" th:id="${id} + '-nodiet'"
                th:checked="${intake != null and intake.noDietConditions()}">
         <label th:for="${id} + '-nodiet'" th:text="#{intake.diet.none}">Nothing to declare</label>
+    </div>
     </div>
 </div>
 
