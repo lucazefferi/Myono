@@ -44,10 +44,33 @@ public class PainFollowUp {
 
     /**
      * La domanda della home: il dolore (zona e lato, per il modulo), come si legge, quando e quanto era l'ultima volta,
-     * e se è il giorno dell'infortunio, con il giorno in cui è cominciato.
+     * e se è il giorno dell'infortunio, con il giorno in cui è cominciato. {@code zone} è il nome della zona da solo
+     * («Polpaccio»), che la home scrive nell'accento (Luca, 14/10: «solo il nome polpaccio, ginocchio e non tutta la
+     * frase lo scrivi in colore accento»).
      */
-    public record Ask(BodyArea area, BodyArea.Side side, String where, String lastTime, int intensity,
+    public record Ask(BodyArea area, BodyArea.Side side, String zone, String where, String lastTime, int intensity,
             boolean injuryDue, String since) {
+
+        /** Quello che nel titolo viene dopo il nome della zona: «, lato destro», o niente per una zona senza lato. */
+        public String afterZone() {
+            return where.startsWith(zone) ? where.substring(zone.length()) : "";
+        }
+
+        /** Se il titolo può scrivere la zona da sola e poi il resto; altrimenti la frase intera è la zona. */
+        public String zoneShown() {
+            return where.startsWith(zone) ? zone : where;
+        }
+    }
+
+    /** C'è un dolore da richiedere oggi: finché c'è, il coach della home non scrive i suoi consigli (14/10). */
+    @Transactional(readOnly = true)
+    public boolean askDue(UUID userId, AthleteNow now) {
+        return open(userId).stream().anyMatch(pain -> due(pain, now));
+    }
+
+    /** Da richiedere oggi: l'ultimo numero non è di oggi ({@link #ASK_AFTER_DAYS}). */
+    private static boolean due(PainReport pain, AthleteNow now) {
+        return !lastDay(pain, now).isAfter(now.today().minusDays(ASK_AFTER_DAYS));
     }
 
     private final PainReportRepository pains;
@@ -92,9 +115,10 @@ public class PainFollowUp {
     public Optional<Ask> dueFor(List<PainReport> open, AthleteNow now, Locale locale) {
         LocalDate today = now.today();
         return open.stream()
-                .filter(pain -> !lastDay(pain, now).isAfter(today.minusDays(ASK_AFTER_DAYS)))
+                .filter(pain -> due(pain, now))
                 .min(Comparator.comparing(PainReport::ratedAt))
                 .map(pain -> new Ask(pain.area(), pain.side(),
+                        CoachOperations.capitalized(messages.getMessage(pain.area().messageKey(), null, locale), locale),
                         CoachOperations.capitalized(PainAdaptation.label(messages, pain.area(), pain.side(), locale),
                                 locale),
                         CoachOperations.capitalized(CoachOperations.dayLabel(lastDay(pain, now), locale), locale),

@@ -128,7 +128,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 mock(ActivityQueryService.class), new app.hybrx.service.LifestyleHours(mock(app.hybrx.repository.LifestyleRepository.class)));
         when(provider.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
-        advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn())).build();
+        advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.hybrx.service.PainFollowUp.class), org.mockito.Mockito.mock(app.hybrx.service.AthleteClock.class))).build();
     }
 
     /** La home, con quello che il servizio vero dice dei pareri: cosa c'è, e cosa è da scrivere. */

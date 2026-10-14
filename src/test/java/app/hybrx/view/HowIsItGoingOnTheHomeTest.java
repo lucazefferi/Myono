@@ -20,16 +20,16 @@ import app.hybrx.service.PainFollowUp;
 /**
  * «Come va?» sulla home (lotto 3, 06/10), come nel mock approvato da Luca: le stesse pillole della chat, e il numero va
  * a {@code /chat/pain}, che lo scrive nella conversazione e ci porta. Zona, lato e numero li controlla il server. Dal
- * 14/10 la carta sta in «Oggi» al posto di «Hybrx dice», finché il numero non è detto, con la zona in un riquadro suo
- * sopra alla scala (Luca: «evidenzia maggiormente a quale distretto corporeo si riferisce ogni scala di selezione»).
+ * 14/10 la carta sta in «Oggi» al posto di «Hybrx dice», finché il numero non è detto, e il nome della zona da solo è
+ * nell'accento (Luca: «scrivi solo il nome polpaccio, ginocchio e non tutta la frase lo scrivi in colore accento»).
  */
 class HowIsItGoingOnTheHomeTest {
 
-    private static final PainFollowUp.Ask KNEE = new PainFollowUp.Ask(BodyArea.KNEE, BodyArea.Side.RIGHT,
+    private static final PainFollowUp.Ask KNEE = new PainFollowUp.Ask(BodyArea.KNEE, BodyArea.Side.RIGHT, "Ginocchio",
             "Ginocchio, lato destro", "Sabato 03/10", 5, false, "martedì 29/09");
 
     @Test
-    @DisplayName("la carta: in «Oggi» al posto di «Hybrx dice», la zona sopra alla scala, l'ultimo numero segnato, verso /chat/pain")
+    @DisplayName("la carta: in «Oggi» al posto di «Hybrx dice», la zona nell'accento, l'ultimo numero segnato, verso /chat/pain")
     void theCardAsks() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(KNEE));
@@ -37,12 +37,9 @@ class HowIsItGoingOnTheHomeTest {
         String page = home.render(Map.of());
         String card = TemplatePages.element(page, "<section class=\"home-pain-ask\"");
 
-        assertThat(card).contains("Come va oggi?")
-                .contains("Tocca il numero di adesso: la risposta va in chat. Finché non rispondi, questa carta resta qui.");
-        String zone = TemplatePages.element(card, "<div class=\"home-pain-zone\"");
-        assertThat(zone).as("la zona, in un riquadro suo sopra alla scala").contains("Ginocchio, lato destro")
-                .contains("Sabato 03/10 era 5 su 10");
-        assertThat(card.indexOf("home-pain-zone")).isLessThan(card.indexOf("pain-bar"));
+        assertThat(card).as("solo il nome della zona nell'accento, il resto della frase no")
+                .contains("<span class=\"home-pain-ask-zone\">Ginocchio</span>, lato destro: come va?")
+                .contains("Sabato 03/10 era 5 su 10. Tocca il numero di adesso: la risposta va in chat.");
         assertThat(card)
                 .contains("action=\"/chat/pain\"").contains("name=\"area\" value=\"KNEE\"")
                 .contains("name=\"side\" value=\"RIGHT\"");
@@ -89,7 +86,7 @@ class HowIsItGoingOnTheHomeTest {
     void theSeventhDay() throws Exception {
         HomePages home = new HomePages();
         when(home.painFollowUp.dueFor(any(), any(), any())).thenReturn(Optional.of(new PainFollowUp.Ask(BodyArea.KNEE,
-                BodyArea.Side.RIGHT, "Ginocchio, lato destro", "Sabato 03/10", 5, true, "martedì 29/09")));
+                BodyArea.Side.RIGHT, "Ginocchio", "Ginocchio, lato destro", "Sabato 03/10", 5, true, "martedì 29/09")));
 
         String card = TemplatePages.element(home.render(Map.of()), "<section class=\"home-pain-ask\"");
         assertThat(card).contains("Fa male da martedì 29/09. Se non passa, segnalo fra i tuoi infortuni")

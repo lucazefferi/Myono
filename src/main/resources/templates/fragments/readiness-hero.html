@@ -339,22 +339,19 @@
       al posto del box col commento di Hybrx e rimanere finché non viene completato; evidenzia maggiormente a quale
       distretto corporeo si riferisce ogni scala di selezione». Un dolore aperto il cui ultimo numero non è di oggi
       (PainFollowUp.dueFor: ogni giorno, uno alla volta, il più vecchio): la carta prende il posto del commento e della
-      riga per chiedere, e il commento non si chiede nemmeno - torna, e si scrive, quando il numero è detto. La zona è un
-      riquadro suo sopra alla scala, nell'accento, con il numero dell'ultima volta. Il numero si conferma in chat (Luca,
-      L2): il modulo porta a /chat/pain, che scrive la risposta nella conversazione e ci arriva.
+      riga per chiedere, e nessun consiglio del coach si chiede - torna, e si scrive con il dolore dentro, quando il numero
+      è detto (DashboardController). La zona: il suo nome da solo nell'accento, nel titolo - «basta che nel box di testo
+      [...] scrivi solo il nome polpaccio, ginocchio e non tutta la frase in colore accento» (Luca, 14/10, al posto del
+      riquadro del primo giro). Il numero si conferma in chat (Luca, L2): il modulo porta a /chat/pain, che scrive la
+      risposta nella conversazione e ci arriva.
     */-->
     <section class="home-pain-ask" th:if="${painAsk != null}" aria-labelledby="come-va-titolo">
         <p class="card-eyebrow" th:text="#{home.painAsk.eyebrow}">Pain</p>
-        <h3 class="home-pain-ask-title" id="come-va-titolo" th:text="#{home.painAsk.title}">How is it today?</h3>
-        <p class="muted home-pain-ask-lead" th:text="#{home.painAsk.lead}">Tap how it is now: the answer goes to the chat.</p>
-        <div class="home-pain-zone">
-            <span class="home-pain-zone-was" aria-hidden="true" th:text="${painAsk.intensity()}">5</span>
-            <span class="home-pain-zone-text">
-                <span class="home-pain-zone-what" th:text="${painAsk.where()}">Knee, right side</span>
-                <span class="home-pain-zone-sub"
-                      th:text="#{home.painAsk.was(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10</span>
-            </span>
-        </div>
+        <h3 class="home-pain-ask-title" id="come-va-titolo"><span class="home-pain-ask-zone"
+                th:text="${painAsk.zoneShown()}">Knee</span><th:block
+                th:text="#{home.painAsk.title(${painAsk.afterZone()})}">, right side: how is it?</th:block></h3>
+        <p class="muted home-pain-ask-lead"
+           th:text="#{home.painAsk.lead(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10.</p>
         <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post"
               th:attr="aria-label=${painAsk.where()}">
             <input type="hidden" name="area" th:value="${painAsk.area()}">

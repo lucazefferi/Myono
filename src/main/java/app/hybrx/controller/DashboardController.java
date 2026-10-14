@@ -445,8 +445,19 @@ public class DashboardController {
         // in the reply to asking for it, and lives afterwards in the chat's recap - where the
         // section it came from is a label rather than a location. See ChatController.
         trace.mark("energy");
+        // «Come va?» prima del coach (14/10): il dolore aperto il cui ultimo numero non è di oggi. Finché c'è, nessun
+        // consiglio del giorno si chiede - Luca: «Il coach non deve caricare nessun consiglio del giorno finché l'utente
+        // non ha compilato il report sui dolori [...] evitiamo il doppio calcolo» -: detto il numero, i consigli si
+        // scrivono con il dolore di oggi dentro (l'impronta dei consigli porta i dolori, OpenInjuries). La carta sta al
+        // posto di «Hybrx dice» (readiness-hero). Una lettura sola, sull'indice dei dolori, e la stessa lista serve alle
+        // righe qui sotto.
+        var openPains = painFollowUp.open(user.id());
+        var painAsk = painFollowUp.dueFor(openPains, athlete.now(),
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
+        model.addAttribute("painAsk", painAsk);
         model.addAttribute("boxComments", boxComments.stored(user.id()));
-        model.addAttribute("boxPending", boxComments.needingAdvice(user.id(), summary));
+        model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.hybrx.model.DashboardBox.class)
+                : boxComments.needingAdvice(user.id(), summary));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
@@ -474,14 +485,10 @@ public class DashboardController {
         // Which session put it there, so the card can name the day rather than merely appearing.
         model.addAttribute("gymToday", gymToday);
         // Il dolore e la scheda di oggi (lotto 2, 06/10): quali esercizi caricano dove fa male, finché la seduta è da
-        // fare. Senza un dolore aperto non legge niente: i dolori li legge «Come va?», qui sotto, una volta per tutte e due. Lo disegna la home sopra il titolo «In
+        // fare. Senza un dolore aperto non legge niente: i dolori li legge «Come va?», sopra (prima dei consigli), una volta per tutte e due. Lo disegna la home sopra il titolo «In
         // programma», non fra gli avvisi in cima: Luca, sulle catture, «non mi piacciono molto gli avvisi lì in alto».
         // Il nome della scheda lo porta gymToday.
-        // «Come va?» (lotto 3, 06/10): il dolore aperto il cui ultimo numero ha due giorni, sopra «In programma» come
-        // la riga qui sotto. Una lettura sola, sull'indice dei dolori, e la stessa lista serve alla riga della scheda.
-        var openPains = painFollowUp.open(user.id());
-        model.addAttribute("painAsk", painFollowUp.dueFor(openPains, athlete.now(),
-                org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
+        // «Come va?» (lotto 3, 06/10) e i dolori aperti sono letti sopra, prima dei consigli del coach (14/10).
         // E i DOMS del check-up su una seduta di oggi o di domani fuori dalla palestra: la riga, e la proposta in chat.
         model.addAttribute("domsLine", painFollowUp.domsLine(user.id(), athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));

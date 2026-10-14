@@ -58,6 +58,10 @@ class PainFollowUpTest {
         PainFollowUp.Ask ask = followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN).orElseThrow();
 
         assertThat(ask.where()).isEqualTo("Ginocchio, lato destro");
+        assertThat(ask.zoneShown()).as("il nome della zona da solo, che la home scrive nell'accento (14/10)")
+                .isEqualTo("Ginocchio");
+        assertThat(ask.afterZone()).isEqualTo(", lato destro");
+        assertThat(followUp.askDue(ATHLETE, NOW)).as("e i consigli della home aspettano").isTrue();
         assertThat(ask.lastTime()).isEqualTo("Domenica 04/10");
         assertThat(ask.intensity()).isEqualTo(5);
         assertThat(ask.injuryDue()).as("cominciato tre giorni fa").isFalse();
@@ -70,6 +74,7 @@ class PainFollowUpTest {
                 LocalDate.of(2026, 10, 6));
         when(pains.openFor(ATHLETE)).thenReturn(List.of(today));
         assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).as("detto oggi").isEmpty();
+        assertThat(followUp.askDue(ATHLETE, NOW)).as("detto oggi: i consigli si scrivono").isFalse();
 
         PainReport yesterday = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 1),
                 LocalDate.of(2026, 10, 5));

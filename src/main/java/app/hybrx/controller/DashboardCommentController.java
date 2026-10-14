@@ -12,8 +12,10 @@ import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.model.DashboardBox;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteClock;
 import app.hybrx.service.CoachTopicPolicy;
 import app.hybrx.service.DashboardCommentService;
+import app.hybrx.service.PainFollowUp;
 
 /**
  * The coach's advice under one dashboard section.
@@ -38,11 +40,15 @@ public class DashboardCommentController {
 
     private final DashboardCommentService comments;
     private final CurrentUserProvider currentUser;
+    private final PainFollowUp pains;
+    private final AthleteClock clock;
 
     public DashboardCommentController(DashboardCommentService comments,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser, PainFollowUp pains, AthleteClock clock) {
         this.comments = comments;
         this.currentUser = currentUser;
+        this.pains = pains;
+        this.clock = clock;
     }
 
     /** Today's advice for one section, generated if it does not exist yet. */
@@ -56,6 +62,13 @@ public class DashboardCommentController {
         }
 
         UUID userId = currentUser.get().id();
+        // Finché «Come va?» aspetta il numero di un dolore, la home non fa scrivere consigli (Luca, 14/10: «evitiamo il
+        // doppio calcolo»): la pagina non li chiede (DashboardController), e una pagina rimasta aperta da prima che li
+        // chieda non li fa scrivere lo stesso. Solo quelli che partono da soli, e non il cibo: /diet scrive il suo
+        // consiglio come sempre, e un dolore non lo cambia.
+        if (automatic && section != DashboardBox.NUTRITION && pains.askDue(userId, clock.now(userId))) {
+            return render(model, section, storedAdvice(userId, section), null);
+        }
         GymCoachReply reply = comments.generate(userId, section, automatic);
         // Re-read rather than trusting the reply: the row carries the time it was written, which
         // the page prints under the advice, and a stored answer returned unchanged has an older

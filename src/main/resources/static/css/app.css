@@ -17478,43 +17478,13 @@ h2.home-heading {
 /* «Come va?» (lotto 3 del dolore, 06/10), con le pillole della chat (pain-pills :: scale, che porta con sé le sue
    regole). Dal 14/10 sta in «Oggi», al posto di «Hybrx dice» (readiness-hero), finché il numero non è detto: non è più
    una carta sua ma una parte della carta di «Oggi», con lo stacco del commento che sostituisce.
-   LA ZONA IN EVIDENZA (Luca, 14/10: «evidenzia maggiormente a quale distretto corporeo si riferisce ogni scala di
-   selezione»): un riquadro sopra alla scala, velato nell'accento con il filo dell'accento, la zona grande e sotto
-   quando e quanto era; a sinistra il numero dell'ultima volta in un disco pieno. Il titolo dice la domanda, il
-   riquadro dice di che cosa. */
+   LA ZONA NELL'ACCENTO (Luca, 14/10): solo il suo nome, nel titolo - «Polpaccio», non «Polpaccio, lato destro: come va?»
+   intero. Al primo giro era un riquadro velato sopra alla scala: «basta che nel box di testo [...] scrivi solo il nome
+   [...] in colore accento». */
 .home-pain-ask { margin: 16px 0 0; }
 .home-pain-ask-title { margin: 4px 0 6px; font-size: 19px; }
+.home-pain-ask-zone { color: var(--accent-text); }
 .home-pain-ask-lead { margin: 0 0 4px; }
-.home-pain-zone {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.home-pain-zone-was {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 800;
-}
-.home-pain-zone-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.home-pain-zone-what { font-size: 19px; font-weight: 800; line-height: 1.15; color: var(--ink); }
-.home-pain-zone-sub {
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--mut);
-}
 .home-pain-ask-injury { margin: 14px 0 8px; }
 .home-pain-ask-wide { width: 100%; }
 .home-doms-text,

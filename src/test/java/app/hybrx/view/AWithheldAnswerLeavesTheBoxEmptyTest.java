@@ -111,7 +111,7 @@ class AWithheldAnswerLeavesTheBoxEmptyTest {
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", Role.USER));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        new DashboardCommentController(comments, currentUser).comment("load", true, model);
+        new DashboardCommentController(comments, currentUser, org.mockito.Mockito.mock(app.hybrx.service.PainFollowUp.class), org.mockito.Mockito.mock(app.hybrx.service.AthleteClock.class)).comment("load", true, model);
         String markup = render(model);
 
         assertThat(markup).doesNotContain(CoachTopicPolicy.WITHHELD_KEY).doesNotContain("alert-error");

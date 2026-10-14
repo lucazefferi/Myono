@@ -898,6 +898,15 @@ restare vuota. La frase sul piatto appena registrato resta quella della stima de
 > loro controller e le loro richieste mandate al controller dei pareri (`TheMonitorOnTheHomePaysNothingMoreTest`).
 > Resta il caso delle due richieste nello stesso istante, sotto.
 
+**Nessun consiglio della home prima del numero del dolore (14/10).** Finché «Come va?» aspetta il numero di un dolore
+aperto (uno il cui ultimo numero non è di oggi), la home non chiede nessun consiglio ai suoi riquadri, e la richiesta
+che li scrive da sola (`?auto=true`) non li scrive, anche da una pagina rimasta aperta da prima
+(`DashboardCommentController`, `PainFollowUp.askDue`). Luca: *«Il coach non deve caricare nessun consiglio del giorno
+finché l'utente non ha compilato il report sui dolori [...] evitiamo il doppio calcolo»*. Detto il numero, l'impronta dei
+consigli cambia (porta i dolori, `OpenInjuries`) e la prima visita dopo li scrive con il dolore di oggi dentro: uno
+solo, non uno prima e uno dopo. Il cibo fa eccezione: `/diet` scrive il suo parere come sempre, e un dolore non lo
+cambia (DECISIONI 2026-10-14 (6)).
+
 **Dopo le verifiche (26/09): il parere del mattino si paga una volta.** La richiesta che la pagina manda da
 sola dice di essere sua (`POST /dashboard/comment/nutrition?auto=true`), e con quel segno `generate` guarda se
 il parere è ancora da scrivere anche per il riquadro del cibo, che ha il bottone «Come sto andando finora?»:
