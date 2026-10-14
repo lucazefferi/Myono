@@ -50,8 +50,8 @@ class PainFollowUpTest {
     }
 
     @Test
-    @DisplayName("l'ultimo numero di sabato 04/10: martedì la home chiede come va, con il giorno e il numero")
-    void twoDaysAfterTheHomeAsks() {
+    @DisplayName("l'ultimo numero di domenica 04/10: martedì la home chiede come va, con il giorno e il numero")
+    void aDayAfterTheHomeAsks() {
         when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5,
                 LocalDate.of(2026, 10, 3), LocalDate.of(2026, 10, 4))));
 
@@ -64,18 +64,24 @@ class PainFollowUpTest {
     }
 
     @Test
-    @DisplayName("un numero di ieri non si richiede; fra due dovuti, il più vecchio")
+    @DisplayName("ogni giornata nuova (14/10): un numero di oggi non si richiede, uno di ieri sì; fra due dovuti, il più vecchio")
     void notBeforeAndTheOldestFirst() {
+        PainReport today = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 1),
+                LocalDate.of(2026, 10, 6));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(today));
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).as("detto oggi").isEmpty();
+
         PainReport yesterday = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 1),
                 LocalDate.of(2026, 10, 5));
         when(pains.openFor(ATHLETE)).thenReturn(List.of(yesterday));
-        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).isEmpty();
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).as("detto ieri: oggi si richiede")
+                .isPresent();
 
         PainReport older = pain(BodyArea.SHOULDER, BodyArea.Side.NONE, 4, LocalDate.of(2026, 9, 30),
                 LocalDate.of(2026, 10, 2));
         PainReport newer = pain(BodyArea.CALF, BodyArea.Side.LEFT, 3, LocalDate.of(2026, 10, 3),
                 LocalDate.of(2026, 10, 4));
-        when(pains.openFor(ATHLETE)).thenReturn(List.of(yesterday, newer, older));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(today, newer, older));
         assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN)).get().extracting(PainFollowUp.Ask::area)
                 .isEqualTo(BodyArea.SHOULDER);
     }
@@ -129,14 +135,15 @@ class PainFollowUpTest {
     @Test
     @DisplayName("sedute aggiunte: un dolore da 3, non dovuto; fra due, il più forte; «una seduta», «2 sedute»")
     void theAddedLine() {
+        // Dal 14/10 la home richiede ogni giorno: «non dovuto» vuol dire detto oggi, e uno di ieri è un giorno di «Come va?».
         PainReport knee = pain(BodyArea.KNEE, BodyArea.Side.RIGHT, 5, LocalDate.of(2026, 10, 3),
-                LocalDate.of(2026, 10, 5));
+                LocalDate.of(2026, 10, 6));
         PainReport calf = pain(BodyArea.CALF, BodyArea.Side.LEFT, 2, LocalDate.of(2026, 10, 4),
-                LocalDate.of(2026, 10, 5));
+                LocalDate.of(2026, 10, 6));
         PainReport shoulder = pain(BodyArea.SHOULDER, BodyArea.Side.NONE, 6, LocalDate.of(2026, 9, 30),
-                LocalDate.of(2026, 10, 3));
-        PainReport back = pain(BodyArea.LOWER_BACK, BodyArea.Side.NONE, 7, LocalDate.of(2026, 10, 5),
                 LocalDate.of(2026, 10, 5));
+        PainReport back = pain(BodyArea.LOWER_BACK, BodyArea.Side.NONE, 7, LocalDate.of(2026, 10, 5),
+                LocalDate.of(2026, 10, 6));
         org.mockito.Mockito.when(rearrangements.addedAfter(ATHLETE, List.of(knee), NOW.today()))
                 .thenReturn(List.of(new WeekRearrangementService.Added(knee, 2)));
 

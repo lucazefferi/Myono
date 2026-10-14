@@ -332,7 +332,50 @@
       spent, a ring with no explanation under it is worse than a general one - and it is what
       keeps the page working with the provider down.
     */-->
-    <th:block th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
+    <!--/*
+      ---------- «Come va?» al posto di «Hybrx dice», finché non rispondi (Luca, 14/10) ----------
+
+      «all'avvio di una nuova giornata il box che chiede il dolore degli infortuni se rimangono ancora deve essere sopra
+      al posto del box col commento di Hybrx e rimanere finché non viene completato; evidenzia maggiormente a quale
+      distretto corporeo si riferisce ogni scala di selezione». Un dolore aperto il cui ultimo numero non è di oggi
+      (PainFollowUp.dueFor: ogni giorno, uno alla volta, il più vecchio): la carta prende il posto del commento e della
+      riga per chiedere, e il commento non si chiede nemmeno - torna, e si scrive, quando il numero è detto. La zona è un
+      riquadro suo sopra alla scala, nell'accento, con il numero dell'ultima volta. Il numero si conferma in chat (Luca,
+      L2): il modulo porta a /chat/pain, che scrive la risposta nella conversazione e ci arriva.
+    */-->
+    <section class="home-pain-ask" th:if="${painAsk != null}" aria-labelledby="come-va-titolo">
+        <p class="card-eyebrow" th:text="#{home.painAsk.eyebrow}">Pain</p>
+        <h3 class="home-pain-ask-title" id="come-va-titolo" th:text="#{home.painAsk.title}">How is it today?</h3>
+        <p class="muted home-pain-ask-lead" th:text="#{home.painAsk.lead}">Tap how it is now: the answer goes to the chat.</p>
+        <div class="home-pain-zone">
+            <span class="home-pain-zone-was" aria-hidden="true" th:text="${painAsk.intensity()}">5</span>
+            <span class="home-pain-zone-text">
+                <span class="home-pain-zone-what" th:text="${painAsk.where()}">Knee, right side</span>
+                <span class="home-pain-zone-sub"
+                      th:text="#{home.painAsk.was(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10</span>
+            </span>
+        </div>
+        <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post"
+              th:attr="aria-label=${painAsk.where()}">
+            <input type="hidden" name="area" th:value="${painAsk.area()}">
+            <input type="hidden" name="side" th:value="${painAsk.side()}">
+            <fieldset th:replace="~{fragments/pain-pills :: scale(${painAsk.intensity()})}"></fieldset>
+        </form>
+        <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
+        <th:block th:if="${painAsk.injuryDue()}">
+            <p class="muted home-pain-ask-injury" th:text="#{home.painAsk.injury(${painAsk.since()})}">
+                It has hurt since Tuesday.</p>
+            <form th:action="@{/chat/pain/injury}" method="post">
+                <input type="hidden" name="area" th:value="${painAsk.area()}">
+                <input type="hidden" name="side" th:value="${painAsk.side()}">
+                <button type="submit" class="btn btn-primary btn-small home-pain-ask-wide"
+                        th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
+            </form>
+        </th:block>
+    </section>
+
+    <th:block th:if="${painAsk == null}"
+              th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
                        hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
         <th:block th:if="${hasLoadAdvice or loadAdvicePending}">

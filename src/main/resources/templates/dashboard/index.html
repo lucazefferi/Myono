@@ -176,33 +176,8 @@
        th:text="#{home.pain(${gymToday.planName()}, ${painGymToday.where()}, ${painGymToday.fewNames()})}">
         Today's plan loads where it hurts.
     </p>
-    <!--/* «Come va?» (lotto 3, 06/10): un dolore aperto il cui ultimo numero ha due giorni (PainFollowUp), con le
-         stesse pillole della chat. Il numero si conferma in chat (Luca, L2): il modulo porta a /chat/pain, che scrive
-         la risposta nella conversazione e ci arriva. Sopra «In programma», come la riga del dolore in palestra; nel
-         mock approvato da Luca il 06/10. */-->
-    <section class="card home-pain-ask" th:if="${painAsk != null}" aria-labelledby="come-va-titolo">
-        <p class="card-eyebrow" th:text="#{home.painAsk.eyebrow}">Pain</p>
-        <h3 class="home-pain-ask-title" id="come-va-titolo"
-            th:text="#{home.painAsk.title(${painAsk.where()})}">Knee: how is it?</h3>
-        <p class="muted home-pain-ask-lead"
-           th:text="#{home.painAsk.lead(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10.</p>
-        <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post">
-            <input type="hidden" name="area" th:value="${painAsk.area()}">
-            <input type="hidden" name="side" th:value="${painAsk.side()}">
-            <fieldset th:replace="~{fragments/pain-pills :: scale(${painAsk.intensity()})}"></fieldset>
-        </form>
-        <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
-        <th:block th:if="${painAsk.injuryDue()}">
-            <p class="muted home-pain-ask-injury" th:text="#{home.painAsk.injury(${painAsk.since()})}">
-                It has hurt since Tuesday.</p>
-            <form th:action="@{/chat/pain/injury}" method="post">
-                <input type="hidden" name="area" th:value="${painAsk.area()}">
-                <input type="hidden" name="side" th:value="${painAsk.side()}">
-                <button type="submit" class="btn btn-primary btn-small home-pain-ask-wide"
-                        th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
-            </form>
-        </th:block>
-    </section>
+    <!--/* «Come va?» (lotto 3, 06/10) stava qui, sopra «In programma». Dal 14/10 sta in «Oggi», al posto di «Hybrx dice»:
+         readiness-hero :: hero. */-->
     <!--/* I DOMS del check-up su corsa, bici, nuoto, Hyrox (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
          per tutti gli sport»): la riga, e la proposta in chat con Sì e No (L2). La palestra no: lì lo dice
          l'allenamento, sopra l'esercizio. Nel mock approvato il 06/10. */-->

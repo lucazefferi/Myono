@@ -20,7 +20,8 @@ import app.hybrx.repository.PainReportRepository.PainReport;
 /**
  * «Come va?» sulla home (lotto 3 del dolore, 06/10): quale dolore aperto richiedere, e se è il giorno di proporre di
  * segnarlo fra gli infortuni. Le decisioni di Luca del 05/10: un dolore dura finché non è «passato», la home lo
- * richiede dopo due giorni, e al settimo il coach propone di segnarlo come infortunio.
+ * richiede (dal 14/10 ogni giorno: «all'avvio di una nuova giornata [...] se rimangono ancora»; erano due), e al settimo
+ * il coach propone di segnarlo come infortunio.
  *
  * <p>Il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di sempre. Qui anche i
  * dolori aperti come li mostra la pagina «Dolori e infortuni», e la loro X, e la riga della home per le sedute
@@ -29,8 +30,11 @@ import app.hybrx.repository.PainReportRepository.PainReport;
 @Service
 public class PainFollowUp {
 
-    /** Quanti giorni dall'ultimo numero prima che la home lo richieda. */
-    static final int ASK_AFTER_DAYS = 2;
+    /**
+     * Quanti giorni dall'ultimo numero prima che la home lo richieda: uno, cioè ogni giornata nuova (Luca, 14/10: «all'avvio
+     * di una nuova giornata il box che chiede il dolore [...] se rimangono ancora»). Erano due dal 05/10.
+     */
+    static final int ASK_AFTER_DAYS = 1;
 
     /** Da quanti giorni dal primo «mi fa male» si propone di segnarlo fra gli infortuni, se fa ancora male da 3. */
     static final int INJURY_AFTER_DAYS = 7;
@@ -81,8 +85,9 @@ public class PainFollowUp {
 
     /**
      * Il dolore da richiedere oggi fra quelli aperti ({@link #open}), o vuoto: il più vecchio fra quelli il cui ultimo
-     * numero ha almeno due giorni. Uno alla volta, perché tre carte di domande sono un modulo, e un modulo si chiude
-     * senza leggerlo.
+     * numero non è di oggi. Uno alla volta, perché tre carte di domande sono un modulo, e un modulo si chiude senza
+     * leggerlo (confermato da Luca il 14/10, fra «tutti insieme» e «uno alla volta»): risposto uno, la home chiede il
+     * prossimo.
      */
     public Optional<Ask> dueFor(List<PainReport> open, AthleteNow now, Locale locale) {
         LocalDate today = now.today();

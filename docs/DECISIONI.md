@@ -347,6 +347,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
 - 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
 - 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
+- 2026-10-14 (6) — «Come va?» ogni giorno, al posto di «Hybrx dice» finché non rispondi, con la zona in evidenza; e il numero toccato sulla home che dal 13/10 non si segnava
 
 ### Nutrizione, peso, check-up e salute
 
@@ -34317,3 +34318,38 @@ richiesto uguale, e il dettaglio è il nome che il foglio di stile dà al second
 
 **Come è provato.** `TheTwoFoodActionsAreOneSizeTest` chiede alla tessera il pieno e il `--solid` del dettaglio e l'inchiostro
 del fondo, e il 700 al pasto (rossa prima di ognuna delle due versioni); catture a 360 e 390 nelle cinque tavolozze.
+## 2026-10-14 (6) — «Come va?» ogni giorno, al posto di «Hybrx dice» finché non rispondi, con la zona in evidenza; e il numero toccato sulla home che dal 13/10 non si segnava
+
+Luca, 14/10 mattina, cerchiando sulla home la carta del dolore e «Hybrx dice» con una freccia dall'una all'altro:
+*«all'avvio di una nuova giornata il box che chiede il dolore degli infortuni se rimangono ancora deve essere sopra al
+posto del box col commento di Hybrx e rimanere finché non viene completato; evidenzia maggiormente a quale distretto
+corporeo si riferisce ogni scala di selezione»*. Sul mock (le due scale insieme, ognuna con la sua zona), alle due
+domande: **uno alla volta**, come prima, e **ogni giorno**.
+
+**Cosa fa ora.**
+- **Ogni giorno**: un dolore aperto il cui ultimo numero non è di oggi si richiede (`PainFollowUp.ASK_AFTER_DAYS` da 2 a
+  1). Sempre uno alla volta, il più vecchio: risposto uno, la home chiede il prossimo. La riga delle sedute aggiunte dopo
+  un dolore resta per i dolori detti oggi (gli altri giorni le propone già «Come va?»).
+- **Al posto di «Hybrx dice»**, nella carta di «Oggi» (`readiness-hero`): la carta del dolore prende il posto del commento
+  e della riga per chiedere, e il commento non si chiede nemmeno - nessuna chiamata al modello per un commento che non si
+  vede; torna quando il numero è detto. Non sta più sotto «Inizia un allenamento».
+- **La zona in evidenza**: il titolo è la domanda («Come va oggi?»), e la zona ha un riquadro suo sopra alla scala, velato
+  nell'accento con il filo dell'accento - «Ginocchio, lato destro» grande, sotto «Domenica 11/10 era 4 su 10», a sinistra
+  il numero dell'ultima volta in un disco pieno.
+
+**Il difetto trovato provandola, in produzione dal 13/10.** Il controllo di 2026-10-13 (2) - un sì o un no vale per la
+proposta solo se l'ultima cosa che il coach ha detto è lei - valeva anche per i tocchi della home. Ma la domanda di
+«Come va?» la mette in attesa la home stessa, nella richiesta del tocco, e nella conversazione non c'è: l'ultima frase
+del coach è sempre un'altra. Toccato il 3 del ginocchio, «È passato» del polpaccio rispondeva *«È ancora aperta questa
+proposta»*, non segnava niente, e la carta restava in cima per sempre. Ora il numero di un dolore toccato su una pagina (la
+home, «Dolori e infortuni») passa da `CoachActionTurns.answerFromPage`, che non fa quel controllo: la domanda l'ha appena
+messa lo stesso tocco. In chat il controllo resta com'era. Con un'altra proposta aperta il tocco della home continua a
+non segnare niente e a chiedere di chiuderla (2026-10-06 (23)).
+
+Prove: `HowIsItGoingFromTheHomeTest.theHomeTapIsAnsweredEvenAfterAnotherReply` (rossa prima della correzione),
+`HowIsItGoingOnTheHomeTest.theCardAsks` (rossa con il commento accanto alla carta), `PainFollowUpTest` (un numero di ieri si
+richiede, uno di oggi no). Provato sul telefono simulato: ginocchio 3, poi il polpaccio in cima, «È passato», la carta se
+ne va e «Hybrx dice» torna.
+
+*Non fatto, di proposito*: le due scale insieme del mock (Luca: uno alla volta). E la carta non resta «per tutta la
+giornata»: resta finché il numero non è detto, che è il «finché non viene completato».

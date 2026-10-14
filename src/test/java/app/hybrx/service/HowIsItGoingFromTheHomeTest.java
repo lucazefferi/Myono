@@ -86,6 +86,31 @@ class HowIsItGoingFromTheHomeTest {
         verifyNoInteractions(coach);
     }
 
+    /**
+     * <b>Il coach ha detto altro dopo l'ultima domanda della chat, e il tocco della home vale lo stesso</b> (14/10). La
+     * domanda di «Come va?» la mette in attesa la home stessa, nella richiesta del tocco, e nella conversazione non c'è:
+     * l'ultima frase del coach è sempre un'altra - la risposta sul ginocchio appena data, prima del polpaccio. Il
+     * controllo del 13/10 (un bottone rimasto su una pagina vecchia ripete la proposta) la prendeva per un bottone
+     * vecchio: «È passato» del polpaccio rispondeva «È ancora aperta questa proposta», non chiudeva niente, e la carta
+     * in cima alla home restava lì.
+     */
+    @Test
+    @DisplayName("il tocco della home porta la sua domanda: anche dopo un'altra risposta del coach, il numero si segna")
+    void theHomeTapIsAnsweredEvenAfterAnotherReply() {
+        when(operations.askAgain(athlete, conversationId, BodyArea.CALF, BodyArea.Side.RIGHT))
+                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Polpaccio, lato destro", null)));
+        CoachPendingActions.Pending asked = new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now());
+        when(pending.current(eq(athlete), eq(conversationId), any())).thenReturn(Optional.of(asked));
+        when(pending.spokenSince(athlete, conversationId, asked)).thenReturn(true);
+        when(operations.ratePain(athlete, conversationId, 0))
+                .thenReturn(Map.of("status", "rated", "reply", "Segnato: polpaccio, lato destro, passato."));
+
+        ChatReply reply = service.painFromHome(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 0);
+
+        assertThat(reply.isAnswered()).isTrue();
+        verify(operations).ratePain(athlete, conversationId, 0);
+    }
+
     @Test
     @DisplayName("un dolore nuovo dalla pagina: «Ginocchio, lato destro: 6 su 10.» e la risposta del server, in chat")
     void aNewPainIsWrittenIntoTheChat() {

@@ -129,13 +129,29 @@ public class CoachActionTurns {
      * had just been applied, inviting a second paid request for it (verifica del server, D1, 27/09).
      */
     public Optional<ResolvedAction> decide(UUID userId, UUID conversationId, String tap) {
+        return decide(userId, conversationId, tap, true);
+    }
+
+    /**
+     * Il numero di un dolore toccato sulla home o nella pagina «Dolori e infortuni», sulla domanda che lo stesso tocco ha
+     * appena messo in attesa ({@link #askPainAgain}, {@link #askNewPain}). Come {@link #decide}, ma senza chiedersi se il
+     * coach ha detto altro dopo la domanda: la domanda l'ha fatta la pagina, non la chat, e nella conversazione non c'è -
+     * l'ultima frase del coach è sempre un'altra. Con quel controllo, il 14/10, «È passato» del polpaccio dopo il numero
+     * del ginocchio rispondeva «È ancora aperta questa proposta» e non chiudeva niente.
+     */
+    public Optional<ResolvedAction> answerFromPage(UUID userId, UUID conversationId, String tap) {
+        return decide(userId, conversationId, tap, false);
+    }
+
+    private Optional<ResolvedAction> decide(UUID userId, UUID conversationId, String tap, boolean askedInTheChat) {
         Optional<CoachPendingActions.Pending> live = conversationId == null ? Optional.empty()
                 : pending.current(userId, conversationId, Instant.now());
         if (live.isEmpty()) {
             return Optional.empty();
         }
-        // Un bottone di una pagina rimasta aperta, dopo che il coach ha detto altro: la proposta si ripete (13/10).
-        if (pending.spokenSince(userId, conversationId, live.get())) {
+        // Un bottone di una pagina rimasta aperta, dopo che il coach ha detto altro: la proposta si ripete (13/10). Solo
+        // per una domanda fatta in chat: quella della home non c'è nella conversazione (answerFromPage).
+        if (askedInTheChat && pending.spokenSince(userId, conversationId, live.get())) {
             return Optional.of(restated(userId, live.get()));
         }
         Map<String, Object> result;

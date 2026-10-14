@@ -647,8 +647,10 @@ public class ChatService {
             storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, asked.get().blocked());
             return ChatReply.answered(conversation.getId());
         }
+        // La domanda l'ha messa in attesa questo stesso tocco: non passa dal controllo dei bottoni rimasti su una pagina
+        // vecchia (CoachActionTurns.answerFromPage, 14/10).
         Optional<CoachActionTurns.ResolvedAction> action =
-                actionTurns.decide(userId, conversation.getId(), String.valueOf(rating));
+                actionTurns.answerFromPage(userId, conversation.getId(), String.valueOf(rating));
         if (action.isEmpty()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
         }

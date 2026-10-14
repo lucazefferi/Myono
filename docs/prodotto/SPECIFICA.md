@@ -3371,6 +3371,12 @@ con quei nomi — e cinque sono nate dopo.
 > programma», con le pillole della chat. Il tocco scrive in chat il numero e la risposta del server, con la proposta
 > se il numero cambia fascia; nessuna chiamata al modello (`docs/DECISIONI.md` 2026-10-06 (13)).
 >
+> **[v4.224] (2026-10-14)** «Come va?» **ogni giorno** (un dolore aperto il cui ultimo numero non è di oggi, uno alla volta,
+> il più vecchio), **in «Oggi» al posto di «Hybrx dice»** finché il numero non è detto - il commento non si chiede nemmeno -
+> e con **la zona in un riquadro suo** sopra alla scala, con il numero dell'ultima volta. Sostituisce «due giorni dopo» e
+> «sopra «In programma»» del [v4.135]. E il numero toccato sulla home si segna anche quando il coach ha detto altro dopo
+> l'ultima domanda della chat: dal 13/10 non si segnava (`docs/DECISIONI.md` 2026-10-14 (6)).
+>
 > **[v4.136] (2026-10-06)** Al settimo giorno, con l'ultimo numero da 3 in su, «Come va?» offre «Segnalo fra gli
 > infortuni»: la proposta va in chat e la segna il Sì, con la zona e il lato (`athlete_injuries.body_area`, `body_side`,
 > V145); la riga del dolore se ne va, e in palestra il 20% in meno continua finché l'infortunio non è guarito
