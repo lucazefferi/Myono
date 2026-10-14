@@ -1250,6 +1250,11 @@ informativo senza vendor lock-in.
   > con il «+» aprono «Carica i dati dell'allenamento»: un file .FIT o uno screenshot legati a quell'allenamento così che il
   > coach lo valuti con i numeri veri. Il file si unisce a lui quando è letto, anche se l'ora o lo sport non tornano; lo screenshot va in
   > chat, dove il coach lo legge e propone di scriverlo su quella riga. `docs/DECISIONI.md`, 2026-10-13 (9).
+  >
+  > **[v4.222] (2026-10-14)** Più screenshot dal «+» partono **una foto per richiesta**, e la pagina dice quale sta partendo
+  > («Sto inviando le foto… 3 di 10»); il server le tiene in memoria finché arriva l'ultima e le legge insieme. Una foto
+  > ferma si rimanda una volta, poi la frase dice quale non è arrivata. Dieci in una richiesta sola si fermavano al 28%.
+  > `docs/DECISIONI.md`, 2026-10-14 (4).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

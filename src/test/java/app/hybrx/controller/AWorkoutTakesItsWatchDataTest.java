@@ -245,7 +245,7 @@ class AWorkoutTakesItsWatchDataTest {
         when(messages.getMessage(eq("chat.photo.onto"), any(), any())).thenReturn("Ecco i dati del mio orologio");
         ChatController controller = new ChatController(chat, history, signedIn(), messages,
                 mock(PhotoReadingService.class), mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), intake,
-                mock(DashboardCommentService.class), new RateLimiter(), 300, activities);
+                mock(DashboardCommentService.class), new RateLimiter(), 300, activities, new PhotoBatches());
         return new Chat(controller, chat, intake, activities);
     }
 
@@ -269,7 +269,7 @@ class AWorkoutTakesItsWatchDataTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         String view = chat.controller().screenshotOnto(id, List.of(new MockMultipartFile("photo", new byte[] {1})),
-                new RedirectAttributesModelMap(), request, response);
+                null, null, null, new RedirectAttributesModelMap(), request, response);
 
         assertThat(view).as("a HTMX non si risponde con un redirect:").isNull();
         assertThat(response.getStatus()).isEqualTo(204);
@@ -287,7 +287,7 @@ class AWorkoutTakesItsWatchDataTest {
         when(chat.intake().from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         var redirect = new RedirectAttributesModelMap();
 
-        String view = chat.controller().screenshotOnto(id, List.of(), redirect, new MockHttpServletRequest(),
+        String view = chat.controller().screenshotOnto(id, List.of(), null, null, null, redirect, new MockHttpServletRequest(),
                 new MockHttpServletResponse());
 
         assertThat(view).isEqualTo("redirect:/chat#chat-errore");
@@ -295,7 +295,7 @@ class AWorkoutTakesItsWatchDataTest {
 
         UUID strangers = UUID.randomUUID();
         when(chat.activities().sportOf(strangers, ATHLETE)).thenThrow(new NotFoundException("no"));
-        assertThatThrownBy(() -> chat.controller().screenshotOnto(strangers, List.of(), new RedirectAttributesModelMap(),
+        assertThatThrownBy(() -> chat.controller().screenshotOnto(strangers, List.of(), null, null, null, new RedirectAttributesModelMap(),
                 new MockHttpServletRequest(), new MockHttpServletResponse())).isInstanceOf(NotFoundException.class);
 
         verify(chat.chat(), never()).ask(any(), any(), any(), any(), any(), anyBoolean(), any());

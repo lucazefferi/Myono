@@ -418,7 +418,8 @@
   - Il .FIT va a /import/onto/{id}: le regole di ogni caricamento, e il file si unisce a questo allenamento quando e'
     letto (ImportController.uploadOnto). Si torna qui, con la risposta sotto la riga.
   - Lo screenshot va in chat (Luca: «In chat»), con HTMX perche' l'invio si veda (data-photo-watch): il coach lo legge
-    gia' legato a questa riga e propone, e la pagina arriva sulla risposta (ChatController.screenshotOnto).
+    gia' legato a questa riga e propone, e la pagina arriva sulla risposta (ChatController.screenshotOnto). Dal 14/10
+    piu' foto partono una per richiesta (data-photo-one-by-one, PhotoBatches): dieci in una sola si fermavano al 28%.
 
   Il server lo manda aperto con ?dati=id; la X e' un collegamento alla home senza il parametro.
 */-->
@@ -461,7 +462,8 @@
                           th:action="@{'/chat/onto/' + ${sid}}"
                           th:hx-post="@{'/chat/onto/' + ${sid}}" hx-encoding="multipart/form-data" hx-swap="none"
                           th:hx-indicator="${'#carica-wait-' + sid}"
-                          data-photo-watch th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
+                          data-photo-watch data-photo-one-by-one
+                          th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost},data-photo-sending-many=#{photo.sending.many},data-photo-lost-many=#{photo.lost.many}">
                         <label class="record-open" th:for="${'carica-foto-' + sid}">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
                             <span class="record-head">

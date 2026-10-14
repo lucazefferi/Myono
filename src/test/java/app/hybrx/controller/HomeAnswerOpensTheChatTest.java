@@ -61,7 +61,7 @@ class HomeAnswerOpensTheChatTest {
                 mock(MessageSource.class), mock(PhotoReadingService.class),
                 mock(CoachActionTurns.class), mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class), mock(DashboardCommentService.class, RETURNS_DEEP_STUBS),
-                new app.hybrx.util.RateLimiter(), 300, mock(app.hybrx.service.ActivityService.class));
+                new app.hybrx.util.RateLimiter(), 300, mock(app.hybrx.service.ActivityService.class), new PhotoBatches());
     }
 
     @Test

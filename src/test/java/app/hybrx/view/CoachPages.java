@@ -93,7 +93,8 @@ public final class CoachPages {
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
             ChatController controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
                     photos, actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
-                    new RateLimiter(), messagesPerDay, mock(app.hybrx.service.ActivityService.class));
+                    new RateLimiter(), messagesPerDay, mock(app.hybrx.service.ActivityService.class),
+                    new app.hybrx.controller.PhotoBatches());
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 

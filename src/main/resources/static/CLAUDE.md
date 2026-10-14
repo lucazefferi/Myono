@@ -268,6 +268,10 @@ nuovo e' coperto. Un modulo HTMX che manda foto porta `data-photo-watch`, le due
 `data-photo-lost`) e un posto `data-photo-lost-here` dentro di se', o torna a dire «Sto stimando…» su una foto che non
 parte (`ThePhotoLeavesSmallTest`). Dal 06/10 ogni modulo con foto e' cosi', anche quelli che finiscono su un'altra
 pagina: il server risponde `HtmxRedirect.answer` (§35). Il lato e' quello di `ImageShrink.MODEL_EDGE_PX`: chi cambia uno cambia l'altro.
+**Dieci foto in una richiesta sola si fermano al 28%** (14/10): dal «+» di un allenamento il modulo porta anche
+`data-photo-one-by-one`, e `app.js` manda una foto per richiesta (`batch`, `part`, `of`) che il server tiene fino
+all'ultima (`PhotoBatches`), con le frasi `data-photo-sending-many` e `data-photo-lost-many` (`%N%`, `%OF%`). Un
+modulo che manda piu' foto si segna cosi', e il suo handler legge i tre numeri (`ChatController.screenshotOnto`).
 
 **Un campo che sceglie un esercizio dal catalogo porta `data-catalog-field`, e accanto, nello stesso contenitore, un
 campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolta sul documento e non chiede altro;

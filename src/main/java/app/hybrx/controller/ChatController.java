@@ -61,6 +61,7 @@ public class ChatController {
     private final RateLimiter rateLimiter;
     private final long messagesPerDay;
     private final ActivityService activities;
+    private final PhotoBatches batches;
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
@@ -71,8 +72,10 @@ public class ChatController {
             DashboardCommentService comments,
             RateLimiter rateLimiter,
             @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay,
-            ActivityService activities) {
+            ActivityService activities,
+            PhotoBatches batches) {
         this.activities = activities;
+        this.batches = batches;
         this.rateLimiter = rateLimiter;
         this.messagesPerDay = messagesPerDay;
         this.comments = comments;
@@ -319,6 +322,9 @@ public class ChatController {
     @PostMapping("/chat/onto/{activityId}")
     public String screenshotOnto(@PathVariable UUID activityId,
             @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
+            @RequestParam(required = false) String batch,
+            @RequestParam(required = false) Integer part,
+            @RequestParam(required = false) Integer of,
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
         CurrentUser user = currentUserProvider.get();
         String sportType = activities.sportOf(activityId, user.id());
@@ -326,7 +332,17 @@ public class ChatController {
         Locale locale = LocaleContextHolder.getLocale();
         String sport = messages.getMessage("sport." + sportType.toLowerCase(Locale.ROOT), null, sportType, locale);
         String said = messages.getMessage("chat.photo.onto", new Object[] {sport}, locale);
-        ChatReply reply = answer(user.id(), said, photos, conversationId, null, null, activityId);
+        ChatReply reply;
+        if (batch == null && part == null && of == null) {
+            reply = answer(user.id(), said, photos, conversationId, null, null, activityId);
+        } else {
+            reply = onePhotoOf(user.id(), said, photos, conversationId, activityId, batch, part, of);
+            if (reply == null) {
+                // Non è l'ultima: tenuta, e lo script manda quella dopo.
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return null;
+            }
+        }
         if (!reply.isAnswered()) {
             redirect.addFlashAttribute("errorKey", reply.messageKey());
         }
@@ -501,7 +517,58 @@ public class ChatController {
         if (taken.refused()) {
             return ChatReply.unavailable(taken.errorKey());
         }
-        List<UploadedImage> images = taken.images();
+        return asked(userId, message, taken.images(), conversationId, box, onto);
+    }
+
+    /**
+     * Una delle foto del «+» di un allenamento mandate una per richiesta (14/10, {@link PhotoBatches}): null quando
+     * non è l'ultima ed è stata tenuta, la risposta di sempre quando è l'ultima o quando qualcosa la rifiuta. Il tetto
+     * delle foto conta la raccolta una volta, alla prima, come contava la richiesta con tutte dentro; quello dei
+     * messaggi all'ultima, quando la domanda parte. Tutto quello che arriva dal modulo si ricontrolla: il nome della
+     * raccolta, i numeri, una foto per richiesta.
+     */
+    private ChatReply onePhotoOf(UUID userId, String said, List<MultipartFile> photos, UUID conversationId,
+            UUID onto, String batch, Integer part, Integer of) {
+        UUID batchId = batchId(batch);
+        List<MultipartFile> sent = photos == null ? List.of()
+                : photos.stream().filter(photo -> photo != null && !photo.isEmpty()).toList();
+        if (batchId == null || part == null || of == null || part < 1 || of > PhotoReadingService.MAX_WORKOUT_PHOTOS
+                || part > of || sent.size() != 1) {
+            return ChatReply.unavailable("photo.error.missing");
+        }
+        if (part == 1 && photoLimit.blocks(userId, sent)) {
+            return ChatReply.unavailable("photo.error.tooMany");
+        }
+        PhotoIntake.Taken taken = imagesIn(sent);
+        if (taken.refused() || taken.images().isEmpty()) {
+            return ChatReply.unavailable(taken.refused() ? taken.errorKey() : "photo.error.missing");
+        }
+        UploadedImage photo = taken.images().get(0);
+        if (part < of) {
+            batches.keep(userId, batchId, onto, part, of, photo);
+            return null;
+        }
+        List<UploadedImage> all = batches.complete(userId, batchId, onto, of, photo);
+        if (all == null) {
+            return ChatReply.unavailable("photo.error.notAllArrived");
+        }
+        if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
+            return ChatReply.unavailable("chat.error.dailyLimit");
+        }
+        return asked(userId, said, all, conversationId, null, onto);
+    }
+
+    private static UUID batchId(String batch) {
+        try {
+            return batch == null ? null : UUID.fromString(batch);
+        } catch (IllegalArgumentException notAName) {
+            return null;
+        }
+    }
+
+    /** La domanda, con le foto già lette e ogni tetto già passato. */
+    private ChatReply asked(UUID userId, String message, List<UploadedImage> images, UUID conversationId,
+            String box, UUID onto) {
         // Dal «+» di un allenamento la foto è la domanda: senza, non c'è niente da leggere né da chiedere.
         if (onto != null && images.isEmpty()) {
             return ChatReply.unavailable("photo.error.missing");

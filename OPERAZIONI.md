@@ -1042,6 +1042,14 @@ empty. The application starts in every case, on purpose: a start refused over th
 back every deploy, fixes included. Read on 2026-10-02: `tmpfs`, 61 MB free - memory, as intended;
 with 48 MB the line is the healthy one.
 
+**Screenshots of a workout arrive one per request (since 2026-10-14).** From the «+» of a workout, several
+photos no longer travel in one request: each is a request of its own (well under 1 MB), and `PhotoBatches`
+holds them **in the heap**, already shrunk, until the last one arrives - one batch per athlete, five minutes
+at most, **96 MB for all batches together**. Nothing to configure. If uploads from the «+» fail with «Non sono
+arrivate tutte le foto», batches are being evicted: many athletes uploading at the same moment, or a photo
+that took longer than five minutes. Ten screenshots stalling at 28% in one request is what this replaced
+(`docs/DECISIONI.md` 2026-10-14 (4)).
+
 #### Turning the plan generator off without a deploy
 
 `PLAN_GENERATOR_ENABLED=false` is the way back to the application as it was before the goal-first

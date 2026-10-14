@@ -2244,6 +2244,102 @@ window.hybrxPagina = (function () {
     });
   }, true);
 
+  /*
+   * PIU' FOTO, UNA PER RICHIESTA (14/10). Un modulo marcato data-photo-one-by-one con piu' di una foto scelta non parte
+   * con htmx: ogni foto e' una richiesta sua, con il nome della raccolta, il suo numero e quante sono (batch, part, of),
+   * e il server le tiene finche' arriva l'ultima (PhotoBatches). Dieci screenshot in una richiesta sola si fermavano
+   * al 28% sul telefono di Luca: sette megabyte che dovevano passare interi, e un server che risponde prima di
+   * leggerli ascolta solo i primi due. Una foto per volta sta sotto quella misura, l'etichetta dice quale sta partendo,
+   * e una che si ferma per FERMA_MS si rimanda una volta prima di dire che non e' arrivata. Una risposta con
+   * HX-Redirect - l'ultima, o un rifiuto a meta' - porta dove dice, come la porterebbe htmx. Registrato dopo
+   * l'ascolto qui sopra: parte quando le foto sono gia' piccole.
+   */
+  window.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-photo-one-by-one')
+        || (window.hybrxRefuses && window.hybrxRefuses(form, event.submitter))) {
+      return;
+    }
+    var campo = form.querySelector('input[type="file"][name]');
+    var foto = campo ? Array.prototype.slice.call(campo.files || []) : [];
+    var token = document.querySelector('meta[name="_csrf"]');
+    var testata = document.querySelector('meta[name="_csrf_header"]');
+    if (foto.length < 2 || typeof FormData !== 'function' || !token || !testata) {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    unaAllaVolta(form, campo.name, foto, testata.content, token.content);
+  }, true);
+
+  function unaAllaVolta(form, nome, foto, testata, token) {
+    var indirizzo = form.getAttribute('hx-post') || form.action;
+    var raccolta = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
+    var posto = form.querySelector('[data-photo-lost-here]');
+    if (posto) posto.textContent = '';
+    var indicatore = form.getAttribute('hx-indicator');
+    var attesa = indicatore ? document.querySelector(indicatore) : null;
+    var etichetta = attesa ? attesa.querySelector('.waiting-label') : null;
+    var diSempre = etichetta ? etichetta.textContent : null;
+    var frase = form.getAttribute('data-photo-sending-many') || '';
+    if (attesa) attesa.classList.add('htmx-request');
+
+    function conta(testo, n) {
+      return testo.replace('%N%', String(n)).replace('%OF%', String(foto.length));
+    }
+    function finito() {
+      if (attesa) attesa.classList.remove('htmx-request');
+      if (etichetta && diSempre !== null) etichetta.textContent = diSempre;
+    }
+    function persa(n) {
+      finito();
+      var testo = form.getAttribute('data-photo-lost-many');
+      if (!posto || !testo || !window.htmx) return;
+      var avviso = document.createElement('p');
+      avviso.className = 'alert alert-error';
+      avviso.setAttribute('role', 'alert');
+      avviso.setAttribute('data-arrive-here', '');
+      avviso.textContent = conta(testo, n);
+      window.htmx.swap(posto, avviso.outerHTML, { swapStyle: 'innerHTML' });
+    }
+    function manda(i, ancora) {
+      if (etichetta && frase) etichetta.textContent = conta(frase, i + 1);
+      var dati = new FormData();
+      dati.append(nome, foto[i]);
+      dati.append('batch', raccolta);
+      dati.append('part', String(i + 1));
+      dati.append('of', String(foto.length));
+      var xhr = new XMLHttpRequest();
+      var ferma = null;
+      var fermata = false;
+      function arma() {
+        clearTimeout(ferma);
+        ferma = setTimeout(function () { fermata = true; xhr.abort(); }, FERMA_MS);
+      }
+      xhr.open('POST', indirizzo);
+      xhr.setRequestHeader('HX-Request', 'true');
+      xhr.setRequestHeader(testata, token);
+      if (xhr.upload) xhr.upload.addEventListener('progress', arma);
+      xhr.addEventListener('loadend', function () {
+        clearTimeout(ferma);
+        var verso = xhr.status ? xhr.getResponseHeader('HX-Redirect') : null;
+        if (verso) {
+          window.location.href = verso;
+        } else if (!fermata && xhr.status >= 200 && xhr.status < 300) {
+          if (i + 1 < foto.length) manda(i + 1, 1); else finito();
+        } else if (ancora > 0) {
+          manda(i, ancora - 1);
+        } else {
+          persa(i + 1);
+        }
+      });
+      arma();
+      xhr.send(dati);
+    }
+    manda(0, 1);
+  }
+
   function portaUnaFoto(formData) {
     var una = false;
     if (formData && typeof formData.forEach === 'function') {

@@ -656,6 +656,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-03 (8) — Giro 10 dello scan, lotto 5: chi non è entrato apre una sessione in due punti, e un modulo da un altro sito non fa uscire l'atleta
 - 2026-10-06 (8) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
 - 2026-10-10 (6) — La CI era rossa per lo spazio degli allegati pieno: i rapporti delle prove salgono solo quando qualcosa fallisce
+- 2026-10-14 (4) — Dieci screenshot si fermavano al 28%: dal «+» di un allenamento le foto partono una per richiesta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -34363,3 +34364,42 @@ va, «Hybrx dice» torna e la home chiede i suoi consigli.
 
 *Non fatto, di proposito*: le due scale insieme del mock (Luca: uno alla volta). E la carta non resta «per tutta la
 giornata»: resta finché il numero non è detto, che è il «finché non viene completato».
+
+## 2026-10-14 (4) — Dieci screenshot si fermavano al 28%: dal «+» di un allenamento le foto partono una per richiesta
+
+Luca, 14/10, con la cattura del foglio «Carica i dati dell'allenamento»: *«Ho caricato 10 screen e rimane fisso al 28%»*, e
+dopo trenta secondi la frase «La foto non è arrivata: la connessione è lenta o si è interrotta».
+
+**Cosa succedeva.** Le dieci foto partivano in **una richiesta sola**: rimpicciolite dal telefono (2048 punti, JPEG) sono
+comunque 5-9 MB da far passare interi dalla rete del telefono, dal proxy di Railway e da Tomcat. In locale la stessa richiesta
+arriva in dodici secondi, e i registri di Railway da qui non si leggono: **la causa esatta non è provata**. La più probabile:
+quando il server risponde prima di aver letto il corpo (una sessione finita con un rilascio, un tetto), Tomcat ascolta il resto
+solo per 2 MB (`max-swallow-size`) e poi smette di leggere - 2 MB sono il 28% di sette - e il telefono resta ad aspettare un
+invio che nessuno legge più, finché lo script lo chiude dopo trenta secondi fermi. In locale, con la sessione scaduta, il server
+risponde prima di leggere il corpo; senza il proxy in mezzo il browser lo riceve subito.
+
+**Ora.** Dal «+» di un allenamento, con più di una foto scelta, **ogni foto è una richiesta sua** (`app.js`,
+`data-photo-one-by-one`): porta il nome della raccolta, il suo numero e quante sono (`batch`, `part`, `of`), e il server le
+tiene in memoria, già rimpicciolite, finché arriva l'ultima (`PhotoBatches`); con l'ultima la domanda parte con tutte, in
+ordine, come prima. L'etichetta dice quale sta partendo, «Sto inviando le foto… 3 di 10». Una foto ferma per trenta secondi o
+caduta si rimanda **una volta**, e solo allora la frase dice quale non è arrivata, «La foto 4 di 10 non è arrivata…». Ogni
+richiesta sta sotto 1 MB: una risposta anticipata del server arriva al telefono, e una rete che si ferma perde una foto, non dieci.
+
+- **I tetti contano come prima**: le foto all'ora contano la raccolta una volta, alla prima foto; i messaggi del giorno all'ultima,
+  quando la domanda parte. Ogni foto passa da `PhotoIntake` (tipo, misura, rimpicciolimento) prima di essere tenuta.
+- **Quello che il modulo dice si ricontrolla**: un nome di raccolta che non è un UUID, più di dieci, un numero fuori dalla
+  raccolta, due foto in una parte: rifiutati con la frase di sempre in chat.
+- **Una raccolta incompleta non si legge** - scaduta, sostituita da un'altra, cacciata dal tetto: «Non sono arrivate tutte le
+  foto. Mandale di nuovo.» Un allenamento letto da metà delle foto sarebbe sbagliato in un modo che l'atleta non vede.
+- **Le foto restano in memoria, mai su disco**: una raccolta per atleta, cinque minuti al più, 96 MB per tutte le raccolte
+  insieme (dieci screenshot rimpiccioliti sono 3-7 MB); con l'ultima foto se ne vanno.
+
+**Cosa non si fa, apposta.** La chat (cinque foto) e gli altri moduli con foto restano a una richiesta: lì la misura è un quarto,
+e il caso non si è visto. Senza script il modulo manda tutto in una richiesta, come prima. `max-swallow-size` non si alza: vorrebbe
+dire leggere fino in fondo anche richieste grandi rifiutate prima dell'accesso.
+
+**Come è provato.** `TenScreenshotsArriveOneByOneTest`: le foto prima dell'ultima si tengono senza chiedere niente, l'ultima chiede
+con tutte e tre in ordine e il tetto delle foto è contato una volta (rossa con la raccolta tolta); una raccolta con un buco non si
+legge; i numeri del modulo si ricontrollano; una raccolta scaduta o sostituita non c'è più. Nel browser, con dieci screenshot da
+7,7 MB l'uno: dieci richieste, l'ultima porta in chat; con la rete a 2 Mbit/s «2 di 10», «6 di 10» e così via fino in fondo; con la
+rete tolta a metà, la frase con il numero della foto e l'attesa spenta.
