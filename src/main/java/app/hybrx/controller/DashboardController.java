@@ -455,6 +455,12 @@ public class DashboardController {
         var painAsk = painFollowUp.dueFor(openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
         model.addAttribute("painAsk", painAsk);
+        if (painAsk != null) {
+            // «Dolore 2 di 3» (15/10): quelli già detti nel giro di oggi, e quelli che aspettano ancora.
+            int answered = PainRoundController.answeredToday(request.getSession(false), athlete.now().today());
+            model.addAttribute("painAskStep", answered + 1);
+            model.addAttribute("painAskOf", answered + painFollowUp.dueCount(openPains, athlete.now()));
+        }
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.hybrx.model.DashboardBox.class)
                 : boxComments.needingAdvice(user.id(), summary));

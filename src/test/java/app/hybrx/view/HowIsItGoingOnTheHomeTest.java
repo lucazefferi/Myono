@@ -19,7 +19,8 @@ import app.hybrx.service.PainFollowUp;
 
 /**
  * «Come va?» sulla home (lotto 3, 06/10), come nel mock approvato da Luca: le stesse pillole della chat, e il numero va
- * a {@code /chat/pain}, che lo scrive nella conversazione e ci porta. Zona, lato e numero li controlla il server. Dal
+ * a {@code /chat/pain}; dal 15/10 resta sulla home, un dolore dopo l'altro, e la chat arriva alla fine
+ * ({@code PainsOneAfterTheOtherTest}). Zona, lato e numero li controlla il server. Dal
  * 14/10 la carta sta in «Oggi» al posto di «Hybrx dice», finché il numero non è detto, e il nome della zona da solo è
  * nell'accento (Luca: «scrivi solo il nome polpaccio, ginocchio e non tutta la frase lo scrivi in colore accento»).
  */
@@ -39,9 +40,10 @@ class HowIsItGoingOnTheHomeTest {
 
         assertThat(card).as("solo il nome della zona nell'accento, il resto della frase no")
                 .contains("<span class=\"home-pain-ask-zone\">Ginocchio</span>, lato destro: come va?")
-                .contains("Sabato 03/10 era 5 su 10. Tocca il numero di adesso: la risposta va in chat.");
+                .contains("Sabato 03/10 era 5 su 10. Tocca il numero di adesso: alla fine dei dolori di oggi il coach ti risponde in chat.");
         assertThat(card)
-                .contains("action=\"/chat/pain\"").contains("name=\"area\" value=\"KNEE\"")
+                .contains("action=\"/chat/pain\"").contains("hx-post=\"/chat/pain\"")
+                .contains("hx-target=\"closest .home-pain-ask\"").contains("name=\"area\" value=\"KNEE\"")
                 .contains("name=\"side\" value=\"RIGHT\"");
         assertThat(card.split("name=\"decision\"", -1)).as("1-10 e «È passato»").hasSize(12);
         assertThat(card).as("il 5 di sabato, segnato sulla barra (06/10)").containsPattern("value=\"5\"[^>]*aria-current=\"true\"");
@@ -57,28 +59,6 @@ class HowIsItGoingOnTheHomeTest {
         assertThat(without).doesNotContain("home-pain-ask");
         assertThat(TemplatePages.element(without, "<section class=\"card home-section\" id=\"sezione-oggi\""))
                 .as("detto il numero, torna il commento").contains("readiness-note");
-    }
-
-    @Test
-    @DisplayName("il tocco va in chat; una zona, un lato o un numero scritti a mano non arrivano al servizio")
-    void theTapGoesToTheChat() {
-        CoachPages.Chat chat = new CoachPages.Chat();
-        when(chat.chat.painFromHome(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt()))
-                .thenReturn(ChatReply.answered(UUID.randomUUID()));
-
-        BodyPages.Answer answer = chat.post("/chat/pain", "area", "KNEE", "side", "RIGHT", "decision", "6");
-        assertThat(answer.redirect()).isEqualTo("/chat#chat-ultimo");
-        verify(chat.chat).painFromHome(any(), org.mockito.ArgumentMatchers.eq(BodyArea.KNEE),
-                org.mockito.ArgumentMatchers.eq(BodyArea.Side.RIGHT), org.mockito.ArgumentMatchers.eq(6));
-
-        CoachPages.Chat other = new CoachPages.Chat();
-        assertThat(other.post("/chat/pain", "area", "SPLEEN", "side", "RIGHT", "decision", "6").redirect())
-                .isEqualTo("/");
-        assertThat(other.post("/chat/pain", "area", "KNEE", "side", "RIGHT", "decision", "11").redirect())
-                .isEqualTo("/");
-        assertThat(other.post("/chat/pain", "area", "KNEE", "side", "RIGHT", "decision", "yes").redirect())
-                .isEqualTo("/");
-        verify(other.chat, never()).painFromHome(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
     }
 
     @Test

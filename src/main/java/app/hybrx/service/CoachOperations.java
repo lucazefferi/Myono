@@ -919,27 +919,8 @@ public class CoachOperations {
     }
 
     /**
-     * «Come va?» dalla home (lotto 3, 06/10): rimette in attesa sulla conversazione la stessa domanda che la chat fa
-     * dopo {@link #reportPain}, per un dolore che l'atleta ha ancora aperto, così il numero toccato sulla home passa da
-     * {@link #ratePain} come un tocco sulle pillole. Vuoto quando quel dolore non c'è più, o non è suo: niente da
-     * chiedere, e niente da scrivere.
-     *
-     * <p>Con un'altra proposta ancora aperta la domanda non entra ({@link CoachPendingActions} non la sostituisce), e
-     * {@link AskedAgain#blocked} dice quale: fino al 06/10 il numero passava lo stesso, e con la domanda di un altro
-     * dolore aperta in chat il 6 del ginocchio si segnava sulla spalla. La stessa domanda già aperta vale come fatta.
-     */
-    @Transactional
-    public java.util.Optional<AskedAgain> askAgain(UUID userId, UUID conversationId, BodyArea area,
-            BodyArea.Side side) {
-        if (pains.intensityOf(userId, area, side).isEmpty()) {
-            return java.util.Optional.empty();
-        }
-        return ask(userId, conversationId, area, side);
-    }
-
-    /**
      * Un dolore aggiunto dalla pagina «Dolori e infortuni» (06/10, Luca: «fai possibilità di inserire anche dolore»): la
-     * stessa domanda di {@link #askAgain}, anche per un dolore che non c'è ancora, così il numero toccato passa da
+     * domanda del numero in attesa, anche per un dolore che non c'è ancora, così il numero toccato passa da
      * {@link #ratePain} con le regole di sempre - la proposta per le sedute compresa - come dopo un «mi fa male» detto
      * al coach. Per un dolore che c'è già è il suo numero nuovo.
      */
@@ -1168,6 +1149,106 @@ public class CoachOperations {
         } catch (JsonProcessingException impossible) {
             return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
         }
+    }
+
+    /**
+     * Il numero di un dolore toccato sulla home, che resta sulla home (15/10). Luca: <i>«deve prima chiedere tutti
+     * dolori memorizzati, prima polpaccio e dopo aver inserito quello appare scala per ginocchio e così via finché non ho
+     * risposto a tutti i dolori memorizzati, e solo alla fine aprire la chat e rispondere in merito al quadro
+     * generale»</i>. Qui si segna e basta - il numero, o «è passato» - senza righe in chat e senza proposte: le scrive
+     * {@link #painRound} quando i dolori del giorno sono tutti detti. Falso quando il dolore non c'è più o non è suo.
+     */
+    @Transactional
+    public boolean recordPainNumber(UUID userId, BodyArea area, BodyArea.Side side, int rating) {
+        if (rating < 0 || rating > 10 || pains.intensityOf(userId, area, side).isEmpty()) {
+            return false;
+        }
+        if (rating == 0) {
+            pains.forget(userId, area, side);
+        } else {
+            pains.save(userId, area, side, rating, clock.today(userId));
+        }
+        return true;
+    }
+
+    /** Un numero detto sulla home, per il quadro della fine: la zona, il lato e il numero (0 è «è passato»). */
+    public record PainNumber(String area, String side, int rating) implements java.io.Serializable {
+    }
+
+    /**
+     * Il quadro dei dolori di oggi, detti uno dopo l'altro sulla home (15/10): una riga dell'atleta con tutti i numeri e
+     * una risposta sola - per ogni dolore la frase di sempre (passato, da 1 a 2, segnato, nessuna seduta che lo carica,
+     * il medico da 7 in su), e una proposta sola per le sedute, quella del dolore più forte che ne ha. Le regole sono
+     * quelle di {@link #ratePain}; una proposta già aperta nella conversazione non si sostituisce
+     * ({@link #proposedFromHome}). Nessuna chiamata al modello.
+     */
+    @Transactional
+    public HomeTurn painRound(UUID userId, UUID conversationId, List<PainNumber> answers) {
+        Locale locale = localeFor(userId);
+        LocalDate today = clock.today(userId);
+        StringBuilder said = new StringBuilder();
+        List<String> lines = new ArrayList<>();
+        // I dolori da 1 a 2 in una frase sola: due volte «ci si allena come previsto» non dice niente di più.
+        List<String> mild = new ArrayList<>();
+        int mildAt = -1;
+        PainNumber strongest = null;
+        PainAdaptation.Week strongestWeek = null;
+        for (PainNumber answer : answers) {
+            BodyArea area = BodyArea.valueOf(answer.area());
+            BodyArea.Side side = BodyArea.Side.valueOf(answer.side());
+            String where = painLabel(area, side, locale);
+            if (said.length() > 0) {
+                said.append('\n');
+            }
+            String capital = capitalized(where, locale);
+            said.append(answer.rating() == 0 ? message(locale, "pain.home.passed", capital)
+                    : message(locale, "pain.home.rated", capital, answer.rating()));
+            if (answer.rating() == 0) {
+                lines.add(message(locale, "pain.passed", where));
+                continue;
+            }
+            String doctor = PainAdaptation.seeSomeone(answer.rating(), false)
+                    ? " " + message(locale, "pain.seeSomeone") : "";
+            if (PainAdaptation.Band.of(answer.rating()) == PainAdaptation.Band.MILD) {
+                if (mildAt < 0) {
+                    mildAt = lines.size();
+                    lines.add(null);
+                }
+                mild.add(message(locale, "pain.round.mildOne", where, answer.rating()));
+                continue;
+            }
+            PainAdaptation.Week week = rearrangements.forPain(userId, area, answer.rating(), today);
+            if (!week.rows().isEmpty() && (strongest == null || answer.rating() > strongest.rating())) {
+                strongest = answer;
+                strongestWeek = week;
+            }
+            String around = aroundThePain(week, locale);
+            lines.add(message(locale, week.rows().isEmpty() && around.isEmpty() ? "pain.nothingLoads" : "pain.noted",
+                    where, answer.rating()) + (week.rows().isEmpty() ? around : "") + doctor);
+        }
+        if (mildAt >= 0) {
+            PainNumber first = answers.stream().filter(answer -> answer.rating() > 0
+                    && PainAdaptation.Band.of(answer.rating()) == PainAdaptation.Band.MILD).findFirst().orElseThrow();
+            lines.set(mildAt, mild.size() == 1
+                    ? message(locale, "pain.mild", painLabel(BodyArea.valueOf(first.area()),
+                            BodyArea.Side.valueOf(first.side()), locale), first.rating())
+                    : message(locale, "pain.round.mild", String.join("; ", mild)));
+        }
+        String answered = message(locale, "pain.round.head") + "\n\n" + String.join("\n\n", lines);
+        if (strongest != null) {
+            BodyArea area = BodyArea.valueOf(strongest.area());
+            String where = painLabel(area, BodyArea.Side.valueOf(strongest.side()), locale);
+            String summary = painSummary(where, strongest.rating(), strongestWeek.rows(), locale)
+                    + aroundThePain(strongestWeek, locale);
+            try {
+                PainProposal proposal = painProposal(strongestWeek.rows(), summary, locale);
+                answered += "\n\n" + proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
+                        summary, proposal.question(), locale).answered();
+            } catch (JsonProcessingException impossible) {
+                // Il quadro resta: la proposta si chiede di nuovo al coach.
+            }
+        }
+        return new HomeTurn(said.toString(), answered);
     }
 
     /** La proposta per le sedute di un dolore: il tipo, il contenuto e la domanda sotto il riepilogo. */

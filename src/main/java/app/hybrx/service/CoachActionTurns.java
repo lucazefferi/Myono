@@ -134,7 +134,7 @@ public class CoachActionTurns {
 
     /**
      * Il numero di un dolore toccato sulla home o nella pagina «Dolori e infortuni», sulla domanda che lo stesso tocco ha
-     * appena messo in attesa ({@link #askPainAgain}, {@link #askNewPain}). Come {@link #decide}, ma senza chiedersi se il
+     * appena messo in attesa ({@link #askNewPain}). Come {@link #decide}, ma senza chiedersi se il
      * coach ha detto altro dopo la domanda: la domanda l'ha fatta la pagina, non la chat, e nella conversazione non c'è -
      * l'ultima frase del coach è sempre un'altra. Con quel controllo, il 14/10, «È passato» del polpaccio dopo il numero
      * del ginocchio rispondeva «È ancora aperta questa proposta» e non chiudeva niente.
@@ -180,13 +180,6 @@ public class CoachActionTurns {
         return Optional.of(replyFor(userId, result));
     }
 
-    /** «Come va?» dalla home: la domanda del dolore rimessa in attesa ({@link CoachOperations#askAgain}). */
-    public Optional<CoachOperations.AskedAgain> askPainAgain(UUID userId, UUID conversationId,
-            app.hybrx.model.BodyArea area,
-            app.hybrx.model.BodyArea.Side side) {
-        return operations.askAgain(userId, conversationId, area, side);
-    }
-
     /** Un dolore nuovo dalla pagina «Dolori e infortuni»: la domanda del numero in attesa ({@link CoachOperations#askNew}). */
     public Optional<CoachOperations.AskedAgain> askNewPain(UUID userId, UUID conversationId,
             app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
@@ -206,6 +199,18 @@ public class CoachActionTurns {
     public Optional<CoachOperations.HomeTurn> proposeAddedSessions(UUID userId, UUID conversationId,
             app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side) {
         return operations.proposeAddedSessions(userId, conversationId, area, side);
+    }
+
+    /** Il numero di un dolore toccato sulla home, che resta sulla home ({@link CoachOperations#recordPainNumber}). */
+    public boolean recordPainNumber(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
+            int rating) {
+        return operations.recordPainNumber(userId, area, side, rating);
+    }
+
+    /** Il quadro dei dolori detti sulla home, con la proposta se ce n'è una ({@link CoachOperations#painRound}). */
+    public CoachOperations.HomeTurn painRound(UUID userId, UUID conversationId,
+            List<CoachOperations.PainNumber> answers) {
+        return operations.painRound(userId, conversationId, answers);
     }
 
     /** I DOMS dalla home: la proposta e le due righe ({@link CoachOperations#proposeDoms}). */

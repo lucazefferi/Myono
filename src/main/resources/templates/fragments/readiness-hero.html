@@ -345,31 +345,11 @@
       riquadro del primo giro). Il numero si conferma in chat (Luca, L2): il modulo porta a /chat/pain, che scrive la
       risposta nella conversazione e ci arriva.
     */-->
-    <section class="home-pain-ask" th:if="${painAsk != null}" aria-labelledby="come-va-titolo">
-        <p class="card-eyebrow" th:text="#{home.painAsk.eyebrow}">Pain</p>
-        <h3 class="home-pain-ask-title" id="come-va-titolo"><span class="home-pain-ask-zone"
-                th:text="${painAsk.zoneShown()}">Knee</span><th:block
-                th:text="#{home.painAsk.title(${painAsk.afterZone()})}">, right side: how is it?</th:block></h3>
-        <p class="muted home-pain-ask-lead"
-           th:text="#{home.painAsk.lead(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10.</p>
-        <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post"
-              th:attr="aria-label=${painAsk.where()}">
-            <input type="hidden" name="area" th:value="${painAsk.area()}">
-            <input type="hidden" name="side" th:value="${painAsk.side()}">
-            <fieldset th:replace="~{fragments/pain-pills :: scale(${painAsk.intensity()})}"></fieldset>
-        </form>
-        <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
-        <th:block th:if="${painAsk.injuryDue()}">
-            <p class="muted home-pain-ask-injury" th:text="#{home.painAsk.injury(${painAsk.since()})}">
-                It has hurt since Tuesday.</p>
-            <form th:action="@{/chat/pain/injury}" method="post">
-                <input type="hidden" name="area" th:value="${painAsk.area()}">
-                <input type="hidden" name="side" th:value="${painAsk.side()}">
-                <button type="submit" class="btn btn-primary btn-small home-pain-ask-wide"
-                        th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
-            </form>
-        </th:block>
-    </section>
+    <!--/* «Come va?», un dolore alla volta (fragments/pain-ask): risposto uno, la carta diventa il prossimo senza lasciare
+         la home, e dopo l'ultimo si va in chat con il quadro (PainRoundController, 15/10). */-->
+    <th:block th:if="${painAsk != null}">
+        <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
+    </th:block>
 
     <th:block th:if="${painAsk == null}"
               th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},

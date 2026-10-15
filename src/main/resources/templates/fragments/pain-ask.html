@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+  «Come va?» sulla home, un dolore alla volta (15/10). Luca: «deve prima chiedere tutti dolori memorizzati, prima polpaccio
+  e dopo aver inserito quello appare scala per ginocchio e così via finché non ho risposto a tutti i dolori memorizzati, e
+  solo alla fine aprire la chat e rispondere in merito al quadro generale».
+
+  Un tocco sulla scala va a /chat/pain con HTMX: il numero si segna, e la risposta è questa stessa carta per il dolore
+  dopo (scambiata al posto di questa), o, dopo l'ultimo, il rimando alla chat con il quadro (PainRoundController). Senza
+  script il modulo torna alla home, che mostra il prossimo. In cima «Dolore 2 di 3» quando ce n'è più d'uno.
+
+  Un frammento senza parametri, letto dal modello (painAsk, painAskStep, painAskOf): lo include la carta «Oggi» e lo rende
+  da solo il controller.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<section th:fragment="painAsk" class="home-pain-ask" id="come-va" aria-labelledby="come-va-titolo">
+    <p class="card-eyebrow"
+       th:text="${painAskOf != null and painAskOf > 1} ? #{home.painAsk.eyebrowOf(${painAskStep}, ${painAskOf})} : #{home.painAsk.eyebrow}">Pain</p>
+    <h3 class="home-pain-ask-title" id="come-va-titolo"><span class="home-pain-ask-zone"
+            th:text="${painAsk.zoneShown()}">Knee</span><th:block
+            th:text="#{home.painAsk.title(${painAsk.afterZone()})}">, right side: how is it?</th:block></h3>
+    <p class="muted home-pain-ask-lead"
+       th:text="#{home.painAsk.lead(${painAsk.lastTime()}, ${painAsk.intensity()})}">On Saturday it was 5/10.</p>
+    <form class="chat-action-choices pain-choices" th:action="@{/chat/pain}" method="post"
+          th:hx-post="@{/chat/pain}" hx-target="closest .home-pain-ask" hx-swap="outerHTML"
+          th:attr="aria-label=${painAsk.where()}">
+        <input type="hidden" name="area" th:value="${painAsk.area()}">
+        <input type="hidden" name="side" th:value="${painAsk.side()}">
+        <fieldset th:replace="~{fragments/pain-pills :: scale(${painAsk.intensity()})}"></fieldset>
+    </form>
+    <!--/* Al settimo giorno, da 3 in su: segnarlo fra gli infortuni, con la conferma in chat (Luca, 06/10). */-->
+    <th:block th:if="${painAsk.injuryDue()}">
+        <p class="muted home-pain-ask-injury" th:text="#{home.painAsk.injury(${painAsk.since()})}">
+            It has hurt since Tuesday.</p>
+        <form th:action="@{/chat/pain/injury}" method="post">
+            <input type="hidden" name="area" th:value="${painAsk.area()}">
+            <input type="hidden" name="side" th:value="${painAsk.side()}">
+            <button type="submit" class="btn btn-primary btn-small home-pain-ask-wide"
+                    th:text="#{home.painAsk.injuryButton}">Add it to my injuries</button>
+        </form>
+    </th:block>
+</section>
+</body>
+</html>

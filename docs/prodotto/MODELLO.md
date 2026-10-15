@@ -918,7 +918,9 @@ che li scrive da sola (`?auto=true`) non li scrive, anche da una pagina rimasta 
 finché l'utente non ha compilato il report sui dolori [...] evitiamo il doppio calcolo»*. Detto il numero, l'impronta dei
 consigli cambia (porta i dolori, `OpenInjuries`) e la prima visita dopo li scrive con il dolore di oggi dentro: uno
 solo, non uno prima e uno dopo. Il cibo fa eccezione: `/diet` scrive il suo parere come sempre, e un dolore non lo
-cambia (DECISIONI 2026-10-14 (6)).
+cambia (DECISIONI 2026-10-14 (6)). **Dal 15/10 i dolori si dicono tutti sulla home, uno dopo l'altro**, e il quadro
+in chat alla fine lo scrive il server, con le frasi e la proposta di sempre: nessuna chiamata al modello
+(DECISIONI 2026-10-15 (2)).
 
 **Dopo le verifiche (26/09): il parere del mattino si paga una volta.** La richiesta che la pagina manda da
 sola dice di essere sua (`POST /dashboard/comment/nutrition?auto=true`), e con quel segno `generate` guarda se

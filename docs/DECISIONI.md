@@ -348,6 +348,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
 - 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
 - 2026-10-14 (6) — «Come va?» ogni giorno, al posto di «Hybrx dice» e prima di ogni consiglio del coach, con la zona nell'accento; e il numero toccato sulla home che dal 13/10 non si segnava
+- 2026-10-15 (2) — I dolori di oggi uno dopo l'altro sulla home, e la chat solo alla fine con il quadro
 - 2026-10-14 (5) — I grafici dagli screenshot come dai .FIT, e l'oscillazione, il rapporto verticale e il tempo di contatto
 
 ### Nutrizione, peso, check-up e salute
@@ -34499,3 +34500,54 @@ chiusa, in pausa con la frase di sempre. **Il Kotlin** nuovo è stato compilato 
 comandi contro copie delle firme di Capacitor); **lo Swift no**, qui non c'è un compilatore. **Nessuno l'ha provato su un
 telefono**: il workflow `mobile` deve compilare i due lati, e una corsa a schermo bloccato per lato va vista prima di
 pubblicare l'app (`OPERAZIONI.md` §9bis).
+
+## 2026-10-15 (2) — I dolori di oggi uno dopo l'altro sulla home, e la chat solo alla fine con il quadro
+
+Luca, 15/10, con due catture della chat - «Polpaccio, lato destro: 1 su 10» con la sua risposta, poi «Ginocchio, lato
+destro: 2 su 10» con la stessa: *«Di nuovo dopo aver selezionato valore per polpaccio ha rimandato subito alla chat e
+tornando in home ha chiesto quello per ginocchio e rimandato nuovamente alla chat, no! deve prima chiedere tutti dolori
+memorizzati, prima polpaccio e dopo aver inserito quello appare scala per ginocchio e così via finché non ho risposto a
+tutti i dolori memorizzati, e solo alla fine aprire la chat e rispondere in merito al quadro generale!»* Lo aveva già
+chiesto il 14/10; il giro era rimasto da fare.
+
+**Prima.** Ogni tocco della carta «Come va?» andava in chat (`/chat/pain`, la domanda messa in attesa e passata da
+`ratePain`): due righe per dolore, una proposta per dolore - e con la proposta del primo aperta, il secondo si fermava
+su «prima c'è da chiudere la proposta».
+
+**Ora.**
+- **Un tocco segna il numero e basta** (`PainRoundController`, `CoachOperations.recordPainNumber`): niente righe in chat,
+  niente proposte. Con HTMX la risposta è la carta del dolore dopo, scambiata al posto di questa
+  (`fragments/pain-ask :: painAsk`); senza script il modulo torna alla home, che mostra il prossimo. In cima «Dolore 2
+  di 3» quando sono più d'uno.
+- **Dopo l'ultimo, la chat con il quadro** (`CoachOperations.painRound`): una riga dell'atleta con tutti i numeri e una
+  risposta sola - «Il quadro dei dolori di oggi:», i dolori da 1 a 2 in una frase («Segnati: polpaccio, lato destro,
+  1/10; ginocchio, lato destro, 2/10. Con un dolore da 1 a 2 ci si allena come previsto…»), per gli altri la frase di
+  sempre (segnato, nessuna seduta che lo carica, il medico da 7 in su, «è passato»), e **una proposta sola** per le
+  sedute: quella del dolore più forte che ne ha, con i Sì e No di sempre. Le regole sono quelle di `ratePain`; nessuna
+  chiamata al modello; il giro conta un messaggio sul secchio del giorno.
+- **I numeri del giro stanno nella sessione**, per il giorno dell'atleta: lo stesso dolore toccato due volte vale una,
+  con l'ultimo numero; un giro di ieri non conta. I consigli della home restano fermi finché un dolore aspetta, come dal
+  14/10, e si scrivono dopo con i numeri dentro.
+
+**Cosa non si fa, apposta.**
+- **Una proposta sola**: un secondo dolore medio con sedute da cambiare dice il suo numero, ma le sue sedute non hanno
+  una proposta loro - due proposte aperte insieme la conversazione non le tiene (`CoachPendingActions`), e la settimana
+  si riorganizza una volta. Se il secondo resta, il giorno dopo è lui il più forte, o lo si chiede al coach.
+- **Il quadro non lo scrive il modello**: le frasi sono quelle fisse di ogni dolore. Un commento del coach sul quadro
+  sarebbe una chiamata in più ogni mattina per ogni atleta con un dolore; i consigli della home, scritti dopo, il quadro
+  lo vedono già.
+- **Una sessione persa** (un rilascio a metà giro) lascia segnati i numeri già detti, e il quadro dice solo quelli dopo.
+- **«Aggiungi un dolore»** della pagina «Dolori e infortuni» passa ancora dalla chat, una riga per tocco: è un dolore
+  nuovo, uno per volta.
+
+**Tolti**: `ChatController.painFromHome`, `ChatService.painFromHome`, `CoachActionTurns.askPainAgain`,
+`CoachOperations.askAgain`, rimasti senza chiamanti; le loro prove sono passate su «Aggiungi un dolore», che usa la
+stessa strada della chat.
+
+**Come è provato.** `PainsOneAfterTheOtherTest`: il polpaccio si segna e la risposta è la carta del ginocchio con «2 di
+2», nessun quadro; dopo il ginocchio il rimando alla chat e il quadro con i due numeri in ordine; senza script si torna
+alla home; un modulo scritto a mano non segna niente; lo stesso dolore due volte vale una, e il giro di ieri no (rosse
+con il rimando alla chat dopo ogni tocco). `CoachOperationsTest`: il numero si segna senza domande in attesa, 0 lo
+toglie, un dolore che non c'è non scrive; il quadro con quattro dolori; i due lievi in una frase; due medi con una
+proposta sola, per il più forte. Nel browser, con polpaccio e ginocchio aperti da ieri: «Dolore 1 di 2» polpaccio,
+tocco, «Dolore 2 di 2» ginocchio sulla home, tocco, e la chat con una riga e il quadro.
