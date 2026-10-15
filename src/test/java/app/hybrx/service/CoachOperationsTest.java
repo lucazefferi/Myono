@@ -828,37 +828,88 @@ class CoachOperationsTest {
     }
 
     /**
-     * «Come va?» dalla home (lotto 3, 06/10): la domanda torna in attesa sulla conversazione come dopo reportPain, e il
-     * numero passa da ratePain con le regole di sempre - qui 3 dopo 5, e nessuna seduta in programma.
+     * «Come va?» dalla home, un dolore alla volta (15/10): il numero si segna e basta - niente in attesa, niente righe -
+     * e un dolore che non c'è più non scrive niente.
      */
     @Test
-    @DisplayName("«Come va?» dalla home: la domanda torna in attesa per un dolore aperto, e il numero passa da ratePain")
-    void theHomeAsksAgain() {
+    @DisplayName("il numero della home si segna senza domande in attesa; un dolore che non c'è più no; 0 lo toglie")
+    void theHomeRecordsTheNumber() {
         when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
                 .thenReturn(java.util.Optional.of(5));
 
-        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
-                app.hybrx.model.BodyArea.Side.RIGHT))
-                .contains(new CoachOperations.AskedAgain("Ginocchio, lato destro", null));
-        assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");
-
-        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY))
-                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY, List.of(), Map.of(),
-                        List.of()));
-        Map<String, Object> rated = operations.ratePain(athlete, conversationId, 3);
-        assertThat(rated).containsEntry("status", "rated");
-        assertThat(rated.get("reply").toString()).contains("nessuna seduta in programma carica questa zona");
+        assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 3)).isTrue();
         verify(pains).save(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT, 3, PAIN_DAY);
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.KNEE,
+                app.hybrx.model.BodyArea.Side.RIGHT, 0)).isTrue();
+        verify(pains).forget(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT);
+
+        assertThat(operations.recordPainNumber(athlete, app.hybrx.model.BodyArea.HIP,
+                app.hybrx.model.BodyArea.Side.LEFT, 4)).as("nessun dolore all'anca").isFalse();
+        verify(pains, never()).save(eq(athlete), eq(app.hybrx.model.BodyArea.HIP), any(), org.mockito.ArgumentMatchers.anyInt(), any());
     }
 
+    /**
+     * La fine del giro (15/10, Luca: «solo alla fine aprire la chat e rispondere in merito al quadro generale»): una riga
+     * con tutti i numeri, la frase di ognuno, e una proposta sola - quella del dolore più forte che ha sedute da
+     * cambiare.
+     */
     @Test
-    @DisplayName("un dolore che non c'è più non si richiede: niente in attesa")
-    void aClosedPainIsNotAskedAgain() {
-        when(pains.intensityOf(any(), any(), any())).thenReturn(java.util.Optional.empty());
+    @DisplayName("il quadro: tutti i numeri, la frase di ognuno, e una proposta sola per il dolore più forte")
+    void theRoundAnswersTheWholePicture() {
+        PainAdaptation.Week knee = PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 6, PAIN_DAY, List.of(), Map.of(),
+                List.of());
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 6, PAIN_DAY)).thenReturn(knee);
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.HIP, 4, PAIN_DAY)).thenReturn(
+                PainAdaptation.week(app.hybrx.model.BodyArea.HIP, 4, PAIN_DAY, List.of(), Map.of(), List.of()));
 
-        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
-                app.hybrx.model.BodyArea.Side.RIGHT)).isEmpty();
-        assertThat(conversation.getPendingActionType()).isNull();
+        CoachOperations.HomeTurn turn = operations.painRound(athlete, conversationId, List.of(
+                new CoachOperations.PainNumber("CALF", "RIGHT", 1),
+                new CoachOperations.PainNumber("KNEE", "RIGHT", 6),
+                new CoachOperations.PainNumber("HIP", "LEFT", 4),
+                new CoachOperations.PainNumber("SHOULDER", "LEFT", 0)));
+
+        assertThat(turn.said()).isEqualTo("Polpaccio, lato destro: 1 su 10.\nGinocchio, lato destro: 6 su 10.\n"
+                + "Anca, lato sinistro: 4 su 10.\nSpalla, lato sinistro: è passato.");
+        assertThat(turn.answered()).startsWith("Il quadro dei dolori di oggi:")
+                .contains("Segnato: polpaccio, lato destro, 1/10. Con un dolore da 1 a 2 ci si allena come previsto")
+                .contains("nessuna seduta in programma carica questa zona")
+                .contains("Bene: ho tolto il dolore (spalla, lato sinistro)");
+        assertThat(conversation.getPendingActionType()).as("nessuna seduta da cambiare, nessuna proposta").isNull();
+
+        // Il giro del 15/10: polpaccio 1 e ginocchio 2, una frase sola - non due volte «ci si allena come previsto».
+        CoachOperations.HomeTurn mild = operations.painRound(athlete, conversationId, List.of(
+                new CoachOperations.PainNumber("CALF", "RIGHT", 1), new CoachOperations.PainNumber("KNEE", "RIGHT", 2)));
+        assertThat(mild.answered()).isEqualTo("Il quadro dei dolori di oggi:\n\nSegnati: polpaccio, lato destro, 1/10; "
+                + "ginocchio, lato destro, 2/10. Con un dolore da 1 a 2 ci si allena come previsto: se uno sale, o la "
+                + "mattina dopo è peggio, dimmelo.");
+    }
+
+    /**
+     * Il quadro con sedute da cambiare (15/10): la proposta è una, quella del dolore più forte che ne ha; l'altro dolore
+     * medio dice il suo numero, e la proposta aspetta il Sì in chat come ogni settimana riorganizzata.
+     */
+    @Test
+    @DisplayName("il quadro con due dolori medi: una proposta sola, per il più forte, in attesa del Sì")
+    void theRoundProposesForTheStrongest() {
+        PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday), Map.of(),
+                        List.of()));
+        when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY))
+                .thenReturn(PainAdaptation.week(app.hybrx.model.BodyArea.KNEE, 3, PAIN_DAY, List.of(saturday), Map.of(),
+                        List.of()));
+
+        CoachOperations.HomeTurn turn = operations.painRound(athlete, conversationId, List.of(
+                new CoachOperations.PainNumber("KNEE", "RIGHT", 3), new CoachOperations.PainNumber("CALF", "RIGHT", 4)));
+
+        assertThat(turn.answered()).contains("Segnato: ginocchio, lato destro, 3/10.")
+                .contains("Fondo lento 10 km, sabato 29/08: 8 km");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_REARRANGE");
+        assertThat(conversation.getPendingActionSummary()).as("la proposta del polpaccio, il più forte")
+                .contains("olpaccio, lato destro").doesNotContain("inocchio");
     }
 
     /**
@@ -929,7 +980,8 @@ class CoachOperationsTest {
     }
 
     /**
-     * «Come va?» dalla home con la domanda di un altro dolore aperta in chat (06/10): prima la domanda della home non
+     * «Come va?» con la domanda di un altro dolore aperta in chat (06/10; dal 15/10 è «Aggiungi un dolore» della pagina
+     * a passare di qui, la home non usa più la chat per il numero): prima la domanda della home non
      * entrava, il numero passava lo stesso, e il 6 del ginocchio si segnava sulla spalla. Ora si ferma e lo dice; la
      * stessa domanda già aperta - lo stesso ginocchio - vale come fatta.
      */
@@ -940,7 +992,7 @@ class CoachOperationsTest {
                 .thenReturn(java.util.Optional.of(5));
         operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
 
-        CoachOperations.AskedAgain asked = operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+        CoachOperations.AskedAgain asked = operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
         assertThat(asked.blocked()).startsWith("Prima c'è da chiudere la proposta ancora aperta")
                 .contains("Spalla, lato sinistro: quanto fa male adesso");
@@ -948,21 +1000,18 @@ class CoachOperationsTest {
 
         conversation.clearPendingAction();
         operations.reportPain("KNEE", "RIGHT", false, context("mi fa male il ginocchio"));
-        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
+        assertThat(operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT)).get().extracting(CoachOperations.AskedAgain::blocked).isNull();
     }
 
     /**
      * «Aggiungi un dolore» dalla pagina (06/10): la domanda del numero si mette in attesa anche per un dolore che non c'è
-     * ancora - askAgain la rifiuta - e il numero passa da ratePain, che lo scrive.
+     * ancora, e il numero passa da ratePain, che lo scrive.
      */
     @Test
     @DisplayName("un dolore nuovo dalla pagina: la domanda in attesa senza un dolore aperto, e il numero si scrive")
     void aNewPainIsAskedWithoutAnOpenOne() {
         when(pains.intensityOf(any(), any(), any())).thenReturn(java.util.Optional.empty());
-        assertThat(operations.askAgain(athlete, conversationId, app.hybrx.model.BodyArea.HIP,
-                app.hybrx.model.BodyArea.Side.LEFT)).isEmpty();
-
         assertThat(operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.HIP,
                 app.hybrx.model.BodyArea.Side.LEFT)).contains(new CoachOperations.AskedAgain("Anca, lato sinistro", null));
         assertThat(conversation.getPendingActionType()).isEqualTo("PAIN_RATE");

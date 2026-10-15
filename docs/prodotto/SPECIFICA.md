@@ -3394,6 +3394,12 @@ con quei nomi — e cinque sono nate dopo.
 > [v4.135]. E il numero toccato sulla home si segna anche quando il coach ha detto altro dopo
 > l'ultima domanda della chat: dal 13/10 non si segnava (`docs/DECISIONI.md` 2026-10-14 (6)).
 >
+> **[v4.226] (2026-10-15)** **I dolori di oggi si dicono tutti sulla home, uno dopo l'altro, e la chat arriva alla fine**:
+> un tocco segna il numero e la carta diventa il dolore dopo («Dolore 2 di 3»), senza aprire la chat; dopo l'ultimo la
+> chat ha una riga con tutti i numeri e il quadro del coach: le frasi di ogni dolore (quelli da 1 a 2 insieme) e una
+> proposta sola per le sedute, quella del dolore più forte che ne ha. Sostituisce «il numero va in chat» del [v4.224] e
+> del [v4.135] (`docs/DECISIONI.md` 2026-10-15 (2)).
+>
 > **[v4.136] (2026-10-06)** Al settimo giorno, con l'ultimo numero da 3 in su, «Come va?» offre «Segnalo fra gli
 > infortuni»: la proposta va in chat e la segna il Sì, con la zona e il lato (`athlete_injuries.body_area`, `body_side`,
 > V145); la riga del dolore se ne va, e in palestra il 20% in meno continua finché l'infortunio non è guarito

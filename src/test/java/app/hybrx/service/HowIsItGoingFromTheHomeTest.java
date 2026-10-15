@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,9 +28,10 @@ import app.hybrx.repository.ChatRepository;
 import app.hybrx.util.IdGenerator;
 
 /**
- * «Come va?» dalla home (lotto 3, 06/10): il numero si conferma in chat (Luca, L2). Due righe nella conversazione, come
- * un tocco sulle pillole della chat - «Ginocchio, lato destro: 6 su 10.» e la risposta del server - e nessuna chiamata
- * al modello. Un dolore che non è più aperto non scrive niente.
+ * «Come va?» dalla home (lotto 3, 06/10; dal 15/10 un dolore alla volta): ogni numero si segna sulla home, senza righe in
+ * chat, e alla fine del giro due righe nella conversazione - tutti i numeri e il quadro del server - senza nessuna
+ * chiamata al modello. Un dolore che non è più aperto non scrive niente. «Aggiungi un dolore» dalla pagina passa ancora
+ * dalla chat, una riga per tocco.
  */
 class HowIsItGoingFromTheHomeTest {
 
@@ -68,21 +70,23 @@ class HowIsItGoingFromTheHomeTest {
     }
 
     @Test
-    @DisplayName("6 toccato sulla home: «Ginocchio, lato destro: 6 su 10.» e la risposta del server, in chat")
-    void theNumberIsWrittenIntoTheChat() {
-        when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
-                .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro", null)));
-        when(pending.current(eq(athlete), eq(conversationId), any()))
-                .thenReturn(Optional.of(new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now())));
-        when(operations.ratePain(athlete, conversationId, 6))
-                .thenReturn(Map.of("status", "rated", "reply", "Dolore 6/10, ginocchio, lato destro."));
-        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+    @DisplayName("il giro dei dolori: ogni numero si segna senza righe, e alla fine una riga con tutti e il quadro")
+    void theRoundIsWrittenIntoTheChatOnce() {
+        when(operations.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1)).thenReturn(true);
+        assertThat(service.recordPainNumber(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 1)).isTrue();
+        verify(messages, never()).save(any());
+
+        List<CoachOperations.PainNumber> round = List.of(new CoachOperations.PainNumber("CALF", "RIGHT", 1),
+                new CoachOperations.PainNumber("KNEE", "RIGHT", 2));
+        when(operations.painRound(athlete, conversationId, round)).thenReturn(new CoachOperations.HomeTurn(
+                "Polpaccio, lato destro: 1 su 10.\nGinocchio, lato destro: 2 su 10.", "Il quadro dei dolori di oggi:"));
+        ChatReply reply = service.painRound(athlete, round);
 
         assertThat(reply.isAnswered()).isTrue();
         ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
-        verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
-        assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
-                .contains("Ginocchio, lato destro: 6 su 10.", "Dolore 6/10, ginocchio, lato destro.");
+        verify(messages, org.mockito.Mockito.times(2)).save(written.capture());
+        assertThat(written.getAllValues()).extracting(ChatMessage::getContent).containsExactly(
+                "Polpaccio, lato destro: 1 su 10.\nGinocchio, lato destro: 2 su 10.", "Il quadro dei dolori di oggi:");
         verifyNoInteractions(coach);
     }
 
@@ -97,18 +101,19 @@ class HowIsItGoingFromTheHomeTest {
     @Test
     @DisplayName("il tocco della home porta la sua domanda: anche dopo un'altra risposta del coach, il numero si segna")
     void theHomeTapIsAnsweredEvenAfterAnotherReply() {
-        when(operations.askAgain(athlete, conversationId, BodyArea.CALF, BodyArea.Side.RIGHT))
+        when(operations.askNew(athlete, conversationId, BodyArea.CALF, BodyArea.Side.RIGHT))
                 .thenReturn(Optional.of(new CoachOperations.AskedAgain("Polpaccio, lato destro", null)));
         CoachPendingActions.Pending asked = new CoachPendingActions.Pending("PAIN_RATE", "quanto?", Instant.now());
         when(pending.current(eq(athlete), eq(conversationId), any())).thenReturn(Optional.of(asked));
         when(pending.spokenSince(athlete, conversationId, asked)).thenReturn(true);
-        when(operations.ratePain(athlete, conversationId, 0))
-                .thenReturn(Map.of("status", "rated", "reply", "Segnato: polpaccio, lato destro, passato."));
+        when(operations.ratePain(athlete, conversationId, 3))
+                .thenReturn(Map.of("status", "rated", "reply", "Segnato: polpaccio, lato destro, 3/10."));
 
-        ChatReply reply = service.painFromHome(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 0);
+        // Dal 15/10 la home non passa più dalla chat: la stessa strada è «Aggiungi un dolore» della pagina dei dolori.
+        ChatReply reply = service.newPainFromPage(athlete, BodyArea.CALF, BodyArea.Side.RIGHT, 3);
 
         assertThat(reply.isAnswered()).isTrue();
-        verify(operations).ratePain(athlete, conversationId, 0);
+        verify(operations).ratePain(athlete, conversationId, 3);
     }
 
     @Test
@@ -128,18 +133,17 @@ class HowIsItGoingFromTheHomeTest {
         verify(messages, org.mockito.Mockito.atLeast(2)).save(written.capture());
         assertThat(written.getAllValues()).extracting(ChatMessage::getContent)
                 .contains("Ginocchio, lato destro: 6 su 10.", "Dolore 6/10, ginocchio, lato destro.");
-        verify(operations, never()).askAgain(any(), any(), any(), any());
         verifyNoInteractions(coach);
     }
 
     @Test
     @DisplayName("un'altra proposta aperta: il numero non si segna, e la risposta la ripete")
     void anOpenProposalStopsTheNumber() {
-        when(operations.askAgain(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
+        when(operations.askNew(athlete, conversationId, BodyArea.KNEE, BodyArea.Side.RIGHT))
                 .thenReturn(Optional.of(new CoachOperations.AskedAgain("Ginocchio, lato destro",
                         "Prima c'è da chiudere la proposta ancora aperta:\n\nSpalla, lato sinistro: quanto fa male?")));
 
-        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+        ChatReply reply = service.newPainFromPage(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
 
         assertThat(reply.isAnswered()).isTrue();
         ArgumentCaptor<ChatMessage> written = ArgumentCaptor.forClass(ChatMessage.class);
@@ -153,11 +157,11 @@ class HowIsItGoingFromTheHomeTest {
     @Test
     @DisplayName("un dolore già passato, o non suo: niente in chat")
     void aClosedPainWritesNothing() {
-        when(operations.askAgain(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(operations.recordPainNumber(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(false);
 
-        ChatReply reply = service.painFromHome(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+        assertThat(service.recordPainNumber(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6)).isFalse();
+        assertThat(service.painRound(athlete, List.of()).isAnswered()).as("un giro senza numeri").isFalse();
 
-        assertThat(reply.isAnswered()).isFalse();
         verify(messages, never()).save(any());
         verify(operations, never()).ratePain(any(), any(), org.mockito.ArgumentMatchers.anyInt());
         verifyNoInteractions(coach);

@@ -604,20 +604,6 @@ public class ChatService {
     }
 
     /**
-     * Il numero di «Come va?» toccato sulla home (lotto 3, 06/10). Si conferma in chat (Luca, L2): due righe nella
-     * conversazione, come un tocco sulle pillole - «Ginocchio, lato destro: 6 su 10.» e la risposta del server, con la
-     * proposta e i suoi bottoni quando ce n'è una. Nessuna chiamata al modello. Un dolore che non è più aperto non
-     * scrive niente.
-     *
-     * @param rating da 0 («è passato») a 10
-     */
-    public ChatReply painFromHome(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
-            int rating) {
-        ChatConversation conversation = conversationOf(userId, null);
-        return rated(userId, conversation, actionTurns.askPainAgain(userId, conversation.getId(), area, side), rating);
-    }
-
-    /**
      * «Aggiungi un dolore» nella pagina «Dolori e infortuni» (06/10): come «Come va?», ma per un dolore che può non
      * esserci ancora - la domanda della chat messa in attesa per la zona e il lato scelti, e il numero che passa da
      * ratePain, con la proposta per le sedute. Nessuna chiamata al modello.
@@ -689,6 +675,27 @@ public class ChatService {
         }
         storeMessage(conversation, userId, ChatMessage.Role.USER, turn.get().said());
         storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, turn.get().answered());
+        return ChatReply.answered(conversation.getId());
+    }
+
+    /** Il numero di un dolore toccato sulla home, segnato senza righe in chat (15/10, «Come va?» in sequenza). */
+    public boolean recordPainNumber(UUID userId, app.hybrx.model.BodyArea area, app.hybrx.model.BodyArea.Side side,
+            int rating) {
+        return actionTurns.recordPainNumber(userId, area, side, rating);
+    }
+
+    /**
+     * La fine del giro dei dolori sulla home (15/10): due righe nella conversazione, tutti i numeri dell'atleta e il quadro
+     * del coach con la proposta, se ce n'è una. Nessuna chiamata al modello.
+     */
+    public ChatReply painRound(UUID userId, List<CoachOperations.PainNumber> answers) {
+        ChatConversation conversation = conversationOf(userId, null);
+        if (answers.isEmpty()) {
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.action.expired");
+        }
+        CoachOperations.HomeTurn turn = actionTurns.painRound(userId, conversation.getId(), answers);
+        storeMessage(conversation, userId, ChatMessage.Role.USER, turn.said());
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, turn.answered());
         return ChatReply.answered(conversation.getId());
     }
 

@@ -23,7 +23,8 @@ import app.hybrx.repository.PainReportRepository.PainReport;
  * richiede (dal 14/10 ogni giorno: «all'avvio di una nuova giornata [...] se rimangono ancora»; erano due), e al settimo
  * il coach propone di segnarlo come infortunio.
  *
- * <p>Il numero toccato lo scrive la chat ({@code ChatService.painFromHome}), con le regole di sempre. Qui anche i
+ * <p>Il numero toccato si segna sulla home, uno dopo l'altro, e il quadro con la proposta va in chat alla fine
+ * ({@code PainRoundController}, 15/10). Qui anche i
  * dolori aperti come li mostra la pagina «Dolori e infortuni», e la loro X, e la riga della home per le sedute
  * aggiunte dopo un dolore (06/10).
  */
@@ -104,6 +105,11 @@ public class PainFollowUp {
     @Transactional(readOnly = true)
     public List<PainReport> open(UUID userId) {
         return pains.openFor(userId);
+    }
+
+    /** Quanti dolori chiedono ancora il numero di oggi: il «di N» della carta, mentre si risponde uno dopo l'altro. */
+    public long dueCount(List<PainReport> open, AthleteNow now) {
+        return open.stream().filter(pain -> due(pain, now)).count();
     }
 
     /**
