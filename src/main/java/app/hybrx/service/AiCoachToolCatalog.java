@@ -48,10 +48,10 @@ public class AiCoachToolCatalog {
             + "the workout page charts where the device recorded it - average and maximum heart "
             + "rate, pace, cadenceStepsPerMinute (both feet) and strideLengthMetres for the sports "
             + "on foot, avgCadenceRpm on a bike, average and maximum power, elevationGainMetres - "
-            + "and lapCount when the watch marked laps (read them with getWorkoutLaps). For older "
-            + "workouts use getWorkoutsBetween. "
-            + "Ground contact time and vertical oscillation are NOT available from any source "
-            + "this application reads - say so plainly if asked.")
+            + "lapCount when the watch marked laps (read them with getWorkoutLaps), and runningForm - "
+            + "ground contact time, vertical oscillation and vertical ratio - when the watch measured "
+            + "them. For older workouts use getWorkoutsBetween; to read ONE workout from the inside "
+            + "use getWorkoutAnalysis.")
     public Map<String, Object> getRecentWorkouts(
             @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
             ToolContext context) {
@@ -69,6 +69,19 @@ public class AiCoachToolCatalog {
             ToolContext context) {
         requireAthlete(context);
         return tools.getWorkoutLaps(date, context);
+    }
+
+    @Tool(description = "ONE day's workouts read from the inside, for any question about how a workout "
+            + "went or when the athlete sends its screenshots or file: every figure of the workout, its laps, "
+            + "the time in each heart-rate zone, the running form averages (ground contact, vertical "
+            + "oscillation and ratio), and the workout cut into equal stretches of time with the pace, heart "
+            + "rate, cadence and form of each, the first half against the second and the aerobic decoupling. "
+            + "Everything is computed: read it all before answering, and quote it.")
+    public Map<String, Object> getWorkoutAnalysis(
+            @ToolParam(description = "The day, as yyyy-MM-dd") String date,
+            ToolContext context) {
+        requireAthlete(context);
+        return tools.getWorkoutAnalysis(date, context);
     }
 
     @Tool(description = "Any period of the athlete's training: periodTotals, the totals and averages of "

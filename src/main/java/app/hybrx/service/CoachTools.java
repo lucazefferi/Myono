@@ -132,6 +132,9 @@ public class CoachTools {
      */
     private static final int MAX_NOTE_CHARS = 300;
 
+    /** Quanti allenamenti di un giorno si leggono da dentro: di solito uno, con una doppia due. */
+    static final int MOST_READ_INSIDE = 3;
+
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
     private final MemoryService memory;
@@ -285,14 +288,16 @@ public class CoachTools {
      */
     private List<Map<String, Object>> withLapCount(UUID userId, List<ActivitySummary> workouts,
             java.time.ZoneId zone) {
-        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId,
-                workouts.stream().map(ActivitySummary::id).toList());
+        List<UUID> ids = workouts.stream().map(ActivitySummary::id).toList();
+        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId, ids);
+        Map<UUID, app.hybrx.dto.RunningForm> forms = activities.runningForms(userId, ids);
         return workouts.stream().map(row -> {
             Map<String, Object> shape = toToolShape(row, zone);
             ActivityLaps these = laps.get(row.id());
             if (these != null && these.laps().size() > 1) {
                 shape.put("lapCount", these.laps().size());
             }
+            putForm(shape, forms.get(row.id()));
             return shape;
         }).toList();
     }
@@ -327,16 +332,59 @@ public class CoachTools {
      */
     private List<Map<String, Object>> withLaps(UUID userId, List<ActivitySummary> workouts,
             java.time.ZoneId zone) {
-        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId,
-                workouts.stream().map(ActivitySummary::id).toList());
+        List<UUID> ids = workouts.stream().map(ActivitySummary::id).toList();
+        Map<UUID, ActivityLaps> laps = activities.lapsOf(userId, ids);
+        Map<UUID, app.hybrx.dto.RunningForm> forms = activities.runningForms(userId, ids);
         return workouts.stream().map(row -> {
             Map<String, Object> shape = toToolShape(row, zone);
             Map<String, Object> these = LapsForTheCoach.toolShape(laps.get(row.id()));
             if (!these.isEmpty()) {
                 shape.put("laps", these);
             }
+            putForm(shape, forms.get(row.id()));
             return shape;
         }).toList();
+    }
+
+    /**
+     * Il tempo di contatto, l'oscillazione e il rapporto verticale di una corsa, accanto alle sue altre cifre (15/10):
+     * c'erano dal 14/10, e la riga del coach non li portava. Su ogni riga, perché il confronto che spiega una corsa è
+     * fra corse - 280 millisecondi a terra al passo lento, 230 a quello veloce.
+     */
+    private static void putForm(Map<String, Object> shape, app.hybrx.dto.RunningForm form) {
+        Map<String, Object> averages = WorkoutStretches.formShape(form);
+        if (!averages.isEmpty()) {
+            shape.put("runningForm", averages);
+        }
+    }
+
+    /**
+     * Un allenamento letto da dentro (Luca, 15/10: <i>«il coach deve andare nel dettaglio e analizzare i dati di
+     * corsa importati o caricati»</i>): le cifre di ogni riga, i lap, e poi le zone del cuore, le tre misure della
+     * corsa e l'allenamento a tratti, con la prima metà contro la seconda ({@link WorkoutStretches}). Gli
+     * allenamenti di un giorno, al più {@link #MOST_READ_INSIDE} letti da dentro: ognuno sono sette serie.
+     */
+    public Map<String, Object> getWorkoutAnalysis(String date, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        LocalDate day;
+        try {
+            day = LocalDate.parse(date == null ? "" : date.strip());
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return Map.of("error", "The date must be written as yyyy-MM-dd, for example 2026-09-23.");
+        }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        List<ActivitySummary> thatDay = activities.newest(userId, new ActivityFilter(null, day, day, zone));
+        noteTheDays(context, day, day);
+        List<Map<String, Object>> workouts = withLaps(userId, thatDay, zone);
+        List<Map<String, Object>> read = new ArrayList<>();
+        for (int i = 0; i < workouts.size(); i++) {
+            Map<String, Object> shape = new LinkedHashMap<>(workouts.get(i));
+            if (i < MOST_READ_INSIDE) {
+                shape.putAll(WorkoutStretches.toolShape(activities.inside(thatDay.get(i).id(), userId)));
+            }
+            read.add(shape);
+        }
+        return Map.of("date", day.toString(), "workouts", read);
     }
 
     public Map<String, Object> comparePeriods(

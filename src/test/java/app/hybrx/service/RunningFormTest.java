@@ -106,9 +106,10 @@ class RunningFormTest {
 
         assertThat(catalog).contains("cadenceStepsPerMinute (both feet) and strideLengthMetres");
         assertThat(catalog)
-                .as("ground contact time is in no source this application reads, and saying so is "
-                        + "better than a model guessing at a plausible number")
-                .contains("Ground contact time and vertical oscillation are NOT available");
+                .as("since 14/10 the watch's running dynamics are stored (V163), and the tool says so: until 15/10"
+                        + " it told the model that no source carried them, and the coach repeated it")
+                .contains("runningForm - \"\n            + \"ground contact time, vertical oscillation and vertical ratio")
+                .doesNotContain("are NOT available");
     }
 
     /**

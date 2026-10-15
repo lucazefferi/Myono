@@ -147,6 +147,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
 - 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
 - 2026-10-13 (2) — Un «no» vale per la proposta solo se è l'ultima cosa che il coach ha detto, e una seduta accorciata lo dice anche nella nota
+- 2026-10-15 (3) — Il coach legge una corsa da dentro e risponde più a fondo: zone, forma, tratti, e il perché
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -34551,3 +34552,65 @@ con il rimando alla chat dopo ogni tocco). `CoachOperationsTest`: il numero si s
 toglie, un dolore che non c'è non scrive; il quadro con quattro dolori; i due lievi in una frase; due medi con una
 proposta sola, per il più forte. Nel browser, con polpaccio e ginocchio aperti da ieri: «Dolore 1 di 2» polpaccio,
 tocco, «Dolore 2 di 2» ginocchio sulla home, tocco, e la chat con una riga e il quadro.
+
+## 2026-10-15 (3) — Il coach legge una corsa da dentro e risponde più a fondo: zone, forma, tratti, e il perché
+
+Luca, con sette catture di un altro assistente sulla sua corsa del 15/10 (4,02 km in 24:31, il primo chilometro a
+6:34 e l'ultimo a 5:24, il 61% in zona 4, 280 millisecondi a terra): *«Voglio capire perché non siamo in grado di
+restituire un'esperienza come questa! Il coach deve andare nel dettaglio e analizzare i dati di corsa importati o
+caricati dall'utente, idem per qualsiasi altro argomento, sport, disciplina o domanda. Specifica al coach che deve
+approfondire maggiormente le sue risposte [...] se anche io che sono founder continuo a usare un altro assistente c'è
+qualche problema grosso!»*
+
+**Perché non ci arrivavamo: quattro motivi, due nostri e misurabili.**
+
+1. **I dati.** Di una corsa il coach aveva le medie e i lap. Niente tempo nelle zone (la pagina lo calcola, lo
+   strumento no), niente andamento dall'inizio alla fine, niente forma. E per il tempo di contatto e l'oscillazione la
+   descrizione di `getRecentWorkouts` diceva al modello *«NOT available from any source this application reads - say
+   so plainly if asked»*: vero fino al 14/10, falso dal giorno dopo (2026-10-14 (5)). L'altro assistente leggeva i
+   grafici; il nostro coach li aveva nel database e non li vedeva.
+2. **La forma chiesta.** Il prompt chiedeva duecentocinquanta-quattrocento parole, il meccanismo «briefly», e il tetto
+   della risposta era 1400 token: una corsa letta tratto per tratto non ci stava.
+3. **Il ragionamento è spento** (`ModelParameters.REASONING = "none"`, 2026-10-05 (18)): la chat ha gli strumenti, e su
+   Chat Completions gpt-6-luna non li dà insieme al ragionamento. L'altro assistente era al livello più alto. È DA-FARE
+   §34, e resta lì: serve la Responses API.
+4. **Il confine della salute, di proposito.** Le catture dicono «Sindrome della Bandelletta Ileotibiale», «la borsa
+   sinoviale si riempie di liquido», «stai segando i tessuti molli»: sono diagnosi, e qui non si fanno
+   (`SecureCoachPrompt.HEALTH_BOUNDARY`). Più a fondo vuol dire più a fondo nei dati e nel meccanismo del movimento,
+   non una diagnosi più sicura di sé.
+
+**Cosa cambia.**
+
+- **`getWorkoutAnalysis(date)`**, uno strumento nuovo: gli allenamenti di un giorno letti da dentro, al più tre
+  (`CoachTools.MOST_READ_INSIDE`, ognuno sono sette serie). Le cifre e i lap di sempre, e poi il tempo in ogni zona
+  con i minuti, le tre medie della forma, l'allenamento diviso in tratti di tempo uguali (uno ogni cinque minuti, da
+  due a otto) con passo, cuore, cadenza, contatto e oscillazione di ognuno, la prima metà contro la seconda e il
+  disaccoppiamento aerobico. **Li calcola Java** (`WorkoutStretches`): il passo di un tratto è la velocità media in
+  movimento (sopra 1 m/s) e non la media dei passi; la cadenza è quella di chi corre; dalle serie intere, non da
+  quelle sfoltite per il grafico. Una corsa ricostruita da uno screenshot lo dice («approximate»).
+- **Ogni riga di allenamento porta `runningForm`** quando c'è (contatto, oscillazione, rapporto), con una query sola per
+  tutte (`ActivityQueryRepository.runningForms`, `TheCoachReadsTheRunningFormIT`): il confronto che spiega una corsa è
+  fra corse - lo stesso contatto a un altro passo, un altro giorno. La frase falsa è andata.
+- **Il prompt** (`CoachPrompt`, ANSWER STYLE): una sezione nuova, «GO THROUGH THE DATA IN DETAIL», che fa chiamare
+  `getWorkoutAnalysis` per ogni domanda su un allenamento o quando arrivano i suoi screen, leggere tutto prima di
+  scrivere, legare passo, cuore e forma fra loro, confrontare con le corse di prima e con i dolori e la gara; il
+  meccanismo in due-quattro frasi, e dove c'è un dolore cosa del movimento carica quella zona, mai cosa sia. «The same
+  depth on every subject»: palestra, settimana, recupero e cibo leggono i loro strumenti prima di rispondere. Una
+  domanda vera sono quattro-settecento parole, una corsa letta in dettaglio fino a novecento; una domanda breve resta
+  breve. Niente immagini a effetto al posto di una cifra («carta vetrata», «sputare sangue»).
+- **Il tetto della risposta della chat** passa da 1400 a 3000 token (`ChatService.MAX_REPLY_TOKENS`), e la riscrittura
+  che toglie una cosa fuori dal confine ha lo stesso spazio (`SafeRewrite.ROOM`): prima era 1500, e una risposta lunga
+  riscritta sarebbe uscita tagliata. `CoachAnswerShapeTest` chiede almeno 3000, non il numero.
+
+**Il costo.** Si paga quello che il modello scrive: una risposta di settecento parole costa circa il doppio di una di
+trecentocinquanta, e una lettura di `getWorkoutAnalysis` qualche centinaio di token in entrata. I quattro tetti di
+`AiBudgetGuard` non cambiano.
+
+**Cosa non si fa, e perché.**
+
+- **Il ragionamento resta spento** finché la chat non passa alla Responses API (DA-FARE §34): è la differenza più
+  grande che resta con l'altro assistente, e vuole una decisione sua.
+- **Le zone lette da uno screen** («Tempo in zone» di Garmin) non si salvano come tali: si calcolano dalla curva del
+  battito ricostruita, quindi sono approssimate quanto lei.
+- **I commenti della home** (`DashboardCommentService`) restano brevi: sono una riga sotto una carta, e la profondità
+  sta nella chat dove l'atleta la chiede.

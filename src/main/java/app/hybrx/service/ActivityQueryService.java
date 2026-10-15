@@ -117,6 +117,38 @@ public class ActivityQueryService {
     }
 
     /**
+     * Le tre misure della corsa di alcuni allenamenti, in una query sola: per le righe che legge il coach (15/10).
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, RunningForm> runningForms(UUID userId, Collection<UUID> activityIds) {
+        return activityQueries.runningForms(userId, activityIds);
+    }
+
+    /**
+     * L'interno di un allenamento per il coach (15/10, {@link WorkoutStretches}): le zone, le tre misure della corsa
+     * e le serie secondo per secondo che servono ai tratti, intere e non sfoltite come per il grafico. Una query per
+     * serie: lo strumento lo chiede per gli allenamenti di un giorno, non per un elenco.
+     *
+     * @throws app.hybrx.exception.NotFoundException when the activity is not the athlete's
+     */
+    @Transactional(readOnly = true)
+    public WorkoutStretches.Inside inside(UUID activityId, UUID userId) {
+        Activity activity = activities.requireOwned(activityId, userId);
+        Map<app.hybrx.model.TelemetryMetric, List<TelemetryQueryRepository.Sample>> series = new LinkedHashMap<>();
+        for (app.hybrx.model.TelemetryMetric metric : WorkoutStretches.READ) {
+            List<TelemetryQueryRepository.Sample> samples = telemetryQueries.readSeries(activityId, userId, metric);
+            if (samples.stream().anyMatch(sample -> sample.value() != null)) {
+                series.put(metric, samples);
+            }
+        }
+        return new WorkoutStretches.Inside(activity.getSportType(), activity.getWorkSeconds(),
+                zonesFor(activity, userId),
+                new RunningForm(activity.getAvgVerticalOscillationMm(), activity.getAvgVerticalRatio(),
+                        activity.getAvgGroundContactMs()),
+                telemetryQueries.isEstimate(activityId, userId), series);
+    }
+
+    /**
      * Full detail of one workout, including its heart-rate zone distribution and, when it is one, the
      * athlete's record it holds.
      *

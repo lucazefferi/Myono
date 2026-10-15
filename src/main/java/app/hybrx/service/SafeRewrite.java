@@ -82,8 +82,8 @@ public class SafeRewrite {
     /** Quante volte si riscrive prima di arrendersi: la seconda con il motivo per cui la prima non passava. */
     static final int ATTEMPTS = 2;
 
-    /** Quanto la prima risposta: la riscrittura toglie, non aggiunge. */
-    private static final int ROOM = 1500;
+    /** Quanto la risposta più lunga, quella della chat: la riscrittura toglie, non aggiunge. */
+    private static final int ROOM = ChatService.MAX_REPLY_TOKENS;
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;

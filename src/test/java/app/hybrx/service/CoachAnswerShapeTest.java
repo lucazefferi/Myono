@@ -92,8 +92,10 @@ class CoachAnswerShapeTest {
     @Test
     @DisplayName("solo la chat ha il tetto lungo; il resto dell'applicazione resta breve")
     void onlyTheChatGotTheLongerCeiling() throws IOException {
+        assertThat(ChatService.MAX_REPLY_TOKENS)
+                .as("una corsa letta tratto per tratto ci deve stare (15/10): almeno 3000, e mai sotto")
+                .isGreaterThanOrEqualTo(3000);
         assertThat(read(CHAT))
-                .contains("private static final int MAX_REPLY_TOKENS = 1400;")
                 .as("applicato sulla chiamata, non sulla configurazione condivisa")
                 .contains(".options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())");
 

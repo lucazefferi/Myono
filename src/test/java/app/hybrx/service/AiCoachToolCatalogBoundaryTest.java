@@ -80,6 +80,7 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposeWorkoutFromPhoto",
                 "getRecentWorkouts",
                 "getWorkoutLaps",
+                "getWorkoutAnalysis",
                 "getWorkoutsBetween",
                 "comparePeriods",
                 "getTrainingLoad",

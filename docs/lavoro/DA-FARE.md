@@ -2649,6 +2649,10 @@ ragionamento»*. Dal 05/10 il modello è `gpt-6-luna` con il ragionamento `none`
 (`docs/DECISIONI.md`, 2026-10-05 (18)).
 > **[06/10]** Luca: un promemoria il **13/10**, una settimana dopo, con i costi e le risposte della settimana e la
 > domanda se partire. È fissato nella sessione di lavoro, non nel codice.
+> **[15/10]** Il confronto con un altro assistente al ragionamento più alto, sulla stessa corsa (`docs/DECISIONI.md`
+> 2026-10-15 (3)), dice il contrario di «in chat serve meno»: è la chat che legge una corsa e la lega ai dolori. Quel
+> giro ha dato al coach i dati e lo spazio che mancavano; il ragionamento è la differenza che resta, e passa dalla
+> Responses API.
 
 **Perché.** Con `medium` il modello, prima di rispondere, ragiona per conto suo: prova i passaggi e controlla i conti. È
 quello che i confronti pubblicati misurano quando dicono che Luna è *«nettamente migliore»*. Dove può servire di più:
