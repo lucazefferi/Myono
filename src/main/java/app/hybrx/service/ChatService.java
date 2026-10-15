@@ -86,8 +86,12 @@ public class ChatService {
      * for every call that sets none of its own - today the compaction, the self-report notes and
      * the nightly insight. The other surfaces set theirs on the call, as this one does; the advice
      * under the dashboard cards and the gym coach go through {@code OneShotCoach}, at 1500.
+     *
+     * <p>3000 dal 15/10, ed era 1400: Luca, con l'analisi di un'altra app sulla sua corsa - <i>«il coach deve andare
+     * nel dettaglio [...] deve approfondire maggiormente le sue risposte»</i>. Una corsa letta tratto per tratto, con
+     * le zone e la forma, sono sette-novecento parole, e in italiano una parola costa più di un token.
      */
-    private static final int MAX_REPLY_TOKENS = 1400;
+    static final int MAX_REPLY_TOKENS = 3000;
 
     private final CoachPrompt prompt;
     private final CoachReplyRenderer renderer;
@@ -847,9 +851,7 @@ public class ChatService {
                 // sta sulla chiamata che deve cambiare, come fanno le altre superfici che ne hanno
                 // bisogno.
                 //
-                // Millequattrocento perche' la forma chiesta dal prompt - lettura dei numeri,
-                // meccanismo, sezione con tre-cinque punti, domanda finale - sta in duecentocinquanta
-                // o quattrocento parole, e in italiano una parola costa piu' di un token. E' un
+                // Il tetto e' per la risposta piu' lunga che il prompt chiede (MAX_REPLY_TOKENS). E' un
                 // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
                 // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
                 .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())

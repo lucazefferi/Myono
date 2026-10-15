@@ -601,6 +601,12 @@ informativo senza vendor lock-in.
   > **[v4.192] (2026-10-10)** **Fino a cinque immagini** per messaggio, non più tre: lo screen di un allenamento è spesso
   > tre o quattro schermate (il riepilogo, i giri, il battito). Il tetto in byte della richiesta resta quello di sempre
   > (`docs/DECISIONI.md`, 2026-10-10 (10)).
+  > **[v4.227] (2026-10-15)** **Il coach legge un allenamento da dentro, anche quando è già salvato**: a una domanda su
+  > un allenamento, o con i suoi screen, legge con `getWorkoutAnalysis` il tempo in ogni zona, il tempo di contatto,
+  > l'oscillazione e il rapporto verticale, e l'allenamento a tratti con la prima metà contro la seconda, e li confronta
+  > con le corse di prima, i dolori aperti e la gara. Una domanda vera ha quattro-settecento parole, una corsa letta in
+  > dettaglio fino a novecento (prima duecentocinquanta-quattrocento, con un tetto di 1400 token, ora 3000). Niente
+  > diagnosi, come sempre (`docs/DECISIONI.md`, 2026-10-15 (3)).
 - **[v1.1]** La dettatura trascrive mentre si parla (`continuous` + `interimResults`):
   il testo provvisorio compare nella casella e viene riscritto quando il riconoscitore
   si corregge, così un nome capito male si vede subito invece che alla fine. Mentre

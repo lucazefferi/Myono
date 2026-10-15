@@ -834,6 +834,19 @@ che un corpo fa (`RunningForm`) anche: è una forma approssimata, non un numero 
 risposta con le curve pesa qualche migliaio di token in più, una volta per lettura. Le istruzioni nuove sono nella
 descrizione dello strumento, non nel prompt: l'impronta dei consigli non cambia. `docs/DECISIONI.md` 2026-10-14 (5).
 
+**Un allenamento letto da dentro, e risposte più a fondo (15/10).** Luca, con l'analisi di un altro assistente sulla sua
+corsa: *«il coach deve andare nel dettaglio e analizzare i dati di corsa importati o caricati [...] deve approfondire
+maggiormente le sue risposte»*. Lo strumento `getWorkoutAnalysis` dà gli allenamenti di un giorno con il tempo in ogni zona
+del cuore, le tre medie della forma (contatto, oscillazione, rapporto verticale) e l'allenamento a tratti di tempo uguali con
+passo, cuore, cadenza e forma di ognuno, la prima metà contro la seconda e il disaccoppiamento: **tutto calcolato da Java**
+(`WorkoutStretches`), il modello cita e non ricalcola. Ogni riga di allenamento porta la sua forma (`runningForm`): fino a
+qui lo strumento diceva al modello che nessuna fonte la portava. Il prompt chiede di leggere tutto prima di scrivere, di
+legare le cifre fra loro e con le corse di prima, i dolori aperti e la gara, e la stessa profondità su ogni argomento; una
+domanda vera sono quattro-settecento parole, una corsa letta in dettaglio fino a novecento, e il tetto della risposta della
+chat è 3000 token (era 1400). **Il confine resta**: più a fondo nei dati e nel meccanismo del movimento, mai una diagnosi -
+dove c'è un dolore il coach dice cosa del movimento carica quella zona, non cosa sia. Il ragionamento resta spento (DA-FARE
+§34). `docs/DECISIONI.md` 2026-10-15 (3).
+
 **Gli infortuni (25/09).** Quando l'atleta chiede di segnare un infortunio, o ne nomina uno diagnosticato, il coach
 propone di segnarlo fra i suoi infortuni, con le sue parole e il giorno in cui è cominciato, e lo
 scrive solo al sì.

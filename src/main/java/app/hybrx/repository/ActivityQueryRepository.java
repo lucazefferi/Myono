@@ -722,6 +722,35 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * Le tre medie di come si corre (V163) di alcuni allenamenti dell'atleta, in una query sola: solo quelli che ne
+     * hanno almeno una. Per le righe che il coach legge (15/10): le misure c'erano dal 14/10, e lo strumento diceva al
+     * modello che nessuna fonte le portava.
+     */
+    public Map<UUID, app.hybrx.dto.RunningForm> runningForms(UUID userId, java.util.Collection<UUID> activityIds) {
+        if (activityIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, app.hybrx.dto.RunningForm> forms = new HashMap<>();
+        jdbc.query(connection -> {
+            var statement = connection.prepareStatement("""
+                    SELECT id, avg_vertical_oscillation_mm, avg_vertical_ratio, avg_ground_contact_ms
+                      FROM activities
+                     WHERE user_id = ? AND id = ANY (?)
+                       AND (avg_vertical_oscillation_mm IS NOT NULL OR avg_vertical_ratio IS NOT NULL
+                            OR avg_ground_contact_ms IS NOT NULL)
+                    """);
+            statement.setObject(1, userId);
+            statement.setArray(2, connection.createArrayOf("uuid", activityIds.toArray()));
+            return statement;
+        }, rs -> {
+            forms.put(rs.getObject("id", UUID.class), new app.hybrx.dto.RunningForm(
+                    rs.getBigDecimal("avg_vertical_oscillation_mm"), rs.getBigDecimal("avg_vertical_ratio"),
+                    rs.getObject("avg_ground_contact_ms", Integer.class)));
+        });
+        return forms;
+    }
+
+    /**
      * I record: il miglior tempo su ogni distanza canonica, e il giorno in cui e' stato fatto.
      *
      * <p><b>Calcolati, non copiati.</b> Non c'e' nessuna tabella dei record da tenere in pari con
