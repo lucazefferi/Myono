@@ -521,12 +521,28 @@ latency claims; measure staging before raising them.
 The live run (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`) is a web page, `/allenamento/corsa` (and, since 12/10, the live intervals at `/allenamento/ripetute`), that reads the browser's
 GPS while the screen is on and sends the server only totals. Inside the app two native pieces make it work:
 
-- **The location permission, in the foreground only.** Android declares `ACCESS_FINE_LOCATION` and
+- **The location permission, «while in use» only.** Android declares `ACCESS_FINE_LOCATION` and
   `ACCESS_COARSE_LOCATION` in the plugin's manifest (the WebView passes a position only when the app declares them), with
   `android.hardware.location.gps` not required, so Play does not hide the app from phones without a GPS. iOS gets
-  `NSLocationWhenInUseUsageDescription` from `prepare.mjs`. No `ACCESS_BACKGROUND_LOCATION`, no location foreground
-  service, no `NSLocationAlways*`, no `UIBackgroundModes`: `mobile/tests/run-native.test.mjs` refuses them. A screen-off
-  run is lot 5 and needs its own decision (and, on iPhone, the Apple Developer Program).
+  `NSLocationWhenInUseUsageDescription` from `prepare.mjs`. No `ACCESS_BACKGROUND_LOCATION`, no `NSLocationAlways*`:
+  `mobile/tests/run-native.test.mjs` refuses them. The page asks for the permission (the GPS of «ready», before START);
+  the native piece never asks.
+- **The GPS of a run with the screen locked or another app in front** (lot 5, 15/10; Luca: «il gps e il timer delle
+  corse deve funzionare in background anche quando telefono bloccato o altre app avviate come la musica»). From START to
+  PAUSE, STOP, Save or Delete the page hands the GPS to the app: `HybrxHealth.startRunTracking({key})`,
+  `stopRunTracking({key, forget})`, `runFixes({key, after, peek})`. Android runs `RunTrackingService`, a foreground service
+  of type `location` (`FOREGROUND_SERVICE_LOCATION`) with the «Hybrx · Corsa in corso» notification, framework APIs only;
+  iOS runs `RunTracker` with `UIBackgroundModes = [location]`, `allowsBackgroundLocationUpdates`, the blue indicator and,
+  from iOS 17, a `CLBackgroundActivitySession`. Both keep the points in memory, numbered (`RunTrack`, `RunTracker`): at
+  most 50,000, never on disk or on the network, gone with Delete/Save or with the app, and the GPS stops by itself after
+  twelve hours. The page (`run.js` `gpsSource`, used by the run and by the intervals) takes them every second while in
+  front, and all of them when it comes back or is reopened, and counts them with the same rules as the browser's GPS: the
+  real distance, not the straight line across the gap. A page reopened after the system closed it goes on if the app still
+  follows its run, and pauses at the last moment seen only if the app was closed too. Trusted page only, a key that is a
+  UUID, and the permission already given. Without the native piece (the browser, an app built before 15/10) it is the
+  page's GPS as before. `mobile/tests/run-native.test.mjs` and `run-background.test.mjs` hold the boundary and the
+  behaviour; the Kotlin was compiled here against Android 14's classes, the Swift was not (no compiler): the `mobile`
+  workflow compiles both before a release.
 - **Keeping the screen on** (`HybrxHealth.keepScreenOn({on})`): the Android WebView has no Screen Wake Lock and WKWebView
   only from iOS 18.4, and a page whose screen goes off stops with its GPS. `FLAG_KEEP_SCREEN_ON` on the window on
   Android, `isIdleTimerDisabled` on iOS; the trusted page only, and released on every navigation away. It is not a
@@ -542,7 +558,10 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
 **Store disclosures.** The location is not collected: it never leaves the phone, and only the totals of a run the
 athlete saves reach the account, as a workout like any other (already declared as fitness data). So
 `PrivacyInfo.xcprivacy` and Play's Data Safety form do not gain a location type; the usage string and the privacy notice
-(version 1.15) say why. Check this answer again on the signed release, against the stores' current wording.
+(version 1.19, which says the GPS follows the run with the screen locked) say why. **Since lot 5 two stores ask more**:
+Play requires the foreground-service declaration for `FOREGROUND_SERVICE_LOCATION` (what the service does, a short video
+of a run with the notification), and App Review asks why `UIBackgroundModes` has `location` (a fitness tracker recording a
+run the athlete started, with the indicator on). Check this answer again on the signed release, against the stores' current wording.
 
 **Builds already installed** do not have the permission or the screen command: the page says the location is denied
 (and to allow it, which on an old build cannot be done) and that the screen may turn off. A new build is needed

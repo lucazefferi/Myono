@@ -288,3 +288,9 @@ aspetta il click; e il banco rifà l'ordine di WebKit, perché il dito vero di C
 **Due `function` con lo stesso nome nello stesso modulo: vince la seconda, anche dove si voleva la prima.** La pillola del
 recupero aveva `orologio` per scrivere «1:27» e `orologio` per leggere «1:30»: contava «87» e a zero scriveva «NaN VAI»
 (12/10). `NoScriptDeclaresAFunctionTwiceTest` lo rifiuta.
+
+**Il GPS di un'attivita' dal vivo passa da `gpsSource` (run.js), mai da `watchPosition` scritto nella pagina** (lotto 5,
+15/10). Prima di START e' il GPS della pagina, che fa chiedere il permesso; da START, nell'app, e' il telefono, che tiene
+i punti anche a schermo bloccato e li da' alla pagina quando torna. Una pagina nuova con il GPS (l'Hyrox dal vivo, il
+CrossFit con la corsa) usa la stessa sorgente e tiene `phoneSeq` nella copia, o a schermo spento torna a contare il buco
+in linea retta; e `onFix(position, quiet)` disegna solo all'ultimo punto di una consegna (`run-background.test.mjs`).

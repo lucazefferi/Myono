@@ -3,7 +3,9 @@ import HealthKit
 import UIKit
 import WebKit
 
-/// Foreground summaries only. No write, route, raw-sample or background API crosses the bridge.
+/// Foreground summaries only. No write, route or raw-sample health API crosses the bridge. The one thing that runs in
+/// the background is the GPS of a run the athlete started (lotto 5, 15/10: RunTracker), and its points go to the run
+/// page only - never to the network from here.
 @objc(HybrxHealthPlugin)
 public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "HybrxHealthPlugin"
@@ -16,7 +18,10 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startRunTracking", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopRunTracking", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "runFixes", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var pending: CAPPluginCall?
@@ -83,6 +88,52 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Il GPS di un'attivita' che corre, anche a schermo spento e con un'altra app davanti (lotto 5, 15/10): la pagina
+    /// della corsa lo accende a START e RIPRENDI, lo spegne a PAUSA e STOP, e lo butta a Salva ed Elimina. Solo la pagina
+    /// fidata, una chiave che e' un UUID, e il permesso della posizione gia' dato: qui non si chiede niente. fresh dice
+    /// alla pagina che i punti ripartono da 1 (una chiave nuova, o l'app chiusa nel frattempo).
+    @objc func startRunTracking(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            let key = call.getString("key")
+            guard RunTracker.validKey(key), let key = key else { call.reject("Invalid key", "INVALID"); return }
+            guard RunTracker.shared.allowed else { call.reject("Location not allowed", "PERMISSION"); return }
+            let fresh = RunTracker.shared.begin(key)
+            call.resolve(["tracking": true, "fresh": fresh])
+        }
+    }
+
+    @objc func stopRunTracking(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            let key = call.getString("key")
+            guard RunTracker.validKey(key), let key = key else { call.reject("Invalid key", "INVALID"); return }
+            RunTracker.shared.stop(key, forget: call.getBool("forget") ?? false)
+            call.resolve()
+        }
+    }
+
+    /// I punti dopo after, in ordine; active se il telefono segue ancora questa attivita'. peek: solo active.
+    @objc func runFixes(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            let key = call.getString("key")
+            guard RunTracker.validKey(key), let key = key else { call.reject("Invalid key", "INVALID"); return }
+            let following = RunTracker.shared.following(key)
+            if call.getBool("peek") ?? false {
+                call.resolve(["active": following, "fixes": [[String: Any]](), "more": false])
+                return
+            }
+            let (fixes, more) = RunTracker.shared.after(key, Int(call.getDouble("after") ?? 0))
+            let rows: [[String: Any]] = fixes.map { fix in
+                var row: [String: Any] = ["seq": fix.seq, "t": fix.t, "lat": fix.lat, "lon": fix.lon, "acc": fix.acc]
+                if let spd = fix.spd { row["spd"] = spd }
+                return row
+            }
+            call.resolve(["active": following, "fixes": rows, "more": more])
+        }
+    }
+
     @objc func status(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
@@ -96,7 +147,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["version": 1, "provider": "HEALTHKIT",
                           "available": HKHealthStore.isHealthDataAvailable(),
                           "reads": ["steps", "sleep", "workouts"],
-                          "canOpenSettings": true])
+                          "canOpenSettings": true, "runTracking": true])
         }
     }
 

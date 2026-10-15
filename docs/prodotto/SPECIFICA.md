@@ -1733,6 +1733,11 @@ informativo senza vendor lock-in.
 > corsa» quando sul telefono c'è una corsa non salvata. Una corsa senza GPS può portare i km scritti a mano (tapis roulant,
 > rulli, cyclette): la seduta li dice scritti a mano, e nei record sono «scritto a mano» finché un orologio non porta i suoi.
 > Una vibrazione a pausa, ripresa e bersaglio (`docs/DECISIONI.md`, 2026-10-10 (13)).
+>
+> **[v4.225] (2026-10-15)** **Nell'app, il GPS e il tempo della corsa e delle ripetute continuano a schermo bloccato e
+> con un'altra app davanti** (lotto 5): il telefono tiene i punti, con la notifica «Corsa in corso» su Android e
+> l'indicatore blu su iPhone, e la pagina li riprende quando torna; una pagina chiusa dal telefono riapre la corsa in
+> corso. Nel browser come prima. Serve l'app nuova (`docs/DECISIONI.md`, 2026-10-15 (1)).
 > **[v4.181] (2026-10-09)** **Il fartlek fra i modelli di corsa** («Fartlek 8×2′»): a tempo, otto tratti svelti al passo
 > della soglia con due minuti di corsa lenta fra uno e l'altro, riscaldamento e defaticamento di 2 km. Si aggiunge
 > all'elenco del [v4.167] (`docs/DECISIONI.md`, 2026-10-09 (14)).

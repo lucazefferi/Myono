@@ -30,7 +30,8 @@
 
   /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione. */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'planId', 'planPrint', 'sport', 'phase', 'index', 'startedAt',
-    'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'lastSeen', 'results', 'undo'];
+    'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'lastSeen', 'results', 'undo', 'phoneSeq',
+    'phoneGps'];
 
   /** Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.IntervalsBody). */
   var SAVE_KEYS = ['key', 'planId', 'planPrint', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters',
@@ -390,6 +391,9 @@
   var warnedFor = -1;
   var lastDoneFor = -1;
   var keepScreenOn = core.screenKeeper(function () { screenWarning = true; render(); });
+  // Il GPS (lotto 5, run.js gpsSource): quello del telefono anche a schermo spento; l'ultimo punto contato va nella copia.
+  var gps = core.gpsSource(function (position, quiet) { onFix(position, quiet); }, function (error) { onGpsError(error); },
+    function (seq) { s.phoneSeq = seq; });
 
   function storedDraft() {
     try {
@@ -485,6 +489,9 @@
 
   // ---------- la copia sul telefono ----------
 
+  // Le ripetute ferme da usare se il telefono non le segue piu' (la ripresa qui sotto, lotto 5), o null.
+  var phoneCheck = null;
+
   (function resumeIfThereIsOne() {
     var stored = storedDraft();
     if (!stored) {
@@ -517,6 +524,13 @@
       return;
     }
     s = resume(read.draft, steps, now, read.planChanged);
+    if (s.interruptedAt && read.draft.phoneGps && !read.planChanged) {
+      // Il telefono forse le segue ancora (lotto 5): si riprendono come erano, e si fermano all'ultima volta viste solo se
+      // l'app e' stata chiusa (phoneCheck, in fondo).
+      phoneCheck = s;
+      s = draftOf(read.draft);
+      s.interruptedAt = null;
+    }
     s.tab = tab;
     if (read.planChanged) {
       summaryLine = t.planChanged;
@@ -538,7 +552,7 @@
   function moving() {
     return s.phase === 'step' || s.phase === 'between' || s.phase === 'recovery';
   }
-  function onFix(position) {
+  function onFix(position, quiet) {
     // L'istante del telefono, non dell'arrivo, e la sua velocita' per il passo: il nucleo (run.js, 13/10).
     var fix = core.fixOf(position, Date.now());
     if (fix.accuracy > 500) {
@@ -564,11 +578,25 @@
       if (fix.accuracy <= rules().worstAccuracy) {
         gpsState = 'on';
       }
+      // Una serie a metri finisce al punto che ci arriva, all'istante di quel punto: anche fra quelli ripresi dal
+      // telefono dopo lo schermo spento (lotto 5), dove render() la chiuderebbe adesso, con i metri di tutto il buco.
+      if (s.phase === 'step' && !passive && !isLast(s, steps) && steps[s.index].distanceM > 0
+          && progress(s, steps[s.index], fix.t).reached) {
+        endStep(s, steps, fix.t);
+        quietUntil = Date.now() + AUTO_QUIET_MS;
+        if (!quiet) {
+          signal(3);
+        }
+        shown = 0;
+        saveDraft();
+      }
     } else if (s.phase === 'ready') {
       gpsState = fix.accuracy <= rules().worstAccuracy ? 'ready' : 'waiting';
       readyFix = gpsState === 'ready' ? fix : readyFix;
     }
-    render();
+    if (!quiet) {
+      render();
+    }
   }
   function onGpsError(error) {
     if (error && error.code === 1) {
@@ -581,22 +609,25 @@
     }
     render();
   }
+  /** Prima di START il GPS della pagina; da START quello del telefono quando l'app lo sa fare (gpsSource, lotto 5). */
   function startWatching() {
     if (watchId !== null || passive) {
       return;
     }
-    if (!root.navigator.geolocation) {
+    var how = s.phase === 'ready' ? (gps.ready() ? 'page' : 'none') : gps.run(s.key, s.phoneSeq || 0);
+    if (how === 'none') {
       gpsProblem = 'noGps.unsupported';
       gpsState = 'none';
       return;
     }
-    watchId = root.navigator.geolocation.watchPosition(onFix, onGpsError,
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
-  }
-  function stopWatching() {
-    if (watchId !== null && root.navigator.geolocation) {
-      root.navigator.geolocation.clearWatch(watchId);
+    if (s.phase !== 'ready') {
+      s.phoneGps = how === 'phone';
     }
+    watchId = how;
+  }
+  /** forget: le ripetute sono finite, salvate o buttate, e il telefono butta i suoi punti. */
+  function stopWatching(forget) {
+    gps.stop(!!forget);
     watchId = null;
     track = { anchor: null, jumps: 0 };
     recent = [];
@@ -627,6 +658,9 @@
       }
       readyFix = null;
       keepScreenOn(true);
+      // Il GPS di «pronto» lascia il posto a quello delle ripetute: il telefono, quando l'app lo sa fare.
+      gps.leave();
+      watchId = null;
       startWatching();
       core.vibrate(2);
     } else if (s.phase === 'step') {
@@ -673,7 +707,7 @@
 
   function discard() {
     forgetDraft();
-    stopWatching();
+    stopWatching(true);
     keepScreenOn(false);
     s.phase = 'ready';
     root.location.replace(page.getAttribute('data-leave-url'));
@@ -789,7 +823,7 @@
           return;
         }
         forgetDraft();
-        stopWatching();
+        stopWatching(true);
         keepScreenOn(false);
         s.phase = 'ready';
         root.location.replace(to);
@@ -1054,6 +1088,8 @@
   doc.addEventListener('visibilitychange', function () {
     if (doc.visibilityState === 'visible' && moving()) {
       keepScreenOn(true);
+      // I punti del telefono arrivati mentre la pagina era dietro: tutti, subito (lotto 5).
+      gps.pull();
       render();
     }
     if (doc.visibilityState === 'hidden') {
@@ -1068,7 +1104,12 @@
         root.localStorage.setItem(DRAFT_STORE, JSON.stringify(draftOf(s)));
       } catch (unavailable) { /* niente */ }
     }
-    stopWatching();
+    // Il GPS del telefono continua (lotto 5): la pagina che riapre riprende i suoi punti. Quello della pagina si ferma.
+    gps.leave();
+    watchId = null;
+    track = { anchor: null, jumps: 0 };
+    recent = [];
+    smooth = null;
     keepScreenOn(false);
   });
   root.addEventListener('pageshow', function (event) {
@@ -1080,7 +1121,28 @@
   if (moving()) {
     keepScreenOn(true);
   }
-  if (!passive && s.phase !== 'done') {
+  if (phoneCheck) {
+    gps.following(s.key, function (following) {
+      if (!following) {
+        // L'app era stata chiusa, e il telefono non le ha seguite: ferme all'ultima volta viste, come prima del lotto 5.
+        s = phoneCheck;
+        s.tab = tab;
+        var at = new Date(s.interruptedAt);
+        summaryLine = say('interrupted', [(at.getHours() < 10 ? '0' : '') + at.getHours() + ':' +
+          (at.getMinutes() < 10 ? '0' : '') + at.getMinutes()]);
+        note(summaryLine);
+        keepScreenOn(false);
+        saveDraft();
+        phoneCheck = null;
+        render();
+        openSummary();
+        return;
+      }
+      phoneCheck = null;
+      startWatching();
+      render();
+    });
+  } else if (!passive && s.phase !== 'done') {
     startWatching();
   }
   render();

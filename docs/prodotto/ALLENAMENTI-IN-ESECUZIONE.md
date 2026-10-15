@@ -15,7 +15,9 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 2. **Niente si salva da solo.** Allo STOP si vede il riepilogo, e l'allenamento entra nello storico solo con «Salva
    allenamento». «Elimina» lo butta, con una conferma, e non si annulla.
 3. **Lo schermo resta acceso** mentre si corre: una pagina non riceve posizioni a schermo spento, ed è così per regola dei
-   browser. Lo schermo spento arriverà con un pezzo nativo dell'app (lotto 5).
+   browser. **Nell'app, dal lotto 5 (15/10), il GPS segue la corsa anche a schermo bloccato e con un'altra app davanti**
+   (la musica): lo tiene un pezzo nativo, e la pagina riprende i suoi punti quando torna (sotto, «Il GPS a schermo
+   spento»). Lo schermo acceso resta, e lo si può bloccare.
 4. **I numeri del telefono non sono fidati:** il server controlla che siano possibili (tempi, data, distanza, velocità per
    sport), e calcola lui passo, calorie e carico.
 5. **Un doppio tocco su «Salva» fa un allenamento solo:** il telefono dà a ogni allenamento una chiave, e il server la
@@ -83,6 +85,18 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   ogni cinque secondi, anche in pausa e sul riepilogo, e una seconda scheda aperta mentre la prima scrive resta ferma, lo
   dice, e riparte da sola quando la prima smette; uscendo, la pagina scrive la copia senza la sua scheda, così la stessa
   pagina ricaricata la riprende; una scheda che trova la copia riscritta da un'altra dopo di lei si ferma.
+- **Il GPS a schermo spento** (lotto 5, 15/10; Luca: *«il gps e il timer delle corse deve funzionare in background anche
+  quando telefono bloccato o altre app avviate come la musica»*). Prima di START il GPS è quello della pagina, che fa
+  chiedere il permesso; da START, nell'app, è il telefono (`gpsSource` in `run.js`, per la corsa e per le ripetute): un
+  servizio in primo piano con la notifica «Corsa in corso» su Android, la posizione in sottofondo con l'indicatore blu su
+  iPhone. Il telefono tiene i punti in ordine, numerati, in memoria; la pagina se li fa dare ogni secondo quando è davanti,
+  e tutti quelli persi quando torna o riapre, e li conta con le stesse regole: la distanza vera, non la linea retta del
+  buco. La copia porta l'ultimo punto contato (`phoneSeq`), mai una posizione. **Il tempo** si conta dagli istanti
+  (partenza, pause), quindi non si ferma con lo schermo. **Una pagina che il telefono ha chiuso** riprende in corso se il
+  telefono la segue ancora; se l'app era chiusa anche lei, in pausa all'ultima volta vista, come prima. **Le ripetute**: una
+  serie a metri si chiude al punto che ci arriva, all'istante di quel punto, anche fra quelli ripresi; il recupero e la
+  serie dopo aspettano START, come sempre. PAUSA spegne il GPS del telefono, RIPRENDI lo riaccende, STOP lo spegne, «Salva»
+  ed «Elimina» buttano i punti; dopo dodici ore si spegne da solo.
 - **Lo schermo acceso**: nell'app il comando `keepScreenOn` del plugin di casa (`FLAG_KEEP_SCREEN_ON` su Android, il timer
   dello spegnimento su iPhone), lasciato andare quando la pagina cambia; nel browser il Wake Lock, richiesto di nuovo
   quando la pagina torna davanti. Dove nessuno dei due c'è, la pagina dice che lo schermo può spegnersi.
@@ -117,10 +131,11 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 ### Cosa non fa, di proposito
 
 - Non salva una traccia, e non c'è una mappa (`docs/lavoro/DA-FARE.md` §13.2).
-- Non segue il GPS a schermo spento (lotto 5), **né con l'app dietro a un'altra** (la musica, una notifica): l'app per
-  iPhone chiede la posizione solo davanti. Il tratto senza punti si conta in linea retta, e in un'andata e ritorno la linea
-  retta è quasi niente: il 13/10 una corsa di 33 minuti è arrivata al riepilogo sotto i 3 km/h di media, e il riepilogo ha
-  chiesto i km del tapis roulant (`docs/DECISIONI.md`, 2026-10-13 (7)).
+- **Nel browser** non segue il GPS a schermo spento né con la pagina dietro a un'altra: lo fa solo l'app (lotto 5). Lì il
+  tratto senza punti si conta in linea retta, e in un'andata e ritorno la linea retta è quasi niente: il 13/10 una corsa
+  di 33 minuti è arrivata al riepilogo sotto i 3 km/h di media, e il riepilogo ha chiesto i km del tapis roulant
+  (`docs/DECISIONI.md`, 2026-10-13 (7)). Anche nell'app, **le vibrazioni e i suoni** (PAUSA, il bersaglio, i cinque secondi
+  delle ripetute) vengono dalla pagina: a schermo spento arrivano quando la si riapre, non prima.
 - Non salva i parziali al chilometro, né una serie secondo per secondo.
 - La bici è solo una corsa libera: le schede e i piani di bici restano il loro lotto (DA-FARE §37, decisione 10), e non
   conta negli obiettivi della settimana.

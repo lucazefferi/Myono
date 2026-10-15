@@ -30,7 +30,11 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
-/** Foreground summaries only. No route, write, raw-sample or background API crosses the bridge. */
+/**
+ * Foreground summaries only. No route, write or raw-sample health API crosses the bridge. The one thing that runs in the
+ * background is the GPS of a run the athlete started (lotto 5, 15/10: [RunTrackingService]), and its points go to the
+ * run page only - never to the network from here.
+ */
 @CapacitorPlugin(name = "HybrxHealth")
 class HybrxHealthPlugin : Plugin() {
     private companion object {
@@ -119,6 +123,7 @@ class HybrxHealthPlugin : Plugin() {
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
                 .put("reads", JSArray().apply { put("steps"); put("sleep"); put("workouts") })
                 .put("canOpenSettings", true)
+                .put("runTracking", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
         }
     }
@@ -166,6 +171,67 @@ class HybrxHealthPlugin : Plugin() {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
             screenOn(call.getBoolean("on") ?: false)
             call.resolve()
+        }
+    }
+
+    /**
+     * Il GPS di un'attivita' che corre, anche a schermo spento e con un'altra app davanti (lotto 5, 15/10): la pagina
+     * della corsa lo accende a START e RIPRENDI, lo spegne a PAUSA e STOP, e lo butta a Salva ed Elimina. Solo la
+     * pagina fidata, una chiave che e' un UUID, e il permesso della posizione gia' dato: qui non si chiede niente.
+     * fresh dice alla pagina che i punti ripartono da 1 (una chiave nuova, o l'app chiusa nel frattempo).
+     */
+    @PluginMethod
+    fun startRunTracking(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val key = call.getString("key")
+            if (!RunTrack.validKey(key)) { call.reject("Invalid key", "INVALID"); return@runOnUiThread }
+            if (!RunTrackingService.canTrack(context)) { call.reject("Location not allowed", "PERMISSION"); return@runOnUiThread }
+            val fresh = RunTrack.begin(key!!, System.currentTimeMillis())
+            try {
+                RunTrackingService.start(context)
+            } catch (_: Exception) {
+                RunTrack.stop(key, false)
+                call.reject("Tracking unavailable", "UNAVAILABLE"); return@runOnUiThread
+            }
+            call.resolve(JSObject().put("tracking", true).put("fresh", fresh))
+        }
+    }
+
+    @PluginMethod
+    fun stopRunTracking(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val key = call.getString("key")
+            if (!RunTrack.validKey(key)) { call.reject("Invalid key", "INVALID"); return@runOnUiThread }
+            RunTrack.stop(key!!, call.getBoolean("forget") ?: false)
+            if (!RunTrack.active) RunTrackingService.stop(context)
+            call.resolve()
+        }
+    }
+
+    /** I punti dopo after, in ordine; active se il telefono segue ancora questa attivita'. peek: solo active. */
+    @PluginMethod
+    fun runFixes(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val key = call.getString("key")
+            if (!RunTrack.validKey(key)) { call.reject("Invalid key", "INVALID"); return@runOnUiThread }
+            val following = RunTrack.following(key!!)
+            if (call.getBoolean("peek") == true) {
+                call.resolve(JSObject().put("active", following).put("fixes", JSArray()).put("more", false))
+                return@runOnUiThread
+            }
+            val after = (call.getDouble("after") ?: 0.0).toLong()
+            val (fixes, more) = RunTrack.after(key, after)
+            val rows = JSArray()
+            fixes.forEach { fix ->
+                val row = JSObject().put("seq", fix.seq).put("t", fix.t).put("lat", fix.lat).put("lon", fix.lon)
+                    .put("acc", fix.acc.toDouble())
+                fix.spd?.let { row.put("spd", it.toDouble()) }
+                rows.put(row)
+            }
+            call.resolve(JSObject().put("active", following).put("fixes", rows).put("more", more))
         }
     }
 

@@ -344,10 +344,12 @@ for (const platform of platforms) {
     info.NSCameraUsageDescription = 'Hybrx uses the camera only when you choose to take a photo: a meal to estimate, a gym schedule or a diet sheet to transcribe, or your profile picture. Photos are read and discarded; only the profile picture is kept.';
     info.NSMicrophoneUsageDescription = 'Hybrx uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
     info.NSSpeechRecognitionUsageDescription = 'Hybrx turns your voice into text while you dictate a message to the coach.';
-    // La corsa dal vivo (10/10): la posizione mentre la pagina della corsa e' aperta, e mai in secondo piano - niente
-    // NSLocationAlways*, niente UIBackgroundModes (mobile/tests/run-native.test.mjs). Resta sul telefono: la frase lo
-    // dice, perche' e' quella a cui l'atleta e App Review tengono l'app.
-    info.NSLocationWhenInUseUsageDescription = 'Hybrx uses your location only while the run page is open, to measure distance and pace on your phone. Your location is not sent to Hybrx or stored; only the totals are saved when you tap Save.';
+    // La corsa dal vivo (10/10): la posizione «mentre la usi», mai «sempre» - niente NSLocationAlways*
+    // (mobile/tests/run-native.test.mjs). Dal lotto 5 (15/10) una corsa partita continua a schermo spento e con un'altra
+    // app davanti: la modalita' in sottofondo `location`, e la sola (RunTracker, con la barra blu di iOS). Resta sul
+    // telefono: la frase lo dice, perche' e' quella a cui l'atleta e App Review tengono l'app.
+    info.NSLocationWhenInUseUsageDescription = 'Hybrx uses your location to measure distance and pace while you run: from when you tap Start until you pause, stop or save, also with the screen locked or another app open, and iOS shows that it is in use. Your location stays on your phone and is not sent to Hybrx or stored; only the totals are saved when you tap Save.';
+    info.UIBackgroundModes = ['location'];
     info.CFBundleURLTypes = [{
       CFBundleURLName: config.appId,
       CFBundleURLSchemes: ['hybrx']

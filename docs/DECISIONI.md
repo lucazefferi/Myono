@@ -614,6 +614,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-25 (26) — I lap arrivano anche dal telefono
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 - 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
+- 2026-10-15 (1) — Il GPS e il tempo della corsa a schermo bloccato e con la musica davanti: il telefono tiene i punti, la pagina li riprende (lotto 5)
 
 ### Sicurezza, dati e produzione
 
@@ -34446,3 +34447,55 @@ secondi nelle unità del database, l'allenamento nuovo che porta grafici e dinam
 sul PostgreSQL del banco con V163 applicata (la stima, il `.FIT` che la sostituisce con una serie sola, rossa senza la
 cancellazione: 122 letture invece di 61); `TheActivityPageSaysEveryFigureTest` (le tre caselle e la frase della stima).
 Catture della pagina a 360 e 390 con i sette grafici.
+
+## 2026-10-15 (1) — Il GPS e il tempo della corsa a schermo bloccato e con la musica davanti: il telefono tiene i punti, la pagina li riprende (lotto 5)
+
+Luca, 15/10, prima di una corsa di prova: *«Il gps e timer delle corse deve funzionare ok in background anche quando
+telefono bloccato o altre app avviate come la musica, verifica che oggi testo»*. Verificato: non funzionava, e lo diceva
+`docs/lavoro/DA-FARE.md` (lotto 5). Poi: *«Implementa lotto 5 allora, deve funzionare tutto in background»*.
+
+**Prima.** La corsa e le ripetute leggevano il GPS della pagina. Con il telefono bloccato o un'altra app davanti la pagina
+non riceve posizioni: al ritorno il buco si contava in linea retta (quasi niente in un'andata e ritorno), e se il telefono
+chiudeva la pagina - sull'iPhone dopo qualche minuto - alla riapertura la corsa era in pausa all'ultima volta vista, con il
+tempo e i km da lì in poi persi. L'app chiedeva la posizione solo davanti, e una prova lo teneva così.
+
+**Ora.**
+- **Il telefono tiene il GPS, la pagina conta.** Da START a PAUSA, STOP, «Salva» o «Elimina» il GPS è un pezzo nativo:
+  su Android un servizio in primo piano di tipo posizione con la notifica «Hybrx · Corsa in corso» (`RunTrackingService`,
+  senza `ACCESS_BACKGROUND_LOCATION`), su iPhone la posizione «mentre la usi» con la modalità in sottofondo `location` e
+  l'indicatore blu (`RunTracker`). Tiene i punti in memoria, numerati; la pagina (`gpsSource` in `run.js`, una per la corsa
+  e le ripetute) se li fa dare ogni secondo quando è davanti, e tutti insieme quando torna o riapre, e li passa a `onFix`
+  con il loro istante: le stesse regole di prima (precisione, salti, passo), la distanza vera del tratto.
+- **Il tempo** si contava già dagli istanti, e non si ferma con lo schermo. Quello che si perdeva era la pagina chiusa:
+  ora riprende **in corso** se il telefono segue ancora la sua corsa (`runFixes` con `peek`), e in pausa all'ultima volta
+  vista solo se l'app era chiusa anche lei, come prima.
+- **Le ripetute**: una serie a metri si chiude al punto che ci arriva, all'istante di quel punto, anche fra quelli ripresi;
+  prima si sarebbe chiusa al ritorno, con i metri di tutto il buco.
+- **Prima di START** resta il GPS della pagina: è lui che fa chiedere il permesso, e il pezzo nativo non chiede niente.
+  Senza il pezzo (il browser, un'app di prima del 15/10) tutto come prima.
+
+**I confini, scritti nel codice.** Solo la pagina fidata, una chiave che è un UUID, il permesso già dato. I punti mai su
+disco né in rete: al più 50.000, se ne vanno con «Salva», «Elimina» o con l'app, e il GPS si spegne da solo dopo dodici
+ore; chiuso dal sistema, il servizio non riparte da solo. La copia della corsa nel browser porta l'ultimo punto contato
+(`phoneSeq`), mai una posizione. **L'informativa sale alla 1.19**: diceva «solo mentre la pagina della corsa è aperta, con
+lo schermo acceso», ora dice da START a PAUSA/STOP/Salva/Elimina, anche a schermo bloccato, con la notifica o
+l'indicatore, al più dodici ore.
+
+**Cosa non si fa, apposta.**
+- **Le vibrazioni e i suoni** (PAUSA, il bersaglio, i cinque secondi delle ripetute) restano della pagina: a schermo spento
+  arrivano quando la si riapre. Farli dal pezzo nativo vorrebbe dire ripetere lì le regole della corsa e delle serie.
+- **Il recupero delle ripetute** aspetta START anche a schermo spento: lo decide l'atleta, come prima.
+- **Nel browser** niente cambia: una pagina non può seguire il GPS dietro.
+- **La notifica di Android è in italiano** per tutti, come gli altri testi nativi dell'app (la conferma di Salute).
+
+**Come è provato, e cosa no.** `mobile/tests/run-background.test.mjs`, con un telefono finto: i punti in ordine, una volta
+sola, con il loro istante; la pagina riaperta riprende dall'ultimo; un'app chiusa riparte da 1; senza il pezzo o con il
+permesso rifiutato, il GPS della pagina; prima di START il telefono non si tocca; uscire dalla pagina non lo ferma, STOP sì,
+«Salva» lo butta (rossa togliendo il «mai due volte» e la ripartenza). `run-native.test.mjs`: il servizio di tipo
+posizione e nessun `ACCESS_BACKGROUND_LOCATION`, `UIBackgroundModes` solo `location` e nessun «sempre», la pagina fidata e
+la chiave in ognuno dei tre comandi, niente file né rete, i tetti, i nomi che la pagina legge. Nel browser vero, con un
+telefono finto: la pagina chiusa per cinque minuti riapre con 0,89 km e 5:05 in corso (300 punti a 3 m/s); con l'app
+chiusa, in pausa con la frase di sempre. **Il Kotlin** nuovo è stato compilato qui contro le classi di Android 14 (e i tre
+comandi contro copie delle firme di Capacitor); **lo Swift no**, qui non c'è un compilatore. **Nessuno l'ha provato su un
+telefono**: il workflow `mobile` deve compilare i due lati, e una corsa a schermo bloccato per lato va vista prima di
+pubblicare l'app (`OPERAZIONI.md` §9bis).

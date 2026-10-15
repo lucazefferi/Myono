@@ -1916,6 +1916,18 @@ to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_con
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
 
+**The GPS of a run with the screen locked (lot 5, 2026-10-15) needs a new app, and the Swift has not been compiled.**
+Nothing on the server changes and nothing needs configuring: the installed apps keep the page's GPS (screen on) until the
+new one is installed. Before publishing it: (1) the `mobile` workflow compiles both sides (the Kotlin compiled here against
+Android 14's classes; the Swift was written without a compiler); (2) on one Android and one iPhone, a run of ten minutes
+with the screen locked for five of them and the music app in front for two: the distance must match a watch's within the
+usual margin, the «Hybrx · Corsa in corso» notification (Android) or the blue indicator (iPhone) must be on during the run
+and gone after Save; (3) Play Console: the foreground-service declaration for `FOREGROUND_SERVICE_LOCATION` (fitness
+tracking of a run the user started, with a short video), or the release is rejected; App Store: the review note for
+`UIBackgroundModes` `location`. A phone maker that kills foreground services to save battery (some Xiaomi, Huawei,
+Samsung settings) can still stop it: the page then reopens the run paused at the last moment seen, as before.
+`docs/DECISIONI.md` 2026-10-15 (1).
+
 **Laps from the phone (2026-09-25) need a new app, and the native code has not been compiled yet.**
 Deploying this repository adds V121 (a nullable `source` column on `activity_laps`: an `ALTER TABLE
 ... ADD COLUMN` without default, no rewrite, no backfill) and the server side; the laps arrive only
