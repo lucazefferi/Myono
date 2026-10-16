@@ -150,6 +150,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-15 (3) — Il coach legge una corsa da dentro e risponde più a fondo: zone, forma, tratti, e il perché
 - 2026-10-16 (2) — Il ragionamento acceso: la Responses API con un client nostro, strumenti della chat compresi (DA-FARE §34)
 - 2026-10-16 (3) — Un dolore detto dentro a una domanda non toglie la risposta: la scala del numero viene sotto
+- 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -34727,3 +34728,30 @@ Prove: `AScreenshotsReadingStaysAboveTheQuestionTest.theAnswerStaysAboveThePainS
 `CoachOperationsTest` per la nota dello strumento.
 
 *Non fatto*: le risposte già scritte restano come sono; la domanda di ieri sera, rifatta, ha la risposta.
+
+## 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
+
+Luca, 16/10 alle 19:55, con la risposta alla domanda sul mesopiede finalmente scritta (2026-10-16 (3)) e sotto di nuovo
+«Polpaccio, lato destro: quanto fa male adesso, da 1 a 10?» con i dieci bottoni, un quarto d'ora dopo l'«1» allo stesso
+polpaccio: *«Non deve chiedere sempre di inserire valore a ogni domanda. Inoltre gli ho detto che deve sempre finire con
+una domanda ma non deve essere sempre uguale, a me chiede sempre dei dolori. Qua ci stava una domanda diversa tipo "cosa
+hai deciso di fare domani, concentrarti sulla tecnica di mesopiede e correre più a istinto?" (È un esempio non copiare
+la domanda)»*.
+
+**Perché.** Ogni «mi fa male» porta il coach a `reportPain`, e lo strumento chiedeva il numero ogni volta, anche per un
+dolore che l'aveva già oggi. E la regola della domanda in fondo (2026-10-15 (3), la lettera E) dava come esempi
+*«Which injury, how many times a week, whether it hurts under load»*: tre su tre fra infortuni e carico, e il modello
+chiudeva con il dolore.
+
+**Cosa fa ora.**
+- **Un dolore con il numero di oggi non si richiede**: `reportPain` risponde `already_rated_today` con il numero, senza
+  scala, e dice al modello di usarlo e rispondere. Si richiede solo se l'atleta dice adesso che è cambiato (il parametro
+  `changed`, che il modello mette solo per «è peggiorato», «va meglio», «è diverso»), o se è gonfio o fa male da fermo.
+  Il numero del giorno dopo lo chiede «Come va?» sulla home, come sempre.
+- **La domanda in fondo porta avanti la conversazione**: cosa l'atleta deciderà, proverà o cambierà dopo la risposta, o
+  l'unico fatto che migliorerebbe la prossima; sulla cosa che ha chiesto, mai la stessa due volte nella conversazione, e
+  mai sul dolore che ha già il suo numero o che il server sta chiedendo - la scala è del server. Gli esempi del prompt
+  sono di tre argomenti diversi, e il prompt dice di scriverne una sua, non un modello da copiare.
+
+Prove: `CoachOperationsTest.aPainRatedTodayIsNotAskedAgain` (vista rossa togliendo il controllo), `CoachAnswerShapeTest`
+(vista rossa sul prompt di prima).

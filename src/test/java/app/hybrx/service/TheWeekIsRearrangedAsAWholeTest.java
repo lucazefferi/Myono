@@ -207,7 +207,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     @Test
     @DisplayName("polpaccio 4/10 di mercoledì: le corse dei sette giorni il 20% in meno, la palestra no, e si torna indietro")
     void aPainShortensTheRunsAndCanBeUndone() {
-        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
         Map<String, Object> rated = operations.ratePain(ATHLETE, CONVERSATION, 4);
 
         String reply = rated.get("reply").toString();
@@ -238,7 +238,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
         when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
 
-        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla sinistra"));
+        operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla sinistra"));
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 5).get("reply").toString())
                 .contains("giovedì 24/09: 45 minuti");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
@@ -309,7 +309,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         org.springframework.test.util.ReflectionTestUtils.setField(added, "createdAt", rated.plusSeconds(3600));
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(added));
         when(pains.openFor(ATHLETE)).thenReturn(List.of(knee));
-        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+        operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla"));
 
         String answered = operations.proposeAddedSessions(ATHLETE, CONVERSATION, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow().answered();
@@ -360,7 +360,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         when(eases.of(eq(ATHLETE), anyCollection())).thenReturn(java.util.Map.of(hyrox.getId(),
                 new app.hybrx.repository.PlannedSessionEaseRepository.Ease(null, (short) 60, null, (short) 48)));
 
-        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla sinistra"));
+        operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla sinistra"));
         operations.ratePain(ATHLETE, CONVERSATION, 7);
         assertThat(operations.choosePain(ATHLETE, CONVERSATION, false)).containsEntry("status", "applied");
 
@@ -375,7 +375,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     @Test
     @DisplayName("annulla di venerdì, dopo «Toglile» di mercoledì: riapre solo da venerdì in avanti")
     void anUndoDoesNotReopenAPastDay() {
-        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio"));
         operations.ratePain(ATHLETE, CONVERSATION, 6);
         assertThat(operations.choosePain(ATHLETE, CONVERSATION, true)).containsEntry("status", "applied");
         assertThat(quality.getStatus()).isEqualTo(PlannedStatus.SKIPPED);
@@ -406,7 +406,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
         when(planExercises.inPlans(eq(ATHLETE), anyCollection())).thenAnswer(ask -> chest.getExercises());
 
-        operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", "LEFT", false, null, context("mi fa male il ginocchio"));
         String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
 
         assertThat(reply).doesNotContain("Palestra").contains("nessuna seduta in programma carica questa zona");
@@ -414,7 +414,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         chest.addExercise(UUID.randomUUID(), "Squat", null)
                 .linkToCatalog("Barbell_Squat", app.hybrx.model.CatalogLinkedBy.CHOICE);
         conversation.clearPendingAction();
-        operations.reportPain("KNEE", "RIGHT", false, context("anche l'altro ginocchio"));
+        operations.reportPain("KNEE", "RIGHT", false, null, context("anche l'altro ginocchio"));
         assertThat(operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString())
                 .contains("Palestra di giovedì 24/09");
     }
@@ -439,7 +439,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         when(events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(ATHLETE, WED, WED.plusDays(6)))
                 .thenReturn(List.of(race, comeback));
 
-        operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", "LEFT", false, null, context("mi fa male il ginocchio"));
         String reply = operations.ratePain(ATHLETE, CONVERSATION, 4).get("reply").toString();
 
         assertThat(reply).contains("10 km del parco, sabato 26/09: carica questa zona")
@@ -494,7 +494,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
         when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
         when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu));
-        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+        operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla"));
 
         CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
 

@@ -627,11 +627,11 @@ class CoachOperationsTest {
     @Test
     @DisplayName("un dolore: la domanda è del server, con la zona e il lato; una zona che non esiste si rifiuta")
     void aPainIsAskedHowMuch() {
-        Map<String, Object> refused = operations.reportPain("SPLEEN", null, null, context("mi fa male la milza"));
+        Map<String, Object> refused = operations.reportPain("SPLEEN", null, null, null, context("mi fa male la milza"));
         assertThat(refused).containsEntry("status", "rejected").containsEntry("reason", "unknown_area_or_side");
         assertThat(conversation.getPendingActionType()).isNull();
 
-        Map<String, Object> asked = operations.reportPain("calf", "right", false, context("mi fa male il polpaccio"));
+        Map<String, Object> asked = operations.reportPain("calf", "right", false, null, context("mi fa male il polpaccio"));
 
         assertThat(asked).containsEntry("status", "confirmation_required");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
@@ -643,10 +643,35 @@ class CoachOperationsTest {
         verify(pains, never()).save(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
     }
 
+    /**
+     * Un dolore che ha già il numero di oggi non si richiede a ogni domanda (16/10). Luca, con la scala sotto la seconda
+     * domanda della sera, un quarto d'ora dopo l'«1» al polpaccio: <i>«Non deve chiedere sempre di inserire valore a ogni
+     * domanda»</i>. Detto peggiorato, sì.
+     */
+    @Test
+    @DisplayName("un dolore con il numero di oggi non si richiede; detto cambiato, sì")
+    void aPainRatedTodayIsNotAskedAgain() {
+        when(clock.zoneOf(athlete)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.hybrx.repository.PainReportRepository.PainReport(
+                app.hybrx.model.BodyArea.CALF, app.hybrx.model.BodyArea.Side.RIGHT, 1, PAIN_DAY.minusDays(3),
+                PAIN_DAY.atTime(19, 40).atZone(java.time.ZoneId.of("Europe/Rome")).toInstant())));
+
+        Map<String, Object> again = operations.reportPain("CALF", "RIGHT", false, null,
+                context("di mesopiede mi si strina il polpaccio"));
+
+        assertThat(again).containsEntry("status", "already_rated_today").containsEntry("intensity", 1);
+        assertThat(conversation.getPendingActionType()).as("nessuna scala").isNull();
+
+        Map<String, Object> worse = operations.reportPain("CALF", "RIGHT", false, true,
+                context("ora il polpaccio fa più male"));
+        assertThat(worse).containsEntry("status", "confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_RATE);
+    }
+
     @Test
     @DisplayName("4/10 e un lento sabato: la proposta con il perché sulla riga, e niente scritto prima del sì")
     void aModeratePainIsProposedWithItsReason() {
-        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio destro"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio destro"));
         PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY))
                 .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 4, PAIN_DAY, List.of(saturday)), List.of(), List.of(), List.of(), List.of(), List.of()));
@@ -670,7 +695,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("una seduta già alleggerita non si riduce di nuovo, e si dice; lo 0 cancella il dolore")
     void anEasedSessionIsNotCutTwiceAndZeroForgets() {
-        operations.reportPain("CALF", "RIGHT", false, context("mi fa ancora male"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa ancora male"));
         PainAdaptation.Planned eased = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
                 app.hybrx.model.SessionKind.EASY_RUN, PAIN_DAY.plusDays(3), new java.math.BigDecimal("8"), null, null,
                 new java.math.BigDecimal("10"), null);
@@ -685,7 +710,7 @@ class CoachOperationsTest {
                 .doesNotContain("Confermi?");
         assertThat(conversation.getPendingActionType()).isNull();
 
-        operations.reportPain("CALF", "RIGHT", false, context("è passato"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("è passato"));
         Map<String, Object> gone = operations.ratePain(athlete, conversationId, 0);
 
         assertThat(gone.get("reply").toString()).contains("ho tolto il dolore (polpaccio, lato destro)");
@@ -695,7 +720,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("6/10: due strade nella proposta, e ognuna applica i suoi passi, tutti insieme")
     void aSeverePainOffersTwoWays() {
-        operations.reportPain("CALF", null, false, context("mi fa male il polpaccio"));
+        operations.reportPain("CALF", null, false, null, context("mi fa male il polpaccio"));
         PainAdaptation.Planned tomorrow = easyRun(PAIN_DAY.plusDays(1), "9");
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY))
                 .thenReturn(new PainAdaptation.Week(PainAdaptation.rows(app.hybrx.model.BodyArea.CALF, 6, PAIN_DAY, List.of(tomorrow)), List.of(), List.of(), List.of(), List.of(), List.of()));
@@ -722,7 +747,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("8/10 dice di farlo vedere; un numero sotto un'altra proposta non scrive niente")
     void aStrongPainSendsToADoctorAndAStrayNumberWritesNothing() {
-        operations.reportPain("KNEE", "LEFT", false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", "LEFT", false, null, context("mi fa male il ginocchio"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 8, PAIN_DAY))
                 .thenReturn(new PainAdaptation.Week(List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
         Map<String, Object> strong = operations.ratePain(athlete, conversationId, 8);
@@ -745,7 +770,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("con una palestra che carica la zona, la risposta dice che la scheda resta e che i chili arrivano nell'allenamento")
     void theGymIsNamedNotSkippedInSilence() {
-        operations.reportPain("QUADS", "RIGHT", false, context("mi fa male il quadricipite"));
+        operations.reportPain("QUADS", "RIGHT", false, null, context("mi fa male il quadricipite"));
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.QUADS, 5, PAIN_DAY))
                 .thenReturn(new PainAdaptation.Week(List.of(), List.of(PAIN_DAY.plusDays(1)), List.of(), List.of(),
                         List.of(), List.of()));
@@ -766,7 +791,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("una gara che carica la zona e quello di cui mancano i dati sono detti, con il consiglio di stare attento")
     void whatHasNoDataIsSaidNotDenied() {
-        operations.reportPain("KNEE", null, false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", null, false, null, context("mi fa male il ginocchio"));
         PainAdaptation.Planned bareHyrox = new PainAdaptation.Planned(UUID.randomUUID(), SportType.HYROX, null,
                 PAIN_DAY.plusDays(1), null, null, null);
         PainAdaptation.Planned course = new PainAdaptation.Planned(UUID.randomUUID(), SportType.TRAINING, null,
@@ -795,7 +820,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("mezzo chilometro di corsa con il ginocchio a 4: la seduta è già corta, resta com'è, e se fa male si salta")
     void aSessionTooShortIsSaidNotHidden() {
-        operations.reportPain("KNEE", null, false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", null, false, null, context("mi fa male il ginocchio"));
         PainAdaptation.Planned shakeout = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
                 app.hybrx.model.SessionKind.EASY_RUN, PAIN_DAY.plusDays(1), new java.math.BigDecimal("0.5"), null, null);
         when(rearrangements.forPain(athlete, app.hybrx.model.BodyArea.KNEE, 4, PAIN_DAY))
@@ -813,7 +838,7 @@ class CoachOperationsTest {
     @Test
     @DisplayName("una proposta con le sue righe dice anche quello di cui mancano i dati, prima della domanda")
     void aProposalAlsoSaysWhatHasNoData() {
-        operations.reportPain("CALF", "RIGHT", false, context("mi fa male il polpaccio"));
+        operations.reportPain("CALF", "RIGHT", false, null, context("mi fa male il polpaccio"));
         PainAdaptation.Planned saturday = easyRun(PAIN_DAY.plusDays(3), "10");
         PainAdaptation.Planned gymWithoutCard = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH, null,
                 PAIN_DAY.plusDays(1), null, (short) 60, null);
@@ -992,7 +1017,7 @@ class CoachOperationsTest {
     void anOpenQuestionOnAnotherPainStopsTheHome() {
         when(pains.intensityOf(athlete, app.hybrx.model.BodyArea.KNEE, app.hybrx.model.BodyArea.Side.RIGHT))
                 .thenReturn(java.util.Optional.of(5));
-        operations.reportPain("SHOULDER", "LEFT", false, context("mi fa male la spalla"));
+        operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla"));
 
         CoachOperations.AskedAgain asked = operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT).orElseThrow();
@@ -1001,7 +1026,7 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionPayload()).contains("SHOULDER");
 
         conversation.clearPendingAction();
-        operations.reportPain("KNEE", "RIGHT", false, context("mi fa male il ginocchio"));
+        operations.reportPain("KNEE", "RIGHT", false, null, context("mi fa male il ginocchio"));
         assertThat(operations.askNew(athlete, conversationId, app.hybrx.model.BodyArea.KNEE,
                 app.hybrx.model.BodyArea.Side.RIGHT)).get().extracting(CoachOperations.AskedAgain::blocked).isNull();
     }

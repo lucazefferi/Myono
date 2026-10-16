@@ -901,7 +901,7 @@ public class CoachOperations {
      *
      * @param swellingOrPainAtRest gonfio, fa male da fermo, o dopo un colpo: il messaggio dirà di farlo vedere
      */
-    public Map<String, Object> reportPain(String area, String side, Boolean swellingOrPainAtRest,
+    public Map<String, Object> reportPain(String area, String side, Boolean swellingOrPainAtRest, Boolean changed,
             ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
@@ -912,6 +912,21 @@ public class CoachOperations {
                     "areas", java.util.Arrays.stream(BodyArea.values()).map(Enum::name).toList(),
                     "sides", java.util.Arrays.stream(BodyArea.Side.values()).map(Enum::name).toList());
         }
+        // Un dolore che ha già il numero di oggi non si richiede a ogni domanda (16/10, Luca, con la scala sotto la seconda
+        // domanda della sera dopo l'«1» di un quarto d'ora prima: «Non deve chiedere sempre di inserire valore a ogni
+        // domanda»). Solo se l'atleta dice adesso che è cambiato; altrimenti il numero lo richiede domani «Come va?».
+        if (!Boolean.TRUE.equals(changed) && !Boolean.TRUE.equals(swellingOrPainAtRest)) {
+            java.time.ZoneId zone = clock.zoneOf(userId);
+            LocalDate today = clock.today(userId);
+            var ratedToday = pains.openFor(userId).stream()
+                    .filter(pain -> pain.area() == where && pain.side() == which)
+                    .filter(pain -> pain.ratedAt() != null && pain.ratedAt().atZone(zone).toLocalDate().equals(today))
+                    .findFirst();
+            if (ratedToday.isPresent()) {
+                return Map.of("status", "already_rated_today", "intensity", ratedToday.get().intensity(),
+                        "note", ALREADY_RATED_NOTE);
+            }
+        }
         Locale locale = localeFor(userId);
         Map<String, Object> result = new LinkedHashMap<>(storePending(userId, conversationId, PAIN_RATE,
                 new PainRatePayload(where.name(), which.name(), Boolean.TRUE.equals(swellingOrPainAtRest)),
@@ -921,6 +936,12 @@ public class CoachOperations {
         result.put("note", PAIN_NOTE);
         return result;
     }
+
+    /** Cosa dice al modello un dolore che ha già il numero di oggi: niente scala, e il numero è un dato della risposta. */
+    static final String ALREADY_RATED_NOTE = "They already gave this pain its number today (intensity, out of 10): the"
+            + " server does not ask again, and you do not either. Take the number into account and answer everything"
+            + " they asked, in full. Only if they say in this message that it got worse, better or different, call"
+            + " reportPain again with changed=true.";
 
     /** Cosa dice al modello lo strumento del dolore: la scala la mette il server sotto, la domanda resta sua. */
     static final String PAIN_NOTE = "The server shows the 1-10 question with buttons UNDER your reply: do not ask the"

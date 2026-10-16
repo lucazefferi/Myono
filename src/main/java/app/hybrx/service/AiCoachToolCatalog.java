@@ -452,8 +452,9 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "
-            + "The server asks them how much, from 1 to 10, with buttons under your reply, and adapts the next 7 days; "
-            + "write nothing about their sessions yourself, and still answer everything else they asked, in full.")
+            + "The server asks them how much, from 1 to 10, with buttons under your reply - unless they already gave "
+            + "it a number today - and adapts the next 7 days; write nothing about their sessions yourself, and still "
+            + "answer everything else they asked, in full.")
     public Map<String, Object> reportPain(
             @ToolParam(description = "One of NECK, SHOULDER, CHEST, UPPER_BACK, LOWER_BACK, BICEPS, TRICEPS, "
                     + "ELBOW, WRIST, CORE, HIP, GLUTES, QUADS, HAMSTRINGS, KNEE, CALF, ANKLE_FOOT") String area,
@@ -461,9 +462,11 @@ public class AiCoachToolCatalog {
             String side,
             @ToolParam(description = "true if they said it is swollen, hurts at rest, or came from a knock or a fall",
                     required = false) Boolean swellingOrPainAtRest,
+            @ToolParam(description = "true only if they say in THIS message that the pain got worse, better or "
+                    + "different since they last gave it a number; otherwise null", required = false) Boolean changed,
             ToolContext context) {
         requireAthlete(context);
-        return operations.reportPain(area, side, swellingOrPainAtRest, context);
+        return operations.reportPain(area, side, swellingOrPainAtRest, changed, context);
     }
 
     @Tool(description = "Propose adding ONE injury to the athlete's injuries, for the athlete to "

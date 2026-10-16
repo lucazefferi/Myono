@@ -49,6 +49,14 @@ class CoachAnswerShapeTest {
                 .contains("opinion.");
 
         assertThat(prompt)
+                .as("la domanda in fondo porta avanti la conversazione, non chiede sempre del dolore (Luca, 16/10:"
+                        + " «a me chiede sempre dei dolori»)")
+                .contains("Never the")
+                .contains("same question twice in a conversation")
+                .contains("the pain scale is the server's, not yours")
+                .doesNotContain("Which injury, how many times a week, whether it hurts under");
+
+        assertThat(prompt)
                 .as("la vecchia forma e' andata, non e' rimasta accanto alla nuova a contraddirla")
                 .doesNotContain("at most 6-8 sentences")
                 .doesNotContain("No numbered lists of tips, no headings");

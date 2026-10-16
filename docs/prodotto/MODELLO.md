@@ -776,7 +776,10 @@ l'elenco. **[16/10] E risponde lo stesso a tutto il resto**: la sua risposta res
 sotto (`CoachPendingActions.Pending.keepsTheReading`, come la lettura di uno screen). Prima la domanda del server
 prendeva il posto della risposta, e un dolore detto dentro a una domanda («correndo di mesopiede mi si strina il
 polpaccio, di tallone sovraccarico il ginocchio») non aveva mai risposta: dopo il numero, solo «Segnato»
-(`docs/DECISIONI.md` 2026-10-16 (3)). Il resto lo fa il server, senza il modello:
+(`docs/DECISIONI.md` 2026-10-16 (3)). **[16/10] E un dolore che ha già il numero di oggi non si richiede**: lo
+strumento risponde con quel numero, senza scala, a meno che l'atleta dica adesso che è cambiato (`changed`) o che è
+gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atleta farà dopo la risposta (2026-10-16
+(4)). Il resto lo fa il server, senza il modello:
 - la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
 - il numero, toccato o scritto («6», «6/10», «passato»);
 - la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
