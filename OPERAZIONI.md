@@ -928,6 +928,19 @@ sedute chiuse da un gemello nelle ultime due settimane:
        WHERE p.status = 'DONE' AND p.planned_on >= CURRENT_DATE - 14 AND p.sport_type <> a.sport_type
        GROUP BY 1, 2;
 
+**V164: l'altro allenamento del giorno chiude la seduta riaperta** (16/10, DECISIONI 2026-10-16 (1)). Una volta sola,
+all'avvio, la regola di V161 allargata allo sport esatto: le sedute ancora da fare (`PLANNED`) delle ultime due settimane,
+con un allenamento dello stesso giorno dello stesso sport o del gemello che non ha già chiuso una seduta, diventano fatte -
+lo sport esatto prima. Ripara le sedute tornate da fare quando è stato cancellato l'allenamento che le chiudeva (la corsa
+dell'app da 0,24 km cancellata accanto al trail del 15/10). Poche righe, lo stesso indice. **Annullare** come V161, riga per
+riga. Niente da fare su Railway. **Dopo il rilascio**, in sola lettura, quante sedute delle ultime due settimane sono
+chiuse dallo sport esatto e quante dal gemello:
+
+      SELECT p.sport_type = a.sport_type AS stesso_sport, count(*)
+        FROM planned_sessions p JOIN activities a ON a.id = p.done_activity_id
+       WHERE p.status = 'DONE' AND p.planned_on >= CURRENT_DATE - 14
+       GROUP BY 1;
+
 **V162: un file per un allenamento scelto** (13/10, DECISIONI 2026-10-13 (9)). Aggiunge a `import_jobs` la colonna
 `onto_activity_id` (nullable, `ON DELETE SET NULL`) e il suo indice parziale: nessuna riga riscritta, un'operazione sul
 catalogo, istantanea. La scrivono i caricamenti dal «+» di un allenamento sulla home; tutti gli altri la lasciano vuota.

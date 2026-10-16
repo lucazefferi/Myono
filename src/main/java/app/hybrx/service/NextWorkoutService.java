@@ -88,7 +88,10 @@ public class NextWorkoutService {
         // Come per la percentuale della home: i bersagli di questa settimana, non quelli di adesso.
         // Questa riga dice cosa manca per chiudere una settimana gia' cominciata, e alzarne uno a
         // meta' settimana la allungherebbe all'indietro.
-        for (AthleteDiscipline discipline : users.disciplinesForWeek(userId, startOfWeekDate(userId))) {
+        List<AthleteDiscipline> declared = users.disciplinesForWeek(userId, startOfWeekDate(userId));
+        java.util.Set<SportType> named = java.util.EnumSet.noneOf(SportType.class);
+        declared.stream().filter(AthleteDiscipline::hasTarget).forEach(discipline -> named.add(discipline.sport()));
+        for (AthleteDiscipline discipline : declared) {
             if (!discipline.hasTarget()) {
                 // Declaring a sport without a number is a normal thing to do, and inventing a
                 // target for them would be putting words in their mouth on the front page.
@@ -97,7 +100,10 @@ public class NextWorkoutService {
             // Counted whether or not it produces a gap: it is what tells "the week is met" apart
             // from "there is no week here", and an empty gap list alone cannot.
             hasTargets = true;
-            gapFor(discipline, done.get(discipline.sport())).ifPresent(gaps::add);
+            // Il trail per la corsa e il trekking per la camminata, quando il gemello non ha un obiettivo suo (16/10): la
+            // stessa regola della home (WeekTotals.forTarget).
+            gapFor(discipline, WeekProgressRepository.WeekTotals.forTarget(done, discipline.sport(), named))
+                    .ifPresent(gaps::add);
         }
 
         return new NextWorkout(gaps, hasTargets, idlePlan(userId), restAdvised);

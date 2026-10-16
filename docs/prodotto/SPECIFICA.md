@@ -1652,6 +1652,12 @@ informativo senza vendor lock-in.
 > **[v4.218] (2026-10-13)** **Nella settimana un trail conta come corsa** quando la corsa è in calendario e il trail no (i
 > giorni si uniscono), e il trekking come camminata; e V161 chiude una volta le sedute delle ultime due settimane che un
 > gemello già salvato avrebbe chiuso (`docs/DECISIONI.md`, 2026-10-13 (8)).
+> **[v4.228] (2026-10-16)** **Il trail vale come una corsa ovunque si contano le corse fatte**: anche negli obiettivi
+> dichiarati («3 corse a settimana», i km) e in «cosa manca», quando il trail non ha un obiettivo suo (il trekking per la
+> camminata). Il [v4.213] diceva che per gli obiettivi restavano due sport; per i record e le gare restano due. E
+> **cancellato un allenamento che aveva chiuso una seduta, l'altro allenamento di quel giorno la chiude**: prima la seduta
+> tornava da fare con il trail accanto. Il voto e i coach leggono il trail con la salita e il battito, non al passo della
+> strada (`docs/DECISIONI.md`, 2026-10-16 (1)).
 > **[v4.190] (2026-10-10)** **Un allenamento da uno screen in chat.** Mandato lo screen di un orologio o di un'app, il coach
 > lo legge e propone di metterlo nell'app con i numeri letti (distanza, tempo, passo, battito, cadenza, dislivello, calorie,
 > giri): su un allenamento dello stesso giorno scritto a mano, se i numeri tornano; con due strade («Aggiungili a quello»,

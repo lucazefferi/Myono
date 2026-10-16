@@ -339,12 +339,18 @@ public class DashboardService {
             return DashboardSummary.PlannedWeek.none();
         }
 
-        var doneBySport = activities.weekTotalsBySportSince(
-                userId, monday.atStartOfDay(zone).toInstant(), zone);
+        // La stessa lettura della settimana del calendario e di «cosa manca» (NextWorkoutService): lo sport normalizzato,
+        // un giorno per giorno, e un allenamento che ha chiuso una seduta con lo sport della seduta. E il gemello che
+        // l'atleta non ha dichiarato conta per lo sport dichiarato (16/10, Luca: «trail running deve valere come una
+        // corsa [...] allinea tutto»): «3 corse a settimana» prende i giorni e i km di trail, come il calendario dal 13/10.
+        var doneBySport = weekProgress.since(userId, monday.atStartOfDay(zone).toInstant(), zone);
+        java.util.Set<SportType> named = java.util.EnumSet.noneOf(SportType.class);
+        declared.forEach(discipline -> named.add(discipline.sport()));
 
         List<DashboardSummary.DisciplineProgress> rows = new ArrayList<>();
         for (AthleteDiscipline discipline : declared) {
-            var done = doneBySport.get(discipline.sport().id());
+            var done = app.hybrx.repository.WeekProgressRepository.WeekTotals.forTarget(doneBySport,
+                    discipline.sport(), named);
             // Sessions when they named a number of them, kilometres when they named a distance.
             // Both when they named both, because a runner who says "three runs, fifteen kilometres"
             // has said two things and the tile used to keep only one of them - the sessions, so the
@@ -399,12 +405,12 @@ public class DashboardService {
                 continue;
             }
             SportType twin = count.sport().twin();
-            var days = trained.get(count.sport());
-            var twinDays = twin != null && !inCalendar.contains(twin) ? trained.get(twin) : null;
-            if (twinDays != null) {
+            if (twin != null && !inCalendar.contains(twin) && trained.get(twin) != null) {
                 absorbed.add(twin);
             }
-            long done = Math.max(count.done(), daysTogether(days, twinDays));
+            var together = app.hybrx.repository.WeekProgressRepository.WeekTotals.forTarget(trained, count.sport(),
+                    inCalendar);
+            long done = Math.max(count.done(), together == null ? 0 : together.days());
             rows.add(new DashboardSummary.DisciplineProgress(count.sport(),
                     DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, count.total()));
         }
@@ -433,25 +439,6 @@ public class DashboardService {
         return new DashboardSummary.PlannedWeek(rows, true);
     }
 
-    /**
-     * I giorni di uno sport e del gemello che conta con lui, uniti: un giorno con tutte e due e' un giorno. Senza i giorni
-     * (chi ha contato soltanto) la somma, che al piu' conta due volte un giorno con tutte e due.
-     */
-    private static int daysTogether(app.hybrx.repository.WeekProgressRepository.WeekTotals days,
-            app.hybrx.repository.WeekProgressRepository.WeekTotals twinDays) {
-        if (twinDays == null) {
-            return days == null ? 0 : days.days();
-        }
-        if (days == null) {
-            return twinDays.days();
-        }
-        if (days.on().isEmpty() || twinDays.on().isEmpty()) {
-            return days.days() + twinDays.days();
-        }
-        java.util.Set<java.time.LocalDate> together = new java.util.HashSet<>(days.on());
-        together.addAll(twinDays.on());
-        return together.size();
-    }
 
     /**
      * Drops an athlete's cached figures.

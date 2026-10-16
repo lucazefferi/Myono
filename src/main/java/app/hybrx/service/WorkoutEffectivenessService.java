@@ -93,7 +93,7 @@ public class WorkoutEffectivenessService {
             - A session in line with a rising trend is worth more than the same session in a
               stalling one.
             - Do not explain, do not add punctuation, do not write a sentence. One word.
-            """.formatted(WorkoutEffectiveness.ladder());
+            """.formatted(WorkoutEffectiveness.ladder()) + TrailReading.INSTRUCTIONS;
 
     private final ActivityRepository activities;
     private final ActivityQueryRepository history;
@@ -251,6 +251,8 @@ public class WorkoutEffectivenessService {
         StringBuilder text = new StringBuilder("THE SESSION TO GRADE\n");
         appendWorkout(text, userId, workout);
         text.append("\nTHEIR EARLIER ").append(workout.getSportType())
+                .append(app.hybrx.model.SportType.normalize(workout.getSportType()).twin() == null ? ""
+                        : " AND " + app.hybrx.model.SportType.normalize(workout.getSportType()).twin().id())
                 .append(" SESSIONS, newest first\n");
         earlier.forEach(row -> appendEarlier(text, userId, row));
         // "Tutti devono leggere tutte le note": il voto e' un giudizio su QUESTO atleta, e «ho mal
@@ -280,10 +282,17 @@ public class WorkoutEffectivenessService {
         if (workout.getAvgHr() != null) {
             text.append("- Average heart rate: ").append(workout.getAvgHr()).append(" bpm\n");
         }
+        // La salita, per il trail (16/10): il passo di un trail si legge con lei, non contro quello della strada.
+        if (workout.getElevationGainMeters() != null && workout.getElevationGainMeters().signum() > 0) {
+            text.append("- Climb: ").append(workout.getElevationGainMeters().setScale(0, java.math.RoundingMode.HALF_UP)
+                    .toPlainString()).append(" m\n");
+        }
     }
 
     private void appendEarlier(StringBuilder text, UUID userId, ActivitySummary row) {
-        text.append("- ").append(onDay(userId, row.startTime()));
+        // Lo sport su ogni riga (16/10): da quando il trail si paragona anche con le corse, l'elenco ha i due, e senza
+        // dire quale il modello leggeva un trail lento contro una corsa su strada.
+        text.append("- ").append(row.sportType()).append(", ").append(onDay(userId, row.startTime()));
         if (row.distanceMeters() != null && row.distanceMeters() > 0) {
             text.append(", ").append(kilometres(row.distanceMeters())).append(" km");
         }
@@ -295,6 +304,9 @@ public class WorkoutEffectivenessService {
         }
         if (row.avgHeartRate() != null) {
             text.append(", ").append(row.avgHeartRate()).append(" bpm");
+        }
+        if (row.elevationGainMeters() != null && row.elevationGainMeters() >= 1) {
+            text.append(", climb ").append(Math.round(row.elevationGainMeters())).append(" m");
         }
         text.append('\n');
     }

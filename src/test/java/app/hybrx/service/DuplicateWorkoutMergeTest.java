@@ -202,7 +202,7 @@ class DuplicateWorkoutMergeTest {
      * one case and broke a better one: <i>"più allenamenti dello stesso tipo in un giorno contano
      * come uno ma non devono fondersi"</i>. Two runs in a day are two runs and belong in the history
      * separately; the double count they used to cause is fixed in the counting instead, in
-     * {@code ActivityQueryRepository.weekTotalsBySportSince}, which counts days.
+     * {@code WeekProgressRepository.since}, which counts days.
      */
     @Test
     @DisplayName("two runs on one day stay two rows, however they were recorded")

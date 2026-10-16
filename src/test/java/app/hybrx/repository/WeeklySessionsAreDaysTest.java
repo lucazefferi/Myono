@@ -25,11 +25,11 @@ import org.junit.jupiter.api.Test;
  * sentence: they are two runs, and the history has to keep both. So the fix is in the counting, and
  * that is what this pins.
  *
- * <p><b>Two queries, one rule.</b> There are two repositories answering "what has this athlete done
- * this week", written at different times for different cards, and both counted rows. A rule applied
- * to one of them is the version an athlete finds - this codebase has shipped that shape of bug
- * before. This test reads both statements and is what keeps them in step, in the manner of
- * {@code NoteAgeingTest}.
+ * <p><b>Two queries, one rule - and since 16/10 one query.</b> There were two repositories answering "what has this
+ * athlete done this week", written at different times for different cards, and both counted rows. A rule applied
+ * to one of them is the version an athlete finds: on 16/10 it was the trail, counted as a run by the calendar's week
+ * and not by the goals («allinea tutto»), and the goals moved to the calendar's query
+ * ({@code ActivityQueryRepository.weekTotalsBySportSince} is gone). The list stays a list, for the next one.
  */
 class WeeklySessionsAreDaysTest {
 
@@ -41,8 +41,6 @@ class WeeklySessionsAreDaysTest {
      * whole file would fail on those, which is a false alarm that gets a test deleted.
      */
     private static final List<Map.Entry<Path, String>> WEEKLY_TOTALS = List.of(
-            Map.entry(Path.of("src/main/java/app/hybrx/repository/ActivityQueryRepository.java"),
-                    "weekTotalsBySportSince"),
             Map.entry(Path.of("src/main/java/app/hybrx/repository/WeekProgressRepository.java"),
                     "since"));
 

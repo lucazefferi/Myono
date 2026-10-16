@@ -66,7 +66,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + RecoveryFacts.INSTRUCTIONS
                 + SecureCoachPrompt.HEALTH_BOUNDARY
                 + DashboardCommentService.SPLIT_IS_THE_PLAN + DashboardCommentService.NO_HEADING
-                + DashboardCommentService.TALK_ABOUT_WHAT_WAS_RUN);
+                + DashboardCommentService.TALK_ABOUT_WHAT_WAS_RUN
+                // Il trail accanto alle corse (16/10): un'istruzione condivisa, in un altro file.
+                + TrailReading.INSTRUCTIONS);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

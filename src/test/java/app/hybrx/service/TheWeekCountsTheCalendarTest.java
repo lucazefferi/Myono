@@ -109,6 +109,38 @@ class TheWeekCountsTheCalendarTest {
     }
 
     /**
+     * Gli obiettivi dichiarati come il calendario (16/10). Luca, con la corsa data per saltata il giorno del trail e la
+     * settimana che invece lo contava: <i>«trail running deve valere come una corsa [...] allinea tutto»</i>. «3 corse e
+     * 15 km» con un trail martedì e una corsa giovedì sono due corse e la somma dei km; un trail con un obiettivo suo
+     * resta suo.
+     */
+    @Test
+    @DisplayName("a calendario vuoto, il trail conta per l'obiettivo della corsa, giorni e km")
+    void aTrailCountsForTheRunningTarget() {
+        LocalDate lunedi = LocalDate.now(ROME).with(DayOfWeek.MONDAY);
+        when(calendar.countBySportBetween(eq(ATHLETE), any(), any())).thenReturn(List.of());
+        List<AthleteDiscipline> corsa = List.of(new AthleteDiscipline(SportType.RUNNING,
+                new java.math.BigDecimal("15"), 3));
+        when(disciplines.findForWeek(eq(ATHLETE), any())).thenReturn(corsa);
+        when(weekProgress.since(eq(ATHLETE), any(), eq(ROME))).thenReturn(java.util.Map.of(
+                SportType.TRAIL, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 4020,
+                        java.util.Set.of(lunedi.plusDays(1))),
+                SportType.RUNNING, new app.hybrx.repository.WeekProgressRepository.WeekTotals(1, 6000,
+                        java.util.Set.of(lunedi.plusDays(3)))));
+
+        assertThat(settimana().counters())
+                .extracting(row -> row.sport() + " " + row.unit() + " " + Math.round(row.done() * 100) / 100.0)
+                .containsExactly("RUNNING SESSIONS 2.0", "RUNNING KILOMETRES 10.02");
+
+        when(disciplines.findForWeek(eq(ATHLETE), any())).thenReturn(List.of(
+                new AthleteDiscipline(SportType.RUNNING, null, 3), new AthleteDiscipline(SportType.TRAIL, null, 1)));
+        assertThat(settimana().counters())
+                .as("con un obiettivo suo, il trail conta per sé")
+                .extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
+                .containsExactly("RUNNING 1/3", "TRAIL 1/1");
+    }
+
+    /**
      * Quello fatto fuori calendario conta come in piu' (Luca, 02/10). Due corse in calendario, fatte tutte e
      * due, e una terza il sabato che nessuno aveva programmato: 3 su 2, la settimana oltre il 100%. Prima
      * restava 2 su 2, e l'avviso «piu' del previsto» non poteva piu' scattare.

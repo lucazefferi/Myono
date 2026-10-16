@@ -673,7 +673,9 @@ public class DashboardCommentService {
                     // key too, so advice written before it is rewritten under it.
                     + SecureCoachPrompt.HEALTH_BOUNDARY
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
-                    + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN);
+                    + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN
+                    // Il trail accanto alle corse (16/10): un commento scritto prima lo giudicava al passo della strada.
+                    + TrailReading.INSTRUCTIONS);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -875,7 +877,7 @@ public class DashboardCommentService {
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
-                COMMENT_RULES + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
+                COMMENT_RULES + TrailReading.INSTRUCTIONS + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
         } else if (CoachTopicPolicy.WITHHELD_KEY.equals(reply.messageKey())) {
