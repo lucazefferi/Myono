@@ -452,8 +452,8 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "
-            + "The server asks them how much, from 1 to 10, with buttons, and adapts the next 7 days; write nothing "
-            + "about their sessions yourself.")
+            + "The server asks them how much, from 1 to 10, with buttons under your reply, and adapts the next 7 days; "
+            + "write nothing about their sessions yourself, and still answer everything else they asked, in full.")
     public Map<String, Object> reportPain(
             @ToolParam(description = "One of NECK, SHOULDER, CHEST, UPPER_BACK, LOWER_BACK, BICEPS, TRICEPS, "
                     + "ELBOW, WRIST, CORE, HIP, GLUTES, QUADS, HAMSTRINGS, KNEE, CALF, ANKLE_FOOT") String area,

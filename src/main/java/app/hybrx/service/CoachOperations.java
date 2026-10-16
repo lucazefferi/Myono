@@ -913,10 +913,20 @@ public class CoachOperations {
                     "sides", java.util.Arrays.stream(BodyArea.Side.values()).map(Enum::name).toList());
         }
         Locale locale = localeFor(userId);
-        return storePending(userId, conversationId, PAIN_RATE,
+        Map<String, Object> result = new LinkedHashMap<>(storePending(userId, conversationId, PAIN_RATE,
                 new PainRatePayload(where.name(), which.name(), Boolean.TRUE.equals(swellingOrPainAtRest)),
-                message(locale, "pain.rate.ask", capitalized(painLabel(where, which, locale), locale)));
+                message(locale, "pain.rate.ask", capitalized(painLabel(where, which, locale), locale))));
+        // La risposta resta sopra alla scala (16/10, CoachPendingActions.Pending.keepsTheReading): il modello lo sa, e
+        // risponde alla domanda invece di fermarsi al dolore.
+        result.put("note", PAIN_NOTE);
+        return result;
     }
+
+    /** Cosa dice al modello lo strumento del dolore: la scala la mette il server sotto, la domanda resta sua. */
+    static final String PAIN_NOTE = "The server shows the 1-10 question with buttons UNDER your reply: do not ask the"
+            + " number and do not repeat that question. Now answer EVERYTHING ELSE the athlete asked or described in"
+            + " this message, in full and with the depth of a consultation - the pain is part of the picture, not the"
+            + " end of the answer. Do not change their sessions yourself.";
 
     /**
      * Un dolore aggiunto dalla pagina «Dolori e infortuni» (06/10, Luca: «fai possibilità di inserire anche dolore»): la

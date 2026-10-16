@@ -127,9 +127,15 @@ public class CoachPendingActions {
         /**
          * Una proposta che arriva sotto la lettura del coach, e non al suo posto: un allenamento da una foto (10/10). La
          * lettura dello screen è quello che l'atleta ha chiesto, e la domanda in fondo dice lo stesso che cosa conferma.
+         *
+         * <p>E la domanda del numero di un dolore (16/10): un dolore detto dentro a una domanda - «correndo di mesopiede mi
+         * si strina il polpaccio, di tallone sovraccarico il ginocchio» - perdeva la risposta, e dopo il numero arrivava
+         * solo «Segnato». Luca, con accanto la risposta di un altro assistente: <i>«La vedi la differenza?»</i>. La scala
+         * non conferma niente che la risposta possa confondere: è un numero da toccare.
          */
         public boolean keepsTheReading() {
-            return CoachOperations.WORKOUT_PHOTO.equals(type) || offersAWorkoutChoice();
+            return CoachOperations.WORKOUT_PHOTO.equals(type) || CoachOperations.PAIN_RATE.equals(type)
+                    || offersAWorkoutChoice();
         }
     }
 

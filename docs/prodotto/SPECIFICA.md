@@ -3377,6 +3377,10 @@ con quei nomi — e cinque sono nate dopo.
 | `reportPain(area, side, swellingOrPainAtRest)` **[v4.129]** | una delle 17 zone, il lato, gonfio o fa male da fermo | La domanda del server «quanto fa male, da 1 a 10?» con le pillole: il numero, la proposta per le sedute dei 7 giorni e la conferma non passano dal modello | pain_reports, planned_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
 
+> **[v4.230] (2026-10-16)** **Un dolore detto dentro a una domanda non toglie la risposta**: il coach risponde a tutto
+> quello che l'atleta ha chiesto, e la domanda «quanto fa male, da 1 a 10?» con i bottoni viene sotto la risposta, non
+> al suo posto (`docs/DECISIONI.md` 2026-10-16 (3)).
+>
 > **[v4.129] (2026-10-05)** Un dolore detto alla chat adatta le sedute dei prossimi 7 giorni, solo dove la zona
 > c'entra con la disciplina (il polso non tocca la corsa). Il modello dice dove (`reportPain`). Il server chiede quanto,
 > da 1 a 10, con undici bottoni; propone, con le regole di `PainAdaptation`, −20% da 3 a 5, e da 6 togliere o fare

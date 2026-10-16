@@ -638,6 +638,8 @@ class CoachOperationsTest {
         assertThat(asked.get("summary").toString())
                 .startsWith("Polpaccio, lato destro: quanto fa male adesso, da 1 a 10?")
                 .contains("medico o a un fisioterapista");
+        assertThat(asked.get("note").toString()).as("la scala va sotto, e la domanda dell'atleta ha la sua risposta (16/10)")
+                .contains("UNDER your reply").contains("answer EVERYTHING ELSE");
         verify(pains, never()).save(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), any());
     }
 

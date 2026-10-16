@@ -38,6 +38,20 @@ class AScreenshotsReadingStaysAboveTheQuestionTest {
                 .isEqualTo(READING + "\n\nRiepilogo:\n\nDalla foto: corsa.\n\nConfermi?");
     }
 
+    /**
+     * Un dolore detto dentro a una domanda (16/10). Luca, in pista: «Sto provando a correre di mesopiede ma mi si strina
+     * subito il polpaccio dx, mentre atterrando di tallone sovraccarico il ginocchio». Il coach ha chiamato reportPain, il
+     * server ha messo al posto della risposta «Polpaccio, lato destro: quanto fa male adesso, da 1 a 10?», e dopo il
+     * numero «Segnato»: la domanda sul mesopiede non ha mai avuto risposta. <i>«La vedi la differenza?»</i>, con accanto
+     * la risposta di un altro assistente. La risposta resta, e la scala del dolore viene sotto.
+     */
+    @Test
+    @DisplayName("un dolore dentro a una domanda: la risposta resta, e la domanda del numero viene sotto")
+    void theAnswerStaysAboveThePainScale() {
+        assertThat(replyAfter("PAIN_RATE").getContent())
+                .isEqualTo(READING + "\n\nRiepilogo:\n\nDalla foto: corsa.\n\nConfermi?");
+    }
+
     @Test
     @DisplayName("ogni altra proposta: il riepilogo del server al posto del testo, come prima")
     void everyOtherProposalReplacesTheText() {

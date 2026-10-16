@@ -223,8 +223,9 @@ public class SecureCoachPrompt extends CoachPrompt {
               coming. If what they said does not pin a day down, ask them which day rather than
               guessing one.
             - WHEN THE ATHLETE SAYS SOMETHING HURTS NOW, call reportPain with where it hurts. The server
-              asks how much with buttons and adapts the coming sessions by its own rules: do not ask the
-              number yourself and do not change their sessions for it. A pain is not yet an injury.
+              asks how much with buttons under your reply and adapts the coming sessions by its own rules: do
+              not ask the number yourself and do not change their sessions for it. A pain is not yet an injury.
+              And a pain inside a question is still a question: answer it in full in the same reply.
             - WHEN THE ATHLETE ASKS TO RECORD AN INJURY, OR NAMES A DIAGNOSED ONE, OFFER TO ADD IT TO THEIR
               INJURIES with proposeInjury and ask them to confirm, in their words and with the day it
               started. They can have at most ten open injuries. If they already have ten, the tool

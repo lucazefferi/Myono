@@ -149,6 +149,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (2) — Un «no» vale per la proposta solo se è l'ultima cosa che il coach ha detto, e una seduta accorciata lo dice anche nella nota
 - 2026-10-15 (3) — Il coach legge una corsa da dentro e risponde più a fondo: zone, forma, tratti, e il perché
 - 2026-10-16 (2) — Il ragionamento acceso: la Responses API con un client nostro, strumenti della chat compresi (DA-FARE §34)
+- 2026-10-16 (3) — Un dolore detto dentro a una domanda non toglie la risposta: la scala del numero viene sotto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -34700,3 +34701,29 @@ doppio di prima; si misura in `ai_calls` dopo i primi giorni, e `APP_AI_REASONIN
 - **Il ragionamento per superficie**: una soglia sul tetto, non un elenco di superfici. Un elenco si dimentica la
   superficie nuova; la soglia la prende da sola, e chi scrive il tetto sa cosa sceglie
   (`src/main/java/app/hybrx/service/CLAUDE.md`).
+
+## 2026-10-16 (3) — Un dolore detto dentro a una domanda non toglie la risposta: la scala del numero viene sotto
+
+Luca, 16/10 sera, con due catture affiancate. In una, un altro assistente risponde a *«Pista. Sto provando a correre di
+mesopiede ma mi si strina subito il polpaccio dx, mentre atterrando di tallone sovraccarico il ginocchio»* con il
+meccanismo dei due appoggi e tre regole per la mattina dopo. Nell'altra, Hybrx alla stessa frase: *«Polpaccio, lato
+destro: quanto fa male adesso, da 1 a 10?»*, poi «1», poi *«Segnato: polpaccio, lato destro, 1/10. Con un dolore da 1 a 2
+ci si allena come previsto»*. E basta. *«La vedi la differenza?»*
+
+**Perché.** Il coach ha fatto quello che il prompt chiede: un dolore detto adesso va a `reportPain` (2026-10-05). Ma la
+regola dei due tempi (una proposta nata in un turno prende il posto del testo del modello, così il «sì» dopo può dire una
+cosa sola) valeva anche per la domanda del numero: la risposta alla domanda vera è stata buttata, e la scala è rimasta
+sola. Il numero toccato dopo chiude il dolore con la sua frase fissa, e la domanda sul mesopiede non tornava più.
+
+**Cosa fa ora.**
+- **La risposta resta, e la scala viene sotto** (`CoachPendingActions.Pending.keepsTheReading`, la stessa eccezione della
+  lettura di uno screen, 2026-10-10 (12)). La scala non conferma niente che la risposta possa confondere: è un numero da
+  toccare, e le proposte per le sedute arrivano dopo, dal server, con la loro domanda.
+- **Il modello lo sa**: lo strumento risponde che la scala la mette il server sotto la risposta, di non chiedere il numero
+  e di rispondere a tutto il resto per intero; lo dicono anche la sua descrizione e il prompt (*«a pain inside a question is
+  still a question»*).
+
+Prove: `AScreenshotsReadingStaysAboveTheQuestionTest.theAnswerStaysAboveThePainScale`, vista rossa prima della correzione;
+`CoachOperationsTest` per la nota dello strumento.
+
+*Non fatto*: le risposte già scritte restano come sono; la domanda di ieri sera, rifatta, ha la risposta.

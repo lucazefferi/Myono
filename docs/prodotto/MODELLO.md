@@ -772,7 +772,11 @@ sua domanda, senza il modello. I bottoni compaiono solo sotto la domanda della p
 
 **Un dolore (05/10).** Quando l'atleta dice che qualcosa gli fa male, il modello fa una cosa sola: chiama
 `reportPain` con la zona e il lato, da un elenco chiuso (17 zone, 4 lati); una zona che non c'è si rifiuta con
-l'elenco. Il resto lo fa il server, senza il modello:
+l'elenco. **[16/10] E risponde lo stesso a tutto il resto**: la sua risposta resta, e la domanda del numero viene
+sotto (`CoachPendingActions.Pending.keepsTheReading`, come la lettura di uno screen). Prima la domanda del server
+prendeva il posto della risposta, e un dolore detto dentro a una domanda («correndo di mesopiede mi si strina il
+polpaccio, di tallone sovraccarico il ginocchio») non aveva mai risposta: dopo il numero, solo «Segnato»
+(`docs/DECISIONI.md` 2026-10-16 (3)). Il resto lo fa il server, senza il modello:
 - la domanda «quanto fa male adesso, da 1 a 10?», con la riga del medico e undici bottoni (1-10 e «È passato»);
 - il numero, toccato o scritto («6», «6/10», «passato»);
 - la proposta per le sedute dei prossimi 7 giorni che caricano la zona, una riga per seduta con il suo «Perché: …»,
