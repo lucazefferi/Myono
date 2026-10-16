@@ -3300,6 +3300,9 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
   > **[v4.121] (2026-10-05)** Il default era `gpt-4o-mini` (in produzione `gpt-4.1-mini` dal 04/10, con la variabile).
   > Dal 05/10 è `gpt-6-luna`, senza ragionamento: a `medium` rifiuterebbe la temperatura e, su Chat Completions, gli
   > strumenti della chat. Il ragionamento è in `docs/lavoro/DA-FARE.md` §34; `docs/DECISIONI.md` 2026-10-05 (18).
+  > **[v4.229] (2026-10-16)** **Il ragionamento è acceso**: ogni chiamata da almeno 400 token va alla Responses API con il
+  > ragionamento `APP_AI_REASONING` (`medium` di default), strumenti della chat compresi; le più corte restano su Chat
+  > Completions a `none`, e `none` spegne tutto (`docs/DECISIONI.md` 2026-10-16 (2)).
 - **EmbeddingModel**: `text-embedding-3-small`, 1536 dimensioni — coerente con
   `VECTOR(1536)` a schema.
 - **Memoria**: la tabella `ai_memory` letta e scritta in SQL da `AiMemoryRepository` (pgvector,

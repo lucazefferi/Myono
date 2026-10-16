@@ -43,6 +43,13 @@ subito, come faceva `gpt-4.1-mini`, senza la «brutta copia» nascosta che un mo
 risposta: a `medium`, sulla strada che usa Spring AI 1.1.8, la chat perderebbe gli strumenti, e i tetti delle risposte
 sono fatti per un modello che non ragiona. I parametri della chiamata li adatta al modello `ModelParameters`, in un punto
 solo; accendere il ragionamento è `docs/lavoro/DA-FARE.md` §34 (`docs/DECISIONI.md` 2026-10-05 (18)).
+> **[16/10]** **Il ragionamento è acceso** (§34, Luca: *«Fai punto 34»*; `docs/DECISIONI.md` 2026-10-16 (2)). Ogni chiamata
+> che chiede almeno 400 token - la chat con i suoi strumenti, i riquadri, le foto, la stima di un pasto, le schede - va alla
+> **Responses API** con il ragionamento a `APP_AI_REASONING` (`medium` di default): un client nostro dietro la stessa
+> interfaccia (`ResponsesChatModel`), così strumenti, tetti, farmaci tolti e registro restano quelli di sempre. Il
+> ragionamento di un giro con gli strumenti torna al modello cifrato, e niente si salva da OpenAI (`store: false`). Al tetto
+> di ogni chiamata si aggiungono 8.000 token per il ragionamento. Le chiamate più corte (il secondo controllo, la lettura di
+> un obiettivo) restano su Chat Completions a `none`; una richiesta rifiutata si rifà da lì. `none` spegne tutto.
 
 ## 2. Salute: le regole che niente sospende
 
@@ -1046,7 +1053,7 @@ della settimana proposta, finché c'è stata, 20 per i sette giorni, 10 per oggi
 | Scritture in due tempi | `SecureCoachPrompt`, blocco operativo | le prove delle proposte e delle conferme |
 | Un dolore: il modello dice dove, il server chiede quanto e decide le sedute | `CoachOperations.reportPain`, `ratePain`, `PainAdaptation` | `PainAdaptationTest`, `CoachOperationsTest`, `CoachActionTurnsTest`, `TheWeekIsRearrangedAsAWholeTest` |
 | Tetti di costo | `AiBudgetGuard` | `AiBudgetGuardTest`, `ReadingANoteIsNotAQuestionTest` e le altre |
-| I parametri che il modello accetta: ragionamento `none`, `max_completion_tokens` dalla famiglia gpt-5 in poi | `ModelParameters`, in `AiConfig` | `TheModelIsAskedInParametersItAcceptsTest` |
+| I parametri che il modello accetta: ragionamento `none` e `max_completion_tokens` su Chat Completions dalla famiglia gpt-5 in poi; dal 16/10 il ragionamento dalla Responses API per le chiamate da 400 token in su | `ModelParameters`, `ResponsesChatModel`, in `AiConfig` | `TheModelIsAskedInParametersItAcceptsTest`, `TheChatReasonsThroughTheResponsesApiTest` |
 | La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |
 | Quanto era in cache, per chiamata | `AiBudgetGuard.recordSpend`, `BoundedToolRounds` | `TheLedgerKnowsWhatWasCachedTest` |
 | La storia lunga, solo quella dell'atleta e con un tetto | `CoachLongView`, `ProgrammeFeedbackRepository.findForTheCoach` | `TheCoachSeesTheLongViewTest`, `AProgrammesFeedbackIsReadByItsOwnerIT`, `EveryToolFailsClosedWithoutAnAthleteTest` |
