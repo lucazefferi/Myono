@@ -147,6 +147,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (6) — Anche la descrizione di un pasto si riscrive: il pasto si registra, con le sue cifre
 - 2026-10-11 (5) — Le note di Hybrx dalla più recente, dieci per pagina
 - 2026-10-13 (2) — Un «no» vale per la proposta solo se è l'ultima cosa che il coach ha detto, e una seduta accorciata lo dice anche nella nota
+- 2026-10-16 (2) — Il ragionamento acceso: la Responses API con un client nostro, strumenti della chat compresi (DA-FARE §34)
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -34499,3 +34500,47 @@ chiusa, in pausa con la frase di sempre. **Il Kotlin** nuovo è stato compilato 
 comandi contro copie delle firme di Capacitor); **lo Swift no**, qui non c'è un compilatore. **Nessuno l'ha provato su un
 telefono**: il workflow `mobile` deve compilare i due lati, e una corsa a schermo bloccato per lato va vista prima di
 pubblicare l'app (`OPERAZIONI.md` §9bis).
+
+## 2026-10-16 (2) — Il ragionamento acceso: la Responses API con un client nostro, strumenti della chat compresi (DA-FARE §34)
+
+Luca, 16/10: *«Fai punto 34»*, il giorno dopo aver messo la stessa corsa davanti a un altro assistente al ragionamento più
+alto (2026-10-15 (3)). Dal 05/10 il modello era `gpt-6-luna` con il ragionamento `none` su ogni superficie
+(2026-10-05 (18)): su Chat Completions, l'unica strada di Spring AI 1.1.8, gli strumenti della chat ci sono solo così.
+
+**Cosa fa ora.**
+- **`ResponsesChatModel`**, un `ChatModel` nostro che parla con la Responses API (`POST /v1/responses`). Sta dietro la
+  stessa interfaccia del modello di Spring AI, quindi non cambia niente di quello che c'è sopra: i due client, i farmaci
+  tolti (`UnnamedMedicines`), il giro degli strumenti con il suo tetto (`BoundedToolRounds`, che li esegue anche qui), il
+  registro dei token (l'uscita comprende il ragionamento, e la cache si legge come prima), i ritentativi. Traduce i
+  messaggi in elementi (il prompt di sistema come `developer`, le foto come `input_image`, le chiamate e i risultati degli
+  strumenti come `function_call` e `function_call_output`) e la risposta di nuovo in messaggi.
+- **Il ragionamento torna al modello fra un giro e l'altro**, cifrato: `store: false` (niente resta da OpenAI) e
+  `include: reasoning.encrypted_content`; gli elementi del giro viaggiano nel messaggio dell'assistente e si rimandano
+  tali e quali.
+- **`ModelParameters` sceglie la strada**, chiamata per chiamata: un tetto da 400 token in su (o nessun tetto suo) va al
+  ragionamento, e al tetto si aggiungono 8.000 token, perché il ragionamento si conta nella stessa uscita - senza spazio la
+  risposta resterebbe vuota. Sotto i 400 (il secondo controllo da 5, la lettura di un obiettivo da 200) resta Chat
+  Completions a `none`: è una classificazione. Niente temperatura con il ragionamento: la Responses API la rifiuta.
+- **`APP_AI_REASONING`**: `minimal`, `low`, `medium` (il default) o `high`; `none` rimette tutto com'era fino al 15/10,
+  senza rilascio. Un'attesa più lunga per queste chiamate, 120 secondi (`AiConfig.REASONING_READ_TIMEOUT`).
+- **Un rifiuto non rompe la chat**: una richiesta che la Responses API rifiuta (un 4xx che non sia la chiave o il ritmo)
+  si rifà una volta da Chat Completions, e il registro scrive `Responses API refused a call`. Un errore del fornitore si
+  ritenta come sempre.
+
+**Come è provato.** Qui non c'è la chiave, quindi la Responses API vera non l'ha mai vista nessuna prova:
+`TheChatReasonsThroughTheResponsesApiTest` mette davanti un server finto in locale che risponde come la documentazione di
+OpenAI, e fa passare la strada intera - il client della chat con uno strumento, `ModelParameters`, il giro con
+`BoundedToolRounds` - guardando cosa riceve il server: il ruolo, gli strumenti senza il contesto dell'atleta, il tetto
+più lo spazio, `store`, il ragionamento cifrato rimandato com'era, la foto, il costo sommato; e che una chiamata corta, un
+rifiuto e `none` restano sulla strada di prima. Viste rosse togliendo il ragionamento rimandato e la ripresa dopo un
+rifiuto. **Il primo controllo vero è in produzione**: una domanda in chat con una corsa, e il registro.
+
+**Il costo.** Il ragionamento si paga come uscita (per gpt-6-luna 0,50 dollari al milione, `OPERAZIONI.md` §8): a
+`medium` qualche migliaio di token per una domanda della chat. Con l'entrata che domina il conto, si stima meno del
+doppio di prima; si misura in `ai_calls` dopo i primi giorni, e `APP_AI_REASONING=low` o `none` è la leva.
+
+**Cosa non si fa, e perché.**
+- **Lo streaming**: la chat non lo usa, e il nostro client non lo sa fare.
+- **Il ragionamento per superficie**: una soglia sul tetto, non un elenco di superfici. Un elenco si dimentica la
+  superficie nuova; la soglia la prende da sola, e chi scrive il tetto sa cosa sceglie
+  (`src/main/java/app/hybrx/service/CLAUDE.md`).

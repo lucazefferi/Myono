@@ -832,8 +832,8 @@ avviso di sicurezza su Spring Framework 6.2 o Spring Security 6.5 raggiungibile 
 **Cosa comporta.** Versioni maggiori di Spring Framework e Spring Security sotto l'applicazione, e con
 Spring AI 2 le interfacce del client del modello e degli strumenti del coach. Qualche giorno di lavoro,
 più la suite intera, le `*IT` su PostgreSQL vero e un giro dell'interfaccia (skill `controllo-ui`).
-Una sessione sola, in un ramo suo: niente altro dentro. Dopo, e non dentro: con Spring AI 2.1 la chat potrà
-ragionare con i suoi strumenti (la Responses API, §34).
+Una sessione sola, in un ramo suo: niente altro dentro. La chat ragiona con i suoi strumenti già dal 16/10, con un
+client nostro per la Responses API (§34): con Spring AI 2.1 si potrà guardare se il suo prende il posto del nostro.
 
 **Intanto.** Dependabot tiene le patch della stessa linea (S-094), e il `pom.xml` dice perché il parent
 è fermo lì.
@@ -2642,9 +2642,14 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che
 nessun allenatore ha confermato.
 
-## 34. Accendere il ragionamento di gpt-6-luna (`medium`) — *in lista (05/10)*
+## 34. ~~Accendere il ragionamento di gpt-6-luna (`medium`)~~ — *fatta (16/10)*
 
-**Stato:** messa in lista il 05/10 da Luca: *«metti in da fare il potenziale passaggio a medium per accendere il
+**Stato: fatta il 16/10** (Luca: *«Fai punto 34»*; `docs/DECISIONI.md` 2026-10-16 (2)). Un client nostro per la
+Responses API dietro la stessa interfaccia, con gli strumenti della chat; le chiamate da almeno 400 token ragionano a
+`APP_AI_REASONING` (`medium`), le più corte restano a `none`. Quello che resta da guardare: la spesa e i tempi in
+`ai_calls` dopo i primi giorni (`OPERAZIONI.md`). Il resto di questa voce è la storia.
+
+Messa in lista il 05/10 da Luca: *«metti in da fare il potenziale passaggio a medium per accendere il
 ragionamento»*. Dal 05/10 il modello è `gpt-6-luna` con il ragionamento `none` su ogni superficie
 (`docs/DECISIONI.md`, 2026-10-05 (18)).
 > **[06/10]** Luca: un promemoria il **13/10**, una settimana dopo, con i costi e le risposte della settimana e la
@@ -3128,7 +3133,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |
-| **§34** | Accendere il ragionamento di gpt-6-luna (`medium`) | prima le superfici senza strumenti (foto, pasto, palestra), con i tetti della risposta rifatti; la chat solo con la Responses API (Spring AI 2.1 o un client nostro) | una settimana di gpt-6-luna a `none` | in lista (05/10) |
+| **§34** | ~~Accendere il ragionamento di gpt-6-luna (`medium`)~~ | fatta: la Responses API con un client nostro, per ogni chiamata da 400 token in su | la spesa dei primi giorni | fatta (16/10) |
 | **§32** | Tutto quello che resta aperto dopo il 03/10 | le regole del generatore da far rivedere, il rientro che non sa da quale infortunio, «Wait for CI» (un commit rosso in produzione il 03/10), i rami remoti da cancellare, il tetto delle foto da guardare nel registro; e i rimandi alle voci che c'erano già | Davide, Luca | in lista (03/10) |
 | **§31** | Piani: le tappe, e le sedute dure di due piani | una gara dentro un piano alleggerisce i giorni prima e dopo; due sedute dure di due piani diversi non cadono in giorni attaccati. Proposte di Claude scritte | Davide (le regole) | in lista (03/10) |
 | **§29** | L'onboarding | «La tua settimana tipo», «Che atleta sei» a più scelte, il passo in due caselle, il passo «Vuoi partire con un piano?». Lavoro a metà sul ramo `claude/sistemare-onboarding`, con una V128 da rinumerare (V131 o dopo) | il via di Luca sul mock | in lista (03/10) |

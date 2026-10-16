@@ -20,12 +20,18 @@ import org.springframework.ai.openai.OpenAiChatOptions;
  * {@code temperature} e gli strumenti della chat. Con la sola variabile ogni chiamata sarebbe fallita
  * (DECISIONI 2026-10-04 (16)).
  *
- * <p><b>Cosa fa.</b> Per un modello nuovo ogni chiamata dichiara il ragionamento {@code none}: è il livello
- * a cui la chat tiene i suoi strumenti e ogni superficie la sua temperatura. Il tetto che il chiamante scrive
- * con {@code maxTokens} esce come {@code max_completion_tokens}, con lo stesso numero. Per
- * {@code gpt-4.1-mini} e {@code gpt-4o-mini} il modello esce da qui com'era, e tornare indietro resta un
- * cambio di {@code APP_AI_CHAT_MODEL}. Accendere il ragionamento è una voce di {@code docs/lavoro/DA-FARE.md}
- * (§34): la chat ha bisogno di un'altra strada, la Responses API.
+ * <p><b>Cosa fa.</b> Per un modello nuovo, su Chat Completions, ogni chiamata dichiara il ragionamento {@code none}: è
+ * il livello a cui la chat tiene i suoi strumenti e ogni superficie la sua temperatura. Il tetto che il chiamante scrive
+ * con {@code maxTokens} esce come {@code max_completion_tokens}, con lo stesso numero. Per {@code gpt-4.1-mini} e
+ * {@code gpt-4o-mini} il modello esce da qui com'era, e tornare indietro resta un cambio di {@code APP_AI_CHAT_MODEL}.
+ *
+ * <p><b>E dal 16/10 sceglie la strada</b> (DA-FARE §34, Luca: <i>«Fai punto 34»</i>). Con un livello di ragionamento
+ * configurato ({@code APP_AI_REASONING}, {@code medium} di default) una chiamata che chiede almeno {@link #SHORTEST_THAT_REASONS}
+ * token va alla Responses API con il ragionamento acceso ({@link ResponsesChatModel}), strumenti compresi, e al suo tetto
+ * si aggiunge {@link #REASONING_ROOM}: il ragionamento si conta nella stessa uscita, e senza spazio la risposta resterebbe
+ * vuota. Una chiamata più corta - il secondo controllo da cinque token, la lettura di un obiettivo - resta qui a
+ * {@code none}: è una classificazione, e ragionarci costerebbe più della risposta. Una richiesta che la Responses API
+ * rifiuta si rifà da qui, una volta, e il registro lo dice: la chat non si rompe per un campo che il fornitore non vuole.
  *
  * <p><b>Perché in due punti.</b> Spring AI unisce i parametri della chiamata a quelli di default del modello
  * ({@code application.properties}: {@code max_tokens} 700 e la temperatura 0,3), e un parametro nullo nella
@@ -35,25 +41,78 @@ import org.springframework.ai.openai.OpenAiChatOptions;
  */
 final class ModelParameters implements ChatModel {
 
-    /** Il livello del ragionamento: nessuno, perché la chat ha gli strumenti (DA-FARE §34). */
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ModelParameters.class);
+
+    /** Il livello del ragionamento su Chat Completions: nessuno, perché lì gli strumenti lo vogliono così. */
     static final String REASONING = "none";
 
-    private final ChatModel model;
+    /** I livelli che la Responses API accetta; {@code none} (o vuoto) lascia tutto su Chat Completions. */
+    static final java.util.Set<String> EFFORTS = java.util.Set.of("minimal", "low", "medium", "high");
 
-    private ModelParameters(ChatModel model) {
+    /**
+     * Lo spazio del ragionamento, in più del tetto del chiamante. Si paga solo quello che il modello usa; a {@code medium}
+     * una domanda della chat ne usa di solito qualche migliaio, e senza spazio la risposta visibile si taglia.
+     */
+    static final int REASONING_ROOM = 8_000;
+
+    /**
+     * Il tetto più corto che va al ragionamento: la stima di un pasto (400) sì, la lettura di un obiettivo (200) e il
+     * secondo controllo (5) no.
+     */
+    static final int SHORTEST_THAT_REASONS = 400;
+
+    private final ChatModel model;
+    private final ResponsesChatModel responses;
+
+    private ModelParameters(ChatModel model, ResponsesChatModel responses) {
         this.model = model;
+        this.responses = responses;
     }
 
     /**
      * Il modello con i parametri che accetta: lo stesso oggetto per un modello della famiglia di prima, o per
-     * uno che non è di OpenAI.
+     * uno che non è di OpenAI. Senza ragionamento: la strada di prima per ogni chiamata.
      */
     static ChatModel fitted(ChatModel model) {
+        return fitted(model, null);
+    }
+
+    /**
+     * Lo stesso, con la Responses API per le chiamate che ragionano.
+     *
+     * @param reasoning come raggiungerla; null, o un livello che non è fra {@link #EFFORTS}, la lascia spenta
+     */
+    static ChatModel fitted(ChatModel model, Reasoning reasoning) {
         if (!(model instanceof OpenAiChatModel openAi) || !reasons(openAi.getDefaultOptions().getModel())) {
             return model;
         }
         OpenAiChatOptions defaults = (OpenAiChatOptions) openAi.getDefaultOptions();
-        return new ModelParameters(openAi.mutate().defaultOptions(fit(defaults)).build());
+        ChatModel completions = openAi.mutate().defaultOptions(fit(defaults)).build();
+        ResponsesChatModel responses = reasoning == null || !EFFORTS.contains(reasoning.effort()) ? null
+                : new ResponsesChatModel(reasoning.http(), reasoning.retries(), reasoning.tools(), reasoning.json(),
+                        defaults.getModel(), reasoning.effort(), completions.getDefaultOptions());
+        log.info("Model {}: reasoning {}", defaults.getModel(), responses == null ? REASONING
+                : reasoning.effort() + " through the Responses API, for calls of at least " + SHORTEST_THAT_REASONS
+                        + " tokens");
+        return new ModelParameters(completions, responses);
+    }
+
+    /** Come si arriva alla Responses API: il client con l'indirizzo e la chiave, i ritentativi, gli strumenti, il livello. */
+    record Reasoning(String effort, org.springframework.web.client.RestClient http,
+            org.springframework.retry.support.RetryTemplate retries,
+            org.springframework.ai.model.tool.ToolCallingManager tools,
+            com.fasterxml.jackson.databind.ObjectMapper json) {
+    }
+
+    /** Il tetto che una chiamata ha scritto, come {@code maxTokens} o già come {@code max_completion_tokens}. */
+    static Integer capOf(ChatOptions options) {
+        if (options == null) {
+            return null;
+        }
+        if (options.getMaxTokens() != null) {
+            return options.getMaxTokens();
+        }
+        return options instanceof OpenAiChatOptions openAi ? openAi.getMaxCompletionTokens() : null;
     }
 
     /**
@@ -66,7 +125,26 @@ final class ModelParameters implements ChatModel {
 
     @Override
     public ChatResponse call(Prompt prompt) {
-        return model.call(new Prompt(prompt.getInstructions(), fit(prompt.getOptions())));
+        Prompt fitted = new Prompt(prompt.getInstructions(), fit(prompt.getOptions()));
+        if (responses != null && reasonsAbout(fitted.getOptions())) {
+            try {
+                return responses.call(fitted);
+            } catch (ResponsesChatModel.Refused refused) {
+                // Una volta, dalla strada di prima: un turno con gli strumenti ricomincia da capo, e gli strumenti di
+                // lettura si rileggono. Nel registro, perché un rifiuto ripetuto è un campo da correggere qui.
+                log.warn("Responses API refused a call, answered without reasoning: {}", refused.getMessage());
+            }
+        }
+        return model.call(fitted);
+    }
+
+    /** Se questa chiamata va al ragionamento: un tetto da {@link #SHORTEST_THAT_REASONS} in su, o nessun tetto suo. */
+    private boolean reasonsAbout(ChatOptions options) {
+        Integer cap = capOf(options);
+        if (cap == null) {
+            cap = capOf(model.getDefaultOptions());
+        }
+        return cap == null || cap >= SHORTEST_THAT_REASONS;
     }
 
     @Override

@@ -59,6 +59,13 @@ public class AiConfig {
     static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
 
     /**
+     * Lo stesso, per una chiamata che ragiona (DA-FARE §34, 16/10): a {@code medium} il modello pensa prima di scrivere, e
+     * una domanda della chat con due giri di strumenti può passare il minuto. Il doppio, e non di più: è anche quanto una
+     * chiamata appesa tiene uno dei venti permessi.
+     */
+    static final Duration REASONING_READ_TIMEOUT = Duration.ofSeconds(120);
+
+    /**
      * Timeouts on the HTTP client the model is called through, which it had none of.
      *
      * <p>Strava's client has had explicit connect and read timeouts from the start; the OpenAI one
@@ -127,10 +134,14 @@ public class AiConfig {
 
     /** The factory the customizer installs, reachable without a context so a test can inspect it. */
     static JdkClientHttpRequestFactory aiRequestFactory() {
+        return aiRequestFactory(READ_TIMEOUT);
+    }
+
+    static JdkClientHttpRequestFactory aiRequestFactory(Duration readTimeout) {
         // The JDK factory has no connect-timeout setter: that knob lives on the HttpClient.
         HttpClient client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
         JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(client);
-        requests.setReadTimeout(READ_TIMEOUT);
+        requests.setReadTimeout(readTimeout);
         return requests;
     }
 
@@ -158,8 +169,14 @@ public class AiConfig {
      * parameters it accepts: {@code gpt-6-luna} wants them otherwise than {@code gpt-4.1-mini}.
      */
     @Bean
-    CoachClient coachClient(ObjectProvider<ChatModel> chatModel, AiCoachToolCatalog toolCatalog) {
-        ChatModel model = ModelParameters.fitted(chatModel.getIfAvailable());
+    CoachClient coachClient(ObjectProvider<ChatModel> chatModel, AiCoachToolCatalog toolCatalog,
+            BoundedToolRounds toolRounds, SpringAiRetryProperties retryProperties,
+            ObjectProvider<com.fasterxml.jackson.databind.ObjectMapper> json,
+            @Value("${app.ai.reasoning:none}") String reasoning,
+            @Value("${spring.ai.openai.api-key:}") String apiKey,
+            @Value("${spring.ai.openai.base-url:https://api.openai.com}") String baseUrl) {
+        ChatModel model = ModelParameters.fitted(chatModel.getIfAvailable(),
+                responses(reasoning, apiKey, baseUrl, toolRounds, retryProperties, json.getIfAvailable()));
         if (model == null) {
             return new CoachClient(null, null);
         }
@@ -169,6 +186,27 @@ public class AiConfig {
                 ChatClient.builder(model).defaultTools(toolCatalog)
                         .defaultAdvisors(new UnnamedMedicines()).build(),
                 ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines()).build());
+    }
+
+    /**
+     * La strada della Responses API per le chiamate che ragionano (DA-FARE §34, 16/10), o null quando il ragionamento è
+     * spento o manca la chiave: la stessa chiave e lo stesso indirizzo del modello, l'attesa più lunga
+     * ({@link #REASONING_READ_TIMEOUT}), gli stessi ritentativi e lo stesso giro di strumenti con il suo tetto.
+     */
+    static ModelParameters.Reasoning responses(String effort, String apiKey, String baseUrl,
+            BoundedToolRounds toolRounds, SpringAiRetryProperties retryProperties,
+            com.fasterxml.jackson.databind.ObjectMapper json) {
+        String level = effort == null ? "" : effort.strip().toLowerCase(java.util.Locale.ROOT);
+        if (!ModelParameters.EFFORTS.contains(level) || apiKey == null || apiKey.isBlank()) {
+            return null;
+        }
+        org.springframework.web.client.RestClient http = org.springframework.web.client.RestClient.builder()
+                .requestFactory(aiRequestFactory(REASONING_READ_TIMEOUT))
+                .baseUrl(baseUrl)
+                .defaultHeader(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .build();
+        return new ModelParameters.Reasoning(level, http, modelRetries(retryProperties), toolRounds,
+                json != null ? json : new com.fasterxml.jackson.databind.ObjectMapper());
     }
 
     /**

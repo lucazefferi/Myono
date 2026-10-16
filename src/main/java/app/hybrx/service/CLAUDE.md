@@ -39,7 +39,9 @@ deployment. Four, and not one, so that no single mistake removes them all.
   belief. A counter nothing ever increments is worse — somebody will read the zero and believe it.
 - **I parametri che il modello accetta li scrive `ModelParameters`, per tutte le superfici.** Una superficie scrive
   `maxTokens` e la temperatura come sempre; per gpt-6-luna escono come `max_completion_tokens` con il ragionamento
-  `none`. Un parametro nuovo va lì, e in due punti: Spring AI unisce la chiamata ai default di `application.properties`,
+  `none`, e dal 16/10 una chiamata da almeno 400 token va invece alla Responses API con il ragionamento acceso
+  (`ResponsesChatModel`, che aggiunge al tetto lo spazio del ragionamento e lascia fuori la temperatura). Un tetto sotto
+  i 400 è una classificazione e non ragiona: chi scrive una superficie nuova sceglie il tetto sapendolo. Un parametro nuovo va lì, e in due punti: Spring AI unisce la chiamata ai default di `application.properties`,
   e un nullo nella chiamata vuol dire «usa il default». Riscritta solo la chiamata, il `max_tokens` 700 di default
   rientrava accanto al `max_completion_tokens` (05/10, DECISIONI 2026-10-05 (18)).
 
