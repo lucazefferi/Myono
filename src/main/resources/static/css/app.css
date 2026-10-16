@@ -6430,6 +6430,27 @@ body.has-save-float .site-footer {
   mask-image: url('/img/hybrx-mark-dettaglio.png');
 }
 
+/* «Beta» a destra del marchio, nella barra e in cima alla vetrina (16/10, fragments/brand :: beta): una tessera piatta nel colore
+   d'accento, con l'inchiostro che ci si legge sopra. Non e' un comando, quindi niente materia dei bottoni ne' fianco: e' un'etichetta,
+   alta quanto la parola del marchio e allineata al suo centro. */
+.beta-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+}
+nav.top .logo { display: inline-flex; align-items: center; gap: 8px; }
+
 /* Le fermate della corsa, adesso solo per l'anello della condizione fisica: e' l'unico disegno
    rimasto che la porta, ed e' stato chiesto uguale a quello del marchio. */
 .gauge .mark-stop-foot { stop-color: var(--ring-1); }

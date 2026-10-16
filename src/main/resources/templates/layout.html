@@ -138,9 +138,11 @@
     <button th:if="${stepId == 'done'}" class="logo" type="submit" form="onboarding-close" name="to"
             value="/dashboard">
         <span th:replace="~{fragments/brand :: mark}"></span>
+        <span th:replace="~{fragments/brand :: beta}"></span>
     </button>
     <a th:unless="${stepId == 'done'}" class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
+        <span th:replace="~{fragments/brand :: beta}"></span>
     </a>
 
     <!--/*

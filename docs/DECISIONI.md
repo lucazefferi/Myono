@@ -592,6 +592,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (6) — Una corsa sulla carta ha sempre la durata, e il trail ha il suo voto: si paragona anche con le corse
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 - 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
+- 2026-10-16 (5) — «Beta» accanto al logo, nella barra dell'app e in cima alla vetrina
 
 ### Mobile e integrazioni
 
@@ -34755,3 +34756,18 @@ chiudeva con il dolore.
 
 Prove: `CoachOperationsTest.aPainRatedTodayIsNotAskedAgain` (vista rossa togliendo il controllo), `CoachAnswerShapeTest`
 (vista rossa sul prompt di prima).
+
+## 2026-10-16 (5) — «Beta» accanto al logo, nella barra dell'app e in cima alla vetrina
+
+Luca, 16/10, con una tessera verde con scritto «Beta»: *«Aggiungi questa card color accento alla dx del logo sia su home
+che su landing page»*.
+
+- **Un frammento suo** (`fragments/brand :: beta`), accanto al marchio e non dentro: il marchio grande dell'accesso e
+  della vetrina resta il marchio. Nella barra in cima a ogni pagina dell'app (`layout.html`, dentro al collegamento del
+  logo, e nel bottone del logo a fine configurazione) e nella barra in cima alla vetrina (`landing.html`); non nel pie'
+  di pagina della vetrina.
+- **Nel colore d'accento della tavolozza**, con l'inchiostro che ci si legge sopra (`--on-accent`): scuro sul rosa, chiaro
+  sul viola. Piatta, alta 22 punti e centrata sulla parola del marchio: è un'etichetta, non un comando, e non prende la
+  materia dei bottoni.
+- Guardata a 360 e 390 nelle cinque tavolozze, nella barra dell'app e in quella della vetrina: centrata sul marchio,
+  nessuno scorrimento laterale.

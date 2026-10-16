@@ -38,5 +38,15 @@
     <span class="logo-mark" role="img" aria-label="Hybrx"></span>
 </th:block>
 
+<!--/*
+  L'etichetta «Beta» a destra del marchio (Luca, 16/10, con la tessera verde da imitare: «Aggiungi questa card color accento
+  alla dx del logo sia su home che su landing page»). Nel colore d'accento della tavolozza, con l'inchiostro che ci si legge
+  sopra (--on-accent): sul rosa, sull'arancio e sul lime è scuro, sul viola chiaro. Un frammento a parte e non dentro a
+  `mark`, perché il marchio grande dell'accesso e della vetrina resta il marchio e basta.
+*/-->
+<th:block th:fragment="beta">
+    <span class="beta-tag" th:text="#{brand.beta}">Beta</span>
+</th:block>
+
 </body>
 </html>
