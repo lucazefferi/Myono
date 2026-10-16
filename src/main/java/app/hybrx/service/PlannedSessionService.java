@@ -1579,6 +1579,11 @@ public class PlannedSessionService {
      */
     @Transactional
     public void closeIfAlreadyDone(UUID userId, LocalDate day) {
+        closeIfAlreadyDone(userId, day, java.util.Set.of());
+    }
+
+    /** La stessa, senza gli allenamenti appena cancellati: la riga può essere ancora nella sessione di Hibernate. */
+    private void closeIfAlreadyDone(UUID userId, LocalDate day, java.util.Set<UUID> gone) {
         if (day == null || day.isAfter(clock.today(userId))) {
             return;
         }
@@ -1587,7 +1592,8 @@ public class PlannedSessionService {
                 day.atStartOfDay(zone).toInstant(),
                 day.plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1));
         for (Activity activity : thatDay) {
-            if (!sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
+            if (gone.contains(activity.getId())
+                    || !sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
                 continue;
             }
             openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()))
@@ -1682,16 +1688,25 @@ public class PlannedSessionService {
      * <p>Back to PLANNED rather than to SKIPPED. The athlete deleted a record of training, which says
      * nothing about whether they intend to do it - and a plan quietly marked skipped is a plan the coach
      * would stop proposing.
+     *
+     * <p><b>E poi si guarda il giorno</b> (16/10): un altro allenamento di quel giorno che non chiude niente la chiude lui,
+     * con la regola di {@link #closeIfAlreadyDone}. Luca, con «Non hai fatto questo allenamento - Corsa 15/10 4 km» il
+     * giorno di un trail di 4 km: la corsa dell'app da 0,24 km aveva chiuso la seduta, il trail letto dagli screen è
+     * arrivato con la seduta già chiusa, e cancellata la corsa sbagliata la seduta è tornata da fare con il trail lì
+     * accanto - *«trail running deve valere come una corsa»*.
      */
     @EventListener
     @Transactional
     public void onWorkoutRemoved(ActivityRemovedEvent event) {
+        java.util.Set<LocalDate> days = new java.util.TreeSet<>();
         sessions.findByUserIdAndDoneActivityIdIn(event.userId(), event.activityIds())
                 .forEach(session -> {
                     session.reopen();
+                    days.add(session.getPlannedOn());
                     log.info("Planned session {} reopened: the workout that closed it was deleted",
                             session.getId());
                 });
+        days.forEach(day -> closeIfAlreadyDone(event.userId(), day, java.util.Set.copyOf(event.activityIds())));
     }
 
     // ---------- the plumbing ----------

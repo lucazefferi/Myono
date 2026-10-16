@@ -164,6 +164,31 @@ public class WeekProgressRepository {
         public WeekTotals(int days, double distanceMeters) {
             this(days, distanceMeters, Set.of());
         }
+
+        /**
+         * Quello che conta per l'obiettivo di uno sport (16/10): lo sport, e il suo gemello quando l'atleta non ha un
+         * obiettivo anche per lui ({@link SportType#twin()}: il trail per la corsa, il trekking per la camminata). Giorni
+         * uniti e non sommati - corsa e trail lo stesso lunedì sono un giorno - e chilometri sommati. La regola della
+         * settimana del calendario ({@code DashboardService.calendarWeek}), per «3 corse a settimana» e per «cosa
+         * manca»: Luca, con la corsa data per saltata il giorno del trail, *«allinea tutto»*.
+         *
+         * @return null quando non c'è niente di nessuno dei due
+         */
+        public static WeekTotals forTarget(Map<SportType, WeekTotals> done, SportType sport, Set<SportType> declared) {
+            WeekTotals own = done.get(sport);
+            SportType twin = sport.twin();
+            WeekTotals other = twin == null || declared.contains(twin) ? null : done.get(twin);
+            if (other == null) {
+                return own;
+            }
+            if (own == null) {
+                return other;
+            }
+            Set<LocalDate> together = new java.util.HashSet<>(own.on());
+            together.addAll(other.on());
+            int days = own.on().isEmpty() || other.on().isEmpty() ? own.days() + other.days() : together.size();
+            return new WeekTotals(days, own.distanceMeters() + other.distanceMeters(), Set.copyOf(together));
+        }
     }
 
     /**

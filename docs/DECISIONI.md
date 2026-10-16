@@ -345,6 +345,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-13 (3) — Il trail chiude la corsa in programma, il trekking la camminata, e al contrario
 - 2026-10-13 (7) — Il passo dal vivo è la velocità del telefono, e un punto GPS ha la sua ora; perché una corsa è finita «dal tapis roulant»
 - 2026-10-13 (8) — Il trail già salvato chiude la corsa di quel giorno, e nella settimana un trail conta come corsa
+- 2026-10-16 (1) — Il trail vale come una corsa anche negli obiettivi, e una seduta riaperta da una cancellazione la chiude l'altro allenamento del giorno
 - 2026-10-13 (9) — Il «+» di un allenamento: un .FIT o uno screenshot dell'orologio, legati a quella riga
 - 2026-10-14 (1) — Le schede proposte seguono le parole dell'atleta, il builder chiede quante volte a settimana, ripetizioni fisse
 - 2026-10-14 (2) — «Modifica o integra questa scheda»: una scheda proposta si apre nell'editor prima di crearle
@@ -34614,3 +34615,43 @@ trecentocinquanta, e una lettura di `getWorkoutAnalysis` qualche centinaio di to
   battito ricostruita, quindi sono approssimate quanto lei.
 - **I commenti della home** (`DashboardCommentService`) restano brevi: sono una riga sotto una carta, e la profondità
   sta nella chat dove l'atleta la chiede.
+
+## 2026-10-16 (1) — Il trail vale come una corsa anche negli obiettivi, e una seduta riaperta da una cancellazione la chiude l'altro allenamento del giorno
+
+Luca, 16/10, con tre catture della home: «Non hai fatto questo allenamento - Corsa 15/10 4 km», l'ultima sessione «Trail
+running 18:15 · FOTO, 4,0 km in 24:31» e la qualità «Discreta»: *«mi da corsa saltata ma trail running deve valere come
+una corsa (e deve anche considerare che il fondo e lo sforzo è diverso) mentre nel conteggio settimanale la considera
+effettivamente come corsa, allinea tutto»*.
+
+**Perché la corsa era «saltata».** La regola del 13/10 c'era (un trail chiude la corsa in programma, 2026-10-13 (3) e
+(8)), ma il 15/10 l'ordine degli eventi l'ha aggirata. La corsa dell'app da 0,24 km (il GPS fermo a schermo bloccato) ha
+chiuso la seduta; il trail letto dagli screen è arrivato con la seduta già chiusa e non ne ha chiusa un'altra; poi la corsa
+sbagliata è stata cancellata, e `PlannedSessionService.onWorkoutRemoved` ha rimesso la seduta da fare senza guardare il
+giorno. Il trail era lì accanto, e niente lo ha più riguardato.
+
+**Cosa fa ora.**
+- **Cancellare un allenamento riguarda il giorno**: le sedute che aveva chiuso tornano da fare, e subito dopo
+  `closeIfAlreadyDone` le chiude con un altro allenamento di quel giorno che non ne chiude nessuna, con la regola di sempre
+  (lo sport esatto, poi il gemello; uno per seduta). L'allenamento appena cancellato non conta, anche se la sua riga è
+  ancora nella sessione di Hibernate. Prova: `DeletedWorkoutTest.theTrailBesideTheDeletedRunClosesIt`, vista rossa
+  togliendo la chiamata e togliendo il filtro.
+- **V164, una volta**: la regola di V161 allargata allo sport esatto, sulle ultime due settimane - ripara la seduta del
+  15/10 e quelle rimaste aperte allo stesso modo. `ADeletedWorkoutLeavesTheOtherOneIT`, eseguita sul banco con PostgreSQL e
+  vista rossa togliendo «lo sport esatto prima»; la query di controllo è in `OPERAZIONI.md`.
+- **Gli obiettivi dichiarati contano il gemello**, la domanda che 2026-10-13 (8) lasciava aperta: «3 corse e 15 km» prende
+  i giorni e i km del trail quando il trail non ha un obiettivo suo, e il trekking per la camminata; giorni uniti, km
+  sommati. La regola è una (`WeekProgressRepository.WeekTotals.forTarget`) e la usano la settimana del calendario, quella
+  degli obiettivi e «cosa manca» (`NextWorkoutService`). La settimana degli obiettivi leggeva da un'altra query
+  (`ActivityQueryRepository.weekTotalsBySportSince`, per sport scritto com'era, senza le sedute chiuse): è andata, e le
+  due settimane leggono la stessa. `TheWeekCountsTheCalendarTest.aTrailCountsForTheRunningTarget`, vista rossa.
+- **Il fondo e lo sforzo**: `TrailReading.INSTRUCTIONS`, un blocco per i tre coach che giudicano una corsa - la chat, i
+  riquadri della home e il voto. Un trail è una corsa e sta in ogni confronto con le corse, ma il terreno e la salita
+  rallentano lo stesso sforzo: il passo si pesa con il battito e la salita, prima contro i trail di prima, e un trail più
+  lento della strada a battito pari o più basso non è una seduta peggiore. Il voto ora dà al modello lo sport e la salita
+  di ogni allenamento paragonato (prima erano righe senza sport, e un trail si leggeva contro le corse su strada). Le
+  istruzioni sono nell'impronta dei riquadri: i commenti scritti prima si riscrivono.
+
+**Cosa non si fa, e perché.**
+- **I record e le gare** restano per sport: un 5 km su sentiero non è il record dei 5 km su strada.
+- **Il voto già scritto** del trail del 15/10 resta: un voto si scrive una volta per allenamento (`WorkoutEffectivenessService`),
+  e i voti nuovi seguono la regola nuova.

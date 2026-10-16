@@ -156,7 +156,7 @@ class WorkoutEffectivenessServiceTest {
                 .contains("THE SESSION TO GRADE")
                 .contains("6.0 km")
                 .contains("6:32 per km")
-                .contains("THEIR EARLIER RUNNING SESSIONS")
+                .contains("THEIR EARLIER RUNNING AND TRAIL SESSIONS")
                 .contains("5.0 km");
     }
 
@@ -243,6 +243,35 @@ class WorkoutEffectivenessServiceTest {
                         ? List.of(earlierRun(1), earlierRun(3)) : List.of());
 
         assertThat(service.ratingFor(ATHLETE, trail).pending()).isTrue();
+    }
+
+    /**
+     * Il trail si legge con la salita e il cuore, non al passo della strada (16/10). Luca, con «Discreta» su un trail di
+     * 4 km: <i>«deve anche considerare che il fondo e lo sforzo è diverso»</i>. Le corse paragonate dicono di essere
+     * corse, il trail la sua salita, e le regole lo dicono al modello.
+     */
+    @Test
+    @DisplayName("un trail paragonato alle corse: ogni riga dice il suo sport, la salita c'è, e le regole lo spiegano")
+    void aTrailIsReadWithItsGroundAndClimb() {
+        Activity trail = new Activity(WORKOUT, ATHLETE, WHEN, SportType.TRAIL.id());
+        trail.setDistanceMeters(new BigDecimal("4020.0"));
+        trail.setDurationSeconds(1471);
+        trail.setAvgPaceSecondsPerKm(new BigDecimal("366.0"));
+        trail.setAvgHr((short) 147);
+        trail.setElevationGainMeters(new BigDecimal("68.4"));
+        when(activities.findByIdAndUserId(WORKOUT, ATHLETE)).thenReturn(Optional.of(trail));
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("GOOD");
+
+        service.grade(ATHLETE, WORKOUT);
+
+        ArgumentCaptor<String> rules = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
+        verify(coach).askForAdvice(eq(ATHLETE), anyString(), rules.capture(), context.capture(), any());
+        assertThat(rules.getValue()).contains("Never judge a trail's pace one")
+                .contains("to one against a road run");
+        assertThat(context.getValue()).contains("- Climb: 68 m").contains("TRAIL AND RUNNING SESSIONS")
+                .contains("- RUNNING, ");
     }
 
     /** 6 km at 6:32/km, which is the run on the athlete's own screenshot. */

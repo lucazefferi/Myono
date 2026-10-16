@@ -104,9 +104,9 @@ class DeletedWorkoutTest {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
-                mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
+                clock(), mock(DashboardService.class), mock(MemoryService.class));
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.STRENGTH, LocalDate.now(), null, null, (short) 60, null, null);
+        session.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, null, null);
         session.fulfilledBy(ACTIVITY);
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.DONE);
 
@@ -117,13 +117,58 @@ class DeletedWorkoutTest {
         assertThat(session.getDoneActivityId()).isNull();
     }
 
+    private static final LocalDate TODAY = LocalDate.of(2026, 10, 16);
+    private static final java.time.ZoneId ROME = java.time.ZoneId.of("Europe/Rome");
+
+    private static AthleteClock clock() {
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(TODAY);
+        when(clock.zoneOf(ATHLETE)).thenReturn(ROME);
+        return clock;
+    }
+
+    /**
+     * Luca, 16/10, con «Non hai fatto questo allenamento - Corsa 15/10 4 km» il giorno di un trail di 4 km: la corsa
+     * dell'app da 0,24 km aveva chiuso la seduta, il trail letto dagli screen è arrivato con la seduta già chiusa, e
+     * cancellata la corsa sbagliata la seduta è tornata da fare con il trail lì accanto. <i>«trail running deve valere
+     * come una corsa»</i>.
+     */
+    @Test
+    @DisplayName("cancellata la corsa che chiudeva la seduta, il trail dello stesso giorno la chiude lui")
+    void theTrailBesideTheDeletedRunClosesIt() {
+        LocalDate yesterday = TODAY.minusDays(1);
+        PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
+        ActivityRepository activities = mock(ActivityRepository.class);
+        PlannedSessionService planned = new PlannedSessionService(sessions, activities,
+                mock(TrainingPlanService.class), clock(), mock(DashboardService.class), mock(MemoryService.class));
+        PlannedSession run = new PlannedSession(ATHLETE);
+        run.describe(SportType.RUNNING, yesterday, null, null, (short) 30, null, null);
+        run.fulfilledBy(ACTIVITY);
+        UUID trailId = UUID.randomUUID();
+        java.time.Instant evening = yesterday.atTime(18, 15).atZone(ROME).toInstant();
+        // La corsa cancellata può essere ancora nella sessione di Hibernate: non chiude niente.
+        Activity deleted = new Activity(ACTIVITY, ATHLETE, evening, SportType.RUNNING.id());
+        Activity trail = new Activity(trailId, ATHLETE, evening, SportType.TRAIL.id());
+        when(sessions.findByUserIdAndDoneActivityIdIn(ATHLETE, List.of(ACTIVITY))).thenReturn(List.of(run));
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(deleted, trail));
+        when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, yesterday, SportType.RUNNING,
+                PlannedStatus.PLANNED)).thenAnswer(asked -> run.getStatus() == PlannedStatus.PLANNED
+                        ? List.of(run) : List.of());
+
+        planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
+
+        assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
+        assertThat(run.getDoneActivityId()).isEqualTo(trailId);
+    }
+
     @Test
     @DisplayName("a session closed by another workout is untouched")
     void otherPlansAreLeftAlone() {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
-                mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
+                clock(), mock(DashboardService.class), mock(MemoryService.class));
         when(sessions.findByUserIdAndDoneActivityIdIn(eq(ATHLETE), any())).thenReturn(List.of());
 
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));

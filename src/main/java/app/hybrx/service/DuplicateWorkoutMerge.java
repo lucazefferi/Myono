@@ -61,7 +61,7 @@ import app.hybrx.repository.ActivitySourceRepository;
  * heuristic here is entitled to decide otherwise.
  *
  * <p>So the double-counting that started all this is fixed where it belongs — in the counting. A
- * week's target of three runs is measured in {@code ActivityQueryRepository.weekTotalsBySportSince}
+ * week's target of three runs is measured in {@code WeekProgressRepository.since}
  * over the <em>days</em> the athlete ran, not the rows in this table, so two runs on Tuesday are one
  * session against the plan and two entries in the history. Which is what they are.
  *

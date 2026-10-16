@@ -325,7 +325,7 @@ public class CoachPrompt {
      * request is identical and the provider's cache can serve it.
      */
     public String rules() {
-        return SYSTEM_PROMPT + PHOTOS;
+        return SYSTEM_PROMPT + TrailReading.INSTRUCTIONS + PHOTOS;
     }
 
     /**

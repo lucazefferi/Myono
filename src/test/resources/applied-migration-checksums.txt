@@ -164,3 +164,4 @@ V160__a_repeat_measured_by_the_phone.sql 325871090
 V161__a_trail_closes_the_run_already_done.sql -1278859692
 V162__a_file_for_one_workout.sql 289517661
 V163__how_a_run_is_run.sql 63660161
+V164__a_deleted_workout_leaves_the_other_one.sql -1927685871
