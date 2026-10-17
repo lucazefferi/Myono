@@ -175,7 +175,8 @@ public class WorkoutFromPhoto {
 
     /**
      * I numeri come li ha letti il modello, controllati: uno fuori misura rifiuta la lettura intera, perché un battito a
-     * 400 vuol dire che lo screen è stato letto male, e allora anche il resto.
+     * 400 vuol dire che lo screen è stato letto male, e allora anche il resto. I giri no: uno da fermo (zero metri) resta
+     * senza distanza, e uno che non si legge esce lui solo (17/10).
      *
      * @param isoDate il giorno sullo screen, AAAA-MM-GG, o null per oggi
      * @param startTime l'ora d'inizio, HH:mm, o null
@@ -190,7 +191,9 @@ public class WorkoutFromPhoto {
     /**
      * Come sopra, con la dinamica di corsa e i grafici (14/10). Una delle tre misure fuori da quello che un corpo fa si
      * toglie lei sola ({@link RunningForm}); una curva di una misura che non si legge, o con più punti di
-     * {@link #MOST_POINTS}, si toglie lei sola: è una forma approssimata, e il resto della lettura vale lo stesso.
+     * {@link #MOST_POINTS}, si toglie lei sola: è una forma approssimata, e il resto della lettura vale lo stesso. Lo
+     * stesso per un giro: senza tempo o oltre i cento chilometri esce lui solo, e uno a zero metri - il recupero da fermo
+     * di un'interval - resta senza distanza.
      *
      * @param verticalOscillationCm l'oscillazione verticale come la mostra lo screen, in centimetri
      */
@@ -242,13 +245,15 @@ public class WorkoutFromPhoto {
                 || (avgWatts != null && maxWatts != null && maxWatts < avgWatts)) {
             return Checked.refused("power_out_of_range");
         }
+        // Un giro da fermo (il «Riposo» di Garmin, zero metri) resta, senza distanza; un giro che non si legge esce lui
+        // solo, come una curva (17/10, Luca: «Non ha caricato i dati» - un giro a zero metri rifiutava la lettura intera).
         List<Lap> kept = new ArrayList<>();
         for (Lap lap : laps == null ? List.<Lap>of() : laps) {
             if (lap == null || lap.seconds() <= 0 || lap.seconds() > MOST_SECONDS
-                    || outside(lap.distanceM(), 1, 100_000)) {
-                return Checked.refused("lap_out_of_range");
+                    || (lap.distanceM() != null && lap.distanceM() > 100_000)) {
+                continue;
             }
-            kept.add(lap);
+            kept.add(lap.distanceM() != null && lap.distanceM() < 1 ? new Lap(null, lap.seconds()) : lap);
         }
         if (kept.size() > MOST_LAPS) {
             return Checked.refused("too_many_laps");

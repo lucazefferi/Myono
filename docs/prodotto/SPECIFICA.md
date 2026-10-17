@@ -1677,6 +1677,12 @@ informativo senza vendor lock-in.
 > letto da una foto; un dispositivo vince come sempre. Lo stesso per un file .FIT dal «+». Dal «+» gli screen sono fino a
 > dieci (in chat cinque), per tutti finché l'abbonamento non è vero, poi solo con l'abbonamento (`docs/DECISIONI.md`,
 > 2026-10-13 (9); `docs/lavoro/DA-FARE.md` §41).
+> **[v4.232] (2026-10-17)** **Uno screen si commenta come un allenatore e i giri da fermo non lo fanno più rifiutare**:
+> il coach divide i tempi (totale, in movimento, corsa, camminata, fermo), dice quale media racconta il vero e cosa la
+> annacqua, e legge le ripetute da sole; chiama sempre lo strumento, anche quando l'allenamento gli sembra già registrato.
+> Un giro a zero metri (il recupero da fermo) resta senza distanza, e un giro illeggibile esce lui solo invece di
+> rifiutare tutta la lettura. Dal «+» l'ultima foto non si abbandona più a trenta secondi mentre il coach legge, e accanto
+> a «Sto inviando le foto…» c'è l'omino che corre (`docs/DECISIONI.md`, 2026-10-17 (1)).
 > **[v4.194] (2026-10-10)** **Tutti i numeri dello screen**: anche la potenza media e massima, e l'ora d'inizio, che il coach
 > cerca per nome. Rimandare gli screen di una corsa già letta da una foto la aggiorna, invece di rispondere che c'è già.
 > E **la pagina dell'attività dice la frequenza massima, le calorie e il dislivello**, per ogni allenamento; le calorie

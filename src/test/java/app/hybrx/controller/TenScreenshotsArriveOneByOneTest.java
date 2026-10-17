@@ -199,6 +199,22 @@ class TenScreenshotsArriveOneByOneTest {
                 .contains("dati.append('of'").contains("dati.append('batch'");
     }
 
+    /**
+     * Luca, 17/10: «Non ha caricato i dati», e nei log due ultime foto chiuse dal telefono a trenta secondi (499) mentre
+     * il coach leggeva da quaranta. Il tempo per dire che una foto si e' fermata vale finche' la foto parte: arrivata,
+     * si spegne. Provato col dito del browser su un server vero che legge la foto e tiene la risposta (rotto prima: la
+     * stessa foto partita due volte; giusto dopo: una); qui la guardia sul pezzo che lo fa.
+     */
+    @Test
+    @DisplayName("arrivata la foto, l'attesa della risposta non la fa abbandonare e rimandare")
+    void theWaitForTheCoachIsNotAStall() throws Exception {
+        String script = Files.readString(Path.of("src/main/resources/static/js/app.js"));
+        String sending = script.substring(script.indexOf("function unaAllaVolta"), script.indexOf("function portaUnaFoto"));
+        int load = sending.indexOf("xhr.upload.addEventListener('load'");
+        assertThat(load).as("l'invio di una foto ascolta quando e' arrivata").isPositive();
+        assertThat(sending.substring(load, sending.indexOf("});", load))).contains("clearTimeout(ferma)");
+    }
+
     private static int width(UploadedImage image) {
         try {
             return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(image.content())).getWidth();

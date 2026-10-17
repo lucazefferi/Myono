@@ -403,6 +403,12 @@ roulant) il coach lo legge da tecnico - nomina le cifre che usa e cosa vogliono 
 come lo screen li mostra, a `proposeWorkoutFromPhoto`, che lo mette nell'app (§7). A un allenamento che ha solo distanza
 e tempo, scritto a mano, chiede lo screen. Luca: *«deve anche chiedere "mandami screen o foto dei dati" e analizzarli,
 oltre che creare lui stesso una copia dei dati»*. `docs/DECISIONI.md` 2026-10-10 (8).
+**Come lo commenta (17/10).** Luca, con la risposta di Gemini accanto: *«Deve commentare i dati come gemini»*. Il coach
+chiama sempre lo strumento, anche quando l'allenamento gli sembra già registrato (decide il server), e poi legge lo screen
+in tre passi, in ordine: **i tempi**, uno per riga (totale, in movimento, corsa, camminata, fermo); **quale media racconta
+il vero** e cosa la annacqua (il riscaldamento e il defaticamento); **la parte di lavoro da sola** (il passo di ogni
+ripetuta o l'intervallo e il picco, il battito, i recuperi). I passi li cita come li mostrano lo screen o i giri, non li
+calcola. Se lo strumento rifiuta, dice in una frase cosa non si è letto. `docs/DECISIONI.md` 2026-10-17 (1).
 
 ## 6. Dati: il modello non inventa
 
@@ -816,7 +822,8 @@ legge i dolori aperti nello stesso blocco degli infortuni, detti come dolori e n
 (`docs/DECISIONI.md`, 2026-10-05 (27)).
 
 **Un allenamento da uno screen (10/10).** Il modello legge i numeri dalla foto e li passa a `proposeWorkoutFromPhoto`,
-che li accetta solo se il messaggio ha una foto, e rifiuta la lettura intera se un numero è fuori misura. Dove vanno lo
+che li accetta solo se il messaggio ha una foto, e rifiuta la lettura intera se un numero è fuori misura (un giro no: da fermo resta senza distanza, illeggibile esce lui
+solo, 17/10). Dove vanno lo
 decide Java (`WorkoutFromPhoto.find`), sugli allenamenti di quel giorno dello stesso sport: uno di un dispositivo con gli
 stessi numeri ha già l'allenamento e vince, e non si propone niente; uno scritto a mano che torna prende i numeri della foto; uno che non torna,
 o due, è un dubbio con due strade e il «No» («Aggiungili a quello», «È un altro allenamento»); nessuno, un allenamento

@@ -50,6 +50,8 @@ import app.hybrx.repository.UserGoalRepository.SelectedGoal;
 @Service
 public class CoachOperations {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CoachOperations.class);
+
     /** Server-only tool context key. It is never a model parameter. */
     public static final String CONVERSATION_ID_KEY = "conversationId";
 
@@ -1337,6 +1339,21 @@ public class CoachOperations {
             Integer calories, Integer avgPowerWatts, Integer maxPowerWatts, List<WorkoutFromPhoto.Lap> laps,
             Double verticalOscillationCm, Double verticalRatioPercent, Integer groundContactMs,
             List<WorkoutFromPhoto.Curve> charts, ToolContext context) {
+        Map<String, Object> outcome = placeWorkoutFromPhoto(sport, isoDate, startTime, km, durationSeconds, avgHeartRate,
+                maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps,
+                verticalOscillationCm, verticalRatioPercent, groundContactMs, charts, context);
+        // L'esito nel registro, solo stato e motivo (17/10): «Non ha caricato i dati», e nei log non c'era niente che
+        // dicesse se la lettura era stata rifiutata, messa in attesa del «sì» o lasciata a un dispositivo.
+        log.info("Workout from photo: status={} reason={} laps={} charts={}", outcome.get("status"),
+                outcome.getOrDefault("reason", "-"), laps == null ? 0 : laps.size(), charts == null ? 0 : charts.size());
+        return outcome;
+    }
+
+    private Map<String, Object> placeWorkoutFromPhoto(String sport, String isoDate, String startTime, Double km,
+            Integer durationSeconds, Integer avgHeartRate, Integer maxHeartRate, Integer cadence, Integer elevationGainM,
+            Integer calories, Integer avgPowerWatts, Integer maxPowerWatts, List<WorkoutFromPhoto.Lap> laps,
+            Double verticalOscillationCm, Double verticalRatioPercent, Integer groundContactMs,
+            List<WorkoutFromPhoto.Curve> charts, ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         if (!(context.getContext().get(CoachTools.PHOTOS_KEY) instanceof Integer count) || count < 1) {
@@ -1358,7 +1375,9 @@ public class CoachOperations {
             case ALREADY_RECORDED -> Map.of("status", "already_recorded",
                     "source", String.valueOf(found.activity().getSource()),
                     "note", "That workout is already in the app from this source: its figures win, nothing was saved."
-                            + " Say so in one sentence, and still read the screenshot for them.");
+                            + " Say it in one plain sentence the athlete understands - which source already has it"
+                            + " and that its figures are kept - then read the screenshot for them as usual."
+                            + " Never write about an association, a step or a passage: those are words of the system.");
             case NEW -> storePending(userId, conversationId, WORKOUT_PHOTO, WorkoutPhotoPayload.of(null, read),
                     message(locale, "chat.action.summary.workoutNew", figures));
             case ON_THE_ONE_WRITTEN -> storePending(userId, conversationId, WORKOUT_PHOTO,

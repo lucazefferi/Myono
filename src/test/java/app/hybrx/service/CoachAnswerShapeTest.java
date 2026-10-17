@@ -111,4 +111,31 @@ class CoachAnswerShapeTest {
                 .as("il tetto condiviso non si e' mosso: e' quello dei commenti brevi")
                 .contains("spring.ai.openai.chat.options.max-tokens=700");
     }
+
+    /**
+     * Luca, 17/10, con la risposta del coach a cinque screenshot Garmin di un 4x800 accanto a quella di Gemini: <i>«Deve
+     * commentare i dati come gemini»</i>. Il coach aveva tutti i numeri in un blocco solo, la media 5:44 accanto al picco
+     * 3:38 senza il passo delle ripetute, e in fondo una frase di sistema («l'associazione dei dettagli non e' stata
+     * completata in questo passaggio»). Gemini separa i tempi, dice quale media racconta il vero e cosa la sporca, e legge
+     * le ripetute da sole. Il prompt chiede quei tre passi, in quell'ordine; e la nota di uno screen gia' registrato chiede
+     * una frase che l'atleta capisca.
+     */
+    @Test
+    @DisplayName("uno screen dell'allenamento si legge come un allenatore: i tempi, la media vera, la parte di lavoro")
+    void aWatchScreenshotIsReadPartByPart() throws IOException {
+        String prompt = read(PROMPT);
+
+        int times = prompt.indexOf("1. THE TIMES");
+        int average = prompt.indexOf("2. WHICH AVERAGE TELLS THE TRUTH");
+        int work = prompt.indexOf("3. THE WORK ITSELF");
+        assertThat(times).as("i tempi, uno per riga").isPositive();
+        assertThat(average).as("la media vera, dopo i tempi").isGreaterThan(times);
+        assertThat(work).as("la parte di lavoro, dopo la media").isGreaterThan(average);
+        assertThat(prompt).as("i passi si leggono, non si calcolano").contains("Quote only paces the screen or the laps show");
+
+        assertThat(read(Path.of("src/main/java/app/hybrx/service/CoachOperations.java")))
+                .as("la frase su uno screen gia' registrato e' per l'atleta, non per il sistema")
+                .contains("Never write about an association, a step or a passage")
+                .doesNotContain("Say so in one sentence, and still read the screenshot for them.");
+    }
 }

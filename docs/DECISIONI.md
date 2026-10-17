@@ -151,6 +151,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-16 (2) — Il ragionamento acceso: la Responses API con un client nostro, strumenti della chat compresi (DA-FARE §34)
 - 2026-10-16 (3) — Un dolore detto dentro a una domanda non toglie la risposta: la scala del numero viene sotto
 - 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
+- 2026-10-17 (1) — Uno screen dell'orologio si commenta come Gemini, e i dati arrivano: i giri da fermo, l'ultima foto, il registro dell'esito
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -34771,3 +34772,49 @@ che su landing page»*.
   materia dei bottoni.
 - Guardata a 360 e 390 nelle cinque tavolozze, nella barra dell'app e in quella della vetrina: centrata sul marchio,
   nessuno scorrimento laterale.
+
+## 2026-10-17 (1) — Uno screen dell'orologio si commenta come Gemini, e i dati arrivano: i giri da fermo, l'ultima foto, il registro dell'esito
+
+Luca, 17/10, con cinque screenshot Garmin di un 4x800 caricati dal «+» di una corsa scritta a mano (6,0 km, 28:38), la
+risposta del coach accanto a quella di Gemini: *«Deve commentare i dati come gemini»*; poi, con la pagina della corsa
+ancora senza battito né grafici: *«Non ha caricato i dati»*; e sul foglio, a «Sto inviando le foto… 7 di 7»: *«Qua
+aggiungi icona animata dell'omino che corre»*.
+
+**Il commento.** Il coach aveva tutti i numeri, in un blocco solo: la media 5:44 accanto al picco 3:38, e il passo delle
+ripetute mai detto. In fondo una frase di sistema: *«l'associazione dei dettagli non è stata completata in questo
+passaggio»*. Gemini fa tre cose in ordine: divide i tempi (totale 34:19, in movimento 33:06, corsa 28:38, camminata 4:48,
+fermo 0:53); dice quale media descrive la corsa (in movimento, 5:32) e cosa la sporca ancora (il riscaldamento e il
+defaticamento lenti); legge le ripetute da sole (fra 4:30 e 4:00, picco 3:38). Il blocco `PHOTOS` di `CoachPrompt` ora
+chiede quei tre passi, in quell'ordine, poi la lettura e cosa fare come ogni risposta. **I passi si leggono, non si
+calcolano**: lo screen o i giri li mostrano, e il coach non ne ricava uno suo. La nota per uno screen già misurato da un
+dispositivo chiede una frase che l'atleta capisca, mai «associazione» o «passaggio».
+
+**Perché i dati non arrivavano.** Nei log di Railway ci sono tre raccolte arrivate al coach (18:12, 18:13, 18:18), ma non
+c'era niente che dicesse cosa aveva risposto lo strumento. Le cause trovate nel codice sono tre, e si correggono tutte e tre:
+- **Un giro a zero metri rifiutava la lettura intera.** Un 4x800 con recuperi da fermo ha giri senza distanza (il «Riposo»
+  di Garmin, i 0:53 di inattività), e `WorkoutFromPhoto.check` diceva `lap_out_of_range` a tutto: niente battito, niente
+  giri, niente grafici, per un giro che diceva il vero. Ora un giro da fermo resta, senza distanza, e uno che non si legge
+  (senza tempo, oltre i cento chilometri) esce lui solo, come una curva. Lo strumento chiede di passare anche i recuperi.
+- **Il coach poteva non chiamare lo strumento**, quando l'allenamento gli sembrava già registrato («La schermata coincide
+  con la corsa già registrata»). Ora lo chiama sempre: dove vanno i numeri lo decide il server.
+- **Il telefono abbandonava l'ultima foto a trenta secondi.** Il tempo per dire che una foto si è fermata contava anche
+  l'attesa del coach dopo l'ultima foto, che ci mette fino a quaranta secondi: a trenta il telefono chiudeva (i 499 nei
+  log) e la rimandava, e il server, che aveva già chiuso la raccolta, rispondeva con l'errore delle foto mancanti, mentre la
+  lettura vera finiva per conto suo. Ora il tempo si spegne quando la foto è arrivata, come per una foto sola, e la frase
+  torna a «Leggo lo screenshot…».
+- **E l'esito si registra**: `Workout from photo: status=… reason=… laps=… charts=…`, solo stato, motivo e quanti giri e
+  grafici, niente dell'atleta. Una lettura rifiutata, in attesa del «sì» o lasciata a un dispositivo si vede nei log.
+
+**L'omino che corre** sta accanto alla frase dell'invio, lo stesso dell'attesa di una lettura (`fragments/waiting`): la
+frase resta la `waiting-label` che lo script cambia in «Sto inviando le foto… 3 di 7».
+
+**Cosa non si sa ancora.** Quale delle tre cause ha fermato le letture di Luca: lo dirà il registro al prossimo screen.
+**Cosa resta come prima, apposta.** Dal «+», su una corsa scritta a mano, il server chiede ancora il «sì» sotto la
+risposta: il riepilogo dei numeri letti serve a vedere un 6×880 letto al posto di 6×800 prima che diventi un dato. Se il
+«sì» dal «+» è di troppo, è una decisione di Luca.
+
+**Come è provato.** `CoachAnswerShapeTest.aWatchScreenshotIsReadPartByPart` (i tre passi in ordine, la nota senza parole
+di sistema; rossa prima), `WorkoutFromPhotoTest.aStandingLapStaysAndAnUnreadableOneLeavesAlone` (rossa prima),
+`TenScreenshotsArriveOneByOneTest.theWaitForTheCoachIsNotAStall` (rossa sullo script di prima). Il timer provato in
+Chromium su un server vero che legge la foto e trattiene la risposta: prima l'ultima foto partiva due volte, ora una.
+Catture del foglio a 360 e 390 con l'omino.

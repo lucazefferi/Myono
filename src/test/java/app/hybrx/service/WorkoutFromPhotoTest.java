@@ -101,8 +101,26 @@ class WorkoutFromPhotoTest {
                 TODAY).reason()).as("domani").isEqualTo("date_out_of_range");
         assertThat(WorkoutFromPhoto.check("YOGA FLOW", null, null, null, 2000, null, null, null, null, null, null, null, null, TODAY)
                 .reason()).isEqualTo("unknown_sport");
-        assertThat(WorkoutFromPhoto.check("RUNNING", null, null, 7.0, 2000, null, null, null, null, null, null, null,
-                List.of(new WorkoutFromPhoto.Lap(800, 0)), TODAY).reason()).isEqualTo("lap_out_of_range");
+    }
+
+    /**
+     * Luca, 17/10, con cinque screen Garmin di un 4x800 e una corsa scritta a mano: «Non ha caricato i dati». Un 4x800
+     * con i recuperi da fermo ha giri a zero metri (il «Riposo» di Garmin, 0:53 di inattivita'), e un giro a zero metri
+     * rifiutava la lettura intera: niente battito, niente giri, niente grafici, per un giro che diceva il vero. Ora un
+     * giro da fermo resta, senza distanza; un giro che non si legge esce lui solo, come una curva.
+     */
+    @Test
+    @DisplayName("un giro da fermo resta senza distanza, e un giro illeggibile esce da solo senza rifiutare la lettura")
+    void aStandingLapStaysAndAnUnreadableOneLeavesAlone() {
+        WorkoutFromPhoto.Read read = WorkoutFromPhoto.check("RUNNING", null, null, 6.0, 2059, 150, 174, null, null, null,
+                null, null, List.of(new WorkoutFromPhoto.Lap(1200, 420), new WorkoutFromPhoto.Lap(800, 230),
+                        new WorkoutFromPhoto.Lap(0, 53), new WorkoutFromPhoto.Lap(800, 0),
+                        new WorkoutFromPhoto.Lap(800, 228)), TODAY).read();
+
+        assertThat(read).as("la lettura vale").isNotNull();
+        assertThat(read.laps()).containsExactly(new WorkoutFromPhoto.Lap(1200, 420), new WorkoutFromPhoto.Lap(800, 230),
+                new WorkoutFromPhoto.Lap(null, 53), new WorkoutFromPhoto.Lap(800, 228));
+        assertThat(read.avgHr()).isEqualTo(150);
     }
 
     // ---------- dove va ----------

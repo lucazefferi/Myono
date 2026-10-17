@@ -429,7 +429,8 @@ public class AiCoachToolCatalog {
             @ToolParam(description = "Average power, watts, as shown", required = false) Integer avgPowerWatts,
             @ToolParam(description = "Maximum power, watts, as shown", required = false) Integer maxPowerWatts,
             @ToolParam(description = "The laps or splits table, in order, when the screen has one: each with distanceM "
-                    + "(metres, null if not shown) and seconds", required = false)
+                    + "(metres, null if not shown) and seconds. Pass EVERY lap, the recoveries too: a standing rest "
+                    + "lap has distanceM 0 or null", required = false)
             List<WorkoutFromPhoto.Lap> laps,
             @ToolParam(description = "Average vertical oscillation in centimetres, as shown (8.4)", required = false)
             Double verticalOscillationCm,

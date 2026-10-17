@@ -474,8 +474,11 @@
                         <input type="file" name="photo" accept="image/*" multiple class="add-data-input" th:id="${'carica-foto-' + sid}">
                         <noscript><button class="btn btn-primary" type="submit" th:text="#{lastSession.addData.send}">Send</button></noscript>
                         <div data-photo-lost-here></div>
+                        <!--/* L'omino che corre accanto alla frase (Luca, 17/10: «Qua aggiungi icona animata dell'omino che
+                             corre»): lo stesso dell'attesa di una lettura (fragments/waiting), e la frase resta la
+                             waiting-label che lo script cambia in «Sto inviando le foto... 3 di 7». */-->
                         <p class="muted waiting-wrap htmx-indicator" th:id="${'carica-wait-' + sid}">
-                            <span class="waiting-label" th:text="#{lastSession.addData.reading}">Reading the screenshot…</span>
+                            <th:block th:replace="~{fragments/waiting :: wait('runner', #{lastSession.addData.reading})}"></th:block>
                         </p>
                     </form>
                 </li>

@@ -2327,7 +2327,16 @@ window.hybrxPagina = (function () {
       xhr.open('POST', indirizzo);
       xhr.setRequestHeader('HX-Request', 'true');
       xhr.setRequestHeader(testata, token);
-      if (xhr.upload) xhr.upload.addEventListener('progress', arma);
+      if (xhr.upload) {
+        xhr.upload.addEventListener('progress', arma);
+        // Arrivata la foto, il tempo che passa e' del server, non della rete: con l'ultima e' il coach che legge, e ci
+        // mette anche quaranta secondi. FERMA_MS contava anche quello, e a trenta l'ultima si abbandonava e si rimandava
+        // (17/10, i 499 nei log di Luca). E la frase torna a dire che si legge.
+        xhr.upload.addEventListener('load', function () {
+          clearTimeout(ferma);
+          if (i + 1 === foto.length && etichetta && diSempre !== null) etichetta.textContent = diSempre;
+        });
+      }
       xhr.addEventListener('loadend', function () {
         clearTimeout(ferma);
         var verso = xhr.status ? xhr.getResponseHeader('HX-Redirect') : null;
