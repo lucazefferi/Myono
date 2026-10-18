@@ -17,7 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.ScannedSchedule;
@@ -47,7 +47,7 @@ class ScheduleVisionServiceTest {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
         metrics = mock(AiMetrics.class);
-        service = new ScheduleVisionService(coach, budget, metrics, new ObjectMapper(), new CoachTopicPolicy());
+        service = new ScheduleVisionService(coach, budget, metrics, app.hybrx.TestJson.mapper(), new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 

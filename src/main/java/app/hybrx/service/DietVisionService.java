@@ -13,7 +13,7 @@ import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.WrittenDiet;
@@ -145,7 +145,7 @@ public class DietVisionService {
                             + " photographs of one plan; read all " + media.size() + " of them."
                     : "Transcribe this eating plan.";
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> {
                         message.text(question);

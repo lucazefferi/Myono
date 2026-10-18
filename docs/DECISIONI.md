@@ -669,6 +669,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-06 (8) — La chat non mandava più i messaggi: il gettone dei moduli non seguiva la pagina nuova
 - 2026-10-10 (6) — La CI era rossa per lo spazio degli allegati pieno: i rapporti delle prove salgono solo quando qualcosa fallisce
 - 2026-10-14 (4) — Dieci screenshot si fermavano al 28%: dal «+» di un allenamento le foto partono una per richiesta
+- 2026-10-18 (1) — Spring Boot 4 e Spring AI 2: la migrazione, e le tre cose che cambiavano senza un errore
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -34875,3 +34876,59 @@ i secondi.
 - **La foto di una scheda e i modelli di Hybrx non lo scrivono**: «rec. jogging» su un foglio fotografato resta da scegliere a
   mano.
 - **Non cambia l'impronta della scheda** (`RunSteps.print`): non sposta dove va un numero.
+
+## 2026-10-18 (1) — Spring Boot 4 e Spring AI 2: la migrazione, e le tre cose che cambiavano senza un errore
+
+Luca, 18/10: *«Fai la migrazione di Spring adesso, poi quando già fatto fai push»*; la 2.0 e non la 2.1, che è ancora in
+prova, e il ragionamento resta `medium`. Era `docs/lavoro/DA-FARE.md` §17 e lo scan S-093: la linea 3.5 era finita, e la
+CVE-2026-59318 di Spring AI 1.1.8 era contenuta (ogni `@Tool` fallisce chiuso senza un atleta) ma non corretta. La
+corregge la 2.0.1.
+
+**Le versioni.** Spring Boot 4.1.1: Framework 7.0, Security 7.1, Hibernate 7.4, Jackson 3.1, Flyway 12, Tomcat 11,
+Testcontainers 2. Spring AI 2.0.1, che parla con OpenAI dall'SDK ufficiale (su OkHttp) e non più da un `RestClient`. Il
+client nostro della Responses API resta: la 2.0 non ne ha uno.
+
+**Il codice che è cambiato, perché la forma è cambiata.**
+- **Gli strumenti li esegue il client, non il modello.** In Spring AI 2 il giro degli strumenti è un advisor del
+  `ChatClient` (`ToolCallingAdvisor`), e un client senza il suo se ne fa uno con un gestore nuovo: senza il tetto ai giri e
+  senza il conto della cache di `BoundedToolRounds`. I due client di `AiConfig` hanno il nostro (`AiConfig.toolLoop`), e
+  `ResponsesChatModel` fa un giro per chiamata: il resto lo fa l'advisor, con il ragionamento cifrato rimandato com'era.
+- **I tempi e i ritentativi.** L'SDK prende una durata sola, e ritenta anche una lettura scaduta: proprio quello che S-134
+  aveva tolto (121 secondi invece di 60 su un fornitore appeso). Il suo ritentativo è spento
+  (`spring.ai.openai.max-retries=0`), e un interceptor nostro su ogni richiesta (`ModelCallLimits`) rimette le regole:
+  cinque secondi per collegarsi e sessanta per leggere (A-4), un altro tentativo solo per un 5xx o un collegamento
+  caduto. Sulla richiesta e non sulla chiamata intera, come prima: ritentare il turno rifarebbe gli strumenti già eseguiti.
+  La regola di cosa vale un altro tentativo è una sola per le due strade (`AiConfig.worthAnotherTry`); il ritentativo della
+  Responses API usa quello di Spring Framework 7, perché spring-retry non c'è più.
+- **Il registro della cache** legge l'uso dall'SDK (`CompletionUsage`).
+- **Le prove del modello** parlano a un fornitore finto vero, in locale (`FakeProvider`): il server finto di Spring vedeva
+  solo un `RestClient`.
+
+**Le tre cose che cambiavano senza un errore**, trovate dalla suite e dalle IT, ognuna vista fallire prima della correzione:
+- **Il tetto di ogni chiamata spariva.** Il builder delle opzioni di OpenAI scarta un `maxTokens` unito sopra a un
+  `max_completion_tokens`, e i default che il client vedeva erano già scritti per gpt-6-luna: ogni chiamata usciva a 700
+  token, anche la chat (3.000) e il secondo controllo (5). Il client ora vede i default come li scrive il chiamante
+  (`ModelParameters.getOptions`), e la riscrittura avviene dopo (`TheModelIsAskedInParametersItAcceptsTest`).
+- **Il limite dei tentativi d'accesso per rete IPv6.** Spring Framework 7 scrive l'indirizzo preso da `X-Forwarded-For`
+  fra parentesi quadre (`[2001:db8::1]`), `ClientIpResolver.networkOf` non lo riconosceva come indirizzo, e ogni
+  indirizzo di una /64 tornava a essere un secchio suo: il login e la registrazione contavano l'indirizzo esatto (S-025,
+  S-152). `ClientIpResolver.resolve` toglie le parentesi (`ALoginIsLimitedPerAccountTest`).
+- **I default di Jackson.** Jackson 3 rifiuta un primitivo assente, scrive le proprietà in ordine alfabetico e un enum con
+  `toString()`: il catalogo degli esercizi non si leggeva più. L'applicazione tiene quelli di prima
+  (`spring.jackson.use-jackson2-defaults=true`), e le prove li prendono da `TestJson.mapper()`. Nel codice, gli accessori di
+  Jackson 3 che sollevano dove Jackson 2 rispondeva vuoto (`asText()` su un oggetto, `asInt()` su un testo) sono scritti
+  con il default, perché leggono JSON del modello (`src/main/java/CLAUDE.md`).
+
+**E un pin rimesso.** Jackson 2 resta nell'albero sotto Jackson 3 (lo usa l'SDK di OpenAI), e Boot 4.1.1 lo gestisce a
+2.21.5, sotto il 2.21.7 che il `pom.xml` già portava: il pin resta, nominato anche dove Dependabot lo vede (S-094). Gli
+altri pin della linea 3.5 (Tomcat, Log4j, Logback, il driver di PostgreSQL) Boot 4.1.1 li porta già, e sono usciti.
+
+**Provato.** La suite intera da pulito; le IT su PostgreSQL sul banco, 287 su 292 verdi: le tre di TimescaleDB che il
+banco non può dire, e due rosse, una corretta (il rimando a `/login` che Security 7 scrive relativo) e una che non è della
+migrazione - la home di domenica fa 58 query contro una soglia di 56, e `main` su Boot 3 fa lo stesso numero oggi, sul
+banco (`TheHomeCountsItsQueriesIT`). Il jar avviato con il profilo di produzione: Flyway, Hibernate che valida lo schema,
+i log JSON, `/healthz`, le pagine.
+
+*Non fatto, di proposito*: il client della Responses API di Spring AI 2.1, finché non è stabile (si riguarda allora se
+prende il posto di `ResponsesChatModel`); e la soglia delle query della home, che è un'altra domanda e si guarda a parte. Nessuna variabile su Railway e nessuna migrazione: tornare indietro è un revert
+(`OPERAZIONI.md` §6.5).

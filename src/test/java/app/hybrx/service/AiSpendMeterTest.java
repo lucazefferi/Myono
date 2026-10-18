@@ -19,7 +19,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AiSpend;
 import app.hybrx.dto.AthleteNow;
@@ -78,7 +78,7 @@ class AiSpendMeterTest {
                 new UserAccount(LUCA, "luca@example.com", "hash", "Luca", Instant.now())));
         when(accounts.findById(SOMEBODY)).thenReturn(Optional.of(
                 new UserAccount(SOMEBODY, "altro@example.com", "hash", "Altro", Instant.now())));
-        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), new ObjectMapper(), accounts, emails);
+        return new ChatTurnContexts(mock(ChatTurnContextRepository.class), app.hybrx.TestJson.mapper(), accounts, emails);
     }
 
     @Test

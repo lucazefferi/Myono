@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.service.ExerciseLookup.Found;
@@ -30,7 +30,7 @@ class TheChatFindsAnExerciseInBothLanguagesTest {
     private final UUID athlete = UUID.randomUUID();
     private final AthleteLanguage language = mock(AthleteLanguage.class);
     private final ExerciseLookup lookup =
-            new ExerciseLookup(new ExerciseCatalog(new ObjectMapper()), messages(), language);
+            new ExerciseLookup(new ExerciseCatalog(app.hybrx.TestJson.mapper()), messages(), language);
 
     {
         when(language.of(any())).thenReturn(SupportedLanguage.ITALIAN);

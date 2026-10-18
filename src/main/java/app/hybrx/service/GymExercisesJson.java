@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
@@ -82,7 +82,7 @@ final class GymExercisesJson {
         if (!node.isTextual() && !node.isNumber()) {
             return null;
         }
-        String value = AiPhotoRules.sanitize(node.asText());
+        String value = AiPhotoRules.sanitize(node.asString(""));
         if (value.isEmpty()) {
             return null;
         }
@@ -102,7 +102,7 @@ final class GymExercisesJson {
         if (!node.isNumber()) {
             return null;
         }
-        long value = node.asLong();
+        long value = node.asLong(0L);
         return value >= 0 && value <= MAX_REST_SECONDS ? (short) value : null;
     }
 }

@@ -123,7 +123,7 @@ class TheDrawerRendersTest {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
         spring.registerBean("webSecurityExpressionHandler",
-                org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler.class);
+                WebExpressions.class);
         spring.refresh();
         servletContext.setAttribute(
                 org.springframework.web.context.WebApplicationContext

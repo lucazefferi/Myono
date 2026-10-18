@@ -9,8 +9,8 @@ import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WrittenDiet;
 
@@ -108,7 +108,7 @@ final class DietPlanJson {
         if (!node.isTextual()) {
             return DayTag.INVALID;
         }
-        String value = AiPhotoRules.sanitize(node.asText("")).toUpperCase(Locale.ROOT);
+        String value = AiPhotoRules.sanitize(node.asString("")).toUpperCase(Locale.ROOT);
         if ("EVERY_DAY".equals(value)) {
             return new DayTag(true, null);
         }
@@ -164,7 +164,7 @@ final class DietPlanJson {
         if (!node.isTextual()) {
             return null;
         }
-        String value = AiPhotoRules.sanitize(node.asText(""));
+        String value = AiPhotoRules.sanitize(node.asString(""));
         if (value.isEmpty()) {
             return null;
         }
@@ -179,7 +179,7 @@ final class DietPlanJson {
         if (!node.isNumber()) {
             return null;
         }
-        long value = node.asLong();
+        long value = node.asLong(0L);
         return value > 0 && value <= max ? (int) value : null;
     }
 

@@ -18,8 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Scan S-094: quello che Dependabot non vede non lo propone, e niente lo dice.
@@ -37,15 +37,16 @@ class DependabotSeesEveryPinTest {
     @DisplayName("ogni pin di sicurezza del pom è usato dal nostro dependencyManagement")
     void everySecurityPinIsNamedWhereDependabotLooks() throws IOException {
         String pom = Files.readString(Path.of("pom.xml"), StandardCharsets.UTF_8);
-        // The block of pins starts at its own comment, which says why they are pinned.
-        String pins = pom.substring(pom.indexOf("Boot 3.5.16 is the final OSS release"),
-                pom.indexOf("</properties>"));
+        // The block of pins starts at its own comment, which says why they are pinned. Since Boot 4.1.1 (18/10) it
+        // is empty: the rule stays for the next fix the parent does not carry yet.
+        int block = pom.indexOf("SECURITY PINS");
+        assertThat(block).as("il blocco dei pin di sicurezza, anche vuoto, sta nelle proprietà").isPositive();
+        String pins = COMMENT.matcher(pom.substring(block, pom.indexOf("</properties>"))).replaceAll("");
         List<String> names = Pattern.compile("<([\\w.-]+\\.version)>").matcher(pins).results()
                 .map(match -> match.group(1)).toList();
         String managed = COMMENT.matcher(pom.substring(pom.indexOf("<dependencyManagement>"),
                 pom.indexOf("</dependencyManagement>"))).replaceAll("");
 
-        assertThat(names).contains("tomcat.version", "jackson-bom.version", "postgresql.version");
         assertThat(names).allSatisfy(name -> assertThat(managed)
                 .as("%s è letto solo dal genitore: Dependabot non lo aggiornerà mai", name)
                 .contains("<version>${" + name + "}</version>"));
@@ -54,21 +55,21 @@ class DependabotSeesEveryPinTest {
     @Test
     @DisplayName("ogni file in static/vendor è la versione e l'impronta che il manifesto dice")
     void theVendoredFilesAreWhatTheManifestNames() throws IOException, NoSuchAlgorithmException {
-        JsonNode manifest = new ObjectMapper().readTree(Path.of("tools/vendor/package.json").toFile());
+        JsonNode manifest = app.hybrx.TestJson.mapper().readTree(Path.of("tools/vendor/package.json").toFile());
         List<String> onDisk;
         try (var files = Files.list(Path.of("src/main/resources/static/vendor"))) {
             onDisk = files.map(Path::toString).sorted().toList();
         }
 
         List<String> named = manifest.get("vendored").properties().stream()
-                .map(entry -> Path.of(entry.getValue().get("file").asText()).toString())
+                .map(entry -> Path.of(entry.getValue().get("file").asString("")).toString())
                 .sorted().toList();
         assertThat(named).as("un file in static/vendor che il manifesto non nomina").isEqualTo(onDisk);
 
         for (Map.Entry<String, JsonNode> entry : manifest.get("vendored").properties()) {
             String library = entry.getKey();
-            String version = manifest.get("dependencies").get(library).asText();
-            byte[] file = Files.readAllBytes(Path.of(entry.getValue().get("file").asText()));
+            String version = manifest.get("dependencies").get(library).asString("");
+            byte[] file = Files.readAllBytes(Path.of(entry.getValue().get("file").asString("")));
 
             // A version Dependabot raised is red here until the file itself is replaced.
             Matcher written = Pattern.compile("(?<![\\d.])" + Pattern.quote(version) + "(?![\\d.])")
@@ -78,7 +79,7 @@ class DependabotSeesEveryPinTest {
                     .isTrue();
             assertThat(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file)))
                     .as("%s: il file non è quello registrato nel manifesto", library)
-                    .isEqualTo(entry.getValue().get("sha256").asText());
+                    .isEqualTo(entry.getValue().get("sha256").asString(""));
         }
     }
 

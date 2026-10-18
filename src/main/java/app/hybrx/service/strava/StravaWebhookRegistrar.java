@@ -1,6 +1,6 @@
 package app.hybrx.service.strava;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -124,7 +124,7 @@ public class StravaWebhookRegistrar {
     private void adoptOrCreate(String callback) {
         for (JsonNode existing : client.pushSubscriptions()) {
             long id = existing.path("id").asLong(0);
-            String url = existing.path("callback_url").asText("");
+            String url = existing.path("callback_url").asString("");
             if (callback.equals(url)) {
                 if (subscription.remember(id, callback)) {
                     log.info("Strava push subscription {} already registered for {}", id, callback);

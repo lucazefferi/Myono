@@ -7,8 +7,8 @@ import app.hybrx.model.Role;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.RateLimiter;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,13 +17,13 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -82,20 +82,20 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     }
 
     private String body(Read read, Object count) throws Exception {
-        String date = read.context().get("windows").get(0).get("date").asText();
-        return json.writeValueAsString(Map.of("ticket", read.context().get("ticket").asText(),
+        String date = read.context().get("windows").get(0).get("date").asString("");
+        return json.writeValueAsString(Map.of("ticket", read.context().get("ticket").asString(""),
                 "consent", true,
                 "provider", "HEALTHKIT", "days", List.of(Map.of("date", date, "steps", count))));
     }
 
-    private MockHttpServletRequestBuilder upload(Read read, CurrentUserPrincipal who, String body) {
+    private AbstractMockHttpServletRequestBuilder<?> upload(Read read, CurrentUserPrincipal who, String body) {
         return post("/api/health/steps").session(read.session())
                 .with(user(who)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
     private String workoutBody(Read read, String provider, String externalId) throws Exception {
         Instant windowStart = Instant.parse(
-                read.context().get("workoutWindow").get("start").asText());
+                read.context().get("workoutWindow").get("start").asString(""));
         Instant start = windowStart.plusSeconds(86400);
         Map<String, Object> workout = Map.ofEntries(
                 Map.entry("externalId", externalId),
@@ -114,13 +114,13 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
                 Map.entry("elevationGainMeters", 52),
                 Map.entry("calories", 620));
         return json.writeValueAsString(Map.of(
-                "ticket", read.context().get("ticket").asText(),
+                "ticket", read.context().get("ticket").asString(""),
                 "consent", true,
                 "provider", provider,
                 "workouts", List.of(workout)));
     }
 
-    private MockHttpServletRequestBuilder uploadWorkouts(
+    private AbstractMockHttpServletRequestBuilder<?> uploadWorkouts(
             Read read, CurrentUserPrincipal who, String body) {
         return post("/api/health/workouts")
                 .session(read.session()).with(user(who)).with(csrf())
@@ -277,10 +277,10 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     }
 
     /** Il corpo di una lettura con il primo allenamento cambiato. */
-    private String withWorkout(String body, java.util.function.Consumer<com.fasterxml.jackson.databind.node.ObjectNode> change)
+    private String withWorkout(String body, java.util.function.Consumer<tools.jackson.databind.node.ObjectNode> change)
             throws Exception {
-        var tree = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(body);
-        change.accept((com.fasterxml.jackson.databind.node.ObjectNode) tree.get("workouts").get(0));
+        var tree = (tools.jackson.databind.node.ObjectNode) json.readTree(body);
+        change.accept((tools.jackson.databind.node.ObjectNode) tree.get("workouts").get(0));
         return json.writeValueAsString(tree);
     }
 

@@ -12,8 +12,8 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.GymBrief;
@@ -208,7 +208,7 @@ public class GymPlanWriter {
         String reply;
         try {
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(userId) + instructions(wanted) + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(contextFor(userId, wanted, asked, focus))
                     .call()
@@ -502,7 +502,7 @@ public class GymPlanWriter {
         if (!node.isTextual()) {
             return null;
         }
-        String value = AiPhotoRules.sanitize(node.asText());
+        String value = AiPhotoRules.sanitize(node.asString(""));
         if (value.isEmpty()) {
             return null;
         }
@@ -514,7 +514,7 @@ public class GymPlanWriter {
         if (!node.isTextual()) {
             return null;
         }
-        String value = AiPhotoRules.sanitize(node.asText());
+        String value = AiPhotoRules.sanitize(node.asString(""));
         if (value.isEmpty()) {
             return null;
         }

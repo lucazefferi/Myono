@@ -40,7 +40,7 @@ public final class LayoutPages {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
         spring.registerBean("webSecurityExpressionHandler",
-                org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler.class);
+                WebExpressions.class);
         // I messaggi anche per il contesto di Spring, come nell'applicazione: th:errors risolve i codici
         // di un errore di campo da lì, non dal risolutore di Thymeleaf.
         spring.registerBean("messageSource", ResourceBundleMessageSource.class, () -> {

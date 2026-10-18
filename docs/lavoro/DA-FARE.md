@@ -808,7 +808,7 @@ ricalcola dal registro e va rossa quando non tornano. Chi chiude una voce dello 
 due righe nello stesso commit.
 
 <!-- scan-memo:start -->
-**Aperte: 34** — CRITICO 0 · ALTO 2 · MEDIO 10 · BASSO 17 · altre 5
+**Aperte: 33** — CRITICO 0 · ALTO 2 · MEDIO 9 · BASSO 17 · altre 5
 **Critiche e alte ancora aperte:** S-002, S-131
 <!-- scan-memo:end -->
 
@@ -816,10 +816,13 @@ due righe nello stesso commit.
 che nessuno rifà non dice più quali delle chiuse si sono riaperte. La 500 della home di stamattina
 (S-001, riaperto per tutti i riquadri da una correzione del giorno stesso) è esattamente quella forma.
 
-## 17. La migrazione a Spring Boot 4 e Spring AI 2
+## 17. ~~La migrazione a Spring Boot 4 e Spring AI 2~~ — *fatta (18/10)*
 
-**Stato:** messa in lista il 24/09, non avviata: *«migrazione spring in lista»*. Voce dello scan:
-`docs/lavoro/SCAN-PRODUZIONE.md` S-093.
+**Stato: fatta il 18/10** (Luca: *«Fai la migrazione di Spring adesso»*; `docs/DECISIONI.md` 2026-10-18 (1), scan S-093
+`CORRETTO`). Spring Boot 4.1.1 e Spring AI 2.0.1, che corregge la CVE-2026-59318; non la 2.1, ancora in prova. Il client
+nostro della Responses API resta (§34). Il resto di questa voce è la storia.
+
+Messa in lista il 24/09: *«migrazione spring in lista»*. Voce dello scan: `docs/lavoro/SCAN-PRODUZIONE.md` S-093.
 
 **Perché serve.** Spring Boot 3.5.16 è l'ultima versione libera della linea 3.5 (`pom.xml`, il commento
 sul parent). Spring AI 1.1.8 porta una vulnerabilità nota, CVE-2026-59318, che qui è contenuta - ogni
@@ -3127,7 +3130,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§15** | Togliere Strava | chiude i due difetti del webhook pubblico (scan S-012, S-013). Da decidere: revoca dei token e della sottoscrizione, informative, migrazione | — | da fare |
-| **§17** | La migrazione a Spring Boot 4 e Spring AI 2 | la linea 3.5 è finita e la vulnerabilità di Spring AI è contenuta, non corretta (scan S-093). Una sessione sola, in un ramo suo | — | in lista (24/09) |
+| **§17** | ~~La migrazione a Spring Boot 4 e Spring AI 2~~ | Boot 4.1.1 e Spring AI 2.0.1 (scan S-093) | — | fatta (18/10) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
 | **§33** | Il catalogo degli esercizi e la scheda da PT | free-exercise-db (152 + 17 nostri, niente foto) in un file del jar, una tabella per le chiavi, la ricerca in memoria; le regole di un PT con le fonti, sport per sport per le discipline dell'app; i nomi in italiano e in inglese, e la ricerca nelle due lingue; Java fa scheletro e candidati, il modello legge le parole e sceglie fra quattro; «Sostituisci»; i nomi scritti a mano collegati; tutte le barre a trattini. Piano in `CATALOGO-ESERCIZI.md`, sette lotti | Davide (selezione, nomi, tabelle) | su `main` (05/10): lotti 0-6 e lo scan; il modello sui nomi liberi e i nomi nella lingua del momento non si fanno (Luca, 05/10); restano due punti dello scan e le revisioni di Davide |
 | **§36** | Il dolore e i DOMS che adattano le sedute: lotti 2 e 3 | ~~la palestra esercizio per esercizio, la riga sulla scheda e sulla home (lotto 2); «Come va?», l'infortunio al giorno 7, i DOMS per tutti gli sport (lotto 3)~~, fatti il 06/10. ~~Le revisioni di Davide~~ (le tabelle delle zone, i tagli in chili, gli esercizi senza peso): *«Soglie ok»* il 06/10 | — | fatta (06/10) |

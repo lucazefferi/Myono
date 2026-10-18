@@ -22,7 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.UploadedImage;
 
@@ -49,7 +49,7 @@ class AWrittenMealStaysOffThePhotoLaneTest {
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);
         when(budget.reserve(any(), anyString())).thenReturn(busy);
         when(budget.reservePhoto(any(), anyString())).thenReturn(busy);
-        return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
+        return new MealEstimateService(coach, budget, mock(AiMetrics.class), app.hybrx.TestJson.mapper(),
                 mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite());
     }
 

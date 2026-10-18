@@ -105,7 +105,7 @@ class StravaSyncServiceTest {
         UUID created = UUID.randomUUID();
         when(users.getProfile(USER)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
         when(client.activity(any(), eq(12345L))).thenReturn(
-                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree("""
+                app.hybrx.TestJson.mapper().readTree("""
                         {"id":12345,"athlete":{"id":777},"start_date":"2026-09-25T09:35:00Z",
                          "sport_type":"Run","elapsed_time":2183,"moving_time":1739,"distance":6010.0}
                         """));
@@ -123,7 +123,7 @@ class StravaSyncServiceTest {
         UUID created = UUID.randomUUID();
         when(users.getProfile(USER)).thenReturn(mock(app.hybrx.dto.AthleteProfile.class));
         when(client.activity(any(), eq(12345L))).thenReturn(
-                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().readTree("""
+                app.hybrx.TestJson.mapper().readTree("""
                         {"id":12345,"athlete":{"id":777},"start_date":"2026-09-25T09:35:00Z",
                          "sport_type":"Run","elapsed_time":628,"moving_time":628,"distance":2000.0,
                          "laps":[{"lap_index":1,"elapsed_time":318,"distance":1000.0},
@@ -167,7 +167,7 @@ class StravaSyncServiceTest {
     @DisplayName("a queued delete for an activity Strava still serves deletes nothing")
     void unconfirmedDeletionDeletesNothing() {
         when(client.activity(any(), eq(12345L))).thenReturn(
-                com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode());
+                app.hybrx.TestJson.mapper().createObjectNode());
 
         service.importQueued(ATHLETE, 12345, "delete");
 

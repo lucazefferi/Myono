@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.ui.ExtendedModelMap;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.service.ExerciseCatalog;
@@ -41,7 +41,7 @@ import app.hybrx.view.TemplatePages;
  */
 class ASwapForTodayIsOfferedUnderEveryExerciseTest {
 
-    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(new ObjectMapper()));
+    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(app.hybrx.TestJson.mapper()));
     private static final String SQUAT = "Barbell_Squat";
 
     @BeforeEach

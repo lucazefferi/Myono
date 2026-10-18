@@ -17,8 +17,8 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.config.CacheConfig;
 import app.hybrx.dto.CatalogExercise;
@@ -189,7 +189,7 @@ public class GymWordsReader {
         String reply;
         try {
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(instructions())
                     .user(words.text())
                     .call()
@@ -284,7 +284,7 @@ public class GymWordsReader {
                     break;
                 }
                 for (Pattern pattern : Pattern.values()) {
-                    if (pattern.name().equals(node.asText(""))) {
+                    if (pattern.name().equals(node.asString(""))) {
                         patterns.add(pattern);
                     }
                 }
@@ -319,7 +319,7 @@ public class GymWordsReader {
                 break;
             }
             for (Pattern pattern : Pattern.values()) {
-                if (pattern.name().equals(node.asText(""))) {
+                if (pattern.name().equals(node.asString(""))) {
                     found.add(pattern);
                 }
             }
@@ -336,7 +336,7 @@ public class GymWordsReader {
                 break;
             }
             if (node.isTextual()) {
-                catalog.meaning(node.asText()).forEach(exercise -> ids.add(exercise.id()));
+                catalog.meaning(node.asString("")).forEach(exercise -> ids.add(exercise.id()));
             }
         }
         return ids;

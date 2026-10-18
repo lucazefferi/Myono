@@ -20,7 +20,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.TrainingPlanView;
@@ -37,7 +37,7 @@ import app.hybrx.service.TrainingPlanService;
  */
 class TheReplaceSheetOpensBothWaysTest {
 
-    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(new ObjectMapper()));
+    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(app.hybrx.TestJson.mapper()));
     private static final String SQUAT = "Barbell_Squat";
 
     @BeforeEach

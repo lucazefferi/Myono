@@ -20,8 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * L'export di un atleta, su un database vero: tutto di lui, niente di un altro, nessun segreto.
@@ -89,7 +89,7 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
     @Autowired
     private JdbcTemplate jdbc;
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = app.hybrx.TestJson.mapper();
 
     @Test
     @DisplayName("tutto dell'atleta, niente dello spettatore, nessun segreto")
@@ -104,7 +104,7 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
         Map<String, List<JsonNode>> byTable = new HashMap<>();
         for (String line : lines) {
             JsonNode row = json.readTree(line);
-            byTable.computeIfAbsent(row.get("table").asText(), t -> new java.util.ArrayList<>())
+            byTable.computeIfAbsent(row.get("table").asString(""), t -> new java.util.ArrayList<>())
                     .add(row.get("row"));
         }
         Set<String> tables = new TreeSet<>(jdbc.queryForList("""
@@ -116,7 +116,7 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
         exported.remove("export");
         assertThat(exported).as("ogni tabella dei dati di un atleta, e nessun'altra").isEqualTo(tables);
         assertThat(byTable.get("export")).singleElement()
-                .satisfies(head -> assertThat(head.get("athlete").asText()).isEqualTo(a.toString()));
+                .satisfies(head -> assertThat(head.get("athlete").asString("")).isEqualTo(a.toString()));
 
         for (String table : tables) {
             Set<String> columns = new HashSet<>(jdbc.queryForList("""
@@ -125,16 +125,16 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
             columns.removeAll(OMITTED.getOrDefault(table, Set.of()));
             for (JsonNode row : byTable.get(table)) {
                 Set<String> keys = new TreeSet<>();
-                row.fieldNames().forEachRemaining(keys::add);
+                keys.addAll(row.propertyNames());
                 assertThat(keys).as("le colonne di %s", table).isEqualTo(new TreeSet<>(columns));
                 if (row.has("user_id")) {
-                    assertThat(row.get("user_id").asText()).as("una riga di %s", table).isEqualTo(a.toString());
+                    assertThat(row.get("user_id").asString("")).as("una riga di %s", table).isEqualTo(a.toString());
                 } else if (!table.equals("users")) {
                     Parent parent = CHILDREN.get(table);
                     assertThat(parent).as("%s non ha user_id: va in CHILDREN con la sua madre", table).isNotNull();
                     assertThat(idsOf(byTable.get(parent.table())))
                             .as("la madre di una riga di %s è nell'export", table)
-                            .contains(row.get(parent.column()).asText());
+                            .contains(row.get(parent.column()).asString(""));
                 }
             }
         }
@@ -159,7 +159,7 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
 
     private static Set<String> idsOf(List<JsonNode> rows) {
         Set<String> ids = new HashSet<>();
-        rows.forEach(row -> ids.add(row.get("id").asText()));
+        rows.forEach(row -> ids.add(row.get("id").asString("")));
         return ids;
     }
 

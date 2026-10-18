@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import app.hybrx.dto.BlockFields;
 import app.hybrx.dto.PlanBlocksForm;
@@ -73,7 +73,7 @@ final class BlocksJson {
     }
 
     private static Kind kind(JsonNode node) {
-        String value = node.isTextual() ? node.asText().strip().toUpperCase(Locale.ROOT) : "";
+        String value = node.isTextual() ? node.asString("").strip().toUpperCase(Locale.ROOT) : "";
         for (Kind kind : Kind.values()) {
             if (kind.name().equals(value)) {
                 return kind;
@@ -83,7 +83,7 @@ final class BlocksJson {
     }
 
     private static String station(JsonNode node) {
-        String value = node.isTextual() ? node.asText().strip().toUpperCase(Locale.ROOT) : "";
+        String value = node.isTextual() ? node.asString("").strip().toUpperCase(Locale.ROOT) : "";
         for (HyroxStation station : HyroxStation.values()) {
             if (station.name().equals(value)) {
                 return station.name();
@@ -97,7 +97,7 @@ final class BlocksJson {
         if (!node.isNumber()) {
             return null;
         }
-        long value = Math.round(node.asDouble());
+        long value = Math.round(node.asDouble(0.0));
         return value < least || value > most ? null : (int) value;
     }
 
@@ -106,7 +106,7 @@ final class BlocksJson {
         if (!node.isTextual()) {
             return null;
         }
-        String clean = AiPhotoRules.sanitize(node.asText());
+        String clean = AiPhotoRules.sanitize(node.asString(""));
         if (clean.isEmpty()) {
             return null;
         }

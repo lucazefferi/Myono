@@ -16,7 +16,7 @@ import java.util.UUID;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -121,7 +121,7 @@ public final class CoachPages {
 
         /** Un modulo qualunque della chat, senza script: {@code /chat/pain} dalla home (lotto 3, 06/10). */
         public BodyPages.Answer post(String path, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post.param(fields[i], fields[i + 1]);
             }
@@ -142,7 +142,7 @@ public final class CoachPages {
         }
 
         public BodyPages.Answer get(String path, Map<String, Object> flash) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path);
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(path);
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
@@ -161,7 +161,7 @@ public final class CoachPages {
         }
 
         public BodyPages.Answer post(String path, boolean htmx, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post = post.param(fields[i], fields[i + 1]);
             }
@@ -172,7 +172,7 @@ public final class CoachPages {
         }
 
         public BodyPages.Answer get(Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/memory");
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/memory");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
@@ -195,7 +195,7 @@ public final class CoachPages {
         }
 
         public BodyPages.Answer post(String path, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post = post.param(fields[i], fields[i + 1]);
             }
@@ -203,7 +203,7 @@ public final class CoachPages {
         }
 
         public BodyPages.Answer get(Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/check-up");
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/check-up");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }

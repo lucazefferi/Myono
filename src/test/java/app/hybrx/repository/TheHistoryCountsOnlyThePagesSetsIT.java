@@ -14,8 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.ItUsers;
@@ -63,7 +63,7 @@ class TheHistoryCountsOnlyThePagesSetsIT extends DatabaseIntegrationTestBase {
                         .replaceFirst("\\?", "'" + athlete + "'")
                         .replaceFirst("\\?", Integer.toString(PAGE))
                         .replaceFirst("\\?", "0"), String.class);
-        long loops = loopsOver(new ObjectMapper().readTree(plan).get(0).get("Plan"), "workout_set_logs");
+        long loops = loopsOver(app.hybrx.TestJson.mapper().readTree(plan).get(0).get("Plan"), "workout_set_logs");
         assertThat(loops).as("volte che il piano legge le serie").isLessThanOrEqualTo(2L * PAGE);
 
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
@@ -71,7 +71,7 @@ class TheHistoryCountsOnlyThePagesSetsIT extends DatabaseIntegrationTestBase {
 
     /** Somma i giri dei nodi che leggono la tabella, in tutto l'albero del piano. */
     private static long loopsOver(JsonNode node, String table) {
-        long loops = table.equals(node.path("Relation Name").asText()) ? node.path("Actual Loops").asLong() : 0;
+        long loops = table.equals(node.path("Relation Name").asString("")) ? node.path("Actual Loops").asLong(0L) : 0;
         for (JsonNode child : node.path("Plans")) {
             loops += loopsOver(child, table);
         }

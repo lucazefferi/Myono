@@ -1,10 +1,10 @@
 package app.hybrx.dto;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.io.IOException;
@@ -26,9 +26,9 @@ public record HealthSleepUpload(
             @JsonDeserialize(using = MinutesDeserializer.class) Integer minutes) {}
 
     /** La coercizione di Jackson da virgola o da stringa nasconderebbe un valore malformato. */
-    public static final class MinutesDeserializer extends JsonDeserializer<Integer> {
+    public static final class MinutesDeserializer extends ValueDeserializer<Integer> {
         @Override
-        public Integer deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+        public Integer deserialize(JsonParser parser, DeserializationContext context) {
             if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
                 return (Integer) context.handleUnexpectedToken(Integer.class, parser);
             }

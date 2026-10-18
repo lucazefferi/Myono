@@ -28,7 +28,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.config.CacheConfig;
 import app.hybrx.dto.CatalogExercise;
@@ -42,11 +42,11 @@ import app.hybrx.dto.CatalogExercise.Pattern;
  */
 class TheAthletesWordsBecomeCatalogueIdsTest {
 
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private static GymWordsReader reader(CoachClient coach, AiBudgetGuard budget) {
-        return new GymWordsReader(coach, budget, mock(AiMetrics.class), CATALOG, new ObjectMapper());
+        return new GymWordsReader(coach, budget, mock(AiMetrics.class), CATALOG, app.hybrx.TestJson.mapper());
     }
 
     private static final GymWordsReader PARSER = reader(mock(CoachClient.class), mock(AiBudgetGuard.class));

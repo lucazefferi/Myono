@@ -23,7 +23,6 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.model.tool.ToolExecutionResult;
-import org.springframework.ai.openai.api.OpenAiApi;
 
 import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.UserAccountRepository;
@@ -88,9 +87,13 @@ class TheLedgerKnowsWhatWasCachedTest {
         verify(calls).recordSpend(call, 29_500, 400, 8_192, "the-model");
     }
 
-    private static OpenAiApi.Usage openAiUsage(int prompt, int completion, int cached) {
-        return new OpenAiApi.Usage(completion, prompt, prompt + completion,
-                new OpenAiApi.Usage.PromptTokensDetails(null, cached), null);
+    /** L'uso come lo dà l'SDK di OpenAI (Spring AI 2), con i token in cache nel dettaglio del prompt. */
+    private static com.openai.models.completions.CompletionUsage openAiUsage(int prompt, int completion, int cached) {
+        return com.openai.models.completions.CompletionUsage.builder()
+                .promptTokens(prompt).completionTokens(completion).totalTokens(prompt + completion)
+                .promptTokensDetails(com.openai.models.completions.CompletionUsage.PromptTokensDetails.builder()
+                        .cachedTokens(cached).build())
+                .build();
     }
 
     private static ChatResponse response(Usage usage) {

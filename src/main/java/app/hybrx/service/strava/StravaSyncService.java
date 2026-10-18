@@ -14,7 +14,7 @@ import app.hybrx.service.DashboardService;
 import app.hybrx.service.TrainingLoadCalculator;
 import app.hybrx.service.UserService;
 import app.hybrx.util.IdGenerator;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -415,10 +415,10 @@ public class StravaSyncService {
     private void importActivity(UUID userId, long expectedAthleteId, Integer profileMaxHr, JsonNode json) {
         // object_id comes from an unsigned public request. The authenticated API response is the
         // authority: never attach another athlete's public activity to this Hybrx account.
-        if (json.path("athlete").path("id").asLong() != expectedAthleteId) {
+        if (json.path("athlete").path("id").asLong(0L) != expectedAthleteId) {
             throw new IllegalStateException("Strava activity owner does not match the OAuth connection");
         }
-        String externalId = Long.toString(json.path("id").asLong());
+        String externalId = Long.toString(json.path("id").asLong(0L));
         // Already here under its own row: the first check. Folded into a row written by another
         // source - a gym session finished in the application, then synced from here - is found by
         // the common write through its observation in activity_sources; the second check is only
@@ -432,10 +432,10 @@ public class StravaSyncService {
         double distance = json.path("distance").asDouble(0);
         Double pace = distance > 0 && moving > 0 ? moving / (distance / 1000d) : null;
         NewActivity activity = new NewActivity(
-                Instant.parse(json.path("start_date").asText()),
+                Instant.parse(json.path("start_date").asString("")),
                 // Strava's own vocabulary ("Run", "WeightTraining", "VirtualRide") is not ours, and
                 // storing it verbatim printed the raw message key on the athlete's screen.
-                SportType.normalize(json.path("sport_type").asText()).id(),
+                SportType.normalize(json.path("sport_type").asString("")).id(),
                 integer(json, "elapsed_time"), moving, positiveDouble(json, "distance"),
                 nullableInteger(json, "average_heartrate"), nullableInteger(json, "max_heartrate"), pace,
                 nullableInteger(json, "average_watts"), nullableInteger(json, "max_watts"),
@@ -449,7 +449,7 @@ public class StravaSyncService {
             // grew, every figure above it stayed on yesterday's numbers.
             events.publishEvent(new ActivityImportedEvent(userId, created));
             // And its charts: Strava's streams, queued for the poller (StravaCharts).
-            charts.askAfterImport(userId, expectedAthleteId, json.path("id").asLong(), created);
+            charts.askAfterImport(userId, expectedAthleteId, json.path("id").asLong(0L), created);
             // And its laps, which are in the detail already here: no call of their own (25/09).
             // Dopo l'evento dell'allenamento: chi li aspetta per una seduta a blocchi (WatchLaps) lo sa da qui.
             if (laps.writeIfNone(userId, created, SOURCE, StravaStreams.lapsOf(json)) > 0) {
@@ -480,7 +480,7 @@ public class StravaSyncService {
     }
 
     private Integer nullableInteger(JsonNode json, String field) {
-        return json.hasNonNull(field) ? (int) Math.round(json.get(field).asDouble()) : null;
+        return json.hasNonNull(field) ? (int) Math.round(json.get(field).asDouble(0.0)) : null;
     }
 
     /**
@@ -498,7 +498,7 @@ public class StravaSyncService {
     }
 
     private Double nullableDouble(JsonNode json, String field) {
-        return json.hasNonNull(field) ? json.get(field).asDouble() : null;
+        return json.hasNonNull(field) ? json.get(field).asDouble(0.0) : null;
     }
 
     /** The queue's deduplication keys: sixty-four characters whatever goes in. */

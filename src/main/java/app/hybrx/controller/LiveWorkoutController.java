@@ -22,11 +22,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectReader;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -106,8 +106,9 @@ public class LiveWorkoutController {
         return JsonMapper.builder()
                 .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
-                        DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
-                        DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+                        DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+                // In Jackson 3 the enum rule has its own family (18/10): the same rule, a number is not a sport.
+                .enable(tools.jackson.databind.cfg.EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
                 .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
                 .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
                 .build().readerFor(type);
@@ -490,7 +491,7 @@ public class LiveWorkoutController {
     static Optional<RunBody> parse(byte[] body) {
         try {
             return Optional.ofNullable(RUN_READER.readValue(body));
-        } catch (IOException | RuntimeException notTheBodyOfNow) {
+        } catch (RuntimeException notTheBodyOfNow) {
             try {
                 RunBodyBefore before = RUN_READER_BEFORE.readValue(body);
                 if (before == null) {
@@ -498,7 +499,7 @@ public class LiveWorkoutController {
                 }
                 log.info("Live run sent with the body of before lot 1b");
                 return Optional.of(before.withoutTypedDistance());
-            } catch (IOException | RuntimeException malformed) {
+            } catch (RuntimeException malformed) {
                 return Optional.empty();
             }
         }
@@ -526,7 +527,7 @@ public class LiveWorkoutController {
     static Optional<IntervalsBody> parseIntervals(byte[] body) {
         try {
             return Optional.ofNullable(INTERVALS_READER.readValue(body));
-        } catch (IOException | RuntimeException malformed) {
+        } catch (RuntimeException malformed) {
             return Optional.empty();
         }
     }

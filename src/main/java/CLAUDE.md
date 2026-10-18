@@ -104,6 +104,17 @@ publish an event (`UnreadExercisesSeen`) or take an `ObjectProvider`, which is w
 `CoachOperations` already does for the writers. `TheBeansHaveNoCycleTest` reads the graph from the
 constructors and the `@Bean` methods and prints the whole circle when there is one.
 
+**Jackson 3 (dal 18/10) solleva dove Jackson 2 rispondeva vuoto.** `asText()` su un oggetto, `asInt()` su un testo che
+non è un numero e `textValue()` su un nodo che non è testo sono eccezioni: in una risposta del modello, cioè in JSON che
+non decidiamo noi, si scrive la forma con il default (`asString("")`, `asInt(0)`, `stringValue(null)`). `JacksonException`
+non è più controllata, e i default dell'applicazione restano quelli di Jackson 2 (`spring.jackson.use-jackson2-defaults`:
+con quelli di Jackson 3 il catalogo degli esercizi non si leggeva). Una prova che costruisce un mapper a mano usa
+`TestJson.mapper()`.
+
+**Un indirizzo IPv6 arriva fra parentesi quadre** (Spring Framework 7): `getRemoteAddr()` dà `[2001:db8::1]`, e si legge
+solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo di una /64 diventava un secchio suo
+(`ALoginIsLimitedPerAccountTest`, 18/10).
+
 ## Le cache
 
 - **Cache only what is cheap to lose.** `CacheConfig` is the pattern: recomputable results, never

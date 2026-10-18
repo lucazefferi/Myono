@@ -16,7 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.DietPlan;
@@ -44,8 +44,9 @@ class AMealEditDoesNotLandOnANewerPlanTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final Instant SHOWN = Instant.parse("2026-09-20T08:15:30.123456Z");
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
-            .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper JSON = tools.jackson.databind.json.JsonMapper.builder()
+            .configureForJackson2()
+            .configure(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build();
 
     @Test
     @DisplayName("la scheda è stata sostituita dopo che la pagina l'ha mostrata: rifiutato, niente scritto")

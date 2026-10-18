@@ -20,7 +20,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.MealEstimate;
 import app.hybrx.model.ExerciseLoad;
@@ -47,7 +47,7 @@ class TheModelsFreeTextIsCheckedTest {
     void aLighterAlternativeIsChecked() {
         ExerciseReader reader = new ExerciseReader(mock(ExerciseReadingStore.class),
                 mock(CoachClient.class), mock(AiBudgetGuard.class), mock(AthleteLanguage.class),
-                new ObjectMapper(), new CoachTopicPolicy(), new ExerciseCatalog(new ObjectMapper()));
+                app.hybrx.TestJson.mapper(), new CoachTopicPolicy(), new ExerciseCatalog(app.hybrx.TestJson.mapper()));
         List<ExerciseReadingStore.Pending> asked = List.of(
                 new ExerciseReadingStore.Pending(UUID.randomUUID(), "Squat"),
                 new ExerciseReadingStore.Pending(UUID.randomUUID(), "Affondi"));
@@ -109,7 +109,7 @@ class TheModelsFreeTextIsCheckedTest {
         CoachTopicPolicy policy = new CoachTopicPolicy();
         SafeRewrite rewrite = model.rewritten == null ? SecondChecks.noRewrite()
                 : new SafeRewrite(coach, budget, policy, SecondChecks.off());
-        return new MealEstimateService(coach, budget, mock(AiMetrics.class), new ObjectMapper(),
+        return new MealEstimateService(coach, budget, mock(AiMetrics.class), app.hybrx.TestJson.mapper(),
                 mock(AthleteLanguage.class), policy, rewrite)
                 .estimate(ATHLETE, typed, List.of());
     }

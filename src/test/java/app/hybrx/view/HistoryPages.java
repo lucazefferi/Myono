@@ -15,7 +15,7 @@ import java.util.UUID;
 
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
@@ -76,7 +76,7 @@ public final class HistoryPages {
                 Map<String, Object> flash, String... params) {
             when(history.page(ATHLETE, Pages.within(page))).thenReturn(rows);
             when(history.count(ATHLETE)).thenReturn(total);
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/sessions")
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/sessions")
                     .param("page", String.valueOf(page));
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
@@ -193,7 +193,7 @@ public final class HistoryPages {
                     mock(app.hybrx.service.DashboardService.class), results,
                     mock(app.hybrx.service.RaceRuns.class));
             history = new app.hybrx.service.HistoryAndRecordsService(activities, lifts, recordRows,
-                    injuryRows, hidden, new app.hybrx.service.ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper()));
+                    injuryRows, hidden, new app.hybrx.service.ExerciseCatalog(app.hybrx.TestJson.mapper()));
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             app.hybrx.controller.CurrentAthlete athlete = mock(app.hybrx.controller.CurrentAthlete.class);
@@ -363,7 +363,7 @@ public final class HistoryPages {
         public BodyPages.Answer get(String path, Map<String, Object> flash, String... params) {
             // In italiano, come la pagina che render() disegna: i nomi dei dolori li scrive Java nella lingua della
             // richiesta (06/10), e una richiesta senza lingua li scriveva in inglese in una pagina italiana.
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
@@ -379,7 +379,7 @@ public final class HistoryPages {
 
         /** Un modulo, con i campi dati a coppie; un nome ripetuto parte due volte, come dal browser. */
         public BodyPages.Answer post(String path, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post = post.param(fields[i], fields[i + 1]);
             }
@@ -388,7 +388,7 @@ public final class HistoryPages {
 
         /** Un modulo come lo manda il browser: i campi presi dalla pagina resa ({@link Form}). */
         public BodyPages.Answer post(Form form) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(form.action());
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(form.action());
             for (Map.Entry<String, String> field : form.sent()) {
                 post = post.param(field.getKey(), field.getValue());
             }

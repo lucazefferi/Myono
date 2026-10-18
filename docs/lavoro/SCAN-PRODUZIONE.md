@@ -1666,7 +1666,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-093 — La linea Spring Boot 3.5 è finita, e la migrazione a Boot 4 non è in nessun elenco
-**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · IN SOSPESO (Luca, 24/09: «migrazione spring in lista» - `docs/lavoro/DA-FARE.md` §17, da riguardare entro la fine del 2026 o al primo avviso senza correzione sulla linea 3.5)**
+**MEDIO · VERIFICATO (giro 2: albero delle dipendenze risolto, documenti) + PLAUSIBILE (le date di fine supporto) · CORRETTO (18/10: Spring Boot 4.1.1 e Spring AI 2.0.1, che corregge la CVE-2026-59318; DECISIONI 2026-10-18 (1). Suite intera verde e IT su PostgreSQL verdi tranne TimescaleDB e la soglia della home, rossa anche su main; il limite dei tentativi per rete IPv6 rotto dalla migrazione trovato da ALoginIsLimitedPerAccountTest e corretto)**
 
 - **Dove**: `pom.xml:10` (Boot 3.5.16) e `:26-37`: *«Boot 3.5.16 is the final OSS release in the 3.5
   line… pinned here until the planned Boot 4 migration»*; `:24` Spring AI 1.1.8, con la CVE

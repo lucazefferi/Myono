@@ -17,7 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -54,15 +54,15 @@ class AModelReplyIsNeverQuotedInTheLogTest {
         logged.start();
         logger.addAppender(logged);
         try {
-            DietPlanJson.read(new ObjectMapper(), "{\"kcal\": diabete-tipo-2}");
-            DietPlanJson.read(new ObjectMapper(), "Pressione alta, prende il Ramipril da due anni");
+            DietPlanJson.read(app.hybrx.TestJson.mapper(), "{\"kcal\": diabete-tipo-2}");
+            DietPlanJson.read(app.hybrx.TestJson.mapper(), "Pressione alta, prende il Ramipril da due anni");
         } finally {
             logger.detachAppender(logged);
         }
 
         assertThat(logged.list).hasSize(2);
         assertThat(logged.list).allSatisfy(event -> assertThat(event.getFormattedMessage())
-                .contains("Diet plan reply").contains("JsonParseException")
+                .contains("Diet plan reply").contains("StreamReadException")
                 .doesNotContain("diabete").doesNotContain("Pressione").doesNotContain("Ramipril"));
     }
 

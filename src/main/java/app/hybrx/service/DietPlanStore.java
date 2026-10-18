@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.DietPlan;
@@ -60,7 +60,7 @@ public class DietPlanStore {
                 WrittenDiet read = json.readValue(stored.getPlanJson(), WrittenDiet.class);
                 return new WrittenDiet(stored.getCreatedAt(), read.kcal(), read.proteinG(),
                         read.carbsG(), read.fatG(), read.meals(), read.note(), stored.getSource());
-            } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+            } catch (RuntimeException e) {
                 // A row written by an older shape of this record. Better an empty page with the
                 // button on it than a stack trace over somebody's breakfast.
                 log.warn("Stored diet plan for user {} could not be read: {}", userId, e.getClass().getSimpleName());
@@ -139,7 +139,7 @@ public class DietPlanStore {
         WrittenDiet current;
         try {
             current = json.readValue(stored.getPlanJson(), WrittenDiet.class);
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException unreadable) {
+        } catch (RuntimeException unreadable) {
             log.warn("Stored diet plan for user {} could not be edited: {}", userId, unreadable.getClass().getSimpleName());
             return EDIT_ERROR;
         }
@@ -223,7 +223,7 @@ public class DietPlanStore {
     private String serialize(UUID userId, WrittenDiet written) {
         try {
             return json.writeValueAsString(written);
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (RuntimeException e) {
             log.warn("Could not serialise the diet plan for user {}: {}", userId, e.toString());
             return null;
         }

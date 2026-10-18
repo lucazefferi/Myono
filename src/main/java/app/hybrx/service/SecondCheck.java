@@ -153,7 +153,7 @@ public class SecondCheck {
                     // I nomi dei farmaci restano: sono proprio quello che il controllo cerca, e
                     // «prendi un [medicine]» direbbe meno di «prendi un Oki».
                     .advisors(advisor -> advisor.param(UnnamedMedicines.KEEP_THE_NAMES, true))
-                    .options(ChatOptions.builder().maxTokens(ROOM_FOR_A_VERDICT).temperature(0.0).build())
+                    .options(ChatOptions.builder().maxTokens(ROOM_FOR_A_VERDICT).temperature(0.0))
                     .call()
                     .chatResponse();
             budget.recordSpend(callId, response);

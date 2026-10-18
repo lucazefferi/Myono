@@ -67,7 +67,7 @@ class AnErrorPageWearsTheAthletesLookTest {
 
         @GetMapping("/pagina-che-non-c-e")
         String nowhere() throws NoResourceFoundException {
-            throw new NoResourceFoundException(HttpMethod.GET, "pagina-che-non-c-e");
+            throw new NoResourceFoundException(HttpMethod.GET, "pagina-che-non-c-e", "pagina-che-non-c-e");
         }
 
         @GetMapping("/si-rompe")

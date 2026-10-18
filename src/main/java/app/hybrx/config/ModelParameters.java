@@ -4,8 +4,6 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.model.ModelOptionsUtils;
-import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 
@@ -33,11 +31,14 @@ import org.springframework.ai.openai.OpenAiChatOptions;
  * {@code none}: è una classificazione, e ragionarci costerebbe più della risposta. Una richiesta che la Responses API
  * rifiuta si rifà da qui, una volta, e il registro lo dice: la chat non si rompe per un campo che il fornitore non vuole.
  *
- * <p><b>Perché in due punti.</b> Spring AI unisce i parametri della chiamata a quelli di default del modello
- * ({@code application.properties}: {@code max_tokens} 700 e la temperatura 0,3), e un parametro nullo nella
- * chiamata vuol dire «usa il default»: un parametro di default non si toglie chiamata per chiamata. Quindi i
- * default si riscrivono una volta, sul modello ({@link #fitted}), e i parametri di ogni chiamata qui
- * ({@link #call}).
+ * <p><b>Perché in due punti.</b> Il client di Spring AI unisce i parametri della chiamata a quelli del modello
+ * ({@link #getOptions}: {@code application.properties}, {@code max_tokens} 700 e la temperatura 0,3), e un parametro
+ * nullo nella chiamata vuol dire «usa il default»: un parametro di default non si toglie chiamata per chiamata. Quindi i
+ * default si riscrivono una volta ({@link #fitted}), e i parametri di ogni chiamata qui ({@link #call}). Con Spring AI 2
+ * (18/10) il modello di OpenAI usa le opzioni della richiesta così come arrivano, e quelle sue solo se la richiesta non ne
+ * ha: per questo una chiamata senza opzioni prende qui i default già scritti per il modello nuovo. Al client invece i
+ * default si danno come li scrive il chiamante, con {@code maxTokens}: in Spring AI 2 un {@code maxTokens} unito sopra a
+ * un {@code max_completion_tokens} si scarta, e ogni chiamata sarebbe uscita con il tetto di default.
  */
 final class ModelParameters implements ChatModel {
 
@@ -61,11 +62,13 @@ final class ModelParameters implements ChatModel {
      */
     static final int SHORTEST_THAT_REASONS = 400;
 
-    private final ChatModel model;
+    private final OpenAiChatModel model;
+    private final OpenAiChatOptions defaults;
     private final ResponsesChatModel responses;
 
-    private ModelParameters(ChatModel model, ResponsesChatModel responses) {
+    private ModelParameters(OpenAiChatModel model, OpenAiChatOptions defaults, ResponsesChatModel responses) {
         this.model = model;
+        this.defaults = defaults;
         this.responses = responses;
     }
 
@@ -83,25 +86,24 @@ final class ModelParameters implements ChatModel {
      * @param reasoning come raggiungerla; null, o un livello che non è fra {@link #EFFORTS}, la lascia spenta
      */
     static ChatModel fitted(ChatModel model, Reasoning reasoning) {
-        if (!(model instanceof OpenAiChatModel openAi) || !reasons(openAi.getDefaultOptions().getModel())) {
+        if (!(model instanceof OpenAiChatModel openAi) || !reasons(openAi.getOptions().getModel())) {
             return model;
         }
-        OpenAiChatOptions defaults = (OpenAiChatOptions) openAi.getDefaultOptions();
-        ChatModel completions = openAi.mutate().defaultOptions(fit(defaults)).build();
+        OpenAiChatOptions defaults = fit(openAi.getOptions());
         ResponsesChatModel responses = reasoning == null || !EFFORTS.contains(reasoning.effort()) ? null
                 : new ResponsesChatModel(reasoning.http(), reasoning.retries(), reasoning.tools(), reasoning.json(),
-                        defaults.getModel(), reasoning.effort(), completions.getDefaultOptions());
+                        defaults.getModel(), reasoning.effort(), defaults);
         log.info("Model {}: reasoning {}", defaults.getModel(), responses == null ? REASONING
                 : reasoning.effort() + " through the Responses API, for calls of at least " + SHORTEST_THAT_REASONS
                         + " tokens");
-        return new ModelParameters(completions, responses);
+        return new ModelParameters(openAi, defaults, responses);
     }
 
     /** Come si arriva alla Responses API: il client con l'indirizzo e la chiave, i ritentativi, gli strumenti, il livello. */
     record Reasoning(String effort, org.springframework.web.client.RestClient http,
-            org.springframework.retry.support.RetryTemplate retries,
+            org.springframework.core.retry.RetryTemplate retries,
             org.springframework.ai.model.tool.ToolCallingManager tools,
-            com.fasterxml.jackson.databind.ObjectMapper json) {
+            tools.jackson.databind.ObjectMapper json) {
     }
 
     /** Il tetto che una chiamata ha scritto, come {@code maxTokens} o già come {@code max_completion_tokens}. */
@@ -125,7 +127,8 @@ final class ModelParameters implements ChatModel {
 
     @Override
     public ChatResponse call(Prompt prompt) {
-        Prompt fitted = new Prompt(prompt.getInstructions(), fit(prompt.getOptions()));
+        Prompt fitted = new Prompt(prompt.getInstructions(),
+                prompt.getOptions() == null ? defaults : fit(prompt.getOptions()));
         if (responses != null && reasonsAbout(fitted.getOptions())) {
             try {
                 return responses.call(fitted);
@@ -142,33 +145,39 @@ final class ModelParameters implements ChatModel {
     private boolean reasonsAbout(ChatOptions options) {
         Integer cap = capOf(options);
         if (cap == null) {
-            cap = capOf(model.getDefaultOptions());
+            cap = capOf(defaults);
         }
         return cap == null || cap >= SHORTEST_THAT_REASONS;
     }
 
+    /**
+     * I default del modello come li ha scritti {@code application.properties}: è da qui che il client di Spring AI parte
+     * per ogni chiamata, e ci unisce sopra quelli del chiamante. Si riscrivono dopo, in {@link #call}: un
+     * {@code max_completion_tokens} già qui farebbe scartare il {@code maxTokens} della chiamata.
+     */
     @Override
-    public ChatOptions getDefaultOptions() {
-        return model.getDefaultOptions();
+    public ChatOptions getOptions() {
+        return model.getOptions();
     }
 
     /**
-     * I parametri scritti per un modello nuovo, su una copia: quelli del chiamante non si toccano. Gli
-     * strumenti della chat passano dalla stessa copia che fa {@code OpenAiChatModel}.
+     * I parametri scritti per un modello nuovo, su una copia: quelli del chiamante non si toccano. Con Spring AI 2 le
+     * opzioni di una chiamata dal client sono già quelle di OpenAI, unite ai default ({@link #getOptions}); una chiamata
+     * fatta a mano con le opzioni generiche diventa di OpenAI qui, con il tetto e la temperatura che ha.
      */
     static OpenAiChatOptions fit(ChatOptions options) {
         if (options == null) {
             return null;
         }
-        OpenAiChatOptions fitted = options instanceof OpenAiChatOptions openAi ? openAi.copy()
-                : options instanceof ToolCallingChatOptions tools
-                        ? ModelOptionsUtils.copyToTarget(tools, ToolCallingChatOptions.class, OpenAiChatOptions.class)
-                        : ModelOptionsUtils.copyToTarget(options, ChatOptions.class, OpenAiChatOptions.class);
-        if (fitted.getMaxTokens() != null) {
-            fitted.setMaxCompletionTokens(fitted.getMaxTokens());
-            fitted.setMaxTokens(null);
+        OpenAiChatOptions.Builder fitted = options instanceof OpenAiChatOptions openAi ? openAi.mutate()
+                : OpenAiChatOptions.builder().model(options.getModel()).maxTokens(options.getMaxTokens())
+                        .temperature(options.getTemperature()).topP(options.getTopP())
+                        .stopSequences(options.getStopSequences());
+        OpenAiChatOptions read = fitted.build();
+        if (read.getMaxTokens() != null) {
+            // In this order: the builder of Spring AI 2 logs a warning when one of the two is set over the other.
+            fitted.maxTokens(null).maxCompletionTokens(read.getMaxTokens());
         }
-        fitted.setReasoningEffort(REASONING);
-        return fitted;
+        return fitted.reasoningEffort(REASONING).build();
     }
 }

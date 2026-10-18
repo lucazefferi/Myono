@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.GymRecord;
 import app.hybrx.dto.RecordRow;
@@ -26,7 +26,7 @@ import app.hybrx.model.RecordArea;
  */
 class ARecordByHandMeetsItsExerciseTest {
 
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";

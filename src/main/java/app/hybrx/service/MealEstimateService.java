@@ -16,8 +16,8 @@ import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.MealEstimate;
 import app.hybrx.dto.UploadedImage;
@@ -271,7 +271,7 @@ public class MealEstimateService {
                             + " Read all " + media.size() + " of them and give one total.]"
                     : asked;
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(userId) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> {
                         message.text(question);
@@ -359,7 +359,7 @@ public class MealEstimateService {
         }
         try {
             JsonNode root = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply)));
-            String description = asDescription(root.path("description").asText(""));
+            String description = asDescription(root.path("description").asString(""));
             if (description.isEmpty()) {
                 return MealEstimate.unavailable("nutrition.error.notReadable");
             }
@@ -392,7 +392,7 @@ public class MealEstimateService {
         if (!node.isNumber()) {
             return null;
         }
-        long value = node.asLong();
+        long value = node.asLong(0L);
         return value >= 0 && value <= max ? (int) value : null;
     }
 

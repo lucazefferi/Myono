@@ -16,10 +16,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.TextLimits;
 import app.hybrx.event.PlanExercisesWritten;
@@ -228,7 +228,7 @@ public class ExerciseReader {
                 names.append(i + 1).append(". ").append(unknown.get(i).name()).append('\n');
             }
             var response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(userId) + INSTRUCTIONS)
                     .user(names.toString())
                     .call()
@@ -271,11 +271,11 @@ public class ExerciseReader {
             if (n < 1 || n > asked.size() || byNumber.containsKey(n)) {
                 continue;
             }
-            ExerciseLoad load = ExerciseLoad.from(item.path("load").asText(null))
+            ExerciseLoad load = ExerciseLoad.from(item.path("load").asString(null))
                     .orElse(ExerciseLoad.OTHER);
             String alternative = null;
             if (load == ExerciseLoad.HEAVY_LEGS) {
-                alternative = cleanName(item.path("lighter").asText(null));
+                alternative = cleanName(item.path("lighter").asString(null));
                 // The one free text in the answer, and the athlete reads it: it becomes the button
                 // "fai {alternativa}" and the exercise's name in the session (scan S-127). What the
                 // check would not show, the button does not offer; the load stays.

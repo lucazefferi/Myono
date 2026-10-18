@@ -177,7 +177,7 @@ public class SafeRewrite {
             ChatResponse response = client.prompt()
                     .system(instructions + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(asked)
-                    .options(ChatOptions.builder().maxTokens(room).temperature(0.2).build())
+                    .options(ChatOptions.builder().maxTokens(room).temperature(0.2))
                     .call()
                     .chatResponse();
             budget.recordSpend(callId, response);

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import app.hybrx.dto.ManualActivityForm;
@@ -78,14 +78,14 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     }
 
     /** Una camminata da 5,3 km con la durata sbagliata, com'è partita dal foglio. */
-    private static MockHttpServletRequestBuilder walk(String back) {
-        MockHttpServletRequestBuilder request = post("/activities/manual")
+    private static AbstractMockHttpServletRequestBuilder<?> walk(String back) {
+        AbstractMockHttpServletRequestBuilder<?> request = post("/activities/manual")
                 .param("sport", "WALKING").param("distanceKm", "5").param("distanceM", "300")
                 .param("durationH", "1").param("durationMin", "5").param("durationSec", "30").param("description", "");
         return back == null ? request : request.param("back", back);
     }
 
-    private MvcResult send(MockHttpServletRequestBuilder request) throws Exception {
+    private MvcResult send(AbstractMockHttpServletRequestBuilder<?> request) throws Exception {
         return mvc.perform(request).andReturn();
     }
 
@@ -171,7 +171,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @DisplayName("un rifiuto mette nel flash il modulo tagliato alla misura del foglio")
     void aRefusalCarriesABoundedForm() throws Exception {
         refuses("manual.error.duration");
-        MockHttpServletRequestBuilder huge = post("/activities/manual").param("back", "/sessions")
+        AbstractMockHttpServletRequestBuilder<?> huge = post("/activities/manual").param("back", "/sessions")
                 .param("sport", "S".repeat(50_000)).param("distanceKm", "9".repeat(50_000))
                 .param("distanceM", "300").param("durationH", "1".repeat(50_000)).param("durationMin", "5")
                 .param("description", "x".repeat(200_000));

@@ -4,11 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import java.io.IOException;
 
 /** Device data is untrusted input; ownership and time windows are supplied by the server. */
@@ -26,9 +26,9 @@ public record HealthStepsUpload(
             @JsonDeserialize(using = StepCountDeserializer.class) Integer steps) {}
 
     /** Jackson's default float/string coercion would hide a malformed device count. */
-    public static final class StepCountDeserializer extends JsonDeserializer<Integer> {
+    public static final class StepCountDeserializer extends ValueDeserializer<Integer> {
         @Override
-        public Integer deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+        public Integer deserialize(JsonParser parser, DeserializationContext context) {
             if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
                 return (Integer) context.handleUnexpectedToken(Integer.class, parser);
             }

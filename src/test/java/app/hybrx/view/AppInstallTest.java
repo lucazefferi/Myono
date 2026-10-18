@@ -2,8 +2,8 @@ package app.hybrx.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -62,7 +62,7 @@ class AppInstallTest {
     }
 
     private static JsonNode manifest() throws IOException {
-        return new ObjectMapper().readTree(MANIFEST.toFile());
+        return app.hybrx.TestJson.mapper().readTree(MANIFEST.toFile());
     }
 
     /**
@@ -81,8 +81,8 @@ class AppInstallTest {
     void theNameComesFromTheFileAndNotFromATextBox() throws IOException {
         JsonNode manifest = manifest();
 
-        assertThat(manifest.path("name").asText()).isEqualTo("Hybrx");
-        assertThat(manifest.path("short_name").asText()).isEqualTo("Hybrx");
+        assertThat(manifest.path("name").asString("")).isEqualTo("Hybrx");
+        assertThat(manifest.path("short_name").asString("")).isEqualTo("Hybrx");
     }
 
     /**
@@ -102,19 +102,19 @@ class AppInstallTest {
     void itMeetsTheInstallabilityCriteria() throws IOException {
         JsonNode manifest = manifest();
 
-        assertThat(manifest.path("display").asText())
+        assertThat(manifest.path("display").asString(""))
                 .as("a tab with an address bar around it is not an application")
                 .isIn("standalone", "fullscreen");
-        assertThat(manifest.path("scope").asText()).isEqualTo("/");
-        assertThat(manifest.path("start_url").asText())
+        assertThat(manifest.path("scope").asString("")).isEqualTo("/");
+        assertThat(manifest.path("start_url").asString(""))
                 .as("inside the scope, or the installed application opens outside itself")
                 .startsWith("/");
 
         List<String> sizes = new ArrayList<>();
         boolean maskable = false;
         for (JsonNode icon : manifest.path("icons")) {
-            sizes.add(icon.path("sizes").asText());
-            maskable |= icon.path("purpose").asText().contains("maskable");
+            sizes.add(icon.path("sizes").asString(""));
+            maskable |= icon.path("purpose").asString("").contains("maskable");
         }
 
         assertThat(sizes)
@@ -144,7 +144,7 @@ class AppInstallTest {
         assertThat(icons).isNotEmpty();
 
         for (JsonNode icon : icons) {
-            String src = icon.path("src").asText();
+            String src = icon.path("src").asString("");
             Path file = STATIC.resolve(src.substring(1));
 
             assertThat(file).as(src + " is promised by the manifest").exists();
@@ -158,7 +158,7 @@ class AppInstallTest {
             ByteBuffer header = ByteBuffer.wrap(bytes, 16, 8);
             assertThat(header.getInt() + "x" + header.getInt())
                     .as(src + " is drawn at the size the manifest advertises")
-                    .isEqualTo(icon.path("sizes").asText());
+                    .isEqualTo(icon.path("sizes").asString(""));
         }
     }
 

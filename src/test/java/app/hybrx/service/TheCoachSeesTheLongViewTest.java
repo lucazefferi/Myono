@@ -74,7 +74,7 @@ class TheCoachSeesTheLongViewTest {
     private final CoachLongView view =
             new CoachLongView(history, events, results, checkInsByName, weights, cycles, feedback, clock,
                     plans, workoutsByName, raceRuns, new ExerciseLookup(
-                            new ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper()), messages(), language));
+                            new ExerciseCatalog(app.hybrx.TestJson.mapper()), messages(), language));
 
     private static org.springframework.context.support.ReloadableResourceBundleMessageSource messages() {
         var source = new org.springframework.context.support.ReloadableResourceBundleMessageSource();

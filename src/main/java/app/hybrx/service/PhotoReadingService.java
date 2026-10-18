@@ -13,8 +13,8 @@ import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.PhotoReading;
 import app.hybrx.dto.UploadedImage;
@@ -213,7 +213,7 @@ public class PhotoReadingService {
         try {
             var speaks = language.of(userId);
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(speaks) + INSTRUCTIONS + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(message -> message
                             .text(caption == null || caption.isBlank()
@@ -270,14 +270,14 @@ public class PhotoReadingService {
         }
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
-            String reading = clip(AiPhotoRules.sanitize(root.path("reading").asText("")),
+            String reading = clip(AiPhotoRules.sanitize(root.path("reading").asString("")),
                     MAX_READING_LENGTH);
-            String note = clip(AiPhotoRules.sanitize(root.path("note").asText("")), MAX_NOTE_LENGTH);
+            String note = clip(AiPhotoRules.sanitize(root.path("note").asString("")), MAX_NOTE_LENGTH);
             if (reading.isBlank()) {
                 return PhotoReading.unavailable("photo.read.error.unreadable");
             }
             return PhotoReading.read(reading, note);
-        } catch (com.fasterxml.jackson.core.JacksonException notJson) {
+        } catch (tools.jackson.core.JacksonException notJson) {
             log.debug("Photo reading reply was not JSON: {}", notJson.getClass().getSimpleName());
             return PhotoReading.unavailable("photo.read.error.unreadable");
         }

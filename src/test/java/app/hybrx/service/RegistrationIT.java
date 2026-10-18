@@ -19,11 +19,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 /** End-to-end coverage of registration and login (RF-01, RF-02, spec §13.3). */
 @SpringBootTest
@@ -187,7 +187,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     }
 
     /** Builds a well-formed registration request for the given email. */
-    private MockHttpServletRequestBuilder registration(String email) {
+    private AbstractMockHttpServletRequestBuilder<?> registration(String email) {
         return post("/register").with(csrf())
                 .param("email", email)
                 .param("password", GOOD_PASSWORD)

@@ -16,11 +16,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.ItUsers;
@@ -91,7 +91,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
             UUID athlete = anAthleteWithEverything();
             Map<String, Object> before = columns(athlete);
 
-            MockHttpServletRequestBuilder send = post("/profile/" + sheet.id()).with(user(principal(athlete)))
+            AbstractMockHttpServletRequestBuilder<?> send = post("/profile/" + sheet.id()).with(user(principal(athlete)))
                     .with(csrf());
             for (String field : sheet.fields()) {
                 send = send.param(field, TYPED.get(field));

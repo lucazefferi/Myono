@@ -40,6 +40,8 @@ class UnnamedMedicinesTest {
     /** A model that answers "ok" and keeps what it was sent. */
     private ChatModel model() {
         ChatModel model = mock(ChatModel.class);
+        // Il client di Spring AI 2 parte dai default del modello: un modello vero li ha sempre.
+        when(model.getOptions()).thenReturn(org.springframework.ai.chat.prompt.ChatOptions.builder().build());
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             sent.add(call.getArgument(0));
             return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));
@@ -122,7 +124,7 @@ class UnnamedMedicinesTest {
         Media photo = new Media(MimeTypeUtils.IMAGE_JPEG, new ByteArrayResource(new byte[] {1, 2, 3}));
 
         client().prompt()
-                .options(ChatOptions.builder().maxTokens(123).build())
+                .options(ChatOptions.builder().maxTokens(123))
                 .user(user -> user.text("Il mio piatto, dopo l'Oki").media(photo))
                 .call()
                 .content();

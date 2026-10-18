@@ -23,24 +23,21 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
-import org.springframework.ai.model.tool.DefaultToolExecutionEligibilityPredicate;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.ai.model.tool.ToolExecutionResult;
-import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.ai.support.UsageCalculator;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.web.client.RestClient;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Il modello chiamato dalla Responses API, con il ragionamento acceso (DA-FARE §34, 16/10).
@@ -99,32 +96,21 @@ final class ResponsesChatModel implements ChatModel {
         return defaults;
     }
 
+    /**
+     * Un giro solo, come {@code OpenAiChatModel} di Spring AI 2 (18/10): se il modello chiede strumenti, la risposta li
+     * porta, e li esegue il client della chat ({@code ToolCallingAdvisor}, con {@code BoundedToolRounds} e il suo tetto),
+     * che poi richiama qui con la storia del turno e somma il costo dei giri. Fino a Spring AI 1 il giro lo faceva il
+     * modello, e questa classe lo rifaceva uguale.
+     */
     @Override
     public ChatResponse call(Prompt prompt) {
-        return call(prompt, null);
-    }
-
-    /**
-     * Un giro, e quelli dopo finché il modello chiede strumenti: come {@code OpenAiChatModel.internalCall}, con gli
-     * strumenti eseguiti dallo stesso {@link ToolCallingManager} e il costo sommato giro per giro.
-     */
-    private ChatResponse call(Prompt prompt, ChatResponse before) {
         ObjectNode request = request(prompt);
-        JsonNode answer = retries.execute(context -> post(request));
-        ChatResponse response = response(answer, before);
-        if (new DefaultToolExecutionEligibilityPredicate().test(prompt.getOptions(), response)) {
-            ToolExecutionResult executed = tools.executeToolCalls(prompt, response);
-            if (executed.returnDirect()) {
-                return ChatResponse.builder().from(response)
-                        .generations(ToolExecutionResult.buildGenerations(executed)).build();
-            }
-            return call(new Prompt(executed.conversationHistory(), prompt.getOptions()), response);
-        }
-        return response;
+        JsonNode answer = retries.invoke(() -> post(request));
+        return response(answer, null);
     }
 
     private JsonNode post(ObjectNode request) {
-        return http.post().uri("/v1/responses").contentType(MediaType.APPLICATION_JSON).body(request.toString())
+        return http.post().uri("/responses").contentType(MediaType.APPLICATION_JSON).body(request.toString())
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (asked, reply) -> {
                     int status = reply.getStatusCode().value();
@@ -263,15 +249,15 @@ final class ResponsesChatModel implements ChatModel {
         List<AssistantMessage.ToolCall> calls = new ArrayList<>();
         ArrayNode carried = json.createArrayNode();
         for (JsonNode item : answer.path("output")) {
-            switch (item.path("type").asText()) {
+            switch (item.path("type").asString("")) {
                 case "message" -> item.path("content").forEach(part -> {
-                    if ("output_text".equals(part.path("type").asText())) {
-                        text.append(part.path("text").asText());
+                    if ("output_text".equals(part.path("type").asString(""))) {
+                        text.append(part.path("text").asString(""));
                     }
                 });
                 case "function_call" -> {
-                    calls.add(new AssistantMessage.ToolCall(item.path("call_id").asText(), "function",
-                            item.path("name").asText(), item.path("arguments").asText()));
+                    calls.add(new AssistantMessage.ToolCall(item.path("call_id").asString(""), "function",
+                            item.path("name").asString(""), item.path("arguments").asString("")));
                     carried.add(item);
                 }
                 case "reasoning" -> carried.add(item);
@@ -286,10 +272,10 @@ final class ResponsesChatModel implements ChatModel {
         }
         AssistantMessage message = AssistantMessage.builder().content(text.toString()).properties(properties)
                 .toolCalls(calls).build();
-        boolean cut = "incomplete".equals(answer.path("status").asText());
+        boolean cut = "incomplete".equals(answer.path("status").asString(""));
         String finish = !calls.isEmpty() ? "TOOL_CALLS" : cut ? "LENGTH" : "STOP";
         if (cut) {
-            log.warn("Responses API answer cut short: {}", answer.path("incomplete_details").path("reason").asText());
+            log.warn("Responses API answer cut short: {}", answer.path("incomplete_details").path("reason").asString(""));
         }
         Generation generation = new Generation(message,
                 ChatGenerationMetadata.builder().finishReason(finish).build());
@@ -297,7 +283,7 @@ final class ResponsesChatModel implements ChatModel {
         Usage total = UsageCalculator.getCumulativeUsage(usage, before);
         return ChatResponse.builder()
                 .generations(List.of(generation))
-                .metadata(ChatResponseMetadata.builder().id(answer.path("id").asText()).model(model)
+                .metadata(ChatResponseMetadata.builder().id(answer.path("id").asString("")).model(model)
                         .usage(before == null ? usage : total).build())
                 .build();
     }
@@ -310,22 +296,30 @@ final class ResponsesChatModel implements ChatModel {
         if (usage.isMissingNode()) {
             return new DefaultUsage(0, 0);
         }
-        int in = usage.path("input_tokens").asInt();
-        int out = usage.path("output_tokens").asInt();
+        int in = usage.path("input_tokens").asInt(0);
+        int out = usage.path("output_tokens").asInt(0);
         Integer cached = usage.path("input_tokens_details").has("cached_tokens")
-                ? usage.path("input_tokens_details").path("cached_tokens").asInt() : null;
+                ? usage.path("input_tokens_details").path("cached_tokens").asInt(0) : null;
         Integer reasoning = usage.path("output_tokens_details").has("reasoning_tokens")
-                ? usage.path("output_tokens_details").path("reasoning_tokens").asInt() : null;
-        OpenAiApi.Usage provider = new OpenAiApi.Usage(out, in, in + out,
-                new OpenAiApi.Usage.PromptTokensDetails(null, cached),
-                new OpenAiApi.Usage.CompletionTokenDetails(reasoning, null, null, null));
-        return new DefaultUsage(in, out, in + out, provider);
+                ? usage.path("output_tokens_details").path("reasoning_tokens").asInt(0) : null;
+        // Nella forma dell'SDK di OpenAI, come la scrive il modello di Spring AI 2 per Chat Completions (18/10).
+        com.openai.models.completions.CompletionUsage.Builder provider = com.openai.models.completions.CompletionUsage
+                .builder().promptTokens(in).completionTokens(out).totalTokens(in + out);
+        if (cached != null) {
+            provider.promptTokensDetails(com.openai.models.completions.CompletionUsage.PromptTokensDetails.builder()
+                    .cachedTokens(cached).build());
+        }
+        if (reasoning != null) {
+            provider.completionTokensDetails(com.openai.models.completions.CompletionUsage.CompletionTokensDetails
+                    .builder().reasoningTokens(reasoning).build());
+        }
+        return new DefaultUsage(in, out, in + out, provider.build());
     }
 
     private JsonNode parse(String text) {
         try {
             return json.readTree(text == null || text.isBlank() ? "{}" : text);
-        } catch (JsonProcessingException unreadable) {
+        } catch (JacksonException unreadable) {
             // La classe e non il testo: il testo di Jackson cita quello che legge, e qui legge anche quello che ha scritto
             // il modello (AModelReplyIsNeverQuotedInTheLogTest).
             throw new Refused("Unreadable JSON for the Responses API: " + unreadable.getClass().getSimpleName());

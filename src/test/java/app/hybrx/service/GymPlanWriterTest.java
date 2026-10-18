@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,7 +54,7 @@ class GymPlanWriterTest {
         users = mock(UserService.class);
         writer = new GymPlanWriter(mock(CoachClient.class), mock(AiBudgetGuard.class),
                 mock(AiMetrics.class), mock(AthleteLanguage.class), users,
-                mock(TrainingPlanService.class), new ObjectMapper(), mock(AthleteClock.class),
+                mock(TrainingPlanService.class), app.hybrx.TestJson.mapper(), mock(AthleteClock.class),
                 new CoachTopicPolicy(), SecondChecks.off(), mock(AthletePortrait.class));
     }
 
@@ -214,7 +214,7 @@ class GymPlanWriterTest {
         when(coach.withoutTools()).thenReturn(Optional.empty());
         GymPlanWriter offline = new GymPlanWriter(coach, budget, mock(AiMetrics.class),
                 mock(AthleteLanguage.class), users, mock(TrainingPlanService.class),
-                new ObjectMapper(), mock(AthleteClock.class),
+                app.hybrx.TestJson.mapper(), mock(AthleteClock.class),
                 new CoachTopicPolicy(), SecondChecks.off(), mock(AthletePortrait.class));
 
         assertThat(offline.isAvailable()).isFalse();

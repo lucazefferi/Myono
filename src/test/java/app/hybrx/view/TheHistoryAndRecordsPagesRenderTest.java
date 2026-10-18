@@ -510,8 +510,7 @@ class TheHistoryAndRecordsPagesRenderTest {
         // `#authorization.expression(...)` cerca un gestore nel contesto: senza, non risponde "no",
         // solleva.
         spring.registerBean("webSecurityExpressionHandler",
-                org.springframework.security.web.access.expression
-                        .DefaultWebSecurityExpressionHandler.class);
+                WebExpressions.class);
         spring.refresh();
         servletContext.setAttribute(org.springframework.web.context.WebApplicationContext
                 .ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, spring);

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.ChatTurnContext;
 import app.hybrx.model.UserAccount;
@@ -48,7 +48,7 @@ class OnlyTheListedSeeTheContextTest {
                 new UserAccount(LISTED, "luca@example.com", "hash", "Luca", Instant.now())));
         when(accounts.findById(OTHER)).thenReturn(Optional.of(
                 new UserAccount(OTHER, "atleta@example.com", "hash", "Atleta", Instant.now())));
-        return new ChatTurnContexts(rows, new ObjectMapper(), accounts, emails);
+        return new ChatTurnContexts(rows, app.hybrx.TestJson.mapper(), accounts, emails);
     }
 
     private static ChatTurnContext context() {
@@ -68,7 +68,7 @@ class OnlyTheListedSeeTheContextTest {
     @Test
     @DisplayName("vuoto, il default: spento, e nemmeno una lettura dell'account")
     void emptyIsOff() {
-        ChatTurnContexts contexts = new ChatTurnContexts(rows, new ObjectMapper(), accounts, "");
+        ChatTurnContexts contexts = new ChatTurnContexts(rows, app.hybrx.TestJson.mapper(), accounts, "");
 
         assertThat(contexts.shownTo(LISTED)).isFalse();
         contexts.keep(UUID.randomUUID(), LISTED, context());
@@ -100,7 +100,7 @@ class OnlyTheListedSeeTheContextTest {
         UUID reply = UUID.randomUUID();
         when(rows.forMessages(eq(LISTED), anyCollection())).thenReturn(Map.of(reply,
                 new ChatTurnContextRepository.Row("data", null, "rules", 3,
-                        new ObjectMapper().writeValueAsString(context().tools()))));
+                        app.hybrx.TestJson.mapper().writeValueAsString(context().tools()))));
 
         assertThat(contexts.forReplies(OTHER, List.of(reply))).isEmpty();
         verify(rows, never()).forMessages(eq(OTHER), anyCollection());

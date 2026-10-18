@@ -18,7 +18,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.PlanSaveForm;
@@ -42,7 +42,7 @@ import app.hybrx.util.IdGenerator;
  */
 class AWrittenNameLinksToTheCatalogueTest {
 
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
     private static final CatalogLink LINKS = CatalogLinks.on(CATALOG);
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
     private static final String LAT = "Wide-Grip_Lat_Pulldown";

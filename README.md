@@ -3,7 +3,7 @@
 Hybrx is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
-Current stack: Java 21 · Spring Boot 3 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
+Current stack: Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
 The application is deployed as a modular monolith: one application process and one database, with
 no Redis or message broker required for the core product.
 

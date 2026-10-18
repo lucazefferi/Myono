@@ -44,6 +44,18 @@ deployment. Four, and not one, so that no single mistake removes them all.
   i 400 è una classificazione e non ragiona: chi scrive una superficie nuova sceglie il tetto sapendolo. Un parametro nuovo va lì, e in due punti: Spring AI unisce la chiamata ai default di `application.properties`,
   e un nullo nella chiamata vuol dire «usa il default». Riscritta solo la chiamata, il `max_tokens` 700 di default
   rientrava accanto al `max_completion_tokens` (05/10, DECISIONI 2026-10-05 (18)).
+  **E con Spring AI 2 (18/10) i default che il client vede sono quelli del chiamante** (`ModelParameters.getOptions`,
+  con `maxTokens`): il builder di OpenAI scarta un `maxTokens` unito sopra a un `max_completion_tokens`, e ogni chiamata
+  usciva a 700 token, senza un errore (`TheModelIsAskedInParametersItAcceptsTest`). Una superficie passa a `.options(...)`
+  il **builder**, senza `.build()`.
+- **Gli strumenti li esegue il client, non il modello** (Spring AI 2, 18/10): il giro sta nel `ToolCallingAdvisor` del
+  `ChatClient`, e un client senza il nostro (`AiConfig.toolLoop`, con `BoundedToolRounds`) se ne fa uno con un gestore
+  nuovo - niente tetto ai giri, niente conto della cache. Un `ChatClient` nuovo sul modello si costruisce in `AiConfig`,
+  con i due advisor. `ResponsesChatModel` fa quindi un giro solo per chiamata.
+- **I tempi e i ritentativi del modello stanno in `ModelCallLimits`** (un interceptor dell'SDK di OpenAI su OkHttp):
+  cinque secondi per collegarsi, sessanta per leggere, e un altro tentativo solo per un 5xx o un collegamento caduto,
+  mai per una lettura scaduta (S-134). Il ritentativo dell'SDK è spento (`spring.ai.openai.max-retries=0`) perché
+  ritenta anche quella; `AHungProviderIsNotAskedTwiceTest` lo prova contro un fornitore finto che non risponde.
 
 ### What does it open, when the model is involved?
 

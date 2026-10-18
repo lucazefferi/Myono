@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 import app.hybrx.repository.StravaSubscriptionRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class StravaWebhookRegistrarTest {
     private static final String BASE = "https://hybrx.example.app";
     private static final String CALLBACK = BASE + "/webhooks/strava";
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = app.hybrx.TestJson.mapper();
     private StravaClient client;
     private StravaSubscription subscription;
     private StravaSubscriptionRepository storedSubscription;

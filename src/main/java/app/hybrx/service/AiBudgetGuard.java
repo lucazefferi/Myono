@@ -20,7 +20,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.openai.api.OpenAiApi;
 
 import app.hybrx.model.AiCall;
 import app.hybrx.repository.AiCallRepository;
@@ -933,9 +932,10 @@ public class AiBudgetGuard {
      * @return the cached tokens, or null when the response does not say
      */
     static Integer cachedTokensOf(org.springframework.ai.chat.metadata.Usage usage) {
-        if (usage != null && usage.getNativeUsage() instanceof OpenAiApi.Usage provider
-                && provider.promptTokensDetails() != null) {
-            return provider.promptTokensDetails().cachedTokens();
+        // Spring AI 2 (18/10) tiene come «nativo» l'oggetto dell'SDK di OpenAI: il blocco c'è o non c'è, e così il numero.
+        if (usage != null && usage.getNativeUsage() instanceof com.openai.models.completions.CompletionUsage provider) {
+            return provider.promptTokensDetails().flatMap(details -> details.cachedTokens()).map(Long::intValue)
+                    .orElse(null);
         }
         return null;
     }

@@ -511,6 +511,9 @@ until a restart.
 - **The provider**: 5 s to connect, 60 s to answer (`AiConfig`). One retry on what a second attempt
   can fix - a 5xx, a 429, a refused connection - and **never on a read timeout** (scan S-134): a hung
   provider held a call permit and the athlete for 121 seconds, measured, instead of 60.
+  Dal 18/10 (Spring AI 2) Chat Completions passa dall'SDK di OpenAI: le stesse regole le applica `ModelCallLimits`,
+  e il ritentativo dell'SDK è spento (`spring.ai.openai.max-retries=0`, `spring.ai.openai.timeout=125s` come tetto
+  dell'intera chiamata). Sono in `application.properties`: su Railway non si imposta niente.
 - **The work behind `@Async`** - the memory's embeddings, the reading of a message for notes, the
   reading of exercise loads - runs on the `async-` executor: 4 at once, 100 waiting, and past that a
   task is dropped with `Background task dropped: N already waiting` in the log (scan S-096). It used
@@ -1190,6 +1193,13 @@ Verify in this order:
 5. Ask the coach a numeric question and compare its answer with the dashboard to verify tool-backed
    grounding.
 6. Check production security headers and TLS.
+
+> **[18/10] Il primo deploy su Spring Boot 4 e Spring AI 2** (`docs/DECISIONI.md` 2026-10-18 (1)). Nessuna variabile e
+> nessuna migrazione nuova. Da guardare nel registro all'avvio e nelle prime ore: che il deploy arrivi a `SUCCESS` (Flyway
+> 12 e Hibernate 7 validano lo schema all'avvio: un errore lì e l'applicazione non parte, e Railway tiene la versione di
+> prima); che le pagine col menu si aprano da entrati (il telaio chiede alla sicurezza `isAuthenticated()`); che la chat
+> risponda con i dati (gli strumenti girano nel client nuovo); e che `ai_calls` continui a scrivere token e cache.
+> Tornare indietro è un revert del commit: lo schema non è cambiato.
 
 ---
 

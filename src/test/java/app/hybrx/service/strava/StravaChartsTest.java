@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import app.hybrx.dto.ActivityDetail;
 import app.hybrx.dto.StravaConnection;
@@ -97,7 +97,7 @@ class StravaChartsTest {
         when(sources.findActivityId(USER, "STRAVA", Long.toString(OBJECT))).thenReturn(Optional.of(WORKOUT));
         when(intake.needsSeries(USER, WORKOUT)).thenReturn(true);
         when(activities.findByIdAndUserId(WORKOUT, USER)).thenReturn(Optional.of(workout));
-        when(client.streams("token", OBJECT)).thenReturn(JsonMapper.builder().build().readTree(
+        when(client.streams("token", OBJECT)).thenReturn(app.hybrx.TestJson.mapper().readTree(
                 "{\"time\":{\"data\":[0,1]},\"heartrate\":{\"data\":[140,141]}}"));
         when(intake.accept(eq(USER), eq(WORKOUT), eq(THIS_MORNING), eq(2183), any()))
                 .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 2));
@@ -206,7 +206,7 @@ class StravaChartsTest {
     @DisplayName("lap: il poller scarica il dettaglio e scrive i suoi lap; un 404 non e' un errore")
     void thePollerKeepsTheLaps() throws Exception {
         when(sources.findActivityId(USER, "STRAVA", Long.toString(OBJECT))).thenReturn(Optional.of(WORKOUT));
-        when(client.activity("token", OBJECT)).thenReturn(JsonMapper.builder().build().readTree("""
+        when(client.activity("token", OBJECT)).thenReturn(app.hybrx.TestJson.mapper().readTree("""
                 {"id": 15893022411, "laps": [
                   {"lap_index": 1, "elapsed_time": 318, "distance": 1000.0},
                   {"lap_index": 2, "elapsed_time": 310, "distance": 1000.0},

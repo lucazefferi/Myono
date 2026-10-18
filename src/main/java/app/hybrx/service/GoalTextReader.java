@@ -16,8 +16,8 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.model.AthleteGoal;
 
@@ -143,7 +143,7 @@ public class GoalTextReader {
         String reply;
         try {
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(instructions())
                     .user(cleaned)
                     .call()
@@ -234,7 +234,7 @@ public class GoalTextReader {
                 if (found.size() >= MOST_GOALS) {
                     break;
                 }
-                AthleteGoal goal = AthleteGoal.fromId(node.asText(""));
+                AthleteGoal goal = AthleteGoal.fromId(node.asString(""));
                 if (goal != null) {
                     found.add(goal);
                 }

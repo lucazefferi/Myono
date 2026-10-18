@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WrittenDiet;
 
@@ -110,7 +110,7 @@ class DietVisionServiceTest {
     @Test
     @DisplayName("a shopping list is refused")
     void notAPlanIsRefused() throws IOException {
-        WrittenDiet nothing = DietPlanJson.read(new ObjectMapper(), "{\"days\":[]}");
+        WrittenDiet nothing = DietPlanJson.read(app.hybrx.TestJson.mapper(), "{\"days\":[]}");
 
         assertThat(nothing.exists()).isFalse();
         // The reply the prompt asks for in that case, so the refusal is the model's own answer and

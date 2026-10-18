@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
@@ -70,7 +70,7 @@ class TheImportPageTest {
     /** {@code /import} dopo un redirect con questo flash, reso. */
     private String page(List<ImportJobView> recent, Map<String, Object> flash) throws Exception {
         when(jobs.recentFor(ATHLETE)).thenReturn(recent);
-        MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/import");
+        AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/import");
         if (!flash.isEmpty()) {
             get = get.flashAttrs(new HashMap<>(flash));
         }

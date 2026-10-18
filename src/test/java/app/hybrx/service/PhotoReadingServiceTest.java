@@ -21,7 +21,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.PhotoReading;
 import app.hybrx.dto.UploadedImage;
@@ -54,7 +54,7 @@ class PhotoReadingServiceTest {
         budget = mock(AiBudgetGuard.class);
         AthleteLanguage language = mock(AthleteLanguage.class);
         service = new PhotoReadingService(
-                coach, budget, mock(AiMetrics.class), language, new ObjectMapper(), new CoachTopicPolicy());
+                coach, budget, mock(AiMetrics.class), language, app.hybrx.TestJson.mapper(), new CoachTopicPolicy());
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 

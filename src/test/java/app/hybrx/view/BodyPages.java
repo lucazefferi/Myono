@@ -17,7 +17,7 @@ import java.util.UUID;
 import org.springframework.format.support.FormattingConversionService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -87,7 +87,7 @@ public final class BodyPages {
             Map<String, Object> flash, int status, String hxRedirect) {
     }
 
-    static Answer perform(MockMvc mvc, MockHttpServletRequestBuilder request) {
+    static Answer perform(MockMvc mvc, AbstractMockHttpServletRequestBuilder<?> request) {
         try {
             MvcResult result = mvc.perform(request).andReturn();
             ModelAndView view = result.getModelAndView();
@@ -135,7 +135,7 @@ public final class BodyPages {
         }
 
         public Answer get(Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = org.springframework.test.web.servlet.request
+            AbstractMockHttpServletRequestBuilder<?> get = org.springframework.test.web.servlet.request
                     .MockMvcRequestBuilders.get("/weight");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
@@ -199,7 +199,7 @@ public final class BodyPages {
             for (int i = 0; i + 1 < values.length; i += 2) {
                 form.put(values[i], values[i + 1]);
             }
-            MockHttpServletRequestBuilder post = org.springframework.test.web.servlet.request
+            AbstractMockHttpServletRequestBuilder<?> post = org.springframework.test.web.servlet.request
                     .MockMvcRequestBuilders.post("/goals");
             for (Map.Entry<String, String> field : form.entrySet()) {
                 post = post.param(field.getKey(), field.getValue());
@@ -289,7 +289,7 @@ public final class BodyPages {
         }
 
         public Answer get(Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = org.springframework.test.web.servlet.request
+            AbstractMockHttpServletRequestBuilder<?> get = org.springframework.test.web.servlet.request
                     .MockMvcRequestBuilders.get("/diet");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));

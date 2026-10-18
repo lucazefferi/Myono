@@ -66,6 +66,8 @@ class AiConfigTest {
     void bothClientsUnnameTheMedicines() {
         List<Prompt> sent = new ArrayList<>();
         ChatModel model = mock(ChatModel.class);
+        // Il client di Spring AI 2 parte dai default del modello: un modello vero li ha sempre.
+        when(model.getOptions()).thenReturn(org.springframework.ai.chat.prompt.ChatOptions.builder().build());
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             sent.add(call.getArgument(0));
             return new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))));

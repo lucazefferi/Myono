@@ -1,4 +1,4 @@
 # Runs before the application context exists, which is the only point at which the
 # AI auto-configuration can be switched off (see AiAutoConfigurationToggle).
-org.springframework.boot.env.EnvironmentPostProcessor=\
+org.springframework.boot.EnvironmentPostProcessor=\
 app.hybrx.config.AiAutoConfigurationToggle

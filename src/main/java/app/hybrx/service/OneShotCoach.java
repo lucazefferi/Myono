@@ -182,8 +182,7 @@ public class OneShotCoach {
                     .user(context)
                     .options(ChatOptions.builder()
                             .maxTokens(ROOM_TO_EXPLAIN)
-                            .temperature(ENOUGH_TO_COMMIT)
-                            .build())
+                            .temperature(ENOUGH_TO_COMMIT))
                     .call()
                     .chatResponse();
 

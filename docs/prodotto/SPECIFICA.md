@@ -1,6 +1,6 @@
 # MVP "AI Coach Personale" — Documento Funzionale e Tecnico
 
-**Monolite modulare** — Java 21 · Spring Boot 3 · Thymeleaf · PostgreSQL 16 (TimescaleDB + pgvector)
+**Monolite modulare** — Java 21 · Spring Boot 4 · Thymeleaf · PostgreSQL 16 (TimescaleDB + pgvector)
 
 | | |
 |---|---|
@@ -2578,7 +2578,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | Area | Tecnologia | Versione | Motivazione sintetica |
 |---|---|---|---|
 | Linguaggio | Java | 21 (LTS) | LTS, virtual threads, record, pattern matching |
-| Framework | Spring Boot | 3.5.x **[v4.6]** | Ecosistema unico per web, security, data, AI. |
+| Framework | Spring Boot | 4.1.x **[v4.233]** | Ecosistema unico per web, security, data, AI. |
 | Web | Spring MVC + Thymeleaf | — | SSR semplice, sicuro, senza build frontend |
 | Interattività | HTMX + JS vanilla mirato | 2.x | Chat e polling senza SPA |
 | Grafici | Chart.js | 4.x | Leggero, canvas, decimazione nativa |
@@ -2588,7 +2588,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | Time-series | TimescaleDB | 2.x | Hypertable, aggregati continui, compressione |
 | Vettori | pgvector | 0.7+ | RAG senza un secondo database |
 | Migrazioni | Flyway | — | Schema versionato e riproducibile |
-| AI | Spring AI + OpenAI API | 1.1.x **[v4.6]** | ChatClient e tool calling; i vettori con query scritte a mano (§9.2) |
+| AI | Spring AI + OpenAI API | 2.0.x **[v4.233]** | ChatClient e tool calling; i vettori con query scritte a mano (§9.2) |
 | Parsing FIT | Garmin FIT SDK (Java) | 21.205 | Decoder ufficiale del formato binario |
 | Cache | Caffeine | 3.x | In-process, niente Redis nell'MVP |
 | Rate limiting | Bucket4j | 8.x (`bucket4j_jdk17-core`) | Token bucket in-memory |
@@ -2603,9 +2603,14 @@ non esiste: si usa il Maven installato (scan, giro 5). La riga di Spring AI dice
 integrati», che il progetto non usa, e quella di Spring Boot chiedeva ancora di allineare la versione;
 questa nota stava dentro la tabella e ne staccava l'ultima riga (giro 6).
 
+> **[v4.233] (2026-10-18)** Spring Boot 4.1 (Framework 7, Security 7, Hibernate 7, Jackson 3) e Spring AI 2.0, al posto di
+3.5.16 e 1.1.8: la linea 3.5 era finita, e Spring AI 2.0.1 corregge la CVE-2026-59318 (scan S-093; `docs/DECISIONI.md`
+2026-10-18 (1)). Spring AI parla con OpenAI dall'SDK ufficiale; le chiamate che ragionano restano sul client nostro della
+Responses API.
+
 ## 5.2 Le scelte discusse
 
-**Java 21 + Spring Boot 3.** I virtual threads permettono di servire richieste
+**Java 21 + Spring Boot (4 dal 18/10, [v4.233]).** I virtual threads permettono di servire richieste
 bloccanti (chiamate LLM da 3–10 s) senza esaurire il thread pool e senza introdurre
 lo stack reactive (WebFlux), che avrebbe raddoppiato la complessità di ogni layer.
 Record e pattern matching riducono il boilerplate dei DTO al punto da rendere

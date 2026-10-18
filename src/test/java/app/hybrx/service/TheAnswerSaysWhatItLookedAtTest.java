@@ -27,7 +27,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteNow;
@@ -114,7 +114,7 @@ class TheAnswerSaysWhatItLookedAtTest {
                 call.getArgument(0), "luca@example.com", "hash", "Luca", java.time.Instant.now())));
 
         replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
-                new ChatTurnContexts(rows, new ObjectMapper(), accounts, "luca@example.com"));
+                new ChatTurnContexts(rows, app.hybrx.TestJson.mapper(), accounts, "luca@example.com"));
 
         ArgumentCaptor<ChatTurnContextRepository.Row> row = ArgumentCaptor.forClass(ChatTurnContextRepository.Row.class);
         verify(rows).save(any(), any(), row.capture());
@@ -124,7 +124,7 @@ class TheAnswerSaysWhatItLookedAtTest {
 
         ChatTurnContextRepository nobody = mock(ChatTurnContextRepository.class);
         replyTo("Nelle ultime sedute il passo medio è 5:10 min/km.",
-                new ChatTurnContexts(nobody, new ObjectMapper(), accounts, "altro@example.com"));
+                new ChatTurnContexts(nobody, app.hybrx.TestJson.mapper(), accounts, "altro@example.com"));
         verify(nobody, never()).save(any(), any(), any());
     }
 

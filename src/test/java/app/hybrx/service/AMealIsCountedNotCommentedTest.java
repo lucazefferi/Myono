@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.MealEstimate;
 
@@ -42,7 +42,7 @@ class AMealIsCountedNotCommentedTest {
     private static MealEstimateService parser() {
         // Only parse() is under test here and it touches none of the collaborators, which is why
         // they are nulls rather than mocks: a mock would suggest they take part.
-        return new MealEstimateService(null, null, null, new ObjectMapper(), null, new CoachTopicPolicy(), null);
+        return new MealEstimateService(null, null, null, app.hybrx.TestJson.mapper(), null, new CoachTopicPolicy(), null);
     }
 
     /**

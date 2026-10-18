@@ -12,7 +12,7 @@ import java.util.UUID;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
@@ -72,7 +72,7 @@ public final class AccountPages {
 
         /** La pagina, con i parametri dati a coppie ({@code "elimina-dati", "true"}) e questo flash. */
         public Map<String, Object> get(Map<String, Object> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/connections");
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/connections");
             if (!flash.isEmpty()) {
                 get = get.flashAttrs(new HashMap<>(flash));
             }
@@ -158,7 +158,7 @@ public final class AccountPages {
 
         /** Un invio, con i campi a coppie come li manda il browser. */
         public MvcResult post(String path, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post = post.param(fields[i], fields[i + 1]);
             }
@@ -176,7 +176,7 @@ public final class AccountPages {
 
         /** Lo stesso, con i parametri a coppie ({@code "corpo", "true"}). */
         public String page(Map<String, ?> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/profile");
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/profile");
             for (int i = 0; i + 1 < params.length; i += 2) {
                 get = get.param(params[i], params[i + 1]);
             }
@@ -218,7 +218,7 @@ public final class AccountPages {
 
         /** Un invio, con i campi a coppie. */
         public MvcResult post(String path, String... fields) {
-            MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path);
+            AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path);
             for (int i = 0; i + 1 < fields.length; i += 2) {
                 post = post.param(fields[i], fields[i + 1]);
             }
@@ -231,7 +231,7 @@ public final class AccountPages {
 
         /** La pagina resa intera con il layout, con questo flash e questi parametri a coppie. */
         public String page(Map<String, ?> flash, String... params) {
-            MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get("/privacy");
+            AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get("/privacy");
             for (int i = 0; i + 1 < params.length; i += 2) {
                 get = get.param(params[i], params[i + 1]);
             }

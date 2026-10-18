@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.TrainingPlan;
@@ -39,7 +39,7 @@ import app.hybrx.util.IdGenerator;
 class ASwapForTodayLeavesThePlanAloneTest {
 
     private static final String SQUAT = "Barbell_Squat";
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
     private static final GymCandidates CANDIDATES = new GymCandidates(CATALOG);
 
     private static final TodayFigures NONE = TodayFigures.NONE;

@@ -25,8 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.controller.ExerciseCatalogController;
 import app.hybrx.dto.CatalogExercise;
@@ -54,7 +54,7 @@ import app.hybrx.service.TrainingPlanService;
 class ANameFieldOffersTheCatalogueTest {
 
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
 
     @Test
     @DisplayName("la scheda nuova: il nome ha il menu, l'id nascosto accanto, e il consiglio con il «?»")
@@ -122,7 +122,7 @@ class ANameFieldOffersTheCatalogueTest {
         mvc.perform(get("/esercizi/catalogo.json").header("If-None-Match", etag))
                 .andExpect(status().isNotModified());
 
-        List<Map<String, Object>> rows = new ObjectMapper().readValue(
+        List<Map<String, Object>> rows = app.hybrx.TestJson.mapper().readValue(
                 first.getResponse().getContentAsString(StandardCharsets.UTF_8), new TypeReference<>() { });
         List<CatalogExercise> offered = CATALOG.all().stream().filter(exercise -> !exercise.retired()).toList();
         assertThat(rows).hasSize(offered.size());
@@ -140,7 +140,7 @@ class ANameFieldOffersTheCatalogueTest {
         messages.setDefaultEncoding("UTF-8");
         messages.setFallbackToSystemLocale(false);
         CatalogLink links = new CatalogLink(CATALOG, mock(AthleteLanguage.class), exercises);
-        return new ExerciseCatalogController(CATALOG, new ObjectMapper(), links, current, messages);
+        return new ExerciseCatalogController(CATALOG, app.hybrx.TestJson.mapper(), links, current, messages);
     }
 
     /**
@@ -159,7 +159,7 @@ class ANameFieldOffersTheCatalogueTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andReturn();
-        Map<String, Object> answer = new ObjectMapper().readValue(
+        Map<String, Object> answer = app.hybrx.TestJson.mapper().readValue(
                 own.getResponse().getContentAsString(StandardCharsets.UTF_8), new TypeReference<>() { });
         assertThat(answer).containsEntry("label", "Dai tuoi inserimenti");
         assertThat(answer.get("names")).as("uno per esercizio come lo conta il trend: il trattino fa un altro storico")

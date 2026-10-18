@@ -13,7 +13,7 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.CatalogExercise.Pattern;
@@ -39,7 +39,7 @@ import app.hybrx.service.GymSkeleton.Kind;
  */
 class AGymWeekIsWrittenLikeATrainerWouldTest {
 
-    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(new ObjectMapper()));
+    private static final GymCandidates CANDIDATES = new GymCandidates(new ExerciseCatalog(app.hybrx.TestJson.mapper()));
 
     /** La settimana con il primo candidato di ogni spazio: il ripiego senza modello di {@link GymPlanFromCatalog}. */
     private static List<ChosenCard> first(GymNeeds needs) {
@@ -175,7 +175,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     @Test
     @DisplayName("nello spazio dell'Hyrox la slitta batte gli affondi")
     void theDisciplineSpaceWantsItsOwnExercise() {
-        ExerciseCatalog catalog = new ExerciseCatalog(new ObjectMapper());
+        ExerciseCatalog catalog = new ExerciseCatalog(app.hybrx.TestJson.mapper());
         GymNeeds hyrox = needs(List.of(DayOfWeek.MONDAY), 60, GymFocus.CONDITIONING, GymExperience.OVER_TWO_YEARS,
                 GymPlace.FULL_GYM, Map.of(SportType.HYROX, 2, SportType.RUNNING, 3), SportType.HYROX);
         GymSkeleton.Slot station = new GymSkeleton.Slot(null, CatalogExercise.Role.ACCESSORY, SportType.HYROX, 2,
@@ -372,7 +372,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
 
         GymNeeds plain = needs(List.of(DayOfWeek.MONDAY), 60, GymFocus.HYPERTROPHY, GymExperience.UNDER_TWO_YEARS,
                 GymPlace.FULL_GYM, Map.of(), null);
-        CatalogExercise row = new ExerciseCatalog(new ObjectMapper()).find("One-Arm_Dumbbell_Row").orElseThrow();
+        CatalogExercise row = new ExerciseCatalog(app.hybrx.TestJson.mapper()).find("One-Arm_Dumbbell_Row").orElseThrow();
         CatalogExercise both = new CatalogExercise(row.id() + "_both", row.source(), row.nameIt(), row.nameEn(),
                 row.aliases(), row.searchWords(), row.pattern(), row.equipment(), row.level(), row.role(),
                 row.technique(), false, row.load(), row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(),
@@ -391,7 +391,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     @Test
     @DisplayName("ogni esercizio che va sopra la testa, nominato a mano, esiste nel catalogo")
     void theOverheadListNamesRealExercises() {
-        ExerciseCatalog catalog = new ExerciseCatalog(new ObjectMapper());
+        ExerciseCatalog catalog = new ExerciseCatalog(app.hybrx.TestJson.mapper());
         assertThat(GymCandidates.OVERHEAD).allMatch(id -> catalog.find(id).isPresent());
     }
     /**
@@ -461,7 +461,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
                         .allMatch(reps -> reps.matches("[0-9]+"));
             }
         }
-        for (CatalogExercise exercise : new ExerciseCatalog(new ObjectMapper()).all()) {
+        for (CatalogExercise exercise : new ExerciseCatalog(app.hybrx.TestJson.mapper()).all()) {
             assertThat(new GymSkeleton.Slot(exercise.pattern(), exercise.role(), null, 3, "12", 60, false).dose(exercise))
                     .as(exercise.id()).doesNotContain("-");
         }

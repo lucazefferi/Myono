@@ -10,8 +10,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * htmx non tiene copie delle pagine nel browser.
@@ -32,7 +32,7 @@ class TheHistoryStaysOutOfTheBrowserTest {
         Matcher meta = Pattern.compile("<meta name=\"htmx-config\" content='([^']*)'>").matcher(layout);
         assertThat(meta.find()).as("la configurazione di htmx è nel layout").isTrue();
 
-        JsonNode config = new ObjectMapper().readTree(meta.group(1));
+        JsonNode config = app.hybrx.TestJson.mapper().readTree(meta.group(1));
 
         assertThat(config.path("historyCacheSize").asInt(-1)).isZero();
         assertThat(config.path("refreshOnHistoryMiss").asBoolean(false)).isTrue();

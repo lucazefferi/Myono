@@ -17,8 +17,8 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.GymBrief;
@@ -202,7 +202,7 @@ public class GymPlanFromCatalog {
             portrait.appendTo(text, userId, clock.today(userId), clock.zoneOf(userId));
             text.append(GymPlanWriter.briefBlock(brief, around)).append(weekBlock(week, written));
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                     .system(language.instructionFor(written) + instructions(week.size())
                             + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(text.toString())
@@ -336,7 +336,7 @@ public class GymPlanFromCatalog {
                 }
                 List<String> picks = new ArrayList<>();
                 for (JsonNode pick : node.path("picks")) {
-                    picks.add(pick.isTextual() ? pick.asText() : null);
+                    picks.add(pick.isTextual() ? pick.asString("") : null);
                 }
                 choices.add(new Choice(text(node.path("name"), MAX_NAME), text(node.path("summary"), MAX_SUMMARY),
                         Collections.unmodifiableList(picks)));
@@ -353,7 +353,7 @@ public class GymPlanFromCatalog {
         if (!node.isTextual()) {
             return null;
         }
-        String value = AiPhotoRules.sanitize(node.asText());
+        String value = AiPhotoRules.sanitize(node.asString(""));
         if (value.isEmpty()) {
             return null;
         }

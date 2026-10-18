@@ -22,7 +22,7 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.model.ChatConversation;
 import app.hybrx.model.PlannedSession;
@@ -118,7 +118,7 @@ class TheSundayEveningReachesNextWeekTest {
         operations = new CoachOperations(conversations, new CoachPendingActions(conversations, org.mockito.Mockito.mock(app.hybrx.repository.ChatMessageRepository.class)), users,
                 mock(ObjectProvider.class), mock(DietPlanStore.class), mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class), mock(ObjectProvider.class),
-                new ObjectMapper(), language, messages, clock, mock(AthleteEventService.class),
+                app.hybrx.TestJson.mapper(), language, messages, clock, mock(AthleteEventService.class),
                 rearrangements, new CoachTopicPolicy(), mock(HistoryAndRecordsService.class),
                 mock(MemoryService.class), mock(app.hybrx.repository.PainReportRepository.class),
                 mock(WorkoutFromPhoto.class));

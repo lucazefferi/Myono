@@ -87,6 +87,7 @@ class SelfReportNotesTest {
     void theNoteKeepsTheMedicinesName() {
         List<Prompt> sent = new ArrayList<>();
         ChatModel model = mock(ChatModel.class);
+        when(model.getOptions()).thenReturn(org.springframework.ai.chat.prompt.ChatOptions.builder().build());
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             sent.add(call.getArgument(0));
             return new ChatResponse(List.of(new Generation(new AssistantMessage("NOTHING"))));
@@ -113,6 +114,7 @@ class SelfReportNotesTest {
     void whatHasAPlaceIsNotANoteInChat() {
         List<Prompt> sent = new ArrayList<>();
         ChatModel model = mock(ChatModel.class);
+        when(model.getOptions()).thenReturn(org.springframework.ai.chat.prompt.ChatOptions.builder().build());
         when(model.call(any(Prompt.class))).thenAnswer(call -> {
             sent.add(call.getArgument(0));
             return new ChatResponse(List.of(new Generation(new AssistantMessage("NOTHING"))));

@@ -1,6 +1,6 @@
 package app.hybrx.service.strava;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -145,8 +145,8 @@ public class StravaClient {
             throw new IllegalStateException("Strava returned an incomplete token response");
         }
         long athleteId = json.path("athlete").path("id").asLong(0);
-        return new Tokens(json.get("access_token").asText(), json.get("refresh_token").asText(),
-                Instant.ofEpochSecond(json.path("expires_at").asLong()), athleteId);
+        return new Tokens(json.get("access_token").asString(""), json.get("refresh_token").asString(""),
+                Instant.ofEpochSecond(json.path("expires_at").asLong(0L)), athleteId);
     }
 
     public record Tokens(String accessToken, String refreshToken, Instant expiresAt, long athleteId) {

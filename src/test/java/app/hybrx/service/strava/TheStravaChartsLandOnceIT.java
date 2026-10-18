@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import app.hybrx.DatabaseIntegrationTestBase;
 import app.hybrx.RequiresDocker;
@@ -82,7 +82,7 @@ class TheStravaChartsLandOnceIT extends DatabaseIntegrationTestBase {
                 6010.0, 158, 181, 289.3, 400, 562, 89, 12.0, 540, 41.3, Long.toString(OBJECT), "STRAVA"),
                 null).activityId();
         charts = new StravaCharts(queue, connections, sources, activities, client, intake, dashboard, laps, event -> { });
-        when(client.streams(anyString(), anyLong())).thenReturn(JsonMapper.builder().build().readTree("""
+        when(client.streams(anyString(), anyLong())).thenReturn(app.hybrx.TestJson.mapper().readTree("""
                 {"time":{"data":[0,1,2]},
                  "heartrate":{"data":[141,143,146]},
                  "velocity_smooth":{"data":[3.3,3.4,3.5]},

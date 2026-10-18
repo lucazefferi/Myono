@@ -7,6 +7,8 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.openai.http.okhttp.SpringAiOpenAiHttpClient;
+import org.springframework.ai.retry.autoconfigure.SpringAiRetryProperties;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -19,17 +21,32 @@ import org.springframework.test.util.ReflectionTestUtils;
  * {@code call()} per sempre, il {@code finally} che rilascia il permesso non arrivava mai, e venti
  * di quelle bastavano perché ogni funzione AI rispondesse «occupato» fino al riavvio.
  *
- * <p>Letto dalla fabbrica vera, non dal sorgente: il valore che conta è quello che il client usa.
+ * <p>Dal 18/10 (Spring AI 2) le strade sono due: l'SDK di OpenAI, con i limiti nell'interceptor che il customizer
+ * mette sul suo client ({@link ModelCallLimits}), e il nostro client della Responses API. Letto dagli oggetti veri, non
+ * dal sorgente: il valore che conta è quello che il client usa. Che l'attesa finisca davvero lo prova
+ * {@code AHungProviderIsNotAskedTwiceTest}, contro un fornitore appeso.
  */
 class TheCoachDoesNotHangTest {
 
     @Test
-    @DisplayName("la fabbrica delle richieste verso il modello ha connect e read timeout")
-    void theFactoryHasBothTimeouts() {
-        JdkClientHttpRequestFactory factory = AiConfig.aiRequestFactory();
+    @DisplayName("il client dell'SDK ha i limiti: cinque secondi di connessione, sessanta di lettura")
+    void theSdkClientHasBothTimeouts() {
+        SpringAiOpenAiHttpClient.Builder builder = SpringAiOpenAiHttpClient.builder();
+        new AiConfig().aiHttpLimits(new SpringAiRetryProperties()).customize(builder);
+
+        ModelCallLimits limits = builder.build().getOkHttpClient().interceptors().stream()
+                .filter(ModelCallLimits.class::isInstance).map(ModelCallLimits.class::cast).findFirst().orElseThrow();
+        assertThat(ReflectionTestUtils.getField(limits, "connect")).isEqualTo(AiConfig.CONNECT_TIMEOUT);
+        assertThat(ReflectionTestUtils.getField(limits, "read")).isEqualTo(AiConfig.READ_TIMEOUT);
+    }
+
+    @Test
+    @DisplayName("la fabbrica delle richieste della Responses API ha connect e read timeout")
+    void theResponsesFactoryHasBothTimeouts() {
+        JdkClientHttpRequestFactory factory = AiConfig.aiRequestFactory(AiConfig.REASONING_READ_TIMEOUT);
 
         Object read = ReflectionTestUtils.getField(factory, "readTimeout");
-        assertThat(read).as("read timeout impostato").isEqualTo(AiConfig.READ_TIMEOUT);
+        assertThat(read).as("read timeout impostato").isEqualTo(AiConfig.REASONING_READ_TIMEOUT);
 
         HttpClient client = (HttpClient) ReflectionTestUtils.getField(factory, "httpClient");
         assertThat(client.connectTimeout())
@@ -42,18 +59,7 @@ class TheCoachDoesNotHangTest {
     @DisplayName("sessanta secondi di lettura e cinque di connessione, non di piu'")
     void theNumbersAreBounded() {
         assertThat(AiConfig.READ_TIMEOUT).isLessThanOrEqualTo(Duration.ofSeconds(60));
+        assertThat(AiConfig.REASONING_READ_TIMEOUT).isLessThanOrEqualTo(Duration.ofSeconds(120));
         assertThat(AiConfig.CONNECT_TIMEOUT).isLessThanOrEqualTo(Duration.ofSeconds(5));
-    }
-
-    /** E il bean esiste davvero, altrimenti la fabbrica sopra e' una funzione che nessuno chiama. */
-    @Test
-    @DisplayName("il customizer installa proprio quella fabbrica sul builder di Boot")
-    void theCustomizerInstallsIt() {
-        var builder = org.springframework.web.client.RestClient.builder();
-        new AiConfig().aiHttpTimeouts().customize(builder);
-        // RestClient.Builder non espone la fabbrica; il build() con una fabbrica JDK valida non
-        // lancia, e il campo si legge per riflessione sul builder di default di Spring.
-        Object installed = ReflectionTestUtils.getField(builder, "requestFactory");
-        assertThat(installed).isInstanceOf(JdkClientHttpRequestFactory.class);
     }
 }

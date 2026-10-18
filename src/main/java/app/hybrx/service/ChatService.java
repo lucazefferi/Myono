@@ -861,7 +861,7 @@ public class ChatService {
                 // Il tetto e' per la risposta piu' lunga che il prompt chiede (MAX_REPLY_TOKENS). E' un
                 // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
                 // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
-                .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
+                .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
                 .system(system)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the

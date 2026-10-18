@@ -1,10 +1,10 @@
 package app.hybrx.dto;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
@@ -66,9 +66,9 @@ public record HealthWorkoutUpload(
             @JsonDeserialize(using = StrictDouble.class) Double distanceMeters) {}
 
     /** Rejects Jackson's default float/string coercion for integer device measurements. */
-    public static final class StrictInteger extends JsonDeserializer<Integer> {
+    public static final class StrictInteger extends ValueDeserializer<Integer> {
         @Override
-        public Integer deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+        public Integer deserialize(JsonParser parser, DeserializationContext context) {
             if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
                 return (Integer) context.handleUnexpectedToken(Integer.class, parser);
             }
@@ -77,9 +77,9 @@ public record HealthWorkoutUpload(
     }
 
     /** Accepts JSON numbers but not numeric strings, NaN or infinities. */
-    public static final class StrictDouble extends JsonDeserializer<Double> {
+    public static final class StrictDouble extends ValueDeserializer<Double> {
         @Override
-        public Double deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+        public Double deserialize(JsonParser parser, DeserializationContext context) {
             if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)
                     && !parser.hasToken(JsonToken.VALUE_NUMBER_FLOAT)) {
                 return (Double) context.handleUnexpectedToken(Double.class, parser);

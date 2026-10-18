@@ -1,23 +1,23 @@
 package app.hybrx.config;
 
+import java.io.InterruptedIOException;
+import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpClient;
 import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.Map;
+import java.util.Locale;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.ai.retry.autoconfigure.SpringAiRetryProperties;
-import org.springframework.retry.RetryContext;
-import org.springframework.retry.backoff.ExponentialBackOffPolicy;
-import org.springframework.retry.policy.SimpleRetryPolicy;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -69,34 +69,32 @@ public class AiConfig {
      * Timeouts on the HTTP client the model is called through, which it had none of.
      *
      * <p>Strava's client has had explicit connect and read timeouts from the start; the OpenAI one
-     * was built by Spring AI on Boot's default {@code RestClient.Builder}, which sets neither.
-     * Security audit of September 2026 (A-4): a connection that is accepted and never answered -
-     * a blackhole, a middlebox, a degraded provider - blocks {@code call()} for ever, and the
-     * {@code finally} that releases the concurrency permit is never reached. Twenty of those and
-     * every AI feature answers "busy" until somebody restarts the process, with nothing in the log
-     * to say why. The retry policy cannot help: a hang is not a failure, so nothing is retried.
+     * was built by Spring AI with none. Security audit of September 2026 (A-4): a connection that is
+     * accepted and never answered - a blackhole, a middlebox, a degraded provider - blocks
+     * {@code call()} for ever, and the {@code finally} that releases the concurrency permit is never
+     * reached. Twenty of those and every AI feature answers "busy" until somebody restarts the process.
      *
-     * <p>A customizer rather than {@code spring.http.client.*} properties, so the numbers sit
-     * beside the reasons and {@code TheCoachDoesNotHangTest} can build the same factory and read
-     * them back. Spring AI's {@code OpenAiChatAutoConfiguration} takes Boot's
-     * {@code RestClient.Builder} through an {@code ObjectProvider}, and Boot applies every
-     * {@code RestClientCustomizer} to that builder; Strava builds its own and is untouched.
+     * <p>Since Spring AI 2 (18/10) the model is reached through OpenAI's SDK on OkHttp, so the limits
+     * are an interceptor Spring AI puts on every call ({@link ModelCallLimits}), with the retries of a
+     * single request: the SDK's own retry also repeats a read timeout, and is switched off
+     * ({@code spring.ai.openai.max-retries=0}). The attempts and the back-off are those of
+     * {@code spring.ai.retry.*}, as they were. Scan S-134 and {@link #worthAnotherTry}.
      */
     @Bean
-    RestClientCustomizer aiHttpTimeouts() {
-        return builder -> builder.requestFactory(aiRequestFactory());
+    OpenAiHttpClientBuilderCustomizer aiHttpLimits(SpringAiRetryProperties properties) {
+        return builder -> builder.interceptor(modelCallLimits(properties, READ_TIMEOUT));
+    }
+
+    static ModelCallLimits modelCallLimits(SpringAiRetryProperties properties, Duration readTimeout) {
+        return new ModelCallLimits(CONNECT_TIMEOUT, readTimeout, properties.getMaxAttempts(),
+                properties.getBackoff().getInitialInterval(), properties.getBackoff().getMultiplier(),
+                properties.getBackoff().getMaxInterval());
     }
 
     /**
-     * The retries of every call to the model: Spring AI's, minus the read timeout.
-     *
-     * <p>Spring AI retries {@code TransientAiException} and {@code ResourceAccessException}, and a
-     * read timeout is the second: a hung provider held a call permit and the athlete for two full
-     * timeouts, a hundred and twenty-one seconds measured, during exactly the incident in which
-     * permits run out (scan S-134). A hang does not end by asking again. What a second attempt can
-     * fix - a 503, a 429, a connection refused - is still retried, with the same attempts and back-off
-     * as {@code spring.ai.retry.*}; this bean takes the place of the auto-configured one, which backs
-     * off when one exists.
+     * The retries of the calls that reason ({@link ResponsesChatModel}, through our own client): the same rule,
+     * the same attempts and back-off. Spring Framework's own retry since Spring AI 2, which left spring-retry.
+     * This bean also takes the place of the auto-configured one.
      */
     @Bean
     RetryTemplate retryTemplate(SpringAiRetryProperties properties) {
@@ -104,39 +102,56 @@ public class AiConfig {
     }
 
     static RetryTemplate modelRetries(SpringAiRetryProperties properties) {
-        SimpleRetryPolicy policy = new SimpleRetryPolicy(properties.getMaxAttempts(),
-                Map.of(TransientAiException.class, true, ResourceAccessException.class, true), true) {
-            @Override
-            public boolean canRetry(RetryContext context) {
-                return !isReadTimeout(context.getLastThrowable()) && super.canRetry(context);
-            }
-        };
-        ExponentialBackOffPolicy backOff = new ExponentialBackOffPolicy();
-        backOff.setInitialInterval(properties.getBackoff().getInitialInterval().toMillis());
-        backOff.setMultiplier(properties.getBackoff().getMultiplier());
-        backOff.setMaxInterval(properties.getBackoff().getMaxInterval().toMillis());
-        RetryTemplate retries = new RetryTemplate();
-        retries.setRetryPolicy(policy);
-        retries.setBackOffPolicy(backOff);
-        return retries;
+        return new RetryTemplate(RetryPolicy.builder()
+                .maxRetries(Math.max(0, properties.getMaxAttempts() - 1))
+                .delay(properties.getBackoff().getInitialInterval())
+                .multiplier(properties.getBackoff().getMultiplier())
+                .maxDelay(properties.getBackoff().getMaxInterval())
+                .predicate(AiConfig::worthAnotherTry)
+                .build());
     }
 
-    /** A timeout waiting for the answer, anywhere in the chain; a connect timeout is not one. */
-    private static boolean isReadTimeout(Throwable failure) {
+    /**
+     * Whether a second attempt can fix what failed: a provider error, a connection refused or dropped, a connect
+     * timeout - yes; a read timeout, anywhere in the chain - no, because a hang does not end by asking again (scan
+     * S-134). One rule for both roads to the model: the SDK's (an {@link java.io.IOException} from OkHttp) and ours
+     * (Spring's {@link ResourceAccessException}, and {@link TransientAiException} for a 5xx or a 429).
+     */
+    static boolean worthAnotherTry(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if ((cause instanceof HttpTimeoutException && !(cause instanceof HttpConnectTimeoutException))
-                    || cause instanceof SocketTimeoutException) {
+            if (isReadTimeout(cause)) {
+                return false;
+            }
+        }
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof TransientAiException || cause instanceof ResourceAccessException
+                    || cause instanceof ConnectException || cause instanceof java.io.IOException) {
                 return true;
             }
         }
         return false;
     }
 
-    /** The factory the customizer installs, reachable without a context so a test can inspect it. */
-    static JdkClientHttpRequestFactory aiRequestFactory() {
-        return aiRequestFactory(READ_TIMEOUT);
+    /**
+     * A timeout waiting for the answer; a connect timeout is not one. The JDK's client says it by type, OkHttp by the
+     * message of its {@link SocketTimeoutException} ("Connect timed out", "failed to connect ... after 5000ms"), and
+     * its call timeout is an {@link InterruptedIOException}.
+     */
+    private static boolean isReadTimeout(Throwable cause) {
+        if (cause instanceof HttpConnectTimeoutException) {
+            return false;
+        }
+        if (cause instanceof HttpTimeoutException) {
+            return true;
+        }
+        if (cause instanceof SocketTimeoutException) {
+            String message = cause.getMessage() == null ? "" : cause.getMessage().toLowerCase(Locale.ROOT);
+            return !message.contains("connect");
+        }
+        return cause instanceof InterruptedIOException;
     }
 
+    /** The request factory of our own client to the model ({@link ResponsesChatModel}), with the same limits. */
     static JdkClientHttpRequestFactory aiRequestFactory(Duration readTimeout) {
         // The JDK factory has no connect-timeout setter: that knob lives on the HttpClient.
         HttpClient client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
@@ -171,10 +186,10 @@ public class AiConfig {
     @Bean
     CoachClient coachClient(ObjectProvider<ChatModel> chatModel, AiCoachToolCatalog toolCatalog,
             BoundedToolRounds toolRounds, SpringAiRetryProperties retryProperties,
-            ObjectProvider<com.fasterxml.jackson.databind.ObjectMapper> json,
+            ObjectProvider<tools.jackson.databind.ObjectMapper> json,
             @Value("${app.ai.reasoning:none}") String reasoning,
             @Value("${spring.ai.openai.api-key:}") String apiKey,
-            @Value("${spring.ai.openai.base-url:https://api.openai.com}") String baseUrl) {
+            @Value("${spring.ai.openai.base-url:https://api.openai.com/v1}") String baseUrl) {
         ChatModel model = ModelParameters.fitted(chatModel.getIfAvailable(),
                 responses(reasoning, apiKey, baseUrl, toolRounds, retryProperties, json.getIfAvailable()));
         if (model == null) {
@@ -182,10 +197,19 @@ public class AiConfig {
         }
         // The athlete's words reach every call with their medicines unnamed (scan S-104): here, on
         // the two clients, so that no surface has to remember it.
+        // The tool loop with its ceiling (BoundedToolRounds) on both clients: since Spring AI 2 (18/10) the tools run in
+        // the chat client, not in the model, and a client without its own ToolCallingAdvisor gets one with a fresh
+        // manager - no ceiling, no counting.
         return new CoachClient(
                 ChatClient.builder(model).defaultTools(toolCatalog)
-                        .defaultAdvisors(new UnnamedMedicines()).build(),
-                ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines()).build());
+                        .defaultAdvisors(new UnnamedMedicines(), toolLoop(toolRounds)).build(),
+                ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines(), toolLoop(toolRounds)).build());
+    }
+
+    /** The chat client's tool loop, run by our manager: the ceiling and the counting of {@link BoundedToolRounds}. */
+    static org.springframework.ai.chat.client.advisor.ToolCallingAdvisor toolLoop(BoundedToolRounds toolRounds) {
+        return org.springframework.ai.chat.client.advisor.ToolCallingAdvisor.builder().toolCallingManager(toolRounds)
+                .build();
     }
 
     /**
@@ -195,7 +219,7 @@ public class AiConfig {
      */
     static ModelParameters.Reasoning responses(String effort, String apiKey, String baseUrl,
             BoundedToolRounds toolRounds, SpringAiRetryProperties retryProperties,
-            com.fasterxml.jackson.databind.ObjectMapper json) {
+            tools.jackson.databind.ObjectMapper json) {
         String level = effort == null ? "" : effort.strip().toLowerCase(java.util.Locale.ROOT);
         if (!ModelParameters.EFFORTS.contains(level) || apiKey == null || apiKey.isBlank()) {
             return null;
@@ -206,7 +230,7 @@ public class AiConfig {
                 .defaultHeader(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                 .build();
         return new ModelParameters.Reasoning(level, http, modelRetries(retryProperties), toolRounds,
-                json != null ? json : new com.fasterxml.jackson.databind.ObjectMapper());
+                json != null ? json : tools.jackson.databind.json.JsonMapper.builder().configureForJackson2().build());
     }
 
     /**

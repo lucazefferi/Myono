@@ -11,7 +11,7 @@ import app.hybrx.model.AthleteGoal;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,7 +55,7 @@ class GoalTextReaderTest {
         coach = mock(CoachClient.class);
         budget = mock(AiBudgetGuard.class);
         memory = mock(MemoryService.class);
-        reader = new GoalTextReader(coach, budget, mock(AiMetrics.class), memory, new ObjectMapper());
+        reader = new GoalTextReader(coach, budget, mock(AiMetrics.class), memory, app.hybrx.TestJson.mapper());
     }
 
     @Test

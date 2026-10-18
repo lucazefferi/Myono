@@ -8,8 +8,8 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import app.hybrx.dto.ParsedSample;
 
@@ -25,7 +25,7 @@ class StravaStreamsTest {
     private static final Instant START = Instant.parse("2026-09-25T09:35:00Z");
 
     private static JsonNode json(String text) throws Exception {
-        return JsonMapper.builder().build().readTree(text);
+        return app.hybrx.TestJson.mapper().readTree(text);
     }
 
     @Test

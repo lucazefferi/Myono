@@ -16,7 +16,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.dto.CatalogExercise.Equipment;
@@ -34,7 +34,7 @@ class TheExerciseCatalogTest {
 
     private static final Path PUBLISHED = Path.of("src/test/resources/catalogo-id-pubblicati.txt");
 
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
 
     private static CatalogExercise row(String id, String it, String en, List<String> aliases) {
         return CatalogRows.row(id, it, en, aliases, List.of(), false);

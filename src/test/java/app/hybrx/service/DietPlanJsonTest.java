@@ -7,7 +7,7 @@ import java.time.DayOfWeek;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.WrittenDiet;
 
@@ -25,7 +25,7 @@ import app.hybrx.dto.WrittenDiet;
  */
 class DietPlanJsonTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = app.hybrx.TestJson.mapper();
 
     private static WrittenDiet parse(String reply) {
         return DietPlanJson.read(JSON, reply);

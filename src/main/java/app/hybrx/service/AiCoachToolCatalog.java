@@ -517,7 +517,8 @@ public class AiCoachToolCatalog {
      * because {@code CoachClient.withoutTools()} reads untrusted material (a photograph of a
      * schedule, a meal, an athlete's own text) through the same model that knows this catalogue.
      * Security audit of September 2026, M-9, which could not be closed by upgrading: the OSS fix is
-     * Spring AI 2.0.1 and that needs Boot 4.
+     * Spring AI 2.0.1 and that needs Boot 4. Since 18/10 the application is on both, and the rule stays: it is
+     * the catalogue's, not a workaround for one version.
      *
      * <p>So the containment is here, at the only door: no athlete in the context, nothing to
      * execute. Every delegate already fails this way on its own - this makes it the catalogue's

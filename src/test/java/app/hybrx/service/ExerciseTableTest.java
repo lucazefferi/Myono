@@ -15,7 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
 import app.hybrx.model.ExerciseLoad;
@@ -113,7 +113,7 @@ class ExerciseTableTest {
     @Test
     @DisplayName("ogni voce del catalogo si legge dal catalogo, e ogni gamba pesante ha un'alternativa leggera")
     void everyCatalogueEntryIsRead() {
-        for (CatalogExercise exercise : new ExerciseCatalog(new ObjectMapper()).all()) {
+        for (CatalogExercise exercise : new ExerciseCatalog(app.hybrx.TestJson.mapper()).all()) {
             ExerciseTable.Reading reading = ExerciseTable.read(exercise);
             assertThat(reading.load()).as(exercise.id()).isEqualTo(exercise.load());
             if (exercise.load() == ExerciseLoad.HEAVY_LEGS) {

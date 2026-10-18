@@ -17,7 +17,7 @@ import java.util.UUID;
 import org.springframework.format.support.FormattingConversionService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -156,7 +156,7 @@ public final class OnboardingPages {
 
     /** Un invio, con i campi a coppie come li manda il browser. */
     public MvcResult post(String path, String... fields) {
-        MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path).locale(java.util.Locale.ITALIAN);
+        AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path).locale(java.util.Locale.ITALIAN);
         for (int i = 0; i + 1 < fields.length; i += 2) {
             post = post.param(fields[i], fields[i + 1]);
         }
@@ -178,7 +178,7 @@ public final class OnboardingPages {
 
     /** La schermata di un passo aperta con un GET, con questo flash, resa intera. */
     public String page(OnboardingStep step, Map<String, ?> flash) {
-        MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(
+        AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(
                 step == OnboardingStep.WELCOME ? "/welcome" : "/welcome/" + step.id()).locale(java.util.Locale.ITALIAN);
         if (!flash.isEmpty()) {
             get = get.flashAttrs(new HashMap<>(flash));

@@ -18,11 +18,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.ChatTurnContext;
 import app.hybrx.repository.ChatTurnContextRepository;
@@ -88,7 +88,8 @@ public class ChatTurnContexts {
 
     /** For the tests that build a chat by hand: nobody is listed, so nothing is kept or shown. */
     public static ChatTurnContexts off() {
-        return new ChatTurnContexts(null, new ObjectMapper(), null, "");
+        return new ChatTurnContexts(null,
+                tools.jackson.databind.json.JsonMapper.builder().configureForJackson2().build(), null, "");
     }
 
     /**
@@ -115,7 +116,7 @@ public class ChatTurnContexts {
             rows.save(replyId, userId, new ChatTurnContextRepository.Row(context.athleteData(),
                     context.serverFacts(), context.rules(), context.historyMessages(),
                     json.writeValueAsString(context.tools())));
-        } catch (JsonProcessingException | RuntimeException e) {
+        } catch (RuntimeException e) {
             log.warn("Could not keep the context of reply {}: {}", replyId, e.getClass().getSimpleName());
         }
     }
@@ -140,7 +141,7 @@ public class ChatTurnContexts {
         }
         try {
             return json.readValue(stored, TOOLS);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }

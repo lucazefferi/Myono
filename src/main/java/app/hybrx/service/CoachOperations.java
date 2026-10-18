@@ -21,8 +21,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.GoalsForm;
@@ -652,7 +652,7 @@ public class CoachOperations {
                             now);
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
-        } catch (JsonProcessingException corrupt) {
+        } catch (JacksonException corrupt) {
             result = Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
         conversation.clearPendingAction();
@@ -681,7 +681,7 @@ public class CoachOperations {
     }
 
     private Map<String, Object> applyGoals(UUID userId, String document)
-            throws JsonProcessingException {
+            throws JacksonException {
         GoalPayload payload = json.readValue(document, GoalPayload.class);
         String refusal = users.validateGoals(userId, payload.toForm());
         if (refusal != null) {
@@ -696,7 +696,7 @@ public class CoachOperations {
     }
 
     private Map<String, Object> applyGymPlans(UUID userId, String document)
-            throws JsonProcessingException {
+            throws JacksonException {
         GymDraftPayload payload = json.readValue(document, GymDraftPayload.class);
         GymPlanWriter.Written written = gymWriters.getObject().applyDraft(userId, payload.days());
         return written.failed()
@@ -715,7 +715,7 @@ public class CoachOperations {
      * writes a fresh session through {@code adopt}, which takes values already parsed and bounded.
      */
     private Map<String, Object> applyWeekSessionEdit(UUID userId, String document)
-            throws JsonProcessingException {
+            throws JacksonException {
         WeekSessionEditPayload payload = json.readValue(document, WeekSessionEditPayload.class);
         LocalDate today = clock.today(userId);
         LocalDate lastDay = TrainingWeek.lastDayTheCoachChanges(today);
@@ -849,7 +849,7 @@ public class CoachOperations {
         RearrangePayload undo;
         try {
             undo = json.readValue(conversation.getRearrangementUndo(), RearrangePayload.class);
-        } catch (JsonProcessingException corrupt) {
+        } catch (JacksonException corrupt) {
             return Map.of("status", "nothing_to_undo");
         }
         // Solo da oggi in avanti: un giorno passato non si riapre (06/10).
@@ -869,14 +869,14 @@ public class CoachOperations {
      * «sì» dell'atleta - a qualunque domanda - disferebbe la settimana appena sistemata.
      */
     private Map<String, Object> applyRearrangement(UUID userId, ChatConversation conversation,
-            String document, Instant now) throws JsonProcessingException {
+            String document, Instant now) throws JacksonException {
         RearrangePayload payload = json.readValue(document, RearrangePayload.class);
         return applySteps(userId, conversation, payload.steps(), payload.undo(), now);
     }
 
     /** I passi, tutti o nessuno, e l'inverso sulla conversazione: la settimana riorganizzata e le due strade di un dolore. */
     private Map<String, Object> applySteps(UUID userId, ChatConversation conversation,
-            List<WeekRearrangementService.Step> steps, boolean undo, Instant now) throws JsonProcessingException {
+            List<WeekRearrangementService.Step> steps, boolean undo, Instant now) throws JacksonException {
         // Un annulla proposto ieri e confermato oggi: ieri è passato anche per lui.
         if (undo) {
             steps = WeekRearrangementService.fromToday(steps, clock.today(userId));
@@ -971,7 +971,7 @@ public class CoachOperations {
         try {
             proposed = pending.propose(userId, conversationId, PAIN_RATE, json.writeValueAsString(
                     new PainRatePayload(area.name(), side.name(), false)), question, Instant.now());
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
         boolean asked = proposed.stored()
@@ -1036,7 +1036,7 @@ public class CoachOperations {
             answered = proposedFromHome(userId, conversationId, WEEK_REARRANGE,
                     json.writeValueAsString(new RearrangePayload(false, steps)), summary,
                     message(locale, "chat.action.confirmation", summary), locale).answered();
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
         return java.util.Optional.of(new HomeTurn(message(locale, "pain.doms.said", areas), answered));
@@ -1072,7 +1072,7 @@ public class CoachOperations {
         PainProposal proposal;
         try {
             proposal = painProposal(week.rows(), summary, locale);
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
         FromHome answer = proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(), summary,
@@ -1112,7 +1112,7 @@ public class CoachOperations {
                     json.writeValueAsString(new InjuryPayload(name, pain.startedOn().toString(), null, null,
                             area.name(), side.name())), summary, message(locale, "chat.action.confirmation", summary),
                     locale).answered());
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return java.util.Optional.empty();
         }
     }
@@ -1145,7 +1145,7 @@ public class CoachOperations {
             asked = json.readValue(conversation.getPendingActionPayload(), PainRatePayload.class);
             area = BodyArea.valueOf(asked.area());
             side = BodyArea.Side.valueOf(asked.side());
-        } catch (JsonProcessingException | IllegalArgumentException | NullPointerException corrupt) {
+        } catch (JacksonException | IllegalArgumentException | NullPointerException corrupt) {
             conversation.clearPendingAction();
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
@@ -1179,7 +1179,7 @@ public class CoachOperations {
             PainProposal proposal = painProposal(rows, summary, locale);
             conversation.proposeAction(proposal.type(), proposal.payload(), summary, now);
             return rated(proposal.question());
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return Map.of("status", "not_applied", "reason", "proposal_serialization_failed");
         }
     }
@@ -1277,7 +1277,7 @@ public class CoachOperations {
                 PainProposal proposal = painProposal(strongestWeek.rows(), summary, locale);
                 answered += "\n\n" + proposedFromHome(userId, conversationId, proposal.type(), proposal.payload(),
                         summary, proposal.question(), locale).answered();
-            } catch (JsonProcessingException impossible) {
+            } catch (JacksonException impossible) {
                 // Il quadro resta: la proposta si chiede di nuovo al coach.
             }
         }
@@ -1293,7 +1293,7 @@ public class CoachOperations {
      * numero e per le sedute aggiunte dopo, dalla home (06/10).
      */
     private PainProposal painProposal(List<PainAdaptation.Row> rows, String summary, Locale locale)
-            throws JsonProcessingException {
+            throws JacksonException {
         List<WeekRearrangementService.Step> dropWay = rows.stream()
                 .map(row -> row.drop() != null ? row.drop() : row.reduce()).filter(Objects::nonNull).toList();
         List<WeekRearrangementService.Step> reduceWay = rows.stream()
@@ -1322,7 +1322,7 @@ public class CoachOperations {
         try {
             PainChoicePayload ways = json.readValue(document, PainChoicePayload.class);
             return applySteps(userId, conversation, drop ? ways.drop() : ways.reduce(), false, now);
-        } catch (JsonProcessingException corrupt) {
+        } catch (JacksonException corrupt) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
     }
@@ -1405,7 +1405,7 @@ public class CoachOperations {
         try {
             WorkoutPhotoPayload payload = json.readValue(document, WorkoutPhotoPayload.class);
             return applyWorkoutPhoto(userId, attach ? payload : payload.asNew());
-        } catch (JsonProcessingException corrupt) {
+        } catch (JacksonException corrupt) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
     }
@@ -1663,7 +1663,7 @@ public class CoachOperations {
         final String document;
         try {
             document = json.writeValueAsString(payload);
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             return Map.of("status", "not_created", "reason", "proposal_serialization_failed");
         }
         CoachPendingActions.Proposed proposed = pending.propose(
@@ -1986,7 +1986,7 @@ public class CoachOperations {
     }
 
     /** Chiude la nota proposta, se e' ancora una nota aperta dell'atleta: niente arriva dal turno del si'. */
-    private Map<String, Object> applyNoteClose(UUID userId, String document) throws JsonProcessingException {
+    private Map<String, Object> applyNoteClose(UUID userId, String document) throws JacksonException {
         NotePayload payload = json.readValue(document, NotePayload.class);
         return memory.closeNote(payload.noteId(), userId, payload.because())
                 ? Map.of("status", "applied", "action", "note_closed")
@@ -1997,7 +1997,7 @@ public class CoachOperations {
      * Segna guarito da oggi quello che l'atleta ha indicato, se c'era, e scrive il nuovo. Tutto
      * ricontrollato adesso: fra la proposta e il sì l'atleta può averne aggiunti dalla pagina.
      */
-    private Map<String, Object> applyInjury(UUID userId, String document) throws JsonProcessingException {
+    private Map<String, Object> applyInjury(UUID userId, String document) throws JacksonException {
         InjuryPayload payload = json.readValue(document, InjuryPayload.class);
         LocalDate since = payload.isoStartedOn() == null ? null : parseDate(payload.isoStartedOn());
         if (since == null) {
@@ -2028,7 +2028,7 @@ public class CoachOperations {
 
     /** Scrive la data proposta, e solo quella: nessun campo arriva dal turno che conferma. */
     private Map<String, Object> applyAthleteEvent(UUID userId, String document)
-            throws JsonProcessingException {
+            throws JacksonException {
         AthleteEventPayload payload = json.readValue(document, AthleteEventPayload.class);
         LocalDate day = payload.isoDay() == null ? null : parseDate(payload.isoDay());
         if (day == null) {

@@ -28,7 +28,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.AthleteIntake;
 import app.hybrx.dto.CatalogExercise;
@@ -50,7 +50,7 @@ import app.hybrx.model.SupportedLanguage;
 class AGymCardIsWrittenFromTheCatalogueTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
     private static final GymCandidates CANDIDATES = new GymCandidates(CATALOG);
 
     /** La settimana con il primo candidato di ogni spazio: il ripiego senza modello. */
@@ -68,7 +68,7 @@ class AGymCardIsWrittenFromTheCatalogueTest {
     private final SecondCheck secondCheck = mock(SecondCheck.class);
     private final GymWordsReader words = mock(GymWordsReader.class);
     private final GymPlanFromCatalog writer = new GymPlanFromCatalog(coach, budget, mock(AiMetrics.class), language,
-            users, history, new ObjectMapper(), clock, topicPolicy, secondCheck, mock(AthletePortrait.class),
+            users, history, app.hybrx.TestJson.mapper(), clock, topicPolicy, secondCheck, mock(AthletePortrait.class),
             CANDIDATES, words, messages());
 
     private static ResourceBundleMessageSource messages() {

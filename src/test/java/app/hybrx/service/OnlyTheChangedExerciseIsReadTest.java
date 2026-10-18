@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.model.ExerciseLoad;
 import app.hybrx.model.TrainingPlan;
@@ -41,7 +41,7 @@ class OnlyTheChangedExerciseIsReadTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
 
-    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(new ObjectMapper());
+    private static final ExerciseCatalog CATALOG = new ExerciseCatalog(app.hybrx.TestJson.mapper());
 
     // ---------- il segno sull'esercizio ----------
 
@@ -149,7 +149,7 @@ class OnlyTheChangedExerciseIsReadTest {
         when(budget.reserveService(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
-        reader = new ExerciseReader(store, coach, budget, language, new ObjectMapper(), new CoachTopicPolicy(),
+        reader = new ExerciseReader(store, coach, budget, language, app.hybrx.TestJson.mapper(), new CoachTopicPolicy(),
                 CATALOG);
     }
 

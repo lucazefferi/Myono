@@ -17,7 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.event.UnreadExercisesSeen;
 import app.hybrx.model.BodyArea;
@@ -41,7 +41,7 @@ class GymPainTest {
             mock(app.hybrx.repository.DailyCheckInRepository.class);
     private final app.hybrx.repository.AthleteInjuryRepository injuries =
             mock(app.hybrx.repository.AthleteInjuryRepository.class);
-    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(new ObjectMapper()), events, pains,
+    private final GymPain gymPain = new GymPain(exercises, new ExerciseCatalog(app.hybrx.TestJson.mapper()), events, pains,
             messages(), checkIns, injuries);
 
     private final TrainingPlan legs = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");

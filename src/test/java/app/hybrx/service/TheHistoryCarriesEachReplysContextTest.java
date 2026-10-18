@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.ChatMessageView;
 import app.hybrx.model.ChatMessage;
@@ -56,7 +56,7 @@ class TheHistoryCarriesEachReplysContextTest {
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));
 
         List<ChatMessageView> views = new ChatHistoryService(mock(ChatRepository.class), messages, renderer,
-                new ChatTurnContexts(rows, new ObjectMapper(), accounts, "luca@example.com"))
+                new ChatTurnContexts(rows, app.hybrx.TestJson.mapper(), accounts, "luca@example.com"))
                 .messagesOf(thread, athlete, 30);
 
         assertThat(views.get(0).context()).as("la domanda").isNull();

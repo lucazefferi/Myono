@@ -50,6 +50,10 @@ solo; accendere il ragionamento è `docs/lavoro/DA-FARE.md` §34 (`docs/DECISION
 > ragionamento di un giro con gli strumenti torna al modello cifrato, e niente si salva da OpenAI (`store: false`). Al tetto
 > di ogni chiamata si aggiungono 8.000 token per il ragionamento. Le chiamate più corte (il secondo controllo, la lettura di
 > un obiettivo) restano su Chat Completions a `none`; una richiesta rifiutata si rifà da lì. `none` spegne tutto.
+> **[18/10]** Con Spring AI 2 (`docs/DECISIONI.md` 2026-10-18 (1)) Chat Completions passa dall'SDK ufficiale di OpenAI;
+> la Responses API resta sul client nostro. Cosa riceve il modello non cambia: gli stessi parametri, gli stessi tetti, gli
+> stessi strumenti e la stessa attesa (cinque secondi per collegarsi, sessanta per leggere, un ritentativo che non riparte
+> su una lettura scaduta).
 
 ## 2. Salute: le regole che niente sospende
 

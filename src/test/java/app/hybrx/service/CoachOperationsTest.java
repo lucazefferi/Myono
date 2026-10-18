@@ -21,7 +21,7 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.AthleteDiscipline;
@@ -96,7 +96,7 @@ class CoachOperationsTest {
                 planned,
                 mock(TrainingPlanService.class),
                 gymWriters,
-                new ObjectMapper(),
+                app.hybrx.TestJson.mapper(),
                 language,
                 messageSource,
                 clock,

@@ -382,7 +382,7 @@ class PainAdaptationTest {
     @Test
     @DisplayName("un esercizio del catalogo carica anche le zone dei muscoli principali, non quelle dei secondari")
     void theMainMusclesAddTheirZones() {
-        ExerciseCatalog catalog = new ExerciseCatalog(new com.fasterxml.jackson.databind.ObjectMapper());
+        ExerciseCatalog catalog = new ExerciseCatalog(app.hybrx.TestJson.mapper());
         var rowing = catalog.find("Rowing_Stationary").orElseThrow();
         assertThat(PainAdaptation.loadedBy(rowing.pattern(), rowing.equipment())).as("lo schema da solo").isEmpty();
         assertThat(PainAdaptation.loadedBy(rowing)).as("il vogatore: i quadricipiti, non la schiena che aiuta")

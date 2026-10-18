@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import app.hybrx.dto.ActivityLap;
 import app.hybrx.dto.ParsedSample;
@@ -63,7 +63,7 @@ final class StravaStreams {
             }
             Float metresPerSecond = decimal(speed, i);
             samples.add(new ParsedSample(
-                    start.plusSeconds(second.asLong()),
+                    start.plusSeconds(second.asLong(0L)),
                     whole(heartRate, i),
                     metresPerSecond,
                     metresPerSecond == null || metresPerSecond <= STANDING ? null : 1000f / metresPerSecond,
@@ -76,13 +76,13 @@ final class StravaStreams {
     }
 
     private static JsonNode data(JsonNode streams, String type) {
-        return streams == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance()
+        return streams == null ? tools.jackson.databind.node.MissingNode.getInstance()
                 : streams.path(type).path("data");
     }
 
     private static Integer whole(JsonNode values, int index) {
         JsonNode value = values.path(index);
-        return value.isNumber() ? (int) Math.round(value.asDouble()) : null;
+        return value.isNumber() ? (int) Math.round(value.asDouble(0.0)) : null;
     }
 
     /**
@@ -99,14 +99,14 @@ final class StravaStreams {
                 continue;
             }
             JsonNode distance = lap.path("distance");
-            laps.add(new ActivityLap(laps.size() + 1, elapsed.asDouble(),
-                    distance.isNumber() ? distance.asDouble() : null));
+            laps.add(new ActivityLap(laps.size() + 1, elapsed.asDouble(0.0),
+                    distance.isNumber() ? distance.asDouble(0.0) : null));
         }
         return laps;
     }
 
     private static Float decimal(JsonNode values, int index) {
         JsonNode value = values.path(index);
-        return value.isNumber() ? (float) value.asDouble() : null;
+        return value.isNumber() ? (float) value.asDouble(0.0) : null;
     }
 }

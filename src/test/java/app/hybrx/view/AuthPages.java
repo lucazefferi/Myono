@@ -10,7 +10,7 @@ import java.util.Map;
 
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.ModelAndView;
@@ -63,7 +63,7 @@ public final class AuthPages {
     }
 
     private String fetch(String path, Map<String, ?> flash, String accent, String... params) {
-        MockHttpServletRequestBuilder get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
+        AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN);
         for (int i = 0; i + 1 < params.length; i += 2) {
             get = get.param(params[i], params[i + 1]);
         }
@@ -92,7 +92,7 @@ public final class AuthPages {
 
     /** Un invio, con i campi a coppie. */
     public MvcResult post(String path, String... fields) {
-        MockHttpServletRequestBuilder post = MockMvcRequestBuilders.post(path).locale(java.util.Locale.ITALIAN);
+        AbstractMockHttpServletRequestBuilder<?> post = MockMvcRequestBuilders.post(path).locale(java.util.Locale.ITALIAN);
         for (int i = 0; i + 1 < fields.length; i += 2) {
             post = post.param(fields[i], fields[i + 1]);
         }
