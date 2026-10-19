@@ -280,8 +280,11 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
     link for the Strava return answer (next section), and `HEALTH_SYNC_ENABLED=true` opens the health
     import to the testers' phones (`OPERAZIONI.md`).
 
-The icon is still Capacitor's: TestFlight takes it, the App Store will not. A 1024×1024 PNG without
-transparency replaces it.
+**The icon** is the one the site puts on a home screen (`static/img/icon-512.png`, the full-bleed one),
+enlarged to 1024×1024 without transparency by `tools/build-ios-icon.py` into
+`mobile/assets/AppIcon-1024.png`; `npm run native:prepare -- ios` puts it in the asset catalog over
+Capacitor's logo. There is no larger original, so it is softer than a drawing made at 1024: when one
+exists, it becomes the script's source.
 
 ## Verified links, instead of a scheme anybody can claim
 

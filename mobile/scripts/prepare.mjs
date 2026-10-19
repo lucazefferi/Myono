@@ -384,6 +384,10 @@ for (const platform of platforms) {
     project = project.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${build};`)
       .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
     await writeFile('ios/App/App.xcodeproj/project.pbxproj', project);
+    // Our icon over Capacitor's, in the one slot of its asset catalog (a single 1024 universal image): TestFlight
+    // takes the template's logo, App Review does not. Made by tools/build-ios-icon.py from the site's home-screen icon.
+    await writeFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
+      await readFile('assets/AppIcon-1024.png'));
   }
   cap('sync', platform);
 }

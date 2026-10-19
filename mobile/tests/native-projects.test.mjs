@@ -316,3 +316,18 @@ test('the CI that runs on every push also runs these tests', () => {
   assert.match(mobile, /npm run native:prepare -- android/);
   assert.match(mobile, /npm test/);
 });
+
+/**
+ * L'icona dell'app su iPhone è quella della schermata Home del sito (19/10, Luca: «recupera tu l'icona»): il modello di
+ * Capacitor ha la sua, che TestFlight prende e la revisione dell'App Store no. Apple la vuole 1024×1024 e senza
+ * trasparenza; i byte si leggono dall'intestazione del PNG, non dal nome del file.
+ */
+test('the iPhone icon is ours: 1024 square, no transparency, in the generated project', () => {
+  const png = readFileSync('assets/AppIcon-1024.png');
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1024, 'larga 1024');
+  assert.equal(png.readUInt32BE(20), 1024, 'alta 1024');
+  assert.equal(png[25], 2, 'RGB senza canale alfa (tipo 2)');
+  const icon = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
+  if (existsSync(icon)) assert.ok(readFileSync(icon).equals(png), 'il progetto generato ha la nostra icona');
+});

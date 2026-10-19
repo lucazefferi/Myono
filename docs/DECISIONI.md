@@ -35173,6 +35173,9 @@ prova che lo chiede è stata vista rossa prima della correzione.
 
 *Non fatto, di proposito, o non ancora.* **Il job non ha mai girato**: è scritto senza un Mac e con i minuti di GitHub
 Actions finiti, e la sua prima esecuzione è la sua prova; gli script passano `bash -n` e shellcheck, e la forma del job
-la tiene `mobile/tests/native-projects.test.mjs`. L'icona resta quella di Capacitor finché non arriva la nostra (1024 per
-1024): TestFlight la prende, la revisione dell'App Store no. Le variabili su Railway (`MOBILE_APPLE_APP_ID`,
+la tiene `mobile/tests/native-projects.test.mjs`. **L'icona** (19/10, *«recupera tu l'icona»*): quella della schermata Home del
+sito, la versione a tutto campo e non la «maskable», che ha un bordo squadrato visibile ed è fatta per il cerchio di
+Android; portata a 1024 senza trasparenza da `tools/build-ios-icon.py`, e messa nel progetto da `prepare.mjs` al posto
+del logo di Capacitor, che la revisione dell'App Store non accetta. Un originale più grande nel repository non c'è:
+ingrandita da 512, è più morbida di un disegno a 1024. Le variabili su Railway (`MOBILE_APPLE_APP_ID`,
 `HEALTH_SYNC_ENABLED`) non si toccano da qui: sono di Luca.
