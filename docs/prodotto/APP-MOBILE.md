@@ -91,7 +91,7 @@ pilot is published signed or not at all. **Whoever has the old debug pilot unins
 the signature is different, and Android does not install an app over one signed with another key.
 The version code is the run number, so each pilot installs over the one before.
 
-**Only the two publishing jobs (`publish-android`, `publish-ios`) can write** (scan S-020): the
+**Only the publishing jobs (`publish-android`, `publish-testflight`) can write** (scan S-020): the
 build job runs npm, Gradle and the Capacitor plugins - third-party code - with `contents: read`,
 without the token in `.git/config` and **without the signing key**, and hands its files to the
 publishing jobs as artifacts, which they fetch with `gh`. A compromised build dependency finds
@@ -173,26 +173,10 @@ icon and starts at `/dashboard`. Everything works except the health bridge, whic
 Safari — and the card says *available in the app* rather than leaving a dead button. **For most
 testing this is the answer**, and it costs nothing and expires never.
 
-**The free one for the container itself: sideload an unsigned package.** Run the mobile workflow
-by hand from `main` and it publishes `hybrx-unsigned-needs-your-own-signature.ipa` to the fixed
-`ios-unsigned` prerelease, a Release build for the device with `CODE_SIGNING_ALLOWED=NO` (scan
-S-030: it was Debug). As it stands it installs nowhere: it has to be re-signed on your own computer
-with a free Apple ID.
-
-1. Download the `.ipa` on a Windows or Linux machine (the repository is private, so you need to be
-   signed in to GitHub).
-2. Install **Sideloadly** or **AltStore**. Both run on Windows; both sign with a free Apple ID.
-3. Connect the iPhone by cable, drop the `.ipa` in, enter the Apple ID. The app installs.
-4. On the phone, *Settings → General → VPN & Device Management*, and trust the developer.
-5. **It lasts seven days.** A free personal team's provisioning profile expires; re-sign to renew.
-
-**Expect HealthKit not to work on that route, and here is why.** The capabilities a free personal
-team can request are a subset, and the health entitlement is not in it — the App ID in
-`App.entitlements` asks for `com.apple.developer.healthkit`, and a free profile cannot grant it.
-The tool will most likely strip the entitlement to sign at all, and the app will install with the
-health card reporting that data is unavailable on this device. **This is an expectation, not a
-measured fact**: nobody here has run it. If it turns out otherwise, say so in `docs/DECISIONI.md`,
-because it would change what this section tells the next person.
+**Until 19/10 there was a free route for the container itself**: the workflow published the unsigned package to an
+`ios-unsigned` prerelease, to re-sign with a free Apple ID (Sideloadly, AltStore). It lasted seven days and could not
+have HealthKit. With TestFlight it was redundant, and Luca had it removed (*«toglilo adesso»*, DECISIONI 2026-10-19
+(12)); the unsigned package is still built, as the input of `publish-testflight`.
 
 **What actually closes the iOS gate is the Developer Program** (99 €/year): a real certificate, a
 profile with HealthKit enabled, and TestFlight — which is not the App Store, just an emailed

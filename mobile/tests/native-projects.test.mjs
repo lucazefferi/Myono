@@ -252,6 +252,11 @@ test('the iOS package is built unsigned and published only on demand', () => {
   // La chiave entra solo nel job che non esegue codice di terzi (scan S-020).
   assert.match(jobs['publish-android'], /secrets\.HYBRX_KEYSTORE_BASE64/);
   assert.doesNotMatch(jobs.native, /secrets\./);
+  // Il pacchetto iOS da rifirmare con un Apple ID gratuito non si pubblica piu' (19/10, Luca: «toglilo adesso»): sette
+  // giorni e niente Salute, contro i novanta e la Salute di TestFlight. La build senza firma resta: la firma
+  // publish-testflight.
+  assert.equal(jobs['publish-ios'], undefined, 'il job publish-ios');
+  assert.doesNotMatch(workflow, /release create ios-unsigned/);
 });
 
 /**

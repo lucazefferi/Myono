@@ -635,6 +635,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (8) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
 - 2026-10-19 (9) — Strava esce dall'applicazione: il codice, le tabelle e le variabili; lo storico importato resta
 - 2026-10-19 (11) — La lettura della Salute accesa in produzione per i primi tester di TestFlight
+- 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
 
 ### Sicurezza, dati e produzione
 
@@ -35249,3 +35250,16 @@ non arriva mai al server. Per un sito aperto nel browser non cambia niente: le s
 
 *Da fare, non fatto:* la matrice sui telefoni dei tester, con quello che arriva davvero; un difetto trovato lì si corregge
 con la manopola accesa, o la si rispegne (è di Luca).
+
+## 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
+
+Luca, 19/10, davanti ai due job del lancio a mano: *«perché c'è publish ios e publish testflight? non basta uno?»*, e poi
+*«toglilo adesso»*. `publish-ios` pubblicava il pacchetto senza firma sulla release `ios-unsigned`, da rifirmare sul proprio
+computer con un Apple ID gratuito: la strada di prima del Developer Program, sette giorni e niente Salute. TestFlight dura
+novanta giorni, ha la Salute e si installa con un'app di Apple: la vecchia strada non serve a nessuno.
+
+Il job è tolto; la build senza firma resta, perché è quella che `publish-testflight` firma.
+`mobile/tests/native-projects.test.mjs` rifiuta il job e la release, vista rossa prima di toglierli.
+
+*Da fare a mano:* la release `ios-unsigned` già pubblicata su GitHub resta finché non la si cancella (Releases del
+repository): contiene il pacchetto del 21/09.

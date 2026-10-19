@@ -95,23 +95,11 @@ jobs:
       # produce niente che giri su un telefono - e' compilato per un'altra architettura. Questo
       # compila per il dispositivo e impacchetta, senza firmare.
       #
-      # NON FIRMATO E' IL PUNTO, non una mancanza: firmarlo richiederebbe un certificato Apple,
-      # cioe' i 99 euro l'anno del Developer Program. Un .ipa non firmato non si installa da solo -
-      # lo rifirma Sideloadly (o AltStore) sul PC dell'atleta con il suo Apple ID gratuito, e
-      # l'app dura sette giorni prima di dover essere rinfrescata. La procedura e' in
-      # docs/prodotto/APP-MOBILE.md.
-      #
-      # E dal 19/10 e' anche la build di TestFlight: la firma la mette il job publish-testflight, in
-      # fondo, che e' l'unico a vedere il certificato e la chiave di Apple (la regola di Android, S-020).
-      #
-      # ATTESA ONESTA: con un Apple ID gratuito il permesso HealthKit quasi certamente NON viene
-      # concesso - le capability dei "personal team" sono un sottoinsieme, e il permesso salute non
-      # e' fra quelle. L'app dovrebbe installarsi lo stesso, e la carta salute dire che i dati non
-      # sono disponibili su questo dispositivo. Serve a provare tutto il resto su un iPhone vero,
-      # che e' piu' di quanto si possa fare adesso.
-      # Release, not Debug (scan S-030). The get-task-allow a debugger needs comes from the profile
-      # the athlete re-signs with, and a free Apple ID only has development profiles - a limit of
-      # sideloading this build cannot remove - but nothing of Debug's is shipped from here.
+      # NON FIRMATO QUI, di proposito: la firma la mette il job publish-testflight, in fondo, che e'
+      # l'unico a vedere il certificato e la chiave di Apple (la regola di Android, S-020). Fino al 19/10
+      # questo pacchetto si pubblicava anche da solo, da rifirmare con un Apple ID gratuito (sette giorni,
+      # niente Salute): tolto quando e' arrivato TestFlight (Luca: «toglilo adesso»).
+      # Release, not Debug (scan S-030): nothing of Debug's is shipped from here.
       - name: iOS device build, unsigned
         if: matrix.platform == 'ios' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: |
@@ -203,38 +191,6 @@ jobs:
           Chi aveva il pilota di debug deve prima disinstallarlo: la firma e' diversa, e Android non
           installa un'app sopra a una firmata con un'altra chiave. Si rifa' a ogni esecuzione
           manuale di questo workflow da main e sostituisce la precedente.
-
-          Commit: $GITHUB_SHA"
-
-  publish-ios:
-    needs: native
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Publish the unsigned .ipa to its fixed release
-        run: |
-          gh run download "$GITHUB_RUN_ID" -n hybrx-ios-unsigned -D "$RUNNER_TEMP/ipa"
-          gh release delete ios-unsigned --cleanup-tag --yes || true
-          gh release create ios-unsigned \
-            "$RUNNER_TEMP/ipa/hybrx-unsigned-needs-your-own-signature.ipa" \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "Pilota iOS (non firmato) - $(echo "$GITHUB_SHA" | cut -c1-7)" \
-            --notes "Pacchetto NON FIRMATO. Cosi' com'e' non si installa su nessun iPhone.
-
-          Va rifirmato sul proprio computer con Sideloadly o AltStore e un Apple ID gratuito;
-          l'app dura sette giorni e poi va rinfrescata. La procedura sta in docs/prodotto/APP-MOBILE.md.
-
-          Con un Apple ID gratuito il permesso HealthKit quasi certamente non viene concesso:
-          l'app dovrebbe installarsi e la carta salute dire che i dati non sono disponibili su
-          questo dispositivo. Serve a provare tutto il resto su un iPhone vero.
 
           Commit: $GITHUB_SHA"
 
