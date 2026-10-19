@@ -48,22 +48,22 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
 
     /**
      * Le tabelle che non escono, e il perché: non sono dati che l'atleta ci ha dato, o sono una chiave.
-     * {@code persistent_logins} è il segreto del «ricordami», {@code provider_events} le ricevute di
-     * consegna di Strava (tenute pochi giorni, e l'attività che portano è già in {@code activities}),
-     * {@code strava_subscription} la nostra iscrizione a Strava, di nessun atleta, {@code exercise_catalog} il
-     * catalogo degli esercizi, lo stesso per tutti.
+     * {@code persistent_logins} è il segreto del «ricordami», {@code exercise_catalog} il catalogo degli
+     * esercizi, lo stesso per tutti.
      */
     private static final Set<String> NOT_EXPORTED = Set.of("flyway_schema_history", "persistent_logins",
-            "provider_events", "strava_subscription", "exercise_catalog");
+            "exercise_catalog",
+            // Le tre di Strava: non le legge piu' nessuno, e la V167 le toglie nel rilascio dopo questo (DECISIONI
+            // 2026-10-19 (9)). Quel commit toglie anche questa riga.
+            "provider_connections", "provider_events", "strava_subscription");
 
     /**
-     * Le colonne che non escono. L'hash della password, i token di Strava e il gettone di un lavoro di
+     * Le colonne che non escono. L'hash della password e il gettone di un lavoro di
      * importazione aprono qualcosa; il percorso sul disco è nostro (e il file non c'è più); il vettore
      * di una nota è la nota stessa ridotta a 1536 numeri, e la nota esce per intero.
      */
     private static final Map<String, Set<String>> OMITTED = Map.of(
             "users", Set.of("password_hash"),
-            "provider_connections", Set.of("access_token_ciphertext", "refresh_token_ciphertext"),
             "import_jobs", Set.of("claim_token", "stored_path"),
             "ai_memory", Set.of("embedding"));
 

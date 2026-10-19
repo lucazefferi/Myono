@@ -53,10 +53,10 @@ public class EveryTableGoesWithTheAccountTest {
     private static final Map<String, String> CLEARED_BY_HAND = Map.of(
             // Ha lo username e non l'id: è la tabella di Spring Security.
             "persistent_logins", "UserService.deleteAccount, per email",
-            // Porta l'id dell'atleta SU STRAVA, non il nostro: nessuna cascata può raggiungerla.
-            "provider_events", "StravaSyncService.disconnect, per id Strava",
-            // Una riga per l'intero deployment, non per atleta: non c'è niente di personale dentro.
-            "strava_subscription", "niente di personale: una riga sola per tutto il deployment",
+            // Le due di Strava senza cascata: da oggi non le scrive e non le legge nessuno, e la V167 le toglie nel
+            // rilascio dopo questo (DECISIONI 2026-10-19 (9)). Quel commit toglie anche queste due righe.
+            "provider_events", "nessuno: esce con la V167",
+            "strava_subscription", "nessuno: esce con la V167",
             // Il catalogo degli esercizi (V138): lo stesso per tutti, lo riempie l'avvio, e non si cancella mai.
             "exercise_catalog", "niente di personale: il catalogo degli esercizi, uguale per tutti");
 

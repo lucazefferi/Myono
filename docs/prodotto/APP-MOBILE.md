@@ -66,16 +66,15 @@ appears only when the bridge has that method and hides itself if the screen cann
 written instructions underneath are always the floor. It exists because *"lo user medio non sa
 collegare Health a Health Connect"* — and the spelled-out route is four screens deep.
 
-The card is laid out like the Strava card above it, because both answer the same question — is
-this source alive? — and two drawings of one answer read as two different things. Heading inside an
+The card was laid out like the Strava card that sat below it until 2026-10-19, when Strava left the
+application: both answered the same question — is this source alive? Heading inside an
 `explain` disclosure with the `?`, the state as a chip beside it (green when the last reading is
 from the athlete's own today, amber when older, unlit when there has never been one, decided with
 `AthleteTimeFormat.isOn` rather than by comparing formatted dates, because between midnight and
 02:00 in Rome the UTC day is still yesterday and a reading just made would have shown amber), then
 the facts as muted lines, then both commands on one row — synchronising keeps the accent, erasing is
-quiet and sits at the far end, the same weighting as Strava's sync/disconnect pair. The sync command
-is bordered rather than filled: unlike Strava's card this one already carries a state, and the fill
-brings the wide glow with it.
+quiet and sits at the far end. The sync command is bordered rather than filled: the card already
+carries a state, and the fill brings the wide glow with it.
 
 **The pilot APK is built as a signed release** (since 2026-09-24, scan S-030; not yet published:
 the release on GitHub is still the debug one of 2026-09-21, see `OPERAZIONI.md` §9bis). A manual run of the
@@ -219,7 +218,7 @@ only uploads: the **App Manager** role is enough.
 
 **What the job checks before it signs**, each with its own sentence in the log: every secret is set;
 the build is `app.hybrx.mobile` with a numeric build number; the profile is for
-`TEAMID.app.hybrx.mobile`, carries **HealthKit** and **Associated Domains**, and is an App Store one
+`TEAMID.app.hybrx.mobile`, carries **HealthKit**, and is an App Store one
 (no device list). A profile without HealthKit signs without complaint, and the app would reach the
 testers with the health card saying the data is unavailable — so after signing the job also reads
 the entitlements back from the signed app. The keychain and the key are deleted from the runner even
@@ -238,8 +237,8 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 
 1. **The Team ID**: *Membership details*, ten characters.
 2. **The App ID**: *Certificates, Identifiers & Profiles* → *Identifiers* → **+** → *App IDs* →
-   *App*, explicit Bundle ID `app.hybrx.mobile`, capabilities **HealthKit** and **Associated
-   Domains**.
+   *App*, explicit Bundle ID `app.hybrx.mobile`, the **HealthKit** capability only. (Associated Domains served the Strava
+   return until 2026-10-19: not needed, and a profile with it still signs.)
 3. **The distribution certificate.** The request (CSR) is made on any Mac, however old: *Keychain
    Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
    disk. Or with `openssl`:
@@ -276,9 +275,8 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
    of the team) need no review; external ones (up to 10,000, by email or public link) wait for Apple's
    Beta App Review on the first build, which asks for a demo account the reviewer can sign in with.
    The export-compliance question is already answered in `Info.plist`. **Each build lasts 90 days.**
-10. **On the server**, Luca's call: `MOBILE_APPLE_APP_ID=TEAMID.app.hybrx.mobile` makes the verified
-    link for the Strava return answer (next section), and `HEALTH_SYNC_ENABLED=true` opens the health
-    import to the testers' phones (`OPERAZIONI.md`).
+10. **On the server**, Luca's call: `HEALTH_SYNC_ENABLED=true` opens the health import to the testers'
+    phones (`OPERAZIONI.md`).
 
 **The icon** is the one the site puts on a home screen (`static/img/icon-512.png`, the full-bleed one),
 enlarged to 1024×1024 without transparency by `tools/build-ios-icon.py` into
@@ -286,35 +284,14 @@ enlarged to 1024×1024 without transparency by `tools/build-ios-icon.py` into
 Capacitor's logo. There is no larger original, so it is softer than a drawing made at 1024: when one
 exists, it becomes the script's source.
 
-## Verified links, instead of a scheme anybody can claim
+## No deep links
 
-Strava's authorization returns to `hybrx://<host>/connections/strava/callback`. A custom scheme is
-first come, first served: any installed application may register the same one and receive the
-authorization code. Redeeming it still needs the client secret and the session that opened the
-flow, so the damage is bounded — but the operating systems will verify the claim if we let them.
-
-Set these on the **server** (see `OPERAZIONI.md`), from the signed build:
-
-```text
-MOBILE_ANDROID_PACKAGE=app.hybrx.mobile
-MOBILE_ANDROID_FINGERPRINTS=AA:BB:…      # SHA-256 of the release signing certificate
-MOBILE_APPLE_APP_ID=TEAMID.app.hybrx.mobile
-```
-
-and these when generating the projects:
-
-```text
-HYBRX_ANDROID_FINGERPRINT=AA:BB:…        # adds the autoVerify intent filter
-HYBRX_IOS_TEAM_ID=TEAMID                 # adds the associated-domains entitlement
-```
-
-Until both sides are configured the server answers 404 on `/.well-known/assetlinks.json` and
-`/apple-app-site-association` — an association naming a fingerprint nobody holds is an invitation to
-guess at it — and the app falls back to the custom scheme, which still works. Verify on a signed
-device that the return leg opens the app without the browser's "open in" prompt; that prompt is how
-an unverified link looks.
-
-`adb shell pm get-app-links app.hybrx.mobile` reports the verification state on Android.
+Until 2026-10-19 the app had verified links (Android App Links, iOS Associated Domains) and the
+`hybrx://` scheme, with `@capacitor/app` and `@capacitor/browser`: they carried the Strava
+authorization back into the app. Strava left the application (`docs/DECISIONI.md`, 2026-10-19 (9)),
+and they went with it, together with `native-oauth.js` and the server's `/.well-known/assetlinks.json`
+and `/apple-app-site-association`. The only plugin the app carries is `@hybrx/health`; a new deep link
+needs its own decision.
 
 The new mobile workflow installs the locked npm tree, audits it, generates each platform, runs JS
 tests, compiles Android with lint and compiles iOS for the simulator without signing. The existing
@@ -484,7 +461,7 @@ again - see the consent paragraph above.
    data not to ask for. It sends groups of at most 100;
    `POST /api/health/workouts` repeats strict validation under a 64 KiB per-request cap. The server
    derives tenant, pace and TRIMP, normalizes sport/cadence and enters the same provider-neutral
-   activity path used by FIT/Strava.
+   activity path used by `.FIT` files.
 5. Re-reading the bounded window is intentionally idempotent by `(user_id, provider, external_id)`;
    replayed ids publish no business event, while a real merge publishes only `ActivityChangedEvent`.
    **A replayed id is not skipped whole since 2026-09-24**: its values fill what the stored
@@ -505,7 +482,7 @@ again - see the consent paragraph above.
    2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and the Strava app can
    both write the same run, and the reader hands over both, under the same provider. Asked as
    *«Va a prenderli tutti? Quindi poi duplica gli allenamenti?»* - it did: a source was never its own
-   duplicate, which is right for Strava and wrong here. For these two providers only, two sessions
+   duplicate, which is right for two different services and wrong here. For these two providers only, two sessions
    are one workout when sport, start (twenty minutes), duration and distance agree as for any merge
    **and they overlap for at least 80% of the shorter one** - start and end, so two real runs on one
    day, which never overlap, stay two. Which app wrote a session is still not read (point 4): the
@@ -535,8 +512,8 @@ again - see the consent paragraph above.
      keeping the workout. It sends by weight as well as count: a request stays under 60,000 bytes and
      100 workouts, because 64 KiB is the server's cap and a hundred workouts with laps may not fit.
    - **The server** checks the same bounds, writes the laps of a workout that has none (the first
-     source wins, as for the `.FIT` and Strava) with one query for the whole batch, and records their
-     source (V121). Erasure removes the phone's laps from a workout that stays because Strava saw it.
+     source wins, as for the `.FIT`) with one query for the whole batch, and records their
+     source (V121). Erasure removes the phone's laps from a workout that stays because another source saw it.
    **The native half has never been compiled** (25/09): this container has no Android SDK and no
    Swift, and the mobile CI was not running. The Kotlin was syntax-checked with the Kotlin compiler;
    the Swift was not checked at all. Compile both and try one watch per platform before a pilot build
@@ -667,12 +644,6 @@ run the athlete started, with the indicator on). Check this answer again on the 
 - Try untrusted HTTPS links, redirects and non-HTTPS navigation. They must not obtain bridge
   access. External HTTPS pages open in the system browser; native health calls require the exact
   configured web origin and pending results are cancelled when navigating.
-- Verify OAuth on a device: Strava opens in the system browser, whose cookie jar differs from the
-  WebView, and returns through a deep link that only transports the one-time response back to the
-  existing session — the code is never stored and the state is checked against the session that
-  started the flow. With the fingerprint configured the return is a verified App Link; without it,
-  the custom scheme. Check both a granted and a refused authorization, and a return after the
-  session has expired.
 - Capacitor documents `server.url` as intended for live reload, not production. This pilot accepts
   the remote-code/trusted-origin and network-availability tradeoff to reuse server templates.
   The local offline page offers a retry only; there is no offline web application or health upload

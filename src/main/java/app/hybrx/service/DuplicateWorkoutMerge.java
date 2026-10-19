@@ -20,7 +20,7 @@ import app.hybrx.repository.ActivitySourceRepository;
 /**
  * One workout, one row, however many places recorded it.
  *
- * <p>An athlete finishes a gym session in the application: a row is written. An hour later Strava
+ * <p>An athlete finishes a gym session in the application: a row is written. An hour later the phone
  * syncs the same session: a second row. It was reported as seeing the workout twice in the history,
  * and that is the least of it. {@code WeekProgressRepository} counts {@code count(*)} and sums
  * {@code distance_m} across these rows, so a duplicated session is <em>two sessions and twice the
@@ -264,8 +264,8 @@ public class DuplicateWorkoutMerge {
             // Il giudizio paragonava la seduta con lo storico del suo sport, e lo sport non è più quello.
             existing.setEffectiveness(null);
         }
-        // The old merged_external_id remembered one extra recording and made a third impossible.
-        // An observation row keeps the complete normalized input and has no provider-count limit.
+        // An observation row keeps the complete normalized input and has no provider-count limit
+        // (V88: before it, a column remembered one extra recording and made a third impossible).
         sources.record(userId, existing.getId(), incoming);
         activities.save(existing);
 

@@ -20,9 +20,9 @@ import app.hybrx.dto.ActivityDetail;
 class TheActivityPageSaysEveryFigureTest {
 
     /** La corsa del 6/10: 4,01 km in 22:45, battito 149 e 166, 315 kcal, 348 e 536 W, dislivello 16 m. */
-    private static ActivityDetail theRun(String source, boolean measured) {
+    private static ActivityDetail theRun(boolean measured) {
         return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-10-06T16:41:00Z"), "RUNNING", "Corsa", 1365,
-                4010.0, 340.0, 149, 348, 536, 82, List.of(), source, null, 1365, false, null, 166, 315, measured, 16.0);
+                4010.0, 340.0, 149, 348, 536, 82, List.of(), 1365, false, null, 166, 315, measured, 16.0);
     }
 
     private static String figures(ActivityDetail activity) {
@@ -33,7 +33,7 @@ class TheActivityPageSaysEveryFigureTest {
     @Test
     @DisplayName("la massima, le calorie, il dislivello e la potenza, accanto alla media")
     void everyFigureIsSaid() {
-        assertThat(figures(theRun("PHOTO", true)))
+        assertThat(figures(theRun(true)))
                 .contains("FC media").contains("149 bpm")
                 .contains("FC max").contains("166 bpm")
                 .contains(">Calorie<").contains("315 kcal")
@@ -44,13 +44,13 @@ class TheActivityPageSaysEveryFigureTest {
     @Test
     @DisplayName("le calorie di uno scritto a mano sono la nostra stima, e lo dicono")
     void anEstimateSaysSo() {
-        assertThat(figures(theRun("MANUAL", false))).contains("Calorie (stima)");
+        assertThat(figures(theRun(false))).contains("Calorie (stima)");
     }
 
     @Test
     @DisplayName("la dinamica di corsa: oscillazione in centimetri, rapporto verticale, tempo di contatto (14/10)")
     void theRunningFormIsSaid() {
-        ActivityDetail run = theRun("FIT_UPLOAD", true);
+        ActivityDetail run = theRun(true);
         ActivityPages.Server server = new ActivityPages.Server();
         org.mockito.Mockito.when(server.queries.runningForm(run.id(), ActivityPages.ATHLETE)).thenReturn(
                 new app.hybrx.dto.RunningForm(new java.math.BigDecimal("84.0"), new java.math.BigDecimal("7.8"), 245));
@@ -67,7 +67,7 @@ class TheActivityPageSaysEveryFigureTest {
     @Test
     @DisplayName("i grafici ricostruiti da uno screenshot lo dicono, quelli di un orologio no")
     void chartsFromAPhotoSaySo() {
-        ActivityDetail run = theRun("PHOTO", true);
+        ActivityDetail run = theRun(true);
         ActivityPages.Server server = new ActivityPages.Server();
         org.mockito.Mockito.when(server.telemetry.isEstimate(run.id(), ActivityPages.ATHLETE)).thenReturn(true);
         assertThat(ActivityPages.render(server.open(run, Map.of(), true, new app.hybrx.dto.ActivityLaps(List.of()))))

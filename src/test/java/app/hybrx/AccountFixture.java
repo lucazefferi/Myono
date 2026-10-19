@@ -27,8 +27,7 @@ final class AccountFixture {
         String sql = Files.readString(Path.of("src/test/resources/account-deletion/one-row-per-table.sql"),
                 StandardCharsets.UTF_8).replaceAll("(?m)^--.*$", "");
         sql = sql.replace("{A}", a.toString()).replace("{B}", b.toString())
-                .replace("{EMAIL}", email).replace("{MARK}", mark)
-                .replace("{STRAVA}", Long.toString(800_000_000L + (a.hashCode() & 0xffffff)));
+                .replace("{EMAIL}", email).replace("{MARK}", mark);
         for (int i = 0; sql.contains("{ID"); i++) {
             sql = sql.replace("{ID" + i + "}", UUID.randomUUID().toString());
         }

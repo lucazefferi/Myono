@@ -54,7 +54,7 @@ import app.hybrx.repository.PlannedSessionRepository;
  * is untouched by everything in this class.
  *
  * <p><b>Nothing is ticked off by hand.</b> A workout that lands on a day a session was planned for,
- * in the same discipline, fulfils it — imported from Strava, or finished in the app. An athlete who
+ * in the same discipline, fulfils it — imported from a watch or the phone, or finished in the app. An athlete who
  * has to mark their own plan complete stops doing it within a week, and then the plan is a list of
  * things that never happened.
  */
@@ -1534,7 +1534,7 @@ public class PlannedSessionService {
     /**
      * Marks a planned session done when a workout lands that matches it.
      *
-     * <p>Every route in: an upload, a Strava sync, a webhook, a session finished in the app. They all
+     * <p>Every route in: an upload, the phone, a photo, a session finished in the app. They all
      * publish {@link ActivityImportedEvent} already, so this needed no new plumbing — and listening
      * rather than being called means the importers do not have to know this feature exists.
      *
@@ -1552,7 +1552,7 @@ public class PlannedSessionService {
     @Transactional
     public void onWorkoutRecorded(ActivityImportedEvent event) {
         activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
-            // Un orologio che si unisce a un allenamento gia' qui annuncia lo stesso id (FitImportService, Strava):
+            // Un orologio che si unisce a un allenamento gia' qui annuncia lo stesso id (FitImportService, il telefono):
             // quell'allenamento ha gia' chiuso la sua seduta, e chiuderne una seconda dello stesso sport sarebbe
             // contare due volte una corsa sola - la regola di closeIfAlreadyDone (09/10).
             if (!sessions.findByUserIdAndDoneActivityId(event.userId(), activity.getId()).isEmpty()) {

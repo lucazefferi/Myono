@@ -14,7 +14,7 @@ current code and this guide describe the production build.
 
 Hybrx is a server-rendered Java 21 / Spring Boot application backed by PostgreSQL with TimescaleDB
 and pgvector. The production application includes authentication, athlete profile and goals, `.FIT`
-import, Strava sync, activity history, training/readiness analytics, gym planning/tracking, nutrition,
+import, phone health sync, activity history, training/readiness analytics, gym planning/tracking, nutrition,
 AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
@@ -86,18 +86,17 @@ The following self-service controls remain:
 - delete the account and its stored data after password confirmation. Since 2026-09-27 (taglio 9, after the
   verifications) the transaction takes the health consents and the import jobs first, like the reset, so a
   `.FIT` being imported or a phone upload half way through finishes and goes with the account (it was a
-  deadlock, and the account stayed); the files on disk and the revocation on Strava come **after** the commit.
+  deadlock, and the account stayed); the files on disk go **after** the commit.
   **If the `SECURITY` log says `Files left on disk after an erasure userId=…`**, the rows are gone and that
   athlete's folder could not be removed: delete `APP_STORAGE_PATH/<userId>/` by hand. The same line comes from
-  the reset. And Strava may keep Hybrx authorised when it does not answer the revocation (a `WARN`
-  «Strava revocation failed»): the sheet tells the athlete to remove it from Strava's settings;
+  the reset;
 - erase recorded history while keeping the account/profile after password confirmation. It clears
   every table of recorded history - the list is `AccountResetRepository`'s, and a test checks it
   against the schema - the weight log, the planned/proposed week (the proposals' tables stay, unread, since
   2026-10-09) and the health readings among
   them, **together with the health consent**, so the phone's health card asks for it again. What
   it deliberately keeps is the AI spending ledger, the profile photo, goals, disciplines and the
-  Strava link, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
+  hours, each for a reason stated in `AccountResetRepository`. *(This said "fifteen tables"
   until 2026-09-24, when they were twenty-six: scan S-129.)*
 - delete individual activities and AI-memory notes through their normal product controls.
 
@@ -117,9 +116,9 @@ psql "$DATABASE_URL" -X -At -v ON_ERROR_STOP=1 -v FETCH_COUNT=2000 \
   address on the account**: a request from any other address is somebody asking for another
   person's health data.
 - An empty file means the id does not exist.
-- What stays out, and why, is written at the top of the script: the password hash, the Strava tokens,
+- What stays out, and why, is written at the top of the script: the password hash,
   the claim token of an import, the path of a `.FIT` on disk, the vector of a note (the note itself
-  is exported), the remembered devices and Strava's delivery receipts. `AnAthletesDataLeavesWholeIT`
+  is exported), and the remembered devices. `AnAthletesDataLeavesWholeIT`
   runs the script against a real database and fails when a new table is not in it.
 - A year of per-second heart rate is millions of lines: expect tens to hundreds of MB. It reads one
   athlete's rows by index; run it outside the evening peak all the same. `FETCH_COUNT` keeps psql at
@@ -151,7 +150,7 @@ At minimum:
 | --- | --- |
 | Java application container | Runs Hybrx |
 | PostgreSQL with TimescaleDB + pgvector | Primary data, telemetry and vector memory |
-| HTTPS/public domain | Secure browser sessions and OAuth callbacks |
+| HTTPS/public domain | Secure browser sessions |
 | Off-site backups | Database recovery (`.FIT` files are deleted after import, §6.2) |
 | OpenAI API key | Required for AI-backed coach/photo features |
 
@@ -960,7 +959,7 @@ senza default anche ai chunk compressi, come operazione sul catalogo. Il `lock_t
 lavoro di compressione tiene la tabella, la migrazione fallisce e il rilascio non parte - si rilancia. Niente da fare su
 Railway. **Durante il rilascio** il container vecchio non scrive le colonne nuove: un .FIT importato in quei minuti perde
 la sua dinamica, i grafici no. **Una cosa nuova da sapere**: le serie stimate da uno screenshot si **cancellano** quando
-arriva il .FIT o Strava dello stesso allenamento - l'unico `DELETE` su `telemetry_samples` fuori dalla cancellazione di un
+arriva il .FIT dello stesso allenamento (fino al 19/10 anche Strava) - l'unico `DELETE` su `telemetry_samples` fuori dalla cancellazione di un
 allenamento o di un account, anche su un chunk compresso (supportato da TimescaleDB 2.11). **Dopo il rilascio**, in sola
 lettura:
 
@@ -979,6 +978,25 @@ aveva scelto come recuperare non lo vede più finché non si torna avanti; nient
 tabella che cresce con ogni esercizio di ogni seduta, quindi il controllo è la lettura più lunga: secondi, non minuti, alle
 misure di oggi. **Annullare**: un'immagine di prima ignora la colonna; le sedute aperte in quel momento rifarebbero la domanda
 alla versione dopo, niente si rompe. Niente da fare su Railway.
+
+**V167: Strava esce** (19/10, DECISIONI 2026-10-19 (9)). `DROP TABLE` di `provider_events`, `provider_connections` e
+`strava_subscription`, e `DROP COLUMN activities.merged_external_id` con il suo indice. **In due rilasci, non in uno.** Il
+primo porta il codice senza Strava: le tabelle e la colonna restano, nessuno le legge più. Il secondo porta la sola V167, e
+parte **solo dopo che il primo è `SUCCESS`**. Il motivo: la migrazione gira all'avvio della versione nuova, mentre la vecchia
+serve ancora e legge quelle tabelle e quella colonna (la home, Connessioni, ogni `Activity` caricata da Hibernate) - nello
+stesso rilascio sarebbero 500 per il minuto dell'avvio, e per sempre se l'avvio nuovo fallisse. **La regola, per ogni
+rilascio**: una colonna o una tabella che il codice in produzione legge si toglie nel rilascio dopo quello che smette di
+leggerla. **Non si torna indietro**: i token cancellati non si ricostruiscono, e dopo la V167 un'immagine di prima non parte
+più (Hibernate valida lo schema e non trova la colonna): un rollback del codice oltre questo punto vuol dire ripristinare il
+database. Il `lock_timeout` di 5 secondi vale anche qui: `activities` è la tabella più letta, e se una lettura lunga la tiene
+la migrazione fallisce e il rilascio non parte - si rilancia. Togliere la colonna tocca solo il catalogo, niente riscrittura.
+Restano le attività importate da Strava, con le loro fonti, i giri e i campioni. **Su Railway**: le variabili `STRAVA_*` sono
+già state tolte da Luca il 19/10; restano da togliere a mano `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS` e
+`MOBILE_APPLE_APP_ID`, che dal primo rilascio nessuno legge più (lasciate, non fanno niente). **Dopo il secondo rilascio**, in
+sola lettura:
+
+      SELECT count(*) FROM information_schema.tables
+       WHERE table_name IN ('provider_events', 'provider_connections', 'strava_subscription');   -- 0
 
 ### 6.2 Uploaded files: no volume
 
@@ -1017,7 +1035,7 @@ Typical Railway application variables:
 | `AI_MAX_TOOL_ROUNDS` | How many rounds of tool calls one chat turn may ask for, `5` by default. Lower it only with a reason: the coach answers with what it has when it runs out. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
-| `MOBILE_ANDROID_PACKAGE`, `MOBILE_ANDROID_FINGERPRINTS`, `MOBILE_APPLE_APP_ID` | Optional. The published app identity, from the **signed** build. They make `/.well-known/assetlinks.json` and `/apple-app-site-association` answer, which is what lets a phone verify that an https link to this site belongs to our app rather than to whoever registered the same custom scheme. Unset, both answer 404. See `docs/prodotto/APP-MOBILE.md`. |
+| `APP_PUBLIC_BASE_URL` | The public origin, no trailing path: `https://www.hybrx.it`. **Set it in production.** The application cannot infer it behind Railway's proxy, and two things read it: `ForwardedHeaderHygieneFilter` believes an `X-Forwarded-Host` only when it names this host (§12, scan S-111), and `StaleVisit` recognises a form sent from this origin. Empty means neither is believed, which is safe and leaves redirects on the `Host` header alone. |
 | `AI_DAILY_PLATFORM_CALL_CAP` | **The value on Railway is Luca's to confirm** (26/09): S-007 below says it was set to `1000` on 2026-09-23 for the beta, and `docs/prodotto/MODELLO.md` §8 had written that number as if it were the code's - the documents now say the code's default and ask (DA-FARE §23). `2000` by default: the whole deployment's AI calls per day. At about 15 ledger rows per active athlete a day it runs out near **130 active athletes**, and past that chat, photos and plans are refused for everybody until enough of the day's calls are more than twenty-four hours old: the window rolls, it has no midnight (scan S-129). Raise it with the user base, together with `AI_DAILY_PLATFORM_TOKEN_CAP` (scan S-007). |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/hybrx-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
@@ -1035,7 +1053,6 @@ and `application.properties` in step.
 | `APP_AI_INSIGHT_CRON` | `0 0 3 * * *`: when the nightly insight runs, in `Europe/Rome` (the annotation's zone, not the server's). Spring cron, six fields. |
 | `APP_SLOW_REQUEST_MS` | `2000`: a request slower than this is logged as slow, with its path and duration. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
-| `STRAVA_BASE_URL` | `https://www.strava.com`: only to point the connector at a mock in a test. Never in production. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
@@ -1155,7 +1172,7 @@ changes it. Each is a setting or a deletion, done once:
 | S-117 | ~~After the next deploy, read the `Multipart uploads spool to …` line of the start-up log once~~ **read 2026-10-02**: `/dev/shm/hybrx-uploads (tmpfs)`, **61 MB free** - memory, and smaller than the 64 MB request limit of then; the limit is 48 MB since 2026-10-03 (S-241). Read the line again only if the platform or `max-request-size` changes: an ERROR or a WARN there means Railway's `/dev/shm` is not a tmpfs, or too small (§6.3, *Uploads never touch the disk*) | photographs are read in memory and never touch the container's disk |
 | S-094 | Turn on **Dependabot alerts** in the GitHub repository (Settings → Code security) | Dependabot proposes new versions; only the alerts say that a version already in production has an advisory |
 | S-030 | Create a release keystore and load it into the **GitHub repository secrets** (names only: `HYBRX_KEYSTORE_BASE64`, `HYBRX_KEYSTORE_PASSWORD`, `HYBRX_KEY_ALIAS`, `HYBRX_KEY_PASSWORD`), keep a copy wherever the other secrets live, then run the `mobile` workflow by hand **from `main`**. The pilot link becomes `…/releases/download/android-pilot/hybrx-pilot.apk`; tell the pilot athletes to **uninstall the debug pilot first** (different signature, Android refuses to install over it). Until the secrets exist the publishing job stops and no pilot is published (§9bis) | the athletes' phones stop running a debuggable build whose session can be read over ADB |
-| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit and Associated Domains, an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
+| — | **TestFlight (19/10):** on developer.apple.com and App Store Connect, the App ID `app.hybrx.mobile` with HealthKit only (no Associated Domains since 19/10: they served the Strava return), an Apple Distribution certificate, an App Store profile made after HealthKit, the app record and an App Store Connect key with the **App Manager** role; then the repository **variable** `HYBRX_IOS_TEAM_ID` and the **secrets** (names only) `HYBRX_IOS_CERT_P12_BASE64`, `HYBRX_IOS_CERT_PASSWORD`, `HYBRX_IOS_PROFILE_BASE64`, `HYBRX_ASC_KEY_ID`, `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64`, and run the `mobile` workflow from `main` with **testflight** ticked. Step by step in `docs/prodotto/APP-MOBILE.md`, «TestFlight». The certificate and the profile expire after a year | the iPhone app reaches testers signed, with Apple Health, without anybody owning a recent Mac |
 
 ### 6.4 Port and health check
 
@@ -1620,7 +1637,6 @@ plus four that repeat through the day: scan S-129.)*
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
-| `app.strava.event-purge-cron` | `0 40 3 * * *` | Drops the Strava event receipts past the window in which Strava resends one. **Server time (UTC)**: the annotation names no zone. |
 | `app.health.readings-purge-cron` | `0 20 3 * * *` | Drops the days of steps older than twelve months, in slices (S-188, since 2026-09-25). Runs with the pilot off too. |
 | `app.health.sleep-purge-cron` | `0 25 3 * * *` | The same for the nights of sleep. |
 | `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |
@@ -1629,8 +1645,7 @@ plus four that repeat through the day: scan S-129.)*
 | `app.plan.window-cron` | `0 10 3 * * *` | Moves forward the window of the plans made of schedules (`SchedulePlanWindow`, since 2026-10-09): every open plan written less than three weeks ahead gets its sessions up to four weeks from today, in slices of 500 plans, one transaction per plan, within the two-minute budget of the nightly jobs. Never calls the model. An open-ended («Sempre») plan with sessions and none done in the last three weeks is closed here, with its sessions still to do. The log says `Schedule plan windows: N plan(s) looked at, M session(s) written`; a `Schedule plan window failed for plan <id>` is retried the next night. The same step runs when an athlete opens the home, for that athlete only. |
 
 Through the day, on a fixed delay rather than a clock: the import queue (`app.import.poll-interval-ms`,
-5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the Strava event queue
-(`app.strava.event-poll-interval-ms`, 10 s), the end of every session of an account that is no
+5 s) and its watchdog (`app.import.watchdog-interval-ms`, 2 min), the end of every session of an account that is no
 longer active - suspended by hand, or deleted from another device (`SessionTerminator`, every
 minute), and **the gym workouts left open** (`app.workout.forgotten-sweep-ms`, 10 min, since
 2026-09-25, S-080): one idle for two hours since its last ticked set closes there, one with no set
@@ -1677,15 +1692,13 @@ acute:chronic ratio, the readiness ring, and the seven-day block in every coach 
 Nothing to configure. Two things worth knowing when reading the data:
 
 - Every recording folded into a row is one row of `activity_sources` (provider, its id, what it
-  said), with no limit on how many: a watch, Strava and the app can all be the same workout.
-  `merged_external_id` on `activities` is a leftover from before V88, when it remembered one extra
-  recording and made a third impossible; only `StravaSyncService` still reads it, for rows of that
-  time (scan S-021, S-164).
+  said), with no limit on how many: a watch, the phone and the app can all be the same workout.
+  The leftover from before V88, `activities.merged_external_id`, is read by nothing since 19/10 and dropped by V167 (scan S-021, S-164).
 - Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
   apart at most. Two workouts of one sport on one day are never folded together — they are two
   workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
 - **Except a schedule run with «Esegui» and its watch** (since 2026-10-10). A gym, Hyrox, OCR or
-  CrossFit session finished in the app joins the watch, Strava or phone recording of it even when the
+  CrossFit session finished in the app joins the watch or phone recording of it even when the
   device names it another sport (gym, generic training, "other", CrossFit; Hyrox also running, OCR also
   running and trail: `SportType.recordedAs`), if they start within thirty minutes and share at least half
   of the longer recording. The merged row takes the schedule's sport and name; its `activity_sources`
@@ -1809,121 +1822,11 @@ both in §12.
 
 ## 9. Strava
 
-Strava is optional. Without it, manual `.FIT` upload continues to work.
-
-The integration has two levels:
-
-| Capability | Required variables |
-| --- | --- |
-| OAuth connection + `Sync now` | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_TOKEN_ENCRYPTION_KEY` |
-| Automatic webhook import | all above + `STRAVA_WEBHOOK_VERIFY_TOKEN`, `APP_PUBLIC_BASE_URL` |
-
-### 9.1 OAuth variables
-
-```text
-STRAVA_CLIENT_ID=...
-STRAVA_CLIENT_SECRET=...
-STRAVA_TOKEN_ENCRYPTION_KEY=...
-```
-
-Generate the token-encryption key as 32 random bytes encoded in Base64, for example:
-
-```bash
-openssl rand -base64 32
-```
-
-The key encrypts stored Strava access/refresh tokens with AES-GCM. **Do not casually rotate or lose
-it**: existing ciphertext cannot be decrypted with a different key, so connected athletes would need
-to reconnect unless a deliberate key-migration mechanism is implemented.
-
-#### The Authorization Callback Domain, which is not a variable here and breaks the connection
-
-In the Strava API application (`https://www.strava.com/settings/api`), **Authorization Callback
-Domain** must be the **host** of the address we send as `redirect_uri`, with no scheme, no path and
-no trailing slash — today `www.hybrx.it`. Strava compares it to that host and nothing else:
-`hybrx.it` does not cover `www.hybrx.it`, and a domain left over from the Railway address covers
-neither.
-
-When it does not match, the athlete never reaches our code. Strava refuses on its own side and the
-browser is left on a page of raw JSON:
-
-```json
-{"message":"Bad Request","errors":[{"resource":"Application","field":"redirect_uri","code":"invalid"}]}
-```
-
-Which address we sent is in the deploy log, one line per attempt, and it is the first thing to read:
-
-```text
-Strava authorization starting, redirect_uri=https://www.hybrx.it/connections/strava/callback
-```
-
-That address comes from `APP_PUBLIC_BASE_URL` when it is set, and from the request when it is not —
-so a new custom domain means two changes, not one: the variable here and the callback domain there.
-Point them both at the host the athlete actually browses. Sending them to a different host of ours
-would also work as far as Strava is concerned and then fail at the return leg, because the session
-cookie that carries the OAuth `state` belongs to the host it was issued on.
-
-### 9.2 Webhook variables
-
-```text
-STRAVA_WEBHOOK_VERIFY_TOKEN=...
-APP_PUBLIC_BASE_URL=https://your-public-origin.example
-```
-
-`STRAVA_WEBHOOK_VERIFY_TOKEN` is used during Strava's subscription verification handshake.
-`APP_PUBLIC_BASE_URL` is needed because the application cannot reliably infer its public origin at
-startup behind a reverse proxy.
-
-The application reconciles/registers the Strava push subscription on startup and stores the
-subscription id in the database. `STRAVA_SUBSCRIPTION_ID` is no longer a deployment variable.
-
-If webhook setup is unavailable, manual `Sync now` remains a functional fallback.
-
-### 9.3 Current webhook trust model
-
-Strava does not sign webhook bodies, so the body is never treated as authoritative. The controller
-checks the subscription id, then rate-limits **per source address and per athlete id** (with a wide
-platform ceiling as the last line), and a servlet filter refuses bodies over 8 KB before anything
-parses them. Every event that passes is written to the queue; the poller reads what it needs from
-Strava's API with the athlete's own token.
-
-**Destructive events are confirmed before they act** (since 2026-09-20; security audit of September
-2026, A-1 and M-5). A `delete` removes our copy only after the API answers 404 for that activity; an
-`authorized=false` forgets the athlete only after the token no longer works. An event the API does
-not confirm is ignored and logged on the `SECURITY` logger as *not confirmed by the API*. The
-paragraph that used to sit here — "an accepted residual risk … to be revisited before a public
-launch" — no longer applies.
-
-What to watch: the `SECURITY` log for `not confirmed by the API` and `rate limit hit` lines. The
-first means somebody posted to the callback with the right subscription id and a wrong claim; the
-second, that a source or an athlete id exceeded its allowance.
-
-Do **not** introduce an undocumented `APP_STRAVA_WEBHOOK_SIGNING_SECRET` into production unless the
-provider's supported signing-secret lifecycle is verified and intentionally adopted.
-
-### 9.4 Strava product/compliance checks
-
-Before public use with real athletes:
-
-- use Strava-required attribution/branding according to the applicable brand/API terms;
-- keep a reachable `SUPPORT_EMAIL`;
-- confirm OAuth callback-domain settings match the deployed public hostname.
-
-Strava imports store the activity summary and, since 25/09, its **per-second streams** (time,
-distance, altitude, speed, heart rate, cadence, power - never the position), written through the
-same door as a `.FIT` (`TelemetryIntake`). What to know when running it:
-
-- **One more Strava read per workout.** The streams are a row in `provider_events` with
-  `event_type = 'streams'`, worked by the same poller as the imports, with the same wait on a 429.
-  Strava's limit (a hundred reads every fifteen minutes for the whole application) now covers two
-  reads per new workout instead of one.
-- **Workouts imported before 25/09** get their streams when the athlete opens them: the page queues
-  one row and says the charts are on their way. There is no sweep over history, on purpose.
-- **What to watch.** `Strava streams for activity <id>: WRITTEN (<n> samples)` in the logs; rows with
-  `event_type = 'streams'` stuck in `FAILED` mean Strava kept refusing (usually 429). A failed row is
-  asked again when the athlete reopens the page.
-- **Not imported yet:** temperature and grade (they need a migration on the TimescaleDB telemetry
-  table, to be run by the CI first) and the ground-contact time, which Strava does not expose.
+**Gone since 2026-10-19** (DECISIONI 2026-10-19 (9)): no connection, no sync, no webhook, no variables.
+Migration V167 drops `provider_connections`, `provider_events`, `strava_subscription` and
+`activities.merged_external_id`, in the release after the one that stopped reading them (§6, the V167 note). What stays is the history: the workouts imported before keep
+`source = 'STRAVA'`, their `activity_sources`, laps and per-second samples, and the «Strava» badge.
+The Strava API application can be deleted on strava.com; it was already inactive (scan S-240).
 
 ---
 
@@ -2306,7 +2209,6 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Database full | Check disk/storage, database size and TimescaleDB policies |
 | Need metrics | Read actuator metrics only from the private management network/port |
 | Rotate OpenAI key | Rotate provider key, update platform secret, redeploy/restart app |
-| Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
 | An import fails after a deploy | Expected if the deploy happened between upload and import: the file was on the old container. Upload it again; a failed import no longer blocks it |
 | Restore needed | Restore the database backup, then verify application integrity |
 | «La scheda è cambiata da un'altra parte» on a meal of a diet plan, right after a deploy | Expected once, for a `/diet` page left open from before the deploy of taglio 6 (27/09: tagli 1-7 reached `main` and production together, deploy `870b221d`): its meal forms do not carry `writtenAt`, and the server reads a missing version as «not the current plan» rather than guess. Nothing is lost or written; reopening the page (or the meal) and saving again goes through. Not a fault |

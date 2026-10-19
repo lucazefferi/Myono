@@ -21,8 +21,6 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 import app.hybrx.repository.UserGoalRepository;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSyncService;
 import app.hybrx.view.LayoutPages;
 import app.hybrx.view.OnboardingPages;
 
@@ -102,8 +100,7 @@ class TheLastScreenSaysWhatIsMissingTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         return new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class),
-                mock(StravaSyncService.class), new StravaProperties(null, null, null, null, null), memory);
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class), memory);
     }
 
     @Test

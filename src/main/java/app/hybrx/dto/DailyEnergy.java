@@ -24,15 +24,14 @@ package app.hybrx.dto;
  * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight: the
  *                        ACTIVE calories, the ones the food monitor subtracts
  * @param measured        whether all of the figure came from a device rather than from our estimate
- * @param deviceConnected whether a wearable or provider account is currently syncing
  * @param totalKcal       the same workouts TOTAL, as a watch reports them: active plus the resting cost
  *                        of their minutes. The home draws the two halves in a small ring (28/09)
  */
-public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected, int totalKcal) {
+public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal) {
 
     /** Senza il totale: per chi non disegna l'anello; il totale e' allora le sole attive. */
-    public DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected) {
-        this(trainedKcal, measured, deviceConnected, trainedKcal);
+    public DailyEnergy(int trainedKcal, boolean measured) {
+        this(trainedKcal, measured, trainedKcal);
     }
 
     /**
@@ -130,19 +129,13 @@ public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConne
     /**
      * Whether the athlete should be told this is an approximation.
      *
-     * <p>Shown when nothing measured today's training — either because no device is connected, or
-     * because one is and it recorded nothing carrying a calorie figure. Both mean the same thing to
-     * somebody reading the number: it came from a formula.
+     * <p>Shown when nothing measured today's training: no workout of the day carried a calorie figure from the
+     * device that recorded it, so the number came from a formula.
      *
      * <p>A day with nothing recorded is not approximate, it is empty, and marking a zero as an
      * estimate is noise.
      */
     public boolean isApproximate() {
         return hasTraining() && !measured;
-    }
-
-    /** Whether to suggest connecting something, which is only useful when nothing is connected. */
-    public boolean shouldSuggestConnecting() {
-        return !deviceConnected;
     }
 }

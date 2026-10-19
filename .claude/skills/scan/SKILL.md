@@ -41,12 +41,12 @@ REGOLE DI VERIFICA
 
 AREE DA COPRIRE A OGNI GIRO (la profondità cresce di giro in giro)
 1. Superficie: ogni controller e rotta — metodo, autenticazione, CSRF, controllo di proprietà,
-   validazione dell'input. Rotte pubbliche, webhook Strava, endpoint Health, /profile/photo,
+   validazione dell'input. Rotte pubbliche, endpoint Health, /profile/photo,
    upload .FIT e foto, actuator.
 2. OWASP Top 10:
    A01 accessi e IDOR, provati tra due utenti reali; chiavi di cache con l'atleta; @Tool del coach;
        frammenti HTMX; id presi dal form.
-   A02 hash password, remember-me, cookie verificati a runtime, token Strava a riposo, TLS/HSTS.
+   A02 hash password, remember-me, cookie verificati a runtime, TLS/HSTS.
    A03 SQL nativo e JdbcTemplate, th:utext e sanitizer, markdown, log e header injection, nomi file,
        prompt injection verso il modello.
    A04 abuso delle logiche: limiti AI aggirati con più account, pagamenti segnaposto, enumerazione
@@ -54,12 +54,12 @@ AREE DA COPRIRE A OGNI GIRO (la profondità cresce di giro in giro)
    A05 configurazione di prod, CSP, CORS, pagine d'errore, actuator, Dockerfile, flag di debug.
    A06 dipendenze Maven e npm, versioni di htmx e Capacitor, CVE note.
    A07 login throttle, password policy, session fixation, logout, sessioni concorrenti.
-   A08 firma dei webhook, GitHub Actions pinnate, parsing FIT, deserializzazione.
+   A08 GitHub Actions pinnate, parsing FIT, deserializzazione.
    A09 niente dati personali, sanitari o token nei log; errori e metriche davvero visibili.
    A10 SSRF, open redirect, ogni URL che arriva dall'utente.
 3. Rate limit e abuso: i limiti AI sotto concorrenza reale e a mezzanotte nel fuso dell'atleta;
    chiavi per IP dietro il proxy Railway; mappe in memoria che crescono senza limite ruotando IP o
-   chiavi; limiti su upload, disco, webhook, registrazione.
+   chiavi; limiti su upload, disco, registrazione.
 4. Wrapper Capacitor (mobile/): capacitor.config.json (server.url remoto, allowNavigation),
    plugin nativo health (controllo dell'origine, permessi, bridge JS), AndroidManifest (backup,
    componenti esportati, deep link), iOS Info.plist e ATS, segreti e firma nei workflow.
@@ -70,10 +70,9 @@ AREE DA COPRIRE A OGNI GIRO (la profondità cresce di giro in giro)
    sulle pagine più usate con un anno di dati), lavori notturni a fette, migrazioni su tabelle
    popolate.
 7. Costi: euro al mese con 10, 100 e 1.000 atleti, più il caso peggiore di abuso — OpenAI (chat,
-   visione, embedding, ritentativi), Railway (CPU, RAM, egress, cache HTTP), disco, backup, log,
-   limiti di Strava.
-8. Dati sanitari e GDPR: consensi, cancellazione completa (righe, file, foto, ledger,
-   deautorizzazione Strava), export, conservazione, cosa arriva a OpenAI.
+   visione, embedding, ritentativi), Railway (CPU, RAM, egress, cache HTTP), disco, backup, log.
+8. Dati sanitari e GDPR: consensi, cancellazione completa (righe, file, foto, ledger),
+   export, conservazione, cosa arriva a OpenAI.
 9. Produzione: health check, shutdown ordinato, migrazioni all'avvio, rollback, backup provati,
    `OPERAZIONI.md` allineato al vero.
 10. Igiene del repository: file spazzatura tracciati, segreti nella storia git, .gitignore e

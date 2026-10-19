@@ -52,8 +52,7 @@ public class HealthRateLimiter {
      * charged to the athlete waiting for an answer, to keep a table of a few rows tidy. Here it
      * costs one statement at a quarter to four in the morning and nothing in the request path.
      *
-     * <p>Here and not in {@code NightlyJobs} because this class owns the table, the same way
-     * {@code StravaEventPoller} keeps its own receipts. Two hours of slack before deleting, so a
+     * <p>Here and not in {@code NightlyJobs} because this class owns the table. Two hours of slack before deleting, so a
      * clock skew between replicas cannot hand somebody a fresh allowance.
      */
     @Scheduled(cron = "${app.health.limits-purge-cron:0 45 3 * * *}", zone = "Europe/Rome")

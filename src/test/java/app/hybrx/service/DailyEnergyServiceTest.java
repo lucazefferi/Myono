@@ -80,7 +80,7 @@ class DailyEnergyServiceTest {
     void aMeasuredWorkoutIsUsedAsIs() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA, null, null));
 
-        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
 
         assertThat(energy.trainedKcal()).isEqualTo(active(700));
         assertThat(energy.isApproximate()).isFalse();
@@ -91,7 +91,7 @@ class DailyEnergyServiceTest {
     void aWorkoutWithoutCaloriesIsEstimated() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
-        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
 
         // 8.3 MET x 3.5 x 80 kg / 200 = 11.62 kcal/min, one hour: 697 in total, then the active part.
         assertThat(energy.trainedKcal()).isEqualTo(active(697));
@@ -102,7 +102,7 @@ class DailyEnergyServiceTest {
     void anEstimatedWorkoutMakesTheTotalApproximate() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
-        assertThat(service.today(ATHLETE, PROFILE, true).isApproximate()).isTrue();
+        assertThat(service.today(ATHLETE, PROFILE).isApproximate()).isTrue();
     }
 
     @Test
@@ -111,7 +111,7 @@ class DailyEnergyServiceTest {
         given(new TrainedEnergy(SportType.CYCLING, 3600, 500, STRAVA, null, null),
               new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA, null, null));
 
-        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
 
         // 500 measured on the bike, plus 3.5 MET x 3.5 x 80 / 200 x 60 minutes in the gym, each
         // without the resting cost of its hour.
@@ -125,10 +125,10 @@ class DailyEnergyServiceTest {
     @DisplayName("running is not priced as an hour of curls")
     void theSportDecidesTheRate() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
-        int running = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int running = service.today(ATHLETE, PROFILE).trainedKcal();
 
         given(new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA, null, null));
-        int lifting = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int lifting = service.today(ATHLETE, PROFILE).trainedKcal();
 
         assertThat(running).isGreaterThan(lifting);
     }
@@ -138,7 +138,7 @@ class DailyEnergyServiceTest {
     void noWeightMeansNoEstimate() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA, null, null));
 
-        DailyEnergy energy = service.today(ATHLETE, null, false);
+        DailyEnergy energy = service.today(ATHLETE, null);
 
         assertThat(energy.trainedKcal()).isZero();
         assertThat(energy.hasTraining()).isFalse();
@@ -149,7 +149,7 @@ class DailyEnergyServiceTest {
     void anEmptyDayIsZero() {
         given();
 
-        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
 
         assertThat(energy.trainedKcal()).isZero();
         assertThat(energy.hasTraining()).isFalse();
@@ -169,7 +169,7 @@ class DailyEnergyServiceTest {
         // and "training" means what it cost on top of standing still, because the target the card
         // measures against already contains resting. A watch's total does not: Garmin's 364 for a
         // gym session held about 150 of resting.
-        int tile = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int tile = service.today(ATHLETE, PROFILE).trainedKcal();
         assertThat(tile)
                 .as("training only, and only the active part of it")
                 .isEqualTo(active(700))
@@ -187,7 +187,7 @@ class DailyEnergyServiceTest {
     void anInAppWorkoutIsNeverMeasured() {
         given(new TrainedEnergy(SportType.STRENGTH, 3600, 294, "IN_APP", null, null));
 
-        DailyEnergy energy = service.today(ATHLETE, PROFILE, false);
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
 
         assertThat(energy.trainedKcal()).isEqualTo(active(294));
         assertThat(energy.isApproximate())
@@ -205,7 +205,7 @@ class DailyEnergyServiceTest {
     void aHandWrittenWorkoutIsNeverMeasured() {
         given(new TrainedEnergy(SportType.RUNNING, 3600, 640, "MANUAL", 10_000.0, null));
 
-        assertThat(service.today(ATHLETE, PROFILE, false).isApproximate()).isTrue();
+        assertThat(service.today(ATHLETE, PROFILE).isApproximate()).isTrue();
     }
 
     /**
@@ -217,7 +217,7 @@ class DailyEnergyServiceTest {
     void anInAppWorkoutUsesItsStoredEstimate() {
         given(new TrainedEnergy(SportType.STRENGTH, 3600, 450, "IN_APP", null, null));
 
-        assertThat(service.today(ATHLETE, PROFILE, false).trainedKcal())
+        assertThat(service.today(ATHLETE, PROFILE).trainedKcal())
                 .as("450 salvate, non 294 ricalcolate a MET per un'ora")
                 .isEqualTo(active(450));
     }
@@ -232,9 +232,9 @@ class DailyEnergyServiceTest {
     @DisplayName("una corsa senza calorie costa per i km, non per i minuti")
     void aRunIsPricedByTheRoad() {
         given(new TrainedEnergy(SportType.RUNNING, 50 * 60, null, STRAVA, 10_000.0, null));
-        int veloce = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int veloce = service.today(ATHLETE, PROFILE).trainedKcal();
         given(new TrainedEnergy(SportType.RUNNING, 60 * 60, null, STRAVA, 10_000.0, null));
-        int lenta = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int lenta = service.today(ATHLETE, PROFILE).trainedKcal();
 
         assertThat(Math.abs(veloce - lenta))
                 .as("10 km a 5:00 e a 6:00 costano quasi uguale: la strada e' la stessa")
@@ -248,15 +248,15 @@ class DailyEnergyServiceTest {
     @DisplayName("la salita costa, e camminare costa circa la meta' di correre")
     void theClimbAndTheWalk() {
         given(new TrainedEnergy(SportType.HIKING, 3 * 3600, null, STRAVA, 12_000.0, null));
-        int piana = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int piana = service.today(ATHLETE, PROFILE).trainedKcal();
         given(new TrainedEnergy(SportType.HIKING, 3 * 3600, null, STRAVA, 12_000.0, 800.0));
-        int salita = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int salita = service.today(ATHLETE, PROFILE).trainedKcal();
         assertThat(salita).as("800 m di dislivello").isGreaterThan(piana + 200);
 
         given(new TrainedEnergy(SportType.WALKING, 60 * 60, null, STRAVA, 5_000.0, null));
-        int cammino = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int cammino = service.today(ATHLETE, PROFILE).trainedKcal();
         given(new TrainedEnergy(SportType.RUNNING, 30 * 60, null, STRAVA, 5_000.0, null));
-        int corsa = service.today(ATHLETE, PROFILE, true).trainedKcal();
+        int corsa = service.today(ATHLETE, PROFILE).trainedKcal();
         assertThat(cammino).isLessThan(corsa);
     }
 
@@ -269,7 +269,7 @@ class DailyEnergyServiceTest {
     void trainingCountsFromTheDayOfEating() {
         given();
 
-        service.today(ATHLETE, PROFILE, false);
+        service.today(ATHLETE, PROFILE);
 
         org.mockito.Mockito.verify(activities).energySince(ATHLETE, Instant.parse("2026-08-01T01:00:00Z"));
     }

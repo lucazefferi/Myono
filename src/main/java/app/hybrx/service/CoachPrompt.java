@@ -606,9 +606,11 @@ public class CoachPrompt {
 
         if (summary == null || !summary.hasData()) {
             // Solo sull'allenamento (05/10): «Cosa sai di me» con un profilo pieno e nessun allenamento aveva per
-            // risposta «collega Strava». Luca: «doveva rispondere con i dati che sapeva, ovvero profilo».
+            // risposta «collega Strava». Luca: «doveva rispondere con i dati che sapeva, ovvero profilo». Dal 19/10
+            // Strava non c'e' piu': le strade sono il file dell'orologio e un allenamento registrato qui.
             return when + "\nRECENT TRAINING\n- Nothing imported yet. About their training, say so plainly and "
-                    + "suggest they connect Strava or upload a FIT file; do not guess at their fitness. For "
+                    + "suggest they upload a FIT file from their watch or log a workout here; do not guess at "
+                    + "their fitness. For "
                     + "everything else - who they are, their profile, goals, disciplines, schedules and "
                     + "check-ups - answer from the rest of this context.\n";
         }

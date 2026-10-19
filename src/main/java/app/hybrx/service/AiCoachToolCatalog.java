@@ -500,7 +500,7 @@ public class AiCoachToolCatalog {
             + "written), GYM_PLANS (gym schedules and loads), HISTORY (what they have done), DIET "
             + "(the eating plan), WEIGHT (weight over time), CHECK_IN (today's subjective sleep, "
             + "fatigue, DOMS, stress and motivation), NOTES (what the coach knows about them), "
-            + "CONNECTIONS (Strava and other syncs). Do not mention the links in your text.")
+            + "CONNECTIONS (the phone's health data and .FIT uploads). Do not mention the links in your text.")
     public Map<String, Object> suggestSections(
             @ToolParam(description = "One to three section names from the list, most useful first")
             List<String> sections,

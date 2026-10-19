@@ -3,7 +3,6 @@ package app.hybrx.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -29,7 +28,6 @@ import app.hybrx.service.FitFileStorage;
 import app.hybrx.service.GdprService;
 import app.hybrx.service.TelemetryQueryService;
 import app.hybrx.service.UserService;
-import app.hybrx.service.strava.StravaSyncService;
 
 /**
  * La seconda richiesta di «Elimina l'account» arriva sulla pagina d'accesso con «eliminato», non su «Non
@@ -39,8 +37,7 @@ import app.hybrx.service.strava.StravaSyncService;
  * cancella; la seconda, già dentro, chiedeva il profilo di un account che non c'era più
  * ({@code users.getProfile} → {@code NotFoundException}) e l'atleta che aveva appena cancellato tutto
  * leggeva «Non trovato: questa pagina non esiste», invece di «Il tuo account e tutti i dati sono stati
- * eliminati». Ora «non c'è più» è un esito: la sessione si chiude e si va all'accesso come dopo la prima, e
- * Strava non si tocca (non c'è più niente da scollegare, e chiederlo è una chiamata fuori per niente).
+ * eliminati». Ora «non c'è più» è un esito: la sessione si chiude e si va all'accesso come dopo la prima.
  *
  * <p>Il controller vero con il servizio vero, e i suoi collaboratori finti: il profilo che non si trova è
  * quello che vede la seconda richiesta. Le due richieste davvero insieme sono in
@@ -54,10 +51,9 @@ class ASecondDeletionLandsOnTheSignInTest {
         UUID athlete = UUID.randomUUID();
         UserService users = mock(UserService.class);
         when(users.getProfile(athlete)).thenThrow(new NotFoundException("No account " + athlete));
-        StravaSyncService strava = mock(StravaSyncService.class);
         GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
                 mock(DashboardService.class), mock(TelemetryQueryService.class), mock(FitFileStorage.class),
-                mock(PasswordEncoder.class), strava, mock(PlatformTransactionManager.class));
+                mock(PasswordEncoder.class), mock(PlatformTransactionManager.class));
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));
         PasswordAttempts attempts = mock(PasswordAttempts.class);
@@ -70,6 +66,5 @@ class ASecondDeletionLandsOnTheSignInTest {
                 .andExpect(redirectedUrl("/login?deleted"));
 
         verify(sessions).endSession(any(), any());
-        verifyNoInteractions(strava);
     }
 }

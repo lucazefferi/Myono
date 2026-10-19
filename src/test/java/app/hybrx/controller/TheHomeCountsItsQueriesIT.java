@@ -64,9 +64,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         int second = CountedStatements.STATEMENTS.get();
 
         // E la pagina e' arrivata intera: una home che Thymeleaf ferma a meta' risponde 200 lo
-        // stesso, e le query contate sarebbero quelle di mezza pagina. La riga di Strava chiude
-        // <main>, lo script chiude il telaio (TheHomeRendersWholeTest fa lo stesso senza database).
-        assertThat(page).as("fino all'ultima riga della home").contains("id=\"sync\"");
+        // stesso, e le query contate sarebbero quelle di mezza pagina. Le date segnate stanno in fondo
+        // a <main> (la riga di Strava, che lo chiudeva, e' uscita il 19/10), lo script chiude il telaio
+        // (TheHomeRendersWholeTest fa lo stesso senza database).
+        assertThat(page).as("fino in fondo alla home").contains("id=\"date-segnate\"").contains("</main>");
         assertThat(page).as("e fino allo script in fondo al telaio").containsPattern("/js/app[-\\w]*\\.js");
 
         // Stampato apposta: e' il numero che si legge nel log della CI per decidere.

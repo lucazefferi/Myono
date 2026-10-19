@@ -87,16 +87,6 @@ public class Activity {
     @Column(name = "external_id", length = 120)
     private String externalId;
 
-    /**
-     * The provider record folded into this one, when two sources recorded the same workout.
-     *
-     * <p>A gym session finished in the application and then synced from Strava is one workout that
-     * arrives twice. The second arrival enriches this row rather than creating another, and its
-     * provider id is kept here — without it the next sync would not recognise the workout as already
-     * imported, because {@link #externalId} belongs to whichever source got here first.
-     */
-    @Column(name = "merged_external_id", length = 64)
-    private String mergedExternalId;
 
     @Column(name = "start_time", nullable = false)
     private Instant startTime;
@@ -218,10 +208,6 @@ public class Activity {
 
     public String getExternalId() {
         return externalId;
-    }
-
-    public void setMergedExternalId(String mergedExternalId) {
-        this.mergedExternalId = mergedExternalId;
     }
 
     public void setExternalId(String externalId) {

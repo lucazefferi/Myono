@@ -79,10 +79,13 @@ interazione attesa:
 
 Principio fondante ereditato dall'HLD: la **separazione dell'identità**. L'account
 primario appartiene alla piattaforma; i dispositivi e i servizi terzi (Garmin,
-Strava, Apple Health, aggregatori come Terra) sono esclusivamente *fonti dati*
+Apple Health, Health Connect, aggregatori come Terra) sono esclusivamente *fonti dati*
 integrabili e sostituibili. L'utente può cambiare wearable senza perdere storico né
 memoria dell'AI, e la piattaforma mantiene il controllo proprietario del patrimonio
 informativo senza vendor lock-in.
+
+> **[v4.240] (2026-10-19)** L'elenco nominava anche Strava, uscito dall'applicazione il 19/10 (`docs/DECISIONI.md`,
+> 2026-10-19 (9)).
 
 ## 1.3 Obiettivi dell'MVP
 
@@ -462,6 +465,11 @@ informativo senza vendor lock-in.
   > la prima arrivata. Temperatura, pendenza e tempo di contatto col suolo non ancora
   > (`docs/DECISIONI.md`, 2026-09-25 (19)).
   >
+  > **[v4.240] (2026-10-19)** **Strava non porta più grafici**: è uscito dall'applicazione, e con lui la coda che li
+  > scaricava e le due frasi «stanno arrivando da Strava» e «Strava non ha i valori». Le serie già scaricate
+  > restano con il loro allenamento. Senza grafici la carta dice una frase sola: arrivano da un file `.FIT` o
+  > dagli screenshot dei grafici dell'orologio (`docs/DECISIONI.md`, 2026-10-19 (9)).
+  >
   > **[v4.14] (2026-09-25)** **Il passo si legge in minuti e secondi al chilometro**, «Passo
   > (min/km)», sull'asse e sul punto toccato («5:36»); prima era «Passo (s/km): 335,57». **L'asse segue
   > la corsa**: da mezzo minuto sotto il passo più veloce a mezzo minuto sopra il più lento (4:00-6:00
@@ -472,8 +480,8 @@ informativo senza vendor lock-in.
   > scorrendo teneva la sua etichetta (`docs/DECISIONI.md`, 2026-09-25 (20)).
 - **[v4.18] (2026-09-25) I lap**, come nella tabella di Garmin: Lap, Tempo (coi decimi quando la
   fonte li ha), Distanza, Passo medio, e il totale. Li ha segnati l'orologio - a mano o ogni
-  chilometro - e arrivano dal `.FIT` e da Strava; un allenamento importato da Strava prima di oggi li
-  chiede la prima volta che si apre, e si vedono alla visita dopo. Senza lap la carta non c'è
+  chilometro - e arrivano dal `.FIT` (**[v4.240]** e, per gli allenamenti importati prima del 19/10, da
+  Strava: non si chiedono più a Strava aprendo la pagina). Senza lap la carta non c'è
   (`docs/DECISIONI.md`, 2026-09-25 (24)).
   > **[v4.19] (2026-09-25)** Arrivano anche dal telefono, Apple Salute e Health Connect, con l'app
   > nuova: il tempo e la distanza di ogni lap che l'app ha segnato. Vince la prima fonte, e
@@ -803,6 +811,10 @@ informativo senza vendor lock-in.
   > sua cronologia, e il cursore della connessione resta; e al posto di «non ne resta una copia» dice le copie di
   > sicurezza, come l'account. La conferma non si apre su un modulo con la password
   > vuota, e il rifiuto sta sotto al campo della password.
+  > **[v4.240] (2026-10-19)** Strava è uscito dall'applicazione: la cancellazione non revoca più niente fuori dal database
+  > (restano i file, dopo il commit), «Ricomincia da zero» non parla più di Strava, e fra quello che resta non
+  > ci sono più «i servizi collegati». `provider_events` non c'è più (V167): resta da cancellare a mano solo
+  > `persistent_logins` (`docs/DECISIONI.md`, 2026-10-19 (9)).
 
 > **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
@@ -2028,41 +2040,14 @@ informativo senza vendor lock-in.
 
 ### RF-19 — Sincronizzazioni
 
-- **Strava**: OAuth, webhook per creazione, modifica, cancellazione e revoca del consenso;
-  disconnettere cancella le attività importate da lì.
-- **[v1.1] Il webhook scrive in coda e risponde 200; l'importazione la fa un poller.** Creazione e
-  modifica hanno bisogno di leggere da Strava, e quella lettura non può stare dentro la richiesta di
-  Strava: `provider_events` porta ora `status`, `attempts` e `next_attempt_at`, e un poller
-  (`StravaEventPoller`, quattro righe ogni dieci secondi) le prende con `FOR UPDATE SKIP LOCKED` —
-  lo stesso meccanismo della coda degli import .FIT (§8.2), nessun broker. Cancellazione e revoca
-  restano immediate: sono affermazioni locali, e l'API Agreement dà 48 ore per una cancellazione.
-  > **[v1.5] (2026-09-20)** Cancellazione e revoca **non sono più immediate**: vanno in coda come
-  > tutto il resto e il poller le conferma con l'API prima di agire — una cancellazione solo dopo un
-  > 404 sull'attività, una revoca solo quando il token non funziona più. Un evento che l'API non
-  > conferma viene ignorato e scritto sul log `SECURITY`. Il corpo del webhook non è firmato, e
-  > l'id di sottoscrizione da solo non bastava a fondarci un'azione irreversibile (audit di
-  > settembre 2026, A-1). Il limitatore del webhook è per sorgente e per atleta, dopo il controllo
-  > della sottoscrizione, e il corpo ha un tetto di 8 KB (M-5).
-- **[v1.1] Perché non un executor in memoria.** Ce n'era uno, due thread e coda otto: dieci eventi
-  in volo, l'undicesimo rifiutato e **scartato** — dopo che la chiave di deduplica era già scritta,
-  quindi anche il rinvio di Strava veniva riconosciuto come doppione e buttato. Cento atleti che
-  finiscono insieme perdevano una novantina di allenamenti in silenzio, e un rilascio perdeva ciò che
-  era in volo. Con la coda su tabella la sovrapressione è «la coda si allunga».
-- **[v1.1] Perché un poller e non un ascolto.** La coda si interroga ogni dieci secondi
-  (`fixedDelay`, quindi due giri non si sovrappongono mai), come quella degli import .FIT si
-  interroga ogni cinque. L'alternativa sarebbe `LISTEN/NOTIFY` di PostgreSQL, e non è stata scelta
-  per tre ragioni: tiene occupata una connessione del pool in permanenza; le notifiche **non sono
-  durevoli**, quindi un ascoltatore disconnesso in quell'istante — un rilascio, una connessione
-  caduta — perde l'evento e serve comunque un giro periodico di recupero, cioè due meccanismi invece
-  di uno; e non si guadagnerebbe niente di percepibile, perché dieci secondi sono invisibili accanto
-  ai minuti che Strava stessa impiega a mandare l'evento. Il costo di chiedere a vuoto è una lettura
-  su un **indice parziale** che esiste solo sulle righe `PENDING` — quasi sempre zero righe, quindi
-  una scansione di un indice vuoto. La leva, se un giorno servisse più reattività, è l'intervallo
-  (`app.strava.event-poll-interval-ms`), non il meccanismo.
-- **[v1.1] Ritentativi**: un minuto, quattro, nove (il quadrato dei tentativi), fino a quattro
-  tentativi; poi la riga resta `FAILED` con il motivo. Il tentativo si conta *mentre* si prende la
-  riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
-  chiuse si cancellano dopo sette giorni; una `PENDING` non si cancella mai per età.
+- **Strava**: tolto il 19/10.
+  > **[v4.240] (2026-10-19)** Strava è uscito dall'applicazione (`docs/DECISIONI.md`, 2026-10-19 (9)). Qui c'erano il
+  > collegamento OAuth, il webhook per creazione, modifica, cancellazione e revoca, la coda degli eventi su
+  > tabella (`provider_events`, V55) con il suo poller e i ritentativi, e la verifica con l'API prima di
+  > cancellare (audit di settembre 2026, A-1). Niente di questo c'è più: niente collegamento, niente import,
+  > niente grafici o giri chiesti a Strava. V167 toglie `provider_connections`, `provider_events`,
+  > `strava_subscription` e `activities.merged_external_id`. Gli allenamenti importati prima restano nello
+  > storico, con la targhetta «Strava». La strada per i dati di un orologio è il file `.FIT`, e il telefono.
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
 - Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
   giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,
@@ -2702,8 +2687,8 @@ Garmin-only.
   indici e filtri diretti per tenant, ed è prerequisito per l'eventuale Row-Level
   Security §7.6).
 - **Cancellazioni**: `ON DELETE CASCADE` dalle tabelle dati verso `users` (**[v1.5]** tranne
-  `persistent_logins` e `provider_events`, senza chiave esterna e cancellate a mano dal percorso
-  di cancellazione — vedi la nota a RF-12), così RF-12
+  `persistent_logins`, senza chiave esterna e cancellata a mano dal percorso di cancellazione — vedi la
+  nota a RF-12; **[v4.240]** fino al 19/10 anche `provider_events`, tolta con Strava), così RF-12
   è garantito dallo schema oltre che dal codice.
 
 > **Perché questa scelta.** UUID v7 invece di v4: il prefisso temporale rende i valori
@@ -2748,7 +2733,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento, altro. Il giorno; per gara e test anche l'ora di partenza e la durata prevista, facoltative **[v4.22]**. I giorni che mancano si contano in Java, non li ricava il modello. **[v4.94]** La corsa dell'orologio scelta dall'atleta per una gara o un test (`activity_id`, `activity_chosen`, V133): senza scelta vale la regola automatica, che non si salva |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita; **[v4.103]** senza i token (`tokens_used`, V135, mostrato accanto alla sua ora dal [v4.100], tolto da V137 lo stesso giorno) |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
-| Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
+| Sincronizzazioni | — | **[v4.240] (2026-10-19)** Le tre tabelle di Strava (`provider_connections`, `provider_events`, `strava_subscription`) sono tolte da V167, con Strava; prima `provider_events` era la coda degli eventi (V55) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
 | Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va. **[v4.144] (2026-10-06)** `rated_at`, l'ultimo numero (era `updated_at`, che si sposta a ogni scrittura), e `added_proposed_at`, quando la home ne ha proposto le sedute aggiunte (V147) |
 | Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 204 esercizi (**[v4.186] (2026-10-10)** erano 169: 35 in più per l'Hyrox e il CrossFit) di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db: la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
@@ -2858,6 +2843,8 @@ insider infrastrutturale.
 > registrato lo stesso schema inventato. Portano un nome di pacchetto, un team id e un'impronta del
 > certificato, cioè quello che è stampato su qualunque copia dell'app, e rispondono 404 finché non
 > c'è una build firmata da nominare. `PublicPathsTest` li ha nell'elenco.
+> **[v4.240] (2026-10-19)** Tolti tutti e due, con il webhook `/webhooks/strava`: servivano solo al ritorno dal collegamento di
+> Strava, uscito dall'applicazione.
 
 - **Throttling login**: filtro Bucket4j *prima* dell'autenticazione — 5 tentativi/min
   per chiave IP+email e 30/min per solo IP; superata la soglia, risposta 429.
@@ -3116,13 +3103,14 @@ Interagisce solo con tool Java tipizzati.
 | Upload | 10 richieste/ora | userId | 429 |
 | Export GDPR | 1/giorno | userId | Messaggio informativo |
 | Check-up salvato | 12/ora | userId | Messaggio di cortesia |
-| Handshake webhook Strava (GET) | 60/min | IP | 429 |
-| Eventi webhook Strava (POST) | 60/min per sorgente, 30/min per atleta, 3000/min piattaforma | IP e `owner_id` | 429 |
 | API salute native | 6/min per gli allenamenti, 12/min per il resto | userId (in PostgreSQL, condiviso fra repliche) | 429 |
 
 > **[v1.5] (2026-09-20)** Le ultime due righe sono nuove (audit di settembre 2026, C-1 e B-4):
 > il salvataggio del check-up può far partire una chiamata al modello e non aveva alcun limite;
 > l'handshake era un oracolo 200/403 sul verify token senza tetto sui tentativi.
+>
+> **[v4.240] (2026-10-19)** Le due righe del webhook di Strava (l'handshake, 60/min per IP, e gli eventi) sono uscite con
+> Strava e con il suo webhook.
 
 ## 7.10 Segreti, dipendenze, audit
 
@@ -3184,7 +3172,7 @@ messaggio neutro e `correlationId` per il supporto.
 | Categoria | Contromisure |
 |---|---|
 | A01 Broken Access Control | Multi-tenancy stratificato §7.6; tool AI tenant-enforced §7.8; deny-by-default; 404 uniforme |
-| A02 Cryptographic Failures | BCrypt(12); TLS + HSTS; token Strava cifrati in colonna; nessun dato sensibile in log/URL. **A riposo il database è in chiaro**: la cifratura di volume è una proprietà dell'infrastruttura del fornitore e non è stata verificata — vedi la nota qui sotto |
+| A02 Cryptographic Failures | BCrypt(12); TLS + HSTS (**[v4.240]** i token Strava cifrati in colonna sono usciti con Strava); nessun dato sensibile in log/URL. **A riposo il database è in chiaro**: la cifratura di volume è una proprietà dell'infrastruttura del fornitore e non è stata verificata — vedi la nota qui sotto |
 
 > **[v1.5] (2026-09-20)** Diceva «cifratura at rest a livello volume», ed era l'**unica**
 > contromisura dichiarata per i dati sanitari a riposo — che nel database stanno tutti in chiaro:
@@ -3788,7 +3776,7 @@ modifica di dipendenza+config, non di codice.
 | ~~**[v4.24]** `/programmazione`~~ | — | **[v4.171]** Tolta il 09/10 con «Programma una settimana» (e `POST /planned/propose`, `/accept`, `/move`, `/discard`, `POST /welcome/plan`): le settimane le scrivono i piani, e il foglio «Nuova seduta» sta su `/planned` | — |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio. **[v4.33]** `?pesa` apre «Pesati oggi», `?promemoria` i giorni del promemoria | USER |
-| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti. **[v4.41]** E il telefono (a pilota acceso; **[v4.43]** in cima, Strava sotto con la sua carta, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
+| **[v1.1]** `/connections` | connections/* | **[v4.240] (2026-10-19)** Il telefono e la via a mano per i `.FIT`; la carta di Strava (collega, sincronizza, disconnetti) è uscita il 19/10. **[v4.41]** Il telefono a pilota acceso (**[v4.43]** in cima, T9-D8); «Elimina i dati importati» quando c'è qualcosa da cancellare, anche a pilota spento: `?elimina-dati` apre il suo foglio. **[v4.42]** Quello che il telefono ha letto lo scrive il server (i passi dell'ultimo giorno, la media del sonno; `?dati` apre «I dati letti», una riga per giorno e sorgente), e dopo una lettura lo script chiede `GET /connections/phone-fragment`; le due tabelle dello script non ci sono più | USER |
 | `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, foto, cambio password (*[v4.41] il tema sta nella barra in alto, non qui*). **[v4.41]** Peso, altezza e circonferenze con la virgola; un rifiuto torna con un redirect, com'era scritto e con la frase in vista. **[v4.42]** Righe e un foglio per ogni cosa (`?corpo`, `?eta`, `?fc`, `?circonferenze`, `?tipo`, `?attivita`, `?lingua`, `?nome`, `?foto`, `?password`, `?ricomincia`), aperto anche dal server; un rifiuto torna nel suo foglio | USER |
 | `/memory` | ai/memory | Ricordi del coach: scriverne uno, correggerlo, cancellarlo, proporlo da una foto. **[v4.37]** `?aggiungi=true` apre il foglio «Aggiungi una nota», `?nota={id}` «Modifica la nota» con quella nota (una nota non sua non apre niente) | USER |
 | `/privacy` | user/privacy | Cancellazione account (*[v4.6] l'export ZIP non c'è, RF-12*). **[v4.42]** «I tuoi dati e abbonamento»: la copia dei dati si chiede per email (un `mailto:` all'indirizzo dei diritti, `PRIVACY_EMAIL`), l'informativa, i termini, la carta dell'abbonamento «In arrivo» (niente prezzo, niente da premere), e «Elimina l'account» in un foglio (`?elimina`). **[v4.43]** La carta dice il piano di chi guarda (`users.plan`, con la parola di ogni valore, T9-D10); il foglio dice tutto quello che se ne va e cosa resta | USER |
@@ -4385,7 +4373,7 @@ mai pubblicata. Vedi [`OPERAZIONI.md §6`](../../OPERAZIONI.md).
 | `prod` | Produzione/staging | Log JSON, cache on, cookie Secure, actuator segregato |
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
-`OPENAI_API_KEY`, `APP_STORAGE_PATH`, le chiavi Strava.
+`OPENAI_API_KEY`, `APP_STORAGE_PATH` (**[v4.240]** le chiavi Strava sono uscite con Strava, il 19/10).
 
 Le tre del database **non hanno default**: senza, l'applicazione si ferma durante l'avvio invece di
 partire contro un database che nessuno ha scelto. Sotto `local` arrivano da `.env`, che
@@ -4463,9 +4451,10 @@ polling né credenziali utente da custodire.
 
 - **Già predisposto**: `activities.source` + UNIQUE `(user_id, source, external_id)` per
   il dedup; pipeline di ingestione idempotente; separazione identità.
-- **Da aggiungere**: tabella `provider_connections` (token cifrati AES-GCM); endpoint
-  `POST /api/webhooks/{provider}` pubblico ma verificato con firma HMAC, risposta 200
-  immediata e accodamento su `import_jobs`; riconciliazione periodica per i webhook persi.
+
+> **[v4.240] (2026-10-19)** Tolto il «da aggiungere» (una tabella `provider_connections` con i token cifrati, un
+> webhook pubblico firmato, la riconciliazione): era il piano del collegamento a Strava, che è uscito il 19/10, e
+> nessun altro provider è in programma (Luca, 19/10: *«si togli»*).
 
 > **Perché questa scelta.** Il modello push scarica su chi ha i dati il costo della
 > tempestività e rispetta i ToS dei vendor. Far confluire i webhook nella stessa coda

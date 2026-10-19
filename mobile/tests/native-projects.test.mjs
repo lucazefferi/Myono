@@ -13,13 +13,13 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.doesNotMatch(info.NSHealthShareUsageDescription, /only after/);
     assert.match(info.NSHealthShareUsageDescription, /when you open the app/);
     assert.equal(info.NSHealthUpdateUsageDescription, undefined);
-    assert.deepEqual(info.CFBundleURLTypes, [{
-      CFBundleURLName: 'app.hybrx.mobile',
-      CFBundleURLSchemes: ['hybrx']
-    }]);
+    // Lo schema hybrx:// e i link verificati servivano solo al ritorno da Strava, uscito il 19/10: un'app non apre un
+    // indirizzo che nessuno le manda.
+    assert.equal(info.CFBundleURLTypes, undefined);
     const entitlements = plist.parse(readFileSync('ios/App/App/App.entitlements', 'utf8'));
     assert.equal(entitlements['com.apple.developer.healthkit'], true);
     assert.equal(entitlements['com.apple.developer.healthkit.background-delivery'], undefined);
+    assert.equal(entitlements['com.apple.developer.associated-domains'], undefined);
     // Apple refuses a submission without a privacy manifest, and a manifest the project does not
     // bundle is a file nobody reads - so both halves are checked, the content and the membership.
     const privacy = plist.parse(readFileSync('ios/App/App/PrivacyInfo.xcprivacy', 'utf8'));
@@ -136,11 +136,8 @@ test('generated Android application cannot back up the session or allow cleartex
       for (const domain of ['root', 'file', 'database', 'sharedpref', 'device_root'])
         assert.match(block, new RegExp(`<exclude domain="${domain}" />`), `${section} excludes ${domain}`);
     }
-    const config = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
-    const callbackHost = new URL(config.server.url).hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    assert.equal((manifest.match(/android:scheme="hybrx"/g) || []).length, 1);
-    assert.match(manifest, new RegExp(`android:host="${callbackHost}"`));
-    assert.match(manifest, /android:path="\/connections\/strava\/callback"/);
+    // Nessun indirizzo che apre l'app: lo schema e il link verificato erano il ritorno da Strava (19/10).
+    assert.doesNotMatch(manifest, /android:scheme="hybrx"|connections\/strava|android:autoVerify/);
     const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
     for (const permission of ['READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_POWER',
       'READ_STEPS_CADENCE', 'READ_CYCLING_PEDALING_CADENCE', 'READ_ELEVATION_GAINED',
@@ -153,11 +150,7 @@ test('generated Android application cannot back up the session or allow cleartex
     assert.match(gradle, /storeFile file\(store\)/);
     assert.doesNotMatch(gradle, /versionName "1\.0"/);
     const plugins = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
-    assert.deepEqual(plugins.map(p => p.classpath), [
-      'com.capacitorjs.plugins.app.AppPlugin',
-      'com.capacitorjs.plugins.browser.BrowserPlugin',
-      'app.hybrx.health.HybrxHealthPlugin'
-    ]);
+    assert.deepEqual(plugins.map(p => p.classpath), ['app.hybrx.health.HybrxHealthPlugin']);
   });
 
 /**
@@ -298,8 +291,10 @@ test('TestFlight is signed and uploaded only by a job that runs Apple tools', ()
   assert.match(job, /xcrun altool --upload-app/);
   // Il portachiavi e la chiave non restano sul runner, anche quando un passo fallisce.
   assert.match(job, /if: always\(\)[\s\S]*security delete-keychain/);
-  // L'identita' dell'app nei link verificati: il Team ID e' una variabile, non un segreto, e la usa la build.
-  assert.match(jobs.native, /HYBRX_IOS_TEAM_ID: \$\{\{ vars\.HYBRX_IOS_TEAM_ID \}\}/);
+  // I link verificati se ne sono andati con Strava (19/10): la build non chiede piu' il Team ID, e il profilo non deve
+  // avere Associated Domains.
+  assert.doesNotMatch(jobs.native, /HYBRX_IOS_TEAM_ID/);
+  assert.doesNotMatch(job, /associated-domains/);
 });
 
 /**

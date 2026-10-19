@@ -2,18 +2,17 @@
 <!--
   Question seven: where the workouts will come from.
 
-  Two doors that work today, and they are genuinely different rather than two names for one thing: a
-  connected account brings everything in by itself from now on, and a file brings in what a watch has
-  already recorded. Most athletes end up using both.
+  One door that works today: a file brings in what a watch has already recorded. Strava was the second
+  until 19/10, when it left the application (DECISIONI 2026-10-19 (9)).
 
   The others are named as coming, not offered. Garmin, Apple Health and Google Fit are the three most
   asked for and none of them is connected yet; listing them greyed out is the honest answer to "does it
   work with my watch" - better than silence, which reads as "no", and better than a button that leads to
   nothing. Written as a loop over a list of names so adding the fourth is one message key.
 
-  Nothing here is a form field. Connecting leaves the application and comes back on its own URL, so this
-  step cannot wait for an answer. It counts as answered when there is a connection or any workout at all,
-  whichever way it arrived - so an athlete who connects now is not asked again next time.
+  Nothing here is a form field: the upload has its own page, so this step cannot wait for an answer. It
+  counts as answered when there is any workout at all, whichever way it arrived - so an athlete who has
+  one is not asked again next time.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -26,30 +25,11 @@
         <h1 class="page-title step-heading" th:text="#{onboarding.sync.heading}">Where does your training come from?</h1>
 
         <p class="muted step-heading" th:text="#{onboarding.sync.intro}">
-            Connect an account and your workouts arrive on their own. You can also do this later.
+            Upload a file from your wearable. You can also do this later.
         </p>
         <div class="step-body">
 
-            <p class="muted" th:if="${stravaConnected}" th:text="#{onboarding.sync.connected}">
-                Strava is connected. New workouts will arrive by themselves.
-            </p>
-
             <ul class="onboarding-routes">
-                <!--/* Only when the deployment actually has Strava configured. Offering a door that is
-                     not there is worse than not mentioning it: the athlete cannot fix an operator's
-                     missing environment variable, and would be left thinking the app is broken. */-->
-                <li th:if="${stravaEnabled and !stravaConnected}">
-                    <a class="onboarding-route" th:href="@{/connections/strava/connect}"
-                       data-native-strava-connect>
-                        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
-                        <span class="onboarding-route-text">
-                            <span class="onboarding-route-name" th:text="#{onboarding.sync.strava}">Connect Strava</span>
-                            <span class="muted" th:text="#{onboarding.sync.stravaWhy}">
-                                New workouts arrive on their own.
-                            </span>
-                        </span>
-                    </a>
-                </li>
                 <li>
                     <a class="onboarding-route" th:href="@{/import}">
                         <span th:replace="~{fragments/icons :: icon('upload')}"></span>

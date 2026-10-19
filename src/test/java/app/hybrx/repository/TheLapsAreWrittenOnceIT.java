@@ -61,7 +61,6 @@ class TheLapsAreWrittenOnceIT extends DatabaseIntegrationTestBase {
         assertThat(second).isZero();
         assertThat(laps.find(workout, athlete)).containsExactly(new ActivityLap(1, 317.7, 1000.0),
                 new ActivityLap(2, 309.8, 1000.0), new ActivityLap(3, 1.5, 7.5));
-        assertThat(laps.hasLaps(workout, athlete)).isTrue();
     }
 
     @Test
@@ -70,7 +69,6 @@ class TheLapsAreWrittenOnceIT extends DatabaseIntegrationTestBase {
         laps.writeIfNone(athlete, workout, "FIT_UPLOAD", List.of(new ActivityLap(1, 317.7, 1000.0)));
 
         assertThat(laps.find(workout, other)).isEmpty();
-        assertThat(laps.hasLaps(workout, other)).isFalse();
 
         jdbc.update("DELETE FROM activities WHERE id = ?", workout);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM activity_laps WHERE activity_id = ?",

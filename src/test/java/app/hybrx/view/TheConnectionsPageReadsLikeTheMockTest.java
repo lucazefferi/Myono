@@ -36,12 +36,12 @@ class TheConnectionsPageReadsLikeTheMockTest {
             "Europe/Rome", 380);
 
     /**
-     * La salute in cima, Strava sotto (T9-D8, Luca, 27/09: <i>«In connection metti salute in cima»</i>). Superava
-     * l'ordine di prima (E12, Strava sopra al telefono), e solo l'ordine: Strava tiene la sua carta di sempre.
-     * Quello che il telefono ha letto sta con il telefono, sopra Strava; la via a mano dopo.
+     * La salute in cima (T9-D8, Luca, 27/09: <i>«In connection metti salute in cima»</i>), e quello che il telefono
+     * ha letto sta con il telefono; la via a mano dopo. Fino al 19/10 fra le due c'era la carta di Strava, uscito
+     * dall'applicazione (DECISIONI 2026-10-19 (9)).
      */
     @Test
-    @DisplayName("la testata della casa, il telefono in cima e Strava sotto, la via a mano come riga")
+    @DisplayName("la testata della casa, il telefono in cima, la via a mano come riga")
     void theHealthOnTop() {
         var server = new AccountPages.Connections(true);
 
@@ -51,16 +51,14 @@ class TheConnectionsPageReadsLikeTheMockTest {
                 .contains("Da dove arrivano i tuoi allenamenti.");
         int phone = page.indexOf("id=\"salute\"");
         int read = page.indexOf("data-health-read");
-        int strava = page.indexOf("id=\"strava-card\"");
         assertThat(phone).as("la carta del telefono").isPositive();
-        assertThat(strava).as("il telefono in cima, Strava sotto (T9-D8)").isGreaterThan(phone);
-        assertThat(strava).as("e quello che il telefono ha letto sta con il telefono").isGreaterThan(read);
-        assertThat(page.indexOf("href=\"/import\"")).as("la via a mano dopo Strava").isGreaterThan(strava);
+        assertThat(read).as("quello che il telefono ha letto sta con il telefono").isGreaterThan(phone);
+        assertThat(page.indexOf("href=\"/import\"")).as("la via a mano dopo il telefono").isGreaterThan(read);
         assertThat(page).contains("Carica file .FIT a mano")
-                .doesNotContain("sync-line").doesNotContain("<table");
+                .doesNotContain("sync-line").doesNotContain("<table").doesNotContain("strava");
 
         String off = AccountPages.connections(new AccountPages.Connections(false).get(Map.of()));
-        assertThat(off).as("a pilota spento resta Strava").contains("id=\"strava-card\"")
+        assertThat(off).as("a pilota spento resta la via a mano").contains("href=\"/import\"")
                 .doesNotContain("id=\"salute\"");
     }
 

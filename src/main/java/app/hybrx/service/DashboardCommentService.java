@@ -3182,7 +3182,7 @@ public class DashboardCommentService {
     /** Today's expenditure, or null when the profile cannot support the figure. */
     private DailyEnergy energyToday(UUID userId) {
         try {
-            return energy.today(userId, users.getProfile(userId), false);
+            return energy.today(userId, users.getProfile(userId));
         } catch (RuntimeException noProfile) {
             return null;
         }

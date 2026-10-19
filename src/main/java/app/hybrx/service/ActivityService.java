@@ -520,7 +520,7 @@ public class ActivityService {
         List<UUID> affected = sources.deleteProvider(userId, source);
         List<UUID> alone = sources.unobserved(userId, affected);
         // A slice at a time: each id is a bind parameter, a statement carries at most 65,535, and a
-        // Strava history has no ceiling (giro 6). A thousand is one slice for nearly everyone.
+        // source's history has no ceiling (giro 6). A thousand is one slice for nearly everyone.
         for (int from = 0; from < alone.size(); from += SWEEP_SLICE) {
             List<UUID> slice = alone.subList(from, Math.min(from + SWEEP_SLICE, alone.size()));
             // Announced before the delete, in the same transaction: the session a workout closed is
@@ -555,8 +555,8 @@ public class ActivityService {
             log.info("Removed {} observation {} for user {}", source, externalId, userId);
             return true;
         }
-        // A legacy secondary id cannot be attributed safely because merged_external_id did not
-        // store a provider. Primary legacy rows can still be removed with their explicit source.
+        // A row from before V88 has no observation in activity_sources: it can still be removed
+        // by its own explicit source and id.
         var legacyActivity = activities.findByUserIdAndSourceAndExternalId(userId, source, externalId);
         if (legacyActivity.isEmpty()) {
             return false;
@@ -630,7 +630,6 @@ public class ActivityService {
         NewActivity named = identity.activity();
         activity.setSource(named.source());
         activity.setExternalId(named.externalId());
-        activity.setMergedExternalId(null);
         activity.setStartTime(named.startTime());
         activity.setSportType(named.sportType());
         // Per cleanTitle, come ogni titolo di un'attivita': la sorgente lo tiene com'era scritto, e un

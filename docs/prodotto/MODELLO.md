@@ -620,6 +620,12 @@ storia. `docs/DECISIONI.md` 2026-10-04 (8).
 > RECENT TRAINING vuoto dice al modello di dirlo solo dell'allenamento, e per il resto - chi è, profilo, obiettivi,
 > discipline, schede, check-up - di rispondere dal contesto. `docs/DECISIONI.md` 2026-10-05 (10).
 
+> **[19/10]** **Strava è uscito dall'applicazione**, e il modello non lo propone più. Senza allenamenti il blocco
+> RECENT TRAINING gli dice di suggerire un file `.FIT` dall'orologio o un allenamento registrato qui (era «collega
+> Strava o carica un file .FIT»), e lo strumento dei collegamenti descrive la pagina CONNECTIONS come «i dati di salute
+> del telefono e i caricamenti .FIT» (era «Strava e le altre sincronizzazioni»). Uno screen dell'app di Strava resta
+> uno screen come un altro. `docs/DECISIONI.md` 2026-10-19 (9).
+
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST
 TIME (28/09): heaviest 60 kg; today's heaviest 62.5 kg (+2.5 kg)». Una query per seduta.
@@ -853,7 +859,7 @@ e **ogni grafico degli screen come curva**: la misura (battito, passo in secondi
 tre della dinamica) e i valori della linea da sinistra a destra a passi uguali, 30-60 punti, al più 120, letti sull'asse del
 grafico. **Il modello legge, Java scrive**: le curve si stendono sulla durata dell'allenamento, una lettura ogni dieci secondi,
 nelle unità del database (`WorkoutFromPhoto.samplesOf`), ed entrano dalla porta delle serie come **stima**
-(`TelemetryIntake.acceptEstimate`): mai sopra alla serie di un dispositivo, e la prima serie di un orologio o di Strava le
+(`TelemetryIntake.acceptEstimate`): mai sopra alla serie di un dispositivo, e la prima serie di un orologio (un `.FIT`) le
 sostituisce. Una curva di una misura sconosciuta o troppo fitta si toglie lei sola, e una delle tre medie fuori da quello
 che un corpo fa (`RunningForm`) anche: è una forma approssimata, non un numero che rifiuta la lettura. **Il costo**: la
 risposta con le curve pesa qualche migliaio di token in più, una volta per lettura. Le istruzioni nuove sono nella

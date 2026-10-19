@@ -17,9 +17,9 @@ import app.hybrx.repository.TelemetryQueryRepository;
 
 /**
  * La porta da cui entrano le serie secondo per secondo di un allenamento, qualunque cosa le porti:
- * un file {@code .FIT}, Strava, e domani il telefono ({@code docs/lavoro/DA-FARE.md} §22).
+ * un file {@code .FIT}, gli screenshot dei grafici, e domani il telefono ({@code docs/lavoro/DA-FARE.md} §22).
  *
- * <p>Chiesto il 25/09: i grafici da Strava, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
+ * <p>Chiesto il 25/09: i grafici da Strava (uscito il 19/10), <i>«quanti più dati possibili»</i>, e <i>«predisponi il
  * codice in modo che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e
  * Google»</i>. Una porta sola perché le regole sono le stesse per tutte le fonti, e una seconda copia
  * è quella che se ne dimentica una ({@code EverySeriesComesThroughTheIntakeTest}):
@@ -87,20 +87,12 @@ public class TelemetryIntake {
     }
 
     /**
-     * Whether this workout still has no series of a device: asked before spending a provider's quota on one.
-     */
-    public boolean needsSeries(UUID userId, UUID activityId) {
-        // Una stima da uno screenshot (14/10) aspetta la serie vera: Strava la manda lo stesso.
-        return !telemetry.hasSamples(activityId, userId) || telemetry.isEstimate(activityId, userId);
-    }
-
-    /**
      * Takes the series of one workout, once.
      *
      * <p>In the caller's transaction when there is one - a {@code .FIT} commits its workout and its
      * samples together - and in one of its own otherwise. The workout is locked before the question
      * "has it a series already?": two sources at the same moment - a {@code .FIT} uploaded while
-     * Strava's series are arriving - would otherwise both hear "no" and both write.
+     * the phone's series is arriving - would otherwise both hear "no" and both write.
      *
      * @param start           when the workout began: readings before it, less a minute, are dropped
      * @param durationSeconds how long it lasted, pauses included; null keeps every reading after the

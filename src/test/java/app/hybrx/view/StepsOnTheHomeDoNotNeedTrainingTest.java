@@ -132,7 +132,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("summary", new DashboardSummary(0, null, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
                     List.of(), DashboardSummary.PlannedWeek.none()));
-            context.setVariable("energy", new DailyEnergy(232, false, false, 353));
+            context.setVariable("energy", new DailyEnergy(232, false, 353));
         });
         assertThat(trained).contains("class=\"kcal-ring\"").contains(">353<").contains(">232<")
                 .contains(">121<").contains("attive").contains("basali");
@@ -157,7 +157,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)),
                     List.of(), DashboardSummary.PlannedWeek.none()));
-            context.setVariable("energy", new DailyEnergy(232, false, false, 353));
+            context.setVariable("energy", new DailyEnergy(232, false, 353));
         });
         assertThat(both).contains("tile-week").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
 
@@ -185,7 +185,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
                     List.of(org.mockito.Mockito.mock(app.hybrx.dto.ActivitySummary.class)), List.of(),
                     new DashboardSummary.PlannedWeek(List.of(lead, km))));
-            context.setVariable("energy", new DailyEnergy(232, false, true, 353));
+            context.setVariable("energy", new DailyEnergy(232, false, 353));
             context.setVariable("todaySteps", new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 8432));
             context.setVariable("lastNight", new app.hybrx.dto.HealthSleepView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 425));
         });
@@ -216,7 +216,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("today", LocalDate.of(2026, 9, 21));
             context.setVariable("summary", new DashboardSummary(0, null, List.of(), recent,
                     List.of(), DashboardSummary.PlannedWeek.none()));
-            context.setVariable("energy", new DailyEnergy(0, false, false));
+            context.setVariable("energy", new DailyEnergy(0, false));
         });
     }
 

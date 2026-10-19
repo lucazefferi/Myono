@@ -101,13 +101,9 @@ class TheActivityPageReadsLikeTheMockTest {
     }
 
     @Test
-    @DisplayName("«Vedi su Strava» solo per quello che viene da Strava")
-    void stravaIsCreditedWhereItIsDue() {
-        assertThat(page(ActivityPages.daStrava())).contains("https://www.strava.com/activities/123")
-                .contains("Powered by Strava");
-        assertThat(page(ActivityPages.corsa())).doesNotContain("strava.com").doesNotContain("attribution");
-        assertThat(page(ActivityPages.altro())).as("scritta a mano: il titolo, niente Strava")
-                .contains("<h1 class=\"page-title\">Padel</h1>").doesNotContain("strava.com");
+    @DisplayName("un'attività scritta a mano si chiama con il suo titolo")
+    void aManualActivityIsItsTitle() {
+        assertThat(page(ActivityPages.altro())).contains("<h1 class=\"page-title\">Padel</h1>");
     }
 
     /**

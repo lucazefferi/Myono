@@ -107,8 +107,10 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
 
     /** Le colonne con un {@code CHECK} a elenco che nessun enum scrive, con il posto che le scrive. */
     private static final Map<String, String> LITERALS = Map.of(
-            "provider_connections.status", "letterali nel SQL di StravaConnectionRepository",
-            "provider_events.status", "letterali nel SQL di StravaEventQueue",
+            // Strava: non le scrive piu' nessuno, e la V167 le toglie nel rilascio dopo questo (DECISIONI 2026-10-19 (9)).
+            // Quel commit toglie anche queste due righe.
+            "provider_connections.status", "nessuno: esce con la V167",
+            "provider_events.status", "nessuno: esce con la V167",
             "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
             "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
             "user_photos.content_type", "ProfilePhotoService.STORED_TYPE");

@@ -88,30 +88,6 @@ async function configureAndroidMainActivity() {
   }
   await writeFile(path, MAIN_ACTIVITY);
 }
-async function configureAndroidOauth(path, host) {
-  let manifest = await readFile(path, 'utf8');
-  const launcher = `            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>`;
-  if (!manifest.includes(launcher)) throw new Error(`Native template changed: ${path}`);
-
-  // The native folders are reused between builds. Remove the previously generated
-  // callback before inserting the callback for this build so a former host cannot
-  // remain registered as an accepted deep-link target.
-  const generatedOauth = /\n\s*<intent-filter>\s*\n\s*<action android:name="android\.intent\.action\.VIEW" \/>\s*\n\s*<category android:name="android\.intent\.category\.DEFAULT" \/>\s*\n\s*<category android:name="android\.intent\.category\.BROWSABLE" \/>\s*\n\s*<data android:scheme="hybrx" android:host="[^"]+"\s*\n\s*android:path="\/connections\/strava\/callback" \/>\s*\n\s*<\/intent-filter>/g;
-  manifest = manifest.replace(generatedOauth, '');
-  const oauth = `${launcher}
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="hybrx" android:host="${host}"
-                      android:path="/connections/strava/callback" />
-            </intent-filter>`;
-  await writeFile(path, manifest.replace(launcher, oauth));
-}
 /**
  * The release build: a version somebody chose, and a signature that is not the debug one.
  *
@@ -148,35 +124,6 @@ async function configureAndroidRelease(path, env) {
         release {
             signingConfig System.getenv("HYBRX_KEYSTORE_PATH") ? signingConfigs.release : null
             minifyEnabled false`);
-}
-
-/**
- * The verified https return for OAuth, when the app's signing fingerprint is known.
- *
- * A custom scheme is first come, first served: any app that registers `hybrx://` receives the
- * authorization code Strava sends back. Redeeming it still needs our client secret and the session
- * that started the flow, so the damage is bounded - but an App Link is verified by Android against
- * /.well-known/assetlinks.json on the origin, and cannot be claimed by anybody else.
- *
- * The scheme stays as the fallback: verification needs the network and can fail, and a return leg
- * that never arrives is an athlete stuck on a Strava page.
- */
-async function configureAndroidAppLinks(path, host, fingerprint) {
-  if (!fingerprint) return;
-  let manifest = await readFile(path, 'utf8');
-  const verified = `\n            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="${host}"
-                      android:path="/connections/strava/callback" />
-            </intent-filter>`;
-  if (manifest.includes(verified)) return;
-  const anchor = '<data android:scheme="hybrx" android:host="' + host + '"';
-  const close = manifest.indexOf('</intent-filter>', manifest.indexOf(anchor));
-  if (close < 0) throw new Error(`Native template changed: ${path}`);
-  const at = close + '</intent-filter>'.length;
-  await writeFile(path, manifest.slice(0, at) + verified + manifest.slice(at));
 }
 
 /**
@@ -325,10 +272,6 @@ for (const platform of platforms) {
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
     await configureAndroidMainActivity();
-    const host = new URL(config.server.url).hostname;
-    await configureAndroidOauth('android/app/src/main/AndroidManifest.xml', host);
-    await configureAndroidAppLinks('android/app/src/main/AndroidManifest.xml', host,
-      process.env.HYBRX_ANDROID_FINGERPRINT);
     await configureAndroidRelease('android/app/build.gradle', process.env);
   } else {
     const plistPath = 'ios/App/App/Info.plist';
@@ -350,23 +293,12 @@ for (const platform of platforms) {
     // telefono: la frase lo dice, perche' e' quella a cui l'atleta e App Review tengono l'app.
     info.NSLocationWhenInUseUsageDescription = 'Hybrx uses your location to measure distance and pace while you run: from when you tap Start until you pause, stop or save, also with the screen locked or another app open, and iOS shows that it is in use. Your location stays on your phone and is not sent to Hybrx or stored; only the totals are saved when you tap Save.';
     info.UIBackgroundModes = ['location'];
-    info.CFBundleURLTypes = [{
-      CFBundleURLName: config.appId,
-      CFBundleURLSchemes: ['hybrx']
-    }];
     // No encryption of ours beyond HTTPS, stated once here so every upload is not met with the
     // export-compliance questionnaire and answered by hand - which is how the wrong answer gets
     // given eventually.
     info.ITSAppUsesNonExemptEncryption = false;
     await writeFile(plistPath, plist.build(info) + '\n');
-    // The associated domain is what turns the OAuth return into a Universal Link instead of a
-    // custom scheme any app can claim. Only when a team is configured, because without the
-    // matching apple-app-site-association on the origin the entitlement verifies nothing.
     const entitlements = { 'com.apple.developer.healthkit': true };
-    if (process.env.HYBRX_IOS_TEAM_ID) {
-      entitlements['com.apple.developer.associated-domains'] =
-        [`applinks:${new URL(config.server.url).hostname}`];
-    }
     await writeFile('ios/App/App/App.entitlements', plist.build(entitlements) + '\n');
     await configureIosPrivacyManifest();
     await configureIosBridge();

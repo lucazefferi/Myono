@@ -12,7 +12,6 @@ import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AiBudgetGuard;
 import app.hybrx.service.AthleteClock;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * Il {@link LayoutModel} vero, con gli advice veri e i loro collaboratori finti: per le prove che montano
@@ -46,9 +45,8 @@ public final class LayoutModels {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.ofNullable(principal));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        StravaProperties strava = new StravaProperties(null, null, null, null, null);
         return new LayoutModel(new ThemeAdvice(athlete, clock, false),
-                new ProfileSetupAdvice(athlete, strava, messages()), new AiAllowanceAdvice(current, budget,
+                new ProfileSetupAdvice(athlete, messages()), new AiAllowanceAdvice(current, budget,
                         mock(app.hybrx.service.AiSpendMeter.class), athlete),
                 new NativeAppAdvice(""), new SupportContactAdvice("", "info@hybrx.it"), current);
     }

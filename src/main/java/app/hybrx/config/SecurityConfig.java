@@ -173,10 +173,8 @@ public class SecurityConfig {
      */
     public static final List<String> PUBLIC_PAGES = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
-            "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
-            "/.well-known/assetlinks.json", "/apple-app-site-association",
             "/healthz");
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
@@ -226,19 +224,14 @@ public class SecurityConfig {
                         // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON.
                         // "/favicon.svg" era nella <head> di ogni pagina e non qui: chi non aveva un accesso lo
                         // chiedeva e riceveva l'HTML della pagina di accesso al posto di un'immagine.
-                        // The two app-association files: a phone fetches them before anybody has signed in,
-                        // and they carry only what is printed on any copy of the app (AppAssociationController).
                         // "/healthz": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
                         // che dice solo «ok» o «unavailable».
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))
                         .permitAll()
                         .anyRequest().authenticated())
-                // Strava cannot know our session CSRF token. This exception is deliberately
-                // limited to its machine callback; every browser endpoint remains protected.
                 // The token stays in the session; FormTokens decides which requests may open one for it:
                 // only the visit to a public form that LoginThrottleFilter counts (S-202, S-238).
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava")
-                        .csrfTokenRepository(new app.hybrx.security.FormTokens()))
+                .csrf(csrf -> csrf.csrfTokenRepository(new app.hybrx.security.FormTokens()))
                 .formLogin(form -> form
                         .loginPage("/login")
                         // The handler applies the athlete's saved UI language, then goes to the
@@ -465,16 +458,6 @@ public class SecurityConfig {
         FilterRegistrationBean<org.springframework.web.filter.ForwardedHeaderFilter> registration =
                 new FilterRegistrationBean<>(new org.springframework.web.filter.ForwardedHeaderFilter());
         registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 1);
-        return registration;
-    }
-
-    /** The webhook body cap, ahead of everything else in the servlet chain. */
-    @Bean
-    FilterRegistrationBean<WebhookBodyLimitFilter> webhookBodyLimit() {
-        FilterRegistrationBean<WebhookBodyLimitFilter> registration =
-                new FilterRegistrationBean<>(new WebhookBodyLimitFilter());
-        registration.addUrlPatterns(WebhookBodyLimitFilter.PATH);
-        registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
     }
 

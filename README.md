@@ -10,7 +10,8 @@ no Redis or message broker required for the core product.
 ## Current product scope
 
 The current implementation includes authentication and account controls, athlete profile and goals,
-`.FIT` import, Strava connection and automatic sync, activity history, training/readiness analytics,
+workouts from `.FIT` files, from the phone's health store (Apple Health, Health Connect), written by hand or read
+from a photo, activity history, training/readiness analytics,
 gym planning and tracking, nutrition features, a tap-only daily check-in for sleep, fatigue, DOMS,
 stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
 production deployment configuration.
@@ -91,11 +92,8 @@ See [`OPERAZIONI.md`](OPERAZIONI.md) for deployment, backups, Railway configurat
 environment variables. Railway is the only supported deployment: it builds the `Dockerfile` and runs
 it with `SPRING_PROFILES_ACTIVE=prod`.
 
-Strava configuration is split deliberately:
-
-- `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_TOKEN_ENCRYPTION_KEY` enable OAuth connection
-  and manual sync;
-- `STRAVA_WEBHOOK_VERIFY_TOKEN` plus the public application URL enable automatic webhook delivery.
+Strava left the application on 2026-10-19 (`docs/DECISIONI.md`, 2026-10-19 (9)): no connection and no
+variables; the workouts imported before stay as history.
 
 Never commit real credentials. `.env.example` contains names and generation guidance only.
 
@@ -122,10 +120,8 @@ objects out of business services where they do not belong.
 
 - The authenticated user id comes from the security context rather than a user-controlled request
   parameter.
-- CSRF remains enabled for browser/session-authenticated application routes; provider callbacks are
-  handled separately.
+- CSRF remains enabled for every browser/session-authenticated route.
 - Passwords are BCrypt-hashed and password input is length-bounded.
-- Strava OAuth tokens are encrypted at rest with AES-GCM using an environment-supplied key.
 - Flyway owns schema migrations; Hibernate validates rather than mutating production schema.
 - Daily check-ins are scoped to the authenticated athlete and server-derived waking day; their
   subjective values remain separate from the objective load-readiness calculation.

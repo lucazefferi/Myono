@@ -290,7 +290,7 @@
          frase lunga andava su dieci righe (visto a schermo). Le condizioni sono quelle di prima. */-->
     <th:block th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
         <p class="muted load-estimate-note"
-           th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
+           th:if="${energy != null and energy.isApproximate()}">
             <span th:text="#{dashboard.load.spendEstimated.explain}">
                 This is an algorithmic estimate. Connect a device for a measured figure.
             </span>

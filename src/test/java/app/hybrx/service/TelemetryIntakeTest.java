@@ -154,7 +154,6 @@ class TelemetryIntakeTest {
         order.verify(writer).forget(WORKOUT, ATHLETE);
         order.verify(writer).write(eq(WORKOUT), eq(ATHLETE), anyList());
         order.verify(writer).markEstimate(WORKOUT, ATHLETE, false);
-        assertThat(intake.needsSeries(ATHLETE, WORKOUT)).as("e Strava la manda lo stesso").isTrue();
     }
 
     @Test

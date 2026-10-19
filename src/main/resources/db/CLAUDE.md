@@ -17,8 +17,7 @@ due risposte buone e nessuna terza.
   sono quello che lo rende vero.
 - **«Serve per N giorni, e dopo la butta un lavoro notturno.»** Il modello c'è già e si copia:
   `NightlyJobs.purgeOldAiCalls` (il registro delle chiamate al modello, letto solo entro la
-  giornata), `StravaEventPoller` (le ricevute, dopo la finestra in cui Strava rimanda lo stesso
-  evento), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
+  giornata), `HealthRateLimiter.purgeExpiredWindows`, i dispositivi ricordati, e i campioni di
   telemetria che TimescaleDB lascia cadere a tredici mesi. Si cancella **a fette** (`LIMIT`), o una
   notte di ritardo diventa una transazione che blocca la tabella: il ciclo è `SlicedPurge`, e una
   tabella senza id si taglia con `ctid IN (SELECT ctid ... LIMIT ?)`. Fino al 24/09 quattro di
@@ -83,6 +82,11 @@ the other is immutable and stays where it is.
 **A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
 at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
 comments included.
+**Una tabella o una colonna che il codice in produzione legge si toglie nel rilascio DOPO quello che smette di
+leggerla.** La migrazione gira all'avvio della versione nuova, mentre quella di prima serve ancora le pagine: un `DROP`
+nello stesso rilascio le dà un 500 per il minuto dell'avvio, e per sempre se l'avvio nuovo cade dopo la migrazione.
+Una colonna che Hibernate mappa la legge ogni entità caricata. Visto preparando l'uscita di Strava (V167, 19/10, DECISIONI
+2026-10-19 (9)): prima il codice, deploy `SUCCESS`, poi il `DROP` da solo.
 **Every migration has a line in `src/test/resources/applied-migration-checksums.txt`**: a new one
 adds its line (the test prints it), an applied one never changes it. `flyway repair` no longer runs
 on every boot - it silently accepted an edited migration - and exists only behind

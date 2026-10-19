@@ -150,11 +150,11 @@ class TheHomeHoldsTheMonitorTest {
     void theSameFigureOnBothPages() throws Exception {
         for (int burned : new int[] {0, 389, 1500}) {
             HomePages home = new HomePages();
-            when(home.dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(burned, true, true));
+            when(home.dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(burned, true));
             String onTheHome = home.render(Map.of());
 
             BodyPages.Diet diet = new BodyPages.Diet();
-            when(diet.food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(burned, true, true));
+            when(diet.food.energy.today(any(), any())).thenReturn(new DailyEnergy(burned, true));
             String onTheFoodPage = BodyPages.render("diet/index", diet.get(Map.of()).model());
 
             String head = TemplatePages.element(onTheHome, "class=\"nutrition-head");
@@ -307,7 +307,7 @@ class TheHomeHoldsTheMonitorTest {
     @DisplayName("con lo script, un pasto dalla home torna nel monitor della home, con la cifra di /diet")
     void aMealFromTheHomeSwapsTheMonitor() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.energy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(389, true, true));
+        when(food.energy.today(any(), any())).thenReturn(new DailyEnergy(389, true));
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any())).thenReturn(MealLogged.ok());
 
         MvcResult swap = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition")

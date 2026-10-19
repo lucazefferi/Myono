@@ -71,7 +71,7 @@ Trovata strada facendo: S-085. Restano il confronto con i vecchi audit e il giro
   Quindi ogni voce di configurazione Railway qui sotto è una voce di produzione, non di un banco.
 - **Strava verrà tolto.** I difetti che stanno solo nel codice Strava non si correggono: si
   chiudono con la rimozione (vedi la voce di rimozione nel lotto proposto). Restano nel registro
-  solo se toccano altro.
+  solo se toccano altro. *(19/10: tolto, S-021 e DECISIONI 2026-10-19 (9).)*
 - Fonti: il codice a `924325d`; Railway in sola lettura (configurazione dei servizi, **solo nomi**
   delle variabili, metriche a 7 giorni, log di deploy e HTTP); GitHub Actions (esiti e log della
   CI su `main`). Nessun valore segreto letto o riportato.
@@ -422,7 +422,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   riempiono in anni e 100 in 5–7 settimane. **Il sbagliato era leggere i 134 MB come dati**: quasi
   tutti sono il costo fisso di un PostgreSQL con TimescaleDB e PostGIS.
 - **Cosa manca per dire VERIFICATO**: la crescita per atleta misurata su più atleti. Dipende
-  soprattutto dai campioni di telemetria dei file `.FIT` e di Strava, e Strava verrà tolto.
+  soprattutto dai campioni di telemetria dei file `.FIT` e di Strava, e Strava è stato tolto il 19/10.
 - **Correzione proposta**: portare il volume a una dimensione proporzionata al lancio (Railway lo
   permette senza fermo) e mettere un allarme sull'uso del disco. In `docs/archivio/2026-09-13-crescita-database.md` la crescita
   attesa per tabella, da confrontare.
@@ -507,7 +507,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-013 — L'id di sottoscrizione del webhook si indovina senza limiti, e con quello si falsificano eventi
-**MEDIO · VERIFICATO (banco: 1.500 tentativi in 4 s, nessun 429) + PLAUSIBILE (effetto su Strava) · IN PARTE — da una sorgente sola non si indovina più: dopo 10 id sbagliati in un'ora quella sorgente riceve 429 su tutto, id giusto compreso, quindi la risposta non dice più quale fosse quello giusto (`StravaWebhookControllerTest.guessingTheSubscriptionIdStopsAnswering`, vista fallire). **Resta** l'indovinare distribuito su molti indirizzi: lo chiude la rimozione di Strava (S-021)**
+**MEDIO · VERIFICATO (banco: 1.500 tentativi in 4 s, nessun 429) + PLAUSIBILE (effetto su Strava) · CORRETTO (Strava tolto dall'applicazione il 19/10, DECISIONI 2026-10-19 (9): il webhook e il suo controller non ci sono più, quindi non c'è più un id da indovinare; /webhooks/strava esce dalle pagine pubbliche (PublicPathsTest))**
 
 - **Dove**: `StravaWebhookController.java:81`: il controllo dell'id viene prima di ogni limite; id
   sbagliato 403, id giusto 400/200.
@@ -598,7 +598,7 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
 - **Sforzo**: piccolo.
 
 ### S-021 — La rimozione di Strava
-**Voce di lavoro, non un difetto · decisa (2026-09-23) · APERTO**
+**Voce di lavoro, non un difetto · decisa (2026-09-23) · CORRETTO (Strava tolto dall'applicazione il 19/10, DECISIONI 2026-10-19 (9): codice, webhook, poller, token cifrati, variabili STRAVA_* (tolte da Railway), ritorno OAuth mobile (schema hybrx://, Associated Domains, plugin app e browser); V167 elimina provider_events, provider_connections, strava_subscription e activities.merged_external_id. Lo storico importato resta. Revoca e sottoscrizione: l'app su Strava era inattiva (S-240), non c'è niente da revocare da qui)**
 
 - «Strava andrà tolto». Chiude S-012 e S-013, e il ritorno OAuth mobile (sotto), e con loro il
   codice più esposto dell'applicazione:
@@ -3851,7 +3851,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   codice (riconoscere l'errore, contarlo, non togliere la domanda all'atleta) è nel lotto 2, fermo.
 
 ### S-240 — L'applicazione Strava è «Inactive»: gli atleti collegati non importano più niente, e la revoca alla cancellazione fallisce
-**MEDIO · VERIFICATO (giro 10, 03/10: log di produzione, 403 `Inactive` a ogni avvio e su due connessioni) · IN SOSPESO (Luca: riattivare l'app su Strava o togliere Strava, S-021)**
+**MEDIO · VERIFICATO (giro 10, 03/10: log di produzione, 403 `Inactive` a ogni avvio e su due connessioni) · CORRETTO (Strava tolto dall'applicazione il 19/10, DECISIONI 2026-10-19 (9): niente più registrazione del webhook all'avvio né sincronizzazioni, quindi niente 403 nei log; le connessioni sono cancellate dalla V167)**
 
 - **Dove**: avvio di ogni deploy, `StravaWebhookRegistrar`: `403 Forbidden … {"resource":"Application",
   "field":"Status","code":"Inactive"}` (38 volte in 7 giorni, una per avvio); `StravaSyncService.syncConnection`

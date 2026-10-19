@@ -69,8 +69,8 @@ public class ImportController {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", MAX_FILES_PER_REQUEST);
-        // Nothing about Strava here: the connection card and its polling live on /connections,
-        // which is the page the menu points at. This page is the manual fallback and nothing else.
+        // What the phone sends lives on /connections, which is the page the menu points at. This
+        // page is the upload of files by hand and nothing else.
         return "importer/index";
     }
 

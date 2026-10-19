@@ -40,7 +40,7 @@ public record ParsedSample(
         Float verticalRatio,
         Integer groundContactMs) {
 
-    /** A reading without the running dynamics: Strava's streams, and a device that has none. */
+    /** A reading without the running dynamics, as from a device that has none. */
     public ParsedSample(Instant time, Integer heartRate, Float speedMs, Float paceSecKm, Integer powerWatts,
             Integer cadence, Float altitudeM, Float distanceM) {
         this(time, heartRate, speedMs, paceSecKm, powerWatts, cadence, altitudeM, distanceM, null, null, null);

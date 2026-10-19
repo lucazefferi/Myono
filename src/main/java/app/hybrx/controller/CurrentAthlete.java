@@ -2,18 +2,15 @@ package app.hybrx.controller;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
-import app.hybrx.dto.StravaConnection;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClock;
 import app.hybrx.service.UserService;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSyncService;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
 /**
- * The signed-in athlete's profile and connection, read at most once per request.
+ * The signed-in athlete's profile, read at most once per request.
  *
  * <p>Measured at the database, every page was fetching the same {@code users} row two to four times:
  * once for the colour theme, once for the setup banners, and once or twice more for whatever the page
@@ -37,22 +34,15 @@ public class CurrentAthlete {
 
     private final CurrentUserProvider currentUser;
     private final UserService users;
-    private final StravaSyncService strava;
-    private final StravaProperties stravaProperties;
     private final AthleteClock clock;
 
     private AthleteNow now;
     private AthleteProfile profile;
     private boolean profileRead;
-    private StravaConnection connection;
-    private boolean connectionRead;
 
-    public CurrentAthlete(CurrentUserProvider currentUser, UserService users,
-            StravaSyncService strava, StravaProperties stravaProperties, AthleteClock clock) {
+    public CurrentAthlete(CurrentUserProvider currentUser, UserService users, AthleteClock clock) {
         this.currentUser = currentUser;
         this.users = users;
-        this.strava = strava;
-        this.stravaProperties = stravaProperties;
         this.clock = clock;
     }
 
@@ -85,23 +75,5 @@ public class CurrentAthlete {
             profile = currentUser.find().map(user -> users.getProfile(user.id())).orElse(null);
         }
         return Optional.ofNullable(profile);
-    }
-
-    /**
-     * The athlete's Strava connection, or null when there is none.
-     *
-     * <p>Null rather than empty because the templates test it against null, and because "not
-     * connected" is the ordinary case rather than an exceptional one. Skipped entirely when the
-     * connector is not configured on this deployment: there is no row to find, so there is no
-     * reason to ask.
-     */
-    public StravaConnection stravaConnection() {
-        if (!connectionRead) {
-            connectionRead = true;
-            connection = stravaProperties.enabled()
-                    ? currentUser.find().map(user -> strava.connection(user.id())).orElse(null)
-                    : null;
-        }
-        return connection;
     }
 }

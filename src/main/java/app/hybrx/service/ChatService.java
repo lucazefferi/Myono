@@ -171,7 +171,7 @@ public class ChatService {
         StringBuilder text = new StringBuilder();
         try {
             var day = nutrition.today(userId);
-            var spent = energy.today(userId, users.getProfile(userId), false);
+            var spent = energy.today(userId, users.getProfile(userId));
             EnergyBalanceFacts.appendTo(text,
                     new app.hybrx.dto.CalorieBalance(day.totalKcal(), spent.trainedKcal()),
                     spent.measured(), day.targets().kcal());

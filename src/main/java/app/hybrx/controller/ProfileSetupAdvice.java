@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.SetupBanner;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * Builds the "still to do" banners the layout shows above every page.
@@ -35,12 +34,10 @@ import app.hybrx.service.strava.StravaProperties;
 public class ProfileSetupAdvice {
 
     private final CurrentAthlete athlete;
-    private final StravaProperties stravaProperties;
     private final MessageSource messages;
 
-    public ProfileSetupAdvice(CurrentAthlete athlete, StravaProperties stravaProperties, MessageSource messages) {
+    public ProfileSetupAdvice(CurrentAthlete athlete, MessageSource messages) {
         this.athlete = athlete;
-        this.stravaProperties = stravaProperties;
         this.messages = messages;
     }
 
@@ -59,9 +56,9 @@ public class ProfileSetupAdvice {
     /**
      * What is still missing, most consequential first.
      *
-     * <p>Order is the message: a missing maximum heart rate means nothing can be calculated at all,
-     * an incomplete profile means the coach is guessing, and no Strava connection means data has to
-     * be carried in by hand. Fixing them in that order is fixing them in the order that helps.
+     * <p>Order is the message: an unfinished setup comes first, then a missing maximum heart rate, which means
+     * nothing can be calculated at all, then an incomplete profile, which means the coach is guessing. Fixing them
+     * in that order is fixing them in the order that helps.
      *
      * <p>All of them are shown at once rather than one at a time. A queue that reveals the next
      * task only after the previous one is done makes finishing feel like whack-a-mole, and hides
@@ -81,13 +78,13 @@ public class ProfileSetupAdvice {
         if (request.getRequestURI().startsWith(request.getContextPath() + "/welcome")) {
             return List.of();
         }
-        List<SetupBanner> banners = new ArrayList<>(3);
+        List<SetupBanner> banners = new ArrayList<>(2);
 
         // First, and above everything else: the guided setup is still open.
         //
         // Reported by Davide, from the step that sends the athlete to the schedule builder - "dopo
         // salva scheda rimane bloccato, manca bottone avanti". He was right: the setup deliberately
-        // hands them over to real pages (the builder, the importer, Strava's own site) and the only
+        // hands them over to real pages (the builder, the importer) and the only
         // way back was the menu entry, which is behind the hamburger. This is the way back, on every
         // page, for as long as the setup is unfinished.
         if (profile.onboardingPending()) {
@@ -104,14 +101,6 @@ public class ProfileSetupAdvice {
                     ? new SetupBanner("setup.banner.noMaxHr", "setup.banner.action.profile", "/profile")
                     : new SetupBanner("setup.banner.incomplete", "setup.banner.action.profile", "/profile",
                             List.of(missing(profile))));
-        }
-
-        // Only when the server can actually offer it. Without the STRAVA_* variables there is no
-        // connect button behind the link, and inviting an athlete to do something impossible on
-        // this deployment is worse than staying quiet — they cannot fix an operator's setting.
-        if (stravaProperties.enabled() && athlete.stravaConnection() == null) {
-            banners.add(new SetupBanner("setup.banner.strava",
-                    "setup.banner.action.strava", "/connections"));
         }
         return banners;
     }

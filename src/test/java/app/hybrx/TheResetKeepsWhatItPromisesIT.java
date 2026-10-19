@@ -43,10 +43,9 @@ class TheResetKeepsWhatItPromisesIT extends DatabaseIntegrationTestBase {
 
     /**
      * Dove il marcatore di A può restare dopo il reset, oltre alle tabelle tenute di proposito: l'account,
-     * i dispositivi ricordati (il reset non chiude le sessioni) e le ricevute di Strava (la connessione
-     * resta, e con lei quello che la sincronizzazione ha già visto).
+     * e i dispositivi ricordati (il reset non chiude le sessioni).
      */
-    private static final Set<String> ALSO_KEPT = Set.of("users", "persistent_logins", "provider_events");
+    private static final Set<String> ALSO_KEPT = Set.of("users", "persistent_logins");
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private GdprService gdpr;
@@ -81,17 +80,7 @@ class TheResetKeepsWhatItPromisesIT extends DatabaseIntegrationTestBase {
                     .isPositive();
         }
 
-        // Il cursore di Strava resta com'era: la sincronizzazione dopo il reset chiede a Strava solo quello che
-        // arriva dopo, e gli allenamenti Strava cancellati non tornano - la frase lo dice
-        // (TheResetSaysWhatItErasesTest, verifiche del taglio 9).
-        jdbc.update("UPDATE provider_connections SET last_synced_at = now() - interval '2 hours' WHERE user_id = ?", a);
-        Object cursor = jdbc.queryForObject("SELECT last_synced_at FROM provider_connections WHERE user_id = ?",
-                Object.class, a);
-
         assertThat(gdpr.resetRecordedData(a, "la-password")).isTrue();
-
-        assertThat(jdbc.queryForObject("SELECT last_synced_at FROM provider_connections WHERE user_id = ?",
-                Object.class, a)).as("il cursore di Strava, tenuto").isEqualTo(cursor).isNotNull();
 
         for (String table : AccountResetRepository.clearedTables()) {
             assertThat(countOf(table, a)).as("%s dopo il reset", table).isZero();

@@ -46,7 +46,7 @@ public class PhoneImports {
     /**
      * Withdraws the three consents, then erases the workouts, the steps and the nights the phone sent.
      *
-     * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by Strava or a
+     * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by a
      * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}).
      * The phone's own permissions and its originals are not touched: they are the phone's.
      */

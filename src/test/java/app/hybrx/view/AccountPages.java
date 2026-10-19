@@ -26,8 +26,6 @@ import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.HealthConsentService;
 import app.hybrx.service.HealthSleepService;
 import app.hybrx.service.PhoneImports;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSubscription;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -60,9 +58,7 @@ public final class AccountPages {
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "Giulia", Role.USER));
             when(consent.state(ATHLETE)).thenReturn(HealthConsentRepository.State.NONE);
             when(sleep.yearAverage(ATHLETE)).thenReturn(java.util.Optional.empty());
-            controller = new ConnectionsController(
-                    new StravaProperties(null, null, null, null, null), mock(StravaSubscription.class),
-                    mock(CurrentAthlete.class), consent, current, sleep, steps, phoneImports, limiter);
+            controller = new ConnectionsController(consent, current, sleep, steps, phoneImports, limiter);
             ReflectionTestUtils.setField(controller, "healthEnabled", healthEnabled);
             mvc = MockMvcBuilders.standaloneSetup(controller)
                     .setControllerAdvice(new app.hybrx.exception.GlobalMvcExceptionHandler(

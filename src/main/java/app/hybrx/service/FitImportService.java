@@ -74,9 +74,9 @@ public class FitImportService {
     /**
      * Parses the job's file and stores the resulting workout.
      *
-     * <p>The samples go to whatever workout comes back: a new one, or the one a Strava or phone
+     * <p>The samples go to whatever workout comes back: a new one, or the one a phone
      * recording of the same session already made, which gets its charts this way - unless it has a
-     * series already, Strava's for one: the first series wins ({@link TelemetryIntake}). <b>Not to one
+     * series already: the first series wins ({@link TelemetryIntake}). <b>Not to one
      * this very file already made.</b> The job's state is written after the import commits, in a
      * transaction of its own; if that write fails the job is retried, the file is read again, the
      * workout is recognised by its hash - and the samples used to be written a second time over the
@@ -113,12 +113,12 @@ public class FitImportService {
             return activityId;
         }
         // Through the one door every series comes in by (TelemetryIntake): the same window and cap as
-        // any other source, and nothing written over the series Strava or the phone already brought.
+        // any other source, and nothing written over a series another source already brought.
         int written = intake.accept(job.getUserId(), activityId, parsed.startTime(),
                 parsed.durationSeconds(), parsed.samples()).written();
         metrics.recordSamplesInserted(written);
         // And its laps, the watch's own table («Hybrx non mostra i lap», 25/09). The first source
-        // wins here too: a workout that came from Strava with its laps keeps them.
+        // wins here too: a workout that came from the phone with its laps keeps them.
         laps.writeIfNone(job.getUserId(), activityId, Activity.SOURCE_FIT_UPLOAD, parsed.laps());
         // E la dinamica di corsa della sessione (14/10): l'orologio la scrive sopra a quella di uno screenshot.
         activities.recordRunningForm(job.getUserId(), activityId, parsed.runningForm());

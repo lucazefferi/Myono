@@ -62,16 +62,6 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
             UUID userId, String source, String externalId);
 
     /**
-     * Whether this provider record was folded into an activity before V88.
-     *
-     * <p>Only for rows of that time: a merge then kept the second source's id in
-     * {@code merged_external_id}. Since V88 a merge is a row of {@code activity_sources}, which the
-     * common write ({@code ActivityService}) finds by provider and id before creating anything, and
-     * nothing writes this column but a NULL (scan S-021, S-164; giro 5).
-     */
-    boolean existsByUserIdAndMergedExternalId(UUID userId, String mergedExternalId);
-
-    /**
      * The athlete's activities that started inside a window, oldest first.
      *
      * <p>For the merge that folds two recordings of one workout into a single row. The window is the
@@ -118,9 +108,9 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     /**
      * Removes every workout this athlete got from one source.
      *
-     * <p>Used when a provider connection is severed: the Strava API Agreement requires all data
-     * about an end user to be deleted once they cancel the application's access, so disconnecting
-     * has to take the imported activities with it and not only the tokens.
+     * <p>Used when a source is withdrawn as a whole - «Elimina i dati importati» for the phone: the
+     * workouts it brought go with it, not only its consent. This catches the rows written before V88,
+     * which have no observation in {@code activity_sources}.
      *
      * <p>Scoped by user *and* source, never by source alone — dropping the tenant here would empty
      * the table for everyone.

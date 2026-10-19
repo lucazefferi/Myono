@@ -41,7 +41,7 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
      * da tutte e due le domande.
      */
     private static final Set<String> WITHOUT_USER_ID = Set.of(
-            "users", "flyway_schema_history", "strava_subscription", "persistent_logins", "provider_events",
+            "users", "flyway_schema_history", "persistent_logins", "provider_events", "strava_subscription",
             "training_plan_exercises", "training_plan_sets", "macro_cycle_feedback",
             "workout_exercise_notes", "workout_set_logs", "exercise_catalog",
             "planned_session_eases", "workout_blocks", "workout_block_reps");

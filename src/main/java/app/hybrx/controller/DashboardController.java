@@ -39,7 +39,6 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * The first screen after sign-in (RF-09).
@@ -78,7 +77,6 @@ public class DashboardController {
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
 
-    private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
     private final app.hybrx.service.RacesWaitingForAResult racesWaiting;
@@ -125,7 +123,6 @@ public class DashboardController {
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
-            StravaProperties stravaProperties,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete,
             app.hybrx.service.RacesWaitingForAResult racesWaiting,
@@ -151,7 +148,6 @@ public class DashboardController {
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
-        this.stravaProperties = stravaProperties;
         this.cycles = cycles;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
@@ -414,8 +410,7 @@ public class DashboardController {
         // This used to be computed here, from the recent-activities list and a UTC day. Both were
         // wrong in ways that looked the same from outside - a figure that would not move - and the
         // reasoning now lives in DailyEnergyService with the queries that fixed it.
-        DailyEnergy energy = dailyEnergy.today(
-                user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
+        DailyEnergy energy = dailyEnergy.today(user.id(), athlete.profile().orElse(null));
         model.addAttribute("energy", energy);
         // I passi dal telefono, quando ce ne sono: una riga sola, dall'indice con cui la tabella
         // e' nata. Stanno accanto a "bruciato allenandoti" e non dentro: la spesa della giornata
@@ -580,12 +575,6 @@ public class DashboardController {
         model.addAttribute("manualOpen", address.containsKey("inserisci") && sheet == null);
         trace.mark("nutrition");
 
-        // Whether the dot on the Strava line at the foot of the page is lit. The card that used to live there - last
-        // sync, sync now, disconnect, configure - has moved to /connections: connecting an account
-        // is a setup task done once, and it was taking a screen of the page an athlete opens to find
-        // out what to do today.
-        model.addAttribute("stravaConnected",
-                stravaProperties.enabled() && athlete.stravaConnection() != null);
         // The notes card: one note and a count, not a list.
         //
         // Rendering the whole memory here - every note ever written, each with its edit form - is

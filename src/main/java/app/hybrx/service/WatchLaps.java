@@ -30,7 +30,7 @@ import app.hybrx.repository.WorkoutSessionRepository;
 
 /**
  * <b>I giri dell'orologio riempiono le ripetute di una seduta a blocchi</b> (09/10, DA-FARE §37 L5; il mock «corsa finita
- * con i giri», approvato con gli altri: Luca, «Giri dell'orologio»). A fine seduta l'attivita' del {@code .FIT}, di Strava
+ * con i giri», approvato con gli altri: Luca, «Giri dell'orologio»). A fine seduta l'attivita' del {@code .FIT}
  * o del telefono si unisce alla seduta ({@link DuplicateWorkoutMerge}, 2026-10-09 (15)), e i suoi giri scrivono i tempi
  * che l'atleta non aveva scritto, spuntando le ripetute; quelli scritti restano.
  *
@@ -43,7 +43,7 @@ import app.hybrx.repository.WorkoutSessionRepository;
  * resta com'e'.
  *
  * <p><b>Quando</b>: ogni volta che l'allenamento arriva o cambia - l'orologio dopo «Termina», o «Termina» dopo l'orologio,
- * che si unisce alla sua riga - e quando i giri arrivano dopo l'allenamento (Strava, il telefono:
+ * che si unisce alla sua riga - e quando i giri arrivano dopo l'allenamento (il telefono:
  * {@link ActivityLapsWritten}). Rifatto con gli stessi giri non cambia niente. Solo una seduta che c'e': Luca, «Solo
  * seduta esistente».
  */

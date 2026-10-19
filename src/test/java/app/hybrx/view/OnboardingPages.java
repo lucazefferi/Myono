@@ -45,7 +45,6 @@ import app.hybrx.service.OnboardingService;
 import app.hybrx.service.ProfilePhotoService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.UserServiceForTests;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * Le schermate della configurazione guidata rese davvero (taglio 10, 27/09).
@@ -102,8 +101,7 @@ public final class OnboardingPages {
 
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenReturn(Optional.of(profile));
-        OnboardingController controller = new OnboardingController(onboarding, users, current, athlete,
-                new StravaProperties(null, null, null, null, null),
+        OnboardingController controller = new OnboardingController(onboarding, users, current,
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader,
                 mock(ProfilePhotoService.class), gym, selfReports,
                 mock(PhotoUploadLimit.class), mock(PhotoIntake.class), validator(),

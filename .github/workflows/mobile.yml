@@ -2,10 +2,10 @@ name: Mobile validation
 on:
   pull_request:
     branches: [main]
-    # native-oauth.js lives with the web assets, and mobile/tests read it: without it here its own
-    # test did not run when it changed (scan S-020). run.js the same, since the live run (10/10).
-    paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/native-oauth.js',
-            'src/main/resources/static/js/run.js', '.github/workflows/mobile.yml']
+    # run.js lives with the web assets, and mobile/tests read it: without it here its own test did
+    # not run when it changed (scan S-020, live run 10/10).
+    paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/run.js',
+            '.github/workflows/mobile.yml']
   workflow_dispatch:
     inputs:
       testflight:
@@ -46,9 +46,6 @@ jobs:
       # A pilot that updates the one already installed needs a version code that only goes up.
       HYBRX_VERSION_CODE: ${{ github.run_number }}
       HYBRX_VERSION_NAME: 0.1.${{ github.run_number }}
-      # Il Team ID di Apple (una variabile, non un segreto: sta anche in ogni app firmata). Acceso, la build iOS chiede
-      # i link verificati per il ritorno da Strava; spento resta lo schema hybrx://, come prima.
-      HYBRX_IOS_TEAM_ID: ${{ vars.HYBRX_IOS_TEAM_ID }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -268,7 +265,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       HYBRX_APP_ID: app.hybrx.mobile
-      HYBRX_APP_HOST: www.hybrx.it
       TEAM_ID: ${{ vars.HYBRX_IOS_TEAM_ID }}
       HYBRX_IOS_CERT_P12_BASE64: ${{ secrets.HYBRX_IOS_CERT_P12_BASE64 }}
       HYBRX_IOS_CERT_PASSWORD: ${{ secrets.HYBRX_IOS_CERT_PASSWORD }}
@@ -316,8 +312,6 @@ jobs:
             || { echo "the profile is not for $TEAM_ID.$HYBRX_APP_ID"; exit 1; }
           [ "$(profile Entitlements:com.apple.developer.healthkit)" = "true" ] \
             || { echo "the profile has no HealthKit: enable it on the App ID, then make the profile again"; exit 1; }
-          profile Entitlements:com.apple.developer.associated-domains >/dev/null \
-            || { echo "the profile has no Associated Domains: enable it on the App ID, then make the profile again"; exit 1; }
           if profile ProvisionedDevices >/dev/null; then
             echo "this is a development or Ad Hoc profile: TestFlight needs an App Store one"; exit 1
           fi
@@ -339,7 +333,7 @@ jobs:
             | awk '/Apple Distribution|iPhone Distribution/ { print $2; exit }')
           test -n "$identity" || { echo "no Apple Distribution identity in the .p12"; exit 1; }
 
-          # What the app asks for, written here and not taken from the build: the same two of App.entitlements
+          # What the app asks for, written here and not taken from the build: the same HealthKit of App.entitlements
           # (mobile/scripts/prepare.mjs), plus what Xcode adds for the App Store.
           entitlements="$RUNNER_TEMP/entitlements.plist"
           rm -f "$entitlements"
@@ -349,8 +343,6 @@ jobs:
             -c "Add :get-task-allow bool false" \
             -c "Add :beta-reports-active bool true" \
             -c "Add :com.apple.developer.healthkit bool true" \
-            -c "Add :com.apple.developer.associated-domains array" \
-            -c "Add :com.apple.developer.associated-domains:0 string applinks:$HYBRX_APP_HOST" \
             "$entitlements"
 
           cp "$RUNNER_TEMP/profile.mobileprovision" "$app/embedded.mobileprovision"

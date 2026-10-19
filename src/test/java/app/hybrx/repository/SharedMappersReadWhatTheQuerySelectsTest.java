@@ -65,7 +65,7 @@ class SharedMappersReadWhatTheQuerySelectsTest {
                 }
             }
         }
-        assertThat(checked).as("le query con un mapper si trovano davvero").isGreaterThanOrEqualTo(3);
+        assertThat(checked).as("le query con un mapper si trovano davvero").isGreaterThanOrEqualTo(2);
         assertThat(missing).as("colonne lette da un mapper e non selezionate: la pagina va in 500")
                 .isEmpty();
     }

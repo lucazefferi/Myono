@@ -201,7 +201,7 @@ registrazione più corta (`DuplicateWorkoutMerge`): con lo sport e i venti minut
 prendeva il posto della corsa; con metà della più lunga, le ripetute chiuse con «Termina» un'ora dopo l'orologio restavano
 due. E la posizione non arriva mai qui: al server vanno solo i totali.
 
-**Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, Strava, e domani il telefono
+**Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, gli screenshot dei grafici, e domani il telefono
 (DA-FARE §22): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un
 lucchetto), e solo la dinamica dell'allenamento, mai la posizione. Chiamare `TelemetryBatchWriter`

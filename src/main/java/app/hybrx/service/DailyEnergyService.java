@@ -30,7 +30,7 @@ import app.hybrx.repository.ActivityQueryRepository;
  *       counted, and the numbers came from whatever happened to be in a list built for something
  *       else. It is now a query with a {@code WHERE}.
  *   <li><b>Nothing said the figure was an estimate.</b> The resting half always is, and without a
- *       device connected the training half is too. An athlete eating against that number is
+ *       calorie figure from a device the training half is too. An athlete eating against that number is
  *       entitled to know which of the two they are reading.
  * </ol>
  *
@@ -53,21 +53,20 @@ public class DailyEnergyService {
     }
 
     /**
-     * @param profile         the athlete's profile, already read for this request
-     * @param deviceConnected whether any wearable or provider account is currently syncing
+     * @param profile the athlete's profile, already read for this request
      */
     @Transactional(readOnly = true)
-    public DailyEnergy today(UUID userId, AthleteProfile profile, boolean deviceConnected) {
+    public DailyEnergy today(UUID userId, AthleteProfile profile) {
         // Dall'inizio della giornata alimentare e non da mezzanotte (Davide, 25/09, S-080): questa
         // spesa si toglie dai pasti, e i pasti contano da quell'ora. Da mezzanotte, fra le 00:00 e
         // le 03:00 (oggi le 04:00) il monitor metteva i pasti di un giorno contro l'allenamento di un altro.
         Instant dayBegan = clock.startOfDayOfEating(profile);
 
         // Each of today's workouts, priced by the provider where the provider said, and by us where
-        // it did not. That second half is the fix for a tile that would not move: Strava's bulk
-        // endpoint returns summary objects with no calories field at all, so an athlete who synced
-        // a watch had a full week of training stored as costing nothing, and the tile showed their
-        // resting metabolism every single day. A run that happened did not cost zero calories, and
+        // it did not. That second half is the fix for a tile that would not move: a provider's
+        // summary can come with no calories field at all, so an athlete who synced a watch had a
+        // full week of training stored as costing nothing, and the tile showed their resting
+        // metabolism every single day. A run that happened did not cost zero calories, and
         // a zero here is not caution — it is a wrong number presented as a measured one.
         int trainedKcal = 0;
         int totalKcal = 0;
@@ -113,6 +112,6 @@ public class DailyEnergyService {
         // athlete a half-estimated figure was measured is worse than telling them nothing was.
         boolean measured = anyMeasured && !anyGuessedByUs;
 
-        return new DailyEnergy(trainedKcal, measured, deviceConnected, totalKcal);
+        return new DailyEnergy(trainedKcal, measured, totalKcal);
     }
 }

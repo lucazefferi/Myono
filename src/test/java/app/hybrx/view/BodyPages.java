@@ -243,8 +243,8 @@ public final class BodyPages {
             when(nutrition.recentDays(ATHLETE)).thenReturn(List.of());
             when(nutrition.estimatedTargets(ATHLETE)).thenReturn(targets);
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.hybrx.dto.MacroTargetForm(null, null, null, null));
-            when(energy.today(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
-                    .thenReturn(new app.hybrx.dto.DailyEnergy(0, false, false));
+            when(energy.today(any(), any()))
+                    .thenReturn(new app.hybrx.dto.DailyEnergy(0, false));
             CurrentAthlete athlete = athlete();
             when(photos.from(any())).thenReturn(new app.hybrx.controller.PhotoIntake.Taken(List.of(), null));
             filler = new app.hybrx.controller.NutritionCardModel(nutrition, users, energy, athlete, comments, dietPlans);

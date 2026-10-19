@@ -49,7 +49,6 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * La home resa davvero, per le prove del taglio 6 (26/09): il controller vero, con i servizi finti, e la
@@ -77,7 +76,7 @@ final class HomePages {
         LocalDate saturday = BodyPages.NOW.today();
         when(dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none()));
-        when(dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(0, false, false));
+        when(dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(0, false));
         NextWorkoutService nextWorkout = mock(NextWorkoutService.class);
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
         LocalDate monday = saturday.minusDays(5);
@@ -104,7 +103,7 @@ final class HomePages {
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
                 mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, weights, users, plans, workouts,
-                new StravaProperties(null, null, null, null, null), currentUser, athlete,
+                currentUser, athlete,
                 mock(RacesWaitingForAResult.class), mock(AthleteEventService.class), mock(MacroCycleService.class),
                 mock(HeavyLegs.class), painFollowUp, mock(app.hybrx.service.SchedulePlanService.class));
         when(athlete.profile()).thenReturn(Optional.empty());

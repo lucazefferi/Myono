@@ -16,8 +16,6 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 import app.hybrx.repository.UserGoalRepository;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSyncService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -72,17 +70,12 @@ class OnboardingTest {
             Path.of("src/main/resources/db/migration/V40__onboarding.sql");
     private static final Path TEMPLATES = Path.of("src/main/resources/templates/onboarding");
 
-    /** Configured well enough for the connect button to exist; the webhook half is irrelevant here. */
-    private static final StravaProperties STRAVA_CONFIGURED =
-            new StravaProperties("id", "secret", null, "key", null);
-
     private UserAccountRepository users;
     private UserDisciplineRepository disciplines;
     private UserGoalRepository goals;
     private TrainingHistoryService history;
     private TrainingPlanService plans;
     private ProfilePhotoService photos;
-    private StravaSyncService strava;
     private MemoryService memory;
     private OnboardingService onboarding;
     private UserAccount account;
@@ -95,10 +88,8 @@ class OnboardingTest {
         history = mock(TrainingHistoryService.class);
         plans = mock(TrainingPlanService.class);
         photos = mock(ProfilePhotoService.class);
-        strava = mock(StravaSyncService.class);
         memory = mock(MemoryService.class);
-        onboarding = new OnboardingService(users, disciplines, goals, history, plans, photos, strava,
-                STRAVA_CONFIGURED, memory);
+        onboarding = new OnboardingService(users, disciplines, goals, history, plans, photos, memory);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -107,7 +98,6 @@ class OnboardingTest {
         when(history.count(any())).thenReturn(0L);
         when(plans.count(any())).thenReturn(0L);
         when(photos.hasPhoto(any())).thenReturn(false);
-        when(strava.connection(any())).thenReturn(null);
         when(memory.listAll(any())).thenReturn(List.of());
     }
 

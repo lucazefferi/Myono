@@ -118,12 +118,6 @@
                 <span class="metric-value" th:text="${runningForm.groundContactMs()} + ' ms'">245 ms</span>
             </div>
         </div>
-
-        <p class="attribution" th:if="${activity.isFromStrava()}">
-            <a th:href="${activity.stravaUrl()}" target="_blank" rel="noopener noreferrer"
-               th:text="#{strava.viewOn}">View on Strava</a>
-            <span class="muted" th:text="#{strava.poweredBy}">Powered by Strava</span>
-        </p>
     </div>
 
     <!--/*
@@ -183,12 +177,9 @@
 
     <div class="card" th:if="${!hasDetailedData}">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
-        <!--/* Perche' non ci sono. Un allenamento di Strava li ha chiesti a Strava (StravaCharts): stanno
-             arrivando, o Strava non li ha. Tutto il resto - il telefono, un allenamento scritto a
-             mano, un .FIT piu' vecchio di tredici mesi - dice da dove arrivano: dal 14/10 anche dagli
-             screenshot dei grafici, con il «+». */-->
-        <p class="muted"
-           th:text="${chartsFromStrava != null} ? #{'activity.detail.strava.' + ${#strings.toLowerCase(chartsFromStrava.name())}} : #{activity.detail.noTelemetry}">
+        <!--/* Perche' non ci sono: il telefono, un allenamento scritto a mano, un .FIT piu' vecchio di tredici
+             mesi - la frase dice da dove arrivano: dal 14/10 anche dagli screenshot dei grafici, con il «+». */-->
+        <p class="muted" th:text="#{activity.detail.noTelemetry}">
             Second-by-second data is not kept for older activities.
         </p>
     </div>
@@ -229,7 +220,7 @@
 
       "Hybrx non mostra i lap nei dettagli attivita', aggiungere" (Luca, 25/09), con la tabella di
       Garmin accanto: Lap, Tempo, Distanza, Passo medio, e il totale in fondo. I lap li ha segnati
-      l'orologio - a mano, o da solo ogni chilometro - e arrivano dal .FIT, da Strava o dal telefono
+      l'orologio - a mano, o da solo ogni chilometro - e arrivano dal .FIT, dal telefono o, per gli allenamenti importati prima del 19/10, da Strava
       (activity_laps). I conti, totale compreso, li fa ActivityLaps: qui si scrivono e basta.
       Senza lap la carta non c'e': una schermata che dice "nessun lap" a ogni corsa scritta a mano
       direbbe una cosa che non manca.

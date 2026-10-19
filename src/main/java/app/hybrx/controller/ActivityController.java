@@ -19,7 +19,6 @@ import app.hybrx.service.ActivityQueryService;
 import app.hybrx.service.TelemetryQueryService;
 import app.hybrx.service.ActivityService;
 import app.hybrx.service.DashboardService;
-import app.hybrx.service.strava.StravaCharts;
 
 /**
  * Activity detail and deletion (RF-08).
@@ -45,21 +44,18 @@ public class ActivityController {
     private final DashboardService dashboard;
     private final TelemetryQueryService telemetryQueries;
     private final CurrentUserProvider currentUserProvider;
-    private final StravaCharts stravaCharts;
 
     public ActivityController(
             ActivityQueryService activityQueries,
             ActivityService activities,
             DashboardService dashboard,
             TelemetryQueryService telemetryQueries,
-            CurrentUserProvider currentUserProvider,
-            StravaCharts stravaCharts) {
+            CurrentUserProvider currentUserProvider) {
         this.activityQueries = activityQueries;
         this.activities = activities;
         this.dashboard = dashboard;
         this.telemetryQueries = telemetryQueries;
         this.currentUserProvider = currentUserProvider;
-        this.stravaCharts = stravaCharts;
     }
 
     @GetMapping("/activities/{id}")
@@ -75,18 +71,10 @@ public class ActivityController {
         // La dinamica di corsa (14/10), e se i grafici li ha ricostruiti il server dagli screenshot: la pagina lo dice.
         model.addAttribute("runningForm", activityQueries.runningForm(id, user.id()));
         model.addAttribute("chartsFromPhoto", detailed && telemetryQueries.isEstimate(id, user.id()));
-        if (!detailed) {
-            // A Strava workout asks Strava for them - once, through the queue (StravaCharts) - and
-            // the page says they are on their way, or that Strava had none.
-            model.addAttribute("chartsFromStrava", stravaCharts.askFor(user.id(), activity));
-        }
         // The watch's lap table (25/09). Read after the ownership check above, and with the athlete
-        // in the query too. A Strava workout imported before the laps were read asks for them once.
+        // in the query too.
         ActivityLaps lapTable = activityQueries.laps(id, user.id());
         model.addAttribute("laps", lapTable);
-        if (lapTable.isEmpty()) {
-            stravaCharts.askForLaps(user.id(), activity);
-        }
         return "activity/detail";
     }
 

@@ -1,12 +1,9 @@
 /*
-  ---------- la carta parla come quella di Strava ----------
+  ---------- la carta della salute ----------
 
-  Le due carte rispondono alla stessa domanda - «questa sorgente e' viva?» - e prima la dicevano in
-  due modi diversi: la' un chip di stato accanto al titolo e una riga grigia con l'ultima sync, qui
-  un riquadro con dentro nome, data e bottone. Cioe' una carta dentro una carta, e due grammatiche
-  da imparare invece di una.
-
-  Adesso e' la stessa: stato in testa, fatti in grigio, comandi su una riga in fondo.
+  Risponde a una domanda - «questa sorgente e' viva?»: stato in testa, fatti in grigio, comandi su una
+  riga in fondo. Era un riquadro con dentro nome, data e bottone, cioe' una carta dentro una carta; la
+  grammatica l'aveva presa dalla carta di Strava, uscita il 19/10.
 */
 .health-status .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 .health-status.is-ok { color: var(--ok); }
@@ -20,9 +17,8 @@
 .health-body { margin-top: 14px; }
 .health-line { margin: 0; font-size: 13.5px; }
 
-/* Uno sopra l'altro, non affiancati come nella carta Strava: li' le due parole sono corte
-   ("Sincronizza", "Disconnetti") e stanno in riga; qui "Elimina i dati importati" andava a capo
-   dentro al proprio bottone, e due bottoni alti in modo diverso sulla stessa riga si leggono come
+/* Uno sopra l'altro, non affiancati: "Elimina i dati importati" andava a capo dentro al proprio
+   bottone, e due bottoni alti in modo diverso sulla stessa riga si leggono come
    un disallineamento. Impilati sono anche due bersagli larghi quanto la carta. */
 .health-actions {
   display: flex;
@@ -33,8 +29,8 @@
 }
 .health-actions .btn { width: 100%; margin-top: 0; }
 /*
-  Il comando di lettura e' il bottone pieno della carta Strava, non un bordo vuoto: *"i bottoni non
-  devono fare sfondo trasparente, devono prendere spunto dal bottone strava"*. Qui resta solo la
+  Il comando di lettura e' un bottone pieno, non un bordo vuoto: *"i bottoni non devono fare sfondo
+  trasparente"*. Qui resta solo la
   geometria - il simbolo accanto alla parola, centrati - e niente che tocchi il riempimento.
 
   Il selettore ha un antenato e non una classe piu' lunga: `button[class]` da' a ogni bottone con

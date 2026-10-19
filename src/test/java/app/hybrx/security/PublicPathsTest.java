@@ -41,8 +41,6 @@ class PublicPathsTest {
      *       registration form asks people to accept: a consent given against a document behind a
      *       password is not an informed consent, and conditions readable only after signing up are
      *       conditions accepted blind.
-     *   <li><b>A machine callback</b> — {@code /webhooks/strava}, which cannot hold a session and is
-     *       checked by its subscription id instead.
      *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, both
      *       favicons, the error pages. Uploads are deliberately absent: those are served per owner by
      *       their own controller.
@@ -57,13 +55,8 @@ class PublicPathsTest {
      * doing its job. Both are things a browser has to be able to read before there is anyone to
      * authenticate, and neither says anything about an athlete.
      *
-     * <p>Two more came with the native container, and they are the same kind of thing again:
-     * {@code /.well-known/assetlinks.json} and {@code /apple-app-site-association} are what Android
-     * and iOS fetch — without credentials, by specification — to decide whether an https link to
-     * this site may be opened by the installed app instead of by the browser. They carry a package
-     * name, a team id and a certificate fingerprint, all of which are printed on any copy of the
-     * app, and they are what stops a custom scheme any application can register from being the way
-     * the Strava authorization comes back. Both answer 404 until there is a signed build to name.
+     * <p>Until 19/10 there were three more: the Strava webhook, and the two files Android and iOS read to let
+     * the installed app open the Strava authorization's return. They went with Strava (DECISIONI 2026-10-19 (9)).
      *
      * <p>And the deploy's healthcheck, {@code /healthz} (S-004): Railway calls it without
      * credentials to decide whether a new deploy may take traffic. It answers «ok» or «unavailable»
@@ -72,10 +65,8 @@ class PublicPathsTest {
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
-            "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
-            "/.well-known/assetlinks.json", "/apple-app-site-association",
             "/healthz");
 
     /**

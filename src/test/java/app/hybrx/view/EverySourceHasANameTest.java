@@ -62,11 +62,9 @@ class EverySourceHasANameTest {
         assertThat(pattern).as("il provider e' validato contro un elenco chiuso").isNotNull();
         sources.addAll(List.of(pattern.regexp().split("\\|")));
 
-        // E Strava, che la sua la tiene per sé.
-        var strava = Class.forName("app.hybrx.service.strava.StravaSyncService")
-                .getDeclaredField("SOURCE");
-        strava.setAccessible(true);
-        sources.add((String) strava.get(null));
+        // E Strava, uscito il 19/10 (DECISIONI 2026-10-19 (9)): gli allenamenti importati prima restano, con
+        // la loro targhetta.
+        sources.add("STRAVA");
 
         return sources;
     }

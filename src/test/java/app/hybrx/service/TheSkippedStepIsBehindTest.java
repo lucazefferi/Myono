@@ -20,8 +20,6 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 import app.hybrx.repository.UserGoalRepository;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSyncService;
 
 /**
  * «Saltato» detto dal servizio vero (verifica delle prove del taglio 10, O6). Le pagine delle prove ricopiavano la
@@ -45,8 +43,7 @@ class TheSkippedStepIsBehindTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         OnboardingService onboarding = new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class),
-                mock(StravaSyncService.class), new StravaProperties(null, null, null, null, null), memory);
+                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), mock(ProfilePhotoService.class), memory);
         when(users.findById(ATHLETE)).thenReturn(Optional.of(
                 new UserAccount(ATHLETE, "a@example.com", "hash", "Giulia", Instant.now())));
 

@@ -25,7 +25,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Maps Apple/Google summaries onto the same provider-neutral contract used by FIT and Strava. */
+/** Maps Apple/Google summaries onto the same provider-neutral contract used by FIT files. */
 @Service
 public class HealthWorkoutService {
 
@@ -115,7 +115,7 @@ public class HealthWorkoutService {
      * I lap che il telefono ha mandato, sugli allenamenti che non ne hanno ancora.
      *
      * <p>Luca, 25/09: <i>«I lap servono assolutamente anche con healthkit e connect»</i>. Vince la
-     * prima fonte, come per il {@code .FIT} e Strava; e il telefono rilegge trenta giorni a ogni
+     * prima fonte, come per il {@code .FIT}; e il telefono rilegge trenta giorni a ogni
      * sincronizzazione, quindi chi li ha già si trova con una query sola per tutto il lotto, e non si
      * prende un lucchetto per ognuno. Nessun totale della settimana li conta; l'evento dei giri lo ascolta solo chi riempie
      * una seduta a blocchi unita all'allenamento ({@code WatchLaps}, 09/10).

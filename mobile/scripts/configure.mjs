@@ -30,7 +30,7 @@ export function configuration(env) {
   if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(appId)) throw new Error('Invalid HYBRX_APP_ID');
   return {
     appId, appName: 'Hybrx', webDir: 'www', loggingBehavior: 'none',
-    includePlugins: ['@capacitor/app', '@capacitor/browser', '@hybrx/health'],
+    includePlugins: ['@hybrx/health'],
     server: { url: url.origin, cleartext: false, allowNavigation: [], errorPath: 'offline.html' },
     // How the server knows it is drawing for the container. The same pages are served to both, and
     // the sections that need the phone's health store say "available in the app" to a browser

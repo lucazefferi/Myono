@@ -17,7 +17,7 @@ test('only an exact HTTPS origin can be built into the app', () => {
   assert.deepEqual(config.server.allowNavigation, []);
   assert.equal(config.server.cleartext, false);
   assert.equal(config.loggingBehavior, 'none');
-  assert.deepEqual(config.includePlugins, ['@capacitor/app', '@capacitor/browser', '@hybrx/health']);
+  assert.deepEqual(config.includePlugins, ['@hybrx/health']);
 });
 
 test('the container tells the server it is the container', () => {

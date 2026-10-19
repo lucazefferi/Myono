@@ -146,13 +146,12 @@ public class NutritionCardModel {
     }
 
     /**
-     * Quanto è costato allenarsi oggi, perché la carta lo tolga da quello che ha mangiato. Il profilo e
-     * la connessione arrivano da CurrentAthlete, che li ha già letti per questa richiesta: la stessa riga
-     * di {@code users} la pagina la legge una volta sola.
+     * Quanto è costato allenarsi oggi, perché la carta lo tolga da quello che ha mangiato. Il profilo
+     * arriva da CurrentAthlete, che l'ha già letto per questa richiesta: la stessa riga di {@code users} la
+     * pagina la legge una volta sola.
      */
     private int trainedKcal(UUID userId) {
-        return dailyEnergy.today(userId, athlete.profile().orElse(null),
-                athlete.stravaConnection() != null).trainedKcal();
+        return dailyEnergy.today(userId, athlete.profile().orElse(null)).trainedKcal();
     }
 
     /** What the card draws, for every caller: the day, the targets and their form, the week, the balance. */

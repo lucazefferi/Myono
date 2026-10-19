@@ -47,8 +47,6 @@ public record ActivityDetail(
         Integer maxPowerWatts,
         Integer avgCadence,
         List<HeartRateZone> heartRateZones,
-        String source,
-        String externalId,
         Integer recordedSeconds,
         boolean effective,
         String personalBest,
@@ -119,19 +117,6 @@ public record ActivityDetail(
         return startTime.atZone(java.time.ZoneOffset.UTC).plusMonths(TELEMETRY_KEPT_MONTHS).toInstant();
     }
 
-
-    /**
-     * Whether this workout came from Strava, and can therefore be linked back to it.
-     *
-     * <p>The link is not a convenience: the Strava API Agreement requires applications to give
-     * users a clear way back to their Strava account, alongside the attribution their Brand
-     * Guidelines specify. Answered here rather than in the template so no view has to know what the
-     * source column happens to contain.
-     */
-    public boolean isFromStrava() {
-        return "STRAVA".equals(source) && externalId != null;
-    }
-
     /**
      * La cadenza come la legge chi fa questo sport: 176 passi al minuto per una corsa salvata come
      * 88, i giri della pedivella per una bici ({@link Cadence}); null senza cadenza.
@@ -148,10 +133,5 @@ public record ActivityDetail(
     /** «5:09», come ogni altro passo dell'applicazione ({@link Pace}); null senza distanza. */
     public String describePace() {
         return Pace.perKm(paceSecondsPerKm);
-    }
-
-    /** The workout's page on Strava, or {@code null} when it did not come from there. */
-    public String stravaUrl() {
-        return isFromStrava() ? "https://www.strava.com/activities/" + externalId : null;
     }
 }

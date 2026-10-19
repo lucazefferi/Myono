@@ -133,7 +133,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         UserService users = mock(UserService.class);
         when(users.getMacroTargets(athlete)).thenReturn(new MacroTargetForm(null, null, null, null));
         DailyEnergyService energy = mock(DailyEnergyService.class);
-        when(energy.today(eq(athlete), any(), anyBoolean())).thenReturn(new DailyEnergy(389, true, true));
+        when(energy.today(eq(athlete), any())).thenReturn(new DailyEnergy(389, true));
         CurrentAthlete current = mock(CurrentAthlete.class);
         when(current.profile()).thenReturn(Optional.empty());
         CurrentUserProvider signedIn = mock(CurrentUserProvider.class);

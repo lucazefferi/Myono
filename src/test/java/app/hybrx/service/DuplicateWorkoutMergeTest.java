@@ -86,7 +86,6 @@ class DuplicateWorkoutMergeTest {
         assertThat(fromTheApp.getExternalId())
                 .as("the session id, which is how the sets are found")
                 .isEqualTo("the-session-id");
-        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(fromTheApp, "mergedExternalId")).isNull();
         verify(sources).record(eq(ATHLETE), eq(fromTheApp.getId()), any(NewActivity.class));
     }
 
@@ -212,25 +211,6 @@ class DuplicateWorkoutMergeTest {
         assertThat(merge.mergeInto(ATHLETE, stravaRun(Instant.parse("2026-09-01T19:20:00Z"), 5_000)))
                 .as("the evening run is a workout of its own and has to be stored")
                 .isNull();
-    }
-
-    /**
-     * A canonical row can now account for any number of provider observations.
-     *
-     * <p>Provider count no longer decides identity. Sport, time, duration and distance still stop
-     * two real sessions from becoming one, which would be worse than showing a duplicate because
-     * nothing on screen could say what disappeared.
-     */
-    @Test
-    @DisplayName("a row that already has a legacy merge can accept a third provider")
-    void aRowCanContainMoreThanTwoRecordings() {
-        Activity typed = manual(EIGHT_AM, 8_000);
-        typed.setMergedExternalId("strava-first-run");
-        onFile(typed);
-
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(300), 8_400)))
-                .isEqualTo(typed.getId());
-        verify(sources).record(eq(ATHLETE), eq(typed.getId()), any(NewActivity.class));
     }
 
     @Test

@@ -14,11 +14,10 @@
 -- TheExportIsReadInPiecesTest lo tiene li'.
 --
 -- Cosa non esce, e perche' (AnAthletesDataLeavesWholeIT tiene questo elenco e lo script al passo):
---   - l'hash della password, i token di Strava, il gettone di un lavoro di importazione: aprono qualcosa;
+--   - l'hash della password, il gettone di un lavoro di importazione: aprono qualcosa;
 --   - il percorso di un .FIT sul disco: e' nostro, e il file e' gia' stato cancellato;
 --   - il vettore di una nota: e' la nota ridotta a numeri, e la nota esce per intero;
---   - i dispositivi ricordati, le ricevute di consegna di Strava e l'iscrizione a Strava: non sono
---     dati che l'atleta ci ha dato.
+--   - i dispositivi ricordati: non sono dati che l'atleta ci ha dato.
 --
 -- Una tabella nuova con i dati di un atleta va aggiunta qui: la prova e' rossa finche' manca.
 SELECT line FROM (
@@ -32,10 +31,6 @@ UNION ALL
 SELECT jsonb_build_object('table', 'user_photos', 'row',
            jsonb_set(to_jsonb(t), '{bytes}', to_jsonb(encode(t.bytes, 'base64'))))::text
   FROM user_photos t JOIN me ON t.user_id = me.id
-UNION ALL
-SELECT jsonb_build_object('table', 'provider_connections', 'row',
-           to_jsonb(t) - 'access_token_ciphertext' - 'refresh_token_ciphertext')::text
-  FROM provider_connections t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'import_jobs', 'row', to_jsonb(t) - 'claim_token' - 'stored_path')::text
   FROM import_jobs t JOIN me ON t.user_id = me.id

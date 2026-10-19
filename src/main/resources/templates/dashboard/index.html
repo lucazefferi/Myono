@@ -138,7 +138,7 @@
         <p class="dashboard-empty-ways">
             <a th:href="@{/plans}" th:text="#{dashboard.empty.toPlans}">Go to your schedules</a>
             <a th:href="@{/import}" th:text="#{dashboard.empty.toImport}">Import a .FIT file</a>
-            <a th:href="@{/connections}" th:text="#{dashboard.empty.toConnections}">Connect Strava</a>
+            <a th:href="@{/connections}" th:text="#{dashboard.empty.toConnections}">Connect your phone</a>
         </p>
     </section>
 
@@ -462,32 +462,11 @@
     </a>
 
     <!--/*
-      ---------- removed: the Strava card ----------
+      ---------- la riga della salute del telefono ----------
 
-      A full screen of synchronisation state used to sit here - last sync, a "sync now" button,
-      "disconnect", "configure in Strava". Connecting an account is a setup task done once and then
-      forgotten; it is not a daily activity, and it does not belong on the page an athlete opens to
-      find out what to do today.
-
-      It lives on /connections now, where the menu already pointed, and the dashboard carries a
-      single line at the foot saying whether it is on. One tap gets to the rest.
-    */-->
-    <a class="sync-line" id="sync" th:href="@{/connections}">
-        <span class="sync-dot" aria-hidden="true"
-              th:classappend="${stravaConnected} ? 'sync-on' : 'sync-off'"></span>
-        <span th:text="${stravaConnected} ? #{dashboard.sync.on} : #{dashboard.sync.off}">
-            Strava connected
-        </span>
-        <span class="sync-go" aria-hidden="true">&#8250;</span>
-    </a>
-
-    <!--/*
-      ---------- e la stessa riga per la salute del telefono ----------
-
-      Stessa forma, stesso punto, stessa pagina di destinazione: sono due collegamenti allo stesso
-      account, e due disegni diversi per la stessa cosa sarebbero due cose da imparare. La riga dice
-      solo se e' acceso; il resto - cosa si legge, quando, e come si revoca - sta su /connections,
-      dove il menu gia' porta.
+      Una riga in fondo alla home che dice solo se e' acceso; il resto - cosa si legge, quando, e come si
+      revoca - sta su /connections, dove il menu gia' porta. Fino al 19/10 aveva accanto la riga di Strava,
+      con la stessa forma: Strava e' uscito dall'applicazione (DECISIONI 2026-10-19 (9)).
 
       SOLO QUANDO IL PILOTA E' ACCESO. Con HEALTH_SYNC_ENABLED spento la lettura dal telefono non
       esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione presentata
@@ -529,9 +508,8 @@
 
     <!--/*
       Uploading .FIT files by hand used to be a card here. It has moved to its own page, reachable
-      from the menu: connecting an account once is the path an athlete should take, and dragging
-      files across is the fallback for people who do not use Strava or who are importing history.
-      A fallback does not belong on the screen everybody sees every day.
+      from the menu: it is something an athlete does after a workout, not something everybody needs
+      on the screen they see every day.
     */-->
 
 </main>

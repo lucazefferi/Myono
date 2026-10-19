@@ -2,11 +2,9 @@
 <!--
   Da dove arrivano gli allenamenti: la schermata 25 del mock (taglio 9, 27/09).
 
-  La salute in cima, Strava sotto (T9-D8, Luca: «In connection metti salute in cima»; superava E12, Strava sopra):
-  la carta del telefono, e sotto quello che ha letto, scritto dal server (fragments/health-read: erano due
-  tabelle disegnate dallo script); poi la carta di Strava di sempre, che non si ridisegna; la via a mano, il
-  file .FIT; in fondo, in rosso, «Elimina i dati importati», un modulo vero in un foglio (D5), e la riga su di
-  chi sono i dati.
+  La carta del telefono, e sotto quello che ha letto, scritto dal server (fragments/health-read: erano due
+  tabelle disegnate dallo script); la via a mano, il file .FIT; in fondo, in rosso, «Elimina i dati importati», un modulo vero in un foglio (D5), e la riga su di
+  chi sono i dati. Fino al 19/10 sotto la salute c'era la carta di Strava, uscito dall'applicazione.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -75,11 +73,9 @@
                  `TheSentenceReachesTheScriptUnfilled` la rende e ci guarda dentro, perché una graffa
                  mangiata lascia una riga che si vede lo stesso e non si aggiorna più. */-->
             <!--/*
-              ---------- la testata, come quella di Strava ----------
+              ---------- la testata ----------
 
-              Stessa grammatica della carta di Strava, qui sotto, perché le due carte rispondono alla stessa
-              domanda — «questa sorgente è viva?» — e due risposte disegnate in due modi diversi si
-              leggono come due cose diverse. Titolo dentro a un `<details class="explain">` con il
+              Risponde a una domanda sola - «questa sorgente è viva?». Titolo dentro a un `<details class="explain">` con il
               «?» che apre cosa fa la sezione, e lo stato come chip a destra del titolo.
 
               Il chip ha preso il posto del pallino dentro alla riga: là era un dettaglio della
@@ -136,14 +132,13 @@
             <!--/*
               ---------- i fatti, e poi i comandi ----------
 
-              Come nella carta Strava: prima una riga in grigio che dice da quanto non si aggiorna,
-              poi i comandi su una riga sola. Non è la stessa cosa di prima per caso — era un
+              Prima una riga in grigio che dice da quanto non si aggiorna, poi i comandi su una riga
+              sola. Non è la stessa cosa di prima per caso — era un
               riquadro con dentro nome, data e bottone, cioè una carta dentro una carta.
 
               I due comandi non pesano uguale: sincronizzare è quello di tutti i giorni e tiene il
               bottone pieno; cancellare si fa una volta e sta in fondo alla riga, lontano dal
-              pollice che ha appena premuto l'altro. Stessa regola della coppia
-              «Sincronizza / Disconnetti» di Strava, qui sotto.
+              pollice che ha appena premuto l'altro.
 
               Il comando di lettura nasce chiuso e lo apre il ponte. Quello di cancellazione non sta
               più qui: è la riga «Elimina i dati importati» sotto la carta, un modulo vero, disegnata
@@ -158,8 +153,7 @@
                                    : #{health.row.never}">never read</span>
                 </p>
                 <div class="health-actions">
-                    <!--/* Lo stesso bottone di «Sincronizza ora» nella carta Strava: pieno, non
-                         un bordo vuoto. Con il suo simbolo accanto, che dice cosa fa anche senza
+                    <!--/* Un bottone pieno, non un bordo vuoto: e' il comando di tutti i giorni. Con il suo simbolo accanto, che dice cosa fa anche senza
                          leggere la parola. */-->
                     <button type="button" class="btn btn-primary health-sync-btn"
                             data-health-controls data-health-sync hidden>
@@ -236,9 +230,6 @@
         <div th:replace="~{fragments/health-read :: read}"></div>
         <script th:src="@{/js/health-sync.js}" defer></script>
     </th:block>
-
-    <!--/* Strava sotto la salute (T9-D8), con la sua carta di sempre. */-->
-    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
     <!--/* La via a mano, per chi non ha una delle sorgenti sopra. */-->
     <h2 class="page-section-h" th:text="#{connections.byHand}">By hand</h2>

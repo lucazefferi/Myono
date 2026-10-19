@@ -1,7 +1,7 @@
 -- Una riga in ogni tabella che riguarda l'atleta A, e qualcuna dello spettatore B, per
 -- ThePasswordDeletesEverythingIT (scan, giro 3, S-177) e AnAthletesDataLeavesWholeIT (S-034),
 -- attraverso AccountFixture, che sostituisce i segnaposti tra graffe: {A} e {B} gli atleti, {EMAIL}
--- l'indirizzo di A, {MARK} un marcatore cercato dopo in ogni colonna di testo, {IDn} id fissati per le righe che altre righe nominano, {STRAVA} l'id Strava.
+-- l'indirizzo di A, {MARK} un marcatore cercato dopo in ogni colonna di testo, {IDn} id fissati per le righe che altre righe nominano.
 -- Una tabella nuova che porta dati di un atleta aggiunge qui la sua riga: la prova lo chiede.
 INSERT INTO activities (id, user_id, start_time, sport_type, title, source, external_id) VALUES
  ('{ID4}', '{A}', now(), 'RUN', '{MARK} corsa', 'FIT_UPLOAD', '{MARK}-sha'),
@@ -52,10 +52,9 @@ INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VAL
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on, plan_id, note, done_activity_id, macro_cycle_id) VALUES
  ('{ID19}', '{A}', 'RUN', current_date, '{ID0}', '{MARK}', '{ID4}', '{ID8}');
 INSERT INTO planned_session_eases (session_id, km_before, km_after) VALUES ('{ID19}', 10, 8);
+-- Il collegamento di Strava, finché la V167 non toglie la tabella nel rilascio dopo questo (DECISIONI 2026-10-19 (9)).
 INSERT INTO provider_connections (id, user_id, provider, provider_user_id, access_token_ciphertext, refresh_token_ciphertext, token_expires_at) VALUES
- (gen_random_uuid(), '{A}', 'STRAVA', {STRAVA}, 'cifrato', 'cifrato', now()+interval '1 hour');
-INSERT INTO provider_events (dedup_key, provider, provider_user_id, external_object_id, event_type, status) VALUES
- ('{MARK}-k1', 'STRAVA', {STRAVA}, 999, 'create', 'PENDING'), ('{MARK}-k2', 'STRAVA', {STRAVA}, 998, 'create', 'DONE');
+ (gen_random_uuid(), '{A}', 'STRAVA', abs(hashtext('{MARK}')), 'cifrato', 'cifrato', now()+interval '1 hour');
 INSERT INTO persistent_logins (username, series, token, last_used) VALUES ('{EMAIL}', '{MARK}-serie', 'tok', now());
 INSERT INTO user_disciplines (user_id, discipline) VALUES ('{A}', 'RUN');
 INSERT INTO user_goals (user_id, goal, detail_text) VALUES ('{A}', 'LOSE_WEIGHT', '{MARK} dimagrire');

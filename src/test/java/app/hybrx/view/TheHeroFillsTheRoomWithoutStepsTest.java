@@ -40,7 +40,7 @@ class TheHeroFillsTheRoomWithoutStepsTest {
         model.put("summary", new DashboardSummary(0, 1.0, List.of(),
                 List.of(Mockito.mock(ActivitySummary.class)), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(gym))));
-        model.put("energy", new DailyEnergy(232, false, true, 353));
+        model.put("energy", new DailyEnergy(232, false, 353));
         model.put("checkInForm", new DailyCheckInForm());
         if (steps) {
             model.put("todaySteps", new HealthStepsView("HEALTH_CONNECT", TODAY, "Europe/Rome", 8432));

@@ -18,8 +18,6 @@ import app.hybrx.model.UserAccount;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.repository.UserDisciplineRepository;
 import app.hybrx.repository.UserGoalRepository;
-import app.hybrx.service.strava.StravaProperties;
-import app.hybrx.service.strava.StravaSyncService;
 
 /**
  * The guided setup: which question comes next, which ones this athlete is asked at all, and when to
@@ -27,7 +25,7 @@ import app.hybrx.service.strava.StravaSyncService;
  *
  * <p><b>The step is derived, never stored.</b> A stored cursor is the obvious design and it drifts: the
  * athlete can fill their profile from /profile, declare disciplines from /goals, build a schedule from
- * /plans or connect Strava from the dashboard, and a wizard that remembered "you are on step 2" would
+ * /plans or upload a workout from /import, and a wizard that remembered "you are on step 2" would
  * then ask for a weight it already has. Reading the account each time costs a handful of small queries
  * on a page nobody opens twice, and it can never be wrong.
  *
@@ -62,8 +60,6 @@ public class OnboardingService {
     private final TrainingHistoryService history;
     private final TrainingPlanService plans;
     private final ProfilePhotoService photos;
-    private final StravaSyncService strava;
-    private final StravaProperties stravaProperties;
     private final MemoryService memory;
 
     /**
@@ -72,7 +68,7 @@ public class OnboardingService {
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
-            ProfilePhotoService photos, StravaSyncService strava, StravaProperties stravaProperties,
+            ProfilePhotoService photos,
             MemoryService memory) {
         this.users = users;
         this.disciplines = disciplines;
@@ -80,8 +76,6 @@ public class OnboardingService {
         this.history = history;
         this.plans = plans;
         this.photos = photos;
-        this.strava = strava;
-        this.stravaProperties = stravaProperties;
         this.memory = memory;
     }
 
@@ -180,7 +174,7 @@ public class OnboardingService {
             // Either door counts. A connected account will fill the history by itself in a minute or
             // two, and an uploaded file has already filled it — asking again in either case would be
             // asking about a decision the athlete has visibly made.
-            case SYNC -> connected(userId) || history.count(userId) > 0;
+            case SYNC -> history.count(userId) > 0;
             case WELCOME, DONE -> true;
         };
     }
@@ -336,11 +330,6 @@ public class OnboardingService {
             return false;
         }
         return profile.sex() != Sex.FEMALE || profile.hipCm() != null;
-    }
-
-    /** Whether a sync is set up. Never asked when the connector is not configured on this server. */
-    private boolean connected(UUID userId) {
-        return stravaProperties.enabled() && strava.connection(userId) != null;
     }
 
     /**

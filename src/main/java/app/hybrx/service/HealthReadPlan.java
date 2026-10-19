@@ -50,7 +50,7 @@ public final class HealthReadPlan {
         return List.copyOf(windows);
     }
 
-    /** Initial foreground sync matches Strava's bounded 30-day look-back without background access. */
+    /** The workouts of the last thirty days, read in the foreground only: never a background access. */
     public static HealthWorkoutWindow workoutWindow(Instant now) {
         return new HealthWorkoutWindow(now.minus(Duration.ofDays(30)), now);
     }

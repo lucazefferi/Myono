@@ -71,7 +71,7 @@ una IT che intreccia le due transazioni (`ATickIsNotLostToTheFieldLeftIT`), non 
 la scrive Hibernate al commit.
 
 **Quello che sta fuori dal database viene dopo il commit.** Un file cancellato dal disco o una chiamata a un
-fornitore (la revoca su Strava) non tornano indietro con la transazione: fatti prima, una cancellazione
+fornitore (allora la revoca su Strava) non tornano indietro con la transazione: fatti prima, una cancellazione
 dell'account fallita lasciava l'account senza i suoi file e scollegato (verifiche del taglio 9, 27/09). Si fanno
 dopo, solo se la riga se n'e' andata davvero, e un loro fallimento si scrive nel registro invece di diventare un
 500 su un lavoro riuscito (`GdprService.forgetTheFiles`).

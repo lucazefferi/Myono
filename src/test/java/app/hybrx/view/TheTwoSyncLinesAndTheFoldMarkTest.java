@@ -30,21 +30,17 @@ class TheTwoSyncLinesAndTheFoldMarkTest {
     }
 
     /**
-     * La riga della salute è la riga di Strava: <b>stesse classi</b>, non una copia somigliante.
-     *
-     * <p>Le classi sono il disegno — la pastiglia, il puntino acceso o spento, la freccina — quindi
-     * cercarle è cercare che siano lo stesso oggetto. Un disegno copiato a mano è un disegno che fra
-     * un mese diverge dal primo.
+     * La riga della salute ha il disegno delle righe di collegamento: la pastiglia, il puntino acceso o spento,
+     * la freccina. Era la riga di Strava, con le stesse classi; Strava è uscito il 19/10 (DECISIONI 2026-10-19
+     * (9)) e la riga della salute è rimasta sola, con le stesse classi.
      */
     @Test
-    @DisplayName("la salute ha la riga di Strava, con le stesse classi e subito sotto")
-    void healthWearsTheSameLineAsStrava() throws IOException {
+    @DisplayName("la salute ha la riga dei collegamenti, con le sue classi")
+    void healthWearsTheSyncLine() throws IOException {
         String home = senzaCommenti(HOME);
 
-        int strava = home.indexOf("id=\"sync\"");
         int salute = home.indexOf("id=\"sync-health\"");
-        assertThat(strava).as("la riga di Strava c'e'").isGreaterThan(0);
-        assertThat(salute).as("e quella della salute e' SOTTO, non sopra").isGreaterThan(strava);
+        assertThat(salute).as("la riga della salute c'e'").isGreaterThan(0);
 
         // Dal <a> che la apre e non dall'id: la classe sta PRIMA dell'id sullo stesso tag, e un
         // ritaglio che parte dall'id se la lascia fuori - il controllo sarebbe rosso sul codice
@@ -57,7 +53,7 @@ class TheTwoSyncLinesAndTheFoldMarkTest {
                 .contains("'sync-on' : 'sync-off'")
                 .contains("sync-go");
         assertThat(riga)
-                .as("e dice una delle due cose, come l'altra")
+                .as("e dice una delle due cose")
                 .contains("#{dashboard.health.on}")
                 .contains("#{dashboard.health.off}");
     }

@@ -81,8 +81,7 @@ class TheResetSaysWhatItErasesTest {
             "user_goals", List.of("obiettivi", "goals"),
             "user_photos", List.of("foto", "photo"),
             "athlete_lifestyle", List.of("orari", "hours"),
-            "athlete_lifestyle_weeks", List.of("orari", "hours"),
-            "provider_connections", List.of("servizi collegati", "connected services"));
+            "athlete_lifestyle_weeks", List.of("orari", "hours"));
 
     @Test
     @DisplayName("ogni tabella che il reset svuota ha la sua parola in «cosa se ne va», nei due pacchetti")
@@ -114,28 +113,6 @@ class TheResetSaysWhatItErasesTest {
     }
 
     /**
-     * «Strava riporta la sua cronologia alla prossima sincronizzazione» era falso (verifiche del taglio 9, 27/09).
-     * Il reset tiene la connessione, e con lei il suo cursore ({@code last_synced_at}, provato su PostgreSQL in
-     * {@code TheResetKeepsWhatItPromisesIT}); la sincronizzazione chiede a Strava solo quello che è arrivato dopo
-     * il cursore: gli allenamenti Strava cancellati non tornano, arrivano quelli nuovi. La frase dice questo, e
-     * non promette una cronologia che non arriva. Riportarli indietro (il cursore azzerato: trenta giorni) è una
-     * domanda per Luca (DA-FARE §23).
-     */
-    @Test
-    @DisplayName("Strava resta collegato, e la frase non promette che gli allenamenti cancellati tornino")
-    void stravaDoesNotBringTheErasedWorkoutsBack() throws IOException {
-        assertThat(AccountResetRepository.clearedTables()).as("la connessione resta, con il suo cursore")
-                .doesNotContain("provider_connections");
-        String it = bundle("messages_it.properties").getProperty("reset.stays");
-        String en = bundle("messages.properties").getProperty("reset.stays");
-
-        assertThat(it).doesNotContain("cronologia").contains("Strava resta collegato")
-                .contains("gli allenamenti Strava cancellati non tornano");
-        assertThat(en).doesNotContain("history").contains("Strava stays connected")
-                .contains("the Strava workouts erased do not come back");
-    }
-
-    /**
      * «Elimina l'account» dice tutto quello che se ne va, con le parole del reset, e quello che resta (verifiche
      * del taglio 9, 27/09). Diceva «tutti i tuoi dati» e poi un elenco più corto di quello del reset: mancavano gli
      * obiettivi e le discipline, le attività programmate e i programmi, la scheda alimentare, i commenti della home,
@@ -155,13 +132,11 @@ class TheResetSaysWhatItErasesTest {
             assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(GOES.get(table).get(1));
         }
         for (String table : AccountResetTest.DELIBERATELY_KEPT) {
-            if (!"provider_connections".equals(table)) {
-                assertThat(goesIt).as("privacy.delete.goes in italiano, per %s", table).contains(STAYS.get(table).get(0));
-                assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(STAYS.get(table).get(1));
-            }
+            assertThat(goesIt).as("privacy.delete.goes in italiano, per %s", table).contains(STAYS.get(table).get(0));
+            assertThat(goesEn).as("privacy.delete.goes in inglese, per %s", table).contains(STAYS.get(table).get(1));
         }
-        assertThat(goesIt).contains("l'account e il profilo", "Strava viene scollegato", "impostazioni di Strava");
-        assertThat(goesEn).contains("your account and profile", "Strava is disconnected", "Strava's settings");
+        assertThat(goesIt).contains("l'account e il profilo");
+        assertThat(goesEn).contains("your account and profile");
         assertThat(it.getProperty("privacy.delete.stays")).contains("copie di sicurezza").doesNotContainPattern("[0-9]");
         // E il reset: diceva «non ne resta una copia», e le copie di sicurezza fatte prima la tengono.
         assertThat(it.getProperty("reset.exportFirst")).contains("copie di sicurezza").doesNotContain("non ne resta una copia");

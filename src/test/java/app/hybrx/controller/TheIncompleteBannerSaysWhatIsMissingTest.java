@@ -16,7 +16,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.SetupBanner;
-import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.view.AccountPages;
 
 /**
@@ -66,7 +65,7 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenReturn(Optional.of(profile));
         LocaleContextHolder.setLocale(locale);
-        var advice = new ProfileSetupAdvice(athlete, new StravaProperties(null, null, null, null, null), messages);
+        var advice = new ProfileSetupAdvice(athlete, messages);
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/dashboard");
         SetupBanner incomplete = advice.setupBanners(request).stream()

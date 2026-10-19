@@ -48,7 +48,6 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * Gli avvisi in cima alla home si accendono davvero: promemoria del peso, nessun obiettivo (e fino al
@@ -88,8 +87,8 @@ class TheHomeBannersAreLitTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Luca", Role.USER));
         when(athlete.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), SUNDAY, LocalTime.of(10, 0)));
         when(dashboard.summaryFor(ATHLETE)).thenReturn(mock(DashboardSummary.class));
-        when(dailyEnergy.today(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
-                .thenReturn(new DailyEnergy(0, false, false));
+        when(dailyEnergy.today(any(), any()))
+                .thenReturn(new DailyEnergy(0, false));
         // Tre settimane da una colonna: il controller legge il primo e l'ultimo giorno della finestra.
         when(planned.weeksAround(any(), anyInt(), anyInt())).thenReturn(List.of(
                 new WeekAtAGlance(List.of(new WeekAtAGlance.Day(SUNDAY, List.of(), WeekAtAGlance.State.DONE)), null)));
@@ -103,7 +102,6 @@ class TheHomeBannersAreLitTest {
                 mock(HealthSleepService.class), mock(DailyCheckInService.class),
                 mock(LastSessionsService.class), mock(DashboardCommentService.class), weights, users,
                 mock(TrainingPlanService.class), workouts,
-                new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
                 mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp,
                 mock(app.hybrx.service.SchedulePlanService.class));

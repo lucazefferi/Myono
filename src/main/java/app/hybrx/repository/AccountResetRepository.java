@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
  * scheda di palestra se ne va anche quella alimentare, e quello che e' stato pianificato o proposto
  * a partire da un allenamento non sopravvive all'allenamento.
  *
- * <p><b>Three things are deliberately not deleted, and each has a reason.</b>
+ * <p><b>Two things are deliberately not deleted, and each has a reason.</b>
  *
  * <ul>
  *   <li><b>{@code ai_calls}</b>, the spending ledger. It is what the daily cap is counted from, so
@@ -31,11 +31,6 @@ import org.springframework.stereotype.Repository;
  *       itself. These are who the athlete is and what they are training for, not what they have
  *       done. Somebody starting their season again wants an empty history, not to re-enter their
  *       height.
- *   <li><b>{@code provider_connections}</b>. Unlinking somebody's Strava account without being
- *       asked is a surprise, and the card that connects it also disconnects it. It keeps its cursor
- *       ({@code last_synced_at}), and the next sync asks Strava only for what came after it: the
- *       Strava workouts erased do not come back, new ones do. The interface says so ({@code reset.stays});
- *       until the verifications of taglio 9 (27/09) it promised «the history back», which never came.
  * </ul>
  */
 @Repository

@@ -41,7 +41,6 @@ import app.hybrx.service.SelfReportNotes;
 import app.hybrx.service.OnboardingService;
 import app.hybrx.service.ProfilePhotoService;
 import app.hybrx.service.UserService;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
  * The guided setup: nine questions, in the order in which the answers become useful, with the week of
@@ -98,8 +97,6 @@ public class OnboardingController {
     private final OnboardingService onboarding;
     private final UserService users;
     private final CurrentUserProvider currentUser;
-    private final CurrentAthlete athlete;
-    private final StravaProperties strava;
     private final LocaleResolver locales;
     private final GoalTextReader goalReader;
     private final ProfilePhotoService photos;
@@ -113,7 +110,7 @@ public class OnboardingController {
     private final app.hybrx.service.WeightGuardrail guardrail;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
-            CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
+            CurrentUserProvider currentUser,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
             GymPlanWriter gymWriter, SelfReportNotes selfReports,
             PhotoUploadLimit photoLimit, PhotoIntake intake, jakarta.validation.Validator validator,
@@ -121,8 +118,6 @@ public class OnboardingController {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
-        this.athlete = athlete;
-        this.strava = strava;
         this.locales = locales;
         this.goalReader = goalReader;
         this.photos = photos;
@@ -799,9 +794,6 @@ public class OnboardingController {
                 : profile.birthDate().format(java.time.format.DateTimeFormatter
                         .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
                         .withLocale(org.springframework.context.i18n.LocaleContextHolder.getLocale())));
-        model.addAttribute("stravaEnabled", strava.enabled());
-        model.addAttribute("stravaConnected",
-                strava.enabled() && athlete.stravaConnection() != null);
         // Only a woman is asked for the hip, because only her body-fat estimate uses it. Decided here
         // rather than in the template: a comparison against an enum in a view is a rule living in the
         // view, and this one is the formula's.

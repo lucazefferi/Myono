@@ -19,12 +19,12 @@ import app.hybrx.dto.ActivityLap;
  * I lap di un allenamento ({@code activity_laps}): scritti una volta, letti dalla sua pagina.
  *
  * <p><b>Vince la prima fonte</b>, come per le serie secondo per secondo ({@code TelemetryIntake}): un
- * {@code .FIT} caricato dopo Strava, o Strava dopo un {@code .FIT}, troverebbe i lap già scritti, e
+ * {@code .FIT} caricato dopo il telefono, o il telefono dopo un {@code .FIT}, troverebbe i lap già scritti, e
  * due serie mescolate darebbero una tabella che non corrisponde a nessun orologio. La domanda «ne ha
  * già?» e la scrittura stanno sotto lo stesso lucchetto per allenamento delle serie.
  *
  * <p><b>E ogni lap sa da che fonte viene</b> (V121): dal 25/09 arrivano anche dal telefono, e togliere
- * una fonte - «cancella i dati del telefono», Strava scollegato - toglie i suoi lap anche da un
+ * una fonte - «cancella i dati del telefono» - toglie i suoi lap anche da un
  * allenamento che resta perché un'altra fonte l'aveva visto.
  */
 @Repository
@@ -164,13 +164,5 @@ public class ActivityLapRepository {
                             distance == null ? null : distance.doubleValue()));
         });
         return byWorkout;
-    }
-
-    /** Se l'allenamento ha già i suoi lap: chiesto prima di spendere una chiamata a Strava. */
-    public boolean hasLaps(UUID activityId, UUID userId) {
-        Boolean found = jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM activity_laps WHERE activity_id = ? AND user_id = ?)",
-                Boolean.class, activityId, userId);
-        return Boolean.TRUE.equals(found);
     }
 }

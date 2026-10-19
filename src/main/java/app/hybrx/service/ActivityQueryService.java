@@ -173,8 +173,6 @@ public class ActivityQueryService {
                 toInt(activity.getMaxPowerWatts()),
                 toInt(activity.getAvgCadence()),
                 zonesFor(activity, userId),
-                activity.getSource(),
-                activity.getExternalId(),
                 activity.getRecordedWorkSeconds(),
                 activity.getEffectiveTimeSeconds() != null,
                 // Il record, deciso sull'account intero dalla stessa query dello storico e della

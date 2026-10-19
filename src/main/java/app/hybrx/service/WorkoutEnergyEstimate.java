@@ -16,11 +16,10 @@ import app.hybrx.model.SportType;
  *
  * <ul>
  *   <li>A workout performed in the application. There is no device involved at all.
- *   <li>A workout synced from Strava. Its bulk endpoint, {@code /athlete/activities}, returns
- *       summary objects, and a summary object has no {@code calories} field — only the per-activity
- *       detail endpoint does. So a backfill of thirty days of running stored thirty activities with
- *       no calorie figure whatsoever, and the athlete's "energy out today" tile showed the resting
- *       base and nothing else, every day, no matter how much they trained.
+ *   <li>A workout that came with no calorie figure. Strava's summaries had none (its bulk endpoint
+ *       returned no {@code calories} field), so a backfill of thirty days of running stored thirty
+ *       activities without one, and the athlete's "energy out today" tile showed the resting base and
+ *       nothing else, every day, no matter how much they trained. Those rows are still in the history.
  * </ul>
  *
  * <p>Three estimates, one per kind of workout:

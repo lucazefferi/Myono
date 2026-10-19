@@ -66,9 +66,7 @@ public class AccountResetTest {
             // Who the athlete is and what they train for, not what they have done.
             "user_disciplines", "user_goals", "user_photos",
             // Quando puo' allenarsi e quando lavora (V126, 30/09): come le discipline, una preferenza e non un fatto registrato.
-            "athlete_lifestyle", "athlete_lifestyle_weeks",
-            // Unlinking somebody's Strava without being asked is a surprise; the card does that.
-            "provider_connections");
+            "athlete_lifestyle", "athlete_lifestyle_weeks");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.
@@ -99,6 +97,11 @@ public class AccountResetTest {
         List<String> cleared = AccountResetRepository.clearedTables();
 
         for (String table : hangsOffUsers()) {
+            // Il collegamento di Strava: non lo legge più nessuno, e la V167 lo toglie nel rilascio dopo questo
+            // (DECISIONI 2026-10-19 (9)). Quel commit toglie anche questa riga.
+            if (table.equals("provider_connections")) {
+                continue;
+            }
             assertThat(cleared.contains(table) || DELIBERATELY_KEPT.contains(table))
                     .as("%s is neither cleared by the reset nor listed as deliberately kept - "
                             + "decide which it is", table)
@@ -132,7 +135,6 @@ public class AccountResetTest {
 
         GdprService gdpr = new GdprService(
                 users, reset, mock(DashboardService.class), mock(TelemetryQueryService.class), storage, encoder,
-                mock(app.hybrx.service.strava.StravaSyncService.class),
                 mock(org.springframework.transaction.PlatformTransactionManager.class));
 
         assertThat(gdpr.resetRecordedData(userId, "not-the-password")).isFalse();

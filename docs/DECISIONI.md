@@ -632,7 +632,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 - 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 - 2026-10-15 (1) — Il GPS e il tempo della corsa a schermo bloccato e con la musica davanti: il telefono tiene i punti, la pagina li riprende (lotto 5)
-- 2026-10-19 (1) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
+- 2026-10-19 (8) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
+- 2026-10-19 (9) — Strava esce dall'applicazione: il codice, le tabelle e le variabili; lo storico importato resta
 
 ### Sicurezza, dati e produzione
 
@@ -35143,7 +35144,7 @@ sulle serie e la riga conta per la scheda (FOREVER, `replaced_from` vuoto).
 Provato anche: `ASwapIsRememberedTest` (le proposte, i chili, le risposte, la scheda), `APastSwapIsAskedOnTheCardTest` (la carta e
 l'indirizzo), `PastSwapsOfAPlanIT` (la query su PostgreSQL, eseguita sul banco locale), tutte viste rosse senza la correzione.
 
-## 2026-10-19 (1) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
+## 2026-10-19 (8) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
 
 Luca, 19/10: *«Vorremmo testare con TestFlight di Apple, ho la licenza»*; il suo Mac è troppo vecchio per l'Xcode di
 oggi, e fra il job su GitHub e un servizio esterno (Codemagic) ha scelto il job: *«GitHub, procedi col job»*. Fino a ieri
@@ -35163,8 +35164,8 @@ Luca, una volta l'anno: il certificato e il profilo, che scadono dopo dodici mes
 
 **Quello che il job controlla prima di firmare, perché altrimenti nessuno se ne accorgerebbe:** un profilo senza
 HealthKit, o Ad Hoc, firma senza errori, e l'app arriverebbe ai tester con la carta Salute che dice «non disponibile».
-Il job rifiuta un profilo che non è App Store, che non è per `TEAMID.app.hybrx.mobile`, o che non ha HealthKit e
-Associated Domains; e dopo la firma rilegge le entitlement dall'app firmata. Le entitlement le scrive il job, non la
+Il job rifiuta un profilo che non è App Store, che non è per `TEAMID.app.hybrx.mobile`, o che non ha HealthKit
+(fino al punto (9) anche Associated Domains, che servivano solo al ritorno da Strava); e dopo la firma rilegge le entitlement dall'app firmata. Le entitlement le scrive il job, non la
 build: un file che esce dal job con il codice di terzi non decide cosa l'app chiede.
 
 **E il numero di build**: il modello di Capacitor scrive 1, e TestFlight rifiuta un secondo caricamento con lo stesso
@@ -35177,5 +35178,45 @@ la tiene `mobile/tests/native-projects.test.mjs`. **L'icona** (19/10, *«recuper
 sito, la versione a tutto campo e non la «maskable», che ha un bordo squadrato visibile ed è fatta per il cerchio di
 Android; portata a 1024 senza trasparenza da `tools/build-ios-icon.py`, e messa nel progetto da `prepare.mjs` al posto
 del logo di Capacitor, che la revisione dell'App Store non accetta. Un originale più grande nel repository non c'è:
-ingrandita da 512, è più morbida di un disegno a 1024. Le variabili su Railway (`MOBILE_APPLE_APP_ID`,
-`HEALTH_SYNC_ENABLED`) non si toccano da qui: sono di Luca.
+ingrandita da 512, è più morbida di un disegno a 1024. Le variabili su Railway (`HEALTH_SYNC_ENABLED`) non si
+toccano da qui: sono di Luca.
+
+## 2026-10-19 (9) — Strava esce dall'applicazione: il codice, le tabelle e le variabili; lo storico importato resta
+
+Luca, 19/10: *«cancella strava una volta per tutte, ripulisci anche eventuale codice o var che servono a lui»*, e poi
+*«togli tutto non lasciare codice morto»*. Strava era deciso fuori dal giro 1 dello scan («Strava verrà tolto»), e
+l'applicazione su strava.com era «Inactive» dal 27/09 (S-240): ogni avvio scriveva un 403, due atleti collegati non
+importavano più niente e la revoca alla cancellazione dell'account falliva. La decisione c'era, l'esecuzione no.
+
+**Cosa se n'è andato.** Il collegamento (OAuth), la sincronizzazione, il webhook pubblico `/webhooks/strava` con il suo
+tetto sul corpo, il poller delle ricevute, l'iscrizione al webhook, i grafici chiesti a Strava, la cifratura dei token;
+la carta su `/connections`, la riga sulla home, la strada Strava nel passo «sincronizza» dell'ingresso (ora quel passo
+è fatto quando lo storico ha un allenamento), il banner «collega Strava», l'attribuzione sulla pagina dell'attività, la
+voce del registro dei tempi relativi che serviva solo alla carta. `DailyEnergy` perde `deviceConnected`, che leggeva
+solo Strava. Le variabili `STRAVA_*` (Luca le ha tolte da Railway lo stesso giorno). E nell'app mobile tutto quello
+che c'era solo per il ritorno dall'autorizzazione: lo schema `hybrx://`, gli Associated Domains, i file
+`/.well-known/assetlinks.json` e `/apple-app-site-association` con le variabili `MOBILE_ANDROID_PACKAGE`,
+`MOBILE_ANDROID_FINGERPRINTS` e `MOBILE_APPLE_APP_ID`, i plugin `@capacitor/app` e `@capacitor/browser` e
+`native-oauth.js`. Il job di TestFlight firma con la sola HealthKit: il profilo App Store non deve avere altro.
+
+**La migrazione V167** cancella `provider_events`, `provider_connections` (con i token), `strava_subscription` e la
+colonna `activities.merged_external_id`, che legava una riga a un secondo allenamento Strava prima delle fonti multiple.
+Non si torna indietro: i token di due atleti erano l'unico dato personale dentro, e un token di un'app inattiva non apre
+niente. **In due rilasci, non in uno**: la migrazione gira all'avvio della versione nuova, mentre quella di prima serve
+ancora le pagine, e quella di prima legge le tre tabelle (la home e Connessioni chiedevano se Strava era collegato) e la
+colonna (ogni allenamento caricato da Hibernate). Nello stesso rilascio home e storico avrebbero risposto 500 per il
+minuto dell'avvio, e per sempre se l'avvio nuovo fosse fallito dopo la migrazione. Quindi prima il codice che non le
+legge più, con il deploy `SUCCESS`; poi la V167, da sola. `lock_timeout` di cinque secondi, come le altre.
+
+**Cosa resta, di proposito: quello che l'atleta ha già.** Gli allenamenti importati da Strava sono la sua storia, e
+restano con tutto quello che avevano: `activities.source = 'STRAVA'`, le righe in `activity_sources` e `activity_laps`,
+la telemetria, e la targhetta «Strava» (`source.strava`) nello storico e sull'ultima sessione. Resta anche la frase
+della salute su iPhone che nomina Strava fra le app che scrivono in Salute: lì Strava è un'app del telefono, non nostra.
+Il coach senza allenamenti suggerisce di caricare un file `.FIT` o di registrare un allenamento qui.
+
+**I testi legali**: informativa 1.20 e termini 1.1, del 19/10, senza Strava; `UserAccount.POLICY_VERSION` a 1.20, quindi
+chi aveva accettato la 1.19 rivede il consenso. Il reset non dice più «i servizi collegati» fra quello che resta: dopo la
+V167 non ce n'è nessuno.
+
+*Non fatto, di proposito.* Nessun avviso ai due atleti che erano collegati: la loro storia resta, e da settimane non
+arrivava niente. Nessuna revoca su strava.com: con l'applicazione inattiva non risponde, ed è il motivo dell'uscita.

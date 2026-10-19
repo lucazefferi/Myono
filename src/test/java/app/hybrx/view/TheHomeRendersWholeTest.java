@@ -76,10 +76,9 @@ import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 import app.hybrx.service.WorkoutSessionService;
-import app.hybrx.service.strava.StravaProperties;
 
 /**
- * <b>La home si rende tutta</b>, dal controller vero fino alla riga di Strava in fondo.
+ * <b>La home si rende tutta</b>, dal controller vero fino alle date segnate in fondo.
  *
  * <p>Nessuna prova lo faceva: ogni prova della home rendeva un frammento, o leggeva il sorgente, e
  * {@code TheHomeCountsItsQueriesIT} controllava soltanto lo stato 200 — che è proprio lo stato con cui
@@ -125,7 +124,7 @@ class TheHomeRendersWholeTest {
         when(athlete.profile()).thenReturn(Optional.empty());
         when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none()));
-        when(dailyEnergy.today(any(), any(), anyBoolean())).thenReturn(new DailyEnergy(0, false, false));
+        when(dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(0, false));
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
         LocalDate monday = SATURDAY.minusDays(5);
         when(planned.weeksAround(any(), anyInt(), anyInt())).thenReturn(List.of(new WeekAtAGlance(
@@ -147,7 +146,6 @@ class TheHomeRendersWholeTest {
                 mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, mock(WeightLogService.class), users,
                 mock(TrainingPlanService.class), workouts,
-                new StravaProperties(null, null, null, null, null),
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
                 mock(HeavyLegs.class), mock(app.hybrx.service.PainFollowUp.class),
                 mock(app.hybrx.service.SchedulePlanService.class));
@@ -159,8 +157,8 @@ class TheHomeRendersWholeTest {
         String main = home();
 
         assertThat(main)
-                .as("fino alla riga di Strava: una pagina fermata a meta' risponde 200 lo stesso")
-                .contains("id=\"sync\"")
+                .as("fino alle date segnate: una pagina fermata a meta' risponde 200 lo stesso")
+                .contains("id=\"date-segnate\"")
                 .endsWith("</main>");
         assertThat(main).as("nessuna chiave senza testo").doesNotContain("??");
         assertThat(main.split("<h1", -1).length - 1).as("un titolo solo").isEqualTo(1);
@@ -170,8 +168,7 @@ class TheHomeRendersWholeTest {
                 "dashboard-empty",         // le tre vie per cominciare
                 // «Oggi» non c'e' per chi non ha una gara da chiudere: il check-up e' una carta di «In programma» (08/10)
                 "id=\"next\"",             // la settimana
-                "id=\"date-segnate\"",     // e sotto le sue colonne le date segnate
-                "id=\"sync\"");            // e in fondo le righe dei collegamenti
+                "id=\"date-segnate\"");    // e sotto le sue colonne le date segnate
         // La data c'e', ed e' quella dell'atleta: un ordine controllato con indexOf e' vero anche
         // quando uno dei due manca (-1), e la riga della data e' sparita senza che niente andasse
         // rosso (verifiche del 26/09).
@@ -223,7 +220,7 @@ class TheHomeRendersWholeTest {
 
         String main = home();
 
-        assertThat(main).contains("id=\"sync\"").doesNotContain("??");
+        assertThat(main).contains("id=\"date-segnate\"").endsWith("</main>").doesNotContain("??");
         assertInOrder(main,
                 "id=\"load\"",             // l'anello
                 "id=\"numeri\"",           // e i numeri, che dall'anello non si staccano
@@ -251,7 +248,7 @@ class TheHomeRendersWholeTest {
 
         int dates = main.indexOf("id=\"date-segnate\"");
         // Fino alla fine della carta «Programma»: dal 30/09 le carte di oggi stanno sopra di lei, non sotto.
-        String under = main.substring(dates, main.indexOf("class=\"sync-line\"", dates));
+        String under = main.substring(dates);
         assertThat(under)
                 .as("sotto la settimana la prossima e' quella dopo, e la terza sta dietro a «+ un'altra»")
                 .contains("10k Milano")
@@ -284,7 +281,7 @@ class TheHomeRendersWholeTest {
         String main = home();
 
         assertThat(main).endsWith("</main>").doesNotContain("??").doesNotContain("dashboard-empty");
-        assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"", "id=\"days\"", "id=\"sync\"");
+        assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"", "id=\"days\"");
         int numbers = main.indexOf("id=\"numeri\"");
         assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
                 .as("la casella di quanto e' costato l'allenamento, accanto all'anello (28/09)")

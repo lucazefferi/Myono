@@ -1,7 +1,5 @@
 package app.hybrx.view;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +26,6 @@ import app.hybrx.service.ActivityQueryService;
 import app.hybrx.service.ActivityService;
 import app.hybrx.service.DashboardService;
 import app.hybrx.service.TelemetryQueryService;
-import app.hybrx.service.strava.StravaCharts;
 
 /**
  * La pagina di un'attività resa davvero, per le prove del taglio 5 (26/09): {@code /activities/{id}}.
@@ -54,14 +51,13 @@ public final class ActivityPages {
         public final ActivityService activities = mock(ActivityService.class);
         public final DashboardService dashboard = mock(DashboardService.class);
         public final TelemetryQueryService telemetry = mock(TelemetryQueryService.class);
-        public final StravaCharts strava = mock(StravaCharts.class);
         public final ActivityController controller;
         public final MockMvc mvc;
 
         public Server() {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-            controller = new ActivityController(queries, activities, dashboard, telemetry, current, strava);
+            controller = new ActivityController(queries, activities, dashboard, telemetry, current);
             mvc = MockMvcBuilders.standaloneSetup(controller)
                     .setControllerAdvice(new GlobalMvcExceptionHandler(app.hybrx.controller.LayoutModels.anonymous()))
                     .build();
@@ -77,7 +73,6 @@ public final class ActivityPages {
             when(queries.detail(activity.id(), ATHLETE)).thenReturn(activity);
             when(queries.laps(activity.id(), ATHLETE)).thenReturn(laps);
             when(telemetry.hasDetailedData(activity.id(), ATHLETE)).thenReturn(detailed);
-            when(strava.askFor(eq(ATHLETE), any())).thenReturn(null);
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
             String view = controller.detail(activity.id(), model);
@@ -97,45 +92,40 @@ public final class ActivityPages {
 
     /** Una corsa da un .FIT, «Corsa facile»: 8 km in 49:00, del 24/09 alle 09:10 di Roma. */
     public static ActivityDetail corsa() {
-        return detail("RUNNING", "Corsa facile", 2940, 8000.0, 367.5, 152, "FIT_UPLOAD", null, false);
+        return detail("RUNNING", "Corsa facile", 2940, 8000.0, 367.5, 152, false);
     }
 
     /** La stessa corsa senza un titolo: la pagina la chiama con il nome della disciplina. */
     public static ActivityDetail senzaTitolo() {
-        return detail("RUNNING", null, 2940, 8000.0, 367.5, 152, "FIT_UPLOAD", null, false);
+        return detail("RUNNING", null, 2940, 8000.0, 367.5, 152, false);
     }
 
     /** Una seduta di palestra importata dall'orologio: la durata e il battito, niente distanza. */
     public static ActivityDetail palestra() {
-        return detail("STRENGTH", "Forza A", 3000, null, null, 128, "FIT_UPLOAD", null, false);
-    }
-
-    /** Una corsa arrivata da Strava. */
-    public static ActivityDetail daStrava() {
-        return detail("RUNNING", "Corsa facile", 2940, 8000.0, 367.5, 152, "STRAVA", "123", false);
+        return detail("STRENGTH", "Forza A", 3000, null, null, 128, false);
     }
 
     /** Un'attività scritta a mano, «Altro». */
     public static ActivityDetail altro() {
-        return detail("OTHER", "Padel", 3600, null, null, null, "MANUAL", null, false);
+        return detail("OTHER", "Padel", 3600, null, null, null, false);
     }
 
     /** La stessa corsa, che e' il record dell'atleta su quella distanza ({@code "10k"}). */
     public static ActivityDetail record(String distance) {
-        return detail("RUNNING", "Corsa facile", 2940, 10000.0, 294.0, 152, "FIT_UPLOAD", null, false, distance);
+        return detail("RUNNING", "Corsa facile", 2940, 10000.0, 294.0, 152, false, distance);
     }
 
     private static ActivityDetail detail(String sport, String title, Integer seconds, Double metres,
-            Double pace, Integer heartRate, String source, String externalId, boolean effective) {
-        return detail(sport, title, seconds, metres, pace, heartRate, source, externalId, effective, null);
+            Double pace, Integer heartRate, boolean effective) {
+        return detail(sport, title, seconds, metres, pace, heartRate, effective, null);
     }
 
     /** Il costruttore, in un posto solo: la prossima colonna di {@link ActivityDetail} si aggiunge qui. */
     private static ActivityDetail detail(String sport, String title, Integer seconds, Double metres,
-            Double pace, Integer heartRate, String source, String externalId, boolean effective,
+            Double pace, Integer heartRate, boolean effective,
             String personalBest) {
         return new ActivityDetail(UUID.randomUUID(), Instant.parse("2026-09-24T07:10:00Z"), sport, title,
-                seconds, metres, pace, heartRate, null, null, null, List.of(), source, externalId,
+                seconds, metres, pace, heartRate, null, null, null, List.of(),
                 seconds, effective, personalBest, null, null, false, null);
     }
 

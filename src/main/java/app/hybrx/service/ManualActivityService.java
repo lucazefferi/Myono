@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Training the athlete writes down themselves, because nothing recorded it.
  *
- * <p>The gap this closes: a run tracked on a watch arrives through Strava or a .FIT file, and a gym
+ * <p>The gap this closes: a run tracked on a watch arrives through the phone or a .FIT file, and a gym
  * session opened in the tracker records itself. Everything else — the walk to work, the weights done
  * without opening the app, an hour of padel — existed only in the athlete's head. It was missing from
  * the week strip, from the weekly targets, from the energy figure and from everything the coach reads.

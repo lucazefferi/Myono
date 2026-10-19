@@ -80,7 +80,7 @@ public class TelemetryQueryService {
      * Whether the second-by-second detail for this activity is still stored.
      *
      * <p>False for anything older than the retention window (migration V5), and for anything that
-     * never had samples: a {@code .FIT} upload and Strava's streams write them ({@link TelemetryIntake}),
+     * never had samples: a {@code .FIT} upload and a screenshot of the watch's charts write them ({@link TelemetryIntake}),
      * while the phone brings the summary alone. The page uses it to explain the absence instead of
      * drawing an empty chart card. (It used to say "and to point the athlete at their export, where the original .FIT
      * still holds every reading": there is no export, and the .FIT is thrown away once imported.)
