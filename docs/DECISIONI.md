@@ -359,6 +359,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (4) — Le ripetute dal vivo con i due passi grandi sotto la parte in corso, e come si recupera scritto nella scheda
 - 2026-10-19 (1) — Un blocco rifiutato dice quale sessione e cosa c'era scritto; il recupero si legge come si scrive; «sessione» fuori dalla palestra
 - 2026-10-19 (3) — «I tuoi allenamenti»: le discipline chiuse con la V, il conto sotto il nome e «+ Aggiungi» sempre in vista
+- 2026-10-19 (4) — Una scheda fotografata si apre nell'editor con il nome da scrivere, e nasce solo con «Crea scheda»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -35023,3 +35024,36 @@ sport (`?sport=`).
 
 Provato: `TheLibraryRowsTest` (chiusa senza `open`, il conto, la V, «+ Aggiungi» dopo la piega; la vuota senza piega),
 `AScheduleOfEverySportTest`; catture a 360 e 390, chiusa e con una disciplina aperta.
+
+## 2026-10-19 (4) — Una scheda fotografata si apre nell'editor con il nome da scrivere, e nasce solo con «Crea scheda»
+
+Luca, il 19/10, con lo screenshot di una scheda appena letta da una foto (nona carta, «Calf raise in piedi», sotto
+«Aggiungi esercizio»): *«Ha già caricato una scheda con foto o screen: deve sempre chiedermi di fargli un titolo e scegliere
+alla fine se salvarla o modificarla come quando la scrivo io»*.
+
+**Prima.** «Fotografa una scheda» della palestra creava subito una scheda chiamata «Scheda» (`createScanned`) e apriva la sua
+pagina: il nome non si chiedeva, e la scheda c'era già prima di averla guardata. La foto di una scheda a blocchi, dal 09/10,
+faceva già il contrario: riempiva la pagina, non salvata.
+
+**Ora.** La foto riempie il passo «Nome ed esercizi» di «La scrivo io» (`TrainingPlanService.scannedDraft`, una
+`PlanDraftView` nel flash `scannedDraft`; la pagina si apre su quel passo con `data-plan-create-start`):
+
+- **il nome è vuoto e obbligatorio**: «Crea scheda» senza nome si ferma con la frase sotto al campo;
+- in cima, **«Letta dalla foto: dalle un nome, controlla gli esercizi e premi «Crea scheda». Finché non la crei, non è salvato
+  niente.»**;
+- gli esercizi si correggono come scrivendoli (nomi, serie, carichi, recuperi, note, il menu del catalogo), e la scheda nasce
+  con «Crea scheda» da `createStarted`, la stessa strada della scheda scritta a mano: rilegge tutto e collega i nomi al catalogo;
+- **i tetti sono quelli di una scheda**, e il recupero che la foto non dice prende quello delle ripetizioni, come prima;
+- **al tetto delle schede la foto non si legge** (`isFull`, «Hai già il numero massimo di schede…»): prima si pagava la lettura
+  e poi si rifiutava la scheda; e una foto senza esercizi con un nome dice di riprovare o di scriverla
+  (`plan.scan.error.noExercises`, era `couldNotCreate`).
+
+*«Scegliere alla fine se salvarla o modificarla»*: la fine è quella della scheda scritta a mano, «Indietro» o «Crea scheda»;
+dopo la creazione la scheda si modifica dove si legge, come ogni altra. Nessuna strada nuova.
+
+*Non fatto, di proposito*: la foto fa sempre una scheda nuova e non aggiunge a una esistente, come prima.
+
+Provato: `APhotographedScheduleIsADraftTest` (la bozza senza nome, il recupero completato, i tetti, niente salvato),
+`ANewPlanHasThreeWaysTest.aReadPhotoOpensTheEditor` (il rimando, il passo 2 con la frase e il nome vuoto obbligatorio) e il
+tetto senza lettura, viste rosse senza la correzione; in Chromium a 360 e 390, la pagina d'arrivo sul passo 3 di 3 e «Crea
+scheda» senza nome fermato sul campo.

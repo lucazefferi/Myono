@@ -51,17 +51,17 @@ class PlanImportPlacementTest {
     }
 
     @Test
-    @DisplayName("l'import crea una nuova scheda invece di aggiungere a quella aperta")
-    void importCreatesANewPlan() throws IOException {
+    @DisplayName("l'import non scrive niente: riempie l'editor di una scheda nuova, e non tocca quella aperta")
+    void importOpensANewPlan() throws IOException {
         String controller = read(CONTROLLER);
         String service = read(SERVICE);
 
         assertThat(controller)
                 .contains("@PostMapping(\"/plans/import\")")
-                .contains("plans.createScanned(userId, scanned.exercises())");
-        assertThat(service)
-                .contains("public Optional<UUID> createScanned(UUID userId, List<ScannedExercise> scanned)")
-                .contains("TrainingPlan plan = new TrainingPlan(ids.newId(), userId, \"Scheda\")")
-                .contains("plans.save(plan);");
+                .contains("plans.scannedDraft(userId, scanned.exercises())")
+                .contains("redirect.addFlashAttribute(SCANNED_DRAFT, draft);");
+        String drafting = service.substring(service.indexOf("public Optional<PlanDraftView> scannedDraft("),
+                service.indexOf("public boolean isFull("));
+        assertThat(drafting).as("una foto letta non salva niente (19/10)").doesNotContain("plans.save");
     }
 }

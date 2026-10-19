@@ -109,6 +109,14 @@ public final class GymPages {
             return new HashMap<>(model);
         }
 
+        /** Lo stesso passo, arrivando con un flash: una foto letta (19/10) o un rifiuto. */
+        public Map<String, Object> gymStepWith(Map<String, ?> flash) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            model.addAllAttributes(flash);
+            controller.newPlan(null, app.hybrx.model.SportType.STRENGTH.id(), null, model);
+            return new HashMap<>(model);
+        }
+
         /** {@code /plans/new}, il primo passo: lo sport, con quello scelto prima ({@code ?scelto=}) o la palestra. */
         public String sportStep(String scelto, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();

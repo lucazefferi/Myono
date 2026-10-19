@@ -262,6 +262,42 @@ class ANewPlanHasThreeWaysTest {
     }
 
     /**
+     * <b>Una foto letta apre l'editor, e non crea niente</b> (Luca, 19/10, con una scheda appena letta da uno screenshot:
+     * <i>«deve sempre chiedermi di fargli un titolo e scegliere alla fine se salvarla o modificarla come quando la scrivo
+     * io»</i>). Creava subito una scheda «Scheda» e apriva la sua pagina: ora il passo «Nome ed esercizi» di «La scrivo io»,
+     * pieno, con il nome vuoto e obbligatorio, e «Crea scheda» in fondo.
+     */
+    @Test
+    @DisplayName("una foto letta apre il passo «Nome ed esercizi» pieno, con il nome da scrivere, e non salva niente")
+    void aReadPhotoOpensTheEditor() {
+        List<MultipartFile> photos = List.of(new MockMultipartFile("photo", "a.jpg", "image/jpeg", new byte[] {1}));
+        GymPages.Server server = new GymPages.Server();
+        when(server.intake.from(photos)).thenReturn(new PhotoIntake.Taken(
+                List.of(new app.hybrx.dto.UploadedImage("image/jpeg", new byte[] {1})), null));
+        List<ScannedSchedule.ScannedExercise> read = List.of(new ScannedSchedule.ScannedExercise("Calf raise in piedi",
+                List.of(new ScannedSchedule.ScannedSet("15", new java.math.BigDecimal("60"), (short) 60)), null));
+        when(server.vision.read(eq(GymPages.ATHLETE), any())).thenReturn(ScannedSchedule.read(read));
+        app.hybrx.dto.PlanDraftView draft = new app.hybrx.dto.PlanDraftView("", null, read);
+        when(server.plans.scannedDraft(GymPages.ATHLETE, read)).thenReturn(Optional.of(draft));
+
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(server.controller.importPlan(photos, redirect, new MockHttpServletRequest(),
+                new MockHttpServletResponse())).isEqualTo("redirect:/plans/new?sport=STRENGTH#plan-create-steps");
+        assertThat(flash(redirect)).containsEntry("scannedDraft", draft);
+
+        String page = GymPages.newPage(new GymPages.Server().gymStepWith(flash(redirect)));
+        String wizard = TemplatePages.element(page, "data-plan-create-wizard");
+        assertThat(wizard).as("si apre sul passo «Nome ed esercizi»").contains("data-plan-create-start=\"2\"");
+        String step = TemplatePages.element(wizard, "data-plan-create-step=\"2\"");
+        assertThat(step).contains("Letta dalla foto").contains("value=\"Calf raise in piedi\"")
+                .as("il nome si chiede: vuoto e obbligatorio").containsPattern("<input type=\"text\" name=\"name\"[^>]*required")
+                .doesNotContainPattern("name=\"name\"[^>]*value=\"[^\"]+\"")
+                .contains("Crea scheda");
+        assertThat(TemplatePages.element(GymPages.newPage(new GymPages.Server().newPlan(null)), "data-plan-create-wizard"))
+                .as("senza foto si parte dal primo passo").doesNotContain("data-plan-create-start");
+    }
+
+    /**
      * <b>Una foto respinta torna sulla carta della foto, con la frase in vista.</b> Tornava a
      * {@code /plans#nuova}, dentro a una piega: con la foto spostata in {@code /plans/new}, lì non ci
      * sarebbe stata. Il rifiuto torna dove è stato scritto ({@code src/main/resources/CLAUDE.md}).
@@ -293,11 +329,20 @@ class ANewPlanHasThreeWaysTest {
                 List.of(new app.hybrx.dto.UploadedImage("image/jpeg", new byte[] {1})), null));
         when(notCreated.vision.read(eq(GymPages.ATHLETE), any())).thenReturn(ScannedSchedule.read(List.of(
                 new ScannedSchedule.ScannedExercise("Squat", List.of(), null))));
-        when(notCreated.plans.createScanned(eq(GymPages.ATHLETE), any())).thenReturn(Optional.empty());
+        when(notCreated.plans.scannedDraft(eq(GymPages.ATHLETE), any())).thenReturn(Optional.empty());
         RedirectAttributesModelMap third = new RedirectAttributesModelMap();
         assertThat(notCreated.controller.importPlan(photos, third, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
-        assertThat(flash(third)).containsEntry("scanError", "plan.scan.error.couldNotCreate");
+        assertThat(flash(third)).containsEntry("scanError", "plan.scan.error.noExercises");
+
+        // Al tetto delle schede la foto non si legge: la lettura e' una chiamata al modello per una scheda che non nasce.
+        GymPages.Server full = new GymPages.Server();
+        when(full.plans.isFull(GymPages.ATHLETE)).thenReturn(true);
+        RedirectAttributesModelMap fourth = new RedirectAttributesModelMap();
+        assertThat(full.controller.importPlan(photos, fourth, plain, new MockHttpServletResponse()))
+                .isEqualTo("redirect:/plans/new?strada=foto#foto");
+        assertThat(flash(fourth)).containsEntry("scanError", "plan.scan.error.full");
+        verify(full.vision, never()).read(any(), any());
 
         // E la pagina d'arrivo: la carta della foto scelta, la frase nel suo pannello, portata in vista.
         Map<String, Object> model = new GymPages.Server().newPlan("foto");

@@ -90,6 +90,8 @@ public class TrainingPlanController {
      * old one without a script, and the page came back without saying why.
      */
     private static final String BUILDER_ERROR = "builderError";
+    /** La scheda letta da una foto, nel flash verso l'editor della creazione (19/10): non e' ancora salvata. */
+    static final String SCANNED_DRAFT = "scannedDraft";
     /** Dove una scheda a blocchi e' stata rifiutata (19/10): il blocco, la sessione e quello che c'era scritto. */
     private static final String BUILDER_ERROR_WHERE = "builderErrorWhere";
 
@@ -323,8 +325,14 @@ public class TrainingPlanController {
             return "plan/new";
         }
         // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Hybrx potesse proporre qualcosa. Qui e
-        // non nel template, cosi' il frammento dei due passi non ha un ramo fra "proposta" e "vuoto".
-        model.addAttribute("draft", PlanDraftView.blank());
+        // non nel template, cosi' il frammento dei due passi non ha un ramo fra "proposta" e "vuoto". Una foto letta
+        // (19/10, nel flash) lo riempie, e la pagina si apre sul passo «Nome ed esercizi», con il nome da scrivere.
+        if (model.getAttribute(SCANNED_DRAFT) instanceof PlanDraftView scanned) {
+            model.addAttribute("draft", scanned);
+            model.addAttribute("gymStart", 2);
+        } else {
+            model.addAttribute("draft", PlanDraftView.blank());
+        }
         firstStep(userId, wayOf(strada), model);
         return "plan/new";
     }
@@ -1052,6 +1060,11 @@ public class TrainingPlanController {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
             return PHOTO_REFUSED;
         }
+        // Una scheda che non potrebbe nascere non si legge: la lettura e' una chiamata al modello.
+        if (plans.isFull(userId)) {
+            redirect.addFlashAttribute("scanError", "plan.scan.error.full");
+            return PHOTO_REFUSED;
+        }
 
         ScannedSchedule scanned = read(userId, photos);
         if (!scanned.isRead()) {
@@ -1061,10 +1074,15 @@ public class TrainingPlanController {
             return PHOTO_REFUSED;
         }
 
-        return plans.createScanned(userId, scanned.exercises())
-                .map(id -> "redirect:/plans/" + id)
+        // Non si crea niente (19/10): la foto riempie il passo «Nome ed esercizi» di «La scrivo io», con il nome da
+        // scrivere, e la scheda nasce con «Crea scheda» (TrainingPlanService.scannedDraft).
+        return plans.scannedDraft(userId, scanned.exercises())
+                .map(draft -> {
+                    redirect.addFlashAttribute(SCANNED_DRAFT, draft);
+                    return "redirect:/plans/new?sport=" + SportType.STRENGTH.id() + "#plan-create-steps";
+                })
                 .orElseGet(() -> {
-                    redirect.addFlashAttribute("scanError", "plan.scan.error.couldNotCreate");
+                    redirect.addFlashAttribute("scanError", "plan.scan.error.noExercises");
                     return PHOTO_REFUSED;
                 });
     }

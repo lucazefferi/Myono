@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 import app.hybrx.dto.CatalogExercise;
+import app.hybrx.dto.PlanDraftView;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule.ScannedExercise;
 import app.hybrx.dto.ScannedSchedule.ScannedSet;
@@ -204,7 +205,13 @@ class AWrittenNameLinksToTheCatalogueTest {
                 new ScannedExercise("Bench press", List.of(new ScannedSet("8", null, null)), null),
                 new ScannedExercise("panca", List.of(new ScannedSet("8", null, null)), null));
 
-        assertThat(service(plans).createScanned(athlete, read)).isPresent();
+        // La foto (dal 19/10) riempie l'editor con i nomi letti, senza id: li collega «Crea scheda» come una scheda scritta.
+        PlanDraftView draft = service(plans).scannedDraft(athlete, read).orElseThrow();
+        PlanSaveForm form = new PlanSaveForm();
+        form.setName("Dalla foto");
+        form.setExercises(new ArrayList<>(draft.exercises().stream().map(exercise -> row(null, exercise.name(), null))
+                .toList()));
+        assertThat(service(plans).createStarted(athlete, form)).isPresent();
         ArgumentCaptor<TrainingPlan> scanned = ArgumentCaptor.forClass(TrainingPlan.class);
         org.mockito.Mockito.verify(plans).save(scanned.capture());
         assertThat(scanned.getValue().getExercises()).extracting(TrainingPlanExercise::getCatalogId)

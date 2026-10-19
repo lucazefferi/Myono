@@ -1725,6 +1725,11 @@ informativo senza vendor lock-in.
 > di oggi o le schede di palestra. La corsa dal vivo registra anche camminata e trekking (`workout_sessions.sport` li
 > aveva già, V158); senza una seduta si passa da «Che disciplina fai?», e la pagina della corsa non ha più le pastiglie
 > dello sport (`docs/DECISIONI.md`, 2026-10-11 (6)).
+> **[v4.237] (2026-10-19)** **Una scheda di palestra fotografata non si salva da sola**: «Fotografa una scheda» (`POST
+> /plans/import`) riempie il passo «Nome ed esercizi» di «La scrivo io», con il nome vuoto e obbligatorio, gli esercizi letti e
+> «Letta dalla foto: dalle un nome, controlla gli esercizi e premi «Crea scheda». Finché non la crei, non è salvato niente.»;
+> la scheda nasce con «Crea scheda» (`POST /plans/new`). Prima creava subito «Scheda» e apriva la sua pagina. Al tetto delle
+> schede la foto non si legge. Come la foto di una scheda a blocchi del [v4.175] (`docs/DECISIONI.md`, 2026-10-19 (4)).
 > **[v4.236] (2026-10-19)** **Le carte delle discipline sono chiuse**, con la V a destra: sotto il nome il conto («3 schede»,
 > «2 attività», e «circuiti» e «WOD» per Hyrox, OCR e CrossFit), e in fondo, visibile anche chiusa, «+ Aggiungi scheda /
 > attività / circuito / WOD» (era «+ Nuova …»). Una disciplina senza allenamenti non ha piega, conto né V: il nome e

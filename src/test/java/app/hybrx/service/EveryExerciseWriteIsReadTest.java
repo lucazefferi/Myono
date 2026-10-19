@@ -166,8 +166,9 @@ class EveryExerciseWriteIsReadTest {
             assertThat(publishers).as(writer).contains(writer);
         }
         assertThat(publicWriters)
-                .as("createStarted, createCoachPlans, createBuilderPlans, saveAll, createScanned, appendScanned")
-                .isGreaterThanOrEqualTo(6);
+                .as("createStarted, createCoachPlans, createBuilderPlans, saveAll, appendScanned (la foto di una scheda nuova "
+                        + "passa da createStarted dal 19/10)")
+                .isGreaterThanOrEqualTo(5);
 
         String session = Files.readString(Path.of(
                 "src/main/java/app/hybrx/service/WorkoutSessionService.java"), StandardCharsets.UTF_8);

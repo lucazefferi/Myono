@@ -5,6 +5,7 @@ import app.hybrx.dto.TextLimits;
 import app.hybrx.dto.BlockFields;
 import app.hybrx.dto.PlanBlockView;
 import app.hybrx.dto.PlanBlocksForm;
+import app.hybrx.dto.PlanDraftView;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.SetFields;
 import app.hybrx.dto.PlanExerciseView;
@@ -1222,54 +1223,48 @@ public class TrainingPlanService {
     }
 
     /**
-     * Creates a new schedule from a photographed one.
+     * Una scheda fotografata, pronta per l'editor della creazione guidata: niente si salva qui (19/10).
      *
-     * <p>The photograph has already been read before this method starts, so this transaction only
-     * creates rows. The normal per-user, per-plan and per-exercise limits are enforced again here.
+     * <p>Luca, con una scheda appena letta da uno screenshot: <i>«deve sempre chiedermi di fargli un titolo e scegliere alla
+     * fine se salvarla o modificarla come quando la scrivo io»</i>. Fino ad allora la foto creava subito una scheda chiamata
+     * «Scheda» e apriva la sua pagina. Adesso riempie il passo «Nome ed esercizi» di «La scrivo io», con il nome vuoto (si
+     * chiede, come scrivendola), e la scheda nasce con «Crea scheda» da {@link #createStarted}, che rilegge tutto e collega i
+     * nomi al catalogo come per una scheda scritta a mano.
+     *
+     * <p>I tetti sono quelli di una scheda (esercizi, serie, testo delle ripetizioni), e un recupero che la foto non dice
+     * prende quello delle ripetizioni ({@link RestPeriod#fillIfMissing}), come prima. Vuoto quando l'atleta ha gia' tutte
+     * le schede che puo' avere, o la foto non ha esercizi con un nome: allora la foto non si legge per niente.
      */
-    @Transactional
-    public Optional<UUID> createScanned(UUID userId, List<ScannedExercise> scanned) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
-            log.warn("User {} is at the schedule limit; not importing another", userId);
+    public Optional<PlanDraftView> scannedDraft(UUID userId, List<ScannedExercise> scanned) {
+        if (isFull(userId) || scanned == null) {
             return Optional.empty();
         }
-        if (scanned == null || scanned.isEmpty()) {
-            return Optional.empty();
-        }
-
-        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, "Scheda");
-        int addedExercises = 0;
-
+        List<ScannedExercise> rows = new ArrayList<>();
         for (ScannedExercise exercise : scanned) {
-            if (exercise == null || addedExercises >= MAX_EXERCISES_PER_PLAN) {
+            if (exercise == null || exercise.name() == null || exercise.name().isBlank()
+                    || rows.size() >= MAX_EXERCISES_PER_PLAN) {
                 continue;
             }
-
-            TrainingPlanExercise added = addNamed(plan, userId, exercise.name(), null, null);
-            int addedSets = 0;
-            if (exercise.sets() != null) {
-                for (ScannedSet set : exercise.sets()) {
-                    if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
-                        continue;
-                    }
-                    String reps = clean(set.reps(), null, TextLimits.SET_REPS);
-                    added.addSet(ids.newId(), reps, set.weightKg(),
-                            rest.fillIfMissing(reps, set.restSeconds()));
-                    addedSets++;
+            List<ScannedSet> sets = new ArrayList<>();
+            for (ScannedSet set : exercise.sets() == null ? List.<ScannedSet>of() : exercise.sets()) {
+                if (set == null || sets.size() >= MAX_SETS_PER_EXERCISE) {
+                    continue;
                 }
+                String reps = clean(set.reps(), null, TextLimits.SET_REPS);
+                sets.add(new ScannedSet(reps, set.weightKg(), rest.fillIfMissing(reps, set.restSeconds())));
             }
-            addedExercises++;
+            if (sets.isEmpty()) {
+                sets.add(new ScannedSet(null, null, null));
+            }
+            rows.add(new ScannedExercise(clean(exercise.name(), null, TextLimits.EXERCISE_NAME), sets,
+                    clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES)));
         }
+        return rows.isEmpty() ? Optional.empty() : Optional.of(new PlanDraftView("", null, rows));
+    }
 
-        if (addedExercises == 0) {
-            return Optional.empty();
-        }
-
-        plans.save(plan);
-        exercisesWritten(userId);
-        log.info("Imported {} exercises into new plan {} for user {}",
-                addedExercises, plan.getId(), userId);
-        return Optional.of(plan.getId());
+    /** Se l'atleta ha gia' tutte le schede che puo' avere: una nuova non nascerebbe, e una foto non va letta per lei. */
+    public boolean isFull(UUID userId) {
+        return plans.countByUserId(userId) >= MAX_PLANS_PER_USER;
     }
 
     /**

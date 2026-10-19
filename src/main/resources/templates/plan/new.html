@@ -209,9 +209,12 @@
 
     <th:block th:if="${sportStep == null and !scheduleSport.usesBlocks()}">
     <section class="card plan-create">
+        <!--/* Una foto letta (19/10) riapre la creazione sul passo «Nome ed esercizi» gia' riempito (data-plan-create-start),
+             con il nome da scrivere: come «La scrivo io», niente e' salvato finche' non si preme «Crea scheda». */-->
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
-              th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
+              th:attr="data-plan-create-start=${gymStart},
+                       data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}"
               th:action="@{/plans/new}" method="post">

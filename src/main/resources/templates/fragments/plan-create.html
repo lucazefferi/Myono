@@ -76,6 +76,9 @@
             Name and exercises
         </legend>
 
+        <!--/* Una scheda letta da una foto (19/10): la si nomina, si controlla, e nasce con «Crea scheda». */-->
+        <p class="alert alert-notice" role="status" th:if="${scannedDraft != null}"
+           th:text="#{plan.scan.ready}">Read from the photo: name it, check the exercises and press Create schedule.</p>
         <!--/* Il nome, senza piu' una schermata per se'. La spiegazione resta, sotto al campo e
              piccola: e' un suggerimento su cosa scriverci, non l'argomento della pagina. */-->
         <label class="plan-create-field plan-create-name">
