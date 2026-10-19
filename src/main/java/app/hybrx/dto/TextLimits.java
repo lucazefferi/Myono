@@ -98,13 +98,13 @@ public final class TextLimits {
     public static final int PLAN_NAME = 120;
     /**
      * I campi di una serie di un blocco di una scheda non di palestra (V149, le serie da V157): il passo («4:38/km»,
-     * «Z2»), i metri («100000»), il tempo («10:00:00») e il recupero («60:00»). I numeri li legge {@code BlockFields}, che
-     * rifiuta quello che non sa leggere.
+     * «Z2»), i metri («100000»), il tempo («10:00:00») e il recupero («60:00», e dal 19/10 «1' 30''» o «90 sec», che con
+     * cinque caratteri si fermavano a meta'). I numeri li legge {@code BlockFields}, che rifiuta quello che non sa leggere.
      */
     public static final int BLOCK_TARGET = 40;
     public static final int BLOCK_DISTANCE = 9;
     public static final int BLOCK_DURATION = 8;
-    public static final int BLOCK_RECOVERY = 5;
+    public static final int BLOCK_RECOVERY = 8;
     /** Il nome di un piano di allenamento ({@code macro_cycles.title}, V128). */
     public static final int TRAINING_PLAN_TITLE = 120;
     /** Lo sport da migliorare, scritto dall'atleta ({@code macro_cycles.sport_name}, V128). */

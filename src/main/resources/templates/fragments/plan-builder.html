@@ -547,7 +547,14 @@
 </th:block>
 
 <!--/* La frase di un rifiuto, sola, per il suo posto nella carta o sotto il titolo (handBack). */-->
-<th:block th:fragment="refusal" th:text="#{${builderError}}">Nothing was saved.</th:block>
+<th:block th:fragment="refusal"><th:block th:text="#{${builderError}}">Nothing was saved.</th:block><th:block
+        th:replace="~{fragments/plan-builder :: refusalWhere}"></th:block></th:block>
+
+<!--/* Dove una scheda a blocchi e' stata rifiutata (19/10), dopo la frase: «Blocco 2, sessione 3: c'e' scritto «90».»
+     Il recupero scritto in secondi tornava con la frase sola, e non si capiva quale dei campi. */-->
+<th:block th:fragment="refusalWhere" th:if="${builderErrorWhere != null}"
+          th:text="' ' + #{plan.blocks.error.where(${builderErrorWhere.block()}, ${builderErrorWhere.set()},
+                   ${builderErrorWhere.written()})}"></th:block>
 
 <!--/* L'avviso dell'orologio sotto «Esegui» (10/10): vedi sopra, nel costruttore. Senza parametri, quindi va bene anche
      dentro al <main> di una pagina. */-->

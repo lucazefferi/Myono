@@ -115,13 +115,18 @@ class AScheduleOfEverySportTest {
         assertThat(TemplatePages.view("fragments/plan-blocks :: savedCount", model))
                 .contains("hx-swap-oob=\"true\"").contains("id=\"plan-count\"").contains("3 blocchi · 8 km · ~57 min");
 
-        org.mockito.Mockito.when(server.plans.saveBlocks(GymPages.ATHLETE, RUN, typed, null))
-                .thenReturn(java.util.Optional.of("plan.blocks.error.distance"));
+        org.mockito.Mockito.when(server.plans.saveBlocks(GymPages.ATHLETE, RUN, typed, null)).thenAnswer(call -> {
+            typed.refuse(new app.hybrx.dto.BlockFields.Where(3, 4, "90"));
+            return java.util.Optional.of("plan.blocks.error.recovery");
+        });
         org.springframework.mock.web.MockHttpServletResponse refused = new org.springframework.mock.web.MockHttpServletResponse();
-        server.controller.saveBlocks(RUN, typed, null, "true", new org.springframework.ui.ExtendedModelMap(),
+        org.springframework.ui.ExtendedModelMap refusedModel = new org.springframework.ui.ExtendedModelMap();
+        String view = server.controller.saveBlocks(RUN, typed, null, "true", refusedModel,
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), refused);
         assertThat(refused.getStatus()).isEqualTo(422);
         assertThat(refused.getHeader("HX-Retarget")).isEqualTo("#plan-blocks-error");
+        assertThat(TemplatePages.view(view, refusedModel)).as("la frase dice dove, con quello che c'era scritto (19/10)")
+                .contains("Blocco 3, sessione 4").contains("«90»");
     }
 
     @Test
@@ -138,10 +143,12 @@ class AScheduleOfEverySportTest {
         Map<String, Object> flash = new HashMap<>();
         flash.put("blocksTyped", typed);
         flash.put("builderError", "plan.blocks.error.distance");
+        flash.put("builderErrorWhere", new app.hybrx.dto.BlockFields.Where(2, 2, "4:00"));
 
         String page = blocksPage(new GymPages.Server(), plan, flash);
 
         assertThat(page).contains("data-arrive-here").contains("nella scheda i metri interi")
+                .contains("Blocco 2, sessione 2").contains("«4:00»")
                 .contains("value=\"4:00\"").contains("value=\"1000\"");
     }
 
@@ -175,12 +182,12 @@ class AScheduleOfEverySportTest {
         String runSection = TemplatePages.element(all, "id=\"sport-RUNNING\"");
         String swimSection = TemplatePages.element(all, "id=\"sport-SWIMMING\"");
         assertThat(gymSection).contains(">Palestra<").contains(gym.name()).doesNotContain("Ripetute 6×1000")
-                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda");
+                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Aggiungi scheda").contains("1 scheda");
         assertThat(runSection).contains(">Corsa<").contains("Ripetute 6×1000").doesNotContain(gym.name())
-                .contains("href=\"/plans/new?sport=RUNNING\"").contains("Nuova attività");
+                .contains("href=\"/plans/new?sport=RUNNING\"").contains("Aggiungi attività").contains("1 attività");
         assertThat(swimSection).as("una disciplina senza schede ha la sua carta, con la voce per crearne una")
                 .contains(">Nuoto<").contains("href=\"/plans/new?sport=SWIMMING\"").doesNotContain("plan-card-row");
-        assertThat(TemplatePages.element(all, "id=\"sport-HYROX\"")).contains("Nuovo circuito");
+        assertThat(TemplatePages.element(all, "id=\"sport-HYROX\"")).contains("Aggiungi circuito");
         assertThat(all).contains("Corsa · 8 km · ~57 min").contains("Palestra · 5 esercizi");
         assertThat(all).contains("/plans/" + gym.id() + "/execute")
                 .as("«Esegui» su ogni riga, dal 09/10 anche su una scheda a blocchi: il tracker suo (V154)")

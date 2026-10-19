@@ -18118,6 +18118,13 @@ h2.home-heading {
 .plan-disciplines { display: flex; flex-direction: column; gap: 14px; }
 .plan-discipline { padding: 14px 6px 6px; }
 .plan-discipline-head { display: flex; align-items: center; gap: 10px; padding: 0 10px 10px; }
+/* Chiusa di base, con la V a destra (19/10): la testa e' il sommario della piega, alta almeno 44 come ogni cosa che si
+   preme; il nome e sotto il conto («3 schede») in una colonna che cede. */
+.plan-discipline-fold > summary { list-style: none; cursor: pointer; min-height: 44px; }
+.plan-discipline-fold > summary::-webkit-details-marker { display: none; }
+.plan-discipline-fold > summary .session-detail-mark { margin: 0 6px 0 auto; }
+.plan-discipline-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
+.plan-discipline-title { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
 .plan-discipline-ico { display: inline-flex; color: var(--accent-text); }
 .plan-discipline-ico .ico { --ico-tint: var(--accent-text); width: 26px; height: 26px; }
 .plan-discipline-name { margin: 0; font-size: 18px; line-height: 1.2; flex: 1 1 auto; min-width: 0; }
@@ -18125,6 +18132,7 @@ h2.home-heading {
   font-family: var(--cond);
   font-size: 13px;
   letter-spacing: 1px;
+  text-transform: uppercase;
   color: var(--mut2);
 }
 .plan-discipline-list { margin: 0; display: flex; flex-direction: column; gap: 6px; }

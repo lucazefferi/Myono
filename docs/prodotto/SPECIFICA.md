@@ -1305,6 +1305,12 @@ informativo senza vendor lock-in.
   > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel
   > cestino; «Rimetti tutto com'era» la rimette, e una foto nuova riparte com'era. L'immagine salvata la ha dove l'ha
   > lasciata il dito. Con una foto il foglio scorre da sopra e da sotto la cartolina. `docs/DECISIONI.md`, 2026-10-12 (8).
+> **[v4.235]** (2026-10-19) **Quello che si apre si fa vedere fino in fondo**, e si muove solo se il fondo esce da sotto: allora
+> il fondo va dodici punti sopra la barra, o la cima sotto la testata se è più alto dello spazio, mai verso l'alto. Vale per
+> le pieghe e per quello che compare dopo un tocco (un elemento che perde `hidden` e comincia sullo schermo), e dentro un
+> foglio scorre il corpo del foglio («Tue considerazioni» nel check-up). La carta intorno conta solo se ci sta tutta: aprire
+> un blocco di una scheda nuova mandava la pagina in cima al modulo. Aprire un blocco o un esercizio che chiude quello sopra
+> tiene il sommario toccato sotto al dito. Sostituisce il [v4.152] qui sotto (`docs/DECISIONI.md`, 2026-10-19 (2)).
 > **[v4.152]** (2026-10-08) **Una piega che si apre si fa vedere tutta**, in tutta l'applicazione: toccata la riga di una piega, la
 > pagina scorre da sola finché la scatola sta fra la testata e la barra in basso, allineata sopra la barra; se è più alta
 > dello spazio, la cima va sotto la testata. Non si muove al caricamento né per le pieghe ricordate (`docs/DECISIONI.md`,
@@ -1636,6 +1642,11 @@ informativo senza vendor lock-in.
 > corrispondono, con «Dai tuoi inserimenti» sotto;
 > sceglierne uno lascia vuoto l'id. Anche «Intendevi…?» li propone. Da `GET /esercizi/miei.json` (`docs/DECISIONI.md`,
 > 2026-10-09 (11)).
+> **[v4.234] (2026-10-19)** **Fuori dalla palestra le serie di un blocco si chiamano sessioni** («+ Aggiungi sessione», «Misura
+> delle sessioni», «4 sessioni»; anche le ripetute dal vivo). **Il recupero si legge anche come lo scrive chi si allena**: «90»,
+> «1:30», e ora «90s», «90"», «90 sec», «2'», «1'30», «1'30"» con gli apici del telefono, fino a 8 caratteri (erano 5). **E un
+> rifiuto dice dove**: sotto la frase, «Blocco 2, sessione 3: c'è scritto «90».», nella creazione, nel salva e nel salvataggio
+> da solo. Completa il [v4.185] (`docs/DECISIONI.md`, 2026-10-19 (1)).
 > **[v4.185] (2026-10-09)** **Le serie dentro ai blocchi**, come gli esercizi della palestra (mock approvato da Luca): ogni
 > blocco ha le pastiglie «Distanza | Tempo» e una riga per serie con i metri o il tempo, il passo e il recupero, la X e «+ Aggiungi
 > serie», al più 50; via il campo «Ripetizioni» e l'unità km/m. Un passo scritto da solo («4:30») vale nell'unità dello sport.
@@ -1714,6 +1725,10 @@ informativo senza vendor lock-in.
 > di oggi o le schede di palestra. La corsa dal vivo registra anche camminata e trekking (`workout_sessions.sport` li
 > aveva già, V158); senza una seduta si passa da «Che disciplina fai?», e la pagina della corsa non ha più le pastiglie
 > dello sport (`docs/DECISIONI.md`, 2026-10-11 (6)).
+> **[v4.236] (2026-10-19)** **Le carte delle discipline sono chiuse**, con la V a destra: sotto il nome il conto («3 schede»,
+> «2 attività», e «circuiti» e «WOD» per Hyrox, OCR e CrossFit), e in fondo, visibile anche chiusa, «+ Aggiungi scheda /
+> attività / circuito / WOD» (era «+ Nuova …»). Una disciplina senza allenamenti non ha piega, conto né V: il nome e
+> «+ Aggiungi». Aperta o chiusa si ricorda in quel browser. Completa il [v4.209] (`docs/DECISIONI.md`, 2026-10-19 (3)).
 > **[v4.209] (2026-10-12)** **«I tuoi allenamenti» è una carta per disciplina**, tutte, nell'ordine Palestra, Corsa, Hyrox e
 > poi le altre: la sagoma, il nome, gli allenamenti di quella disciplina, e in fondo «+ Nuova scheda / attività / circuito / WOD»
 > verso la scheda nuova di quello sport. Toglie il filtro a pastiglie del [v4.202] qui sotto; le schede si riordinano dentro

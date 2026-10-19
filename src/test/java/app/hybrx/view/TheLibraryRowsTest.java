@@ -86,8 +86,30 @@ class TheLibraryRowsTest {
         // Dal 12/10 il vuoto sono le carte delle discipline, ognuna con la sua voce per creare (Luca: «aggiungi voce crea un
         // nuovo allenamento per ogni disciplina»): la pagina dice cosa fare in ogni carta.
         assertThat(page(new GymPages.Server())).as("senza schede, ogni disciplina dice come crearne una")
-                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda")
+                .contains("href=\"/plans/new?sport=STRENGTH\"").contains("Aggiungi scheda")
                 .doesNotContain("plan-card-row");
+    }
+
+    /**
+     * Le discipline chiuse, con la V a destra (Luca, 19/10: «tutte le discipline devono essere di base chiuse con la V a dx
+     * per espanderle, e devono indicare "X schede" per palestra, "X attività" per le altre discipline, e sotto o affianco
+     * "+ aggiungi attività/scheda". Se non c'è niente rimane solo "+ aggiungi attività"»).
+     */
+    @Test
+    @DisplayName("una disciplina con allenamenti e' una piega chiusa con il conto e la V; una vuota ha solo «+ Aggiungi»")
+    void theDisciplinesAreClosedFolds() {
+        String page = page(new GymPages.Server(), GymPages.forzaA(), GymPages.lunga());
+        String gym = TemplatePages.whole(page, page.indexOf("<section class=\"card plan-discipline\" id=\"sport-STRENGTH\""));
+        assertThat(gym).as("chiusa: nessun open nel markup").containsPattern("<details class=\"plan-discipline-fold\"(?![^>]*\\bopen\\b)")
+                .contains("2 schede").contains("session-detail-mark").contains("plan-card-row")
+                .contains("Aggiungi scheda");
+        assertThat(gym.indexOf("Aggiungi scheda")).as("«+ Aggiungi» fuori dalla piega: si vede anche chiusa")
+                .isGreaterThan(gym.indexOf("</details>"));
+
+        String run = TemplatePages.whole(page, page.indexOf("<section class=\"card plan-discipline\" id=\"sport-RUNNING\""));
+        assertThat(run).as("vuota: niente piega, niente conto, niente V").doesNotContain("<details")
+                .doesNotContain("plan-discipline-count").doesNotContain("session-detail-mark")
+                .contains("Aggiungi attività");
     }
 
     /**

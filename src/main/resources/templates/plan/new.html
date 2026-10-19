@@ -151,8 +151,10 @@
             */-->
             <fieldset class="plan-create-step" id="blocchi" data-plan-create-step="2">
                 <legend class="plan-create-step-title" th:text="#{plan.createWizard.blocksTitle}">Name and blocks</legend>
-                <div class="alert alert-error" role="alert" data-arrive-here th:if="${builderError != null}"
-                     th:text="#{${builderError}}">This block cannot take that.</div>
+                <th:block th:if="${builderError != null}">
+                    <div class="alert alert-error" role="alert" data-arrive-here
+                         th:insert="~{fragments/plan-builder :: refusal}">This block cannot take that.</div>
+                </th:block>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">

@@ -324,10 +324,15 @@ public class TrainingPlanService {
         try {
             for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
                 if (parsed.size() < TrainingPlan.MOST_BLOCKS) {
-                    parsed.add(parse(row, sport, 0));
+                    try {
+                        parsed.add(parse(row, sport, 0));
+                    } catch (BlockFields.Unreadable unreadable) {
+                        throw unreadable.inBlock(parsed.size() + 1);
+                    }
                 }
             }
         } catch (BlockFields.Unreadable unreadable) {
+            form.refuse(unreadable.where());
             return new BlocksCreated(null, unreadable.messageKey());
         }
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME),
@@ -386,7 +391,9 @@ public class TrainingPlanService {
             return Optional.of("plan.refused.tooLong");
         }
         java.util.Map<TrainingPlanBlock, ParsedBlock> writes = new java.util.LinkedHashMap<>();
+        int number = 0;
         for (PlanBlocksForm.BlockRow row : rowsOf(form)) {
+            number++;
             if (row.getId() == null || row.getId().equals(removing)) {
                 continue;
             }
@@ -398,6 +405,7 @@ public class TrainingPlanService {
                 writes.put(block.get(), parse(row, sport,
                         removingSet != null && removingSet.blockId().equals(row.getId()) ? removingSet.n() : 0));
             } catch (BlockFields.Unreadable unreadable) {
+                form.refuse(unreadable.inBlock(number).where());
                 return Optional.of(unreadable.messageKey());
             }
         }
@@ -471,13 +479,20 @@ public class TrainingPlanService {
             if (set == null || i + 1 == skipping) {
                 continue;
             }
-            if (longerThan(set.getTarget(), TextLimits.BLOCK_TARGET)) {
-                throw new BlockFields.Unreadable("plan.refused.tooLong");
+            TrainingPlanBlock.SetPlan plan;
+            try {
+                if (longerThan(set.getTarget(), TextLimits.BLOCK_TARGET)) {
+                    throw new BlockFields.Unreadable("plan.refused.tooLong");
+                }
+                plan = new TrainingPlanBlock.SetPlan(
+                        measure == TrainingPlanBlock.Measure.DISTANCE ? BlockFields.metres(set.getAmount(), "m") : null,
+                        measure == TrainingPlanBlock.Measure.TIME ? BlockFields.duration(set.getAmount()) : null,
+                        clean(set.getTarget(), null, TextLimits.BLOCK_TARGET), BlockFields.recovery(set.getRecovery()));
+            } catch (BlockFields.Unreadable unreadable) {
+                // La sessione e quello che c'era scritto (19/10): «il recupero si scrive in secondi» sopra a quattro 90 non
+                // diceva quale campo, e quello sbagliato poteva essere in un altro blocco.
+                throw unreadable.inSet(i + 1, writtenFor(unreadable.messageKey(), set));
             }
-            TrainingPlanBlock.SetPlan plan = new TrainingPlanBlock.SetPlan(
-                    measure == TrainingPlanBlock.Measure.DISTANCE ? BlockFields.metres(set.getAmount(), "m") : null,
-                    measure == TrainingPlanBlock.Measure.TIME ? BlockFields.duration(set.getAmount()) : null,
-                    clean(set.getTarget(), null, TextLimits.BLOCK_TARGET), BlockFields.recovery(set.getRecovery()));
             if (!plan.isEmpty()) {
                 sets.add(plan);
             }
@@ -492,6 +507,15 @@ public class TrainingPlanService {
         TrainingPlanBlock.Recovery recovery = app.hybrx.dto.RunSteps.SPORTS.contains(sport)
                 ? recoveryOf(row.getRecovery()) : null;
         return new ParsedBlock(kind, measure, station, sets, recovery);
+    }
+
+    /** Il campo che una chiave di rifiuto riguarda, com'era scritto. */
+    private static String writtenFor(String key, PlanBlocksForm.SetRow set) {
+        return switch (key) {
+            case "plan.blocks.error.recovery" -> set.getRecovery();
+            case "plan.refused.tooLong" -> set.getTarget();
+            default -> set.getAmount();
+        };
     }
 
     private static TrainingPlanBlock.Kind kindOf(String value) {

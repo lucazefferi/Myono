@@ -20,6 +20,13 @@ public final class BlockFields {
     /** «45», «45:00», «1:05:00». */
     private static final Pattern CLOCK = Pattern.compile("(?:(\\d{1,2}):)?(\\d{1,3})(?::([0-5]\\d))?");
 
+    /**
+     * «2'», «1'30», «1'30"», con gli apici del telefono (’ ′ ″ ” «s»), oppure «90s», «90"»: minuti con l'apice, secondi
+     * con le virgolette o la «s». I due punti restano a {@link #CLOCK}.
+     */
+    private static final Pattern RECOVERY_MARKS = Pattern.compile(
+            "(?:(\\d{1,2})\\s*['’′](?:\\s*(\\d{1,2})\\s*(?:[\"”″s]|'')?)?|(\\d{1,4})\\s*(?:[\"”″s]|''|sec))");
+
     public static final int MOST_METRES = 100_000;
     public static final int MOST_SECONDS = 36_000;
     public static final int MOST_RECOVERY = 3_600;
@@ -30,15 +37,46 @@ public final class BlockFields {
     /** Un numero che il server non legge, o fuori dai limiti: il blocco si rifiuta, con la frase di questa chiave. */
     public static final class Unreadable extends RuntimeException {
         private final String messageKey;
+        private final Where where;
 
         public Unreadable(String messageKey) {
+            this(messageKey, null);
+        }
+
+        private Unreadable(String messageKey, Where where) {
             super(messageKey, null, false, false);
             this.messageKey = messageKey;
+            this.where = where;
         }
 
         public String messageKey() {
             return messageKey;
         }
+
+        /** Dove: il blocco, la sessione e quello che c'era scritto; null quando non riguarda una sessione. */
+        public Where where() {
+            return where;
+        }
+
+        /** Lo stesso rifiuto, con la sessione e quello che c'era scritto. */
+        public Unreadable inSet(int set, String written) {
+            String text = written == null ? "" : written.strip();
+            // Un passo troppo lungo è lungo: sotto la frase ne bastano le prime parole.
+            return new Unreadable(messageKey, new Where(0, set, text.length() > 24 ? text.substring(0, 24) + "…" : text));
+        }
+
+        /** Lo stesso rifiuto, con il blocco. */
+        public Unreadable inBlock(int block) {
+            return where == null ? this : new Unreadable(messageKey, new Where(block, where.set(), where.written()));
+        }
+    }
+
+    /**
+     * Dove un blocco è stato rifiutato: il numero del blocco e della sessione, da uno, e quello che c'era scritto (19/10).
+     * Luca, con «Il recupero si scrive in secondi (90)» sopra a quattro recuperi che dicevano 90: la frase non diceva quale
+     * campo, e il campo sbagliato poteva essere in un altro blocco. Si scrive sotto la frase, con le parole dell'atleta.
+     */
+    public record Where(int block, int set, String written) {
     }
 
     /**
@@ -74,10 +112,27 @@ public final class BlockFields {
         return seconds;
     }
 
-    /** Il recupero dopo una serie: un numero solo sono secondi («90»), con i due punti minuti e secondi («1:30»). */
+    /**
+     * Il recupero dopo una sessione: un numero solo sono secondi («90»), con i due punti minuti e secondi («1:30»). E come lo
+     * scrive chi si allena (19/10): «90s», «90"», «2'», «1'30», «1'30"», con gli apici dritti o quelli che mette il
+     * telefono - un recupero rifiutato su un campo che sembrava giusto è peggio di uno letto con un po' di buon senso.
+     */
     public static Integer recovery(String value) {
         if (value != null && value.strip().length() > TextLimits.BLOCK_RECOVERY) {
             throw new Unreadable("plan.blocks.error.recovery");
+        }
+        String text = blankToNull(value);
+        if (text != null) {
+            Matcher marks = RECOVERY_MARKS.matcher(text.toLowerCase(java.util.Locale.ROOT));
+            if (marks.matches()) {
+                int seconds = marks.group(1) != null
+                        ? Integer.parseInt(marks.group(1)) * 60 + (marks.group(2) == null ? 0 : Integer.parseInt(marks.group(2)))
+                        : Integer.parseInt(marks.group(3));
+                if ((marks.group(2) != null && Integer.parseInt(marks.group(2)) > 59) || seconds > MOST_RECOVERY) {
+                    throw new Unreadable("plan.blocks.error.recovery");
+                }
+                return seconds;
+            }
         }
         Integer seconds = clockSeconds(value, false, "plan.blocks.error.recovery");
         if (seconds != null && seconds > MOST_RECOVERY) {

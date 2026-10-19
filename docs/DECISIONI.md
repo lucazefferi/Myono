@@ -357,6 +357,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-15 (2) — I dolori di oggi uno dopo l'altro sulla home, e la chat solo alla fine con il quadro
 - 2026-10-14 (5) — I grafici dagli screenshot come dai .FIT, e l'oscillazione, il rapporto verticale e il tempo di contatto
 - 2026-10-12 (4) — Le ripetute dal vivo con i due passi grandi sotto la parte in corso, e come si recupera scritto nella scheda
+- 2026-10-19 (1) — Un blocco rifiutato dice quale sessione e cosa c'era scritto; il recupero si legge come si scrive; «sessione» fuori dalla palestra
+- 2026-10-19 (3) — «I tuoi allenamenti»: le discipline chiuse con la V, il conto sotto il nome e «+ Aggiungi» sempre in vista
 
 ### Nutrizione, peso, check-up e salute
 
@@ -595,6 +597,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (11) — Dopo l'invio in chat la tastiera del telefono si chiude, e la conversazione si riprende lo spazio
 - 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
 - 2026-10-16 (5) — «Beta» accanto al logo, nella barra dell'app e in cima alla vetrina
+- 2026-10-19 (2) — Quello che si apre si fa vedere fino in fondo, solo se esce da sotto: anche nei fogli e per quello che compare
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 
 ### Mobile e integrazioni
@@ -34937,3 +34940,86 @@ l'immagine e avviati con `JarLauncher`. Nessuna prova lo vedeva: la suite e le I
 *Non fatto, di proposito*: il client della Responses API di Spring AI 2.1, finché non è stabile (si riguarda allora se
 prende il posto di `ResponsesChatModel`); e la soglia delle query della home, che è un'altra domanda e si guarda a parte. Nessuna variabile su Railway e nessuna migrazione: tornare indietro è un revert
 (`OPERAZIONI.md` §6.5).
+
+## 2026-10-19 (1) — Un blocco rifiutato dice quale sessione e cosa c'era scritto; il recupero si legge come si scrive; «sessione» fuori dalla palestra
+
+Luca, il 19/10, con la cattura di una scheda di corsa rifiutata: *«Il recupero l'ho scritto in secondi»* - sopra a quattro
+recuperi che dicevano 90, la frase «Il recupero si scrive in secondi (90) o in minuti e secondi (1:30)». La frase non diceva
+quale campo, e il campo sbagliato poteva essere in un altro blocco, chiuso: da fuori, il server rifiutava un 90.
+
+**Non riprodotto.** Con tre blocchi e i recuperi a 90, sulla creazione e sul salva, il server legge 90. Quindi la correzione è
+in due pezzi, e il primo serve a trovare il resto:
+
+- **Il rifiuto dice dove.** `BlockFields.Unreadable` porta un `Where` (il blocco e la sessione da uno, e quello che c'era scritto
+  nel campo che la chiave riguarda, tagliato a 24 caratteri); il servizio lo segna sul modulo (`PlanBlocksForm.refuse`, senza
+  setter: nessuna richiesta lo scrive), il controller lo passa come `builderErrorWhere`, e il frammento `refusal` lo scrive
+  dopo la frase: «Blocco 2, sessione 3: c'è scritto «90».». Vale per «Crea scheda», per il salva e per il salvataggio da solo
+  (il 422 di HTMX). Il blocco si conta nell'ordine della pagina.
+- **Il recupero si legge come lo scrive chi si allena**: oltre a «90» e «1:30», «90s», «90"», «90 sec», «2'», «1'30», «1'30"»,
+  con gli apici dritti o quelli che mette il telefono (’ ′ ″ ”). I secondi dopo l'apice restano sotto 60, il totale sotto
+  l'ora. Il campo prende 8 caratteri (`TextLimits.BLOCK_RECOVERY`, erano 5: «1′ 30″» non ci stava).
+
+**E «sessione» al posto di «serie»** (stesso messaggio: *«per attività diverse da palestra rinominare in sessione non
+serie»*): le chiavi dei blocchi (`plan.blocks.*`: aggiungi, togli, la misura, il conto) e le ripetute dal vivo (`live.iv.*`).
+«Serie» resta della palestra; «ripetuta» resta il nome di quello che si esegue nel tracker a blocchi.
+
+*Non fatto, di proposito*: un rifiuto che riguarda il blocco intero (il tipo, lo sport) non ha una sessione, e resta la frase
+sola; e la tastiera del recupero resta numerica (`inputmode="numeric"`), perché sul telefono il caso è «90»: gli apici
+arrivano incollati o da una foto letta. Provato: `ABlockScheduleAddsUpTest` (le forme), `ABlockScheduleIsSavedWholeTest` (il
+`Where` sul salva e sulla creazione), `AScheduleOfEverySportTest` (la frase resa nella pagina e nel 422), viste rosse senza la
+correzione.
+
+## 2026-10-19 (2) — Quello che si apre si fa vedere fino in fondo, solo se esce da sotto: anche nei fogli e per quello che compare
+
+Luca, il 19/10: *«Quando apro una scheda di blocco la pagina viene rimandata immediatamente al limite superiore, no,
+aggiungi una logica per cui in QUALSIASI caso in cui si apre una scheda, un box, un box di testo, una pagina ecc la schermata
+deve allinearsi automaticamente al limite inferiore dell'elemento appena aperto (solo nel caso in cui il limite inferiore
+dell'elemento aperto vada a finire sotto il limite inferiore della schermata e quindi fuori vista come nell'esempio di "tue
+considerazioni" in check up giornaliero)»*.
+
+**La causa del salto** era la regola del 2026-10-08 (4): inquadrava la `.card` intorno alla piega, e nella creazione di una
+scheda a blocchi la carta è tutto il modulo, più alto dello schermo, quindi ne portava la cima sotto la testata. Misurato col
+dito a 390 per 844, quattro blocchi: ogni apertura portava la pagina a y=320, e il blocco aperto finiva a 621–1184 con la barra
+a 764. E «Tue considerazioni» nel foglio del check-up non si muoveva affatto: i fogli erano esclusi, perché scorre il loro corpo
+e non la pagina.
+
+**La regola, ora** (`app.js`, «Quello che si apre si fa vedere fino in fondo»):
+
+- si muove **solo se il fondo esce da sotto**; allora il fondo va dodici punti sopra la barra (o sopra il fondo del riquadro che
+  scorre), e se è più alto dello spazio la cima va sotto la testata - mai verso l'alto;
+- **la carta intorno conta solo se ci sta tutta, e solo se sta dentro a quello che scorre** (un foglio è lui stesso una carta);
+  altrimenti si inquadra quello che si è aperto;
+- **dentro un foglio scorre il corpo del foglio**: il riquadro è il primo antenato che scorre davvero;
+- **anche quello che compare dopo un tocco**: un elemento che perde `hidden` entro 700 ms da un clic o un tasto, se comincia
+  sullo schermo (una riga scoperta lontano non si insegue) e non è fisso o appiccicato;
+- **aprire un blocco o un esercizio che chiude quello sopra tiene il sommario toccato sotto al dito**
+  (`window.hybrxTieniFermo`): senza, il sommario saliva da 645 a 151.
+
+Misurato col dito dopo: i blocchi a 390 finiscono a 752 con la barra a 764, a 360 per 640 (blocco più alto dello spazio) la
+cima a 81 sotto la testata a 69; «Tue considerazioni» nel foglio a 711 sul bordo a 723 (390) e a 507 su 519 (360); una
+casella scoperta da un tocco a 752, nessun movimento senza un tocco.
+
+*Non fatto, di proposito*: quello che compare cambiando una classe e non `hidden`, e quello che arriva con la risposta di una
+richiesta (oltre i 700 ms dal tocco): una pagina che si muove da sola quando nessuno l'ha toccata è il difetto opposto. «Una
+pagina» che si apre è una navigazione e parte dall'alto, come sempre. La prova (`AnOpenedFoldShowsItselfWholeTest`) tiene le
+forme sul sorgente, perché le prove non hanno un motore JavaScript; il comportamento si è visto in Chromium.
+
+## 2026-10-19 (3) — «I tuoi allenamenti»: le discipline chiuse con la V, il conto sotto il nome e «+ Aggiungi» sempre in vista
+
+Luca, il 19/10, sulla cattura di «I tuoi allenamenti»: *«tutte le discipline devono essere di base chiuse con la V a dx per
+espanderle, e devono indicare "X schede" per palestra, "X attività" per le altre discipline, e sotto o affianco "+aggiungi
+attività/scheda". Se non c'è niente rimane solo "+aggiungi attività"»*.
+
+La carta di una disciplina con allenamenti è una piega chiusa: il sommario ha la sagoma, il nome e sotto il conto, e la V a
+destra (la freccina di tutte le pieghe); dentro le righe di sempre. **«+ Aggiungi …» sta fuori dalla piega**, in fondo alla
+carta, quindi si vede anche chiusa. Una disciplina vuota non ha piega, conto né V: il nome e «+ Aggiungi». La piega si ricorda
+nel browser (`data-remember`), come le carte della home: chi apre la palestra, entra in una scheda e torna la trova aperta.
+
+**Uno scostamento, detto prima delle catture**: il conto e il comando usano il nome dell'allenamento di quello sport
+(`SportType.planNoun`, la regola del 2026-10-12 (2)): «3 schede» per la palestra, «attività» per corsa, nuoto, trail,
+camminata e trekking, ma «circuiti» per Hyrox e OCR e «WOD» per il CrossFit. Le chiavi sono contate
+(`plan.noun.count.*`, `{0,choice,…}`) e i comandi nuovi (`plan.noun.add.*`); «Nuova …» resta per il bottone della vista di uno
+sport (`?sport=`).
+
+Provato: `TheLibraryRowsTest` (chiusa senza `open`, il conto, la V, «+ Aggiungi» dopo la piega; la vuota senza piega),
+`AScheduleOfEverySportTest`; catture a 360 e 390, chiusa e con una disciplina aperta.

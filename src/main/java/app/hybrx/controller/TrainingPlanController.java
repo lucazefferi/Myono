@@ -90,6 +90,8 @@ public class TrainingPlanController {
      * old one without a script, and the page came back without saying why.
      */
     private static final String BUILDER_ERROR = "builderError";
+    /** Dove una scheda a blocchi e' stata rifiutata (19/10): il blocco, la sessione e quello che c'era scritto. */
+    private static final String BUILDER_ERROR_WHERE = "builderErrorWhere";
 
     /**
      * La carta di cui e' il rifiuto, perche' la frase si legga li' e non in cima: nel modello e nel flash,
@@ -709,6 +711,7 @@ public class TrainingPlanController {
                 response.setHeader("HX-Retarget", "#plan-blocks-error");
                 response.setHeader("HX-Reswap", "innerHTML");
                 model.addAttribute(BUILDER_ERROR, refused.get());
+                model.addAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
                 return REFUSAL;
             }
             Optional<app.hybrx.dto.TrainingPlanView> saved = plans.find(userId, planId);
@@ -723,6 +726,7 @@ public class TrainingPlanController {
         if (refused.isPresent()) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, refused.get());
+            redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
             return "redirect:/plans/" + planId + "#blocchi";
         }
         if (command == null || command.isBlank()) {
@@ -743,6 +747,7 @@ public class TrainingPlanController {
         if (created.refusal() != null) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
+            redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
             return "redirect:/plans/new?sport=" + scheduleSport(form.getSport()).id() + "#blocchi";
         }
         if (created.planId() == null) {

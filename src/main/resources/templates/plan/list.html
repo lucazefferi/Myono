@@ -62,24 +62,42 @@
     */-->
     <div class="plan-cards plan-disciplines" th:if="${sportFilter == null}"
          th:with="ordering=${plans.size() > 1}">
-        <section class="card plan-discipline" th:each="group : ${groups}" th:id="'sport-' + ${group.sport().id()}">
-            <header class="plan-discipline-head">
-                <span class="plan-discipline-ico" aria-hidden="true"
-                      th:with="glyph=${'sport-' + group.sport().name().toLowerCase()}"><span
+        <!--/* Chiuse, con la V a destra (Luca, 19/10: «tutte le discipline devono essere di base chiuse con la V a dx per
+             espanderle, e devono indicare "X schede" per palestra, "X attività" per le altre discipline, e sotto o affianco
+             "+ aggiungi attività/scheda". Se non c'è niente rimane solo "+ aggiungi attività"»). Il conto dice il nome
+             dell'allenamento di quello sport (SportType.planNoun: anche WOD e circuiti, la regola del 12/10). La piega si
+             ricorda per browser (data-remember): chi apre la palestra e torna dalla scheda la trova aperta. «+ Aggiungi» sta
+             fuori dalla piega, quindi si vede anche chiusa; senza allenamenti la carta non ha piega, né conto, né V. */-->
+        <section class="card plan-discipline" th:each="group : ${groups}" th:id="'sport-' + ${group.sport().id()}"
+                 th:with="noun=${group.sport().planNoun()}, glyph=${'sport-' + group.sport().name().toLowerCase()},
+                          name=${'sport.' + group.sport().name().toLowerCase()}">
+            <details class="plan-discipline-fold" th:unless="${#lists.isEmpty(group.plans())}"
+                     th:attr="data-remember='plan-sport-' + ${group.sport().id()}">
+                <summary class="plan-discipline-head">
+                    <span class="plan-discipline-ico" aria-hidden="true"><span
+                          th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
+                    <span class="plan-discipline-title">
+                        <h2 class="plan-discipline-name" th:text="#{${name}}">Palestra</h2>
+                        <span class="plan-discipline-count"
+                              th:text="#{${'plan.noun.count.' + noun}(${group.plans().size()})}">3 schede</span>
+                    </span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </summary>
+                <ul class="record-list plan-discipline-list">
+                    <th:block th:each="plan, row : ${group.plans()}">
+                        <li th:replace="~{plan/list :: planRow(${plan}, ${row.first}, ${row.last}, ${plans.indexOf(plan)},
+                                         ${ordering}, ${ordering and group.plans().size() > 1})}"></li>
+                    </th:block>
+                </ul>
+            </details>
+            <header class="plan-discipline-head" th:if="${#lists.isEmpty(group.plans())}">
+                <span class="plan-discipline-ico" aria-hidden="true"><span
                       th:replace="~{fragments/icons :: icon(${glyph})}"></span></span>
-                <h2 class="plan-discipline-name" th:text="#{'sport.' + ${group.sport().name().toLowerCase()}}">Palestra</h2>
-                <span class="plan-discipline-count" th:unless="${#lists.isEmpty(group.plans())}"
-                      th:text="${group.plans().size()}">3</span>
+                <h2 class="plan-discipline-name" th:text="#{${name}}">Corsa</h2>
             </header>
-            <ul class="record-list plan-discipline-list" th:unless="${#lists.isEmpty(group.plans())}">
-                <th:block th:each="plan, row : ${group.plans()}">
-                    <li th:replace="~{plan/list :: planRow(${plan}, ${row.first}, ${row.last}, ${plans.indexOf(plan)},
-                                     ${ordering}, ${ordering and group.plans().size() > 1})}"></li>
-                </th:block>
-            </ul>
             <a class="plan-discipline-new" th:href="@{/plans/new(sport=${group.sport().id()})}">
                 <span class="plan-discipline-plus" aria-hidden="true">+</span>
-                <span th:text="#{${'plan.noun.new.' + group.sport().planNoun()}}">New</span>
+                <span th:text="#{${'plan.noun.add.' + noun}}">Aggiungi scheda</span>
             </a>
         </section>
         <form id="plan-order" th:action="@{/plans/order}" method="post" th:if="${ordering}"></form>

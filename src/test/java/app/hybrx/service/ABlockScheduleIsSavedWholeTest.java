@@ -110,14 +110,18 @@ class ABlockScheduleIsSavedWholeTest {
                 new TrainingPlanBlock.SetPlan(null, 180, "Z3", 60), new TrainingPlanBlock.SetPlan(null, 120, null, null));
     }
 
+    private PlanBlocksForm lastForm;
+
     @Test
-    @DisplayName("un numero illeggibile rifiuta tutto: niente del resto si scrive")
+    @DisplayName("un numero illeggibile rifiuta tutto, e dice dove: niente del resto si scrive")
     void oneBadFigureRefusesTheWhole() {
-        Optional<String> refused = service.saveBlocks(ATHLETE, PLAN, form("Nome nuovo",
+        Optional<String> refused = service.saveBlocks(ATHLETE, PLAN, lastForm = form("Nome nuovo",
                 row(warmup.getId(), "WARMUP", "DISTANCE", null, set("3000", "nuovo", "")),
                 row(work.getId(), "WORK", "DISTANCE", null, set("1000", "", ""), set("4:00", "", ""))), null);
 
         assertThat(refused).as("un tempo nella colonna dei metri").contains("plan.blocks.error.distance");
+        assertThat(lastForm.getRefusedAt()).as("il rifiuto dice dove: il secondo blocco, la seconda sessione")
+                .isEqualTo(new app.hybrx.dto.BlockFields.Where(2, 2, "4:00"));
         assertThat(plan.getName()).isEqualTo("Ripetute");
         assertThat(plans(warmup)).as("il blocco scritto bene accanto non si scrive")
                 .containsExactly(new TrainingPlanBlock.SetPlan(2000, null, "facile", null));
@@ -223,6 +227,7 @@ class ABlockScheduleIsSavedWholeTest {
         bad.setSport("RUNNING");
         assertThat(service.createBlocks(ATHLETE, bad, null).refusal()).as("mille minuti")
                 .isEqualTo("plan.blocks.error.duration");
+        assertThat(bad.getRefusedAt()).isEqualTo(new app.hybrx.dto.BlockFields.Where(1, 1, "1000"));
         Mockito.verify(repository, Mockito.never()).save(Mockito.any());
 
         PlanBlocksForm gym = form("Spinta", row(null, "WORK", "DISTANCE", null, set("", "", "")));

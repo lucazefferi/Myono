@@ -91,13 +91,22 @@ class ABlockScheduleAddsUpTest {
         assertThat(BlockFields.duration("1:05:00")).isEqualTo(3900);
         assertThat(BlockFields.recovery("90")).isEqualTo(90);
         assertThat(BlockFields.recovery("1:30")).isEqualTo(90);
+        // Come lo scrive chi si allena (19/10): gli apici dritti, quelli del telefono, la «s».
+        assertThat(BlockFields.recovery("90s")).isEqualTo(90);
+        assertThat(BlockFields.recovery("90\"")).isEqualTo(90);
+        assertThat(BlockFields.recovery("90 sec")).isEqualTo(90);
+        assertThat(BlockFields.recovery("2'")).isEqualTo(120);
+        assertThat(BlockFields.recovery("1'30")).isEqualTo(90);
+        assertThat(BlockFields.recovery("1’30”")).isEqualTo(90);
+        assertThat(BlockFields.recovery("1′ 30″")).isEqualTo(90);
 
         for (Runnable refused : List.<Runnable>of(
                 () -> BlockFields.metres("2.5.1", "km"), () -> BlockFields.metres("0", "m"),
                 () -> BlockFields.metres("101", "km"), () -> BlockFields.metres("400,5", "m"),
                 () -> BlockFields.metres("2,5", "m"),
                 () -> BlockFields.duration("45:75"), () -> BlockFields.duration("11:00:00"),
-                () -> BlockFields.recovery("2:00:00"), () -> BlockFields.recovery("tanto"))) {
+                () -> BlockFields.recovery("2:00:00"), () -> BlockFields.recovery("tanto"),
+                () -> BlockFields.recovery("1'75"), () -> BlockFields.recovery("90'"))) {
             assertThatThrownBy(refused::run).isInstanceOf(BlockFields.Unreadable.class);
         }
     }

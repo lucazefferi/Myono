@@ -5358,8 +5358,10 @@ window.hybrxPagina = (function () {
     exercise.dataset.planCreateAccordionReady = '1';
     exercise.addEventListener('toggle', function () {
       if (!exercise.open) return;
-      exerciseRows(form).forEach(function (other) {
-        if (other !== exercise) other.open = false;
+      window.hybrxTieniFermo(exercise, function () {
+        exerciseRows(form).forEach(function (other) {
+          if (other !== exercise) other.open = false;
+        });
       });
     });
   }
@@ -5846,8 +5848,10 @@ window.hybrxPagina = (function () {
   document.addEventListener('toggle', function (event) {
     var row = event.target;
     if (!row.matches || !row.matches('[data-plan-create-block-row]') || !row.open) return;
-    rows(row.parentElement).forEach(function (other) {
-      if (other !== row) other.open = false;
+    window.hybrxTieniFermo(row, function () {
+      rows(row.parentElement).forEach(function (other) {
+        if (other !== row) other.open = false;
+      });
     });
   }, true);
 
@@ -7860,29 +7864,40 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
- * Una piega che si apre si fa vedere tutta.
+ * Quello che si apre si fa vedere fino in fondo.
  *
  * Luca, 08/10, aprendo «Dettagli alimentazione» sulla home: «quando e' espansa qualsiasi box la schermata deve
  * scorrere in modo da inquadrarla tutta. Ora si espande la box ma rimane falciata di sotto, costringendomi a una
  * seconda azione per scorrere. [...] Scorrere gia' automaticamente la schermata per visualizzare i contenuti della
  * box allineata al limite inferiore (sopra la barra). Se il contenuto e' molto lungo, allineare la box al limite
- * superiore».
+ * superiore». E il 19/10, aprendo un blocco di una scheda nuova: «la pagina viene rimandata immediatamente al limite
+ * superiore, no, aggiungi una logica per cui in QUALSIASI caso in cui si apre una scheda, un box, un box di testo [...]
+ * la schermata deve allinearsi automaticamente al limite inferiore dell'elemento appena aperto (solo nel caso in cui il
+ * limite inferiore [...] vada a finire sotto il limite inferiore della schermata»), con «Tue considerazioni» del check-up.
  *
- * La regola, in un posto solo e per ogni <details> (la scatola e' la carta che lo contiene, o la piega stessa):
- *  - sta tutta fra la testata e la barra in basso: non si muove niente;
- *  - esce da sotto ma ci sta: la pagina scorre finche' il fondo della scatola e' sopra la barra;
- *  - e' piu' alta dello spazio fra le due: la pagina scorre finche' la cima della scatola e' sotto la testata.
+ * LA REGOLA, in un posto solo:
+ *  - il fondo di quello che si e' aperto sta sopra al bordo di sotto: non si muove niente, nemmeno se la cima e' sopra;
+ *  - esce da sotto: si scorre finche' il fondo e' dodici punti sopra la barra in basso (o il fondo del riquadro che scorre);
+ *  - e' piu' alto dello spazio: si scorre finche' la cima e' sotto la testata, e mai verso l'alto.
+ * Il salto in cima del 19/10 era la carta: si inquadrava la `.card` intorno alla piega, e nella creazione la carta e' tutto
+ * il modulo dei blocchi, piu' alta dello schermo - quindi la sua cima. La carta conta ora solo se ci sta tutta.
  *
- * SOLO DOPO UN GESTO SULLA PIEGA. Una piega si apre anche da sola - al caricamento, per `data-remember` e per i fogli che il
- * server manda aperti, e anche arrivando da un'altra pagina della barra - e li' la pagina non deve muoversi. Il gesto e'
- * l'ultimo clic o tasto, dentro alla piega, di non piu' di 700 ms prima: anche «Registra un pasto» e' la riga di una piega.
+ * COSA SI APRE: un <details>, e un elemento che perde `hidden` (una casella di testo, un pannello, una riga che compare).
+ * Dentro un foglio modale scorre il corpo del foglio, non la pagina: il riquadro che scorre e' il primo antenato che
+ * scorre davvero, e i bordi sono i suoi.
+ *
+ * SOLO DOPO UN GESTO. Una piega si apre anche da sola - al caricamento, per `data-remember`, per i fogli che il server
+ * manda aperti, arrivando da un'altra pagina della barra - e un elemento si scopre anche alla risposta di una richiesta:
+ * li' la pagina non deve muoversi. Il gesto e' l'ultimo clic o tasto di non piu' di 700 ms prima; per una piega, dentro di
+ * lei (anche «Registra un pasto» e' la riga di una piega). E quello che si scopre conta solo se comincia sullo schermo:
+ * una riga che si scopre lontano (la X di un blocco quando se ne aggiunge un altro) non si insegue.
  *
  * SOTTO, DOPO UN FOTOGRAMMA: gli altri ascolti di `toggle` (l'esercizio che chiude gli altri, `data-remember`)
  * cambiano la pagina nello stesso istante, e la misura giusta e' quella dopo. Se la scatola cambia ancora altezza
  * (un contenuto che si assesta), una seconda misura la riprende. `toggle` non risale: si ascolta in cattura.
  *
- * Fuori: i fumetti del «?», il menu laterale, le conversazioni (scorrono nel loro riquadro) e quello che sta dentro un
- * foglio modale, che ha il suo scorrimento. «Riduci movimento»: senza animazione.
+ * Fuori: i fumetti del «?», il menu laterale, le conversazioni (scorrono nel loro riquadro), la testata, la barra e quello
+ * che sta fermo sullo schermo (fisso o appiccicato). «Riduci movimento»: senza animazione.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -7899,11 +7914,44 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('click', gesto, true);
   document.addEventListener('keydown', gesto, true);
 
-  function esclusa(piega) {
-    return !!piega.closest('dialog, .explain, .menu-group, .bubble, #chat-scroll');
+  function appenaToccato() {
+    return performance.now() - ultimoGesto <= GESTO_MS;
   }
 
-  function limiti() {
+  /*
+   * Quello che si e' toccato resta sotto al dito mentre il resto cambia (19/10): aprire un blocco o un esercizio chiude
+   * quello aperto sopra, e senza questo il sommario appena toccato saliva di cinquecento punti (da 645 a 151, a 390).
+   * Si misura la cima prima, si cambia, e la pagina scorre subito della differenza; il fondo lo inquadra poi la regola sotto.
+   */
+  window.hybrxTieniFermo = function (el, cambia) {
+    var prima = el.getBoundingClientRect().top;
+    cambia();
+    var scarto = el.getBoundingClientRect().top - prima;
+    if (Math.abs(scarto) > 1) {
+      window.scrollBy({ top: scarto, behavior: 'instant' });
+    }
+  };
+
+  function esclusa(el) {
+    return !!el.closest('.explain, .menu-group, .bubble, #chat-scroll, nav.top, .bottom-bar');
+  }
+
+  /* Il primo antenato che scorre davvero (il corpo di un foglio), o null: la pagina. */
+  function riquadro(el) {
+    for (var su = el.parentElement; su && su !== document.body && su !== document.documentElement; su = su.parentElement) {
+      var y = window.getComputedStyle(su).overflowY;
+      if ((y === 'auto' || y === 'scroll') && su.scrollHeight > su.clientHeight + 1) {
+        return su;
+      }
+    }
+    return null;
+  }
+
+  function limiti(scorre) {
+    if (scorre) {
+      var r = scorre.getBoundingClientRect();
+      return { sopra: r.top + ARIA, sotto: r.bottom - ARIA };
+    }
     var testata = document.querySelector('nav.top');
     var barra = document.querySelector('.bottom-bar');
     var sopra = testata ? testata.getBoundingClientRect().bottom : 0;
@@ -7911,29 +7959,55 @@ document.addEventListener('toggle', function (event) {
     return { sopra: sopra + ARIA, sotto: sotto - ARIA };
   }
 
-  /* Di quanto deve scorrere la pagina (positivo: verso il basso) perche' la scatola sia dove deve stare. */
-  function scarto(scatola) {
+  /* Di quanto deve scorrere (positivo: verso il basso) perche' il fondo della scatola sia in vista; mai verso l'alto. */
+  function scarto(scatola, l) {
     var r = scatola.getBoundingClientRect();
-    var l = limiti();
+    if (r.bottom <= l.sotto) {
+      return 0;
+    }
     if (r.height > l.sotto - l.sopra) {
-      return r.top - l.sopra;
+      return Math.max(0, r.top - l.sopra);
     }
-    if (r.bottom > l.sotto) {
-      return r.bottom - l.sotto;
-    }
-    if (r.top < l.sopra) {
-      return r.top - l.sopra;
-    }
-    return 0;
+    return r.bottom - l.sotto;
   }
 
-  function inquadra(scatola) {
-    var d = Math.round(scarto(scatola));
-    if (d) {
+  /*
+   * La carta intorno, se ci sta tutta e sta dentro a quello che scorre; altrimenti quello che si e' aperto (il blocco, non
+   * il modulo dei blocchi). Un foglio e' lui stesso una carta, che contiene il suo corpo: il suo fondo e' sempre in vista.
+   */
+  function scatolaDi(el, l, scorre) {
+    var carta = el.parentElement && el.parentElement.closest('.card');
+    if (carta && (!scorre || scorre.contains(carta)) && carta.getBoundingClientRect().height <= l.sotto - l.sopra) {
+      return carta;
+    }
+    return el;
+  }
+
+  function inquadra(el) {
+    var scorre = riquadro(el);
+    var l = limiti(scorre);
+    var d = Math.round(scarto(scatolaDi(el, l, scorre), l));
+    if (d > 0) {
       var ridotto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollBy({ top: d, behavior: ridotto ? 'instant' : 'smooth' });
+      (scorre || window).scrollBy({ top: d, behavior: ridotto ? 'instant' : 'smooth' });
     }
     return d;
+  }
+
+  /* Dopo un fotogramma, e di nuovo se intanto ha cambiato altezza. */
+  function seguiDopo(el, ancoraAperto) {
+    window.requestAnimationFrame(function () {
+      if (!ancoraAperto()) {
+        return;
+      }
+      var altezza = el.getBoundingClientRect().height;
+      inquadra(el);
+      window.setTimeout(function () {
+        if (ancoraAperto() && Math.abs(el.getBoundingClientRect().height - altezza) > 2) {
+          inquadra(el);
+        }
+      }, 350);
+    });
   }
 
   document.addEventListener('toggle', function (event) {
@@ -7943,23 +8017,47 @@ document.addEventListener('toggle', function (event) {
     }
     // Un tocco dentro alla piega, di poco prima: un tocco altrove - la barra che porta alla home, dove una piega ricordata si
     // riapre da sola - non e' il gesto di questa piega.
-    if (performance.now() - ultimoGesto > GESTO_MS || !dove || !piega.contains(dove)) {
+    if (!appenaToccato() || !dove || !piega.contains(dove)) {
       return;
     }
-    var scatola = piega.closest('.card') || piega;
-    window.requestAnimationFrame(function () {
-      if (!piega.open) {
+    seguiDopo(piega, function () { return piega.open; });
+  }, true);
+
+  /* Un elemento che perde `hidden` dopo un gesto: il piu' basso di quelli che cominciano sullo schermo. */
+  function scoperti(mutazioni) {
+    if (!appenaToccato()) {
+      return;
+    }
+    var scelto = null;
+    var fondo = -Infinity;
+    mutazioni.forEach(function (m) {
+      var el = m.target;
+      if (m.oldValue === null || el.hidden || el.tagName === 'DIALOG' || !el.getClientRects().length || esclusa(el)) {
         return;
       }
-      var altezza = scatola.getBoundingClientRect().height;
-      inquadra(scatola);
-      window.setTimeout(function () {
-        if (piega.open && Math.abs(scatola.getBoundingClientRect().height - altezza) > 2) {
-          inquadra(scatola);
-        }
-      }, 350);
+      var posizione = window.getComputedStyle(el).position;
+      if (posizione === 'fixed' || posizione === 'sticky') {
+        return;
+      }
+      var r = el.getBoundingClientRect();
+      var l = limiti(riquadro(el));
+      if (r.height < 1 || r.top >= l.sotto || r.bottom <= l.sopra) {
+        return;
+      }
+      if (r.bottom > fondo) {
+        fondo = r.bottom;
+        scelto = el;
+      }
     });
-  }, true);
+    if (scelto) {
+      var el = scelto;
+      seguiDopo(el, function () { return !el.hidden && el.isConnected; });
+    }
+  }
+
+  new MutationObserver(scoperti).observe(document.documentElement, {
+    subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true
+  });
 })();
 
 /* ---------------------------------------------------------------------------

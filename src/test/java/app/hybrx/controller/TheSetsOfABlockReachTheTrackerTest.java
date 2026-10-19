@@ -18,9 +18,9 @@ import app.hybrx.model.TrainingPlanBlock.SetPlan;
 import app.hybrx.view.TemplatePages;
 
 /**
- * Le serie diverse di un blocco nel tracker (V157, il mock approvato «tracker serie»: «Ripetute · 4 serie», sotto «5 km ·
- * passo 4:25–4:40», il piano di ogni serie piccolo sopra le sue caselle, «2 km» sotto il numero della serie che non e' da
- * mille), sulla pagina resa dal controller vero.
+ * Le serie diverse di un blocco nel tracker (V157, il mock approvato «tracker serie»: «Ripetute · 4 serie», dal 19/10
+ * «4 sessioni»; sotto «5 km · passo 4:25–4:40», il piano di ogni serie piccolo sopra le sue caselle, «2 km» sotto il
+ * numero della serie che non e' da mille), sulla pagina resa dal controller vero.
  */
 class TheSetsOfABlockReachTheTrackerTest {
 
@@ -44,7 +44,7 @@ class TheSetsOfABlockReachTheTrackerTest {
         String card = TemplatePages.element(new TrackerPages().with(open).open(open.id()).page(),
                 "id=\"session-block-" + block.id() + "\"");
 
-        assertThat(card).contains(">Ripetute · 4 serie<").contains(">5 km<").contains(">4:25–4:40<")
+        assertThat(card).contains(">Ripetute · 4 sessioni<").contains(">5 km<").contains(">4:25–4:40<")
                 .as("la prima serie non ripete la sua misura; la quarta si'").contains(">2 km<")
                 .as("il piano di ogni serie sopra le caselle").contains(">9:20<").contains(">4:25<").contains(">2:00<")
                 .as("il timer della terza parte dal suo recupero").contains("data-rest-plan=\"120\"");

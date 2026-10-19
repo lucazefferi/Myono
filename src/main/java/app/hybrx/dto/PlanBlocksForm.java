@@ -18,6 +18,23 @@ import java.util.UUID;
  */
 public class PlanBlocksForm {
 
+    /**
+     * Dove il server ha rifiutato i blocchi, o null (19/10): il blocco, la sessione e quello che c'era scritto, sotto la frase.
+     * Non è un campo del modulo - niente setter, quindi nessuna richiesta lo scrive - ma lo mette il servizio che rifiuta.
+     */
+    private BlockFields.Where refusedAt;
+
+    public BlockFields.Where getRefusedAt() {
+        return refusedAt;
+    }
+
+    /** Il servizio segna dove ha rifiutato; null lascia com'era. */
+    public void refuse(BlockFields.Where where) {
+        if (where != null) {
+            this.refusedAt = where;
+        }
+    }
+
     private String name;
     private String sport;
     private List<BlockRow> blocks = new ArrayList<>();

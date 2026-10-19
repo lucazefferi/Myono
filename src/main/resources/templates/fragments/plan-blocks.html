@@ -112,11 +112,11 @@
     </div>
     <button class="session-add-set" th:if="${saved and sets.size() < mostSets}" type="submit" name="command"
             formnovalidate th:value="'addSet:' + ${row.id}">
-        <span aria-hidden="true">+</span><span th:text="#{plan.set.add}">Add set</span>
+        <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
     <button class="session-add-set" th:unless="${saved}" type="button" data-plan-create-add-set
             th:attr="data-most=${mostSets}">
-        <span aria-hidden="true">+</span><span th:text="#{plan.set.add}">Add set</span>
+        <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
     <!--/* Come si recupera (V165, Luca 12/10: «Nei riposi deve dire se sono camminati, fermi o jogging»): uno per blocco, solo
          per corsa e trail - il foglio di stile lo mostra a loro, come la stazione a Hyrox -; le ripetute dal vivo lo dicono
