@@ -442,8 +442,23 @@ public class DashboardCommentService {
      * is the version an athlete finds.
      */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
+        return stored(userId, comments.advice(userId));
+    }
+
+    /**
+     * The rows on file for each box, as they are, for a page that asks both {@link #stored(UUID, Map)} and
+     * {@link #needingAdvice(UUID, DashboardSummary, Map)}: the home read the table twice in one render (19/10,
+     * the query count over its threshold), and two reads are two chances to see two versions of it.
+     */
+    public Map<DashboardBox, BoxAdvice> onFile(UUID userId) {
+        return comments.advice(userId);
+    }
+
+    /** {@link #stored(UUID)} over rows already read with {@link #onFile}; the map handed in is not changed. */
+    public Map<DashboardBox, BoxAdvice> stored(UUID userId, Map<DashboardBox, BoxAdvice> onFile) {
         Days days = daysFor(clock.now(userId));
-        Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        Map<DashboardBox, BoxAdvice> stored = new java.util.EnumMap<>(DashboardBox.class);
+        stored.putAll(onFile);
         // A box that never writes has nothing current to show, and what it does show is a fossil.
         //
         // Reported from a live screen: the volume card carried a sentence stamped 03/08 00:19 on the
@@ -494,6 +509,11 @@ public class DashboardCommentService {
      * opens neither page that day — which a 04:00 cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
+        return needingAdvice(userId, summary, comments.advice(userId));
+    }
+
+    /** {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}. */
+    public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile) {
         // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
         // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
         // da riscrivere e poi si riscrive datato a ieri.
@@ -503,7 +523,7 @@ public class DashboardCommentService {
         // rather than free - but the dashboard had already built it two lines earlier, and a page
         // that reads the same thing twice in one render is a page that can read two versions of it.
         String summaryFacts = summary.factsFingerprint();
-        Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        Map<DashboardBox, BoxAdvice> stored = onFile;
         // The dated sessions, read once for the whole page.
         //
         // This was inside the loop, so the same query ran once per box that writes advice - four

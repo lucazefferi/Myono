@@ -103,6 +103,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // allungare: una query sull'indice dell'atleta, che quasi sempre risponde «no» (SchedulePlanService.topUpIfDue).
         // Un venerdi' sul banco resta sotto 56; la domenica e il lunedi', il giorno piu' caro, 57.
         // Il 09/10 l'invito della domenica e del lunedi' se ne va con la settimana proposta (L7): una lettura in meno, 56.
+        // Il 19/10 il lunedi' era tornato a 57 (main rosso in CI): i commenti dei riquadri si leggevano due volte, una per
+        // quello che si mostra e una per quello che si riscrive (DashboardCommentService.onFile). Una volta sola: 56.
+        // Restano doppie l'elenco delle schede (il coach e la carta della palestra), i dolori e gli obiettivi: DECISIONI 2026-10-19 (10).
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
     }
 

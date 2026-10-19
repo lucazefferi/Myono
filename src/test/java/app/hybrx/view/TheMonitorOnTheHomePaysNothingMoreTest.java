@@ -134,8 +134,10 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
     /** La home, con quello che il servizio vero dice dei pareri: cosa c'è, e cosa è da scrivere. */
     private String home() throws Exception {
         HomePages home = new HomePages();
-        when(home.comments.stored(ATHLETE)).thenAnswer(ask -> service.stored(ATHLETE));
-        when(home.comments.needingAdvice(eq(ATHLETE), any())).thenAnswer(ask -> service.needingAdvice(ATHLETE, ask.getArgument(1)));
+        when(home.comments.onFile(ATHLETE)).thenAnswer(ask -> service.onFile(ATHLETE));
+        when(home.comments.stored(eq(ATHLETE), any())).thenAnswer(ask -> service.stored(ATHLETE, ask.getArgument(1)));
+        when(home.comments.needingAdvice(eq(ATHLETE), any(), any()))
+                .thenAnswer(ask -> service.needingAdvice(ATHLETE, ask.getArgument(1), ask.getArgument(2)));
         return home.render(Map.of());
     }
 

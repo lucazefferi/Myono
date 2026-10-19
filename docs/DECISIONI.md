@@ -680,6 +680,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-14 (4) — Dieci screenshot si fermavano al 28%: dal «+» di un allenamento le foto partono una per richiesta
 - 2026-10-18 (1) — Spring Boot 4 e Spring AI 2: la migrazione, e le tre cose che cambiavano senza un errore
 
+- 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
 - 1. Deliberate deviations
@@ -35220,3 +35221,15 @@ V167 non ce n'è nessuno.
 
 *Non fatto, di proposito.* Nessun avviso ai due atleti che erano collegati: la loro storia resta, e da settimane non
 arrivava niente. Nessuna revoca su strava.com: con l'applicazione inattiva non risponde, ed è il motivo dell'uscita.
+
+## 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
+
+`main` era rosso in CI per una prova sola, `TheHomeCountsItsQueriesIT`: la seconda apertura della home faceva 57
+istruzioni, sopra la soglia di 56 (il lunedì, il giorno più caro del fixture). Contate una per una sul banco: la tabella
+dei commenti dei riquadri si leggeva due volte nella stessa pagina, da `stored` (quello che si mostra) e da
+`needingAdvice` (quello che si riscrive). Ora il controller legge le righe una volta (`DashboardCommentService.onFile`) e
+le passa a tutte e due; le altre pagine continuano a chiamare `stored(userId)`, che legge da sé. 56, verde.
+
+*Non fatto, e scritto.* Nella stessa pagina restano altre letture doppie: l'elenco delle schede (tre istruzioni, una volta
+per il coach dei riquadri e una per la carta della palestra), i dolori aperti (la domanda «Come va?» e l'impronta del
+coach) e gli obiettivi (tre volte). La soglia resta 56 e non sale: la prossima carta nuova sulla home dovrà toglierne una.

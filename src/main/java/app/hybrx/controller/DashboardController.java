@@ -456,9 +456,11 @@ public class DashboardController {
             model.addAttribute("painAskStep", answered + 1);
             model.addAttribute("painAskOf", answered + painFollowUp.dueCount(openPains, athlete.now()));
         }
-        model.addAttribute("boxComments", boxComments.stored(user.id()));
+        // Le righe dei riquadri lette una volta, per quello che si mostra e per quello che si riscrive (19/10).
+        var onFile = boxComments.onFile(user.id());
+        model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.hybrx.model.DashboardBox.class)
-                : boxComments.needingAdvice(user.id(), summary));
+                : boxComments.needingAdvice(user.id(), summary, onFile));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
