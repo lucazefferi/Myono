@@ -97,11 +97,6 @@ public class AccountResetTest {
         List<String> cleared = AccountResetRepository.clearedTables();
 
         for (String table : hangsOffUsers()) {
-            // Il collegamento di Strava: non lo legge più nessuno, e la V167 lo toglie nel rilascio dopo questo
-            // (DECISIONI 2026-10-19 (9)). Quel commit toglie anche questa riga.
-            if (table.equals("provider_connections")) {
-                continue;
-            }
             assertThat(cleared.contains(table) || DELIBERATELY_KEPT.contains(table))
                     .as("%s is neither cleared by the reset nor listed as deliberately kept - "
                             + "decide which it is", table)

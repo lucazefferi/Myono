@@ -52,10 +52,7 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
      * esercizi, lo stesso per tutti.
      */
     private static final Set<String> NOT_EXPORTED = Set.of("flyway_schema_history", "persistent_logins",
-            "exercise_catalog",
-            // Le tre di Strava: non le legge piu' nessuno, e la V167 le toglie nel rilascio dopo questo (DECISIONI
-            // 2026-10-19 (9)). Quel commit toglie anche questa riga.
-            "provider_connections", "provider_events", "strava_subscription");
+            "exercise_catalog");
 
     /**
      * Le colonne che non escono. L'hash della password e il gettone di un lavoro di
