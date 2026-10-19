@@ -200,6 +200,37 @@ public class TrainingPlanService {
     }
 
     /**
+     * «Per sempre nella scheda» (19/10): l'esercizio fatto oggi al posto della voce la prende. Se è uno dei simili che
+     * «Sostituisci» propone, è {@link #replace}; altrimenti - un esercizio scritto dall'atleta, o del catalogo ma di un altro
+     * movimento - il nome com'era oggi, collegato come qualunque nome scritto ({@link CatalogLink}). In tutti e due i casi i
+     * carichi della scheda diventano quelli dell'ultima volta di quell'esercizio, e il consiglio di salire se ne va.
+     *
+     * @return false quando la scheda o la voce non sono dell'atleta, e non si è scritto niente
+     */
+    @Transactional
+    public boolean replaceForGood(UUID userId, UUID planId, UUID exerciseId, String name, String catalogId,
+            String language) {
+        TrainingPlanExercise exercise = plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId)).orElse(null);
+        if (exercise == null || name == null || name.isBlank()) {
+            return false;
+        }
+        if (catalogId != null && exercise.getCatalogId() != null && candidates.similarTo(exercise.getCatalogId()).stream()
+                .anyMatch(option -> option.id().equals(catalogId))) {
+            return replace(userId, planId, exerciseId, catalogId, language);
+        }
+        exercise.update(exerciseName(name), null);
+        link(exercise, links.of(name, catalogId));
+        for (app.hybrx.model.TrainingPlanSet set : exercise.getSets()) {
+            set.update(set.getReps(), null, set.getRestSeconds());
+        }
+        loadsOfLastTime(userId, exercise);
+        exercise.setCoachRaiseStep(null);
+        exercisesWritten(userId);
+        return true;
+    }
+
+    /**
      * Quello che il foglio «Sostituisci» mostra.
      *
      * @param exerciseName il nome com'è sulla scheda

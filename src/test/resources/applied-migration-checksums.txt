@@ -166,3 +166,4 @@ V162__a_file_for_one_workout.sql 289517661
 V163__how_a_run_is_run.sql 63660161
 V164__a_deleted_workout_leaves_the_other_one.sql -1927685871
 V165__how_a_recovery_is_done.sql -1888028962
+V166__a_swap_is_remembered.sql 1906317764

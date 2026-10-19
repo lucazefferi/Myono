@@ -360,6 +360,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (1) — Un blocco rifiutato dice quale sessione e cosa c'era scritto; il recupero si legge come si scrive; «sessione» fuori dalla palestra
 - 2026-10-19 (3) — «I tuoi allenamenti»: le discipline chiuse con la V, il conto sotto il nome e «+ Aggiungi» sempre in vista
 - 2026-10-19 (4) — Una scheda fotografata si apre nell'editor con il nome da scrivere, e nasce solo con «Crea scheda»
+- 2026-10-19 (7) — La sostituzione dell'ultima volta si ricorda: la carta la ripropone con i chili di allora, e chiede se metterla nella scheda per sempre
 - 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
 
 ### Nutrizione, peso, check-up e salute
@@ -35097,3 +35098,46 @@ scuro. Nell'arancio e nella viola il dettaglio è quasi bianco, e la spunta acce
 
 Provato: `ADoneSetWearsTheDetailColourTest` (le quattro regole, vista rossa sul foglio di prima); catture a 390 nelle cinque
 tavolozze.
+
+## 2026-10-19 (7) — La sostituzione dell'ultima volta si ricorda: la carta la ripropone con i chili di allora, e chiede se metterla nella scheda per sempre
+
+Luca, il 19/10, con la carta di «Alzate laterali ai cavi» al posto di «Alzate laterali - braccio singolo»: *«Se sostituisco un
+esercizio, la volta successiva in cui seguo la stessa scheda deve ricordarmi che lo avevo sostituito, e con quale esercizio lo
+avevo sostituito in passato (se più di uno mostrarli tutti) la volta scorsa, e chiedendo se voglio sostituirlo di nuovo; se
+accetto precaricarlo coi carichi che avevo usato, salvandoli, e poi mostrarli in trend carichi. Se accetto chiedere anche se
+voglio sostituirlo definitivamente e per sempre nella scheda»*.
+
+**Prima.** «Sostituisci per oggi» (2026-10-08 (6)) valeva solo quella volta: alla seduta dopo la carta tornava l'esercizio della
+scheda, e la sostituzione si rifaceva a mano, con i chili riscritti da capo. Quello che serviva c'era già, in ogni seduta finita:
+la riga tiene la voce della scheda (`plan_exercise_id`), l'esercizio fatto al suo posto (`exercise_name`, `catalog_id`, con
+`replaced_from` che dice quello della scheda) e i chili di ogni serie. Mancava chi lo rileggesse.
+
+**Ora.**
+- **La domanda** (`WorkoutSessionService.pastSwaps`, una lettura sola per la seduta, `WorkoutSessionRepository.pastSwapsOfPlan`):
+  su una riga della scheda, non tolta, non già sostituita e senza serie spuntate, se in sedute finite di **questa scheda** la voce è
+  stata fatta con un altro esercizio. Un bottone per esercizio, il più recente prima, con il giorno, le serie e il carico più alto di
+  quella volta; e «No, faccio …». L'esercizio che la voce è già oggi non si propone.
+- **«Sì, con …»** (`takePastSwap`): l'esercizio prende il posto come con «Sostituisci per oggi» (stesso `putInPlace`, stesso
+  storico per esercizio), con le serie dell'ultima volta: le spuntate di allora, serie per serie (ripetizioni, chili, recupero).
+  La chiave del bottone il server la cerca fra le sue proposte, su una riga che stava ancora chiedendo.
+- **Poi «per sempre nella scheda?»**: «Sì, nella scheda» passa da `TrainingPlanService.replaceForGood` (il «Sostituisci» della
+  scheda se è uno dei simili, altrimenti il nome di oggi collegato come qualunque nome scritto; i carichi della voce diventano quelli
+  dell'ultima volta di quell'esercizio) e la riga di oggi smette di essere una sostituzione (`becomesThePlanEntry`): a «Termina» i
+  suoi chili vanno nella scheda. La domanda si chiude solo se la scheda l'ha presa. «Solo oggi» la lascia una sostituzione.
+- **La risposta si tiene** in `workout_exercise_notes.past_swap_answer` (V166), perché la carta non la rifaccia a ogni spunta.
+- **Il trend carichi** della carta è già quello dell'esercizio che si fa: una sostituzione va a storico per esercizio dal
+  2026-10-08 (9). I chili salvati a «Termina» sono quelli dell'esercizio di oggi, e lì si vedono.
+
+Provato con il giro vero nell'app locale: una seduta con «Chest press con manubri» al posto di «Chest press a leve» (3 × 22,5 kg),
+«Termina»; la seduta dopo chiede, «Sì, con …» scrive 10 × 22,5 × 90 sulle tre serie, «Sì, nella scheda» rinomina la voce con 22,5 kg
+sulle serie e la riga conta per la scheda (FOREVER, `replaced_from` vuoto).
+
+*Non fatto, di proposito*:
+- **Solo con la stessa scheda**, come ha detto Luca: una sostituzione fatta con un'altra scheda non si ripropone qui.
+- **Una riga cominciata non chiede**: con una serie spuntata la scelta è già fatta.
+- **«No» vale per la seduta**: alla prossima la domanda torna, perché la sostituzione resta l'ultima cosa fatta con quella voce.
+- **I numeri piccoli sopra le caselle** restano quelli della scheda di quando la seduta è partita, anche dopo «per sempre»: sono
+  il piano di oggi; dalla seduta dopo sono quelli nuovi.
+
+Provato anche: `ASwapIsRememberedTest` (le proposte, i chili, le risposte, la scheda), `APastSwapIsAskedOnTheCardTest` (la carta e
+l'indirizzo), `PastSwapsOfAPlanIT` (la query su PostgreSQL, eseguita sul banco locale), tutte viste rosse senza la correzione.

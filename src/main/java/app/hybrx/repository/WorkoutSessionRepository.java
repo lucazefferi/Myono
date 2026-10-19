@@ -130,6 +130,28 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             @Param("planId") UUID planId, Pageable window);
 
     /**
+     * Le serie degli esercizi che, in sedute finite di questa scheda, hanno preso il posto di una di queste voci
+     * ({@code replaced_from}): la sostituzione dell'ultima volta, da riproporre (19/10). Dalla seduta più recente, e dentro una
+     * seduta per riga e per serie; spuntate o no, e con o senza carico - lo decide chi legge. La finestra la mette il
+     * chiamante: le prime righe sono quelle che contano.
+     */
+    @Query("""
+            SELECT new app.hybrx.dto.PastSwapSet(e.planExerciseId, e.exerciseName, e.catalogId, s.id, s.startedAt,
+                   e.id, l.position, l.reps, l.weightKg, l.restSeconds, l.completed)
+            FROM WorkoutSetLog l
+              JOIN l.exerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND s.planId = :planId
+              AND s.finishedAt IS NOT NULL
+              AND e.planExerciseId IN :planExerciseIds
+              AND e.replacedFrom IS NOT NULL
+            ORDER BY s.startedAt DESC, s.id DESC, e.id, l.position
+            """)
+    List<app.hybrx.dto.PastSwapSet> pastSwapsOfPlan(@Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("planExerciseIds") java.util.Collection<UUID> planExerciseIds, Pageable window);
+
+    /**
      * Le serie spuntate di questi esercizi, da ogni scheda, dalla più recente: il dettaglio del foglio del trend.
      *
      * <p>Qui le ripetizioni servono, quindi non si può chiedere al database un {@code max} e basta: la riga che conta è

@@ -12791,6 +12791,14 @@ h3.session-exercise-name {
   color: var(--ink);
 }
 .coach-raise-ask-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* La sostituzione dell'ultima volta (19/10): un bottone pieno per ogni esercizio di allora, a tutta larghezza, con sotto il
+   giorno e il carico di allora; «No» sotto, stretto. Il nome va a capo invece di tagliarsi: e' la risposta da leggere. */
+.past-swap-options { display: flex; flex-direction: column; gap: 8px; }
+.past-swap-options form { display: flex; }
+.past-swap-options .btn { width: 100%; }
+.past-swap-take { flex-direction: column; gap: 2px; height: auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px;
+  white-space: normal; text-align: center; }
+.past-swap-then { font-size: 12px; font-weight: 500; opacity: .8; }
 .coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
 .coach-raise-ask-buttons .btn { width: 100%; }
 /* L'avviso sotto ai due bottoni: piccolo, perche' e' una condizione e non una seconda domanda -

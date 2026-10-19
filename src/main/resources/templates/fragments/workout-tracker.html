@@ -977,6 +977,68 @@
         </div>
 
         <!--/*
+          ---------- la sostituzione dell'ultima volta (19/10) ----------
+
+          Luca: «se sostituisco un esercizio, la volta successiva [...] deve ricordarmi che lo avevo sostituito, e con quale
+          esercizio [...] se più di uno mostrarli tutti [...] chiedendo se voglio sostituirlo di nuovo, se accetto precaricarlo
+          coi carichi che avevo usato [...] Se accetto chiedere anche se voglio sostituirlo definitivamente e per sempre nella
+          scheda». Due momenti, decisi dal servizio (WorkoutSessionService.pastSwaps): prima un bottone per ogni esercizio fatto
+          al posto di questo con la scheda, dal più recente, con il giorno e il carico di allora, e «No»; ripreso uno, «per
+          sempre nella scheda?». Ogni bottone e' un modulo vero, che manda la risposta e la chiave: le scelte le controlla il
+          server.
+        */-->
+        <th:block th:with="pastSwap=${pastSwaps != null ? pastSwaps.get(exercise.id()) : null},
+                           pastSwapAt=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/past-swap'}">
+        <div class="coach-raise-ask past-swap" th:if="${pastSwap != null and pastSwap.isAsking()}">
+            <p class="coach-raise-ask-text" th:text="${#lists.size(pastSwap.options()) == 1}
+                    ? #{session.pastSwap.askOne(${pastSwap.planName()})} : #{session.pastSwap.askMany(${pastSwap.planName()})}">
+                L'ultima volta con questa scheda, al posto di «Alzate laterali» hai fatto un altro esercizio. Lo rifai?
+            </p>
+            <div class="past-swap-options">
+                <form method="post" th:each="option : ${pastSwap.options()}" th:action="${pastSwapAt}" th:hx-post="${pastSwapAt}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="answer" value="take">
+                    <input type="hidden" name="key" th:value="${option.key()}">
+                    <button class="btn btn-primary past-swap-take" type="submit">
+                        <span class="past-swap-name" th:text="#{session.pastSwap.take(${option.name()})}">Sì, con Alzate laterali ai cavi</span>
+                        <span class="past-swap-then" th:with="kg=${option.topWeightText(#locale)},
+                                when=${option.whenText()}"
+                              th:text="${kg == null} ? #{session.pastSwap.then(${when}, ${#lists.size(option.sets())})}
+                                     : #{session.pastSwap.thenKg(${when}, ${#lists.size(option.sets())}, ${kg})}">
+                            Ultima volta il 12/10 · 4 serie · 7,5 kg</span>
+                    </button>
+                </form>
+                <form method="post" th:action="${pastSwapAt}" th:hx-post="${pastSwapAt}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="answer" value="no">
+                    <button class="btn btn-secondary btn-sm" type="submit"
+                            th:text="#{session.pastSwap.no(${pastSwap.planName()})}">No, faccio Alzate laterali</button>
+                </form>
+            </div>
+        </div>
+        <div class="coach-raise-ask past-swap" th:if="${pastSwap != null and pastSwap.isKeeping()}">
+            <p class="coach-raise-ask-text"
+               th:text="#{session.pastSwap.keepAsk(${pastSwap.taken()}, ${pastSwap.planName()})}">
+                Metto «Alzate laterali ai cavi» nella scheda al posto di «Alzate laterali», per sempre?
+            </p>
+            <div class="coach-raise-ask-buttons">
+                <form method="post" th:action="${pastSwapAt}" th:hx-post="${pastSwapAt}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="answer" value="forever">
+                    <button class="btn btn-primary btn-sm" type="submit"
+                            th:text="#{session.pastSwap.forever}">Sì, nella scheda</button>
+                </form>
+                <form method="post" th:action="${pastSwapAt}" th:hx-post="${pastSwapAt}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="answer" value="today">
+                    <button class="btn btn-secondary btn-sm" type="submit"
+                            th:text="#{session.pastSwap.today}">Solo oggi</button>
+                </form>
+            </div>
+        </div>
+        </th:block>
+
+        <!--/*
           ---------- coach raised the load: confirm or keep the previous one ----------
 
           Shown only while the raise is still unanswered (the card itself exists only while the

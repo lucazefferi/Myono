@@ -3,6 +3,8 @@ package app.hybrx.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -146,6 +148,26 @@ public class WorkoutExerciseLog {
      */
     @Column(name = "keep_in_plan", nullable = false)
     private boolean keepInPlan;
+
+    /**
+     * La risposta alla domanda «L'ultima volta l'hai fatto con …: lo rifai?» (V166, 19/10): null senza risposta, poi
+     * {@link PastSwapAnswer}. Serve solo a non rifare la domanda: con cosa e con quali chili lo dicono le sedute di prima.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "past_swap_answer", length = 8)
+    private PastSwapAnswer pastSwapAnswer;
+
+    /** Le risposte alla sostituzione dell'ultima volta, nell'ordine in cui si danno. */
+    public enum PastSwapAnswer {
+        /** Lo fa com'è nella scheda. */
+        NO,
+        /** L'ha sostituito di nuovo; la domanda «per sempre nella scheda?» aspetta. */
+        TAKEN,
+        /** Sostituito solo per oggi. */
+        TODAY,
+        /** Sostituito anche nella scheda: da qui la riga conta per la scheda. */
+        FOREVER
+    }
 
     /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
@@ -420,6 +442,55 @@ public class WorkoutExerciseLog {
 
     public String getReplacedFrom() {
         return replacedFrom;
+    }
+
+    public PastSwapAnswer getPastSwapAnswer() {
+        return pastSwapAnswer;
+    }
+
+    /** La risposta dell'atleta alla sostituzione dell'ultima volta: chi la scrive controlla prima a che punto è. */
+    public void answerPastSwap(PastSwapAnswer answer) {
+        this.pastSwapAnswer = answer;
+    }
+
+    /**
+     * Le serie di oggi come quelle dell'ultima volta che questo esercizio ha preso il posto di quello della scheda (19/10,
+     * Luca: «precaricarlo coi carichi che avevi usato»): quante, e ripetizioni, carico e recupero serie per serie. Una serie
+     * già spuntata non si tocca; quelle in più si aggiungono, quelle in meno si tolgono dalla fine se non spuntate. Oltre
+     * l'ultima serie di allora vale l'ultima; un valore che allora mancava lascia quello di oggi, tranne il carico, che era
+     * di un altro esercizio.
+     */
+    public void shapeSetsLike(java.util.function.Supplier<UUID> newId, List<SetFigures> past) {
+        if (past == null || past.isEmpty()) {
+            return;
+        }
+        while (sets.size() < past.size()) {
+            addEmptySet(newId.get());
+        }
+        while (sets.size() > past.size() && !sets.get(sets.size() - 1).isCompleted()) {
+            sets.remove(sets.size() - 1);
+        }
+        for (int i = 0; i < sets.size(); i++) {
+            WorkoutSetLog set = sets.get(i);
+            if (set.isCompleted()) {
+                continue;
+            }
+            SetFigures then = past.get(Math.min(i, past.size() - 1));
+            set.update(then.reps() != null ? then.reps() : set.getReps(), then.weightKg(),
+                    then.restSeconds() != null ? then.restSeconds() : set.getRestSeconds());
+        }
+    }
+
+    /** Ripetizioni, carico e recupero di una serie, come si scrivono su una riga. */
+    public record SetFigures(String reps, BigDecimal weightKg, Short restSeconds) {
+    }
+
+    /**
+     * L'esercizio messo al suo posto diventa quello della scheda («per sempre», 19/10): la riga non è più una sostituzione,
+     * e da qui conta per la voce ({@link #countsForThePlan}) - a «Termina» i suoi chili vanno nella scheda.
+     */
+    public void becomesThePlanEntry() {
+        this.replacedFrom = null;
     }
 
     /**

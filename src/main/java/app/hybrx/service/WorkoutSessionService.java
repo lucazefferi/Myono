@@ -1753,6 +1753,164 @@ public class WorkoutSessionService {
         return true;
     }
 
+    // ---------- La sostituzione dell'ultima volta (19/10) ----------
+
+    /**
+     * Quante serie di sostituzioni passate si leggono al più, per tutta la seduta: le prime sono le più recenti, e una voce ne
+     * propone poche. Un tetto, non una finestra: una scheda fatta per anni con le stesse sostituzioni non si legge intera.
+     */
+    static final int PAST_SWAP_WINDOW = 400;
+
+    /**
+     * Le domande sopra gli esercizi della seduta aperta (Luca, 19/10: «se sostituisco un esercizio, la volta successiva [...]
+     * deve ricordarmi che lo avevo sostituito, e con quale esercizio [...] se più di uno mostrarli tutti»), per id della riga.
+     *
+     * <p>Una riga della scheda, non tolta, non ancora sostituita, senza serie spuntate e senza una risposta, chiede se rifarla
+     * con uno degli esercizi che con questa scheda ne hanno preso il posto, dal più recente; quello che la voce è già oggi non
+     * si propone (dopo «per sempre» l'esercizio di ieri è la voce). Una riga ripresa così ({@code TAKEN}) chiede se metterla
+     * nella scheda. Una lettura sola per la seduta, e niente per una seduta finita o di un'altra persona.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, app.hybrx.dto.PastSwapOffer> pastSwaps(UUID userId, UUID sessionId) {
+        WorkoutSession session = sessions.findByIdAndUserId(sessionId, userId).filter(open -> !open.isFinished())
+                .orElse(null);
+        if (session == null || session.getPlanId() == null) {
+            return Map.of();
+        }
+        Map<UUID, app.hybrx.dto.PastSwapOffer> offers = new java.util.LinkedHashMap<>();
+        Map<UUID, WorkoutExerciseLog> asking = new java.util.LinkedHashMap<>();
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.getPlanExerciseId() == null || exercise.isLeftOut()) {
+                continue;
+            }
+            if (exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TAKEN
+                    && exercise.getReplacedFrom() != null) {
+                offers.put(exercise.getId(), new app.hybrx.dto.PastSwapOffer(exercise.getReplacedFrom(), List.of(),
+                        exercise.getExerciseName()));
+            } else if (exercise.getPastSwapAnswer() == null && exercise.getReplacedFrom() == null
+                    && exercise.getSets().stream().noneMatch(WorkoutSetLog::isCompleted)) {
+                asking.put(exercise.getPlanExerciseId(), exercise);
+            }
+        }
+        if (!asking.isEmpty()) {
+            Map<UUID, List<app.hybrx.dto.PastSwapOffer.Option>> past =
+                    pastSwapOptions(userId, session.getPlanId(), asking.keySet());
+            asking.forEach((planExerciseId, exercise) -> {
+                String today = app.hybrx.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName()).value();
+                List<app.hybrx.dto.PastSwapOffer.Option> mine = past.getOrDefault(planExerciseId, List.of()).stream()
+                        .filter(option -> !option.key().equals(today)).toList();
+                if (!mine.isEmpty()) {
+                    offers.put(exercise.getId(), new app.hybrx.dto.PastSwapOffer(exercise.getExerciseName(), mine, null));
+                }
+            });
+        }
+        return offers;
+    }
+
+    /**
+     * Gli esercizi fatti al posto di queste voci in sedute finite della scheda, per voce: uno per esercizio, com'era l'ultima
+     * volta, il più recente prima. Le serie sono le spuntate di quella volta, o tutte se nessuna lo era.
+     */
+    private Map<UUID, List<app.hybrx.dto.PastSwapOffer.Option>> pastSwapOptions(UUID userId, UUID planId,
+            java.util.Collection<UUID> planExerciseIds) {
+        Map<UUID, List<app.hybrx.dto.PastSwapSet>> byRow = new java.util.LinkedHashMap<>();
+        for (app.hybrx.dto.PastSwapSet set : sessions.pastSwapsOfPlan(userId, planId, planExerciseIds,
+                PageRequest.of(0, PAST_SWAP_WINDOW))) {
+            byRow.computeIfAbsent(set.exerciseLogId(), row -> new ArrayList<>()).add(set);
+        }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        Map<UUID, Map<String, app.hybrx.dto.PastSwapOffer.Option>> found = new java.util.LinkedHashMap<>();
+        for (List<app.hybrx.dto.PastSwapSet> row : byRow.values()) {
+            app.hybrx.dto.PastSwapSet first = row.get(0);
+            String key = app.hybrx.dto.ExerciseKey.ofLine(first.catalogId(), first.exerciseName()).value();
+            Map<String, app.hybrx.dto.PastSwapOffer.Option> mine =
+                    found.computeIfAbsent(first.planExerciseId(), voice -> new java.util.LinkedHashMap<>());
+            if (mine.containsKey(key)) {
+                continue;
+            }
+            List<app.hybrx.dto.PastSwapSet> done = row.stream().filter(app.hybrx.dto.PastSwapSet::completed).toList();
+            mine.put(key, new app.hybrx.dto.PastSwapOffer.Option(key, first.exerciseName(), first.catalogId(),
+                    first.startedAt().atZone(zone).toLocalDate(), (done.isEmpty() ? row : done).stream()
+                            .map(set -> new WorkoutExerciseLog.SetFigures(set.reps(), set.weightKg(), set.restSeconds()))
+                            .toList()));
+        }
+        Map<UUID, List<app.hybrx.dto.PastSwapOffer.Option>> options = new java.util.LinkedHashMap<>();
+        found.forEach((voice, byKey) -> options.put(voice, List.copyOf(byKey.values())));
+        return options;
+    }
+
+    /**
+     * «Sì, con …»: l'esercizio di allora prende il posto di quello della scheda, con le serie e i chili di allora, e la
+     * domanda passa a «per sempre nella scheda?». La chiave la controlla il server fra le sue proposte, su una riga che
+     * stava ancora chiedendo: altrimenti non si scrive niente.
+     */
+    @Transactional
+    public boolean takePastSwap(UUID userId, UUID sessionId, UUID exerciseLogId, String key) {
+        WorkoutExerciseLog exercise = openExercise(userId, sessionId, exerciseLogId).orElse(null);
+        if (exercise == null || key == null || exercise.getPastSwapAnswer() != null
+                || exercise.getReplacedFrom() != null || exercise.getPlanExerciseId() == null) {
+            return false;
+        }
+        app.hybrx.dto.PastSwapOffer.Option chosen = pastSwapOptions(userId, exercise.getSession().getPlanId(),
+                List.of(exercise.getPlanExerciseId())).getOrDefault(exercise.getPlanExerciseId(), List.of()).stream()
+                .filter(option -> option.key().equals(key)).findFirst().orElse(null);
+        if (chosen == null) {
+            return false;
+        }
+        putInPlace(exercise, chosen.name(), chosen.catalogId());
+        exercise.shapeSetsLike(ids::newId, chosen.sets());
+        exercise.answerPastSwap(WorkoutExerciseLog.PastSwapAnswer.TAKEN);
+        return true;
+    }
+
+    /** «No, faccio …»: la scheda com'è, e la domanda non torna in questa seduta. */
+    @Transactional
+    public void declinePastSwap(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        openExercise(userId, sessionId, exerciseLogId)
+                .filter(exercise -> exercise.getPastSwapAnswer() == null && exercise.getReplacedFrom() == null)
+                .ifPresent(exercise -> exercise.answerPastSwap(WorkoutExerciseLog.PastSwapAnswer.NO));
+    }
+
+    /** «Solo oggi»: la sostituzione resta per questa seduta, la scheda non cambia. */
+    @Transactional
+    public void keepPastSwapToday(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        openExercise(userId, sessionId, exerciseLogId)
+                .filter(exercise -> exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TAKEN)
+                .ifPresent(exercise -> exercise.answerPastSwap(WorkoutExerciseLog.PastSwapAnswer.TODAY));
+    }
+
+    /**
+     * Quello che «per sempre nella scheda» deve scrivere sulla scheda, per una riga ripresa e ancora in attesa: la voce, e
+     * l'esercizio di oggi con il suo id del catalogo. La scheda la cambia {@code TrainingPlanService#replaceForGood}, poi
+     * {@link #keptInThePlan} chiude la domanda.
+     */
+    @Transactional(readOnly = true)
+    public Optional<ForGood> pastSwapForGood(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return openExercise(userId, sessionId, exerciseLogId)
+                .filter(exercise -> exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TAKEN
+                        && exercise.getReplacedFrom() != null && exercise.getPlanExerciseId() != null)
+                .map(exercise -> new ForGood(exercise.getSession().getPlanId(), exercise.getPlanExerciseId(),
+                        exercise.getExerciseName(), exercise.getCatalogId()));
+    }
+
+    /** La voce della scheda e l'esercizio che la prende, per sempre. */
+    public record ForGood(UUID planId, UUID planExerciseId, String name, String catalogId) {
+    }
+
+    /**
+     * La scheda ha preso l'esercizio: la riga non è più una sostituzione e conta per la voce ({@link
+     * WorkoutExerciseLog#becomesThePlanEntry}), e la domanda è chiusa.
+     */
+    @Transactional
+    public void keptInThePlan(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        openExercise(userId, sessionId, exerciseLogId)
+                .filter(exercise -> exercise.getPastSwapAnswer() == WorkoutExerciseLog.PastSwapAnswer.TAKEN)
+                .ifPresent(exercise -> {
+                    exercise.becomesThePlanEntry();
+                    exercise.answerPastSwap(WorkoutExerciseLog.PastSwapAnswer.FOREVER);
+                });
+    }
+
     /**
      * Quello che il foglio «Sostituisci per oggi» mostra.
      *

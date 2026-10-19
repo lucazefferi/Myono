@@ -48,6 +48,7 @@ final class TrackerPages {
     final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
     /** I giri dell'orologio: la carta «Dall'orologio», vuota se una prova non la istruisce. */
     final app.hybrx.service.WatchLaps watchLaps = mock(app.hybrx.service.WatchLaps.class);
+    final app.hybrx.service.TrainingPlanService plans = mock(app.hybrx.service.TrainingPlanService.class);
     final WorkoutSessionController controller;
 
     TrackerPages() {
@@ -56,7 +57,7 @@ final class TrackerPages {
         when(sessions.saveExercise(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
         controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current,
-                watchLaps);
+                watchLaps, plans);
     }
 
     /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */
@@ -126,6 +127,12 @@ final class TrackerPages {
     Answer addSet(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
                 null, null, "1", null, null, null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
+    }
+
+    /** Una risposta alla sostituzione dell'ultima volta ({@code take}, {@code no}, {@code today}, {@code forever}). */
+    Answer pastSwap(UUID sessionId, UUID exerciseId, String answer, String key) {
+        return answer((model, flash, response) -> controller.pastSwap(sessionId, exerciseId, answer, key, "true", model,
+                flash, response));
     }
 
     /** «Memorizza per prossime sedute», spuntata o tolta: il modulo la manda con {@code keepAsked}. */

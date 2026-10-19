@@ -973,6 +973,13 @@ nullable e senza default (tocca solo il catalogo), con `chk_training_plan_blocks
 che rilegge le righe una volta: tutte nulle, millisecondi. **Annullare**: un'immagine di prima ignora la colonna, e chi
 aveva scelto come recuperare non lo vede più finché non si torna avanti; niente si rompe. Niente da fare su Railway.
 
+**V166: la sostituzione dell'ultima volta** (19/10, DECISIONI 2026-10-19 (7)). Aggiunge a `workout_exercise_notes`
+`past_swap_answer VARCHAR(8)`, nullable e senza default (tocca solo il catalogo), con
+`chk_workout_exercise_notes_past_swap_answer` (NO, TAKEN, TODAY, FOREVER), che rilegge le righe una volta: tutte nulle. È la
+tabella che cresce con ogni esercizio di ogni seduta, quindi il controllo è la lettura più lunga: secondi, non minuti, alle
+misure di oggi. **Annullare**: un'immagine di prima ignora la colonna; le sedute aperte in quel momento rifarebbero la domanda
+alla versione dopo, niente si rompe. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

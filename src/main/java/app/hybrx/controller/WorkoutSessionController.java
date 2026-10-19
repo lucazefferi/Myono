@@ -104,13 +104,16 @@ public class WorkoutSessionController {
     private final TrainingHistoryService history;
     private final CurrentUserProvider currentUser;
     private final WatchLaps watchLaps;
+    /** La scheda, per «per sempre nella scheda» sopra un esercizio ripreso (19/10). */
+    private final app.hybrx.service.TrainingPlanService plans;
 
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
-            CurrentUserProvider currentUser, WatchLaps watchLaps) {
+            CurrentUserProvider currentUser, WatchLaps watchLaps, app.hybrx.service.TrainingPlanService plans) {
         this.sessions = sessions;
         this.history = history;
         this.currentUser = currentUser;
         this.watchLaps = watchLaps;
+        this.plans = plans;
     }
 
     /**
@@ -200,6 +203,7 @@ public class WorkoutSessionController {
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
+                    model.addAttribute("pastSwaps", sessions.pastSwaps(userId, sessionId));
                     // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
                     return "session/index";
@@ -610,6 +614,33 @@ public class WorkoutSessionController {
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
     }
 
+    /**
+     * La risposta alla sostituzione dell'ultima volta, sopra un esercizio (19/10): {@code take} con la chiave dell'esercizio
+     * di allora, {@code no}, {@code today}, {@code forever}. Le scelte le controlla il servizio contro le sue proposte e lo
+     * stato della riga; «per sempre» cambia prima la scheda, e chiude la domanda solo se la scheda l'ha presa. Torna la carta.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/past-swap")
+    public String pastSwap(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "answer", required = false) String answer,
+            @RequestParam(name = "key", required = false) String key,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        if ("take".equals(answer)) {
+            sessions.takePastSwap(userId, sessionId, exerciseId, key);
+        } else if ("no".equals(answer)) {
+            sessions.declinePastSwap(userId, sessionId, exerciseId);
+        } else if ("today".equals(answer)) {
+            sessions.keepPastSwapToday(userId, sessionId, exerciseId);
+        } else if ("forever".equals(answer)) {
+            sessions.pastSwapForGood(userId, sessionId, exerciseId)
+                    .filter(good -> plans.replaceForGood(userId, good.planId(), good.planExerciseId(), good.name(),
+                            good.catalogId(), LocaleContextHolder.getLocale().getLanguage()))
+                    .ifPresent(good -> sessions.keptInThePlan(userId, sessionId, exerciseId));
+        }
+        return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
     private static app.hybrx.service.GymPain.Choice painChoiceOf(String raw) {
         for (var known : app.hybrx.service.GymPain.Choice.values()) {
             if (known.name().equals(raw)) {
@@ -959,6 +990,7 @@ public class WorkoutSessionController {
             // Una seduta a blocchi non ha miniature dei carichi, gambe pesanti o avvisi sugli esercizi (09/10).
             model.addAttribute("trends", Map.of());
             model.addAttribute("painAdvice", Map.of());
+            model.addAttribute("pastSwaps", Map.of());
             model.addAttribute("howTo", Map.of());
             return;
         }
@@ -971,6 +1003,8 @@ public class WorkoutSessionController {
         addHeavyLegs(model, reader, workout.id());
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));
+        // La sostituzione dell'ultima volta sopra gli esercizi (19/10): viaggia con ogni carta, come l'avviso del dolore.
+        model.addAttribute("pastSwaps", sessions.pastSwaps(reader, workout.id()));
     }
 
     /**
