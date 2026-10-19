@@ -1,8 +1,9 @@
 # Multi-stage build (spec §14.2).
 #
-# The layertools split matters for deploy speed: dependencies change rarely and
+# The layer split matters for deploy speed: dependencies change rarely and
 # sit in their own layers, so a code-only change pushes a few MB instead of the
-# whole fat jar.
+# whole fat jar. Since Spring Boot 4 (18/10) the split is the jar's "tools" mode:
+# "layertools" is gone, and the first deploy on Boot 4 stopped at this line.
 
 # Both base images are pinned by digest, not only by tag (scan S-020): a tag can be moved to other
 # content after it was reviewed, a digest cannot. The tag stays for whoever reads the line; Docker
@@ -22,7 +23,7 @@ RUN mvn -q -B -C dependency:go-offline
 
 COPY src src
 RUN mvn -q -B -C package -DskipTests \
-    && java -Djarmode=layertools -jar target/*.jar extract
+    && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination extracted
 
 # ---------- runtime stage ----------
 FROM eclipse-temurin:21-jre-jammy@sha256:61d6c7b34d36aee3f45d043101259f97f3c6d428dc2a6f75513789983c5e254f
@@ -31,10 +32,10 @@ FROM eclipse-temurin:21-jre-jammy@sha256:61d6c7b34d36aee3f45d043101259f97f3c6d42
 RUN useradd -r -u 1001 -m appuser
 WORKDIR /app
 
-COPY --from=build --chown=appuser:appuser /app/dependencies/ ./
-COPY --from=build --chown=appuser:appuser /app/spring-boot-loader/ ./
-COPY --from=build --chown=appuser:appuser /app/snapshot-dependencies/ ./
-COPY --from=build --chown=appuser:appuser /app/application/ ./
+COPY --from=build --chown=appuser:appuser /app/extracted/dependencies/ ./
+COPY --from=build --chown=appuser:appuser /app/extracted/spring-boot-loader/ ./
+COPY --from=build --chown=appuser:appuser /app/extracted/snapshot-dependencies/ ./
+COPY --from=build --chown=appuser:appuser /app/extracted/application/ ./
 
 # Uploaded .FIT files are written here only while their import runs, and
 # deleted when it ends (OPERAZIONI.md 6.2): no volume, because nothing is left

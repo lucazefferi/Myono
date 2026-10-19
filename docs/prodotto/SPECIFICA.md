@@ -4322,7 +4322,8 @@ enforcer, Spotless»: non ci sono mai stati.* Un solo modulo Maven: la modularit
 
 ## 14.2 Immagine Docker
 
-Multi-stage con `layertools`: le dipendenze (che cambiano di rado) stanno in layer
+Multi-stage con gli strati del jar (`-Djarmode=tools extract --layers` dal 18/10, **[v4.233]**: Spring Boot 4 ha tolto
+`layertools`): le dipendenze (che cambiano di rado) stanno in layer
 separati dal codice applicativo → rebuild e push incrementali da pochi MB. Utente
 non-root e JRE minimale riducono la superficie; `MaxRAMPercentage` rende la JVM
 container-aware. Vedi [`Dockerfile`](../../Dockerfile).

@@ -34929,6 +34929,11 @@ migrazione - la home di domenica fa 58 query contro una soglia di 56, e `main` s
 banco (`TheHomeCountsItsQueriesIT`). Il jar avviato con il profilo di produzione: Flyway, Hibernate che valida lo schema,
 i log JSON, `/healthz`, le pagine.
 
+**E il primo deploy si è fermato sul `Dockerfile`**: Boot 4 ha tolto `-Djarmode=layertools`, e la build su Railway
+rispondeva *«Unsupported jarmode 'layertools'»* (la produzione è rimasta sulla versione di prima). Il successore è
+`-Djarmode=tools extract --layers --launcher`, con gli stessi quattro strati; provato qui con gli strati copiati come fa
+l'immagine e avviati con `JarLauncher`. Nessuna prova lo vedeva: la suite e le IT non costruiscono l'immagine.
+
 *Non fatto, di proposito*: il client della Responses API di Spring AI 2.1, finché non è stabile (si riguarda allora se
 prende il posto di `ResponsesChatModel`); e la soglia delle query della home, che è un'altra domanda e si guarda a parte. Nessuna variabile su Railway e nessuna migrazione: tornare indietro è un revert
 (`OPERAZIONI.md` §6.5).
