@@ -6068,9 +6068,9 @@ window.hybrxPagina = (function () {
  * sa gia' quanti secondi partono. Dove la riga non ha un recupero non parte niente - un timer da un
  * valore inventato e' peggio di nessun timer.
  *
- * QUATTRO SECONDI DI GRAZIA prima di cominciare a scalare, perche' fra la spunta e il posare il
- * bilanciere passa quel tanto: la pillola compare subito con il tempo intero, e il tempo intero
- * resta finche' la grazia non e' passata.
+ * SCALA DALLA SPUNTA, SENZA ATTESA (19/10). C'erano quattro secondi di grazia sul tempo intero, chiesti il 22/09
+ * («dopo 3/5 secondi»), e da fuori erano un ritardo: Luca, con la pillola ferma su 1:30, «il timer rest [...] ha un delay
+ * di qualche secondo, deve essere immediato appena spunto una serie».
  *
  * SI CONTA DA UN ISTANTE, MAI A SCALARE. finishAt e' un momento nel futuro e a ogni giro si guarda
  * quanto manca: uno schermo bloccato, una scheda in secondo piano o un setInterval strozzato dal
@@ -6089,7 +6089,6 @@ window.hybrxPagina = (function () {
     return;
   }
 
-  var GRAZIA = 4000;
   var anello = pillola.querySelector('[data-rest-ring]');
   var quale = pillola.querySelector('[data-rest-what]');
   var quanto = pillola.querySelector('[data-rest-left]');
@@ -6121,8 +6120,6 @@ window.hybrxPagina = (function () {
 
   function disegna() {
     var restano = Math.max(0, finisceA - Date.now()) / 1000;
-    // Durante la grazia ne resterebbero piu' del totale: il tempo mostrato si ferma al totale,
-    // altrimenti la pillola si apre su un numero piu' alto di quello scritto sulla riga.
     var mostrati = Math.min(totale, restano);
     if (quanto) {
       quanto.textContent = orologio(Math.ceil(mostrati));
@@ -6164,7 +6161,7 @@ window.hybrxPagina = (function () {
       window.clearInterval(battito);
     }
     totale = secondi;
-    finisceA = Date.now() + GRAZIA + secondi * 1000;
+    finisceA = Date.now() + secondi * 1000;
     pillola.classList.remove('is-done');
     // Il nome dell'esercizio nell'occhiello, la serie accanto al tempo. Dove il nome non c'e'
     // resta la parola generica: una pillola con l'occhiello vuoto si legge come un difetto.

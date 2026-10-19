@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * pillola dentro al bersaglio di scambio, l'attributo {@code hidden} che perde contro il
  * {@code display:flex}, e il numero della serie che l'occhiello non ha da nessun'altra parte.
  *
- * <p>Il comportamento — quattro secondi di grazia, il conto che scala, il {@code +30}, la fine — è
+ * <p>Il comportamento — il conto che scala, il {@code +30}, la fine — è
  * stato misurato rendendo la pagina in Chromium e i numeri stanno in {@code docs/DECISIONI.md},
  * dove si possono rifare. Una scansione del sorgente non li vedrebbe.
  */
@@ -149,8 +149,19 @@ class TheRestStartsByItselfTest {
         // Uno schermo bloccato, una scheda in secondo piano o un setInterval strozzato dal browser
         // - tutti e tre la norma su un telefono in palestra - farebbero perdere secondi a un
         // contatore che si decrementa da solo.
-        assertThat(js).contains("finisceA = Date.now() + GRAZIA + secondi * 1000;");
+        assertThat(js).contains("finisceA = Date.now() + secondi * 1000;");
         assertThat(js).contains("var restano = Math.max(0, finisceA - Date.now()) / 1000;");
+    }
+
+    /**
+     * Il recupero scala dalla spunta, senza attesa (Luca, 19/10, con la pillola ferma su 1:30: <i>«Il timer rest in
+     * esecuzione scheda ha un delay di qualche secondo, deve essere immediato appena spunto una serie»</i>). Erano quattro
+     * secondi di grazia sul tempo intero, chiesti il 22/09 («dopo 3/5 secondi»): da fuori, un timer in ritardo.
+     */
+    @Test
+    @DisplayName("il recupero comincia a scalare alla spunta, senza i quattro secondi di grazia")
+    void theRestStartsAtTheTick() throws IOException {
+        assertThat(read(JS)).doesNotContain("GRAZIA");
     }
 
     /** Il blocco di una regola, dall'intestazione alla prima graffa chiusa. */

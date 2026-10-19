@@ -360,6 +360,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (1) — Un blocco rifiutato dice quale sessione e cosa c'era scritto; il recupero si legge come si scrive; «sessione» fuori dalla palestra
 - 2026-10-19 (3) — «I tuoi allenamenti»: le discipline chiuse con la V, il conto sotto il nome e «+ Aggiungi» sempre in vista
 - 2026-10-19 (4) — Una scheda fotografata si apre nell'editor con il nome da scrivere, e nasce solo con «Crea scheda»
+- 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
 
 ### Nutrizione, peso, check-up e salute
 
@@ -35057,3 +35058,18 @@ Provato: `APhotographedScheduleIsADraftTest` (la bozza senza nome, il recupero c
 `ANewPlanHasThreeWaysTest.aReadPhotoOpensTheEditor` (il rimando, il passo 2 con la frase e il nome vuoto obbligatorio) e il
 tetto senza lettura, viste rosse senza la correzione; in Chromium a 360 e 390, la pagina d'arrivo sul passo 3 di 3 e «Crea
 scheda» senza nome fermato sul campo.
+
+## 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
+
+Luca, il 19/10, con la pillola del recupero ferma su 1:30 dopo aver spuntato la seconda serie: *«Il timer rest in esecuzione
+scheda ha un delay di qualche secondo, deve essere immediato appena spunto una serie»*.
+
+**La causa.** La pillola compariva subito, ma restava sul tempo intero per quattro secondi prima di cominciare a scalare: la
+«grazia» chiesta il 22/09 (*«farei partire un mini timer quando spunti la check, dopo 3/5 secondi»*), per il tempo fra la
+spunta e il posare il bilanciere. Da fuori era un timer in ritardo.
+
+**Ora** il recupero scala dalla spunta (`app.js`, «Il recupero parte da solo quando spunti la serie»: `finisceA` è la spunta
+più i secondi della riga). Misurato in Chromium con un tocco: 1:30 a 0,1 s, 1:29 a 1,3 s, 1:26 a 4,3 s; con lo script di prima
+1:30 fino a oltre quattro secondi. Il resto non cambia: il numero è quello della riga, `+30s`, «Salta», la fine con «Vai».
+
+Provato: `TheRestStartsByItselfTest.theRestStartsAtTheTick`, vista rossa sul codice di prima.

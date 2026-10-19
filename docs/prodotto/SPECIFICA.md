@@ -1118,8 +1118,9 @@ informativo senza vendor lock-in.
   sopra la barra rapida, con l'anello che si svuota, **il nome dell'esercizio**, la serie a cui
   appartiene e il tempo che resta; `+30s` lo allunga, `Salta` la chiude, e alla fine dice «Vai» e se ne va da sola. **Il
   numero è quello della riga** — il recupero di quella serie è già nella scheda — e dove la riga non
-  ne ha uno non parte niente. Quattro secondi di grazia prima di cominciare a scalare, perché fra la
-  spunta e il posare il bilanciere passa quel tanto. Vive **fuori da ogni bersaglio di scambio
+  ne ha uno non parte niente. ~~Quattro secondi di grazia prima di cominciare a scalare, perché fra la
+  spunta e il posare il bilanciere passa quel tanto.~~ **[v4.238] (2026-10-19)** Scala dalla spunta, senza attesa: i quattro
+  secondi si leggevano come un timer in ritardo (`docs/DECISIONI.md`, 2026-10-19 (5)). Vive **fuori da ogni bersaglio di scambio
   HTMX**, o si azzererebbe da solo alla serie dopo. **E si spegne quando la seduta si chiude**
   («Termina», o una seduta chiusa altrove e scoperta da una spunta), e non parte su una spunta che non è
   partita.
