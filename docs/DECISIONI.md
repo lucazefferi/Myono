@@ -634,6 +634,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-15 (1) — Il GPS e il tempo della corsa a schermo bloccato e con la musica davanti: il telefono tiene i punti, la pagina li riprende (lotto 5)
 - 2026-10-19 (8) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
 - 2026-10-19 (9) — Strava esce dall'applicazione: il codice, le tabelle e le variabili; lo storico importato resta
+- 2026-10-19 (11) — La lettura della Salute accesa in produzione per i primi tester di TestFlight
 
 ### Sicurezza, dati e produzione
 
@@ -35233,3 +35234,18 @@ le passa a tutte e due; le altre pagine continuano a chiamare `stored(userId)`, 
 *Non fatto, e scritto.* Nella stessa pagina restano altre letture doppie: l'elenco delle schede (tre istruzioni, una volta
 per il coach dei riquadri e una per la carta della palestra), i dolori aperti (la domanda «Come va?» e l'impronta del
 coach) e gli obiettivi (tre volte). La soglia resta 56 e non sale: la prossima carta nuova sulla home dovrà toglierne una.
+
+## 2026-10-19 (11) — La lettura della Salute accesa in produzione per i primi tester di TestFlight
+
+Luca, 19/10: *«attiva health»*. `HEALTH_SYNC_ENABLED=true` sul servizio di produzione, la sera della prima build per
+TestFlight: senza, l'app su iPhone mostra il sito ma la carta Salute non legge passi, sonno e allenamenti, e la prova dei
+tester non prova la cosa per cui l'app esiste.
+
+**Il compromesso, detto.** Il piano era accenderla prima su staging, dopo la matrice sui telefoni firmati
+(`docs/prodotto/APP-MOBILE.md`: permessi parziali, più app che registrano, 101-500 allenamenti, il taglio esplicito,
+ripetizioni e cancellazioni). Quella matrice non è stata fatta, e lo staging non c'è. Le difese restano quelle del codice:
+il consenso tenuto dal server, il tetto delle richieste per atleta, la cancellazione in una transazione, la posizione che
+non arriva mai al server. Per un sito aperto nel browser non cambia niente: le sezioni dicono «disponibile nell'app».
+
+*Da fare, non fatto:* la matrice sui telefoni dei tester, con quello che arriva davvero; un difetto trovato lì si corregge
+con la manopola accesa, o la si rispegne (è di Luca).

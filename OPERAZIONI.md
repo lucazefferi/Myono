@@ -1026,7 +1026,7 @@ Typical Railway application variables:
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | reachable support address |
 | `PRIVACY_EMAIL` | Optional, `info@hybrx.it` by default (27/09/2026, taglio 9). The one address where the privacy notice's rights are exercised: the notice and the terms name it (they used to write it by hand, four times), and since the redesign of the same day the row «Chiedi una copia dei dati» on `/privacy` opens an email to it, with the subject already written. Change it only together with whoever answers those requests (§1.1): a copy asked there is prepared by a person. |
-| `HEALTH_SYNC_ENABLED` | `false` by default. The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
+| `HEALTH_SYNC_ENABLED` | `false` by default. **Set to `true` in production on 2026-10-19** (Luca, *«attiva health»*), for the first TestFlight testers and before the signed-device matrix: DECISIONI 2026-10-19 (11). The single switch for the native health pilot: the Connections card, `/api/health/**` and its filter all read it, and with it off every one of them answers 404. **Except the erasure** (27/09/2026, taglio 9): «Elimina i dati importati» on `/connections` and its route work with the pilot off too, so an athlete who synced before it was closed can still withdraw the consent and erase what the phone sent. |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap (the home's cards, and since 26/09 the food card on `/diet`) |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `AI_DAILY_PLATFORM_TOKEN_CAP` | The whole deployment's ceiling for a day **counted in tokens**, `0` (off) by default. **Set in production to `10000000` on 2026-09-24** (scan S-006): a fuse, to be checked against the busiest day after a week. See *A call is not a call* below. |
@@ -1847,7 +1847,8 @@ renames, refactors and comments leave the fingerprint where it was.
 
 ## 9bis. Native health pilot (Apple Salute / Health Connect)
 
-`HEALTH_SYNC_ENABLED` defaults to `false`. Enable it only on staging after the Java and native CI
+`HEALTH_SYNC_ENABLED` defaults to `false`. **On in production since 2026-10-19** (DECISIONI 2026-10-19 (11)): turned on
+for the TestFlight testers before the signed-device checks were run, by Luca's decision. The plan below was to enable it only on staging after the Java and native CI
 and the signed-device checks in [docs/prodotto/APP-MOBILE.md](docs/prodotto/APP-MOBILE.md), then restart. The migrations run
 whether or not the flag is on: V87 creates `health_daily_steps`; V88 creates `activity_sources` and
 backfills one normalised observation for every existing activity; V89 enforces one observation per

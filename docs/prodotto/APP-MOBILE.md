@@ -1,6 +1,7 @@
 # Capacitor mobile-health pilot
 
-Status: step and workout-summary implementations are together behind `HEALTH_SYNC_ENABLED=false`.
+Status: step and workout-summary implementations are together behind `HEALTH_SYNC_ENABLED`, **on in production since
+19/10** for the TestFlight testers (DECISIONI 2026-10-19 (11)), before the signed-device matrix below.
 Automated Java, Android and iOS builds are required, while signed-device validation and store review
 remain release gates.
 The web application stays Spring/Thymeleaf/HTMX. Capacitor loads its HTTPS origin; no templates are
@@ -660,8 +661,8 @@ run the athlete started, with the indicator on). Check this answer again on the 
   it is right before the first paint and right with scripts blocked. If the marker is ever dropped
   from one platform, that platform's athletes are told to open the app they are already inside —
   `configuration.test.mjs` asserts it on both.
-- Workout readers, permissions and consent UI are implemented. Keep `HEALTH_SYNC_ENABLED` false
-  until signed devices verify every available/missing metric, partial permission grants,
+- Workout readers, permissions and consent UI are implemented. `HEALTH_SYNC_ENABLED` was meant to stay false
+  until signed devices verified (Luca turned it on on 19/10 for the TestFlight testers; the checks still have to be run) every available/missing metric, partial permission grants,
   sessions from multiple recording apps, 101–500 sessions, the explicit truncation path,
   replay/update/delete, 150-second
   timeout and account switching. The initial design deliberately re-reads the bounded 30-day window;
