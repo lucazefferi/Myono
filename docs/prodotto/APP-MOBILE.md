@@ -196,11 +196,92 @@ because it would change what this section tells the next person.
 
 **What actually closes the iOS gate is the Developer Program** (99 €/year): a real certificate, a
 profile with HealthKit enabled, and TestFlight — which is not the App Store, just an emailed
-invitation. The signing material can be produced **without owning a Mac**: generate the CSR with
-`openssl`, upload it in the browser at developer.apple.com, convert the resulting `.cer` to a
-`.p12`, and let the workflow's `macos-15` runner do `xcodebuild archive` and `-exportArchive`. The
-runner is the Mac. No signing credential belongs in this repository — they go in GitHub secrets, by
-the rule in the section above.
+invitation. Since 2026-10-19 the mobile workflow uploads to TestFlight: the next section.
+
+## TestFlight (2026-10-19)
+
+Asked by Luca once the Developer Program was paid for and his Mac turned out too old for the current
+Xcode: *«GitHub, procedi col job»*. Nobody here needs a Mac — the workflow's `macos-15` runner is the
+Mac.
+
+**How it works.** Running the `mobile` workflow by hand from `main` with **testflight** ticked builds
+the same unsigned Release package as the sideload route, in the `native` job; then
+`publish-testflight` signs it and uploads it to App Store Connect, and TestFlight sends it to the
+testers a few minutes later. The signing job does not check out the repository and runs no npm, no
+Capacitor, no third-party action: only `security`, `codesign`, `altool` and `gh`. It is the only job
+that sees the certificate, the profile and the App Store Connect key — the rule of the Android
+keystore (scan S-020), and `mobile/tests/native-projects.test.mjs` reads it from the workflow.
+
+**Manual signing, on purpose.** Xcode's automatic signing would need no certificate made by hand,
+but it wants an App Store Connect key with the **Admin** role inside the build, which is the job that
+runs third-party code. Here the certificate and the profile are made once in the browser, and the key
+only uploads: the **App Manager** role is enough.
+
+**What the job checks before it signs**, each with its own sentence in the log: every secret is set;
+the build is `app.hybrx.mobile` with a numeric build number; the profile is for
+`TEAMID.app.hybrx.mobile`, carries **HealthKit** and **Associated Domains**, and is an App Store one
+(no device list). A profile without HealthKit signs without complaint, and the app would reach the
+testers with the health card saying the data is unavailable — so after signing the job also reads
+the entitlements back from the signed app. The keychain and the key are deleted from the runner even
+when a step fails.
+
+**The build number** is the workflow's run number (`HYBRX_VERSION_CODE`, as on Android), written by
+`npm run native:prepare -- ios` into the project: TestFlight refuses a second upload with a number
+it already has, and Capacitor's template says 1.
+
+**Not run yet.** The job was written on 2026-10-19 without a Mac and with the GitHub Actions minutes
+exhausted: its first run is its test. What it can get wrong is in the log, step by step.
+
+### What Luca does, once
+
+At [developer.apple.com](https://developer.apple.com/account) and App Store Connect, in a browser:
+
+1. **The Team ID**: *Membership details*, ten characters.
+2. **The App ID**: *Certificates, Identifiers & Profiles* → *Identifiers* → **+** → *App IDs* →
+   *App*, explicit Bundle ID `app.hybrx.mobile`, capabilities **HealthKit** and **Associated
+   Domains**.
+3. **The distribution certificate.** The request (CSR) is made on any Mac, however old: *Keychain
+   Access* → *Certificate Assistant* → *Request a Certificate From a Certificate Authority*, saved to
+   disk. Or with `openssl`:
+   ```text
+   openssl req -new -newkey rsa:2048 -nodes -keyout hybrx-dist.key -out hybrx-dist.csr \
+     -subj "/CN=Hybrx Distribution/C=IT"
+   ```
+   Then *Certificates* → **+** → *Apple Distribution*, upload the CSR, download the `.cer`. Turn it
+   into a `.p12` with a password: from Keychain Access, double-click the `.cer` and export the
+   identity as `.p12`; or with `openssl` (`-legacy`, because the macOS keychain does not read the
+   newer default):
+   ```text
+   openssl x509 -inform der -in distribution.cer -out hybrx-dist.pem
+   openssl pkcs12 -export -legacy -inkey hybrx-dist.key -in hybrx-dist.pem -out hybrx-dist.p12
+   ```
+4. **The App Store profile**: *Profiles* → **+** → *Distribution* → *App Store Connect*, the App ID
+   above, the certificate above. Made **after** HealthKit is enabled on the App ID, or it lacks it.
+5. **The app** in App Store Connect: *My Apps* → **+** → *New App*, iOS, name Hybrx, Bundle ID
+   `app.hybrx.mobile`, any SKU.
+6. **The upload key**: *Users and Access* → *Integrations* → *App Store Connect API* → **+**, role
+   **App Manager**. The `.p8` downloads once; note the *Key ID* and the *Issuer ID*.
+7. **In GitHub**, *Settings* → *Secrets and variables* → *Actions*. A **variable**
+   `HYBRX_IOS_TEAM_ID` (the Team ID is not a secret: it is in every signed app), and these
+   **secrets**, names only here:
+   `HYBRX_IOS_CERT_P12_BASE64` (`base64 -i hybrx-dist.p12`), `HYBRX_IOS_CERT_PASSWORD`,
+   `HYBRX_IOS_PROFILE_BASE64` (`base64 -i Hybrx_App_Store.mobileprovision`), `HYBRX_ASC_KEY_ID`,
+   `HYBRX_ASC_ISSUER_ID`, `HYBRX_ASC_KEY_P8_BASE64` (`base64 -i AuthKey_XXXXXXXXXX.p8`).
+   Keep the originals wherever the other secrets live. Unlike the Android keystore, losing them is
+   recoverable — revoke and make new ones — but the certificate and the profile **expire after a
+   year**, and so does the upload until they are renewed.
+8. **Run it**: *Actions* → *Mobile validation* → *Run workflow*, branch `main`, tick
+   **testflight**.
+9. **The testers**: App Store Connect → the app → *TestFlight*. Internal testers (up to 100, members
+   of the team) need no review; external ones (up to 10,000, by email or public link) wait for Apple's
+   Beta App Review on the first build, which asks for a demo account the reviewer can sign in with.
+   The export-compliance question is already answered in `Info.plist`. **Each build lasts 90 days.**
+10. **On the server**, Luca's call: `MOBILE_APPLE_APP_ID=TEAMID.app.hybrx.mobile` makes the verified
+    link for the Strava return answer (next section), and `HEALTH_SYNC_ENABLED=true` opens the health
+    import to the testers' phones (`OPERAZIONI.md`).
+
+The icon is still Capacitor's: TestFlight takes it, the App Store will not. A 1024×1024 PNG without
+transparency replaces it.
 
 ## Verified links, instead of a scheme anybody can claim
 

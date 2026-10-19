@@ -375,6 +375,14 @@ for (const platform of platforms) {
     let project = await readFile('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     project = project.replace(/CODE_SIGN_STYLE = Automatic;(?!\s*CODE_SIGN_ENTITLEMENTS)/g,
       'CODE_SIGN_STYLE = Automatic;\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;');
+    // The build number and the version, as Android's (configureAndroidRelease): the template says 1 and 1.0, and
+    // TestFlight refuses a second upload with a build number it already has (19/10). Apple wants the version as
+    // up to three integers, so only digits and dots survive.
+    const build = Number(process.env.HYBRX_VERSION_CODE || 1);
+    if (!Number.isInteger(build) || build < 1) throw new Error('Invalid HYBRX_VERSION_CODE');
+    const version = (process.env.HYBRX_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
+    project = project.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${build};`)
+      .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
     await writeFile('ios/App/App.xcodeproj/project.pbxproj', project);
   }
   cap('sync', platform);

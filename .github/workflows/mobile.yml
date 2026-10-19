@@ -7,6 +7,11 @@ on:
     paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/native-oauth.js',
             'src/main/resources/static/js/run.js', '.github/workflows/mobile.yml']
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'Carica anche la build iOS su TestFlight (servono i segreti di Apple: docs/prodotto/APP-MOBILE.md, TestFlight)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,9 @@ jobs:
       # A pilot that updates the one already installed needs a version code that only goes up.
       HYBRX_VERSION_CODE: ${{ github.run_number }}
       HYBRX_VERSION_NAME: 0.1.${{ github.run_number }}
+      # Il Team ID di Apple (una variabile, non un segreto: sta anche in ogni app firmata). Acceso, la build iOS chiede
+      # i link verificati per il ritorno da Strava; spento resta lo schema hybrx://, come prima.
+      HYBRX_IOS_TEAM_ID: ${{ vars.HYBRX_IOS_TEAM_ID }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -95,6 +103,9 @@ jobs:
       # lo rifirma Sideloadly (o AltStore) sul PC dell'atleta con il suo Apple ID gratuito, e
       # l'app dura sette giorni prima di dover essere rinfrescata. La procedura e' in
       # docs/prodotto/APP-MOBILE.md.
+      #
+      # E dal 19/10 e' anche la build di TestFlight: la firma la mette il job publish-testflight, in
+      # fondo, che e' l'unico a vedere il certificato e la chiave di Apple (la regola di Android, S-020).
       #
       # ATTESA ONESTA: con un Apple ID gratuito il permesso HealthKit quasi certamente NON viene
       # concesso - le capability dei "personal team" sono un sottoinsieme, e il permesso salute non
@@ -229,3 +240,156 @@ jobs:
           questo dispositivo. Serve a provare tutto il resto su un iPhone vero.
 
           Commit: $GITHUB_SHA"
+
+  # ---------- TestFlight ----------
+  #
+  # Chiesto il 19/10 (Luca: «GitHub, procedi col job»). La build per il telefono e' quella senza firma del job
+  # native; qui la si firma e la si carica su App Store Connect, e da li' TestFlight la manda ai tester.
+  #
+  # Perche' un job a parte, su un Mac, che non scarica il repository e non lancia npm: e' l'unico che vede il
+  # certificato di distribuzione, il profilo e la chiave di App Store Connect, ed esegue solo strumenti di Apple
+  # (security, codesign, altool) e gh. Il job native esegue npm e Capacitor, codice di terzi: una dipendenza
+  # compromessa la' non trova niente da rubare (scan S-020, la stessa regola della chiave di Android).
+  #
+  # Firma a mano, con un certificato e un profilo App Store fatti una volta da Luca, e non la firma automatica di
+  # Xcode: quella vuole una chiave di App Store Connect con il ruolo Admin dentro alla build, cioe' nel job che
+  # esegue codice di terzi. Qui la chiave serve solo a caricare, e basta il ruolo App Manager.
+  #
+  # Solo a mano, da main, e solo con la casella «testflight» spuntata: senza i segreti si ferma e dice quale manca.
+  publish-testflight:
+    needs: native
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.testflight
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HYBRX_APP_ID: app.hybrx.mobile
+      HYBRX_APP_HOST: www.hybrx.it
+      TEAM_ID: ${{ vars.HYBRX_IOS_TEAM_ID }}
+      HYBRX_IOS_CERT_P12_BASE64: ${{ secrets.HYBRX_IOS_CERT_P12_BASE64 }}
+      HYBRX_IOS_CERT_PASSWORD: ${{ secrets.HYBRX_IOS_CERT_PASSWORD }}
+      HYBRX_IOS_PROFILE_BASE64: ${{ secrets.HYBRX_IOS_PROFILE_BASE64 }}
+      HYBRX_ASC_KEY_ID: ${{ secrets.HYBRX_ASC_KEY_ID }}
+      HYBRX_ASC_ISSUER_ID: ${{ secrets.HYBRX_ASC_ISSUER_ID }}
+      HYBRX_ASC_KEY_P8_BASE64: ${{ secrets.HYBRX_ASC_KEY_P8_BASE64 }}
+    steps:
+      - name: Check that everything Apple needs is set
+        run: |
+          missing=""
+          for name in TEAM_ID HYBRX_IOS_CERT_P12_BASE64 HYBRX_IOS_CERT_PASSWORD HYBRX_IOS_PROFILE_BASE64 \
+                      HYBRX_ASC_KEY_ID HYBRX_ASC_ISSUER_ID HYBRX_ASC_KEY_P8_BASE64; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "Missing:$missing (TEAM_ID is the repository variable HYBRX_IOS_TEAM_ID)."
+            echo "See docs/prodotto/APP-MOBILE.md, 'TestFlight'."
+            exit 1
+          fi
+          # Formats before use: the key id becomes a file name, the team id part of an identifier.
+          echo "$TEAM_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "HYBRX_IOS_TEAM_ID is not a Team ID"; exit 1; }
+          echo "$HYBRX_ASC_KEY_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "HYBRX_ASC_KEY_ID is not a key id"; exit 1; }
+
+      # Il profilo si controlla prima di firmare: un profilo senza HealthKit, o Ad Hoc, firma lo stesso, e l'app
+      # arriverebbe ai tester con la carta Salute che dice «non disponibile», senza un errore da nessuna parte.
+      - name: Sign the build for the App Store
+        run: |
+          keychain="$RUNNER_TEMP/hybrx-signing.keychain-db"
+          gh run download "$GITHUB_RUN_ID" -n hybrx-ios-unsigned -D "$RUNNER_TEMP/ipa"
+          rm -rf "$RUNNER_TEMP/sign" && mkdir -p "$RUNNER_TEMP/sign"
+          ditto -x -k "$RUNNER_TEMP/ipa/hybrx-unsigned-needs-your-own-signature.ipa" "$RUNNER_TEMP/sign"
+          app=$(find "$RUNNER_TEMP/sign/Payload" -maxdepth 1 -name '*.app' | head -1)
+          test -n "$app" || { echo "no .app in the unsigned build"; exit 1; }
+          info() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist"; }
+          [ "$(info CFBundleIdentifier)" = "$HYBRX_APP_ID" ] || { echo "the build is not $HYBRX_APP_ID"; exit 1; }
+          build=$(info CFBundleVersion)
+          echo "$build" | grep -Eq '^[0-9]+$' || { echo "build number '$build' is not a number"; exit 1; }
+          echo "HYBRX_BUILD=$build" >> "$GITHUB_ENV"
+
+          echo "$HYBRX_IOS_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          profile() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/profile.plist" 2>/dev/null; }
+          [ "$(profile Entitlements:application-identifier)" = "$TEAM_ID.$HYBRX_APP_ID" ] \
+            || { echo "the profile is not for $TEAM_ID.$HYBRX_APP_ID"; exit 1; }
+          [ "$(profile Entitlements:com.apple.developer.healthkit)" = "true" ] \
+            || { echo "the profile has no HealthKit: enable it on the App ID, then make the profile again"; exit 1; }
+          profile Entitlements:com.apple.developer.associated-domains >/dev/null \
+            || { echo "the profile has no Associated Domains: enable it on the App ID, then make the profile again"; exit 1; }
+          if profile ProvisionedDevices >/dev/null; then
+            echo "this is a development or Ad Hoc profile: TestFlight needs an App Store one"; exit 1
+          fi
+
+          pass=$(openssl rand -hex 24)
+          security create-keychain -p "$pass" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$pass" "$keychain"
+          echo "$HYBRX_IOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -P "$HYBRX_IOS_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keychain" > /dev/null
+          # In the search list, ahead of the ones already there, so codesign finds the identity.
+          existing=()
+          while IFS= read -r line; do existing+=("$line"); done \
+            < <(security list-keychains -d user | sed -e 's/^ *"//' -e 's/"$//')
+          security list-keychains -d user -s "$keychain" "${existing[@]}"
+          identity=$(security find-identity -v -p codesigning "$keychain" \
+            | awk '/Apple Distribution|iPhone Distribution/ { print $2; exit }')
+          test -n "$identity" || { echo "no Apple Distribution identity in the .p12"; exit 1; }
+
+          # What the app asks for, written here and not taken from the build: the same two of App.entitlements
+          # (mobile/scripts/prepare.mjs), plus what Xcode adds for the App Store.
+          entitlements="$RUNNER_TEMP/entitlements.plist"
+          rm -f "$entitlements"
+          /usr/libexec/PlistBuddy \
+            -c "Add :application-identifier string $TEAM_ID.$HYBRX_APP_ID" \
+            -c "Add :com.apple.developer.team-identifier string $TEAM_ID" \
+            -c "Add :get-task-allow bool false" \
+            -c "Add :beta-reports-active bool true" \
+            -c "Add :com.apple.developer.healthkit bool true" \
+            -c "Add :com.apple.developer.associated-domains array" \
+            -c "Add :com.apple.developer.associated-domains:0 string applinks:$HYBRX_APP_HOST" \
+            "$entitlements"
+
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$app/embedded.mobileprovision"
+          rm -rf "$app/_CodeSignature"
+          test ! -d "$app/PlugIns" || { echo "app extensions are not signed by this job"; exit 1; }
+          if [ -d "$app/Frameworks" ]; then
+            find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 \
+              | while IFS= read -r -d '' item; do
+                  codesign --force --sign "$identity" --keychain "$keychain" "$item"
+                done
+          fi
+          codesign --force --sign "$identity" --keychain "$keychain" \
+            --entitlements "$entitlements" --generate-entitlement-der "$app"
+
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/signed.plist"
+          grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/signed.plist" \
+            || { echo "the signed app has no HealthKit"; exit 1; }
+          (cd "$RUNNER_TEMP/sign" && rm -f ../Hybrx.ipa && zip -qry ../Hybrx.ipa Payload)
+
+      - name: Publish to TestFlight
+        run: |
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          echo "$HYBRX_ASC_KEY_P8_BASE64" | base64 --decode > "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
+          chmod 600 "$key_dir/AuthKey_$HYBRX_ASC_KEY_ID.p8"
+          xcrun altool --validate-app -f "$RUNNER_TEMP/Hybrx.ipa" -t ios \
+            --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
+          xcrun altool --upload-app -f "$RUNNER_TEMP/Hybrx.ipa" -t ios \
+            --apiKey "$HYBRX_ASC_KEY_ID" --apiIssuer "$HYBRX_ASC_ISSUER_ID"
+          {
+            echo "### Build $HYBRX_BUILD caricata su App Store Connect"
+            echo "Fra qualche minuto, dopo l'elaborazione di Apple, compare in TestFlight."
+            echo "Commit: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the keychain and the key from the runner
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/hybrx-signing.keychain-db" 2> /dev/null || true
+          rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/dist.p12" \
+                 "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist"

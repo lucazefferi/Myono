@@ -223,6 +223,9 @@ dice.
 ### 4.3 La pubblicazione sugli store, che non è codice
 
 **Stato:** il codice è pronto, il resto dipende da account e da prove su dispositivi veri.
+> **[19/10]** Per iPhone c'è **TestFlight dalla CI** (`docs/DECISIONI.md` 2026-10-19 (1)): il job c'è e non ha ancora
+> girato. Aspetta Luca: i passi su developer.apple.com e App Store Connect, i segreti in GitHub (`docs/prodotto/APP-MOBILE.md`,
+> «TestFlight»), i minuti di GitHub Actions, e un'icona da 1024×1024.
 
 **Perché.** Tutto quello che si poteva fare dalla repository è fatto: build di release firmata
 dall'ambiente, manifesto privacy di Apple dentro al progetto, associazione dei link verificata dai

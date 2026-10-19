@@ -632,6 +632,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-27 (3) — Prima dell'account, i difetti: il consenso alla salute che una pagina aperta ridava, «Elimina i dati importati» morto senza script, le pagine d'errore che non sapevano chi le guardava, la virgola e i rifiuti del profilo
 - 2026-10-03 (7) — Giro 10 dello scan, lotto 4: su iPhone il ponte che si apre è il nostro
 - 2026-10-15 (1) — Il GPS e il tempo della corsa a schermo bloccato e con la musica davanti: il telefono tiene i punti, la pagina li riprende (lotto 5)
+- 2026-10-19 (1) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
 
 ### Sicurezza, dati e produzione
 
@@ -35141,3 +35142,37 @@ sulle serie e la riga conta per la scheda (FOREVER, `replaced_from` vuoto).
 
 Provato anche: `ASwapIsRememberedTest` (le proposte, i chili, le risposte, la scheda), `APastSwapIsAskedOnTheCardTest` (la carta e
 l'indirizzo), `PastSwapsOfAPlanIT` (la query su PostgreSQL, eseguita sul banco locale), tutte viste rosse senza la correzione.
+
+## 2026-10-19 (1) — TestFlight dalla CI: firma a mano in un job che esegue solo strumenti di Apple
+
+Luca, 19/10: *«Vorremmo testare con TestFlight di Apple, ho la licenza»*; il suo Mac è troppo vecchio per l'Xcode di
+oggi, e fra il job su GitHub e un servizio esterno (Codemagic) ha scelto il job: *«GitHub, procedi col job»*. Fino a ieri
+la CI faceva solo il pacchetto iOS senza firma, da rifirmare con un Apple ID gratuito: sette giorni, e niente Salute.
+
+**Cosa c'è.** Il workflow `mobile`, lanciato a mano da `main` con la casella **testflight**, prende la stessa build
+senza firma del job `native` e la passa a `publish-testflight`, su un Mac di GitHub, che la firma per l'App Store e la
+carica su App Store Connect. I passi di Luca (App ID con HealthKit, certificato, profilo, chiave, segreti) sono in
+`docs/prodotto/APP-MOBILE.md`, «TestFlight».
+
+**La decisione: firma a mano, non la firma automatica di Xcode.** Quella non chiede certificati fatti a mano, ed era la
+prima proposta di questa conversazione; ma vuole una chiave di App Store Connect con il ruolo **Admin** dentro alla
+build, cioè nel job che esegue npm e Capacitor - codice di terzi. È il caso che lo scan S-020 ha chiuso per la chiave di
+Android. Quindi il job che firma non scarica il repository e non lancia npm: esegue `security`, `codesign`, `altool` e
+`gh`, e la chiave serve solo a caricare, con il ruolo **App Manager**. Il prezzo sono due passi in più nel browser per
+Luca, una volta l'anno: il certificato e il profilo, che scadono dopo dodici mesi.
+
+**Quello che il job controlla prima di firmare, perché altrimenti nessuno se ne accorgerebbe:** un profilo senza
+HealthKit, o Ad Hoc, firma senza errori, e l'app arriverebbe ai tester con la carta Salute che dice «non disponibile».
+Il job rifiuta un profilo che non è App Store, che non è per `TEAMID.app.hybrx.mobile`, o che non ha HealthKit e
+Associated Domains; e dopo la firma rilegge le entitlement dall'app firmata. Le entitlement le scrive il job, non la
+build: un file che esce dal job con il codice di terzi non decide cosa l'app chiede.
+
+**E il numero di build**: il modello di Capacitor scrive 1, e TestFlight rifiuta un secondo caricamento con lo stesso
+numero. `prepare.mjs` scrive quello della CI (`HYBRX_VERSION_CODE`, il numero dell'esecuzione), come per Android; la
+prova che lo chiede è stata vista rossa prima della correzione.
+
+*Non fatto, di proposito, o non ancora.* **Il job non ha mai girato**: è scritto senza un Mac e con i minuti di GitHub
+Actions finiti, e la sua prima esecuzione è la sua prova; gli script passano `bash -n` e shellcheck, e la forma del job
+la tiene `mobile/tests/native-projects.test.mjs`. L'icona resta quella di Capacitor finché non arriva la nostra (1024 per
+1024): TestFlight la prende, la revisione dell'App Store no. Le variabili su Railway (`MOBILE_APPLE_APP_ID`,
+`HEALTH_SYNC_ENABLED`) non si toccano da qui: sono di Luca.

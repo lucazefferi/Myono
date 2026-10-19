@@ -61,6 +61,15 @@ test('generated iOS project contains root-level read consent and entitlements fo
     assert.match(delegate, /"Cookies"/);
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((project.match(/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements/g) || []).length, 2);
+    // TestFlight rifiuta un secondo caricamento con lo stesso numero di build (19/10): il modello di
+    // Capacitor scrive 1 e 1.0, e il numero lo da' la CI come ad Android (HYBRX_VERSION_CODE).
+    const build = String(Number(process.env.HYBRX_VERSION_CODE || 1));
+    const version = (process.env.HYBRX_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
+    assert.equal((project.match(/CURRENT_PROJECT_VERSION = (\d+);/g) || []).length, 2);
+    assert.ok([...project.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].every(m => m[1] === build),
+      `il numero di build e' ${build}, in tutte e due le configurazioni`);
+    assert.ok([...project.matchAll(/MARKETING_VERSION = ([^;]+);/g)].every(m => m[1] === version),
+      `la versione e' ${version}`);
   });
 
 /**
@@ -250,6 +259,47 @@ test('the iOS package is built unsigned and published only on demand', () => {
   // La chiave entra solo nel job che non esegue codice di terzi (scan S-020).
   assert.match(jobs['publish-android'], /secrets\.HYBRX_KEYSTORE_BASE64/);
   assert.doesNotMatch(jobs.native, /secrets\./);
+});
+
+/**
+ * TestFlight (19/10, Luca: «GitHub, procedi col job»). La build per il telefono resta quella senza firma del job
+ * che esegue npm e Capacitor; firma e caricamento stanno in un job che non esegue niente di terzi - non scarica il
+ * repository, non lancia npm - e che e' l'unico a vedere il certificato, il profilo e la chiave di App Store Connect.
+ * E' la regola della chiave di Android (scan S-020), letta dal workflow come la prova sopra.
+ */
+test('TestFlight is signed and uploaded only by a job that runs Apple tools', () => {
+  const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
+  const jobs = Object.fromEntries(workflow.split(/\njobs:\n/)[1]
+    .split(/\n(?=  [a-z][a-z-]*:\n)/)
+    .map(job => [job.trim().split(':')[0], job.replace(/^\s*#.*$/gm, '')]));
+  const job = jobs['publish-testflight'];
+  assert.ok(job, 'il job che carica su TestFlight');
+
+  // Solo a mano, da main, e solo quando lo si chiede: un «Run workflow» qualunque non carica una build.
+  assert.match(workflow, /workflow_dispatch:\s*\n\s*inputs:\s*\n\s*testflight:/);
+  assert.match(job, /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main' && inputs\.testflight/);
+  assert.match(job, /needs: native/);
+  assert.match(job, /runs-on: macos-/);
+
+  // Niente di terzi: ne' il repository ne' npm, e nessuna action che non sia di GitHub.
+  assert.doesNotMatch(job, /actions\/checkout|npm |npx |pod |gradle/);
+  assert.doesNotMatch(job, /contents: write/);
+  // I segreti di Apple stanno qui e in nessun altro job.
+  for (const name of ['HYBRX_IOS_CERT_P12_BASE64', 'HYBRX_IOS_PROFILE_BASE64', 'HYBRX_ASC_KEY_P8_BASE64'])
+    for (const [other, text] of Object.entries(jobs))
+      if (other !== 'publish-testflight') assert.doesNotMatch(text, new RegExp(name), `${name} in «${other}»`);
+
+  // Firma con gli strumenti di Apple, con HealthKit dichiarato e controllato dopo la firma: un profilo senza
+  // HealthKit firmerebbe lo stesso, e la carta Salute direbbe «non disponibile» senza un errore.
+  assert.match(job, /codesign --force --sign/);
+  assert.match(job, /com\.apple\.developer\.healthkit/);
+  assert.match(job, /codesign --verify --deep --strict/);
+  assert.match(job, /xcrun altool --validate-app/);
+  assert.match(job, /xcrun altool --upload-app/);
+  // Il portachiavi e la chiave non restano sul runner, anche quando un passo fallisce.
+  assert.match(job, /if: always\(\)[\s\S]*security delete-keychain/);
+  // L'identita' dell'app nei link verificati: il Team ID e' una variabile, non un segreto, e la usa la build.
+  assert.match(jobs.native, /HYBRX_IOS_TEAM_ID: \$\{\{ vars\.HYBRX_IOS_TEAM_ID \}\}/);
 });
 
 /**
