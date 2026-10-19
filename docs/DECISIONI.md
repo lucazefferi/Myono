@@ -600,6 +600,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-14 (3) — «Come sto andando finora?» piena nel colore di dettaglio, «Registra un pasto» in grassetto
 - 2026-10-16 (5) — «Beta» accanto al logo, nella barra dell'app e in cima alla vetrina
 - 2026-10-19 (2) — Quello che si apre si fa vedere fino in fondo, solo se esce da sotto: anche nei fogli e per quello che compare
+- 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 
 ### Mobile e integrazioni
@@ -35073,3 +35074,26 @@ più i secondi della riga). Misurato in Chromium con un tocco: 1:30 a 0,1 s, 1:2
 1:30 fino a oltre quattro secondi. Il resto non cambia: il numero è quello della riga, `+30s`, «Salta», la fine con «Vai».
 
 Provato: `TheRestStartsByItselfTest.theRestStartsAtTheTick`, vista rossa sul codice di prima.
+
+## 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
+
+Luca, il 19/10, cerchiando sul tracker le caselle e le spunte delle due serie fatte di «Chest press a leve»: *«Le spunte e le
+caselle falle color dettaglio»*.
+
+**Prima** la serie fatta era nell'accento: la spunta piena, il bordo e la tinta delle sue tre caselle, il numero della riga. Lo
+stesso colore di «Termina allenamento» e dei comandi ancora da premere.
+
+**Ora** è nel colore di dettaglio, il secondo colore della tavolozza (`--accent-2`), con la ricetta di «Come sto andando
+finora?» (2026-10-14 (3)): la spunta accesa piena in `--accent-2`, il bagliore dello stesso colore, il segno nell'inchiostro del
+fondo (`--bg`); le caselle con il bordo al 50% e la tinta al 10% di `--accent-2-text`; il numero della riga in
+`--accent-2-text`; anche l'anello che scatta alla spunta. L'accento resta a quello che c'è da fare.
+
+**Uno scostamento, detto**: il numero della serie (1, 2) non era cerchiato, ed è passato al dettaglio anche lui, perché verde
+accanto a caselle azzurre si leggeva come un'altra cosa.
+
+Misurato in Chromium su una seduta vera, nelle cinque tavolozze: la spunta, il bordo e il numero prendono il dettaglio di
+ognuna (ciano nella rosa, ghiaccio nella arancio e nella viola, blu nella verde fluo, corallo nella tiffany), il segno il fondo
+scuro. Nell'arancio e nella viola il dettaglio è quasi bianco, e la spunta accesa è chiara con il segno scuro.
+
+Provato: `ADoneSetWearsTheDetailColourTest` (le quattro regole, vista rossa sul foglio di prima); catture a 390 nelle cinque
+tavolozze.

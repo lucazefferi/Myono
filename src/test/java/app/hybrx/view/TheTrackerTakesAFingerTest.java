@@ -94,8 +94,9 @@ class TheTrackerTakesAFingerTest {
         // due valori che legge. Riscritte qui erano una seconda copia, e :active - che pesa di piu' -
         // toglieva il bagliore sotto il dito (verifica delle regole, B3).
         assertThat(pressed).noneMatch(r -> r.matches("(?s).*[{;]\\s*(?:background|box-shadow)\\s*:.*"));
-        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent)")
-                && r.contains("--button-glow: var(--glow-accent)"));
+        // Nel colore di dettaglio dal 19/10 (ADoneSetWearsTheDetailColourTest): la faccia e il bagliore dello stesso colore.
+        assertThat(pressed).anyMatch(r -> r.contains("--solid: var(--accent-2)")
+                && r.contains("--button-glow:") && r.contains("var(--accent-2) 55%"));
     }
 
     @Test

@@ -138,8 +138,8 @@ class TrackerSetRowTest {
                 .doesNotContain("border-radius: 50%")
                 .contains("border-radius: var(--r-sm)");
         assertThat(cssRule(css, ".plan-tick[aria-pressed=\"true\"] {"))
-                .as("e accesa quando la serie e' fatta: la tessera piena nell'accento")
-                .contains("--solid: var(--accent)");
+                .as("e accesa quando la serie e' fatta: la tessera piena, nel colore di dettaglio dal 19/10")
+                .contains("--solid: var(--accent-2)");
 
         // Il segno spento si deve VEDERE. "Schiarisci un po' le checkbox non attive, che servono a
         // spuntare esercizio fatto", con le due spente cerchiate: erano al 30%, cioe' un segno che a

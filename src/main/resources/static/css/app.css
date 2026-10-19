@@ -2717,7 +2717,8 @@ input[type="file"] {
   color: var(--mut2);
   text-align: center;
 }
-.session-row-n.is-done { color: var(--accent-text); }
+/* Il numero della serie fatta prende il colore delle sue caselle e della spunta: il dettaglio (19/10, sotto). */
+.session-row-n.is-done { color: var(--accent-2-text); }
 /* «G4» sotto il numero di una ripetuta: il tempo viene dal giro 4 dell'orologio (V156, 09/10, il mock dei giri). */
 .session-row-lap {
   display: block;
@@ -2828,12 +2829,13 @@ input.session-box:focus {
    bordo a dire quale serie. La regola generale [aria-invalid] pesa meno di input.session-box e
    perdeva il bordo (26/09). */
 input.session-box[aria-invalid="true"] { border-color: var(--danger); }
-/* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. Su
-   --accent-text e non su --accent: nel scuro sono lo stesso colore, e nel chiaro volt al 9% su
-   bianco non si vedeva - la promessa qui sopra non era mantenuta (26/09). */
+/* La serie fatta si tinge appena: a che punto sei si vede senza contare le spunte. Nel colore di dettaglio dal 19/10
+   (Luca, cerchiando le caselle e le spunte delle due serie fatte: «Le spunte e le caselle falle color dettaglio»): il
+   secondo colore della tavolozza, come «Come sto andando finora?», e l'accento resta a quello che c'e' da fare. Su
+   --accent-2-text, il dettaglio da leggere, come prima su --accent-text (26/09). */
 .session-cell.is-done input.session-box {
-  border-color: color-mix(in srgb, var(--accent-text) 50%, transparent);
-  background: color-mix(in srgb, var(--accent-text) 10%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent-2-text) 50%, transparent);
+  background: color-mix(in srgb, var(--accent-2-text) 10%, var(--surface-2));
 }
 
 /*
@@ -2891,11 +2893,14 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    faccia e il fianco si calcolano da lui) e --button-glow. Scriverci di nuovo faccia e ombre era una
    seconda copia della regola, e la regola :active dei bottoni, che pesa di piu', toglieva il bagliore
    sotto il dito (26/09, verifica delle regole B3). Il bordo e' un segno, e prende --accent-text. */
+/* Dal 19/10 piena nel colore di dettaglio, come le caselle della sua serie (sopra), con l'inchiostro del fondo della
+   tavolozza: la ricetta di «Come sto andando finora?» (2026-10-14 (3)), 5:1 sul blu della verde fluo, da 8:1 sugli altri. */
 .plan-tick[aria-pressed="true"] {
-  --solid: var(--accent);
-  --button-glow: var(--glow-accent);
-  border-color: var(--accent-text);
-  color: var(--on-accent);
+  --solid: var(--accent-2);
+  --button-glow: 0 0 10px color-mix(in srgb, var(--accent-2) 55%, transparent),
+                 0 0 26px color-mix(in srgb, var(--accent-2) 35%, transparent);
+  border-color: var(--accent-2-text);
+  color: var(--bg);
   font-weight: 700;
 }
 .plan-tick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
@@ -3038,7 +3043,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   content: "";
   position: absolute;
   inset: -1.5px;
-  border: 2px solid var(--accent);
+  /* Il colore della spunta accesa: il dettaglio, dal 19/10. */
+  border: 2px solid var(--accent-2);
   border-radius: inherit;
   pointer-events: none;
   animation: tick-ring var(--motion-big) var(--ease-exit) forwards;
