@@ -641,6 +641,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
+- 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
 
 ### Sicurezza, dati e produzione
 
@@ -35453,3 +35454,24 @@ lettura parte a ogni apertura, non più una volta ogni quindici minuti. Anche la
 `mobile/tests/security-boundary.test.mjs` (nessuna conferma nostra, il sistema solo per quello mai chiesto) e
 `TheConsentToTheOldTextIsAskedAgainIT` (il testo 2 vale, l'1 no), viste rosse prima. Serve la build 51 per la parte nativa;
 la parte del server vale al deploy, anche con le build 49 e 50.
+
+## 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
+
+Luca, la sera, alla domanda sul monitor dei pasti con il telefono: *«l'obiettivo deve rimanere sempre quello, cambia solo
+che se brucio calorie [...] allenamento e movimento dovrò mangiare di più»*.
+
+**La regola.** L'obiettivo è sempre il riposo per il fattore di attività del profilo (per Davide 2635), con il telefono e
+senza. Il monitor toglie da quello che si è mangiato le calorie attive:
+- senza telefono, quelle degli allenamenti;
+- con il telefono, quelle di tutta la giornata misurate da lui.
+
+Più ci si muove, più si mangia per arrivare all'obiettivo.
+
+**Provato e tolto.** Per qualche minuto c'è stata un'altra strada («B»): con il telefono l'obiettivo partiva dalla base
+senza movimento (riposo per 1,2) e il monitor toglieva il movimento misurato. È annullata, commit `69ee5afe` e il suo
+revert.
+
+**L'effetto che resta, detto.** Il fattore del profilo è già una stima del movimento di tutti i giorni: con il telefono,
+la camminata misurata si toglie da un obiettivo che una parte di camminata la contiene già. Il monitor tende quindi a
+lasciar mangiare un po' di più. È accettato. Se un giorno pesa, la correzione è abbassare il fattore nel profilo; il
+monitor resta questo.
