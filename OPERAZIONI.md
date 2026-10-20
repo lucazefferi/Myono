@@ -1004,9 +1004,9 @@ sola lettura:
 codice di prima non nomina le colonne. **Annullare**: un'immagine di prima le ignora, e le letture di quei minuti le
 lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: per ogni atleta con il telefono collegato
 la lettura all'apertura si ferma finché non risponde - passi, sonno e allenamenti restano quelli di prima del rilascio. È
-voluto, non un guasto. La domanda sta nella carta di Connessioni, e la home la dice con un avviso nell'app («Rispondi»,
-dal 20/10 sera: fino ad allora non la diceva, e i passi di Davide sono rimasti fermi senza una parola - DECISIONI
-2026-10-20 (3)). Quanti non hanno ancora risposto, in sola lettura:
+voluto, non un guasto. La domanda sta nella carta di Sincronizzazioni («Serve di nuovo il tuo consenso: tocca
+«Sincronizza»»), e la home non la dice (Luca, 20/10: *«Deve sparire il messaggio»*; DECISIONI 2026-10-20 (3)). Quanti non
+hanno ancora risposto, in sola lettura:
 
       SELECT text_version, count(DISTINCT user_id) FROM health_consents GROUP BY text_version;
 
@@ -1875,8 +1875,8 @@ build 50 was cancelled by GitHub before any step ran («The job was not acquired
 runner free for fifteen minutes): a re-run of the failed jobs is the fix, nothing in the repository. That evening Railway
 did not deploy `90a289b7` at all - no status on the commit, not even pending - and the next push to `main` is what
 picked it up; if a push shows no «Hybrx - Hybrx» status within five minutes, deploy the latest commit by hand on Railway.
-Build 51 or later is needed for Android to show the Health Connect sheet with the calories to whoever had already granted
-the steps (the evening of 2026-10-20); the iPhone builds 49 and 50 already ask with the Health sheet. The Android pilot
+Build 51 or later is needed on both phones for the calories to have their own confirmation, like steps and sleep (the
+evening of 2026-10-20, `readEnergy`); builds 49 and 50 ask for them together with the steps, and keep working. The Android pilot
 was not published, because the four signing
 secrets (`HYBRX_KEYSTORE_*`, `HYBRX_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
 repository - the job stops at once and says so. Until a tester installs the new build, the home shows what it showed

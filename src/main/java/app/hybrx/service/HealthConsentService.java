@@ -43,14 +43,6 @@ public class HealthConsentService {
     }
 
     /**
-     * Se la home deve chiedere di nuovo il consenso: dato a un testo di prima e non a questo, la lettura all'apertura è
-     * ferma (20/10, il testo 3 delle calorie). Qui e non nel controller, che non legge le classi dei repository.
-     */
-    public static boolean asksAgain(HealthConsentRepository.State state) {
-        return state != null && state.asksAgain();
-    }
-
-    /**
      * Whether the phone may be read now: every reading agreed to, to the text of today. Asked by the
      * start of a read ({@code POST /api/health/context}), which a page drawn before a withdrawal on
      * another device can still call (taglio 9, D6).

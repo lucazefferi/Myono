@@ -423,10 +423,7 @@ public class DashboardController {
         model.addAttribute("lastNight", healthSleep.latest(user.id()).orElse(null));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
-        var consent = healthConsent.state(user.id());
-        model.addAttribute("healthConsent", consent);
-        // Letto da gatherBanners: il consenso dato al testo di prima ferma la lettura, e la home lo dice (20/10).
-        model.addAttribute("healthConsentAsksAgain", app.hybrx.service.HealthConsentService.asksAgain(consent));
+        model.addAttribute("healthConsent", healthConsent.state(user.id()));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
         // Today's advice under each box. Read only: a box with nothing written for today renders a
@@ -631,14 +628,6 @@ public class DashboardController {
             banners.add(new SetupBanner("dashboard.heavyLegs." + legs.keySuffix(),
                     "dashboard.heavyLegs.action", "/plans/" + legs.planId(),
                     List.of(legs.planName(), legs.names())));
-        }
-        // Il consenso dato al testo di prima (Luca, 20/10: con il testo 3 delle calorie i passi di Davide sono rimasti fermi
-        // un'ora). Finché non si risponde la lettura all'apertura non parte, e la domanda è in Connessioni: la home lo dice,
-        // solo nell'app, dove c'è un telefono da leggere.
-        if (Boolean.TRUE.equals(model.getAttribute("nativeApp"))
-                && Boolean.TRUE.equals(model.getAttribute("healthConsentAsksAgain"))) {
-            banners.add(new SetupBanner("dashboard.healthConsentAgain",
-                    "dashboard.healthConsentAgain.action", "/connections#salute"));
         }
         model.addAttribute("setupBanners", List.copyOf(banners));
     }

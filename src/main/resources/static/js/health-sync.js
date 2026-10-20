@@ -25,6 +25,39 @@
   }
 
   /**
+   * Le calorie del giorno dalla loro lettura (readEnergy), con il loro popup come passi e sonno (Luca, 20/10 sera: «il
+   * permesso di leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Stesse finestre e stessa
+   * diffidenza dei passi; una cifra fuori misura resta fuori, un giorno senza cifre non c'e'.
+   */
+  function validateEnergyResult(result, expectedProvider, windows) {
+    if (!result || result.version !== 1 || result.provider !== expectedProvider ||
+        !Array.isArray(result.days) || result.days.length > 7) throw new Error('INVALID');
+    var allowed = new Set(windows.map(function (window) { return window.date; }));
+    var seen = new Set();
+    return result.days.map(function (day) {
+      if (!day || !allowed.has(day.date) || seen.has(day.date)) throw new Error('INVALID');
+      seen.add(day.date);
+      var row = { date: day.date };
+      if (kcal(day.activeKcal, 20000)) row.activeKcal = day.activeKcal;
+      if (kcal(day.basalKcal, 10000)) row.basalKcal = day.basalKcal;
+      return row;
+    });
+  }
+
+  /** Le calorie dentro ai giorni dei passi, per data: il server le riceve con i passi, come prima. */
+  function withEnergy(days, energy) {
+    var byDate = new Map(energy.map(function (row) { return [row.date, row]; }));
+    return days.map(function (day) {
+      var found = byDate.get(day.date);
+      if (!found) return day;
+      var row = Object.assign({}, day);
+      if (found.activeKcal !== undefined) row.activeKcal = found.activeKcal;
+      if (found.basalKcal !== undefined) row.basalKcal = found.basalKcal;
+      return row;
+    });
+  }
+
+  /**
    * Le notti, validate come i passi: stesso contratto, stessa diffidenza.
    *
    * <p>Le date ammesse sono quelle delle finestre del sonno, che non sono quelle dei passi: una
@@ -207,6 +240,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
       validateSleepResult: validateSleepResult,
+      validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped,
       AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
     return;
@@ -428,6 +462,15 @@
       var days = validateResult(
         await withTimeout(native.readSteps({ windows: context.windows }), 130000),
         provider, context.windows);
+      // Le calorie subito dopo, con il loro popup, e dentro ai giorni dei passi. Un'app di prima non sa leggerle da sole
+      // (le manda con i passi), e un rifiuto o un errore non ferma i passi: sono facoltative come il sonno.
+      if (days.length && canRead('energy', 'readEnergy')) {
+        try {
+          days = withEnergy(days, validateEnergyResult(
+            await withTimeout(native.readEnergy({ windows: context.windows }), 130000),
+            provider, context.windows));
+        } catch (error) { /* I passi partono senza calorie. */ }
+      }
       if (days.length) {
         await api('steps', 'POST', { ticket: context.ticket, consent: true,
           provider: provider, days: days });

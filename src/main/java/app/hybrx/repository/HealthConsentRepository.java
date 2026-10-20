@@ -82,8 +82,8 @@ public class HealthConsentRepository {
 
         /**
          * Agreed once, to an older text, and not yet to this one: the reading on opening is stopped until the athlete
-         * answers. The home says so (20/10): after text 3 the steps stood still for an hour, and the question was only on
-         * Connections, where nobody goes.
+         * answers. The card on Sincronizzazioni says so, inside the app (20/10: after text 3 the steps stood still for an
+         * hour without a word). Not the home: Luca, «Deve sparire il messaggio».
          */
         public boolean asksAgain() {
             return !complete() && !outdated.isEmpty();

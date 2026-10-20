@@ -47,14 +47,14 @@ class HybrxHealthPlugin : Plugin() {
         /** Un tetto alla lettura della distanza di una sessione: anche un'ultra al secondo ci sta. */
         const val MAX_DISTANCE_RECORDS = 20_000
     }
-    private enum class ReadKind { STEPS, SLEEP, WORKOUTS, GRANT }
+    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
     /**
-     * Le calorie attive e a riposo di ogni giorno, che viaggiano con i passi (20/10, Luca: «non importa le calorie
-     * attive e basali consumate»). Si chiedono insieme ai passi ma non servono a leggerli: negate, il giorno parte
-     * con i soli passi.
+     * Le calorie attive e a riposo di ogni giorno (20/10, Luca: «non importa le calorie attive e basali consumate»), con
+     * la loro lettura e il loro popup, come passi, sonno e allenamenti (Luca, la sera: «il permesso di leggere le calorie
+     * lo deve mostrare come i pop up dei passi, sonno, ecc»). Negate, i passi arrivano lo stesso.
      */
     private val dayEnergyPermissions = setOf(
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
@@ -136,7 +136,7 @@ class HybrxHealthPlugin : Plugin() {
             // e' il motivo per cui e' un campo in piu' e non un cambio.
             call.resolve(JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
-                .put("reads", JSArray().apply { put("steps"); put("sleep"); put("workouts") })
+                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts") })
                 .put("canOpenSettings", true)
                 .put("runTracking", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
@@ -332,7 +332,14 @@ class HybrxHealthPlugin : Plugin() {
     @PluginMethod
     fun readSteps(call: PluginCall) {
         try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
-        beginRead(call, ReadKind.STEPS, stepPermissions + dayEnergyPermissions)
+        beginRead(call, ReadKind.STEPS, stepPermissions)
+    }
+
+    /** Le calorie della giornata, con le finestre dei passi: la pagina le unisce ai giorni dei passi prima di mandarli. */
+    @PluginMethod
+    fun readEnergy(call: PluginCall) {
+        try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
+        beginRead(call, ReadKind.ENERGY, dayEnergyPermissions)
     }
 
     /**
@@ -366,7 +373,8 @@ class HybrxHealthPlugin : Plugin() {
             deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
             // Le stesse frasi dell'iPhone, parola per parola (20/10, Luca: «Deve essere uguale con Android»).
             val label = when (kind) {
-                ReadKind.STEPS -> "i passi e le calorie attive e a riposo degli ultimi 7 giorni e li invierà"
+                ReadKind.STEPS -> "i passi degli ultimi 7 giorni e li invierà"
+                ReadKind.ENERGY -> "le calorie attive e a riposo degli ultimi 7 giorni e le invierà"
                 ReadKind.SLEEP -> "il sonno delle ultime 7 notti e lo invierà"
                 else -> "i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà"
             }
@@ -398,6 +406,8 @@ class HybrxHealthPlugin : Plugin() {
                     .permissionController.getGrantedPermissions()
                 val required = when (kind) {
                     ReadKind.STEPS -> stepPermissions
+                    // Nessuna delle due e' necessaria all'altra: basta una, e il popup si apre una volta.
+                    ReadKind.ENERGY -> emptySet()
                     ReadKind.SLEEP -> sleepPermissions
                     else -> setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
                 }
@@ -431,6 +441,8 @@ class HybrxHealthPlugin : Plugin() {
         when (pendingKind) {
             ReadKind.STEPS -> if (granted.containsAll(stepPermissions)) readStepsNow(call)
                 else cancel("PERMISSION")
+            ReadKind.ENERGY -> if (granted.any { it in dayEnergyPermissions }) readEnergyNow(call, granted)
+                else cancel("PERMISSION")
             ReadKind.SLEEP -> if (granted.containsAll(sleepPermissions)) readSleepNow(call)
                 else cancel("PERMISSION")
             ReadKind.WORKOUTS -> {
@@ -452,10 +464,38 @@ class HybrxHealthPlugin : Plugin() {
                 val rows = withTimeout(30_000) {
                     withContext(Dispatchers.IO) {
                         val client = HealthConnectClient.getOrCreate(context)
-                        val granted = client.permissionController.getGrantedPermissions()
-                        check(granted.containsAll(stepPermissions))
-                        val metrics = buildSet {
-                            add(StepsRecord.COUNT_TOTAL)
+                        check(client.permissionController.getGrantedPermissions().containsAll(stepPermissions))
+                        val result = JSArray()
+                        for (window in plan) {
+                            // Aggregate uses platform source-priority deduplication; never sum raw records.
+                            val total = client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL),
+                                TimeRangeFilter.between(window.start, window.end)))[StepsRecord.COUNT_TOTAL]
+                            if (total != null) {
+                                require(total in 0L..200000L)
+                                result.put(JSObject().put("date", window.date).put("steps", total))
+                            }
+                        }
+                        result
+                    }
+                }
+                finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
+                    .put("days", rows))
+            } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
+              catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
+              catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
+              catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
+        }
+    }
+
+    /** Le calorie attive e a riposo di ogni giorno, dall'aggregato della piattaforma; solo quelle concesse. */
+    private fun readEnergyNow(call: PluginCall, granted: Set<String>) {
+        readJob = scope.launch {
+            try {
+                val plan = windows(call)
+                val rows = withTimeout(30_000) {
+                    withContext(Dispatchers.IO) {
+                        val client = HealthConnectClient.getOrCreate(context)
+                        val metrics = buildSet<AggregateMetric<*>> {
                             if (HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) in granted)
                                 add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                             if (HealthPermission.getReadPermission(BasalMetabolicRateRecord::class) in granted)
@@ -463,22 +503,18 @@ class HybrxHealthPlugin : Plugin() {
                         }
                         val result = JSArray()
                         for (window in plan) {
-                            // Aggregate uses platform source-priority deduplication; never sum raw records.
                             val aggregate = client.aggregate(AggregateRequest(metrics,
                                 TimeRangeFilter.between(window.start, window.end)))
-                            val total = aggregate[StepsRecord.COUNT_TOTAL]
-                            if (total != null) {
-                                require(total in 0L..200000L)
-                                val day = JSObject().put("date", window.date).put("steps", total)
-                                // Fuori dai tetti del server o assenti restano fuori: null non e' zero.
-                                aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
-                                    ?.takeIf { it.isFinite() && it in 0.0..20_000.0 }
-                                    ?.let { day.put("activeKcal", Math.round(it).toInt()) }
-                                aggregate[BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL]?.inKilocalories
-                                    ?.takeIf { it.isFinite() && it in 0.0..10_000.0 }
-                                    ?.let { day.put("basalKcal", Math.round(it).toInt()) }
-                                result.put(day)
-                            }
+                            val day = JSObject().put("date", window.date)
+                            var any = false
+                            // Fuori dai tetti del server o assenti restano fuori: null non e' zero.
+                            aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+                                ?.takeIf { it.isFinite() && it in 0.0..20_000.0 }
+                                ?.let { day.put("activeKcal", Math.round(it).toInt()); any = true }
+                            aggregate[BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL]?.inKilocalories
+                                ?.takeIf { it.isFinite() && it in 0.0..10_000.0 }
+                                ?.let { day.put("basalKcal", Math.round(it).toInt()); any = true }
+                            if (any) result.put(day)
                         }
                         result
                     }

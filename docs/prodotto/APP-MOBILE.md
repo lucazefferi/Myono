@@ -353,9 +353,9 @@ stayed under a consent withdrawn.
 `HealthConsentRepository.TEXT_VERSION`). Version 1 said steps and sleep did not reach the AI coach,
 and they did (scan S-130); version 2 says they do, and names the provider; version 3 (2026-10-20) names the
 active and resting calories of each day. A consent given to an
-older version is not a consent to this one: the card asks again (and since 2026-10-20, inside the app,
-the home says so with a banner that leads to the card - after text 3 the steps stood still for an hour without
-a word), the automatic reading on opening waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
+older version is not a consent to this one: the card asks again (inside the app its status line says so; the
+home says nothing - two attempts there were removed on 2026-10-20, Luca: «Deve sparire il messaggio»), the
+automatic reading on opening waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
 reads them for the coach checks the version itself. The first date stays beside the new answer
 (`renewed_at`): it is the consent the earlier reads were made under. The version is raised by whoever
 changes what the athlete agrees to, not for a comma.
@@ -372,8 +372,9 @@ button ignores the window. **Nothing is read while the application is closed**: 
 
 1. `POST /api/health/context` uses the existing session and CSRF protection. It creates a ten-minute
    ticket bound to the account/session and seven calendar-day windows in the profile time zone.
-2. Native code requests step-read access (and, since 2026-10-20, the day's active and resting calories) and reads at
-   most seven platform aggregates of each. No raw
+2. Native code requests step-read access and reads at most seven platform aggregates. Since the evening of 2026-10-20
+   the day's calories are a read of their own (`readEnergy`), with their own confirmation like steps and sleep and the
+   same windows; the page joins them to the step days before posting. No raw
    sample crosses the bridge. HealthKit does not disclose read denial, so an absent aggregate stays
    absent and is never converted to a successful zero.
 3. `POST /api/health/steps` accepts at most seven unique ticket dates and strict integers from 0 to
@@ -383,10 +384,9 @@ button ignores the window. **Nothing is read while the application is closed**: 
    (0-10,000), the platform's own sums over the same window (iOS `activeEnergyBurned` / `basalEnergyBurned`, Android
    `ActiveCaloriesBurnedRecord` / `BasalMetabolicRateRecord`). They are asked for with the steps but are not needed to
    read them: denied, or sent by an older app, they are absent - null, never zero - and a reading without them leaves
-   the ones already stored. They are asked with the phone's own sheet, like steps and sleep: HealthKit shows the types
-   never asked; on Android, since the evening of 2026-10-20, the Health Connect sheet also opens for an optional
-   permission never asked, once (before, it opened only when steps were missing, and whoever had granted them was never
-   asked for the calories). The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
+   the ones already stored. They are asked like steps and sleep: Hybrx's confirmation for that read («Hybrx leggerà ora le
+   calorie attive e a riposo…»), then the system's sheet for the two types. On Android the Health Connect sheet opens for
+   an optional permission never asked, once, as HealthKit does. The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
    2026-10-20 (2)).
 4. Nothing in the API reads the history back. Connections is drawn by the server - a tile with the last day,
    and the last fourteen rows of each reading in «I dati letti» - and after a successful read the page script

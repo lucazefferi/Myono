@@ -14,6 +14,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readSteps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readSleep", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readEnergy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
@@ -146,7 +147,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             // sui metodi: e' il motivo per cui la lista e' un campo in piu' e non un cambio.
             call.resolve(["version": 1, "provider": "HEALTHKIT",
                           "available": HKHealthStore.isHealthDataAvailable(),
-                          "reads": ["steps", "sleep", "workouts"],
+                          "reads": ["steps", "energy", "sleep", "workouts"],
                           "canOpenSettings": true, "runTracking": true])
         }
     }
@@ -157,6 +158,10 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func readSleep(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.startSleepRead(call) }
+    }
+
+    @objc func readEnergy(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.startEnergyRead(call) }
     }
 
     @objc func readWorkouts(_ call: CAPPluginCall) {
@@ -289,31 +294,27 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private func startStepRead(_ call: CAPPluginCall) {
         guard let plan = windows(call), let type = HKQuantityType.quantityType(forIdentifier: .stepCount)
             else { call.reject("Invalid read window", "INVALID"); return }
-        // Con i passi, le calorie attive e quelle a riposo di ogni giorno (20/10, Luca: «non importa le calorie attive
-        // e basali consumate»). Stessa finestra, stessa lettura, stesso consenso; un permesso negato le lascia fuori.
-        let energy = dayEnergyKinds()
-        let readTypes = Set<HKObjectType>([type] + energy.map { $0.type as HKObjectType })
         // La chiusura passa per nome e non in coda: dentro alla condizione di un `guard` una
         // trailing closure non si puo' scrivere, perche' la graffa che apre il blocco e quella che
         // apre l'`else` sono la stessa cosa per il parser. Scritta in coda, questo file non
         // compilava affatto - "missing argument for parameter 'confirmed'", "cannot find 'weak' in
         // scope" - e l'unico posto dove si vedeva era il job iOS della CI.
         guard begin(call,
-                    message: "Hybrx leggerà ora i passi e le calorie attive e a riposo degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
+                    message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
-            self?.store.requestAuthorization(toShare: [], read: readTypes) { [weak self] completed, error in
+            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
                     // HealthKit intentionally hides read permission status. An empty result is not zero.
-                    self.readNext(plan, index: 0, type: type, energy: energy, rows: [], call: call)
+                    self.readNext(plan, index: 0, type: type, rows: [], call: call)
                 }
             }
         }) else { return }
     }
 
     /// Seven sequential aggregate queries bound memory and avoid exposing individual samples.
-    private func readNext(_ windows: [Window], index: Int, type: HKQuantityType, energy: [EnergyKind],
+    private func readNext(_ windows: [Window], index: Int, type: HKQuantityType,
                           rows: [JSObject], call: CAPPluginCall) {
         guard pending === call else { return }
         guard trusted(bridge?.webView?.url) else { cancelRead("ORIGIN"); return }
@@ -329,22 +330,59 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             DispatchQueue.main.async {
                 guard let self = self, self.pending === call else { return }
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
-                guard let quantity = statistics?.sumQuantity() else {
-                    // Senza passi il giorno non parte: il server li chiede, e le calorie viaggiano con loro.
-                    self.readNext(windows, index: index + 1, type: type, energy: energy, rows: rows, call: call)
-                    return
+                var updated = rows
+                if let quantity = statistics?.sumQuantity() {
+                    let value = quantity.doubleValue(for: .count())
+                    guard value.isFinite, value >= 0, value <= 200000 else { self.cancelRead("INVALID"); return }
+                    updated.append(["date": window.date, "steps": Int(value.rounded())])
                 }
-                let value = quantity.doubleValue(for: .count())
-                guard value.isFinite, value >= 0, value <= 200000 else { self.cancelRead("INVALID"); return }
-                let day: JSObject = ["date": window.date, "steps": Int(value.rounded())]
-                self.addEnergy(window, to: day, kinds: energy[...], call: call) { [weak self] complete in
-                    self?.readNext(windows, index: index + 1, type: type, energy: energy,
-                                   rows: rows + [complete], call: call)
-                }
+                self.readNext(windows, index: index + 1, type: type, rows: updated, call: call)
             }
         }
         queries.append(query)
         store.execute(query)
+    }
+
+    // MARK: - Le calorie del giorno
+
+    /// Le calorie attive e quelle a riposo di ogni giorno, con il loro popup come passi, sonno e allenamenti (20/10, Luca:
+    /// «il permesso di leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Stesse finestre dei
+    /// passi; la pagina le unisce ai giorni dei passi prima di mandarli. Un permesso negato le lascia fuori, e i passi
+    /// arrivano lo stesso.
+    private func startEnergyRead(_ call: CAPPluginCall) {
+        let energy = dayEnergyKinds()
+        guard let plan = windows(call), !energy.isEmpty
+            else { call.reject("Invalid read window", "INVALID"); return }
+        let readTypes = Set<HKObjectType>(energy.map { $0.type as HKObjectType })
+        // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
+        guard begin(call,
+                    message: "Hybrx leggerà ora le calorie attive e a riposo degli ultimi 7 giorni e le invierà al tuo account. Nessuna lettura avviene in background.",
+                    confirmed: { [weak self] in
+            self?.store.requestAuthorization(toShare: [], read: readTypes) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    self.readNextEnergy(plan, index: 0, energy: energy, rows: [], call: call)
+                }
+            }
+        }) else { return }
+    }
+
+    /// Un giorno per volta, un tipo per volta: quattordici somme piccole invece di una grande.
+    private func readNextEnergy(_ windows: [Window], index: Int, energy: [EnergyKind],
+                                rows: [JSObject], call: CAPPluginCall) {
+        guard pending === call else { return }
+        guard trusted(bridge?.webView?.url) else { cancelRead("ORIGIN"); return }
+        guard index < windows.count else {
+            finish(call, ["version": 1, "provider": "HEALTHKIT", "days": rows])
+            return
+        }
+        let window = windows[index]
+        addEnergy(window, to: ["date": window.date], kinds: energy[...], call: call) { [weak self] day in
+            // Un giorno senza nessuna delle due somme non si manda: null non e' zero.
+            let next = day.count > 1 ? rows + [day] : rows
+            self?.readNextEnergy(windows, index: index + 1, energy: energy, rows: next, call: call)
+        }
     }
 
     /// Un tipo di calorie della giornata: il tipo di HealthKit, il nome nel giorno, il tetto del server.

@@ -200,31 +200,16 @@ class TheHomeBannersAreLitTest {
     }
 
     /**
-     * Il consenso dato al testo di prima non vale per quello nuovo, e finché non si risponde la lettura all'apertura non parte
-     * (Luca, 20/10, con la home di Davide alle 17:37: i passi fermi a 4587 da un'ora, dopo il testo 3 delle calorie). La
-     * domanda stava solo in Connessioni, dove nessuno passa: la home la dice, nell'app, e porta lì.
+     * Il consenso dato al testo di prima: la home non dice niente (Luca, 20/10, dopo un avviso e poi una carta: «Deve sparire
+     * il messaggio»). Il consenso si chiede in Sincronizzazioni, e i dati con i popup del telefono, uno per dato.
      */
     @Test
-    @DisplayName("nell'app, con il consenso dato al testo di prima, la home chiede di rispondere di nuovo")
-    void theConsentToTheOldTextIsAskedOnTheHome() {
+    @DisplayName("con il consenso dato al testo di prima la home non chiede niente, nemmeno nell'app")
+    void theHomeSaysNothingAboutTheConsent() {
         when(consents.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
                 java.util.Set.of(), java.util.Map.of("steps", java.time.Instant.parse("2026-10-20T14:00:00Z")),
                 java.util.Set.of("steps", "workouts", "sleep")));
 
-        assertThat(bannersOnTheHome(true)).extracting(SetupBanner::messageKey)
-                .containsExactly("dashboard.healthConsentAgain");
-        assertThat(bannersOnTheHome(true).get(0).href()).isEqualTo("/connections#salute");
-        assertThat(bannersOnTheHome(false)).as("nel browser non c'è niente da leggere").isEmpty();
-    }
-
-    @Test
-    @DisplayName("con il consenso al testo di oggi, o senza nessun consenso, la home non chiede niente")
-    void aCurrentConsentOrNoneSaysNothing() {
-        when(consents.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
-                java.util.Set.of("steps", "workouts", "sleep"), java.util.Map.of()));
-        assertThat(bannersOnTheHome(true)).isEmpty();
-
-        when(consents.state(ATHLETE)).thenReturn(app.hybrx.repository.HealthConsentRepository.State.NONE);
         assertThat(bannersOnTheHome(true)).isEmpty();
     }
 

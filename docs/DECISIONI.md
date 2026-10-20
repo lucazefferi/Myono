@@ -639,7 +639,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
-- 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: la home lo chiede
+- 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 
 ### Sicurezza, dati e produzione
 
@@ -35361,24 +35361,28 @@ che su iPhone: ora legge `TotalCaloriesBurnedRecord` (permesso `READ_TOTAL_CALOR
 Anche le tre frasi prima di una lettura sono le stesse, parola per parola (su Android mancavano gli articoli, e il sonno
 «li invierà»).
 
-**Il permesso delle calorie con il popup del telefono** (Luca, la sera: *«il permesso di leggere le calorie lo deve
-mostrare come i pop up dei passi, sonno, ecc»*). Su iPhone era già così: ogni lettura chiede a HealthKit tutti i tipi, e
-il foglio di Salute mostra quelli mai chiesti. Su Android no: il popup di Health Connect partiva solo se mancava il
-permesso necessario (i passi, la sessione), quindi a chi li aveva già dati le calorie non venivano chieste mai e la
-giornata arrivava senza. Ora parte anche per un permesso facoltativo mai chiesto, una volta sola, come fa HealthKit:
-un no resta un no, senza un popup a ogni apertura (i nomi dei permessi già chiesti stanno nelle preferenze dell'app).
-Serve una build nuova.
+**Le calorie hanno il loro popup, come passi, sonno e allenamenti** (Luca, la sera: *«il permesso di leggere le calorie
+lo deve mostrare come i pop up dei passi, sonno, ecc»*, e con la cattura della conferma del sonno: *«quello delle
+calorie si deve chiedere in quello stesso modo»*). Nelle build 49 e 50 le calorie viaggiavano dentro la lettura dei
+passi, e la conferma diceva «i passi e le calorie attive e a riposo»: una conferma per due dati. Ora sono una lettura a
+sé su tutti e due i telefoni (`readEnergy`), con la sua conferma *«Hybrx leggerà ora le calorie attive e a riposo degli
+ultimi 7 giorni e le invierà al tuo account»* e poi la richiesta del sistema per i due tipi; i passi tornano a chiedere i
+passi soli. La pagina legge i passi, poi le calorie, e le unisce ai giorni dei passi prima di mandarli: il server non
+cambia. Un rifiuto o un errore delle calorie non ferma i passi. Le build 49 e 50, che non sanno `readEnergy`, continuano
+a mandarle con i passi. Su Android il popup di Health Connect si apre anche per un permesso facoltativo mai chiesto, una
+volta sola, come fa HealthKit (prima partiva solo se mancava quello necessario, e il totale delle calorie di un
+allenamento non veniva chiesto a chi aveva già dato la sessione). Serve la build 51.
 
 Prove, viste rosse prima:
 
 - `DailyEnergyServiceTest`: i quattro casi, e il giorno alimentare;
 - `TheDayBurnedFromThePhoneIT`: il `COALESCE`, la giornata e l'allenamento del telefono anche come fonte unita;
 - `TheCalorieBarFollowsTheBigFigureTest`: «Attive di oggi»;
-- `mobile/tests/protocol.test.mjs`: le calorie passano dallo script;
+- `mobile/tests/protocol.test.mjs`: le calorie passano dallo script, dalla loro lettura e dentro ai giorni dei passi;
 - `mobile/tests/native-projects.test.mjs`: i permessi nel manifest, i due telefoni che mandano le stesse calorie e
-  dicono le stesse frasi, e il popup delle calorie anche a chi aveva già dato i passi.
+  dicono le stesse frasi, e la lettura delle calorie con la sua conferma su tutti e due.
 
-## 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: la home lo chiede
+## 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 
 Luca, 20/10 alle 17:37, con la home di Davide: «Bruciate in allenamento 0 KCAL» e i passi a 4587, gli stessi della cattura
 delle 16:31. Un'ora di passi che non arrivavano. Il motivo non era il telefono: con il testo 3 del consenso (2026-10-20
@@ -35386,18 +35390,20 @@ delle 16:31. Un'ora di passi che non arrivavano. Il motivo non era il telefono: 
 di oggi. La domanda stava nella carta di Connessioni, dove nessuno passa, e la home taceva. Avevo scritto in
 `OPERAZIONI.md` che il consenso «si chiede alla prossima apertura»: era falso.
 
-Ora, nell'app, la home dice *«Hybrx ora legge anche le calorie del giorno dal telefono: serve di nuovo il tuo consenso, e
-fino ad allora passi, sonno e allenamenti non si aggiornano»* con «Rispondi», che porta alla carta. Lì la riga dello stato
-dice già *«Serve di nuovo il tuo consenso: tocca «Sincronizza» per rispondere»*, e lo script la sostituisce appena la
-lettura parte. Nel browser nessuno dei due: lì non c'è un telefono da leggere. Lo stato del consenso sa ora quali letture
-erano consentite a un testo vecchio (`HealthConsentRepository.State.outdated`, `asksAgain()`).
+Due giri sulla home, tutti e due tolti. Prima un avviso con «Rispondi» che portava a Sincronizzazioni, poi una carta in
+cima con il testo intero e «Acconsento e aggiorna». Luca, con la cattura della carta e quella della conferma del sonno:
+*«Deve sparire il messaggio»*, *«devi annullare il commit»*: i consensi ai dati si chiedono con le conferme del telefono,
+una per dato (le calorie hanno la loro dal 20/10 sera, sezione (2)), non con un messaggio della pagina. Il commit della
+carta è annullato e l'avviso tolto: la home non dice niente del consenso. Resta, nella carta di Sincronizzazioni e solo
+nell'app, la riga dello stato *«Serve di nuovo il tuo consenso: tocca «Sincronizza» per rispondere»*, che lo script
+sostituisce appena la lettura parte. Lo stato del consenso sa quali letture erano consentite a un testo vecchio
+(`HealthConsentRepository.State.outdated`, `asksAgain()`).
 
 Il nome della pagina, poi (Luca: *«Connessioni non appare da nessuna parte»*): `/connections` nel menu è «Sincronizzazioni e
 dispositivi», con il titolo «Sincronizzazioni», e solo il collegamento del coach in chat la chiamava «Connessioni» - come
 facevo io nelle risposte. Ora anche il coach dice «Sincronizzazioni» (`chat.link.connections`).
 
-**La regola**, per la prossima volta che il testo cambia: alzare `TEXT_VERSION` ferma la lettura di tutti, e quello che
-ferma qualcosa lo dice dove l'atleta guarda. *Non fatto:* rispondere dalla home senza passare da Connessioni; un tocco in
-più, e la conferma resta una.
+**La regola**, per la prossima volta che il testo cambia: alzare `TEXT_VERSION` ferma la lettura di tutti finché ognuno non
+tocca «Sincronizza», e la home non lo dice. Si decide sapendolo.
 
-`TheHomeBannersAreLitTest` e `AvailableInTheAppTest`, viste rosse prima.
+`TheHomeBannersAreLitTest` (la home tace anche con il consenso vecchio) e `AvailableInTheAppTest`, viste rosse prima.

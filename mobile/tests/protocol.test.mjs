@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { validateResult, validateWorkoutResult, validateSleepResult, withTimeout, dueForAutoSync,
-  stamped, AUTO_WINDOW_MS, workoutBatches } = require('../../src/main/resources/static/js/health-sync.js');
+const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
+  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -24,6 +24,27 @@ test('the day\'s calories travel with the steps when they are whole numbers in r
     assert.deepEqual(validateResult({ version: 1, provider: 'HEALTHKIT',
       days: [{ date: '2026-09-14', steps: 10, activeKcal: bad, basalKcal: 10001 }] }, 'HEALTHKIT', windows),
     [{ date: '2026-09-14', steps: 10 }]);
+  }
+});
+
+// Le calorie hanno la loro lettura e il loro popup, come passi, sonno e allenamenti (Luca, 20/10 sera): arrivano da
+// readEnergy, si validano come i passi e si uniscono ai giorni dei passi prima di mandarli.
+test('the day\'s calories come from their own read, are validated like the steps and join the step days', () => {
+  const energy = validateEnergyResult({ version: 1, provider: 'HEALTHKIT', days: [
+    { date: '2026-09-14', activeKcal: 420, basalKcal: 1350 },
+    { date: '2026-09-15', activeKcal: 1.5, basalKcal: 1200 }] }, 'HEALTHKIT', windows);
+  assert.deepEqual(energy, [{ date: '2026-09-14', activeKcal: 420, basalKcal: 1350 },
+    { date: '2026-09-15', basalKcal: 1200 }]);
+  assert.deepEqual(withEnergy([{ date: '2026-09-14', steps: 4587 }, { date: '2026-09-15', steps: 10 }], energy),
+    [{ date: '2026-09-14', steps: 4587, activeKcal: 420, basalKcal: 1350 },
+     { date: '2026-09-15', steps: 10, basalKcal: 1200 }]);
+  assert.deepEqual(withEnergy([{ date: '2026-09-14', steps: 5 }], []), [{ date: '2026-09-14', steps: 5 }],
+    'senza calorie i passi partono com\'erano');
+  for (const bad of [null, { version: 2, provider: 'HEALTHKIT', days: [] },
+    { version: 1, provider: 'HEALTH_CONNECT', days: [] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2020-01-01', activeKcal: 1 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14' }, { date: '2026-09-14' }] }]) {
+    assert.throws(() => validateEnergyResult(bad, 'HEALTHKIT', windows));
   }
 });
 
