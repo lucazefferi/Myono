@@ -221,6 +221,10 @@
   var status = card.querySelector('[data-health-status]');
   var sync = card.querySelector('[data-health-sync]');
   var consentDialog = card.querySelector('[data-health-consent-dialog]');
+  // Il consenso al testo nuovo chiesto dalla home (20/10): la carta ha il testo, e questo bottone lo da'.
+  var consentYes = card.querySelector('[data-health-consent-yes]');
+  // Com'e' andata l'ultima lettura: la home ricarica la pagina dopo una riuscita, per mostrare i numeri nuovi.
+  var lastRunOk = false;
   var whenLine = card.querySelector('[data-health-when]');
   var state = card.querySelector('[data-health-state]');
   var stateText = card.querySelector('[data-health-state-text]');
@@ -419,6 +423,7 @@
    */
   async function run(automatic) {
     if (busy || !provider) return;
+    lastRunOk = false;
     if (automatic) lastAttempt = Date.now();
     setBusy(true);
     message(automatic ? 'autoSync' : 'reading');
@@ -493,6 +498,8 @@
       message(failed ? messageKey(failed)
         : workouts || unfinished ? 'success'
         : days.length || nights ? 'stepsOnly' : 'empty');
+      // I passi e il sonno sono salvati anche se gli allenamenti non sono passati: e' andata.
+      lastRunOk = true;
     } catch (error) { failure(error); }
     finally { setBusy(false); }
   }
@@ -530,6 +537,23 @@
     if (busy || !provider) return;
     if (!consented && consentDialog) { consentDialog.showModal(); return; }
     run(false);
+  });
+
+  /*
+   * Il consenso dalla home (Luca, 20/10: «Il consenso nuovo deve essere chiesto con messaggio in home non da
+   * connessioni»). La carta ha gia' il testo intero a cui si acconsente, quindi il tocco e' il si': niente seconda
+   * conferma. Poi la lettura, e dopo una riuscita la pagina si ricarica - la carta del consenso se ne va e i passi, il
+   * sonno e le calorie sono quelli appena letti. Un rifiuto resta scritto nella carta, con il bottone per riprovare.
+   */
+  if (consentYes) consentYes.addEventListener('click', async function () {
+    if (busy || !provider) return;
+    consentYes.disabled = true;
+    try { await api('consent', 'POST', {}); }
+    catch (error) { failure(error); consentYes.disabled = false; return; }
+    consented = true;
+    await run(false);
+    if (lastRunOk) root.location.reload();
+    else consentYes.disabled = false;
   });
 
   // Il si' e' il consenso, e viene scritto qui e non quando arrivano i dati: l'atleta il cui
@@ -648,7 +672,8 @@
       // che dice cosa fa sono la stessa cosa, e mostrarne uno senza l'altra e' mezza risposta.
       reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
       reveal('[data-health-quick-open]', canOpenSettings);
-      message('ready');
+      // Sulla carta del consenso «Pronto, si aggiorna all'apertura» non e' vero: si aggiorna quando si risponde.
+      if (!consentYes) message('ready');
       maybeAuto();
     }).catch(failure);
   }

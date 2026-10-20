@@ -18053,3 +18053,13 @@ h2.home-heading {
 .plan-sport-rows .record-tile > .record-open { align-self: stretch; padding: 12px 14px; }
 .plan-sport-rows .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
 .plan-sport-rows .record-open[aria-current="true"] { background: var(--accent-soft); border-radius: 11px; }
+
+/* Il consenso al testo nuovo, chiesto dalla home (20/10): una carta in cima, il testo intero a cui si acconsente e il
+   comando a tutta larghezza sotto. */
+.health-consent-home { margin-bottom: 14px; }
+.health-consent-title { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
+.health-consent-why { margin: 0 0 10px; line-height: 1.45; }
+.health-consent-text { margin: 0 0 12px; font-size: 13px; line-height: 1.45; }
+.health-consent-status { margin: 0 0 10px; }
+.health-consent-status:empty { margin: 0; }
+.health-consent-yes { width: 100%; }

@@ -354,8 +354,8 @@ stayed under a consent withdrawn.
 and they did (scan S-130); version 2 says they do, and names the provider; version 3 (2026-10-20) names the
 active and resting calories of each day. A consent given to an
 older version is not a consent to this one: the card asks again (and since 2026-10-20, inside the app,
-the home says so with a banner that leads to the card - after text 3 the steps stood still for an hour without
-a word), the automatic reading on opening waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
+the home asks for it itself, with a card at the top carrying the whole text and «Acconsento e aggiorna», which
+records the consent, reads, and reloads the page - after text 3 the steps stood still for an hour without a word), the automatic reading on opening waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
 reads them for the coach checks the version itself. The first date stays beside the new answer
 (`renewed_at`): it is the consent the earlier reads were made under. The version is raised by whoever
 changes what the athlete agrees to, not for a comma.
