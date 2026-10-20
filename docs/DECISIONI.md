@@ -636,6 +636,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (9) — Strava esce dall'applicazione: il codice, le tabelle e le variabili; lo storico importato resta
 - 2026-10-19 (11) — La lettura della Salute accesa in produzione per i primi tester di TestFlight
 - 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
+- 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 
 ### Sicurezza, dati e produzione
 
@@ -35263,3 +35264,18 @@ Il job è tolto; la build senza firma resta, perché è quella che `publish-test
 
 *Da fare a mano:* la release `ios-unsigned` già pubblicata su GitHub resta finché non la si cancella (Releases del
 repository): contiene il pacchetto del 21/09.
+
+## 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
+
+La prima esecuzione vera di `publish-testflight` (la notte del 19/10) ha firmato l'app e si è fermata alla convalida di
+App Store Connect, con due 409:
+
+- *«This app was built with the iOS 18.5 SDK. All iOS and iPadOS apps must be built with the iOS 26 SDK or later»*. Il Mac
+  di GitHub sceglie da sé Xcode 16.4. Il job `native` ora sceglie l'Xcode 26 più recente installato prima di ogni
+  compilazione per iOS, e se l'immagine non ce l'ha si ferma e lo dice.
+- *«Missing purpose string in Info.plist … NSHealthUpdateUsageDescription»*. L'app legge soltanto, e la frase della
+  scrittura era assente di proposito: una frase per un accesso che non si chiede. Ma Apple la vuole per il solo permesso
+  HealthKit. Ora c'è, e dice il vero: Hybrx non scrive niente in Salute.
+
+`mobile/tests/native-projects.test.mjs` chiede tutte e due le cose, viste rosse prima della correzione. Il job non ha
+ancora caricato niente: la prova vera è la prossima esecuzione.

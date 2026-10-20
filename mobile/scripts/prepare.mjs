@@ -281,6 +281,9 @@ for (const platform of platforms) {
     // select the specific synchronisation action", and after the consent the app reads by itself
     // each time it is opened - the privacy notice says so, this did not (scan S-129).
     info.NSHealthShareUsageDescription = 'Hybrx reads daily steps, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again when you open the app (at most every fifteen minutes) and whenever you ask; never in the background or while the app is closed.';
+    // And the writing one, although the app never writes to Health: App Store Connect refuses an app with the HealthKit
+    // entitlement without both sentences (409 on the first TestFlight upload, 19/10). It says what is true: nothing.
+    info.NSHealthUpdateUsageDescription = 'Hybrx never writes anything to Apple Health: it only reads the data described above, after you allow it.';
     // Scan S-095: the pages offer "take a photo" for meals, schedules, the diet sheet and the
     // profile, and dictation on the bar. Without these iOS closes the app at the camera and refuses
     // the microphone on every tap - and App Review rejects the build.

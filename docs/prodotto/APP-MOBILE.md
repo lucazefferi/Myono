@@ -189,12 +189,17 @@ Xcode: *«GitHub, procedi col job»*. Nobody here needs a Mac — the workflow's
 Mac.
 
 **How it works.** Running the `mobile` workflow by hand from `main` with **testflight** ticked builds
-the same unsigned Release package as the sideload route, in the `native` job; then
+the same unsigned Release package, in the `native` job, **with Xcode 26** (the runner picks 16.4 by itself, and
+App Store Connect refuses anything not built with the iOS 26 SDK: 409 on the first upload, 19/10); then
 `publish-testflight` signs it and uploads it to App Store Connect, and TestFlight sends it to the
 testers a few minutes later. The signing job does not check out the repository and runs no npm, no
 Capacitor, no third-party action: only `security`, `codesign`, `altool` and `gh`. It is the only job
 that sees the certificate, the profile and the App Store Connect key — the rule of the Android
 keystore (scan S-020), and `mobile/tests/native-projects.test.mjs` reads it from the workflow.
+
+**Two sentences for Health, although the app only reads.** `NSHealthShareUsageDescription` says what it reads;
+`NSHealthUpdateUsageDescription` says it never writes. App Store Connect refuses an app with the HealthKit entitlement
+without both (the other 409 of the first upload).
 
 **Manual signing, on purpose.** Xcode's automatic signing would need no certificate made by hand,
 but it wants an App Store Connect key with the **Admin** role inside the build, which is the job that

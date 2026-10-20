@@ -85,6 +85,16 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
+      # App Store Connect accetta solo app costruite con l'SDK di iOS 26, cioe' con Xcode 26 (409 alla prima consegna a
+      # TestFlight, 19/10: «built with the iOS 18.5 SDK»). Il Mac di GitHub sceglie da se' il 16.4: qui il 26 piu' recente
+      # installato, e se l'immagine non ce l'ha il job si ferma e lo dice, invece di caricare una build che Apple rifiuta.
+      - name: Use Xcode 26
+        if: matrix.platform == 'ios'
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$xcode" || { echo "no Xcode 26 on this runner: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"; exit 1; }
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
       - name: iOS simulator compile
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

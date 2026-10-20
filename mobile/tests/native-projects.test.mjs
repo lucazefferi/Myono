@@ -12,7 +12,10 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // the athlete agrees to must say so rather than promise that it waits for a button.
     assert.doesNotMatch(info.NSHealthShareUsageDescription, /only after/);
     assert.match(info.NSHealthShareUsageDescription, /when you open the app/);
-    assert.equal(info.NSHealthUpdateUsageDescription, undefined);
+    // E quella della scrittura, anche se l'app non scrive mai in Salute: App Store Connect rifiuta un'app con il permesso
+    // HealthKit senza tutte e due le frasi (409, prima consegna a TestFlight, 19/10). Deve dire che non scrive.
+    assert.equal(typeof info.NSHealthUpdateUsageDescription, 'string');
+    assert.match(info.NSHealthUpdateUsageDescription, /never writes/);
     // Lo schema hybrx:// e i link verificati servivano solo al ritorno da Strava, uscito il 19/10: un'app non apre un
     // indirizzo che nessuno le manda.
     assert.equal(info.CFBundleURLTypes, undefined);
@@ -203,6 +206,18 @@ test('every read permission the plugin asks for is declared in its manifest', ()
  * È un fatto sulla sorgente — cosa dice il workflow — che è l'unico tipo di cosa per cui leggere
  * il testo è lo strumento giusto.
  */
+test('the iOS package is built with Xcode 26', () => {
+  // App Store Connect accetta solo app costruite con l'SDK di iOS 26 (409, prima consegna a TestFlight, 19/10): il Mac
+  // di GitHub sceglie da se' Xcode 16.4. Il job sceglie Xcode 26 prima di ogni xcodebuild, o si ferma e lo dice.
+  const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
+  const passi = workflow.split('- name: ');
+  const scelta = passi.findIndex(p => p.startsWith('Use Xcode 26'));
+  assert.ok(scelta > 0, 'il passo che sceglie Xcode 26');
+  assert.match(passi[scelta], /xcode-select/);
+  const primaBuild = passi.findIndex(p => /xcodebuild -project/.test(p));
+  assert.ok(scelta < primaBuild, 'Xcode 26 scelto prima della prima compilazione');
+});
+
 test('the iOS package is built unsigned and published only on demand', () => {
   const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
 
