@@ -127,7 +127,8 @@
                     <!--/* Cosa e' l'obiettivo e cosa si toglie, perche' due numeri che si chiamano "calorie"
                          - le totali di un orologio e le attive qui - si confrontano solo se qualcuno dice
                          quale e' quale. */-->
-                    <p class="explain-body" th:text="#{explain.nutrition.energy}">Target and training.</p>
+                    <p class="explain-body"
+                       th:text="${nutritionBalance != null and nutritionBalance.wholeDay()} ? #{explain.nutrition.energyDay} : #{explain.nutrition.energy}">Target and training.</p>
                     <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 04:00 to 04:00.</p>
                     <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
                     <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>

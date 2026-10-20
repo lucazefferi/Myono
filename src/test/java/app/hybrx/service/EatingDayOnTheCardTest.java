@@ -70,13 +70,14 @@ class EatingDayOnTheCardTest {
         when(users.getMacroTargets(ATHLETE)).thenReturn(new MacroTargetForm());
         when(clock.today(profile)).thenReturn(CALENDAR_DAY);
         when(clock.dayOfEating(profile)).thenReturn(DAY_OF_EATING);
-        when(targets.forAthlete(any(), anyList(), any()))
+        when(targets.forAthlete(any(), anyList(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                 .thenReturn(new NutritionTargets.Targets(2000, 278, 185, 66));
         when(entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(ATHLETE, DAY_OF_EATING))
                 .thenReturn(List.of());
 
         NutritionService service = new NutritionService(entries, mock(MealEstimateService.class),
-                targets, users, clock, mock(IdGenerator.class), mock(UserGoalRepository.class));
+                targets, users, clock, mock(IdGenerator.class), mock(UserGoalRepository.class),
+                mock(HealthStepsService.class));
 
         var day = service.today(ATHLETE);
 
@@ -85,5 +86,39 @@ class EatingDayOnTheCardTest {
         assertThat(day.day())
                 .as("and the card names that day too, so the heading and the total agree")
                 .isEqualTo(DAY_OF_EATING);
+    }
+
+    /**
+     * La strada B (20/10): con la giornata del telefono di quel giorno alimentare, l'obiettivo parte dalla base senza
+     * movimento, perché il movimento lo toglie il monitor misurato. Lo stesso giorno della carta «Bruciate oggi».
+     */
+    @Test
+    @DisplayName("con la giornata del telefono l'obiettivo del giorno si chiede misurato, senza no")
+    void aPhoneDayAsksForTheMeasuredTarget() {
+        NutritionEntryRepository entries = mock(NutritionEntryRepository.class);
+        UserService users = mock(UserService.class);
+        NutritionTargets targets = mock(NutritionTargets.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        HealthStepsService phone = mock(HealthStepsService.class);
+        AthleteProfile profile = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
+                new BigDecimal("78"), new BigDecimal("182"), null, SupportedLanguage.ITALIAN,
+                Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE, null,
+                null, null, null, "Europe/Rome", false);
+        when(users.getProfile(ATHLETE)).thenReturn(profile);
+        when(users.getMacroTargets(ATHLETE)).thenReturn(new MacroTargetForm());
+        when(clock.dayOfEating(profile)).thenReturn(DAY_OF_EATING);
+        when(targets.forAthlete(any(), anyList(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+                .thenReturn(new NutritionTargets.Targets(2000, 278, 185, 66));
+        when(entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(ATHLETE, DAY_OF_EATING)).thenReturn(List.of());
+        NutritionService service = new NutritionService(entries, mock(MealEstimateService.class),
+                targets, users, clock, mock(IdGenerator.class), mock(UserGoalRepository.class), phone);
+
+        service.today(ATHLETE);
+        verify(targets).forAthlete(any(), anyList(), any(), org.mockito.ArgumentMatchers.eq(false));
+
+        when(phone.energyOf(ATHLETE, DAY_OF_EATING)).thenReturn(java.util.Optional.of(
+                new app.hybrx.repository.HealthStepsRepository.DayEnergy(420, 1350)));
+        service.today(ATHLETE);
+        verify(targets).forAthlete(any(), anyList(), any(), org.mockito.ArgumentMatchers.eq(true));
     }
 }

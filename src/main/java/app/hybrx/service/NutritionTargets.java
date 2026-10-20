@@ -3,6 +3,7 @@ package app.hybrx.service;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.AthleteGoal;
+import app.hybrx.model.Lifestyle;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -106,6 +107,20 @@ public class NutritionTargets {
      * @param goals the goals from the goals page; empty means no adjustment
      */
     public Targets forProfile(AthleteProfile profile, List<AthleteGoal> goals) {
+        return forProfile(profile, goals, false);
+    }
+
+    /**
+     * The same, saying whether the phone measured today's movement.
+     *
+     * <p>Measured, the target starts from the base without movement ({@link Lifestyle#SEDENTARY}, 1.2): the food monitor
+     * then takes off the day's active calories the phone counted, and the profile's factor - which is an estimate of the
+     * same movement - would count it twice (Luca and Davide, 20/10, «la strada B»). Estimated, the profile's factor, and
+     * the monitor takes off only the workouts.
+     *
+     * @param dayMeasured whether the phone sent today's active calories ({@code DailyEnergy.wholeDay()})
+     */
+    public Targets forProfile(AthleteProfile profile, List<AthleteGoal> goals, boolean dayMeasured) {
         if (profile == null || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
             return Targets.none();
         }
@@ -114,7 +129,9 @@ public class NutritionTargets {
         double restingKcal = restingKcal(profile);
         // Their own activity factor rather than one constant for everybody: sedentary to six
         // sessions a week is 1.2 to 1.725, which on a 1700 kcal resting rate is nearly 900 kcal.
-        double maintenance = restingKcal * profile.activityFactor();
+        // With the phone's day the movement is measured and taken off by the monitor: the base alone.
+        double maintenance = restingKcal
+                * (dayMeasured ? Lifestyle.SEDENTARY.activityFactor() : profile.activityFactor());
 
         // And then the goal, which is the whole point of having asked for one. Never below resting
         // metabolism, whatever the arithmetic says: a target under what the body spends lying still
@@ -180,7 +197,16 @@ public class NutritionTargets {
      * @param own the athlete's own figures, any of them null; null or empty means the estimate
      */
     public Targets forAthlete(AthleteProfile profile, List<AthleteGoal> goals, MacroTargetForm own) {
-        Targets estimate = forProfile(profile, goals);
+        return forAthlete(profile, goals, own, false);
+    }
+
+    /**
+     * The same, saying whether the phone measured today's movement ({@link #forProfile(AthleteProfile, List, boolean)}).
+     * The athlete's own figures still win: a target they wrote is theirs, phone or not.
+     */
+    public Targets forAthlete(AthleteProfile profile, List<AthleteGoal> goals, MacroTargetForm own,
+            boolean dayMeasured) {
+        Targets estimate = forProfile(profile, goals, dayMeasured);
         if (own == null || !own.hasAny()) {
             return estimate;
         }
