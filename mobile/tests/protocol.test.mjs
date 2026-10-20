@@ -157,8 +157,15 @@ test('una lettura dentro la finestra non ne fa partire un\'altra, appena fuori s
   assert.equal(dueForAutoSync(true, now - AUTO_WINDOW_MS - 1, now), true);
 });
 
-test('la finestra è un quarto d\'ora e non un minuto', () => {
-  assert.ok(AUTO_WINDOW_MS >= 15 * 60 * 1000);
+// La lettura parte a ogni apertura dell'app (Davide e Luca, 20/10: «La lettura ovviamente deve farla ogni volta che un
+// utente apre l'app»). Era un quarto d'ora: chi riapriva l'app dopo dieci minuti non vedeva niente di nuovo. Resta un
+// minuto, il margine contro due letture per la stessa apertura (la pagina e il ritorno in primo piano insieme) e contro il
+// tetto del server, dodici richieste al minuto per atleta, tre per lettura.
+test('aprire l\'app legge ogni volta: tre minuti dopo la lettura di prima ne parte un\'altra', () => {
+  const now = Date.parse('2026-10-20T20:00:00Z');
+  assert.equal(dueForAutoSync(true, now - 3 * 60 * 1000, now), true);
+  assert.ok(AUTO_WINDOW_MS <= 60 * 1000, 'al più un minuto di margine');
+  assert.ok(AUTO_WINDOW_MS >= 30 * 1000, 'e almeno mezzo, per il tetto del server');
 });
 
 test('l\'ultima lettura si scrive con due cifre, anche a gennaio e a mezzanotte', () => {

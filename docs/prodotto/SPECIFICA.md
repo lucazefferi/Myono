@@ -2053,8 +2053,8 @@ informativo senza vendor lock-in.
   giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,
   disponibile in Connessioni solo quando `HEALTH_SYNC_ENABLED=true` (default falso). Il consenso si
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
-  cancella la relativa sorgente. La lettura riparte da sé all'apertura dell'applicazione se l'ultima
-  è più vecchia di quindici minuti, sempre in primo piano; il comando manuale non guarda l'orologio.
+  cancella la relativa sorgente. La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
+  era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio.
   Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
   giorno del risveglio. Passi e sonno entrano nel coach (`RecoveryFacts`, v2.4), e quindi arrivano
   al fornitore del modello; non entrano nella prontezza né nel carico. Il consenso ricorda a quale
@@ -2081,7 +2081,8 @@ informativo senza vendor lock-in.
   > allenamento sono il totale, attive più riposo, **uguale su iPhone e Android**: da Apple Salute dalle statistiche
   > dell'allenamento (iOS 16; il campo di prima arrivava vuoto), da Health Connect il totale (erano le sole attive)
   > (`docs/DECISIONI.md`, 2026-10-20 (2)).
-  > **[v4.242] (2026-10-20)** I permessi si chiedono con i popup di sistema, una volta per dato: un dato nuovo fa
+  > **[v4.242] (2026-10-20)** La lettura parte a ogni apertura dell'app, non più dopo un quarto d'ora. I permessi si
+  > chiedono con i popup di sistema, una volta per dato: un dato nuovo fa
   > comparire solo il suo, e a ogni «Sincronizza» dopo non compare niente. Sostituisce due cose scritte sopra: la nostra
   > conferma prima di ogni lettura («Conferma accesso ai dati salute») è tolta, e un consenso al testo 2 vale ancora -
   > la [v4.241] diceva che si chiedeva di nuovo. Le calorie hanno la loro lettura (`readEnergy`) e il loro permesso.

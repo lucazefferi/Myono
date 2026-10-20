@@ -35440,7 +35440,15 @@ sono tre:
 - il consenso tenuto dal server;
 - il permesso del sistema.
 
-**Informativa 1.22**: chi aveva già acconsentito non deve rispondere di nuovo, e il telefono gli chiede solo le calorie.
+**E la lettura parte a ogni apertura dell'app** (Davide e Luca, subito dopo: *«La lettura ovviamente deve farla ogni volta
+che un utente apre l'app»*). Partiva solo se l'ultima aveva più di quindici minuti: chi riapriva l'app dopo dieci minuti non
+vedeva niente di nuovo. Resta un minuto (`AUTO_WINDOW_MS`), il margine contro due letture della stessa apertura - la
+pagina e il ritorno in primo piano arrivano insieme - e contro il tetto del server, dodici richieste al minuto per atleta,
+tre per lettura. Senza popup non costa niente all'atleta: il sistema chiede solo la prima volta.
+
+**Informativa 1.22**: chi aveva già acconsentito non deve rispondere di nuovo, e il telefono gli chiede solo le calorie; la
+lettura parte a ogni apertura, non più una volta ogni quindici minuti. Anche la frase del permesso di Salute su iPhone
+(`NSHealthShareUsageDescription`) lo dice, dalla build 51.
 
 `mobile/tests/security-boundary.test.mjs` (nessuna conferma nostra, il sistema solo per quello mai chiesto) e
 `TheConsentToTheOldTextIsAskedAgainIT` (il testo 2 vale, l'1 no), viste rosse prima. Serve la build 51 per la parte nativa;

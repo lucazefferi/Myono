@@ -202,15 +202,19 @@
    * meno perche' qui "apertura" e' ogni navigazione e ogni ritorno in primo piano - senza, andare
    * e tornare da una pagina rileggerebbe il telefono ogni volta.
    */
-  var AUTO_WINDOW_MS = 15 * 60 * 1000;
+  // Un minuto: la lettura parte a ogni apertura dell'app (Davide e Luca, 20/10: «La lettura ovviamente deve farla ogni volta
+  // che un utente apre l'app»; era un quarto d'ora). Il minuto e' solo il margine contro due letture della stessa apertura -
+  // la pagina e il ritorno in primo piano arrivano insieme - e contro il tetto del server, dodici richieste al minuto per
+  // atleta (HealthRequestFilter), tre per lettura.
+  var AUTO_WINDOW_MS = 60 * 1000;
 
   /**
    * Se aprire l'app debba far partire una lettura da solo.
    *
    * Tre condizioni, e la prima non e' negoziabile: senza consenso registrato non si legge in
    * silenzio - qui non c'e' nessuna conferma da mostrare e nessuno che la guardi. Le altre due
-   * sono un risparmio: rileggere cio' che e' stato letto dieci minuti fa costa niente a noi e
-   * batteria a chi ci sta davanti.
+   * tengono il margine di un minuto ({@code AUTO_WINDOW_MS}) fra una lettura e l'altra: aprire l'app
+   * legge ogni volta, ma la stessa apertura non legge due volte.
    *
    * Funzione a parte, e non tre condizioni dentro a un gestore di eventi, perche' e' l'unica parte
    * di questa pagina che decide qualcosa e va provata eseguendola. Il bottone non la chiama: chi

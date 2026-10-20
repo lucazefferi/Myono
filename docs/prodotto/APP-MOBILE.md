@@ -370,7 +370,10 @@ changes what the athlete agrees to, not for a comma.
 The reading also starts on its own when the application is opened. That lives on the home page, not
 on Connections — nobody opens the app to visit Connections — as a hidden root plus the same script.
 It runs only inside the container, only when consent is already recorded, and only when the most
-recent read (`health_consents.last_read_at`, V92) is older than fifteen minutes; it also re-checks on
+recent read (`health_consents.last_read_at`, V92) is older than a minute - that is, every time the app is opened
+(since 2026-10-20, Davide and Luca: «La lettura ovviamente deve farla ogni volta che un utente apre l'app»; it was
+fifteen minutes, and the minute is only the margin against two reads of the same opening and the server's twelve
+requests a minute); it also re-checks on
 `visibilitychange`, which is what returning from the background looks like to a WebView. The manual
 button ignores the window. **Nothing is read while the application is closed**: no `WorkManager`, no
 `BGTaskScheduler`, no silent notification, no polling.
@@ -588,7 +591,7 @@ associated statistics; Health Connect pages sessions and performs one multi-metr
 accepted session with at most six in flight, under a 150-second work timeout and 180-second bridge
 deadline. Uploads remain batches of 100. The canonical activity remains the fast read projection.
 No polling, automatic retry or background sync is added: the only unattended read is the
-foreground one described above, and it is bounded by one *attempt* per fifteen minutes per device —
+foreground one described above, and it is bounded by one *attempt* per minute per device (fifteen until 2026-10-20) —
 counted whether or not it succeeds, so a denied permission cannot make every return to the
 foreground read again. These are resource bounds, not measured
 latency claims; measure staging before raising them.
