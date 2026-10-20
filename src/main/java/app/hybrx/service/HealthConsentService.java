@@ -43,7 +43,7 @@ public class HealthConsentService {
     }
 
     /**
-     * Whether the phone may be read now: every reading agreed to, to the text of today. Asked by the
+     * Whether the phone may be read now: every reading agreed to, to a text still valid. Asked by the
      * start of a read ({@code POST /api/health/context}), which a page drawn before a withdrawal on
      * another device can still call (taglio 9, D6).
      */

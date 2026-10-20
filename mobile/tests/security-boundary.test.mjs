@@ -5,16 +5,31 @@ import { readFile } from 'node:fs/promises';
 const androidPath = new URL('../health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', import.meta.url);
 const iosPath = new URL('../health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', import.meta.url);
 
-test('every native health read is gated by a platform confirmation', async () => {
+/*
+ * I permessi si chiedono con i popup di sistema, una volta, e solo per quello che non e' mai stato chiesto (20/10, Davide
+ * e Luca: «Non deve apparire un pop-up ogni volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up
+ * rimangono in vigore per sempre. [...] deve apparire solo ed esclusivamente il pop-up relativo a quei dati»). Fino ad
+ * allora ogni lettura - anche quella automatica all'apertura - mostrava prima una conferma nostra, «Conferma accesso ai
+ * dati salute»: quattro popup a ogni sincronizzazione. Quella conferma e' tolta; restano l'origine della pagina, il
+ * consenso tenuto dal server e il permesso del sistema, che HealthKit chiede solo per i tipi mai chiesti e che su
+ * Android si chiede solo per i permessi mai chiesti.
+ */
+test('a read asks the system only for what was never asked, and shows no confirmation of ours', async () => {
   const [android, ios] = await Promise.all([
     readFile(androidPath, 'utf8'), readFile(iosPath, 'utf8')
   ]);
-  assert.match(android, /AlertDialog\.Builder\(activity\)/);
-  assert.match(android, /setPositiveButton\("Continua"\)/);
-  assert.match(android, /authorizeRead\(call, kind, requested\)/);
-  assert.match(ios, /UIAlertController\(title: "Conferma accesso ai dati salute"/);
-  assert.match(ios, /UIAlertAction\(title: "Continua"/);
-  assert.match(ios, /confirmed\(\)/);
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(code(ios), /Conferma accesso ai dati salute/);
+  assert.doesNotMatch(code(ios), /UIAlertController/);
+  assert.doesNotMatch(code(android), /Conferma accesso ai dati salute/);
+  assert.doesNotMatch(code(android), /AlertDialog/);
+  // L'origine resta il primo cancello, su tutti e due.
+  assert.match(ios, /guard trusted\(bridge\?\.webView\?\.url\) else \{ call\.reject\("Origin refused", "ORIGIN"\)/);
+  assert.match(android, /if \(!trustedPage\(\)\) \{ call\.reject\("Origin refused", "ORIGIN"\)/);
+  // Android: la schermata di Health Connect solo per i permessi mai chiesti, anche quelli necessari.
+  const kotlin = code(android);
+  const authorize = kotlin.slice(kotlin.indexOf('private fun authorizeRead'), kotlin.indexOf('private fun continueRead'));
+  assert.match(authorize, /val ask = notYetAsked\(requested - granted\)/);
 });
 
 test('Android consumes Health Connect pages and both platforms signal truncation', async () => {

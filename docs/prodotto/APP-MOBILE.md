@@ -320,10 +320,16 @@ inside the window but has not ended yet is counted, not imported, and shown as
 `Workouts: 2 (not finished yet: 1)` — because a single
 outcome said "updated" over zero workouts and gave the athlete no way to tell "the phone had none"
 from "we never asked": reported as *"gli allenamenti non vengono presi"*, and answering it needed the
-server's request log. A workouts failure no longer discards the steps result. Every read also presents
-an Android/iOS system dialog after the web action. The plugin does not touch the health store until
-that native, per-read confirmation is accepted; an already granted OS permission therefore cannot be
-exercised silently by later JavaScript from the trusted origin. Browser users can inspect or erase
+server's request log. A workouts failure no longer discards the steps result. **Until 2026-10-20 every read
+also presented a confirmation of ours** («Conferma accesso ai dati salute») before touching the health
+store, so an already granted OS permission could not be exercised silently by later JavaScript from the
+trusted origin. It is gone, by decision (Davide and Luca, 20/10: *«Non deve apparire un pop-up ogni volta
+che importiamo un dato. Una volta che l'utente ha consentito, i pop-up rimangono in vigore per sempre»*):
+with the reading on opening it was four prompts at every sync. What asks now is the system - the Health
+sheet, the Health Connect screen - once per data type, and again only for a type never asked. The price,
+written down: JavaScript running on the trusted origin can read what the athlete has already granted
+without a prompt; the gates left are the origin check in the plugin, the consent kept by the server and
+the OS permission. Browser users can inspect or erase
 existing imports, but cannot read a phone's health store: the page says so instead of showing them a
 button, and says it from the server rather than after a script has run.
 
@@ -352,8 +358,9 @@ stayed under a consent withdrawn.
 **The consent remembers which text it answered** (`health_consents.text_version`, V112;
 `HealthConsentRepository.TEXT_VERSION`). Version 1 said steps and sleep did not reach the AI coach,
 and they did (scan S-130); version 2 says they do, and names the provider; version 3 (2026-10-20) names the
-active and resting calories of each day. A consent given to an
-older version is not a consent to this one: the card asks again (inside the app its status line says so; the
+active and resting calories of each day. **Version 2 still counts** (`STILL_VALID_FROM`): version 3 only added a
+data type, and a new data type is asked with its own system permission, not with the whole consent again. A consent given to a
+version older than that (version 1) is not a consent to this one: the card asks again (inside the app its status line says so; the
 home says nothing - two attempts there were removed on 2026-10-20, Luca: «Deve sparire il messaggio»), the
 automatic reading on opening waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
 reads them for the coach checks the version itself. The first date stays beside the new answer
@@ -373,8 +380,8 @@ button ignores the window. **Nothing is read while the application is closed**: 
 1. `POST /api/health/context` uses the existing session and CSRF protection. It creates a ten-minute
    ticket bound to the account/session and seven calendar-day windows in the profile time zone.
 2. Native code requests step-read access and reads at most seven platform aggregates. Since the evening of 2026-10-20
-   the day's calories are a read of their own (`readEnergy`), with their own confirmation like steps and sleep and the
-   same windows; the page joins them to the step days before posting. No raw
+   the day's calories are a read of their own (`readEnergy`), with their own system permission like steps and sleep
+   and the same windows; the page joins them to the step days before posting. No raw
    sample crosses the bridge. HealthKit does not disclose read denial, so an absent aggregate stays
    absent and is never converted to a successful zero.
 3. `POST /api/health/steps` accepts at most seven unique ticket dates and strict integers from 0 to
@@ -384,9 +391,7 @@ button ignores the window. **Nothing is read while the application is closed**: 
    (0-10,000), the platform's own sums over the same window (iOS `activeEnergyBurned` / `basalEnergyBurned`, Android
    `ActiveCaloriesBurnedRecord` / `BasalMetabolicRateRecord`). They are asked for with the steps but are not needed to
    read them: denied, or sent by an older app, they are absent - null, never zero - and a reading without them leaves
-   the ones already stored. They are asked like steps and sleep: Hybrx's confirmation for that read («Hybrx leggerà ora le
-   calorie attive e a riposo…»), then the system's sheet for the two types. On Android the Health Connect sheet opens for
-   an optional permission never asked, once, as HealthKit does. The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
+   the ones already stored. They are asked like steps and sleep: the system's sheet for the two types, the first time only. The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
    2026-10-20 (2)).
 4. Nothing in the API reads the history back. Connections is drawn by the server - a tile with the last day,
    and the last fourteen rows of each reading in «I dati letti» - and after a successful read the page script
@@ -565,7 +570,7 @@ whole application and native app (including MASVS). Existing authentication and 
 | A03 Supply chain | Exact Capacitor versions, npm lockfile/audit and scoped UUID override; native build/lint workflow. CI and dependency updates remain required. |
 | A04 Cryptography | HTTPS with normal OS certificate verification, existing server session cookie; no embedded credentials or native token store. Database/backups encryption is an operator responsibility. |
 | A05 Injection | Parameterised SQL, bean/domain validation and text-only DOM updates; external scripts/styles respect the existing CSP. |
-| A06 Insecure design | Read-only, separate explicit actions, native confirmation for every read, bounded windows/counts, no routes/background worker; the live run's location stays on the phone and is asked in the foreground only. A compromised trusted origin can provoke a native prompt but cannot silently reuse an existing OS grant; the origin remains trusted after the user confirms. |
+| A06 Insecure design | Read-only, separate explicit actions, the system permission once per data type (the per-read confirmation of ours is gone since 2026-10-20, by decision), bounded windows/counts, no routes/background worker; the live run's location stays on the phone and is asked in the foreground only. A compromised trusted origin can reuse an existing OS grant without a prompt since 2026-10-20 (accepted: see «Every read» above); it cannot widen it, and the server still requires the recorded consent. |
 | A07 Authentication | Existing Spring session and CSRF, account-bound ticket and navigation cancellation. The OAuth return is a verified App Link where the signing fingerprint is published, and a custom scheme otherwise; the code it carries is useless without the client secret and the session that started the flow. Actual login/logout/expiry on both WebViews is a release gate. |
 | A08 Integrity | Versioned native contract, server-owned windows, uniqueness and newer-observation upsert. This is not device attestation; these counts must not support rewards or medical decisions. |
 | A09 Logging | No health payloads, tickets or tokens are logged; malformed JSON has a bounded generic error. Existing infrastructure must exclude request bodies; alert on aggregate error/rate-limit counts without payloads. |

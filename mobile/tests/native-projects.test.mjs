@@ -368,31 +368,21 @@ test('iPhone and Android send the same calories: the day, and the workout total'
   assert.match(swift, /statistics\(for: basalType\)/, 'iPhone somma il riposo all\'allenamento');
   assert.match(kotlin, /TotalCaloriesBurnedRecord\.ENERGY_TOTAL/, 'Android legge il totale dell\'allenamento');
   assert.match(kotlin, /put\("calories",\s*total/, 'Android manda il totale come calorie dell\'allenamento');
-  // E prima di leggere, le stesse parole: ogni frase dell'iPhone si ricompone da quella di Android.
-  const template = kotlin.match(/setMessage\("([^"]*)\$label([^"]*)"\)/);
-  assert.ok(template, 'Android compone la frase dalla lettura');
-  const labels = [...kotlin.matchAll(/ReadKind\.\w+ -> "([^"]+)"|else -> "([^"]+)"/g)].map(m => m[1] ?? m[2]);
-  const android = labels.map(label => template[1] + label + template[2]);
-  const iphone = [...swift.matchAll(/message: "([^"]+)"/g)].map(m => m[1]);
-  assert.equal(iphone.length, 4);
-  for (const sentence of iphone) assert.ok(android.includes(sentence), `Android dice anche: ${sentence}`);
 });
 
 /**
- * Il permesso delle calorie si chiede con il suo popup, come passi, sonno e allenamenti (Luca, 20/10 sera: «il permesso
- * di leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Una lettura sua su tutti e due i telefoni
- * (readEnergy), con la conferma «Conferma accesso ai dati salute» e poi la richiesta del sistema per i due tipi; i passi
- * tornano a chiedere i passi soli. Su Android il popup di Health Connect si apre anche per un permesso facoltativo mai
- * chiesto, una volta: prima partiva solo se mancava quello necessario.
+ * Il permesso delle calorie si chiede con il suo popup di sistema, come passi, sonno e allenamenti (Luca, 20/10 sera:
+ * «il permesso di leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Una lettura sua su tutti e
+ * due i telefoni (readEnergy), che chiede al sistema i due tipi; i passi chiedono i passi soli. Il sistema mostra il
+ * popup solo la prima volta: chi ha gia' dato passi e sonno vede solo quello delle calorie.
  */
-test('the calories have their own read and their own confirmation, on both phones', () => {
+test('the calories have their own read and their own system permission, on both phones', () => {
   const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const swift = code(readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8'));
   const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8'));
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
   assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
-  assert.match(energyRead, /message: "Hybrx leggerà ora le calorie attive e a riposo/);
   assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: readTypes\)/);
   const stepRead = swift.slice(swift.indexOf('func startStepRead'), swift.indexOf('func readNext('));
   assert.match(stepRead, /read: \[type\]/, 'i passi chiedono i passi soli');

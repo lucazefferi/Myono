@@ -28,7 +28,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private var pending: CAPPluginCall?
     private var queries: [HKQuery] = []
     private var timeout: DispatchWorkItem?
-    private weak var consentAlert: UIAlertController?
 
     private func trusted(_ url: URL?) -> Bool {
         guard let url = url, let origin = getConfig().getString("origin"),
@@ -262,32 +261,22 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         return WorkoutWindow(start: start, end: end)
     }
 
-    private func begin(_ call: CAPPluginCall, message: String,
-                       confirmed: @escaping () -> Void) -> Bool {
+    /// L'inizio di ogni lettura: l'origine, una lettura per volta, il tempo massimo, poi la lettura.
+    ///
+    /// Fino al 20/10 qui c'era una conferma nostra, «Conferma accesso ai dati salute», prima di ogni lettura - anche di
+    /// quella automatica all'apertura: quattro popup a ogni sincronizzazione. Davide e Luca: «Non deve apparire un pop-up
+    /// ogni volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up rimangono in vigore per sempre».
+    /// Il permesso lo chiede il sistema, con il foglio di Salute, e HealthKit lo mostra solo per i tipi mai chiesti: un
+    /// dato nuovo fa comparire solo il suo. Restano l'origine della pagina qui sotto e il consenso tenuto dal server.
+    private func begin(_ call: CAPPluginCall, confirmed: @escaping () -> Void) -> Bool {
         guard trusted(bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return false }
         guard pending == nil else { call.reject("Read already active", "BUSY"); return false }
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Health unavailable", "UNAVAILABLE"); return false }
-        guard let presenter = bridge?.viewController else { call.reject("Health unavailable", "UNAVAILABLE"); return false }
         pending = call
         let deadline = DispatchWorkItem { [weak self] in self?.cancelRead("TIMEOUT") }
         timeout = deadline
         DispatchQueue.main.asyncAfter(deadline: .now() + 180, execute: deadline)
-        let alert = UIAlertController(title: "Conferma accesso ai dati salute",
-                                      message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Annulla", style: .cancel) { [weak self] _ in
-            self?.consentAlert = nil
-            self?.cancelRead("CONSENT")
-        })
-        alert.addAction(UIAlertAction(title: "Continua", style: .default) { [weak self] _ in
-            guard let self = self, self.pending === call,
-                  self.trusted(self.bridge?.webView?.url) else {
-                self?.cancelRead("ORIGIN"); return
-            }
-            self.consentAlert = nil
-            confirmed()
-        })
-        consentAlert = alert
-        presenter.present(alert, animated: true)
+        confirmed()
         return true
     }
 
@@ -300,7 +289,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         // compilava affatto - "missing argument for parameter 'confirmed'", "cannot find 'weak' in
         // scope" - e l'unico posto dove si vedeva era il job iOS della CI.
         guard begin(call,
-                    message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
             self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
                 DispatchQueue.main.async {
@@ -356,7 +344,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         let readTypes = Set<HKObjectType>(energy.map { $0.type as HKObjectType })
         // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
         guard begin(call,
-                    message: "Hybrx leggerà ora le calorie attive e a riposo degli ultimi 7 giorni e le invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
             self?.store.requestAuthorization(toShare: [], read: readTypes) { [weak self] completed, error in
                 DispatchQueue.main.async {
@@ -438,7 +425,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             else { call.reject("Invalid read window", "INVALID"); return }
         // La chiusura passa per nome, non in coda: vedi la nota in startStepRead.
         guard begin(call,
-                    message: "Hybrx leggerà ora il sonno delle ultime 7 notti e lo invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
             self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
                 DispatchQueue.main.async {
@@ -552,7 +538,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let window = workoutWindow(call) else { call.reject("Invalid read window", "INVALID"); return }
         // Per nome, come sopra.
         guard begin(call,
-                    message: "Hybrx leggerà ora i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
             guard let self = self else { return }
             self.store.requestAuthorization(toShare: [], read: self.workoutTypes()) { [weak self] completed, error in
@@ -838,8 +823,6 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func cancelRead(_ code: String) {
         timeout?.cancel(); timeout = nil
-        let alert = consentAlert; consentAlert = nil
-        alert?.dismiss(animated: false)
         queries.forEach { store.stop($0) }; queries.removeAll()
         let call = pending; pending = nil
         call?.reject("Health read stopped", code)

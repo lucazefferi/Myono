@@ -24,8 +24,8 @@ import org.springframework.stereotype.Repository;
  * body ({@code consent: true}) is the sender's word, and it used to be enough: a read that arrived was
  * recorded with an upsert that wrote the consent if it was not there - so a page left open on the home,
  * back in the foreground after the athlete had withdrawn on another device, read the phone again and
- * <i>gave the consent back</i>. Now an upload only updates a row that is there, for the text of today
- * ({@link #readUnderConsent}); none is the 409 {@code CONSENT}, and nothing is written. Whoever erases
+ * <i>gave the consent back</i>. Now an upload only updates a row that is there, for a text still valid
+ * ({@link #readUnderConsent}, {@link #STILL_VALID_FROM}); none is the 409 {@code CONSENT}, and nothing is written. Whoever erases
  * takes these rows first - «Elimina i dati importati» with {@link #revokeAll}, «Ricomincia da zero» and
  * «Elimina l'account» with {@code AccountResetRepository.takeTheGates} - so an upload half way through
  * finishes before the erasure goes on, and goes with it. The deletion of the account did not until the
@@ -51,9 +51,21 @@ public class HealthConsentRepository {
      * consenso dato a una versione più vecchia non vale: la scheda lo chiede di nuovo, come promette
      * il §12 dell'informativa, e intanto passi e sonno non vanno al coach. <b>Si alza quando cambia
      * cosa l'atleta accetta</b>, non per una virgola: è una decisione su un testo, e la prende chi lo
-     * cambia. Il 3 (20/10) nomina anche le calorie attive e a riposo del giorno, che dal 20/10 si leggono con i passi.
+     * cambia. Il 3 (20/10) nomina anche le calorie attive e a riposo del giorno.
      */
     public static final int TEXT_VERSION = 3;
+
+    /**
+     * La versione più vecchia che vale ancora: un consenso dato a lei non si chiede di nuovo.
+     *
+     * <p>Il 3 ha aggiunto un dato nuovo, le calorie, e non ha cambiato niente di quello che c'era: un dato nuovo si chiede
+     * con il suo popup del telefono, e solo lui (20/10, Davide e Luca: «Se modifichiamo qualcosa [...] e decidiamo di
+     * importare nuovi dati per cui l'utente non aveva consentito, allora deve apparire solo ed esclusivamente il pop-up
+     * relativo a quei dati»). Alzarlo voleva dire fermare la lettura di tutti finché non rispondevano di nuovo: i passi di
+     * Davide fermi un'ora. Il 1 resta fuori perché diceva il falso (S-130). Si alza solo quando cambia quello che si è già
+     * accettato, non quando se ne aggiunge un pezzo.
+     */
+    public static final int STILL_VALID_FROM = 2;
 
     /**
      * What this athlete has agreed to, and when each reading last landed.
@@ -62,7 +74,7 @@ public class HealthConsentRepository {
      * there is consent to draw it for, and it says how long ago in the same breath. Reading them
      * separately was two round trips for one line of text.
      *
-     * <p>Agreed means agreed to the text of today ({@link #TEXT_VERSION}): a consent given to an older
+     * <p>Agreed means agreed to a text still valid ({@link #STILL_VALID_FROM}): a consent given to an older
      * one is not in {@code granted}, so the card asks again. Its reads stay in {@code lastReads},
      * because they did happen.
      *
@@ -144,8 +156,8 @@ public class HealthConsentRepository {
     }
 
     /**
-     * The gate of an upload: the moment of this read, written only on a consent that is there, to the
-     * text of today.
+     * The gate of an upload: the moment of this read, written only on a consent that is there, to a
+     * text still valid ({@link #STILL_VALID_FROM}).
      *
      * <p>One statement, and the first of the upload's transaction. It takes the lock on the consent's
      * row, so a withdrawal that arrives half way through - whoever erases takes these rows first, see the
@@ -155,13 +167,13 @@ public class HealthConsentRepository {
      * consent came back (D6), and through which the quick link that grants the phone's permission
      * wrote a consent nobody had given (critica al piano, E3).
      *
-     * @return false when there is no consent for this scope to the text of today: nothing may be read
+     * @return false when there is no consent for this scope to a text still valid: nothing may be read
      */
     public boolean readUnderConsent(UUID userId, String scope, Instant when) {
         return jdbc.update("""
                 UPDATE health_consents SET last_read_at = ?
                  WHERE user_id = ? AND scope = ? AND text_version >= ?
-                """, java.sql.Timestamp.from(when), userId, scope(scope), TEXT_VERSION) > 0;
+                """, java.sql.Timestamp.from(when), userId, scope(scope), STILL_VALID_FROM) > 0;
     }
 
     /** Both answers the card needs, in one query. */
@@ -171,7 +183,7 @@ public class HealthConsentRepository {
         var reads = new java.util.HashMap<String, Instant>();
         jdbc.query("SELECT scope, last_read_at, text_version FROM health_consents WHERE user_id = ?", row -> {
             String scope = row.getString("scope");
-            if (row.getInt("text_version") >= TEXT_VERSION) {
+            if (row.getInt("text_version") >= STILL_VALID_FROM) {
                 granted.add(scope);
             } else {
                 outdated.add(scope);

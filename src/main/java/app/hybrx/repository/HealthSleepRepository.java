@@ -68,7 +68,7 @@ public class HealthSleepRepository {
                               AND c.scope = ? AND c.text_version >= ?)
                 ORDER BY day DESC, provider LIMIT 14
                 """, HealthSleepRepository::read, userId, HealthConsentRepository.SLEEP,
-                HealthConsentRepository.TEXT_VERSION);
+                HealthConsentRepository.STILL_VALID_FROM);
     }
 
     /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */

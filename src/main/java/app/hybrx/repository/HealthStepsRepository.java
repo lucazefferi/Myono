@@ -73,7 +73,7 @@ public class HealthStepsRepository {
                               AND c.scope = ? AND c.text_version >= ?)
                 ORDER BY day DESC, provider LIMIT 14
                 """, HealthStepsRepository::read, userId, HealthConsentRepository.STEPS,
-                HealthConsentRepository.TEXT_VERSION);
+                HealthConsentRepository.STILL_VALID_FROM);
     }
 
     private static HealthStepsView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {

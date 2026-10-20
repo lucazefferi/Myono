@@ -1002,11 +1002,11 @@ sola lettura:
 `active_kcal` e `basal_kcal`, `INTEGER` nullable senza default (toccano solo il catalogo), con due `CHECK` (0-20000 e
 0-10000) che rileggono le righe una volta: poche, sette giorni per atleta al più per dodici mesi. Un rilascio solo: il
 codice di prima non nomina le colonne. **Annullare**: un'immagine di prima le ignora, e le letture di quei minuti le
-lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: per ogni atleta con il telefono collegato
-la lettura all'apertura si ferma finché non risponde - passi, sonno e allenamenti restano quelli di prima del rilascio. È
-voluto, non un guasto. La domanda sta nella carta di Sincronizzazioni («Serve di nuovo il tuo consenso: tocca
-«Sincronizza»»), e la home non la dice (Luca, 20/10: *«Deve sparire il messaggio»*; DECISIONI 2026-10-20 (3)). Quanti non
-hanno ancora risposto, in sola lettura:
+lasciano dove sono. Niente da fare su Railway. **Il consenso**: i consensi nuovi si scrivono al testo 3, che nomina le
+calorie; quelli al testo 2 valgono ancora (`HealthConsentRepository.STILL_VALID_FROM`), e le calorie le chiede il telefono
+con il suo popup di sistema. Fra il deploy delle 16 del 20/10 e quello che porta questa regola, il testo 2 non valeva e la
+lettura di chi aveva il telefono collegato era ferma (i passi di Davide, DECISIONI 2026-10-20 (3) e (4)): con questo
+deploy riparte da sola. Quanti consensi per testo, in sola lettura:
 
       SELECT text_version, count(DISTINCT user_id) FROM health_consents GROUP BY text_version;
 

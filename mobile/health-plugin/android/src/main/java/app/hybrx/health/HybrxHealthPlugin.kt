@@ -1,6 +1,5 @@
 package app.hybrx.health
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -79,7 +78,6 @@ class HybrxHealthPlugin : Plugin() {
     private var pendingKind: ReadKind? = null
     private var deadline: Job? = null
     private var readJob: Job? = null
-    private var consentDialog: AlertDialog? = null
 
     override fun load() {
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
@@ -371,30 +369,22 @@ class HybrxHealthPlugin : Plugin() {
             pending = call
             pendingKind = kind
             deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
-            // Le stesse frasi dell'iPhone, parola per parola (20/10, Luca: «Deve essere uguale con Android»).
-            val label = when (kind) {
-                ReadKind.STEPS -> "i passi degli ultimi 7 giorni e li invierà"
-                ReadKind.ENERGY -> "le calorie attive e a riposo degli ultimi 7 giorni e le invierà"
-                ReadKind.SLEEP -> "il sonno delle ultime 7 notti e lo invierà"
-                else -> "i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà"
-            }
-            val dialog = AlertDialog.Builder(activity)
-                .setTitle("Conferma accesso ai dati salute")
-                .setMessage("Hybrx leggerà ora $label al tuo account. Nessuna lettura avviene in background.")
-                .setNegativeButton("Annulla") { _, _ -> cancel("CONSENT") }
-                .setPositiveButton("Continua") { _, _ ->
-                    consentDialog = null
-                    authorizeRead(call, kind, requested)
-                }
-                .setOnCancelListener { if (pending === call) cancel("CONSENT") }
-                .create()
-            consentDialog = dialog
-            dialog.setCanceledOnTouchOutside(false)
-            dialog.show()
+            // Fino al 20/10 qui c'era una conferma nostra, «Conferma accesso ai dati salute», prima di ogni lettura -
+            // anche di quella automatica all'apertura: quattro popup a ogni sincronizzazione. Davide e Luca: «Non deve
+            // apparire un pop-up ogni volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up
+            // rimangono in vigore per sempre». Il permesso lo chiede il sistema, una volta (authorizeRead).
+            authorizeRead(call, kind, requested)
         }
     }
 
-    /** The web document cannot bypass this native, per-read confirmation. */
+    /**
+     * Il permesso di Health Connect, chiesto solo per quello che non e' mai stato chiesto.
+     *
+     * <p>La schermata di sistema si apre la prima volta e poi mai piu' per gli stessi permessi, come il foglio di
+     * HealthKit: un si' vale per sempre, un no resta un no (si ritira dalle impostazioni o con il bottone dei permessi
+     * negati, `requestWorkoutAccess`). Un dato nuovo - le calorie, il 20/10 - fa aprire la schermata solo per lui.
+     * L'origine della pagina si controlla prima e dopo: il documento non apre questa strada da solo.
+     */
     private fun authorizeRead(call: PluginCall, kind: ReadKind, requested: Set<String>) {
         scope.launch {
             if (pending !== call || pendingKind != kind || !trustedPage()) {
@@ -404,19 +394,7 @@ class HybrxHealthPlugin : Plugin() {
             try {
                 val granted = HealthConnectClient.getOrCreate(context)
                     .permissionController.getGrantedPermissions()
-                val required = when (kind) {
-                    ReadKind.STEPS -> stepPermissions
-                    // Nessuna delle due e' necessaria all'altra: basta una, e il popup si apre una volta.
-                    ReadKind.ENERGY -> emptySet()
-                    ReadKind.SLEEP -> sleepPermissions
-                    else -> setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
-                }
-                // Il popup di Health Connect anche per i permessi facoltativi mai chiesti (20/10, Luca: «il permesso di
-                // leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»): prima partiva solo se mancava
-                // quello necessario, e a chi aveva gia' dato i passi le calorie non venivano chieste mai. Una volta sola
-                // per permesso, come fa HealthKit: un no resta un no, senza un popup a ogni apertura.
-                val missing = requested - granted
-                val ask = if (granted.containsAll(required)) notYetAsked(missing) else missing
+                val ask = notYetAsked(requested - granted)
                 if (ask.isEmpty()) continueRead(call, granted)
                 else {
                     rememberAsked(ask)
@@ -812,8 +790,6 @@ class HybrxHealthPlugin : Plugin() {
 
     private fun cancel(code: String) {
         val call = pending; pending = null; pendingKind = null
-        val dialog = consentDialog; consentDialog = null
-        dialog?.setOnCancelListener(null); dialog?.dismiss()
         deadline?.cancel(); deadline = null
         readJob?.cancel(); readJob = null
         call?.reject("Health read stopped", code)

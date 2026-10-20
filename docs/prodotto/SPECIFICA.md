@@ -2073,8 +2073,7 @@ informativo senza vendor lock-in.
   > con quante notti la fanno. Informativa 1.11.
   > **[v4.241] (2026-10-20)** Con i passi il telefono manda **le calorie attive e quelle a riposo di ogni giorno**,
   > sommate da lui fino alla lettura (`health_daily_steps.active_kcal`, `basal_kcal`, V168; null se il telefono non le
-  > manda, che non è zero). Il testo del consenso le nomina (versione 3): chi aveva consentito al testo 2 se lo vede
-  > chiedere di nuovo. Informativa 1.21. Con la giornata di oggi la carta «Bruciate in allenamento» diventa «Bruciate
+  > manda, che non è zero). Il testo del consenso le nomina (versione 3). Informativa 1.21. Con la giornata di oggi la carta «Bruciate in allenamento» diventa «Bruciate
   > oggi» - le attive di tutto il giorno, con quelle degli allenamenti che il telefono non ha visto, contro il riposo
   > contato fino a adesso - e il monitor dei pasti toglie le attive del giorno («Attive di oggi», deciso da Luca). Gli
   > allenamenti arrivati dal telefono sono già dentro e non si contano due volte. Senza la giornata di oggi, quando il
@@ -2082,6 +2081,11 @@ informativo senza vendor lock-in.
   > allenamento sono il totale, attive più riposo, **uguale su iPhone e Android**: da Apple Salute dalle statistiche
   > dell'allenamento (iOS 16; il campo di prima arrivava vuoto), da Health Connect il totale (erano le sole attive)
   > (`docs/DECISIONI.md`, 2026-10-20 (2)).
+  > **[v4.242] (2026-10-20)** I permessi si chiedono con i popup di sistema, una volta per dato: un dato nuovo fa
+  > comparire solo il suo, e a ogni «Sincronizza» dopo non compare niente. Sostituisce due cose scritte sopra: la nostra
+  > conferma prima di ogni lettura («Conferma accesso ai dati salute») è tolta, e un consenso al testo 2 vale ancora -
+  > la [v4.241] diceva che si chiedeva di nuovo. Le calorie hanno la loro lettura (`readEnergy`) e il loro permesso.
+  > Informativa 1.22 (`docs/DECISIONI.md`, 2026-10-20 (4)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

@@ -640,6 +640,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
+- 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
 
 ### Sicurezza, dati e produzione
 
@@ -35365,9 +35366,9 @@ Anche le tre frasi prima di una lettura sono le stesse, parola per parola (su An
 lo deve mostrare come i pop up dei passi, sonno, ecc»*, e con la cattura della conferma del sonno: *«quello delle
 calorie si deve chiedere in quello stesso modo»*). Nelle build 49 e 50 le calorie viaggiavano dentro la lettura dei
 passi, e la conferma diceva «i passi e le calorie attive e a riposo»: una conferma per due dati. Ora sono una lettura a
-sé su tutti e due i telefoni (`readEnergy`), con la sua conferma *«Hybrx leggerà ora le calorie attive e a riposo degli
-ultimi 7 giorni e le invierà al tuo account»* e poi la richiesta del sistema per i due tipi; i passi tornano a chiedere i
-passi soli. La pagina legge i passi, poi le calorie, e le unisce ai giorni dei passi prima di mandarli: il server non
+sé su tutti e due i telefoni (`readEnergy`), con la richiesta del sistema per i due tipi; i passi tornano a chiedere i
+passi soli. (Per qualche ora ha avuto anche una conferma nostra, come gli altri dati: tolta con tutte le altre, sezione
+(4).) La pagina legge i passi, poi le calorie, e le unisce ai giorni dei passi prima di mandarli: il server non
 cambia. Un rifiuto o un errore delle calorie non ferma i passi. Le build 49 e 50, che non sanno `readEnergy`, continuano
 a mandarle con i passi. Su Android il popup di Health Connect si apre anche per un permesso facoltativo mai chiesto, una
 volta sola, come fa HealthKit (prima partiva solo se mancava quello necessario, e il totale delle calorie di un
@@ -35403,7 +35404,44 @@ Il nome della pagina, poi (Luca: *«Connessioni non appare da nessuna parte»*):
 dispositivi», con il titolo «Sincronizzazioni», e solo il collegamento del coach in chat la chiamava «Connessioni» - come
 facevo io nelle risposte. Ora anche il coach dice «Sincronizzazioni» (`chat.link.connections`).
 
-**La regola**, per la prossima volta che il testo cambia: alzare `TEXT_VERSION` ferma la lettura di tutti finché ognuno non
-tocca «Sincronizza», e la home non lo dice. Si decide sapendolo.
+**La regola**, per la prossima volta che il testo cambia: un dato nuovo non rifà il consenso, lo chiede il telefono con il
+suo popup (sezione (4), `STILL_VALID_FROM`). Si alza la versione che vale solo quando cambia quello che si è già accettato.
 
 `TheHomeBannersAreLitTest` (la home tace anche con il consenso vecchio) e `AvailableInTheAppTest`, viste rosse prima.
+
+## 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
+
+Davide e Luca, 20/10 sera, dopo tre giri sbagliati (un avviso in home, una carta in home, un popup nostro per le calorie):
+*«Quando un utente scarica l'app, si iscrive all'app, sincronizza i dati, [...] devono apparire dei pop-up di sistema che
+gli chiedono espressamente il consenso ad importare e analizzare e vedere questi dati. Non deve apparire un pop-up ogni
+volta che importiamo un dato. Una volta che l'utente ha consentito, i pop-up rimangono in vigore per sempre. Quando lui
+schiaccia di risincronizzare, se non ci sono [...] nuovi dati che noi importiamo, non deve apparire niente. Se modifichiamo
+qualcosa noi [...] e decidiamo di importare nuovi dati per cui l'utente non aveva consentito, allora deve apparire solo ed
+esclusivamente il pop-up relativo a quei dati»*.
+
+**Cosa non andava, due cose.**
+
+- **La conferma nostra prima di ogni lettura.** «Conferma accesso ai dati salute», con «Annulla» e «Continua», compariva
+  prima di ogni lettura: passi, calorie, sonno, allenamenti. Anche in quella automatica all'apertura: quattro popup a ogni
+  sincronizzazione. È tolta su iPhone e su Android.
+- **Il consenso al testo 3 rifaceva tutto.** Il testo 3 fermava le letture di chi aveva acconsentito al 2 finché non
+  rispondeva di nuovo a tutto, mentre aggiungeva un dato solo. Ora i consensi nuovi si scrivono al testo 3 e quelli al 2
+  valgono ancora (`HealthConsentRepository.STILL_VALID_FROM`). Le calorie le chiede il telefono, con il suo popup.
+
+**Come chiede il sistema.** HealthKit mostra il foglio di Salute solo per i tipi mai chiesti. Su Android la schermata di
+Health Connect si apre solo per i permessi mai chiesti, anche quelli necessari: un no resta un no, e si cambia dalle
+impostazioni o con il bottone dei permessi negati. I nomi dei permessi già chiesti stanno nelle preferenze dell'app. Il
+consenso registrato sul server si dà una volta, al primo «Sincronizza», come per un iscritto nuovo.
+
+**Il prezzo, scritto.** La conferma nostra era una difesa: un JavaScript sull'origine fidata non poteva leggere senza che
+l'atleta vedesse niente. Ora può usare i permessi che l'atleta ha già dato. Non può allargarli, e i cancelli che restano
+sono tre:
+- l'origine controllata dal plugin;
+- il consenso tenuto dal server;
+- il permesso del sistema.
+
+**Informativa 1.22**: chi aveva già acconsentito non deve rispondere di nuovo, e il telefono gli chiede solo le calorie.
+
+`mobile/tests/security-boundary.test.mjs` (nessuna conferma nostra, il sistema solo per quello mai chiesto) e
+`TheConsentToTheOldTextIsAskedAgainIT` (il testo 2 vale, l'1 no), viste rosse prima. Serve la build 51 per la parte nativa;
+la parte del server vale al deploy, anche con le build 49 e 50.
