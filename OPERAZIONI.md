@@ -1864,7 +1864,11 @@ to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_con
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
 
-**The day's calories (2026-10-20) need a new app, and neither the Swift nor the Kotlin has been compiled.** The server
+**The day's calories (2026-10-20) need a new app.** Compiled on both sides and uploaded to TestFlight on 2026-10-20
+(the `mobile` workflow on `ff92e7b5`, run 39440341911); the Android pilot was not published, because the four signing
+secrets (`HYBRX_KEYSTORE_*`, `HYBRX_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
+repository - the job stops at once and says so. Until a tester installs the new build, the home shows what it showed
+before: Luca's capture at 16:31 the same day, «Bruciate in allenamento 0 kcal» with 4587 steps, is the old app. The server
 side (V168, the tile, the food monitor) works as soon as it is deployed, and with the installed apps it changes nothing:
 they send steps only, and the tile keeps counting workouts. The new app reads the day's active and resting calories with
 the steps (iOS: `activeEnergyBurned`, `basalEnergyBurned`; Android: `ActiveCaloriesBurnedRecord`,
@@ -1872,8 +1876,7 @@ the steps (iOS: `activeEnergyBurned`, `basalEnergyBurned`; Android: `ActiveCalor
 calories as the total on both (iOS 16+: active plus resting statistics instead of the deprecated `totalEnergyBurned`;
 Android: `TotalCaloriesBurnedRecord`, new `READ_TOTAL_CALORIES_BURNED` permission). Play Console: the Health Connect
 data declaration must list the two new data types (basal metabolic rate, total calories burned), or the release is
-rejected. Before publishing: the `mobile`
-workflow compiles both sides (blocked while GitHub billing is); on an iPhone, the home after a walk recorded by Apple
+rejected. To check on the phones: on an iPhone, the home after a walk recorded by Apple
 Health must say «Bruciate oggi» with the same active calories that Health shows for the day; on Android, the permission
 sheet must list «Metabolismo basale» and «Calorie totali bruciate», and the same walk must show the same calories as
 on an iPhone, give or take what the two phones measure. A denied calorie permission is not an error: the steps still arrive.
