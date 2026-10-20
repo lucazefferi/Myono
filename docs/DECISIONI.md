@@ -35392,6 +35392,10 @@ a un testo vecchio (`HealthConsentRepository.State.outdated`, `asksAgain()`).
 Provato sul banco con un ponte finto nel browser: la carta, il tocco, il consenso al testo 3, la lettura con le calorie, e
 la home che torna con «Bruciate oggi».
 
+Il nome della pagina, poi (Luca: *«Connessioni non appare da nessuna parte»*): `/connections` nel menu è «Sincronizzazioni e
+dispositivi», con il titolo «Sincronizzazioni», e solo il collegamento del coach in chat la chiamava «Connessioni» - come
+facevo io nelle risposte. Ora anche il coach dice «Sincronizzazioni» (`chat.link.connections`).
+
 **La regola**, per la prossima volta che il testo cambia: alzare `TEXT_VERSION` ferma la lettura di tutti, e quello che
 ferma qualcosa si chiede dove l'atleta guarda, cioè sulla home. *Non fatto:* la home raggiunta dalla barra senza
 ricaricare la pagina non avvia lo script se non era già caricato; vale anche per la lettura all'apertura di prima, e la
