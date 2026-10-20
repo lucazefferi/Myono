@@ -35263,8 +35263,7 @@ novanta giorni, ha la Salute e si installa con un'app di Apple: la vecchia strad
 Il job è tolto; la build senza firma resta, perché è quella che `publish-testflight` firma.
 `mobile/tests/native-projects.test.mjs` rifiuta il job e la release, vista rossa prima di toglierli.
 
-*Da fare a mano:* la release `ios-unsigned` già pubblicata su GitHub resta finché non la si cancella (Releases del
-repository): contiene il pacchetto del 21/09.
+La release `ios-unsigned` già pubblicata su GitHub l'ha cancellata Luca a mano il 20/10.
 
 ## 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 
