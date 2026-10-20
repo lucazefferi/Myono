@@ -3157,7 +3157,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.12** | Dove finisce il consiglio generico sul cibo | **deciso da Davide e fatto** (25/09); **cambiato da Luca il 02/10**: calorie e macro sì, ricette e cibi no (DECISIONI 2026-10-02 (3)) | Davide va avvisato |
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
-| **13.15** | Il monitor dei pasti con il telefono: obiettivo dalla base senza movimento, meno le attive del giorno | **deciso e fatto** (20/10, la strada B): vedi §13.15 | — |
+| **13.15** | Il monitor dei pasti toglie le attive di tutta la giornata, dal telefono | **deciso da Luca e fatto** (20/10): vedi §13.15 | Davide va avvisato |
 | **13.16** | Le calorie di un allenamento da Health Connect sono le sole attive | **fatto** (20/10): vedi §13.16 | — |
 | ~~**§23, taglio 5**~~ | ~~**Un evento `update` di Strava cancella e reimporta l'attività**~~ | non serve più: Strava tolto il 19/10 (§15) | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
@@ -3466,13 +3466,15 @@ scegliere guardando cosa fa Garmin. Una prova con due lap, uno senza distanza. (
 **Se non si fa.** Chi importa dal telefono un allenamento con qualche lap senza distanza legge nel
 Totale un passo sbagliato, senza niente che lo segnali.
 
-### 13.15 Il monitor con il telefono: la base senza movimento, meno le attive del giorno — *deciso e fatto il 20/10*
+### 13.15 Il monitor toglie le attive di tutta la giornata — *deciso da Luca il 20/10, Davide va avvisato*
 
-Con il telefono il monitor toglieva le attive di tutta la giornata da un obiettivo che il movimento lo conteneva già (il
-riposo per il fattore di attività del profilo, fino a 1,725): lo stesso movimento contato due volte. Deciso la sera
-stessa, la «strada B» (*«Fai B»*): con la giornata del telefono l'obiettivo è il riposo per 1,2, la base senza movimento,
-e il monitor toglie le attive misurate; senza, il fattore del profilo e i soli allenamenti (`docs/DECISIONI.md`
-2026-10-20 (5)).
+**Cos'è.** Con il telefono collegato, il monitor dei pasti toglie da quello che si è mangiato le calorie attive di
+tutta la giornata come le ha sommate il telefono (camminare, salire le scale, gli allenamenti), non più solo quelle degli
+allenamenti. La riga dice «Attive di oggi». Il riposo non si toglie mai: l'obiettivo lo contiene già.
+
+**Perché è qui.** Le regole di nutrizione le decide Davide, e questa l'ha decisa Luca alla domanda (*«Le attive del
+giorno»*, 20/10), insieme alle calorie del giorno dal telefono (`docs/DECISIONI.md` 2026-10-20 (2)). **Se Davide non è
+d'accordo**, si torna agli allenamenti soli cambiando una riga (`NutritionCardModel.fill`): la carta della home resta com'è.
 
 ### 13.16 Le calorie di un allenamento da Health Connect erano le sole attive — *fatto il 20/10*
 

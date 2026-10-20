@@ -62,7 +62,7 @@ class MealCorrectionTest {
 
         service = new NutritionService(entries, estimates, mock(NutritionTargets.class),
                 mock(UserService.class), clock, mock(IdGenerator.class),
-                mock(UserGoalRepository.class), mock(HealthStepsService.class));
+                mock(UserGoalRepository.class));
 
         stored = entry("150 g di carne di manzo grigliata", 550, NutritionSource.PHOTO);
         when(entries.findByIdAndUserId(ENTRY, ATHLETE)).thenReturn(Optional.of(stored));

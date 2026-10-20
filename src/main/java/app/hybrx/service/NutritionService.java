@@ -58,13 +58,10 @@ public class NutritionService {
     private final AthleteClock clock;
     private final IdGenerator ids;
     private final UserGoalRepository goals;
-    /** La giornata del telefono (20/10): c'è, e l'obiettivo parte dalla base senza movimento. */
-    private final HealthStepsService phone;
 
     public NutritionService(NutritionEntryRepository entries, MealEstimateService estimates,
             NutritionTargets targets, UserService users, AthleteClock clock, IdGenerator ids,
-            UserGoalRepository goals, HealthStepsService phone) {
-        this.phone = phone;
+            UserGoalRepository goals) {
         this.entries = entries;
         this.estimates = estimates;
         this.targets = targets;
@@ -124,12 +121,7 @@ public class NutritionService {
         MacroTargetForm own = users.getMacroTargets(userId);
         var profile = users.getProfile(userId);
         LocalDate day = clock.dayOfEating(profile);
-        // La strada B (Luca e Davide, 20/10): con la giornata del telefono il monitor toglie le attive di tutto il giorno,
-        // misurate, e l'obiettivo parte dalla base senza movimento - con il fattore del profilo lo stesso movimento era
-        // contato due volte. La stessa domanda, sullo stesso giorno alimentare, della carta «Bruciate oggi»
-        // (DailyEnergyService).
-        boolean dayMeasured = phone.energyOf(userId, day).isPresent();
-        var targetsForDay = targets.forAthlete(profile, goals.findFor(userId), own, dayMeasured);
+        var targetsForDay = targets.forAthlete(profile, goals.findFor(userId), own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
@@ -169,10 +161,7 @@ public class NutritionService {
      */
     @Transactional(readOnly = true)
     public NutritionDay.Targets estimatedTargets(UUID userId) {
-        var profile = users.getProfile(userId);
-        // Lo stesso obiettivo della carta, anche con la giornata del telefono (la strada B, 20/10).
-        boolean dayMeasured = phone.energyOf(userId, clock.dayOfEating(profile)).isPresent();
-        var estimate = targets.forProfile(profile, goals.findFor(userId), dayMeasured);
+        var estimate = targets.forProfile(users.getProfile(userId), goals.findFor(userId));
         return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
                 estimate.fatG(), false, false);
     }

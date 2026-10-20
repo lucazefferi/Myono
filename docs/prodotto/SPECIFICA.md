@@ -2087,9 +2087,6 @@ informativo senza vendor lock-in.
   > conferma prima di ogni lettura («Conferma accesso ai dati salute») è tolta, e un consenso al testo 2 vale ancora -
   > la [v4.241] diceva che si chiedeva di nuovo. Le calorie hanno la loro lettura (`readEnergy`) e il loro permesso.
   > Informativa 1.22 (`docs/DECISIONI.md`, 2026-10-20 (4)).
-  > **[v4.243] (2026-10-20)** Con la giornata del telefono l'obiettivo di calorie è il riposo per 1,2, la base senza
-  > movimento, e il monitor toglie le attive del giorno misurate; senza, il fattore di attività del profilo e i soli
-  > allenamenti. Prima il movimento si contava due volte (`docs/DECISIONI.md`, 2026-10-20 (5)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

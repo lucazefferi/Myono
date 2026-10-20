@@ -641,7 +641,6 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
-- 2026-10-20 (5) — Con il telefono l'obiettivo calorico parte dalla base senza movimento: il movimento non si conta due volte
 
 ### Sicurezza, dati e produzione
 
@@ -35338,8 +35337,7 @@ nuovo `READ_BASAL_METABOLIC_RATE`.
 «Oggi» è il giorno alimentare, non la data: fra mezzanotte e le 04:00 i pasti sono ancora di ieri, e anche la giornata
 del telefono contro cui stanno.
 
-**Il monitor dei pasti toglie le attive del giorno** (Luca, alla domanda: *«Le attive del giorno»*; e dalla sezione (5)
-l'obiettivo, con il telefono, parte dalla base senza movimento), e la riga dice
+**Il monitor dei pasti toglie le attive del giorno** (Luca, alla domanda: *«Le attive del giorno»*), e la riga dice
 «Attive di oggi» invece di «Allenamento (attive)». È una regola di nutrizione, e quelle di solito le decide Davide:
 glielo si dice (`docs/lavoro/DA-FARE.md` §13.15). Il riposo non si toglie mai, perché l'obiettivo lo contiene già. Il coach lo
 sa: `EnergyBalanceFacts` dice che le attive sono della giornata intera, misurate dal telefono, e che il riposo non va
@@ -35455,29 +35453,3 @@ lettura parte a ogni apertura, non più una volta ogni quindici minuti. Anche la
 `mobile/tests/security-boundary.test.mjs` (nessuna conferma nostra, il sistema solo per quello mai chiesto) e
 `TheConsentToTheOldTextIsAskedAgainIT` (il testo 2 vale, l'1 no), viste rosse prima. Serve la build 51 per la parte nativa;
 la parte del server vale al deploy, anche con le build 49 e 50.
-
-## 2026-10-20 (5) — Con il telefono l'obiettivo calorico parte dalla base senza movimento: il movimento non si conta due volte
-
-Luca, la sera: *«Perché monitor pasti toglie le attive di tutta la giornata?»*. Perché lo avevamo deciso così nella
-sezione (2). Andando a vedere l'obiettivo, però, la scelta contava due volte il movimento. L'obiettivo è il riposo per il
-fattore di attività del profilo, da 1,2 a 1,725: per Davide quasi 900 kcal delle 2635 sono movimento stimato. Il monitor ci
-toglieva sopra le attive di tutto il giorno misurate dal telefono, la camminata contata nel fattore e poi tolta di nuovo, e
-le calorie effettive uscivano più basse del vero. Tre strade: A (tornare ai soli allenamenti), B, C (lasciare). *«Fai B»*.
-
-**La strada B.**
-
-- **Con la giornata del telefono di oggi** (la stessa domanda, sullo stesso giorno alimentare, della carta «Bruciate
-  oggi»): l'obiettivo è il riposo per 1,2, la base senza movimento (`NutritionTargets.forProfile(…, dayMeasured)`), e il
-  monitor toglie le attive misurate dal telefono. Le soglie minime dei macronutrienti (Davide, 25/09) valgono anche qui, e
-  a 1,2 possono alzarlo un poco.
-- **Senza la giornata del telefono:** come prima, il fattore del profilo e i soli allenamenti.
-
-Sul banco: 2635 senza, 2064 con, meno 406 attive. Il «?» del monitor lo spiega (`explain.nutrition.energyDay`). Gli
-obiettivi scritti a mano dall'atleta restano i suoi, con il telefono o senza. Il coach legge lo stesso obiettivo della carta
-(`NutritionService.today`).
-
-*Non fatto:* le abitudini della notte (`NutritionService.evidence`) misurano i giorni passati contro l'obiettivo con il
-fattore del profilo: non sanno quali giorni avevano il telefono. Con il telefono l'obiettivo mostrato è più basso; quello che
-cresce man mano che ci si muove sono le attive tolte.
-
-`NutritionTargetsTest` e `EatingDayOnTheCardTest`, viste rosse prima.

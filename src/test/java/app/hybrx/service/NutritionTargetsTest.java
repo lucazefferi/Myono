@@ -33,30 +33,6 @@ class NutritionTargetsTest {
                 null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, null, null, null, null, null, null, null, false);
     }
 
-    /**
-     * Con la giornata del telefono l'obiettivo parte dalla base senza movimento (Luca e Davide, 20/10, la strada B): il
-     * fattore di attività del profilo stima il movimento, e il monitor toglieva sopra le attive misurate dal telefono - lo
-     * stesso movimento contato due volte. Misurato, il movimento lo dà il telefono; stimato, il fattore.
-     */
-    @Test
-    @DisplayName("con la giornata del telefono l'obiettivo è il riposo per 1,2, qualunque attività dica il profilo")
-    void aMeasuredDayStartsFromTheBaseWithoutMovement() {
-        AthleteProfile athlete = new AthleteProfile("Davide", "d@example.com", LocalDate.of(1990, 1, 1),
-                new BigDecimal("80"), new BigDecimal("180"), null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC,
-                null, app.hybrx.model.Lifestyle.ATHLETE, null, null, null, null, null, false);
-        double resting = targets.restingKcal(athlete);
-
-        assertThat(targets.forProfile(athlete, List.of(), false).kcal())
-                .as("stimato: il fattore del profilo").isEqualTo((int) Math.round(resting * 1.725));
-        // Misurato: la base senza movimento. Le soglie minime dei macronutrienti (Davide, 25/09) valgono anche qui, e a
-        // 1,2 possono alzarla un poco: si chiede la proprietà, non il numero.
-        int measured = targets.forProfile(athlete, List.of(), true).kcal();
-        assertThat(measured).as("misurato: almeno la base").isGreaterThanOrEqualTo((int) Math.round(resting * 1.2));
-        assertThat(measured).as("e ben sotto la stima con il fattore del profilo")
-                .isLessThan((int) Math.round(resting * 1.55));
-        assertThat(targets.forProfile(athlete, List.of())).isEqualTo(targets.forProfile(athlete, List.of(), false));
-    }
-
     @Test
     @DisplayName("no weight means no targets, rather than four numbers invented from nothing")
     void refusesToGuessWithoutWeight() {
