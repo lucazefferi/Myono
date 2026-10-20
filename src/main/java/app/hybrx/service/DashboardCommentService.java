@@ -1157,7 +1157,7 @@ public class DashboardCommentService {
                 // uguali in due posti sono due frasi che smettono di esserlo.
                 DailyEnergy today = energyToday(userId);
                 if (today != null) {
-                    EnergyBalanceFacts.appendSpendOnly(text, today.trainedKcal(), today.measured());
+                    EnergyBalanceFacts.appendSpendOnly(text, today.trainedKcal(), today.measured(), today.wholeDay());
                 }
             }
             case VOLUME -> {
@@ -1270,7 +1270,7 @@ public class DashboardCommentService {
                 if (out != null) {
                     EnergyBalanceFacts.appendTo(text,
                             new CalorieBalance(today.totalKcal(), out.trainedKcal()),
-                            out.measured(), today.targets().kcal());
+                            out.measured(), today.targets().kcal(), out.wholeDay());
                 }
             }
             case PLANS -> {

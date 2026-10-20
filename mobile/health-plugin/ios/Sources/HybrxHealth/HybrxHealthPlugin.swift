@@ -289,27 +289,31 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private func startStepRead(_ call: CAPPluginCall) {
         guard let plan = windows(call), let type = HKQuantityType.quantityType(forIdentifier: .stepCount)
             else { call.reject("Invalid read window", "INVALID"); return }
+        // Con i passi, le calorie attive e quelle a riposo di ogni giorno (20/10, Luca: «non importa le calorie attive
+        // e basali consumate»). Stessa finestra, stessa lettura, stesso consenso; un permesso negato le lascia fuori.
+        let energy = dayEnergyKinds()
+        let readTypes = Set<HKObjectType>([type] + energy.map { $0.type as HKObjectType })
         // La chiusura passa per nome e non in coda: dentro alla condizione di un `guard` una
         // trailing closure non si puo' scrivere, perche' la graffa che apre il blocco e quella che
         // apre l'`else` sono la stessa cosa per il parser. Scritta in coda, questo file non
         // compilava affatto - "missing argument for parameter 'confirmed'", "cannot find 'weak' in
         // scope" - e l'unico posto dove si vedeva era il job iOS della CI.
         guard begin(call,
-                    message: "Hybrx leggerà ora i passi degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
+                    message: "Hybrx leggerà ora i passi e le calorie attive e a riposo degli ultimi 7 giorni e li invierà al tuo account. Nessuna lettura avviene in background.",
                     confirmed: { [weak self] in
-            self?.store.requestAuthorization(toShare: [], read: [type]) { [weak self] completed, error in
+            self?.store.requestAuthorization(toShare: [], read: readTypes) { [weak self] completed, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
                     // HealthKit intentionally hides read permission status. An empty result is not zero.
-                    self.readNext(plan, index: 0, type: type, rows: [], call: call)
+                    self.readNext(plan, index: 0, type: type, energy: energy, rows: [], call: call)
                 }
             }
         }) else { return }
     }
 
     /// Seven sequential aggregate queries bound memory and avoid exposing individual samples.
-    private func readNext(_ windows: [Window], index: Int, type: HKQuantityType,
+    private func readNext(_ windows: [Window], index: Int, type: HKQuantityType, energy: [EnergyKind],
                           rows: [JSObject], call: CAPPluginCall) {
         guard pending === call else { return }
         guard trusted(bridge?.webView?.url) else { cancelRead("ORIGIN"); return }
@@ -325,13 +329,63 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             DispatchQueue.main.async {
                 guard let self = self, self.pending === call else { return }
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
-                var updated = rows
-                if let quantity = statistics?.sumQuantity() {
-                    let value = quantity.doubleValue(for: .count())
-                    guard value.isFinite, value >= 0, value <= 200000 else { self.cancelRead("INVALID"); return }
-                    updated.append(["date": window.date, "steps": Int(value.rounded())])
+                guard let quantity = statistics?.sumQuantity() else {
+                    // Senza passi il giorno non parte: il server li chiede, e le calorie viaggiano con loro.
+                    self.readNext(windows, index: index + 1, type: type, energy: energy, rows: rows, call: call)
+                    return
                 }
-                self.readNext(windows, index: index + 1, type: type, rows: updated, call: call)
+                let value = quantity.doubleValue(for: .count())
+                guard value.isFinite, value >= 0, value <= 200000 else { self.cancelRead("INVALID"); return }
+                let day: JSObject = ["date": window.date, "steps": Int(value.rounded())]
+                self.addEnergy(window, to: day, kinds: energy[...], call: call) { [weak self] complete in
+                    self?.readNext(windows, index: index + 1, type: type, energy: energy,
+                                   rows: rows + [complete], call: call)
+                }
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    /// Un tipo di calorie della giornata: il tipo di HealthKit, il nome nel giorno, il tetto del server.
+    private struct EnergyKind {
+        let type: HKQuantityType
+        let key: String
+        let most: Double
+    }
+
+    /// Le attive e il riposo, con i tetti di `HealthStepsUpload.Day` (20000 e 10000 kcal).
+    private func dayEnergyKinds() -> [EnergyKind] {
+        var kinds: [EnergyKind] = []
+        if let type = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned) {
+            kinds.append(EnergyKind(type: type, key: "activeKcal", most: 20000))
+        }
+        if let type = HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned) {
+            kinds.append(EnergyKind(type: type, key: "basalKcal", most: 10000))
+        }
+        return kinds
+    }
+
+    /// Le calorie del giorno, un tipo per volta, sommate da HealthKit come i passi (l'orologio e il telefono
+    /// non si contano due volte: lo fa la somma statistica, non noi). Una somma che manca - permesso negato,
+    /// HealthKit non lo dice - o fuori dai tetti resta fuori dal giorno: null non è zero.
+    private func addEnergy(_ window: Window, to day: JSObject, kinds: ArraySlice<EnergyKind>,
+                           call: CAPPluginCall, done: @escaping (JSObject) -> Void) {
+        guard pending === call else { return }
+        guard let kind = kinds.first else { done(day); return }
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end,
+                                                    options: .strictStartDate)
+        let query = HKStatisticsQuery(quantityType: kind.type, quantitySamplePredicate: predicate,
+                                      options: .cumulativeSum) { [weak self] _, statistics, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                var next = day
+                if let value = statistics?.sumQuantity()?.doubleValue(for: .kilocalorie()),
+                   value.isFinite, value >= 0, value <= kind.most {
+                    next[kind.key] = Int(value.rounded())
+                }
+                // Un errore qui non ferma la lettura: i passi ci sono, e le calorie restano fuori.
+                self.addEnergy(window, to: next, kinds: kinds.dropFirst(), call: call, done: done)
             }
         }
         queries.append(query)
@@ -441,7 +495,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func workoutTypes() -> Set<HKObjectType> {
         var result: Set<HKObjectType> = [HKObjectType.workoutType()]
-        let identifiers: [HKQuantityTypeIdentifier] = [.activeEnergyBurned, .heartRate,
+        let identifiers: [HKQuantityTypeIdentifier] = [.activeEnergyBurned, .basalEnergyBurned, .heartRate,
             .distanceWalkingRunning, .distanceCycling, .distanceSwimming, .stepCount,
             .swimmingStrokeCount]
         for identifier in identifiers {
@@ -525,7 +579,7 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         if moving >= 1, moving <= Int(elapsed.rounded(.down)) { row["movingTimeSeconds"] = moving }
         if let distance = workout.totalDistance?.doubleValue(for: .meter()),
            distance.isFinite, distance > 0, distance <= 1_000_000 { row["distanceMeters"] = distance }
-        if let calories = workout.totalEnergyBurned?.doubleValue(for: .kilocalorie()),
+        if let calories = workoutCalories(workout),
            calories.isFinite, calories >= 1, calories <= 50_000 { row["calories"] = Int(calories.rounded()) }
 
         if #available(iOS 16.0, *) {
@@ -557,6 +611,27 @@ public class HybrxHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             if value.isFinite, value >= 0, value <= 100_000 { row["elevationGainMeters"] = value }
         }
         return row
+    }
+
+    /// Le calorie totali dell'allenamento, attive più riposo, come il server le salva.
+    ///
+    /// Dalle statistiche del workout (iOS 16): `totalEnergyBurned` è deprecato e sui telefoni recenti arriva
+    /// vuoto, e gli allenamenti da Apple Salute arrivavano senza calorie (Luca, 20/10). Senza il riposo -
+    /// un'app che non lo scrive - restano le attive: il server ne toglie il riposo dei minuti, e una cifra
+    /// un po' bassa è meglio di nessuna. Prima di iOS 16, e dove le statistiche mancano, il campo di prima.
+    private func workoutCalories(_ workout: HKWorkout) -> Double? {
+        if #available(iOS 16.0, *),
+           let activeType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned),
+           let active = workout.statistics(for: activeType)?.sumQuantity()?.doubleValue(for: .kilocalorie()) {
+            var basal = 0.0
+            if let basalType = HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned),
+               let value = workout.statistics(for: basalType)?.sumQuantity()?.doubleValue(for: .kilocalorie()),
+               value.isFinite, value >= 0 {
+                basal = value
+            }
+            return active + basal
+        }
+        return workout.totalEnergyBurned?.doubleValue(for: .kilocalorie())
     }
 
     // MARK: - I lap

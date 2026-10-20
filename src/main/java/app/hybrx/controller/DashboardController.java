@@ -559,7 +559,7 @@ public class DashboardController {
         // every sheet the server sends open, and ?pasto the fold where a meal is logged here (27/09); a
         // refusal comes back to its own.
         trace.mark("plans");
-        cardModel.putOnTheHome(model, user.id(), energy.trainedKcal());
+        cardModel.putOnTheHome(model, user.id(), energy);
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
         String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);

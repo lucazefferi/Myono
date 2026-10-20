@@ -521,11 +521,11 @@
                     <summary>
                         <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
-                    <span th:text="#{dashboard.load.spend}">Burned in training</span>
+                    <span th:text="${energy.wholeDay()} ? #{dashboard.load.spendDay} : #{dashboard.load.spend}">Burned in training</span>
                         </span>
                         <span class="explain-mark" aria-hidden="true">?</span>
                     </summary>
-                    <p class="explain-body" th:text="#{explain.burn}">Explanation.</p>
+                    <p class="explain-body" th:text="${energy.wholeDay()} ? #{explain.burnDay} : #{explain.burn}">Explanation.</p>
                 </details>
                 <!--/*
                   L'ANELLO PICCOLO (Luca, 28/09): «un piccolo cerchio, con colore principale accentato
@@ -593,8 +593,12 @@
                     <em th:text="#{dashboard.load.spendUnit}">kcal</em>
                 </span>
                 <span class="tile-foot">
-                    <span class="tile-hint" th:unless="${energy.hasTraining()}"
+                    <span class="tile-hint" th:unless="${energy.hasTraining() or energy.waiting()}"
                           th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
+                    <!--/* Il telefono manda la giornata e quella di oggi non è ancora arrivata (20/10): i numeri sono degli
+                         allenamenti, e la carta dice perché non sono quelli del giorno. */-->
+                    <span class="tile-hint" th:if="${energy.waiting()}"
+                          th:text="#{dashboard.load.spendWaiting}">today's calories are not here from the phone yet</span>
                 </span>
             </div>
         </th:block>

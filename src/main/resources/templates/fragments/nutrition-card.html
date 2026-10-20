@@ -176,7 +176,8 @@
                           th:text="${nutritionBalance.intakeKcal()}">0</span>
                 </span>
                 <span class="nutrition-kcal-row">
-                    <span class="nutrition-kcal-label" th:text="#{nutrition.kcal.burned}">Burned</span>
+                    <span class="nutrition-kcal-label"
+                          th:text="${nutritionBalance.wholeDay()} ? #{nutrition.kcal.burnedDay} : #{nutrition.kcal.burned}">Burned</span>
                     <span class="nutrition-kcal-partvalue"
                           th:text="${nutritionBalance.burnedKcal()}">0</span>
                 </span>

@@ -176,11 +176,17 @@ public class ActivityQueryRepository {
      * @return one row per workout, in no particular order
      */
     public List<TrainedEnergy> energySince(UUID userId, Instant since) {
+        // from_phone (20/10): l'allenamento è arrivato anche dal telefono (Apple Salute, Health Connect), da solo o unito a
+        // un'altra fonte. Le sue calorie sono allora già nel totale del giorno che il telefono somma, e non si aggiungono.
         return jdbc.query("""
-                SELECT sport_type, duration_s, moving_time_s, calories, source,
-                       distance_m, elevation_gain_m
-                FROM activities
-                WHERE user_id = ? AND start_time >= ?
+                SELECT a.sport_type, a.duration_s, a.moving_time_s, a.calories, a.source,
+                       a.distance_m, a.elevation_gain_m,
+                       (a.source IN ('HEALTHKIT', 'HEALTH_CONNECT')
+                        OR EXISTS (SELECT 1 FROM activity_sources s
+                                   WHERE s.activity_id = a.id AND s.user_id = a.user_id
+                                     AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone
+                FROM activities a
+                WHERE a.user_id = ? AND a.start_time >= ?
                 """,
                 (rs, row) -> new TrainedEnergy(
                         SportType.normalize(rs.getString("sport_type")),
@@ -189,7 +195,8 @@ public class ActivityQueryRepository {
                         rs.getObject("calories", Integer.class),
                         rs.getString("source"),
                         decimal(rs, "distance_m"),
-                        decimal(rs, "elevation_gain_m")),
+                        decimal(rs, "elevation_gain_m"),
+                        rs.getBoolean("from_phone")),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -203,9 +210,17 @@ public class ActivityQueryRepository {
      *                        measured by anything
      * @param distanceMeters  the distance, for pricing a run or a walk by the road it covered
      * @param elevationGainMeters the climb, which that same equation charges for
+     * @param fromPhone       whether it also arrived from the phone (Apple Health, Health Connect): its calories are then
+     *                        already inside the phone's total of the day (20/10)
      */
     public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
-            String source, Double distanceMeters, Double elevationGainMeters) {
+            String source, Double distanceMeters, Double elevationGainMeters, boolean fromPhone) {
+
+        /** Senza sapere se è arrivato dal telefono: un allenamento che non c'è arrivato. */
+        public TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal, String source,
+                Double distanceMeters, Double elevationGainMeters) {
+            this(sport, durationSeconds, providerKcal, source, distanceMeters, elevationGainMeters, false);
+        }
 
         /**
          * Whether this figure was measured by something other than us.

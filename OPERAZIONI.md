@@ -998,6 +998,13 @@ sola lettura:
       SELECT count(*) FROM information_schema.tables
        WHERE table_name IN ('provider_events', 'provider_connections', 'strava_subscription');   -- 0
 
+**V168: le calorie del giorno dal telefono** (20/10, DECISIONI 2026-10-20 (2)). Aggiunge a `health_daily_steps`
+`active_kcal` e `basal_kcal`, `INTEGER` nullable senza default (toccano solo il catalogo), con due `CHECK` (0-20000 e
+0-10000) che rileggono le righe una volta: poche, sette giorni per atleta al più per dodici mesi. Un rilascio solo: il
+codice di prima non nomina le colonne. **Annullare**: un'immagine di prima le ignora, e le letture di quei minuti le
+lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: ogni atleta con il telefono collegato si
+vede chiedere di nuovo il consenso alla prossima apertura, e fino alla risposta niente arriva - è voluto, non un guasto.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and
@@ -1856,6 +1863,17 @@ activity and provider; V90 creates the shared rate-limit table; V91 gives that t
 to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_consents`; V93
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
+
+**The day's calories (2026-10-20) need a new app, and neither the Swift nor the Kotlin has been compiled.** The server
+side (V168, the tile, the food monitor) works as soon as it is deployed, and with the installed apps it changes nothing:
+they send steps only, and the tile keeps counting workouts. The new app reads the day's active and resting calories with
+the steps (iOS: `activeEnergyBurned`, `basalEnergyBurned`; Android: `ActiveCaloriesBurnedRecord`,
+`BasalMetabolicRateRecord`, with the new `READ_BASAL_METABOLIC_RATE` permission in the manifest), and on iOS 16+ a
+workout's calories from its statistics instead of the deprecated `totalEnergyBurned`. Before publishing: the `mobile`
+workflow compiles both sides (blocked while GitHub billing is); on an iPhone, the home after a walk recorded by Apple
+Health must say «Bruciate oggi» with the same active calories that Health shows for the day; on Android, the permission
+sheet must list «Metabolismo basale». A denied calorie permission is not an error: the steps still arrive.
+`docs/DECISIONI.md` 2026-10-20 (2).
 
 **The GPS of a run with the screen locked (lot 5, 2026-10-15) needs a new app, and the Swift has not been compiled.**
 Nothing on the server changes and nothing needs configuring: the installed apps keep the page's GPS (screen on) until the

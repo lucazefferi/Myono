@@ -638,6 +638,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
 - 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
+- 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 
 ### Sicurezza, dati e produzione
 
@@ -35294,3 +35295,69 @@ oggi nell'app vale davvero: si alza sopra la linea della Home dell'iPhone.
 
 `TheIphoneStatusBarIsLeftFreeTest`, vista rossa prima. *Non fatto:* l'orizzontale (i bordi a sinistra e a destra con la
 tacca) e la vetrina `landing.html`, che l'app non apre; e la cattura vera la fa il telefono, non questo banco.
+
+## 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
+
+Luca, 20/10, con due catture della home: la camminata arrivata da Salute senza calorie e «Bruciate in allenamento 0 KCAL»
+cerchiato. *«Come vedi ora è collegato a Apple salute ma non importa le calorie attive e basali consumate e non importa
+neanche quelle consumate da un allenamento importato e sincronizzato da wearables»*. Con una specifica per un hook in
+TypeScript a quattro casi (con o senza dispositivo, con o senza allenamento oggi). Lo stack è Java, Thymeleaf e HTMX, e il
+TypeScript non c'è: i quattro casi sono in `DailyEnergyService`.
+
+**Cosa non andava, tre cose.**
+
+- Il plugin nativo non leggeva mai le calorie della giornata: dai passi in giù, il telefono mandava solo passi, sonno e
+  allenamenti.
+- Su iPhone le calorie di un allenamento venivano da `HKWorkout.totalEnergyBurned`, deprecato e vuoto sui telefoni
+  recenti: la camminata arrivava senza calorie. Ora vengono dalle statistiche dell'allenamento (`statistics(for:)`, iOS
+  16), attive più riposo, con il campo di prima come ripiego.
+- La carta era «solo allenamento» per scelta (`DailyEnergy`: il riposo era una formula, sempre uguale). Una misura del
+  telefono non è quella formula, e cambia la scelta.
+
+**Come.** Le calorie viaggiano con i passi: stessa lettura, stessa finestra, stesso consenso. Stanno sulla riga dei passi
+(`health_daily_steps.active_kcal`, `basal_kcal`, V168), quindi la cancellazione dei dati del telefono, il reset, l'account
+e la pulizia dopo dodici mesi le portano via con i passi. Null vuol dire che il telefono non le ha mandate (un'app di
+prima, un permesso negato): non è zero, e una lettura senza calorie non cancella quelle di prima (`COALESCE`). Con due
+telefoni vale la lettura più recente, mai la somma. Su Android le stesse due cose da Health Connect, con il permesso
+nuovo `READ_BASAL_METABOLIC_RATE`.
+
+**I quattro casi** (`DailyEnergyService`):
+
+- Senza le calorie del telefono e senza allenamenti: zero, come prima.
+- Senza le calorie del telefono, con un allenamento: le sue attive e il riposo dei suoi minuti, come prima.
+- Con la giornata di oggi dal telefono: le attive del giorno più quelle degli allenamenti che il telefono non ha visto (una
+  seduta fatta qui, un `.FIT`, uno scritto a mano), contro il riposo contato fino a adesso. Un allenamento arrivato da
+  Salute o Health Connect, da solo o unito a un `.FIT` (`activity_sources`), è già dentro alle attive del giorno e non si
+  conta due volte. La carta dice «Bruciate oggi».
+- Il telefono manda la giornata ma quella di oggi non è arrivata (la specifica: *«se i dati del wearable sono nulli o in
+  ritardo»*): gli allenamenti, e la carta dice «in arrivo dal telefono».
+
+«Oggi» è il giorno alimentare, non la data: fra mezzanotte e le 04:00 i pasti sono ancora di ieri, e anche la giornata
+del telefono contro cui stanno.
+
+**Il monitor dei pasti toglie le attive del giorno** (Luca, alla domanda: *«Le attive del giorno»*), e la riga dice
+«Attive di oggi» invece di «Allenamento (attive)». È una regola di nutrizione, e quelle di solito le decide Davide:
+glielo si dice (`docs/lavoro/DA-FARE.md` §13.15). Il riposo non si toglie mai, perché l'obiettivo lo contiene già. Il coach lo
+sa: `EnergyBalanceFacts` dice che le attive sono della giornata intera, misurate dal telefono, e che il riposo non va
+aggiunto.
+
+**Il consenso alla versione 3** (Luca: *«Sì, testo nuovo»*): la domanda nomina le calorie attive e a riposo di ogni
+giorno. Chi aveva consentito al testo 2 se lo vede chiedere di nuovo, e fino alla risposta niente arriva. Informativa
+1.21. La frase di iOS sul permesso (`NSHealthShareUsageDescription`) e i due avvisi nativi prima della lettura le nominano.
+
+**Non fatto, di proposito.**
+
+- Su Android le calorie di un allenamento restano le sole attive (`ActiveCaloriesBurnedRecord`). Il server ci toglie il
+  riposo dei minuti, quindi la cifra è bassa. Si corregge leggendo `TotalCaloriesBurnedRecord`, con un permesso in più (`docs/lavoro/DA-FARE.md` §13.16).
+  Con la giornata del telefono non conta: un allenamento del telefono è già nelle attive del giorno.
+- Il riposo «fino a adesso» sta nella carta e non nel monitor.
+- La parte nativa arriva sui telefoni solo con una build nuova di TestFlight. Fino ad allora l'app di prima manda i soli
+  passi, e il server la accetta come prima.
+
+Prove, viste rosse prima:
+
+- `DailyEnergyServiceTest`: i quattro casi, e il giorno alimentare;
+- `TheDayBurnedFromThePhoneIT`: il `COALESCE`, la giornata e l'allenamento del telefono anche come fonte unita;
+- `TheCalorieBarFollowsTheBigFigureTest`: «Attive di oggi»;
+- `mobile/tests/protocol.test.mjs`: le calorie passano dallo script;
+- `mobile/tests/native-projects.test.mjs`: il permesso nel manifest.

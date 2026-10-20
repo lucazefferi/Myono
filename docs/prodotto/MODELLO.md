@@ -420,6 +420,10 @@ calcola. Se lo strumento rifiuta, dice in una frase cosa non si è letto. `docs/
   venire da uno strumento o da un blocco di contesto; se non ce l'ha, lo dice.
 - **I conti li fa Java.** Fusi orari, giorni che mancano, passo al chilometro, calorie: calcolati nel
   codice e consegnati come risposte (`AthleteMoment`), mai lasciati al modello.
+  Le calorie bruciate oggi arrivano al modello con quello che sono (`EnergyBalanceFacts`): «Burned in training today»
+  con la riga che dice che sono i soli allenamenti, o dal 20/10, con il telefono che somma la giornata, «Active calories
+  burned today (whole day, from the phone)» con la riga che dice che gli allenamenti sono dentro e che il riposo non va
+  aggiunto, perché l'obiettivo lo contiene già (`docs/DECISIONI.md` 2026-10-20 (2)).
 - **Un giorno della settimana ha sempre la sua data** (05/10, Luca: *«quando citi un giorno della settimana devi
   sempre dire anche la data tipo lunedì 10/01»*): «lunedì 12/10», «Monday 12/10». La regola sta nella riga della lingua
   (`AthleteLanguage.instructionFor`), che porta ogni prompt che scrive all'atleta. La data si copia, non si calcola:

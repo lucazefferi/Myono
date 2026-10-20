@@ -16,6 +16,17 @@ test('accepts zero when the platform actually returned it, stripping unexpected 
   [{ date: '2026-09-14', steps: 0 }]);
 });
 
+test('the day\'s calories travel with the steps when they are whole numbers in range, and are left out otherwise', () => {
+  assert.deepEqual(validateResult({ version: 1, provider: 'HEALTHKIT',
+    days: [{ date: '2026-09-14', steps: 4587, activeKcal: 420, basalKcal: 1350 }] }, 'HEALTHKIT', windows),
+  [{ date: '2026-09-14', steps: 4587, activeKcal: 420, basalKcal: 1350 }]);
+  for (const bad of [-1, 20001, 1.5, '420', null, NaN]) {
+    assert.deepEqual(validateResult({ version: 1, provider: 'HEALTHKIT',
+      days: [{ date: '2026-09-14', steps: 10, activeKcal: bad, basalKcal: 10001 }] }, 'HEALTHKIT', windows),
+    [{ date: '2026-09-14', steps: 10 }]);
+  }
+});
+
 test('rejects mismatched versions/providers, duplicate days, unrequested dates and invalid counts', () => {
   const good = { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', steps: 1234 }] };
   const bad = [null, { ...good, version: 2 }, { ...good, provider: 'HEALTH_CONNECT' },

@@ -351,7 +351,8 @@ stayed under a consent withdrawn.
 
 **The consent remembers which text it answered** (`health_consents.text_version`, V112;
 `HealthConsentRepository.TEXT_VERSION`). Version 1 said steps and sleep did not reach the AI coach,
-and they did (scan S-130); version 2 says they do, and names the provider. A consent given to an
+and they did (scan S-130); version 2 says they do, and names the provider; version 3 (2026-10-20) names the
+active and resting calories of each day. A consent given to an
 older version is not a consent to this one: the card asks again, the automatic reading on opening
 waits for the answer, and until then steps and sleep stay out of the coach's prompt - the query that
 reads them for the coach checks the version itself. The first date stays beside the new answer
@@ -370,12 +371,19 @@ button ignores the window. **Nothing is read while the application is closed**: 
 
 1. `POST /api/health/context` uses the existing session and CSRF protection. It creates a ten-minute
    ticket bound to the account/session and seven calendar-day windows in the profile time zone.
-2. Native code requests only step-read access and reads at most seven platform aggregates. No raw
+2. Native code requests step-read access (and, since 2026-10-20, the day's active and resting calories) and reads at
+   most seven platform aggregates of each. No raw
    sample crosses the bridge. HealthKit does not disclose read denial, so an absent aggregate stays
    absent and is never converted to a successful zero.
 3. `POST /api/health/steps` accepts at most seven unique ticket dates and strict integers from 0 to
    200,000. The server owns tenant, zone, periods and observation time. Batch upsert is idempotent by
    `(user_id, provider, day)` and rejects older observations; Apple and Google rows are never summed.
+   **Since 2026-10-20 each day can carry the day's calories** (V168): `activeKcal` (0-20,000) and `basalKcal`
+   (0-10,000), the platform's own sums over the same window (iOS `activeEnergyBurned` / `basalEnergyBurned`, Android
+   `ActiveCaloriesBurnedRecord` / `BasalMetabolicRateRecord`). They are asked for with the steps but are not needed to
+   read them: denied, or sent by an older app, they are absent - null, never zero - and a reading without them leaves
+   the ones already stored. The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
+   2026-10-20 (2)).
 4. Nothing in the API reads the history back. Connections is drawn by the server - a tile with the last day,
    and the last fourteen rows of each reading in «I dati letti» - and after a successful read the page script
    asks `GET /connections/phone-fragment` for the block of what was read and swaps it in. The two `GET`s
@@ -447,7 +455,9 @@ again - see the consent paragraph above.
 3. Each result contains the provider record ID, start/end, normalized sport and
    the available summary metrics: active duration, distance, average/max heart rate, average/max
    power, cadence, elevation and calories - and, since 2026-09-25, the laps (point 7). On iOS 15 the deprecated workout totals still provide
-   distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+.
+   distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+. Since 2026-10-20 the
+   calories on iOS 16+ are the workout's active plus resting statistics: `totalEnergyBurned` arrived empty on recent
+   iPhones, and workouts from Apple Health had no calories. Android still sends the active calories only.
 4. JavaScript validates provider/version, uniqueness, the ticket window, duration and every
    type/range, then copies only known fields. Since 2026-09-24 the plugins no longer read the source
    application or the modification time, and the page drops them if an older plugin still sends

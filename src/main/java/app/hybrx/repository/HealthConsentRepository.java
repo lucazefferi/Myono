@@ -51,9 +51,9 @@ public class HealthConsentRepository {
      * consenso dato a una versione più vecchia non vale: la scheda lo chiede di nuovo, come promette
      * il §12 dell'informativa, e intanto passi e sonno non vanno al coach. <b>Si alza quando cambia
      * cosa l'atleta accetta</b>, non per una virgola: è una decisione su un testo, e la prende chi lo
-     * cambia.
+     * cambia. Il 3 (20/10) nomina anche le calorie attive e a riposo del giorno, che dal 20/10 si leggono con i passi.
      */
-    public static final int TEXT_VERSION = 2;
+    public static final int TEXT_VERSION = 3;
 
     /**
      * What this athlete has agreed to, and when each reading last landed.

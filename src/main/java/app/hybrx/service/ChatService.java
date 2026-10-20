@@ -174,7 +174,7 @@ public class ChatService {
             var spent = energy.today(userId, users.getProfile(userId));
             EnergyBalanceFacts.appendTo(text,
                     new app.hybrx.dto.CalorieBalance(day.totalKcal(), spent.trainedKcal()),
-                    spent.measured(), day.targets().kcal());
+                    spent.measured(), day.targets().kcal(), spent.wholeDay());
         } catch (RuntimeException noProfile) {
             return "";
         }

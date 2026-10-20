@@ -21,11 +21,23 @@ public record HealthStepsUpload(
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotNull @Size(min = 1, max = 7) List<@NotNull @Valid Day> days) {
+    /**
+     * Un giorno: i passi, e dal 20/10 (V168) le calorie attive e quelle a riposo che il telefono ha sommato fino alla lettura.
+     * Le calorie sono facoltative: un'app di prima non le manda, e un permesso negato le lascia fuori - null, non zero.
+     */
     public record Day(@NotNull LocalDate date,
             @NotNull @Min(0) @Max(200000)
-            @JsonDeserialize(using = StepCountDeserializer.class) Integer steps) {}
+            @JsonDeserialize(using = StepCountDeserializer.class) Integer steps,
+            @Min(0) @Max(20000) @JsonDeserialize(using = StepCountDeserializer.class) Integer activeKcal,
+            @Min(0) @Max(10000) @JsonDeserialize(using = StepCountDeserializer.class) Integer basalKcal) {
 
-    /** Jackson's default float/string coercion would hide a malformed device count. */
+        /** Solo i passi: com'erano i giorni prima del 20/10, e come li manda un'app di prima. */
+        public Day(LocalDate date, Integer steps) {
+            this(date, steps, null, null);
+        }
+    }
+
+    /** Jackson's default float/string coercion would hide a malformed device count (steps, and the calories since 20/10). */
     public static final class StepCountDeserializer extends ValueDeserializer<Integer> {
         @Override
         public Integer deserialize(JsonParser parser, DeserializationContext context) {

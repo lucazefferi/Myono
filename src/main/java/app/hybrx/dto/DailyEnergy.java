@@ -1,7 +1,14 @@
 package app.hybrx.dto;
 
 /**
- * What today's training cost, and whether anything actually measured it.
+ * What today's training cost - or, with a phone that sums the day, what the whole day burned - and whether anything
+ * actually measured it.
+ *
+ * <p><b>Dal 20/10 due ambiti, e il secondo e' una misura, non una formula</b> ({@link Scope}). Con Apple Salute o Health
+ * Connect collegati il telefono somma le attive di tutta la giornata e il riposo fino a adesso; allora la carta dice
+ * quelli, e {@code trainedKcal} sono le attive del giorno (Luca, 20/10: «Bruciate in allenamento» a 0 con una camminata
+ * in Salute). Quello che segue vale senza telefono, cioe' per {@link Scope#TRAINING}: il riposo che si era tolto era la
+ * formula, sempre uguale; quello del telefono si muove con la giornata.
  *
  * <p><b>Training only. Not a daily total, and that is the point.</b> This tile used to read resting
  * metabolism plus training, and the athlete's complaint was that it had been stuck for days: of
@@ -21,17 +28,40 @@ package app.hybrx.dto;
  * minutes is taken off, because the target this is subtracted against already contains resting. Zero before the first session of the day is a true statement, and it moves the moment one
  * lands — which is exactly what the athlete expected the tile to do.
  *
- * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight: the
- *                        ACTIVE calories, the ones the food monitor subtracts
+ * @param trainedKcal     what today's workouts cost, summed since the day of eating began: the
+ *                        ACTIVE calories, the ones the food monitor subtracts; with {@link Scope#DAY}, the day's
+ *                        active calories from the phone plus those of the workouts it did not see
  * @param measured        whether all of the figure came from a device rather than from our estimate
  * @param totalKcal       the same workouts TOTAL, as a watch reports them: active plus the resting cost
- *                        of their minutes. The home draws the two halves in a small ring (28/09)
+ *                        of their minutes. The home draws the two halves in a small ring (28/09). With
+ *                        {@link Scope#DAY}, the day's active plus the resting the phone counted so far
+ * @param scope           of what: today's workouts, or the whole day as the phone summed it (20/10)
+ * @param waiting         the phone sends the day's calories, and today's have not arrived yet: the figures are the
+ *                        workouts', and the tile says the day is on its way
  */
-public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal) {
+public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal, Scope scope, boolean waiting) {
+
+    /**
+     * Di cosa parlano i numeri (20/10). {@link #TRAINING}: gli allenamenti di oggi, le loro attive e il riposo dei loro minuti,
+     * com'era sempre. {@link #DAY}: il telefono collegato ha sommato la giornata - le attive di tutto il giorno (con gli
+     * allenamenti che il telefono non ha visto) e il riposo fino a adesso; allora {@code trainedKcal} sono le attive del
+     * giorno, quelle che il monitor dei pasti toglie (Luca, 20/10: «le attive del giorno»).
+     */
+    public enum Scope { TRAINING, DAY }
+
+    /** Gli allenamenti di oggi, senza un telefono che sommi la giornata. */
+    public DailyEnergy(int trainedKcal, boolean measured, int totalKcal) {
+        this(trainedKcal, measured, totalKcal, Scope.TRAINING, false);
+    }
 
     /** Senza il totale: per chi non disegna l'anello; il totale e' allora le sole attive. */
     public DailyEnergy(int trainedKcal, boolean measured) {
         this(trainedKcal, measured, trainedKcal);
+    }
+
+    /** Se i numeri sono della giornata intera, dal telefono. */
+    public boolean wholeDay() {
+        return scope == Scope.DAY;
     }
 
     /**
@@ -121,9 +151,9 @@ public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal) {
      */
     public record RingBlend(String path, String x1, String y1, String x2, String y2) {}
 
-    /** Whether anything has been recorded today at all. */
+    /** Whether anything has been recorded today at all: a workout, or the phone's day. */
     public boolean hasTraining() {
-        return trainedKcal > 0;
+        return trainedKcal > 0 || (wholeDay() && totalKcal > 0);
     }
 
     /**

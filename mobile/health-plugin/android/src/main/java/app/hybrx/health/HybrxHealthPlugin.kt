@@ -10,6 +10,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
@@ -48,6 +49,15 @@ class HybrxHealthPlugin : Plugin() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
+    /**
+     * Le calorie attive e a riposo di ogni giorno, che viaggiano con i passi (20/10, Luca: «non importa le calorie
+     * attive e basali consumate»). Si chiedono insieme ai passi ma non servono a leggerli: negate, il giorno parte
+     * con i soli passi.
+     */
+    private val dayEnergyPermissions = setOf(
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+        HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
+    )
     private val sleepPermissions = setOf(HealthPermission.getReadPermission(SleepSessionRecord::class))
     private val workoutPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -317,7 +327,7 @@ class HybrxHealthPlugin : Plugin() {
     @PluginMethod
     fun readSteps(call: PluginCall) {
         try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
-        beginRead(call, ReadKind.STEPS, stepPermissions)
+        beginRead(call, ReadKind.STEPS, stepPermissions + dayEnergyPermissions)
     }
 
     /**
@@ -350,7 +360,7 @@ class HybrxHealthPlugin : Plugin() {
             pendingKind = kind
             deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
             val label = when (kind) {
-                ReadKind.STEPS -> "passi degli ultimi 7 giorni"
+                ReadKind.STEPS -> "passi e calorie attive e a riposo degli ultimi 7 giorni"
                 ReadKind.SLEEP -> "sonno delle ultime 7 notti"
                 else -> "riepiloghi degli allenamenti degli ultimi 30 giorni"
             }
@@ -416,15 +426,32 @@ class HybrxHealthPlugin : Plugin() {
                 val rows = withTimeout(30_000) {
                     withContext(Dispatchers.IO) {
                         val client = HealthConnectClient.getOrCreate(context)
-                        check(client.permissionController.getGrantedPermissions().containsAll(stepPermissions))
+                        val granted = client.permissionController.getGrantedPermissions()
+                        check(granted.containsAll(stepPermissions))
+                        val metrics = buildSet {
+                            add(StepsRecord.COUNT_TOTAL)
+                            if (HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) in granted)
+                                add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
+                            if (HealthPermission.getReadPermission(BasalMetabolicRateRecord::class) in granted)
+                                add(BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL)
+                        }
                         val result = JSArray()
                         for (window in plan) {
                             // Aggregate uses platform source-priority deduplication; never sum raw records.
-                            val total = client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL),
-                                TimeRangeFilter.between(window.start, window.end)))[StepsRecord.COUNT_TOTAL]
+                            val aggregate = client.aggregate(AggregateRequest(metrics,
+                                TimeRangeFilter.between(window.start, window.end)))
+                            val total = aggregate[StepsRecord.COUNT_TOTAL]
                             if (total != null) {
                                 require(total in 0L..200000L)
-                                result.put(JSObject().put("date", window.date).put("steps", total))
+                                val day = JSObject().put("date", window.date).put("steps", total)
+                                // Fuori dai tetti del server o assenti restano fuori: null non e' zero.
+                                aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+                                    ?.takeIf { it.isFinite() && it in 0.0..20_000.0 }
+                                    ?.let { day.put("activeKcal", Math.round(it).toInt()) }
+                                aggregate[BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL]?.inKilocalories
+                                    ?.takeIf { it.isFinite() && it in 0.0..10_000.0 }
+                                    ?.let { day.put("basalKcal", Math.round(it).toInt()) }
+                                result.put(day)
                             }
                         }
                         result

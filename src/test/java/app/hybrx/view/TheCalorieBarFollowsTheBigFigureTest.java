@@ -155,6 +155,24 @@ class TheCalorieBarFollowsTheBigFigureTest {
         assertThat(row(html, "macro-kcal")).contains(">521<").contains("/ 2300 kcal").contains("fill-20");
     }
 
+    /**
+     * Con il telefono che somma la giornata il monitor toglie le attive del giorno (Luca, 20/10: «le attive del giorno»), e
+     * la riga lo dice: «Allenamento (attive)» accanto alle attive di una camminata in Salute era un'etichetta falsa.
+     */
+    @Test
+    @DisplayName("con la giornata dal telefono la riga di quello che si toglie dice «Attive di oggi»")
+    void theDaysActiveSayWhatTheyAre() throws Exception {
+        Map<String, Object> training = cardFor(meal(910, 120, 45, 25), 389);
+        Map<String, Object> day = cardFor(meal(910, 120, 45, 25), 412);
+        day.put("nutritionBalance", new CalorieBalance(910, 412, true));
+
+        String fromTraining = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(training);
+        String fromThePhone = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(day);
+
+        assertThat(fromTraining).contains("Allenamento (attive)").doesNotContain("Attive di oggi");
+        assertThat(fromThePhone).contains("Attive di oggi").doesNotContain("Allenamento (attive)").contains(">412<");
+    }
+
     private static NutritionDay.Entry meal(int kcal, int carbs, int protein, int fat) {
         return new NutritionDay.Entry(UUID.randomUUID(), "Pasta al pomodoro e pollo", kcal,
                 new BigDecimal(carbs), new BigDecimal(protein), new BigDecimal(fat),

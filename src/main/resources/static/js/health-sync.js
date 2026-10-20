@@ -11,8 +11,17 @@
       if (!day || !allowed.has(day.date) || seen.has(day.date) ||
           !Number.isSafeInteger(day.steps) || day.steps < 0 || day.steps > 200000) throw new Error('INVALID');
       seen.add(day.date);
-      return { date: day.date, steps: day.steps };
+      var row = { date: day.date, steps: day.steps };
+      // Le calorie del giorno (20/10): attive e a riposo, come le ha sommate il telefono. Facoltative - un'app di prima non
+      // le manda, un permesso negato nemmeno - e una fuori misura si lascia fuori invece di far cadere i passi.
+      if (kcal(day.activeKcal, 20000)) row.activeKcal = day.activeKcal;
+      if (kcal(day.basalKcal, 10000)) row.basalKcal = day.basalKcal;
+      return row;
     });
+  }
+
+  function kcal(value, most) {
+    return Number.isSafeInteger(value) && value >= 0 && value <= most;
   }
 
   /**

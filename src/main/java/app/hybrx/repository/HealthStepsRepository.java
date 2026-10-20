@@ -25,12 +25,16 @@ public class HealthStepsRepository {
      */
     public void save(UUID userId, String provider, String zone, Instant observedAt,
             List<HealthStepsUpload.Day> days) {
+        // Le calorie del giorno (V168, 20/10) viaggiano con i passi. Una lettura senza (un'app di prima) non cancella quelle di
+        // una lettura di prima: COALESCE, come «un campo che non arriva lascia quello che c'era».
         jdbc.batchUpdate("""
                 INSERT INTO health_daily_steps
-                    (user_id, provider, day, time_zone, steps, observed_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (user_id, provider, day, time_zone, steps, active_kcal, basal_kcal, observed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (user_id, provider, day) DO UPDATE SET
                     time_zone = EXCLUDED.time_zone, steps = EXCLUDED.steps,
+                    active_kcal = COALESCE(EXCLUDED.active_kcal, health_daily_steps.active_kcal),
+                    basal_kcal = COALESCE(EXCLUDED.basal_kcal, health_daily_steps.basal_kcal),
                     observed_at = EXCLUDED.observed_at
                 WHERE health_daily_steps.observed_at < EXCLUDED.observed_at
                 """, days, 7, (statement, day) -> {
@@ -39,7 +43,9 @@ public class HealthStepsRepository {
                     statement.setObject(3, day.date());
                     statement.setString(4, zone);
                     statement.setInt(5, day.steps());
-                    statement.setTimestamp(6, Timestamp.from(observedAt));
+                    statement.setObject(6, day.activeKcal(), java.sql.Types.INTEGER);
+                    statement.setObject(7, day.basalKcal(), java.sql.Types.INTEGER);
+                    statement.setTimestamp(8, Timestamp.from(observedAt));
                 });
     }
 
@@ -89,6 +95,31 @@ public class HealthStepsRepository {
                 FROM health_daily_steps WHERE user_id = ?
                 ORDER BY day DESC, observed_at DESC LIMIT 1
                 """, HealthStepsRepository::read, userId).stream().findFirst();
+    }
+
+    /**
+     * Le calorie di un giorno come le ha sommate il telefono (V168): la lettura più recente di quel giorno che le porta, o
+     * vuoto. Mai una somma fra due telefoni, come per i passi: sarebbe la stessa giornata contata due volte.
+     */
+    public java.util.Optional<DayEnergy> energyOf(UUID userId, LocalDate day) {
+        return jdbc.query("""
+                SELECT active_kcal, basal_kcal FROM health_daily_steps
+                WHERE user_id = ? AND day = ? AND active_kcal IS NOT NULL
+                ORDER BY observed_at DESC LIMIT 1
+                """, (row, index) -> new DayEnergy(row.getInt("active_kcal"),
+                        row.getObject("basal_kcal", Integer.class)), userId, day).stream().findFirst();
+    }
+
+    /** Se il telefono di questo atleta manda le calorie: un giorno con le calorie dal giorno {@code since} in poi. */
+    public boolean sendsEnergySince(UUID userId, LocalDate since) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM health_daily_steps
+                               WHERE user_id = ? AND day >= ? AND active_kcal IS NOT NULL)
+                """, Boolean.class, userId, since));
+    }
+
+    /** Le calorie attive e a riposo di un giorno, dal telefono; quelle a riposo possono mancare. */
+    public record DayEnergy(int activeKcal, Integer basalKcal) {
     }
 
     public void deleteForUser(UUID userId) {

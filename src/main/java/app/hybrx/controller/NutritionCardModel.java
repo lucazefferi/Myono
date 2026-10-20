@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.CalorieBalance;
+import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.DashboardBox;
 import app.hybrx.service.DailyEnergyService;
@@ -85,8 +86,8 @@ public class NutritionCardModel {
      * without the coach's advice: the home puts the advice of every box on the model
      * ({@code boxComments}), the food's among them, and one read of the store is enough.
      */
-    public void putOnTheHome(Model model, UUID userId, int trainedKcal) {
-        fill(model, userId, trainedKcal, HOME);
+    public void putOnTheHome(Model model, UUID userId, DailyEnergy energy) {
+        fill(model, userId, energy, HOME);
     }
 
     /**
@@ -106,7 +107,7 @@ public class NutritionCardModel {
      * {@code boxPending} qui non si tocca: una carta scambiata non chiede un parere nuovo.
      */
     public void putOn(Model model, UUID userId) {
-        fill(model, userId, trainedKcal(userId), FOOD_PAGE);
+        fill(model, userId, energy(userId), FOOD_PAGE);
         putAdviceOn(model, userId);
     }
 
@@ -121,7 +122,7 @@ public class NutritionCardModel {
      * @param fromTheHome the card was the home's: its links and forms go back there
      */
     public void putSwapOn(Model model, UUID userId, boolean fromTheHome) {
-        fill(model, userId, trainedKcal(userId), fromTheHome ? HOME : FOOD_PAGE);
+        fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE);
         putAdviceOn(model, userId);
         model.addAttribute("nutritionCoachKept", comments.nutritionAdviceDue(userId, athlete.now()));
     }
@@ -150,12 +151,12 @@ public class NutritionCardModel {
      * arriva da CurrentAthlete, che l'ha già letto per questa richiesta: la stessa riga di {@code users} la
      * pagina la legge una volta sola.
      */
-    private int trainedKcal(UUID userId) {
-        return dailyEnergy.today(userId, athlete.profile().orElse(null)).trainedKcal();
+    private DailyEnergy energy(UUID userId) {
+        return dailyEnergy.today(userId, athlete.profile().orElse(null));
     }
 
     /** What the card draws, for every caller: the day, the targets and their form, the week, the balance. */
-    private void fill(Model model, UUID userId, int trainedKcal, String page) {
+    private void fill(Model model, UUID userId, DailyEnergy energy, String page) {
         var today = nutrition.today(userId);
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
@@ -168,7 +169,8 @@ public class NutritionCardModel {
         // Letto qui e non nella pagina: la carta la disegnano due pagine e i loro scambi, e un attributo
         // messo solo su una è un pezzo che c'è al caricamento e sparisce al primo scambio — è esattamente
         // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
-        model.addAttribute("nutritionBalance", new CalorieBalance(today.totalKcal(), trainedKcal));
+        model.addAttribute("nutritionBalance",
+                new CalorieBalance(today.totalKcal(), energy.trainedKcal(), energy.wholeDay()));
         model.addAttribute("foodPage", page);
         if (HOME.equals(page)) {
             model.addAttribute("dietToday", dietToday(userId));

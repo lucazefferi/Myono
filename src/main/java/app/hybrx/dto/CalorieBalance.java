@@ -15,9 +15,17 @@ package app.hybrx.dto;
  *
  * @param intakeKcal quello che ha mangiato, dalle righe registrate oggi
  * @param burnedKcal quello che gli sono costati gli allenamenti di oggi, da {@link DailyEnergy} —
- *                   solo allenamento, mai una stima della giornata intera
+ *                   le attive, mai una stima della giornata intera; dal 20/10, con il telefono che somma la
+ *                   giornata, le attive del giorno misurate da lui ({@link DailyEnergy#wholeDay()})
+ * @param wholeDay   se {@code burnedKcal} sono le attive della giornata intera, dal telefono: la riga del monitor
+ *                   allora dice «Attive di oggi» e non «Allenamento (attive)»
  */
-public record CalorieBalance(int intakeKcal, int burnedKcal) {
+public record CalorieBalance(int intakeKcal, int burnedKcal, boolean wholeDay) {
+
+    /** Gli allenamenti soli, com'era prima del telefono. */
+    public CalorieBalance(int intakeKcal, int burnedKcal) {
+        this(intakeKcal, burnedKcal, false);
+    }
 
     /**
      * Assunte meno consumate: il numero grande, quando c'è una spesa da togliere.

@@ -56,7 +56,20 @@ final class EnergyBalanceFacts {
             + " add them in, and never present any of these figures as the athlete's total"
             + " expenditure for the day.\n";
 
+    /**
+     * La riga per le attive di tutta la giornata, misurate dal telefono (20/10): non sono più solo l'allenamento, e il riposo
+     * è ancora fuori - il bersaglio lo conta già. Senza, il coach avrebbe letto «Training only» sopra a un numero che non lo è.
+     */
+    private static final String WHOLE_DAY =
+            "- The athlete's phone measured these active calories over the whole day so far, workouts included."
+            + " Resting metabolism is not in them and the target already contains it, so never add it in.\n";
+
     private EnergyBalanceFacts() {
+    }
+
+    /** Come si chiama la spesa: degli allenamenti, o delle attive di tutta la giornata dal telefono. */
+    private static String burnedLine(boolean wholeDay) {
+        return wholeDay ? "- Active calories burned today (whole day, from the phone): " : "- Burned in training today: ";
     }
 
     /**
@@ -69,12 +82,12 @@ final class EnergyBalanceFacts {
      * @param targetKcal il tetto giornaliero, o {@code null} quando il profilo non ne sostiene uno
      */
     static void appendTo(StringBuilder text, CalorieBalance balance, boolean measured,
-            Integer targetKcal) {
+            Integer targetKcal, boolean wholeDay) {
         if (balance == null || !balance.hasBurn()) {
             return;
         }
         text.append("- Eaten so far today: ").append(balance.intakeKcal()).append(" kcal\n");
-        text.append("- Burned in training today: ").append(balance.burnedKcal()).append(" kcal")
+        text.append(burnedLine(wholeDay)).append(balance.burnedKcal()).append(" kcal")
                 .append(measured ? " (measured)" : " (our estimate)").append('\n');
         // Il netto gia' fatto. Lasciato da sottrarre al modello, il coach scriveva "1900 delle 2000"
         // con 391 bruciate sotto agli occhi.
@@ -89,7 +102,7 @@ final class EnergyBalanceFacts {
                     .append(targetKcal).append(" kcal target.\n");
         }
         text.append(INSTRUCTIONS);
-        text.append(ONLY_TRAINING);
+        text.append(wholeDay ? WHOLE_DAY : ONLY_TRAINING);
     }
 
     /**
@@ -99,12 +112,12 @@ final class EnergyBalanceFacts {
      * sarebbe una risposta a una domanda che nessuno ha fatto — più token su ogni chiamata. Passa
      * di qui lo stesso, perché la riga del limite è la stessa e deve restare la stessa.
      */
-    static void appendSpendOnly(StringBuilder text, int burnedKcal, boolean measured) {
+    static void appendSpendOnly(StringBuilder text, int burnedKcal, boolean measured, boolean wholeDay) {
         if (burnedKcal <= 0) {
             return;
         }
-        text.append("- Burned in training today: ").append(burnedKcal).append(" kcal")
+        text.append(burnedLine(wholeDay)).append(burnedKcal).append(" kcal")
                 .append(measured ? " (measured)" : " (our estimate)").append('\n');
-        text.append(ONLY_TRAINING);
+        text.append(wholeDay ? WHOLE_DAY : ONLY_TRAINING);
     }
 }

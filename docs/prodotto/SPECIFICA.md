@@ -498,7 +498,7 @@ informativo senza vendor lock-in.
 - Contenuto, dall'alto: la data e il saluto; la condizione fisica (un anello dal carico degli
   ultimi 7 e 28 giorni, rapporto acuto:cronico) con il check-up e, accanto nella stessa carta, i
   numeri di cui è fatto (la settimana contro il solito o il piano con la sua barra, le calorie
-  bruciate in allenamento, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
+  bruciate in allenamento - o in tutto il giorno, con il telefono collegato [v4.241] -, passi e sonno quando ci sono) [v4.50]; l'allenamento in corso e la
   lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta (dentro «Attività
   recenti», con le gare e i test finiti e il loro risultato [v4.92]); la porta dell'alimentazione; i
   sette giorni; le note. [v4.33]
@@ -2071,6 +2071,16 @@ informativo senza vendor lock-in.
   > **[v4.10] (2026-09-25)** Passi e sonno si tengono **dodici mesi**, e i più vecchi si cancellano
   > da soli ogni notte (Davide, S-188); sopra alle notti c'è la **media del sonno dei dodici mesi**,
   > con quante notti la fanno. Informativa 1.11.
+  > **[v4.241] (2026-10-20)** Con i passi il telefono manda **le calorie attive e quelle a riposo di ogni giorno**,
+  > sommate da lui fino alla lettura (`health_daily_steps.active_kcal`, `basal_kcal`, V168; null se il telefono non le
+  > manda, che non è zero). Il testo del consenso le nomina (versione 3): chi aveva consentito al testo 2 se lo vede
+  > chiedere di nuovo. Informativa 1.21. Con la giornata di oggi la carta «Bruciate in allenamento» diventa «Bruciate
+  > oggi» - le attive di tutto il giorno, con quelle degli allenamenti che il telefono non ha visto, contro il riposo
+  > contato fino a adesso - e il monitor dei pasti toglie le attive del giorno («Attive di oggi», deciso da Luca). Gli
+  > allenamenti arrivati dal telefono sono già dentro e non si contano due volte. Senza la giornata di oggi, quando il
+  > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono». Le calorie degli
+  > allenamenti da Apple Salute vengono dalle statistiche dell'allenamento (iOS 16): il campo di prima arrivava vuoto
+  > (`docs/DECISIONI.md`, 2026-10-20 (2)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

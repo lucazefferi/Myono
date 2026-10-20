@@ -51,6 +51,7 @@ class DailyEnergyServiceTest {
 
     private ActivityQueryRepository activities;
     private AthleteClock clock;
+    private HealthStepsService phone;
     private DailyEnergyService service;
 
     /** 80 kg, so the arithmetic below is easy to check by hand. */
@@ -72,7 +73,10 @@ class DailyEnergyServiceTest {
         clock = mock(AthleteClock.class);
         when(clock.startOfDayOfEating(any(AthleteProfile.class)))
                 .thenReturn(Instant.parse("2026-08-01T01:00:00Z"));
-        service = new DailyEnergyService(activities, new WorkoutEnergyEstimate(), clock);
+        phone = mock(HealthStepsService.class);
+        when(clock.dayOfEating(any(AthleteProfile.class))).thenReturn(java.time.LocalDate.parse("2026-08-01"));
+        when(clock.dayOfEating(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.parse("2026-08-01"));
+        service = new DailyEnergyService(activities, new WorkoutEnergyEstimate(), clock, phone);
     }
 
     @Test
@@ -276,5 +280,82 @@ class DailyEnergyServiceTest {
 
     private void given(TrainedEnergy... rows) {
         when(activities.energySince(eq(ATHLETE), any())).thenReturn(List.of(rows));
+    }
+
+    // ---------- la giornata dal telefono (Luca, 20/10) ----------
+
+    private void phoneSays(int active, Integer basal) {
+        when(phone.energyOf(ATHLETE, LocalDate.parse("2026-08-01")))
+                .thenReturn(java.util.Optional.of(new app.hybrx.repository.HealthStepsRepository.DayEnergy(active, basal)));
+    }
+
+    @Test
+    @DisplayName("senza telefono e senza allenamenti: zero, degli allenamenti, e niente in attesa")
+    void noPhoneNoWorkout() {
+        given();
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.trainedKcal()).isZero();
+        assertThat(energy.hasTraining()).isFalse();
+        assertThat(energy.wholeDay()).isFalse();
+        assertThat(energy.waiting()).isFalse();
+    }
+
+    @Test
+    @DisplayName("con il telefono e senza allenamenti: le attive e il riposo della giornata, misurati")
+    void thePhonesDay() {
+        given();
+        phoneSays(420, 1350);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.wholeDay()).isTrue();
+        assertThat(energy.trainedKcal()).as("le attive del giorno, quelle che il monitor toglie").isEqualTo(420);
+        assertThat(energy.basalKcal()).isEqualTo(1350);
+        assertThat(energy.totalKcal()).isEqualTo(1770);
+        assertThat(energy.hasTraining()).isTrue();
+        assertThat(energy.isApproximate()).isFalse();
+    }
+
+    @Test
+    @DisplayName("con il telefono e un allenamento: quello del telefono è già dentro, uno che non ha visto si aggiunge")
+    void aWorkoutThePhoneDidNotSeeIsAdded() {
+        given(new TrainedEnergy(SportType.WALKING, 1800, 150, "HEALTHKIT", null, null, true),
+                new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA, null, null, false));
+        phoneSays(420, 1350);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.trainedKcal()).as("la camminata del telefono no, la corsa di Strava sì")
+                .isEqualTo(420 + active(700));
+        assertThat(energy.totalKcal()).isEqualTo(420 + active(700) + 1350);
+        assertThat(energy.isApproximate()).isFalse();
+    }
+
+    @Test
+    @DisplayName("un allenamento aggiunto con la nostra stima fa dire «stima» alla giornata")
+    void anEstimatedWorkoutMarksTheDay() {
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, null, app.hybrx.model.Activity.SOURCE_IN_APP, null, null, false));
+        phoneSays(300, null);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.wholeDay()).isTrue();
+        assertThat(energy.isApproximate()).isTrue();
+        assertThat(energy.basalKcal()).as("il telefono non ha mandato il riposo").isZero();
+    }
+
+    @Test
+    @DisplayName("il telefono manda la giornata ma oggi non è arrivata: gli allenamenti, e la carta lo dice")
+    void todaysDayIsLate() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA, null, null));
+        when(phone.sendsEnergy(ATHLETE, LocalDate.parse("2026-08-01"))).thenReturn(true);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        assertThat(energy.wholeDay()).isFalse();
+        assertThat(energy.waiting()).isTrue();
+        assertThat(energy.trainedKcal()).isEqualTo(active(700));
     }
 }

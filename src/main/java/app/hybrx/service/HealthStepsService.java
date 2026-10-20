@@ -108,6 +108,24 @@ public class HealthStepsService {
     }
 
     /**
+     * Le calorie di oggi come le ha sommate il telefono (20/10, V168), o vuoto: a pilota spento, o senza una lettura di oggi
+     * che le porti. La bandiera si legge qui, come per i passi della home.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthStepsRepository.DayEnergy> energyOf(UUID userId, LocalDate day) {
+        return enabled ? repository.energyOf(userId, day) : java.util.Optional.empty();
+    }
+
+    /**
+     * Se il telefono dell'atleta manda le calorie: una lettura con le calorie negli ultimi sette giorni. Serve a dire «non ancora
+     * arrivate» invece di niente quando oggi non ci sono, e a non dirlo a chi ha un'app che non le legge.
+     */
+    @Transactional(readOnly = true)
+    public boolean sendsEnergy(UUID userId, LocalDate today) {
+        return enabled && repository.sendsEnergySince(userId, today.minusDays(7));
+    }
+
+    /**
      * Every day of steps of this athlete. Called by {@link PhoneImports#eraseAll}, which withdraws the
      * consent first and holds the three deletions in one transaction.
      */
