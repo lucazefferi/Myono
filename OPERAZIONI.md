@@ -1004,8 +1004,8 @@ sola lettura:
 codice di prima non nomina le colonne. **Annullare**: un'immagine di prima le ignora, e le letture di quei minuti le
 lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: per ogni atleta con il telefono collegato
 la lettura all'apertura si ferma finché non risponde - passi, sonno e allenamenti restano quelli di prima del rilascio. È
-voluto, non un guasto. Nell'app la home lo chiede lei, con una carta in cima e «Acconsento e aggiorna» (dal 20/10 sera:
-fino ad allora la domanda stava solo in Connessioni, e i passi di Davide sono rimasti fermi senza una parola - DECISIONI
+voluto, non un guasto. La domanda sta nella carta di Connessioni, e la home la dice con un avviso nell'app («Rispondi»,
+dal 20/10 sera: fino ad allora non la diceva, e i passi di Davide sono rimasti fermi senza una parola - DECISIONI
 2026-10-20 (3)). Quanti non hanno ancora risposto, in sola lettura:
 
       SELECT text_version, count(DISTINCT user_id) FROM health_consents GROUP BY text_version;

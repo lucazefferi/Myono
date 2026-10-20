@@ -380,42 +380,6 @@ class TheHomeRendersWholeTest {
         return home(java.util.Map.of());
     }
 
-    /**
-     * Il consenso al testo nuovo si chiede sulla home, con il suo testo e il comando che lo dà (Luca, 20/10: «Il consenso
-     * nuovo deve essere chiesto con messaggio in home non da connessioni»). Il primo giro era un avviso che mandava a
-     * Connessioni.
-     */
-    @Test
-    @DisplayName("nell'app, con il consenso al testo di prima, la home chiede quello nuovo lei stessa")
-    void theNewConsentIsAskedOnTheHome() throws Exception {
-        String asked = home(java.util.Map.of(), true, true);
-        String card = asked.substring(asked.indexOf("data-health-consent-home"));
-        card = card.substring(0, card.indexOf("</section>"));
-
-        assertThat(card).as("il testo a cui si acconsente, intero")
-                .contains("le calorie attive e a riposo di ogni giorno");
-        assertThat(card).as("e il comando che lo dà, dove lo apre il telefono").contains("data-health-consent-yes");
-        assertThat(card).doesNotContain("/connections");
-        assertThat(asked.indexOf("data-health-consent-home"))
-                .as("in cima, prima del saluto").isLessThan(asked.indexOf("page-top-hero"));
-        assertThat(count(asked, "data-health-sync-root")).as("una radice sola per lo script").isEqualTo(1);
-
-        assertThat(home(java.util.Map.of(), false, true)).as("nel browser no").doesNotContain("data-health-consent-home");
-        assertThat(home(java.util.Map.of(), true, false)).as("con il consenso di oggi no")
-                .doesNotContain("data-health-consent-home");
-    }
-
-    private String home(java.util.Map<String, Object> flash, boolean insideTheApp, boolean asksAgain) throws Exception {
-        ExtendedModelMap model = new ExtendedModelMap();
-        model.addAllAttributes(flash);
-        String view = controller.dashboard(model, new MockHttpServletRequest(), null);
-        model.addAttribute("today", SATURDAY);
-        model.addAttribute("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
-        model.addAttribute("nativeApp", insideTheApp);
-        model.addAttribute("healthConsentAsksAgain", asksAgain);
-        return renderMain(view, model);
-    }
-
     /** Il controller vero, poi la vista come la risolve il DispatcherServlet: solo {@code <main>}. */
     private String home(java.util.Map<String, Object> flash) throws Exception {
         ExtendedModelMap model = new ExtendedModelMap();

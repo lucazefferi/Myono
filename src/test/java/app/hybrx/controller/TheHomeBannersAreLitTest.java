@@ -201,23 +201,20 @@ class TheHomeBannersAreLitTest {
 
     /**
      * Il consenso dato al testo di prima non vale per quello nuovo, e finché non si risponde la lettura all'apertura non parte
-     * (Luca, 20/10, con la home di Davide alle 17:37: i passi fermi a 4587 da un'ora). La home lo chiede lei, con una carta
-     * sua (TheHomeRendersWholeTest), e non con un avviso che manda a Connessioni: *«Il consenso nuovo deve essere chiesto con
-     * messaggio in home non da connessioni»*. Qui: il controller lo dice alla pagina, e nella pila degli avvisi non c'è.
+     * (Luca, 20/10, con la home di Davide alle 17:37: i passi fermi a 4587 da un'ora, dopo il testo 3 delle calorie). La
+     * domanda stava solo in Connessioni, dove nessuno passa: la home la dice, nell'app, e porta lì.
      */
     @Test
-    @DisplayName("con il consenso dato al testo di prima, il controller lo dice alla pagina e non come avviso")
+    @DisplayName("nell'app, con il consenso dato al testo di prima, la home chiede di rispondere di nuovo")
     void theConsentToTheOldTextIsAskedOnTheHome() {
         when(consents.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
                 java.util.Set.of(), java.util.Map.of("steps", java.time.Instant.parse("2026-10-20T14:00:00Z")),
                 java.util.Set.of("steps", "workouts", "sleep")));
 
-        ExtendedModelMap model = new ExtendedModelMap();
-        model.addAttribute("nativeApp", true);
-        controller.dashboard(model, new MockHttpServletRequest(), null);
-
-        assertThat(model.getAttribute("healthConsentAsksAgain")).isEqualTo(true);
-        assertThat(model.getAttribute("setupBanners")).asList().isEmpty();
+        assertThat(bannersOnTheHome(true)).extracting(SetupBanner::messageKey)
+                .containsExactly("dashboard.healthConsentAgain");
+        assertThat(bannersOnTheHome(true).get(0).href()).isEqualTo("/connections#salute");
+        assertThat(bannersOnTheHome(false)).as("nel browser non c'è niente da leggere").isEmpty();
     }
 
     @Test
@@ -225,21 +222,20 @@ class TheHomeBannersAreLitTest {
     void aCurrentConsentOrNoneSaysNothing() {
         when(consents.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
                 java.util.Set.of("steps", "workouts", "sleep"), java.util.Map.of()));
-        assertThat(asksAgain()).isFalse();
+        assertThat(bannersOnTheHome(true)).isEmpty();
 
         when(consents.state(ATHLETE)).thenReturn(app.hybrx.repository.HealthConsentRepository.State.NONE);
-        assertThat(asksAgain()).isFalse();
+        assertThat(bannersOnTheHome(true)).isEmpty();
     }
 
-    private boolean asksAgain() {
-        ExtendedModelMap model = new ExtendedModelMap();
-        controller.dashboard(model, new MockHttpServletRequest(), null);
-        return Boolean.TRUE.equals(model.getAttribute("healthConsentAsksAgain"));
+    private List<SetupBanner> bannersOnTheHome() {
+        return bannersOnTheHome(false);
     }
 
     @SuppressWarnings("unchecked")
-    private List<SetupBanner> bannersOnTheHome() {
+    private List<SetupBanner> bannersOnTheHome(boolean insideTheApp) {
         ExtendedModelMap model = new ExtendedModelMap();
+        model.addAttribute("nativeApp", insideTheApp);
         String view = controller.dashboard(model, new MockHttpServletRequest(), null);
         assertThat(view).isEqualTo("dashboard/index");
         return (List<SetupBanner>) model.getAttribute("setupBanners");

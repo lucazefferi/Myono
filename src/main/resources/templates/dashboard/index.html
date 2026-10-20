@@ -27,37 +27,6 @@
       model invece che ricalcolati.
     */-->
     <!--/*
-      ---------- il consenso al testo nuovo ----------
-
-      Luca, 20/10: «Il consenso nuovo deve essere chiesto con messaggio in home non da connessioni». Con il testo 3 (le
-      calorie del giorno) il consenso dato al testo di prima non vale, e la lettura all'apertura si ferma: i passi di
-      Davide sono rimasti a 4587 per un'ora, e la domanda stava solo in Connessioni. Il primo giro era un avviso che
-      mandava lì; ora la home chiede lei, con il testo intero a cui si acconsente e il comando che lo dà.
-
-      Solo nell'app (nel browser non c'è un telefono da leggere), ed è la radice dello script al posto di quella vuota in
-      fondo: le due non ci sono mai insieme, perché quella vuota vuole il consenso di oggi. Il comando nasce chiuso e lo
-      apre il ponte, come in Connessioni. Toccato: il consenso, la lettura, e la pagina si ricarica con i numeri nuovi
-      (health-sync.js, «Il consenso dalla home»).
-    */-->
-    <th:block th:if="${nativeApp and healthConsentAsksAgain == true}">
-    <section class="card health-consent-home" data-health-consent-home data-health-sync-root
-             th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
-                      data-permission=#{health.permission},data-unavailable=#{health.unavailable},
-                      data-unavailable-hc=#{health.unavailable},data-unavailable-hk=#{health.unavailable.ios},
-                      data-reading=#{health.reading},data-workout-reading=#{health.workout.reading},
-                      data-empty=#{health.empty},data-success=#{health.success},data-steps-only=#{health.stepsOnly},
-                      data-update=#{health.update},data-ready=#{health.ready},data-stored-limit=#{health.storedLimit},
-                      data-consent-again=#{health.consentAgain}">
-        <h2 class="health-consent-title" th:text="#{dashboard.healthConsent.title}">Your consent is needed again</h2>
-        <p class="health-consent-why" th:text="#{dashboard.healthConsent.why}">Why.</p>
-        <p class="muted health-consent-text" th:text="#{health.consent.both}">The text agreed to.</p>
-        <p role="status" aria-live="polite" class="health-consent-status" data-health-status></p>
-        <button type="button" class="btn btn-primary health-consent-yes" data-health-controls data-health-consent-yes hidden
-                th:text="#{dashboard.healthConsent.yes}">I agree</button>
-    </section>
-    <script th:src="@{/js/health-sync.js}" defer></script>
-    </th:block>
-    <!--/*
       ---------- la testata: la data come occhiello, il saluto come titolo ----------
 
       Come ogni pagina della grafica nuova (mock 01, 26/09; `.page-top` nasce con «Gare, eventi e

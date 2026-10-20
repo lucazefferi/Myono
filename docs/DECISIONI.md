@@ -639,7 +639,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
-- 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: lo chiede la home, con un tocco
+- 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: la home lo chiede
 
 ### Sicurezza, dati e produzione
 
@@ -35378,7 +35378,7 @@ Prove, viste rosse prima:
 - `mobile/tests/native-projects.test.mjs`: i permessi nel manifest, i due telefoni che mandano le stesse calorie e
   dicono le stesse frasi, e il popup delle calorie anche a chi aveva già dato i passi.
 
-## 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: lo chiede la home, con un tocco
+## 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: la home lo chiede
 
 Luca, 20/10 alle 17:37, con la home di Davide: «Bruciate in allenamento 0 KCAL» e i passi a 4587, gli stessi della cattura
 delle 16:31. Un'ora di passi che non arrivavano. Il motivo non era il telefono: con il testo 3 del consenso (2026-10-20
@@ -35386,27 +35386,18 @@ delle 16:31. Un'ora di passi che non arrivavano. Il motivo non era il telefono: 
 di oggi. La domanda stava nella carta di Connessioni, dove nessuno passa, e la home taceva. Avevo scritto in
 `OPERAZIONI.md` che il consenso «si chiede alla prossima apertura»: era falso.
 
-Il primo giro era un avviso sulla home che mandava a Connessioni. Luca: *«Il consenso nuovo deve essere chiesto con
-messaggio in home non da connessioni»*. Ora, nell'app, la home ha in cima una carta: *«Serve di nuovo il tuo consenso»*,
-il perché (*«Hybrx ora legge anche le calorie del giorno dal telefono. Finché non rispondi, passi, sonno e allenamenti
-non si aggiornano»*), il testo intero a cui si acconsente (`health.consent.both`, lo stesso della conferma di
-Connessioni) e «Acconsento e aggiorna». Il tocco è il sì: la carta ha già il testo, quindi niente seconda conferma. Poi
-la lettura, e dopo una riuscita la pagina si ricarica con i numeri nuovi. Un rifiuto resta scritto nella carta, con il
-bottone per riprovare. La carta è la radice di `health-sync.js` al posto di quella vuota in fondo alla home, che vuole il
-consenso di oggi: non ci sono mai insieme. Nel browser non c'è. In Connessioni la riga dello stato dice comunque *«Serve
-di nuovo il tuo consenso: tocca «Sincronizza» per rispondere»*. Lo stato del consenso sa quali letture erano consentite
-a un testo vecchio (`HealthConsentRepository.State.outdated`, `asksAgain()`).
-
-Provato sul banco con un ponte finto nel browser: la carta, il tocco, il consenso al testo 3, la lettura con le calorie, e
-la home che torna con «Bruciate oggi».
+Ora, nell'app, la home dice *«Hybrx ora legge anche le calorie del giorno dal telefono: serve di nuovo il tuo consenso, e
+fino ad allora passi, sonno e allenamenti non si aggiornano»* con «Rispondi», che porta alla carta. Lì la riga dello stato
+dice già *«Serve di nuovo il tuo consenso: tocca «Sincronizza» per rispondere»*, e lo script la sostituisce appena la
+lettura parte. Nel browser nessuno dei due: lì non c'è un telefono da leggere. Lo stato del consenso sa ora quali letture
+erano consentite a un testo vecchio (`HealthConsentRepository.State.outdated`, `asksAgain()`).
 
 Il nome della pagina, poi (Luca: *«Connessioni non appare da nessuna parte»*): `/connections` nel menu è «Sincronizzazioni e
 dispositivi», con il titolo «Sincronizzazioni», e solo il collegamento del coach in chat la chiamava «Connessioni» - come
 facevo io nelle risposte. Ora anche il coach dice «Sincronizzazioni» (`chat.link.connections`).
 
 **La regola**, per la prossima volta che il testo cambia: alzare `TEXT_VERSION` ferma la lettura di tutti, e quello che
-ferma qualcosa si chiede dove l'atleta guarda, cioè sulla home. *Non fatto:* la home raggiunta dalla barra senza
-ricaricare la pagina non avvia lo script se non era già caricato; vale anche per la lettura all'apertura di prima, e la
-home è la prima pagina che l'app apre.
+ferma qualcosa lo dice dove l'atleta guarda. *Non fatto:* rispondere dalla home senza passare da Connessioni; un tocco in
+più, e la conferma resta una.
 
-`TheHomeRendersWholeTest`, `TheHomeBannersAreLitTest` e `AvailableInTheAppTest`, viste rosse prima.
+`TheHomeBannersAreLitTest` e `AvailableInTheAppTest`, viste rosse prima.

@@ -448,9 +448,6 @@ class AvailableInTheAppTest {
         }
 
         assertThat(hooks).as("i selettori si ricavano dallo script, e ce ne sono").isNotEmpty();
-        // Il comando del consenso al testo nuovo sta sulla home, non qui (20/10): lo cerca nella home resa
-        // TheHomeRendersWholeTest.theNewConsentIsAskedOnTheHome.
-        assertThat(hooks.remove("data-health-consent-yes")).as("lo script lo cerca ancora").isTrue();
         assertThat(hooks).allSatisfy(hook -> assertThat(page)
                 .as("lo script cerca [%s] e la pagina non ce l'ha: la sostituzione non trova"
                         + " niente e non fallisce", hook)
