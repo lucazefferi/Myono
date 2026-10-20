@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -67,7 +68,10 @@ class HybrxHealthPlugin : Plugin() {
         HealthPermission.getReadPermission(StepsCadenceRecord::class),
         HealthPermission.getReadPermission(CyclingPedalingCadenceRecord::class),
         HealthPermission.getReadPermission(ElevationGainedRecord::class),
-        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+        // Il totale dell'allenamento, attive piu' riposo, come lo manda l'iPhone (20/10, Luca: «Deve essere uguale con
+        // Android»): il server ne toglie il riposo dei minuti, e con le sole attive la cifra veniva bassa.
+        HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class)
     )
     private lateinit var launcher: ActivityResultLauncher<Set<String>>
     private var pending: PluginCall? = null
@@ -359,14 +363,15 @@ class HybrxHealthPlugin : Plugin() {
             pending = call
             pendingKind = kind
             deadline = scope.launch { delay(180_000); cancel("TIMEOUT") }
+            // Le stesse frasi dell'iPhone, parola per parola (20/10, Luca: «Deve essere uguale con Android»).
             val label = when (kind) {
-                ReadKind.STEPS -> "passi e calorie attive e a riposo degli ultimi 7 giorni"
-                ReadKind.SLEEP -> "sonno delle ultime 7 notti"
-                else -> "riepiloghi degli allenamenti degli ultimi 30 giorni"
+                ReadKind.STEPS -> "i passi e le calorie attive e a riposo degli ultimi 7 giorni e li invierà"
+                ReadKind.SLEEP -> "il sonno delle ultime 7 notti e lo invierà"
+                else -> "i riepiloghi degli allenamenti degli ultimi 30 giorni e li invierà"
             }
             val dialog = AlertDialog.Builder(activity)
                 .setTitle("Conferma accesso ai dati salute")
-                .setMessage("Hybrx leggerà ora $label e li invierà al tuo account. Nessuna lettura avviene in background.")
+                .setMessage("Hybrx leggerà ora $label al tuo account. Nessuna lettura avviene in background.")
                 .setNegativeButton("Annulla") { _, _ -> cancel("CONSENT") }
                 .setPositiveButton("Continua") { _, _ ->
                     consentDialog = null
@@ -611,9 +616,12 @@ class HybrxHealthPlugin : Plugin() {
         aggregate[ElevationGainedRecord.ELEVATION_GAINED_TOTAL]?.inMeters
             ?.takeIf { it.isFinite() && it in 0.0..100_000.0 }
             ?.let { row.put("elevationGainMeters", it) }
-        aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+        // Le calorie sono il totale, come su iPhone: quello di Health Connect, o le sole attive se il totale non c'e'
+        // (permesso negato, o un'app che non lo scrive) - una cifra un po' bassa e' meglio di nessuna.
+        val total = (aggregate[TotalCaloriesBurnedRecord.ENERGY_TOTAL]
+                ?: aggregate[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL])?.inKilocalories
             ?.takeIf { it.isFinite() && it in 1.0..50_000.0 }
-            ?.let { row.put("calories", it.toInt()) }
+        if (total != null) row.put("calories", total.toInt())
         laps(client, session, granted)?.let { row.put("laps", it) }
         return row
     }
@@ -716,6 +724,8 @@ class HybrxHealthPlugin : Plugin() {
             add(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
         if (HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) in granted)
             add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
+        if (HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class) in granted)
+            add(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
     }
 
     private fun sport(type: Int): String = when (type) {

@@ -144,7 +144,7 @@ test('generated Android application cannot back up the session or allow cleartex
     const pluginManifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
     for (const permission of ['READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_POWER',
       'READ_STEPS_CADENCE', 'READ_CYCLING_PEDALING_CADENCE', 'READ_ELEVATION_GAINED',
-      'READ_ACTIVE_CALORIES_BURNED']) assert.match(pluginManifest, new RegExp(permission));
+      'READ_ACTIVE_CALORIES_BURNED', 'READ_TOTAL_CALORIES_BURNED', 'READ_BASAL_METABOLIC_RATE']) assert.match(pluginManifest, new RegExp(permission));
     assert.doesNotMatch(pluginManifest, /READ_EXERCISE_ROUTES/);
     // The release build must not be able to go out signed with the debug key every Android SDK
     // ships, and it must not carry Capacitor's placeholder version either.
@@ -345,4 +345,35 @@ test('the iPhone icon is ours: 1024 square, no transparency, in the generated pr
   assert.equal(png[25], 2, 'RGB senza canale alfa (tipo 2)');
   const icon = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
   if (existsSync(icon)) assert.ok(readFileSync(icon).equals(png), 'il progetto generato ha la nostra icona');
+});
+
+/**
+ * iPhone e Android mandano le stesse cose, con lo stesso significato (Luca, 20/10: «Deve essere uguale con Android»).
+ * Le calorie di un allenamento sono il totale, attive più riposo, su tutti e due: il server ne toglie il riposo dei
+ * minuti, e su Android arrivavano le sole attive, quindi la stessa camminata valeva meno con un telefono che con l'altro.
+ * E la giornata ha le stesse due chiavi, letto il riposo da tutti e due. Un fatto sul sorgente, letto dal sorgente,
+ * senza i commenti.
+ */
+test('iPhone and Android send the same calories: the day, and the workout total', () => {
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const swift = code(readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8'));
+  for (const key of ['activeKcal', 'basalKcal']) {
+    assert.match(swift, new RegExp(`"${key}"`), `iPhone manda ${key}`);
+    assert.match(kotlin, new RegExp(`"${key}"`), `Android manda ${key}`);
+  }
+  assert.match(swift, /\.basalEnergyBurned/, 'iPhone legge il riposo');
+  assert.match(kotlin, /BasalMetabolicRateRecord\.BASAL_CALORIES_TOTAL/, 'Android legge il riposo della giornata');
+  // Il totale di un allenamento: su iPhone attive più riposo dalle statistiche, su Android il totale di Health Connect.
+  assert.match(swift, /statistics\(for: basalType\)/, 'iPhone somma il riposo all\'allenamento');
+  assert.match(kotlin, /TotalCaloriesBurnedRecord\.ENERGY_TOTAL/, 'Android legge il totale dell\'allenamento');
+  assert.match(kotlin, /put\("calories",\s*total/, 'Android manda il totale come calorie dell\'allenamento');
+  // E prima di leggere, le stesse parole: ogni frase dell'iPhone si ricompone da quella di Android.
+  const template = kotlin.match(/setMessage\("([^"]*)\$label([^"]*)"\)/);
+  assert.ok(template, 'Android compone la frase dalla lettura');
+  const labels = [...kotlin.matchAll(/ReadKind\.\w+ -> "([^"]+)"|else -> "([^"]+)"/g)].map(m => m[1] ?? m[2]);
+  const android = labels.map(label => template[1] + label + template[2]);
+  const iphone = [...swift.matchAll(/message: "([^"]+)"/g)].map(m => m[1]);
+  assert.equal(iphone.length, 3);
+  for (const sentence of iphone) assert.ok(android.includes(sentence), `Android dice anche: ${sentence}`);
 });

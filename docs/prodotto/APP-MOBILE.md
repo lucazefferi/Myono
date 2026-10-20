@@ -457,7 +457,10 @@ again - see the consent paragraph above.
    power, cadence, elevation and calories - and, since 2026-09-25, the laps (point 7). On iOS 15 the deprecated workout totals still provide
    distance/calories; associated statistics require iOS 16+, and cycling power/cadence iOS 17+. Since 2026-10-20 the
    calories on iOS 16+ are the workout's active plus resting statistics: `totalEnergyBurned` arrived empty on recent
-   iPhones, and workouts from Apple Health had no calories. Android still sends the active calories only.
+   iPhones, and workouts from Apple Health had no calories. Android sends the same total, from `TotalCaloriesBurnedRecord`
+   (permission `READ_TOTAL_CALORIES_BURNED`), with the active calories as a fallback: it sent the active ones only, and the
+   server took the resting minutes off them, so the same walk counted less than on an iPhone. The two plugins also show
+   the same sentence before each read (`mobile/tests/native-projects.test.mjs` keeps both in step).
 4. JavaScript validates provider/version, uniqueness, the ticket window, duration and every
    type/range, then copies only known fields. Since 2026-09-24 the plugins no longer read the source
    application or the modification time, and the page drops them if an older plugin still sends

@@ -1868,11 +1868,15 @@ accept `'sleep'`.
 side (V168, the tile, the food monitor) works as soon as it is deployed, and with the installed apps it changes nothing:
 they send steps only, and the tile keeps counting workouts. The new app reads the day's active and resting calories with
 the steps (iOS: `activeEnergyBurned`, `basalEnergyBurned`; Android: `ActiveCaloriesBurnedRecord`,
-`BasalMetabolicRateRecord`, with the new `READ_BASAL_METABOLIC_RATE` permission in the manifest), and on iOS 16+ a
-workout's calories from its statistics instead of the deprecated `totalEnergyBurned`. Before publishing: the `mobile`
+`BasalMetabolicRateRecord`, with the new `READ_BASAL_METABOLIC_RATE` permission in the manifest), and a workout's
+calories as the total on both (iOS 16+: active plus resting statistics instead of the deprecated `totalEnergyBurned`;
+Android: `TotalCaloriesBurnedRecord`, new `READ_TOTAL_CALORIES_BURNED` permission). Play Console: the Health Connect
+data declaration must list the two new data types (basal metabolic rate, total calories burned), or the release is
+rejected. Before publishing: the `mobile`
 workflow compiles both sides (blocked while GitHub billing is); on an iPhone, the home after a walk recorded by Apple
 Health must say «Bruciate oggi» with the same active calories that Health shows for the day; on Android, the permission
-sheet must list «Metabolismo basale». A denied calorie permission is not an error: the steps still arrive.
+sheet must list «Metabolismo basale» and «Calorie totali bruciate», and the same walk must show the same calories as
+on an iPhone, give or take what the two phones measure. A denied calorie permission is not an error: the steps still arrive.
 `docs/DECISIONI.md` 2026-10-20 (2).
 
 **The GPS of a run with the screen locked (lot 5, 2026-10-15) needs a new app, and the Swift has not been compiled.**

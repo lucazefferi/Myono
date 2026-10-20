@@ -2078,8 +2078,9 @@ informativo senza vendor lock-in.
   > oggi» - le attive di tutto il giorno, con quelle degli allenamenti che il telefono non ha visto, contro il riposo
   > contato fino a adesso - e il monitor dei pasti toglie le attive del giorno («Attive di oggi», deciso da Luca). Gli
   > allenamenti arrivati dal telefono sono già dentro e non si contano due volte. Senza la giornata di oggi, quando il
-  > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono». Le calorie degli
-  > allenamenti da Apple Salute vengono dalle statistiche dell'allenamento (iOS 16): il campo di prima arrivava vuoto
+  > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono». Le calorie di un
+  > allenamento sono il totale, attive più riposo, **uguale su iPhone e Android**: da Apple Salute dalle statistiche
+  > dell'allenamento (iOS 16; il campo di prima arrivava vuoto), da Health Connect il totale (erano le sole attive)
   > (`docs/DECISIONI.md`, 2026-10-20 (2)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota

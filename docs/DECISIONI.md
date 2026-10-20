@@ -35347,12 +35347,18 @@ giorno. Chi aveva consentito al testo 2 se lo vede chiedere di nuovo, e fino all
 
 **Non fatto, di proposito.**
 
-- Su Android le calorie di un allenamento restano le sole attive (`ActiveCaloriesBurnedRecord`). Il server ci toglie il
-  riposo dei minuti, quindi la cifra è bassa. Si corregge leggendo `TotalCaloriesBurnedRecord`, con un permesso in più (`docs/lavoro/DA-FARE.md` §13.16).
-  Con la giornata del telefono non conta: un allenamento del telefono è già nelle attive del giorno.
 - Il riposo «fino a adesso» sta nella carta e non nel monitor.
 - La parte nativa arriva sui telefoni solo con una build nuova di TestFlight. Fino ad allora l'app di prima manda i soli
   passi, e il server la accetta come prima.
+
+**Uguale su iPhone e Android** (Luca, lo stesso giorno: *«Il nome delle variabili è placeholder usa ciò che hai nel
+codice attuale. Deve essere uguale con Android»*). I nomi della specifica in TypeScript non entrano nel codice: restano
+quelli che c'erano (`DailyEnergy.wholeDay`, `waiting`, `activeKcal`, `basalKcal`). E i due telefoni mandano le stesse cose:
+la giornata con le stesse due chiavi, e le calorie di un allenamento come totale, attive più riposo. Su Android erano le
+sole attive (`ActiveCaloriesBurnedRecord`), il server ci toglieva il riposo dei minuti, e la stessa camminata valeva meno
+che su iPhone: ora legge `TotalCaloriesBurnedRecord` (permesso `READ_TOTAL_CALORIES_BURNED`), con le attive come ripiego.
+Anche le tre frasi prima di una lettura sono le stesse, parola per parola (su Android mancavano gli articoli, e il sonno
+«li invierà»).
 
 Prove, viste rosse prima:
 
@@ -35360,4 +35366,5 @@ Prove, viste rosse prima:
 - `TheDayBurnedFromThePhoneIT`: il `COALESCE`, la giornata e l'allenamento del telefono anche come fonte unita;
 - `TheCalorieBarFollowsTheBigFigureTest`: «Attive di oggi»;
 - `mobile/tests/protocol.test.mjs`: le calorie passano dallo script;
-- `mobile/tests/native-projects.test.mjs`: il permesso nel manifest.
+- `mobile/tests/native-projects.test.mjs`: i permessi nel manifest, e i due telefoni che mandano le stesse calorie e
+  dicono le stesse frasi.

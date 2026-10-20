@@ -3158,7 +3158,7 @@ E fuori da ogni sessione, ferme per una ragione che non è il codice:
 | **13.13** | Conferma dell'email prima di entrare | **in lista** (25/09): vedi §13.13 | un fornitore email (lo stesso della §13.8) e la decisione sull'attivazione a mano |
 | **13.14** | Il passo del Totale dei lap, con lap senza distanza | **in lista** (25/09): vedi §13.14 | — |
 | **13.15** | Il monitor dei pasti toglie le attive di tutta la giornata, dal telefono | **deciso da Luca e fatto** (20/10): vedi §13.15 | Davide va avvisato |
-| **13.16** | Le calorie di un allenamento da Health Connect sono le sole attive | **in lista** (20/10): vedi §13.16 | — |
+| **13.16** | Le calorie di un allenamento da Health Connect sono le sole attive | **fatto** (20/10): vedi §13.16 | — |
 | ~~**§23, taglio 5**~~ | ~~**Un evento `update` di Strava cancella e reimporta l'attività**~~ | non serve più: Strava tolto il 19/10 (§15) | — |
 | **§23, taglio 7** | **Due decisioni di Luca**: il doppio tocco senza script che paga due volte (una domanda, una nota, una lettura della foto), e quanto vale oggi su Railway il tetto delle chiamate di tutta la piattaforma (2000 nel codice, 1000 messo il 23/09) | **in lista** (26/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti del check-up e del coach (7)» | — |
 | **§23, taglio 8** | **Tre query in lettura per Luca**: quanti record sono scritti due volte (D9, e l'indice unico che li eviterebbe), quanti record di nuoto il «+» ha salvato come 0,15 m prima del 27/09, e quanti risultati di oltre 24 ore bloccano il salvataggio del loro foglio | **in lista** (27/09), **da dire a Luca**: vedi §23, «In lista dopo i difetti dello storico e dei record» e «… dopo le verifiche» | Luca le fa girare, e decide se e come correggere |
@@ -3476,13 +3476,11 @@ allenamenti. La riga dice «Attive di oggi». Il riposo non si toglie mai: l'obi
 giorno»*, 20/10), insieme alle calorie del giorno dal telefono (`docs/DECISIONI.md` 2026-10-20 (2)). **Se Davide non è
 d'accordo**, si torna agli allenamenti soli cambiando una riga (`NutritionCardModel.fill`): la carta della home resta com'è.
 
-### 13.16 Le calorie di un allenamento da Health Connect sono le sole attive — *in lista (20/10)*
+### 13.16 Le calorie di un allenamento da Health Connect erano le sole attive — *fatto il 20/10*
 
-**Cos'è.** Su Android il plugin manda come calorie di un allenamento le attive (`ActiveCaloriesBurnedRecord`), e il server
-ne toglie il riposo dei minuti come se fossero il totale di un orologio: la cifra è bassa. Su iPhone, dal 20/10, sono le
-attive più il riposo. **Come si fa**: leggere `TotalCaloriesBurnedRecord` con un permesso in più (`READ_TOTAL_CALORIES_BURNED`),
-e una build nuova. **Se non si fa**: conta solo senza la giornata del telefono, perché con la giornata un allenamento del
-telefono è già dentro alle attive del giorno.
+Su Android un allenamento arrivava con le sole attive, e il server ne toglieva il riposo dei minuti: la stessa camminata
+valeva meno che su iPhone. Luca, lo stesso giorno: *«Deve essere uguale con Android»*. Ora Android legge il totale
+(`TotalCaloriesBurnedRecord`), come l'iPhone (`docs/DECISIONI.md` 2026-10-20 (2)).
 
 ### 13.2 Mappa del percorso GPS — *rimandata di un trimestre*
 
