@@ -1,6 +1,7 @@
 package app.hybrx.health
 
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
@@ -400,10 +401,30 @@ class HybrxHealthPlugin : Plugin() {
                     ReadKind.SLEEP -> sleepPermissions
                     else -> setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
                 }
-                if (granted.containsAll(required)) continueRead(call, granted)
-                else launcher.launch(requested - granted)
+                // Il popup di Health Connect anche per i permessi facoltativi mai chiesti (20/10, Luca: «il permesso di
+                // leggere le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»): prima partiva solo se mancava
+                // quello necessario, e a chi aveva gia' dato i passi le calorie non venivano chieste mai. Una volta sola
+                // per permesso, come fa HealthKit: un no resta un no, senza un popup a ogni apertura.
+                val missing = requested - granted
+                val ask = if (granted.containsAll(required)) notYetAsked(missing) else missing
+                if (ask.isEmpty()) continueRead(call, granted)
+                else {
+                    rememberAsked(ask)
+                    launcher.launch(ask)
+                }
             } catch (_: Exception) { cancel("READ_FAILED") }
         }
+    }
+
+    private val askedPrefs by lazy { context.getSharedPreferences("hybrx-health", Context.MODE_PRIVATE) }
+
+    /** I permessi che questa app non ha mai chiesto: solo nomi di permesso, niente dati di salute. */
+    private fun notYetAsked(missing: Set<String>): Set<String> =
+        missing - askedPrefs.getStringSet("asked", emptySet()).orEmpty()
+
+    private fun rememberAsked(permissions: Set<String>) {
+        val asked = askedPrefs.getStringSet("asked", emptySet()).orEmpty() + permissions
+        askedPrefs.edit().putStringSet("asked", asked).apply()
     }
 
     private fun continueRead(call: PluginCall, granted: Set<String>) {

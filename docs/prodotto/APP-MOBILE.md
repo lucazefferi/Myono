@@ -383,7 +383,10 @@ button ignores the window. **Nothing is read while the application is closed**: 
    (0-10,000), the platform's own sums over the same window (iOS `activeEnergyBurned` / `basalEnergyBurned`, Android
    `ActiveCaloriesBurnedRecord` / `BasalMetabolicRateRecord`). They are asked for with the steps but are not needed to
    read them: denied, or sent by an older app, they are absent - null, never zero - and a reading without them leaves
-   the ones already stored. The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
+   the ones already stored. They are asked with the phone's own sheet, like steps and sleep: HealthKit shows the types
+   never asked; on Android, since the evening of 2026-10-20, the Health Connect sheet also opens for an optional
+   permission never asked, once (before, it opened only when steps were missing, and whoever had granted them was never
+   asked for the calories). The home's «Bruciate» tile and the food monitor use them (`docs/DECISIONI.md`
    2026-10-20 (2)).
 4. Nothing in the API reads the history back. Connections is drawn by the server - a tile with the last day,
    and the last fourteen rows of each reading in «I dati letti» - and after a successful read the page script

@@ -1875,7 +1875,9 @@ build 50 was cancelled by GitHub before any step ran («The job was not acquired
 runner free for fifteen minutes): a re-run of the failed jobs is the fix, nothing in the repository. That evening Railway
 did not deploy `90a289b7` at all - no status on the commit, not even pending - and the next push to `main` is what
 picked it up; if a push shows no «Hybrx - Hybrx» status within five minutes, deploy the latest commit by hand on Railway.
-The Android pilot was not published, because the four signing
+Build 51 or later is needed for Android to show the Health Connect sheet with the calories to whoever had already granted
+the steps (the evening of 2026-10-20); the iPhone builds 49 and 50 already ask with the Health sheet. The Android pilot
+was not published, because the four signing
 secrets (`HYBRX_KEYSTORE_*`, `HYBRX_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
 repository - the job stops at once and says so. Until a tester installs the new build, the home shows what it showed
 before: Luca's capture at 16:31 the same day, «Bruciate in allenamento 0 kcal» with 4587 steps, is the old app. The server

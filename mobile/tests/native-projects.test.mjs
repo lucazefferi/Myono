@@ -377,3 +377,25 @@ test('iPhone and Android send the same calories: the day, and the workout total'
   assert.equal(iphone.length, 3);
   for (const sentence of iphone) assert.ok(android.includes(sentence), `Android dice anche: ${sentence}`);
 });
+
+/**
+ * Il permesso delle calorie si chiede con il popup del telefono, come passi e sonno (Luca, 20/10: «il permesso di leggere
+ * le calorie lo deve mostrare come i pop up dei passi, sonno, ecc»). Su iPhone ogni lettura chiede a HealthKit tutti i
+ * tipi, e il foglio di Salute mostra quelli mai chiesti. Su Android la richiesta partiva solo se mancava il permesso
+ * necessario - i passi, la sessione - quindi a chi li aveva gia' dati il popup di Health Connect con le calorie non
+ * compariva mai. Ora parte anche per i permessi facoltativi mai chiesti, una volta: un no resta un no, senza un popup a
+ * ogni apertura.
+ */
+test('the calorie permissions are asked with the phone\'s own sheet, on both phones', () => {
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const swift = code(readFileSync('health-plugin/ios/Sources/HybrxHealth/HybrxHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/hybrx/health/HybrxHealthPlugin.kt', 'utf8'));
+  const stepRead = swift.slice(swift.indexOf('func startStepRead'), swift.indexOf('func readNext'));
+  assert.match(stepRead, /requestAuthorization\(toShare: \[\], read: readTypes\)/, 'iPhone chiede passi e calorie insieme');
+  assert.match(stepRead, /dayEnergyKinds\(\)/);
+  assert.match(kotlin, /beginRead\(call, ReadKind\.STEPS, stepPermissions \+ dayEnergyPermissions\)/);
+  const authorize = kotlin.slice(kotlin.indexOf('private fun authorizeRead'), kotlin.indexOf('private fun continueRead'));
+  assert.match(authorize, /notYetAsked\(/, 'Android chiede anche i permessi facoltativi mai chiesti');
+  assert.doesNotMatch(authorize, /if \(granted\.containsAll\(required\)\) continueRead/,
+    'e non salta il popup solo perche\' il permesso necessario c\'e\' gia\'');
+});

@@ -35361,14 +35361,22 @@ che su iPhone: ora legge `TotalCaloriesBurnedRecord` (permesso `READ_TOTAL_CALOR
 Anche le tre frasi prima di una lettura sono le stesse, parola per parola (su Android mancavano gli articoli, e il sonno
 «li invierà»).
 
+**Il permesso delle calorie con il popup del telefono** (Luca, la sera: *«il permesso di leggere le calorie lo deve
+mostrare come i pop up dei passi, sonno, ecc»*). Su iPhone era già così: ogni lettura chiede a HealthKit tutti i tipi, e
+il foglio di Salute mostra quelli mai chiesti. Su Android no: il popup di Health Connect partiva solo se mancava il
+permesso necessario (i passi, la sessione), quindi a chi li aveva già dati le calorie non venivano chieste mai e la
+giornata arrivava senza. Ora parte anche per un permesso facoltativo mai chiesto, una volta sola, come fa HealthKit:
+un no resta un no, senza un popup a ogni apertura (i nomi dei permessi già chiesti stanno nelle preferenze dell'app).
+Serve una build nuova.
+
 Prove, viste rosse prima:
 
 - `DailyEnergyServiceTest`: i quattro casi, e il giorno alimentare;
 - `TheDayBurnedFromThePhoneIT`: il `COALESCE`, la giornata e l'allenamento del telefono anche come fonte unita;
 - `TheCalorieBarFollowsTheBigFigureTest`: «Attive di oggi»;
 - `mobile/tests/protocol.test.mjs`: le calorie passano dallo script;
-- `mobile/tests/native-projects.test.mjs`: i permessi nel manifest, e i due telefoni che mandano le stesse calorie e
-  dicono le stesse frasi.
+- `mobile/tests/native-projects.test.mjs`: i permessi nel manifest, i due telefoni che mandano le stesse calorie e
+  dicono le stesse frasi, e il popup delle calorie anche a chi aveva già dato i passi.
 
 ## 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo: lo chiede la home, con un tocco
 
