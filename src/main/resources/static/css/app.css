@@ -5212,9 +5212,17 @@ details#pasto,
   gia' la parte che si vede; la sfocatura era la decorazione, e costava lo scorrimento.
   NothingBlursWhatIsBehindItTest tiene la proprieta' fuori dai fogli dell'applicazione.
 */
+/* La barra di stato dell'iPhone (20/10, la prima build di TestFlight): con viewport-fit=cover la pagina le va sotto,
+   e il suo spazio e' --safe-top - zero nel browser, nell'app l'altezza dell'ora e della batteria. La barra in alto lo
+   prende dentro di se', e resta appiccicata a 0; una pagina senza barra (accesso, registrazione) lo prende dal body. */
+:root { --safe-top: env(safe-area-inset-top, 0px); }
+body.no-chrome { padding-top: var(--safe-top); }
+/* E ogni ancora arriva sotto la barra anche nell'app: lo scarto di ciascuna (90 punti) piu' questo, una volta sola. */
+html { scroll-padding-top: var(--safe-top); }
 nav.top {
   position: sticky;
   top: 0;
+  padding-top: var(--safe-top);
   z-index: 30;
   background: var(--bar);
   border-bottom: 1px solid var(--line-soft);
@@ -17516,7 +17524,7 @@ h2.home-heading {
 /* Il salva fermo in alto, sotto la barra (69 punti: 44 del bottone tondo, 12 sopra e sotto, il filo), in sovraimpressione: un velo del
    fondo quasi pieno dietro, perche' le caselle che passano sotto non si leggano attraverso. Senza sfocatura: rallenta lo scorrimento sui
    telefoni (NothingBlursWhatIsBehindItTest). */
-.lifestyle .ls-save-bar { position: sticky; top: 69px; z-index: 20; margin: 0 -16px 12px; padding: 10px 16px;
+.lifestyle .ls-save-bar { position: sticky; top: calc(69px + var(--safe-top)); z-index: 20; margin: 0 -16px 12px; padding: 10px 16px;
   background: color-mix(in srgb, var(--bg) 94%, transparent); }
 .lifestyle .ls-save { width: 100%; }
 

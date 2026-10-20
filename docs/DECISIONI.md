@@ -637,6 +637,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (11) — La lettura della Salute accesa in produzione per i primi tester di TestFlight
 - 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
 - 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
+- 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
 
 ### Sicurezza, dati e produzione
 
@@ -35279,3 +35280,18 @@ App Store Connect, con due 409:
 
 `mobile/tests/native-projects.test.mjs` chiede tutte e due le cose, viste rosse prima della correzione. Il job non ha
 ancora caricato niente: la prova vera è la prossima esecuzione.
+
+## 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
+
+Luca, 20/10, con la cattura della prima build di TestFlight: il marchio e il profilo stavano sotto l'ora, il segnale e la
+batteria. *«Si riesce a sistemare? Senza rifare la build?»* Sì: l'app carica il sito, e la correzione è nel sito.
+
+Il contenitore mette la pagina sotto la barra di stato, e WebKit dà `env(safe-area-inset-top)` a zero finché il viewport
+non chiede tutto lo schermo. Ora `layout.html` dice `viewport-fit=cover`, e lo spazio si chiama `--safe-top`: la barra in
+alto lo prende dentro di sé (resta appiccicata a 0, con il suo colore sopra fino al bordo), una pagina senza barra
+(accesso, registrazione) lo prende dal `body.no-chrome`, e le ancore lo aggiungono una volta sola con
+`scroll-padding-top`. Nel browser vale zero e non cambia niente. La barra in basso usava già il margine in fondo, che da
+oggi nell'app vale davvero: si alza sopra la linea della Home dell'iPhone.
+
+`TheIphoneStatusBarIsLeftFreeTest`, vista rossa prima. *Non fatto:* l'orizzontale (i bordi a sinistra e a destra con la
+tacca) e la vetrina `landing.html`, che l'app non apre; e la cattura vera la fa il telefono, non questo banco.

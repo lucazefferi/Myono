@@ -197,6 +197,10 @@ Capacitor, no third-party action: only `security`, `codesign`, `altool` and `gh`
 that sees the certificate, the profile and the App Store Connect key — the rule of the Android
 keystore (scan S-020), and `mobile/tests/native-projects.test.mjs` reads it from the workflow.
 
+**The status bar is the site's to leave free** (20/10): the container draws the page under the clock and the battery,
+and the site gives the room back (`viewport-fit=cover`, `--safe-top` in `app.css`, DECISIONI 2026-10-20 (1)). A fix
+there needs no new build.
+
 **Two sentences for Health, although the app only reads.** `NSHealthShareUsageDescription` says what it reads;
 `NSHealthUpdateUsageDescription` says it never writes. App Store Connect refuses an app with the HealthKit entitlement
 without both (the other 409 of the first upload).

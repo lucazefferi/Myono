@@ -40,8 +40,13 @@
       arrivava da un'altra parte - un campo di testo sotto i 16px, che al fuoco fa ingrandire la
       pagina da solo. E' per quello che tutti i campi adesso sono a 16px: vedi app.css.
     */-->
+    <!--/*
+      viewport-fit=cover (20/10): nell'app su iPhone la pagina va sotto la barra di stato, e senza questa voce
+      env(safe-area-inset-*) vale zero - il marchio e il profilo finivano sotto l'ora e la batteria (Luca, con la
+      cattura della prima build di TestFlight). Lo spazio lo rimettono --safe-top e la barra in basso.
+    */-->
     <meta name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="_csrf" th:content="${_csrf?.token}">
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
 
@@ -97,7 +102,8 @@
   o con STOP e il riepilogo. Il pie' di pagina resta su ogni pagina (BottomBarTest), e sulla corsa lo copre la pagina.
 */-->
 <body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null"
-      th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}">
+      th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}"
+      th:classappend="${chrome or fullScreen != null} ? null : 'no-chrome'">
 <!--/*
   The menu's open/closed state.
 

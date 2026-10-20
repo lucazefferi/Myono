@@ -46,7 +46,7 @@ class FixedZoomTest {
             assertThat(read(TEMPLATES.resolve(page)))
                     .as(page + " deve restare al 100%")
                     .contains("content=\"width=device-width, initial-scale=1,"
-                            + " maximum-scale=1, user-scalable=no\"");
+                            + " maximum-scale=1, user-scalable=no");
         }
     }
 
