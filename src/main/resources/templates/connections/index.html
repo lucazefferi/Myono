@@ -122,7 +122,11 @@
             </div>
             <!--/* Vuota finché non c'è uno stato da riferire. Portava una frase per il browser che
                  diceva la stessa cosa del pannello due righe sopra, parola per parola. */-->
-            <p role="status" aria-live="polite" data-health-status></p>
+            <!--/* Con il consenso dato al testo di prima (20/10, il testo 3 delle calorie) dice subito cosa fare: la home ci
+                 manda qui con «Rispondi», e una carta muta con un bottone non spiegava perché i passi erano fermi. La
+                 frase la sostituisce lo script appena la lettura parte. */-->
+            <p role="status" aria-live="polite" data-health-status
+               th:text="${nativeApp and healthConsent.asksAgain()} ? #{health.consentAgain} : null"></p>
             <!--/* E, sotto, cos'e' arrivato per ciascuna delle due letture. Un esito solo diceva
                  «aggiornati» anche con zero allenamenti, e dalla pagina non si distingueva «il
                  telefono non ne ha» da «non li abbiamo nemmeno chiesti»: riferito come «gli

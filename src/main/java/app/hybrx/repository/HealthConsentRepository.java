@@ -70,10 +70,24 @@ public class HealthConsentRepository {
      * reading that actually returned something — which is why "never read" is a sentence the page
      * has to be able to say, rather than an impossible one.
      */
-    public record State(Set<String> granted, Map<String, Instant> lastReads) {
+    public record State(Set<String> granted, Map<String, Instant> lastReads, Set<String> outdated) {
 
         /** Nothing agreed to: what the pilot flag being off looks like, and a new account. */
-        public static final State NONE = new State(Set.of(), Map.of());
+        public static final State NONE = new State(Set.of(), Map.of(), Set.of());
+
+        /** Without the readings agreed to an older text: as it was read before 20/10. */
+        public State(Set<String> granted, Map<String, Instant> lastReads) {
+            this(granted, lastReads, Set.of());
+        }
+
+        /**
+         * Agreed once, to an older text, and not yet to this one: the reading on opening is stopped until the athlete
+         * answers. The home says so (20/10): after text 3 the steps stood still for an hour, and the question was only on
+         * Connections, where nobody goes.
+         */
+        public boolean asksAgain() {
+            return !complete() && !outdated.isEmpty();
+        }
 
         /** Every reading agreed to, which is what the one button on the card asks for. */
         public boolean complete() {
@@ -153,18 +167,21 @@ public class HealthConsentRepository {
     /** Both answers the card needs, in one query. */
     public State state(UUID userId) {
         var granted = new java.util.HashSet<String>();
+        var outdated = new java.util.HashSet<String>();
         var reads = new java.util.HashMap<String, Instant>();
         jdbc.query("SELECT scope, last_read_at, text_version FROM health_consents WHERE user_id = ?", row -> {
             String scope = row.getString("scope");
             if (row.getInt("text_version") >= TEXT_VERSION) {
                 granted.add(scope);
+            } else {
+                outdated.add(scope);
             }
             java.sql.Timestamp at = row.getTimestamp("last_read_at");
             if (at != null) {
                 reads.put(scope, at.toInstant());
             }
         }, userId);
-        return new State(Set.copyOf(granted), Map.copyOf(reads));
+        return new State(Set.copyOf(granted), Map.copyOf(reads), Set.copyOf(outdated));
     }
 
     /**

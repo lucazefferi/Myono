@@ -125,6 +125,37 @@ class AvailableInTheAppTest {
     }
 
     /**
+     * Il consenso dato al testo di prima: la home manda qui con «Rispondi» (20/10), e la carta dice cosa fare. Nel browser
+     * no, perché lì non c'è un «Sincronizza» da toccare.
+     */
+    @Test
+    @DisplayName("nell'app, con il consenso al testo di prima, la carta dice che serve di nuovo")
+    void theOldConsentIsSaidOnTheCard() {
+        var old = new app.hybrx.repository.HealthConsentRepository.State(java.util.Set.of(), java.util.Map.of(),
+                java.util.Set.of("steps", "workouts", "sleep"));
+        String inTheApp = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", true);
+            context.setVariable("healthConsent", old);
+        });
+        String inTheBrowser = render(context -> {
+            context.setVariable("healthEnabled", true);
+            context.setVariable("nativeApp", false);
+            context.setVariable("healthConsent", old);
+        });
+
+        // La riga dello stato, non la pagina: la stessa frase sta anche in data-consent-again, per lo script.
+        assertThat(statusLine(inTheApp)).contains("Serve di nuovo il tuo consenso");
+        assertThat(statusLine(inTheBrowser)).isEmpty();
+    }
+
+    private static String statusLine(String page) {
+        var line = java.util.regex.Pattern.compile("(?s)<p [^>]*data-health-status[^>]*>(.*?)</p>").matcher(page);
+        assertThat(line.find()).as("la riga dello stato").isTrue();
+        return line.group(1).strip();
+    }
+
+    /**
      * E il contenitore vecchio, che il marcatore non ce l'ha.
      *
      * <p>Riferito così: <i>"lo screenshot proviene dall'app ma comunque sembra non riconoscerla,

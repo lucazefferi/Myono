@@ -1002,8 +1002,13 @@ sola lettura:
 `active_kcal` e `basal_kcal`, `INTEGER` nullable senza default (toccano solo il catalogo), con due `CHECK` (0-20000 e
 0-10000) che rileggono le righe una volta: poche, sette giorni per atleta al più per dodici mesi. Un rilascio solo: il
 codice di prima non nomina le colonne. **Annullare**: un'immagine di prima le ignora, e le letture di quei minuti le
-lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: ogni atleta con il telefono collegato si
-vede chiedere di nuovo il consenso alla prossima apertura, e fino alla risposta niente arriva - è voluto, non un guasto.
+lasciano dove sono. Niente da fare su Railway. **Il consenso passa al testo 3**: per ogni atleta con il telefono collegato
+la lettura all'apertura si ferma finché non risponde - passi, sonno e allenamenti restano quelli di prima del rilascio. È
+voluto, non un guasto. La domanda sta nella carta di Connessioni, e la home la dice con un avviso nell'app («Rispondi»,
+dal 20/10 sera: fino ad allora non la diceva, e i passi di Davide sono rimasti fermi senza una parola - DECISIONI
+2026-10-20 (3)). Quanti non hanno ancora risposto, in sola lettura:
+
+      SELECT text_version, count(DISTINCT user_id) FROM health_consents GROUP BY text_version;
 
 ### 6.2 Uploaded files: no volume
 
