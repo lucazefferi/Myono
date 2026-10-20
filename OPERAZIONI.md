@@ -1869,8 +1869,13 @@ to `users` and creates `health_consents`; V92 adds `last_read_at` to `health_con
 creates `health_sleep_nights`; V94 widens the consent-scope constraint on `health_consents` to
 accept `'sleep'`.
 
-**The day's calories (2026-10-20) need a new app.** Compiled on both sides and uploaded to TestFlight on 2026-10-20
-(the `mobile` workflow on `ff92e7b5`, run 39440341911); the Android pilot was not published, because the four signing
+**The day's calories (2026-10-20) need a new app.** Compiled on both sides and uploaded to TestFlight on 2026-10-20:
+build 49 (the `mobile` workflow on `ff92e7b5`), then build 50 on `90a289b7`, the same native code. The first attempt of
+build 50 was cancelled by GitHub before any step ran («The job was not acquired by Runner of type hosted», no macOS
+runner free for fifteen minutes): a re-run of the failed jobs is the fix, nothing in the repository. That evening Railway
+did not deploy `90a289b7` at all - no status on the commit, not even pending - and the next push to `main` is what
+picked it up; if a push shows no «Hybrx - Hybrx» status within five minutes, deploy the latest commit by hand on Railway.
+The Android pilot was not published, because the four signing
 secrets (`HYBRX_KEYSTORE_*`, `HYBRX_KEY_*`, [APP-MOBILE.md](docs/prodotto/APP-MOBILE.md)) are not set in the
 repository - the job stops at once and says so. Until a tester installs the new build, the home shows what it showed
 before: Luca's capture at 16:31 the same day, «Bruciate in allenamento 0 kcal» with 4587 steps, is the old app. The server
