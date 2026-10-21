@@ -915,9 +915,18 @@ informativo senza vendor lock-in.
 ### RF-14 — Schede di palestra e tracker
 
 - Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
-- **Una seduta finita si legge in «Cosa hai fatto»**: per ogni esercizio fatto le serie spuntate
-  («12 × 67,5 kg»), il carico più alto, la nota, il commento del coach se era stato chiesto, e la voce
-  «Trend carichi» che apre il foglio dell'andamento.
+- **Una seduta finita si legge in «Cosa hai fatto»**: le carte degli esercizi come in esecuzione, tutte,
+  chiuse e in sola lettura; in ogni carta il totale dei kg sollevati nelle serie spuntate, le serie (quelle
+  non spuntate spente), la nota, il commento del coach se era stato chiesto, e la voce «Trend carichi» che
+  apre il foglio dell'andamento, con già i carichi della seduta appena finita.
+  > **[v4.245] (2026-10-21)** Era una riga per esercizio fatto, con le serie come segni («12 × 67,5 kg») e
+  > il carico più alto, nata il 25/09 dalla richiesta opposta ([v4.17] qui sotto). Luca: *«deve passare
+  > immediatamente a una schermata di riepilogo della scheda fatta, con tutti gli esercizi come in
+  > esecuzione ma chiusi di default»*, con il totale dei kg in ogni carta. **E «Termina allenamento» non
+  > aspetta più il coach**: la pagina arriva subito, e il riepilogo del coach lo chiede il suo riquadro,
+  > con «Hybrx sta scrivendo il riepilogo…» finché arriva (senza script lo chiede ancora «Termina»). Il
+  > foglio del trend con una seduta sola mostra quella, e il grafico comincia dalla seconda
+  > (`docs/DECISIONI.md`, 2026-10-21 (4)).
   > **[v4.17] (2026-09-25)** Sotto al riepilogo c'erano anche le carte degli esercizi della seduta
   > in corso, con le stesse serie in una tabella: *«non deve ripetere lo stesso form che è presente
   > durante l'esecuzione, è una ripetizione di informazioni. Deve mantenere però il tasto del

@@ -72,6 +72,9 @@ public class WorkoutSessionController {
      */
     private static final String EXERCISE_CARD = "fragments/workout-tracker :: exerciseCard";
 
+    /** Il riquadro del riepilogo del coach, che una seduta appena finita chiede da sé (21/10). */
+    private static final String SUMMARY_BOX = "fragments/workout-tracker :: summaryBox";
+
     /** La carta di un blocco di una seduta a blocchi, con il contatore fuori banda (09/10). */
     private static final String BLOCK_CARD = "fragments/workout-blocks :: blockCard";
 
@@ -872,7 +875,12 @@ public class WorkoutSessionController {
     }
 
     /**
-     * "Termina Allenamento": closes the workout and asks the coach for one closing analysis.
+     * "Termina Allenamento": closes the workout and shows the recap at once (Luca, 21/10: <i>«deve passare
+     * immediatamente a una schermata di riepilogo»</i> - it waited, under «Un attimo…», for the coach's summary).
+     *
+     * <p>With a script the recap asks for the summary itself, once it is on screen ({@code summaryPending}, then
+     * {@link #summary}). Without one there is nobody to ask afterwards, so the summary is asked here, before the
+     * redirect, as it always was - and a coach that did not answer says why where its summary would be.
      *
      * <p>No note here. The session note has a form of its own that saves on leaving the field, and
      * this one sits beside it: it used to read {@code notes} anyway, receive nothing, and write the
@@ -882,20 +890,43 @@ public class WorkoutSessionController {
     public String finish(@PathVariable UUID sessionId,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
-        String refused = unanswered(sessions.finish(currentUser.get().id(), sessionId));
+        UUID userId = currentUser.get().id();
+        boolean closed = sessions.finish(userId, sessionId);
+        if (htmx != null) {
+            model.addAttribute("summaryPending", closed);
+            return answer(sessionId, null, null, ANY_STATE, htmx, model, redirect, response);
+        }
+        String refused = closed ? unanswered(sessions.summarise(userId, sessionId)) : null;
         // The coach that did not answer is said once, where its summary would be: in red at the top
         // as well, it was two sentences for one absence, and the first read as an error right after
-        // finishing (verifica browser, 26/09, D6).
-        if (refused != null && htmx == null) {
-            // Survives the redirect, and lands in the model under the same name the fragment
-            // reads - so the template has one expression, not two.
+        // finishing (verifica browser, 26/09, D6). Survives the redirect, and lands in the model under
+        // the same name the fragment reads - so the template has one expression, not two.
+        if (refused != null) {
             redirect.addFlashAttribute("gymError", refused);
             redirect.addFlashAttribute("errorAt", SUMMARY);
-            refused = null;
-        } else if (refused != null) {
+        }
+        return answer(sessionId, null, null, ANY_STATE, null, model, redirect, response);
+    }
+
+    /**
+     * Il riepilogo del coach, chiesto dalla pagina di una seduta appena finita quando è sullo schermo (21/10): il
+     * riquadro intero, con il riepilogo o con il perché non c'è. Un riepilogo già scritto torna com'è e non costa
+     * niente. Una seduta d'altri, aperta o sparita risponde con il riquadro com'è, senza chiedere niente.
+     */
+    @PostMapping("/sessions/{sessionId}/summary")
+    public String summary(@PathVariable UUID sessionId, Model model, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        String refused = unanswered(sessions.summarise(userId, sessionId));
+        Optional<WorkoutSessionView> found = sessions.find(userId, sessionId);
+        if (found.isEmpty()) {
+            return gone(response);
+        }
+        model.addAttribute("workout", found.get());
+        if (refused != null) {
+            model.addAttribute("gymError", refused);
             model.addAttribute("errorAt", SUMMARY);
         }
-        return answer(sessionId, null, refused, ANY_STATE, htmx, model, redirect, response);
+        return SUMMARY_BOX;
     }
 
     /**

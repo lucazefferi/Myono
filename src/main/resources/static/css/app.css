@@ -2995,59 +2995,13 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-add-hint { margin: 10px 4px 0; font-size: 12.5px; }
 
 /*
-  ---------- what was actually done ----------
+  ---------- cosa hai fatto ----------
 
-  The recap of a finished workout: one row per exercise trained, its sets as chips.
-
-  Chips and not a table. Four sets of "8 × 60 kg" as four rows is three lines of chrome for one line
-  of content, and the question this answers - "what did I lift" - is read across, not down.
+  Una seduta finita mostra le carte degli esercizi, chiuse e in sola lettura (21/10; fino ad allora una riga per
+  esercizio, con le serie come segni). Qui restano il titolo sopra le carte e la nota di un esercizio, scritta come
+  testo dove non si scrive piu'.
 */
-.recap-list {
-  /* Il rientro di quello che sta sotto al nome: il disco (40) e il suo spazio (9). */
-  --recap-indent: 49px;
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-.recap-exercise { padding: 12px 0; border-top: 1px solid var(--line-soft); }
-.recap-exercise:first-child { border-top: none; padding-top: 4px; }
-/* La riga della pagina 10: il disco con il numero, il nome che va a capo (qui nessun foglio lo mostra
-   intero), e a destra il massimo, largo quanto il suo testo. Quello che sta sotto - i segni delle
-   serie, la nota, il coach, «Trend carichi» - comincia al rientro del disco. */
-.recap-head {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.recap-name { flex: 1 1 0; min-width: 0; font-weight: 600; font-size: 15.5px; line-height: 1.25; }
-.recap-body { padding-left: var(--recap-indent); }
-/* The top set, which is how a session is quoted. Accent, because it is the figure the athlete came
-   back to read. */
-.recap-top {
-  flex: 0 0 auto;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.recap-sets {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.recap-set {
-  border: 1px solid var(--line-soft);
-  background: var(--field-soft);
-  border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
+h2.session-done-title { margin-top: var(--passo-sezione); }
 .recap-note { margin: 8px 0 0; font-size: 13px; }
 
 /*
@@ -12301,6 +12255,23 @@ h3.session-exercise-name {
   grid-row: 1;
   justify-self: end;
 }
+/* Il totale dei kg sollevati, sulla carta che non si scrive piu' (21/10): primo nella riga dei segni, in maiuscoletto
+   condensato come loro ma senza bordo - e' un numero, non uno stato - nel colore del testo dell'accento. */
+.session-exercise > summary > .session-source > .session-lifted {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+/* Una serie non spuntata su una carta che non si scrive piu' si spegne: le scatole hanno i numeri seminati dal piano,
+   e a piena luce una seduta fatta a meta' si leggeva fatta tutta (26/09, la stessa ragione per cui il riepilogo a
+   righe la lasciava fuori). Contano le spuntate, e si vede. */
+.session-exercise .session-cell.is-skipped,
+.session-exercise .session-row-n.is-skipped { opacity: .4; }
 /* I segni vanno a capo (21/10): «Concluso» accanto a «Modificato rispetto al piano» spingeva il secondo fuori dalla
    carta, a 390 ne restava «IA» sul bordo destro. */
 .session-exercise > summary > .session-source {
@@ -12407,9 +12378,8 @@ h3.session-exercise-name {
    scatola invece che come una voce di menu. Un antenato in piu' porta il conto a 0-2-1 e chiude la
    questione. E' la trappola della specificita' gia' scritta in CLAUDE.md, vista dai bottoni.
 
-   E sotto a ogni esercizio di «Cosa hai fatto», a seduta finita: la stessa voce (25/09). */
-.session-exercise > button.session-trend-entry,
-.recap-body > button.session-trend-entry {
+   E a seduta finita, nella stessa carta, chiusa (21/10). */
+.session-exercise > button.session-trend-entry {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -12424,8 +12394,7 @@ h3.session-exercise-name {
   box-shadow: none;
   text-align: left;
 }
-.session-exercise > button.session-trend-entry .microlbl,
-.recap-body > button.session-trend-entry .microlbl { margin: 0; }
+.session-exercise > button.session-trend-entry .microlbl { margin: 0; }
 /*
   Il segno dell'andamento accanto alla voce: verde se e' salito, rosso se e' sceso. Se e' fermo non
   c'e' segno - la riga parla solo quando ha qualcosa da dire.
@@ -13966,7 +13935,7 @@ button.orb-x.session-share:hover {
   .plan-create-set-block button.session-add-set,
   .plan-create-remove-exercise-wrap,
   .session-trend-entry,
-  :is(.plan-read-item, .session-exercise, .recap-exercise) button.session-trend-entry { display: none; }
+  :is(.plan-read-item, .session-exercise) button.session-trend-entry { display: none; }
   /* La X di una serie di un blocco nella creazione e' dello script: senza, resta il suo posto nella griglia, o le righe
      sotto scivolerebbero di una colonna (V157). */
   .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }

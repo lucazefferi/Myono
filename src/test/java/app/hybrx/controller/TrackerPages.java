@@ -229,6 +229,11 @@ final class TrackerPages {
                 htmx ? "true" : null, model, flash, response));
     }
 
+    /** Il riepilogo del coach, chiesto dalla pagina di una seduta appena finita (21/10). */
+    Answer summary(UUID sessionId) {
+        return answer((model, flash, response) -> controller.summary(sessionId, model, response));
+    }
+
     Answer finish(UUID sessionId, boolean htmx) {
         return answer((model, flash, response) -> controller.finish(sessionId,
                 htmx ? "true" : null, model, flash, response));

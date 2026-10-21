@@ -72,7 +72,7 @@ class AStaleTrackerSaysSoTest {
             String html = answer.html();
             assertThat(html)
                     .contains("Questo allenamento è già chiuso")
-                    .contains("session-recap")
+                    .contains("session-done-title")
                     .as("un tracker solo, e nessun contatore che corre")
                     .doesNotContain("data-session-running")
                     .doesNotContain("hx-swap-oob");

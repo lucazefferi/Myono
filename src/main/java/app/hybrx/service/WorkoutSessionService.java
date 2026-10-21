@@ -1011,29 +1011,34 @@ public class WorkoutSessionService {
     }
 
     /**
-     * "Termina Allenamento": closes the session and asks the coach for one closing analysis.
+     * "Termina Allenamento": closes the session, and nothing else that makes the athlete wait.
      *
-     * <p>The durable workout state commits before the external provider is contacted. A slow or
-     * unavailable coach can therefore neither hold a database connection nor roll back a workout the
-     * athlete has already finished. The summary is cached afterwards only if the session still
-     * matches the snapshot the model actually saw.
+     * <p><b>The coach's summary is not asked here</b> (21/10, Luca, with «Un attimo…» under «Termina allenamento»:
+     * <i>«deve passare immediatamente a una schermata di riepilogo»</i>). It was, and the button waited for the model -
+     * seconds, or the minute of a slow provider - before the page could change. Now the page arrives at once and asks
+     * for it itself ({@link #summarise}), while the athlete reads the cards.
+     *
+     * <p>Everything the workout teaches is still done before returning, in the one transaction: the schedule learns the
+     * loads, the progression is worked out, the workout enters the history - so the trend of each exercise already has
+     * today's loads when the recap opens. What was written during the workout goes to the notes reading, which is
+     * {@code @Async}.
      *
      * <p>The session note is not a parameter: it is already stored, by its own form, and finishing
      * reads it as it is. It used to be one, the finish form never sent it, and every finished
      * workout lost its note - before the reading below could make it a note for the coach (scan
      * S-146).
      *
-     * @return empty when the session does not belong to this athlete
+     * @return false when the session does not belong to this athlete
      */
-    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId) {
+    public boolean finish(UUID userId, UUID sessionId) {
         // Everything the athlete typed during this workout, gathered inside the transaction where
         // the entities are still attached and handed over afterwards as one string. See below.
         java.util.concurrent.atomic.AtomicReference<String> written =
                 new java.util.concurrent.atomic.AtomicReference<>();
-        FinishSnapshot snapshot = transactions.execute(status ->
+        Boolean found = transactions.execute(status ->
                 sessions.findByIdAndUserId(sessionId, userId).map(session -> {
                     if (session.isFinished()) {
-                        return FinishSnapshot.finished(session.getAiSummary());
+                        return true;
                     }
                     session.finish();
                     written.set(everythingWrittenIn(session));
@@ -1041,7 +1046,7 @@ public class WorkoutSessionService {
                     // nello storico con il suo sport, e la seduta programmata di quel giorno e' fatta.
                     if (session.usesBlocks()) {
                         history.record(userId, session);
-                        return FinishSnapshot.closedBlocks();
+                        return true;
                     }
                     // The schedule learns from the workout before the transaction commits. It is
                     // deliberately not conditional on the coach answering.
@@ -1053,15 +1058,8 @@ public class WorkoutSessionService {
                     // Into the one history before any network call. The workout must reach the
                     // dashboard whether or not the provider answers.
                     history.record(userId, session);
-                    return FinishSnapshot.toSummarise(coach.sessionContext(session));
-                }).orElse(null));
-
-        if (snapshot == null) {
-            return Optional.empty();
-        }
-        if (snapshot.alreadyFinished()) {
-            return Optional.of(GymCoachReply.answered(snapshot.existingSummary()));
-        }
+                    return true;
+                }).orElse(false));
 
         // What they wrote while training, read once for anything worth keeping. The most useful
         // sentences an athlete ever writes about their body are in here - "il ginocchio ha
@@ -1080,9 +1078,32 @@ public class WorkoutSessionService {
         if (written.get() != null) {
             selfReports.readAndRemember(userId, written.get(), "workout");
         }
+        return Boolean.TRUE.equals(found);
+    }
 
-        if (snapshot.blocksClosed()) {
-            return Optional.of(GymCoachReply.answered(null));
+    /**
+     * The coach's closing analysis of a finished gym workout, asked by the recap page once it is on screen.
+     *
+     * <p>Once: a summary already written is given back as it is, and costs nothing. The workout state is read in a
+     * transaction of its own and the provider is contacted outside it, so a slow coach holds no database connection;
+     * the summary is stored afterwards only if the session still matches the snapshot the model actually saw.
+     *
+     * @return the summary, or why there is none (a busy provider, a reached cap); empty when the session is not this
+     *         athlete's, is still open, or is a block workout, which has no gym analysis
+     */
+    public Optional<GymCoachReply> summarise(UUID userId, UUID sessionId) {
+        SummarySnapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId)
+                        .filter(WorkoutSession::isFinished)
+                        .filter(session -> !session.usesBlocks())
+                        .map(session -> new SummarySnapshot(session.getAiSummary(),
+                                session.getAiSummary() == null ? coach.sessionContext(session) : null))
+                        .orElse(null));
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        if (snapshot.existing() != null) {
+            return Optional.of(GymCoachReply.answered(snapshot.existing()));
         }
         GymCoachReply reply = coach.sessionSummary(userId, snapshot.context());
         if (reply.isAnswered()) {
@@ -1212,20 +1233,8 @@ public class WorkoutSessionService {
                 .orElse(false);
     }
 
-    private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context,
-            boolean blocksClosed) {
-        static FinishSnapshot finished(String summary) {
-            return new FinishSnapshot(true, summary, null, false);
-        }
-
-        static FinishSnapshot toSummarise(String context) {
-            return new FinishSnapshot(false, null, context, false);
-        }
-
-        /** Una seduta a blocchi appena chiusa: niente analisi della palestra da chiedere. */
-        static FinishSnapshot closedBlocks() {
-            return new FinishSnapshot(false, null, null, true);
-        }
+    /** What {@link #summarise} reads before calling the coach: the summary already there, or what the coach is shown. */
+    private record SummarySnapshot(String existing, String context) {
     }
 
     /**

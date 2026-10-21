@@ -315,10 +315,10 @@ class TrackerSetRowTest {
                 .contains("name=\"note\"")
                 .contains("session-exercise-note")
                 .contains("data-autosave");
-        assertThat(html.substring(html.indexOf("session-recap"), card))
-                .as("la nota gia' scritta si continua a leggere a seduta finita: in «Cosa hai fatto»,"
-                        + " sotto l'esercizio (la carta in lettura se n'e' andata il 26/09)")
-                .contains("class=\"recap-note muted\" th:if=\"${exercise.note() != null}\"");
+        assertThat(carta)
+                .as("la nota gia' scritta si continua a leggere a seduta finita, o a esercizio concluso: nella carta,"
+                        + " come testo (dal 21/10 il riepilogo sono le carte chiuse)")
+                .contains("class=\"recap-note muted\" th:if=\"${locked and exercise.note() != null}\"");
 
         assertThat(controller)
                 .as("l'endpoint della nota c'e'; una serie si aggiunge dal salvataggio dell'esercizio,"
@@ -471,11 +471,11 @@ class TrackerSetRowTest {
         assertThat(html)
                 .as("il primo non concluso della lista (dal 21/10), piu' quella appena creata, deciso dove la lista"
                         + " si scrive - e quale sia la nuova lo dice il server, non lo script")
-                .contains("toDo=${workout.firstExerciseToDo()}")
+                .contains("toDo=${workout.isFinished()} ? null : ${workout.firstExerciseToDo()}")
                 .contains("cardOpen=${exercise == toDo or (openExerciseId != null"
                         + " and openExerciseId == exercise.id())}")
-                .as("e la carta e' aperta a meno che non si dica di no, o che sia conclusa")
-                .contains("open=${cardOpen == false or exercise.concluded()} ? null : 'open'");
+                .as("e la carta e' aperta a meno che non si dica di no, o che non si scriva piu'")
+                .contains("open=${cardOpen == false or locked} ? null : 'open'");
     }
 
     /** Il corpo di una regola, dalla graffa aperta alla chiusa. */

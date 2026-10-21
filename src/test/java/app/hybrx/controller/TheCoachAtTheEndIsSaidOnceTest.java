@@ -16,6 +16,9 @@ import app.hybrx.dto.WorkoutSessionView;
  * «Termina» senza il modello: una frase sola, dove il riepilogo del coach sarebbe (verifica browser,
  * 26/09, D6).
  *
+ * <p>Dal 21/10 il riepilogo non lo chiede «Termina», che risponde subito (Luca, con «Un attimo…» sotto il bottone): lo
+ * chiede il riquadro, quando la pagina è sullo schermo. Senza script lo chiede ancora «Termina».
+ *
  * <p>Riprodotto nel browser, in locale dove il modello non c'e': in cima al riepilogo un avviso rosso
  * «Hybrx non è disponibile al momento.», e piu' giu' «Nessun commento disponibile per questo
  * allenamento.» - due frasi per la stessa assenza, la prima con il tono di un errore subito dopo aver
@@ -34,25 +37,41 @@ class TheCoachAtTheEndIsSaidOnceTest {
     }
 
     @Test
+    @DisplayName("con lo script: «Termina» risponde subito, e il riquadro chiede il riepilogo da sé")
+    void withTheScriptTheFinishDoesNotWait() {
+        pages.with(closed);
+        when(pages.sessions.finish(any(), any())).thenReturn(true);
+
+        String html = pages.finish(closed.id(), true).html();
+
+        org.mockito.Mockito.verify(pages.sessions, org.mockito.Mockito.never()).summarise(any(), any());
+        String box = app.hybrx.view.TemplatePages.element(html, "class=\"ai-feedback ai-summary\"");
+        assertThat(box).contains("hx-post=\"/sessions/" + closed.id() + "/summary\"")
+                .contains("hx-trigger=\"load\"").contains("Hybrx sta scrivendo il riepilogo");
+        assertThat(count(html, NO_COMMENT)).as("non ancora: lo sta scrivendo").isZero();
+    }
+
+    @Test
     @DisplayName("con lo script: il perche' una volta, nel riquadro del coach, e nessun avviso in cima")
     void withTheScript() {
         pages.with(closed);
-        when(pages.sessions.finish(any(), any()))
+        when(pages.sessions.summarise(any(), any()))
                 .thenReturn(Optional.of(GymCoachReply.unavailable("gym.error.unavailable")));
 
-        String html = pages.finish(closed.id(), true).html();
+        String html = pages.summary(closed.id()).html();
 
         assertThat(count(html, UNAVAILABLE)).as("una volta").isEqualTo(1);
         assertThat(count(html, NO_COMMENT)).as("non anche l'altra").isZero();
         assertThat(html).containsPattern("class=\"ai-feedback ai-summary\"[\\s\\S]*" + UNAVAILABLE)
-                .doesNotContainPattern("class=\"alert alert-error\"[^>]*>\\s*" + UNAVAILABLE);
+                .doesNotContain("hx-trigger");
     }
 
     @Test
-    @DisplayName("senza script: lo stesso, dal flash")
+    @DisplayName("senza script: il riepilogo si chiede a «Termina», e il perche' arriva dal flash")
     void withoutAScript() {
         pages.with(closed);
-        when(pages.sessions.finish(any(), any()))
+        when(pages.sessions.finish(any(), any())).thenReturn(true);
+        when(pages.sessions.summarise(any(), any()))
                 .thenReturn(Optional.of(GymCoachReply.unavailable("gym.error.unavailable")));
 
         TrackerPages.Answer answer = pages.finish(closed.id(), false);

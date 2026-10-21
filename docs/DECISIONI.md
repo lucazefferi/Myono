@@ -363,6 +363,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (7) — La sostituzione dell'ultima volta si ricorda: la carta la ripropone con i chili di allora, e chiede se metterla nella scheda per sempre
 - 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
 - 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
+- 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -35554,3 +35555,42 @@ Com'è fatto:
 del server e la sola lettura; `AConcludedExerciseStaysConcludedIT` sul database. Guardato col dito a 360 e 390: il
 segno «Concluso» accanto a «Modificato rispetto al piano» spingeva il secondo fuori dalla carta, e ora i segni vanno a
 capo.
+
+## 2026-10-21 (4) — «Termina allenamento» passa subito al riepilogo: le carte chiuse, il totale dei kg, il trend di oggi
+
+Luca, 21/10, con due catture: «Termina allenamento» spento sotto «Un attimo…» a 1:10:53, e la pagina di dopo.
+*«Se premo termina allenamento, deve passare immediatamente a una schermata di riepilogo della scheda fatta, con
+tutti gli esercizi come in esecuzione ma chiusi di default, inoltre deve esserci l'opzione trend dei carichi che deve
+già registrare i carichi appena completati e mostrarli nell'andamento. Ogni esercizio deve mostrare nella card il
+totale dei kg sollevati.»*
+
+**Perché aspettava.** «Termina» chiudeva la seduta e poi, prima di rispondere, chiedeva al modello il riepilogo del
+coach: secondi, o il minuto di un fornitore lento, sotto «Un attimo…». Adesso `WorkoutSessionService.finish` chiude e
+basta (la scheda impara i carichi, la progressione, lo storico, tutto nella stessa transazione, come prima), e il
+riepilogo lo chiede il suo riquadro appena la pagina è sullo schermo (`summarise`, `POST /sessions/{id}/summary`), con
+«Hybrx sta scrivendo il riepilogo…» finché arriva. Solo subito dopo «Termina»: riaperta più tardi, una seduta senza
+riepilogo dice che non c'è, come prima, e non spende una chiamata a ogni visita. Senza script non c'è nessuno che lo
+chieda dopo, quindi lo chiede ancora «Termina». Misurato in locale: il riepilogo è sullo schermo 270 ms dopo il «sì».
+
+**Il riepilogo sono le carte.** Sotto «Cosa hai fatto» le carte degli esercizi dell'esecuzione, tutte, chiuse, in sola
+lettura - la stessa carta di un esercizio concluso (2026-10-21 (3)), e lo stesso blocco del server. Sostituisce il
+riepilogo a righe del 25/09, nato dalla richiesta opposta (*«non deve ripetere lo stesso form che è presente durante
+l'esecuzione»*): vince la richiesta di adesso. Sulla carta:
+- **il totale dei kg sollevati**, ripetizioni per carico delle sole serie spuntate («Totale 315 kg»), sotto il nome
+  (`WorkoutExerciseLogView.liftedLabel`). Il 26/09 il volume era stato lasciato fuori (D9): torna perché chiesto;
+- **le serie non spuntate si spengono.** Le scatole hanno i numeri seminati dal piano, e a piena luce una seduta fatta
+  a metà si leggeva fatta tutta: era il motivo per cui il riepilogo a righe le lasciava fuori (26/09);
+- la nota dell'esercizio come testo; il commento del coach se era stato chiesto; il coach non si chiede più esercizio
+  per esercizio a seduta finita (25/09).
+
+**Il trend di oggi.** I carichi della seduta finita entrano nello storico prima che la pagina arrivi, quindi «Trend
+carichi» li ha già. Ma con una seduta sola il foglio diceva soltanto *«Servono almeno due sedute»*: ora mostra quella
+seduta, e il grafico comincia dalla seconda.
+
+**Non fatto:** un esercizio con zero serie spuntate non ha un segno suo («non fatto»): si legge dalle serie spente e
+dal totale che manca.
+
+`TheFinishDoesNotWaitForTheCoachTest` (vista rossa rimettendo la chiamata dentro «Termina»), `AFinishedWorkoutIsItsRecapTest`
+e `AFinishedWorkoutReadsTest` (rosse con le carte scrivibili a seduta finita), `TheCoachAtTheEndIsSaidOnceTest`
+(«Termina» non chiede il riepilogo, il riquadro sì), `TheLoadTrendOpensFromTheCardTest.oneSessionIsShown`. Guardato
+nel browser a 360 e 390: spunte, «Termina», le carte, il trend.

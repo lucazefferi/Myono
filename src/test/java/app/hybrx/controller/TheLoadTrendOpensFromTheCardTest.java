@@ -151,6 +151,25 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
+     * Una seduta sola: i suoi carichi si vedono subito, e il grafico comincia dalla seconda (Luca, 21/10: dal riepilogo
+     * il trend <i>«deve già registrare i carichi appena completati e mostrarli nell'andamento»</i> - con la prima
+     * seduta il foglio diceva solo che ne servivano due).
+     */
+    @Test
+    @DisplayName("con una seduta sola il foglio mostra quella, e dice che il grafico comincia dalla prossima")
+    void oneSessionIsShown() {
+        String html = render("fragments/load-trend", "sheet",
+                ctx -> ctx.setVariable("trend", new LoadTrendView("Panca piana", java.util.List.of(
+                        new LoadTrendView.Session(java.time.LocalDateTime.of(2026, 10, 21, 18, 0),
+                                new java.math.BigDecimal("62.5"), "8", false)))));
+
+        assertThat(html).contains("trend-row").contains("62,5 kg").contains("× 8")
+                .contains("il grafico comincia dalla prossima")
+                .doesNotContain("Servono almeno due sedute")
+                .doesNotContain("trend-line");
+    }
+
+    /**
      * Il foglio: la curva, i carichi veri sull'asse, e ogni seduta con le sue ripetizioni — che
      * sono ciò che impedisce al grafico di raccontare una salita che non c'è stata.
      */

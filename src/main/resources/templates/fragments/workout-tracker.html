@@ -262,49 +262,13 @@
       un difetto - dov'e' il 2? Senza i minuti accanto a «Cosa hai fatto»: li dice la testata, e una
       cosa detta una volta non si contraddice.
     */-->
-    <section class="card session-recap" th:if="${workout.isFinished() and !workout.usesBlocks()}">
-        <div class="card-top">
-            <h2 th:text="#{session.recap.heading}">What you did</h2>
-        </div>
-
-        <p class="muted" th:if="${#lists.isEmpty(workout.exercisesTrained())}"
-           th:text="#{session.recap.nothing}">Nothing was ticked off in this workout.</p>
-
-        <ul class="recap-list" th:unless="${#lists.isEmpty(workout.exercisesTrained())}">
-            <li th:each="exercise, ex : ${workout.exercisesTrained()}" class="recap-exercise">
-                <div class="recap-head">
-                    <span class="session-exercise-n" aria-hidden="true" th:text="${ex.count}">1</span>
-                    <span class="recap-name" th:text="${exercise.exerciseName()}">Panca piana</span>
-                    <!--/* The top set, which is how a session is quoted - "max 62,5 kg": the word says
-                         which set the figure is (DA-FARE §23, D12: la domanda a Davide). */-->
-                    <span class="recap-top" th:if="${exercise.topWeight(#locale) != null}"
-                          th:text="#{session.recap.top(${exercise.topWeight(#locale)})}">
-                        top 60 kg
-                    </span>
-                </div>
-                <div class="recap-body">
-                    <!--/* UN SEGNO PER SERIE FATTA, nell'ordine in cui sono state fatte, anche quando
-                         sono uguali: "4x8 non e' vero perche' potrei avere 4 serie con ripetizioni
-                         diverse", "ogni serie deve essere esplicita anche se sono uguali". Il mock
-                         scrive "3 × 8": qui vince la richiesta. Segni e non righe: quattro serie di
-                         "8 × 60 kg" in quattro righe sono una tabella, tre righe di cornice per una
-                         riga di contenuto. */-->
-                    <ul class="recap-sets">
-                        <li th:each="set : ${exercise.setsDone()}" class="recap-set"
-                            th:text="${set.describeActual(#locale)} ?: #{session.recap.done}">8 × 60 kg</li>
-                    </ul>
-                    <!--/* The athlete's own note, so the recap carries why as well as what. */-->
-                    <p class="recap-note muted" th:if="${exercise.note() != null}"
-                       th:text="${exercise.note()}">Felt strong today.</p>
-                    <!--/* Il commento del coach gia' scritto su questo esercizio resta leggibile: e'
-                         stato pagato, e nessun'altra parte della pagina lo dice. */-->
-                    <div class="ai-feedback-body recap-coach" th:if="${exercise.aiFeedback() != null}"
-                         th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
-                    <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
-                </div>
-            </li>
-        </ul>
-    </section>
+    <!--/* DAL 21/10 LE CARTE, NON LE RIGHE (Luca, con «Un attimo…» sotto «Termina allenamento»: «una schermata di
+         riepilogo della scheda fatta, con tutti gli esercizi come in esecuzione ma chiusi di default», con il trend dei
+         carichi e il totale dei kg sollevati in ogni carta). Sostituisce le righe di «Cosa hai fatto», che erano nate il
+         25/09 dalla richiesta opposta: «non deve ripetere lo stesso form che è presente durante l'esecuzione». Qui resta
+         il titolo; le carte sono le stesse dell'esecuzione, piu' giu', chiuse e in sola lettura (exerciseCard, locked). */-->
+    <h2 class="home-section-title session-done-title" th:if="${workout.isFinished() and !workout.usesBlocks()}"
+        th:text="#{session.recap.heading}">What you did</h2>
 
 
     <!--/*
@@ -358,12 +322,12 @@
          lo dice il server (openExerciseId), non lo script, quindi vale anche senza JavaScript -
          dove la risposta e' un redirect con l'ancora su quella stessa carta. Dal 21/10 il primo non
          concluso (firstExerciseToDo): uno concluso non si riapre da se'. */-->
-    <!--/* SOLO DURANTE LA SEDUTA. A seduta finita la pagina e' «Cosa hai fatto», e le carte degli
-         esercizi sotto ripetevano le stesse serie in una tabella: "deve mostrare solo cosa hai
-         fatto, non deve ripetere lo stesso form che e' presente durante l'esecuzione" (Luca,
-         25/09). Il trend e il commento del coach di ogni esercizio sono passati nel riepilogo. */-->
-    <th:block th:unless="${workout.isFinished()}">
-    <th:block th:with="toDo=${workout.firstExerciseToDo()}">
+    <!--/* ANCHE A SEDUTA FINITA, dal 21/10: sono il suo riepilogo, chiuse e in sola lettura, sotto «Cosa hai fatto»
+         (Luca: «con tutti gli esercizi come in esecuzione ma chiusi di default»). Dal 25/09 al 21/10 c'erano solo
+         durante la seduta, per la richiesta opposta («non deve ripetere lo stesso form»). Su una seduta a blocchi no:
+         ha le sue carte. */-->
+    <th:block th:unless="${workout.usesBlocks()}">
+    <th:block th:with="toDo=${workout.isFinished()} ? null : ${workout.firstExerciseToDo()}">
     <th:block th:each="exercise, ex : ${workout.exercises()}"
               th:with="cardOpen=${exercise == toDo or (openExerciseId != null and openExerciseId == exercise.id())},
                        exerciseNumber=${ex.count}">
@@ -579,15 +543,26 @@
                   th:text="#{session.note.saved}">Saved</span>
         </form>
 
-        <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
-             session, so re-opening this page later never spends another call to show it again. */-->
-        <div class="ai-feedback ai-summary" th:if="${workout.isFinished() and !workout.usesBlocks()}">
+        <!--/* The final analysis: written once and cached on the session, so re-opening this page later never
+             spends another call to show it again.
+
+             DAL 21/10 LA CHIEDE QUESTO RIQUADRO, non «Termina» (Luca: «deve passare immediatamente a una schermata
+             di riepilogo» - il bottone aspettava il modello sotto «Un attimo…»). Subito dopo «Termina» il riquadro
+             arriva con summaryPending e si chiede da se', appena e' sullo schermo, e la risposta lo rimpiazza
+             (WorkoutSessionController.summary). Solo allora: riaperta dopo, una seduta senza riepilogo dice che non
+             c'e', come prima, e non spende una chiamata a ogni visita. */-->
+        <div th:fragment="summaryBox" class="ai-feedback ai-summary" th:if="${workout.isFinished() and !workout.usesBlocks()}"
+             th:with="asking=${summaryPending == true and workout.aiSummary() == null}"
+             th:attr="hx-post=${asking} ? @{'/sessions/' + ${workout.id()} + '/summary'} : null,
+                      hx-trigger=${asking} ? 'load' : null,
+                      hx-swap=${asking} ? 'outerHTML' : null">
             <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
             <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
                  th:utext="${workout.aiSummary()}">Overall analysis.</div>
-            <!--/* Una frase sola per il coach che non c'e': il perche' di «Termina» quando e' appena
-                 successo (errorAt 'summary'), altrimenti che il commento non c'e'. */-->
-            <p class="muted" th:if="${workout.aiSummary() == null}"
+            <p class="muted" th:if="${asking}" th:text="#{session.summary.writing}">Hybrx is writing the summary…</p>
+            <!--/* Una frase sola per il coach che non c'e': il perche' quando e' appena successo (errorAt 'summary'),
+                 altrimenti che il commento non c'e'. */-->
+            <p class="muted" th:if="${workout.aiSummary() == null and !asking}"
                th:text="${errorAt == 'summary' and gymError != null} ? #{${gymError}} : #{session.summary.unavailable}">
                 No comment available for this workout.
             </p>
@@ -831,10 +806,13 @@
 <!--/* is-concluded: «Concludi e salva esercizio» (21/10). Si spegne come quella fatta e torna sempre chiusa, anche
      nella risposta a una carta sola: si riapre toccandola, per leggerla. data-next-exercise e' la carta che la
      conclusione ha aperto, e app.js la porta in vista dopo lo scambio del tracker. */-->
+<!--/* locked: concluso, o la seduta e' finita (21/10: a seduta finita la pagina mostra queste carte, chiuse). Si leggono
+     e non si scrivono, e lo dice anche il server (WorkoutSessionService.openExercise). */-->
 <details class="card session-exercise"
+         th:with="locked=${workout.isFinished() or exercise.concluded()}"
          th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')
-                         + (exercise.concluded() ? ' is-concluded' : '')}"
-         th:attr="open=${cardOpen == false or exercise.concluded()} ? null : 'open',
+                         + (exercise.concluded() and !workout.isFinished() ? ' is-concluded' : '')}"
+         th:attr="open=${cardOpen == false or locked} ? null : 'open',
                   data-next-exercise=${nextExerciseId != null and nextExerciseId == exercise.id()} ? 'true' : null"
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
@@ -903,6 +881,11 @@
               una regola sul riferimento, non su una schermata.
             */-->
             <span class="card-head-end session-source">
+                <!--/* Il totale dei kg sollevati, delle sole serie spuntate (Luca, 21/10: «ogni esercizio deve mostrare
+                     nella card il totale dei kg sollevati»). Sulla carta che non si scrive piu': mentre la si compila
+                     il numero cambierebbe a ogni tocco. Niente su un esercizio senza carico. */-->
+                <span class="session-lifted" th:if="${locked and exercise.liftedLabel(#locale) != null}"
+                      th:text="#{session.exercise.lifted(${exercise.liftedLabel(#locale)})}">Totale 1.620 kg</span>
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
                 <span class="badge-added" th:if="${exercise.addedDuringSession()}"
@@ -917,7 +900,7 @@
                      «modificato», perche' il piano da cui si scosta l'ha scelto l'atleta di lasciarlo. */-->
                 <span class="badge-added" th:if="${exercise.painEased() == true}"
                       th:text="#{session.exercise.painEased}">Alleggerito</span>
-                <span class="badge-added" th:if="${exercise.concluded()}"
+                <span class="badge-added" th:if="${exercise.concluded() and !workout.isFinished()}"
                       th:text="#{session.exercise.concluded}">Concluso</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
@@ -964,7 +947,7 @@
 
         <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
              modifica piu' (21/10). */-->
-        <th:block th:unless="${exercise.concluded()}">
+        <th:block th:unless="${locked}">
         <!--/*
           ---------- «Sostituisci per oggi con un altro esercizio» + «?» ----------
 
@@ -1181,7 +1164,7 @@
                 <!--/* «catalog-picked»: la scelta dal menu a tendina salva subito, senza aspettare l'uscita dal campo
                      (app.js, «Il menu a tendina degli esercizi»). All'uscita htmx manda lo stesso nome un'altra volta
                      («changed» ricorda il valore per ogni evento): una scrittura uguale, senza effetti. */-->
-                <input type="text" name="name" autocomplete="off" th:readonly="${exercise.concluded()}"
+                <input type="text" name="name" autocomplete="off" th:readonly="${locked}"
                        th:value="${unnamed} ? '' : ${exercise.exerciseName()}"
                        th:placeholder="${exercise.exerciseName()}"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-autosave-field data-catalog-field
@@ -1263,13 +1246,13 @@
                          con lei e si salva prima. Solo per una serie aggiunta in seduta e non spuntata, e mai per l'ultima rimasta
                          (una carta senza serie non si compila piu'). Spuntata, torna il numero. */-->
                     <button class="session-row-x" type="submit" name="removeSet" th:value="${set.id()}"
-                            th:if="${set.canBeRemoved() and exercise.sets().size() > 1 and !exercise.concluded()}"
+                            th:if="${set.canBeRemoved() and exercise.sets().size() > 1 and !locked}"
                             th:attr="aria-label=#{session.set.remove(${setStat.count})}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                     <span class="session-row-n"
-                          th:unless="${set.canBeRemoved() and exercise.sets().size() > 1 and !exercise.concluded()}"
-                          th:classappend="${set.completed()} ? 'is-done' : ''"
+                          th:unless="${set.canBeRemoved() and exercise.sets().size() > 1 and !locked}"
+                          th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped' : '')"
                           th:text="${setStat.count}">1</span>
 
                     <!--/* Il numero del piano e' aria-hidden e accanto c'e' la stessa cosa detta a
@@ -1287,7 +1270,7 @@
                          accenderebbe il piano - e con lui "modificato rispetto al piano" - su una
                          colonna che un piano non ce l'ha mai avuto. */-->
                     <span class="session-cell"
-                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
                                           + (${set.repsDiffer()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedReps() != null}"
@@ -1296,7 +1279,7 @@
                               th:unless="${set.plannedReps() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedReps() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedReps()}">Piano 8</span>
-                        <input class="session-box" type="text" th:name="'reps-' + ${set.id()}" th:readonly="${exercise.concluded()}"
+                        <input class="session-box" type="text" th:name="'reps-' + ${set.id()}" th:readonly="${locked}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" inputmode="numeric"
                                th:value="${set.reps()}"
                                th:attr="aria-label=#{plan.field.reps}" data-autosave-field
@@ -1320,7 +1303,7 @@
                          numero scritto in due modi (26/09). Il server legge tutti e due, quindi
                          salvare senza toccarlo non cambia niente. */-->
                     <span class="session-cell"
-                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedWeightForDisplay(#locale) != null}"
@@ -1329,7 +1312,7 @@
                               th:unless="${set.plannedWeightForDisplay(#locale) != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedWeightForDisplay(#locale) != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay(#locale)}">Piano 60</span>
-                        <input class="session-box" type="text" th:name="'weight-' + ${set.id()}" th:readonly="${exercise.concluded()}"
+                        <input class="session-box" type="text" th:name="'weight-' + ${set.id()}" th:readonly="${locked}"
                                inputmode="decimal" autocomplete="off"
                                th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
@@ -1348,7 +1331,7 @@
                          60 che si vedeva (26/09). Ogni valore che il server prende passa: prima ancora
                          lo step era 15, e una scheda con 20 secondi bloccava la spunta. */-->
                     <span class="session-cell"
-                          th:classappend="(${set.completed()} ? 'is-done ' : '')
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
                                           + (${set.restDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedRestSeconds() != null}"
@@ -1357,7 +1340,7 @@
                               th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
-                        <input class="session-box" type="text" th:name="'rest-' + ${set.id()}" th:readonly="${exercise.concluded()}"
+                        <input class="session-box" type="text" th:name="'rest-' + ${set.id()}" th:readonly="${locked}"
                                inputmode="numeric" autocomplete="off"
                                th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
@@ -1383,7 +1366,7 @@
                     <!--/* data-set-n e' per la pillola del recupero, che scrive "serie 2" nel
                          suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
                          con un'espressione regolare per ricavarlo. */-->
-                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${exercise.concluded()}"
+                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${locked}"
                             th:attr="aria-pressed=${set.completed()},
                                      data-set-n=${setStat.count},
                                      aria-label=#{plan.set.toggle(${setStat.count})}">
@@ -1431,7 +1414,7 @@
             */-->
             <button class="session-add-set" type="submit" name="addSet" value="1"
                     th:if="${exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE
-                             and !exercise.concluded()}">
+                             and !locked}">
                 <span aria-hidden="true">+</span>
                 <span th:text="#{session.set.add}">Add a set</span>
             </button>
@@ -1452,7 +1435,7 @@
               NOTA). Si salva da sola cambiando, come i campi; keepAsked dice al server che la riga
               c'era, perche' una casella non spuntata non arriva affatto (saveExercise).
             */-->
-            <th:block th:if="${exercise.offersToKeep() and !exercise.concluded()}">
+            <th:block th:if="${exercise.offersToKeep() and !locked}">
                 <input type="hidden" name="keepAsked" value="1">
                 <label class="session-keep session-grid session-grid-kg">
                     <span class="session-keep-text" th:text="#{session.exercise.keep}">Keep for next workouts</span>
@@ -1479,7 +1462,7 @@
               (29/09) e spuntava le serie scritte.
             */-->
             <button class="btn session-conclude" type="submit" name="conclude" value="1"
-                    th:unless="${exercise.concluded()}"
+                    th:unless="${locked}"
                     th:text="#{session.exercise.conclude}">Finish and save the exercise</button>
 
             <!--/*
@@ -1562,13 +1545,14 @@
           hx-swap="none" perche' il testo e' gia' sullo schermo e rimpiazzare la carta mentre si
           scrive porterebbe via il campo da sotto le dita.
         */-->
-        <form class="session-note session-exercise-note" data-autosave
+        <!--/* Su una carta che non si scrive piu' la nota e' testo, e se non c'e' non c'e' niente. */-->
+        <p class="recap-note muted" th:if="${locked and exercise.note() != null}" th:text="${exercise.note()}">Felt strong.</p>
+        <form class="session-note session-exercise-note" data-autosave th:unless="${locked}"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
               method="post" hx-swap="none" hx-disabled-elt="unset">
             <label th:for="'note-' + ${exercise.id()}"
                    th:text="#{session.exercise.noteLabel}">Note</label>
             <textarea th:id="'note-' + ${exercise.id()}" name="note" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTE}" rows="2"
-                      th:readonly="${exercise.concluded()}"
                       th:text="${exercise.note()}"
                       th:attr="placeholder=#{session.exercise.notePlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
@@ -1604,7 +1588,7 @@
           riusciva a nascondere: uno solo su due, perche' il parser aveva gia' rimescolato la
           carta.
         */-->
-        <div class="session-exercise-remove" th:if="${exercise.addedDuringSession() and !exercise.concluded()}">
+        <div class="session-exercise-remove" th:if="${exercise.addedDuringSession() and !locked}">
             <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
@@ -1644,7 +1628,8 @@
                th:if="${gymError != null and errorExerciseId == exercise.id() and errorAt == 'coach'}"
                th:id="'session-coach-refusal-' + ${exercise.id()}"
                th:text="#{${gymError}}">The coach could not answer.</p>
-            <form th:if="${exercise.aiFeedback() == null}"
+            <!--/* Non a seduta finita: da li' il coach parla della seduta intera, nel suo riepilogo (25/09). */-->
+            <form th:if="${exercise.aiFeedback() == null and !workout.isFinished()}"
                   th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"

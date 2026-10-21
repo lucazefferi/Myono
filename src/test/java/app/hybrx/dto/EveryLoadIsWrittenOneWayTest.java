@@ -51,8 +51,6 @@ class EveryLoadIsWrittenOneWayTest {
         TEXTS.put("WorkoutSetLogView.plannedWeightForDisplay", (kg, locale) ->
                 log(kg).plannedWeightForDisplay(locale));
         TEXTS.put("WorkoutSetLogView.weightForInput", (kg, locale) -> log(kg).weightForInput(locale));
-        TEXTS.put("WorkoutExerciseLogView.topWeight", (kg, locale) ->
-                exercise(kg, null).topWeight(locale));
         TEXTS.put("WorkoutExerciseLogView.coachRaiseLabel", (kg, locale) ->
                 exercise(kg, kg).coachRaiseLabel(locale));
         TEXTS.put("LoadTrendView.Session.kgLabel", (kg, locale) ->

@@ -32,8 +32,12 @@
         <!--/* Senza due sedute con un carico segnato non c'e' un andamento: si dice, invece di
              aprire un foglio vuoto o di non aprirlo affatto. Una funzione che non compare e' una
              funzione che non c'e'; una che dice cosa le manca e' una che aspetta. */-->
-        <p class="muted trend-empty" th:unless="${trend.hasTrend()}"
+        <p class="muted trend-empty" th:if="${trend.sessions().isEmpty()}"
            th:text="#{trend.empty}">Two sessions with a load are needed.</p>
+        <!--/* Una seduta sola (21/10): i suoi carichi si leggono subito, nell'elenco qui sotto - appena finita una seduta
+             il trend «deve già registrare i carichi appena completati» (Luca) - e il grafico aspetta la seconda. */-->
+        <p class="muted trend-empty" th:if="${trend.sessions().size() == 1}"
+           th:text="#{trend.one}">The first session with a load: the chart starts from the next one.</p>
 
         <th:block th:if="${trend.hasTrend()}">
         <p class="trend-head">
@@ -75,7 +79,9 @@
             The heaviest set of each session, with its reps.
         </p>
 
-        <ul class="trend-rows">
+        </th:block>
+
+        <ul class="trend-rows" th:unless="${trend.sessions().isEmpty()}">
             <li class="trend-row" th:each="seduta : ${trend.newestFirst()}">
                 <span class="trend-row-when" th:text="${seduta.dayLabel(#locale)}">20 set</span>
                 <span>
@@ -86,7 +92,6 @@
                 </span>
             </li>
         </ul>
-        </th:block>
     </div>
 </dialog>
 

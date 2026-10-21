@@ -124,22 +124,34 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, 
     }
 
     /**
-     * The heaviest weight ticked off, for the recap's one-line summary of the exercise.
+     * Il totale dei kg sollevati: ripetizioni per carico, delle sole serie spuntate (Luca, 21/10: <i>«ogni esercizio
+     * deve mostrare nella card il totale dei kg sollevati»</i>). Una serie non spuntata non conta, anche con i numeri
+     * seminati dal piano; una senza carico o senza ripetizioni leggibili nemmeno. Delle ripetizioni scritte come
+     * forbice («8-10») conta la prima, come per la progressione: dice quante ne sono state fatte almeno.
      *
-     * <p>The top set is what an athlete quotes about a session — "panca 3 per 8 a 60" — and it is
-     * what tells them at a glance whether they went up. Null for a bodyweight exercise, where there
-     * is no weight to be heaviest.
+     * <p>Scritto qui e non nel template, con il separatore delle migliaia della lingua: «1.620» in italiano, «1,620» in
+     * inglese, e al più un decimale («187,5»).
      *
-     * <p>Formatted here, not in the template. {@code #numbers.formatDecimal} with no decimals turns a
-     * 17.5 kg dumbbell into "18", and with one decimal it turns 50 into "50,0" - so the template
-     * cannot get both right with one call. The one text of a load does, with the language's comma.
+     * @return il totale, o null quando non c'è niente da sommare (un esercizio a corpo libero, o non fatto)
      */
-    public String topWeight(java.util.Locale locale) {
-        return setsDone().stream()
-                .map(WorkoutSetLogView::weightKg)
+    public String liftedLabel(java.util.Locale locale) {
+        java.math.BigDecimal total = setsDone().stream()
+                .filter(set -> set.weightKg() != null && set.reps() != null)
+                .map(set -> {
+                    java.util.regex.Matcher reps = LEADING_REPS.matcher(set.reps());
+                    return reps.find() ? set.weightKg().multiply(new java.math.BigDecimal(reps.group(1))) : null;
+                })
                 .filter(java.util.Objects::nonNull)
-                .max(java.math.BigDecimal::compareTo)
-                .map(top -> SetDescription.kg(top, locale))
-                .orElse(null);
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        if (total.signum() <= 0) {
+            return null;
+        }
+        java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(locale);
+        format.setMaximumFractionDigits(1);
+        format.setGroupingUsed(true);
+        return format.format(total);
     }
+
+    /** Le ripetizioni all'inizio del testo: «10», «8-10», «8 rip». */
+    private static final java.util.regex.Pattern LEADING_REPS = java.util.regex.Pattern.compile("^\\s*(\\d{1,4})");
 }

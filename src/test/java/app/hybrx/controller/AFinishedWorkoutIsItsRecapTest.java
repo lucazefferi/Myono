@@ -13,27 +13,23 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutSetLogView;
+import app.hybrx.view.TemplatePages;
 
 /**
- * Una seduta di palestra finita si legge in «Cosa hai fatto», e nient'altro sugli esercizi.
+ * Una seduta di palestra finita mostra gli esercizi come in esecuzione, chiusi e in sola lettura.
  *
- * <p>Luca, 25/09, con il riepilogo cerchiato: <i>«per la palestra deve mostrare solo cosa hai fatto
- * come cerchiato, non deve ripetere lo stesso form che è presente durante l'esecuzione, è una
- * ripetizione di informazioni. Deve mantenere però il tasto del trend come durante
- * l'esecuzione»</i>. Sotto il riepilogo c'erano le carte degli esercizi, con le stesse serie in
- * una tabella.
+ * <p>Luca, 21/10, con la cattura di «Un attimo…» sotto «Termina allenamento»: <i>«deve passare immediatamente a una
+ * schermata di riepilogo della scheda fatta, con tutti gli esercizi come in esecuzione ma chiusi di default, inoltre
+ * deve esserci l'opzione trend dei carichi […] Ogni esercizio deve mostrare nella card il totale dei kg
+ * sollevati»</i>. Sostituisce la richiesta del 25/09 (<i>«non deve ripetere lo stesso form che è presente durante
+ * l'esecuzione»</i>), che aveva fatto il riepilogo a righe «Cosa hai fatto».
  */
 class AFinishedWorkoutIsItsRecapTest {
 
     private static final UUID SESSION = UUID.randomUUID();
     private static final UUID PRESS = UUID.randomUUID();
 
-    private static WorkoutSessionView workout(Instant finishedAt) {
-        List<WorkoutSetLogView> sets = List.of(
-                new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
-                        "12", new BigDecimal("67.5"), (short) 90, true),
-                new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
-                        "12", new BigDecimal("67.5"), (short) 90, true));
+    private static WorkoutSessionView workout(Instant finishedAt, List<WorkoutSetLogView> sets) {
         return new WorkoutSessionView(SESSION, "Metabolico", Instant.parse("2026-09-25T16:55:00Z"),
                 finishedAt, null, null,
                 List.of(new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta", null,
@@ -41,61 +37,66 @@ class AFinishedWorkoutIsItsRecapTest {
                 null);
     }
 
-    @Test
-    @DisplayName("finita: il riepilogo con il trend di ogni esercizio, e nessuna carta che ripete le serie")
-    void theRecapAndNothingElse() {
-        String html = TheNoteSitsBesideTheSetsTest.render(workout(Instant.parse("2026-09-25T16:57:00Z")));
+    private static WorkoutSetLogView set(boolean done) {
+        return new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"), (short) 90,
+                "12", new BigDecimal("67.5"), (short) 90, done);
+    }
 
-        int recap = html.indexOf("session-recap");
-        assertThat(recap).as("il riepilogo c'è").isPositive();
-        String riepilogo = html.substring(recap, html.indexOf("</section>", recap));
-        assertThat(riepilogo)
-                .as("con la virgola della lingua, come il trend: un carico si scrive in un modo solo "
-                        + "(EveryLoadIsWrittenOneWayTest, 26/09)")
-                .contains("12 × 67,5 kg")
-                .as("il tasto del trend, come durante la seduta")
-                .contains("session-trend-entry")
+    private static String card(String html) {
+        return TemplatePages.element(html, "id=\"session-exercise-" + PRESS + "\"");
+    }
+
+    @Test
+    @DisplayName("finita: la carta dell'esercizio, chiusa, in sola lettura, con il trend e il commento del coach")
+    void theCardClosedAndReadOnly() {
+        String html = TheNoteSitsBesideTheSetsTest.render(workout(Instant.parse("2026-09-25T16:57:00Z"),
+                List.of(set(true), set(true))));
+
+        String card = card(html);
+        assertThat(card.substring(0, card.indexOf("<summary"))).doesNotContain("open=\"open\"");
+        assertThat(card).contains("session-trend-entry")
                 .contains("/sessions/" + SESSION + "/exercises/" + PRESS + "/trend")
-                .as("il commento del coach già scritto resta")
-                .contains("Carico giusto.");
-        assertThat(html).as("nessuna carta dell'esercizio sotto")
-                .doesNotContain("id=\"session-exercise-" + PRESS + "\"")
-                .doesNotContain("session-grid-read");
+                .contains("Carico giusto.")
+                .doesNotContain("name=\"conclude\"").doesNotContain("name=\"addSet\"")
+                .doesNotContain("Concluso");
+        assertThat(card.split("class=\"session-box\"", -1)).hasSize(7);
+        assertThat(card.split("readonly=\"readonly\"", -1)).as("ogni scatola").hasSize(7);
+        assertThat(html).doesNotContain("session-recap");
+    }
+
+    @Test
+    @DisplayName("nella testata il totale dei kg sollevati, solo delle serie spuntate")
+    void theCardSaysTheTotalLifted() {
+        String html = TheNoteSitsBesideTheSetsTest.render(workout(Instant.parse("2026-09-25T16:57:00Z"),
+                List.of(set(true), set(true), set(false))));
+
+        String head = card(html).substring(0, card(html).indexOf("</summary>"));
+        assertThat(head).as("2 × 12 × 67,5: la terza, seminata dal piano e non spuntata, non conta")
+                .contains("1.620 kg");
     }
 
     /**
-     * Una serie non fatta non si legge come fatta. Le colonne del fatto sono seminate dal piano
-     * quando la seduta comincia, quindi una serie che nessuno ha toccato ha «12 × 67,5» nel database:
-     * una seduta con sei serie su trentuno sembrava fatta alla lettera, e ha ingannato anche il coach.
-     * Era la garanzia della tabella in lettura della carta (TrackerSetRowTest, fino al 26/09), che
-     * se n'e' andata con la carta di una seduta finita: qui la serie non fatta semplicemente non c'e'.
+     * Una serie non fatta non si legge come fatta. Le colonne del fatto sono seminate dal piano quando la seduta
+     * comincia, quindi una serie che nessuno ha toccato ha «12 × 67,5» nelle scatole: una seduta con sei serie su
+     * trentuno sembrava fatta alla lettera, e ha ingannato anche il coach (26/09). In sola lettura la riga non
+     * spuntata si spegne, e la spunta resta spenta.
      */
     @Test
-    @DisplayName("finita: una serie non fatta non c'e' nel riepilogo, anche con i numeri seminati dal piano")
-    void aSetNotDoneIsNotInTheRecap() {
-        WorkoutSessionView done = workout(Instant.parse("2026-09-25T16:57:00Z"));
-        List<WorkoutSetLogView> sets = new java.util.ArrayList<>(done.exercises().get(0).sets());
-        sets.add(new WorkoutSetLogView(UUID.randomUUID(), "12", new BigDecimal("67.5"),
-                (short) 90, "12", new BigDecimal("67.5"), (short) 90, false));
-        WorkoutExerciseLogView press = new WorkoutExerciseLogView(PRESS, "Distensioni - presa stretta",
-                null, null, false, null, false, sets);
-        String html = TheNoteSitsBesideTheSetsTest.render(new WorkoutSessionView(SESSION, "Metabolico",
-                done.startedAt(), done.finishedAt(), null, null, List.of(press), null));
+    @DisplayName("finita: una serie non spuntata si spegne, anche con i numeri seminati dal piano")
+    void aSetNotDoneIsDimmed() {
+        String html = TheNoteSitsBesideTheSetsTest.render(workout(Instant.parse("2026-09-25T16:57:00Z"),
+                List.of(set(true), set(false))));
 
-        int recap = html.indexOf("session-recap");
-        String riepilogo = html.substring(recap, html.indexOf("</section>", recap));
-        assertThat(riepilogo.split("class=\"recap-set\"", -1).length - 1)
-                .as("due serie fatte, due segni: la terza, seminata e non spuntata, non c'e'")
-                .isEqualTo(2);
+        assertThat(card(html).split("is-skipped", -1).length - 1).as("il numero e le tre scatole della seconda")
+                .isEqualTo(4);
     }
 
     @Test
-    @DisplayName("in corso: le carte degli esercizi ci sono, con il loro trend")
+    @DisplayName("in corso: le carte aperte e scrivibili, senza totale e senza righe spente")
     void aRunningWorkoutKeepsItsCards() {
-        String html = TheNoteSitsBesideTheSetsTest.render(workout(null));
+        String html = TheNoteSitsBesideTheSetsTest.render(workout(null, List.of(set(true), set(false))));
 
-        assertThat(html).contains("id=\"session-exercise-" + PRESS + "\"")
-                .contains("/sessions/" + SESSION + "/exercises/" + PRESS + "/trend")
-                .doesNotContain("session-recap");
+        assertThat(card(html)).contains("open=\"open\"").doesNotContain("readonly")
+                .doesNotContain("is-skipped").doesNotContain("1.620 kg").doesNotContain("810 kg");
     }
 }
