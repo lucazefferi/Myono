@@ -642,6 +642,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
 - 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
+- 2026-10-21 (1) — I passi della home ripartono da zero alle 04:00
 
 ### Sicurezza, dati e produzione
 
@@ -35475,3 +35476,24 @@ revert.
 la camminata misurata si toglie da un obiettivo che una parte di camminata la contiene già. Il monitor tende quindi a
 lasciar mangiare un po' di più. È accettato. Se un giorno pesa, la correzione è abbassare il fattore nel profilo; il
 monitor resta questo.
+
+## 2026-10-21 (1) — I passi della home ripartono da zero alle 04:00
+
+Luca, 21/10 alle 09:47, con la home di Davide che diceva «7212 del giorno 20/10» e Salute che diceva 7269 «ieri»: *«Noi
+alle 04:00 ora locale dobbiamo azzerare il contatore»*. La casella dei passi mostrava l'ultimo giorno letto, qualunque
+fosse. Ora mostra i passi del giorno alimentare, che comincia alle 04:00 come per i pasti
+(`HealthStepsService.forTheHome`, `AthleteClock.dayOfEatingAt`):
+- **di oggi c'è una lettura:** quella più recente, mai una somma fra due telefoni;
+- **di oggi non è ancora arrivato niente:** zero, con la data di oggi;
+- **non è mai stato letto niente:** la casella non c'è, come prima.
+
+Fra mezzanotte e le 04:00 il giorno è ancora ieri.
+
+Il sonno resta l'ultima notte letta: una notte si chiude al risveglio, e non ha un contatore da azzerare.
+
+**E il popup a ogni apertura.** Luca, nella stessa domanda: *«ora a ogni refresh della pagina chiede sempre consenso ai dati
+salute perché?»*. Sul telefono c'è la build 49 o 50, che prima di ogni lettura mostra la conferma nostra; la lettura
+all'apertura riparte finché una non riesce. La conferma è tolta dalla build 51 (sezione 2026-10-20 (4)), lanciata la
+mattina del 21/10.
+
+`HealthStepsServiceTest` (vista rossa prima) e `TheDayBurnedFromThePhoneIT` (la query del giorno).

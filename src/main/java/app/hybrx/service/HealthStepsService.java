@@ -96,15 +96,20 @@ public class HealthStepsService {
     }
 
     /**
-     * The last day of steps this athlete imported, for the home page.
+     * I passi della casella della home: quelli del giorno alimentare, che comincia alle 04:00 (Luca, 21/10: «alle 04:00 ora
+     * locale dobbiamo azzerare il contatore»). Prima era l'ultimo giorno letto, e alle 09:47 la home diceva ancora i 7212
+     * del giorno prima. Di quel giorno ancora niente - una lettura non c'è stata, o è presto - è zero, di quel giorno; mai
+     * letto niente, la casella non c'è. Fra mezzanotte e le 04:00 il giorno è ancora ieri, come per i pasti.
      *
-     * <p>The flag is read here rather than by each caller: the home and the importer's refresh both
-     * draw the same tile, and a switch consulted in two places is a switch that ends up meaning two
-     * things. Empty when the pilot is off, which makes the tile disappear rather than appear empty.
+     * @param day il giorno alimentare dell'atleta ({@code AthleteClock.dayOfEatingAt})
      */
     @Transactional(readOnly = true)
-    public java.util.Optional<HealthStepsView> latest(UUID userId) {
-        return enabled ? repository.latest(userId) : java.util.Optional.empty();
+    public java.util.Optional<HealthStepsView> forTheHome(UUID userId, LocalDate day) {
+        if (!enabled) {
+            return java.util.Optional.empty();
+        }
+        return repository.latest(userId).map(last -> repository.ofDay(userId, day)
+                .orElse(new HealthStepsView(last.provider(), day, last.timeZone(), 0)));
     }
 
     /**

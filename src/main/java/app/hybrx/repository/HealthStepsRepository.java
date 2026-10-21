@@ -98,6 +98,17 @@ public class HealthStepsRepository {
     }
 
     /**
+     * I passi di un giorno, la lettura più recente di quel giorno: mai una somma fra due telefoni, come {@link #latest}.
+     */
+    public java.util.Optional<HealthStepsView> ofDay(UUID userId, LocalDate day) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, steps
+                FROM health_daily_steps WHERE user_id = ? AND day = ?
+                ORDER BY observed_at DESC LIMIT 1
+                """, HealthStepsRepository::read, userId, day).stream().findFirst();
+    }
+
+    /**
      * Le calorie di un giorno come le ha sommate il telefono (V168): la lettura più recente di quel giorno che le porta, o
      * vuoto. Mai una somma fra due telefoni, come per i passi: sarebbe la stessa giornata contata due volte.
      */

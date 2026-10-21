@@ -66,6 +66,19 @@ class TheDayBurnedFromThePhoneIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("i passi di un giorno sono la lettura più recente di quel giorno, mai una somma fra due telefoni")
+    void theStepsOfOneDay() {
+        steps.save(athlete, "HEALTHKIT", "Europe/Rome", Instant.parse("2026-10-21T07:00:00Z"),
+                List.of(new HealthStepsUpload.Day(today, 1200)));
+        steps.save(athlete, "HEALTH_CONNECT", "Europe/Rome", Instant.parse("2026-10-21T08:00:00Z"),
+                List.of(new HealthStepsUpload.Day(today, 900), new HealthStepsUpload.Day(today.minusDays(1), 7000)));
+
+        assertThat(steps.ofDay(athlete, today)).map(app.hybrx.dto.HealthStepsView::steps).contains(900);
+        assertThat(steps.ofDay(athlete, today.minusDays(1))).map(app.hybrx.dto.HealthStepsView::steps).contains(7000);
+        assertThat(steps.ofDay(athlete, today.plusDays(1))).isEmpty();
+    }
+
+    @Test
     @DisplayName("senza calorie il giorno non c'è, e il telefono non risulta mandarle")
     void stepsAloneAreNoDay() {
         steps.save(athlete, "HEALTH_CONNECT", "Europe/Rome", Instant.now(),

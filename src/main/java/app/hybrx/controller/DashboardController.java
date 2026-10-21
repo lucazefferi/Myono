@@ -418,7 +418,9 @@ public class DashboardController {
         // avuto fuori. Sommarli sarebbe una stima, e una stima messa dove c'era un numero misurato
         // non si distingue piu' da lui. Vuoto quando il pilota e' spento o quando non ne sono stati
         // importati - e allora la casella non c'e', invece di esserci vuota.
-        model.addAttribute("todaySteps", healthSteps.latest(user.id()).orElse(null));
+        // I passi del giorno che comincia alle 04:00, zero finché di oggi non arriva niente (Luca, 21/10).
+        model.addAttribute("todaySteps", healthSteps.forTheHome(user.id(),
+                app.hybrx.service.AthleteClock.dayOfEatingAt(athlete.now().moment())).orElse(null));
         // L'ultima notte importata, accanto ai passi e con la stessa regola: mostrata e basta.
         model.addAttribute("lastNight", healthSleep.latest(user.id()).orElse(null));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
