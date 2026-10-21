@@ -11,7 +11,7 @@ test('generated iOS project contains root-level read consent and entitlements fo
     // Scan S-129: after the consent the app reads again each time it is opened, and the sentence
     // the athlete agrees to must say so rather than promise that it waits for a button.
     assert.doesNotMatch(info.NSHealthShareUsageDescription, /only after/);
-    assert.match(info.NSHealthShareUsageDescription, /when you open the app/);
+    assert.match(info.NSHealthShareUsageDescription, /every time you open the app/);
     // E quella della scrittura, anche se l'app non scrive mai in Salute: App Store Connect rifiuta un'app con il permesso
     // HealthKit senza tutte e due le frasi (409, prima consegna a TestFlight, 19/10). Deve dire che non scrive.
     assert.equal(typeof info.NSHealthUpdateUsageDescription, 'string');
@@ -392,4 +392,17 @@ test('the calories have their own read and their own system permission, on both 
   assert.match(kotlin, /put\("steps"\); put\("energy"\);/);
   const authorize = kotlin.slice(kotlin.indexOf('private fun authorizeRead'), kotlin.indexOf('private fun continueRead'));
   assert.match(authorize, /notYetAsked\(/, 'Android chiede anche i permessi facoltativi mai chiesti');
+});
+
+/**
+ * La frase del permesso di Salute si controlla anche dove il progetto iOS non c'è (20/10: la lettura a ogni apertura cambiò
+ * la frase, e la prova qui sopra, che gira solo sul Mac, fermò la build 51). Il sorgente della frase è prepare.mjs.
+ */
+test('the Health permission sentence says the app reads every time it is opened', () => {
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  const sentence = prepare.match(/info\.NSHealthShareUsageDescription = '([^']+)'/);
+  assert.ok(sentence, 'prepare.mjs scrive la frase');
+  assert.match(sentence[1], /every time you open the app/);
+  assert.match(sentence[1], /workout summaries/);
+  assert.doesNotMatch(sentence[1], /only after|fifteen minutes/);
 });
