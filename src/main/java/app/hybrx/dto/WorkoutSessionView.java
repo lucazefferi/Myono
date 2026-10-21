@@ -169,8 +169,20 @@ public record WorkoutSessionView(UUID id, String planName,
         return blocks.stream().filter(block -> !block.allDone()).findFirst().orElse(null);
     }
 
-    /** Il primo esercizio con una serie ancora da spuntare: il trattino largo della barra in cima. Null a seduta finita. */
+    /**
+     * Il primo esercizio con una serie ancora da spuntare e non concluso: il trattino largo della barra in cima. Null a
+     * seduta finita.
+     */
     public WorkoutExerciseLogView firstUnfinishedExercise() {
-        return exercises.stream().filter(exercise -> !exercise.allSetsDone()).findFirst().orElse(null);
+        return exercises.stream().filter(exercise -> !exercise.allSetsDone() && !exercise.concluded())
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * Il primo esercizio non concluso: la carta che il tracker apre da sé. Era sempre il primo, e dal 21/10 un esercizio
+     * concluso non si riapre - «apre il successivo» (Luca) - quindi il primo che resta da fare.
+     */
+    public WorkoutExerciseLogView firstExerciseToDo() {
+        return exercises.stream().filter(exercise -> !exercise.concluded()).findFirst().orElse(null);
     }
 }

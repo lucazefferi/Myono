@@ -235,11 +235,11 @@ public class WorkoutSessionController {
      * the sentence, under the sets of its card: the top of the card left it 600 points down, out of
      * the first screen at 360 (measured).
      *
-     * <p>Due bottoni in piu' passano da qui, e solo sotto un esercizio aggiunto in palestra (29/09,
-     * <i>«non c'è la possibilità di inserire nuove serie»</i>): «+ Aggiungi serie» ({@code addSet}) e
-     * «Termina esercizio» ({@code finish}). Da qui e non da un indirizzo loro perche' sono invii
-     * dello stesso modulo: quello che era scritto nei campi e non ancora salvato arriva con loro, e
-     * si salva prima. La carta torna con la serie nuova, o chiusa.
+     * <p>Due bottoni in piu' passano da qui: «+ Aggiungi serie» ({@code addSet}, 29/09, <i>«non c'è la possibilità
+     * di inserire nuove serie»</i>) e «Concludi e salva esercizio» ({@code conclude}, 21/10). Da qui e non da un
+     * indirizzo loro perche' sono invii dello stesso modulo: quello che era scritto nei campi e non ancora salvato
+     * arriva con loro, e si salva prima. La carta torna con la serie nuova; dopo «Concludi» torna il tracker intero,
+     * con la carta conclusa chiusa e la successiva aperta ({@link #concluded}).
      *
      * @param toggle the set to flip, sent by the tick button; absent when "Salva" was pressed
      * <p>E la spunta «Memorizza per prossime sedute» ({@code keep}), che viaggia con ogni invio del
@@ -249,7 +249,7 @@ public class WorkoutSessionController {
      *
      * @param addSet present when «+ Aggiungi serie» was pressed; {@code removeSet} in {@code fields} (the «×» in place of the
      *               number of a set added by mistake, 08/10) carries the set's id
-     * @param finish present when «Termina esercizio» was pressed
+     * @param conclude present when «Concludi e salva esercizio» was pressed
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
      */
@@ -259,7 +259,7 @@ public class WorkoutSessionController {
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "catalogId", required = false) String catalogId,
             @RequestParam(name = "addSet", required = false) String addSet,
-            @RequestParam(name = "finish", required = false) String finish,
+            @RequestParam(name = "conclude", required = false) String conclude,
             @RequestParam(name = "keep", required = false) String keep,
             @RequestParam(name = "keepAsked", required = false) String keepAsked,
             @RequestParam Map<String, String> fields,
@@ -298,17 +298,45 @@ public class WorkoutSessionController {
             sessions.removeSet(userId, sessionId, exerciseId, removeSet);
             return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
         }
-        if (finish != null) {
-            sessions.finishAddedExercise(userId, sessionId, exerciseId);
-            // Chiusa, con e senza script: la carta finita si piega, come quella che si chiude a mano.
-            model.addAttribute("cardOpen", false);
-            return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response, false);
+        if (conclude != null) {
+            return concluded(sessionId, exerciseId, sessions.concludeExercise(userId, sessionId, exerciseId).orElse(null),
+                    htmx, model, redirect, response);
         }
         if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
         return answerWithCard(sessionId, exerciseId, null, htmx, model, redirect, response);
+    }
+
+    /**
+     * La risposta a «Concludi e salva esercizio»: <i>«apre il successivo»</i> (Luca, 21/10). Cambiano due carte - quella
+     * conclusa si chiude e non si scrive più, la successiva si apre - e la barra in cima, quindi con lo script il tracker
+     * intero, ritargato ({@link #onTheTracker}), con la successiva segnata perché app.js la porti in vista
+     * ({@code nextExerciseId}). Senza script il redirect porta alla successiva, aperta, o alla conclusa quando dopo non
+     * c'è niente.
+     *
+     * @param next l'esercizio da aprire, o null quando sono conclusi tutti
+     */
+    private String concluded(UUID sessionId, UUID exerciseId, UUID next, String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        Optional<WorkoutSessionView> found = sessions.find(currentUser.get().id(), sessionId);
+        if (htmx == null) {
+            if (found.map(WorkoutSessionView::isFinished).orElse(false)) {
+                redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
+                return "redirect:/sessions/" + sessionId;
+            }
+            if (next != null) {
+                redirect.addFlashAttribute("openExerciseId", next);
+            }
+            return "redirect:/sessions/" + sessionId + "#session-exercise-" + (next != null ? next : exerciseId);
+        }
+        if (found.isEmpty()) {
+            return gone(response);
+        }
+        model.addAttribute("openExerciseId", next);
+        model.addAttribute("nextExerciseId", next);
+        return onTheTracker(found.get(), found.get().isFinished() ? ALREADY_CLOSED : null, model, response);
     }
 
     /**
@@ -908,15 +936,6 @@ public class WorkoutSessionController {
      */
     private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
             Model model, RedirectAttributes redirect, HttpServletResponse response) {
-        return answerWithCard(sessionId, exerciseId, errorKey, htmx, model, redirect, response, true);
-    }
-
-    /**
-     * The same, saying whether the card comes back open: «Termina esercizio» sends it back closed,
-     * and without a script the redirect then carries no {@code openExerciseId}.
-     */
-    private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey, String htmx,
-            Model model, RedirectAttributes redirect, HttpServletResponse response, boolean open) {
         UUID reader = currentUser.get().id();
         Optional<WorkoutSessionView> found = sessions.find(reader, sessionId);
         if (htmx == null) {
@@ -924,9 +943,7 @@ public class WorkoutSessionController {
                 redirect.addFlashAttribute("gymError", ALREADY_CLOSED);
                 return "redirect:/sessions/" + sessionId;
             }
-            if (open) {
-                redirect.addFlashAttribute("openExerciseId", exerciseId);
-            }
+            redirect.addFlashAttribute("openExerciseId", exerciseId);
             return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
         }
         if (found.isEmpty()) {

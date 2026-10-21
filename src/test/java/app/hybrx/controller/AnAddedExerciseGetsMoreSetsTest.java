@@ -17,13 +17,12 @@ import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.view.TemplatePages;
 
 /**
- * <b>«+ Aggiungi serie» e «Termina esercizio» sotto un esercizio aggiunto in palestra.</b>
+ * <b>«+ Aggiungi serie» sotto un esercizio.</b>
  *
  * <p>29/09, con la fotografia di «Nuovo esercizio» fermo alla sua riga: <i>«non c'è la possibilità
- * di inserire nuove serie»</i>. I due bottoni sono invii del modulo dell'esercizio - quello che era
- * scritto parte con loro - e ci sono solo dove l'esercizio non viene dalla scheda: una serie in piu'
- * su un esercizio della scheda e' stata tolta di proposito («togli la possibilita' di aggiungere una
- * serie mentre la scheda e' in esecuzione»).
+ * di inserire nuove serie»</i>, e lo stesso giorno su tutti gli esercizi. Il bottone è un invio del modulo
+ * dell'esercizio: quello che era scritto parte con lui. «Termina esercizio» è diventato «Concludi e salva
+ * esercizio», sotto ogni esercizio (21/10, {@link ConcludeAnExerciseTest}).
  */
 class AnAddedExerciseGetsMoreSetsTest {
 
@@ -39,7 +38,7 @@ class AnAddedExerciseGetsMoreSetsTest {
     }
 
     @Test
-    @DisplayName("ogni esercizio ha «+ Aggiungi serie» nel suo modulo; «Termina» solo quello aggiunto")
+    @DisplayName("ogni esercizio ha «+ Aggiungi serie» nel suo modulo")
     void everyExerciseGrows() {
         String page = pages.with(workout).open(workout.id()).page();
 
@@ -47,7 +46,6 @@ class AnAddedExerciseGetsMoreSetsTest {
             String form = TemplatePages.element(card(page, exercise), "id=\"exercise-form-" + exercise.id() + "\"");
             assertThat(form).contains("name=\"addSet\"").contains("Aggiungi serie");
         }
-        assertThat(card(page, planned)).doesNotContain("name=\"finish\"");
     }
 
     @Test
@@ -82,20 +80,6 @@ class AnAddedExerciseGetsMoreSetsTest {
     }
 
     @Test
-    @DisplayName("«Termina esercizio» invia il modulo del suo esercizio, e quel modulo c'e'")
-    void finishPointsAtAFormThatExists() {
-        String card = card(pages.with(workout).open(workout.id()).page(), added);
-
-        assertThat(card).contains("form=\"exercise-form-" + added.id() + "\"")
-                .contains("id=\"exercise-form-" + added.id() + "\"")
-                .contains("Termina esercizio");
-        int finish = card.indexOf("name=\"finish\"");
-        assertThat(finish).as("sotto la nota, sopra a «Rimuovi esercizio»")
-                .isGreaterThan(card.indexOf("session-exercise-note"))
-                .isLessThan(card.indexOf("session-exercise-remove"));
-    }
-
-    @Test
     @DisplayName("al tetto delle serie il bottone se ne va")
     void notPastTheCeiling() {
         List<app.hybrx.dto.WorkoutSetLogView> full = new ArrayList<>();
@@ -118,25 +102,10 @@ class AnAddedExerciseGetsMoreSetsTest {
         verify(pages.sessions).saveExercise(TrackerPages.ATHLETE, workout.id(), added.id(),
                 Map.of("addSet", "1"), null, null, null);
         verify(pages.sessions).addSet(TrackerPages.ATHLETE, workout.id(), added.id());
-        verify(pages.sessions, never()).finishAddedExercise(TrackerPages.ATHLETE, workout.id(), added.id());
+        verify(pages.sessions, never()).concludeExercise(TrackerPages.ATHLETE, workout.id(), added.id());
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: exerciseCard");
         assertThat(answer.html()).contains("open=\"open\"");
         assertThat(answer.model()).as("«Esercizio salvato» e' la risposta del Salva, non di questo")
                 .doesNotContainKey("savedExerciseId");
-    }
-
-    @Test
-    @DisplayName("«Termina esercizio» salva, chiude l'esercizio, e la carta torna chiusa - anche senza script")
-    void finishingAnswersWithTheCardClosed() {
-        TrackerPages.Answer answer = pages.with(workout).finishExercise(workout.id(), added.id(), true);
-
-        verify(pages.sessions).finishAddedExercise(TrackerPages.ATHLETE, workout.id(), added.id());
-        String head = answer.html().substring(0, answer.html().indexOf("<summary"));
-        assertThat(head).contains("session-exercise").doesNotContain("open=\"open\"");
-
-        TrackerPages.Answer withoutScript = new TrackerPages().with(workout)
-                .finishExercise(workout.id(), added.id(), false);
-        assertThat(withoutScript.view()).startsWith("redirect:");
-        assertThat(withoutScript.flash()).doesNotContainKey("openExerciseId");
     }
 }

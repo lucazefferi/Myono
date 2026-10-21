@@ -10081,9 +10081,12 @@ body.is-dragging-session * {
   accanto al nome.)
 
   SOLO LA TESTATA si spegne, non la carta intera: aperta, una tabella di serie al 60% si legge come
-  disabilitata, e quelle righe restano modificabili fino alla fine della seduta.
+  disabilitata, e quelle righe restano modificabili fino alla fine della seduta. Si spegne allo stesso modo
+  quella conclusa (21/10), le cui righe invece non si modificano piu': la sola lettura la dicono i campi e il
+  segno «Concluso» accanto al nome, non il grigio.
 */
-.session-exercise.is-done > .session-exercise-head { opacity: .6; }
+.session-exercise.is-done > .session-exercise-head,
+.session-exercise.is-concluded > .session-exercise-head { opacity: .6; }
 /* Lo stato sulla carta chiusa (08/10): «2/3» o una spunta, a sinistra della freccia (la colonna prima, nella griglia della testata), nell'accento. Aperta la carta ha le sue
    serie, e lo stato sparisce. Il numero e' piccolo, a cifre di larghezza
    fissa perche' non balli a ogni serie spuntata. La testata si spegne al 60% quando e' fatta: lo stato si spegne con lei. */
@@ -12298,11 +12301,16 @@ h3.session-exercise-name {
   grid-row: 1;
   justify-self: end;
 }
+/* I segni vanno a capo (21/10): «Concluso» accanto a «Modificato rispetto al piano» spingeva il secondo fuori dalla
+   carta, a 390 ne restava «IA» sul bordo destro. */
 .session-exercise > summary > .session-source {
   grid-column: 2 / -1;
   grid-row: 2;
   justify-self: start;
   margin-left: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
 }
 
 /* ----------------------------------------------------------------------------
@@ -12599,7 +12607,7 @@ h3.session-exercise-name {
 
 /* «+ Aggiungi serie», sotto le serie di un esercizio aggiunto in palestra (29/09). Trasparente:
    «come bottone trasparente cioè solo bordi e font non accentato». Niente faccia metallica e niente
-   accento, perche' non e' il comando della carta - quello e' «Termina esercizio» sotto - e una
+   accento, perche' non e' il comando della carta - quello e' «Concludi e salva esercizio» sotto - e una
    seconda cosa verde fra le spunte verdi si confonderebbe con una serie fatta. Il selettore e' piu'
    specifico di button[class], che da' a ogni bottone la sua faccia: senza, la faccia vinceva. Alto 48,
    il bersaglio di un dito. Dal 05/10 lo stesso sulla carta della scheda, che si disegna come quella
@@ -12632,10 +12640,21 @@ h3.session-exercise-name {
 .plan-block-fields button.session-add-set > span[aria-hidden],
 .plan-create-set-block button.session-add-set > span[aria-hidden] { font-size: 20px; line-height: 1; }
 
-/* «Termina esercizio»: il comando pieno della carta di un esercizio aggiunto, largo come la carta,
-   sopra a «Rimuovi esercizio». */
-.session-exercise-finish { margin-top: 16px; }
-.session-exercise-finish .btn { width: 100%; margin: 0; }
+/* «Concludi e salva esercizio» (Luca, 21/10, sul mock: «fallo nero»): sotto «+ Aggiungi serie», largo come la carta.
+   Nero pieno con la scritta di casa, senza bagliore, un filo per staccarlo dalla carta scura: il comando della carta,
+   ma non il colore principale della pagina, che e' di «Termina allenamento» in cima. Il fianco e il taglio restano
+   quelli di ogni bottone, calcolati dal nero (--solid). Il selettore pesa piu' di button[class] e della sua pressione. */
+.session-exercise-form button.btn.session-conclude,
+.session-exercise-form button.btn.session-conclude:active {
+  --solid: #000;
+  --button-glow: none;
+  display: block;
+  width: 100%;
+  margin: 16px 0 0;
+  background: #000;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
 
 .session-exercise > summary::-webkit-details-marker { display: none; }
 .session-exercise > summary::marker { content: ""; }

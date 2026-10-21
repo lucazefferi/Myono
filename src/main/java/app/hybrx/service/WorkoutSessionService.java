@@ -660,20 +660,27 @@ public class WorkoutSessionService {
     }
 
     /**
-     * «Termina esercizio» sotto un esercizio aggiunto: le serie scritte si spuntano, quelle vuote
-     * se ne vanno ({@link WorkoutExerciseLog#finishAsWritten}), e la pagina chiude la carta.
+     * «Concludi e salva esercizio» sotto ogni esercizio (Luca, 21/10): contano le serie spuntate, l'esercizio non si
+     * modifica più ({@link WorkoutExerciseLog#conclude}), e la pagina apre quello che viene dopo.
      *
-     * @return whether the exercise was there to finish
+     * <p>Quello che era scritto nei campi lo salva prima il controller, con il resto del modulo: questo metodo chiude e
+     * basta. Da qui {@link #openExercise} non trova più l'esercizio, quindi ogni scrittura - un numero, una spunta, una
+     * serie in più, la nota, una sostituzione - non ha niente su cui scrivere, anche da una pagina rimasta aperta.
+     *
+     * @return l'esercizio da aprire: il primo non concluso dopo questo, o se non ce n'è il primo non concluso prima;
+     *         vuoto quando sono conclusi tutti, o quando non c'era niente da concludere (seduta chiusa, d'altri, sparita)
      */
     @Transactional
-    public boolean finishAddedExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        return openExercise(userId, sessionId, exerciseLogId)
-                .filter(WorkoutExerciseLog::isAddedDuringSession)
-                .map(exercise -> {
-                    exercise.finishAsWritten();
-                    return true;
-                })
-                .orElse(false);
+    public Optional<UUID> concludeExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return openExercise(userId, sessionId, exerciseLogId).flatMap(exercise -> {
+            exercise.conclude(java.time.Instant.now());
+            List<WorkoutExerciseLog> all = exercise.getSession().getExercises();
+            int at = all.indexOf(exercise);
+            return java.util.stream.Stream.concat(all.subList(at + 1, all.size()).stream(), all.subList(0, at).stream())
+                    .filter(other -> !other.isConcluded())
+                    .map(WorkoutExerciseLog::getId)
+                    .findFirst();
+        });
     }
 
     /**
@@ -688,9 +695,8 @@ public class WorkoutSessionService {
      */
     @Transactional
     public boolean removeAddedExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .filter(session -> !session.isFinished())
-                .map(session -> session.removeAddedExercise(exerciseLogId))
+        return openExercise(userId, sessionId, exerciseLogId)
+                .map(exercise -> exercise.getSession().removeAddedExercise(exerciseLogId))
                 .orElse(false);
     }
 
@@ -1563,6 +1569,7 @@ public class WorkoutSessionService {
                 .filter(session -> !session.isFinished() && session.getPlanId() != null)
                 .ifPresent(session -> session.getExercises().stream()
                         .filter(e -> e.getId().equals(exerciseLogId) && e.getPlanExerciseId() != null)
+                        .filter(e -> !e.isConcluded())
                         .findFirst()
                         .ifPresent(exercise -> {
                             switch (action) {
@@ -2081,11 +2088,15 @@ public class WorkoutSessionService {
         openExercise(userId, sessionId, exerciseLogId).ifPresent(action);
     }
 
-    /** An exercise of the caller's own workout, while that workout is still open. */
+    /**
+     * Un esercizio su cui si può scrivere: della seduta dell'atleta finché è aperta, e non concluso (21/10, «tutti i valori
+     * dell'esercizio chiuso diventano non modificabili»). Ogni scrittura su un esercizio passa da qui.
+     */
     private Optional<WorkoutExerciseLog> openExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
-                .flatMap(session -> session.exercise(exerciseLogId));
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .filter(exercise -> !exercise.isConcluded());
     }
 
     private static String clean(String value, int maxLength) {
@@ -2137,7 +2148,7 @@ public class WorkoutSessionService {
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
                 exercise.isLeftOut(), exercise.getReplacedFrom(),
                 exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId(),
-                exercise.getPlanExerciseId(), exercise.getPainEased());
+                exercise.getPlanExerciseId(), exercise.getPainEased(), exercise.isConcluded());
     }
 
     /**

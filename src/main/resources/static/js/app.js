@@ -6280,6 +6280,11 @@ window.hybrxPagina = (function () {
  * solo quando arriva intera; qui, dopo uno scambio che ha messo un tracker NUOVO. Lo scambio di una
  * carta lascia quello di prima, e la sua frase vecchia non deve riportare in cima chi sta spuntando
  * piu' giu'.
+ *
+ * E la carta che «Concludi e salva esercizio» ha aperto (data-next-exercise, 21/10: «apre il
+ * successivo»): la sua testata sotto la barra in alto E sotto la carta del tempo, che mentre corre sta
+ * ferma in cima (.session-top.is-running) e con lo scarto delle ancore copriva il nome. Senza, il
+ * tracker nuovo lasciava sullo schermo la coda della carta appena chiusa. Una frase vince.
  * ------------------------------------------------------------------------ */
 (function () {
   var trackerVisto = document.getElementById('workout-tracker');
@@ -6292,6 +6297,14 @@ window.hybrxPagina = (function () {
     var frase = tracker.querySelector(':scope > [data-arrive-here]');
     if (frase && frase.getClientRects().length) {
       frase.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return;
+    }
+    var prossima = tracker.querySelector('.session-exercise[data-next-exercise]');
+    if (prossima && prossima.getClientRects().length) {
+      var barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--altezza-barra')) || 69;
+      var tempo = tracker.querySelector('.session-top.is-running');
+      var sopra = barra + (tempo ? tempo.offsetHeight : 0) + 12;
+      window.scrollTo({ top: prossima.getBoundingClientRect().top + window.scrollY - sopra, behavior: 'instant' });
     }
   });
 })();

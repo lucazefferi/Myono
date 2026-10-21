@@ -150,6 +150,13 @@ public class WorkoutExerciseLog {
     private boolean keepInPlan;
 
     /**
+     * Quando l'atleta l'ha concluso con «Concludi e salva esercizio» (V169, 21/10), o null. Da lì l'esercizio si legge e
+     * non si scrive: il servizio non lo trova più fra quelli aperti ({@code WorkoutSessionService.openExercise}).
+     */
+    @Column(name = "concluded_at")
+    private java.time.Instant concludedAt;
+
+    /**
      * La risposta alla domanda «L'ultima volta l'hai fatto con …: lo rifai?» (V166, 19/10): null senza risposta, poi
      * {@link PastSwapAnswer}. Serve solo a non rifare la domanda: con cosa e con quali chili lo dicono le sedute di prima.
      */
@@ -256,23 +263,25 @@ public class WorkoutExerciseLog {
     }
 
     /**
-     * «Termina esercizio»: le serie scritte diventano fatte, quelle rimaste vuote se ne vanno.
+     * «Concludi e salva esercizio» (Luca, 21/10): da qui l'esercizio non si modifica più.
      *
-     * <p>Una serie con le ripetizioni o il carico scritti e non spuntata si spunta: chi preme
-     * «Termina» dopo aver scritto 10 x 42,5 l'ha fatta, e una serie non spuntata il riepilogo e il
-     * coach non la contano. Una serie gia' spuntata resta com'e', con la sua ora. Una serie vuota
-     * e non spuntata - il «+ Aggiungi serie» di troppo - si toglie, perche' nello storico sarebbe
-     * una riga di niente. Se non c'e' niente di scritto resta la prima riga vuota: una carta senza
-     * righe non si potrebbe piu' compilare, e togliere l'esercizio e' un altro comando.
+     * <p><b>Contano le serie spuntate, e nient'altro</b>: <i>«solo le serie spuntate a destra contano come fatte, quelle
+     * non spuntate contano come non eseguite»</i>. Una serie con i numeri scritti e non spuntata resta non fatta - era
+     * il contrario di «Termina esercizio», che c'era fino al 21/10 solo sotto un esercizio aggiunto e la spuntava. Una
+     * serie della scheda resta anche vuota: «prevista e non fatta» è quello che il coach legge. Una riga aggiunta in
+     * seduta e lasciata vuota se ne va, perché nello storico sarebbe una riga di niente; se l'esercizio non ha niente
+     * di scritto ne resta la prima.
      */
-    public void finishAsWritten() {
+    public void conclude(java.time.Instant at) {
         WorkoutSetLog first = sets.isEmpty() ? null : sets.get(0);
         boolean nothingWritten = sets.stream().allMatch(WorkoutExerciseLog::isBlank);
-        sets.removeIf(set -> isBlank(set) && !(nothingWritten && set == first));
-        sets.stream()
-                .filter(set -> !set.isCompleted())
-                .filter(set -> set.getReps() != null || set.getWeightKg() != null)
-                .forEach(WorkoutSetLog::toggle);
+        sets.removeIf(set -> set.isAddedDuringSession() && isBlank(set) && !(nothingWritten && set == first));
+        this.concludedAt = at;
+    }
+
+    /** Concluso: si legge e non si scrive. */
+    public boolean isConcluded() {
+        return concludedAt != null;
     }
 
     /**

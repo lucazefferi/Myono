@@ -356,16 +356,19 @@
          reso - e il frammento non la vedrebbe mai. */-->
     <!--/* Il primo esercizio, piu' quello appena creato: "e la card deve essere aperta". Quale sia
          lo dice il server (openExerciseId), non lo script, quindi vale anche senza JavaScript -
-         dove la risposta e' un redirect con l'ancora su quella stessa carta. */-->
+         dove la risposta e' un redirect con l'ancora su quella stessa carta. Dal 21/10 il primo non
+         concluso (firstExerciseToDo): uno concluso non si riapre da se'. */-->
     <!--/* SOLO DURANTE LA SEDUTA. A seduta finita la pagina e' «Cosa hai fatto», e le carte degli
          esercizi sotto ripetevano le stesse serie in una tabella: "deve mostrare solo cosa hai
          fatto, non deve ripetere lo stesso form che e' presente durante l'esecuzione" (Luca,
          25/09). Il trend e il commento del coach di ogni esercizio sono passati nel riepilogo. */-->
     <th:block th:unless="${workout.isFinished()}">
+    <th:block th:with="toDo=${workout.firstExerciseToDo()}">
     <th:block th:each="exercise, ex : ${workout.exercises()}"
-              th:with="cardOpen=${ex.first or (openExerciseId != null and openExerciseId == exercise.id())},
+              th:with="cardOpen=${exercise == toDo or (openExerciseId != null and openExerciseId == exercise.id())},
                        exerciseNumber=${ex.count}">
         <th:block th:replace="~{fragments/workout-tracker :: exerciseCard}"></th:block>
+    </th:block>
     </th:block>
     </th:block>
 
@@ -825,9 +828,14 @@
 
      Lo dice la CARTA e non il titolo, perche' quello che si abbassa di tono e' tutta la testata
      chiusa, e il filo d'accento sul fianco sta sul bordo della carta. */-->
+<!--/* is-concluded: «Concludi e salva esercizio» (21/10). Si spegne come quella fatta e torna sempre chiusa, anche
+     nella risposta a una carta sola: si riapre toccandola, per leggerla. data-next-exercise e' la carta che la
+     conclusione ha aperto, e app.js la porta in vista dopo lo scambio del tracker. */-->
 <details class="card session-exercise"
-         th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')}"
-         th:attr="open=${cardOpen == false} ? null : 'open'"
+         th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')
+                         + (exercise.concluded() ? ' is-concluded' : '')}"
+         th:attr="open=${cardOpen == false or exercise.concluded()} ? null : 'open',
+                  data-next-exercise=${nextExerciseId != null and nextExerciseId == exercise.id()} ? 'true' : null"
          th:id="'session-exercise-' + ${exercise.id()}">
         <summary class="card-top session-exercise-head">
             <!--/* IL DISCO CON IL NUMERO, come le carte della scheda (lo stesso cerchio, 40 punti,
@@ -909,6 +917,8 @@
                      «modificato», perche' il piano da cui si scosta l'ha scelto l'atleta di lasciarlo. */-->
                 <span class="badge-added" th:if="${exercise.painEased() == true}"
                       th:text="#{session.exercise.painEased}">Alleggerito</span>
+                <span class="badge-added" th:if="${exercise.concluded()}"
+                      th:text="#{session.exercise.concluded}">Concluso</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
                   al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
@@ -952,6 +962,9 @@
         </details>
         </th:block>
 
+        <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
+             modifica piu' (21/10). */-->
+        <th:block th:unless="${exercise.concluded()}">
         <!--/*
           ---------- «Sostituisci per oggi con un altro esercizio» + «?» ----------
 
@@ -1115,6 +1128,7 @@
                 A suggestion from your own numbers, not a prescription.
             </p>
         </div>
+        </th:block>
 
         <!--/*
           ---------- one form for the whole exercise, one Salva ----------
@@ -1167,7 +1181,7 @@
                 <!--/* «catalog-picked»: la scelta dal menu a tendina salva subito, senza aspettare l'uscita dal campo
                      (app.js, «Il menu a tendina degli esercizi»). All'uscita htmx manda lo stesso nome un'altra volta
                      («changed» ricorda il valore per ogni evento): una scrittura uguale, senza effetti. */-->
-                <input type="text" name="name" autocomplete="off"
+                <input type="text" name="name" autocomplete="off" th:readonly="${exercise.concluded()}"
                        th:value="${unnamed} ? '' : ${exercise.exerciseName()}"
                        th:placeholder="${exercise.exerciseName()}"
                        th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NAME}" data-autosave-field data-catalog-field
@@ -1249,12 +1263,12 @@
                          con lei e si salva prima. Solo per una serie aggiunta in seduta e non spuntata, e mai per l'ultima rimasta
                          (una carta senza serie non si compila piu'). Spuntata, torna il numero. */-->
                     <button class="session-row-x" type="submit" name="removeSet" th:value="${set.id()}"
-                            th:if="${set.canBeRemoved() and exercise.sets().size() > 1}"
+                            th:if="${set.canBeRemoved() and exercise.sets().size() > 1 and !exercise.concluded()}"
                             th:attr="aria-label=#{session.set.remove(${setStat.count})}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                     <span class="session-row-n"
-                          th:unless="${set.canBeRemoved() and exercise.sets().size() > 1}"
+                          th:unless="${set.canBeRemoved() and exercise.sets().size() > 1 and !exercise.concluded()}"
                           th:classappend="${set.completed()} ? 'is-done' : ''"
                           th:text="${setStat.count}">1</span>
 
@@ -1282,7 +1296,7 @@
                               th:unless="${set.plannedReps() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedReps() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedReps()}">Piano 8</span>
-                        <input class="session-box" type="text" th:name="'reps-' + ${set.id()}"
+                        <input class="session-box" type="text" th:name="'reps-' + ${set.id()}" th:readonly="${exercise.concluded()}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REPS}" inputmode="numeric"
                                th:value="${set.reps()}"
                                th:attr="aria-label=#{plan.field.reps}" data-autosave-field
@@ -1315,7 +1329,7 @@
                               th:unless="${set.plannedWeightForDisplay(#locale) != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedWeightForDisplay(#locale) != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedWeightForDisplay(#locale)}">Piano 60</span>
-                        <input class="session-box" type="text" th:name="'weight-' + ${set.id()}"
+                        <input class="session-box" type="text" th:name="'weight-' + ${set.id()}" th:readonly="${exercise.concluded()}"
                                inputmode="decimal" autocomplete="off"
                                th:pattern="${T(app.hybrx.dto.SetFields).WEIGHT_PATTERN}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_WEIGHT}"
@@ -1343,7 +1357,7 @@
                               th:unless="${set.plannedRestSeconds() != null}">&mdash;</span>
                         <span class="sr-only" th:if="${set.plannedRestSeconds() != null}"
                               th:text="#{session.set.planned} + ' ' + ${set.plannedRestSeconds()}">Piano 90</span>
-                        <input class="session-box" type="text" th:name="'rest-' + ${set.id()}"
+                        <input class="session-box" type="text" th:name="'rest-' + ${set.id()}" th:readonly="${exercise.concluded()}"
                                inputmode="numeric" autocomplete="off"
                                th:pattern="${T(app.hybrx.dto.SetFields).REST_PATTERN}"
                                th:maxlength="${T(app.hybrx.dto.TextLimits).SET_REST}"
@@ -1369,7 +1383,7 @@
                     <!--/* data-set-n e' per la pillola del recupero, che scrive "serie 2" nel
                          suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
                          con un'espressione regolare per ricavarlo. */-->
-                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
+                    <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${exercise.concluded()}"
                             th:attr="aria-pressed=${set.completed()},
                                      data-set-n=${setStat.count},
                                      aria-label=#{plan.set.toggle(${setStat.count})}">
@@ -1416,7 +1430,8 @@
               Fino al tetto delle serie, e al tetto sparisce.
             */-->
             <button class="session-add-set" type="submit" name="addSet" value="1"
-                    th:if="${exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE}">
+                    th:if="${exercise.sets().size() < T(app.hybrx.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE
+                             and !exercise.concluded()}">
                 <span aria-hidden="true">+</span>
                 <span th:text="#{session.set.add}">Add a set</span>
             </button>
@@ -1437,7 +1452,7 @@
               NOTA). Si salva da sola cambiando, come i campi; keepAsked dice al server che la riga
               c'era, perche' una casella non spuntata non arriva affatto (saveExercise).
             */-->
-            <th:block th:if="${exercise.offersToKeep()}">
+            <th:block th:if="${exercise.offersToKeep() and !exercise.concluded()}">
                 <input type="hidden" name="keepAsked" value="1">
                 <label class="session-keep session-grid session-grid-kg">
                     <span class="session-keep-text" th:text="#{session.exercise.keep}">Keep for next workouts</span>
@@ -1448,6 +1463,24 @@
                            hx-include="closest form" hx-validate="true">
                 </label>
             </th:block>
+
+            <!--/*
+              ---------- concludi e salva esercizio ----------
+
+              Luca, 21/10, con la cattura dell'esecuzione e il posto cerchiato fra «+ Aggiungi serie» e «Trend carichi»
+              (sotto «Memorizza per prossime sedute» quando c'e': si decide prima di concludere):
+              un bottone per ogni esercizio. Il nome e il colore li ha scelti sul mock: «Concludi e salva esercizio», nero.
+              Contano le serie spuntate, le altre sono non eseguite; l'esercizio si chiude, si apre il successivo, e i suoi
+              valori non si modificano piu' (WorkoutSessionService.concludeExercise, e il server che non lo trova piu' fra
+              quelli aperti).
+
+              Un invio di questo modulo, come «+ Aggiungi serie»: quello che era scritto e non ancora salvato parte con
+              lui e si salva prima. Prende il posto di «Termina esercizio», che c'era solo sotto un esercizio aggiunto
+              (29/09) e spuntava le serie scritte.
+            */-->
+            <button class="btn session-conclude" type="submit" name="conclude" value="1"
+                    th:unless="${exercise.concluded()}"
+                    th:text="#{session.exercise.conclude}">Finish and save the exercise</button>
 
             <!--/*
               ---------- il salva, che con lo script non si vede ----------
@@ -1535,6 +1568,7 @@
             <label th:for="'note-' + ${exercise.id()}"
                    th:text="#{session.exercise.noteLabel}">Note</label>
             <textarea th:id="'note-' + ${exercise.id()}" name="note" th:maxlength="${T(app.hybrx.dto.TextLimits).EXERCISE_NOTE}" rows="2"
+                      th:readonly="${exercise.concluded()}"
                       th:text="${exercise.note()}"
                       th:attr="placeholder=#{session.exercise.notePlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
@@ -1543,24 +1577,6 @@
             <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                     th:text="#{session.notes.save}">Save note</button>
         </form>
-
-            <!--/*
-          ---------- terminare un esercizio aggiunto ----------
-
-          «Sotto un comando [evidenziato] "termina esercizio" con "aggiungi un esercizio" sotto»
-          (29/09). Le serie scritte si spuntano, quelle rimaste vuote se ne vanno, e la carta torna
-          chiusa (WorkoutExerciseLog.finishAsWritten). Solo sotto un esercizio aggiunto, come
-          «+ Aggiungi serie»: uno della scheda si chiude spuntando le sue serie.
-
-          Fuori dal modulo dell'esercizio - sta sotto la nota, che e' un modulo suo - e lo invia lo
-          stesso, con l'attributo form: i numeri scritti e non ancora salvati partono con lui, anche
-          senza script. htmx 2 lo conta come il bottone premuto di quel modulo.
-        */-->
-        <div class="session-exercise-finish" th:if="${exercise.addedDuringSession() and !exercise.leftOut()}">
-            <button class="btn btn-primary" type="submit" name="finish" value="1"
-                    th:attr="form='exercise-form-' + ${exercise.id()}"
-                    th:text="#{session.exercise.finish}">Finish exercise</button>
-        </div>
 
             <!--/*
           ---------- togliere un esercizio aggiunto ----------
@@ -1588,7 +1604,7 @@
           riusciva a nascondere: uno solo su due, perche' il parser aveva gia' rimescolato la
           carta.
         */-->
-        <div class="session-exercise-remove" th:if="${exercise.addedDuringSession()}">
+        <div class="session-exercise-remove" th:if="${exercise.addedDuringSession() and !exercise.concluded()}">
             <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
@@ -1681,7 +1697,7 @@
   lettore di schermo senza leggeva «15serie».
 
   La barra e' a trattini, come tutte quelle dell'app (04/10, Luca: «le barre di avanzamento devono essere tutte a
-  trattini»): un trattino per esercizio, pieno quando tutte le sue serie sono spuntate, largo quello del primo
+  trattini»): un trattino per esercizio, pieno quando tutte le sue serie sono spuntate o e' concluso, largo quello del primo
   esercizio ancora da finire. La scrive il server, a ogni spunta (hx-swap-oob, come il contatore). aria-hidden,
   perche' "3 / 15 serie" e' gia' testo, e letti due volte i numeri sono rumore.
 */-->
@@ -1694,7 +1710,7 @@
       th:attr="hx-swap-oob=${oob} ? 'true' : null"
       th:if="${!workout.usesBlocks()}"
       th:with="current=${workout.firstUnfinishedExercise()}"><span th:each="exercise : ${workout.exercises()}"
-      th:class="${exercise.allSetsDone()} ? 'is-done' : (${exercise == current} ? 'is-current' : null)"></span></span>
+      th:class="${exercise.allSetsDone() or exercise.concluded()} ? 'is-done' : (${exercise == current} ? 'is-current' : null)"></span></span>
 <!--/* Su una seduta a blocchi un trattino per blocco, pieno quando le sue ripetute sono tutte spuntate (09/10). */-->
 <span id="session-sets-bar" class="dash-progress session-meter" aria-hidden="true"
       th:attr="hx-swap-oob=${oob} ? 'true' : null"

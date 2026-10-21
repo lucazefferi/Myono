@@ -362,6 +362,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (4) — Una scheda fotografata si apre nell'editor con il nome da scrivere, e nasce solo con «Crea scheda»
 - 2026-10-19 (7) — La sostituzione dell'ultima volta si ricorda: la carta la ripropone con i chili di allora, e chiede se metterla nella scheda per sempre
 - 2026-10-19 (5) — Il recupero scala dalla spunta: via i quattro secondi di grazia
+- 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
 
 ### Nutrizione, peso, check-up e salute
 
@@ -35517,3 +35518,39 @@ Non si attenua la riga per chiedere: è il posto dove si risponde, e attenuata s
 
 `SupersededCommentTest.theOldReadingKeepsTheFill` chiede alla cascata il fondo del riquadro e della riga, e che il testo
 resti segnato (vista rossa prima).
+
+## 2026-10-21 (3) — «Concludi e salva esercizio»: contano le serie spuntate, e l'esercizio concluso non si tocca più
+
+Luca, 21/10, con la cattura dell'esecuzione di una scheda e il posto cerchiato fra «+ Aggiungi serie» e «Trend carichi»:
+*«per ogni esercizio bottone "chiudi e salva esercizio"»*. Sul mock ha scelto il nome, *«Concludi e salva esercizio»*, e
+il colore, dopo quattro giri fra accento e dettaglio: *«fallo nero»*. Sulle regole, alle due domande:
+- *«solo le serie spuntate a destra contano come fatte, quelle non spuntate contano come non eseguite»*;
+- *«apre il successivo e tutti i valori dell'esercizio chiuso diventano non modificabili»*.
+
+Com'è fatto:
+- **Il bottone è un invio del modulo dell'esercizio**, come «+ Aggiungi serie»: quello che era scritto e non salvato
+  parte con lui e si salva prima. Sotto «Memorizza per prossime sedute» quando c'è, perché quella si decide prima di
+  concludere.
+- **Contano le spuntate.** Una serie della scheda resta anche vuota, non eseguita: «prevista e non fatta» è quello che
+  il coach legge. Una riga aggiunta in seduta e lasciata vuota se ne va (nello storico sarebbe una riga di niente); se
+  l'esercizio non ha niente di scritto ne resta la prima (`WorkoutExerciseLog.conclude`).
+- **Non modificabile per il server.** `workout_exercise_notes.concluded_at` (V169), e `WorkoutSessionService.openExercise`
+  non trova più un esercizio concluso: un numero, una spunta, una serie in più, la nota, una sostituzione, le gambe
+  pesanti, «Rimuovi esercizio» non hanno niente su cui scrivere, anche da una pagina rimasta aperta in un'altra scheda.
+  La pagina lo dice con i campi in sola lettura, le spunte spente e i comandi tolti.
+- **Si apre il successivo**: il primo non concluso dopo, o se non ce n'è il primo prima. La risposta è il tracker
+  intero, e app.js porta la carta nuova con il nome sotto la carta del tempo, che mentre corre sta ferma in cima. La
+  carta conclusa torna chiusa, spenta come una fatta, con il segno «Concluso»; si riapre toccandola, per leggerla.
+- **«Termina esercizio» non c'è più** (2026-09-29 (15)): c'era solo sotto un esercizio aggiunto, e spuntava le serie
+  scritte - il contrario della regola di adesso. «Concludi e salva esercizio» vale per tutti.
+
+**Non fatto, di proposito:**
+- *Riaprire un esercizio concluso.* Luca ha chiesto che non si modifichi; un comando per riaprirlo sarebbe un'altra
+  decisione, e resta a lui.
+- *«Chiedi al coach» sotto l'esercizio concluso resta*: legge, non modifica.
+
+`AConcludedExerciseIsReadOnlyTest` (il servizio: le regole, il successivo, niente scritto dopo) e `ConcludeAnExerciseTest`
+(la pagina: il bottone, il tracker con la successiva aperta, la carta in sola lettura), viste rosse togliendo il blocco
+del server e la sola lettura; `AConcludedExerciseStaysConcludedIT` sul database. Guardato col dito a 360 e 390: il
+segno «Concluso» accanto a «Modificato rispetto al piano» spingeva il secondo fuori dalla carta, e ora i segni vanno a
+capo.

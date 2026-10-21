@@ -464,17 +464,18 @@ class TrackerSetRowTest {
      * carta su cui si sta lavorando.
      */
     @Test
-    @DisplayName("nella lista si apre solo il primo, e una carta che torna da sola resta aperta")
+    @DisplayName("nella lista si apre solo il primo da fare, e una carta che torna da sola resta aperta")
     void onlyTheFirstCardStartsOpen() throws IOException {
         String html = stripComments(Files.readString(TRACKER, StandardCharsets.UTF_8));
 
         assertThat(html)
-                .as("il primo della lista, piu' quella appena creata, deciso dove la lista si"
-                        + " scrive - e quale sia la nuova lo dice il server, non lo script")
-                .contains("cardOpen=${ex.first or (openExerciseId != null"
+                .as("il primo non concluso della lista (dal 21/10), piu' quella appena creata, deciso dove la lista"
+                        + " si scrive - e quale sia la nuova lo dice il server, non lo script")
+                .contains("toDo=${workout.firstExerciseToDo()}")
+                .contains("cardOpen=${exercise == toDo or (openExerciseId != null"
                         + " and openExerciseId == exercise.id())}")
-                .as("e la carta e' aperta a meno che non si dica di no")
-                .contains("th:attr=\"open=${cardOpen == false} ? null : 'open'\"");
+                .as("e la carta e' aperta a meno che non si dica di no, o che sia conclusa")
+                .contains("open=${cardOpen == false or exercise.concluded()} ? null : 'open'");
     }
 
     /** Il corpo di una regola, dalla graffa aperta alla chiusa. */

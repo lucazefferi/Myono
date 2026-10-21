@@ -1010,6 +1010,12 @@ deploy riparte da sola. Quanti consensi per testo, in sola lettura:
 
       SELECT text_version, count(DISTINCT user_id) FROM health_consents GROUP BY text_version;
 
+**V169: un esercizio concluso** (21/10, DECISIONI 2026-10-21 (3)). Aggiunge a `workout_exercise_notes` `concluded_at
+TIMESTAMPTZ`, nullable senza default e senza vincoli: tocca solo il catalogo, nessuna rilettura delle righe. Le righe di
+prima restano non concluse, come sono. Un rilascio solo: il codice di prima non nomina la colonna. **Annullare**:
+un'immagine di prima la ignora, e un esercizio concluso torna modificabile finché non si ripubblica. Niente da fare su
+Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `APP_STORAGE_PATH` (`/data/fit` in the image) only for the import, and

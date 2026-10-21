@@ -27,7 +27,8 @@ import app.hybrx.util.IdGenerator;
  *
  * <p>Segnalato il 29/09, con la fotografia di «Nuovo esercizio» e la sua serie sola: <i>«non c'è la
  * possibilità di inserire nuove serie»</i>. Nasceva con una riga vuota e restava con quella. Chiesto:
- * sotto le serie «+ Aggiungi serie», che ne mette un'altra vuota, e in fondo «Termina esercizio».
+ * sotto le serie «+ Aggiungi serie», che ne mette un'altra vuota. «Termina esercizio» è diventato «Concludi e
+ * salva esercizio» il 21/10 ({@link AConcludedExerciseIsReadOnlyTest}).
  */
 class AnAddedExerciseGrowsSetBySetTest {
 
@@ -106,35 +107,5 @@ class AnAddedExerciseGrowsSetBySetTest {
         assertThat(service.addSet(UUID.randomUUID(), sessionId, exercise.getId())).isFalse();
         assertThat(exercise.getSets()).hasSize(1);
     }
-
-    @Test
-    @DisplayName("«Termina esercizio» spunta le serie scritte e toglie quelle rimaste vuote")
-    void finishingTicksWhatWasWrittenAndDropsTheBlanks() {
-        WorkoutExerciseLog exercise = added();
-        service.addSet(athlete, sessionId, exercise.getId());
-        service.addSet(athlete, sessionId, exercise.getId());
-        exercise.getSets().get(0).update("10", new BigDecimal("40"), (short) 90);
-        exercise.getSets().get(0).toggle();
-        exercise.getSets().get(1).update("10", new BigDecimal("42.5"), null);
-
-        assertThat(service.finishAddedExercise(athlete, sessionId, exercise.getId())).isTrue();
-
-        assertThat(exercise.getSets()).hasSize(2)
-                .allMatch(WorkoutSetLog::isCompleted, "spuntata");
-        assertThat(exercise.getSets().get(0).getCompletedAt())
-                .as("una serie gia' spuntata resta com'era, non si stacca e riattacca")
-                .isNotNull();
-    }
-
-    @Test
-    @DisplayName("terminato senza aver scritto niente, l'esercizio tiene la sua riga vuota")
-    void anExerciseWithNothingWrittenKeepsItsRow() {
-        WorkoutExerciseLog exercise = added();
-        service.addSet(athlete, sessionId, exercise.getId());
-
-        service.finishAddedExercise(athlete, sessionId, exercise.getId());
-
-        assertThat(exercise.getSets()).hasSize(1);
-        assertThat(exercise.getSets().get(0).isCompleted()).isFalse();
-    }
 }
+

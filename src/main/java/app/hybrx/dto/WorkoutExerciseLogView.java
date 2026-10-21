@@ -18,12 +18,23 @@ import java.util.UUID;
  * @param keepInPlan  quella spunta, messa
  * @param catalogId   l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome di
  *                   un esercizio aggiunto in palestra
+ * @param concluded   concluso con «Concludi e salva esercizio» (21/10): la carta si legge e non si scrive
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
-        boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased) {
+        boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased,
+        boolean concluded) {
+
+    /** Non concluso: le viste costruite prima del 21/10, nelle prove. */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
+            boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
+            List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom, boolean offersToKeep,
+            boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased) {
+        this(id, exerciseName, note, aiFeedback, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets,
+                leftOut, replacedFrom, offersToKeep, keepInPlan, catalogId, planExerciseId, painEased, false);
+    }
 
     /**
      * Senza la voce della scheda e la scelta del dolore (06/10): le viste costruite prima, nelle prove.

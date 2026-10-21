@@ -100,7 +100,9 @@ class AnExerciseSaysItIsDoneTest {
 
         // Aperta, una tabella di serie al 60% si legge come disabilitata, e quelle righe restano
         // modificabili fino alla fine della seduta: si spegne la testata chiusa, non il contenuto.
-        assertThat(css).contains(".session-exercise.is-done > .session-exercise-head { opacity:");
+        // Nello stesso gruppo della carta conclusa (21/10), che si spegne allo stesso modo.
+        assertThat(css).containsPattern("\\.session-exercise\\.is-done > \\.session-exercise-head,?\\s*"
+                + "(\\.session-exercise\\.is-concluded > \\.session-exercise-head\\s*)?\\{ opacity:");
 
         // Il grigio in questa applicazione vuol dire anche "non disponibile", e uno stato non puo'
         // rispondere a due domande: il filo e' nell'accento, cioe' il colore di cio' che e' fatto.

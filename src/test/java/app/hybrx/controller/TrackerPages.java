@@ -142,10 +142,11 @@ final class TrackerPages {
                 response));
     }
 
-    /** «Termina esercizio»: lo stesso modulo, con {@code finish}. */
-    Answer finishExercise(UUID sessionId, UUID exerciseId, boolean htmx) {
+    /** «Concludi e salva esercizio»: lo stesso modulo, con {@code conclude}. */
+    Answer concludeExercise(UUID sessionId, UUID exerciseId, boolean htmx) {
         return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
-                null, null, null, "1", null, null, Map.of("finish", "1"), htmx ? "true" : null, model, flash, response));
+                null, null, null, "1", null, null, Map.of("conclude", "1"), htmx ? "true" : null, model, flash,
+                response));
     }
 
     Answer note(UUID sessionId, UUID exerciseId, boolean htmx) {
@@ -261,6 +262,14 @@ final class TrackerPages {
             rows.add(serie(false));
         }
         return new WorkoutExerciseLogView(UUID.randomUUID(), name, null, null, false, null, false, rows);
+    }
+
+    /** Concluso con «Concludi e salva esercizio»: le stesse serie, che non si toccano più. */
+    static WorkoutExerciseLogView concluso(WorkoutExerciseLogView open) {
+        return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(), open.aiFeedback(),
+                open.addedDuringSession(), open.coachRaiseStepKg(), open.coachRaisePending(), open.sets(), open.leftOut(),
+                open.replacedFrom(), open.offersToKeep(), open.keepInPlan(), open.catalogId(), open.planExerciseId(),
+                open.painEased(), true);
     }
 
     /** Tolto per oggi dalle gambe pesanti: la carta senza il modulo delle serie. */
