@@ -7561,8 +7561,15 @@ input, select, textarea { color-scheme: inherit; }
 
   Attenuata e non sbarrata: e' ancora l'ultima cosa che il coach ha detto, e finche' non arriva la
   nuova e' l'informazione migliore disponibile.
+
+  Si attenua il testo, non il riquadro (21/10). L'opacita' stava sull'intera lettura: chiuso, il
+  riquadro usciva di un verde piu' scuro di tutti gli altri; aperto, la riga «Chiedi…» che gli si
+  unisce sotto sta fuori dalla lettura e restava piena, e la scatola era di due verdi - Luca, con la
+  cattura: «risolvi questo problema del colore del box». Il fondo resta l'accento in ogni stato, e il
+  testo al 60%: al 50% sul fondo pieno leggeva meno di prima (3,4 a 1 sul verde, era 3,7).
 */
-.ai-feedback.is-superseded { opacity: .5; }
+.ai-feedback.is-superseded > .set-label,
+.ai-feedback.is-superseded .ai-feedback-box > * { opacity: .6; }
 
 /*
   ---------- "perche' hai saltato?" ----------

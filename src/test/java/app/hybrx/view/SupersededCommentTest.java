@@ -65,8 +65,39 @@ class SupersededCommentTest {
                 .as("e non tolta: se la chiamata fallisce, una lettura vecchia dichiarata tale è"
                         + " meglio del vuoto")
                 .contains("<div class=\"ai-feedback\" th:if=\"${boxAdvice != null}\"");
-        assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
-                .contains(".ai-feedback.is-superseded { opacity: .5; }");
+    }
+
+    /**
+     * Attenuato il testo, non il riquadro: il fondo resta l'accento, e la riga per chiedere che si unisce al
+     * riquadro aperto ha lo stesso verde.
+     *
+     * <p>Era l'opacità sull'intera lettura: chiuso, il riquadro usciva di un verde più scuro di tutti gli altri;
+     * aperto, sotto c'era la riga «Chiedi…», che sta fuori dalla lettura e non si attenuava, e la scatola era di
+     * due verdi (21/10, Luca con la cattura: «risolvi questo problema del colore del box»).
+     */
+    @Test
+    @DisplayName("una lettura superata ha lo stesso fondo della riga per chiedere, e il testo attenuato")
+    void theOldReadingKeepsTheFill() throws IOException {
+        Cascade sheet = Cascade.app();
+        String[] open = {"div.box-comment.is-advice-open", "div.ai-feedback.advice-fold.is-superseded"};
+        var reading = Cascade.chain(open);
+        var box = Cascade.chain(open[0], open[1], "div.ai-feedback-box");
+        var ask = Cascade.chain(open[0], "form.box-chat-ask");
+        var body = Cascade.chain(open[0], open[1], "div.ai-feedback-box", "div.ai-feedback-body");
+
+        for (var whole : java.util.List.of(reading, box)) {
+            var opacity = sheet.winner(whole, "opacity", Cascade.Context.PHONE);
+            assertThat(opacity == null ? "1" : opacity.value())
+                    .as("il fondo non si attenua: %s", opacity)
+                    .isEqualTo("1");
+        }
+        assertThat(sheet.winner(box, "background", Cascade.Context.PHONE).value())
+                .isEqualTo(sheet.winner(ask, "background", Cascade.Context.PHONE).value());
+        assertThat(sheet.winner(body, "opacity", Cascade.Context.PHONE))
+                .as("il testo vecchio resta segnato")
+                .isNotNull()
+                .extracting(w -> Double.parseDouble(w.value()))
+                .matches(o -> o < 1, "meno di 1");
     }
 
     /** La frase nuova esiste in tutte e due le lingue, o Thymeleaf stampa la chiave. */

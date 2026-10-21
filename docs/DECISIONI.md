@@ -603,6 +603,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (2) — Quello che si apre si fa vedere fino in fondo, solo se esce da sotto: anche nei fogli e per quello che compare
 - 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
+- 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
 
 ### Mobile e integrazioni
 
@@ -35497,3 +35498,22 @@ all'apertura riparte finché una non riesce. La conferma è tolta dalla build 51
 mattina del 21/10.
 
 `HealthStepsServiceTest` (vista rossa prima) e `TheDayBurnedFromThePhoneIT` (la query del giorno).
+
+## 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
+
+Luca, 21/10, con la cattura della home: il riquadro «Hybrx dice» aperto era verde, e la riga «Chiedi degli allenamenti…»
+unita sotto di un verde più acceso; chiuso, il riquadro era più scuro di tutti gli altri. *«Risolvi questo problema del
+colore del box»*.
+
+La causa: mentre il coach rifà la lettura («Hybrx sta rifacendo questa lettura…»), quella vecchia era attenuata con
+l'opacità al 50% sull'intera lettura, riquadro compreso. Il fondo verde diventava mezzo trasparente sul nero della carta;
+la riga per chiedere sta fuori dalla lettura, e dal 29/09 si unisce al riquadro quando è aperto, quindi restava piena.
+
+Adesso si attenua il testo (l'occhiello «Hybrx dice», il commento, «Riduci» e l'ora), e il fondo resta l'accento in ogni
+stato, com'è dall'11/10 (*«i box del commento del coach falli color accento»*). Il testo al 60% e non al 50%: sul fondo
+pieno al 50% leggeva meno di prima (3,4 a 1 sul verde, era 3,7); al 60% arriva a 4,5.
+
+Non si attenua la riga per chiedere: è il posto dove si risponde, e attenuata si leggerebbe come spenta.
+
+`SupersededCommentTest.theOldReadingKeepsTheFill` chiede alla cascata il fondo del riquadro e della riga, e che il testo
+resti segnato (vista rossa prima).
