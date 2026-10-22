@@ -59,15 +59,17 @@ class TheDateOnTheHomePageTest {
     }
 
     /**
-     * <b>La testata della home: il giorno come titolo, l'ultima sincronizzazione come occhiello</b> (22/10).
+     * <b>La testata della home: la data come occhiello, il saluto come titolo</b> (mock 01, 26/09).
      *
-     * <p>Dal mock 01 (26/09) la data era l'occhiello, con l'ora, sopra a «Ciao, Davide». Il 22/10 il saluto è stato
-     * barrato: il giorno ne prende il posto, dallo stesso valore dei prompt - cambia il posto, non il perché - e sopra
-     * c'è l'ultima sincronizzazione. Tutte e due sopra all'anello: si leggono quando servono, e non rubano la prima cosa
-     * per cui l'atleta apre l'applicazione.
+     * <p>Stavano dentro l'anello, il saluto sopra e la data sotto, centrati. Con la grafica nuova
+     * ogni pagina apre con la stessa testata ({@code .page-top}, nata con «Gare, eventi e
+     * obiettivi»): una riga piccola sopra e il titolo grande. La data resta la stessa riga, con
+     * l'ora, dallo stesso valore dei prompt — cambia il posto, non il perché. E sta ancora sopra
+     * all'anello: si legge quando serve, e non ruba la prima cosa per cui l'atleta apre
+     * l'applicazione.
      */
     @Test
-    @DisplayName("il giorno e' il titolo della testata, sotto l'ultima sincronizzazione e sopra l'anello")
+    @DisplayName("la data e' l'occhiello della testata, sopra il saluto e sopra l'anello")
     void theDateIsOnThePage() throws IOException {
         String home = withoutComments(read(HOME));
 
@@ -75,12 +77,11 @@ class TheDateOnTheHomePageTest {
         assertThat(header).as("la testata della pagina").isGreaterThan(-1);
         String top = home.substring(header, home.indexOf("</header>", header));
         assertThat(top)
-                .as("il giorno e' il titolo della testata, e il saluto non c'e' piu'")
-                .contains("<h1 class=\"page-title\" th:text=\"${todayLabel}\">")
-                .doesNotContain("dashboard.greeting");
+                .as("la riga c'è, nella testata")
+                .contains("class=\"greet-today\"")
+                .contains("th:text=\"${todayLabel}\"");
         assertThat(top.indexOf("greet-today"))
-                .as("sopra il giorno: l'occhiello, con l'ultima sincronizzazione")
-                .isGreaterThan(-1)
+                .as("sopra il saluto: e' l'occhiello, il saluto e' il titolo")
                 .isLessThan(top.indexOf("class=\"page-title\""));
         assertThat(header)
                 .as("e tutte e due prima dell'anello")
@@ -121,26 +122,10 @@ class TheDateOnTheHomePageTest {
         AthleteNow sundayNight = new AthleteNow(ZoneId.of("Europe/Rome"),
                 LocalDate.of(2026, 9, 13), LocalTime.of(22, 9));
 
-        assertThat(sundayNight.day(Locale.ITALIAN))
-                .as("un titolo: la maiuscola in testa").isEqualTo("Domenica 13 settembre");
-        assertThat(sundayNight.day(Locale.ENGLISH))
-                .isEqualTo("Sunday 13 September");
-    }
-
-    /**
-     * L'ultima sincronizzazione nel fuso dell'atleta, con la data quando non è di oggi (22/10): «23:20» di ieri sera
-     * letto stamattina sembrerebbe di stasera.
-     */
-    @Test
-    @DisplayName("l'ultima sincronizzazione: l'ora se e' di oggi, il giorno e l'ora se no, nel fuso dell'atleta")
-    void theLastSyncIsSaidFromToday() {
-        AthleteNow morning = new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 10, 22), LocalTime.of(8, 0));
-
-        assertThat(morning.when(java.time.Instant.parse("2026-10-22T05:30:00Z"))).isEqualTo("07:30");
-        assertThat(morning.when(java.time.Instant.parse("2026-10-21T21:20:00Z")))
-                .as("le 23:20 di ieri a Roma").isEqualTo("21/10, 23:20");
-        assertThat(morning.when(java.time.Instant.parse("2026-10-21T22:10:00Z")))
-                .as("mezzanotte e dieci di Roma e' gia' oggi, anche se in UTC e' ieri").isEqualTo("00:10");
+        assertThat(sundayNight.readable(Locale.ITALIAN))
+                .isEqualTo("domenica 13 settembre, 22:09");
+        assertThat(sundayNight.readable(Locale.ENGLISH))
+                .isEqualTo("Sunday 13 September, 22:09");
     }
 
     /**

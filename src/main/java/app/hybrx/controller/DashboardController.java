@@ -196,14 +196,16 @@ public class DashboardController {
         // risposta - il tempo sta nel costruire il modello, o dopo, nel rendere la pagina.
         trace.leaveOn(request);
 
-        // Il giorno dell'atleta, titolo della pagina dal 22/10 (al posto di «Ciao, Davide»). Chiesto dopo una sera
-        // in cui i coach hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
-        // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte - e serve a chi
-        // indaga, perche' e' LO STESSO valore che entra nei prompt del coach, da CurrentAthlete.now(). Se un
-        // giorno il coach sbagliasse ancora data, il titolo dice subito se ha sbagliato lui o se l'applicazione
-        // intera crede di essere in un altro giorno.
+        model.addAttribute("displayName", user.displayName());
+        // La data e l'ora dell'atleta, in cima alla pagina. Chiesta dopo una sera in cui i coach
+        // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
+        // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte, e
+        // saperlo cambia come si legge tutto il resto della pagina - e serve a chi indaga, perche'
+        // e' LO STESSO valore che entra nei prompt del coach, da CurrentAthlete.now(). Se un giorno
+        // il coach sbagliasse ancora data, la riga in cima dice subito se ha sbagliato lui o se
+        // l'applicazione intera crede di essere in un altro giorno.
         model.addAttribute("todayLabel", athlete.now()
-                .day(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+                .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
         trace.mark("summary");
@@ -423,10 +425,7 @@ public class DashboardController {
         model.addAttribute("lastNight", healthSleep.latest(user.id()).orElse(null));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
-        // E l'occhiello in cima, «Ultima sincronizzazione 23:20» (22/10): l'ultima lettura riuscita, che la pagina legge
-        // da qui e scrive con athleteNow.when (l'ora se e' di oggi, con la data se no), dallo stesso istante del titolo.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
-        model.addAttribute("athleteNow", athlete.now());
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
         // Today's advice under each box. Read only: a box with nothing written for today renders a

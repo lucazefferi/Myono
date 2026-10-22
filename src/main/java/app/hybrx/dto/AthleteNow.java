@@ -67,33 +67,16 @@ public record AthleteNow(ZoneId zone, LocalDate today, LocalTime time) {
     }
 
     /**
-     * «Giovedì 22 ottobre» - il titolo della home, nella lingua dell'atleta.
+     * "domenica 13 settembre, 22:09" — come lo legge una persona, nella sua lingua.
      *
-     * <p>Era l'occhiello «domenica 13 settembre, 22:09», sopra a «Ciao, Davide» (13/09). Dal 22/10 il saluto non c'è più
-     * e il giorno ne prende il posto (chiesto con la cattura della home di Davide, il saluto barrato: <i>«anziché solo l'ora metti
-     * giorno e data»</i>); l'ora se n'è andata con lui, e al suo posto l'occhiello dice l'ultima sincronizzazione
-     * ({@link #when}). Il giorno della settimana per esteso resta la metà che serve: la settimana di allenamento finisce
-     * domenica notte, e vederlo scritto rende leggibile il resto della pagina. Ed è ancora lo stesso valore che entra
-     * nei prompt: se un coach sbagliasse giorno, il titolo dice subito se ha sbagliato lui o l'applicazione intera.
+     * <p>Per la riga in cima alla home. Il giorno della settimana per esteso e' la meta' che serve:
+     * chi apre l'applicazione la domenica sera sa che e' domenica, ma la settimana di allenamento
+     * finisce quella notte, e vederlo scritto e' cio' che rende leggibile tutto il resto della
+     * pagina.
      */
-    public String day(Locale locale) {
+    public String readable(Locale locale) {
         String weekday = today.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
         String month = today.getMonth().getDisplayName(TextStyle.FULL, locale);
-        String said = weekday + " " + today.getDayOfMonth() + " " + month;
-        return said.substring(0, 1).toUpperCase(locale) + said.substring(1);
-    }
-
-    /**
-     * Un istante passato, come si legge accanto a oggi: «23:20» se è di oggi, «21/10, 08:14» se no. Nel fuso
-     * dell'atleta, al minuto. Per «Ultima sincronizzazione» sulla home: senza la data, una lettura di ieri sera alle
-     * 23:20 sembrerebbe di stasera.
-     */
-    public String when(Instant instant) {
-        ZonedDateTime local = instant.atZone(zone);
-        String clock = String.format("%02d:%02d", local.getHour(), local.getMinute());
-        if (local.toLocalDate().equals(today)) {
-            return clock;
-        }
-        return String.format("%02d/%02d, %s", local.getDayOfMonth(), local.getMonthValue(), clock);
+        return weekday + " " + today.getDayOfMonth() + " " + month + ", " + time;
     }
 }
