@@ -647,6 +647,17 @@ run the athlete started, with the indicator on). Check this answer again on the 
 (and to allow it, which on an old build cannot be done) and that the screen may turn off. A new build is needed
 (`OPERAZIONI.md`, V158).
 
+## Pull to refresh (2026-10-22)
+
+Inside the app a page already at the top reloads when pulled down: a circle comes down under the top bar, its arc
+fills as the finger pulls, and released full the page reloads while the circle spins (Luca, 22/10: *«come sulle pagine
+web»*). WKWebView and the Android WebView have no gesture of their own, which is why it is ours; a phone's browser has
+one, so the script arms only when `Capacitor.isNativePlatform()` answers true. The circle is written by the layout only
+where the top bar is, so the live run, full screen, cannot be reloaded halfway. It stays out of the way of a finger
+that already has a job: an open sheet, the drawer, a field, a container scrolled away from its top, anything with
+`touch-action: none` (the agenda's drag), a sideways gesture. The listeners are passive and never stop a scroll
+(`app.js`, «Tirare giu' per aggiornare»; `PullToRefreshTest`; `docs/DECISIONI.md` 2026-10-22 (1)).
+
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.

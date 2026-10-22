@@ -606,6 +606,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
+- 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
 
 ### Mobile e integrazioni
 
@@ -35594,3 +35595,28 @@ dal totale che manca.
 e `AFinishedWorkoutReadsTest` (rosse con le carte scrivibili a seduta finita), `TheCoachAtTheEndIsSaidOnceTest`
 («Termina» non chiede il riepilogo, il riquadro sì), `TheLoadTrendOpensFromTheCardTest.oneSessionIsShown`. Guardato
 nel browser a 360 e 390: spunte, «Termina», le carte, il trend.
+
+## 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
+
+Luca, 22/10: *«Aggiungi logica per cui scorrendo in basso la schermata si attiva l'icona del cerchio che si carica per
+refreshare (come sulle pagine web ecc)»*. Nell'app non c'era: la vista web dell'iPhone e quella di Android non hanno un
+gesto loro, e per vedere i passi appena letti o una seduta cambiata dal coach bisognava cambiare pagina e tornare.
+
+Com'è: con la pagina già in cima, il dito che tira giù fa scendere un disco sotto la barra in alto, con un arco
+nell'accento che si riempie (il disco scende la metà del dito, come nei browser). Pieno, lasciando, la pagina si
+ricarica e l'arco gira finché arriva quella nuova; lasciato prima, torna su e non succede niente.
+
+Le scelte:
+- **solo nell'app.** Il browser del telefono ha già il suo, e due gesti sarebbero due ricaricamenti; lo script si
+  accende solo quando Capacitor dice di essere nell'app;
+- **solo dove c'è la barra in alto.** Il disco lo scrive il layout con la barra: le pagine a schermo intero sono la
+  corsa dal vivo, che un ricaricamento interromperebbe;
+- **mai sopra a un altro gesto**: un foglio aperto, il menu, un campo, un contenitore che scorre per conto suo, le
+  sedute dell'agenda che si trascinano (`touch-action: none`), un gesto più di lato che in giù;
+- **ascolti passivi**: guarda il dito, non ferma mai lo scorrimento della pagina.
+
+**Non fatto:** nessuna vibrazione quando il cerchio è pieno. Le vibrazioni di casa sono quelle della corsa, e una nuova
+da 220 ms sarebbe troppo per un tiro; si aggiunge se Luca la vuole.
+
+`PullToRefreshTest` tiene le tre regole che una prova a mano non vede. Guardato col dito (CDP) a 360 e 390: a metà
+l'arco a metà, pieno l'anello chiuso, il ricaricamento; nel browser nessun effetto.
