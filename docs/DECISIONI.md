@@ -608,6 +608,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
 - 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
+- 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
 
 ### Mobile e integrazioni
 
@@ -35697,3 +35698,44 @@ dall'atleta. Le altre voci della revisione restano aperte (DA-FARE, a Luca).
 (con la nota chiesta dall'atleta che non si riunisce), `NoteMergerTest` (rossa con il rifiuto della
 notte detto «niente da unire»), `AMovedSessionSaysSoTest`, `TheLifestyleBecomesHabitsTest`, tutte viste rosse senza la
 correzione; `TheNotesSaidTwiceAreTidiedIT` e `TheLifestyleIsReadUnderConsentIT` eseguite sul PostgreSQL di qui.
+
+## 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
+
+Luca, 22/10, con l'immagine dell'anello (le due tacche, dal rosa al celeste, bagliore su fondo scuro, 2048 px):
+*«Sostituisci la favicon del sito e l'immagine dell'app con questa»*. Sostituisce la H del 11/09 (2026-09-11 (4)).
+
+**Ricavate dall'immagine, non ridisegnate.** Come per il marchio del 11/09: si ritaglia e si ridimensiona, e il fondo
+scuro è già dell'immagine. Un solo script, `tools/build-icons.py`, dall'originale salvato in `tools/art/hybrx-anello.jpg`,
+con tre inquadrature misurate sull'originale (l'anello è centrato e largo il 74% del lato):
+- **piena**, l'immagine com'è: le icone del manifest, l'icona di iOS per la schermata Home, l'app su iPhone (1024, senza
+  trasparenza) e le icone Android di prima della versione 8. La forma la mette il sistema, e il 74% ci sta dentro;
+- **stretta**, l'anello al 94%: le favicon, dove a 16 px ogni pixel di fondo è anello perso;
+- **larga**, l'anello al 58% sul fondo allargato con lo stesso colore: l'icona maskable e il primo piano dell'icona
+  adattiva di Android, che ritagliano un cerchio e tengono sicuro solo il 61% centrale.
+
+Gli script di prima (`build-app-icons.py`, `build-favicon.mjs`, `build-ios-icon.py`) ridisegnavano il marchio vecchio da
+costanti loro: tolti, insieme alle icone vecchie.
+
+**Nomi nuovi, perché un'immagine resta in cache un anno** (`static/CLAUDE.md`): `icon-anello-192`, `icon-anello-512`,
+`icon-anello-maskable-512`, `apple-touch-icon-anello`, `favicon-anello-32`. Con il nome di prima i telefoni e le schede
+avrebbero tenuto l'icona vecchia. **La favicon SVG non c'è più**: era la H ridisegnata a mano, e l'anello con il suo
+bagliore non è un disegno da ricopiare in vettoriale; le teste di pagina - il guscio, la vetrina e le quattro pagine
+legali - nominano due PNG, e `/favicon.ico` resta, rifatto, per chi lo chiede da sé. `"/favicon.svg"` esce dalle pagine
+aperte a tutti.
+
+**Android ha la sua icona per la prima volta.** Il modello di Capacitor portava la sua (il logo di Capacitor); ora
+`prepare.mjs` scrive le nostre cinque densità, quadrata, rotonda e il primo piano dell'icona adattiva, e il fondo
+dell'icona adattiva diventa il colore del fondo dell'anello, al posto del bianco del modello.
+
+**La vetrina arrotonda l'icona nel riquadro «Installa».** La H aveva la cornice arrotondata disegnata dentro; l'anello è
+a tutto campo, come vuole un telefono, e lì la pagina gli dà gli angoli delle icone di iOS.
+
+**Non fatto:** il marchio nella barra dell'app e nella vetrina (l'anello con la parola, che segue l'accento
+dell'atleta) resta quello di prima: era chiesto per la favicon e per l'icona dell'app. Chi ha già l'app sulla schermata
+Home vede l'icona vecchia finché il telefono non la rilegge (`OPERAZIONI.md` §12bis), e l'app nativa la cambia alla
+prossima build.
+
+`AppInstallTest.everyLinkedIconIsOnDisk` (ogni icona che una testa di pagina o il frammento di iOS nominano c'è, è un PNG
+ed è della misura detta: vista rossa con un nome vecchio in una pagina legale), il test delle icone del manifest, e
+`native-projects.test.mjs` per Android (rosso senza la copia in `prepare.mjs`) e iPhone. Guardate a 390 nella vetrina,
+e le icone a tutte le misure, a 16 px e nel cerchio di Android.

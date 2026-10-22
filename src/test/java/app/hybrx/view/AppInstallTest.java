@@ -180,8 +180,60 @@ class AppInstallTest {
                 .as("the icons live in /img, which was already public")
                 .contains("\"/img/**\"");
         assertThat(security)
-                .as("the SVG favicon is in every <head> and was being answered with the login page")
-                .contains("\"/favicon.svg\"");
+                .as("the browser asks for /favicon.ico by itself, and was answered with the login page"
+                        + " when a favicon was not public (the SVG one, until 22/10)")
+                .contains("\"/favicon.ico\"");
+    }
+
+    /**
+     * Ogni icona che una pagina nomina c'è, è un PNG, ed è della misura che dice.
+     *
+     * <p>Il 22/10 le icone sono cambiate tutte insieme (l'anello, {@code tools/build-icons.py}) e con il nome, perché sotto
+     * {@code /img} un'immagine resta in cache un anno: un collegamento rimasto al nome vecchio è un file che non c'è più,
+     * e la scheda del browser resta senza favicon senza un errore da nessuna parte. Le favicon delle due teste e l'icona
+     * di iOS, che il manifest non copre.
+     */
+    @Test
+    @DisplayName("ogni favicon e l'icona di iOS che le pagine nominano esistono, e sono della misura detta")
+    void everyLinkedIconIsOnDisk() throws IOException {
+        java.util.regex.Pattern icon = java.util.regex.Pattern.compile(
+                "<link rel=\"icon\" href=\"(/[^\"]+)\" type=\"image/png\" sizes=\"(\\d+x\\d+)\">");
+        // Ogni testa che ne ha: il guscio, la vetrina, e le pagine legali, che hanno una testa loro.
+        List<Path> heads;
+        try (java.util.stream.Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+            heads = files.filter(file -> file.toString().endsWith(".html")).filter(file -> {
+                try {
+                    return read(file).contains("rel=\"icon\"");
+                } catch (IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            }).toList();
+        }
+        assertThat(heads).as("the shell, the vetrina and the four legal pages").hasSizeGreaterThanOrEqualTo(6);
+        for (Path page : heads) {
+            java.util.regex.Matcher link = icon.matcher(read(page));
+            int found = 0;
+            while (link.find()) {
+                found++;
+                assertThat(pngSize(STATIC.resolve(link.group(1).substring(1))))
+                        .as(page.getFileName() + " links " + link.group(1)).isEqualTo(link.group(2));
+            }
+            assertThat(found).as(page.getFileName() + " has its favicons").isGreaterThanOrEqualTo(2);
+        }
+        java.util.regex.Matcher apple = java.util.regex.Pattern
+                .compile("rel=\"apple-touch-icon\" th:href=\"@\\{(/[^}]+)}\"").matcher(read(FRAGMENT));
+        assertThat(apple.find()).as("the iOS icon is named in the fragment").isTrue();
+        assertThat(pngSize(STATIC.resolve(apple.group(1).substring(1))))
+                .as("iOS draws a 180 point icon on a home screen").isEqualTo("180x180");
+    }
+
+    /** La misura di un PNG, dalla sua intestazione: «192x192». */
+    private static String pngSize(Path file) throws IOException {
+        assertThat(file).exists();
+        byte[] bytes = Files.readAllBytes(file);
+        assertThat(new String(bytes, 1, 3, StandardCharsets.US_ASCII)).as(file + " is a PNG").isEqualTo("PNG");
+        ByteBuffer header = ByteBuffer.wrap(bytes, 16, 8);
+        return header.getInt() + "x" + header.getInt();
     }
 
     /**

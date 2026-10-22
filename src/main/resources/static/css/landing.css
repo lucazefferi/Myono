@@ -1156,9 +1156,12 @@ p.lp-signout {
   align-items: start;
   gap: clamp(20px, 4vw, 40px);
 }
+/* L'icona com'e' sulla schermata Home: dal 22/10 l'anello e' a tutto campo e la forma la mette il telefono, quindi qui
+   gli angoli tondi li mette la pagina (il 22,37% del lato, la curva delle icone di iOS). */
 .lp-install__icon {
   width: 112px;
   height: 112px;
+  border-radius: 25px;
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
 }
 .lp-install .lp-head { margin-bottom: 26px; }

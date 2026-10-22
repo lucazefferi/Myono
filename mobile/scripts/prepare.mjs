@@ -80,6 +80,23 @@ public class MainActivity extends BridgeActivity {
     }
 }
 `;
+/**
+ * L'icona dell'app su Android al posto di quella di Capacitor (22/10, Luca: «sostituisci [...] l'immagine dell'app con
+ * questa»): le cinque densità, ognuna con l'icona quadrata, quella rotonda e il primo piano dell'icona adattiva, fatte da
+ * tools/build-icons.py dall'anello consegnato. Il fondo dell'icona adattiva è il colore del fondo dell'anello, nel file
+ * che il modello di Capacitor ha già (lì è bianco): il primo piano ha il suo fondo pieno, e un bordo bianco non resta.
+ */
+async function configureAndroidIcon() {
+  for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+    for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+      await writeFile(`android/app/src/main/res/mipmap-${density}/${name}`,
+        await readFile(`assets/android-icons/mipmap-${density}/${name}`));
+    }
+  }
+  await writeFile('android/app/src/main/res/values/ic_launcher_background.xml',
+    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B0A10</color>\n</resources>\n');
+}
+
 async function configureAndroidMainActivity() {
   const path = 'android/app/src/main/java/app/hybrx/mobile/MainActivity.java';
   const current = await readFile(path, 'utf8');
@@ -272,6 +289,7 @@ for (const platform of platforms) {
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
     await configureAndroidMainActivity();
+    await configureAndroidIcon();
     await configureAndroidRelease('android/app/build.gradle', process.env);
   } else {
     const plistPath = 'ios/App/App/Info.plist';
@@ -320,7 +338,7 @@ for (const platform of platforms) {
       .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
     await writeFile('ios/App/App.xcodeproj/project.pbxproj', project);
     // Our icon over Capacitor's, in the one slot of its asset catalog (a single 1024 universal image): TestFlight
-    // takes the template's logo, App Review does not. Made by tools/build-ios-icon.py from the site's home-screen icon.
+    // takes the template's logo, App Review does not. Made by tools/build-icons.py from the ring delivered on 22/10.
     await writeFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
       await readFile('assets/AppIcon-1024.png'));
   }

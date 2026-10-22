@@ -41,8 +41,9 @@ class PublicPathsTest {
      *       registration form asks people to accept: a consent given against a document behind a
      *       password is not an informed consent, and conditions readable only after signing up are
      *       conditions accepted blind.
-     *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, both
-     *       favicons, the error pages. Uploads are deliberately absent: those are served per owner by
+     *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, the
+     *       favicon the browser asks for by name ({@code /favicon.ico}; the others live in {@code /img}),
+     *       the error pages. Uploads are deliberately absent: those are served per owner by
      *       their own controller.
      *   <li><b>The manifest</b> — {@code /manifest.json}, which the browser fetches without
      *       credentials by specification. Behind the password it would answer with the sign-in page,
@@ -66,7 +67,7 @@ class PublicPathsTest {
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
+            "/manifest.json", "/favicon.ico", "/error/**",
             "/healthz");
 
     /**

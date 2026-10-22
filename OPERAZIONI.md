@@ -2245,13 +2245,12 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 ## 12bis. Il marchio: cosa non si aggiorna da solo
 
-Le icone dell'applicazione — `/img/icon-192.png`, `/img/icon-512.png`, `/img/icon-maskable-512.png`,
-`/img/apple-touch-icon.png` — e le due favicon sono state rifatte con il marchio nuovo il 2026-09-11.
-Si rifanno con gli script in `tools/`: `python tools/build-app-icons.py` scrive le quattro PNG senza
-dipendenze, ridisegnando la forma di `favicon.svg` da costanti sue - **non legge il file**: se cambia il
-marchio, vanno cambiati tutti e due; `node tools/build-favicon.mjs` scrive il `favicon.ico` da
-`favicon.svg` con Chromium, e prende Playwright dal percorso scritto nel file (quello di questa macchina
-di sviluppo).
+Le icone sono l'anello consegnato da Luca il 22/10 (DECISIONI 2026-10-22 (3)): `/img/icon-anello-192.png`,
+`/img/icon-anello-512.png`, `/img/icon-anello-maskable-512.png`, `/img/apple-touch-icon-anello.png`,
+`/img/favicon-anello-32.png`, `/favicon.ico`, l'icona dell'app su iPhone (`mobile/assets/AppIcon-1024.png`) e quelle di
+Android (`mobile/assets/android-icons/`). Si rifanno tutte con `python3 tools/build-icons.py` (serve Pillow), dall'originale
+in `tools/art/hybrx-anello.jpg`: se il marchio cambia, si cambia quel file, e le immagini sotto `/img` prendono un nome
+nuovo (restano in cache un anno). L'app nativa prende le sue alla prossima build (`npm run native:prepare`).
 
 **Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
 guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a
@@ -2259,9 +2258,9 @@ chiederla. Android la rinfresca da solo dopo qualche giorno, iOS di solito no. L
 e' togliere l'applicazione dalla schermata Home e rimetterla. Vale la pena saperlo prima che
 qualcuno lo segnali come difetto.
 
-La scheda del browser si aggiorna da sola, ma puo' volerci un ricaricamento forzato: le favicon non
-passano dal fingerprinting dei contenuti — stanno a `/favicon.ico` e `/favicon.svg`, indirizzi fissi
-richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come fanno CSS e JS.
+La scheda del browser prende la favicon nuova da sola, perche' dal 22/10 le pagine la nominano con un nome nuovo
+sotto `/img`. Fa eccezione `/favicon.ico`, un indirizzo fisso che i browser chiedono da soli: chi non apre mai una
+nostra pagina puo' tenere quella vecchia in cache fino a un anno.
 
 ---
 

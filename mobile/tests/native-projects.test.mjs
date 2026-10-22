@@ -333,7 +333,7 @@ test('the CI that runs on every push also runs these tests', () => {
 });
 
 /**
- * L'icona dell'app su iPhone è quella della schermata Home del sito (19/10, Luca: «recupera tu l'icona»): il modello di
+ * L'icona dell'app su iPhone è la nostra (19/10, Luca: «recupera tu l'icona»; dal 22/10 l'anello, tools/build-icons.py): il modello di
  * Capacitor ha la sua, che TestFlight prende e la revisione dell'App Store no. Apple la vuole 1024×1024 e senza
  * trasparenza; i byte si leggono dall'intestazione del PNG, non dal nome del file.
  */
@@ -345,6 +345,29 @@ test('the iPhone icon is ours: 1024 square, no transparency, in the generated pr
   assert.equal(png[25], 2, 'RGB senza canale alfa (tipo 2)');
   const icon = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
   if (existsSync(icon)) assert.ok(readFileSync(icon).equals(png), 'il progetto generato ha la nostra icona');
+});
+
+/**
+ * Anche su Android l'icona è la nostra (22/10): il modello di Capacitor ha la sua, in cinque densità e in tre forme -
+ * quadrata, rotonda, e il primo piano dell'icona adattiva, largo 108 dp. Ogni file c'è, è un PNG della misura della sua
+ * densità, e il progetto generato, quando c'è, ha questi byte e il fondo scuro al posto del bianco del modello.
+ */
+test('the Android icon is ours: five densities, three shapes, the dark background', () => {
+  const sizes = { mdpi: [48, 108], hdpi: [72, 162], xhdpi: [96, 216], xxhdpi: [144, 324], xxxhdpi: [192, 432] };
+  for (const [density, [legacy, foreground]] of Object.entries(sizes)) {
+    for (const [name, side] of [['ic_launcher.png', legacy], ['ic_launcher_round.png', legacy],
+      ['ic_launcher_foreground.png', foreground]]) {
+      const png = readFileSync(`assets/android-icons/mipmap-${density}/${name}`);
+      assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG', `${density}/${name} è un PNG`);
+      assert.equal(png.readUInt32BE(16), side, `${density}/${name} largo ${side}`);
+      assert.equal(png.readUInt32BE(20), side, `${density}/${name} alto ${side}`);
+      const generated = `android/app/src/main/res/mipmap-${density}/${name}`;
+      if (existsSync(generated)) assert.ok(readFileSync(generated).equals(png), `il progetto ha il nostro ${density}/${name}`);
+    }
+  }
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  assert.match(prepare, /await configureAndroidIcon\(\);/, 'prepare mette le icone nel progetto Android');
+  assert.match(prepare, /<color name="ic_launcher_background">#0B0A10<\/color>/);
 });
 
 /**

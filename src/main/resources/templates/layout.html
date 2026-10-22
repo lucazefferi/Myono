@@ -77,8 +77,10 @@
     */-->
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"attributesToSettle":["class","width","height"]}'>
     <title th:replace="${title}">Hybrx</title>
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!--/* L'anello del 22/10 (tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
+         il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
+    <link rel="icon" href="/img/favicon-anello-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/icon-anello-192.png" type="image/png" sizes="192x192">
     <!--/* Cio' che rende Hybrx installabile: il manifest, l'icona che iOS legge al posto suo, e il
          colore con cui il browser tinge la propria barra. Su ogni pagina e non solo sulla vetrina,
          perche' l'offerta di installare la fa il browser sulla pagina che si sta guardando - e chi
