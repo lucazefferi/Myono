@@ -65,11 +65,12 @@ public class AiMemoryRepository {
     }
 
     /**
-     * Le sorgenti delle note che la riunione del 22/10 guarda: quelle scritte dall'applicazione e quelle di prima del
-     * 03/10 chieste dall'atleta. Non l'obiettivo del profilo, che ha la sua regola, e non le abitudini, che non hanno un
-     * vettore e le riscrive la notte.
+     * Le sorgenti delle note che la riunione del 22/10 guarda: quelle scritte dall'applicazione. Non l'obiettivo del
+     * profilo, che ha la sua regola, non le abitudini, che non hanno un vettore e le riscrive la notte, e non le note
+     * chieste dall'atleta (CHAT_NOTE, quelle di prima del 03/10): sono parole sue, e al loro posto resterebbe un testo del
+     * modello che la potatura può cancellare (revisione del 22/10, prima del rilascio).
      */
-    private static final String NOTE_SOURCES = "('SELF_REPORT', 'CHAT_SUMMARY', 'CHAT_NOTE')";
+    private static final String NOTE_SOURCES = "('SELF_REPORT', 'CHAT_SUMMARY')";
 
     /**
      * Gli atleti con note aperte da riunire e non ancora riuniti (V170, 22/10): al più {@code limit} per notte.

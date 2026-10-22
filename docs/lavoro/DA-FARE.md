@@ -3089,6 +3089,41 @@ La frase del rifiuto per chi non è premium dice che con l'abbonamento sono diec
 modello), ma restano una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`), quindi i tetti del giorno
 reggono.
 
+## 42. Le voci aperte della revisione del codice del 22/10 — *in lista (22/10), per Luca*
+
+**Cos'è.** Prima di portare su `main` i rami `osservazioni` e `tira-per-aggiornare` una revisione del codice ha trovato 19
+problemi. Corretti prima del rilascio, il 22/10, solo i tre che rovinavano le note degli atleti senza ritorno (il filtro del
+dolore che tagliava le parole e cancellava le date, e le note chieste dall'atleta riunite: DECISIONI 2026-10-22 (2));
+*«gli altri se ne occuperà poi Luca»*. Il documento condiviso con Luca ha ogni voce con l'esempio.
+
+**`osservazioni`, le note e le abitudini:**
+- «annulla» di una riorganizzazione del coach lascia la seduta segnata come spostata (`PlannedSession.moveTo`): tre
+  annullamenti in un mese scrivono «sposta spesso le sedute» a chi non ha spostato niente;
+- la riunione di giorno consuma il tetto delle letture delle note (`NoteMerger`, `reserveNoteRead`): una nota con una
+  vicina costa due letture;
+- la riunione «una volta sola» prende anche chi si iscrive dopo il 22/10 (`AiMemoryRepository.athletesWithNotesToTidy`),
+  e non finisce mai;
+- di notte nessun tetto di chiamate per atleta e nessuna pausa (`MemoryService.tidyOnce`), e un posto occupato per un
+  istante ferma la notte come un budget finito;
+- il javadoc di `NightlyJobs.compactOldConversations` dice ancora «al più una chiamata per atleta»;
+- `nearPairs` confronta tutte le note dell'atleta, non solo le 120 che la riunione guarda;
+- la regola «una lettura per giorno, la più recente» sta in tre query scritte a mano (sonno e passi).
+
+**`tira-per-aggiornare`, il cerchio che ricarica la pagina:**
+- ricarica anche con del lavoro non salvato: un carico scritto e non uscito dal campo, il timer del recupero, l'invio
+  delle foto, una risposta della chat in arrivo;
+- un secondo dito a metà tiro lascia il cerchio appeso sotto la barra;
+- con il menu laterale aperto ricarica lo stesso, trascinando sullo sfondo scuro;
+- su iPhone il cerchio può finire dietro la barra nel rimbalzo (da guardare su un telefono vero);
+- il cerchio arriva anche a chi usa il browser (il server sa già se la pagina è nell'app);
+- ogni tocco con la pagina in cima fa misurare al browser tutta la catena di elementi;
+- «riduci movimento» non ferma la risalita animata del cerchio;
+- il controllo dei gesti riconosce solo due valori esatti di `touch-action`;
+- quattro funzioni senza commento.
+
+**Se non si fa.** Le tre più serie sono quelle del cerchio che ricarica: un carico scritto e non salvato si perde, e il
+cerchio può restare appeso. Le altre costano chiamate al modello in più o segnano un'abitudine sbagliata.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

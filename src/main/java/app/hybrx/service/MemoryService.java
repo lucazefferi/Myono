@@ -295,7 +295,10 @@ public class MemoryService {
     private Optional<Merge> mergeWithNeighbours(UUID userId, String cleaned, float[] embedding, NoteMerging merging) {
         List<MemoryEntry> near = memories
                 .findSimilar(userId, embedding, SAME_SUBJECT_DISTANCE, SAME_SUBJECT_LOOKED_AT).stream()
-                .filter(entry -> entry.source() != MemorySource.PROFILE && entry.source() != MemorySource.INSIGHT)
+                // Non l'obiettivo e le abitudini, che hanno la loro regola, e mai una nota chiesta dall'atleta: sono parole
+                // sue, la potatura non le tocca, e al loro posto resterebbe un testo del modello (revisione del 22/10).
+                .filter(entry -> entry.source() != MemorySource.PROFILE && entry.source() != MemorySource.INSIGHT
+                        && entry.source() != MemorySource.CHAT_NOTE)
                 .toList();
         if (near.isEmpty()) {
             return Optional.empty();
@@ -323,9 +326,9 @@ public class MemoryService {
      *
      * <p>Dalla più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la
      * nota che le unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Non più vere». Una nota già
-     * riunita non si riusa. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano ({@link
-     * DurableNote#withoutPainScores}); non da una nota chiesta dall'atleta, che sono parole sue e qui si
-     * riscriverebbero senza ritorno - la riunione invece chiude e non cancella. Alla fine l'atleta è segnato, anche
+     * riunita non si riusa. Solo le note scritte dall'applicazione: una nota chiesta dall'atleta non si riunisce e non si
+     * riscrive (revisione del 22/10). Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano
+     * ({@link DurableNote#withoutPainScores}). Alla fine l'atleta è segnato, anche
      * quando non c'era niente da riunire: da qui una nota nuova sostituisce da sé le vecchie. Se la funzione solleva
      * (un no del budget, {@code NoteMerger.Refused}) l'atleta non si segna: quello che è riunito resta chiuso, e la
      * notte dopo si riprende da quello che resta.

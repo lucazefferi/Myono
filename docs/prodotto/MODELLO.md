@@ -921,13 +921,14 @@ d'accordo vale la nuova; quello che una vecchia dice e la nuova non smentisce re
 stessa nota; niente di aggiunto, niente diagnosi, nessuna parola come «oggi», al più 60 parole. Il server tiene la
 risposta solo se i numeri sono fra quelli dati, il testo non è legato a un giorno e passa il controllo di ogni testo
 che l'atleta legge (`CoachTopicPolicy`, con il confine sulla salute nel prompt); le vecchie si **chiudono** in «Non più
-vere», non si cancellano. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
+vere», non si cancellano; una nota chiesta dall'atleta non entra mai nella riunione. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
 per colpa dell'unione. Il budget: la corsia della lettura delle note di giorno, quella del lavoro di notte per il
 riassunto. **Le note di prima del 22/10** le riunisce una volta per atleta un lavoro di notte (`NotesSaidTwice`, 03:40,
 al più 40 atleti a notte); un no del budget lo ferma senza segnare l'atleta, che si riprende la notte dopo.
 **E una nota non dice quanto è forte un dolore**: nessun «4/10» né «6 su 10». Il numero lo chiede il server con i
 bottoni e sta nel check-up; in una nota restava vero per un giorno e poi mentiva. Lo dicono i prompt della lettura,
-del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`); la
+del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`: un numero
+da 0 a 10 su dieci, mai dentro una data, e solo se nella stessa frase c'è una parola del dolore); la
 riunione di notte lo toglie anche dalle note scritte dall'applicazione che restano, non da quelle chieste dall'atleta.
 `docs/DECISIONI.md` 2026-10-22 (2).
 
