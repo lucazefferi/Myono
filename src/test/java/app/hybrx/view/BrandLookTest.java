@@ -135,22 +135,17 @@ class BrandLookTest {
 
     /**
      * Fuori dalla pagina il marchio tiene i suoi colori scritti, e li' deve tenerli.
+     *
+     * <p>Fino al 22/10 lo diceva anche della favicon SVG; dal 22/10 le favicon sono PNG ricavate dall'anello consegnato
+     * ({@code tools/build-icons.py}), con i colori dentro ai pixel, e la SVG non c'è più.
      */
     @Test
     @DisplayName("nei file il marchio ha i colori scritti, che e' l'unico modo che hanno di averne")
     void theFilesKeepTheirOwnColours() throws IOException {
         String file = read(Path.of("src/main/resources/static/img/hybrx-logo.svg"));
-        String favicon = read(Path.of("src/main/resources/static/favicon.svg"));
         for (String colour : new String[] {"#ff2d95", "#6ea8ff"}) {
             assertThat(file).as("the vector file uses %s", colour).contains(colour);
-            assertThat(favicon).as("the favicon uses %s", colour).contains(colour);
         }
-        // Comments stripped first: the note beside the gradient names the mistake it is avoiding,
-        // so a plain doesNotContain over the file matches the explanation and fails on a correct one.
-        // The same trap the ring test above walked into once.
-        assertThat(favicon.replaceAll("(?s)<!--.*?-->", ""))
-                .as("a favicon has no stylesheet around it, so a var() would resolve to black")
-                .doesNotContain("var(--");
         assertThat(file)
                 .as("and the word is outlines, so the file needs no font installed")
                 .contains("<path d=")

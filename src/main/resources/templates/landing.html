@@ -44,8 +44,10 @@
     */-->
     <meta name="barrion-site-verification"
           content="barrion-site-verification=a1b52ba6d39676ea32352c8a90332eb5">
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!--/* L'anello del 22/10 (tools/build-icons.py). Nomi nuovi sotto /img: un'immagine resta in cache un anno, e con
+         il nome di prima la scheda del browser terrebbe la favicon vecchia. /favicon.ico resta per chi la chiede da sé. */-->
+    <link rel="icon" href="/img/favicon-anello-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/icon-anello-192.png" type="image/png" sizes="192x192">
     <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
          dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
          questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
@@ -580,7 +582,7 @@
     */-->
     <section class="lp-section" id="app">
         <div class="lp-wrap lp-install">
-            <img class="lp-install__icon" th:src="@{/img/icon-192.png}" width="112" height="112"
+            <img class="lp-install__icon" th:src="@{/img/icon-anello-192.png}" width="112" height="112"
                  th:attr="alt=#{install.iconAlt}" alt="The Hybrx icon on a home screen">
 
             <div class="lp-install__body">

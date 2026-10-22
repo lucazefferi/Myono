@@ -174,7 +174,7 @@ public class SecurityConfig {
     public static final List<String> PUBLIC_PAGES = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy", "/terms",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**",
+            "/manifest.json", "/favicon.ico", "/error/**",
             "/healthz");
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */
@@ -222,8 +222,9 @@ public class SecurityConfig {
                         // i dati dell'atleta, che resta autenticata.
                         // "/manifest.json" e' cio' che rende il sito installabile: il browser lo chiede senza
                         // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON.
-                        // "/favicon.svg" era nella <head> di ogni pagina e non qui: chi non aveva un accesso lo
-                        // chiedeva e riceveva l'HTML della pagina di accesso al posto di un'immagine.
+                        // "/favicon.ico" lo chiede il browser da solo, senza credenziali: dietro l'accesso tornerebbe
+                        // l'HTML della pagina di accesso al posto di un'immagine (com'era successo a "/favicon.svg",
+                        // tolta il 22/10 con le favicon sotto /img).
                         // "/healthz": l'healthcheck del deploy (S-004), che Railway chiama senza credenziali e
                         // che dice solo «ok» o «unavailable».
                         .requestMatchers(PUBLIC_PAGES.toArray(String[]::new))

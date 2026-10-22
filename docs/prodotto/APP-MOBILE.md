@@ -272,11 +272,12 @@ At [developer.apple.com](https://developer.apple.com/account) and App Store Conn
 10. **On the server**, Luca's call: `HEALTH_SYNC_ENABLED=true` opens the health import to the testers'
     phones (`OPERAZIONI.md`).
 
-**The icon** is the one the site puts on a home screen (`static/img/icon-512.png`, the full-bleed one),
-enlarged to 1024×1024 without transparency by `tools/build-ios-icon.py` into
-`mobile/assets/AppIcon-1024.png`; `npm run native:prepare -- ios` puts it in the asset catalog over
-Capacitor's logo. There is no larger original, so it is softer than a drawing made at 1024: when one
-exists, it becomes the script's source.
+**The icon** is the ring Luca delivered on 22/10 (DECISIONI 2026-10-22 (3)), the same one the site puts on a home
+screen. `python3 tools/build-icons.py` writes it from `tools/art/hybrx-anello.jpg`: for iPhone `mobile/assets/AppIcon-1024.png`
+(1024×1024, no transparency), which `npm run native:prepare -- ios` puts in the asset catalog over Capacitor's logo; for
+Android `mobile/assets/android-icons/`, five densities of the square, the round and the adaptive foreground, which
+`npm run native:prepare -- android` copies over the template's, with the adaptive background set to the ring's dark
+ground (`configureAndroidIcon`). Before 22/10 Android still had Capacitor's icon.
 
 ## No deep links
 
