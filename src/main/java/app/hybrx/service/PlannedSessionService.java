@@ -557,6 +557,13 @@ public class PlannedSessionService {
                         .toList());
 
         Map<SportType, int[]> counts = new java.util.EnumMap<>(SportType.class);
+        // Le spostate dalla riga, non dalla vista: e' la riga che sa se ha cambiato giorno (V171).
+        Map<SportType, Integer> moved = new java.util.EnumMap<>(SportType.class);
+        for (PlannedSession session : booked) {
+            if (session.isMoved()) {
+                moved.merge(session.getSport(), 1, Integer::sum);
+            }
+        }
         for (PlannedSessionView session : plan) {
             boolean done = session.isDone()
                     || claim(loose, session, session.plannedOn(), zone) != null;
@@ -570,7 +577,8 @@ public class PlannedSessionService {
         }
 
         Map<SportType, Adherence> adherence = new java.util.EnumMap<>(SportType.class);
-        counts.forEach((sport, tally) -> adherence.put(sport, new Adherence(tally[0], tally[1])));
+        counts.forEach((sport, tally) -> adherence.put(sport,
+                new Adherence(tally[0], tally[1], moved.getOrDefault(sport, 0))));
         return Map.copyOf(adherence);
     }
 
@@ -579,9 +587,14 @@ public class PlannedSessionService {
      *
      * @param planned sessions booked in the window
      * @param missed  how many of them did not happen
+     * @param moved   how many of them the athlete moved to another day (V171), done or not
      */
-    public record Adherence(int planned, int missed) {
+    public record Adherence(int planned, int missed, int moved) {
 
+        /** Lo stesso, senza sedute spostate. */
+        public Adherence(int planned, int missed) {
+            this(planned, missed, 0);
+        }
     }
 
     /**

@@ -21,6 +21,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Foto di un documento** | cosa dice un referto o un foglio, da ricordare | `PhotoReadingService` |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
+| **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7) | `NoteMerger` |
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
@@ -529,7 +530,8 @@ dei prompt [...] ogni tot devono essere messe in discussione se magari non sono 
 Java conta dal registro dell'atleta - aderenza per disciplina, tendenza del volume e del peso, check-up,
 cibo, e la prima correlazione fra due tabelle: due corse in giorni consecutivi, poi una zona dolente nel
 check-up (`TrainingAfterEffects`, soglie decise da Claude su delega di Luca il 03/10, DECISIONI (38): 3 ricorrenze in sei mesi, 60%,
-30%) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
+30%; dal 22/10 anche il sonno e i passi medi del telefono e le sedute spostate spesso, soglie proposte da Claude e da
+correggere, DECISIONI 2026-10-22 (2)) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
 e senza cifre (`HabitSentences`); quelle che non reggono più spariscono. Il modello non è nella notte.
 Ogni coach legge due blocchi (`AthleteNotes`): «cosa il coach ha capito dai dati» (al più 20, senza
 data) e «cosa l'atleta ha detto» (al più 30, con la data, i giorni e il segno «da ricontrollare» a 56
@@ -907,6 +909,27 @@ male, e il coach che credeva alla nota. Così:
   viene a sapere;
 - **le note già scritte** restano come sono: invecchiano come sempre, e l'atleta le chiude dalla
   pagina delle note.
+
+**Una nota nuova sostituisce quelle sullo stesso argomento (22/10).** Luca, con tre riassunti sullo stesso
+ginocchio di Davide: *«una nuova osservazione sullo stesso argomento di una precedente deve sostituirla (se il 13
+avevo dolore a 4 e il 20 segnalo dolore a 2 deve rimanere solo quella del 20)»*. Quando la lettura di quello che
+l'atleta ha scritto o il riassunto della chat salvano una nota, il server cerca fra le note aperte le sei più vicine
+per significato (una distanza larga fra i vettori, 0,45: si cercano candidate, non doppioni) e le manda al modello
+con la nota nuova (`NoteMerger`, etichetta `note-merge`). Il modello dice quali parlano della stessa cosa - la stessa
+zona del corpo, lo stesso vincolo, la stessa preferenza - e scrive **una** nota che le sostituisce: dove non sono
+d'accordo vale la nuova; quello che una vecchia dice e la nuova non smentisce resta, anche un argomento diverso nella
+stessa nota; niente di aggiunto, niente diagnosi, nessuna parola come «oggi», al più 60 parole. Il server tiene la
+risposta solo se i numeri sono fra quelli dati, il testo non è legato a un giorno e passa il controllo di ogni testo
+che l'atleta legge (`CoachTopicPolicy`, con il confine sulla salute nel prompt); le vecchie si **chiudono** in «Non più
+vere», non si cancellano. Ogni altra risposta è «niente da unire», e la nota nuova si salva com'è: mai una nota persa
+per colpa dell'unione. Il budget: la corsia della lettura delle note di giorno, quella del lavoro di notte per il
+riassunto. **Le note di prima del 22/10** le riunisce una volta per atleta un lavoro di notte (`NotesSaidTwice`, 03:40,
+al più 40 atleti a notte); un no del budget lo ferma senza segnare l'atleta, che si riprende la notte dopo.
+**E una nota non dice quanto è forte un dolore**: nessun «4/10» né «6 su 10». Il numero lo chiede il server con i
+bottoni e sta nel check-up; in una nota restava vero per un giorno e poi mentiva. Lo dicono i prompt della lettura,
+del riassunto e dell'unione, e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`); la
+riunione di notte lo toglie anche dalle note scritte dall'applicazione che restano, non da quelle chieste dall'atleta.
+`docs/DECISIONI.md` 2026-10-22 (2).
 
 ## 8. Quanto costa, e chi lo ferma
 

@@ -82,7 +82,7 @@ class TheNightWritesEveryHabitTest {
         NightlyJobs jobs = new NightlyJobs(active, dashboard, planned,
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
-                mock(NutritionService.class),
+                mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, coach, mock(ChatCompactionService.class), language, sentences, metrics,
                 mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
                 mock(RememberedDeviceRepository.class), 30);
@@ -120,7 +120,7 @@ class TheNightWritesEveryHabitTest {
         NightlyJobs jobs = new NightlyJobs(active, dashboard, mock(PlannedSessionService.class),
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
-                mock(NutritionService.class),
+                mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language, sentences,
                 mock(AiMetrics.class), mock(TrainingHistoryService.class), clock(), mock(AiCallRepository.class),
                 mock(RememberedDeviceRepository.class), 30);
@@ -152,7 +152,7 @@ class TheNightWritesEveryHabitTest {
         NightlyJobs jobs = new NightlyJobs(active, dashboard, mock(PlannedSessionService.class),
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
-                mock(NutritionService.class),
+                mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 memory, mock(CoachClient.class), mock(ChatCompactionService.class), language,
                 mock(HabitSentences.class), metrics, mock(TrainingHistoryService.class), clock(),
                 mock(AiCallRepository.class), mock(RememberedDeviceRepository.class), 30);

@@ -152,6 +152,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-16 (3) — Un dolore detto dentro a una domanda non toglie la risposta: la scala del numero viene sotto
 - 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
 - 2026-10-17 (1) — Uno screen dell'orologio si commenta come Gemini, e i dati arrivano: i giri da fermo, l'ultima foto, il registro dell'esito
+- 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -35594,3 +35595,69 @@ dal totale che manca.
 e `AFinishedWorkoutReadsTest` (rosse con le carte scrivibili a seduta finita), `TheCoachAtTheEndIsSaidOnceTest`
 («Termina» non chiede il riepilogo, il riquadro sì), `TheLoadTrendOpensFromTheCardTest.oneSessionIsShown`. Guardato
 nel browser a 360 e 390: spunte, «Termina», le carte, il trend.
+
+## 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
+
+Luca, 22/10, con le catture delle osservazioni di Davide: *«nelle osservazioni registra tante volte le stesse cose,
+una nuova osservazione sullo stesso argomento di una precedente deve sostituirla (se il 13 avevo dolore a 4 e il 20
+segnalo dolore a 2 deve rimanere solo quella del 20 e superare quella del 13) [...] devono includere considerazioni
+sullo stile di vita generali da allocare poi ai consigli e modifiche degli allenamenti, tipo media del sonno, media
+passi, se sposta spesso delle sedute ecc»*. Alla proposta in tre punti: *«Tutti e tre»*, *«Note doppie riunite una
+volta sola»*, e sulle soglie *«Proponi tu e io correggo nel caso»*.
+
+**Perché si ripetevano.** Una nota si scartava solo se era quasi uguale a una che c'era (`DurableNote`, la distanza
+stretta fra i vettori): tre riassunti della chat sullo stesso ginocchio, scritti il 13, il 15 e il 20/10 con parole
+diverse, erano tre note diverse, e il coach le leggeva tutte e tre - anche quella con il dolore a 4 di una settimana
+prima, come vera.
+
+**Una nota nuova sostituisce le vecchie sullo stesso argomento.** Il server trova le note aperte vicine per significato
+(distanza 0,45, larga: si cercano candidate) e il modello decide quali parlano davvero della stessa cosa e scrive la
+nota che le sostituisce (`NoteMerger`). Non «tieni l'ultima»: il riassunto del 15 nominava anche la spalla, che quello
+del 20 non nomina, e scartarlo intero l'avrebbe persa. Le vecchie si **chiudono** (in «Non più vere», con il motivo
+`superseded`), non si cancellano: un'unione sbagliata si annulla riaprendo la nota. Vale per le note scritte dalla
+lettura di quello che l'atleta scrive (`SelfReportNotes`, sulla corsia di giorno) e per il riassunto della chat (la
+notte); non per l'obiettivo e non per le abitudini, che hanno la loro regola. Ogni risposta che non si tiene - un
+numero fuori da quelli dati, una nota legata a un giorno, un testo che il controllo non passa, il budget che dice no -
+è «niente da unire», e la nota nuova si salva com'è. `MemoryService` riceve l'unione come una funzione da chi scrive:
+non dipende dal client del modello (il cerchio fra bean di `a3a3f44`).
+
+**Le note di prima, una volta sola** (`NotesSaidTwice`, 03:40, V170). Per ogni atleta, dalla nota più recente, le
+vecchie vicine vanno al modello come sopra; poi l'atleta si segna e non si guarda più, perché da qui le note nuove si
+riuniscono da sé. Il segno se ne va con il reset, insieme alle note, ed esce nell'export. Al più 40 atleti a notte. **Un no del budget non segna l'atleta**: `NoteMerger` sulla corsia `TIDY`
+lo solleva invece di dire «niente da unire», la notte si ferma, quello che è riunito resta chiuso e la notte dopo si
+riparte da quello che resta. Senza, un tetto raggiunto avrebbe segnato come riuniti atleti mai guardati.
+
+**Niente numeri del dolore nelle note.** «Dolore al ginocchio 4/10» era vero il 13 e falso il 20, e restava. Il numero
+lo chiede il server con i bottoni e sta nel check-up (2026-10-05). Lo dicono i tre prompt che scrivono note (la lettura,
+il riassunto, l'unione), e il server lo toglie comunque prima di salvare (`DurableNote.withoutPainScores`: «(4/10)»,
+«fino a 4/10», «6 su 10», «at 3/10»). La riunione di notte lo toglie anche dalle note scritte dall'applicazione che
+restano.
+
+**Lo stile di vita fra le abitudini**, contato da Java come le altre e senza numeri nella frase:
+- **il sonno medio** delle quattro settimane finite ieri: «dorme poco» sotto le sette ore, con almeno sette notti lette
+  (`PhoneEvidence`);
+- **i passi medi** nella stessa finestra: «si muove poco» sotto i 5.000 al giorno, «si muove molto» dai 10.000, con
+  almeno sette giorni letti. Un giorno senza lettura non entra nella media, non vale zero; oggi non entra (alle tre di
+  notte è appena cominciato);
+- **le sedute spostate spesso**, per disciplina: almeno tre spostate e almeno tre su dieci di quelle in agenda nelle
+  quattro settimane intere. Una seduta spostata prima non lo diceva (`touched` lo dice anche una nota cambiata): V171
+  aggiunge `planned_sessions.moved`, che segnano il trascinamento, il foglio che cambia il giorno e lo spostamento del
+  coach. Le righe di prima si segnano solo dove si può saperlo (un piano di schede, `plan_day` diverso dal giorno);
+  per il resto l'abitudine si costruisce da qui.
+
+Sonno e passi si leggono **solo con il consenso che li manda al coach**, nella stessa query (come `forTheCoach`, S-130):
+l'abitudine finisce nelle note che il coach legge, e senza consenso non ci deve arrivare nemmeno come media. **Le soglie
+le ha proposte Claude**: le sette ore sono il minimo che le linee guida danno per un adulto, 5.000 e 10.000 passi le due
+fasce che si usano per «sedentario» e «attivo», tre spostate su dieci la differenza fra un imprevisto e un'abitudine.
+Le corregge Luca, e quelle di allenamento le decide Davide.
+
+**Non fatto:**
+- le abitudini nuove arrivano al coach come le altre, dalle note; il calendario che Java riorganizza (`WeekRearranger`)
+  non le usa ancora: «sposta spesso» non cambia i costi della settimana;
+- non c'è un'abitudine «dorme bene»: chiesta era la media, e una frase su chi dorme abbastanza non cambia un consiglio;
+- le note chieste dall'atleta (`CHAT_NOTE`, le più vecchie) non si riscrivono per togliere un numero: sono parole sue,
+  e riscritte non tornerebbero indietro. Si possono riunire, perché la riunione chiude e non cancella.
+
+`APainScoreStaysOutOfTheNotesTest`, `ANewNoteReplacesTheOldOnesTest`, `NoteMergerTest` (rossa con il rifiuto della
+notte detto «niente da unire»), `AMovedSessionSaysSoTest`, `TheLifestyleBecomesHabitsTest`, tutte viste rosse senza la
+correzione; `TheNotesSaidTwiceAreTidiedIT` e `TheLifestyleIsReadUnderConsentIT` eseguite sul PostgreSQL di qui.

@@ -21,12 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Le notti importate dal telefono.
  *
- * <p>Sono <b>mostrate e basta</b>, esattamente come i passi: non entrano nella prontezza, non
- * entrano nel carico e non arrivano al coach. È una decisione, non una dimenticanza — *"poi si
- * deciderà se includere passi e sonno nella prontezza"* — e finché resta aperta il numero misurato
- * non deve mescolarsi con il sonno che l'atleta dichiara nel check-in giornaliero: sono due
- * risposte alla stessa domanda, e un punteggio che le sommasse non saprebbe più dire quale delle
- * due sta riportando.
+ * <p>Non entrano nella prontezza e non entrano nel carico, esattamente come i passi. È una decisione, non una
+ * dimenticanza — *"poi si deciderà se includere passi e sonno nella prontezza"* — e finché resta aperta il numero
+ * misurato non deve mescolarsi con il sonno che l'atleta dichiara nel check-in giornaliero: sono due risposte alla
+ * stessa domanda, e un punteggio che le sommasse non saprebbe più dire quale delle due sta riportando. Al coach
+ * arrivano, con il consenso al testo che lo dice: le ultime notti nel blocco di Salute
+ * ({@code HealthSleepRepository.forTheCoach}, S-130) e dal 22/10 la media di quattro settimane come abitudine
+ * ({@link #forTheHabits}, {@link PhoneEvidence}).
  */
 @Service
 public class HealthSleepService {
@@ -71,6 +72,16 @@ public class HealthSleepService {
     @Transactional(readOnly = true)
     public java.util.Optional<SleepAverage> yearAverage(UUID userId) {
         return enabled ? repository.averageSince(userId, HealthStepsService.oldestKept())
+                : java.util.Optional.empty();
+    }
+
+    /**
+     * La notte media delle quattro settimane finite ieri, per le abitudini della notte ({@link PhoneEvidence}): solo con
+     * il consenso per il coach, e vuota con il pilota spento.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<SleepAverage> forTheHabits(UUID userId, LocalDate today) {
+        return enabled ? repository.averageForTheCoach(userId, today.minusDays(PhoneEvidence.WINDOW_DAYS), today)
                 : java.util.Optional.empty();
     }
 

@@ -129,6 +129,30 @@ public class HealthStepsRepository {
                 """, Boolean.class, userId, since));
     }
 
+    /**
+     * I passi medi al giorno fra {@code from} e il giorno prima di {@code until}, per le abitudini della notte: una lettura
+     * per giorno, la più recente (mai una somma fra due telefoni), e solo con il consenso che dice che i passi arrivano al
+     * coach, come {@link #forTheCoach}.
+     */
+    public java.util.Optional<StepsAverage> averageForTheCoach(UUID userId, LocalDate from, LocalDate until) {
+        return jdbc.query("""
+                SELECT COUNT(*)::int AS days, ROUND(AVG(steps))::int AS steps
+                FROM (SELECT DISTINCT ON (day) steps
+                        FROM health_daily_steps r
+                       WHERE r.user_id = ? AND r.day >= ? AND r.day < ?
+                         AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                                     AND c.scope = ? AND c.text_version >= ?)
+                       ORDER BY day, observed_at DESC) day
+                """, (row, index) -> row.getInt("days") == 0 ? null
+                        : new StepsAverage(row.getInt("steps"), row.getInt("days")),
+                userId, from, until, HealthConsentRepository.STEPS, HealthConsentRepository.STILL_VALID_FROM)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    /** I passi medi al giorno, e su quanti giorni: una media di tre giorni e una di trenta non dicono la stessa cosa. */
+    public record StepsAverage(int steps, int days) {
+    }
+
     /** Le calorie attive e a riposo di un giorno, dal telefono; quelle a riposo possono mancare. */
     public record DayEnergy(int activeKcal, Integer basalKcal) {
     }
