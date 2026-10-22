@@ -203,9 +203,11 @@ public class DashboardController {
         // saperlo cambia come si legge tutto il resto della pagina - e serve a chi indaga, perche'
         // e' LO STESSO valore che entra nei prompt del coach, da CurrentAthlete.now(). Se un giorno
         // il coach sbagliasse ancora data, la riga in cima dice subito se ha sbagliato lui o se
-        // l'applicazione intera crede di essere in un altro giorno.
-        model.addAttribute("todayLabel", athlete.now()
-                .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+        // l'applicazione intera crede di essere in un altro giorno. Dal 22/10 l'ora si legge come «ultima
+        // sincronizzazione»: e' il momento in cui la pagina ha preso i dati (la frase e' nei dizionari).
+        model.addAttribute("todayDate", athlete.now()
+                .date(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+        model.addAttribute("todayClock", athlete.now().clock());
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
         trace.mark("summary");

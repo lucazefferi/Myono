@@ -57,7 +57,11 @@
     <header class="page-top page-top-hero">
         <!--/* Il disegno astratto e' la stessa immagine del mock (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): il ritaglio della
              parte destra della carta, senza il testo, in `saluto-onda.webp`; la posa e' nel foglio (`.page-top-hero::before`). */-->
-        <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
+        <!--/* «giovedì 22 ottobre, ultima sincronizzazione 23:25» (22/10): l'ora e' quella in cui la pagina ha preso i dati,
+             e la riga lo dice invece di sembrare un orologio. Due pezzi: dove la riga non ci sta va a capo dopo la
+             virgola, e «ultima sincronizzazione» resta attaccata alla sua ora (a 390 punti si separavano). */-->
+        <p class="greet-today" th:if="${todayDate}"><span th:text="${todayDate} + ','">Sunday 13 September,</span>
+            <span class="greet-sync" th:text="#{dashboard.lastSync(${todayClock})}">last synced 22:09</span></p>
         <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
     </header>
 

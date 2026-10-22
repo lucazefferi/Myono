@@ -67,16 +67,21 @@ public record AthleteNow(ZoneId zone, LocalDate today, LocalTime time) {
     }
 
     /**
-     * "domenica 13 settembre, 22:09" — come lo legge una persona, nella sua lingua.
+     * "domenica 13 settembre" — il giorno come lo legge una persona, nella sua lingua.
      *
      * <p>Per la riga in cima alla home. Il giorno della settimana per esteso e' la meta' che serve:
      * chi apre l'applicazione la domenica sera sa che e' domenica, ma la settimana di allenamento
      * finisce quella notte, e vederlo scritto e' cio' che rende leggibile tutto il resto della
-     * pagina.
+     * pagina. L'ora la riga la dice a parte, come «ultima sincronizzazione» ({@link #clock}).
      */
-    public String readable(Locale locale) {
+    public String date(Locale locale) {
         String weekday = today.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
         String month = today.getMonth().getDisplayName(TextStyle.FULL, locale);
-        return weekday + " " + today.getDayOfMonth() + " " + month + ", " + time;
+        return weekday + " " + today.getDayOfMonth() + " " + month;
+    }
+
+    /** "22:09": l'ora al minuto, come la scrive la riga in cima alla home. */
+    public String clock() {
+        return String.format("%02d:%02d", time.getHour(), time.getMinute());
     }
 }

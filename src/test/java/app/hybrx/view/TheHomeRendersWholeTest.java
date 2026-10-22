@@ -172,10 +172,12 @@ class TheHomeRendersWholeTest {
         // La data c'e', ed e' quella dell'atleta: un ordine controllato con indexOf e' vero anche
         // quando uno dei due manca (-1), e la riga della data e' sparita senza che niente andasse
         // rosso (verifiche del 26/09).
-        String date = now.readable(org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        String date = now.date(org.springframework.context.i18n.LocaleContextHolder.getLocale());
         assertThat(main)
-                .as("la data di oggi in cima, la stessa che entra nei prompt del coach")
-                .contains("<p class=\"greet-today\">" + date + "</p>");
+                .as("la data di oggi in cima, la stessa che entra nei prompt del coach, e l'ora come ultima"
+                        + " sincronizzazione (22/10)")
+                .containsPattern("<p class=\"greet-today\"><span>" + date + ",</span>\\s*"
+                        + "<span class=\"greet-sync\">ultima sincronizzazione 21:30</span></p>");
         assertThat(main.indexOf("page-title"))
                 .as("la data e' l'occhiello, il saluto il titolo")
                 .isGreaterThan(main.indexOf("greet-today"));

@@ -943,6 +943,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2, il grigio di
    .gauge-caption: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
    proprieta' ereditata vale `inherit` - la data usciva bianca come il saluto (verifiche del 26/09). */
+/* «ultima sincronizzazione 23:25» resta intera: dove la riga non ci sta va a capo dopo la data (22/10). */
+.greet-today .greet-sync { white-space: nowrap; }
 .greet-today {
   margin: 0 0 6px;
   font-size: 12px;
