@@ -35727,8 +35727,11 @@ aperte a tutti.
 `prepare.mjs` scrive le nostre cinque densità, quadrata, rotonda e il primo piano dell'icona adattiva, e il fondo
 dell'icona adattiva diventa il colore del fondo dell'anello, al posto del bianco del modello.
 
-**La vetrina arrotonda l'icona nel riquadro «Installa».** La H aveva la cornice arrotondata disegnata dentro; l'anello è
-a tutto campo, come vuole un telefono, e lì la pagina gli dà gli angoli delle icone di iOS.
+**La vetrina arrotonda l'icona nel riquadro «Installa», e la contorna.** La H aveva la cornice arrotondata disegnata
+dentro; l'anello è a tutto campo, come vuole un telefono, e lì la pagina gli dà gli angoli delle icone di iOS. E un filo
+di due pixel con la corsa dell'anello, dal colore principale al secondo (Luca: *«fagli un bordino color gradiente per
+definirlo su fondo nero»*): scuro su scuro, il riquadro non si vedeva. Solo nella pagina: nelle icone il filo lo
+taglierebbe la maschera del telefono, che ha una forma diversa per ogni sistema.
 
 **Non fatto:** il marchio nella barra dell'app e nella vetrina (l'anello con la parola, che segue l'accento
 dell'atleta) resta quello di prima: era chiesto per la favicon e per l'icona dell'app. Chi ha già l'app sulla schermata

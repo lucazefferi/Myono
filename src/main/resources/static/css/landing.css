@@ -1157,11 +1157,18 @@ p.lp-signout {
   gap: clamp(20px, 4vw, 40px);
 }
 /* L'icona com'e' sulla schermata Home: dal 22/10 l'anello e' a tutto campo e la forma la mette il telefono, quindi qui
-   gli angoli tondi li mette la pagina (il 22,37% del lato, la curva delle icone di iOS). */
+   gli angoli tondi li mette la pagina (il 22,37% del lato, la curva delle icone di iOS). E un filo di due pixel con la
+   corsa dell'anello, dal colore principale in basso a sinistra al secondo in alto a destra (Luca, 22/10: «un bordino
+   color gradiente per definirlo su fondo nero»): l'icona e' scura sul fondo scuro della vetrina, e senza il filo il
+   riquadro non si vedeva. Il filo e' lo sfondo che resta nel margine interno: l'immagine si ritaglia sulla curva del
+   suo contenuto, quindi il bordo segue gli angoli tondi senza una maschera. */
 .lp-install__icon {
+  box-sizing: border-box;
   width: 112px;
   height: 112px;
+  padding: 2px;
   border-radius: 25px;
+  background: linear-gradient(45deg, var(--accent), var(--accent-2));
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
 }
 .lp-install .lp-head { margin-bottom: 26px; }
