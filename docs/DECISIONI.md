@@ -606,6 +606,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
+- 2026-10-22 (4) — In cima alla home il giorno al posto del saluto, e sopra «Ultima sincronizzazione» con l'orario
 
 ### Mobile e integrazioni
 
@@ -35594,3 +35595,29 @@ dal totale che manca.
 e `AFinishedWorkoutReadsTest` (rosse con le carte scrivibili a seduta finita), `TheCoachAtTheEndIsSaidOnceTest`
 («Termina» non chiede il riepilogo, il riquadro sì), `TheLoadTrendOpensFromTheCardTest.oneSessionIsShown`. Guardato
 nel browser a 360 e 390: spunte, «Termina», le carte, il trend.
+
+## 2026-10-22 (4) — In cima alla home il giorno al posto del saluto, e sopra «Ultima sincronizzazione» con l'orario
+
+Chiesto il 22/10 alle 23:26, con la cattura della home di Davide e «Ciao, Davide» barrato: *«anziché solo l'ora metti giorno e data,
+"ultima sincronizzazione" orario»*. E: *«tieni in sospeso i push precedenti, facciamo un test railway»*, cioè questo
+cambiamento da solo, per provare il deploy.
+
+**Cosa c'è adesso.** Il titolo della carta è il giorno, «Giovedì 22 ottobre» (`AthleteNow.day`). Era l'occhiello dal 13/09
+con l'ora, e resta lo stesso valore che entra nei prompt del coach: se un coach sbagliasse giorno, il titolo dice
+ancora se ha sbagliato lui o l'applicazione intera. L'occhiello è **l'ultima sincronizzazione con il telefono**, l'ultima
+lettura riuscita di passi, sonno o allenamenti: l'ora se è di oggi, «21/10, 23:20» se no (`AthleteNow.when`, nel fuso
+dell'atleta). Senza la data, una lettura di ieri sera alle 23:20 sembrerebbe di stasera. Quando la lettura all'apertura
+dell'app finisce, `health-sync.js` riscrive l'orario senza ricaricare la pagina, con la frase che il server lascia sul
+markup.
+
+**Il saluto se n'è andato, e il nome con lui**: dalla home non si legge più (`displayName` esce dal modello, e
+`dashboard.greeting` dai due dizionari).
+
+**Non fatto:** chi non ha mai sincronizzato il telefono (chi usa il sito dal browser, o non ha dato il consenso) non ha
+l'occhiello: la carta mostra solo il giorno. L'ora di adesso non c'è più da nessuna parte nella home; il telefono la
+mostra già.
+
+`TheDateOnTheHomePageTest` (il giorno nelle due lingue, l'ultima sincronizzazione di oggi, di ieri e a cavallo della
+mezzanotte di Roma) e `TheHomeRendersWholeTest.theEyebrowSaysTheLastSync` (la pagina resa: la riga con l'ora, con la
+data, e nascosta senza letture), viste rosse togliendo la data a una lettura di un altro giorno. Guardata a 360 e 390,
+anche con «Mercoledì 30 settembre», la data più lunga: una riga.

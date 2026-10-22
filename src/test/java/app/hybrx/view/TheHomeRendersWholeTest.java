@@ -112,6 +112,7 @@ class TheHomeRendersWholeTest {
     private final NutritionService nutrition = mock(NutritionService.class);
     private final DashboardCommentService comments = mock(DashboardCommentService.class);
     private final app.hybrx.service.DietPlanStore dietPlans = mock(app.hybrx.service.DietPlanStore.class);
+    private final HealthConsentService consent = mock(HealthConsentService.class);
 
     private final AthleteNow now = new AthleteNow(ZoneId.of("Europe/Rome"), SATURDAY, LocalTime.of(21, 30));
 
@@ -142,7 +143,7 @@ class TheHomeRendersWholeTest {
 
         controller = new DashboardController(dashboard, mock(MemoryService.class),
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), nextWorkout, planned,
-                dailyEnergy, steps, mock(HealthConsentService.class), mock(HealthSleepService.class),
+                dailyEnergy, steps, consent, mock(HealthSleepService.class),
                 mock(DailyCheckInService.class), mock(LastSessionsService.class),
                 comments, mock(WeightLogService.class), users,
                 mock(TrainingPlanService.class), workouts,
@@ -172,13 +173,16 @@ class TheHomeRendersWholeTest {
         // La data c'e', ed e' quella dell'atleta: un ordine controllato con indexOf e' vero anche
         // quando uno dei due manca (-1), e la riga della data e' sparita senza che niente andasse
         // rosso (verifiche del 26/09).
-        String date = now.readable(org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        String date = now.day(org.springframework.context.i18n.LocaleContextHolder.getLocale());
         assertThat(main)
-                .as("la data di oggi in cima, la stessa che entra nei prompt del coach")
-                .contains("<p class=\"greet-today\">" + date + "</p>");
+                .as("il giorno di oggi e' il titolo (dal 22/10), lo stesso che entra nei prompt del coach")
+                .contains("<h1 class=\"page-title\">" + date + "</h1>")
+                .doesNotContain("Ciao,");
         assertThat(main.indexOf("page-title"))
-                .as("la data e' l'occhiello, il saluto il titolo")
+                .as("l'occhiello sta sopra al titolo")
                 .isGreaterThan(main.indexOf("greet-today"));
+        assertThat(main).as("chi non ha mai sincronizzato non ha la riga: c'e', nascosta, per lo script")
+                .containsPattern("<p class=\"greet-today\" data-last-sync[^>]* hidden=\"hidden\"></p>");
 
         String hero = main.substring(main.indexOf("id=\"load\""), main.indexOf("</section>", main.indexOf("id=\"load\"")));
         // SUBITO sotto la parola dello stato, cioe' prima della lettura del coach: «dopo» e basta
@@ -374,6 +378,28 @@ class TheHomeRendersWholeTest {
         return new app.hybrx.controller.NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans), currentUser,
                 mock(app.hybrx.controller.PhotoUploadLimit.class), new app.hybrx.controller.PhotoIntake());
+    }
+
+    /**
+     * <b>«Ultima sincronizzazione» in cima, e il giorno come titolo</b> (22/10, con «Ciao, Davide» barrato:
+     * <i>«anziché solo l'ora metti giorno e data, "ultima sincronizzazione" orario»</i>). L'ultima lettura dal telefono,
+     * nel fuso dell'atleta: l'ora se è di oggi, con la data se è di un altro giorno. E la frase che lo script riscrive
+     * dopo la lettura all'apertura, sul markup.
+     */
+    @Test
+    @DisplayName("l'occhiello dice l'ultima sincronizzazione, con la data se non e' di oggi")
+    void theEyebrowSaysTheLastSync() throws Exception {
+        when(consent.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps"), java.util.Map.of("steps", java.time.Instant.parse("2026-09-26T18:20:00Z"))));
+        String today = home();
+        assertThat(today).containsPattern(
+                "<p class=\"greet-today\" data-last-sync data-last-sync-text=\"Ultima sincronizzazione \\{0}\">"
+                        + "Ultima sincronizzazione 20:20</p>");
+
+        when(consent.state(ATHLETE)).thenReturn(new app.hybrx.repository.HealthConsentRepository.State(
+                java.util.Set.of("steps"), java.util.Map.of("steps", java.time.Instant.parse("2026-09-24T06:14:00Z"))));
+        assertThat(home()).as("di due giorni fa: senza la data sembrerebbe di oggi")
+                .contains(">Ultima sincronizzazione 24/09, 08:14</p>");
     }
 
     private String home() throws Exception {

@@ -438,6 +438,15 @@
    */
   function touch(ms) {
     lastRead = ms;
+    // L'occhiello della home, «Ultima sincronizzazione 23:20» (22/10): la lettura e' appena finita, quindi e' di oggi
+    // e basta l'ora. Cercato adesso e non all'avvio: la home arriva anche senza ricaricare la pagina.
+    var lastSync = root.document.querySelector('[data-last-sync]');
+    if (lastSync && lastSync.dataset.lastSyncText) {
+      var at = new Date(ms);
+      lastSync.textContent = lastSync.dataset.lastSyncText.replace('{0}',
+        String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
+      lastSync.hidden = false;
+    }
     if (whenLine && card.dataset.lastReadText) {
       whenLine.textContent = card.dataset.lastReadText.replace('{0}', stamped(ms));
     }

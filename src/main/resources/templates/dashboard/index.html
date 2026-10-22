@@ -27,38 +27,34 @@
       model invece che ricalcolati.
     */-->
     <!--/*
-      ---------- la testata: la data come occhiello, il saluto come titolo ----------
+      ---------- la testata: l'ultima sincronizzazione come occhiello, il giorno come titolo (dal 22/10) ----------
 
       Come ogni pagina della grafica nuova (mock 01, 26/09; `.page-top` nasce con «Gare, eventi e
-      obiettivi»): una riga piccola sopra e il titolo grande. Stavano dentro l'anello, il saluto
-      sopra e la data sotto, centrati.
+      obiettivi»): una riga piccola sopra e il titolo grande.
 
-      Il saluto e' l'h1 della pagina. Era un <h1 class="brand">Hybrx</h1> a 53px, duecento pixel
-      sotto lo stesso marchio nella barra in alto: il nome del prodotto detto due volte prima di dire
-      una cosa sull'allenamento. La barra tiene il marchio, questo tiene la persona.
+      IL GIORNO E' IL TITOLO, e il saluto non c'e' piu' (chiesto il 22/10, con la cattura della home e «Ciao,
+      Davide» barrato: «anziché solo l'ora metti giorno e data»). Era l'occhiello dal 13/09, e non e' un
+      ornamento: chiesto dopo una sera in cui i coach hanno sbagliato giorno in quattro modi diversi, una
+      gara annunciata per "domani" mentre era segnata sette giorni dopo. Serve all'atleta, perche' la
+      settimana finisce domenica notte, e a chi indaga, perche' e' LO STESSO valore che entra nei prompt
+      del coach - CurrentAthlete.now(), una lettura per richiesta. Composto in Java (AthleteNow.day): il
+      nome del giorno nella lingua dell'atleta e' una conversione, e le conversioni si fanno in Java.
 
-      th:text e non th:utext. Il nome e' quello che l'atleta ha scritto registrandosi, e th:utext
-      scrive il messaggio intero senza escape - parametro compreso - quindi un nome con dentro un
-      tag immagine con un gestore d'errore arrivava nel DOM come markup vivo. La CSP fermava il
-      gestore, che e' esattamente la cosa sbagliata su cui contare: la politica e' la seconda linea,
-      l'escape la prima. Nessun esempio in questo commento, di proposito: arriverebbe a ogni browser
-      che apre la home, e uno scanner non distingue un commento da un buco.
-
-      LA DATA DI OGGI, e non e' un ornamento. Chiesta dopo una sera in cui i coach hanno sbagliato
-      giorno in quattro modi diversi: una gara annunciata per "domani" mentre era segnata sette
-      giorni dopo, e "ci sono ancora un paio di sessioni da completare questa settimana" alle 22:09
-      di domenica. "Metti in alto in homepage la data corrente." Serve all'atleta, perche' la
-      settimana finisce domenica notte, e a chi indaga, perche' e' LO STESSO valore che entra nei
-      prompt del coach - CurrentAthlete.now(), una lettura per richiesta: se il coach sbagliasse
-      ancora data, questa riga dice subito se ha sbagliato lui o l'applicazione intera. Composta in
-      Java (AthleteNow.readable): il nome del giorno nella lingua dell'atleta e' una conversione, e
-      le conversioni si fanno in Java.
+      L'OCCHIELLO E' L'ULTIMA SINCRONIZZAZIONE con il telefono (AthleteNow.when: l'ora se e' di oggi, con la
+      data se no), al posto dell'ora attuale, che non diceva niente che il telefono non dica gia'.
     */-->
     <header class="page-top page-top-hero">
         <!--/* Il disegno astratto e' la stessa immagine del mock (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): il ritaglio della
              parte destra della carta, senza il testo, in `saluto-onda.webp`; la posa e' nel foglio (`.page-top-hero::before`). */-->
-        <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
-        <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
+        <!--/* Dal 22/10 (chiesto con il saluto barrato): l'occhiello e' l'ultima sincronizzazione con il telefono, il titolo
+             il giorno. La riga c'e' sempre, nascosta finche' non c'e' una lettura: health-sync.js la riscrive e la scopre
+             dopo la lettura all'apertura, con la frase che il server lascia sul markup. */-->
+        <th:block th:with="lastSync=${healthConsent != null ? healthConsent.lastRead() : null}">
+        <p class="greet-today" data-last-sync th:hidden="${lastSync == null}"
+           th:attr="data-last-sync-text=#{dashboard.lastSync('{0}')}"
+           th:text="${lastSync != null} ? #{dashboard.lastSync(${athleteNow.when(lastSync)})} : ''">Last synced 23:20</p>
+        </th:block>
+        <h1 class="page-title" th:text="${todayLabel}">Thursday 22 October</h1>
     </header>
 
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
