@@ -125,5 +125,23 @@ class ANewNoteReplacesTheOldOnesTest {
         })).isInstanceOf(NoteMerger.Refused.class);
         verify(memories, never()).markTidied(athlete);
     }
+    /**
+     * Una nota che l'atleta ha chiesto di ricordare non si riunisce mai (revisione del 22/10): sono parole sue, la
+     * potatura non le tocca, e al loro posto resterebbe un testo del modello che la potatura può cancellare.
+     */
+    @Test
+    @DisplayName("una nota chiesta dall'atleta non viene offerta per la riunione, e non si chiude")
+    void aNoteTheAthleteAskedForIsNeverMerged() {
+        MemoryEntry asked = note("Non può correre il martedì per lavoro.", MemorySource.CHAT_NOTE);
+        neighbours(asked);
+        java.util.List<java.util.List<MemoryEntry>> offered = new java.util.ArrayList<>();
+        memory.rememberIfNew(athlete, "Il martedì lavora fino a tardi.", MemorySource.SELF_REPORT, (text, near) -> {
+            offered.add(near);
+            return Optional.of(new MemoryService.Merge("Il martedì non corre: lavora.", List.of(asked.id())));
+        });
+        assertThat(offered).as("niente da offrire: il modello non e' nemmeno chiamato").isEmpty();
+        verify(memories, never()).saveReplacing(any(), any(), any(), any(), any(), any(), any());
+    }
 }
+
 

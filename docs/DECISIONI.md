@@ -35681,9 +35681,19 @@ Le corregge Luca, e quelle di allenamento le decide Davide.
 - le abitudini nuove arrivano al coach come le altre, dalle note; il calendario che Java riorganizza (`WeekRearranger`)
   non le usa ancora: «sposta spesso» non cambia i costi della settimana;
 - non c'è un'abitudine «dorme bene»: chiesta era la media, e una frase su chi dorme abbastanza non cambia un consiglio;
-- le note chieste dall'atleta (`CHAT_NOTE`, le più vecchie) non si riscrivono per togliere un numero: sono parole sue,
-  e riscritte non tornerebbero indietro. Si possono riunire, perché la riunione chiude e non cancella.
+- le note chieste dall'atleta (`CHAT_NOTE`, le più vecchie) non si riscrivono per togliere un numero e **non si
+  riuniscono**: sono parole sue, la potatura non le tocca, e al loro posto resterebbe un testo del modello che la
+  potatura può cancellare.
 
-`APainScoreStaysOutOfTheNotesTest`, `ANewNoteReplacesTheOldOnesTest`, `NoteMergerTest` (rossa con il rifiuto della
+**Corretto prima del rilascio, dalla revisione del codice del 22/10.** Il filtro del dolore cercava «a» e «di» prima del
+numero anche in coda a una parola («caviglia 5/10» diventava «cavigli»), e prendeva per un dolore ogni «N/10»: «il
+19/10/2026» diventava «il/2026», «salta 3 su 10 sedute» diventava «Salt sedute». La prima notte la riunione l'avrebbe
+passato su tutte le note scritte dall'applicazione, senza ritorno. Ora il numero va da 0 a 10, non sta mai dentro una
+data, la parolina che lo precede è una parola intera, e si toglie solo se nella stessa frase, prima, c'è una parola del
+dolore (dolore, fastidio, male, fitta, pain…). E la prima versione offriva alla riunione anche le note chieste
+dall'atleta. Le altre voci della revisione restano aperte (DA-FARE, a Luca).
+
+`APainScoreStaysOutOfTheNotesTest` (con i casi della revisione: parole, date, conteggi), `ANewNoteReplacesTheOldOnesTest`
+(con la nota chiesta dall'atleta che non si riunisce), `NoteMergerTest` (rossa con il rifiuto della
 notte detto «niente da unire»), `AMovedSessionSaysSoTest`, `TheLifestyleBecomesHabitsTest`, tutte viste rosse senza la
 correzione; `TheNotesSaidTwiceAreTidiedIT` e `TheLifestyleIsReadUnderConsentIT` eseguite sul PostgreSQL di qui.

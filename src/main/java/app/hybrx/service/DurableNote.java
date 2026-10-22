@@ -37,19 +37,33 @@ final class DurableNote {
     };
 
     /**
+     * A pain word before a score, in the same sentence and at most 160 characters back: only then is «4/10» a pain and not a date (il 5/10) or a
+     * count (3 su 10 sedute). Revisione del 22/10, prima del rilascio: senza, il filtro cancellava «il 19/10/2026» e
+     * «3 su 10 sedute», e la prima notte la riunione l'avrebbe passato su tutte le note scritte dall'applicazione.
+     */
+    private static final String AFTER_A_PAIN =
+            "(?<=(?:dolor|fastidi|\\bmale\\b|dolent|indolenz|fitt|pain|ache|sore|discomfort)[^.;!?\\n]{0,160})";
+
+    /**
+     * The score itself: a number from 0 to 10, never the inside of a date («19/10», «5/10/2026»).
+     */
+    private static final String A_SCORE =
+            "(?<![\\d/])(?:10|\\d)(?:[.,]\\d)?\\s*(?:/|su|out of)\\s*10\\b(?!/\\d)";
+
+    /**
      * A pain score in brackets: «(4/10)», «(6 su 10)».
      */
     private static final java.util.regex.Pattern SCORE_IN_BRACKETS = java.util.regex.Pattern.compile(
-            "\\s*\\(\\s*\\d{1,2}(?:[.,]\\d)?\\s*(?:/|su|out of)\\s*10\\s*\\)",
-            java.util.regex.Pattern.CASE_INSENSITIVE);
+            AFTER_A_PAIN + "\\s*\\(\\s*" + A_SCORE + "\\s*\\)",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
 
     /**
      * A pain score in the sentence, with the little word that leads to it: «fino a 4/10», «a 3/10», «6 su 10», «at 3/10».
+     * The little word is a whole word (\\b): without it «caviglia 5/10» lost its last letter, read as «a».
      */
     private static final java.util.regex.Pattern SCORE_IN_THE_SENTENCE = java.util.regex.Pattern.compile(
-            ",?\\s*(?:(?:fino|ancora|up)\\s+(?:a|to)\\s+|(?:a|di|at|of)\\s+)?"
-                    + "\\d{1,2}(?:[.,]\\d)?\\s*(?:/|su|out of)\\s*10\\b",
-            java.util.regex.Pattern.CASE_INSENSITIVE);
+            AFTER_A_PAIN + ",?\\s*(?:\\b(?:fino|ancora|up)\\s+(?:a|to)\\s+|\\b(?:a|di|at|of)\\s+)?" + A_SCORE,
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
 
     private DurableNote() {
     }

@@ -50,6 +50,30 @@ class APainScoreStaysOutOfTheNotesTest {
                 .isEqualTo("Knee pain when running downhill.");
     }
 
+    /**
+     * I casi della revisione del 22/10, prima del rilascio: il filtro cercava «a» e «di» prima del numero anche in coda a
+     * una parola, e prendeva per un dolore ogni «N/10». La prima notte la riunione l'avrebbe passato su tutte le note
+     * scritte dall'applicazione, riscrivendole senza ritorno.
+     */
+    @Test
+    @DisplayName("le parole restano intere, e le date e i conteggi su dieci non sono un dolore")
+    void wordsDatesAndCountsStay() {
+        assertThat(DurableNote.withoutPainScores("Dolore alla caviglia 5/10 in discesa."))
+                .isEqualTo("Dolore alla caviglia in discesa.");
+        assertThat(DurableNote.withoutPainScores("Fastidio sulla tibia 3/10"))
+                .isEqualTo("Fastidio sulla tibia");
+        assertThat(DurableNote.withoutPainScores("Ha una gara il 19/10/2026 a Milano."))
+                .isEqualTo("Ha una gara il 19/10/2026 a Milano.");
+        assertThat(DurableNote.withoutPainScores("Gara il 5/10 a Torino, poi riposo."))
+                .as("il 5 ottobre: un numero da uno a dieci, ma nessun dolore nella frase")
+                .isEqualTo("Gara il 5/10 a Torino, poi riposo.");
+        assertThat(DurableNote.withoutPainScores("Salta 3 su 10 sedute di forza."))
+                .isEqualTo("Salta 3 su 10 sedute di forza.");
+        assertThat(DurableNote.withoutPainScores("Dolore al ginocchio dal 19/10, ora a 3/10."))
+                .as("la data resta anche accanto a un dolore, il numero del dolore no")
+                .isEqualTo("Dolore al ginocchio dal 19/10, ora.");
+    }
+
     @Test
     @DisplayName("gli altri numeri restano: chili, distanze, frazioni che non sono un dolore")
     void otherNumbersStay() {
