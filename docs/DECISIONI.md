@@ -606,7 +606,6 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (6) — La serie fatta nel colore di dettaglio: la spunta piena, le caselle e il numero
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
-- 2026-10-22 (4) — Sulla home l'ora si legge come «ultima sincronizzazione», e la carta resta com'era
 
 ### Mobile e integrazioni
 
@@ -35595,25 +35594,3 @@ dal totale che manca.
 e `AFinishedWorkoutReadsTest` (rosse con le carte scrivibili a seduta finita), `TheCoachAtTheEndIsSaidOnceTest`
 («Termina» non chiede il riepilogo, il riquadro sì), `TheLoadTrendOpensFromTheCardTest.oneSessionIsShown`. Guardato
 nel browser a 360 e 390: spunte, «Termina», le carte, il trend.
-
-## 2026-10-22 (4) — Sulla home l'ora si legge come «ultima sincronizzazione», e la carta resta com'era
-
-Chiesto il 22/10 alle 23:26, con la cattura della home: *«anziché solo l'ora metti giorno e data, "ultima
-sincronizzazione" orario»*, e poi, davanti alla prima versione: *«La card deve rimanere identica! Solo che dopo la data e
-prima dell'ora aggiungi "ultima sincronizzazione"»*.
-
-**La prima versione aveva capito un'altra cosa, ed è stata annullata.** Aveva tolto «Ciao, Davide», messo il giorno come
-titolo e, sopra, l'ultima lettura dal telefono (`bfcb6d54`). Annullata con un revert su `main` (`6120ab94`), senza
-riscrivere la storia: la carta è tornata com'era.
-
-**Cosa c'è adesso.** La riga piccola dice «giovedì 22 ottobre, ultima sincronizzazione 23:25». L'ora è la stessa di
-prima, il momento in cui la pagina ha preso i dati, ed è lo stesso istante che entra nei prompt del coach: ora la riga
-dice cos'è, invece di sembrare un orologio. Il giorno e l'ora li compone Java (`AthleteNow.date`, `AthleteNow.clock`),
-la frase sta nei dizionari (`dashboard.lastSync`). Il resto della carta è identico.
-
-**A capo dopo la virgola.** A 360 e a 390 punti la riga non ci sta, e andando a capo da sola separava «sincronizzazione»
-dalla sua ora. Ora la data e «ultima sincronizzazione 23:25» sono due pezzi, e il secondo non si spezza
-(`.greet-sync`). Dove c'è spazio resta una riga sola.
-
-`TheHomeRendersWholeTest` (la pagina resa ha la data e «ultima sincronizzazione» con l'ora: vista rossa con la frase
-senza le due parole) e `TheDateOnTheHomePageTest`. Guardata a 360 e 390, nei due temi.

@@ -79,8 +79,7 @@ class TheDateOnTheHomePageTest {
         assertThat(top)
                 .as("la riga c'è, nella testata")
                 .contains("class=\"greet-today\"")
-                .contains("th:text=\"${todayDate} + ','\"")
-                .contains("<span class=\"greet-sync\" th:text=\"#{dashboard.lastSync(${todayClock})}\">");
+                .contains("th:text=\"${todayLabel}\"");
         assertThat(top.indexOf("greet-today"))
                 .as("sopra il saluto: e' l'occhiello, il saluto e' il titolo")
                 .isLessThan(top.indexOf("class=\"page-title\""));
@@ -123,9 +122,10 @@ class TheDateOnTheHomePageTest {
         AthleteNow sundayNight = new AthleteNow(ZoneId.of("Europe/Rome"),
                 LocalDate.of(2026, 9, 13), LocalTime.of(22, 9));
 
-        assertThat(sundayNight.date(Locale.ITALIAN)).isEqualTo("domenica 13 settembre");
-        assertThat(sundayNight.date(Locale.ENGLISH)).isEqualTo("Sunday 13 September");
-        assertThat(sundayNight.clock()).isEqualTo("22:09");
+        assertThat(sundayNight.readable(Locale.ITALIAN))
+                .isEqualTo("domenica 13 settembre, 22:09");
+        assertThat(sundayNight.readable(Locale.ENGLISH))
+                .isEqualTo("Sunday 13 September, 22:09");
     }
 
     /**
