@@ -6401,6 +6401,109 @@ window.hybrxPagina = (function () {
 
 
 /* ---------------------------------------------------------------------------
+ * Tirare giu' per aggiornare.
+ *
+ * Luca, 22/10: «scorrendo in basso la schermata si attiva l'icona del cerchio che si carica per refreshare (come sulle
+ * pagine web)». Con la pagina gia' in cima, il dito che tira giu' fa scendere il cerchio sotto la barra
+ * (.pull-refresh, scritto dal layout) e lo riempie; pieno, lasciando, la pagina si ricarica e il cerchio gira finche'
+ * arriva quella nuova. Lasciato prima, torna su e non succede niente.
+ *
+ * SOLO NELL'APP. Il browser del telefono ha il suo, e due sarebbero due ricaricamenti. Il layout lo scrive solo dove c'e'
+ * la barra in alto: le pagine a schermo intero sono la corsa dal vivo, che un ricaricamento interromperebbe.
+ *
+ * NON PARTE dove il dito ha gia' un altro lavoro: un foglio aperto, il menu, un campo, un contenitore che scorre per conto
+ * suo e non e' in cima, un elemento che si trascina (touch-action: none, come le sedute dell'agenda), e un gesto che va
+ * piu' di lato che in giu'. Ascolti passivi: non ferma mai lo scorrimento, guarda e basta.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  /** Quanto tirare, in punti gia' frenati, per ricaricare. */
+  var SOGLIA = 70;
+  /** Il cerchio scende la meta' del dito, come nei browser: un tiro che segue il dito pari pari sembra rotto. */
+  var FRENO = 0.5;
+  /** Oltre, il cerchio non scende piu'. */
+  var PIU_GIU = 96;
+
+  var segno = null;
+  var arco = null;
+  var inizio = null;
+  var tiro = 0;
+  var pronto = false;
+
+  function nellApp() {
+    var capacitor = window.Capacitor;
+    return !!(capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform());
+  }
+
+  function haGiaUnLavoro(elemento) {
+    for (var nodo = elemento; nodo && nodo.nodeType === 1 && nodo !== document.body; nodo = nodo.parentElement) {
+      if (nodo.matches('dialog, .menu-panel, input, textarea, select, [contenteditable]')) return true;
+      if (nodo.scrollTop > 0) return true;
+      var tocco = window.getComputedStyle(nodo).touchAction;
+      if (tocco === 'none' || tocco === 'pan-x') return true;
+    }
+    return false;
+  }
+
+  function disegna() {
+    var parte = Math.min(tiro / SOGLIA, 1);
+    segno.style.setProperty('--tiro', Math.min(tiro, PIU_GIU) + 'px');
+    if (arco) arco.style.strokeDashoffset = String(Math.round(100 - parte * 100));
+    segno.classList.toggle('is-pulling', tiro > 4);
+    pronto = parte >= 1;
+    segno.classList.toggle('is-ready', pronto);
+  }
+
+  function lascia() {
+    inizio = null;
+    tiro = 0;
+    pronto = false;
+    if (segno && !segno.classList.contains('is-refreshing')) {
+      segno.classList.remove('is-pulling', 'is-ready');
+      segno.style.removeProperty('--tiro');
+    }
+  }
+
+  document.addEventListener('touchstart', function (event) {
+    segno = document.querySelector('.pull-refresh');
+    arco = segno && segno.querySelector('.pull-refresh-arc');
+    inizio = null;
+    if (!segno || segno.classList.contains('is-refreshing') || event.touches.length !== 1 || !nellApp()
+        || window.scrollY > 0 || document.querySelector('dialog[open]') || haGiaUnLavoro(event.target)) {
+      return;
+    }
+    inizio = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    tiro = 0;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (event) {
+    if (!inizio || event.touches.length !== 1) return;
+    var dx = event.touches[0].clientX - inizio.x;
+    var dy = event.touches[0].clientY - inizio.y;
+    // Di lato prima che in giu': e' un altro gesto (una pista che scorre, un ritorno indietro).
+    if (tiro === 0 && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) { lascia(); return; }
+    // Il dito torna su, o la pagina ha cominciato a scorrere: niente tiro.
+    if (window.scrollY > 0) { lascia(); return; }
+    tiro = Math.max(0, dy) * FRENO;
+    disegna();
+  }, { passive: true });
+
+  document.addEventListener('touchend', function () {
+    if (!inizio) return;
+    if (!pronto) { lascia(); return; }
+    inizio = null;
+    segno.style.setProperty('--tiro', SOGLIA + 'px');
+    segno.classList.remove('is-pulling', 'is-ready');
+    segno.classList.add('is-refreshing');
+    window.requestAnimationFrame(function () { window.location.reload(); });
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', lascia, { passive: true });
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Il tocco si sente e si vede: un piccolo battito, e una vibrazione leggerissima.
  *
  * Luca, 29/09: prima una rotazione, poi «sostituisci la rotazione degli

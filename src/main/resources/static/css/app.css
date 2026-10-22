@@ -18048,3 +18048,53 @@ h2.home-heading {
 .plan-sport-rows .record-tile > .record-open { align-self: stretch; padding: 12px 14px; }
 .plan-sport-rows .record-ico .ico { --ico-tint: var(--accent-text); color: var(--ico-tint); }
 .plan-sport-rows .record-open[aria-current="true"] { background: var(--accent-soft); border-radius: 11px; }
+
+/* ---------- tirare giu' per aggiornare ----------
+
+   Luca, 22/10: «l'icona del cerchio che si carica per refreshare, come sulle pagine web». Un disco sotto la barra in
+   alto, nascosto dietro di lei; scende con il dito (--tiro, da app.js) e l'arco nell'accento si riempie (lo
+   stroke-dashoffset lo scrive lo script, su una circonferenza lunga 100). Pieno, il disco si accende; lasciato pieno
+   gira finche' arriva la pagina nuova. Fisso e fuori dalla barra: la barra non si muove mai. Fra la barra (30) e la
+   carta del tempo di una seduta in corso (20). */
+.pull-refresh {
+  --tiro: 0px;
+  position: fixed;
+  top: var(--altezza-barra, 69px);
+  left: 50%;
+  z-index: 25;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-tile);
+  opacity: 0;
+  transform: translateY(calc(var(--tiro) - 48px));
+  pointer-events: none;
+  transition: opacity var(--motion-tap) var(--ease-exit), transform var(--motion-in) var(--ease-exit);
+}
+.pull-refresh.is-pulling,
+.pull-refresh.is-refreshing { opacity: 1; transition: none; }
+.pull-refresh svg { display: block; }
+.pull-refresh-track { fill: none; stroke: var(--line); stroke-width: 3; }
+.pull-refresh-arc {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.pull-refresh.is-ready { border-color: var(--accent-line); }
+/* Mentre la pagina nuova arriva: tre quarti di arco che girano. */
+.pull-refresh.is-refreshing .pull-refresh-arc { stroke-dashoffset: 25 !important; }
+.pull-refresh.is-refreshing svg { animation: pull-refresh-spin calc(var(--motion-big) * 2) linear infinite; }
+@keyframes pull-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh.is-refreshing svg { animation: none; }
+}
