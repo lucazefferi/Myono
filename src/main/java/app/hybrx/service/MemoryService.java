@@ -181,6 +181,14 @@ public class MemoryService {
     }
 
     /**
+     * The text of a note the application writes, as it is stored: stripped, and without pain scores
+     * ({@link DurableNote#withoutPainScores}, 22/10). Not for a note the athlete edits by hand: those are their words.
+     */
+    private static String written(String content) {
+        return content == null ? "" : DurableNote.withoutPainScores(content.strip());
+    }
+
+    /**
      * Remembers something about an athlete.
      *
      * @param content a single short sentence; longer text is rejected rather than truncated, since
@@ -188,6 +196,14 @@ public class MemoryService {
      * @return true when it was stored
      */
     public boolean remember(UUID userId, String content, MemorySource source) {
+        return remember(userId, content, source, NoteMerging.NONE);
+    }
+
+    /**
+     * The same, and a note on the subject of older ones takes their place ({@link NoteMerging}, 22/10): the nightly
+     * summary of the chat.
+     */
+    public boolean remember(UUID userId, String content, MemorySource source, NoteMerging merging) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null) {
             // Detto, come fa rememberIfNew: era l'unico modo in cui una nota non si salvava senza
@@ -195,7 +211,7 @@ public class MemoryService {
             log.warn("Memory for user {} not stored: no embedding model is configured", userId);
             return false;
         }
-        String cleaned = content == null ? "" : content.strip();
+        String cleaned = written(content);
         if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
             return false;
         }
@@ -206,13 +222,174 @@ public class MemoryService {
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
 
         try {
-            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
-            pruneIfNeeded(userId);
+            store(userId, model, cleaned, model.embed(cleaned), source, merging);
             return true;
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
             return false;
         }
+    }
+
+    /**
+     * Una nota nuova che riunisce le vecchie sullo stesso argomento (22/10): il testo, e quali vecchie sostituisce.
+     */
+    public record Merge(String note, List<UUID> replaces) {
+    }
+
+    /**
+     * Chi decide se una nota nuova parla della stessa cosa di quelle vicine, e scrive quella che le unisce.
+     *
+     * <p>Luca, 22/10, con tre riassunti sullo stesso ginocchio: <i>«una nuova osservazione sullo stesso argomento di una
+     * precedente deve sostituirla»</i>. Lo decide il modello ({@link NoteMerger}), perché «lo stesso argomento» è un salto
+     * di significato che una regola non sa fare; e qui arriva come funzione, passata dallo scrittore che il modello lo
+     * chiama già, perché questo servizio sta sotto agli strumenti del coach e non può dipendere dal modello
+     * (src/main/java/CLAUDE.md, i cicli fra bean). Vuoto: niente da unire, la nota nuova si salva com'è.
+     */
+    @FunctionalInterface
+    public interface NoteMerging {
+
+        /** Nessuna unione: chi scrive una nota senza un modello a portata di mano. */
+        NoteMerging NONE = (note, older) -> Optional.empty();
+
+        Optional<Merge> merge(String note, List<MemoryEntry> older);
+    }
+
+    /**
+     * Quanto lontane possono stare due note per essere chieste al modello come «forse lo stesso argomento». Larga di
+     * proposito, più del richiamo: chi decide è il modello, e una soglia stretta lascerebbe due note sullo stesso
+     * ginocchio scritte con parole diverse. Il costo è una chiamata in più quando una nota vicina c'è.
+     */
+    static final double SAME_SUBJECT_DISTANCE = 0.45;
+
+    /** Quante note vicine si danno al modello: le più vicine, abbastanza per un argomento. */
+    static final int SAME_SUBJECT_LOOKED_AT = 6;
+
+    /** Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Non più vere». */
+    static final String SUPERSEDED = "superseded";
+
+    /**
+     * La riga: la nota com'è, o quella che riunisce le vecchie al loro posto. Le vecchie si chiudono e non si cancellano:
+     * restano in «Non più vere», e si riaprono.
+     */
+    private void store(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
+            NoteMerging merging) {
+        Optional<Merge> merge = merging == NoteMerging.NONE ? Optional.empty()
+                : mergeWithNeighbours(userId, cleaned, embedding, merging);
+        if (merge.isPresent()) {
+            String merged = written(merge.get().note());
+            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged), source,
+                    merge.get().replaces(), SUPERSEDED);
+            log.info("Memory for user {} stored in place of {} older on the same subject", userId,
+                    merge.get().replaces().size());
+        } else {
+            memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
+        }
+        pruneIfNeeded(userId);
+    }
+
+    /**
+     * Le note aperte vicine, e quello che il modello ne fa. Si tiene solo una risposta che sostituisce note fra quelle
+     * date, con un testo che si può salvare: il resto è «niente da unire».
+     */
+    private Optional<Merge> mergeWithNeighbours(UUID userId, String cleaned, float[] embedding, NoteMerging merging) {
+        List<MemoryEntry> near = memories
+                .findSimilar(userId, embedding, SAME_SUBJECT_DISTANCE, SAME_SUBJECT_LOOKED_AT).stream()
+                .filter(entry -> entry.source() != MemorySource.PROFILE && entry.source() != MemorySource.INSIGHT)
+                .toList();
+        if (near.isEmpty()) {
+            return Optional.empty();
+        }
+        java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id).collect(java.util.stream.Collectors.toSet());
+        return merging.merge(cleaned, near)
+                .filter(merge -> merge.note() != null && merge.replaces() != null && !merge.replaces().isEmpty())
+                .filter(merge -> offered.containsAll(merge.replaces()))
+                .filter(merge -> {
+                    String text = written(merge.note());
+                    return !text.isBlank() && text.length() <= MAX_CONTENT_LENGTH;
+                });
+    }
+
+    /** Quante note di un atleta la riunione guarda in una notte: tutte quelle di un atleta normale. */
+    static final int TIDY_AT_MOST = 120;
+
+    /** Gli atleti con note di prima del 22/10 ancora da riunire, al più {@code limit}. */
+    public List<UUID> athletesWithNotesToTidy(int limit) {
+        return memories.athletesWithNotesToTidy(limit);
+    }
+
+    /**
+     * Le note dette due volte, riunite una volta sola (Luca, 22/10: «note doppie riunite una volta sola»).
+     *
+     * <p>Dalla più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la
+     * nota che le unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Non più vere». Una nota già
+     * riunita non si riusa. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano ({@link
+     * DurableNote#withoutPainScores}); non da una nota chiesta dall'atleta, che sono parole sue e qui si
+     * riscriverebbero senza ritorno - la riunione invece chiude e non cancella. Alla fine l'atleta è segnato, anche
+     * quando non c'era niente da riunire: da qui una nota nuova sostituisce da sé le vecchie. Se la funzione solleva
+     * (un no del budget, {@code NoteMerger.Refused}) l'atleta non si segna: quello che è riunito resta chiuso, e la
+     * notte dopo si riprende da quello che resta.
+     *
+     * @return quante note riunite sono state scritte
+     */
+    public int tidyOnce(UUID userId, NoteMerging merging) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return 0;
+        }
+        List<MemoryEntry> notes = memories.openNotesToTidy(userId, TIDY_AT_MOST);
+        Map<UUID, MemoryEntry> byId = new LinkedHashMap<>();
+        notes.forEach(note -> byId.put(note.id(), note));
+        Map<UUID, List<MemoryEntry>> olderNear = new LinkedHashMap<>();
+        for (UUID[] pair : memories.nearPairs(userId, SAME_SUBJECT_DISTANCE)) {
+            if (byId.containsKey(pair[0]) && byId.containsKey(pair[1])) {
+                olderNear.computeIfAbsent(pair[0], id -> new java.util.ArrayList<>()).add(byId.get(pair[1]));
+            }
+        }
+        java.util.Set<UUID> used = new java.util.HashSet<>();
+        int written = 0;
+        for (MemoryEntry note : notes) {
+            if (used.contains(note.id())) {
+                continue;
+            }
+            List<MemoryEntry> near = olderNear.getOrDefault(note.id(), List.of()).stream()
+                    .filter(older -> !used.contains(older.id()))
+                    .limit(SAME_SUBJECT_LOOKED_AT)
+                    .toList();
+            if (near.isEmpty()) {
+                continue;
+            }
+            java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id)
+                    .collect(java.util.stream.Collectors.toSet());
+            Optional<Merge> merge = merging.merge(note.content(), near)
+                    .filter(m -> m.note() != null && m.replaces() != null && !m.replaces().isEmpty())
+                    .filter(m -> offered.containsAll(m.replaces()))
+                    .filter(m -> !written(m.note()).isBlank() && written(m.note()).length() <= MAX_CONTENT_LENGTH);
+            if (merge.isEmpty()) {
+                continue;
+            }
+            String merged = written(merge.get().note());
+            List<UUID> replaced = new java.util.ArrayList<>(merge.get().replaces());
+            replaced.add(note.id());
+            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+            memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged), note.source(), replaced,
+                    SUPERSEDED);
+            used.addAll(replaced);
+            written++;
+        }
+        for (MemoryEntry note : notes) {
+            if (used.contains(note.id()) || !note.source().isGenerated()) {
+                continue;
+            }
+            String without = written(note.content());
+            if (!without.isBlank() && !without.equals(note.content().strip())) {
+                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+                memories.updateContent(note.id(), userId, without, model.embed(without));
+            }
+        }
+        memories.markTidied(userId);
+        log.info("Notes of user {} tidied: {} merged note(s) written", userId, written);
+        return written;
     }
 
     /**
@@ -246,7 +423,7 @@ public class MemoryService {
     public void onNoteToRemember(NoteToRemember note) {
         UUID userId = note.userId();
         EmbeddingModel model = embeddingModel.getIfAvailable();
-        String cleaned = note.content() == null ? "" : note.content().strip();
+        String cleaned = written(note.content());
         if (whyNot(userId, model, cleaned) != null) {
             return;
         }
@@ -255,7 +432,7 @@ public class MemoryService {
                     userId);
             return;
         }
-        storeUnlessSaid(userId, model, cleaned, note.source());
+        storeUnlessSaid(userId, model, cleaned, note.source(), NoteMerging.NONE);
     }
 
     /**
@@ -278,8 +455,16 @@ public class MemoryService {
      * @return which of the five things happened, never a bare false — see {@link Remembered}
      */
     public Remembered rememberIfNew(UUID userId, String content, MemorySource source) {
+        return rememberIfNew(userId, content, source, NoteMerging.NONE);
+    }
+
+    /**
+     * The same, and a note on the subject of older ones takes their place ({@link NoteMerging}, 22/10): what the
+     * athlete wrote, read for a note.
+     */
+    public Remembered rememberIfNew(UUID userId, String content, MemorySource source, NoteMerging merging) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
-        String cleaned = content == null ? "" : content.strip();
+        String cleaned = written(content);
         Remembered unwritable = whyNot(userId, model, cleaned);
         if (unwritable != null) {
             return unwritable;
@@ -288,12 +473,12 @@ public class MemoryService {
         // that wrote the note. The notes with no completion above them come through
         // onNoteToRemember, which has the ceiling.
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-        return storeUnlessSaid(userId, model, cleaned, source);
+        return storeUnlessSaid(userId, model, cleaned, source, merging);
     }
 
     /** The embedding, the search for a note that already says it, and the row: the ledger is done. */
     private Remembered storeUnlessSaid(UUID userId, EmbeddingModel model, String cleaned,
-            MemorySource source) {
+            MemorySource source, NoteMerging merging) {
         try {
             float[] embedding = model.embed(cleaned);
             // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
@@ -311,8 +496,7 @@ public class MemoryService {
                         userId, alreadySaid.get(0).createdAt());
                 return Remembered.ALREADY_SAID;
             }
-            memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
-            pruneIfNeeded(userId);
+            store(userId, model, cleaned, embedding, source, merging);
             return Remembered.STORED;
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());

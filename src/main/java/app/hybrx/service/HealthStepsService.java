@@ -113,6 +113,16 @@ public class HealthStepsService {
     }
 
     /**
+     * I passi medi delle quattro settimane finite ieri, per le abitudini della notte ({@link PhoneEvidence}): solo con il
+     * consenso per il coach, e vuoti con il pilota spento. Oggi non entra: alle tre di notte è un giorno appena iniziato.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthStepsRepository.StepsAverage> forTheHabits(UUID userId, LocalDate today) {
+        return enabled ? repository.averageForTheCoach(userId, today.minusDays(PhoneEvidence.WINDOW_DAYS), today)
+                : java.util.Optional.empty();
+    }
+
+    /**
      * Le calorie di oggi come le ha sommate il telefono (20/10, V168), o vuoto: a pilota spento, o senza una lettura di oggi
      * che le porti. La bandiera si legge qui, come per i passi della home.
      */

@@ -51,6 +51,79 @@ public class AiMemoryRepository {
     }
 
     /**
+     * Stores one note in place of older ones on the same subject, in one transaction (22/10): the new row, and the old
+     * ones closed with the reason - in «Non più vere» on the memory page, not deleted. Only the athlete's own open notes
+     * close: a habit is closed by the data, and somebody else's id closes nothing.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public void saveReplacing(UUID id, UUID userId, String content, float[] embedding, MemorySource source,
+            List<UUID> replaced, String because) {
+        save(id, userId, content, embedding, source);
+        for (UUID old : replaced) {
+            closeNote(old, userId, because);
+        }
+    }
+
+    /**
+     * Le sorgenti delle note che la riunione del 22/10 guarda: quelle scritte dall'applicazione e quelle di prima del
+     * 03/10 chieste dall'atleta. Non l'obiettivo del profilo, che ha la sua regola, e non le abitudini, che non hanno un
+     * vettore e le riscrive la notte.
+     */
+    private static final String NOTE_SOURCES = "('SELF_REPORT', 'CHAT_SUMMARY', 'CHAT_NOTE')";
+
+    /**
+     * Gli atleti con note aperte da riunire e non ancora riuniti (V170, 22/10): al più {@code limit} per notte.
+     */
+    public List<UUID> athletesWithNotesToTidy(int limit) {
+        return jdbc.queryForList("""
+                SELECT DISTINCT m.user_id FROM ai_memory m
+                WHERE m.resolved_at IS NULL AND m.embedding IS NOT NULL AND m.source IN """ + NOTE_SOURCES + """
+
+                  AND NOT EXISTS (SELECT 1 FROM notes_tidied t WHERE t.user_id = m.user_id)
+                LIMIT ?
+                """, UUID.class, limit);
+    }
+
+    /** Le note aperte di un atleta che la riunione guarda, dalla più recente; al più {@code limit}. */
+    public List<MemoryEntry> openNotesToTidy(UUID userId, int limit) {
+        return jdbc.query("""
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
+                FROM ai_memory
+                WHERE user_id = ? AND resolved_at IS NULL AND embedding IS NOT NULL AND source IN """ + NOTE_SOURCES + """
+
+                ORDER BY created_at DESC, id
+                LIMIT ?
+                """, AiMemoryRepository::mapEntry, userId, limit);
+    }
+
+    /**
+     * Le coppie di note aperte vicine, la più recente con ognuna delle più vecchie entro {@code maxDistance}: il lavoro
+     * dei vettori al database, una query per atleta.
+     */
+    public List<UUID[]> nearPairs(UUID userId, double maxDistance) {
+        return jdbc.query("""
+                SELECT a.id AS newer, b.id AS older
+                FROM ai_memory a
+                JOIN ai_memory b ON b.user_id = a.user_id AND b.id <> a.id
+                    AND (b.created_at < a.created_at OR (b.created_at = a.created_at AND b.id > a.id))
+                WHERE a.user_id = ?
+                  AND a.resolved_at IS NULL AND b.resolved_at IS NULL
+                  AND a.embedding IS NOT NULL AND b.embedding IS NOT NULL
+                  AND a.source IN """ + NOTE_SOURCES + """
+                  AND b.source IN """ + NOTE_SOURCES + """
+
+                  AND a.embedding <=> b.embedding <= ?
+                ORDER BY a.created_at DESC, a.embedding <=> b.embedding
+                """, (rs, row) -> new UUID[] {rs.getObject("newer", UUID.class), rs.getObject("older", UUID.class)},
+                userId, maxDistance);
+    }
+
+    /** L'atleta le cui note sono state riunite: la volta sola (V170). */
+    public void markTidied(UUID userId) {
+        jdbc.update("INSERT INTO notes_tidied (user_id) VALUES (?) ON CONFLICT (user_id) DO NOTHING", userId);
+    }
+
+    /**
      * Finds the memories closest in meaning to a question.
      *
      * @param queryEmbedding      the question, embedded with the same model as the stored memories

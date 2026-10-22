@@ -43,7 +43,8 @@ class ChatCompactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker(), new CoachTopicPolicy());
+        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker(), new CoachTopicPolicy(),
+                org.mockito.Mockito.mock(NoteMerger.class));
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         // Concessa, e con l'id della riga che il chiamante usa per registrare quanto e' costata.
@@ -53,7 +54,7 @@ class ChatCompactionServiceTest {
         // against the same concurrency ceiling as everything else. Granted here; a test of its own
         // covers what happens when it is refused.
         when(budget.tryAcquireBatchSlot()).thenReturn(true);
-        when(memory.remember(any(), anyString(), any())).thenReturn(true);
+        when(memory.remember(any(), anyString(), any(), any())).thenReturn(true);
     }
 
     /** Answers the model gives, or the exception it throws instead. */
@@ -104,7 +105,7 @@ class ChatCompactionServiceTest {
         assertThat(service.compact(client, USER)).isEqualTo(2);
 
         ArgumentCaptor<String> note = ArgumentCaptor.forClass(String.class);
-        verify(memory).remember(eq(USER), note.capture(), eq(MemorySource.CHAT_SUMMARY));
+        verify(memory).remember(eq(USER), note.capture(), eq(MemorySource.CHAT_SUMMARY), any());
         assertThat(note.getValue()).contains("Achilles");
         verify(messages).deleteAllInBatch(any());
     }
@@ -128,7 +129,7 @@ class ChatCompactionServiceTest {
     void rejectedNoteDeletesNothing() {
         athleteHas(150);
         modelReplies("A perfectly good summary");
-        when(memory.remember(any(), anyString(), any())).thenReturn(false);
+        when(memory.remember(any(), anyString(), any(), any())).thenReturn(false);
 
         assertThat(service.compact(client, USER)).isZero();
         verify(messages, never()).deleteAllInBatch(any());
@@ -173,7 +174,7 @@ class ChatCompactionServiceTest {
         assertThat(service.compact(client, USER)).isEqualTo(2);
 
         ArgumentCaptor<String> note = ArgumentCaptor.forClass(String.class);
-        verify(memory).remember(eq(USER), note.capture(), eq(MemorySource.CHAT_SUMMARY));
+        verify(memory).remember(eq(USER), note.capture(), eq(MemorySource.CHAT_SUMMARY), any());
         assertThat(note.getValue().length()).isLessThanOrEqualTo(480);
     }
 

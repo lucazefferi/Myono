@@ -100,6 +100,8 @@ public class NightlyJobs {
     private final WeightLogService weight;
     private final DailyCheckInService checkIns;
     private final NutritionService nutrition;
+    private final HealthSleepService sleep;
+    private final HealthStepsService steps;
     private final MemoryService memory;
     private final CoachClient coach;
     private final ChatCompactionService compaction;
@@ -119,6 +121,8 @@ public class NightlyJobs {
             WeightLogService weight,
             DailyCheckInService checkIns,
             NutritionService nutrition,
+            HealthSleepService sleep,
+            HealthStepsService steps,
             MemoryService memory,
             CoachClient coach,
             ChatCompactionService compaction,
@@ -137,6 +141,8 @@ public class NightlyJobs {
         this.weight = weight;
         this.checkIns = checkIns;
         this.nutrition = nutrition;
+        this.sleep = sleep;
+        this.steps = steps;
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
@@ -324,7 +330,18 @@ public class NightlyJobs {
                 .and(trainingEvidenceFor(athlete).facts())
                 .and(safely(athlete, "weigh-ins", () -> weight.evidence(athlete)))
                 .and(safely(athlete, "check-ups", () -> checkIns.evidence(athlete, EVIDENCE_DAYS)))
-                .and(safely(athlete, "food diary", () -> nutrition.evidence(athlete, EVIDENCE_DAYS)));
+                .and(safely(athlete, "food diary", () -> nutrition.evidence(athlete, EVIDENCE_DAYS)))
+                .and(safely(athlete, "phone", () -> phoneEvidenceFor(athlete)));
+    }
+
+    /**
+     * Il sonno e i passi del telefono, in media sulle quattro settimane finite ieri (Luca, 22/10: <i>«media del sonno,
+     * media passi»</i>). Solo con il consenso per il coach, nella query: l'abitudine finisce nelle note che il coach legge.
+     */
+    private List<HabitFact> phoneEvidenceFor(UUID athlete) {
+        LocalDate today = clock.today(athlete);
+        return PhoneEvidence.of(sleep.forTheHabits(athlete, today).orElse(null),
+                steps.forTheHabits(athlete, today).orElse(null));
     }
 
     /**

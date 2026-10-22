@@ -63,6 +63,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("chat_turn_contexts", List.of("chat", "chat"));
         GOES.put("chat_conversations", List.of("chat", "chat"));
         GOES.put("ai_memory", List.of("il coach ricorda", "the coach remembers"));
+        // Il segno delle note gia' riunite (V170): se ne va con le note, e la frase e' la loro.
+        GOES.put("notes_tidied", List.of("il coach ricorda", "the coach remembers"));
         GOES.put("dashboard_comments", List.of("commenti della home", "home's comments"));
         GOES.put("week_targets", List.of("bersagli delle settimane passate", "targets of past weeks"));
         GOES.put("athlete_injuries", List.of("infortuni", "injuries"));

@@ -133,6 +133,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     @Column(name = "touched", nullable = false)
     private boolean touched;
 
+    /**
+     * Se l'atleta l'ha spostata su un altro giorno dopo la nascita (V171): trascinata, cambiata dal foglio o spostata dal
+     * coach. {@link #touched} non basta, perche' lo dice anche una nota cambiata. La notte le conta per disciplina, e
+     * «sposta spesso le sedute» diventa un'abitudine (Luca, 22/10).
+     */
+    @Column(name = "moved", nullable = false)
+    private boolean moved;
+
     @Column(name = "note", length = 300)
     private String note;
 
@@ -197,6 +205,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         // Riscritta da un modulo dopo la nascita: e' dell'atleta, e il piano che l'ha scritta non la rifa' (V152).
         if (!fresh) {
             this.touched = true;
+            this.moved |= plannedOn != null && !plannedOn.equals(this.plannedOn);
         }
         this.stations = stations;
         this.sport = sport;
@@ -282,6 +291,10 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         return touched;
     }
 
+    public boolean isMoved() {
+        return moved;
+    }
+
     /**
      * Dimentica il blocco, e resta.
      *
@@ -327,6 +340,7 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      */
     public void moveTo(LocalDate day) {
         this.touched = true;
+        this.moved |= day != null && !day.equals(this.plannedOn);
         this.plannedOn = day;
         this.updatedAt = Instant.now();
     }

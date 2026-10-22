@@ -67,9 +67,9 @@ class SelfReportNotesTest {
         when(budget.reserveNoteRead(any(UUID.class), anyString()))
                 .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         when(language.instructionFor(any(UUID.class))).thenReturn("");
-        when(memory.rememberIfNew(any(), anyString(), any()))
+        when(memory.rememberIfNew(any(), anyString(), any(), any()))
                 .thenReturn(MemoryService.Remembered.STORED);
-        notes = new SelfReportNotes(coach, memory, budget, language);
+        notes = new SelfReportNotes(coach, memory, budget, language, org.mockito.Mockito.mock(NoteMerger.class));
     }
 
     private void modelAnswers(String answer) {
@@ -95,7 +95,7 @@ class SelfReportNotesTest {
         CoachClient realClient = new CoachClient(null,
                 ChatClient.builder(model).defaultAdvisors(new UnnamedMedicines()).build());
 
-        new SelfReportNotes(realClient, memory, budget, language)
+        new SelfReportNotes(realClient, memory, budget, language, org.mockito.Mockito.mock(NoteMerger.class))
                 .readAndRemember(ATHLETE, "Per il ginocchio prendo l'Oki prima di correre", "check-up");
 
         assertThat(sent).singleElement().satisfies(prompt -> assertThat(
@@ -120,7 +120,7 @@ class SelfReportNotesTest {
             return new ChatResponse(List.of(new Generation(new AssistantMessage("NOTHING"))));
         });
         SelfReportNotes reader = new SelfReportNotes(new CoachClient(null, ChatClient.builder(model).build()),
-                memory, budget, language);
+                memory, budget, language, org.mockito.Mockito.mock(NoteMerger.class));
 
         reader.readAndRemember(ATHLETE, "Da due settimane mi fa male il ginocchio destro.", "chat");
         reader.readAndRemember(ATHLETE, "Da due settimane mi fa male il ginocchio destro.", "check-up");
@@ -143,7 +143,7 @@ class SelfReportNotesTest {
 
         verify(memory).rememberIfNew(eq(ATHLETE),
                 eq("Riferisce dolore al ginocchio destro sotto carico da due settimane."),
-                eq(MemorySource.SELF_REPORT));
+                eq(MemorySource.SELF_REPORT), any());
     }
 
     /**
@@ -160,7 +160,7 @@ class SelfReportNotesTest {
 
         notes.readAndRemember(ATHLETE, "Oggi mi sento distrutto, non ho dormito niente.", "check-up");
 
-        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+        verify(memory, never()).rememberIfNew(any(), anyString(), any(), any());
     }
 
     /** And when there is nothing durable in it, nothing is stored. */
@@ -171,7 +171,7 @@ class SelfReportNotesTest {
 
         notes.readAndRemember(ATHLETE, "Quanto ho corso la settimana scorsa in totale?", "chat");
 
-        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+        verify(memory, never()).rememberIfNew(any(), anyString(), any(), any());
     }
 
     /**
@@ -201,7 +201,7 @@ class SelfReportNotesTest {
 
         notes.readEveryLine(ATHLETE, "Celiaco", "onboarding");
 
-        verify(memory).rememberIfNew(ATHLETE, "Soffre di celiachia.", MemorySource.SELF_REPORT);
+        verify(memory).rememberIfNew(eq(ATHLETE), eq("Soffre di celiachia."), eq(MemorySource.SELF_REPORT), any());
     }
 
     /**
@@ -239,7 +239,7 @@ class SelfReportNotesTest {
 
         verify(client, never()).prompt();
         verify(budget).releaseCallSlot(any());
-        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+        verify(memory, never()).rememberIfNew(any(), anyString(), any(), any());
     }
 
     /**
@@ -267,7 +267,7 @@ class SelfReportNotesTest {
 
         notes.readAndRemember(ATHLETE, "Sono intollerante al lattosio da sempre.", "chat");
 
-        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+        verify(memory, never()).rememberIfNew(any(), anyString(), any(), any());
         verify(budget, never()).tryAcquireCallSlot(any());
     }
 

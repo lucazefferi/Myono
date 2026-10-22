@@ -128,7 +128,7 @@ class DeletingTheAccountForgetsEverythingTest {
                 mock(app.hybrx.repository.UserActivitySummaryRepository.class),
                 mock(DashboardService.class), mock(PlannedSessionService.class),
                 mock(WeightLogService.class), mock(DailyCheckInService.class),
-                mock(NutritionService.class), mock(MemoryService.class), mock(CoachClient.class),
+                mock(NutritionService.class), mock(HealthSleepService.class), mock(HealthStepsService.class), mock(MemoryService.class), mock(CoachClient.class),
                 mock(ChatCompactionService.class), mock(AthleteLanguage.class),
                 mock(HabitSentences.class), mock(AiMetrics.class), mock(TrainingHistoryService.class),
                 mock(AthleteClock.class), mock(app.hybrx.repository.AiCallRepository.class), devices, 30);

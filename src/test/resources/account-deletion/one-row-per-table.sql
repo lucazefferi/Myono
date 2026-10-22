@@ -82,4 +82,5 @@ INSERT INTO macro_cycle_days (id, user_id, cycle_id, weekday, slot, plan_id) VAL
 INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID20}', '{B}', 'RUN', current_date);
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
+INSERT INTO notes_tidied (user_id) VALUES ('{A}');
 INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));

@@ -113,6 +113,26 @@ public class HealthSleepRepository {
                 userId, since).stream().filter(java.util.Objects::nonNull).findFirst();
     }
 
+    /**
+     * La notte media fra {@code from} e il giorno prima di {@code until}, per le abitudini della notte: solo con il consenso
+     * che dice che il sonno arriva al coach, nella stessa query, come {@link #forTheCoach}. L'abitudine sta nelle note che
+     * il coach legge, e senza consenso non ci deve arrivare nemmeno come media (22/10).
+     */
+    public java.util.Optional<SleepAverage> averageForTheCoach(UUID userId, LocalDate from, LocalDate until) {
+        return jdbc.query("""
+                SELECT COUNT(*)::int AS nights, ROUND(AVG(minutes_asleep))::int AS minutes
+                FROM (SELECT DISTINCT ON (day) minutes_asleep
+                        FROM health_sleep_nights r
+                       WHERE r.user_id = ? AND r.day >= ? AND r.day < ?
+                         AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                                     AND c.scope = ? AND c.text_version >= ?)
+                       ORDER BY day, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
+                        : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
+                userId, from, until, HealthConsentRepository.SLEEP, HealthConsentRepository.STILL_VALID_FROM)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
     private static HealthSleepView read(java.sql.ResultSet row, int index) throws java.sql.SQLException {
         return new HealthSleepView(row.getString("provider"), row.getObject("day", LocalDate.class),
                 row.getString("time_zone"), row.getInt("minutes_asleep"));

@@ -52,6 +52,16 @@ public record HabitEvidence(List<HabitFact> facts) {
      */
     private static final int MIN_SESSIONS = 6;
 
+    /**
+     * Quante sedute spostate fanno «sposta spesso» (Luca, 22/10: <i>«se sposta spesso delle sedute»</i>): almeno tre,
+     * e almeno tre su dieci di quelle in agenda. Tre perche' una o due in un mese sono un imprevisto; il trenta per cento
+     * perche' tre su venti sono un atleta che si organizza. Proposte da Claude, da correggere (DECISIONI 2026-10-22 (2)).
+     */
+    static final int MIN_MOVED = 3;
+
+    /** Il trenta per cento, scritto come decimi: {@code moved * 10 >= planned * MOVED_TENTHS}. */
+    static final int MOVED_TENTHS = 3;
+
     /** Weeks of training needed before the volume of them is called a direction. */
     private static final int MIN_WEEKS_FOR_TREND = 4;
 
@@ -88,6 +98,13 @@ public record HabitEvidence(List<HabitFact> facts) {
                 facts.add(HabitFact.about("adherence." + discipline + ".all",
                         "habit.adherence.all", sport)
                         .withDetail("habit.detail.adherence.all", record.planned(), WEEKS));
+            }
+            // Accanto a fatte e saltate, non al loro posto: una seduta spostata e poi fatta e' fatta, ma dice che la
+            // settimana scritta non era quella vera - e chi la riscrive (il coach, WeekHabits) lo deve sapere.
+            if (record.moved() >= MIN_MOVED && record.moved() * 10 >= record.planned() * MOVED_TENTHS) {
+                facts.add(HabitFact.about("adherence." + discipline + ".moved",
+                        "habit.adherence.moved", sport)
+                        .withDetail("habit.detail.adherence.moved", record.moved(), record.planned(), WEEKS));
             }
         }
 

@@ -92,7 +92,8 @@ public class ChatCompactionService {
 
             Leave out pleasantries, questions already answered, and anything derivable from their
             training data — sessions, distances and paces are stored separately and do not belong
-            here.
+            here. Never write how strong a pain or a symptom is (no score, no "4/10"): pain levels
+            are stored separately too, and a number in a note outlives the pain it measured.
 
             Write at most 400 characters, plain prose, no bullet points, in the language the
             athlete used. If there is nothing durable in the transcript at all, reply exactly:
@@ -113,14 +114,18 @@ public class ChatCompactionService {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
 
+    /** Il riassunto sullo stesso argomento di note vecchie prende il loro posto (22/10). */
+    private final NoteMerger merger;
+
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
-            AthleteLanguage language, CoachTopicPolicy topicPolicy) {
+            AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger) {
         this.messages = messages;
         this.memory = memory;
         this.budget = budget;
         this.language = language;
         this.topicPolicy = topicPolicy;
+        this.merger = merger;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -180,7 +185,8 @@ public class ChatCompactionService {
             // Nothing stored, so nothing is deleted. Tomorrow's run tries the same messages again.
             return 0;
         }
-        if (!NOTHING.equals(note) && !memory.remember(userId, note, MemorySource.CHAT_SUMMARY)) {
+        if (!NOTHING.equals(note) && !memory.remember(userId, note, MemorySource.CHAT_SUMMARY,
+                merger.with(client, userId, NoteMerger.Lane.NIGHT))) {
             log.warn("Chat summary for user {} was not stored; keeping the messages", userId);
             return 0;
         }
