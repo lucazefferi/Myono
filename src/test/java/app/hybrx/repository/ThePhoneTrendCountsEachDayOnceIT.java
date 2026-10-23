@@ -20,6 +20,7 @@ import app.hybrx.ItUsers;
 import app.hybrx.RequiresDocker;
 import app.hybrx.dto.PhoneHistoryView.Averages;
 import app.hybrx.dto.PhoneHistoryView.Point;
+import app.hybrx.dto.PhoneHistoryView.Unit;
 import app.hybrx.model.PhoneFigure;
 
 /**
@@ -62,7 +63,7 @@ class ThePhoneTrendCountsEachDayOnceIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("passi: un giorno una volta, la lettura piu' recente; oggi fuori; le settimane da lunedi'")
+    @DisplayName("passi: un giorno una volta, la lettura piu' recente; oggi fuori; i giorni, le settimane da lunedi', i mesi")
     void stepsByWeek() {
         UUID athlete = ItUsers.insert(jdbc, "andamento-passi");
         UUID other = ItUsers.insert(jdbc, "andamento-altro");
@@ -86,16 +87,22 @@ class ThePhoneTrendCountsEachDayOnceIT extends DatabaseIntegrationTestBase {
         assertThat(whole(averages.all())).isEqualTo((8000 + 6000 + 8000) / 3);
         assertThat(averages.weekDays()).isEqualTo(3);
 
-        List<Point> points = history.points(athlete, PhoneFigure.STEPS, since, TODAY, false);
+        List<Point> points = history.points(athlete, PhoneFigure.STEPS, since, TODAY, Unit.WEEK);
         assertThat(points).extracting(Point::from)
                 .as("la domenica sta nella settimana di prima")
                 .containsExactly(LocalDate.parse("2026-10-12"), LocalDate.parse("2026-10-19"));
         assertThat(points.get(1).days()).isEqualTo(2);
         assertThat(whole(points.get(1).value())).isEqualTo(7000);
 
-        assertThat(history.points(athlete, PhoneFigure.STEPS, since, TODAY, true)).extracting(Point::from)
+        assertThat(history.points(athlete, PhoneFigure.STEPS, since, TODAY, Unit.MONTH)).extracting(Point::from)
                 .as("per mese, un punto solo")
                 .containsExactly(LocalDate.parse("2026-10-01"));
+
+        // Gli ultimi sette giorni della vista S: un punto per giorno, il 19 una volta sola, con la lettura più recente.
+        List<Point> byDay = history.points(athlete, PhoneFigure.STEPS, TODAY.minusDays(7), TODAY, Unit.DAY);
+        assertThat(byDay).extracting(Point::from).containsExactly(LocalDate.parse("2026-10-18"),
+                LocalDate.parse("2026-10-19"), LocalDate.parse("2026-10-20"));
+        assertThat(whole(byDay.get(1).value())).isEqualTo(6000);
     }
 
     @Test
@@ -107,7 +114,7 @@ class ThePhoneTrendCountsEachDayOnceIT extends DatabaseIntegrationTestBase {
         day(athlete, "HEALTHKIT", LocalDate.parse("2026-10-20"), 5000, 300, null, at);
         day(athlete, "HEALTHKIT", LocalDate.parse("2026-10-21"), 5000, null, null, at);
 
-        List<Point> points = history.points(athlete, PhoneFigure.CALORIES, TODAY.minusMonths(12), TODAY, false);
+        List<Point> points = history.points(athlete, PhoneFigure.CALORIES, TODAY.minusMonths(12), TODAY, Unit.WEEK);
         assertThat(points).hasSize(1);
         assertThat(points.get(0).days()).as("il 20 senza le calorie a riposo, il 21 senza calorie").isEqualTo(1);
         assertThat(whole(points.get(0).value())).isEqualTo(2300);

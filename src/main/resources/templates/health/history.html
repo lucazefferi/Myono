@@ -28,7 +28,7 @@
     <!--/* Le tre pagine, una pastiglia ciascuna: collegamenti, quindi funzionano senza script. */-->
     <nav class="phone-figures" th:attr="aria-label=#{phone.history.figures}">
         <a th:each="choice : ${figures}" class="programme-pill phone-figure"
-           th:href="@{/salute/{slug}(slug=${choice.slug()})}"
+           th:href="@{/salute/{slug}(slug=${choice.slug()}, vista=${range.code()})}"
            th:attr="aria-current=${choice == figure} ? 'page' : null">
             <span th:replace="~{fragments/icons :: icon(${choice.name() == 'CALORIES'} ? 'load'
                               : (${choice.name() == 'STEPS'} ? 'sport-walking' : 'moon'))}"></span>
@@ -88,6 +88,62 @@
     </section>
 
     <th:block th:if="${history.hasData()}" th:with="averages=${history.averages()}">
+    <!--/* L'andamento subito sotto oggi, con il periodo sopra la curva (23/10): «"s" "m" "all" rispettivamente per vedere
+         grafico degli ultimi 7 giorni, grafico delle ultime 4 settimane con media settimanale e tutto lo storico».
+         Collegamenti: funzionano senza script, e l'indirizzo dice cosa si guarda. */-->
+    <section class="card phone-trend" id="andamento">
+        <div class="phone-trend-top">
+            <h2 class="card-h" th:text="#{phone.history.trend}">The trend</h2>
+            <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
+                <a th:each="choice : ${ranges}" class="phone-range"
+                   th:href="@{/salute/{slug}(slug=${figure.slug()}, vista=${choice.code()})} + '#andamento'"
+                   th:attr="aria-current=${choice == range} ? 'page' : null,
+                            aria-label=#{${'phone.history.range.' + choice.code() + '.long'}}"
+                   th:text="#{${'phone.history.range.' + choice.code()}}">S</a>
+            </nav>
+        </div>
+
+        <th:block th:if="${history.hasTrend()}">
+        <p class="trend-head">
+            <span class="trend-now" th:text="${history.label(history.latest().value(), #locale)}">8,607</span>
+            <span class="trend-delta" th:if="${history.isUp()}" th:text="${history.deltaLabel(#locale)}">+1,475</span>
+            <span class="trend-delta is-down" th:if="${history.isDown()}" th:text="${history.deltaLabel(#locale)}">-200</span>
+            <span class="trend-since"
+                  th:text="#{${'phone.history.vs.' + history.unit().sql()}}">on the week before</span>
+        </p>
+
+        <!--/* La curva del trend carichi: lo stesso riquadro, la geometria calcolata (PhoneHistoryView). */-->
+        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
+             th:with="named=#{${figure.messageKey('title')}}"
+             th:attr="aria-label=#{phone.history.chartLabel(${named})}">
+            <g th:each="rule : ${history.grid(#locale)}">
+                <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                      th:attr="y=${rule.y()}" th:text="${rule.label()}">8,000</text>
+            </g>
+            <th:block th:if="${history.guideY() != null}">
+                <line class="phone-guide" x1="36" x2="300" th:attr="y1=${history.guideY()}, y2=${history.guideY()}"/>
+                <text class="trend-grid-label phone-guide-label" x="300" text-anchor="end"
+                      th:attr="y=${history.guideY() - 5}" th:text="#{phone.history.sleep.guide}">7 HOURS</text>
+            </th:block>
+            <path class="trend-line" fill="none" th:attr="d=${history.path()}"/>
+            <circle class="trend-dot" r="4" th:each="dot : ${history.dots()}" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+            <circle class="trend-dot is-last" r="4" th:attr="cx=${history.lastDot().x()}, cy=${history.lastDot().y()}"/>
+        </svg>
+        <p class="trend-span">
+            <span th:text="${history.spanFromLabel(#locale)}">17 Oct</span>
+            <span th:text="${history.spanToLabel(#locale)}">22 Oct</span>
+        </p>
+        </th:block>
+        <p class="muted trend-empty" th:unless="${history.hasTrend()}"
+           th:text="${history.points().isEmpty()} ? #{phone.history.nothingHere} : #{phone.history.onePoint}">
+            One point so far: the curve starts from the next.</p>
+
+        <p class="muted trend-what"
+           th:text="#{${figure.messageKey('what.' + history.unit().sql())}}">The value of each day.</p>
+    </section>
+
+    <!--/* Le medie sotto la curva (23/10, la freccia sulla cattura): sono le stesse tre in ogni periodo. */-->
     <section class="card phone-averages">
         <h2 class="card-h" th:text="#{phone.history.averages}">The averages</h2>
         <ul class="metric-grid phone-averages-grid">
@@ -110,59 +166,20 @@
         </ul>
     </section>
 
-    <section class="card phone-trend">
-        <h2 class="card-h" th:text="#{phone.history.trend}">The trend</h2>
-
-        <th:block th:if="${history.hasTrend()}">
-        <p class="trend-head">
-            <span class="trend-now" th:text="${history.label(history.latest().value(), #locale)}">8,607</span>
-            <span class="trend-delta" th:if="${history.isUp()}" th:text="${history.deltaLabel(#locale)}">+1,475</span>
-            <span class="trend-delta is-down" th:if="${history.isDown()}" th:text="${history.deltaLabel(#locale)}">-200</span>
-            <span class="trend-since"
-                  th:text="${history.byMonth()} ? #{phone.history.vsMonth} : #{phone.history.vsWeek}">on the week before</span>
-        </p>
-
-        <!--/* La curva del trend carichi: lo stesso riquadro, la geometria calcolata (PhoneHistoryView). */-->
-        <svg class="trend-chart" viewBox="0 0 320 108" role="img"
-             th:with="named=#{${figure.messageKey('title')}}"
-             th:attr="aria-label=#{phone.history.chartLabel(${named})}">
-            <g th:each="rule : ${history.grid(#locale)}">
-                <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
-                <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
-                      th:attr="y=${rule.y()}" th:text="${rule.label()}">8,000</text>
-            </g>
-            <th:block th:if="${history.guideY() != null}">
-                <line class="phone-guide" x1="36" x2="300" th:attr="y1=${history.guideY()}, y2=${history.guideY()}"/>
-                <text class="trend-grid-label phone-guide-label" x="300" text-anchor="end"
-                      th:attr="y=${history.guideY() - 5}" th:text="#{phone.history.sleep.guide}">7 HOURS</text>
-            </th:block>
-            <path class="trend-line" fill="none" th:attr="d=${history.path()}"/>
-            <circle class="trend-dot" r="4" th:each="dot : ${history.dots()}" th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
-            <circle class="trend-dot is-last" r="4" th:attr="cx=${history.lastDot().x()}, cy=${history.lastDot().y()}"/>
-        </svg>
-        <p class="trend-span">
-            <span th:text="${history.spanLabel(history.points().get(0), #locale)}">7 Sep</span>
-            <span th:text="${history.spanLabel(history.latest(), #locale)}">19 Oct</span>
-        </p>
-        </th:block>
-        <p class="muted trend-empty" th:unless="${history.hasTrend()}"
-           th:text="#{phone.history.oneWeek}">The chart starts from the second week.</p>
-
-        <p class="muted trend-what"
-           th:with="period=${history.byMonth()} ? #{phone.history.period.month} : #{phone.history.period.week}"
-           th:text="#{${figure.messageKey('what')}(${period})}">
-            The daily average of each week.</p>
-
+    <!--/* I punti della curva uno per uno: i giorni, le settimane o i mesi del periodo scelto. */-->
+    <section class="card phone-rows" th:unless="${history.points().isEmpty()}">
+        <h2 class="card-h" th:text="#{${'phone.history.rows.' + history.unit().sql()}}">The days</h2>
         <ul class="trend-rows">
             <li class="trend-row" th:each="point : ${history.newestFirst()}">
-                <span class="trend-row-when" th:text="${history.periodLabel(point, #locale)}">19–25 Oct</span>
+                <span class="trend-row-when" th:text="${history.periodLabel(point, #locale)}">Fri 23 Oct</span>
                 <span>
                     <span class="trend-row-kg" th:text="${history.label(point.value(), #locale)}">8,607</span>
                     <span class="trend-row-reps" th:unless="${history.isSleep()}"
                           th:text="#{${figure.messageKey('unit')}}">steps</span>
                     <span class="trend-row-reps" th:if="${point.active() != null}"
                           th:text="#{phone.history.calories.active(${history.label(point.active(), #locale)})}">708 active</span>
-                    <span class="trend-row-reps" th:text="#{phone.history.days(${point.days()})}">· 4 days</span>
+                    <span class="trend-row-reps" th:unless="${history.byDay()}"
+                          th:text="#{phone.history.days(${point.days()})}">· 4 days</span>
                 </span>
             </li>
         </ul>

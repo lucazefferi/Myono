@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import app.hybrx.dto.PhoneHistoryView.Averages;
 import app.hybrx.dto.PhoneHistoryView.Point;
+import app.hybrx.dto.PhoneHistoryView.Unit;
 import app.hybrx.model.PhoneFigure;
 
 /**
@@ -88,15 +89,14 @@ public class PhoneHistoryRepository {
     }
 
     /**
-     * I punti della curva, dal più vecchio: una settimana ciascuno (da lunedì, {@code date_trunc('week')}), o un mese
-     * quando la finestra è troppo lunga per un telefono.
+     * I punti della curva fra {@code since} e il giorno prima di {@code until}, dal più vecchio: un giorno ciascuno, o la
+     * media dei giorni letti di una settimana (da lunedì, {@code date_trunc('week')}) o di un mese.
      */
-    public List<Point> points(UUID userId, PhoneFigure figure, LocalDate since, LocalDate until, boolean byMonth) {
-        // L'unità è una parola nostra, non un parametro: due valori soli, e date_trunc con un parametro scritto due volte
-        // (nel SELECT e nel GROUP BY) sono due espressioni per PostgreSQL. Si raggruppa per l'alias.
-        String unit = byMonth ? "month" : "week";
+    public List<Point> points(UUID userId, PhoneFigure figure, LocalDate since, LocalDate until, Unit unit) {
+        // L'unità è una parola nostra (Unit.sql), non un parametro: tre valori soli, e date_trunc con un parametro scritto
+        // due volte (nel SELECT e nel GROUP BY) sono due espressioni per PostgreSQL. Si raggruppa per l'alias.
         return jdbc.query("WITH d AS (" + days(figure) + ")\n"
-                + "SELECT CAST(date_trunc('" + unit + "', day) AS date) AS period, COUNT(*)::int AS days,"
+                + "SELECT CAST(date_trunc('" + unit.sql() + "', day) AS date) AS period, COUNT(*)::int AS days,"
                 + " AVG(v) AS v, AVG(a) AS a\n"
                 + "  FROM d GROUP BY period ORDER BY period",
                 (row, index) -> new Point(row.getObject("period", LocalDate.class), row.getInt("days"),

@@ -1,6 +1,8 @@
 package app.hybrx.service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -8,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.PhoneHistoryView;
+import app.hybrx.dto.PhoneHistoryView.Point;
+import app.hybrx.dto.PhoneHistoryView.Unit;
 import app.hybrx.model.PhoneFigure;
 import app.hybrx.repository.PhoneHistoryRepository;
 
@@ -34,20 +38,45 @@ public class PhoneHistoryService {
         this.enabled = enabled;
     }
 
-    /** L'andamento di un numero, o la pagina vuota quando non c'è niente (o la lettura dal telefono è spenta). */
-    public PhoneHistoryView of(UUID userId, PhoneFigure figure, AthleteNow now) {
+    /**
+     * L'andamento di un numero nel periodo scelto, o la pagina vuota quando non c'è niente (o la lettura dal telefono è
+     * spenta). Le medie sono sempre le stesse tre; cambia la curva:
+     * <ul>
+     *   <li>{@code S}: gli ultimi sette giorni, uno per punto;</li>
+     *   <li>{@code M}: le ultime quattro settimane, da lunedì, la media di ciascuna (quella in corso compresa);</li>
+     *   <li>{@code All}: tutto quello che si tiene, a settimane, o a mesi oltre {@link #WEEKS_ON_A_PHONE}.</li>
+     * </ul>
+     */
+    public PhoneHistoryView of(UUID userId, PhoneFigure figure, AthleteNow now, PhoneHistoryView.Range range) {
         if (!enabled) {
-            return PhoneHistoryView.empty(figure);
+            return PhoneHistoryView.empty(figure, range);
         }
         LocalDate until = until(figure, now);
         LocalDate since = until.minus(HealthStepsService.KEPT_FOR);
+        LocalDate last = until.minusDays(1);
         return repository.averages(userId, figure, since, until, until.minusDays(7), until.minusDays(30))
-                .map(averages -> {
-                    boolean byMonth = averages.first().isBefore(until.minusWeeks(WEEKS_ON_A_PHONE));
-                    return new PhoneHistoryView(figure, averages,
-                            repository.points(userId, figure, since, until, byMonth), byMonth);
+                .map(averages -> switch (range) {
+                    case WEEK -> {
+                        LocalDate from = until.minusDays(7);
+                        yield new PhoneHistoryView(figure, averages,
+                                repository.points(userId, figure, from, until, Unit.DAY), range, Unit.DAY, from, last);
+                    }
+                    case MONTH -> {
+                        LocalDate thisWeek = last.with(DayOfWeek.MONDAY);
+                        LocalDate from = thisWeek.minusWeeks(3);
+                        yield new PhoneHistoryView(figure, averages,
+                                repository.points(userId, figure, from, until, Unit.WEEK), range, Unit.WEEK, from,
+                                thisWeek);
+                    }
+                    case ALL -> {
+                        Unit unit = averages.first().isBefore(until.minusWeeks(WEEKS_ON_A_PHONE)) ? Unit.MONTH
+                                : Unit.WEEK;
+                        List<Point> points = repository.points(userId, figure, since, until, unit);
+                        yield new PhoneHistoryView(figure, averages, points, range, unit, points.get(0).from(),
+                                points.get(points.size() - 1).from());
+                    }
                 })
-                .orElseGet(() -> PhoneHistoryView.empty(figure));
+                .orElseGet(() -> PhoneHistoryView.empty(figure, range));
     }
 
     /** Il giorno dopo l'ultimo che conta: oggi per passi e calorie (escluso), domani per il sonno (stanotte inclusa). */

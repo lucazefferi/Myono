@@ -406,6 +406,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-11 (4) — Il promemoria del piano alimentare sulla home: i pasti di oggi del piano, o «Nessuna ricetta per oggi»
 - 2026-10-13 (1) — I pasti del piano si piegano: fuori il nome e l'ora con la V, dentro i piatti
 - 2026-10-23 (4) — Calorie, passi e sonno hanno la loro pagina: oggi, le medie di settimana, mese e storica, e la curva del trend carichi
+- 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
 
 ### Interfaccia e marchio
 
@@ -35952,4 +35953,55 @@ giornata dal telefono; «bruciate in allenamento» è un altro numero.
   (vista rossa senza il collegamento).
 - Guardata in Chromium a 360 e 390: niente esce dallo schermo, le tre medie ci stanno, il tocco sulla casella porta
   alla pagina, il «?» delle calorie apre ancora il suo fumetto.
+
+---
+
+## 2026-10-23 (5) — La curva di calorie, passi e sonno ha il suo periodo, S, M e All: i giorni della settimana, le quattro settimane, tutto; e sale sopra le medie
+
+La pagina del (4), vista sul telefono lo stesso pomeriggio, con due catture.
+
+- Sulla prima, la carta «Le medie» cerchiata e spostata con una freccia sotto il grafico, e «L'andamento» sotto «Oggi».
+- Sulla seconda, le etichette dell'asse delle calorie una sopra l'altra.
+- La richiesta: *«Grafico deve essere settimanale, con valori giornalieri. E sopra metti selettore "s" "m" "all"
+  rispettivamente per vedere grafico degli ultimi 7 giorni, grafico delle ultime 4 settimane con media settimanale e
+  tutto lo storico con media settimanale o mensile in base a quanto tempo di storico si ha»*.
+
+**Cosa cambia.**
+
+- **Il selettore** accanto al titolo «L'andamento»: tre pastiglie, `?vista=s|m|all`, collegamenti che funzionano senza
+  script e portano all'ancora del grafico. Le pastiglie dei tre numeri tengono il periodo scelto.
+  - **S** (quello che si apre): gli ultimi sette giorni, un punto per giorno.
+  - **M**: le ultime quattro settimane da lunedì, la media di ciascuna, quella in corso compresa.
+  - **All**: tutto quello che si tiene, a settimane o a mesi oltre ventisei settimane, come prima.
+- **Un giorno senza lettura lascia il suo buco**: i pallini stanno al posto della loro data sull'asse, invece di essere
+  distribuiti uno dopo l'altro. Due giorni non consecutivi non sembrano più vicini.
+- **L'ordine**: Oggi, L'andamento, Le medie, e sotto l'elenco del periodo scelto («I giorni», «Le settimane», «I mesi»)
+  in una carta sua.
+- **L'asse delle calorie.** La scala aveva un margine fisso di 50 kcal per parte: con due settimane a 2.236 e 2.247 le
+  tre righe stavano in pochi punti, e le etichette si sovrapponevano. Ora il margine è una parte della scala, e la scala
+  ha un minimo per numero (1.000 passi, 200 kcal, un'ora di sonno). Undici kcal di differenza restano una linea quasi
+  piatta, non una discesa su tutta l'altezza.
+
+**Una trappola trovata strada facendo.** Il metodo del periodo si chiamava `param()`. Dentro a un `th:attr` Thymeleaf
+lavora in modo ristretto, e rifiuta ogni espressione che nomina `param`, perché sono i parametri della richiesta. La
+pagina si fermava a metà, e in Chromium il caricamento non finiva mai. Ora si chiama `code()`, e la regola è in
+`src/main/resources/templates/CLAUDE.md`.
+
+**Cosa non si fa.**
+
+- Le tre medie restano le stesse in ogni periodo.
+- Nella vista S passi e calorie si fermano a ieri, come le medie: oggi è nella carta «Oggi».
+
+**Prove.**
+
+- `PhoneHistoryViewTest`:
+  - i giorni, le settimane e i mesi per nome;
+  - il buco di un giorno senza lettura;
+  - le etichette dell'asse con 2.236 e 2.247, vista rossa senza il minimo;
+  - il periodo dall'indirizzo.
+- `ThePhoneTrendPageRendersTest`: il selettore con il periodo acceso, le pastiglie che lo tengono, e l'ordine delle
+  carte.
+- `ThePhoneTrendCountsEachDayOnceIT`: i punti per giorno.
+- In Chromium a 360 e 390, i tre numeri per i tre periodi: diciotto pagine intere, niente fuori dallo schermo, nessuna
+  etichetta sovrapposta.
 

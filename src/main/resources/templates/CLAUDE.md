@@ -109,7 +109,10 @@ happens mid-render, the page stops there. Compute the value one level up, with `
 `<th:block>` around the `th:replace`, and pass the variable (`your-take` does this with `takeMost`).
 `th:maxlength="${T(...)}"` on an ordinary tag is fine; **inside `th:attr` or a `th:data-*` it is
 not** - both are evaluated in the same restricted mode, and the page stops there (26/09, `data-set-most` on the plan's
-edit sheet). Read the constant with `th:with` on the tag and write the variable.
+edit sheet). Read the constant with `th:with` on the tag and write the variable. **E in quel modo ristretto nemmeno un nome che
+contiene `param`**: è la parola dei parametri della richiesta, e Thymeleaf rifiuta l'espressione anche quando è il
+metodo di un oggetto nostro (`choice.param()` in un `th:attr`). La pagina dell'andamento del telefono si fermava a metà
+(23/10): il metodo si chiama `code()`.
 
 **A fragment returned as a view name cannot take positional parameters.** `th:replace="~{f ::
 steps(${draft})}"` inside a page is fine; `return "f :: steps(${draft})"` from a controller is not —

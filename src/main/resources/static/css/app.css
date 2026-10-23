@@ -12605,6 +12605,34 @@ h3.session-exercise-name {
 }
 .phone-figure .ico { display: block; width: 18px; height: 18px; flex: 0 0 auto; }
 
+/* Il periodo della curva, accanto al titolo: S, M, All (23/10). Tre pastiglie strette, quella scelta piena
+   nell'accento; il bersaglio resta da 44 di altezza, la faccia e' piu' bassa. */
+.phone-trend-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.phone-trend-top .card-h { margin: 0; }
+.phone-ranges { display: flex; gap: 6px; flex: 0 0 auto; }
+.phone-range {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  --solid: var(--field);
+  background: var(--plain-face);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+.phone-range[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
 /* Oggi: il numero grande della carta del peso. */
 .phone-eyebrow {
   margin: 0 0 6px;

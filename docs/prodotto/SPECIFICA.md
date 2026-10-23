@@ -2137,6 +2137,14 @@ informativo senza vendor lock-in.
   >
   > Un giorno conta una volta; un giorno senza lettura non entra. Passi e calorie di oggi non entrano nelle medie. Lo
   > storico di prima della prima sincronizzazione non c'è (`docs/DECISIONI.md`, 2026-10-23 (4)).
+  > **[v4.250] (2026-10-23)** Sostituisce l'ordine e la curva della [v4.249]. Oggi, poi l'andamento con un selettore
+  > sopra la curva:
+  > - S: gli ultimi 7 giorni, un punto per giorno, ed è quello che si apre;
+  > - M: le ultime 4 settimane, la media di ciascuna;
+  > - All: tutto lo storico, a settimane o a mesi.
+  >
+  > Poi le medie, poi l'elenco del periodo. Un giorno senza lettura lascia il suo posto vuoto sull'asse
+  > (`docs/DECISIONI.md`, 2026-10-23 (5)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

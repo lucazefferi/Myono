@@ -7,10 +7,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.DailyEnergy;
+import app.hybrx.dto.PhoneHistoryView;
 import app.hybrx.model.PhoneFigure;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClock;
@@ -46,16 +48,23 @@ public class PhoneHistoryController {
         this.athlete = athlete;
     }
 
-    /** {@code /salute/calorie}, {@code /salute/passi}, {@code /salute/sonno}; un'altra parola è una pagina che non c'è. */
+    /**
+     * {@code /salute/calorie}, {@code /salute/passi}, {@code /salute/sonno}; un'altra parola è una pagina che non c'è. Il
+     * periodo della curva è {@code ?vista=s|m|all}, i sette giorni senza o con una parola che non conosce.
+     */
     @GetMapping("/salute/{figure}")
-    public String page(@PathVariable("figure") String slug, Model model) {
+    public String page(@PathVariable("figure") String slug,
+            @RequestParam(value = "vista", required = false) String vista, Model model) {
         PhoneFigure figure = PhoneFigure.ofSlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
         model.addAttribute("figure", figure);
         model.addAttribute("figures", PhoneFigure.values());
-        model.addAttribute("history", history.of(userId, figure, now));
+        PhoneHistoryView.Range range = PhoneHistoryView.Range.ofParam(vista);
+        model.addAttribute("range", range);
+        model.addAttribute("ranges", PhoneHistoryView.Range.values());
+        model.addAttribute("history", history.of(userId, figure, now, range));
         switch (figure) {
             case STEPS -> model.addAttribute("todaySteps",
                     steps.forTheHome(userId, AthleteClock.dayOfEatingAt(now.moment())).orElse(null));

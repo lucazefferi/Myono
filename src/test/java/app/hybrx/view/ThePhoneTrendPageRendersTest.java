@@ -32,6 +32,8 @@ import app.hybrx.dto.HealthStepsView;
 import app.hybrx.dto.PhoneHistoryView;
 import app.hybrx.dto.PhoneHistoryView.Averages;
 import app.hybrx.dto.PhoneHistoryView.Point;
+import app.hybrx.dto.PhoneHistoryView.Range;
+import app.hybrx.dto.PhoneHistoryView.Unit;
 import app.hybrx.model.PhoneFigure;
 
 /**
@@ -49,7 +51,8 @@ class ThePhoneTrendPageRendersTest {
                 BigDecimal.valueOf(b), 30, BigDecimal.valueOf(a));
         return new PhoneHistoryView(figure, averages, List.of(
                 new Point(LocalDate.parse("2026-10-12"), 7, BigDecimal.valueOf(a), BigDecimal.valueOf(500)),
-                new Point(LocalDate.parse("2026-10-19"), 4, BigDecimal.valueOf(b), BigDecimal.valueOf(700))), false);
+                new Point(LocalDate.parse("2026-10-19"), 4, BigDecimal.valueOf(b), BigDecimal.valueOf(700))), Range.ALL,
+                Unit.WEEK, LocalDate.parse("2026-10-12"), LocalDate.parse("2026-10-19"));
     }
 
     private static String page(PhoneFigure figure, PhoneHistoryView history, Consumer<WebContext> today) {
@@ -57,6 +60,8 @@ class ThePhoneTrendPageRendersTest {
             model.setVariable("figure", figure);
             model.setVariable("figures", PhoneFigure.values());
             model.setVariable("history", history);
+            model.setVariable("range", history.range());
+            model.setVariable("ranges", Range.values());
             model.setVariable("today", TODAY);
             today.accept(model);
         });
@@ -75,12 +80,20 @@ class ThePhoneTrendPageRendersTest {
                 .contains("+1.475")
                 .contains("19\u201325 ott")
                 .contains("· 4 giorni")
-                .as("le pastiglie: la pagina dei passi è quella accesa")
-                .containsPattern("href=\"/salute/passi\"\\s+aria-current=\"page\"")
-                .contains("href=\"/salute/sonno\"")
+                .as("le pastiglie: la pagina dei passi è quella accesa, e portano il periodo scelto")
+                .containsPattern("href=\"/salute/passi\\?vista=all\"\\s+aria-current=\"page\"")
+                .as("il selettore del periodo, con quello scelto acceso")
+                .contains("href=\"/salute/passi?vista=s#andamento\"")
+                .containsPattern("href=\"/salute/passi\\?vista=all#andamento\"\\s+aria-current=\"page\"")
+                .contains("sulla settimana prima")
+                .contains("Le settimane")
+                .contains("href=\"/salute/sonno?vista=all\"")
                 .as("nessuna linea delle sette ore fuori dal sonno")
                 .doesNotContain("phone-guide");
         assertThat(html.strip()).as("la pagina arriva fino in fondo").endsWith("</main>");
+        assertThat(html.indexOf("phone-trend")).as("l'andamento prima delle medie, le medie prima dell'elenco")
+                .isLessThan(html.indexOf("phone-averages"));
+        assertThat(html.indexOf("phone-averages")).isLessThan(html.indexOf("phone-rows"));
     }
 
     @Test
@@ -98,7 +111,7 @@ class ThePhoneTrendPageRendersTest {
     @Test
     @DisplayName("senza letture la pagina dice come si riempie, e porta dove si collega il telefono")
     void emptyRenders() {
-        String html = page(PhoneFigure.SLEEP, PhoneHistoryView.empty(PhoneFigure.SLEEP),
+        String html = page(PhoneFigure.SLEEP, PhoneHistoryView.empty(PhoneFigure.SLEEP, Range.WEEK),
                 model -> model.setVariable("lastNight", null));
         assertThat(html).contains("Collega il telefono").contains("href=\"/connections#salute\"")
                 .doesNotContain("trend-chart");

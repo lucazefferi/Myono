@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -14,18 +15,24 @@ import app.hybrx.model.PhoneFigure;
 import app.hybrx.util.SmoothPath;
 
 /**
- * La pagina dell'andamento di un numero del telefono: le tre medie, la curva e l'elenco dei periodi (23/10).
+ * La pagina dell'andamento di un numero del telefono: la curva del periodo scelto, le tre medie e l'elenco (23/10).
  *
  * <p>La curva è quella del «Trend carichi» ({@link LoadTrendView}): lo stesso riquadro, la stessa linea morbida, gli
- * stessi pallini con l'ultimo pieno - <i>«stesso stile dei grafici»</i>. Un punto è la media di una settimana, o di un
- * mese quando le settimane sono troppe per la larghezza di un telefono; la geometria arriva calcolata, come lì.
+ * stessi pallini con l'ultimo pieno - <i>«stesso stile dei grafici»</i>. Il periodo lo sceglie l'atleta, con il
+ * selettore sopra la curva (23/10: <i>«"s" "m" "all" rispettivamente per vedere grafico degli ultimi 7 giorni, grafico
+ * delle ultime 4 settimane con media settimanale e tutto lo storico con media settimanale o mensile in base a quanto
+ * tempo di storico si ha»</i>): un punto è un giorno, una settimana o un mese ({@link Unit}).
  *
  * @param figure   quale numero
  * @param averages le tre medie e il primo giorno, o null se non c'è nessun giorno letto
  * @param points   i punti della curva, dal più vecchio
- * @param byMonth  se un punto è un mese invece di una settimana
+ * @param range    il periodo scelto
+ * @param unit     quanto vale un punto
+ * @param slotFrom il primo posto dell'asse: il primo dei sette giorni, la prima delle quattro settimane, il primo punto
+ * @param slotTo   l'ultimo posto dell'asse
  */
-public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point> points, boolean byMonth) {
+public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point> points, Range range, Unit unit,
+        LocalDate slotFrom, LocalDate slotTo) {
 
     /** Il riquadro del disegno, in coordinate SVG: gli stessi numeri del trend carichi e del template. */
     private static final double LEFT = 36;
@@ -36,13 +43,63 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
     /** Le sette ore della linea tratteggiata del sonno: la soglia sotto cui il coach dice «dorme poco». */
     public static final int SLEEP_GUIDE_MINUTES = 7 * 60;
 
+    /** Il periodo del selettore, con la parola dell'indirizzo ({@code ?vista=m}). */
+    public enum Range {
+        /** Gli ultimi sette giorni, un punto per giorno. */
+        WEEK("s"),
+        /** Le ultime quattro settimane, un punto per settimana. */
+        MONTH("m"),
+        /** Tutto quello che si tiene, a settimane o a mesi. */
+        ALL("all");
+
+        private final String code;
+
+        Range(String code) {
+            this.code = code;
+        }
+
+        /**
+         * La parola dell'indirizzo. Non si chiama {@code param()}: dentro a un {@code th:attr} Thymeleaf lavora in modo
+         * ristretto e rifiuta ogni espressione che nomina {@code param}, i parametri della richiesta - la pagina si
+         * fermava a metà (23/10).
+         */
+        public String code() {
+            return code;
+        }
+
+        /** Il periodo di un indirizzo; senza, o con una parola che non è qui, i sette giorni. */
+        public static Range ofParam(String param) {
+            for (Range range : values()) {
+                if (range.code.equals(param)) {
+                    return range;
+                }
+            }
+            return WEEK;
+        }
+    }
+
+    /** Quanto vale un punto. La parola SQL di {@code date_trunc}, scritta qui e non arrivata da fuori. */
+    public enum Unit {
+        DAY("day"), WEEK("week"), MONTH("month");
+
+        private final String sql;
+
+        Unit(String sql) {
+            this.sql = sql;
+        }
+
+        public String sql() {
+            return sql;
+        }
+    }
+
     /**
-     * Un punto della curva: la media dei giorni letti di una settimana (da lunedì) o di un mese.
+     * Un punto della curva: un giorno, o la media dei giorni letti di una settimana (da lunedì) o di un mese.
      *
-     * @param from   il primo giorno del periodo
+     * @param from   il giorno, o il primo giorno del periodo
      * @param days   quanti giorni hanno una lettura
-     * @param value  la media del numero; minuti per il sonno
-     * @param active la media delle calorie attive, solo per le calorie
+     * @param value  il numero, o la sua media; minuti per il sonno
+     * @param active le calorie attive, o la loro media, solo per le calorie
      */
     public record Point(LocalDate from, int days, BigDecimal value, BigDecimal active) {
     }
@@ -63,15 +120,15 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
     }
 
     /** Nessun giorno letto: la pagina dice come si riempie. */
-    public static PhoneHistoryView empty(PhoneFigure figure) {
-        return new PhoneHistoryView(figure, null, List.of(), false);
+    public static PhoneHistoryView empty(PhoneFigure figure, Range range) {
+        return new PhoneHistoryView(figure, null, List.of(), range, Unit.DAY, null, null);
     }
 
     public boolean hasData() {
         return averages != null;
     }
 
-    /** Due punti fanno una curva; con uno solo la pagina mostra le medie e l'elenco. */
+    /** Due punti fanno una curva; con uno solo la pagina mostra l'elenco e le medie. */
     public boolean hasTrend() {
         return points.size() >= 2;
     }
@@ -80,14 +137,21 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return figure == PhoneFigure.SLEEP;
     }
 
+    public boolean byDay() {
+        return unit == Unit.DAY;
+    }
+
     // ---------- i numeri come si leggono ----------
 
-    /** «8.607», «2.503 kcal» senza unità, «6h 21m»: l'unità la scrive il template, dove serve. */
+    /** «8.607», «2.503» senza unità, «6h 21m»: l'unità la scrive il template, dove serve. */
     public String label(BigDecimal value, Locale locale) {
         if (value == null) {
             return "—";
         }
-        int whole = value.setScale(0, RoundingMode.HALF_UP).intValue();
+        return label(value.setScale(0, RoundingMode.HALF_UP).intValue(), locale);
+    }
+
+    private String label(int whole, Locale locale) {
         return isSleep() ? hoursAndMinutes(whole) : NumberFormat.getIntegerInstance(locale).format(whole);
     }
 
@@ -95,7 +159,7 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return (minutes / 60) + "h " + String.format(Locale.ROOT, "%02d", minutes % 60) + "m";
     }
 
-    /** Il primo giorno letto: «12 set». */
+    /** Il primo giorno letto: «12 settembre». */
     public String firstLabel(Locale locale) {
         return DateTimeFormatter.ofPattern("d MMMM", locale).format(averages.first());
     }
@@ -111,7 +175,7 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return points.get(points.size() - 1);
     }
 
-    /** Quanto è cambiato l'ultimo periodo rispetto a quello prima, arrotondato come si legge. */
+    /** Quanto è cambiato l'ultimo punto rispetto a quello prima, arrotondato come si legge. */
     private int delta() {
         return rounded(latest().value()) - rounded(points.get(points.size() - 2).value());
     }
@@ -143,28 +207,34 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
     }
 
     /**
-     * Le tre righe dell'asse: il periodo più alto, quello più basso e la metà, come nel trend carichi. Sul sonno vanno
-     * dalla notte più corta alla più lunga comprese le sette ore, o le righe si stringerebbero in un angolo della scala.
+     * Le tre righe dell'asse: il punto più alto, quello più basso e la metà, come nel trend carichi. Sul sonno comprendono
+     * le sette ore, o le righe si stringerebbero in un angolo della scala.
      */
     public List<Rule> grid(Locale locale) {
-        double low = scaleLow();
-        double high = scaleHigh();
+        double[] scale = scale();
+        double low = scale[0];
+        double high = scale[1];
         double middle = (low + high) / 2;
-        return List.of(new Rule(y(high), label(BigDecimal.valueOf(high), locale)),
-                new Rule(y(middle), label(BigDecimal.valueOf(middle), locale)),
-                new Rule(y(low), label(BigDecimal.valueOf(low), locale)));
+        return List.of(new Rule(y(high), label((int) Math.round(high), locale)),
+                new Rule(y(middle), label((int) Math.round(middle), locale)),
+                new Rule(y(low), label((int) Math.round(low), locale)));
     }
 
     public String path() {
         return SmoothPath.through(dots());
     }
 
+    /**
+     * I pallini, al posto della loro data sull'asse: un giorno senza lettura lascia il suo buco, invece di stringere la
+     * curva e far sembrare consecutivi due giorni che non lo sono.
+     */
     public List<SmoothPath.Point> dots() {
-        int n = points.size();
-        List<SmoothPath.Point> out = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            double x = n == 1 ? (LEFT + RIGHT) / 2 : LEFT + (RIGHT - LEFT) * i / (n - 1.0);
-            out.add(new SmoothPath.Point(x, y(points.get(i).value().doubleValue())));
+        long span = ChronoUnit.DAYS.between(slotFrom, slotTo);
+        List<SmoothPath.Point> out = new ArrayList<>(points.size());
+        for (Point point : points) {
+            double x = span <= 0 ? (LEFT + RIGHT) / 2
+                    : LEFT + (RIGHT - LEFT) * ChronoUnit.DAYS.between(slotFrom, point.from()) / (double) span;
+            out.add(new SmoothPath.Point(x, y(point.value().doubleValue())));
         }
         return out;
     }
@@ -179,58 +249,75 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return isSleep() ? y(SLEEP_GUIDE_MINUTES) : null;
     }
 
-    private double scaleLow() {
-        return isSleep() ? Math.min(lowest(), SLEEP_GUIDE_MINUTES) : lowest();
-    }
-
-    private double scaleHigh() {
-        return isSleep() ? Math.max(highest(), SLEEP_GUIDE_MINUTES) : highest();
-    }
-
-    private double lowest() {
-        return points.stream().mapToDouble(point -> point.value().doubleValue()).min().orElse(0);
-    }
-
-    private double highest() {
-        return points.stream().mapToDouble(point -> point.value().doubleValue()).max().orElse(0);
-    }
-
     /**
-     * Dove cade un valore nel riquadro. La scala ha un margine sopra e sotto, come nel trend carichi, e sul sonno
-     * comprende le sette ore: una linea guida fuori dal disegno non guida niente.
+     * Il più basso e il più alto della scala, senza il margine. Mai più stretti di un minimo per numero, e il margine è una
+     * parte della scala, non un numero fisso: con due settimane a 2.236 e 2.247 kcal il margine di 50 kcal per parte
+     * schiacciava le tre righe dell'asse in pochi punti, e le etichette si leggevano una sopra l'altra (23/10). Il minimo
+     * tiene onesta la curva: undici kcal di differenza restano una linea quasi piatta, non una discesa su tutta l'altezza.
      */
+    private double[] scale() {
+        double low = points.stream().mapToDouble(point -> point.value().doubleValue()).min().orElse(0);
+        double high = points.stream().mapToDouble(point -> point.value().doubleValue()).max().orElse(0);
+        if (isSleep()) {
+            low = Math.min(low, SLEEP_GUIDE_MINUTES);
+            high = Math.max(high, SLEEP_GUIDE_MINUTES);
+        }
+        double least = switch (figure) {
+            case STEPS -> 1000;
+            case CALORIES -> 200;
+            case SLEEP -> 60;
+        };
+        if (high - low < least) {
+            double middle = (low + high) / 2;
+            low = Math.max(0, middle - least / 2);
+            high = low + least;
+        }
+        return new double[] {low, high};
+    }
+
+    /** Dove cade un valore nel riquadro, con un margine sopra e sotto come nel trend carichi. */
     private double y(double value) {
-        double low = scaleLow();
-        double high = scaleHigh();
-        double margin = Math.max((high - low) * 0.15, isSleep() ? 10 : 50);
-        low -= margin;
-        high += margin;
+        double[] scale = scale();
+        double margin = (scale[1] - scale[0]) * 0.15;
+        double low = scale[0] - margin;
+        double high = scale[1] + margin;
         return BOTTOM - (BOTTOM - TOP) * (value - low) / (high - low);
     }
 
     // ---------- l'elenco ----------
 
-    /** I periodi dal più recente, che è l'ordine in cui si legge un elenco di date. */
+    /** I punti dal più recente, che è l'ordine in cui si legge un elenco di date. */
     public List<Point> newestFirst() {
         List<Point> reversed = new ArrayList<>(points);
         Collections.reverse(reversed);
         return reversed;
     }
 
-    /** «19–25 ott», «28 set–4 ott», o «ottobre 2026» per un mese. */
+    /** «ven 23 ott», «19–25 ott», «28 set–4 ott», o «ottobre 2026». */
     public String periodLabel(Point point, Locale locale) {
-        if (byMonth) {
-            return DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(point.from());
-        }
-        LocalDate end = point.from().plusDays(6);
-        DateTimeFormatter dayAndMonth = DateTimeFormatter.ofPattern("d MMM", locale);
-        String from = point.from().getMonth() == end.getMonth()
-                ? String.valueOf(point.from().getDayOfMonth()) : dayAndMonth.format(point.from());
-        return from + "–" + dayAndMonth.format(end);
+        return switch (unit) {
+            case DAY -> DateTimeFormatter.ofPattern("EEE d MMM", locale).format(point.from());
+            case MONTH -> DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(point.from());
+            case WEEK -> {
+                LocalDate end = point.from().plusDays(6);
+                DateTimeFormatter dayAndMonth = DateTimeFormatter.ofPattern("d MMM", locale);
+                String from = point.from().getMonth() == end.getMonth()
+                        ? String.valueOf(point.from().getDayOfMonth()) : dayAndMonth.format(point.from());
+                yield from + "–" + dayAndMonth.format(end);
+            }
+        };
     }
 
-    /** La prima e l'ultima data sotto la curva. */
-    public String spanLabel(Point point, Locale locale) {
-        return DateTimeFormatter.ofPattern(byMonth ? "MMM yyyy" : "d MMM", locale).format(point.from());
+    /** Le due date sotto la curva: il primo e l'ultimo posto dell'asse. */
+    public String spanFromLabel(Locale locale) {
+        return spanLabel(slotFrom, locale);
+    }
+
+    public String spanToLabel(Locale locale) {
+        return spanLabel(slotTo, locale);
+    }
+
+    private String spanLabel(LocalDate day, Locale locale) {
+        return DateTimeFormatter.ofPattern(unit == Unit.MONTH ? "MMM yyyy" : "d MMM", locale).format(day);
     }
 }
