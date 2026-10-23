@@ -106,6 +106,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // Il 19/10 il lunedi' era tornato a 57 (main rosso in CI): i commenti dei riquadri si leggevano due volte, una per
         // quello che si mostra e una per quello che si riscrive (DashboardCommentService.onFile). Una volta sola: 56.
         // Restano doppie l'elenco delle schede (il coach e la carta della palestra), i dolori e gli obiettivi: DECISIONI 2026-10-19 (10).
+        // Il 23/10 il tetto in token per atleta (S-251) aggiunge la somma dei token a «Uso di oggi», che e' su ogni pagina: 57,
+        // main rosso. I tre numeri della barra - domande, commenti, token - diventano una lettura sola (AiCallRepository.spentFor):
+        // 55 sul banco, un venerdi'.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(56);
     }
 

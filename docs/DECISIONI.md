@@ -36167,6 +36167,11 @@ con il messaggio del tetto giornaliero anche per una foto - quello delle foto di
 `AnAthleteHasATokenCeilingTest` (vista rossa con il controllo vuoto) e `AnAthletesTokensAreTheirRowsIT` per la somma su
 PostgreSQL. La pagina dei limiti ha la riga nuova.
 
+**E la home a 57, lo stesso giorno.** La somma dei token entrava anche in «Uso di oggi», che è su ogni pagina: la home
+passava da 56 a 57 istruzioni, sopra la soglia di `TheHomeCountsItsQueriesIT`, e `main` è andato in CI con quella rossa (la
+IT non l'avevo lanciata prima del merge). I tre numeri della barra - domande, commenti, token - erano tre letture dello
+stesso registro sullo stesso indice: ora sono una (`AiCallRepository.spentFor`), e la home è a 55 sul banco.
+
 ## 2026-10-23 (8) — Con l'iPhone in orizzontale la tacca non copre il menu, la corsa e i fogli
 
 Il 20/10 la barra in alto aveva lasciato il posto all'ora e alla batteria, e l'orizzontale era rimasto scritto fra le cose

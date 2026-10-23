@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.model.AiCall;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.AiCallRepository;
+import app.hybrx.repository.AthleteAiSpend;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -54,6 +56,7 @@ class AnAthleteHasATokenCeilingTest {
 
     private void spent(long tokens) {
         when(calls.sumTokensFor(eq(athlete), any(Instant.class))).thenReturn(tokens);
+        when(calls.spentFor(eq(athlete), any(Instant.class), anyString())).thenReturn(new AthleteAiSpend(0L, 0L, tokens));
     }
 
     private double refusals() {

@@ -35,6 +35,21 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since);
 
     /**
+     * The athlete's questions, comments and tokens since the instant, in one statement: the three numbers of the bar
+     * «Uso di oggi», which is on every page. The same conditions as {@link #countCappedFor}, {@link #countWithPrefixFor}
+     * and {@link #sumTokensFor}, on the same index.
+     */
+    @Query("""
+            SELECT new app.hybrx.repository.AthleteAiSpend(
+                       COALESCE(SUM(CASE WHEN c.feature NOT LIKE '%:%' THEN 1 ELSE 0 END), 0),
+                       COALESCE(SUM(CASE WHEN c.feature LIKE :advicePrefix THEN 1 ELSE 0 END), 0),
+                       COALESCE(SUM(COALESCE(c.inputTokens, 0) + COALESCE(c.outputTokens, 0)), 0))
+            FROM AiCall c WHERE c.userId = :userId AND c.createdAt > :since
+            """)
+    AthleteAiSpend spentFor(@Param("userId") UUID userId, @Param("since") Instant since,
+            @Param("advicePrefix") String advicePrefix);
+
+    /**
      * Calls of one kind, for a budget of its own.
      *
      * <p>The mirror image of the query above: that one counts what the athlete's allowance pays

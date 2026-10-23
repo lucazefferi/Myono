@@ -23,6 +23,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 
 import app.hybrx.model.AiCall;
 import app.hybrx.repository.AiCallRepository;
+import app.hybrx.repository.AthleteAiSpend;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -455,16 +456,11 @@ public class AiBudgetGuard {
      * @param since the athlete's window, opened by the call about to happen or only read
      */
     private Refusal athleteTokens(UUID userId, Instant since) {
-        if (!athleteTokensSpent(userId, since)) {
+        if (athleteTokensPerDay <= 0 || calls.sumTokensFor(userId, since) < athleteTokensPerDay) {
             return null;
         }
         securityLog.info("AI athlete token cap reached userId={}", userId);
         return laneFull("athlete_token_cap", Refusal.DAILY_CAP_REACHED);
-    }
-
-    /** Whether the athlete has spent their tokens, without counting a refusal: also for the bar that shows what is left. */
-    private boolean athleteTokensSpent(UUID userId, Instant since) {
-        return athleteTokensPerDay > 0 && calls.sumTokensFor(userId, since) >= athleteTokensPerDay;
     }
 
     /** The athlete's tokens, then the platform's ceiling: what every lane asks after its own count. */
@@ -566,9 +562,11 @@ public class AiBudgetGuard {
         // La stessa finestra del tetto: la barra contava dalla mezzanotte e il tetto da un'altra
         // finestra, e l'atleta leggeva un numero che il tetto non rispettava (S-075).
         Instant since = clock.activeWindowStart(userId);
-        long spent = calls.countCappedFor(userId, since);
-        long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
-        if (athleteTokensSpent(userId, since)) {
+        // Una lettura sola per i tre numeri: la barra e' su ogni pagina (TheHomeCountsItsQueriesIT).
+        AthleteAiSpend spend = calls.spentFor(userId, since, ADVICE_PREFIX + "%");
+        long spent = spend.questions();
+        long spentOnAdvice = spend.advice();
+        if (athleteTokensPerDay > 0 && spend.tokens() >= athleteTokensPerDay) {
             // Al tetto in token le domande e i commenti sono finiti anche se il conto delle righe no: la barra che dice
             // «ne restano 10» sopra a un rifiuto dice il falso.
             return new Allowance(0, caps.calls(), 0, caps.advice(), false);

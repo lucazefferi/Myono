@@ -26,6 +26,7 @@ import org.mockito.Mockito;
 import app.hybrx.model.AiCall;
 import app.hybrx.model.UserAccount;
 import app.hybrx.repository.AiCallRepository;
+import app.hybrx.repository.AthleteAiSpend;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -197,8 +198,7 @@ class AiBudgetGuardTest {
     @Test
     @DisplayName("both counters read what is left, and neither goes below zero")
     void theAllowanceIsReadableWithoutSpendingIt() {
-        when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(2L);
-        when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(1L);
+        when(calls.spentFor(any(), any(Instant.class), anyString())).thenReturn(new AthleteAiSpend(2L, 1L, 0L));
 
         // Cinque al giorno e quattro di commenti, che sono i numeri di questo test.
         AiBudgetGuard.Allowance left = guard.allowance(athlete);
@@ -212,8 +212,7 @@ class AiBudgetGuardTest {
         verify(calls, never()).save(any());
 
         // Il registro puo' superare il tetto di uno: a schermo resta zero.
-        when(calls.countCappedFor(any(), any(Instant.class))).thenReturn(6L);
-        when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(9L);
+        when(calls.spentFor(any(), any(Instant.class), anyString())).thenReturn(new AthleteAiSpend(6L, 9L, 0L));
         AiBudgetGuard.Allowance finito = guard.allowance(athlete);
         assertThat(finito.left()).isZero();
         assertThat(finito.adviceLeft()).isZero();

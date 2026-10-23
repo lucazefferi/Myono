@@ -27,7 +27,7 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
     @Autowired private AiCallRepository calls;
 
     @Test
-    @DisplayName("si sommano entrata e uscita di ogni corsia dell'atleta, e non quelle di un altro")
+    @DisplayName("si sommano entrata e uscita di ogni corsia dell'atleta, e non quelle di un altro; e la barra in una lettura")
     void theTokensAreTheAthletesRows() {
         UUID athlete = ItUsers.insert(jdbc, "token-uno");
         UUID other = ItUsers.insert(jdbc, "token-due");
@@ -37,10 +37,16 @@ class AnAthletesTokensAreTheirRowsIT extends DatabaseIntegrationTestBase {
         spend(athlete, AiBudgetGuard.CHECK_PREFIX + "chat", 300, 5);
         // Una chiamata fallita non ha token: conta zero, non rompe la somma.
         calls.save(new AiCall(UUID.randomUUID(), athlete, AiBudgetGuard.PHOTO_PREFIX + "chat"));
+        calls.save(new AiCall(UUID.randomUUID(), athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run"));
         spend(other, "chat", 9_000, 900);
 
         assertThat(calls.sumTokensFor(athlete, before)).isEqualTo(1_555);
         assertThat(calls.sumTokensFor(athlete, Instant.now().plusSeconds(60))).isZero();
+        // E i tre numeri della barra in una lettura sola: una domanda, un commento, gli stessi token.
+        assertThat(calls.spentFor(athlete, before, AiBudgetGuard.ADVICE_PREFIX + "%"))
+                .isEqualTo(new AthleteAiSpend(1L, 1L, 1_555L));
+        assertThat(calls.spentFor(athlete, Instant.now().plusSeconds(60), AiBudgetGuard.ADVICE_PREFIX + "%"))
+                .as("nessuna riga: zeri, non null").isEqualTo(new AthleteAiSpend(0L, 0L, 0L));
     }
 
     private void spend(UUID user, String feature, Integer in, Integer out) {

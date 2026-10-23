@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.hybrx.repository.AiCallRepository;
+import app.hybrx.repository.AthleteAiSpend;
 import app.hybrx.repository.UserAccountRepository;
 import app.hybrx.util.IdGenerator;
 import app.hybrx.util.RateLimiter;
@@ -62,10 +63,10 @@ class ChangingTheZoneResetsNothingTest {
     @DisplayName("la barra conta dalla stessa finestra del tetto")
     void theBarCountsLikeTheCap() {
         AiCallRepository calls = mock(AiCallRepository.class);
-        when(calls.countCappedFor(eq(athlete), eq(windowOpened)))
-                .thenReturn(5L);
-        when(calls.countCappedFor(eq(athlete), eq(midnightJustPassed)))
-                .thenReturn(0L);
+        when(calls.spentFor(eq(athlete), eq(windowOpened), anyString()))
+                .thenReturn(new AthleteAiSpend(5L, 0L, 0L));
+        when(calls.spentFor(eq(athlete), eq(midnightJustPassed), anyString()))
+                .thenReturn(new AthleteAiSpend(0L, 0L, 0L));
         AiBudgetGuard guard = guardWith(calls);
 
         assertThat(guard.allowance(athlete).left()).isZero();
