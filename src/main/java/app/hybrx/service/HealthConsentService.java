@@ -93,11 +93,15 @@ public class HealthConsentService {
     }
 
     /**
-     * Le letture spente, come le legge {@code health-sync.js} ({@code data-off}) e la pagina della corsa: gli id separati
-     * da uno spazio, in un ordine fisso. Una query.
+     * Le letture spente, come le legge {@code health-sync.js} ({@code data-off}): gli id separati da uno spazio, in un
+     * ordine fisso. Una query, e nessuna con il pilota spento, che non legge niente: la home la chiede a ogni apertura, e
+     * la query in più l'aveva portata a 51 su un tetto di 50 (`TheHomeCountsItsQueriesIT`, main rosso il 23/10).
      */
     @Transactional(readOnly = true)
     public String switchedOffIds(UUID userId) {
+        if (!enabled) {
+            return "";
+        }
         return consents.switchedOff(userId).keySet().stream().map(PhoneRead::id)
                 .collect(java.util.stream.Collectors.joining(" "));
     }

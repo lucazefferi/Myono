@@ -36389,6 +36389,9 @@ consensi» sotto la carta Salute di Sincronizzazioni, e solo da lì: Indietro to
   aperta da prima dello spegnimento manda senza che niente si scriva, e senza errore. Le calorie spente si tolgono dai
   giorni dei passi, e quelle arrivate prima restano (il `COALESCE` del salvataggio).
 - La home non promette quello che è spento: niente «0 passi» di oggi inventato, niente «calorie non ancora arrivate».
+  Con il pilota della Salute spento non legge le letture spente: quella query in più aveva portato la home a 51 query su
+  un tetto di 50, e `main` è stato rosso un giro (`TheHomeCountsItsQueriesIT`). Con il pilota acceso le letture della home
+  sono tre in più, su una chiave primaria ciascuna.
 - La lettura (`health-sync.js`, `readsOn`) salta lo spento, e con tutto spento non parte; la riga del dettaglio dice
   «spento» invece di uno zero, e l'esito dice che il resto è spento.
 - Il GPS spento: la pagina della corsa e quella delle ripetute portano `data-gps-off`, `gpsSource` non chiede la posizione né
