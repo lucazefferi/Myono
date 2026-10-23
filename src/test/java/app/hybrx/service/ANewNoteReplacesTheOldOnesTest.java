@@ -1,7 +1,6 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -112,19 +111,6 @@ class ANewNoteReplacesTheOldOnesTest {
                 eq(MemorySource.CHAT_SUMMARY), eq(List.of(knee.id())), anyString());
     }
 
-    @Test
-    @DisplayName("un no del budget a meta' della riunione: il riunito resta, e l'atleta non si segna")
-    void aRefusedTidyIsTriedAgain() {
-        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Gonfiore al ginocchio destro risolto.",
-                MemorySource.CHAT_SUMMARY, Instant.parse("2026-10-20T08:00:00Z"), null, null, null);
-        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, knee));
-        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), knee.id()}));
-
-        assertThatThrownBy(() -> memory.tidyOnce(athlete, (text, near) -> {
-            throw new NoteMerger.Refused("DAILY_CAP_REACHED");
-        })).isInstanceOf(NoteMerger.Refused.class);
-        verify(memories, never()).markTidied(athlete);
-    }
     /**
      * Una nota che l'atleta ha chiesto di ricordare non si riunisce mai (revisione del 22/10): sono parole sue, la
      * potatura non le tocca, e al loro posto resterebbe un testo del modello che la potatura può cancellare.

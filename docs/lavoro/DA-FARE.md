@@ -3090,7 +3090,7 @@ La frase del rifiuto per chi non è premium dice che con l'abbonamento sono diec
 modello), ma restano una domanda sola nel conto delle foto (`AiBudgetGuard.photoAllowance`), quindi i tetti del giorno
 reggono.
 
-## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e in gran parte corrette (23/10); restano due voci e una prova sul telefono*
+## 42. Le voci aperte della revisione del codice del 22/10 — *verificate e in gran parte corrette (23/10); restano una voce, una prova sul telefono e la tabella da togliere*
 
 **Cos'è.** Prima di portare su `main` i rami `osservazioni` e `tira-per-aggiornare` una revisione del codice ha trovato 19
 problemi. Corretti prima del rilascio, il 22/10, solo i tre che rovinavano le note degli atleti senza ritorno (il filtro del
@@ -3104,11 +3104,11 @@ misura al primo tiro, «riduci movimento», il controllo dei gesti, i commenti);
 tre); ~~il javadoc della compattazione notturna~~.
 
 **Resta, in attesa di Luca:**
-- **La riunione notturna delle note «una volta sola»** (`NotesSaidTwice`): tre voci - prende anche chi si iscrive dopo il
-  22/10 (vero, ma una volta per atleta, non «mai finita»), un rifiuto qualunque ferma la notte per tutti (vero; il tetto
-  per atleta invece c'è, 12 chiamate), il confronto guarda tutte le note e non le 120 (vero, irrilevante con al più ~300
-  note). Il suo lavoro è finito la notte del 23/10 (4 atleti, 5 note riunite, nessun rifiuto): la proposta è toglierla, che
-  chiude le tre insieme. Luca: *«Devo capire meglio cosa fa prima di decidere»*.
+- ~~**La riunione notturna delle note «una volta sola»**~~: **tolta il 23/10** (Luca: *«toglila adesso»*; DECISIONI 2026-10-23
+  (13)): aveva finito il suo lavoro, e le sue tre voci si chiudono con lei. **Nel rilascio dopo** si toglie la sua tabella:
+  una migrazione `DROP TABLE notes_tidied`, e la tabella esce dal reset (`AccountResetRepository`), dall'export
+  (`scripts/export-athlete.sql`), da `TheResetSaysWhatItErasesTest` e dalla prova della cancellazione dell'account
+  (`one-row-per-table.sql`). Non nello stesso rilascio: la versione di prima la usa durante il deploy.
 - **La riunione di giorno nelle 30 letture delle note** (`NoteMerger`, `reserveNoteRead`): una nota con una vicina costa
   due letture. Lasciata in lista il 23/10. *Se non si fa:* in una giornata con molti messaggi lunghi la rilettura per le
   note si ferma prima; la risposta arriva sempre.

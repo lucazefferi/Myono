@@ -156,6 +156,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
 - 2026-10-17 (1) — Uno screen dell'orologio si commenta come Gemini, e i dati arrivano: i giri da fermo, l'ultima foto, il registro dell'esito
 - 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
+- 2026-10-23 (13) — La riunione notturna delle note di prima è tolta: ha finito il suo lavoro
 - 2026-10-23 (2) — Una nota si propone chiusa solo per quello che l'atleta ha detto di lei: non per un'altra parte del corpo, non mentre migliora
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
@@ -35670,6 +35671,7 @@ vecchie vicine vanno al modello come sopra; poi l'atleta si segna e non si guard
 riuniscono da sé. Il segno se ne va con il reset, insieme alle note, ed esce nell'export. Al più 40 atleti a notte. **Un no del budget non segna l'atleta**: `NoteMerger` sulla corsia `TIDY`
 lo solleva invece di dire «niente da unire», la notte si ferma, quello che è riunito resta chiuso e la notte dopo si
 riparte da quello che resta. Senza, un tetto raggiunto avrebbe segnato come riuniti atleti mai guardati.
+> **23/10:** finito il suo lavoro la notte stessa, il lavoro è tolto con la sua corsia: 2026-10-23 (13).
 
 **Niente numeri del dolore nelle note.** «Dolore al ginocchio 4/10» era vero il 13 e falso il 20, e restava. Il numero
 lo chiede il server con i bottoni e sta nel check-up (2026-10-05). Lo dicono i tre prompt che scrivono note (la lettura,
@@ -36335,3 +36337,28 @@ notte», e dal 22/10 le chiamate possono essere due (il riassunto, e la riunione
   confronto su tutte le note): Luca vuole capire prima cosa fa. Il suo lavoro è finito la notte del 23/10 (dai log: 4
   atleti, 5 note riunite, nessun rifiuto).
 - **Il cerchio su iPhone dietro la barra nel rimbalzo**: da guardare su un telefono vero.
+
+## 2026-10-23 (13) — La riunione notturna delle note di prima è tolta: ha finito il suo lavoro
+
+Il 22/10 una nota nuova ha cominciato a prendere da sé il posto delle vecchie sullo stesso argomento, e per quelle scritte
+prima - i tre riassunti sul ginocchio di Davide - un lavoro di notte le riuniva una volta per atleta (`NotesSaidTwice`,
+03:40, V170: 2026-10-22 (2)). La revisione del codice del 22/10 gli aveva trovato tre difetti: prendeva anche chi si
+iscrive dopo, un rifiuto qualunque fermava la notte per tutti, e confrontava tutte le note e non solo le 120 che
+guardava. Verificati il 23/10: il primo vero a metà (una volta per atleta, non «mai finito»), il secondo vero, il terzo
+vero e irrilevante (2026-10-23 (12)).
+
+Ma il suo lavoro era già finito: il log della notte del 23/10 dice 4 atleti, 5 note riunite, nessun rifiuto - tutti quelli
+che avevano note di prima. Da lì passava una volta per ogni atleta nuovo, e non trovava quasi mai niente, perché le sue
+note si riuniscono già quando le scrive. Luca, 23/10, chiesto cosa consigliavo: *«toglila adesso»*. La classe lo diceva
+già: *«il giorno che non resta nessuno da riunire si toglie senza toccare il resto della notte»*.
+
+**Tolti** il lavoro delle 03:40, `MemoryService.tidyOnce`, le quattro query di `AiMemoryRepository` che leggevano solo
+per lei (gli atleti da riunire, le loro note, le coppie vicine, il segno), e la corsia `TIDY` di `NoteMerger` con il suo
+rifiuto. Le due corsie che restano, quella del giorno e quella della notte del riassunto, non cambiano. Le tre voci della
+revisione si chiudono con lei. Togliendola si perde poco: una coppia rimasta doppia perché quel giorno le letture delle
+note erano finite non l'avrebbe vista comunque, perché per ogni atleta passava una volta sola.
+
+*Deliberatamente non fatto adesso:* **la tabella `notes_tidied` resta fino al rilascio dopo**, per la regola delle due
+versioni (`src/main/resources/db/CLAUDE.md`): la versione di prima, che serve ancora le pagine durante il deploy, la legge
+e la scrive. Il reset, l'export e la prova della cancellazione dell'account la nominano finché c'è; se ne vanno con lei
+(DA-FARE §42).

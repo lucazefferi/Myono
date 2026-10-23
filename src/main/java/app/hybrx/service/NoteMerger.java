@@ -24,8 +24,7 @@ import tools.jackson.databind.ObjectMapper;
  * del 15/10 nomina anche la spalla, che quello del 20/10 non nomina, e scartarlo intero l'avrebbe persa.
  *
  * <p>Una responsabilità che nessuna classe aveva, e il motivo per cui è una classe sua: i due scrittori di note
- * ({@link SelfReportNotes}, {@link ChatCompactionService}) e la riunione delle note già doppie la chiamano tutti e tre,
- * ognuno con la sua corsia del budget. Il modello lo riceve da loro: questa classe non dipende dal client, come
+ * ({@link SelfReportNotes}, {@link ChatCompactionService}) la chiamano tutti e due, ognuno con la sua corsia del budget. Il modello lo riceve da loro: questa classe non dipende dal client, come
  * {@link MemoryService}, che riceve da lei solo una funzione.
  *
  * <p>Il confine sulla salute nel prompt e il controllo sulla risposta, come ogni testo che l'atleta legge: la nota si
@@ -38,19 +37,11 @@ public class NoteMerger {
     private static final Logger log = LoggerFactory.getLogger(NoteMerger.class);
 
     /**
-     * Le corsie del budget: quella di chi ha appena scritto qualcosa, quella della notte, e quella della notte per le note
-     * già doppie ({@link NotesSaidTwice}), che su un rifiuto solleva {@link Refused} invece di rispondere «niente da
-     * unire»: l'atleta riunito a metà non si segna, e la notte dopo ci riprova. Sulle altre due un rifiuto è «niente da
-     * unire», perché lì la nota nuova si deve salvare comunque.
+     * Le corsie del budget: quella di chi ha appena scritto qualcosa e quella della notte. Su tutte e due un rifiuto è
+     * «niente da unire», perché la nota nuova si deve salvare comunque. C'era una terza corsia, per la riunione delle note
+     * di prima del 22/10, tolta il 23/10 con il lavoro che la usava (DECISIONI 2026-10-23 (13)).
      */
-    public enum Lane { DAY, NIGHT, TIDY }
-
-    /** Il budget ha detto no a una riunione delle note già doppie: si riprova la notte dopo. */
-    public static final class Refused extends RuntimeException {
-        Refused(String why) {
-            super(why, null, false, false);
-        }
-    }
+    public enum Lane { DAY, NIGHT }
 
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
@@ -81,11 +72,11 @@ public class NoteMerger {
         if (older == null || older.isEmpty() || note == null || note.isBlank()) {
             return Optional.empty();
         }
-        boolean night = lane != Lane.DAY;
+        boolean night = lane == Lane.NIGHT;
         // La notte prende un posto fra quelli dei lavori in blocco, come il riassunto: chi è sveglio non aspetta.
         if (night && !budget.tryAcquireBatchSlot()) {
             log.debug("Notes of user {} not merged: no batch slot free", userId);
-            return refused(lane, "no batch slot free");
+            return Optional.empty();
         }
         try {
             AiBudgetGuard.Reservation reservation = night
@@ -93,7 +84,7 @@ public class NoteMerger {
                     : budget.reserveNoteRead(userId, "note-merge");
             if (reservation.refused()) {
                 log.info("Notes of user {} not merged: {}", userId, reservation.refusal());
-                return refused(lane, String.valueOf(reservation.refusal()));
+                return Optional.empty();
             }
             var response = client.prompt()
                     // La nota è dell'atleta e la rilegge: un farmaco che vi compare tiene il suo nome, come nella
@@ -108,8 +99,6 @@ public class NoteMerger {
                     ? null : response.getResult().getOutput().getText();
             // Il controllo di ogni testo che l'atleta legge: la nota unita si legge nella pagina delle note.
             return read(reply, older).filter(merged -> topicPolicy.passes(merged.note(), "note merge"));
-        } catch (Refused e) {
-            throw e;
         } catch (RuntimeException e) {
             log.warn("Could not merge the notes of user {}: {}", userId, e.toString());
             return Optional.empty();
@@ -120,13 +109,6 @@ public class NoteMerger {
         }
     }
 
-    /** Un no del budget: «niente da unire» dove la nota nuova si salva comunque, {@link Refused} per le note già doppie. */
-    private static Optional<MemoryService.Merge> refused(Lane lane, String why) {
-        if (lane == Lane.TIDY) {
-            throw new Refused(why);
-        }
-        return Optional.empty();
-    }
 
     /** Le note come le legge il modello: la nuova, poi le vecchie numerate dalla più recente. */
     static String numbered(String note, List<MemoryEntry> older) {

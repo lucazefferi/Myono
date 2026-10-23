@@ -1016,7 +1016,9 @@ prima restano non concluse, come sono. Un rilascio solo: il codice di prima non 
 un'immagine di prima la ignora, e un esercizio concluso torna modificabile finché non si ripubblica. Niente da fare su
 Railway.
 
-**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). Crea `notes_tidied`, vuota: una riga per atleta
+**V170: le note dette due volte** (22/10, DECISIONI 2026-10-22 (2)). *Il lavoro che la usava è tolto il 23/10, e la
+tabella si toglie nel rilascio dopo (DA-FARE §42); fino ad allora resta, e il reset e l'export la nominano ancora.*
+Crea `notes_tidied`, vuota: una riga per atleta
 le cui note di prima del 22/10 sono state riunite dal lavoro delle 03:40 (`app.ai.notes-tidy-cron`). Nessuna riga
 riletta. Se ne va con l'atleta e con il reset, insieme alle note, ed esce nell'export (`scripts/export-athlete.sql`).
 La prima notte dopo il deploy riunisce fino a 40 atleti, una chiamata al modello per ogni gruppo di note sullo
@@ -1715,7 +1717,7 @@ plus four that repeat through the day: scan S-129.)*
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Rewrites every habit the athlete's record supports, one row per key, and drops the ones it no longer supports (since 2026-10-03, no call to the model; until then at most one observation, written by the model). Since 2026-10-22 also the phone's average sleep and steps, under the consent that sends them to the coach, and the sessions moved often. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. Since 2026-10-22 the summary takes the place of the open notes on the same subject (`NoteMerger`, the night lane of the budget). |
-| `app.ai.notes-tidy-cron` | `0 40 3 * * *` | Since 2026-10-22, once per athlete: merges the notes on the same subject written before that day (`NotesSaidTwice`), at most 40 athletes a night, on the night lane of the budget. A refusal of the budget stops the night and the athlete is tried again the next one. The log says `Notes said twice: N athlete(s) tidied, M merged note(s) written`. When `notes_tidied` holds every athlete with notes, nothing runs: the job can then be removed. |
+| ~~`app.ai.notes-tidy-cron`~~ | — | **Removed on 2026-10-23.** From 22/10, once per athlete, it merged the notes on the same subject written before that day (`NotesSaidTwice`). Its log of the night of 23/10 said every athlete with notes was done (4 athletes, 5 merged notes), and the job left with its code (DECISIONI 2026-10-23 (13)); its table `notes_tidied` leaves in the next release. |
 | `app.health.readings-purge-cron` | `0 20 3 * * *` | Drops the days of steps older than twelve months, in slices (S-188, since 2026-09-25). Runs with the pilot off too. |
 | `app.health.sleep-purge-cron` | `0 25 3 * * *` | The same for the nights of sleep. |
 | `app.health.limits-purge-cron` | `0 45 3 * * *` | Drops the expired windows of the health API's rate limit. |

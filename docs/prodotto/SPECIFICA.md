@@ -728,8 +728,9 @@ informativo senza vendor lock-in.
 - **[v4.246]** Una nota nuova sullo stesso argomento di note aperte le sostituisce: il server cerca le più
   vicine per significato, il modello dice quali parlano della stessa cosa e scrive la nota che prende il posto
   di tutte (vale quella nuova dove non sono d'accordo), e le vecchie si chiudono fra le «non più vere»
-  (`NoteMerger`). Le note di prima le riunisce una volta per atleta un lavoro di notte (`NotesSaidTwice`, V170).
-  Una nota non dice quanto è forte un dolore («4/10»): il numero sta nel check-up.
+  (`NoteMerger`). Una nota non dice quanto è forte un dolore («4/10»): il numero sta nel check-up.
+  > **[v4.253] (2026-10-23)** Qui c'era anche il lavoro di notte che riuniva una volta per atleta le note di prima
+  > (`NotesSaidTwice`, V170): ha finito la notte del 23/10 ed è tolto (DECISIONI 2026-10-23 (13)).
 - **[v4.246]** Le abitudini comprendono lo stile di vita: il sonno medio e i passi medi letti dal telefono
   nelle quattro settimane finite ieri (solo con il consenso che li manda al coach), e le sedute spostate spesso
   per disciplina (`planned_sessions.moved`, V171). Le soglie sono in `PhoneEvidence` e `HabitEvidence`.
