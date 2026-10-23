@@ -1,0 +1,84 @@
+package app.hybrx.controller;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.model.PhoneRead;
+import app.hybrx.model.UserAccount;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.HealthConsentService;
+import app.hybrx.service.UserService;
+
+/**
+ * «I tuoi consensi»: cosa Hybrx legge dal telefono, con un interruttore per ognuna, e cosa l'atleta ha accettato
+ * iscrivendosi (23/10).
+ *
+ * <p>Era stata disegnata il 20/10 e approvata, e poi persa: al «Push su main» era partito un altro ramo. Rifatta dal mock
+ * approvato, con le tre risposte di Luca: spegnere ferma solo la lettura (i dati arrivati restano, li cancella «Elimina
+ * i dati importati»), e la pagina si apre da Sincronizzazioni e da «I tuoi dati».
+ */
+@Controller
+public class ConsentsController {
+
+    private final HealthConsentService consents;
+    private final UserService users;
+    private final CurrentUserProvider currentUser;
+
+    public ConsentsController(HealthConsentService consents, UserService users, CurrentUserProvider currentUser) {
+        this.consents = consents;
+        this.users = users;
+        this.currentUser = currentUser;
+    }
+
+    /**
+     * La pagina. Indietro torna da dove si arriva: da «I tuoi dati», il suo posto nel menu, o dalla carta di Sincronizzazioni
+     * ({@code ?da=sincronizzazioni}). Un'altra parola è «I tuoi dati».
+     */
+    @GetMapping("/consensi")
+    public String page(@RequestParam(value = "da", required = false) String from, Model model) {
+        UUID userId = currentUser.get().id();
+        model.addAttribute("back", "sincronizzazioni".equals(from) ? "/connections#salute" : "/privacy");
+        model.addAttribute("rows", consents.phoneRows(userId));
+        model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
+        model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
+        return "user/consents";
+    }
+
+    /**
+     * Accende ({@code acceso=true}) o spegne una lettura. Con lo script la risposta è la carta «Dal telefono», con la riga
+     * toccata che dice «Spento ora ✓»: le calorie dipendono dai passi, e la carta intera porta anche la loro riga.
+     * Senza, si torna alla pagina, con la stessa frase.
+     *
+     * <p>Una parola che non è una lettura è un 404, e {@code acceso} che non è {@code true} o {@code false} un 400: un
+     * interruttore non si indovina.
+     */
+    @PostMapping("/consensi/{read}")
+    public String switchTo(@PathVariable("read") String slug, @RequestParam("acceso") String on,
+            HttpServletRequest request, Model model, RedirectAttributes redirect) {
+        PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!"true".equals(on) && !"false".equals(on)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        UUID userId = currentUser.get().id();
+        consents.switchTo(userId, read, Boolean.parseBoolean(on), Instant.now());
+        if (request.getHeader("HX-Request") == null) {
+            redirect.addFlashAttribute("changed", read);
+            return "redirect:/consensi";
+        }
+        model.addAttribute("rows", consents.phoneRows(userId));
+        model.addAttribute("changed", read);
+        return "user/consents :: phone";
+    }
+}

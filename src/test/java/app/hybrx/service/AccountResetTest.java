@@ -66,7 +66,10 @@ public class AccountResetTest {
             // Who the athlete is and what they train for, not what they have done.
             "user_disciplines", "user_goals", "user_photos",
             // Quando puo' allenarsi e quando lavora (V126, 30/09): come le discipline, una preferenza e non un fatto registrato.
-            "athlete_lifestyle", "athlete_lifestyle_weeks");
+            "athlete_lifestyle", "athlete_lifestyle_weeks",
+            // Le letture spente da «I tuoi consensi» (V172, 23/10): una scelta su cosa leggere, non un dato registrato. Chi
+            // ricomincia da capo non deve ritrovarsi a leggere quello che aveva spento.
+            "phone_reads_off");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.

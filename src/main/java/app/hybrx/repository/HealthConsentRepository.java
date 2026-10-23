@@ -229,6 +229,59 @@ public class HealthConsentRepository {
                 """, Boolean.class, userId, userId, userId, userId));
     }
 
+    /**
+     * Quando l'atleta ha detto sì a ciascuna lettura, a un testo che vale ancora: la prima volta, che è quella da poter
+     * mostrare (vedi {@link #grant}). Per «Concesso il» della pagina «I tuoi consensi».
+     */
+    public Map<String, Instant> grantedAt(UUID userId) {
+        var granted = new java.util.HashMap<String, Instant>();
+        jdbc.query("SELECT scope, granted_at FROM health_consents WHERE user_id = ? AND text_version >= ?", row -> {
+            granted.put(row.getString("scope"), row.getTimestamp("granted_at").toInstant());
+        }, userId, STILL_VALID_FROM);
+        return granted;
+    }
+
+    /**
+     * Le letture che l'atleta ha spento dalla pagina «I tuoi consensi», con il momento in cui le ha spente (23/10, V172).
+     *
+     * <p>Qui e non in una classe a parte perché la domanda è la stessa del resto del file - cosa si può leggere - e i tre
+     * caricamenti la fanno a questa classe. Spento non è ritirato: il consenso resta, e quello che è arrivato pure (Luca:
+     * «Ferma solo la lettura»). Chi carica guarda qui prima del cancello ({@link #readUnderConsent}) e non scrive
+     * niente di spento: una pagina rimasta aperta da prima dello spegnimento manda ancora, e il server non la segue.
+     */
+    public java.util.Map<app.hybrx.model.PhoneRead, Instant> switchedOff(UUID userId) {
+        var off = new java.util.EnumMap<app.hybrx.model.PhoneRead, Instant>(app.hybrx.model.PhoneRead.class);
+        jdbc.query("SELECT what, off_at FROM phone_reads_off WHERE user_id = ?", row -> {
+            var read = app.hybrx.model.PhoneRead.ofId(row.getString("what"));
+            if (read.isPresent()) {
+                off.put(read.get(), row.getTimestamp("off_at").toInstant());
+            }
+        }, userId);
+        return off;
+    }
+
+    /** Se questa lettura è spenta: una riga sola, sulla chiave primaria. */
+    public boolean isOff(UUID userId, app.hybrx.model.PhoneRead read) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM phone_reads_off WHERE user_id = ? AND what = ?)",
+                Boolean.class, userId, read.id()));
+    }
+
+    /**
+     * Spegne o riaccende. Spegnere due volte tiene la prima data ({@code ON CONFLICT DO NOTHING}: il doppio tocco non
+     * urta la chiave), riaccendere cancella la riga.
+     */
+    public void switchTo(UUID userId, app.hybrx.model.PhoneRead read, boolean on, Instant when) {
+        if (on) {
+            jdbc.update("DELETE FROM phone_reads_off WHERE user_id = ? AND what = ?", userId, read.id());
+        } else {
+            jdbc.update("""
+                    INSERT INTO phone_reads_off (user_id, what, off_at) VALUES (?, ?, ?)
+                    ON CONFLICT (user_id, what) DO NOTHING
+                    """, userId, read.id(), java.sql.Timestamp.from(when));
+        }
+    }
+
     private static String scope(String raw) {
         if (!STEPS.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)) {
             throw new IllegalArgumentException("Unknown health consent scope");

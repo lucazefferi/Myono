@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
-  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches } = require('../../src/main/resources/static/js/health-sync.js');
+  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -254,4 +254,19 @@ test('gli invii si dividono per numero e per peso, nell\'ordine', () => {
     assert.ok(new TextEncoder().encode(body).length <= 65536, 'un invio sta nei 64 KiB');
   }
   assert.deepEqual(byWeight.flat(), heavy);
+});
+
+// «I tuoi consensi» (23/10): una lettura spenta non si chiede al telefono, e le calorie stanno dentro ai giorni dei passi.
+test('a reading switched off in the consents page is not asked of the phone', () => {
+  const all = readsOn(undefined);
+  assert.deepEqual([all.steps, all.energy, all.sleep, all.workouts, all.any], [true, true, true, true, true]);
+  const noEnergy = readsOn('energy');
+  assert.equal(noEnergy.steps, true);
+  assert.equal(noEnergy.energy, false, 'calories off, steps still read');
+  const noSteps = readsOn('steps location');
+  assert.equal(noSteps.steps, false);
+  assert.equal(noSteps.energy, false, 'calories ride the steps: without them there is no day to put them in');
+  assert.equal(noSteps.sleep, true);
+  assert.equal(readsOn('steps sleep workouts').any, false, 'everything off: no read starts');
+  assert.equal(readsOn('location').any, true, 'the GPS is not a reading of this script');
 });

@@ -180,6 +180,20 @@ public class UserService {
     }
 
     /**
+     * Cosa l'atleta ha accettato iscrivendosi: il trattamento dei dati di salute (art. 9) e la versione dell'informativa,
+     * per la parte «Il tuo account» della pagina «I tuoi consensi» (23/10). Senza interruttore: senza il primo non c'è
+     * l'account.
+     */
+    public record AccountConsent(Instant healthConsentAt, String policyVersion) {
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<AccountConsent> accountConsentOf(UUID userId) {
+        return users.findById(userId).map(account ->
+                new AccountConsent(account.getHealthConsentAt(), account.getConsentedPolicyVersion()));
+    }
+
+    /**
      * Writes back a hash Spring Security recomputed after a successful login.
      *
      * <p>The hash only: the password was just verified against the old one, so this is a change of

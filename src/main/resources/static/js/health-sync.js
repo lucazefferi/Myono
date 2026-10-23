@@ -227,6 +227,22 @@
   }
 
   /**
+   * Cosa leggere, dalle letture spente in «I tuoi consensi» (23/10): l'attributo data-off, gli id separati da spazi.
+   *
+   * Le calorie viaggiano dentro ai giorni dei passi (withEnergy), quindi con i passi spenti non si leggono nemmeno loro.
+   * Funzione a parte perche' e' una decisione, e va provata eseguendola. Il server non scrive comunque niente di spento:
+   * questo evita di chiederlo al telefono.
+   */
+  function readsOn(off) {
+    var gone = String(off || '').split(/\s+/);
+    function on(what) { return gone.indexOf(what) < 0; }
+    var reads = { steps: on('steps'), energy: on('steps') && on('energy'), sleep: on('sleep'),
+      workouts: on('workouts') };
+    reads.any = reads.steps || reads.sleep || reads.workouts;
+    return reads;
+  }
+
+  /**
    * Un istante scritto come lo scrive il server nella stessa riga: 21/09 14:32.
    *
    * L'ora e' quella del telefono, che e' esattamente il posto da cui i passi vengono. La frase che
@@ -245,7 +261,7 @@
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
       validateSleepResult: validateSleepResult,
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
-      withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped,
+      withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
       AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
     return;
   }
@@ -373,12 +389,15 @@
    */
   function detail(stepDays, nights, workoutCount, workoutCode, unfinished) {
     if (!detailLine) return;
-    var said = workoutCode
+    // Una lettura spenta in «I tuoi consensi» dice «spento», non zero: zero e' una risposta del telefono (23/10).
+    var wanted = readsOn(card.dataset.off);
+    var off = card.dataset.labelOff;
+    var said = !wanted.workouts ? off : workoutCode
       ? card.dataset.labelUnread + ' (' + workoutCode + bridge(workoutCode) + ')'
       : String(workoutCount) +
         (unfinished ? ' (' + card.dataset.labelUnfinished + ': ' + unfinished + ')' : '');
-    detailLine.textContent = card.dataset.labelSteps + ': ' + stepDays + ' \u00b7 ' +
-      card.dataset.labelSleep + ': ' + nights + ' \u00b7 ' +
+    detailLine.textContent = card.dataset.labelSteps + ': ' + (wanted.steps ? stepDays : off) + ' \u00b7 ' +
+      card.dataset.labelSleep + ': ' + (wanted.sleep ? nights : off) + ' \u00b7 ' +
       card.dataset.labelWorkouts + ': ' + said;
   }
 
@@ -458,17 +477,23 @@
   async function run(automatic) {
     if (busy || !provider) return;
     if (automatic) lastAttempt = Date.now();
+    // Le letture spente in «I tuoi consensi» non si chiedono al telefono (23/10); tutte spente, non si parte nemmeno.
+    var wanted = readsOn(card.dataset.off);
+    if (!wanted.any) {
+      if (!automatic) message('allOff');
+      return;
+    }
     setBusy(true);
     message(automatic ? 'autoSync' : 'reading');
     try {
       var context = await api('context', 'POST', {});
       if (context.version !== 1) throw new Error('INVALID');
-      var days = validateResult(
+      var days = wanted.steps ? validateResult(
         await withTimeout(native.readSteps({ windows: context.windows }), 130000),
-        provider, context.windows);
+        provider, context.windows) : [];
       // Le calorie subito dopo, con il loro popup, e dentro ai giorni dei passi. Un'app di prima non sa leggerle da sole
       // (le manda con i passi), e un rifiuto o un errore non ferma i passi: sono facoltative come il sonno.
-      if (days.length && canRead('energy', 'readEnergy')) {
+      if (days.length && wanted.energy && canRead('energy', 'readEnergy')) {
         try {
           days = withEnergy(days, validateEnergyResult(
             await withTimeout(native.readEnergy({ windows: context.windows }), 130000),
@@ -485,7 +510,7 @@
       // Il sonno subito dopo i passi: sono sette numeri come quelli, e leggerlo prima degli
       // allenamenti - che sono fino a cento - tiene gli esiti brevi davanti a quello lungo.
       var nights = 0;
-      if (context.sleepWindows && canRead('sleep', 'readSleep')) {
+      if (wanted.sleep && context.sleepWindows && canRead('sleep', 'readSleep')) {
         try {
           var slept = validateSleepResult(
             await withTimeout(native.readSleep({ windows: context.sleepWindows }), 130000),
@@ -500,7 +525,9 @@
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
-      if (!context.workoutWindow) {
+      if (!wanted.workouts) {
+        // Spenti: niente da chiedere, e la riga dice «spento» invece di uno zero (detail).
+      } else if (!context.workoutWindow) {
         // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
         // contenitore vecchio - altrimenti si manda l'atleta ad aggiornare un'app che va bene.
         failed = 'NOWINDOW';
@@ -533,11 +560,15 @@
       // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
       // qualcosa sarebbe rumore. Sparisce da solo il giorno in cui gli allenamenti arrivano.
       if (failed === 'PERMISSION') openHint(true);
-      else if (!failed && !workouts && !unfinished) openHint(false);
+      else if (!failed && !workouts && !unfinished && wanted.workouts) openHint(false);
       else if (hint) hint.hidden = true;
       // «Passi e allenamenti aggiornati» con zero allenamenti e' la frase da cui e' cominciato
       // tutto questo: vera a meta' e quindi peggio di una falsa, perche' non si vede che manca.
+      // Con qualcosa spento, le due frasi di sopra nominano letture che non ci sono state: si dice quello che e' successo,
+      // e il dettaglio sotto dice «spento» dov'e' spento.
+      var partial = !wanted.steps || !wanted.energy || !wanted.sleep || !wanted.workouts;
       message(failed ? messageKey(failed)
+        : partial ? 'partial'
         : workouts || unfinished ? 'success'
         : days.length || nights ? 'stepsOnly' : 'empty');
     } catch (error) { failure(error); }

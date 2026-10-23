@@ -62,6 +62,9 @@
                           data-unavailable-hc=#{health.unavailable},
                           data-unavailable-hk=#{health.unavailable.ios},
                           data-consented=${healthConsent.complete()} ? 'true' : null,
+                          data-off=${phoneReadsOff},
+                          data-all-off=#{health.allOff},data-partial=#{health.partial},
+                          data-label-off=#{health.label.off},
                           data-last-read=${healthConsent.lastReadMillis()},
                           data-last-read-text=#{health.row.last},
                           data-never=#{health.row.never},
@@ -229,6 +232,12 @@
             </div>
 
         </section>
+        <!--/* I consensi, uno per lettura, con il loro interruttore (23/10): sotto la carta, come nel mock approvato. Un
+             collegamento, quindi anche da un browser e senza script. */-->
+        <a class="btn btn-secondary consents-manage" th:href="@{/consensi(da='sincronizzazioni')}">
+            <span th:replace="~{fragments/icons :: icon('shield')}"></span>
+            <span th:text="#{consents.manage}">Manage your consents</span>
+        </a>
         <!--/* Quello che il telefono ha letto: fuori dalla carta, perche' e' il dato e non il comando. Lo
              script lo chiede di nuovo dopo una lettura e lo scambia intero ([data-health-read]). */-->
         <div th:replace="~{fragments/health-read :: read}"></div>

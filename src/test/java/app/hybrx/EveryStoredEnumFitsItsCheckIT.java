@@ -103,7 +103,9 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("pain_reports.side", ids(app.hybrx.model.BodyArea.Side.values(),
                     app.hybrx.model.BodyArea.Side::name)),
             Map.entry("health_consents.scope", List.of(HealthConsentRepository.STEPS,
-                    HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)));
+                    HealthConsentRepository.WORKOUTS, HealthConsentRepository.SLEEP)),
+            // Da JDBC, con id() (HealthConsentRepository.switchTo, V172).
+            Map.entry("phone_reads_off.what", ids(app.hybrx.model.PhoneRead.values(), app.hybrx.model.PhoneRead::id)));
 
     /** Le colonne con un {@code CHECK} a elenco che nessun enum scrive, con il posto che le scrive. */
     private static final Map<String, String> LITERALS = Map.of(

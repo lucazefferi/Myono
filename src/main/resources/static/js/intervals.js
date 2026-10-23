@@ -617,7 +617,7 @@
     }
     var how = s.phase === 'ready' ? (gps.ready() ? 'page' : 'none') : gps.run(s.key, s.phoneSeq || 0);
     if (how === 'none') {
-      gpsProblem = 'noGps.unsupported';
+      gpsProblem = gps.off ? 'noGps.off' : 'noGps.unsupported';
       gpsState = 'none';
       return;
     }

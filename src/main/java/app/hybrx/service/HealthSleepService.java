@@ -54,6 +54,10 @@ public class HealthSleepService {
                 throw new IllegalArgumentException("Invalid health read window");
             }
         }
+        // Spento dalla pagina «I tuoi consensi» (23/10): non si scrive, come per i passi.
+        if (consents.isOff(userId, app.hybrx.model.PhoneRead.SLEEP)) {
+            return;
+        }
         // Il consenso fa da cancello, come per i passi (D6): senza, niente di letto si scrive.
         if (!consents.readUnderConsent(userId, HealthConsentRepository.SLEEP, observedAt)) {
             throw new NoHealthConsent();

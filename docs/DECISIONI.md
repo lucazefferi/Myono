@@ -662,6 +662,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
 - 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
 - 2026-10-21 (1) — I passi della home ripartono da zero alle 04:00
+- 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
 
 ### Sicurezza, dati e produzione
 
@@ -36362,3 +36363,53 @@ note erano finite non l'avrebbe vista comunque, perché per ogni atleta passava 
 versioni (`src/main/resources/db/CLAUDE.md`): la versione di prima, che serve ancora le pagine durante il deploy, la legge
 e la scrive. Il reset, l'export e la prova della cancellazione dell'account la nominano finché c'è; se ne vanno con lei
 (DA-FARE §42).
+
+## 2026-10-23 (14) — «I tuoi consensi»: un interruttore per ogni lettura dal telefono, che ferma la lettura e non tocca i dati
+
+**Cosa era successo.** La pagina era stata disegnata il 20/10 e approvata («consensi-finale»), e poi persa: al «Push su
+main» delle 19:48 è partito il ramo delle calorie, e la pagina non è mai stata scritta né messa in `docs/lavoro/DA-FARE.md`.
+Luca, il 23/10: *«Il task degli switch per i consensi su quale brench è? Non c'è in produzione»*. Rifatta dal mock
+approvato, con le tre risposte di quel giorno: *«Sì, scrivila adesso»*, spegnere *«Ferma solo la lettura»*, e si apre
+*«Da Sincronizzazioni, Anche da "I tuoi dati"»*.
+
+**Cosa fa.** `/consensi`, «I tuoi consensi». Cinque righe «Dal telefono» - passi, calorie attive e a riposo, sonno,
+allenamenti, GPS - ognuna con un interruttore come quello del telefono, che vale subito: spenta, quella lettura non si
+chiede al telefono, nemmeno all'apertura dell'app, e il server non la scrive. Quello che è arrivato resta: per cancellarlo
+c'è «Elimina i dati importati», che ritira anche i consensi. Sotto, «Permessi del telefono» (solo nell'app, apre le sue
+impostazioni) e «Il tuo account»: il consenso ai dati di salute dato all'iscrizione e l'informativa accettata, senza
+interruttore, perché senza il primo non c'è l'account e si ritira cancellandolo. Si apre dal bottone «Gestisci i tuoi
+consensi» sotto la carta Salute di Sincronizzazioni (Indietro torna lì) e dalla riga «I tuoi consensi» di «I tuoi dati».
+
+**Come è fatto.**
+- Lo spento è una riga in `phone_reads_off` (V172), una per lettura, con la data: spegnere scrive (un doppio tocco tiene la
+  prima data), riaccendere cancella. Non è il consenso, che resta in `health_consents` con la sua data: «Concesso il» la
+  legge da lì.
+- Il server non si fida della pagina: i tre caricamenti guardano lo spento prima del cancello del consenso, e una pagina
+  aperta da prima dello spegnimento manda senza che niente si scriva, e senza errore. Le calorie spente si tolgono dai
+  giorni dei passi, e quelle arrivate prima restano (il `COALESCE` del salvataggio).
+- La home non promette quello che è spento: niente «0 passi» di oggi inventato, niente «calorie non ancora arrivate».
+- La lettura (`health-sync.js`, `readsOn`) salta lo spento, e con tutto spento non parte; la riga del dettaglio dice
+  «spento» invece di uno zero, e l'esito dice che il resto è spento.
+- Il GPS spento: la pagina della corsa e quella delle ripetute portano `data-gps-off`, `gpsSource` non chiede la posizione né
+  alla pagina né al telefono, e la riga dice «GPS spento in «I tuoi consensi»: misuro solo il tempo».
+- Ogni interruttore è un modulo vero: senza script la pagina torna con «Spento ora ✓», con lo script torna la carta intera.
+
+**Cosa non si fa, di proposito.**
+- **Le calorie dipendono dai passi.** Viaggiano nella riga dei passi di ogni giorno (V168), e senza i passi non c'è una riga
+  in cui scriverle: con i passi spenti la loro riga è ferma, «Si leggono con i passi, che sono spenti». Separarle vuol dire
+  una tabella loro, e oggi non serve.
+- **Il GPS non ha un consenso di Hybrx**: la posizione non arriva mai al server. La riga dice «La posizione resta sul
+  telefono», non una data.
+- **Spento non toglie dal coach i dati arrivati.** «Ferma solo la lettura»: passi e sonno già letti restano nel blocco del
+  coach come prima. Chi vuole che spariscano li cancella.
+- **«Ricomincia da zero» tiene lo spento**: è una scelta su cosa leggere, non un dato registrato, come le discipline
+  (`AccountResetTest.DELIBERATELY_KEPT`). Lo cancella l'account.
+- Una lettura mai concessa non si accende da qui: la riga dice «Non concesso: si dà da Sincronizzazioni», dove c'è il
+  consenso e il popup del telefono.
+
+**Informativa 1.23**: il §3 dice che si può spegnere una lettura alla volta, e che il GPS spento fa correre a tempo.
+Aggiunge un modo di ritirare, non chiede niente di nuovo: chi aveva accettato la 1.22 non risponde di nuovo.
+
+`ASwitchedOffReadingIsNotWrittenTest`, `TheConsentsPageTest`, le due prove nuove di `mobile/tests` (le letture spente e il
+GPS spento), viste rosse togliendo la correzione; `TheConsentSwitchesIT` sul database.
+

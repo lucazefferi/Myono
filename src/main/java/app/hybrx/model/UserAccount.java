@@ -157,7 +157,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.22";
+    public static final String POLICY_VERSION = "1.23";
 
     /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di
@@ -613,6 +613,16 @@ public class UserAccount {
 
     public AthletePlan getPlan() {
         return AthletePlan.fromIdOrFree(plan);
+    }
+
+    /** Il consenso dell'iscrizione, per la pagina «I tuoi consensi» (23/10). */
+    public Instant getHealthConsentAt() {
+        return healthConsentAt;
+    }
+
+    /** La versione dell'informativa accettata, o null per gli account di prima del 25/09/2026. */
+    public String getConsentedPolicyVersion() {
+        return consentedPolicyVersion;
     }
 
     public void setAccountStatus(AccountStatus status) {

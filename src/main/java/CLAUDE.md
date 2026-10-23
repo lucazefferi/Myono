@@ -141,7 +141,9 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
   (`HealthConsentRepository.readUnderConsent`), e chi cancella lo toglie per primo
   (`AWithdrawnConsentIsNotGivenBackIT`) - tutte e tre le strade: `PhoneImports`, il reset e l'account
   (`AccountResetRepository.takeTheGates`). L'account non lo faceva, e con un caricamento a metà era un deadlock
-  (verifiche del taglio 9, `AnAccountDeletionWaitsForTheWorkInFlightIT`).
+  (verifiche del taglio 9, `AnAccountDeletionWaitsForTheWorkInFlightIT`). **E una lettura spenta** da «I tuoi consensi»
+  (23/10, `phone_reads_off`) la guarda il caricamento prima del cancello e non scrive niente: la pagina che la salta è una
+  comodità, non il confine (`ASwitchedOffReadingIsNotWrittenTest`, `TheConsentSwitchesIT`).
 - **Una sessione chiusa dal registro ha la sua strategia** (`SecurityConfig.expiredSession`): senza, la quarta
   sessione, il cambio della password e l'account cancellato altrove rispondevano 200 con la frase inglese di Spring,
   anche all'API. Non e' la sessione *non valida* (`StaleVisit`): due porte diverse (taglio 9, `WebSecurityIT`).

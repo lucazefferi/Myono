@@ -3,6 +3,7 @@ package app.hybrx.service;
 import app.hybrx.dto.HealthReadWindow;
 import app.hybrx.dto.HealthStepsUpload;
 import app.hybrx.dto.HealthStepsView;
+import app.hybrx.model.PhoneRead;
 import app.hybrx.repository.HealthConsentRepository;
 import app.hybrx.repository.HealthStepsRepository;
 import java.time.Instant;
@@ -43,12 +44,22 @@ public class HealthStepsService {
                 throw new IllegalArgumentException("Invalid health read window");
             }
         }
+        // Spenti dalla pagina «I tuoi consensi» (23/10): i passi non si scrivono, e le calorie da sole tolte dai giorni. Una
+        // pagina aperta da prima dello spegnimento li manda ancora; senza errore, perché non ha sbagliato niente. Le calorie
+        // tolte lasciano quelle di prima (il COALESCE del repository): «quello che è arrivato resta».
+        var off = consents.switchedOff(userId).keySet();
+        if (off.contains(PhoneRead.STEPS)) {
+            return;
+        }
+        List<HealthStepsUpload.Day> days = off.contains(PhoneRead.ENERGY)
+                ? upload.days().stream().map(day -> new HealthStepsUpload.Day(day.date(), day.steps())).toList()
+                : upload.days();
         // The consent is the gate, and the first thing written: no consent to the text of today, nothing
         // read (D6). The row's lock is what makes a withdrawal arriving now wait, and take these days too.
         if (!consents.readUnderConsent(userId, HealthConsentRepository.STEPS, observedAt)) {
             throw new NoHealthConsent();
         }
-        repository.save(userId, upload.provider(), zone, observedAt, upload.days());
+        repository.save(userId, upload.provider(), zone, observedAt, days);
     }
 
     @Transactional(readOnly = true)
@@ -99,7 +110,8 @@ public class HealthStepsService {
      * I passi della casella della home: quelli del giorno alimentare, che comincia alle 04:00 (Luca, 21/10: «alle 04:00 ora
      * locale dobbiamo azzerare il contatore»). Prima era l'ultimo giorno letto, e alle 09:47 la home diceva ancora i 7212
      * del giorno prima. Di quel giorno ancora niente - una lettura non c'è stata, o è presto - è zero, di quel giorno; mai
-     * letto niente, la casella non c'è. Fra mezzanotte e le 04:00 il giorno è ancora ieri, come per i pasti.
+     * letto niente, la casella non c'è. Fra mezzanotte e le 04:00 il giorno è ancora ieri, come per i pasti. Spenti dalla
+     * pagina «I tuoi consensi», solo il giorno se è arrivato, senza lo zero.
      *
      * @param day il giorno alimentare dell'atleta ({@code AthleteClock.dayOfEatingAt})
      */
@@ -107,6 +119,11 @@ public class HealthStepsService {
     public java.util.Optional<HealthStepsView> forTheHome(UUID userId, LocalDate day) {
         if (!enabled) {
             return java.util.Optional.empty();
+        }
+        // Spenti (23/10): il giorno com'è arrivato, se è arrivato, e mai lo zero - nessuno li legge più, e «0 passi» oggi
+        // sarebbe una misura che non c'è stata.
+        if (consents.isOff(userId, PhoneRead.STEPS)) {
+            return repository.ofDay(userId, day);
         }
         return repository.latest(userId).map(last -> repository.ofDay(userId, day)
                 .orElse(new HealthStepsView(last.provider(), day, last.timeZone(), 0)));
@@ -133,11 +150,19 @@ public class HealthStepsService {
 
     /**
      * Se il telefono dell'atleta manda le calorie: una lettura con le calorie negli ultimi sette giorni. Serve a dire «non ancora
-     * arrivate» invece di niente quando oggi non ci sono, e a non dirlo a chi ha un'app che non le legge.
+     * arrivate» invece di niente quando oggi non ci sono, e a non dirlo a chi ha un'app che non le legge, né a chi le ha spente
+     * (o ha spento i passi) dalla pagina «I tuoi consensi».
      */
     @Transactional(readOnly = true)
     public boolean sendsEnergy(UUID userId, LocalDate today) {
-        return enabled && repository.sendsEnergySince(userId, today.minusDays(7));
+        // Spente, o spenti i passi con cui viaggiano (23/10): non arrivano più, e «non ancora arrivate» prometterebbe il
+        // contrario.
+        if (!enabled) {
+            return false;
+        }
+        var off = consents.switchedOff(userId).keySet();
+        return !off.contains(PhoneRead.ENERGY) && !off.contains(PhoneRead.STEPS)
+                && repository.sendsEnergySince(userId, today.minusDays(7));
     }
 
     /**

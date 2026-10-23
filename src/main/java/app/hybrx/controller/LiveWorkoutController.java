@@ -83,6 +83,8 @@ public class LiveWorkoutController {
     private final LiveWorkoutService live;
     private final TrainingPlanService plans;
     private final RateLimiter rateLimiter;
+    /** Il GPS spento in «I tuoi consensi» (23/10): la corsa e le ripetute misurano solo il tempo. */
+    private final app.hybrx.service.HealthConsentService consents;
     /**
      * Il lettore del corpo, severo: un salvataggio porta quello che la pagina manda, e niente di diverso. L'ObjectMapper
      * di Spring Boot ignora i campi sconosciuti, prende {@code 12.9} per {@code 12}, un {@code null} per zero e la seconda
@@ -115,7 +117,9 @@ public class LiveWorkoutController {
     }
 
     public LiveWorkoutController(CurrentUserProvider currentUser, CurrentAthlete athlete, PlannedSessionService planned,
-            LiveWorkoutService live, TrainingPlanService plans, RateLimiter rateLimiter) {
+            LiveWorkoutService live, TrainingPlanService plans, RateLimiter rateLimiter,
+            app.hybrx.service.HealthConsentService consents) {
+        this.consents = consents;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.planned = planned;
@@ -299,6 +303,7 @@ public class LiveWorkoutController {
                 .map(km -> km.multiply(BigDecimal.valueOf(1000)).intValue()).orElse(null));
         model.addAttribute("targetSeconds", session.filter(found -> found.distanceKm() == null)
                 .map(PlannedSessionView::durationMin).map(minutes -> minutes * 60).orElse(null));
+        model.addAttribute("gpsOff", consents.locationOff(userId));
         return "training/live-run";
     }
 
@@ -326,6 +331,7 @@ public class LiveWorkoutController {
         model.addAttribute("fullScreen", true);
         model.addAttribute("draftOwner", draftOwnerOf(userId));
         model.addAttribute("intervals", intervals.get());
+        model.addAttribute("gpsOff", consents.locationOff(userId));
         return "training/live-intervals";
     }
 

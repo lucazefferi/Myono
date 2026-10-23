@@ -8498,3 +8498,48 @@ document.addEventListener('toggle', function (event) {
     riga.textContent = frase.replace('{from}', dal).replace('{to}', al || '');
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * «I tuoi consensi» (23/10): l'interruttore scorre al tocco, e la riga dei permessi apre le impostazioni del telefono.
+ *
+ * L'interruttore e' un modulo: la risposta del server riscrive la carta con lo stato vero e «Spento ora ✓». Il pallino
+ * pero' si sposta subito, come quello del telefono: aspettare la risposta per vederlo muovere sembra un tocco perso. Se
+ * la richiesta fallisce torna com'era (htmx non scambia su un errore, e la carta resterebbe a dire il falso).
+ *
+ * La riga dei permessi nasce nascosta e si mostra solo se il ponte sa aprire le impostazioni: un bottone che non fa niente
+ * e' peggio di nessun bottone (la stessa regola della carta di Sincronizzazioni).
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function flip(form) {
+    var button = form && form.querySelector('[data-consent-switch]');
+    if (button) {
+      button.setAttribute('aria-checked', button.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    }
+  }
+  document.addEventListener('htmx:beforeRequest', function (event) {
+    var form = event.detail && event.detail.elt;
+    if (form && form.classList && form.classList.contains('consent-form')) flip(form);
+  });
+  document.addEventListener('htmx:responseError', function (event) {
+    var form = event.detail && event.detail.elt;
+    if (form && form.classList && form.classList.contains('consent-form')) flip(form);
+  });
+  document.addEventListener('htmx:sendError', function (event) {
+    var form = event.detail && event.detail.elt;
+    if (form && form.classList && form.classList.contains('consent-form')) flip(form);
+  });
+
+  var capacitor = window.Capacitor;
+  var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+  var row = document.querySelector('[data-phone-settings-row]');
+  if (!row || !plugin || typeof plugin.openHealthSettings !== 'function') return;
+  row.hidden = false;
+  row.addEventListener('click', function (event) {
+    if (!event.target.closest('[data-phone-settings]')) return;
+    plugin.openHealthSettings().then(function (result) {
+      if (!result || result.opened !== true) row.hidden = true;
+    }, function () { row.hidden = true; });
+  });
+})();

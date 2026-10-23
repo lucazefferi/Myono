@@ -1038,6 +1038,17 @@ più sul giorno per cui il piano le ha scritte: un `UPDATE` sulle sole righe con
 dai piani di schede (V150, 09/10), dentro lo `statement_timeout` di 30 secondi. Un rilascio solo: il codice di prima non nomina la colonna, e il default copre le sue
 scritture. **Annullare**: un'immagine di prima la ignora. Niente da fare su Railway.
 
+**V172: le letture spente** (23/10, DECISIONI 2026-10-23 (14)). Crea `phone_reads_off`, vuota: una riga per lettura che
+l'atleta ha spento da «I tuoi consensi» (passi, calorie, sonno, allenamenti, GPS), al più cinque per atleta. Se ne va con
+l'account; il reset la tiene, perché è una scelta e non un dato registrato; esce nell'export
+(`scripts/export-athlete.sql`). Un rilascio solo: il codice di prima non la nomina. Quante letture spente ci sono, in sola
+lettura:
+
+      SELECT what, count(*) FROM phone_reads_off GROUP BY what;
+
+**Annullare**: un'immagine di prima ignora la tabella, e chi aveva spento qualcosa torna a leggerlo tutto finché non si
+ripubblica. Niente da fare su Railway.
+
 ### 6.2 Uploaded files: no volume
 
 `.FIT` files are written to `app.storage.path` (`/data/fit` in production) only for the import, and

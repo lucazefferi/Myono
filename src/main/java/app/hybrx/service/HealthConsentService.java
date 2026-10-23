@@ -1,7 +1,12 @@
 package app.hybrx.service;
 
+import app.hybrx.dto.ConsentRow;
+import app.hybrx.model.PhoneRead;
 import app.hybrx.repository.HealthConsentRepository;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -50,6 +55,66 @@ public class HealthConsentService {
     @Transactional(readOnly = true)
     public boolean mayRead(UUID userId) {
         return state(userId).complete();
+    }
+
+    /**
+     * Le righe di «Dal telefono» della pagina «I tuoi consensi» (23/10), nell'ordine del mock: passi, calorie, sonno,
+     * allenamenti, GPS. Con il pilota spento solo il GPS: le altre quattro non si leggono per nessuno, e un interruttore
+     * che non comanda niente è una promessa falsa.
+     *
+     * <p>Due query, quale che sia il numero delle righe: i consensi con la loro data e le letture spente.
+     */
+    @Transactional(readOnly = true)
+    public List<ConsentRow> phoneRows(UUID userId) {
+        Map<PhoneRead, Instant> off = consents.switchedOff(userId);
+        Map<String, Instant> granted = enabled ? consents.grantedAt(userId) : Map.of();
+        List<ConsentRow> rows = new ArrayList<>();
+        for (PhoneRead read : PhoneRead.values()) {
+            if (read.consentScope() == null) {
+                rows.add(off.containsKey(read) ? new ConsentRow(read, ConsentRow.State.OFF, off.get(read))
+                        : new ConsentRow(read, ConsentRow.State.ON, null));
+                continue;
+            }
+            if (!enabled) {
+                continue;
+            }
+            Instant given = granted.get(read.consentScope());
+            if (given == null) {
+                rows.add(new ConsentRow(read, ConsentRow.State.NOT_GIVEN, null));
+            } else if (off.containsKey(read)) {
+                rows.add(new ConsentRow(read, ConsentRow.State.OFF, off.get(read)));
+            } else if (read.needs() != null && off.containsKey(read.needs())) {
+                rows.add(new ConsentRow(read, ConsentRow.State.WAITS, given));
+            } else {
+                rows.add(new ConsentRow(read, ConsentRow.State.ON, given));
+            }
+        }
+        return rows;
+    }
+
+    /**
+     * Le letture spente, come le legge {@code health-sync.js} ({@code data-off}) e la pagina della corsa: gli id separati
+     * da uno spazio, in un ordine fisso. Una query.
+     */
+    @Transactional(readOnly = true)
+    public String switchedOffIds(UUID userId) {
+        return consents.switchedOff(userId).keySet().stream().map(PhoneRead::id)
+                .collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    /** Se il GPS è spento: la corsa e le ripetute misurano solo il tempo, senza chiedere la posizione. */
+    @Transactional(readOnly = true)
+    public boolean locationOff(UUID userId) {
+        return consents.isOff(userId, PhoneRead.LOCATION);
+    }
+
+    /**
+     * Accende o spegne una lettura, subito: la lettura dopo la rispetta (Luca: «Ferma solo la lettura», 23/10). Non tocca
+     * il consenso né i dati arrivati - per quello c'è «Elimina i dati importati».
+     */
+    @Transactional
+    public void switchTo(UUID userId, PhoneRead read, boolean on, Instant when) {
+        consents.switchTo(userId, read, on, when);
     }
 
     /**

@@ -2095,7 +2095,7 @@ informativo senza vendor lock-in.
   disponibile in Connessioni solo quando `app.health.enabled` è vero (falso in `application.properties`, vero in
   produzione dal 19/10; **[v4.252]** scritto in `application-prod.properties`, era la variabile `HEALTH_SYNC_ENABLED`). Il consenso si
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
-  cancella la relativa sorgente. La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
+  cancella la relativa sorgente; **[v4.253]** ogni lettura, e il GPS della corsa, si spegne da sola da «I tuoi consensi». La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
   era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio.
   Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
   giorno del risveglio. Passi e sonno entrano nel coach (`RecoveryFacts`, v2.4), e quindi arrivano
@@ -2151,6 +2151,16 @@ informativo senza vendor lock-in.
   > All. La media del grafico che si vede è accesa. I numeri crescono e la curva si disegna ogni volta che la pagina si
   > apre. Sulla home «Bruciate oggi», «Passi» e «Sonno» battono al tocco, e «Questa settimana» si apre toccandola tutta
   > (`docs/DECISIONI.md`, 2026-10-23 (7)).
+  > **[v4.253] (2026-10-23)** La pagina **«I tuoi consensi»** (`/consensi`), da «I tuoi dati» e dal bottone «Gestisci i
+  > tuoi consensi» sotto la carta Salute di Sincronizzazioni. Un interruttore per passi, calorie, sonno, allenamenti e GPS,
+  > che vale subito:
+  > - spenta, la lettura non si chiede al telefono e il server non la scrive (`phone_reads_off`, V172);
+  > - quello che è arrivato resta: si cancella con «Elimina i dati importati»;
+  > - le calorie si leggono con i passi: con i passi spenti la loro riga è ferma;
+  > - il GPS spento fa correre a tempo: la corsa e le ripetute non chiedono la posizione.
+  >
+  > Sotto, «Il tuo account»: il consenso ai dati di salute dell'iscrizione e l'informativa accettata, senza interruttore.
+  > Informativa 1.23 (`docs/DECISIONI.md`, 2026-10-23 (14)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

@@ -88,7 +88,7 @@ class AnActivityOfRunningRunsLiveTest {
     private LiveWorkoutController controller() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "A", Role.USER));
         return new LiveWorkoutController(currentUser, mock(CurrentAthlete.class), mock(PlannedSessionService.class), live,
-                plans, new RateLimiter());
+                plans, new RateLimiter(), mock(app.hybrx.service.HealthConsentService.class));
     }
 
     @Test

@@ -69,6 +69,10 @@ public class HealthWorkoutService {
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
         }
+        // Spenti dalla pagina «I tuoi consensi» (23/10): niente si scrive, come per i passi.
+        if (consents.isOff(userId, app.hybrx.model.PhoneRead.WORKOUTS)) {
+            return 0;
+        }
         // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
         // erasure takes only the consent, first, and waits there for this upload to finish: it never holds
         // anything this upload needs next, so the two cannot wait on each other.

@@ -18228,3 +18228,65 @@ h2.home-heading {
   .pull-refresh { transition: none; }
   .pull-refresh.is-refreshing svg { animation: none; }
 }
+
+/* «I tuoi consensi» (23/10), dal mock approvato del 20/10. L'interruttore e' quello del telefono: 51 per 31, il pallino
+   bianco, acceso nel colore di dettaglio della tavolozza (--accent-2) e spento in grigio. E' un bottone di un modulo, e
+   `button[class]` gli darebbe la faccia metallica: un antenato nel selettore, come per i bottoni-riga.
+   Il pallino scorre con le durate del vocabolario (--motion-in, --ease-snap); lo script lo sposta al tocco, prima della
+   risposta. Fermo (.is-locked) quando da qui non c'e' niente da accendere: spento e velato, senza modulo. */
+/* Sei punti fra l'interruttore e il bordo, e sei fra il nome e l'interruttore, come nel mock: a 360 «Calorie attive e
+   a riposo» ci sta intero, con dieci finiva nei puntini. */
+.record-tile.consent-row > .record-open { cursor: default; padding-right: 6px; }
+.consent-row > .consent-form { flex: none; display: flex; align-items: center; margin: 0 6px 0 0; }
+.consent-row .consent-switch {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 51px;
+  min-width: 51px;
+  height: 31px;
+  min-height: 31px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #39393d;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--motion-in) ease;
+}
+.consent-row > .consent-switch.is-locked { margin: 0 6px 0 0; opacity: .45; cursor: default; }
+.consent-row .consent-switch > i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06);
+  transition: transform var(--motion-in) var(--ease-snap);
+}
+.consent-row .consent-switch[aria-checked="true"] { background: var(--accent-2); }
+.consent-row .consent-switch[aria-checked="true"] > i { transform: translateX(20px); }
+.consent-row .consent-switch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .consent-row .consent-switch,
+  .consent-row .consent-switch > i { transition: none; }
+}
+/* I due titoli della pagina, piccoli e in maiuscolo come nel mock: sono etichette dei gruppi, non titoli di sezione. */
+.consents-page .page-section-h.consents-h {
+  margin: 18px 4px 8px;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* «Spento ora ✓»: la conferma, nel colore del testo d'accento. */
+.consent-row .record-sub.consent-now { color: var(--accent-text); }
+.consent-note { font-size: 13px; line-height: 1.5; margin: 6px 4px 14px; }
+/* Il bottone sotto la carta Salute di Sincronizzazioni: largo quanto la carta, l'icona accanto alla parola. */
+.consents-manage { display: flex; width: 100%; justify-content: center; align-items: center; gap: 10px; margin: 14px 0 6px; }
+.consents-manage .ico { width: 20px; height: 20px; }

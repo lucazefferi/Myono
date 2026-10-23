@@ -120,7 +120,7 @@ class TheRunStartsFromTodaysCardTest {
 
         LiveWorkoutController controller = new LiveWorkoutController(mock(CurrentUserProvider.class),
                 mock(CurrentAthlete.class), mock(PlannedSessionService.class), mock(LiveWorkoutService.class), mock(app.hybrx.service.TrainingPlanService.class),
-                mock(RateLimiter.class));
+                mock(RateLimiter.class), mock(app.hybrx.service.HealthConsentService.class));
         ExtendedModelMap model = new ExtendedModelMap();
         assertThat(controller.discipline(model)).isEqualTo("training/live-sport");
         assertThat(model.get("liveSports")).isEqualTo(List.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
@@ -169,7 +169,8 @@ class TheRunStartsFromTodaysCardTest {
         PlannedSessionView evening = easy(SportType.RUNNING);
         when(planned.plannedFor(any(), any())).thenReturn(List.of(morning, evening));
         LiveWorkoutController controller = new LiveWorkoutController(current, clock, planned,
-                mock(LiveWorkoutService.class), mock(app.hybrx.service.TrainingPlanService.class), mock(RateLimiter.class));
+                mock(LiveWorkoutService.class), mock(app.hybrx.service.TrainingPlanService.class), mock(RateLimiter.class),
+                mock(app.hybrx.service.HealthConsentService.class));
 
         ExtendedModelMap fromHome = new ExtendedModelMap();
         controller.run("RUNNING", morning.id(), "home", fromHome);

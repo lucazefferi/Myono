@@ -79,6 +79,8 @@ public class ConnectionsController {
         // lo dice e il paragone che fa la sincronizzazione all'apertura - senza, rileggerebbe a
         // ogni apertura: gratis per noi, non per la batteria di chi ci sta davanti.
         model.addAttribute("healthConsent", healthConsent.state(userId));
+        // Le letture spente da «I tuoi consensi» (23/10), che la lettura salta.
+        model.addAttribute("phoneReadsOff", healthConsent.switchedOffIds(userId));
         return "connections/index";
     }
 

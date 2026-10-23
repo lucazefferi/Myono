@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  I tuoi consensi (23/10): il mock approvato il 20/10, poi perso al «Push su main» e rifatto da quello.
+
+  Due parti. «Dal telefono»: cinque letture, ognuna con il suo interruttore, che vale subito - spenta, quella lettura
+  si ferma e quello che è arrivato resta (Luca: «Ferma solo la lettura»). «Il tuo account»: quello che si è accettato
+  iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo.
+
+  Ogni interruttore è un modulo vero: senza script si invia e la pagina torna con la riga che dice «Spento ora ✓»;
+  con lo script la risposta è la carta intera (le calorie dipendono dai passi, e la loro riga cambia con loro). Una
+  riga che non ha niente da accendere da qui - un consenso mai dato, le calorie con i passi spenti - ha l'interruttore
+  disegnato fermo e la frase che dice perché.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{consents.title}">Your consents</title>
+</head>
+<body>
+<main class="app-shell consents-page">
+    <div th:replace="~{fragments/back-link :: back(${back})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{consents.title}">Your consents</h1>
+        <p class="muted" th:text="#{consents.intro}">What Hybrx may read from your phone and use.</p>
+    </header>
+
+    <section id="consensi-telefono" th:fragment="phone">
+        <h2 class="page-section-h consents-h" th:text="#{consents.phone}">From the phone</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row consent-row" th:each="row : ${rows}"
+                    th:with="name=#{${row.read().messageKey()}}, now=${changed == row.read()}"
+                    th:id="${'consenso-' + row.read().slug()}">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${row.read().icon()})}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="${name}">Steps</span>
+                            <span class="record-sub consent-now" th:if="${now}"
+                                  th:text="${row.on()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:unless="${now}" th:switch="${row.state().name()}">
+                                <th:block th:case="'ON'" th:text="${row.since() == null} ? #{consents.sub.location}
+                                          : #{consents.sub.granted(${when.format(row.since(), 'dd/MM/yyyy')})}">Given on</th:block>
+                                <th:block th:case="'OFF'" th:text="#{consents.sub.off(${when.format(row.since(), 'dd/MM/yyyy')})}">Off since</th:block>
+                                <th:block th:case="'WAITS'" th:text="#{consents.sub.waits}">Read with the steps</th:block>
+                                <th:block th:case="*" th:text="#{consents.sub.notGiven}">Not given</th:block>
+                            </span>
+                        </span>
+                    </div>
+                    <!--/* Il modulo sta accanto alla riga, non dentro a un altro modulo. Il valore è quello che il tocco
+                         chiede: l'opposto di adesso. */-->
+                    <form th:unless="${row.locked()}" class="consent-form" method="post"
+                          th:action="@{'/consensi/' + ${row.read().slug()}}"
+                          th:hx-post="@{'/consensi/' + ${row.read().slug()}}"
+                          hx-target="#consensi-telefono" hx-swap="outerHTML">
+                        <input type="hidden" name="acceso" th:value="${!row.on()}">
+                        <button type="submit" class="consent-switch" role="switch" data-consent-switch
+                                th:attr="aria-checked=${row.on()},aria-label=${name}"><i></i></button>
+                    </form>
+                    <span th:if="${row.locked()}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
+                </li>
+            </ul>
+        </div>
+        <p class="muted consent-note" th:text="#{consents.note}">Switched off, that reading stops.</p>
+    </section>
+
+    <!--/* Il permesso del telefono è del telefono: la riga apre le sue impostazioni, solo dentro all'app e solo se il
+         ponte sa farlo (lo script la mostra). Da un browser non c'è niente da aprire. */-->
+    <div class="card profile-rows" th:if="${nativeApp}" data-phone-settings-row hidden>
+        <ul class="record-list">
+            <li class="record-tile body-row">
+                <button type="button" class="record-open" data-phone-settings>
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('gear')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{consents.settings}">Phone permissions</span>
+                        <span class="record-sub" th:text="#{consents.settings.sub}">Health and location</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <h2 class="page-section-h consents-h" th:text="#{consents.account}">Your account</h2>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/privacy}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('shield')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{consents.health}">Health data (GDPR art. 9)</span>
+                        <span class="record-sub" th:text="#{consents.health.sub}">Given on signing up</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+            <li class="record-tile body-row">
+                <a class="record-open" th:href="@{/privacy-policy}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{legal.privacy.link}">Privacy notice</span>
+                        <span class="record-sub"
+                              th:text="${account != null and account.policyVersion() != null}
+                                       ? #{consents.policy.sub(${account.policyVersion()}, ${when.format(account.healthConsentAt(), 'dd/MM/yyyy')})}
+                                       : #{consents.policy.subNoDate(${policyVersion})}">Version 1.23</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

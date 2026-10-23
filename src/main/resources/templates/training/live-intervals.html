@@ -32,7 +32,8 @@
       th:attr="data-sport=${intervals.sport().name()}, data-plan-id=${intervals.planId()},
                data-plan-print=${intervals.steps().print()}, data-work-count=${intervals.steps().workCount()},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/ripetute},
-               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}}">
+               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
+               data-gps-off=${gpsOff} ? 'yes' : null">
 
     <header class="live-run-top">
         <div class="live-run-heading">
@@ -264,6 +265,8 @@
         <li data-k="iv.noGps.unsupported" th:text="#{live.iv.noGps.denied}">Without location I'll time it only.</li>
         <li data-k="noGps.lost" th:text="#{live.run.noGps.lost}">GPS signal lost.</li>
         <li data-k="noGps.unsupported" th:text="#{live.run.noGps.unsupported}">This browser doesn't share a location.</li>
+        <li data-k="noGps.off" th:text="#{live.run.noGps.off}">GPS off in your consents.</li>
+        <li data-k="iv.noGps.off" th:text="#{live.iv.noGps.off}">GPS off in your consents.</li>
         <li data-k="error.implausible" th:text="#{live.run.error.implausible}">That distance isn't possible.</li>
         <li data-k="error.session" th:text="#{live.run.error.session}">You've been signed out.</li>
         <li data-k="error.network" th:text="#{live.run.error.network}">No connection.</li>

@@ -32,7 +32,8 @@
       th:attr="data-sport=${runSport.name()}, data-bike=${bike} ? 'yes' : null,
                data-target-m=${targetMeters}, data-target-s=${targetSeconds},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/corsa},
-               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}}">
+               data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
+               data-gps-off=${gpsOff} ? 'yes' : null">
 
     <header class="live-run-top">
         <div class="live-run-heading">
@@ -230,6 +231,7 @@
         <li data-k="noGps.missing" th:text="#{live.run.noGps.missing}">I can't find the GPS.</li>
         <li data-k="noGps.lost" th:text="#{live.run.noGps.lost}">GPS signal lost.</li>
         <li data-k="noGps.unsupported" th:text="#{live.run.noGps.unsupported}">This browser doesn't share a location.</li>
+        <li data-k="noGps.off" th:text="#{live.run.noGps.off}">GPS off in your consents.</li>
         <li data-k="resumed" th:text="#{live.run.resumed('{0}')}">The run stopped at {0}.</li>
         <li data-k="otherTab" th:text="#{live.run.otherTab}">The run is open in another tab.</li>
         <li data-k="notSaved" th:text="#{live.run.done.notSaved}">It isn't saved yet.</li>

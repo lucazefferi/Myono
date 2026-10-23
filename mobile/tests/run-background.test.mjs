@@ -166,3 +166,24 @@ test('the copy on the phone keeps the last point counted, never a position', () 
   assert.equal(run.DRAFT_KEYS.includes('phoneSeq'), true);
   assert.equal(run.DRAFT_KEYS.some(key => /lat|lon|coord|position/i.test(key)), false);
 });
+
+// «I tuoi consensi» (23/10): con il GPS spento la pagina porta data-gps-off, e la sorgente non chiede niente a nessuno -
+// ne' al GPS della pagina ne' al telefono. Si corre a tempo.
+test('a GPS switched off in the consents page asks neither the page nor the phone for a position', () =>
+  withPhone(null, async (watched) => {
+    const { phone, asked } = fakePhone([point(1, 0, 1000)]);
+    globalThis.Capacitor = { Plugins: { HybrxHealth: phone } };
+    const document = globalThis.document;
+    globalThis.document = { querySelector: (selector) => selector === '[data-gps-off]' ? {} : null };
+    try {
+      const gps = source(() => {}, () => {}, () => {});
+      assert.equal(gps.off, true);
+      assert.equal(gps.ready(), false, 'the page GPS is not watched before the start');
+      assert.equal(gps.run(KEY, 0), 'none', 'nor the phone once the run starts');
+      await settle();
+      assert.equal(watched(), 0);
+      assert.deepEqual(asked, []);
+    } finally {
+      globalThis.document = document;
+    }
+  }));

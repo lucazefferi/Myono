@@ -426,6 +426,8 @@ public class DashboardController {
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));
+        // Le letture spente da «I tuoi consensi» (23/10), che la lettura all'apertura salta.
+        model.addAttribute("phoneReadsOff", healthConsent.switchedOffIds(user.id()));
         // E se quella lettura esiste, per la riga in fondo alla pagina.
         model.addAttribute("healthEnabled", healthEnabled);
         // Today's advice under each box. Read only: a box with nothing written for today renders a

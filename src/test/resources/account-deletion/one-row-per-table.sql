@@ -83,4 +83,5 @@ INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES ('{ID2
 INSERT INTO planned_session_eases (session_id, min_before, min_after) VALUES ('{ID20}', 60, 45);
 INSERT INTO athlete_lifestyle (user_id, mode, typical_grid) VALUES ('{A}', 'TIPO', repeat('A', 84));
 INSERT INTO notes_tidied (user_id) VALUES ('{A}');
+INSERT INTO phone_reads_off (user_id, what, off_at) VALUES ('{A}', 'location', now());
 INSERT INTO athlete_lifestyle_weeks (user_id, week_start, grid) VALUES ('{A}', date_trunc('week', now())::date, repeat('L', 84));

@@ -680,6 +680,9 @@
    * @param onSeq(seq) l'ultimo punto contato, da tenere nella copia per riprendere da li'
    */
   function gpsSource(onFix, onError, onSeq) {
+    // Il GPS spento in «I tuoi consensi» (23/10): la pagina lo dice con data-gps-off, e qui non si chiede niente - ne' alla
+    // pagina ne' al telefono. Si corre a tempo, come senza permesso.
+    var off = !!(root.document && root.document.querySelector && root.document.querySelector('[data-gps-off]'));
     var watchId = null;
     var plugin = null;
     var phoneOn = false;
@@ -695,6 +698,9 @@
         ? found : null;
     }
     function watch() {
+      if (off) {
+        return false;
+      }
       if (watchId !== null) {
         return true;
       }
@@ -742,6 +748,8 @@
       });
     }
     return {
+      /** Spento dall'atleta: chi lo usa dice «GPS spento», non «questo browser non la condivide». */
+      off: off,
       /** Il GPS per vedere se c'e' segnale, prima di partire: quello della pagina. */
       ready: function () {
         return watch();
@@ -753,6 +761,9 @@
        * @return 'phone', 'page', o 'none'
        */
       run: function (runKey, after) {
+        if (off) {
+          return 'none';
+        }
         plugin = phone();
         key = runKey;
         seq = after > 0 ? after : 0;
@@ -1234,7 +1245,7 @@
     }
     var how = run.phase === 'running' ? gps.run(run.key, run.phoneSeq || 0) : (gps.ready() ? 'page' : 'none');
     if (how === 'none') {
-      gpsProblem = 'noGps.unsupported';
+      gpsProblem = gps.off ? 'noGps.off' : 'noGps.unsupported';
       gpsState = 'none';
       render();
       return;
