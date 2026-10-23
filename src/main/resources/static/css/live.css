@@ -134,6 +134,8 @@ button.live-stop-line {
   max-width: none;
   margin: 0;
   padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
   overflow-y: auto;
   background: var(--live-black);
   color: #fff;

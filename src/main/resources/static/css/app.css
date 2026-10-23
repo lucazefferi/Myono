@@ -5155,8 +5155,14 @@ details#pasto,
 */
 /* La barra di stato dell'iPhone (20/10, la prima build di TestFlight): con viewport-fit=cover la pagina le va sotto,
    e il suo spazio e' --safe-top - zero nel browser, nell'app l'altezza dell'ora e della batteria. La barra in alto lo
-   prende dentro di se', e resta appiccicata a 0; una pagina senza barra (accesso, registrazione) lo prende dal body. */
-:root { --safe-top: env(safe-area-inset-top, 0px); }
+   prende dentro di se', e resta appiccicata a 0; una pagina senza barra (accesso, registrazione) lo prende dal body.
+   In orizzontale la tacca sta di lato (23/10): la colonna di 520 punti in mezzo non ci arriva, ci arrivano il menu
+   laterale, la corsa a schermo intero e il foglio dal basso, che prendono --safe-left e --safe-right. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
 body.no-chrome { padding-top: var(--safe-top); }
 /* E ogni ancora arriva sotto la barra anche nell'app: lo scarto di ciascuna (90 punti) piu' questo, una volta sola. */
 html { scroll-padding-top: var(--safe-top); }
@@ -5262,6 +5268,7 @@ nav.top button.rbtn:active {
   z-index: 41;
   width: min(300px, 84vw);
   padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-right: calc(16px + var(--safe-right));
   overflow-y: auto;
   /* Lo scorrimento resta nel cassetto: trascinato oltre la fine portava con se' la pagina sotto (verifiche
      del taglio 9, 27/09). Come i fogli. */

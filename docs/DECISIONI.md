@@ -653,6 +653,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (12) — Per l'iPhone resta solo TestFlight: via il pacchetto da rifirmare con un Apple ID gratuito
 - 2026-10-19 (13) — La prima consegna a TestFlight rifiutata due volte: Xcode 26, e la frase della Salute che dice che l'app non scrive
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Hybrx lascia il posto all'ora e alla batteria
+- 2026-10-23 (8) — Con l'iPhone in orizzontale la tacca non copre il menu, la corsa e i fogli
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
@@ -35313,7 +35314,7 @@ alto lo prende dentro di sé (resta appiccicata a 0, con il suo colore sopra fin
 oggi nell'app vale davvero: si alza sopra la linea della Home dell'iPhone.
 
 `TheIphoneStatusBarIsLeftFreeTest`, vista rossa prima. *Non fatto:* l'orizzontale (i bordi a sinistra e a destra con la
-tacca) e la vetrina `landing.html`, che l'app non apre; e la cattura vera la fa il telefono, non questo banco.
+tacca; fatto il 23/10, (8)) e la vetrina `landing.html`, che l'app non apre; e la cattura vera la fa il telefono, non questo banco.
 
 ## 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
 
@@ -36165,3 +36166,24 @@ con il messaggio del tetto giornaliero anche per una foto - quello delle foto di
 
 `AnAthleteHasATokenCeilingTest` (vista rossa con il controllo vuoto) e `AnAthletesTokensAreTheirRowsIT` per la somma su
 PostgreSQL. La pagina dei limiti ha la riga nuova.
+
+## 2026-10-23 (8) — Con l'iPhone in orizzontale la tacca non copre il menu, la corsa e i fogli
+
+Il 20/10 la barra in alto aveva lasciato il posto all'ora e alla batteria, e l'orizzontale era rimasto scritto fra le cose
+non fatte. Luca, 23/10, alla domanda se lasciarlo così: *«Sistemala adesso»*.
+
+In orizzontale la tacca sta a sinistra o a destra, e iOS dà `env(safe-area-inset-left)` e `-right`, circa 47 punti per
+lato. La pagina non ci arriva: è una colonna di 520 punti in mezzo a uno schermo largo almeno 812, e la barra in basso
+sta a 460. Ci arrivano le tre cose larghe quanto lo schermo:
+
+- **il menu laterale**, attaccato al bordo destro: la X e le voci finivano sotto la tacca quando la tacca è a destra;
+- **la corsa e le ripetute dal vivo**, a schermo intero: «Riscaldamento» e il titolo stavano a 16 punti dal bordo;
+- **il foglio dal basso**, largo 720: su un iPhone mini (812) restavano 46 punti per lato, uno meno della tacca.
+
+Due gettoni accanto a `--safe-top`, `--safe-left` e `--safe-right`, presi dal menu (a destra), dalla corsa (dai due lati)
+e dal foglio (la larghezza meno i due). Nel browser e in verticale valgono zero, e non cambia niente. Senza rifare la
+build di TestFlight: l'app carica il sito.
+
+`TheIphoneStatusBarIsLeftFreeTest` chiede le tre regole alla cascata a 812 e a 932 punti, vista rossa prima. Le catture
+sono di Chromium con le zone sicure simulate (`Emulation.setSafeAreaInsetsOverride`) e un rettangolo dove sta la tacca.
+*Non fatto:* la vetrina `landing.html`, che l'app non apre; e la conferma vera la dà il telefono, non il banco.

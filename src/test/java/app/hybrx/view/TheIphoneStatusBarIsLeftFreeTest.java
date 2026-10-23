@@ -38,4 +38,36 @@ class TheIphoneStatusBarIsLeftFreeTest {
         assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
                 .contains("--safe-top: env(safe-area-inset-top, 0px)");
     }
+
+    /**
+     * In orizzontale la tacca sta a sinistra o a destra (23/10, Luca: «sistemala adesso»). La pagina è una colonna di
+     * 520 punti in mezzo e non ci arriva; ci arrivano le tre cose larghe quanto lo schermo: il menu laterale, attaccato
+     * al bordo destro, la corsa a schermo intero e il foglio dal basso, largo 720 su un telefono di 812.
+     */
+    @Test
+    @DisplayName("in orizzontale il menu, la corsa e il foglio lasciano il posto alla tacca")
+    void theNotchIsLeftFreeOnItsSide() throws IOException {
+        // Nell'ordine della pagina: app.css, checkin.css, e live.css che la corsa aggiunge in fondo.
+        StringBuilder sheets = new StringBuilder();
+        for (String sheet : List.of("app.css", "checkin.css", "live.css")) {
+            sheets.append(Files.readString(Path.of("src/main/resources/static/css", sheet), StandardCharsets.UTF_8));
+        }
+        Cascade css = Cascade.ofText(sheets.toString());
+        // Un iPhone con la tacca, in orizzontale: 812 punti il mini, 932 il più largo.
+        for (Cascade.Context where : List.of(new Cascade.Context(812, true, false),
+                new Cascade.Context(932, false, false))) {
+            assertThat(css.winner(Cascade.chain("html", "body", "aside.menu-panel"), "padding-right", where).value())
+                    .as("il menu").contains("--safe-right");
+            for (String side : List.of("left", "right")) {
+                Cascade.Winner run = css.winner(
+                        Cascade.chain("html", "body", "main.app-shell.live-shell.live-run"), "padding-" + side, where);
+                assertThat(run.value()).as("la corsa, " + side).contains("--safe-" + side);
+            }
+            assertThat(css.winner(Cascade.chain("html", "body", "dialog.checkin-dialog"), "width", where).value())
+                    .as("il foglio").contains("--safe-left").contains("--safe-right");
+        }
+        assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
+                .contains("--safe-left: env(safe-area-inset-left, 0px)")
+                .contains("--safe-right: env(safe-area-inset-right, 0px)");
+    }
 }

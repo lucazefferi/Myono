@@ -183,7 +183,8 @@
 /* Native dialog supplies focus trapping and Escape handling. Visually it behaves like a mobile
    bottom sheet, keeping the repeated controls close to the thumb. */
 .checkin-dialog {
-  width: min(100%, 720px);
+  /* Meno la tacca, quando il telefono e' in orizzontale (app.css, --safe-top). */
+  width: min(100% - var(--safe-left) - var(--safe-right), 720px);
   max-width: none;
   max-height: min(92dvh, 860px);
   margin: auto auto 0;
