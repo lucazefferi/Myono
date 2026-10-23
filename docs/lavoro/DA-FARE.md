@@ -3143,7 +3143,7 @@ dal telefono al primo consenso: l'informativa va riletta.
 **Se non si fa.** La pagina si riempie da sola, una settimana alla volta; chi ha appena collegato il telefono vede una
 curva corta.
 
-## 44. ~~I valori di produzione nel file, non su Railway~~ — *fatta (23/10), tranne togliere le otto variabili da Railway*
+## 44. ~~I valori di produzione nel file, non su Railway~~ — *fatta (23/10)*
 
 **Cos'era.** Luca, 23/10: *«Ma non posso tenere tutto su application properties? Tranne le variabili sensibili che invece
 vanno messe nel server?»*, e poi *«procedi, elimina le variabili non più usate su railway»*. I tetti, il modello e gli
@@ -3161,14 +3161,10 @@ connettore dà - i nomi, i log, il dominio - e i due che non si vedevano chiesti
   variabile; `TheLimitsPageIsCurrentTest` legge la colonna «Produzione» di `LIMITI.md` come la legge la produzione.
 - `OPERAZIONI.md` §6.3 dice cosa sta sul server e cosa nei due file.
 
-**Cosa resta, a Luca.** Togliere dal servizio `Hybrx` le otto variabili spostate: `AI_DAILY_PLATFORM_CALL_CAP`,
+**E le variabili su Railway, tolte da Luca la sera stessa**, dopo il deploy: `AI_DAILY_PLATFORM_CALL_CAP`,
 `AI_DAILY_PLATFORM_TOKEN_CAP`, `APP_AI_CHAT_MODEL`, `APP_AI_INSIGHT_CRON`, `APP_PUBLIC_BASE_URL`, `APP_SLOW_REQUEST_MS`,
-`APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED` (`OPERAZIONI.md` §6.3bis). Il connettore di Railway elenca le variabili ma non
-ne cancella una, e l'agente di Railway era senza quota. **Non è vero che finché ci sono non fanno niente**, come diceva
-questa voce: le quattro `APP_*` hanno il nome di una proprietà, e Spring le legge ancora al posto dei file.
-
-**Se non si fa.** Con gli stessi valori dei file non cambia niente oggi; ma chi cambiasse una delle quattro `APP_*` su
-Railway cambierebbe la produzione senza che il repository lo dica, che è quello che questa voce toglieva.
+`APP_STORAGE_PATH`, `HEALTH_SYNC_ENABLED` (rilette dal connettore: non ci sono più). Andavano tolte davvero, e non solo per
+ordine: le quattro `APP_*` hanno il nome di una proprietà, e Spring le avrebbe lette ancora al posto dei file.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -3201,7 +3197,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§37** | Le schede per tutti gli sport, e il piano fatto di schede | dodici decisioni dell'08/10 (piani che convivono, blocchi semplici, settimana tipo, «Sempre» a finestra mobile, un piano attivo, pausa, gara con scarico, Java scrive le schede, via «Programma una settimana»); sette lotti, L1 le schede per tutti gli sport | Davide per il confronto con i giri e quando una scheda vale come fatta (L5) | L1-L4, L6 e L7 fatti (09/10); L5 in corso |
 | **§40** | Gli allenamenti in esecuzione: i moduli dal vivo | il documento funzionale di Luca in sei lotti: corsa/trail/bici col GPS (fatto), ripetute, Hyrox, CrossFit, lo schermo spento, la fusione rivista | Davide, se vuole rivedere le soglie; Luca per l'app nuova | lotti 1 e 1b fatti (10/10), il 2 il 12/10, il 5 il 15/10 (con l'app nuova); il lotto 3, Hyrox, è il prossimo |
 | **§41** | Dieci screenshot dai grafici solo con l'abbonamento | oggi dieci per tutti dal «+» dei grafici (in chat cinque); con l'abbonamento vero, chi non ce l'ha torna a cinque | l'abbonamento vero | deciso (13/10), in attesa |
-| **§44** | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email. **Resta:** togliere da Railway le otto variabili spostate | Luca (un clic per variabile) | fatta (23/10), tranne Railway |
+| ~~**§44**~~ | ~~I valori di produzione nel file, non su Railway~~ | fatta: tetti e interruttori fissi in `application-prod.properties`, su Railway solo chiavi, database ed email; le otto variabili spostate tolte da Luca la sera stessa | — | **fatta (23/10)** |
 | **§39** | Il multisport del `.FIT` di Garmin, letto tutto | oggi si legge solo la prima frazione: un Hyrox in multisport arriva come cinque minuti di corsa e non si unisce alla scheda. Da provare su un file vero | — | in lista |
 | **§38** | Le analisi: caricarle, tenerle a storico, vederne l'andamento | proposta di Davide (09/10): referto in PDF o in foto, i valori a storico con un grafico per valore. Dati sulla salute: consenso, file buttato, niente diagnosi | Luca (tenere il file?), Davide (quali valori) | in lista (09/10) |
 | **§35** | Le altre foto come il pasto e la chat | ~~dieta del nutrizionista, scheda da importare, profilo e ingresso: con HTMX, «Sto inviando la foto…» e la frase se la foto non arriva~~, fatta il 06/10 (DECISIONI (19)) | — | fatta (06/10) |

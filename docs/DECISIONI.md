@@ -36282,3 +36282,7 @@ variabile nel file, il file comune che legge ancora `HEALTH_SYNC_ENABLED`, un te
   commit (Luca: *«in ogni caso devo fare un deploy»*).
 - **Togliere le otto variabili da Railway**: il connettore elenca le variabili ma non ha un comando per cancellarne una, e
   l'agente di Railway era senza quota. È un clic per variabile nel pannello (`OPERAZIONI.md` §6.3bis).
+
+**Fatto da Luca la sera stessa** (*«Fatto, ho tolto le variabili da Railway»*): rilette dal connettore, sul servizio
+`Hybrx` restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email e le `RAILWAY_*`. Da quel deploy ogni
+valore di produzione che non è un segreto o un'email ha un posto solo, il repository.
