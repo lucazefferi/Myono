@@ -609,6 +609,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
 - 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
 - 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
+- 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
 
 ### Mobile e integrazioni
 
@@ -35742,3 +35743,65 @@ prossima build.
 ed è della misura detta: vista rossa con un nome vecchio in una pagina legale), il test delle icone del manifest, e
 `native-projects.test.mjs` per Android (rosso senza la copia in `prepare.mjs`) e iPhone. Guardate a 390 nella vetrina,
 e le icone a tutte le misure, a 16 px e nel cerchio di Android.
+
+---
+
+## 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
+
+Chiesto il 23/10, con la cattura della chat, tre cose in un messaggio.
+
+**«Quando parlo con il microfono rimane sulla home page, invece nel momento che io premo il microfono mi deve portare
+automaticamente alla chat col coach, così io posso vedere cosa trascrive.»** Sulla home il microfono dettava nella riga
+«chiedi a Hybrx», dove una frase lunga non si legge. Ora il campo della dettatura è uno solo, quello della chat. Premuto
+altrove, il tocco accende l'ascolto subito, perché un telefono non lascia accendere il microfono fuori da un tocco. Poi
+porta alla chat **senza ricaricare** (`hybrxVersoLaChat`): una pagina ricaricata spegne il riconoscimento a metà frase.
+Quello che è già stato capito compare nel campo quando la chat arriva.
+
+Vale anche dalla home nell'app, che per i tocchi della barra si ricarica intera perché porta la lettura della salute. Per
+il microfono non si ricarica: lo script della lettura resta su un elemento che non c'è più, e al ritorno la home si
+ricarica intera come sempre. Da una pagina fuori dalla barra (il cibo, il profilo) la chat arriva come pagina intera
+con `?detta=1` e prova a cominciare da sola. Se il telefono non lo permette senza un tocco, sotto il campo compare
+«Tocca il microfono per parlare.».
+
+**«Se io parlo molto a lungo e non tocco il telefono, interviene il blocco schermo, il telefono si blocca e si interrompe
+il messaggio e non viene inviato.»** Mentre il microfono ascolta, lo schermo resta acceso. Si libera quando la dettatura
+finisce, quando si ferma per un errore, o quando si cambia pagina. La strada è quella che la corsa dal vivo usava già:
+
+- nell'app, `keepScreenOn` del pezzo nativo;
+- nel browser, il Wake Lock.
+
+Era scritta dentro `run.js` ed è salita in `app.js` (`window.hybrxSchermoAcceso`), una sola per tutte e due: `run.js` le
+chiede, e non tocca più né il pezzo nativo né il Wake Lock.
+
+**«Il messaggio che io posso inviare in chat al coach ha un limite massimo… allungarlo, raddoppiarlo.»** Da 2.000 a
+4.000 caratteri (`TextLimits.CHAT_QUESTION`, che decide la casella, il controllo di `ChatService` e la bozza rimessa nella
+casella). Una dettatura di due minuti supera facilmente i 2.000. Il valore scritto da uno script non è fermato dal
+`maxlength` della casella, quindi il server la rifiutava con «La domanda è troppo lunga». Il costo è al più un migliaio
+di token in più per una domanda così lunga, dentro ai tetti di `AiBudgetGuard` che restano gli stessi. La colonna è
+`TEXT`: nessuna migrazione.
+
+**Cosa non si fa.**
+
+- Il limite non si toglie, come la richiesta permetteva: un tetto resta il primo argine a una domanda incollata da
+  mezzo libro, che si pagherebbe a ogni messaggio dopo come storia.
+- Una dettatura oltre i 4.000 caratteri resta rifiutata con la stessa frase, e la domanda torna nella casella.
+- Nella stessa cattura la frase dettata sembra ripetuta. Non è riprodotta: il banco usa un riconoscimento finto, non
+  Safari su iPhone, e non si corregge alla cieca. Resta aperta finché non la si rivede su un telefono.
+
+**Come si è verificato.**
+
+- `ALongDictatedQuestionFitsTest` (3.900 caratteri passano, oltre il tetto no): vista rossa con 2.000.
+- `TheMicTakesYouToTheChatTest` tiene i pezzi:
+  - il campo solo della chat;
+  - il tocco che ascolta e porta alla chat;
+  - la chat raggiunta senza ricaricare;
+  - lo schermo acceso all'inizio e lasciato alla fine e all'errore;
+  - una strada sola per lo schermo.
+
+  Vista rossa sugli script di prima.
+- In Chromium a 390, con un riconoscimento finto, cinque percorsi:
+  - dalla home nel browser e nell'app (con la radice della salute): nessun ricaricamento, testo provvisorio e definitivo
+    nel campo, Wake Lock o `keepScreenOn(true)`, e il rilascio cambiando pagina;
+  - dalla pagina del cibo: chat intera, partenza da sola, e la frase del tocco quando il telefono dice no;
+  - dalla chat stessa.
+

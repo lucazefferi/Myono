@@ -638,35 +638,17 @@
   }
 
   /**
-   * Lo schermo acceso mentre si corre: una pagina non riceve posizioni a schermo spento. Nell'app con il pezzo nativo (la
-   * WebView di Android non ha il Wake Lock, quella di iPhone solo da iOS 18.4: revisione dell'architetto), nel browser con
-   * il Wake Lock, che il browser toglie da solo quando la pagina va dietro: si richiede al ritorno. Restituisce la funzione
-   * che lo accende e lo spegne; onFail si chiama quando non si puo' (la riga «lo schermo puo' spegnersi»).
+   * Lo schermo acceso mentre si corre: una pagina non riceve posizioni a schermo spento. La strada e' quella di tutta
+   * l'applicazione, in app.js (hybrxSchermoAcceso: il pezzo nativo nell'app, il Wake Lock nel browser), che dal 23/10
+   * serve anche al microfono. Restituisce la funzione che lo accende e lo spegne; onFail si chiama quando non si puo' (la
+   * riga «lo schermo puo' spegnersi»).
    */
   function screenKeeper(onFail) {
-    var wakeLock = null;
-    function nativeScreen() {
-      var capacitor = root.Capacitor;
-      var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
-      return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
-    }
     return function keepScreenOn(on) {
-      var native = nativeScreen();
-      if (native) {
-        native.keepScreenOn({ on: on }).catch(function () { if (on) { onFail(); } });
-        return;
-      }
-      if (on) {
-        if (!root.navigator.wakeLock || typeof root.navigator.wakeLock.request !== 'function') {
-          onFail();
-          return;
-        }
-        root.navigator.wakeLock.request('screen').then(function (lock) {
-          wakeLock = lock;
-        }).catch(onFail);
-      } else if (wakeLock) {
-        wakeLock.release().catch(function () {});
-        wakeLock = null;
+      if (typeof root.hybrxSchermoAcceso === 'function') {
+        root.hybrxSchermoAcceso(on, onFail);
+      } else if (on) {
+        onFail();
       }
     };
   }

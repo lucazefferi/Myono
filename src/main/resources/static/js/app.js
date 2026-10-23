@@ -52,6 +52,49 @@ window.hybrxPagina = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Lo schermo acceso, finche' serve: una sola strada per tutta l'applicazione.
+ *
+ * Nata per la corsa dal vivo (lotto 1, 10/10: a schermo spento la pagina si ferma con il suo GPS), e dal 23/10 anche per
+ * il microfono: «se io parlo molto a lungo e non tocco il telefono, interviene il blocco schermo, il telefono si blocca e
+ * si interrompe il messaggio». Nell'app il pezzo nativo (keepScreenOn: la WebView di Android non ha il Wake Lock, quella
+ * di iPhone solo da iOS 18.4); nel browser il Wake Lock, che il browser toglie da solo quando la pagina va dietro.
+ * hybrxSchermoAcceso(true|false, quandoNonSiPuo): quandoNonSiPuo si chiama se lo schermo puo' spegnersi lo stesso.
+ * ------------------------------------------------------------------------- */
+window.hybrxSchermoAcceso = (function () {
+  "use strict";
+  var blocco = null;
+
+  function nativo() {
+    var capacitor = window.Capacitor;
+    var plugin = capacitor && capacitor.Plugins && capacitor.Plugins.HybrxHealth;
+    return plugin && typeof plugin.keepScreenOn === 'function' ? plugin : null;
+  }
+
+  return function (acceso, quandoNonSiPuo) {
+    var nonSiPuo = typeof quandoNonSiPuo === 'function' ? quandoNonSiPuo : function () {};
+    var telefono = nativo();
+    if (telefono) {
+      telefono.keepScreenOn({ on: !!acceso }).catch(function () { if (acceso) nonSiPuo(); });
+      return;
+    }
+    if (acceso) {
+      if (blocco) return;
+      if (!window.navigator.wakeLock || typeof window.navigator.wakeLock.request !== 'function') {
+        nonSiPuo();
+        return;
+      }
+      window.navigator.wakeLock.request('screen').then(function (preso) {
+        blocco = preso;
+        preso.addEventListener('release', function () { if (blocco === preso) blocco = null; });
+      }).catch(nonSiPuo);
+    } else if (blocco) {
+      blocco.release().catch(function () {});
+      blocco = null;
+    }
+  };
+})();
+
+/* ---------------------------------------------------------------------------
  * La scheda si modifica dove si legge.
  *
  * Luca, 05/10: «L'anteprima della scheda deve essere direttamente modificabile». Ogni carta della
@@ -1043,10 +1086,10 @@ window.hybrxPagina = (function () {
  *
  * Progressive enhancement, and note which way round it goes: the control in the
  * bar is a link to the coach that works with no JavaScript at all, and this
- * function upgrades it into a microphone where a microphone can do something -
- * a page with a chat field, in a browser with the Web Speech API (Firefox, for
- * one, has none). Everywhere else it stays a link, which is why it is never
- * hidden and never inert.
+ * function upgrades it into a microphone in a browser with the Web Speech API
+ * (Firefox, for one, has none). Without it the control stays a link, which is
+ * why it is never hidden and never inert. Dal 23/10 si detta sempre nella chat:
+ * premuto altrove, porta alla chat e comincia ad ascoltare nello stesso tocco.
  *
  * The recognition runs entirely in the browser. Only the transcribed text is
  * submitted, and only when the athlete presses send - no audio ever reaches our
@@ -1062,17 +1105,15 @@ window.hybrxPagina = (function () {
    * chat, dove bisognava premerlo una seconda volta. "Attiva la rilevazione del testo tramite
    * microfono premendo l'icona al centro della tab rapida": ha ragione, il gesto e' uno solo.
    *
-   * Quindi il bersaglio e' il campo che la pagina ha: quello della chat dove c'e' la chat, la riga
-   * "chiedi a Hybrx" sulla home. In quest'ordine perche' la chat non ha mai le due cose insieme e
-   * il campo della chat e' il piu' specifico dei due. Su una pagina che non ha ne' l'uno ne'
-   * l'altro non si tocca niente e il microfono resta il collegamento che il markup ha gia' fatto:
-   * un bottone che ascolta senza un posto dove scrivere non avrebbe dove mettere la frase.
+   * Il bersaglio e' uno solo, il campo della chat. Fino al 22/10 sulla home dettava nella riga
+   * "chiedi a Hybrx", dove una frase lunga non si legge; dal 23/10: «quando parlo con il microfono
+   * rimane sulla home page, invece nel momento che io premo il microfono mi deve portare
+   * automaticamente alla chat col coach, cosi' io posso vedere cosa trascrive». Quindi da ogni altra
+   * pagina il tocco accende l'ascolto e porta alla chat, e la trascrizione compare li'.
    */
-  const campo = () => document.getElementById('chat-input')
-      || document.querySelector('.box-chat-ask-input');
+  const campo = () => document.getElementById('chat-input');
   // Il campo si cerca alla pressione e non qui: dal 01/10 la pagina cambia senza ricaricare (Home,
-  // Calendario, Chat), e il microfono e' lo stesso su tutte e tre. Dove il campo non c'e' resta il
-  // collegamento che il markup ha gia' fatto (vedi comando(), sotto).
+  // Calendario, Chat), e il microfono e' lo stesso su tutte e tre.
   if (!button) {
     return;
   }
@@ -1113,17 +1154,20 @@ window.hybrxPagina = (function () {
 
   let dettando = false;  // una sessione e' in corso: la prossima pressione manda
   let inviare = false;   // ed e' stata proprio quella pressione a chiuderla
-  let partenza = '';     // quello che c'era gia' scritto quando si e' iniziato a dettare
+  // Quello che c'era gia' scritto quando si e' iniziato a dettare; null finche' il campo non c'e' (si parte da
+  // un'altra pagina e la chat arriva mentre si parla): si legge alla prima scrittura.
+  let partenza = '';
   let detto = '';        // le parti gia' definitive di questa dettatura
   let definitive = 0;    // quante ne sono gia' finite in "detto", per non contarle due volte
   let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
+  let daSolo = false;    // l'ascolto e' partito senza un tocco (?detta): se il telefono dice no, si chiede il tocco
 
   // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
   // "ask the coach", and from here on the click dictates rather than following the href. The
   // href stays put so the element is still focusable and still means something if the script
   // fails after this point.
-  // Pagina per pagina: dove c'e' un campo il tasto detta, dove non c'e' torna il collegamento alla chat,
-  // con le sue parole. E una dettatura in corso si chiude se la pagina cambia sotto.
+  // Pagina per pagina: nella chat il tasto detta; altrove ha le parole del collegamento alla chat, che e' dove
+  // porta (e li' comincia ad ascoltare, vedi il click). Una dettatura in corso continua solo se arriva la chat.
   function comando() {
     if (campo()) {
       button.setAttribute('role', 'button');
@@ -1141,7 +1185,11 @@ window.hybrxPagina = (function () {
   }
   comando();
   window.hybrxPagina.quando(function () {
-    if (dettando) {
+    // Arrivati alla chat mentre si parla (il microfono premuto sulla home): si continua, e quello che si e' gia'
+    // capito compare nel campo. Su qualunque altra pagina la dettatura si chiude.
+    if (dettando && campo()) {
+      scrivi('');
+    } else if (dettando) {
       dettando = false;
       inviare = false;
       try {
@@ -1152,6 +1200,27 @@ window.hybrxPagina = (function () {
     }
     comando();
   });
+
+  /** Lo schermo acceso mentre si ascolta, e spento quando si smette (23/10). */
+  function schermo(acceso) {
+    if (typeof window.hybrxSchermoAcceso === 'function') {
+      window.hybrxSchermoAcceso(acceso);
+    }
+  }
+
+  /** Comincia ad ascoltare: dove il campo c'e' gia', o mentre la chat arriva. */
+  function ascolta(dove) {
+    partenza = dove ? dove.value.trim() : null;
+    detto = '';
+    riprese = 0;
+    inviare = false;
+    dettando = true;
+    try {
+      recognition.start();
+    } catch (e) {
+      dettando = false; // due start ravvicinati: non c'e' niente di utile da fare
+    }
+  }
 
   /** Attacca due pezzi di trascrizione con uno spazio, saltando quelli vuoti. */
   function unisci(prima, poi) {
@@ -1165,7 +1234,10 @@ window.hybrxPagina = (function () {
   function scrivi(provvisorio) {
     const dove = campo();
     if (!dove) {
-      return;
+      return; // la chat non e' ancora arrivata: il testo resta qui, e lo scrive il prossimo risultato
+    }
+    if (partenza === null) {
+      partenza = dove.value.trim();
     }
     dove.value = unisci(unisci(partenza, detto), provvisorio);
     // La casella della chat cresce con il contenuto, e quello che arriva da qui non passa da un
@@ -1195,7 +1267,19 @@ window.hybrxPagina = (function () {
 
   button.addEventListener('click', (event) => {
     if (!dettando && !campo()) {
-      return; // nessun campo su questa pagina: il collegamento porta alla chat
+      /*
+       * Non siamo nella chat (23/10): l'ascolto parte adesso, dentro al tocco - un telefono non lascia accendere il
+       * microfono senza - e la chat arriva senza ricaricare, cosi' la sessione resta viva e la trascrizione compare
+       * li'. Dove la chat non puo' arrivare cosi' (una pagina fuori dalla barra) si va alla chat intera, che prova a
+       * cominciare da sola (?detta).
+       */
+      event.preventDefault();
+      if (typeof window.hybrxVersoLaChat === 'function' && window.hybrxVersoLaChat()) {
+        ascolta(null);
+      } else {
+        window.location.href = button.getAttribute('href') + '?detta=1';
+      }
+      return;
     }
     event.preventDefault();
     if (dettando) {
@@ -1206,21 +1290,18 @@ window.hybrxPagina = (function () {
       recognition.stop();
       return;
     }
-    const dove = campo();
-    if (!dove) {
-      return;
-    }
-    partenza = dove.value.trim();
-    detto = '';
-    riprese = 0;
-    inviare = false;
-    dettando = true;
-    try {
-      recognition.start();
-    } catch (e) {
-      dettando = false; // due start ravvicinati: non c'e' niente di utile da fare
-    }
+    ascolta(campo());
   });
+
+  /*
+   * Arrivati alla chat da una pagina fuori dalla barra con il microfono (?detta): si prova a cominciare da soli. Un
+   * telefono puo' non permetterlo senza un tocco, e allora la riga sotto il campo dice di premere il microfono.
+   */
+  if (campo() && /[?&]detta=1/.test(window.location.search)) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    daSolo = true;
+    ascolta(campo());
+  }
 
   // A link answers Enter on its own; role="button" promises Space as well, and only a
   // keyboard user would ever notice the difference.
@@ -1234,6 +1315,10 @@ window.hybrxPagina = (function () {
   recognition.addEventListener('start', () => {
     // Ogni sessione numera i propri risultati da zero, comprese quelle riaperte da sole.
     definitive = 0;
+    daSolo = false;
+    // Mentre si parla lo schermo non si spegne: con il telefono bloccato la dettatura si fermava e il messaggio non
+    // partiva (23/10). Anche a ogni ripartenza da sola: accenderlo due volte non costa niente.
+    schermo(true);
     button.classList.add('listening');
     if (etichettaInvia) {
       button.setAttribute('aria-label', etichettaInvia);
@@ -1260,6 +1345,7 @@ window.hybrxPagina = (function () {
       }
     }
     dettando = false;
+    schermo(false);
     button.classList.remove('listening');
     comando();
     if (status) {
@@ -1284,11 +1370,15 @@ window.hybrxPagina = (function () {
     // Niente riaperture dopo un errore, e niente invio: un permesso negato non e' una domanda.
     dettando = false;
     inviare = false;
+    schermo(false);
     button.classList.remove('listening');
     if (!status) {
       return;
     }
-    const reason = status.dataset['error' + errorSuffix(event.error)] || status.dataset.errorGeneric;
+    // Partito da solo e fermato dal telefono: non e' un permesso negato, manca il tocco.
+    const reason = (daSolo && status.dataset.errorTap)
+        || status.dataset['error' + errorSuffix(event.error)] || status.dataset.errorGeneric;
+    daSolo = false;
     status.textContent = reason || '';
     status.hidden = !reason;
     // Cleared after a few seconds: it is a transient notice, not a state.
@@ -7511,6 +7601,18 @@ document.addEventListener('toggle', function (event) {
         if (inCorso === mia) interaPagina(destinazione.href);
       });
   }
+
+  /*
+   * Alla chat senza ricaricare, per il microfono (23/10): la dettatura parte al tocco e deve restare viva mentre la chat
+   * arriva. Anche dalla home con la lettura della salute, che per i tocchi della barra si ricarica intera: lasciarla
+   * cosi' non rompe niente (lo script della lettura resta caricato su un elemento che non c'e' piu', e al ritorno la home
+   * si ricarica intera come sempre). Falso fuori dalle tre pagine: li' la chat arriva come pagina intera.
+   */
+  window.hybrxVersoLaChat = function () {
+    if (!suaPagina(window.location.pathname) || !document.querySelector('main.app-shell')) return false;
+    vai(new URL('/chat', window.location.href).href, true);
+    return true;
+  };
 
   // Al primo contatto del dito: la richiesta parte mentre il dito e' ancora giu'.
   document.addEventListener('pointerdown', function (event) {

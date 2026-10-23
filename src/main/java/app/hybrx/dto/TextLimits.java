@@ -39,8 +39,13 @@ public final class TextLimits {
 
     // ---------- coach ----------
 
-    /** Una domanda scritta in chat. */
-    public static final int CHAT_QUESTION = 2_000;
+    /**
+     * Una domanda scritta in chat. Raddoppiata il 23/10 (era 2.000): dettata al microfono, una domanda con i dolori, la
+     * seduta e il contesto passava i 2.000 caratteri, e il server la rifiutava come troppo lunga - <i>«il messaggio che
+     * io posso inviare in chat al coach ha un limite massimo [...] allungarlo, raddoppiarlo»</i>. Quattromila caratteri
+     * sono circa mille token in piu' in una domanda: il prezzo di una risposta, non di un abuso.
+     */
+    public static final int CHAT_QUESTION = 4_000;
     /** La domanda veloce sotto a un riquadro o dentro alla seduta, che apre la chat. */
     public static final int QUICK_QUESTION = 500;
     /** Una nota del coach, scritta dall'atleta o corretta da lui. */

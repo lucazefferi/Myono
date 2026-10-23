@@ -295,6 +295,10 @@ i punti anche a schermo bloccato e li da' alla pagina quando torna. Una pagina n
 CrossFit con la corsa) usa la stessa sorgente e tiene `phoneSeq` nella copia, o a schermo spento torna a contare il buco
 in linea retta; e `onFix(position, quiet)` disegna solo all'ultimo punto di una consegna (`run-background.test.mjs`).
 
+**Lo schermo acceso passa da `window.hybrxSchermoAcceso(acceso, quandoNonSiPuo)`** (app.js, 23/10): nell'app `keepScreenOn`
+del pezzo nativo, nel browser il Wake Lock. La usano la corsa dal vivo (`run.js`) e il microfono mentre ascolta; una pagina
+nuova che non deve spegnersi la chiama, e la lascia quando ha finito (`TheMicTakesYouToTheChatTest`).
+
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di
 un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e non va inseguito con uno `scrollIntoView` suo.

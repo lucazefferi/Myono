@@ -629,6 +629,13 @@ informativo senza vendor lock-in.
   > dettato)». Non era così: la casella si svuotava alla partenza e di nuovo all'arrivo di ogni
   > risposta, e un rifiuto è una risposta riuscita. Chi arrivava al tetto perdeva la domanda,
   > e quello scritto durante l'attesa spariva (DECISIONI 2026-09-26 (12), D1 e D3).
+- **[v4.247]** **Si detta sempre nella chat.** Premuto su un'altra pagina, il microfono comincia ad ascoltare e porta alla
+  chat senza ricaricare, e quello che si dice compare nella casella; da una pagina fuori dalla barra la chat arriva intera
+  e prova a cominciare da sola, o chiede di toccare il microfono. Mentre ascolta lo schermo resta acceso (nell'app e nel
+  browser), e si libera quando la dettatura finisce. Una domanda arriva a **4.000 caratteri**.
+  > **[v4.247] (2026-10-23)** Sulla home il microfono dettava nella riga «chiedi a Hybrx», un telefono lasciato fermo
+  > si bloccava a metà dettatura e la perdeva, e il tetto della domanda era 2.000 caratteri, che una dettatura lunga
+  > superava (`docs/DECISIONI.md`, 2026-10-23).
 - Invio senza ricaricamento pagina (HTMX → fragment Thymeleaf). Indicatore "il coach
   sta scrivendo…" durante l'elaborazione. Un tocco è una domanda: la freccia si spegne in
   volo, e la casella, la domanda arrivata dalla home, «Sì»/«No» e «messaggi precedenti»
@@ -4178,6 +4185,9 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   provvisorio viene sostituito a ogni correzione del riconoscitore, quello definitivo
   resta. Safari chiude comunque la sessione dopo qualche secondo di silenzio: la si
   riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta.
+- **[v4.247]** Il riconoscimento parte dentro al tocco anche fuori dalla chat, e la chat arriva senza ricaricare la
+  pagina, così la sessione resta viva. Mentre ascolta, lo schermo si tiene acceso con la strada della corsa dal vivo
+  (`hybrxSchermoAcceso`: `keepScreenOn` nell'app, il Wake Lock nel browser).
 
 ## 10.5 UX di base, accessibilità, i18n
 
