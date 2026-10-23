@@ -128,27 +128,6 @@
                 */-->
                 <g class="gauge-ring">
                 <circle class="gauge-track" cx="70" cy="70" r="62"/>
-                <!--/*
-                  Il battito.
-
-                  "Una volta renderizzato il cerchio deve pulsare, come fosse sangue che scorre."
-
-                  Un secondo arco identico al primo, sovrapposto, che porta solo un alone piu' forte:
-                  quello che pulsa e' la sua opacita', e l'opacita' e' l'unica cosa che un browser sa
-                  animare senza ridisegnare niente. Far pulsare il filtro dell'arco vero vorrebbe dire
-                  ricalcolare una sfocatura sessanta volte al secondo, per sempre, sulla pagina che
-                  l'atleta tiene aperta.
-
-                  Stesso raggio e stesso scostamento del primo, quindi copre esattamente la parte
-                  disegnata e non un grado di piu': il battito e' del punteggio raggiunto, non del
-                  cerchio vuoto.
-
-                  Prima dell'arco vero nel documento, cosi' il colore pieno resta sopra e l'alone
-                  gli cresce intorno invece che davanti.
-                */-->
-                <circle class="gauge-pulse" cx="70" cy="70" r="62"
-                        th:attr="stroke-dasharray=389.6,
-                                 stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
                 <circle class="gauge-arc" cx="70" cy="70" r="62"
                         th:attr="stroke-dasharray=389.6,
                                  stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
@@ -210,16 +189,6 @@
                         <g transform="rotate(325 70 70) translate(151 70)"><path class="gauge-star gauge-star--3" d="M0-3.6 0.9-0.9 3.6 0 0.9 0.9 0 3.6 -0.9 0.9 -3.6 0 -0.9-0.9Z"/></g>
                     </g>
                 </g>
-            </svg>
-            <!--/* L'alone dell'arco, in un <svg> suo (29/09): se stesse sull'arco che si disegna, le sue
-                 due sfocature verrebbero ricalcolate a ogni fotogramma del disegno - vedi .gauge-arc nel
-                 foglio. Stesso cerchio e stesso scostamento dell'arco, quindi copre esattamente la parte
-                 disegnata; il gradiente e' quello dell'anello, per id. Prima del numero, che gli resta
-                 sopra. */-->
-            <svg class="gauge-glow" viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
-                <circle class="gauge-glow-arc" cx="70" cy="70" r="62"
-                        th:attr="stroke-dasharray=389.6,
-                                 stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
             </svg>
             <!--/* "64/100" rather than a bare number: a score means nothing without
                  the scale it sits on, and the ring alone does not say what full is. */-->

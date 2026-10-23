@@ -84,6 +84,8 @@ integrabili e sostituibili. L'utente può cambiare wearable senza perdere storic
 memoria dell'AI, e la piattaforma mantiene il controllo proprietario del patrimonio
 informativo senza vendor lock-in.
 
+> **[v4.241] (2026-10-23)** L'anello della condizione usa solo l'accento e il dettaglio della tavolozza e non ha più alone né battito di luce
+> (`docs/DECISIONI.md`, 2026-10-23 (12)).
 > **[v4.240] (2026-10-19)** L'elenco nominava anche Strava, uscito dall'applicazione il 19/10 (`docs/DECISIONI.md`,
 > 2026-10-19 (9)).
 

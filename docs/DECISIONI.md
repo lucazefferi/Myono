@@ -271,6 +271,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-09-29 (11) — Tirando la home verso il basso la barra non sale più
 - 2026-09-29 (12) — Solo sfondo scuro: via Lime e Blueberry, dentro Neon e Tiffany
 - 2026-09-29 (13) — La home è fatta di carte-sezione: una carta per argomento, fuori solo le discipline del giorno
+- 2026-10-23 (12) — L'anello della condizione: solo i due colori della palette, e nessun alone intorno
 - 2026-09-29 (14) — L'attività scritta a mano ha i secondi: 54:40 non è 54:00
 - 2026-09-29 (15) — Un esercizio aggiunto in palestra ha «+ Aggiungi serie» e «Termina esercizio»
 - 2026-09-29 (17) — «+ Aggiungi serie» su ogni esercizio, e «Memorizza per prossime sedute» al posto della domanda di fine allenamento
@@ -36286,3 +36287,21 @@ variabile nel file, il file comune che legge ancora `HEALTH_SYNC_ENABLED`, un te
 **Fatto da Luca la sera stessa** (*«Fatto, ho tolto le variabili da Railway»*): rilette dal connettore, sul servizio
 `Hybrx` restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email e le `RAILWAY_*`. Da quel deploy ogni
 valore di produzione che non è un segreto o un'email ha un posto solo, il repository.
+
+## 2026-10-23 (12) — L'anello della condizione: solo i due colori della palette, e nessun alone intorno
+
+Luca, con la home in Neon: *«Gli anelli non hanno i colori corretti e togli effetto flow»*. Le due frasi erano ambigue e le ha sciolte lui:
+i colori = **«solo i due colori della palette»**, il flow = **«l'alone luminoso attorno all'anello»**.
+
+- **Prima, i colori:** la corsa andava dall'accento al dettaglio con una interpolazione in oklch (l'arco corto della ruota dei colori), rinforzata
+  nel croma: sul Neon verde, turchese, blu; sul Tiffany teal, giallo-verde, corallo; su Atomic arancio, verdino, celeste - tinte che la
+  tavolozza non contiene. **Ora:** le quattro fermate sono `--accent`, `--accent`, `--accent-2`, `--accent-2`; il passaggio è il blend diretto
+  del gradiente SVG fra le due di mezzo. Nessun colore scritto a mano, nessuna mescola; i due blocchi `@supports` oklch sono tolti.
+- **Prima, l'alone:** tre luci - la sfumatura dietro il cerchio (`.gauge::before`), l'alone dell'arco in un secondo `<svg>` (`.gauge-glow`,
+  che si accendeva mentre l'arco si disegnava) e il battito che pulsava un secondo arco luminoso per tutto il tempo in cui la pagina
+  restava aperta (`.gauge-pulse`). **Ora:** nessuna delle tre, con i loro keyframes. Restano l'arco che si disegna e la scintilla finale.
+- **Le prove:** `TheRingMiddleStaysColouredTest` (il mezzo non scolorisce) non ha più nulla da misurare e diventa
+  `TheRingWearsOnlyThePaletteTest`; `TheRingDrawsWithoutItsGlowTest` ora tiene l'assenza dell'alone invece della sua divisione in due
+  livelli; `ReadinessSparkTest` perde il battito.
+- **Non fatto:** gli altri anelli (calorie, bruciate) non portavano questo alone e non sono toccati; la scintilla finale a punteggio pieno
+  resta con il suo piccolo `drop-shadow`. Se «flow» era anche quella, è una riga.
