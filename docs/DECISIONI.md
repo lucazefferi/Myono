@@ -153,6 +153,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-16 (4) — Un dolore con il numero di oggi non si richiede a ogni domanda, e la domanda in fondo porta avanti la conversazione
 - 2026-10-17 (1) — Uno screen dell'orologio si commenta come Gemini, e i dati arrivano: i giri da fermo, l'ultima foto, il registro dell'esito
 - 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
+- 2026-10-23 (2) — Una nota si propone chiusa solo per quello che l'atleta ha detto di lei: non per un'altra parte del corpo, non mentre migliora
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -35805,6 +35806,57 @@ di token in più per una domanda così lunga, dentro ai tetti di `AiBudgetGuard`
     nel campo, Wake Lock o `keepScreenOn(true)`, e il rilascio cambiando pagina;
   - dalla pagina del cibo: chat intera, partenza da sola, e la frase del tocco quando il telefono dice no;
   - dalla chat stessa.
+
+---
+
+## 2026-10-23 (2) — Una nota si propone chiusa solo per quello che l'atleta ha detto di lei: non per un'altra parte del corpo, non mentre migliora
+
+Segnalato il 23/10, con la cattura della chat. L'atleta scrive *«La spalla dx sta gradualmente guarendo, ho
+ricominciato a fare le spinte con manubri su panca inclinata con carico ridotto»*. Il coach risponde *«Chiudere la nota
+"Ho operato il crociato anteriore del ginocchio destro nel 2009, lesionato menisco mediale nel 2022": non vale più.
+Confermi?»*. E la segnalazione: *«Questa cosa non ha senso, parlo di spalla e mi chiede di annullare la nota su un
+intervento chirurgico del ginocchio»*.
+
+**La causa.** La nota da chiudere la sceglie il modello, copiandone l'id da un elenco di note (`[noteId …]` nel blocco
+delle note). `CoachOperations.proposeNoteClosed` controllava solo che fosse una nota aperta dell'atleta, non che parlasse
+di quello che l'atleta aveva detto. Nella stessa proposta il modello ha sbagliato due volte:
+
+- **la nota**: il ginocchio invece della spalla;
+- **il momento**: «sta gradualmente guarendo» non è «è passato», e la regola 14 del prompt diceva già di non proporre
+  la chiusura di una cosa che migliora.
+
+Una regola scritta nel prompt e non fatta rispettare dal server è la stessa forma della dieta del 23/09
+(`src/main/java/app/hybrx/service/CLAUDE.md`). Il modello vero qui non c'è, quindi non si sa quale delle due cose l'ha
+spinto: la nota del ginocchio era vecchia e segnata come «da ricontrollare», e potrebbe averla presa per «il vecchio
+problema». La correzione non dipende da questo.
+
+**La correzione, in Java.**
+
+- `BodyArea.namedIn` trova le parti del corpo nominate in un testo libero, in italiano e in inglese («spalla»,
+  «crociato», «menisco», «polpaccio», «fascite plantare»…).
+- `NoteCloseEvidence` rifiuta la proposta in due casi:
+  - la nota e il messaggio nominano parti del corpo diverse;
+  - nelle frasi che parlano della zona della nota, l'atleta dice che migliora («sta guarendo», «va meglio», «quasi
+    guarita», «non è ancora», «carico ridotto») senza dire che è passato («è guarita», «non mi fa più male»).
+- Il rifiuto torna al modello con il perché, e con l'indicazione di usare l'id giusto se un'altra nota c'entra. Nella
+  conversazione non resta niente a cui dire sì.
+
+**Cosa non si fa.**
+
+- Quello che il controllo non sa leggere passa, e decide il sì dell'atleta: una nota senza parti del corpo («lavoro su
+  turni»), un messaggio che non ne nomina («è passato, puoi toglierla»).
+- Le parole che vogliono dire anche altro non contano: «anche», «back» da solo, «in piedi».
+- «Va molto meglio, è guarita» si chiude, perché la guarigione detta vince sul miglioramento. «Va meglio» da solo
+  resta aperta, anche quando l'atleta intendeva che è passata: lo può dire e la nota si chiude, o chiuderla dalla
+  pagina delle note.
+- Nessuna correzione nei dati: se alla proposta è stato detto «Sì», la nota del ginocchio è fra le «non più vere», e
+  «È tornato», sulla pagina delle note, la riapre.
+
+**Prove.**
+
+- `NoteCloseEvidenceTest`: il caso della cattura, il miglioramento, la guarigione, quello che passa, le parole.
+- `CoachOperationsTest`: lo strumento intero rifiuta e non lascia niente in sospeso, e propone quando la spalla è
+  passata. Viste rosse senza il controllo.
 
 ---
 

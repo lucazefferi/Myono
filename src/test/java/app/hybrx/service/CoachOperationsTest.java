@@ -55,6 +55,7 @@ class CoachOperationsTest {
     private WeekRearrangementService rearrangements;
     private app.hybrx.repository.PainReportRepository pains;
     private WorkoutFromPhoto photos;
+    private MemoryService memory;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -70,6 +71,7 @@ class CoachOperationsTest {
         rearrangements = mock(WeekRearrangementService.class);
         pains = mock(app.hybrx.repository.PainReportRepository.class);
         photos = mock(WorkoutFromPhoto.class);
+        memory = mock(MemoryService.class);
         when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 26));
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
@@ -102,7 +104,7 @@ class CoachOperationsTest {
                 clock,
                 events,
                 rearrangements, new CoachTopicPolicy(), history,
-                mock(MemoryService.class), pains, photos);
+                memory, pains, photos);
     }
 
     private ToolContext context(String currentMessage) {
@@ -1188,5 +1190,51 @@ class CoachOperationsTest {
 
         proposeTheRun(withAPhoto("guarda"));
         verify(photos).find(eq(athlete), any(), org.mockito.ArgumentMatchers.isNull());
+    }
+
+    // ---------- chiudere una nota (23/10: «parlo di spalla e mi chiede di annullare la nota … del ginocchio») ----------
+
+    private final UUID kneeNote = UUID.randomUUID();
+    private final UUID shoulderNote = UUID.randomUUID();
+
+    private void twoOpenNotes() {
+        java.time.Instant written = java.time.Instant.parse("2026-07-01T10:00:00Z");
+        when(memory.listOpen(athlete)).thenReturn(List.of(
+                new app.hybrx.dto.MemoryEntry(kneeNote, "Ho operato il crociato anteriore del ginocchio destro nel"
+                        + " 2009, lesionato menisco mediale nel 2022", app.hybrx.model.MemorySource.SELF_REPORT,
+                        written, written, null),
+                new app.hybrx.dto.MemoryEntry(shoulderNote, "Dolore alla spalla destra nelle spinte",
+                        app.hybrx.model.MemorySource.SELF_REPORT, written, written, null)));
+    }
+
+    /** Il caso della cattura: la proposta non parte, e non resta niente a cui dire sì. */
+    @Test
+    @DisplayName("parlando della spalla non si propone di chiudere la nota sul ginocchio")
+    void theShoulderDoesNotCloseTheKneeNote() {
+        twoOpenNotes();
+
+        Map<String, Object> proposed = operations.proposeNoteClosed(kneeNote.toString(), "sta guarendo",
+                context("La spalla dx sta gradualmente guarendo, ho ricominciato a fare le spinte con manubri su"
+                        + " panca inclinata con carico ridotto"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", NoteCloseEvidence.ANOTHER_AREA);
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("e la nota sulla spalla si propone quando è passata, non mentre migliora")
+    void theShoulderNoteClosesWhenItHasPassed() {
+        twoOpenNotes();
+
+        assertThat(operations.proposeNoteClosed(shoulderNote.toString(), null,
+                context("la spalla sta gradualmente guarendo")))
+                .containsEntry("reason", NoteCloseEvidence.STILL_HEALING);
+        assertThat(conversation.getPendingActionType()).isNull();
+
+        Map<String, Object> proposed = operations.proposeNoteClosed(shoulderNote.toString(), "è guarita",
+                context("la spalla è guarita, non mi fa più male"));
+        assertThat(proposed.get("summary").toString()).contains("Dolore alla spalla destra");
+        assertThat(conversation.getPendingActionType()).isEqualTo("NOTE_CLOSE");
     }
 }

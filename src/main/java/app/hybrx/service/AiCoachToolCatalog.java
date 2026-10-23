@@ -386,8 +386,9 @@ public class AiCoachToolCatalog {
             + "TOLD THE COACH), for the athlete to confirm; never closed by this call. Use it when "
             + "they say in the CURRENT message that what the note says no longer holds - a pain that "
             + "passed, a constraint that is gone. Never for a habit the server learned from the "
-            + "record: those are rewritten every night from the data. After proposing, show the "
-            + "returned summary and ask them to confirm.")
+            + "record: those are rewritten every night from the data. The note must be about what they "
+            + "just said: the server refuses a note about another part of the body, and one they say is "
+            + "only improving. After proposing, show the returned summary and ask them to confirm.")
     public Map<String, Object> proposeNoteClosed(
             @ToolParam(description = "The id of the note, exactly as searchTrainingMemory or the "
                     + "notes block gave it") String noteId,

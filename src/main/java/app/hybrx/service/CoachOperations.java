@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -1887,6 +1888,12 @@ public class CoachOperations {
         return message;
     }
 
+    /** Il messaggio dell'atleta di questo turno, o null dove il turno non lo porta. */
+    private static String currentMessageOrNull(ToolContext context) {
+        Object value = context == null ? null : context.getContext().get(CoachTools.USER_MESSAGE_KEY);
+        return value instanceof String message ? message : null;
+    }
+
     /** Partial discipline patch used by the model; selected=false removes the discipline. */
     public record DisciplineTarget(
             String sport, BigDecimal weeklyKm, Integer weeklySessions, Boolean selected) {
@@ -1954,7 +1961,9 @@ public class CoachOperations {
      * <p>Solo le sue note aperte, e solo quelle che l'atleta ha detto o scritto: un'abitudine («cosa il
      * coach ha capito di te») la chiudono i dati ogni notte, non una frase. Il server mostra la nota per
      * intero e chiede un si', come per ogni altra scrittura (MODELLO §7); al si' {@link #applyNoteClose}
-     * scrive {@code resolved_at}, e la nota esce da ogni prompt e va fra le «non piu' vere» della pagina.
+     * scrive {@code resolved_at}, e la nota esce da ogni prompt e va fra le «non piu' vere» della pagina. Dal 23/10
+     * non si propone una nota che parla di un'altra parte del corpo rispetto al messaggio, ne' una che l'atleta dice
+     * solo in miglioramento ({@link NoteCloseEvidence}).
      *
      * @param noteId  l'id della nota, com'e' arrivato nel blocco delle note
      * @param because quello che l'atleta ha detto, o null
@@ -1974,6 +1983,17 @@ public class CoachOperations {
                 .findFirst().orElse(null);
         if (note == null) {
             return Map.of("status", "rejected", "reason", "not_an_open_note_of_theirs");
+        }
+        // Le parole di questo turno devono reggere la chiusura di QUESTA nota: il 23/10 «la spalla sta guarendo»
+        // ha proposto di chiudere quella sul ginocchio operato (NoteCloseEvidence).
+        Optional<String> refused = NoteCloseEvidence.refusal(note.content(), currentMessageOrNull(context));
+        if (refused.isPresent()) {
+            return Map.of("status", "rejected", "reason", refused.get(),
+                    "instruction", NoteCloseEvidence.ANOTHER_AREA.equals(refused.get())
+                            ? "This note is not about what the athlete just said: do not propose closing it."
+                                    + " If another note of theirs is, use that note's id."
+                            : "The athlete says it is improving, not gone: keep the note open, and tell them"
+                                    + " to say so when it has fully passed.");
         }
         String why = because == null || because.isBlank() ? null : because.strip();
         var payload = new NotePayload(id, why);

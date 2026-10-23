@@ -1,7 +1,12 @@
 package app.hybrx.model;
 
+import java.text.Normalizer;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Dove fa male: le zone del corpo con cui il coach adatta le sedute a un dolore (05/10).
@@ -33,6 +38,64 @@ public enum BodyArea {
     /** La zona scritta dal modello, o vuoto: mai un'eccezione su una risposta malformata. */
     public static Optional<BodyArea> from(String raw) {
         return raw == null || raw.isBlank() ? Optional.empty() : parse(BodyArea.class, raw);
+    }
+
+    /**
+     * Le parole con cui un atleta nomina la zona, in italiano e in inglese, senza accenti e in minuscolo.
+     *
+     * <p>Nate il 23/10: «la spalla dx sta gradualmente guarendo» e il coach ha proposto di chiudere la nota sul
+     * crociato e sul menisco del ginocchio. Il server controllava che la nota fosse dell'atleta, non che parlasse di
+     * quello che l'atleta aveva detto ({@code CoachOperations.proposeNoteClosed}). Un nome generico copre più zone
+     * («schiena», «coscia»), e una zona che manca qui non ferma niente: il controllo è sulle zone nominate da tutti e
+     * due i testi. Fuori apposta le parole che vogliono dire anche altro: «anche» (le anche, e «anche»), «back» da
+     * solo («I'm back»), «in piedi».
+     */
+    private static final Map<BodyArea, Pattern> WORDS = Map.ofEntries(
+            Map.entry(NECK, words("coll[oi]|cervical[ei]|neck")),
+            Map.entry(SHOULDER, words("spall[ae]|deltoid[ei]|cuffia dei rotatori|shoulders?|rotator cuff|delts?")),
+            Map.entry(CHEST, words("petto|pettoral[ei]|chest|pecs?")),
+            Map.entry(UPPER_BACK, words("schiena|dorsal[ei]|trapezi[o]?|upper back|back pain|lats?")),
+            Map.entry(LOWER_BACK, words("schiena|lombar[ei]|lombalgia|lower back|back pain")),
+            Map.entry(BICEPS, words("bicipit[ei]|biceps")),
+            Map.entry(TRICEPS, words("tricipit[ei]|triceps")),
+            Map.entry(ELBOW, words("gomit[oi]|epicondilit[ei]|elbows?")),
+            Map.entry(WRIST, words("pols[oi]|wrists?")),
+            Map.entry(CORE, words("addom[ei]|addominal[ei]|core|abs")),
+            Map.entry(HIP, words("anca|psoas|hips?")),
+            Map.entry(GLUTES, words("glute[oi]|glutes?")),
+            Map.entry(QUADS, words("quadricipit[ei]|cosc[ei]a|cosce|quads?|thighs?")),
+            Map.entry(HAMSTRINGS, words("femoral[ei]|ischiocrural[ei]|cosc[ei]a|cosce|hamstrings?|thighs?")),
+            Map.entry(KNEE, words("ginocch[io]o?|ginocchia|menisc[oi]|crociat[oi]|rotul[ae]|lca|acl|knees?|meniscus")),
+            Map.entry(CALF, words("polpacc[io]o?|polpacci|soleo|calf|calves")),
+            Map.entry(ANKLE_FOOT, words("cavigli[ae]|(?<!in )pied[ei]|tallon[ei]|plantare|fascite|achille|ankles?|foot|feet|heels?"
+                    + "|achilles")));
+
+    private static Pattern words(String alternatives) {
+        return Pattern.compile("\\b(?:" + alternatives + ")\\b");
+    }
+
+    /**
+     * Le zone che un testo libero nomina, per parola: vuoto se non ne nomina nessuna.
+     *
+     * @param text quello che ha scritto l'atleta, o una nota; null vale vuoto
+     */
+    public static Set<BodyArea> namedIn(String text) {
+        Set<BodyArea> named = EnumSet.noneOf(BodyArea.class);
+        if (text == null || text.isBlank()) {
+            return named;
+        }
+        String plain = plain(text);
+        WORDS.forEach((area, pattern) -> {
+            if (pattern.matcher(plain).find()) {
+                named.add(area);
+            }
+        });
+        return named;
+    }
+
+    /** Minuscolo e senza accenti: «più» e «piu», «Spalla» e «spalla» sono la stessa parola. */
+    public static String plain(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     /** La chiave del suo nome nei pacchetti: {@code pain.area.calf}. */
