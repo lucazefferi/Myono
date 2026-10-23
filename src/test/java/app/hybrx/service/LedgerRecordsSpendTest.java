@@ -39,7 +39,6 @@ class LedgerRecordsSpendTest {
             "ExerciseReader",
             "DietVisionService",
             "ScheduleVisionService",
-            "PhotoReadingService",
             "ChatCompactionService",
             "SelfReportNotes");
 

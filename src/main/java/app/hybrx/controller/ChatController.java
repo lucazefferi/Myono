@@ -34,7 +34,6 @@ import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.DashboardCommentService;
-import app.hybrx.service.PhotoReadingService;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -56,7 +55,6 @@ public class ChatController {
     private final DashboardCommentService comments;
     private final CurrentUserProvider currentUserProvider;
     private final MessageSource messages;
-    private final PhotoReadingService photos;
     private final CoachActionTurns actionTurns;
     private final RateLimiter rateLimiter;
     private final long messagesPerDay;
@@ -65,7 +63,7 @@ public class ChatController {
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
-            MessageSource messages, PhotoReadingService photos,
+            MessageSource messages,
             CoachActionTurns actionTurns,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
@@ -85,7 +83,6 @@ public class ChatController {
         this.history = history;
         this.currentUserProvider = currentUserProvider;
         this.messages = messages;
-        this.photos = photos;
         this.actionTurns = actionTurns;
     }
 
@@ -502,7 +499,7 @@ public class ChatController {
         UUID batchId = batchId(batch);
         List<MultipartFile> sent = photos == null ? List.of()
                 : photos.stream().filter(photo -> photo != null && !photo.isEmpty()).toList();
-        if (batchId == null || part == null || of == null || part < 1 || of > PhotoReadingService.MAX_WORKOUT_PHOTOS
+        if (batchId == null || part == null || of == null || part < 1 || of > ChatService.MAX_WORKOUT_PHOTOS
                 || part > of || sent.size() != 1) {
             return ChatReply.unavailable("photo.error.missing");
         }
@@ -589,7 +586,7 @@ public class ChatController {
         putThreadOnModel(model, userId, conversationId);
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is
         // configured, and a control that can only fail is worse than no control.
-        model.addAttribute("canSendPhotos", photos.isAvailable());
+        model.addAttribute("canSendPhotos", chat.canSendPhotos());
         return "chat/index";
     }
 

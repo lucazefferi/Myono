@@ -4750,19 +4750,6 @@ fieldset.pain-rating {
   opacity: 0;
   pointer-events: none;
 }
-/*
-  ---------- a photograph offered as a note ----------
-
-  In the sheet «Aggiungi una nota», under the box, because it fills it: the reading comes back with the
-  sentence already in the box and the athlete presses the button that was already there. A button of
-  the note's own form since 26/09 (the box is the caption, and a form of its own lost it without the
-  script).
-*/
-.memory-sheet input[type="file"] { margin-top: 4px; }
-.memory-photo-hint { font-size: 12.5px; margin-top: 8px; }
-.memory-sheet .memory-photo-read { width: 100%; margin-top: 12px; }
-.memory-photo-reading { margin-top: 14px; }
-.memory-photo-nothing { font-size: 12.5px; margin-top: 8px; }
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
 

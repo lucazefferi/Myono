@@ -25,7 +25,6 @@ import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.DashboardCommentService;
-import app.hybrx.service.PhotoReadingService;
 
 /**
  * Rispondere dalla home apre subito la chat, e l'attesa si fa li'.
@@ -58,7 +57,7 @@ class HomeAnswerOpensTheChatTest {
         when(history.mostRecentConversationId(ATHLETE)).thenReturn(Optional.of(THREAD));
 
         controller = new ChatController(chat, history, currentUser,
-                mock(MessageSource.class), mock(PhotoReadingService.class),
+                mock(MessageSource.class),
                 mock(CoachActionTurns.class), mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class), mock(DashboardCommentService.class, RETURNS_DEEP_STUBS),
                 new app.hybrx.util.RateLimiter(), 300, mock(app.hybrx.service.ActivityService.class), new PhotoBatches());

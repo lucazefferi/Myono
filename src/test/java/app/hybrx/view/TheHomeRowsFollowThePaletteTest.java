@@ -92,7 +92,7 @@ class TheHomeRowsFollowThePaletteTest {
             // dell'andamento, i toni del coach, la chat e le sue conversazioni, le note e i loro fogli.
             ".checkin-today", ".checkin-snapshot", ".checkin-slot", ".checkin-history", ".checkin-trend",
             ".coach-tone", ".tone-what", ".chat-top", ".chat-conversations", ".conversation-row",
-            ".bubble-not-sent", ".memory-row", ".memory-sheet", ".memory-photo");
+            ".bubble-not-sent", ".memory-row", ".memory-sheet");
 
     /**
      * I prefissi del taglio 5 che non hanno un riempimento: su di loro {@code --accent} nudo è sempre
@@ -113,7 +113,7 @@ class TheHomeRowsFollowThePaletteTest {
     private static final List<String> CUT_SEVEN = List.of(".page-top-sign", ".page-top-plus", ".chat-top-list",
             ".checkin-today", ".checkin-snapshot", ".checkin-slot", ".checkin-history", ".checkin-trend",
             ".coach-tone", ".tone-what", ".conversation-row", ".chat-conversations", ".bubble-not-sent",
-            ".memory-row", ".memory-sheet", ".memory-photo", ".bubble-link");
+            ".memory-row", ".memory-sheet", ".bubble-link");
 
     /**
      * Il primo accento nudo, in qualunque dichiarazione e in ogni grafia: con gli spazi dentro alle

@@ -38,7 +38,6 @@ import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
 import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.DashboardCommentService;
-import app.hybrx.service.PhotoReadingService;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -69,7 +68,7 @@ class TenScreenshotsArriveOneByOneTest {
         when(messages.getMessage(eq("chat.photo.onto"), any(), any())).thenReturn("Ecco i dati del mio orologio");
         PhotoUploadLimit limit = mock(PhotoUploadLimit.class);
         // Il vero lettore delle foto: ognuna si rimpicciolisce e si ricontrolla, come prima.
-        ChatController controller = new ChatController(chat, history, current, messages, mock(PhotoReadingService.class),
+        ChatController controller = new ChatController(chat, history, current, messages,
                 mock(CoachActionTurns.class), limit, new PhotoIntake(), mock(DashboardCommentService.class),
                 new RateLimiter(), 300, activities, batches);
         return new Rig(controller, chat, limit);
@@ -147,7 +146,7 @@ class TenScreenshotsArriveOneByOneTest {
     void whatTheFormSaysIsChecked() throws Exception {
         Rig rig = rig(new PhotoBatches());
         String batch = UUID.randomUUID().toString();
-        int over = PhotoReadingService.MAX_WORKOUT_PHOTOS + 1;
+        int over = app.hybrx.service.ChatService.MAX_WORKOUT_PHOTOS + 1;
         for (Object[] wrong : new Object[][] {
                 {batch, 1, over, List.of(png(1))},
                 {batch, 4, 3, List.of(png(1))},

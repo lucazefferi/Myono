@@ -80,6 +80,26 @@ public class ChatService {
     private final ChatMessageRepository messages;
     private final MemoryService memory;
     /**
+     * How many images one message to the coach may carry.
+     *
+     * <p>Five, not the ten a schedule scan allows: every image is base64 in a prompt somebody pays for. It was three
+     * until 10/10, when the chat began to read workouts from screenshots (Luca: <i>«porta a 5 il limite delle foto
+     * caricabili in chat»</i>) - a watch's summary, its laps and its heart rate are three screens of one workout, and
+     * one more for the splits did not fit. The request still has its ceiling in bytes ({@code PhotoLimits}): five
+     * screenshots are a few megabytes, five full-size camera photos may not pass it.
+     */
+    public static final int MAX_PHOTOS = 5;
+
+    /**
+     * Quante immagini porta uno screenshot caricato dal «+» dei grafici di un allenamento (13/10, Luca: <i>«Alza limite
+     * upload foto nei grafici a 10 ma segnati che sta solo per utenti premium»</i>). Dieci per tutti finche' gli
+     * abbonamenti sono segnaposto: «solo premium» e' in {@code docs/lavoro/DA-FARE.md} §41, e il giorno che l'abbonamento
+     * e' vero chi non l'ha torna a {@link #MAX_PHOTOS}. Il tetto in byte della richiesta resta quello
+     * ({@code PhotoLimits}): dieci screenshot ridisegnati dal telefono sono pochi megabyte.
+     */
+    public static final int MAX_WORKOUT_PHOTOS = 10;
+
+    /**
      * How long one answer may be.
      *
      * <p>Sits here rather than in {@code application.properties}: the property (700) is the default
@@ -250,14 +270,20 @@ public class ChatService {
         this.idGenerator = idGenerator;
     }
 
+    /** Whether a photograph can go to the coach at all: false when no AI provider is configured. */
+    public boolean canSendPhotos() {
+        return coach.get().isPresent();
+    }
+
     /**
      * Answers one question: with the images the athlete attached, and with the question a dashboard
      * card asked when this is the answer to it. One method, not three overloads: the two shorter
      * ones only filled in "no images" and "no card", and only the tests still called them (scan
      * S-139).
      *
-     * <p><b>Images: one call, not two.</b> The obvious implementation reads the image with
-     * {@link PhotoReadingService} and pastes the reading into the question, which is a second billed
+     * <p><b>Images: one call, not two.</b> The obvious implementation reads the image with a reader of its own
+     * (there was one, {@code PhotoReadingService}, removed on 23/10 with no caller left) and pastes the reading into
+     * the question, which is a second billed
      * completion to tell the coach something it could have seen itself — and a game of telephone
      * where the coach answers a description instead of the photograph. The images go on the user turn
      * of the ordinary chat call, so the coach reads them with the whole conversation, the athlete's
@@ -282,8 +308,8 @@ public class ChatService {
      * to a question nobody can read is not a conversation.
      *
      * @param conversationId the thread to continue, or null to start a new one
-     * @param images at most {@link PhotoReadingService#MAX_PHOTOS} (from the «+» of a workout's charts,
-     *     {@link PhotoReadingService#MAX_WORKOUT_PHOTOS}), each checked against the same
+     * @param images at most {@link #MAX_PHOTOS} (from the «+» of a workout's charts,
+     *     {@link #MAX_WORKOUT_PHOTOS}), each checked against the same
      *     type and size rules every other image in the application passes; empty when none
      * @param coachQuestion what the card asked, already read from the athlete's own stored advice by
      *     the caller, or null for an ordinary question. Never taken from the request: a sentence
@@ -326,7 +352,7 @@ public class ChatService {
             return ChatReply.unavailable("chat.error.tooLong");
         }
         // Dal «+» dei grafici di un allenamento (onto) dieci, in chat cinque: vedi MAX_WORKOUT_PHOTOS.
-        if (photos.size() > (onto != null ? PhotoReadingService.MAX_WORKOUT_PHOTOS : PhotoReadingService.MAX_PHOTOS)) {
+        if (photos.size() > (onto != null ? MAX_WORKOUT_PHOTOS : MAX_PHOTOS)) {
             return ChatReply.unavailable(onto != null ? "photo.read.error.tooManyWorkout" : "photo.read.error.tooMany");
         }
         for (UploadedImage photo : photos) {

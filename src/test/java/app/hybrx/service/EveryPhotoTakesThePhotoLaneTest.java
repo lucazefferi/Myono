@@ -64,8 +64,8 @@ class EveryPhotoTakesThePhotoLaneTest {
         assertThat(fuoriCorsia)
                 .as("una foto contata come una frase e' un fattore dieci sulla corsia fatta per evitarlo")
                 .isEmpty();
-        // Chat, i due lettori di foto, la scheda alimentare e il pasto: se scende, il pattern sopra
-        // ha smesso di vedere qualcuno.
-        assertThat(visti).hasSizeGreaterThanOrEqualTo(5);
+        // Chat, il lettore delle schede, la scheda alimentare e il pasto (il lettore di foto a se' stante e' uscito il
+        // 23/10, senza chiamanti): se scende, il pattern sopra ha smesso di vedere qualcuno.
+        assertThat(visti).hasSizeGreaterThanOrEqualTo(4);
     }
 }

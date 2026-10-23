@@ -21,10 +21,9 @@ corsie separate.
 | Funzione | Dove nell'app | Nel registro | Corsia e limite al giorno | Al minuto | Risposta al massimo (token) |
 |---|---|---|---|---|---|
 | Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **25** | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
-| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **5** invii (fino a 5 foto, 10 dai grafici) | 10 | come la chat |
+| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **5** invii (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande: nelle 25; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 400` |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto: nelle 5 | 10 | come sopra |
-| Lettura di una foto da sola | Nessuna: il metodo non ha più chiamanti (le foto della chat vanno con la domanda) | `photo:photo-read` | foto: nelle 5 | 10 | `PhotoReadingService.MAX_REPLY_TOKENS = 800` |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto: nelle 5 | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
 | Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto: nelle 5 | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto: nelle 5 | 10 | come sopra |

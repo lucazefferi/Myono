@@ -1550,7 +1550,7 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
   of `/diet`, once a day - the same rule on both pages, and the same re-check before paying: **expect
   `advice:box-nutrition` to rise back** after that deploy to about one a day per athlete who opens the home,
   which is what it was before 26/09. Still nothing to set; `AI_DAILY_BOX_ADVICE_CAP` still bounds it.
-- **5 photographs** (`photo:*`) — `photo-read`, `diet-scan`, `gym-scan`, and a chat message that
+- **5 photographs** (`photo:*`) — `diet-scan`, `gym-scan`, `blocks-scan`, `meal-estimate`, and a chat message that
   carries images. An image is folded into the prompt as tokens and costs several times a sentence,
   so counting one as a question bounded the number of requests and not the bill.
 

@@ -33,7 +33,6 @@ import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.DailyCheckInService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.MemoryService;
-import app.hybrx.service.PhotoReadingService;
 import app.hybrx.util.RateLimiter;
 
 /**
@@ -79,7 +78,6 @@ public final class CoachPages {
         public final CoachActionTurns actionTurns = mock(CoachActionTurns.class);
         public final PhotoIntake intake = mock(PhotoIntake.class);
         public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
-        public final PhotoReadingService photos = mock(PhotoReadingService.class);
         public final MockMvc mvc;
 
         public Chat() {
@@ -87,12 +85,12 @@ public final class CoachPages {
         }
 
         public Chat(long messagesPerDay) {
-            when(photos.isAvailable()).thenReturn(true);
+            when(chat.canSendPhotos()).thenReturn(true);
             when(intake.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
             when(history.messagesOf(any(), any(), anyInt())).thenReturn(List.of());
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
             ChatController controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
-                    photos, actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
+                    actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
                     new RateLimiter(), messagesPerDay, mock(app.hybrx.service.ActivityService.class),
                     new app.hybrx.controller.PhotoBatches());
             mvc = MockMvcBuilders.standaloneSetup(controller).build();

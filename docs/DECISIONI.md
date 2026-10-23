@@ -36122,8 +36122,10 @@ cambia qualcosa»*.
 - il tetto in token dell'applicazione conta tutte le righe del registro, embedding e controlli compresi, mentre quello
   delle chiamate li lascia fuori.
 
-E una cosa morta: `PhotoReadingService.read`, la lettura di una foto da sola, non ha più chiamanti dal giorno in cui le
-foto della chat viaggiano con la domanda. È nella pagina con quello che è.
+E una cosa morta: `PhotoReadingService.read`, la lettura di una foto da sola, non aveva più chiamanti dal giorno in cui
+le foto della chat viaggiano con la domanda. Tolta lo stesso giorno (Luca: *«togli il codice morto adesso»*), con la sua
+prova, il suo `dto`, le otto frasi d'errore che diceva solo lei e le regole CSS del foglio «Aggiungi una nota» che la
+mostravano: i due numeri ancora vivi (5 foto per un messaggio, 10 dai grafici) stanno in `ChatService`, che li usa.
 
 **La pagina** è `docs/prodotto/LIMITI.md`: le funzioni del modello con il nome nel registro, la corsia e il tetto, e i
 contatori dell'applicazione e delle azioni senza modello. Ogni valore porta la sua fonte (`chiave = valore` o
@@ -36133,4 +36135,3 @@ Per poterlo fare, due numeri scritti in mezzo al codice sono diventati costanti 
 (`HealthRequestFilter.HEALTH_PER_MINUTE`, `WORKOUTS_PER_MINUTE`; `DashboardBox.ASKABLE_WRITES_PER_DAY`).
 
 *Non fatto:* i valori di produzione la prova non li vede, perché stanno su Railway; la colonna li prende da `OPERAZIONI.md`.
-Togliere `PhotoReadingService.read` è una decisione a parte.

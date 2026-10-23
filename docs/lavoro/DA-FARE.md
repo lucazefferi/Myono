@@ -3077,7 +3077,7 @@ spento si registra con un orologio.
 **Chiesto da Luca il 13/10:** *«Alza limite upload foto nei grafici a 10 ma segnati che sta solo per utenti premium»*.
 
 **Oggi.** Dal «+» dei grafici di un allenamento (il foglio «Carica i dati dell'allenamento») si caricano fino a dieci
-screenshot, **per tutti** (`PhotoReadingService.MAX_WORKOUT_PHOTOS`); in chat restano cinque (`MAX_PHOTOS`). Per tutti
+screenshot, **per tutti** (`ChatService.MAX_WORKOUT_PHOTOS`); in chat restano cinque (`MAX_PHOTOS`). Per tutti
 perché gli abbonamenti sono un segnaposto, e la regola della casa è che non si presentano come funzionanti: legare i dieci a
 un piano che nessuno può comprare vorrebbe dire darli solo a chi ha `users.plan = PAID` scritto a mano.
 

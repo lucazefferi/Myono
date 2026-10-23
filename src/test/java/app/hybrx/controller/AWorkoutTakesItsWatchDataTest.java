@@ -45,7 +45,6 @@ import app.hybrx.service.ChatService;
 import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.ImportJobService;
-import app.hybrx.service.PhotoReadingService;
 import app.hybrx.service.UploadService;
 import app.hybrx.util.RateLimiter;
 
@@ -244,7 +243,7 @@ class AWorkoutTakesItsWatchDataTest {
         MessageSource messages = mock(MessageSource.class);
         when(messages.getMessage(eq("chat.photo.onto"), any(), any())).thenReturn("Ecco i dati del mio orologio");
         ChatController controller = new ChatController(chat, history, signedIn(), messages,
-                mock(PhotoReadingService.class), mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), intake,
+                mock(CoachActionTurns.class), mock(PhotoUploadLimit.class), intake,
                 mock(DashboardCommentService.class), new RateLimiter(), 300, activities, new PhotoBatches());
         return new Chat(controller, chat, intake, activities);
     }
