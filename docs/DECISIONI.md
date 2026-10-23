@@ -35785,8 +35785,8 @@ di token in più per una domanda così lunga, dentro ai tetti di `AiBudgetGuard`
 - Il limite non si toglie, come la richiesta permetteva: un tetto resta il primo argine a una domanda incollata da
   mezzo libro, che si pagherebbe a ogni messaggio dopo come storia.
 - Una dettatura oltre i 4.000 caratteri resta rifiutata con la stessa frase, e la domanda torna nella casella.
-- Nella stessa cattura la frase dettata sembra ripetuta. Non è riprodotta: il banco usa un riconoscimento finto, non
-  Safari su iPhone, e non si corregge alla cieca. Resta aperta finché non la si rivede su un telefono.
+- Nella stessa cattura la frase dettata sembra ripetuta. Non è un difetto: *«è colpa mia che ho detto due volte»*
+  (23/10). Il gestore dei risultati non si tocca.
 
 **Come si è verificato.**
 
