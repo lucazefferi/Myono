@@ -750,7 +750,11 @@ informativo senza vendor lock-in.
   proprio la nota che doveva cambiare la risposta.
 - Il coach può **proporre di chiudere** una nota che l'atleta dice non valere più (`proposeNoteClosed`,
   con la conferma dell'atleta); un'abitudine la chiudono i dati. L'atleta può mettere da parte
-  un'abitudine («Non è così»): resta e si aggiorna, ma nessun prompt la legge.
+  un'abitudine («Non è così»): resta e si aggiorna, ma nessun prompt la legge. **[v4.248]** La proposta parte solo
+  se la nota parla di quello che l'atleta ha appena detto: non se nomina un'altra parte del corpo, e non se l'atleta
+  dice che sta migliorando invece che è passato (`NoteCloseEvidence`).
+  > **[v4.248] (2026-10-23)** «La spalla sta gradualmente guarendo» ha proposto di chiudere la nota sul ginocchio
+  > operato: il server controllava solo che la nota fosse aperta e dell'atleta (`docs/DECISIONI.md`, 2026-10-23 (2)).
   > **[v4.35] (2026-09-26)** Diceva «recupera i ricordi semanticamente rilevanti (top-5)»: è
   > superato dal 23/09 (§9.5, [v3.21]), e questo passaggio non era stato corretto.
 - L'utente può visualizzare, correggere, mettere da parte, chiudere e cancellare i propri ricordi
@@ -3468,7 +3472,7 @@ con quei nomi — e cinque sono nate dopo.
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
 | `getGymTrainingContext()` | — | Sedute di palestra registrate in app, con carichi e note | workout_sessions |
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
-| `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa | ai_memory (resolved_at) |
+| `proposeNoteClosed(noteId, because)` **[v4.86]** | l'id di una nota aperta dell'atleta, le sue parole | Una proposta, con la conferma dell'atleta: al sì la nota è chiusa. Rifiutata se la nota nomina un'altra parte del corpo o l'atleta dice che sta solo migliorando **[v4.248]** | ai_memory (resolved_at) |
 | `getExerciseHistory(exerciseName)` **[v4.86]** | il nome di un esercizio | Le ultime due esecuzioni, il carico più pesante, la differenza fatta da Java | workout_sessions |
 | `reportPain(area, side, swellingOrPainAtRest, changed)` **[v4.129]**, **[v4.231]** | una delle 17 zone, il lato, gonfio o fa male da fermo | La domanda del server «quanto fa male, da 1 a 10?» con le pillole: il numero, la proposta per le sedute dei 7 giorni e la conferma non passano dal modello | pain_reports, planned_sessions |
 | `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |

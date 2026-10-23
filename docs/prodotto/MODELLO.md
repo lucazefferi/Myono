@@ -766,7 +766,11 @@ modello non può dire che una cosa è salvata quando non lo è. **Le note non le
 `saveAthleteNote`, e quello che l'atleta dice di sé lo legge il server con una lettura a parte
 (`SelfReportNotes`), come il check-up. **Una nota la chiude solo proponendolo**: quando l'atleta dice che un
 problema è risolto, `proposeNoteClosed` mostra quale nota e perché, e la nota si chiude al suo «sì», come ogni
-altra proposta; «È tornato», sulla pagina delle note, la riapre. Cambiarla, toglierla o cancellarla resta
+altra proposta; «È tornato», sulla pagina delle note, la riapre. **E la nota la controlla il server** (23/10): il
+modello la sceglie per id da un elenco, e «la spalla sta gradualmente guarendo» ha proposto di chiudere quella sul
+ginocchio operato. `NoteCloseEvidence` rifiuta la proposta quando la nota e il messaggio nominano parti del corpo
+diverse (`BodyArea.namedIn`), e quando l'atleta dice che migliora e non che è passato; il rifiuto torna al modello con il
+perché. Cambiarla, toglierla o cancellarla resta
 all'atleta, dalla pagina delle note (scan S-100: lo strumento che le cancellava ne cancellava tre per una).
 `docs/DECISIONI.md` 2026-10-03 (26) e (31).
 > Corretto il 04/10: fino a qui questo paragrafo diceva che il modello «può solo aggiungere» una nota e non
