@@ -105,7 +105,7 @@ class ThePhoneTrendPageRendersTest {
 
         String calories = page(PhoneFigure.CALORIES, history(PhoneFigure.CALORIES, 2454, 2503),
                 model -> model.setVariable("energy", new DailyEnergy(71, true, 873, DailyEnergy.Scope.DAY, false)));
-        assertThat(calories).contains("873").contains("71 attive · 802 a riposo.").contains("700 attive");
+        assertThat(calories).contains("873").contains("71 attive · 802 a riposo, fino a ora.").contains("700 attive");
     }
 
     @Test

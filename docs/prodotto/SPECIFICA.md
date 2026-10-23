@@ -2143,8 +2143,8 @@ informativo senza vendor lock-in.
   > - M: le ultime 4 settimane, la media di ciascuna;
   > - All: tutto lo storico, a settimane o a mesi.
   >
-  > Poi le medie, poi l'elenco del periodo. Un giorno senza lettura lascia il suo posto vuoto sull'asse
-  > (`docs/DECISIONI.md`, 2026-10-23 (5)).
+  > Poi le medie, poi l'elenco del periodo. Un giorno senza lettura lascia il suo posto vuoto sull'asse. Il grafico sta
+  > nella prima schermata: sotto il titolo niente riga, e «Oggi» è una riga sola (`docs/DECISIONI.md`, 2026-10-23 (5)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

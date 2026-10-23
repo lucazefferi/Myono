@@ -35977,6 +35977,14 @@ La pagina del (4), vista sul telefono lo stesso pomeriggio, con due catture.
   distribuiti uno dopo l'altro. Due giorni non consecutivi non sembrano più vicini.
 - **L'ordine**: Oggi, L'andamento, Le medie, e sotto l'elenco del periodo scelto («I giorni», «Le settimane», «I mesi»)
   in una carta sua.
+- **Il grafico nella prima schermata**: *«Grafico deve stare sopra alle card delle medie, per restare nella prima
+  schermata aperta senza dover scorrere»*.
+  - Via la riga sotto il titolo («Dal telefono, dalla prima lettura»): la data della prima lettura la dice la casella
+    «Storica».
+  - «Oggi» diventa una riga, la parola a sinistra e il numero a destra, con la frase sotto su una riga sola.
+
+  Misurato in Chromium: il grafico finisce 80-90 punti sopra la barra in basso a 390×844, 390×750 e 360×740. Con
+  l'avviso del profilo incompleto in cima ci sta a 390×844, non sugli schermi più bassi.
 - **L'asse delle calorie.** La scala aveva un margine fisso di 50 kcal per parte: con due settimane a 2.236 e 2.247 le
   tre righe stavano in pochi punti, e le etichette si sovrapponevano. Ora il margine è una parte della scala, e la scala
   ha un minimo per numero (1.000 passi, 200 kcal, un'ora di sonno). Undici kcal di differenza restano una linea quasi

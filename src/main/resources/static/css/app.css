@@ -12633,9 +12633,11 @@ h3.session-exercise-name {
 }
 .phone-range[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-/* Oggi: il numero grande della carta del peso. */
+/* Oggi: una riga, «OGGI» a sinistra e il numero a destra, e la frase sotto (23/10: il grafico nella prima schermata). */
+.phone-today { padding-top: 12px; padding-bottom: 12px; }
+.phone-today-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .phone-eyebrow {
-  margin: 0 0 6px;
+  margin: 0;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 650;
@@ -12643,10 +12645,10 @@ h3.session-exercise-name {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.phone-now { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; }
-.phone-now-value { font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1; }
+.phone-now { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+.phone-now-value { font-size: 32px; font-weight: 700; color: var(--accent-text); line-height: 1; }
 .phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
-.phone-now-sub { margin: 0; font-size: 13px; line-height: 1.45; }
+.phone-now-sub { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
 
 /* Le tre medie su una riga: a 360 «7h 05m» e «12.345» ci stanno in un terzo, a corpo 19. */
 .phone-averages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

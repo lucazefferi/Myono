@@ -19,10 +19,10 @@
 <main class="app-shell phone-history">
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
 
+    <!--/* Solo il titolo (23/10): il grafico deve stare nella prima schermata, «per restare nella prima schermata aperta
+         senza dover scorrere». Da quando c'è il primo dato lo dice la casella «Storica». */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{${figure.messageKey('title')}}">Steps</h1>
-        <p class="muted" th:if="${history.hasData()}"
-           th:text="#{phone.history.since(${history.firstLabel(#locale)})}">From the phone, since 12 September.</p>
     </header>
 
     <!--/* Le tre pagine, una pastiglia ciascuna: collegamenti, quindi funzionano senza script. */-->
@@ -36,47 +36,46 @@
         </a>
     </nav>
 
-    <!--/* Oggi: lo stesso numero della casella della home. */-->
+    <!--/* Oggi: lo stesso numero della casella della home, su una riga - «OGGI» a sinistra, il numero a destra - e la
+         frase sotto, su una riga sola: la carta sta in poco più di ottanta punti, e il grafico sotto resta nella prima
+         schermata (23/10). */-->
     <section class="card phone-today">
         <th:block th:switch="${figure.name()}">
             <th:block th:case="'STEPS'">
-                <p class="phone-eyebrow" th:text="#{phone.history.today}">Today</p>
-                <th:block th:if="${todaySteps != null}">
-                    <p class="phone-now">
+                <div class="phone-today-row">
+                    <p class="phone-eyebrow" th:text="#{phone.history.today}">Today</p>
+                    <p class="phone-now" th:if="${todaySteps != null}">
                         <span class="phone-now-value" th:text="${#numbers.formatInteger(todaySteps.steps(), 1, 'DEFAULT')}">2,134</span>
                         <span class="phone-now-unit" th:text="#{phone.history.steps.unit}">steps</span>
                     </p>
-                    <p class="muted phone-now-sub" th:text="#{phone.history.notFinished}">The day is not over.</p>
-                </th:block>
-                <p class="muted phone-now-sub" th:if="${todaySteps == null}"
-                   th:text="#{phone.history.steps.none}">No steps from the phone today yet.</p>
+                </div>
+                <p class="muted phone-now-sub"
+                   th:text="${todaySteps != null} ? #{phone.history.notFinished} : #{phone.history.steps.none}">So far.</p>
             </th:block>
             <th:block th:case="'CALORIES'">
-                <p class="phone-eyebrow" th:text="#{phone.history.today}">Today</p>
-                <th:block th:if="${energy != null}">
-                    <p class="phone-now">
+                <div class="phone-today-row">
+                    <p class="phone-eyebrow" th:text="#{phone.history.today}">Today</p>
+                    <p class="phone-now" th:if="${energy != null}">
                         <span class="phone-now-value" th:text="${#numbers.formatInteger(energy.totalKcal(), 1, 'DEFAULT')}">873</span>
                         <span class="phone-now-unit" th:text="#{phone.history.calories.unit}">kcal</span>
                     </p>
-                    <p class="muted phone-now-sub"
-                       th:text="#{phone.history.calories.split(${#numbers.formatInteger(energy.trainedKcal(), 1, 'DEFAULT')},
-                                                             ${#numbers.formatInteger(energy.basalKcal(), 1, 'DEFAULT')})}
-                                + ' ' + #{phone.history.notFinished}">71 active, 802 resting.</p>
-                </th:block>
+                </div>
+                <p class="muted phone-now-sub" th:if="${energy != null}"
+                   th:text="#{phone.history.calories.split(${#numbers.formatInteger(energy.trainedKcal(), 1, 'DEFAULT')},
+                                                         ${#numbers.formatInteger(energy.basalKcal(), 1, 'DEFAULT')})}">71 active, 802 resting.</p>
                 <p class="muted phone-now-sub" th:if="${energy == null}"
                    th:text="#{phone.history.calories.none}">No calories from the phone today yet.</p>
             </th:block>
             <th:block th:case="'SLEEP'">
-                <p class="phone-eyebrow" th:text="#{phone.history.sleep.last}">Last night</p>
-                <th:block th:if="${lastNight != null}">
-                    <p class="phone-now">
+                <div class="phone-today-row">
+                    <p class="phone-eyebrow" th:text="#{phone.history.sleep.last}">Last night</p>
+                    <p class="phone-now" th:if="${lastNight != null}">
                         <span class="phone-now-value" th:text="${lastNight.asHoursAndMinutes()}">5h 24m</span>
                     </p>
-                    <p class="muted phone-now-sub"
-                       th:text="#{phone.history.sleep.night(${lastNight.dayLabel()})}">The night of 23/10.</p>
-                </th:block>
-                <p class="muted phone-now-sub" th:if="${lastNight == null}"
-                   th:text="#{phone.history.sleep.none}">No night from the phone yet.</p>
+                </div>
+                <p class="muted phone-now-sub"
+                   th:text="${lastNight != null} ? #{phone.history.sleep.night(${lastNight.dayLabel()})}
+                            : #{phone.history.sleep.none}">The night of 23/10.</p>
             </th:block>
         </th:block>
     </section>

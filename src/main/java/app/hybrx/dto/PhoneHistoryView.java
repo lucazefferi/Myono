@@ -159,11 +159,6 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return (minutes / 60) + "h " + String.format(Locale.ROOT, "%02d", minutes % 60) + "m";
     }
 
-    /** Il primo giorno letto: «12 settembre». */
-    public String firstLabel(Locale locale) {
-        return DateTimeFormatter.ofPattern("d MMMM", locale).format(averages.first());
-    }
-
     /** Il primo giorno letto, corto: «12/09». Una data, non un istante: nessuna zona da scegliere. */
     public String firstShortLabel() {
         return DateTimeFormatter.ofPattern("dd/MM").format(averages.first());
