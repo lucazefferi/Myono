@@ -213,8 +213,10 @@ public class NightlyJobs {
      * whoever has talked a lot, and those are not the same people — and a failure in one has no
      * business stopping the other.
      *
-     * <p>Bounded by construction: at most one model call per athlete per night, and only for those
-     * past the threshold, so on a quiet week this costs nothing at all.
+     * <p>Bounded by construction: at most two model calls per athlete per night - the summary, and since 22/10 the merge
+     * of the note it writes with an older one on the same subject ({@code NoteMerger}, the service lane) - and only for
+     * those past the threshold, so on a quiet week this costs nothing at all. It said «at most one» until the review of
+     * 22/10.
      */
     @Scheduled(cron = "${app.ai.compaction-cron:0 30 3 * * *}", zone = "Europe/Rome")
     public void compactOldConversations() {

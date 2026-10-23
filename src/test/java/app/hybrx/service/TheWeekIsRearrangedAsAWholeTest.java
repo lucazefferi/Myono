@@ -186,6 +186,43 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(conversation.getRearrangementUndo()).as("l'inverso si usa una volta").isNull();
     }
 
+    /**
+     * Revisione del 22/10: l'annulla rimetteva la seduta al suo giorno con un altro spostamento, e il segno «spostata»,
+     * acceso una volta, restava. Tre annullamenti in un mese scrivevano «sposta spesso le sedute» a chi non aveva spostato
+     * niente (HabitEvidence).
+     */
+    @Test
+    @DisplayName("l'annulla rimette anche il segno «spostata»: chi non aveva spostato niente non ha spostato niente")
+    void undoGivesBackTheMovedMark() {
+        operations.proposeWeekRearrangement(List.of(WED.toString()), quality.getId().toString(),
+                THU.toString(), context("sposta la corsa a domani"));
+        operations.confirmPendingChange(context("Sì"));
+        assertThat(quality.isMoved()).as("spostata dal coach, con il sì").isTrue();
+
+        operations.proposeUndoRearrangement(context("rimetti com'era"));
+        operations.confirmPendingChange(context("Sì"));
+
+        assertThat(quality.getPlannedOn()).isEqualTo(WED);
+        assertThat(quality.isMoved()).as("tornata com'era, anche nel segno").isFalse();
+    }
+
+    @Test
+    @DisplayName("e una seduta che l'atleta aveva già spostato resta spostata dopo l'annulla")
+    void aSessionMovedBeforeStaysMoved() {
+        quality.moveTo(MON.plusDays(1));
+        quality.moveTo(WED);
+        assertThat(quality.isMoved()).isTrue();
+        operations.proposeWeekRearrangement(List.of(WED.toString()), quality.getId().toString(),
+                THU.toString(), context("sposta la corsa a domani"));
+        operations.confirmPendingChange(context("Sì"));
+
+        operations.proposeUndoRearrangement(context("rimetti com'era"));
+        operations.confirmPendingChange(context("Sì"));
+
+        assertThat(quality.getPlannedOn()).isEqualTo(WED);
+        assertThat(quality.isMoved()).as("lo spostamento suo, di prima, resta").isTrue();
+    }
+
     @Test
     @DisplayName("se la settimana è cambiata fra la proposta e il sì, non si scrive niente")
     void aWeekThatChangedMeanwhileIsNotTouched() {

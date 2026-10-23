@@ -263,10 +263,11 @@
   Tirare giu' per aggiornare (Luca, 22/10: «scorrendo in basso la schermata si attiva l'icona del cerchio che si carica
   per refreshare, come sulle pagine web»). Il cerchio sotto la barra si riempie mentre il dito tira, e lasciato pieno
   la pagina si ricarica (app.js, «Tirare giu' per aggiornare»). Solo dove c'e' la barra in alto: le pagine a schermo
-  intero sono la corsa dal vivo, che un ricaricamento a meta' interromperebbe. Solo nell'app lo accende lo script: il
-  browser del telefono ha il suo, e due sarebbero due ricaricamenti.
+  intero sono la corsa dal vivo, che un ricaricamento a meta' interromperebbe. E solo nell'app (nativeApp, dal server, e lo
+  script ricontrolla): il browser del telefono ha il suo, e due sarebbero due ricaricamenti; nel browser il cerchio non
+  arrivava a niente (revisione del 22/10).
 */-->
-<div class="pull-refresh" th:if="${chrome}" aria-hidden="true">
+<div class="pull-refresh" th:if="${chrome == true and nativeApp == true}" aria-hidden="true">
     <svg viewBox="0 0 36 36" width="36" height="36">
         <circle class="pull-refresh-track" cx="18" cy="18" r="13"/>
         <circle class="pull-refresh-arc" cx="18" cy="18" r="13" pathLength="100"/>

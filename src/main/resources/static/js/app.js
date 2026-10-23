@@ -6542,11 +6542,16 @@ window.hybrxSchermoAcceso = (function () {
  * arriva quella nuova. Lasciato prima, torna su e non succede niente.
  *
  * SOLO NELL'APP. Il browser del telefono ha il suo, e due sarebbero due ricaricamenti. Il layout lo scrive solo dove c'e'
- * la barra in alto: le pagine a schermo intero sono la corsa dal vivo, che un ricaricamento interromperebbe.
+ * la barra in alto e la pagina e' aperta nell'app (nativeApp, dal server): le pagine a schermo intero sono la corsa dal
+ * vivo, che un ricaricamento interromperebbe; e lo script ricontrolla.
  *
- * NON PARTE dove il dito ha gia' un altro lavoro: un foglio aperto, il menu, un campo, un contenitore che scorre per conto
- * suo e non e' in cima, un elemento che si trascina (touch-action: none, come le sedute dell'agenda), e un gesto che va
- * piu' di lato che in giu'. Ascolti passivi: non ferma mai lo scorrimento, guarda e basta.
+ * NON PARTE dove il dito ha gia' un altro lavoro: un foglio aperto, il menu (anche il suo sfondo scuro, che si trascina
+ * per chiuderlo), un campo, un contenitore che scorre per conto suo e non e' in cima, un elemento che non scorre in
+ * verticale (le sedute dell'agenda si trascinano, una pista scorre di lato), e un gesto che va piu' di lato che in giu'.
+ * E NON PARTE SOPRA A UN LAVORO NON FINITO (revisione del 22/10): un campo ancora aperto (il carico scritto e non uscito
+ * dal campo), una richiesta in volo (un salvataggio, la risposta della chat, le foto che partono una alla volta: tutte
+ * accendono htmx-request), il timer del recupero che conta. Ricaricare li' buttava il lavoro, o una risposta gia' pagata.
+ * Ascolti passivi: non ferma mai lo scorrimento, guarda e basta. Un secondo dito, o qualunque uscita, toglie il cerchio.
  * ------------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -6557,28 +6562,60 @@ window.hybrxSchermoAcceso = (function () {
   var FRENO = 0.5;
   /** Oltre, il cerchio non scende piu'. */
   var PIU_GIU = 96;
+  /** Un campo in cui si sta scrivendo: il suo valore non e' ancora partito. Le caselle e i bottoni no. */
+  var CAMPO_APERTO = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),'
+      + ' textarea, select, [contenteditable]';
 
   var segno = null;
   var arco = null;
   var inizio = null;
+  var bersaglio = null;
+  var guardato = false;
   var tiro = 0;
   var pronto = false;
 
+  /** Se la pagina e' aperta nell'app: il ponte di Capacitor lo dice. Nel browser il gesto e' del browser. */
   function nellApp() {
     var capacitor = window.Capacitor;
     return !!(capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform());
   }
 
+  /**
+   * Se la pagina ha un lavoro che un ricaricamento butterebbe: un foglio o il menu aperti, un campo in cui si sta
+   * scrivendo, una richiesta in volo, il recupero che conta. Si guarda una volta, quando il dito tocca.
+   */
+  function lavoroInCorso() {
+    var menu = document.getElementById('menu-toggle');
+    var aperto = document.activeElement;
+    return !!(document.querySelector('dialog[open]') || (menu && menu.checked)
+        || (aperto && aperto !== document.body && aperto.matches && aperto.matches(CAMPO_APERTO))
+        || document.querySelector('.htmx-request') || document.querySelector('[data-rest-timer]:not([hidden])'));
+  }
+
+  /**
+   * Se il dito e' su qualcosa che il gesto non deve rubare: un campo, il menu, un contenitore che scorre e non e' in cima,
+   * un elemento che non scorre in verticale. Misura gli stili di tutta la catena, quindi si chiede una volta sola, al
+   * primo movimento verso il basso e non a ogni tocco (revisione del 22/10).
+   */
   function haGiaUnLavoro(elemento) {
     for (var nodo = elemento; nodo && nodo.nodeType === 1 && nodo !== document.body; nodo = nodo.parentElement) {
-      if (nodo.matches('dialog, .menu-panel, input, textarea, select, [contenteditable]')) return true;
+      if (nodo.matches('dialog, .menu-panel, .menu-scrim, input, textarea, select, [contenteditable]')) return true;
       if (nodo.scrollTop > 0) return true;
-      var tocco = window.getComputedStyle(nodo).touchAction;
-      if (tocco === 'none' || tocco === 'pan-x') return true;
+      if (!scorreInVerticale(window.getComputedStyle(nodo).touchAction)) return true;
     }
     return false;
   }
 
+  /**
+   * Se un touch-action lascia scorrere la pagina in verticale, cioe' se il tiro e' del browser e non di qualcun altro.
+   * Per elenco di quello che lo permette, non di quello che lo vieta: «none» e «pan-x» erano gli unici due rifiutati, e
+   * «pan-x pinch-zoom» o «pan-left», scritti domani su una pista che scorre di lato, avrebbero armato il ricaricamento.
+   */
+  function scorreInVerticale(tocco) {
+    return !tocco || tocco === 'auto' || tocco === 'manipulation' || /\bpan-(y|down)\b/.test(tocco);
+  }
+
+  /** Il cerchio come il dito l'ha portato: quanto e' sceso, quanto arco e' pieno, e se lasciando si ricarica. */
   function disegna() {
     var parte = Math.min(tiro / SOGLIA, 1);
     segno.style.setProperty('--tiro', Math.min(tiro, PIU_GIU) + 'px');
@@ -6588,8 +6625,11 @@ window.hybrxSchermoAcceso = (function () {
     segno.classList.toggle('is-ready', pronto);
   }
 
+  /** Ogni uscita dal gesto passa di qui: il cerchio torna su, e nessuno stato resta a meta'. */
   function lascia() {
     inizio = null;
+    bersaglio = null;
+    guardato = false;
     tiro = 0;
     pronto = false;
     if (segno && !segno.classList.contains('is-refreshing')) {
@@ -6599,32 +6639,40 @@ window.hybrxSchermoAcceso = (function () {
   }
 
   document.addEventListener('touchstart', function (event) {
+    // Prima di tutto: un secondo dito, o un tocco nuovo, chiude il tiro di prima. Un secondo dito a meta' tiro lasciava
+    // il cerchio appeso sotto la barra (revisione del 22/10).
+    lascia();
     segno = document.querySelector('.pull-refresh');
     arco = segno && segno.querySelector('.pull-refresh-arc');
-    inizio = null;
     if (!segno || segno.classList.contains('is-refreshing') || event.touches.length !== 1 || !nellApp()
-        || window.scrollY > 0 || document.querySelector('dialog[open]') || haGiaUnLavoro(event.target)) {
+        || window.scrollY > 0 || lavoroInCorso()) {
       return;
     }
     inizio = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    tiro = 0;
+    bersaglio = event.target;
   }, { passive: true });
 
   document.addEventListener('touchmove', function (event) {
-    if (!inizio || event.touches.length !== 1) return;
+    if (!inizio) return;
+    if (event.touches.length !== 1) { lascia(); return; }
     var dx = event.touches[0].clientX - inizio.x;
     var dy = event.touches[0].clientY - inizio.y;
     // Di lato prima che in giu': e' un altro gesto (una pista che scorre, un ritorno indietro).
     if (tiro === 0 && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) { lascia(); return; }
     // Il dito torna su, o la pagina ha cominciato a scorrere: niente tiro.
     if (window.scrollY > 0) { lascia(); return; }
+    if (dy > 0 && !guardato) {
+      guardato = true;
+      if (haGiaUnLavoro(bersaglio)) { lascia(); return; }
+    }
     tiro = Math.max(0, dy) * FRENO;
     disegna();
   }, { passive: true });
 
-  document.addEventListener('touchend', function () {
+  document.addEventListener('touchend', function (event) {
     if (!inizio) return;
-    if (!pronto) { lascia(); return; }
+    // Alzato un dito di due: il gesto non c'e' piu', e il cerchio non deve restare.
+    if (!pronto || event.touches.length > 0) { lascia(); return; }
     inizio = null;
     segno.style.setProperty('--tiro', SOGLIA + 'px');
     segno.classList.remove('is-pulling', 'is-ready');

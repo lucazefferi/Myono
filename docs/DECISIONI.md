@@ -616,6 +616,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 - 2026-10-21 (2) — La lettura del coach che si rifà resta nel verde dell'accento: si attenua il testo, non il riquadro
 - 2026-10-22 (1) — Nell'app si tira giù per aggiornare: il cerchio che si riempie, e la pagina si ricarica
+- 2026-10-23 (12) — La revisione del 22/10, il resto: il cerchio non ricarica sopra a un lavoro, l'annulla rimette il segno «spostata», le query del telefono tenute uguali
 - 2026-10-22 (3) — L'icona è l'anello: la favicon del sito, la schermata Home, l'app su iPhone e su Android
 - 2026-10-23 — Il microfono porta alla chat e ci detta, lo schermo resta acceso mentre si parla, e la domanda arriva a 4.000 caratteri
 - 2026-10-23 (3) — Tenute premute, le icone della barra non aprono il menu dei collegamenti di iPhone
@@ -35636,6 +35637,9 @@ da 220 ms sarebbe troppo per un tiro; si aggiunge se Luca la vuole.
 `PullToRefreshTest` tiene le tre regole che una prova a mano non vede. Guardato col dito (CDP) a 360 e 390: a metà
 l'arco a metà, pieno l'anello chiuso, il ricaricamento; nel browser nessun effetto.
 
+> **23/10:** la revisione del 22/10 ci ha trovato otto difetti veri - il ricaricamento sopra a un lavoro non finito, il
+> cerchio appeso con due dita, il menu aperto - corretti in 2026-10-23 (12).
+
 ## 2026-10-22 (2) — Le osservazioni: una nota nuova prende il posto delle vecchie sullo stesso argomento, niente numeri del dolore, e lo stile di vita fra le abitudini
 
 Luca, 22/10, con le catture delle osservazioni di Davide: *«nelle osservazioni registra tante volte le stesse cose,
@@ -36286,3 +36290,48 @@ variabile nel file, il file comune che legge ancora `HEALTH_SYNC_ENABLED`, un te
 **Fatto da Luca la sera stessa** (*«Fatto, ho tolto le variabili da Railway»*): rilette dal connettore, sul servizio
 `Hybrx` restano `OPENAI_API_KEY`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, le tre email e le `RAILWAY_*`. Da quel deploy ogni
 valore di produzione che non è un segreto o un'email ha un posto solo, il repository.
+
+## 2026-10-23 (12) — La revisione del 22/10, il resto: il cerchio non ricarica sopra a un lavoro, l'annulla rimette il segno «spostata», le query del telefono tenute uguali
+
+Prima di portare su `main` i rami `osservazioni` e `tira-per-aggiornare`, il 22/10, una revisione del codice aveva trovato
+19 problemi; corretti allora i tre che rovinavano le note (2026-10-22 (2)), *«gli altri se ne occuperà poi Luca»*
+(DA-FARE §42). Il 23/10 Luca ha chiesto di verificarli uno per uno sul codice di oggi: quindici veri, uno vero a metà. Poi,
+alle domande, ha deciso cosa fare adesso.
+
+**Il cerchio che ricarica la pagina, tutti e otto** (*«Correggili tutti adesso»*).
+- **Non parte sopra a un lavoro non finito**: un campo ancora aperto (il carico scritto e non uscito dal campo), una
+  richiesta in volo (un salvataggio, la risposta della chat, le foto che partono una alla volta: tutte accendono
+  `htmx-request`), il timer del recupero che conta. Prima ricaricava, e buttava il carico, il timer o la risposta pagata.
+- **Un secondo dito toglie il cerchio**: prima restava appeso sotto la barra, visibile anche scorrendo, fino al tiro dopo.
+- **Con il menu aperto non parte**: lo sfondo scuro che si trascina per chiudere il menu stava fuori dal controllo.
+- **Solo nell'app anche nel layout** (`nativeApp`), **la catena degli elementi si misura al primo tiro** e non a ogni
+  tocco in cima, **«riduci movimento» ferma anche la risalita**, **il controllo dei gesti è per elenco di quello che
+  scorre in verticale** (prima rifiutava solo `none` e `pan-x`, e `pan-x pinch-zoom` armava il ricaricamento), e **ogni
+  funzione ha il suo commento**.
+
+Provato con un dito vero (CDP) su un banco con il menu, un campo, il timer e una pista di lato, prima sul codice di
+prima: lì i sei casi ricaricavano o lasciavano il cerchio appeso, ora nessuno; il tiro normale ricarica ancora.
+`PullToRefreshTest` tiene le regole nel sorgente (vista rossa sul codice di prima, sette prove su otto).
+
+**L'annulla rimette anche il segno «spostata»** (*«Adesso»*). L'annulla di una riorganizzazione del coach rimetteva la
+seduta al suo giorno con un altro spostamento, e il segno acceso una volta restava: tre annullamenti in un mese
+scrivevano «sposta spesso le sedute» a chi non aveva spostato niente. Ora `WeekRearrangementService.apply` legge il segno
+di ogni seduta prima di toccarla e lo mette nell'inverso (`Step.movedBefore`), e l'annulla lo rimette
+(`PlannedSession.moveBack`). Uno spostamento fatto dall'atleta prima resta. Un annulla conservato prima del rilascio
+non ha il segno e sposta come allora. `TheWeekIsRearrangedAsAWholeTest`, vista rossa.
+
+**Le query del telefono tenute uguali** (*«Prova sulle sei query, adesso»*). «Una lettura per giorno, la più recente» è
+scritta a mano in sei query (le medie di sonno e passi, le tre curve dell'andamento, e una per il coach), non tre: una
+query unica avrebbe sei rami. `OneReadingADayIsTheLatestTest` rifiuta ogni query sui numeri del telefono che non abbia
+una delle tre forme giuste, e prova il suo setaccio; vista rossa togliendo il `DISTINCT ON` da una curva.
+
+**E un commento falso**: il javadoc di `NightlyJobs.compactOldConversations` diceva «al più una chiamata per atleta per
+notte», e dal 22/10 le chiamate possono essere due (il riassunto, e la riunione della nota che scrive).
+
+*Deliberatamente non fatto:*
+- **La riunione di giorno resta nelle 30 letture delle note**: una nota con una vicina ne costa due; al tetto si salta
+  la nota, mai la risposta. Lasciata in lista (DA-FARE §42).
+- **La riunione notturna «una volta sola»** (tre voci: gli iscritti dopo il 22/10, un rifiuto che ferma la notte, il
+  confronto su tutte le note): Luca vuole capire prima cosa fa. Il suo lavoro è finito la notte del 23/10 (dai log: 4
+  atleti, 5 note riunite, nessun rifiuto).
+- **Il cerchio su iPhone dietro la barra nel rimbalzo**: da guardare su un telefono vero.

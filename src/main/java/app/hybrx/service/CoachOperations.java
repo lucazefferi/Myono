@@ -882,15 +882,14 @@ public class CoachOperations {
         if (undo) {
             steps = WeekRearrangementService.fromToday(steps, clock.today(userId));
         }
-        String problem = rearrangements.apply(userId, steps);
-        if (problem != null) {
-            return Map.of("status", "not_applied", "reason", problem);
+        WeekRearrangementService.Applied applied = rearrangements.apply(userId, steps);
+        if (applied.problem() != null) {
+            return Map.of("status", "not_applied", "reason", applied.problem());
         }
         if (undo) {
             conversation.rememberUndo(null, now);
         } else {
-            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true,
-                    WeekRearrangementService.inverseOf(steps))), now);
+            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true, applied.inverse())), now);
         }
         return Map.of("status", "applied", "action", undo ? "week_restored" : "week_rearranged",
                 "canBeUndone", !undo);

@@ -733,7 +733,7 @@ class CoachOperationsTest {
                 .contains("Perché: sopra 5 su 10").endsWith("Le tolgo, le riduco, o lascio tutto com'è?");
         assertThat(conversation.getPendingActionType()).isEqualTo(CoachOperations.PAIN_CHOICE);
 
-        when(rearrangements.apply(eq(athlete), any())).thenReturn(null);
+        when(rearrangements.apply(eq(athlete), any())).thenReturn(new WeekRearrangementService.Applied(null, List.of()));
         Map<String, Object> applied = operations.choosePain(athlete, conversationId, false);
 
         assertThat(applied).containsEntry("status", "applied").containsEntry("action", "week_rearranged");

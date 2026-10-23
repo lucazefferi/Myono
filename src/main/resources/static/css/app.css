@@ -18224,5 +18224,7 @@ h2.home-heading {
 .pull-refresh.is-refreshing svg { animation: pull-refresh-spin calc(var(--motion-big) * 2) linear infinite; }
 @keyframes pull-refresh-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
+  /* Ne' la rotazione ne' la risalita: il cerchio lasciato prima del pieno sparisce dov'e' (revisione del 22/10). */
+  .pull-refresh { transition: none; }
   .pull-refresh.is-refreshing svg { animation: none; }
 }

@@ -34,10 +34,11 @@ class PullToRefreshTest {
     }
 
     @Test
-    @DisplayName("il cerchio sta nel layout solo con la barra in alto, e non si legge ad alta voce")
+    @DisplayName("il cerchio sta nel layout solo con la barra in alto e dentro l'app, e non si legge ad alta voce")
     void onlyWhereTheBarIs() throws IOException {
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
-        assertThat(layout).contains("<div class=\"pull-refresh\" th:if=\"${chrome}\" aria-hidden=\"true\">");
+        // Nel browser il cerchio non arrivava a niente: lo spegneva lo script (revisione del 22/10).
+        assertThat(layout).contains("<div class=\"pull-refresh\" th:if=\"${chrome == true and nativeApp == true}\" aria-hidden=\"true\">");
     }
 
     @Test
@@ -49,5 +50,83 @@ class PullToRefreshTest {
         assertThat(module.split("addEventListener\\('touch", -1).length - 1).as("quattro ascolti del tocco").isEqualTo(4);
         assertThat(module.split("\\{ passive: true \\}", -1).length - 1).as("tutti passivi").isEqualTo(4);
         assertThat(module).doesNotContain("preventDefault");
+    }
+
+    /**
+     * Revisione del 22/10: il ricaricamento buttava un carico scritto e non uscito dal campo, il timer del recupero, le
+     * foto in partenza e la risposta della chat in arrivo; e partiva trascinando lo sfondo scuro del menu per chiuderlo.
+     */
+    @Test
+    @DisplayName("non parte sopra a un lavoro non finito, ne' con il menu aperto")
+    void notOverUnfinishedWork() throws IOException {
+        String module = module();
+        assertThat(module).as("un campo in cui si sta scrivendo").contains("document.activeElement");
+        assertThat(module).as("una richiesta in volo: salvataggi, chat, foto una alla volta").contains("'.htmx-request'");
+        assertThat(module).as("il recupero che conta").contains("[data-rest-timer]:not([hidden])");
+        assertThat(module).as("il menu, e il suo sfondo").contains("getElementById('menu-toggle')").contains(".menu-scrim");
+        assertThat(listener(module, "touchstart")).as("guardato quando il dito tocca").contains("lavoroInCorso()");
+    }
+
+    /** Un secondo dito a meta' tiro lasciava il cerchio appeso: nessuna uscita dal gesto lo lascia giu'. */
+    @Test
+    @DisplayName("un secondo dito, o un dito alzato dei due, toglie il cerchio")
+    void aSecondFingerTakesTheCircleAway() throws IOException {
+        String module = module();
+        assertThat(listener(module, "touchstart").strip()).as("ogni tocco nuovo chiude il tiro di prima")
+                .startsWith("// Prima di tutto").contains("lascia();\n");
+        assertThat(listener(module, "touchmove")).contains("if (event.touches.length !== 1) { lascia(); return; }");
+        assertThat(listener(module, "touchend")).contains("event.touches.length > 0) { lascia(); return; }");
+    }
+
+    /** Gli stili di tutta la catena si misurano al primo movimento verso il basso, non a ogni tocco in cima. */
+    @Test
+    @DisplayName("la catena degli elementi si misura al primo tiro, non al tocco")
+    void theChainIsMeasuredOnTheFirstPull() throws IOException {
+        String module = module();
+        assertThat(listener(module, "touchstart")).doesNotContain("haGiaUnLavoro(");
+        assertThat(listener(module, "touchmove")).contains("haGiaUnLavoro(bersaglio)");
+    }
+
+    /** Per elenco di quello che lascia scorrere in verticale, non dei due valori che lo vietavano. */
+    @Test
+    @DisplayName("un elemento che non scorre in verticale non arma il ricaricamento, comunque sia scritto")
+    void onlyWhereThePageScrollsVertically() throws IOException {
+        String module = module();
+        assertThat(module).doesNotContain("=== 'pan-x'").doesNotContain("tocco === 'none'")
+                .contains("scorreInVerticale(window.getComputedStyle(nodo).touchAction)");
+    }
+
+    /** «Riduci movimento» ferma anche la risalita, non solo la rotazione: la regola del movimento della casa. */
+    @Test
+    @DisplayName("con «riduci movimento» il cerchio non si anima")
+    void reducedMotionStopsTheCircle() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        int at = css.indexOf(".pull-refresh.is-refreshing svg { animation: none; }");
+        assertThat(at).isPositive();
+        String block = css.substring(css.lastIndexOf("@media (prefers-reduced-motion: reduce)", at), at);
+        assertThat(block).contains(".pull-refresh { transition: none; }");
+    }
+
+    /** Ogni funzione del modulo dice a cosa serve: la regola della casa (revisione del 22/10). */
+    @Test
+    @DisplayName("ogni funzione del modulo ha il suo commento")
+    void everyFunctionSaysWhatItIsFor() throws IOException {
+        String module = module();
+        java.util.regex.Matcher function = java.util.regex.Pattern.compile("\\n\\s*function (\\w+)\\(").matcher(module);
+        int seen = 0;
+        while (function.find()) {
+            String before = module.substring(0, function.start()).stripTrailing();
+            assertThat(before).as(function.group(1) + " senza commento").endsWith("*/");
+            seen++;
+        }
+        assertThat(seen).as("le funzioni si trovano davvero").isGreaterThanOrEqualTo(6);
+    }
+
+    /** Il corpo dell'ascolto di un evento del tocco, fino alla sua chiusura. */
+    private static String listener(String module, String event) {
+        int start = module.indexOf("addEventListener('" + event + "', function");
+        assertThat(start).as(event).isPositive();
+        int body = module.indexOf('{', start) + 1;
+        return module.substring(body, module.indexOf("}, { passive: true });", body));
     }
 }

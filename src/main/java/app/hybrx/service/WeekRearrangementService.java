@@ -107,21 +107,32 @@ public class WeekRearrangementService {
      * <p>I minuti dal 05/10, per il dolore che accorcia una seduta senza km (un Hyrox, un nuoto a tempo):
      * {@code SHORTEN_MIN}, e indietro {@code RESIZE_MIN}. Un passo scritto prima li ha nulli.
      *
+     * <p>{@code movedBefore} dal 23/10, solo sul MOVE di un inverso: il segno «spostata» che la seduta aveva prima del
+     * passo che l'inverso disfa, perché l'annulla lo rimetta com'era (revisione del 22/10). Nullo in ogni altro passo, e
+     * in un inverso conservato prima: quello sposta e basta, come allora.
+     *
      * @param op MOVE, SHORTEN, SHORTEN_MIN, DROP, CARRY, e per tornare indietro REOPEN, RESIZE e RESIZE_MIN
      */
     public record Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm,
-            String toDay, BigDecimal km, Integer expectedMin, Integer min) {
+            String toDay, BigDecimal km, Integer expectedMin, Integer min, Boolean movedBefore) {
 
         /** Un passo senza minuti: tutti quelli della settimana riorganizzata. */
         public Step(String op, UUID sessionId, String expectedDay, BigDecimal expectedKm, String toDay,
                 BigDecimal km) {
-            this(op, sessionId, expectedDay, expectedKm, toDay, km, null, null);
+            this(op, sessionId, expectedDay, expectedKm, toDay, km, null, null, null);
         }
 
         /** Una seduta che passa da {@code expected} a {@code min} minuti. */
         static Step minutes(String op, UUID sessionId, String day, int expected, int min) {
-            return new Step(op, sessionId, day, null, null, null, expected, min);
+            return new Step(op, sessionId, day, null, null, null, expected, min, null);
         }
+    }
+
+    /**
+     * Com'è andata un'applicazione dei passi: il motivo per cui non si è scritto niente, o null; e i passi che la
+     * disfano, letti dalle sedute prima di toccarle.
+     */
+    public record Applied(String problem, List<Step> inverse) {
     }
 
     // ---------- abitudini ----------
@@ -385,14 +396,14 @@ public class WeekRearrangementService {
     // ---------- applicare ----------
 
     /**
-     * Applica i passi, tutti o nessuno.
+     * Applica i passi, tutti o nessuno, e dice come disfarli.
      *
-     * @return null quando è fatto, o la chiave del motivo per cui non si è scritto niente
+     * @return il motivo per cui non si è scritto niente (null quando è fatto), e l'inverso
      */
     @Transactional
-    public String apply(UUID userId, List<Step> steps) {
+    public Applied apply(UUID userId, List<Step> steps) {
         if (steps == null || steps.isEmpty()) {
-            return "empty_rearrangement";
+            return new Applied("empty_rearrangement", List.of());
         }
         LocalDate today = clock.today(userId);
         Map<UUID, PlannedSession> rows = sessions.findByUserIdAndIdIn(userId, steps.stream()
@@ -403,9 +414,12 @@ public class WeekRearrangementService {
         for (Step step : steps) {
             String problem = problemWith(step, rows.get(step.sessionId()), today);
             if (problem != null) {
-                return problem;
+                return new Applied(problem, List.of());
             }
         }
+        // Il segno «spostata» di prima, per l'inverso: dopo il ciclo qui sotto non si sa più (revisione del 22/10).
+        Map<UUID, Boolean> movedBefore = rows.values().stream()
+                .collect(Collectors.toMap(PlannedSession::getId, PlannedSession::isMoved));
         Map<UUID, Ease> known = eases.of(userId, rows.keySet());
         // La lingua delle note, per la virgola dei km che una seduta accorciata riscrive (13/10).
         app.hybrx.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
@@ -415,7 +429,14 @@ public class WeekRearrangementService {
             BigDecimal kmWas = row.getDistanceKm();
             Short minWas = row.getDurationMin();
             switch (step.op()) {
-                case "MOVE", "CARRY" -> row.moveTo(LocalDate.parse(step.toDay()));
+                case "MOVE", "CARRY" -> {
+                    // L'inverso rimette anche il segno com'era; un inverso conservato prima del 23/10 non lo sa.
+                    if (step.movedBefore() != null) {
+                        row.moveBack(LocalDate.parse(step.toDay()), step.movedBefore());
+                    } else {
+                        row.moveTo(LocalDate.parse(step.toDay()));
+                    }
+                }
                 case "SHORTEN", "RESIZE" -> {
                     row.resize(step.km(), notes);
                     remember(userId, row, known.get(row.getId()), kmWas, minWas);
@@ -432,7 +453,7 @@ public class WeekRearrangementService {
             }
         }
         planned.agendaChanged(userId);
-        return null;
+        return new Applied(null, inverseOf(steps, movedBefore));
     }
 
     /**
@@ -540,9 +561,10 @@ public class WeekRearrangementService {
      * Il contrario dei passi appena applicati, per tornare indietro.
      *
      * <p>Ogni passo inverso parte da dove il passo lo ha lasciato: una seduta spostata a giovedì si
-     * rimette a mercoledì solo se è ancora a giovedì, per la stessa regola del tutti o nessuno.
+     * rimette a mercoledì solo se è ancora a giovedì, per la stessa regola del tutti o nessuno. E con il segno
+     * «spostata» che aveva prima ({@code movedBefore}, letto da {@link #apply} prima di toccarla).
      */
-    public static List<Step> inverseOf(List<Step> applied) {
+    static List<Step> inverseOf(List<Step> applied, Map<UUID, Boolean> movedBefore) {
         // Dove sta ogni seduta DOPO i passi: un lento spostato e accorciato si riallunga dove e'
         // finito, non dove era.
         Map<UUID, String> landed = new java.util.HashMap<>();
@@ -552,7 +574,7 @@ public class WeekRearrangementService {
         for (Step step : applied) {
             switch (step.op()) {
                 case "MOVE", "CARRY" -> back.add(new Step("MOVE", step.sessionId(), step.toDay(),
-                        null, step.expectedDay(), null));
+                        null, step.expectedDay(), null, null, null, movedBefore.get(step.sessionId())));
                 case "SHORTEN", "RESIZE" -> back.add(new Step("RESIZE", step.sessionId(),
                         landed.getOrDefault(step.sessionId(), step.expectedDay()), step.km(), null,
                         step.expectedKm()));

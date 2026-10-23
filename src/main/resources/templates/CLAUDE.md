@@ -129,6 +129,11 @@ not prove a controller can return it**: the piece that broke was the view *name*
 it finds that. `TheProposalReachesThePageTest` goes through `ThymeleafViewResolver`, and also
 asserts that no controller anywhere returns a view name with a `(` in it.
 
+**`${a and b}` con un valore assente non è falso: è un errore, e la pagina si ferma.** SpEL non converte `null` in un
+booleano, quindi `th:if="${chrome and nativeApp}"` andava bene dove il modello ha tutti e due e fermava ottantadue pagine
+di prova che non mettono `nativeApp` (23/10, il cerchio del tira per aggiornare). Un `th:if` da solo regge il nullo
+(`${chrome}`); dentro a un `and` o un `or` si scrive `== true`, come fa già la barra in basso.
+
 **`${mappa[variabile]}` legge la chiave «variabile», non il suo valore.** In SpEL un nome nudo fra parentesi quadre
 su una mappa è una parola: dentro un `th:each="measure : ..."`, `profileTyped[measure]` cercava la chiave
 `"measure"`, trovava null, e il campo delle circonferenze usciva sempre vuoto - e `#{${profileErrors[measure]}}`

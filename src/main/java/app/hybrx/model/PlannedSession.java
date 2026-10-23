@@ -346,6 +346,20 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     }
 
     /**
+     * Rimessa al giorno di prima da un «annulla» del coach, con il segno «spostata» com'era prima della riorganizzazione.
+     *
+     * <p>Revisione del 22/10: l'annulla passava da {@link #moveTo}, e il segno acceso dalla riorganizzazione restava - tre
+     * annullamenti in un mese scrivevano «sposta spesso le sedute» a chi non aveva spostato niente. Lo spostamento fatto
+     * dall'atleta prima resta: è il valore che si rimette.
+     */
+    public void moveBack(LocalDate day, boolean wasMoved) {
+        this.touched = true;
+        this.moved = wasMoved;
+        this.plannedOn = day;
+        this.updatedAt = Instant.now();
+    }
+
+    /**
      * Perche' non e' stata fatta, quando l'atleta l'ha detto.
      *
      * <p>Null finche' nessuno lo chiede, e finche' nessuno risponde. Il testo libero non e' qui: va
