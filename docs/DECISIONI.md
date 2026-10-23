@@ -36067,9 +36067,9 @@ qualunque punto fa qualcosa:
 
 - **Bruciate oggi, Passi, Sonno e le tre medie** portano altrove. `app.js` fa battere la casella che porta il
   collegamento, del 10% come una scritta.
-- **Questa settimana** non portava da nessuna parte: aveva solo la «V» dei contatori. Un battito che non fa niente
-  sarebbe una promessa vuota, quindi ora il tocco su tutta la casella apre la «V», e la casella batte solo quando la
-  «V» c'è.
+- **Questa settimana** non portava da nessuna parte: aveva solo la «V» dei contatori. Ora il tocco su tutta la casella
+  apre la «V». Per qualche ora ha battuto anche lei, poi *«Questa settimana togli effetto battito»*: la casella sta
+  ferma, e battono il «?» e la «V», come prima.
 - Il «?» e la «V» tengono il loro battito.
 - **Da far sapere a Luca**, perché tocca una sua regola.
 
@@ -36104,6 +36104,6 @@ qualunque punto fa qualcosa:
   - i numeri a metà strada a 250 ms («899» per 2.134, «2h 31m» per 5h 24m), e le medie che salgono scorrendo;
   - la curva con l'animazione;
   - «Mese» che porta a `?vista=m` con la casella accesa;
-  - le quattro caselle della home che battono;
+  - le tre caselle della home che portano altrove battono, «Questa settimana» no;
   - il tocco su «Questa settimana» che apre la «V».
 

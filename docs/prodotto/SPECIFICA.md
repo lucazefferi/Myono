@@ -2147,7 +2147,7 @@ informativo senza vendor lock-in.
   > nella prima schermata: sotto il titolo niente riga, e «Oggi» è una riga sola (`docs/DECISIONI.md`, 2026-10-23 (5)).
   > **[v4.251] (2026-10-23)** Le tre medie si toccano e aprono il loro grafico: Settimana porta a S, Mese a M, Storica ad
   > All. La media del grafico che si vede è accesa. I numeri crescono e la curva si disegna ogni volta che la pagina si
-  > apre. Sulla home le quattro caselle dei numeri battono al tocco, e «Questa settimana» si apre toccandola tutta
+  > apre. Sulla home «Bruciate oggi», «Passi» e «Sonno» battono al tocco, e «Questa settimana» si apre toccandola tutta
   > (`docs/DECISIONI.md`, 2026-10-23 (7)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota

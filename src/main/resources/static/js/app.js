@@ -6522,9 +6522,8 @@ window.hybrxSchermoAcceso = (function () {
     }
   }, true);
 
-  /* E la tessera intera apre la «V» (23/10): la casella batte al tocco come le altre, e un battito che non fa niente
-     sarebbe una promessa vuota. Fuori dal «?» e dalla «V» stessa, che hanno il loro clic: questo lo gira alla «V», e
-     passa dall'ascolto qui sopra come un tocco vero. */
+  /* E la tessera intera apre la «V» (23/10), senza battere: battono il «?» e la «V», come prima. Fuori da quei due, che
+     hanno il loro clic: questo lo gira alla «V», e passa dall'ascolto qui sopra come un tocco vero. */
   document.addEventListener('click', function (event) {
     var tessera = event.target.closest && event.target.closest('.tile-week');
     if (!tessera || event.target.closest('summary, a, button, .explain')) return;
@@ -6675,13 +6674,13 @@ window.hybrxSchermoAcceso = (function () {
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.running-workout, '
-      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open, .tile-week';
+      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open';
   /*
    * Le caselle che SONO il comando (23/10, cerchiate sulla home: «devono presentare la stessa animazione di "battito"
    * degli altri elementi interagibili»): «Bruciate oggi», «Passi» e «Sonno», e le medie della pagina dell'andamento,
    * portano altrove con un collegamento steso sopra (a.tile-open), e batte la casella che lo porta, come una scritta. Non
-   * e' il riquadro che contiene un comando, che resta fermo: e' un riquadro che si tocca tutto. «Questa settimana» batte
-   * quando ha la piega dei contatori, che il tocco apre (vedi sotto).
+   * e' il riquadro che contiene un comando, che resta fermo: e' un riquadro che si tocca tutto. «Questa settimana» no
+   * (23/10: «Questa settimana togli effetto battito»): il tocco apre la sua «V», e battono solo il «?» e la «V».
    */
   function beating(el) {
     return el.matches('a.tile-open') ? el.parentElement : el;
@@ -6700,9 +6699,6 @@ window.hybrxSchermoAcceso = (function () {
     var el = event.target && event.target.closest ? event.target.closest(TAPPABLE) : null;
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') {
       return null;
-    }
-    if (el.matches('.tile-week') && !el.querySelector('.week-more')) {
-      return null; // senza la piega dei contatori il tocco non fa niente, e non batte
     }
     return el;
   }
